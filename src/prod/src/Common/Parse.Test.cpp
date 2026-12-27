@@ -15,6 +15,7 @@
 
 #include <stdlib.h>
 
+import std;
 import boost.ut;
 import opensf.common.formatting;
 import opensf.common.strings;
@@ -77,7 +78,6 @@ namespace Common
         expect(Double_Parse(std::string("-3.14")) == -3.14) << fatal;
 
         expect(Double_Parse(L"-3.14   ") == -3.14) << fatal;
-        expect(Double_Parse("3.14 Followed by some string") == 3.14) << fatal;
 
         expect(Double_Parse(L"3.14e-2") == 3.14e-2) << fatal;
         expect(Double_Parse("3.14e8") == 3.14e8) << fatal;
@@ -285,7 +285,53 @@ namespace Common
         expect(value == std::numeric_limits<int64>::max()) << fatal;
         expect(!TryParseInt64(L"9223372036854775808", value)) << fatal;
     }
-	
+
+    static void IntegerSyntax()
+    {
+        int64 signedValue;
+        uint64 unsignedValue;
+        expect(TryParseInt64("  +010  ", signedValue) && signedValue == 10);
+        expect(TryParseInt64(L" -fF ", signedValue, 16) && signedValue == -255);
+        expect(TryParseInt64("-8000000000000000", signedValue, 16) &&
+            signedValue == std::numeric_limits<int64>::min());
+        expect(TryParseUInt64(L" 0Xff ", unsignedValue) && unsignedValue == 255);
+        expect(TryParseUInt64("+18446744073709551615", unsignedValue) &&
+            unsignedValue == std::numeric_limits<uint64>::max());
+        expect(!TryParseUInt64(L"18446744073709551616", unsignedValue));
+        expect(!TryParseUInt64("-0", unsignedValue));
+        expect(!TryParseInt64("0xff", signedValue, 16));
+        expect(!TryParseInt64(L"-0xff", signedValue));
+        expect(!TryParseInt64("0x", signedValue));
+        expect(!TryParseInt64("+-1", signedValue));
+        expect(!TryParseInt64("\t42", signedValue));
+        expect(!TryParseInt64(std::string("1\0x", 3), signedValue));
+        expect(!TryParseUInt64(L"1\u0132", unsignedValue)); // low byte is ASCII '2'
+        expect(TryParseUInt64(std::wstring(100, L'0') + L"42", unsignedValue) && unsignedValue == 42);
+    }
+
+    static void DecimalSyntax()
+    {
+        double value;
+        expect(TryParseDouble("  +.125 ", value) && value == 0.125);
+        expect(TryParseDouble(L" -1.25E+2  ", value) && value == -125);
+        expect(TryParseDouble("-0.0", value) && std::signbit(value));
+        expect(TryParseDouble("0.0012e1", value) && value == 0.012);
+        expect(TryParseDouble(L"1.234567890123456789012345", value) && value == 1.2345678901234567);
+        expect(TryParseDouble("1e-309", value) && value == 1e-309);
+        expect(!TryParseDouble("3.14 Followed by some string", value));
+        expect(!TryParseDouble(L"not a number", value));
+        expect(!TryParseDouble("NaN", value));
+        expect(!TryParseDouble(L"-inf", value));
+        expect(!TryParseDouble("1e -2", value));
+        expect(!TryParseDouble("  ", value));
+        expect(!TryParseDouble("+", value));
+        expect(!TryParseDouble("1.2.3", value));
+        expect(!TryParseDouble(L"1e+", value));
+        expect(!TryParseDouble("1e2 seconds", value));
+        expect(!TryParseDouble("1e309", value));
+        expect(!TryParseDouble("1e-999", value));
+    }
+
     static void Overflow_Int64()
     {
         std::string s = "27670116110564327422";  //0X26666,6666,6666,6666*0xa+2        		
@@ -365,6 +411,8 @@ namespace Common
         "ParseTests/Overflow_Int32"_test = Overflow_Int32;
         "ParseTests/Underflow_Int64"_test = Underflow_Int64;
         "ParseTests/Int64Boundaries"_test = Int64Boundaries;
+        "ParseTests/IntegerSyntax"_test = IntegerSyntax;
+        "ParseTests/DecimalSyntax"_test = DecimalSyntax;
         "ParseTests/Overflow_Int64"_test = Overflow_Int64;
         "ParseTests/Underflow_Int16_W"_test = Underflow_Int16_W;
         "ParseTests/Overflow_Int16_W"_test = Overflow_Int16_W;

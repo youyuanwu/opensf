@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <cstring>
 #include <Serialization.h>
 #include "ByteCompressor.h"
 
@@ -48,7 +49,7 @@ struct BlittableValueTester<GUID>
 
     static void MakeEmpty(GUID & field, FabricSerializationTypes::Enum)
     {
-        RtlZeroMemory(&field, sizeof(GUID));
+        field = {};
     }
 };
 
@@ -342,7 +343,7 @@ NTSTATUS FabricSerializableStream::WriteSerializable(__in IFabricSerializable * 
 
     ObjectHeader header;
     // The wire format includes the alignment padding after the flags byte.
-    RtlZeroMemory(&header, sizeof(header));
+    std::memset(&header, 0, sizeof(header));
 
     // reserve the header spot and flags
     ULONG headerPosition = this->_stream->get_Position();

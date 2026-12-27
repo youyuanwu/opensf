@@ -115,7 +115,6 @@ using std::wstring;
 #include <perflib.h>
 #include "FabricTypes.h"
 #include "resources/Resources.h"
-#include "Common/WinErrorCategory.h"
 #include "Common/macro.h"
 #include "Common/Types.h"
 #include "Common/TextWriter.h"

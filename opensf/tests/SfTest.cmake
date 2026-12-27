@@ -1,14 +1,4 @@
-find_package(ut 2.3.1 CONFIG REQUIRED)
-
-# vcpkg installs the module source but exports only a header target.
-get_target_property(ut_includes Boost::ut INTERFACE_INCLUDE_DIRECTORIES)
-find_file(ut_module boost/ut.cppm PATHS ${ut_includes} NO_DEFAULT_PATH REQUIRED)
-add_library(OpenSFTestModules STATIC "${CMAKE_CURRENT_LIST_DIR}/common/UtReporter.cpp")
-set_property(TARGET OpenSFTestModules PROPERTY CXX_SCAN_FOR_MODULES ON)
-set_property(TARGET OpenSFTestModules PROPERTY CXX_COMPILER_LAUNCHER "")
-target_compile_options(OpenSFTestModules PRIVATE -fno-delayed-template-parsing)
-target_sources(OpenSFTestModules PUBLIC FILE_SET CXX_MODULES
-    BASE_DIRS ${ut_includes} FILES "${ut_module}")
+include("${CMAKE_CURRENT_LIST_DIR}/Ut.cmake")
 
 foreach(main IN ITEMS SfTestMain SfConfigTestMain SfTraceTestMain)
     add_library(${main} OBJECT "${CMAKE_CURRENT_LIST_DIR}/common/NativeTestMain.cpp")
@@ -52,7 +42,7 @@ function(add_sf_test name)
     elseif(NOT test_CUSTOM_MAIN)
         target_link_libraries(${name} PRIVATE SfTestMain)
     endif()
-    # The static archives have mutual dependencies, including PAL -> Common -> Transport.
+    # The static archives have mutual dependencies.
     set(archives ${SF_BASE_ARCHIVES} ${test_RESCAN})
     list(JOIN archives "," group)
     target_link_libraries(${name} PRIVATE OpenSFTestModules SfTestHost

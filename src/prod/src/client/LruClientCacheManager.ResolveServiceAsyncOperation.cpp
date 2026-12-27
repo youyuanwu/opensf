@@ -180,7 +180,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::OnRspCacheMiss(
     request_.SetIncludePsd(false);
 
     auto request = NamingTcpMessage::GetResolveService(
-        Common::make_unique<ServiceResolutionMessageBody>(
+        std::make_unique<ServiceResolutionMessageBody>(
             cacheEntry->Name,
             request_));
 

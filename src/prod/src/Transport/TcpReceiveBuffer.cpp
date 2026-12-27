@@ -173,7 +173,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
     size_t bodyBufferToReserve = (bodyLength + connectionPtr_->receiveChunkSize_ - 1) / connectionPtr_->receiveChunkSize_ + 1;
 
     // construct the message with refs to the headers and body
-    message = Common::make_unique<Message>(std::move(headerRange), std::move(bodyRange), recvTime, bodyBufferToReserve);
+    message = std::make_unique<Message>(std::move(headerRange), std::move(bodyRange), recvTime, bodyBufferToReserve);
 
     if (currentFrame_.FrameBodyCRC())
     {

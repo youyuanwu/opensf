@@ -8371,12 +8371,10 @@ ErrorCode ClusterManagerReplica::GetCompletedOrUpgradingApplicationContexts(
     }
 
     // Remove all the application contexts that are not completed
-    contexts.erase(remove_if(contexts.begin(), contexts.end(),
-        [this, isQuery](ApplicationContext const & appContext) -> bool
-        {
-            return (!isQuery && !this->CheckCompletedOrUpgradingApplicationContext(appContext).IsSuccess());
-        }),
-        contexts.end());
+    std::erase_if(contexts, [this, isQuery](ApplicationContext const & appContext)
+    {
+        return !isQuery && !this->CheckCompletedOrUpgradingApplicationContext(appContext).IsSuccess();
+    });
 
     return ErrorCodeValue::Success;
 }

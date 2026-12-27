@@ -134,7 +134,7 @@ set( LINUX_SOURCES
   ../SubjectName.cpp
   ../ProcessHandle.cpp
   ../ProcessInfo.cpp
-  ../ProcessUtility.cpp #Job/Security related functions not ported
+  ../ProcessUtility.cpp
   ../RwLock.cpp
   ../ScopedHeap.cpp  #Not supported
   ../SecureString.cpp
@@ -188,7 +188,6 @@ set( LINUX_SOURCES
   ../VersionRange.cpp
   ../VersionRangeCollection.cpp
   ../WaitHandle.cpp
-  ../WinErrorCategory.cpp  #Remove or rename
   ../X509FindSubjectAltName.cpp
   ../X509FindType.cpp
   ../X509FindValue.cpp
@@ -221,15 +220,30 @@ set( LINUX_SOURCES
 # ../SMBShareUtility.cpp
 )
 
-set (LINUX_SOURCES_THREADPOOL
-  ../Threadpool/Win32ThreadpoolWrapper.cpp
-  ../Threadpool/Win32ThreadpoolConfig.cpp
-  ../Threadpool/Threadpool.cpp
-  ../Threadpool/ThreadpoolRequest.cpp
-  ../Threadpool/HillClimbing.cpp
-  ../Threadpool/MinPal.cpp
-  ../Threadpool/UnfairSemaphore.cpp
-)
+if(WIN32)
+    set(common_os_sources ../Environment.Windows.cpp ../ProcessUtility.Windows.cpp
+        ../SecurityPrincipalHelper.Windows.cpp ../StructuredTrace.Windows.cpp)
+else()
+    set(common_os_sources ../Environment.Linux.cpp ../ProcessUtility.Linux.cpp
+        ../SecurityPrincipalHelper.Linux.cpp ../LinuxAccounts.cpp ../StructuredTrace.Linux.cpp)
+endif()
+list(APPEND LINUX_SOURCES ${common_os_sources})
+
+if(BUILD_SF_NATIVE)
+    set(LINUX_SOURCES_THREADPOOL "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
+    set_source_files_properties(../Threadpool.cpp PROPERTIES
+        COMPILE_DEFINITIONS OPENSF_NATIVE_THREADPOOL
+        INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
+else()
+    set(LINUX_SOURCES_THREADPOOL
+        ../Threadpool/Win32ThreadpoolWrapper.cpp
+        ../Threadpool/Win32ThreadpoolConfig.cpp
+        ../Threadpool/Threadpool.cpp
+        ../Threadpool/ThreadpoolRequest.cpp
+        ../Threadpool/HillClimbing.cpp
+        ../Threadpool/MinPal.cpp
+        ../Threadpool/UnfairSemaphore.cpp)
+endif()
 
 add_library(objects_Common_Threadpool OBJECT ${LINUX_SOURCES_THREADPOOL})
 
@@ -261,10 +275,11 @@ if(BUILD_SF_NATIVE)
         FILES ${eager_modules}
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/serialization.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/common/json.cppm")
-    target_link_libraries(objects_Common PRIVATE SfFormatting)
+    target_link_libraries(objects_Common PRIVATE SfFormatting opensf::os_module)
     target_link_libraries(${lib_Common} PUBLIC SfFormatting)
     opensf_import_serialization(../ActivityId.cpp ../ActivityDescription.cpp)
     set_source_files_properties(
+        ${common_os_sources}
         ../AccountHelper.cpp
         ../ActivityType.cpp
         ../ApiMonitoring.ApiName.cpp
@@ -370,6 +385,7 @@ if(BUILD_SF_NATIVE)
         ../StateMachine.cpp
         ../StopwatchTime.cpp
         ../StringResource.cpp
+        ../StringUtility.cpp
         ../SubjectName.cpp
         ../SystemHealthReportCode.cpp
         ../TestPortHelper.cpp
@@ -406,13 +422,16 @@ if(BUILD_SF_NATIVE)
         ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
+    pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
+    target_link_libraries(objects_Common PRIVATE PkgConfig::ICU_UC ${UUID_LIBRARY})
     foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL
             LibXml2::LibXml2 PkgConfig::LIBSSH2)
     endforeach()
     target_link_libraries(${lib_Common}
         PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE ZLIB::ZLIB PkgConfig::LIBSSH2 ${Ktlfull} ${lib_Pal} ${lib_Serialization})
+        PRIVATE OpenSFWorkerPool opensf::os_module ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
+            FabricUUID InternalFabricUUID)
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} ${lib_Pal} minizip z)
 endif()

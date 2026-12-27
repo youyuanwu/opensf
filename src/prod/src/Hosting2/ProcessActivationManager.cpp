@@ -1829,7 +1829,7 @@ private:
 
             // Extract Service directory directly to FabricRoot
             wstring filters[] = { Constants::FabricUpgrade::FabricInstallerServiceDirectoryName };
-            vector<wstring> extractServiceFilter(filters, filters + ARRAYSIZE(filters));
+            vector<wstring> extractServiceFilter(filters, filters + std::size(filters));
             int errorCode = CabOperations::ExtractFiltered(downloadedFabricPackageLocation_, fabricRoot, extractServiceFilter, true);
             if (errorCode != S_OK)
             {
@@ -5261,43 +5261,64 @@ void ProcessActivationManager::ProcessCreateSymbolicLinkRequest(
         return;
     }
 
-    ErrorCode error(ErrorCodeValue::Success);
-    vector<wstring> linksCreated;
-    for (auto iter = request.SymbolicLinks.begin(); iter != request.SymbolicLinks.end(); iter++)
-    {
-        if (Directory::IsSymbolicLink(iter->key))
-        {
-            WriteInfo(
-                TraceType_ActivationManager,
-                Root.TraceId,
-                "Directory {0} is already a symbolic link, skip setting symbolic link to location {1}",
-                iter->key,
-                iter->value);
-        }
-        else
-        {
-            if (!::CreateSymbolicLink(iter->key.c_str(), iter->value.c_str(), request.Flags))
-            {
-                error = ErrorCode::FromWin32Error();
-                break;
-            }
-            linksCreated.push_back(iter->key);
-        }
-    }
-    if (!error.IsSuccess())
-    {
-        for (auto iter = linksCreated.begin(); iter != linksCreated.end(); ++iter)
-        {
-            auto err = Directory::Delete(*iter, true);
-            WriteTrace(err.ToLogLevel(),
-                TraceType_ActivationManager,
-                Root.TraceId,
-                "Deleting symbolic link {0} returned error {1}",
-                *iter,
-                err);
-        }
-    }
+    auto error = CreateSymbolicLinks(request, Root.TraceId);
     this->SendFabricActivatorOperationReply(error, context);
+}
+
+ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & request, wstring const & traceId)
+{
+    auto nativePath = [](wstring const & path)
+    {
+#if defined(PLATFORM_UNIX)
+        auto utf8 = StringUtility::Utf16ToUtf8(path);
+        std::replace(utf8.begin(), utf8.end(), '\\', '/');
+        return filesystem::path(move(utf8));
+#else
+        return filesystem::path(path);
+#endif
+    };
+
+    vector<filesystem::path> created;
+    created.reserve(request.SymbolicLinks.size());
+    for (auto const & entry : request.SymbolicLinks)
+    {
+        auto link = nativePath(entry.key);
+        error_code error;
+        if (filesystem::is_symlink(link, error))
+        {
+            Trace.WriteInfo(
+                TraceType_ActivationManager,
+                traceId,
+                "Directory {0} is already a symbolic link, skip setting symbolic link to location {1}",
+                entry.key,
+                entry.value);
+            continue;
+        }
+
+        auto target = nativePath(entry.value);
+        if (request.Flags & SYMBOLIC_LINK_FLAG_DIRECTORY)
+            filesystem::create_directory_symlink(target, link, error);
+        else
+            filesystem::create_symlink(target, link, error);
+        if (error)
+        {
+            for (auto const & path : created | views::reverse)
+            {
+                error_code cleanup;
+                if (filesystem::is_symlink(path, cleanup)) filesystem::remove(path, cleanup);
+                if (cleanup)
+                    Trace.WriteWarning(TraceType_ActivationManager, traceId,
+                        "Deleting symbolic link {0} failed with error {1}", path.native(), cleanup.value());
+            }
+#if defined(PLATFORM_UNIX)
+            return ErrorCode::FromErrno(error.value());
+#else
+            return ErrorCode::FromWin32Error(error.value());
+#endif
+        }
+        created.push_back(move(link));
+    }
+    return ErrorCodeValue::Success;
 }
 
 #ifndef SF_PROCESS_ONLY_HOSTING

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ProcessUtility.h"
+
 namespace Reliability
 {
     namespace ReconfigurationAgentComponent
@@ -87,7 +89,7 @@ namespace Reliability
                         Guaranteed by the scheduler that you cannot acquire the lock twice
                     */
                     bool wasLocked = isLocked_.exchange(true);
-                    DWORD currentThreadId = ::GetCurrentThreadId();
+                    DWORD currentThreadId = Common::ProcessUtility::GetThreadId();
                     ASSERT_IF(wasLocked, "Entry is already locked. Lock was acquired by thread {0}. Current {1}", lockingThreadId_, currentThreadId);
                     lockingThreadId_ = currentThreadId;
 

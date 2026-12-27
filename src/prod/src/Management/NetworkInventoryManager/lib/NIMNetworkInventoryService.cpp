@@ -315,7 +315,7 @@ void NetworkInventoryService::OnNetworkAllocationRequest(
         std::shared_ptr<NetworkAllocationResponseMessage> reply;
         auto error = allocationManagerUPtr_->EndAcquireEntryBlock(contextSPtr, reply);
 
-        Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(*reply);
+        Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
         context->Reply(move(replyMsg));
 
         if (error.IsSuccess())
@@ -367,7 +367,7 @@ void NetworkInventoryService::OnNetworkCreateRequest(
         }
 
         Reliability::BasicFailoverReplyMessageBody reply(error.ReadValue());
-        Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(reply);
+        Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(reply);
         context->Reply(move(replyMsg));
     },
         this->FM.CreateAsyncOperationRoot());
@@ -517,7 +517,7 @@ void NetworkInventoryService::OnNetworkRemoveRequest(
         }
 
         Reliability::BasicFailoverReplyMessageBody replyBody(error.ReadValue());
-        Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(replyBody);
+        Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(replyBody);
         context->Reply(move(replyMsg));
 
     });
@@ -553,7 +553,7 @@ void NetworkInventoryService::OnNetworkValidateRequest(
     }
 
     Reliability::BasicFailoverReplyMessageBody reply(error.ReadValue());
-    Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(reply);
+    Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(reply);
     context->Reply(move(replyMsg));
 }
 
@@ -590,7 +590,7 @@ void NetworkInventoryService::OnNetworkNodeRemoveRequest(
         {
         }
 
-        Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(*reply);
+        Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
         context->Reply(move(replyMsg));
     });
 
@@ -627,7 +627,7 @@ void NetworkInventoryService::OnRequestPublishNetworkTablesRequest(
     }
 
     std::shared_ptr<NetworkErrorCodeResponseMessage> reply = make_shared<NetworkErrorCodeResponseMessage>(0, error);
-    Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(*reply);
+    Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
     context->Reply(move(replyMsg));
 }
 
@@ -663,7 +663,7 @@ void NetworkInventoryService::OnNetworkEnumerationRequest(
         {
         }
 
-        Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(*reply);
+        Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(*reply);
         context->Reply(move(replyMsg));
 
     });

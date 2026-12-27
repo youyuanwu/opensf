@@ -1,10 +1,16 @@
 if(BUILD_SF_NATIVE)
     # The shared library owns the probes; the static archive uses dynamic tracepoint linkage.
-    add_library(FabricCommon SHARED dllmain.cpp TraceTemplates.Linux.c)
+    add_library(FabricCommon SHARED TraceTemplates.Linux.c)
+    if(WIN32)
+        target_sources(FabricCommon PRIVATE dllmain.cpp)
+        set_source_files_properties(dllmain.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
+    endif()
     target_compile_definitions(FabricCommon PRIVATE SF_USE_SYSTEM_LTTNG)
     configure_sf_shared_library(FabricCommon FabricCommon FabricCommonStatic ImageModel
         Federation LeaseAgent Lease Client ClientServerTransport)
-    target_link_options(FabricCommon PRIVATE "LINKER:--undefined=FabricPerfCounterCreateCounterSet"
+    # ELF has no DllMain reference to pull the public entry points from FabricCommonStatic.
+    target_link_options(FabricCommon PRIVATE "LINKER:--undefined=FabricGetConfigStore"
+        "LINKER:--undefined=FabricPerfCounterCreateCounterSet"
         "LINKER:--undefined=TraceWrapperBinaryStructured")
     return()
 endif()
@@ -14,7 +20,6 @@ set( LINUX_SOURCES
   ../CommonRuntime.cpp
   ../ConfigLoader.cpp
   ../stdafx.cpp
-  ./dllmain.cpp
   ../../../../pal/wc16.c
 )
 

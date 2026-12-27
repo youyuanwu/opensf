@@ -110,7 +110,7 @@ void LruClientCacheManager::PrefixResolveServiceAsyncOperation::OnPsdCacheMiss(A
     this->RequestData.SetIncludePsd(true);
 
     auto request = NamingTcpMessage::GetPrefixResolveService(
-        Common::make_unique<ServiceResolutionMessageBody>(
+        std::make_unique<ServiceResolutionMessageBody>(
             this->GetNameWithoutMembers(),
             this->RequestData,
             bypassCache_));

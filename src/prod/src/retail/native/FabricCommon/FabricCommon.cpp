@@ -19,7 +19,7 @@
 #include "Common/ParameterValidator.h"
 #include "Common/Path.h"
 #include "Common/StringUtility.h"
-#include "Common/Threadpool.h"
+#include "Common/StructuredTrace.h"
 #include "ServiceModel/federation/NodeId.h"
 
 import std;
@@ -33,84 +33,7 @@ using namespace Federation;
 
 HMODULE dllModule = nullptr;
 
-volatile LONG threadCount = -1;
-extern LONG threadTestLimit;
-
-void InitializeThreadCount()
-{
-#if !defined(PLATFORM_UNIX)
-    DWORD processId = GetCurrentProcessId();
-
-    Handle snapshotHandle(CreateToolhelp32Snapshot( TH32CS_SNAPPROCESS, 0 ));
-    if( snapshotHandle.Value == INVALID_HANDLE_VALUE )
-    {
-        threadCount = 1;
-        return;
-    }
-
-    PROCESSENTRY32 processEntry = {};
-    processEntry.dwSize = sizeof(processEntry);
-    if(!Process32First(snapshotHandle.Value, &(processEntry)))
-    {
-        threadCount = 1;
-        return;
-    }
-
-    do
-    {
-        if (processEntry.th32ProcessID == processId)
-        {
-            threadCount = processEntry.cntThreads;
-            return;
-        }
-    }
-    while(Process32Next(snapshotHandle.Value, &(processEntry)));
-#endif
-}
-
-void FailFastIfThreadLimitHit()
-{
-	if ((0 < threadTestLimit) && (threadTestLimit < Threadpool::ActiveCallbackCount()))
-	{
-		// Crash as quickly as possible to preserve threadpool stacks, TestAssert may be too slow due to stack walking
-		::RaiseFailFastException(nullptr, nullptr, 0);
-	}
-}
-
-BOOL FabricCommonDllMainImpl(
-    HMODULE module,
-    DWORD reason,
-    LPVOID reserved)
-{
-    UNREFERENCED_PARAMETER(reserved);
-
-    switch (reason)
-    {
-    case DLL_PROCESS_ATTACH:
-        dllModule = module;
-        break;
-
-    case DLL_THREAD_ATTACH:
-        if (threadCount < 0)
-        {
-            InitializeThreadCount();
-        }
-
-        ::InterlockedIncrement(&threadCount);
-
-		FailFastIfThreadLimitHit();
-
-        break;
-
-    case DLL_THREAD_DETACH:
-        ::InterlockedDecrement(&threadCount);
-        break;
-
-    case DLL_PROCESS_DETACH:
-        break;
-    }
-    return TRUE;
-}
+std::atomic<LONG> threadCount{-1};
 
 void EnsureDllModule()
 {
@@ -1190,11 +1113,15 @@ void EnsureDllModule()
 /* [entry] */ HRESULT WriteManagedStructuredTrace( 
     /* [in] */ __RPC__in const FABRIC_ETW_TRACE_EVENT_PAYLOAD * eventPayload)
 {
-    EventWrite(
-        0,
-        (PCEVENT_DESCRIPTOR)eventPayload->EventDescriptor,
-        eventPayload->EventDataDescriptorList.Count,
-        (PEVENT_DATA_DESCRIPTOR) eventPayload->EventDataDescriptorList.UserDataDescriptor);
+    if (!eventPayload || !eventPayload->EventDescriptor)
+        return ComUtility::OnPublicApiReturn(E_POINTER);
+
+    auto const & fields = eventPayload->EventDataDescriptorList;
+    if (fields.Count && !fields.UserDataDescriptor)
+        return ComUtility::OnPublicApiReturn(E_POINTER);
+
+    WriteStructuredTrace(0, {static_cast<EVENT_DESCRIPTOR const *>(eventPayload->EventDescriptor), 1},
+        {static_cast<EVENT_DATA_DESCRIPTOR *>(fields.UserDataDescriptor), fields.Count});
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 

@@ -102,11 +102,11 @@ ServiceCache::ServiceCache(
 
     if (!fm.IsMaster)
     {
-        initialSequence_ = healthSequence_;
+        initialSequence_ = healthSequence_.load();
 
         fm.HealthClient->HealthPreInitialize(*ServiceModel::Constants::HealthReportFMSource, FABRIC_HEALTH_REPORT_KIND_SERVICE, fm_.PreOpenFMServiceEpoch.DataLossVersion);
 
-        fm.WriteInfo(Constants::ServiceSource, "Loaded health sequence: {0}", healthSequence_);
+        fm.WriteInfo(Constants::ServiceSource, "Loaded health sequence: {0}", initialSequence_);
     }
 }
 
@@ -227,19 +227,14 @@ void ServiceCache::InitializeHealthState()
 
         invalidateSequence_ = initialSequence_ = progress;
 
-        FABRIC_SEQUENCE_NUMBER currentSequence = healthSequence_;
+        FABRIC_SEQUENCE_NUMBER currentSequence = healthSequence_.load();
         while (currentSequence < progress)
         {
-            FABRIC_SEQUENCE_NUMBER last = InterlockedCompareExchange64(&healthSequence_, progress, currentSequence);
-            if (last == currentSequence)
+            if (healthSequence_.compare_exchange_weak(currentSequence, progress))
             {
                 fm_.WriteWarning(Constants::ServiceSource, "Updating sequence from {0} to {1}",
                     currentSequence, progress);
                 break;
-            }
-            else
-            {
-                currentSequence = last;
             }
         }
     }
@@ -2379,7 +2374,7 @@ bool ServiceCache::GetTargetVersion(
 
 FABRIC_SEQUENCE_NUMBER ServiceCache::GetNextHealthSequence()
 {
-    return InterlockedIncrement64(&healthSequence_) - 1;
+    return healthSequence_.fetch_add(1);
 }
 
 ErrorCode ServiceCache::PLBUpdateService(ServiceInfo const& serviceInfo, int64 & plbElapsedMilliseconds, bool forceUpdate)

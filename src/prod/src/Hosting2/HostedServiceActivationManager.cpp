@@ -8,6 +8,7 @@
 #include "Common/FabricEnvironment.h"
 #include "Common/Environment.h"
 #include "Common/File.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/TimeoutHelper.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Common/SecurityUtility.h"
@@ -27,6 +28,7 @@
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.os.environment;
 
 using namespace std;
 using namespace Common;
@@ -104,31 +106,25 @@ protected:
 private:
     void InitializeAllServices(AsyncOperationSPtr const & thisSPtr)
     {
-        wstring fileConfigEnvVariable = FabricEnvironment::FileConfigStoreEnvironmentVariable;
-        wstring packageConfigEnvVariable = FabricEnvironment::PackageConfigStoreEnvironmentVariable;
-
-        if(!::SetEnvironmentVariableW(fileConfigEnvVariable.c_str(), NULL))
+        for (auto const & name : {*FabricEnvironment::FileConfigStoreEnvironmentVariable,
+                                  *FabricEnvironment::PackageConfigStoreEnvironmentVariable})
         {
-            Trace.WriteWarning(TraceType_ActivationManager,
-                owner_.Root.TraceId,
-                "Failed to clear out Env variable {0}, proceeding with service activation",
-                fileConfigEnvVariable);
+            if (auto error = opensf::os::unsetenv(StringUtility::Utf16ToUtf8(name)))
+            {
+                Trace.WriteWarning(TraceType_ActivationManager,
+                    owner_.Root.TraceId,
+                    "Failed to clear Env variable {0} (error {1}), proceeding with service activation",
+                    name, error.value());
+            }
         }
-        if(!::SetEnvironmentVariableW(packageConfigEnvVariable.c_str(), NULL))
+        if (auto error = opensf::os::setenv(
+            StringUtility::Utf16ToUtf8(Constants::FabricActivatorAddressEnvVariable),
+            StringUtility::Utf16ToUtf8(owner_.fabricHost_.IpcServerObj.TransportListenAddress)))
         {
             Trace.WriteWarning(TraceType_ActivationManager,
                 owner_.Root.TraceId,
-                "Failed to clear out Env variable {0}, proceeding with service activation",
-                fileConfigEnvVariable);
-        }
-        if(!::SetEnvironmentVariableW(
-            Constants::FabricActivatorAddressEnvVariable.c_str(),
-            owner_.fabricHost_.IpcServerObj.TransportListenAddress.c_str()))
-        {
-            Trace.WriteWarning(TraceType_ActivationManager,
-                owner_.Root.TraceId,
-                "Failed to setEnv variable {0} to communicate FabricHost IPC address",
-                Constants::FabricActivatorAddressEnvVariable);
+                "Failed to set Env variable {0} to communicate FabricHost IPC address (error {1})",
+                Constants::FabricActivatorAddressEnvVariable, error.value());
             TryComplete(thisSPtr, ErrorCodeValue::InvalidOperation);
             return;
         }
@@ -689,7 +685,7 @@ private:
                     "Updating hosted service {0} failed more than max retry count {1}. Exiting",
                     hostedService_->ServiceName,
                     retryCount_);
-                ::ExitProcess(1);
+                ProcessTerminationService::ExitWithCode(1);
             }
         }
 
@@ -1240,7 +1236,7 @@ HostedServiceSPtr HostedServiceActivationManager::CreateHostedService(wstring co
                 "Failed to confirm file exists {0} for Hosted Service - {1}",
                 exeName,
                 serviceName);
-            ::ExitProcess(0);
+            ProcessTerminationService::ExitWithCode(0);
         }
         if(workingDir.empty())
         {
@@ -1498,7 +1494,7 @@ void HostedServiceActivationManager::OnConfigChange(wstring const & section, wst
                         Root.TraceId,
                         "ExePath has changed from {0} to {1} for HostedService {2}, terminating FabricHost to pickup updated changes",
                         hostedService->GetProcessDescription().ExePath, iter->second, hostedService->ServiceName);
-                    ::ExitProcess(0);
+                    ProcessTerminationService::ExitWithCode(0);
                 }
             }
 
@@ -1673,7 +1669,7 @@ void HostedServiceActivationManager::OnHostedServiceTerminated(
     if(!canReschedule)
     {
         hostingTrace.HostedServiceActivationLimitExceeded(exeName, serviceName);
-        ExitProcess(0);
+        ProcessTerminationService::ExitWithCode(0);
     }
 }
 

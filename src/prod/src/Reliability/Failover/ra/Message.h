@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Reliability
 {
@@ -54,7 +55,7 @@ namespace Reliability
             // Creates a message without a body
             Transport::MessageUPtr CreateMessage() const
             {
-                Transport::MessageUPtr message = Common::make_unique<Transport::Message>();
+                Transport::MessageUPtr message = std::make_unique<Transport::Message>();
                 AddHeaders(*message);
 
                 return std::move(message);
@@ -64,7 +65,7 @@ namespace Reliability
             template <class T> 
             Transport::MessageUPtr CreateMessage(T const& t) const
             {
-                Transport::MessageUPtr message(Common::make_unique<Transport::Message>(t));
+                Transport::MessageUPtr message(std::make_unique<Transport::Message>(t));
 
                 AddHeaders(*message);
 
@@ -75,7 +76,7 @@ namespace Reliability
             template <class T>
             Transport::MessageUPtr CreateMessage(T const& t, Common::Guid const & partitionId) const
             {
-                Transport::MessageUPtr message(Common::make_unique<Transport::Message>(t));
+                Transport::MessageUPtr message(std::make_unique<Transport::Message>(t));
                 Transport::UnreliableTransport::AddPartitionIdToMessageProperty(*message, partitionId);
                 AddHeaders(*message);
 

@@ -53,12 +53,10 @@ namespace Store
     {
         auto preSize = progressVector_.size();
 
-        progressVector_.erase(remove_if(progressVector_.begin(), progressVector_.end(),
-            [upToLsn](ProgressVectorEntry const & entry)
-            {
-                return (entry.LastOperationLSN > upToLsn);
-            }), 
-            progressVector_.end());
+        std::erase_if(progressVector_, [upToLsn](ProgressVectorEntry const & entry)
+        {
+            return entry.LastOperationLSN > upToLsn;
+        });
 
         return (progressVector_.size() < preSize);
     }

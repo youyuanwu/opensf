@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include <ifaddrs.h>
+#include <netdb.h>
+#include <unistd.h>
 #include "Common/Socket.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/Constants.h"
@@ -59,13 +61,45 @@ namespace Transport
         }
     }
 
-    struct AddrInfoWDeleter
+    struct AddrInfoDeleter
     {
         void operator()(PADDRINFOW ptr) const
         {
+#ifdef PLATFORM_UNIX
+            ::freeaddrinfo(ptr);
+#else
             FreeAddrInfoW(ptr);
+#endif
         }
     };
+
+    using AddressList = unique_ptr<ADDRINFOW, AddrInfoDeleter>;
+
+    static ErrorCode ResolveHost(wstring const & host, ADDRINFOW const & hints, AddressList & addresses)
+    {
+        PADDRINFOW result = nullptr;
+#ifdef PLATFORM_UNIX
+        // An empty SF host denotes this machine, not the loopback or wildcard address.
+        char localHost[NI_MAXHOST];
+        if (host.empty() && ::gethostname(localHost, sizeof(localHost)) != 0)
+        {
+            return ErrorCode::FromErrno();
+        }
+        auto name = host.empty() ? string(localHost) : StringUtility::Utf16ToUtf8(host);
+        int error = ::getaddrinfo(name.c_str(), nullptr, &hints, &result);
+        if (error == EAI_SYSTEM) return ErrorCode::FromErrno();
+#else
+        int error = ::GetAddrInfoW(host.c_str(), nullptr, &hints, &result);
+#endif
+        if (error != 0)
+        {
+            TcpTransportUtility::WriteError(Constants::TcpTrace, "Address lookup for '{0}' failed: {1}", host, error);
+            return ErrorCode::FromWin32Error(error);
+        }
+
+        addresses.reset(result);
+        return ErrorCode::Success();
+    }
 }
 
 bool TcpTransportUtility::IsLoopbackAddress(wstring const & address)
@@ -85,38 +119,21 @@ ErrorCode TcpTransportUtility::GetLocalFqdn(std::wstring & hostname)
     ADDRINFOW hint = {};
     hint.ai_flags = AI_CANONNAME;
 
-    PADDRINFOW results = nullptr;
+    AddressList results;
+    auto error = ResolveHost(L"", hint, results);
+    if (!error.IsSuccess()) return error;
 
-    int error = ::GetAddrInfoW(
-        L"",
-        nullptr,
-        &hint,
-        &results);
-    unique_ptr<ADDRINFOW, AddrInfoWDeleter> resultUptr(results);
-
-    if (0 != error)
+    for (auto ptr = results.get(); ptr; ptr = ptr->ai_next)
     {
-        auto errorCode = ErrorCode::FromWin32Error(::WSAGetLastError());
-        WriteError(
-            Constants::TcpTrace, "GetLocalFqdn: GetAddrInfoW() failed with {0}",
-            errorCode);
-        return errorCode;
-    }
-
-    PADDRINFOW ptr = results;
-    while(ptr)
-    {
-        if (results->ai_canonname)
+        if (ptr->ai_canonname)
         {
 #ifdef PLATFORM_UNIX
-            StringUtility::Utf8ToUtf16(results->ai_canonname, hostname);
+            StringUtility::Utf8ToUtf16(ptr->ai_canonname, hostname);
 #else
-            hostname = wstring(results->ai_canonname);
+            hostname = wstring(ptr->ai_canonname);
 #endif
             return ErrorCodeValue::Success;
         }
-
-        ptr = ptr->ai_next;
     }
 
     hostname.clear();
@@ -215,35 +232,16 @@ ErrorCode TcpTransportUtility::ResolveToAddresses(wstring const & hostName, Reso
 {
     addresses.clear();
 
-    PADDRINFOW addressInfoList = nullptr;
-
-    ADDRINFOW addressInfoHints = {0};
+    ADDRINFOW addressInfoHints = {};
     addressInfoHints.ai_family = options;
     addressInfoHints.ai_socktype = SOCK_STREAM;
     addressInfoHints.ai_protocol = IPPROTO_TCP;
 
-    // Call getaddrinfo(). If the call succeeds,
-    // the aiList variable will hold a linked list
-    // of addrinfo structures containing response
-    // information about the host
-    int error = GetAddrInfoW(hostName.c_str(), nullptr, &addressInfoHints, &addressInfoList);
-    if (0 != error)
-    {
-        auto errNo =  errno;
-        WriteError(
-            Constants::TcpTrace,
-            "ResolveToAddresses: GetAddrInfoW('{0}') failed: {1}",
-            hostName,
-            errNo);
+    AddressList addressInfoList;
+    auto error = ResolveHost(hostName, addressInfoHints, addressInfoList);
+    if (!error.IsSuccess()) return error;
 
-        return ErrorCode::FromWin32Error(error);
-    }
-
-    unique_ptr<ADDRINFOW, AddrInfoWDeleter> addressInfoListUptr(addressInfoList);
-
-    PADDRINFOW ptr = addressInfoList;
-
-    while (ptr != nullptr)
+    for (auto ptr = addressInfoList.get(); ptr; ptr = ptr->ai_next)
     {
         Common::Endpoint endpoint(*ptr);
         auto duplicate = std::find(addresses.cbegin(), addresses.cend(), endpoint);
@@ -251,8 +249,6 @@ ErrorCode TcpTransportUtility::ResolveToAddresses(wstring const & hostName, Reso
         {
             addresses.push_back(endpoint);
         }
-
-        ptr = ptr->ai_next;
     }
 
     if (addresses.empty())

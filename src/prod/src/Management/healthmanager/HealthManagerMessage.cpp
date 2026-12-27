@@ -29,7 +29,7 @@ Transport::MessageUPtr HealthManagerMessage::CreateMessage(
     std::wstring const & action,
     Common::ActivityId const & activityId)
 {
-    Transport::MessageUPtr message = Common::make_unique<Transport::Message>();
+    Transport::MessageUPtr message = std::make_unique<Transport::Message>();
     HealthManagerMessage::SetHeaders(*message, action, activityId);
     return message;
 }

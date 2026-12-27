@@ -169,7 +169,7 @@ namespace ReplicationUnitTest
                 ErrorCode error = wrapper_->GetCatchUpCapability(lsn);
                 expect(error.IsSuccess()) << "Primary.GetCatchUpCapability succeeded" << fatal;
                 if (lsn == expectedLsn) break;
-                else Sleep(10);
+                else std::this_thread::sleep_for(std::chrono::milliseconds(10));
             }
 
             expect(lsn == expectedLsn) << Common::formatString("GetCatchUpCapability returned {0}, expected {1}", lsn, expectedLsn) << fatal;
@@ -620,7 +620,7 @@ namespace ReplicationUnitTest
                 copyDoneEvent.Set();
             }, AsyncOperationSPtr());
 
-        Sleep(60);
+        std::this_thread::sleep_for(std::chrono::milliseconds(60));
         copyOp->Cancel();
 
         copyDoneEvent.WaitOne();
@@ -670,7 +670,7 @@ namespace ReplicationUnitTest
         Threadpool::Post([&wrapper, &repl, &replEvent]() 
             {
                 wrapper.Replicate(repl, 1, 2);
-                Sleep(40);
+                std::this_thread::sleep_for(std::chrono::milliseconds(40));
                 wrapper.Replicate(repl, 3, 2);
                 replEvent.Set();
             });
@@ -1816,7 +1816,7 @@ namespace ReplicationUnitTest
                 break;
             }
 
-            Sleep(300);
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
         }
 
         std::sort(expectedMessages.begin(), expectedMessages.end());

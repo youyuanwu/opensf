@@ -189,7 +189,7 @@ ErrorCode CachedFileTest::WriteToFile(wstring const & filePath, wstring const & 
         {
             LOG_INFO("CachedFileTest::WriteToFile | RetryCount:{0} , Sleeping..", currentRetryCount);
             // Sleep for 10 seconds 
-            Sleep(10 * 1000);
+            std::this_thread::sleep_for(std::chrono::seconds(10));
         }
         File file;
         error = file.TryOpen(tempFilePath, FileMode::Create, FileAccess::Write, FileShare::ReadWrite);
@@ -257,7 +257,7 @@ void CachedFileTest::VerifyContent(wstring const & expectedContent, TimeSpan con
                 TraceType,
                 "Sleep to wait for notifications to be processed");
 
-            Sleep(static_cast<DWORD>(retryDelay.TotalMilliseconds()));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(retryDelay.TotalMilliseconds())));
         }
     }
 }

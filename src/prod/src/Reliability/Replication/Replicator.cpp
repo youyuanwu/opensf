@@ -34,7 +34,7 @@ using Common::MoveUPtr;
 using Common::AcquireReadLock;
 using Common::AcquireWriteLock;
 using Common::FormatOptions;
-using Common::make_unique;
+using std::make_unique;
 using Common::StringWriter;
 using Common::TextWriter;
 using Common::JobQueue;
@@ -286,7 +286,7 @@ ErrorCode Replicator::EndChangeRole(AsyncOperationSPtr const & asyncOperation)
     if (error.IsSuccess())
     {
         // Update the Role Perf counter only if the change role was successful
-        perfCounters_->Role.RawValue = static_cast<int>(state_.Role);
+        perfCounters_->Role.Value = static_cast<int>(state_.Role);
     }
 
     return error;

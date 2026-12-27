@@ -18,7 +18,7 @@
 #include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/Path.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/StringLiteral.h"
 #include "Common/Threadpool.h"
 #include "Common/TimeSpan.h"
@@ -211,7 +211,7 @@ void CertDirMonitor::WaitForNextChange()
 
 void CertDirMonitor::RetryWithDelay()
 {
-    Threadpool::Post([this] { WaitForNextChange(); }, TimeSpan::FromMilliseconds(Random().Next(5000)));
+    Threadpool::Post([this] { WaitForNextChange(); }, TimeSpan::FromMilliseconds(ThreadRandom::Next(5000)));
 }
 
 void CertDirMonitor::OnAioComplete(sigval_t sigval)

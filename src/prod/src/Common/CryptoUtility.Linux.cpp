@@ -46,7 +46,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/Path.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/RwLock.h"
 #include "Common/SecurityConfig.h"
 #include "Common/StringLiteral.h"
@@ -67,6 +67,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.error;
 
 #ifndef OPENSSL_THREADS
 static_assert(false, "OPENSSL_THREADS is not supported");
@@ -570,7 +571,7 @@ ErrorCode LinuxCryptUtil::InstallCoreFxCertificate(string const & userName, X509
         auto err = ErrorCode::FromErrno();
         if (err.IsErrno(EACCES))
         {
-            if ((Random().Next() % 8) == 0)
+            if (ThreadRandom::Next(8) == 0)
             {
                 auto diagInfo = File::GetFileAccessDiagnostics(x509InstallPath);
                 if (!diagInfo.empty())
@@ -612,7 +613,7 @@ ErrorCode LinuxCryptUtil::UninstallCertificate(X509Context const & x509, bool re
         auto retval = unlink(path.c_str());
         if (retval < 0)
         {
-            auto errNo = errno;
+            auto errNo = opensf::os::errno_code().value();
             WriteNoise(TraceType, "UninstallCertificate: unable to delete certificate file '{0}': {1}", path, errNo);
             err = ErrorCode::FromErrno(errNo);
         }
@@ -623,7 +624,7 @@ ErrorCode LinuxCryptUtil::UninstallCertificate(X509Context const & x509, bool re
             retval = unlink(keyPath.c_str());
             if (retval < 0)
             {
-                auto errNo = errno;
+                auto errNo = opensf::os::errno_code().value();
                 WriteNoise(TraceType, "UninstallCertificate: unable to delete private key file '{0}': {1}", keyPath, errNo);
                 return ErrorCode::FromErrno(errNo); 
             }
@@ -643,7 +644,7 @@ ErrorCode LinuxCryptUtil::UninstallCertificate(X509Context const & x509, bool re
             auto retval = unlink(path.c_str());
             if (retval < 0)
             {
-                auto errNo = errno;
+                auto errNo = opensf::os::errno_code().value();
                 WriteNoise(TraceType, "UninstallCertificate: unable to delete certificate file '{0}': {1}", path, errNo);
                 err = ErrorCode::FromErrno(errNo);
             }
@@ -654,7 +655,7 @@ ErrorCode LinuxCryptUtil::UninstallCertificate(X509Context const & x509, bool re
         //rename .pem to .prv, so this certificate will not be loaded anymore.
         if (rename(path.c_str(), keyPath.c_str()) == 0) return err;
 
-        auto errNo = errno;
+        auto errNo = opensf::os::errno_code().value();
         WriteNoise(TraceType, "UninstallCertificate: rename('{0}', '{1}') failed: {2}", path, keyPath, errNo);
         err = ErrorCode::FromErrno(errNo);
     }
@@ -1420,7 +1421,7 @@ ErrorCode LinuxCryptUtil::ReadPrivateKey(string const & privateKeyFilePath, Priv
         auto err = ErrorCode::FromErrno();
         if (err.IsErrno(EACCES))
         {
-            if ((Random().Next() % 8) == 0)
+            if (ThreadRandom::Next(8) == 0)
             {
                 auto diagInfo = File::GetFileAccessDiagnostics(privateKeyFilePath);
                 if (!diagInfo.empty())

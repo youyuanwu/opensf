@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessWait.h"
-#include <cerrno>
-#include <cstdlib>
 #include <ktl.h>
 #include <signal.h>
 #include <stdlib.h>
@@ -25,8 +23,10 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -43,6 +43,33 @@ namespace Common
     Common::StringLiteral const TraceType("ProcessWaitTest");
     namespace ProcessWaitTest
     {
+
+    static void SpawnAndWait()
+    {
+        constexpr wchar_t block[] = L"SF_SPAWN_TEST=two words\0";
+        vector<wchar_t> environment(begin(block), end(block));
+        HandleUPtr process, thread;
+        pid_t pid;
+        auto error = ProcessUtility::CreateProcess(
+            LR"("/bin/sh" -c "test \"$SF_SPAWN_TEST\" = \"two words\" && test \"$PWD\" = /tmp")",
+            L"/tmp", environment, 0, process, thread, pid);
+        expect(error.IsSuccess()) << fatal;
+        expect(pid > 0 && reinterpret_cast<uintptr_t>(process->Value) == static_cast<uintptr_t>(pid));
+
+        auto done = make_shared<AutoResetEvent>(false);
+        auto success = make_shared<bool>(false);
+        auto wait = ProcessWait::CreateAndStart(pid, [=](pid_t child, ErrorCode const & result, DWORD status)
+        {
+            *success = child == pid && result.IsSuccess() && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+            done->Set();
+        });
+        expect(done->WaitOne(TimeSpan::FromSeconds(5))) << fatal;
+        expect(*success);
+
+        environment.clear();
+        error = ProcessUtility::CreateProcess(L"/no/such/opensf-executable", L"", environment, 0, process, thread, pid);
+        expect(!error.IsSuccess() && pid == 0 && !process && !thread);
+    }
 
     static void Basic()
     {
@@ -109,13 +136,13 @@ namespace Common
             {
                 close(ready[1]);
                 char byte;
-                while (read(release[0], &byte, 1) < 0 && errno == EINTR) {}
+                while (read(release[0], &byte, 1) < 0 && opensf::os::errno_is(std::errc::interrupted)) {}
                 _exit(42);
             }
             if (peer < 0 || write(ready[1], &peer, sizeof(peer)) != sizeof(peer)) { _exit(1); }
             int status;
             pid_t result;
-            do { result = waitpid(peer, &status, 0); } while (result < 0 && errno == EINTR);
+            do { result = waitpid(peer, &status, 0); } while (result < 0 && opensf::os::errno_is(std::errc::interrupted));
             _exit(result == peer && WIFEXITED(status) && WEXITSTATUS(status) == 42 ? 0 : 1);
         }
         close(ready[1]);
@@ -127,7 +154,7 @@ namespace Common
             {
                 int status;
                 pid_t result;
-                do { result = waitpid(child, &status, 0); } while (result < 0 && errno == EINTR);
+                do { result = waitpid(child, &status, 0); } while (result < 0 && opensf::os::errno_is(std::errc::interrupted));
                 expect(result == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
             }
         });
@@ -184,7 +211,8 @@ namespace Common
                 childExit->Set();
             });
 
-        expect(kill(childPid, SIGKILL) == 0) << fatal;
+        auto handle = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(childPid));
+        expect(ProcessUtility::TryTerminateProcess(handle, 1).IsSuccess()) << fatal;
 
         expect(childExit->WaitOne(TimeSpan::FromSeconds(3))) << fatal;
         Trace.WriteInfo(TraceType, "errorReported = {0}", *errorReported);
@@ -192,6 +220,8 @@ namespace Common
         expect(errorReported->IsSuccess()) << fatal;
         expect(WIFSIGNALED(*exitCodeReported)) << fatal;
         expect(WTERMSIG(*exitCodeReported) == SIGKILL) << fatal;
+        expect(ProcessUtility::TryTerminateProcess(nullptr, 1).IsErrno(ERROR_INVALID_HANDLE));
+        expect(ProcessUtility::TryTerminateProcess(INVALID_HANDLE_VALUE, 1).IsErrno(ERROR_INVALID_HANDLE));
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
@@ -228,6 +258,11 @@ namespace Common
 
         Trace.WriteInfo(TraceType, "verify system() still works, system calls waitpid()");
         expect(system("/bin/true") == 0) << fatal;
+
+        vector<string> lines;
+        expect(ProcessUtility::GetStatusOutput("printf '%05000d\\n\\nlast' 0", lines).IsSuccess()) << fatal;
+        expect(lines.size() == 3u) << fatal;
+        expect(lines[0] == string(5000, '0') && lines[1].empty() && lines[2] == "last");
 
         expect(kill(childPid, SIGKILL) == 0) << fatal;
 
@@ -720,6 +755,7 @@ namespace Common
     {
         using boost::ut::operator""_test;
         "ProcessWaitTest/Basic"_test = Basic;
+        "ProcessWaitTest/SpawnAndWait"_test = SpawnAndWait;
         "ProcessWaitTest/NonChildHandle"_test = NonChildHandle;
         "ProcessWaitTest/Kill"_test = Kill;
         "ProcessWaitTest/System"_test = System;

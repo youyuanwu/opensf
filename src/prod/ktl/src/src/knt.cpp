@@ -22,6 +22,9 @@ Revision History:
 
 --*/
 
+#if defined(PLATFORM_UNIX)
+#include <chrono>
+#endif
 #include <ktl.h>
 
 NTSTATUS
@@ -509,7 +512,10 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
+#if defined(PLATFORM_UNIX)
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+#elif KTL_USER_MODE
     return ::GetTickCount64();
 #else
 

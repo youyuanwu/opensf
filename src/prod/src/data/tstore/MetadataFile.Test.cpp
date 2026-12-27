@@ -4,7 +4,10 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
+#include "Common/Directory.h"
+#include "data/utilities/KPath.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -75,21 +78,10 @@ namespace TStoreTests
            KBlockFile::SPtr fakeFileSPtr = nullptr;
            ktl::io::KFileStream::SPtr fakeStream = nullptr;
 
-           WCHAR currentDirectoryPathCharArray[MAX_PATH];
-           GetCurrentDirectory(MAX_PATH, currentDirectoryPathCharArray);
-           PathAppendW(currentDirectoryPathCharArray, L"WriteBlockAsyncTest.txt");
-
-    #if !defined(PLATFORM_UNIX)
-           KWString fileName(allocator, L"\\??\\");
-    #else
-           KWString fileName(allocator, L"");
-    #endif
+           auto directory = Common::Directory::GetCurrentDirectory();
+           auto path = KPath::Combine(directory.c_str(), L"WriteBlockAsyncTest.txt", allocator);
+           KWString fileName(allocator, *KPath::CreatePath(*path, allocator));
            expect(NT_SUCCESS(fileName.Status())) << fatal;
-
-           KWString currentFilePath(allocator, currentDirectoryPathCharArray);
-           expect(NT_SUCCESS(fileName.Status())) << fatal;
-
-           fileName += currentFilePath;
 
            status = co_await FileFormatTestHelper::CreateBlockFile(fileName, allocator, CancellationToken::None, fakeFileSPtr, fakeStream);
            expect(NT_SUCCESS(status)) << fatal;

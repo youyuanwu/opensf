@@ -316,11 +316,8 @@ protected:
     virtual void OnCancel()
     {
         fabricDeployerProcessWait_->Cancel();
-        ErrorCode error;
-        if(!::TerminateProcess(fabricDeployerProcessHandle_->Value, ProcessActivator::ProcessAbortExitCode))
-        {
-            error = ErrorCode::FromWin32Error();
-        }
+        auto error = ProcessUtility::TryTerminateProcess(
+            fabricDeployerProcessHandle_->Value, ProcessActivator::ProcessAbortExitCode);
         
         WriteTrace(
             error.IsSuccess() ? LogLevel::Info : LogLevel::Warning,

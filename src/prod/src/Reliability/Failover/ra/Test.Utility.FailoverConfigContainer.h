@@ -5,6 +5,7 @@
 
 #pragma once
 #include "RATestPointers.h"
+#include <memory>
 
 namespace Reliability
 {
@@ -21,7 +22,7 @@ namespace Reliability
                 {
                     std::wstring failoverConfig(L"[Failover]");
                     failoverConfigStore_ = std::make_shared<Common::FileConfigStore>(failoverConfig, true);
-                    failoverConfig_ = Common::make_unique<Reliability::FailoverConfig>(failoverConfigStore_);
+                    failoverConfig_ = std::make_unique<Reliability::FailoverConfig>(failoverConfigStore_);
                     failoverConfig_->IsTestMode = true;
                 }
 

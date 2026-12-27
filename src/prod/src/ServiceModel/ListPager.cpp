@@ -259,7 +259,7 @@ Common::ErrorCode MergedQueryListPager<TKey, TEntry>::MergePagingStatus(
 
         if (!mergedContinuationTokenData_)
         {
-            mergedContinuationTokenData_ = Common::make_unique<TKey>(move(data));
+            mergedContinuationTokenData_ = std::make_unique<TKey>(move(data));
             pager_.SetPagingStatus(move(pagingStatus));
         }
         else if (data < *mergedContinuationTokenData_)

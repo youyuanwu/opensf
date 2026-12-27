@@ -4,30 +4,52 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessInfo.h"
-#include <cerrno>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
 #include <fcntl.h>
-#include <ktl.h>
 #include <stddef.h>
-#include <stdio.h>
 #include <unistd.h>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
-#include "Common/StringLiteral.h"
-#include <malloc.h>
-#include <sys/stat.h>
 
+import std;
 import opensf.common.formatting;
+import opensf.os.error;
 
 using namespace Common;
 using namespace std;
 
 namespace
 {
-    const StringLiteral TraceType("ProcessInfo");
+    size_t ReadNumber(string_view & fields)
+    {
+        auto start = fields.find_first_not_of(" \t");
+        Invariant(start != string_view::npos);
+        size_t value = 0;
+        auto [end, error] = from_chars(fields.data() + start, fields.data() + fields.size(), value);
+        Invariant(error == errc{});
+        fields.remove_prefix(end - fields.data());
+        return value;
+    }
+
+    struct PageCounts
+    {
+        size_t vm;
+        size_t rss;
+        size_t data;
+    };
+
+    PageCounts ReadStatm(int fd)
+    {
+        char buf[256];
+        auto len = pread(fd, buf, sizeof(buf), 0);
+        Invariant(len > 0);
+        string_view fields(buf, static_cast<size_t>(len));
+        auto vm = ReadNumber(fields);
+        auto rss = ReadNumber(fields);
+        // /proc/self/statm: size resident shared text lib data dt
+        for (int i = 0; i < 3; ++i) ReadNumber(fields);
+        return {vm, rss, ReadNumber(fields)};
+    }
 }
 
 ProcessInfo* ProcessInfo::GetSingleton()
@@ -38,12 +60,13 @@ ProcessInfo* ProcessInfo::GetSingleton()
 
 ProcessInfo::ProcessInfo()
     : proc_self_statm_fd_(open("/proc/self/statm", O_RDONLY))
-    , pageSize_(getpagesize())
+    , pageSize_()
     , vmSize_()
     , rss_()
     , dataSize_()
 {
-    ASSERT_IF(proc_self_statm_fd_ < 0, "open(/proc/self/statm) failed: {0}", errno);
+    ASSERT_IF(proc_self_statm_fd_ < 0, "open(/proc/self/statm) failed: {0}", opensf::os::errno_code().value());
+    pageSize_ = getpagesize();
 }
 
 ProcessInfo::~ProcessInfo()
@@ -51,76 +74,52 @@ ProcessInfo::~ProcessInfo()
     close(proc_self_statm_fd_);
 }
 
-void ProcessInfo::read_proc_self_statm(char* buf, size_t bufSize)
-{
-    auto len = pread(proc_self_statm_fd_, buf, bufSize, 0);
-    Invariant(len > 0);
-    buf[len] = 0;
-}
-
 size_t ProcessInfo::RefreshDataSize()
 {
-    char buf[256];
-    read_proc_self_statm(buf, sizeof(buf));
-
-    size_t pageCount = 0;
-    auto retval = sscanf(buf, "%*Lu %*Lu %*Lu %*Lu %*Lu %Lu", &pageCount); 
-    Invariant(retval == 1);
-
-    dataSize_ = pageCount * pageSize_;
+    dataSize_ = ReadStatm(proc_self_statm_fd_).data * pageSize_;
     return dataSize_;
 }
 
 void ProcessInfo::RefreshAll()
 {
-    char buf[256];
-    read_proc_self_statm(buf, sizeof(buf));
+    auto pages = ReadStatm(proc_self_statm_fd_);
     read_proc_self_status();
 
-    size_t vmPageCount = 0, rssPageCount = 0, dataPageCount = 0;
-    auto retval = sscanf(buf, "%Lu %Lu %*Lu %*Lu %*Lu %Lu", &vmPageCount, &rssPageCount, &dataPageCount); 
-    Invariant(retval == 3);
-
-    vmSize_ = vmPageCount * pageSize_;
-    rss_ = rssPageCount * pageSize_;
-    dataSize_ = dataPageCount * pageSize_;
+    vmSize_ = pages.vm * pageSize_;
+    rss_ = pages.rss * pageSize_;
+    dataSize_ = pages.data * pageSize_;
 }
 
 void ProcessInfo::read_proc_self_status()
 {
-    FILE *f = fopen("/proc/self/status", "r"); //no need to cache FILE*, as this is not called on perf critical path
-    Invariant(f);
-    KFinally([f] { fclose(f); });
-
-    char buffer[2048];
-    char *vmPeakStr = nullptr, *rssPeakStr = nullptr, *thrCountStr = nullptr;
-    while (!vmPeakStr || !rssPeakStr || !thrCountStr)
+    ifstream status("/proc/self/status");
+    string line;
+    bool haveVmPeak = false, haveRssPeak = false, haveThreads = false;
+    while (getline(status, line))
     {
-        char *line = buffer;
-        size_t len = sizeof(buffer);
-        if (getline(&line, &len, f) == -1)
+        string_view fields(line);
+        auto colon = fields.find(':');
+        if (colon == string_view::npos) continue;
+        auto key = fields.substr(0, colon);
+        fields.remove_prefix(colon + 1);
+        if (key == "VmPeak")
         {
-            Assert::CodingError("getline failed: {0}", errno);
+            vmPeak_ = ReadNumber(fields) * 1024;
+            haveVmPeak = true;
         }
-
-        if (!strncmp(line, "VmPeak:", 7)) {
-            vmPeakStr = &line[7];
-            len = strlen(vmPeakStr);
-            vmPeakStr[len - 4] = 0;
-            vmPeak_ = atoll(vmPeakStr) << 10;
-        }
-        else if (!strncmp(line, "VmHWM:", 6)) {
-            rssPeakStr = &line[6];
-            len = strlen(rssPeakStr);
-            rssPeakStr[len - 4] = 0;
-            rssPeak_ = atoll(rssPeakStr) << 10;
-        }
-        else if (!strncmp(line, "Threads:", 8))
+        else if (key == "VmHWM")
         {
-            thrCountStr = &line[8];
-            threadCount_ = atoi(thrCountStr);
+            rssPeak_ = ReadNumber(fields) * 1024;
+            haveRssPeak = true;
         }
+        else if (key == "Threads")
+        {
+            threadCount_ = static_cast<uint>(ReadNumber(fields));
+            haveThreads = true;
+        }
+        if (haveVmPeak && haveRssPeak && haveThreads) return;
     }
+    Assert::CodingError("Failed to read memory and thread counts from /proc/self/status");
 }
 
 size_t ProcessInfo::GetRssAndSummary(string& summary)

@@ -5,7 +5,6 @@
 
 #include "Common/Parse.h"
 
-#include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TryParse.h"
@@ -17,133 +16,68 @@ using namespace std;
 
 namespace
 {
-    // Our own number parsing is implemented instead of using functions from stl or libc,
-    // because both std and libc parsing code depends on static locale data, whose cleanup
-    // during process shutdown can cause parsing failure or even memory access violation.
-    // Also, we do not need to support locacle in number parsing.
-
-    template<typename CharPtrType>
-    bool TrySetSignAndBase(CharPtrType& beg, CharPtrType& end, uint& base, int& sign)
+    string NumericAscii(wstring_view input)
     {
-        sign = 1;
-        const bool canSetBase = (base == 0);
-        if (canSetBase) base = 10;
+        // Reject non-ASCII code units before narrowing: their low byte may be a digit.
+        if (ranges::any_of(input, [](wchar_t ch) { return static_cast<unsigned>(ch) > 0x7f; })) return {};
+        return string(input.begin(), input.end());
+    }
 
-        while (beg != end && beg[0] == ' ')
+    // Parsing also runs during shutdown, when locale-dependent conversions are unsafe.
+    template<typename Number>
+    bool ParseNumber(string_view input, Number & value, uint base = 0)
+    {
+        value = 0;
+        while (input.starts_with(' ')) input.remove_prefix(1);
+        while (input.ends_with(' ')) input.remove_suffix(1);
+
+        // from_chars handles a leading minus but not a plus or a hexadecimal prefix.
+        if (input.starts_with('+'))
         {
-            ++beg;
+            input.remove_prefix(1);
+            if (input.starts_with('-')) return false;
         }
 
-        while (beg != end && end[-1] == ' ')
+        Number parsed{};
+        auto end = input.data() + input.size();
+        from_chars_result result;
+        if constexpr (is_integral_v<Number>)
         {
-            --end;
-        }
-        
-        if (beg == end) return false;
-
-        if (*beg == '+')
-        {
-            ++beg;
-        }
-        else if (*beg == '-')
-        {
-            ++beg;
-            sign = -1;
-        }
-        else if (*beg == '0')
-        {
-            ++beg;
-            if (beg == end) return true;
-
-            if ((*beg == 'x') || (*beg == 'X'))
+            if (base == 0 && (input.starts_with("0x") || input.starts_with("0X")))
             {
-                if (!canSetBase) return false;
-
+                input.remove_prefix(2);
+                if (input.starts_with('-')) return false;
                 base = 16;
-                ++beg;
             }
-//            Octal prefix is not enabled, as we do not know if this will lead to backward compatibility issue
-//            else if (canSetBase)
-//            {
-//                base = 8;
-//            }
+            if (base == 0) base = 10;
+            if (base < 2 || base > 36) return false;
+            result = from_chars(input.data(), end, parsed, static_cast<int>(base));
         }
-
-        if (beg == end)
+        else
         {
-            return false;
+            result = from_chars(input.data(), end, parsed);
+            if (!isfinite(parsed)) return false;
         }
 
+        if (result.ec != errc{} || result.ptr != end) return false;
+        value = parsed;
         return true;
-    }
-
-    template<typename CharType>
-    bool TryGetDigit(CharType ch, uint base, uint& delta)
-    {
-        if (('0' <= ch) && (ch <= '9'))
-        {
-            delta = (ch  - '0');
-            return true;
-        }
-
-        if (base != 16) return false;
-
-        if (('a' <= ch) && (ch <= 'f'))
-        {
-            delta = (ch - 'a') + 10;
-            return true;
-        }
-
-        if (('A' <= ch) && (ch <= 'F'))
-        {
-            delta = (ch - 'A') + 10;
-            return true;
-        }
-
-        return false;
-    }
-
-    double GetPowConstantAt(uint i)
-    {
-        static const double powerConstants[] =
-            {1e1, 1e2, 1e4, 1e8, 1e16, 1e32, 1e64, 1e128, 1e256 }; //1e512 > 1e308, 308 == max_exponent10
-
-        Invariant(i < std::size(powerConstants));
-        return powerConstants[i];
-    }
-
-    auto staticInitTrigger = GetPowConstantAt(0);
-
-    double PowOf10(int64 e)
-    {
-        Invariant(e >= 0);
-
-        double result = 1.0;
-
-        for (uint i = 0; e > 0; ++i, e = e >> 1)
-        {
-            if (e & 1)
-            {
-                result *= GetPowConstantAt(i); 
-            }
-        }
-
-        return result; 
     }
 
     template <typename StringType>
     bool TraceParseReturnT(bool retval, Common::StringLiteral traceType, StringType const & input, const char* targetType, uint base)
     {
-        if (retval) return retval;
+        if (retval) return true;
 
         if (base)
         {
             Trace.WriteInfo(traceType, "failed to parse '{0}' as {1} with base = {2}", input, targetType, base);
-            return retval;
         }
-
-        Trace.WriteInfo(traceType, "failed to parse '{0}' as {1}", input, targetType);
-        return retval;
+        else
+        {
+            Trace.WriteInfo(traceType, "failed to parse '{0}' as {1}", input, targetType);
+        }
+        return false;
     }
 }
 
@@ -159,238 +93,47 @@ namespace Common
         return TraceParseReturnT(retval, traceType, input, targetType, base);
     }
 
-    template <typename StringType>
-    bool TryParseUInt64(StringType const & str, __out uint64 & value, uint base) 
-    {
-        value = 0;
-
-        auto beg = str.c_str();
-        auto end = beg + str.size();
-
-        int sign = 1;
-        if (!TrySetSignAndBase(beg, end, base, sign)) return false;
-        if (sign < 0) return false;
-
-        constexpr auto uint64Max = std::numeric_limits<uint64>::max();
-        const auto mulOverflowCheck  = uint64Max/base;
-
-        while(beg < end)
-        {
-            uint delta = 0;
-            if (!TryGetDigit(*beg, base, delta)) return false; 
-
-            if (value > mulOverflowCheck) return false; 
-
-            value *= base;
-            if ((value + delta) < value) return false;
-
-            value += delta;
-
-            ++beg;
-        }
-
-        return true;
-    }
-
-    template <typename CharPtrType>
-    bool TryParseInt64(CharPtrType beg, CharPtrType end, __out int64 & value, uint base) 
-    {
-        value = 0;
-
-        int sign = 1;
-        if (!TrySetSignAndBase(beg, end, base, sign)) return false;
-
-        // The magnitude of INT64_MIN cannot be represented in a signed int64.
-        constexpr uint64 int64Max = std::numeric_limits<int64>::max();
-        uint64 const limit = int64Max + (sign < 0 ? 1 : 0);
-        uint64 const mulOverflowCheck = limit / base;
-        uint64 magnitude = 0;
-
-        while(beg < end)
-        {
-            uint delta = 0;
-            if (!TryGetDigit(*beg, base, delta)) return false; 
-
-            if (magnitude > mulOverflowCheck) return false;
-            magnitude = magnitude * base + delta;
-            if (magnitude > limit) return false;
-
-            ++beg;
-        }
-
-        value = magnitude > int64Max
-            ? std::numeric_limits<int64>::min()
-            : static_cast<int64>(magnitude) * sign;
-        return true;
-    }
-
-    template <typename StringType>
-    bool TryParseInt64(StringType const & str, __out int64 & value, uint base) 
-    {
-        return TryParseInt64(str.c_str(), str.c_str() + str.size(), value, base);
-    }
-
     bool TryParseUInt64(std::wstring const & str, __out uint64 & value, uint base) 
     {
-        return TryParseUInt64<std::wstring>(str, value, base);
+        return ParseNumber(NumericAscii(str), value, base);
     }
 
     bool TryParseUInt64(std::string const & str, __out uint64 & value, uint base) 
     {
-        return TryParseUInt64<std::string>(str, value, base);
+        return ParseNumber(str, value, base);
     }
 
     bool TryParseInt64(std::wstring const & str, __out int64 & value, uint base) 
     {
-        return TryParseInt64<std::wstring>(str, value, base);
+        return ParseNumber(NumericAscii(str), value, base);
     }
 
     bool TryParseInt64(std::string const & str, __out int64 & value, uint base) 
     {
-        return TryParseInt64<std::string>(str, value, base);
+        return ParseNumber(str, value, base);
     }
 
     bool TryParseDouble(std::wstring const & str, double& value)
     {
-        return TryParseDouble(string(str.cbegin(), str.cend()), value);
+        return ParseNumber(NumericAscii(str), value);
     }
 
     bool TryParseDouble(std::string const & str, double& value)
     {
-        value = 0;
-
-        auto beg = str.c_str();
-        auto end = beg + str.size();
-
-        while (beg != end && beg[0] == ' ')
-        {
-            ++beg;
-        }
-
-        if (beg == end) return false;
-
-        int sign = 1;
-        if (*beg == '+')
-        {
-            ++beg;
-        }
-        else if (*beg == '-')
-        {
-            ++beg;
-            sign = -1;
-        }
-
-        if (beg == end) return false;
-
-        bool foundE = false;
-        const char* dotPtr = nullptr; 
-        uint digitCount = 0;
-
-        uint64 fraction = 0;
-        while(beg < end)
-        {
-            auto ch = *beg;
-            uint delta = 0;
-            if (('0' <= ch) && (ch <= '9'))
-            {
-                ++digitCount;
-                ++beg;
-                if (digitCount <= 18)
-                {
-                    delta = ch  - '0';
-                }
-            }
-            else if (ch == '.')
-            {
-                if (dotPtr) return false;
-
-                dotPtr = beg;
-                ++beg;
-                continue;
-            }
-            else
-            {
-                foundE = ((ch == 'e' || ch == 'E'));
-                break;
-            }
-
-            fraction = fraction * 10 + delta;
-        }
-
-        int64 expDelta = 0;
-        if (dotPtr)
-        {
-            expDelta = beg - dotPtr - 1;
-        }
-
-        int64 exponent = 0;
-        if (foundE)
-        {
-            ++beg;
-            if (!TryParseInt64(beg, end, exponent, 10)) return false;
-        }
-
-        if (exponent > 0)
-        {
-            exponent -= expDelta;
-            constexpr auto expMax = numeric_limits<double>::max_exponent10;
-            if (exponent > expMax) return false;
-
-            auto powerValue = PowOf10(exponent);
-
-            constexpr auto doubleMax = numeric_limits<double>::max();
-            if (fraction > (doubleMax/powerValue)) return false;
-
-            value = fraction * powerValue;
-        }
-        else
-        {
-            constexpr auto emin = numeric_limits<double>::min_exponent10 - 1;
-            if (exponent < emin) return false;
-
-            exponent -= expDelta;
-
-            if (exponent < emin)
-            {
-                auto powerValue = PowOf10(-emin);
-                auto delta = emin - exponent;
-                auto powerValueDelta = PowOf10(delta);
-
-                value = (fraction / powerValueDelta) / powerValue;
-            }
-            else
-            {
-                auto powerValue = PowOf10(-exponent);
-                value = fraction / powerValue;
-            }
-        }
-
-        if (sign < 0) value *= -1;
-
-        return true;
+        return ParseNumber(str, value);
     }
 
     double Double_Parse(std::wstring const & str)
     {
         double result = 0;
-        TraceParseReturn(
-            TryParseDouble(str, result),
-            __FUNCTION__,
-            str,
-            "double");
-
+        TraceParseReturn(TryParseDouble(str, result), __FUNCTION__, str, "double");
         return result;
     }
 
     double Double_Parse(std::string const & str)
     {
         double result = 0;
-        TraceParseReturn(
-            TryParseDouble(str, result),
-            __FUNCTION__,
-            str,
-            "double"); 
-
+        TraceParseReturn(TryParseDouble(str, result), __FUNCTION__, str, "double");
         return result;
     }
 }

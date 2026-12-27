@@ -87,7 +87,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
     if (useV4NodeIdGenerator)
     {
         wchar_t delims[] = { L'.', L'_' };
-        index = input.find_last_of(delims, input.length(), _countof(delims));
+        index = input.find_last_of(delims, input.length(), std::size(delims));
     }
     else
     {
@@ -108,9 +108,16 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
             return ErrorCodeValue::InvalidConfiguration;
         }
 
-        // Generating the 8 bit mask based on the index.
-        wstring instance = input.substr(index + 1);
-        unsigned char mask8Bit = static_cast<unsigned char>(_wtoi(instance.c_str()));
+        // Existing node IDs use the decimal prefix, not a strict whole-field parse.
+        auto instance = StringUtility::Utf16ToUtf8(input.substr(index + 1));
+        auto first = instance.find_first_not_of(" \t\n\r\f\v");
+        int instanceIndex = 0;
+        if (first != string::npos)
+        {
+            if (instance[first] == '+' && instance[first + 1] != '-') ++first;
+            std::from_chars(instance.data() + first, instance.data() + instance.size(), instanceIndex);
+        }
+        unsigned char mask8Bit = static_cast<unsigned char>(instanceIndex);
 
         // Avoid bit-reversal for V3
         if (!StringUtility::AreEqualCaseInsensitive(nodeIdGeneratorVersion, L"V3"))

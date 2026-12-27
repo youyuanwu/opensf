@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <arpa/inet.h>
 #include "Common/Types.h"
 #include <ktl.h>
 #include "BinaryWriter.h"
+
+import std;
 
 using namespace DNS;
 
@@ -21,6 +22,14 @@ BinaryWriter::~BinaryWriter()
 {
 }
 
+template<class T>
+bool BinaryWriter::Write(__in T value)
+{
+    if constexpr (std::endian::native == std::endian::little)
+        value = std::byteswap(value);
+    return WriteBytes(&value, sizeof(T), sizeof(T));
+}
+
 bool BinaryWriter::WriteByte(
     __in char value
 )
@@ -32,14 +41,14 @@ bool BinaryWriter::WriteUInt16(
     __in USHORT value
 )
 {
-    return Write(htons(value));
+    return Write(value);
 }
 
 bool BinaryWriter::WriteUInt32(
     __in ULONG value
 )
 {
-    return Write(htonl(value));
+    return Write(value);
 }
 
 bool BinaryWriter::WriteBytes(
@@ -48,13 +57,13 @@ bool BinaryWriter::WriteBytes(
     __in ULONG writeLength
 )
 {
-    KInvariant(writeLength <= bufferSize);
-    if (GetWritePosition() + writeLength > Size())
+    if (writeLength > bufferSize || GetWritePosition() > Size() || writeLength > FreeSpace() ||
+        (writeLength && !pBuffer))
     {
         return false;
     }
 
-    memcpy_s(GetWriteBuffer(), FreeSpace(), pBuffer, writeLength);
+    if (writeLength) std::memmove(GetWriteBuffer(), pBuffer, writeLength);
     IncrementWritePositionBy(writeLength);
 
     return true;
@@ -65,5 +74,5 @@ void BinaryWriter::IncrementWritePositionBy(
 )
 {
     _writePosition += value;
-    KInvariant(_writePosition < Size());
+    KInvariant(_writePosition <= Size());
 }

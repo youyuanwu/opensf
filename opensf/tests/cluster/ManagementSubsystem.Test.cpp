@@ -4,7 +4,9 @@
 #include "Management/ManagementSubsystem/ManagementSubsystem.h"
 #include "ServiceModel/QueryResponseTypes.h"
 #include "Management/healthmanager/HealthCount.h"
+#include "Management/CentralSecretService/SecretStoreTypes.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -12,6 +14,16 @@ int main()
 {
     using namespace boost::ut;
     using namespace Management;
+
+    "SecretVersionsKeepTheirTenDigitStoreRepresentation"_test = []
+    {
+        CentralSecretService::SecretMetadataDataItem metadata(L"test");
+        expect(metadata.LatestVersion == L"0000000000");
+        metadata.LatestVersionNumber = 42;
+        expect(metadata.LatestVersion == L"0000000042");
+        metadata.LatestVersionNumber = std::numeric_limits<int>::max();
+        expect(metadata.LatestVersion == L"2147483647");
+    };
 
     "QueryResultActivatesApplicationHealthList"_test = []
     {

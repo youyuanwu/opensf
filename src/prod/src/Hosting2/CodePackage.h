@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Random.h"
+
 namespace Hosting2
 {
     class CodePackageInstance;

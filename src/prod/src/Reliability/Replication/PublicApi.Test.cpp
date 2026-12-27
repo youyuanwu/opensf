@@ -17,6 +17,7 @@
 #include "TestChangeRole.h"
 #include "testFabricAsyncCallbackHelper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -507,6 +508,17 @@ namespace ReplicationUnitTest
         });
 
         FABRIC_SEQUENCE_NUMBER sequenceNumber;
+
+        // Invalid segment ranges must fail synchronously, before allocation or callback delivery.
+        BYTE byteValue = 0;
+        constexpr auto maxSize = (std::numeric_limits<ULONG>::max)();
+        FABRIC_OPERATION_DATA_BUFFER_EX1 segments[]{{0, maxSize, &byteValue}, {0, 1, &byteValue}};
+        expect(comReplicator->BeginReplicate2(2, segments, callback.GetRawPointer(),
+            &sequenceNumber, context.InitializationAddress()) == E_INVALIDARG) << fatal;
+        segments[0] = {maxSize, 1, &byteValue};
+        expect(comReplicator->BeginReplicate2(1, segments, callback.GetRawPointer(),
+            &sequenceNumber, context.InitializationAddress()) == E_INVALIDARG) << fatal;
+        expect(!replicateDoneEvent.IsSet()) << fatal;
 
         auto response = comReplicator->BeginReplicate(
             operation.GetRawPointer(),
@@ -1162,7 +1174,7 @@ namespace ReplicationUnitTest
 
         expect(copyDone.WaitOne(cancelTimeout)) << "Copy async operation did not complete." << fatal;
         
-        Sleep(2000);
+        std::this_thread::sleep_for(std::chrono::seconds(2));
         expect(healthClient->IsReported(expectedOkReport)) << "Expected OK health report after copy close is not observed." << fatal;
 
         checkTimer->Cancel();

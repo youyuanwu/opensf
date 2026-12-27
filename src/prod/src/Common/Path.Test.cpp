@@ -4,13 +4,11 @@
 // ------------------------------------------------------------
 
 #include "Common/Path.h"
-#include <string>
-#include <ktl.h>
-#include <stddef.h>
-#include <windows.h>
 #include "Common/Directory.h"
 
+import std;
 import boost.ut;
+import opensf.os.system;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -153,27 +151,19 @@ namespace Common
 
     void Cases::GetModuleFileName()
     {
-        std::wstring path = Path::GetModuleLocation(NULL);
-
-        WCHAR buffer[1024];
-        expect(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0) << fatal;
-        expect(path == buffer) << fatal;
+        auto executable = opensf::os::executable_path();
+        expect(executable.has_value()) << fatal;
+        auto expected = executable->u16string();
+        expect(Path::GetModuleLocation(nullptr) == std::wstring(expected.begin(), expected.end())) << fatal;
     }
 
     void Cases::GetFilePathInModuleLocation()
     {
-        const std::wstring filename = L"hello.txt";
-        std::wstring path = Path::GetModuleLocation(NULL);
-
-        WCHAR buffer[1024];
-        expect(::GetModuleFileName(NULL, buffer, ARRAYSIZE(buffer)) != 0) << fatal;
-        ::PathRemoveFileSpec(buffer);
-
-        WCHAR bufferCombined[1024];
-        ::PathCombine(bufferCombined, buffer, filename.c_str());
-
-        std::wstring pathInModuleLocation = Path::GetFilePathInModuleLocation(NULL, filename);
-        expect(pathInModuleLocation == bufferCombined) << fatal;
+        auto executable = opensf::os::executable_path();
+        expect(executable.has_value()) << fatal;
+        auto expected = (executable->parent_path() / "hello.txt").u16string();
+        auto path = Path::GetFilePathInModuleLocation(nullptr, L"hello.txt");
+        expect(path == std::wstring(expected.begin(), expected.end())) << fatal;
     }
 
     void Cases::ConvertToNtPathTest()

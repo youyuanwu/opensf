@@ -651,7 +651,7 @@ bool FederationTestDispatcher::Consider(StringCollection const & params)
         }
         else
         {
-            THROW(microsoft::MakeWindowsErrorCode(ERROR_INVALID_DATA), "3rd paramater must be 'wronginstance'");
+            THROW_WINDOWS_ERROR(ERROR_INVALID_DATA, "3rd paramater must be 'wronginstance'");
         }
     }
     else
@@ -1545,7 +1545,7 @@ NodePhase::Enum FederationTestDispatcher::ConvertWStringToNodePhase(wchar_t node
     }
     else
     {
-        THROW(microsoft::MakeWindowsErrorCode(ERROR_INVALID_DATA), "Cannot parse NodePhase.");
+        THROW_WINDOWS_ERROR(ERROR_INVALID_DATA, "Cannot parse NodePhase.");
     }
 }
 

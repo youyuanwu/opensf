@@ -1,11 +1,22 @@
 #include <windows.h>
+#include <winbase.h>
+#include "Common/Bique.h"
 #include "Common/ComUnknownBase.h"
+#include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
+#include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/IntrusivePtr.h"
+#include "Common/PerformanceCounterData.h"
+#include "Common/Random.h"
 #include "Common/RwLock.h"
 #include "Common/SequenceNumber.h"
+#include "Common/Stopwatch.h"
+#include "Common/Threadpool.h"
+#include "Common/ThreadRandom.h"
 #include "Common/TimeSpan.h"
+#include "Common/WaitHandle.h"
+#include "../../threadpool/WorkerPool.h"
 
 import boost.ut;
 
@@ -13,6 +24,210 @@ int main()
 {
     using namespace boost::ut;
     using namespace Common;
+    using namespace std::chrono_literals;
+
+    "BlockedWorkerCanWaitForAQueuedCompletion"_test = []
+    {
+        std::binary_semaphore done(0);
+        std::promise<bool> completed;
+        opensf::worker_pool pool(2, 1);
+        pool.post([&]
+        {
+            pool.post([&] { done.release(); });
+            completed.set_value(done.try_acquire_for(5s));
+        });
+        expect(completed.get_future().get()) << fatal;
+    };
+
+    "ThreadLimitChangesUnblockQueuedWork"_test = []
+    {
+        std::binary_semaphore release(0);
+        std::promise<void> started;
+        auto second = started.get_future();
+        opensf::worker_pool pool(1, 2);
+        pool.post([&] { release.try_acquire_for(5s); });
+        pool.post([&] { started.set_value(); });
+        expect(second.wait_for(200ms) == std::future_status::timeout);
+        pool.set_limit(2);
+        expect(second.wait_for(3s) == std::future_status::ready);
+        release.release();
+    };
+
+    "PoolShutdownDrainsQueuedWork"_test = []
+    {
+        std::atomic<int> completed = 0;
+        {
+            opensf::worker_pool pool(2);
+            for (int i = 0; i < 100; ++i) { pool.post([&] { ++completed; }); }
+        }
+        expect(eq(completed.load(), 100));
+    };
+
+    "WorkHandleCanBeResubmittedAndDrained"_test = []
+    {
+        std::atomic<int> completed = 0;
+        auto work = CreateThreadpoolWork([](PTP_CALLBACK_INSTANCE, void * state, PTP_WORK)
+        {
+            ++*static_cast<std::atomic<int> *>(state);
+        }, &completed, nullptr);
+        for (int i = 0; i < 100; ++i) { SubmitThreadpoolWork(work); }
+        WaitForThreadpoolWorkCallbacks(work, FALSE);
+        expect(eq(completed.load(), 100));
+        SubmitThreadpoolWork(work);
+        WaitForThreadpoolWorkCallbacks(work, FALSE);
+        CloseThreadpoolWork(work);
+        expect(eq(completed.load(), 101));
+    };
+
+    "InlinePostDoesNotCountAnotherWorker"_test = []
+    {
+        auto const caller = std::this_thread::get_id();
+        auto const before = Threadpool::ActiveCallbackCount();
+        bool ranInline = false;
+        Threadpool::Post([&]
+        {
+            ranInline = caller == std::this_thread::get_id() && Threadpool::ActiveCallbackCount() == before;
+        }, TimeSpan::Zero, true);
+        expect(ranInline);
+    };
+
+    "CallbackCountIsRestoredOnUnwind"_test = []
+    {
+        struct Work
+        {
+            static void Callback(PTP_CALLBACK_INSTANCE, PVOID state, PTP_WORK)
+            {
+                *static_cast<LONG *>(state) = Threadpool::ActiveCallbackCount();
+                throw std::runtime_error("callback");
+            }
+        };
+
+        LONG const before = Threadpool::ActiveCallbackCount();
+        LONG during = 0;
+        expect(throws<std::runtime_error>([&] { Threadpool::WorkCallback<Work>(nullptr, &during, nullptr); }));
+        expect(eq(during, before + 1));
+        expect(eq(Threadpool::ActiveCallbackCount(), before));
+    };
+
+    "QueuedPostRunsOnACountedWorker"_test = []
+    {
+        auto ran = std::make_shared<std::promise<bool>>();
+        auto result = ran->get_future();
+        Threadpool::Post([ran, caller = std::this_thread::get_id()]
+        {
+            ran->set_value(std::this_thread::get_id() != caller && Threadpool::ActiveCallbackCount() > 0);
+        });
+        expect(result.wait_for(5s) == std::future_status::ready) << fatal;
+        expect(result.get());
+    };
+
+    "ScpSetupFailureReleasesConcurrentAndSubsequentCallers"_test = []
+    {
+        auto copy = []
+        {
+            // A malformed destination fails address resolution before any transfer.
+            return File::Copy(L"unused", L"invalid host:/unused", L"", L"").IsError(ErrorCodeValue::ObjectClosed);
+        };
+        std::latch start(4);
+        std::atomic<int> closed = 0;
+        std::vector<std::thread> callers;
+        for (int i = 0; i < 4; ++i)
+        {
+            callers.emplace_back([&]
+            {
+                start.arrive_and_wait();
+                if (copy()) ++closed;
+            });
+        }
+        for (auto & caller : callers) { caller.join(); }
+        expect(closed.load() == 4);
+        expect(copy());
+    };
+
+    "ConcurrentPerformanceUpdatesUseRegisteredStorage"_test = []
+    {
+        PerformanceCounterData counter{0};
+        std::atomic_ref registered(counter.RawValue);
+        std::latch start(2);
+        std::thread worker([&]
+        {
+            start.arrive_and_wait();
+            for (int i = 0; i < 1000; ++i) { counter.IncrementBy(2); }
+        });
+        start.arrive_and_wait();
+        for (int i = 0; i < 1000; ++i) { registered.fetch_add(1); }
+        worker.join();
+        expect(eq(counter.set_Value(-1), 3000));
+        expect(eq(registered.load(), -1));
+    };
+
+    "BiqueAlignsElementsAndRejectsOversizedBuffers"_test = []
+    {
+        struct alignas(64) Element { int value; };
+        bique<Element> queue(2);
+        queue.emplace_back(42);
+        expect(reinterpret_cast<std::uintptr_t>(&queue.front()) % alignof(Element) == 0);
+        expect(queue.front().value == 42);
+        queue.pop_front();
+
+        expect(throws<std::bad_alloc>([] {
+            Common::detail::BufferListEntry<Element>::Create(0, std::numeric_limits<size_t>::max());
+        }));
+    };
+
+    "BiqueRetainsOnlyUnsharedBuffersForReuse"_test = []
+    {
+        struct Buffer : Common::detail::BufferData
+        {
+            void OnDestroy() override { ++destroyed; }
+            int destroyed = 0;
+        } buffer;
+
+        buffer.AddRef();
+        buffer.Release();
+        expect(!buffer.ReleaseIfShared()) << fatal;
+        expect(eq(buffer.destroyed, 0));
+
+        buffer.AddRef();
+        expect(buffer.ReleaseIfShared()) << fatal;
+        expect(eq(buffer.destroyed, 0));
+        buffer.Release();
+        expect(eq(buffer.destroyed, 1));
+    };
+
+    "UnseededChoicesRespectBoundsAndDoNotAdvanceReplay"_test = []
+    {
+        Random replay(42);
+        expect(eq(ThreadRandom::Next(0), 0));
+        expect(eq(ThreadRandom::Next(1u), 0u));
+        for (int i = 0; i < 32; ++i)
+        {
+            auto const index = ThreadRandom::Next(7);
+            auto const fraction = ThreadRandom::NextDouble();
+            expect(index >= 0 && index < 7);
+            expect(fraction >= 0 && fraction < 1);
+        }
+        expect(eq(replay.Next(), 1434747710));
+    };
+
+    "ClockConversionsPreserveFileTimeAndRawLeaseTicks"_test = []
+    {
+        using namespace std::chrono;
+        auto const before = system_clock::now();
+        auto const now = DateTime::Now();
+        auto const after = system_clock::now();
+        DateTime const unixEpoch(116444736000000000LL);
+        auto const elapsed = (now - unixEpoch).Ticks;
+        expect(elapsed >= floor<microseconds>(before.time_since_epoch()).count() * 10);
+        expect(elapsed <= floor<microseconds>(after.time_since_epoch()).count() * 10);
+
+        auto const start = Stopwatch::GetTimestamp();
+        auto const ticks = Stopwatch::Now().Ticks;
+        auto const finish = Stopwatch::GetTimestamp();
+        expect(ticks >= start / 100 && ticks <= finish / 100);
+        expect(eq(Stopwatch::ConvertTicksToMicroseconds(199), 19));
+        expect(eq(Stopwatch::ConvertTicksToMilliseconds(int64{-19999}), -1));
+    };
 
     "ConcurrentSequenceNumbersAreUniqueAndIncreasing"_test = []
     {
@@ -100,6 +315,34 @@ int main()
         first.join();
         second.join();
         expect(eq(value, 2000)) << fatal;
+    };
+
+    "CloseReleasesEveryAutoResetWaiter"_test = []
+    {
+        AutoResetEvent event;
+        std::latch ready(2);
+        auto wait = [&]
+        {
+            ready.count_down();
+            return event.WaitOne(TimeSpan::MaxValue);
+        };
+        auto first = std::async(std::launch::async, wait);
+        auto second = std::async(std::launch::async, wait);
+        ready.wait();
+        event.Close();
+        expect(first.get() && second.get());
+        expect(event.WaitOne(0));
+    };
+
+    "SwapTransfersPendingAutoResetSignal"_test = []
+    {
+        AutoResetEvent first(true);
+        AutoResetEvent second;
+        first.swap(second);
+        second.swap(second);
+        expect(!first.WaitOne(0));
+        expect(second.WaitOne(0));
+        expect(!second.WaitOne(0));
     };
 
     "ConditionWaitReturnsWithCallerLockHeld"_test = []

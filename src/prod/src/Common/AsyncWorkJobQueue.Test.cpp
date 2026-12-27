@@ -125,7 +125,7 @@ namespace Common
                     return;
                 }
 
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
 
             expect(this->State == expectedState) << fatal;
@@ -351,7 +351,7 @@ namespace Common
                     Trace.WriteError("AsyncWorkJobQueueTest", "CheckJobQueueStatistics failed: actual/expected: {0}", msg);
                 }
 
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
             else
             {
@@ -906,7 +906,7 @@ namespace Common
         CheckJobQueueStatistics(jobQueue, maxThreads, maxQueueSize, maxProcessingCount, maxThreads, maxQueueSize - maxThreads, 0, maxThreads);
 
         // Wait for the timeout, so items expire
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         // Signal start for the first items. They will execute and then threads will execute all from queue
         for (int i = 0; i < maxThreads; ++i)
@@ -1050,7 +1050,7 @@ namespace Common
             }
 
             Trace.WriteInfo("AsyncWorkJobQueueTest", "TestAsyncWorkJobQueueClose: root not reset after close, retry");
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
         }
     }
 

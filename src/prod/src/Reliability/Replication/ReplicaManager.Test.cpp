@@ -179,7 +179,7 @@ namespace ReplicationUnitTest
         wrapper.CreateAndOpenReplicaManager();
 
         wstring cc = L"27f0e7b6-8caf-4f30-9f49-193fd31ee870-100:2";
-        Sleep(1222);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1222));
 
         wstring ccState = L"100:2";
         wrapper.UpdateConfiguration(cc);
@@ -710,7 +710,7 @@ namespace ReplicationUnitTest
 
                 if (!reachedDesiredState)
                 {
-                    Sleep(100);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
                 }
                 else if (count >= 100)
                 {
@@ -719,7 +719,7 @@ namespace ReplicationUnitTest
             }
             else
             {
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
         }
 
@@ -823,7 +823,7 @@ namespace ReplicationUnitTest
             {
                 if (session->Test_IsReplicationAckProcessingInProgress())
                 {
-                    Sleep(100);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
                 }
                 else
                 {

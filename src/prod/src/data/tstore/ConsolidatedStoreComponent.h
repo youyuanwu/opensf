@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #define CONSOLIDATEDSTORECOMPONENT_TAG 'pmCC'
 
 namespace Data
@@ -45,7 +47,7 @@ namespace Data
             __declspec(property(get = get_Size)) LONG64 Size;
             LONG64 get_Size() const
             {
-                return size_;
+                return size_.load();
             }
 
             void Add(__in TKey& key, __in VersionedItem<TValue>& value)
@@ -61,7 +63,7 @@ namespace Data
 
                 if (value.IsInMemory() == true)
                 {
-                   InterlockedAdd64(&size_, value.GetValueSize());
+                   size_ += value.GetValueSize();
                 }
             }
 
@@ -83,12 +85,12 @@ namespace Data
                    // Existing value might or might be in memory
                    if (existingValue->IsInMemory() == true)
                    {
-                      InterlockedAdd64(&size_, value.GetValueSize() - existingValue->GetValueSize());
+                      size_ += value.GetValueSize() - existingValue->GetValueSize();
                    }
                    else
                    {
                       // Just add the new size
-                      InterlockedAdd64(&size_, value.GetValueSize());
+                      size_ += value.GetValueSize();
                    }
                 }
                 else
@@ -96,7 +98,7 @@ namespace Data
                    if (existingValue->IsInMemory() == true)
                    {
                       // Subtract the existing value
-                      InterlockedAdd64(&size_, -existingValue->GetValueSize());
+                      size_ -= existingValue->GetValueSize();
                    }
                    else
                    {
@@ -105,7 +107,8 @@ namespace Data
                 }
 
                 // Preethas: It is safe to assert here since sweep cannot race when consolidation is in progress.
-                ASSERT_IFNOT(size_ >= 0, "Size {0} should not be negative", size_);
+                auto size = size_.load();
+                ASSERT_IFNOT(size >= 0, "Size {0} should not be negative", size);
             }
 
             KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key) const
@@ -154,23 +157,22 @@ namespace Data
             void DecrementSize(__in LONG64 size)
             {
                // Decrement value size on sweep.
-               InterlockedAdd64(&size_, -size);
-
-               ASSERT_IFNOT(size_ >= 0, "Size {0} should not be negative", size_);
+               auto remaining = size_ -= size;
+               ASSERT_IFNOT(remaining >= 0, "Size {0} should not be negative", remaining);
             }
 
             void AddToMemorySize(__in LONG64 size)
             {
                // Preethas : These elements could be present in one of the delta states but the size of consolidated state is incremented
                // It is okay to be approximate here.
-               InterlockedAdd64(&size_, size);
-               ASSERT_IFNOT(size_ >= 0, "Size {0} should not be negative", size_);
+               auto updated = size_ += size;
+               ASSERT_IFNOT(updated >= 0, "Size {0} should not be negative", updated);
             }
 
         private:
             KSharedPtr<PartitionedSortedList<TKey, KSharedPtr<VersionedItem<TValue>>>> componentSPtr_;
             ConsolidatedStoreComponent(__in IComparer<TKey>& keyComparer);
-            LONG64 size_;
+            std::atomic<LONG64> size_;
         };
 
         template <typename TKey, typename TValue>

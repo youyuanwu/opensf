@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessWait.h"
-#include <cerrno>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
@@ -37,6 +36,8 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.error;
+import opensf.os.process;
 
 using namespace Common;
 using namespace std;
@@ -106,7 +107,7 @@ namespace Common
         static void SigChildHandler(int sig, siginfo_t *si, void*);
         static int pipeFd_[2];
 
-        static int TryGetExitCode(pid_t pid, int & status);
+        static std::error_code TryGetExitCode(pid_t pid, int & status);
         static void AddWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
         static void RemoveWaiter(pid_t pid, AsyncOperationSPtr const & thisSPtr);
         static size_t TryCompleteWaiters();
@@ -303,7 +304,8 @@ void* ProcessWaitImpl::WaitLoop(void*)
         auto retval = read(pipeFd_[0], si, sizeof(si)); 
         if (retval < 0)
         {
-            ASSERT_IF(errno != EINTR, "{0}: read failed with errno = {1:x}", __FUNCTION__, errno);
+            auto error = opensf::os::errno_code();
+            ASSERT_IF(error != std::errc::interrupted, "{0}: read failed with errno = {1:x}", __FUNCTION__, error.value());
             continue;
         }
 
@@ -403,7 +405,7 @@ size_t ProcessWaitImpl::TryCompleteWaiters()
 
 void ProcessWaitImpl::SigChildHandler(int sig, siginfo_t *si, void*)
 {
-    auto savedErrno = errno;
+    opensf::os::errno_guard guard;
 
 #if DBG
     SigChildInfo sigInfo = { .signo = si->si_signo, .code = si->si_code, .pid = si->si_pid, .status = si->si_status };
@@ -413,8 +415,6 @@ void ProcessWaitImpl::SigChildHandler(int sig, siginfo_t *si, void*)
 
     auto written = write(pipeFd_[1], &sigInfo, sizeof(sigInfo));
     Invariant(written == sizeof(sigInfo));
-
-    errno = savedErrno;
 }
 
 void ProcessWaitImpl::InitWaitLoop()
@@ -453,8 +453,9 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
 {
     InitOnce();
 
-    WriteNoise(TraceType, "{0}: {1} starts waiting for process {2}", TextTracePtr(thisSPtr.get()), getpid(), pid_);
-    if (getpid() == pid_)
+    auto self = static_cast<pid_t>(opensf::os::process_id());
+    WriteNoise(TraceType, "{0}: {1} starts waiting for process {2}", TextTracePtr(thisSPtr.get()), self, pid_);
+    if (self == pid_)
     {
         // Self-wait can happen in FabricTest
         WriteInfo(TraceType, "getpid() == pid == {0}, self wait is no-op", pid_);
@@ -487,7 +488,7 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
 #ifdef SYS_pidfd_open
         // A non-activated host and Fabric monitor each other but need not be
         // parent and child. A pidfd signals exit without reaping the process.
-        if (err == ECHILD && handle_.Value && !foundInCache)
+        if (err == std::errc::no_child_process && handle_.Value && !foundInCache)
         {
             pidFd_ = static_cast<int>(syscall(SYS_pidfd_open, pid_, 0));
             if (pidFd_ < 0)
@@ -522,7 +523,7 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
 #endif
         if (foundInCache)
         {
-            if (err == ECHILD)
+            if (err == std::errc::no_child_process)
             {
                 // pid_ is not reused yet
                 // Must complete async while holding *Lock, which is acquired in OnCompleted
@@ -533,9 +534,9 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
             // pid_ is already reused, so the cached event is obsolete
             processExitCache_->RemoveEvent(pid_);
         }
-        else if (err == ECHILD)
+        else if (err == std::errc::no_child_process)
         {
-            WriteError(TraceType, "process {0} doesn't exist or isn't a child of current process {1}", pid_, getpid());
+            WriteError(TraceType, "process {0} doesn't exist or isn't a child of current process {1}", pid_, self);
             // Must complete async while holding *Lock, which is acquired in OnCompleted
             Threadpool::Post([thisSPtr] { thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::InvalidArgument); });
             return;
@@ -548,27 +549,28 @@ void ProcessWaitImpl::OnStart(AsyncOperationSPtr const & thisSPtr)
     TimedAsyncOperation::OnStart(thisSPtr);
 }
 
-int ProcessWaitImpl::TryGetExitCode(pid_t pid, int& status)
+std::error_code ProcessWaitImpl::TryGetExitCode(pid_t pid, int& status)
 {
     auto retval = waitpid(pid, &status, WNOHANG);
     if (retval < 0)
     {
-        WriteNoise(TraceType, "TryGetExitCode({0}): errno = {1}", pid, errno);
-        Invariant(errno != EINVAL);
-        Invariant(errno != 0);
-        return errno;
+        auto error = opensf::os::errno_code();
+        WriteNoise(TraceType, "TryGetExitCode({0}): errno = {1}", pid, error.value());
+        Invariant(error != std::errc::invalid_argument);
+        Invariant(error);
+        return error;
     }
 
     if (retval == 0)
     {
         WriteNoise(TraceType, "TryGetExitCode({0}): no state change", pid);
-        return EAGAIN;
+        return std::make_error_code(std::errc::resource_unavailable_try_again);
     }
 
     WriteNoise(TraceType, "TryGetExitCode: waitpid returned {0}", retval);
     Invariant(pid == retval);
     processExitCache_->AddEvent(pid, status);
-    return 0;
+    return {};
 }
 
 void ProcessWaitImpl::OnCompleted()

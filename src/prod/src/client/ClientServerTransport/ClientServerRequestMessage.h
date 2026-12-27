@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Client
 {
@@ -81,11 +82,11 @@ namespace Client
 
             if (body_)
             {
-                message = Common::make_unique<Transport::Message>(body_->GetTcpMessageBody());
+                message = std::make_unique<Transport::Message>(body_->GetTcpMessageBody());
             }
             else
             {
-                message = Common::make_unique<Transport::Message>();
+                message = std::make_unique<Transport::Message>();
             }
 
             message->Headers.AppendFrom(headers_);

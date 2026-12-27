@@ -82,7 +82,7 @@ ReplicationTransport::ReplicationTransport(
     unicastTransport_->DisableAllPerMessageTraces();
 
     // ReplicationTransport's root isn't a good root for the demuxer since the lifetime's don't match up
-    this->demuxer_ = Common::make_unique<ReplicationDemuxer>(*this, unicastTransport_);
+    this->demuxer_ = std::make_unique<ReplicationDemuxer>(*this, unicastTransport_);
 }
 
 ReplicationTransport::~ReplicationTransport()
@@ -193,7 +193,7 @@ MessageUPtr ReplicationTransport::CreateAckMessage(
     FABRIC_SEQUENCE_NUMBER copyQuorumLSN,
     int errorCodeValue)
 {
-    MessageUPtr message = Common::make_unique<Transport::Message>(ReplicationAckMessageBody(
+    MessageUPtr message = std::make_unique<Transport::Message>(ReplicationAckMessageBody(
         replicationReceivedLSN, 
         replicationQuorumLSN, 
         copyReceivedLSN, 
@@ -251,7 +251,7 @@ Transport::MessageUPtr ReplicationTransport::CreateCopyContextAckMessage(
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     int errorCodeValue)
 {
-    MessageUPtr message = Common::make_unique<Transport::Message>(AckMessageBody(sequenceNumber));
+    MessageUPtr message = std::make_unique<Transport::Message>(AckMessageBody(sequenceNumber));
 
     message->Headers.Add(MessageIdHeader());
 
@@ -336,7 +336,7 @@ MessageUPtr ReplicationTransport::CreateReplicationOperationMessage(
 
     ComOperationCPtr copy(operation);
     MoveCPtr<ComOperation> mover(move(copy));
-    MessageUPtr message = Common::make_unique<Message>(
+    MessageUPtr message = std::make_unique<Message>(
         buffers,
         [mover, sequenceNumber, lastSequenceNumberInBatch, replicationOperationBodyHeaderBuffer] (vector<Common::const_buffer> const & buffers, void *)
         {
@@ -560,7 +560,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
 
     if (operation->IsEmpty())
     {
-        message = Common::make_unique<Transport::Message>();
+        message = std::make_unique<Transport::Message>();
         // Though the operation is "IsEmpty()", it means here that the underlying operation pointer is NULL.
         ReplicatorEventSource::Events->TransportSendCopyOperation(NullOperationTraceString);
     }
@@ -572,7 +572,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
 
         if (bufferCount == 0)
         {
-            message = Common::make_unique<Transport::Message>();
+            message = std::make_unique<Transport::Message>();
             ReplicatorEventSource::Events->TransportSendCopyOperation(EmptyOperationTraceString);
         }
         else
@@ -590,7 +590,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperation(
             void * state = nullptr;
             ComOperationCPtr copy(operation);
             MoveCPtr<ComOperation> mover(move(copy));
-            message = Common::make_unique<Message>(
+            message = std::make_unique<Message>(
                 buffers,
                 [mover, sequenceNumber] (vector<Common::const_buffer> const & buffers, void *)
             {
@@ -665,7 +665,7 @@ MessageUPtr ReplicationTransport::CreateMessageFromCopyOperationWithHeaderInBody
     void * state = nullptr;
     ComOperationCPtr copy(operation);
     MoveCPtr<ComOperation> mover(move(copy));
-    message = Common::make_unique<Message>(
+    message = std::make_unique<Message>(
         buffers,
         [mover, sequenceNumber, isNullOperation, isEmptyOperation, copyOperationHeaderInBodyBuffer](vector<Common::const_buffer> const & buffers, void *)
     {
@@ -828,7 +828,7 @@ MessageUPtr ReplicationTransport::CreateStartCopyMessage(
     FABRIC_REPLICA_ID replicaId,
     FABRIC_SEQUENCE_NUMBER replicationStartSequenceNumber)
 {
-    MessageUPtr message = Common::make_unique<Transport::Message>(StartCopyMessageBody(epoch, replicaId, replicationStartSequenceNumber));
+    MessageUPtr message = std::make_unique<Transport::Message>(StartCopyMessageBody(epoch, replicaId, replicationStartSequenceNumber));
 
     message->Headers.Add(MessageIdHeader());
 
@@ -853,7 +853,7 @@ void ReplicationTransport::GetStartCopyFromMessage(
 
 MessageUPtr ReplicationTransport::CreateRequestAckMessage()
 {
-    MessageUPtr message = Common::make_unique<Transport::Message>();
+    MessageUPtr message = std::make_unique<Transport::Message>();
 
     message->Headers.Add(MessageIdHeader());
 
@@ -867,7 +867,7 @@ MessageUPtr ReplicationTransport::CreateInduceFaultMessage(
     __in Common::Guid const & targetReplicaIncarnationId,
     __in wstring const & reason)
 {
-    MessageUPtr message = Common::make_unique<Transport::Message>(InduceFaultMessageBody(targetReplicaId, targetReplicaIncarnationId, reason));
+    MessageUPtr message = std::make_unique<Transport::Message>(InduceFaultMessageBody(targetReplicaId, targetReplicaIncarnationId, reason));
 
     message->Headers.Add(MessageIdHeader());
 

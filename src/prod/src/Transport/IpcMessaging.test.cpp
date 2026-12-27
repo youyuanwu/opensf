@@ -845,7 +845,7 @@ namespace Transport
 
     MessageUPtr IpcTestBase::CreateServerMessage(Actor::Enum actor)
     {
-        MessageUPtr message = Common::make_unique<Message>();
+        MessageUPtr message = std::make_unique<Message>();
 
         message->Headers.Add(MessageIdHeader());
         message->Headers.Add(ActorHeader(actor));
@@ -855,7 +855,7 @@ namespace Transport
 
     MessageUPtr IpcTestBase::CreateClientMessage(Actor::Enum actor)
     {
-        MessageUPtr message = Common::make_unique<Message>();
+        MessageUPtr message = std::make_unique<Message>();
 
         message->Headers.Add(MessageIdHeader());
         message->Headers.Add(ActorHeader(actor));

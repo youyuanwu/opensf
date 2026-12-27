@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/TraceEventWriter.h"
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessTerminationService.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportConfig.h"
 
@@ -48,7 +50,7 @@ IpcClient::IpcClient(
     wstring const & owner)
     : clientId_(clientId),
     traceId_(clientId.empty()? wformatString("{0}", TextTraceThis) : wformatString("{0}-{1}", TextTraceThis, clientId)),
-    processId_(GetCurrentProcessId()),
+    processId_(ProcessUtility::GetProcessId()),
     serverTransportAddress_(serverTransportAddress),
     transport_(CreateTransport(root, clientId, owner, useUnreliableTransport)),
     demuxer_(root, transport_),
@@ -106,7 +108,7 @@ void IpcClient::OnDisconnect(ErrorCode error)
             "reaching IpcClientDisconnectLimit {0}, exiting process",
             TransportConfig::GetConfig().IpcClientDisconnectLimit);
 
-        ::ExitProcess((uint)ErrorCodeValue::TooManyIpcDisconnect);
+        ProcessTerminationService::ExitWithCode(static_cast<int>(ErrorCodeValue::TooManyIpcDisconnect));
     }
 
     reconnectTimer_->Change(TransportConfig::GetConfig().IpcReconnectDelay);

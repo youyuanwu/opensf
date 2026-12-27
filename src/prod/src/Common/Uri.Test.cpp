@@ -230,6 +230,9 @@ namespace Common
     {
         Uri uri;
 
+        expect(Uri::TryParse(L"HTTP://\u00c9xample/Path", uri)) << fatal;
+        expect(uri.ToString() == L"http://\u00e9xample/Path") << fatal;
+
         // *** arbitrary unicode characters
         std::wstring unicode(L"unicodetest1:/");
         unicode.push_back(L'\u9EAD');

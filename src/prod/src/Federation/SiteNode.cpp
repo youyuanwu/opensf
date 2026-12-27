@@ -294,7 +294,6 @@ SiteNode::SiteNode(
     securitySettings_(securitySettings),
     globalStoreUPtr_(make_unique<GlobalStore>()),
     isAborted(false),
-    arbitrationFailure_(0),
     storeFactory_(storeFactory)
 {
     // register all Federation message header types here for dumping.
@@ -1275,7 +1274,7 @@ void SiteNode::Arbitrate(
 
 void SiteNode::ReportArbitrationFailure(LeaseAgentInstance const & local, LeaseAgentInstance const & remote, int64 monitorLeaseInstance, int64 subjectLeaseInstance, std::string const & arbitrationType)
 {
-    if (InterlockedIncrement(&arbitrationFailure_) == 1)
+    if (!arbitrationFailureReported_.test_and_set())
     {
         ArbitrationEventSource::Events->Failure(local.Id, local.InstanceId, remote.Id, remote.InstanceId, L"LeaseFailed", monitorLeaseInstance, subjectLeaseInstance, arbitrationType);
     }

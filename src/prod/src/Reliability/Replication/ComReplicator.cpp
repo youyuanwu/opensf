@@ -73,14 +73,9 @@ namespace Reliability
         // This does a mem cpy and stores the buffers
         ComManagedOperationData(
             ULONG bufferCount,
-            FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers)
+            FABRIC_OPERATION_DATA_BUFFER_EX1 const * buffers,
+            ULONG size)
         {
-            ULONG size = 0;
-            for (ULONG count = 0; count < bufferCount; count++)
-            {
-                size += buffers[count].Count;
-            }
-
             bytes_.resize(size);
             BYTE * dataPtr = bytes_.data();
 
@@ -90,13 +85,7 @@ namespace Reliability
                 storeBuffer.Buffer = dataPtr;
                 storeBuffer.BufferSize = buffers[count].Count;
 
-                auto err= memcpy_s(
-                    dataPtr,
-                    storeBuffer.BufferSize,
-                    buffers[count].Buffer + buffers[count].Offset,
-                    buffers[count].Count);
-
-                ASSERT_IFNOT(err == ERROR_SUCCESS, "ComManagedOperationData failed to copy buffer with error code {0}", err);
+                std::memcpy(dataPtr, buffers[count].Buffer + buffers[count].Offset, storeBuffer.BufferSize);
                     
                 dataPtr += buffers[count].Count;
 
@@ -1119,17 +1108,24 @@ namespace Reliability
         /* [out, retval] */ FABRIC_SEQUENCE_NUMBER * sequenceNumber,
         /* [out, retval] */ IFabricAsyncOperationContext ** context)
     {
+        if (bufferCount && !buffers) return ComUtility::OnPublicApiReturn(E_POINTER);
+        ULONG size = 0;
         for (ULONG count = 0; count < bufferCount; count++)
         {
             if (buffers[count].Buffer == NULL || buffers[count].Count == 0)
             {
                 return ComUtility::OnPublicApiReturn(E_POINTER); 
             }
+            auto remaining = (std::numeric_limits<ULONG>::max)() - buffers[count].Count;
+            if (size > remaining || buffers[count].Offset > remaining)
+                return ComUtility::OnPublicApiReturn(E_INVALIDARG);
+            size += buffers[count].Count;
         }
 
         auto operation = make_com<ComManagedOperationData>(
             bufferCount,
-            buffers);
+            buffers,
+            size);
             
         HRESULT hr = BeginReplicate( 
             operation.GetRawPointer(),

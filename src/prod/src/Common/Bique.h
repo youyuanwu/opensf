@@ -6,9 +6,13 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <iterator>
+#include <limits>
+#include <memory>
+#include <new>
+#include <ranges>
 #include <utility>
-#include <intsafe.h>
 #include <stddef.h>
 #include <winnt.h>
 #include "Common/AssertWF.h"
@@ -17,7 +21,6 @@
 #include "Common/Utility.h"
 #include "Common/IntrusiveList.h"
 #include "Common/IntrusivePtr.h"
-#include "Common/HeapAllocAllocator.h"
 #include "Common/Serialization.h"
 
 #define BIQUE_DEBUG_ASSERT( expr ) ASSERT_IFNOT( expr, COMMON_STRINGIFY( expr ) " is false" )
@@ -37,37 +40,19 @@ namespace Common
         public:
             __declspec(property(get=get_IsShared)) bool IsShared;
 
-            bool get_IsShared() { return isShared_; }
+            bool get_IsShared() const { return refCount_.load() > 1; }
 
             void AddRef() const
             {
-                if (isShared_)
-                {
-                    InterlockedIncrement(&refCount_);
-                }
-                else
-                {
-                    isShared_ = true;
-                    refCount_++;
-                }
+                [[maybe_unused]] LONG const previous = refCount_.fetch_add(1);
+                coding_error_assert(previous > 0);
             }
 
             void Release()
             {
-                LONG result;
-                if (isShared_)
-                {
-                    result = InterlockedDecrement(&refCount_);
-                }
-                else
-                {
-                    result = --refCount_;
-                    coding_error_assert(result == 0);
-                }
-
-                coding_error_assert(result >= 0);
-
-                if (result == 0)
+                LONG const previous = refCount_.fetch_sub(1);
+                coding_error_assert(previous > 0);
+                if (previous == 1)
                 {
                     OnDestroy();
                 }
@@ -75,37 +60,27 @@ namespace Common
 
             bool ReleaseIfShared()
             {
-                if (isShared_)
+                // Keep the queue's last reference for reuse if the other owners leave first.
+                LONG count = refCount_.load();
+                while (count > 1)
                 {
-                    auto original = InterlockedDecrement(&refCount_);
-                    if (original == 0)
+                    if (refCount_.compare_exchange_weak(count, count - 1))
                     {
-                        isShared_ = false;
-                        refCount_ = 1;
-                        return false;
-                    }
-                    else
-                    {
-                        coding_error_assert(original > 0);
                         return true;
                     }
                 }
-                else
-                {
-                    coding_error_assert(refCount_ == 1);
-                    return false;
-                }
+                coding_error_assert(count == 1);
+                return false;
             }
 
         protected:
-            BufferData() : refCount_(1), isShared_(false) {}
+            BufferData() = default;
             ~BufferData() {}
 
             virtual void OnDestroy() = 0;
 
         private:
-            mutable volatile LONG refCount_;
-            mutable volatile bool isShared_;
+            mutable std::atomic<LONG> refCount_{1};
         };
 
         template <class T> class BufferListEntry : public BufferData
@@ -113,26 +88,20 @@ namespace Common
             DENY_COPY( BufferListEntry );
             typedef BufferListEntry<T> this_type;
 
+            static constexpr auto allocationAlignment = std::align_val_t{std::max(alignof(BufferData), alignof(T))};
+
             ~BufferListEntry() {}
         public:
             intrusive::list_entry link_;
 
             static this_type * Create( sequence_t start, size_t num_elements )
             {
-                // Workaround for PREfast bug; use static_cast<size_t> here
-                size_t offset = std::max( sizeof( this_type ), static_cast<size_t>(__alignof( T )));
-
-                size_t allocationSize;
-                if (FAILED(SizeTMult(sizeof(T), num_elements, &allocationSize)))
+                // The entry and its aligned element storage share one allocation.
+                constexpr size_t offset = (sizeof(this_type) + alignof(T) - 1) & ~(alignof(T) - 1);
+                if (num_elements > (std::numeric_limits<size_t>::max() - offset) / sizeof(T))
                     throw std::bad_alloc();
 
-                if (FAILED(SizeTAdd(offset, allocationSize, &allocationSize)))
-                    throw std::bad_alloc();
-
-                void* mem = HeapAlloc( GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS, allocationSize);
-                if ( mem == nullptr )
-                    throw std::bad_alloc();
-
+                void* mem = ::operator new(offset + num_elements * sizeof(T), allocationAlignment);
                 T * data = reinterpret_cast<T*>(( byte* )mem + offset );
 
                 return new( mem ) this_type( start, num_elements, data );
@@ -161,7 +130,7 @@ namespace Common
             void OnDestroy()
             {
                 this->~BufferListEntry();
-                HeapFree( GetProcessHeap(), 0, this );
+                ::operator delete(this, allocationAlignment);
             }
 
         private:
@@ -369,6 +338,7 @@ namespace Common
                 }
             }
 
+            const_iterator() : pos_(0) {}
             const_iterator( sequence_t pos, buffer_iterator buffer ) : buffer_( buffer ), pos_( pos ) 
             {
             }
@@ -392,6 +362,13 @@ namespace Common
                     ++buffer_;
                 }
                 return *this; 
+            }
+
+            const_iterator operator++(int)
+            {
+                auto previous = *this;
+                ++*this;
+                return previous;
             }
 
             bool at_end() const { return buffer_.at_end(); }
@@ -680,68 +657,18 @@ namespace Common
             coding_error_assert( end_.sequence() >= base_type::sequence() );
         }
 
-        template <class t0>
-        void emplace_back( t0 && a0 )
-        {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), std::forward<t0>( a0 ));
-            ++end_; //.increment_do_not_advance();
-        }
-
-        template <class t0, class t1>
-        void emplace_back( t0 && a0, t1 && a1 )
-        {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), std::forward<t0>( a0 ), std::forward<t1>( a1 ));
-            ++end_; //.increment_do_not_advance();
-        }
-
-        template <class t0, class t1, class t2>
-        void emplace_back( t0 && a0, t1 && a1, t2 && a2 )
-        {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), 
-                std::forward<t0>( a0 ), std::forward<t1>( a1 ), std::forward<t2>( a2 ));
-            ++end_; //.increment_do_not_advance();
-        }
-
-        template <class t0, class t1, class t2, class t3>
-        void emplace_back(t0 && a0, t1 && a1, t2 && a2, t3 && a3)
+        template <class... Args>
+        void emplace_back(Args &&... args)
         {
             reserve_back(1);
-            //end_.advance_if_at_end();
-            allocator_.construct(end_.fragment_begin(),
-                std::forward<t0>(a0), std::forward<t1>(a1), std::forward<t2>(a2), std::forward<t3>(a3));
-            ++end_; //.increment_do_not_advance();
+            std::construct_at(end_.fragment_begin(), std::forward<Args>(args)...);
+            ++end_;
         }
 
         void push_back( T && value )
         {
-            reserve_back( 1 );
-            //end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), std::forward<T>( value ));
-            ++end_; //.increment_do_not_advance();
+            emplace_back(std::move(value));
         }
-        /*
-        void push_back( T const & value )
-        {
-            bool wasEmpty = ( sequence() + capacity() == 0 );
-
-            reserve_after( end(), 1 );
-            if ( wasEmpty )
-            {
-                begin_ = uninitialized_begin();
-                end_ = uninitialized_begin();
-            }
-
-            end_.advance_if_at_end();
-            allocator_.construct( end_.fragment_begin(), value );
-            end_.increment_do_not_advance();
-        }
-        */
 
         T const & front() const { return *begin(); }
         T const & back() const { return *--end(); }
@@ -754,7 +681,7 @@ namespace Common
 
         void pop_front()
         {
-            allocator_.destroy( begin().fragment_begin() );
+            std::destroy_at(begin().fragment_begin());
             ++begin_;
         }
 
@@ -862,7 +789,6 @@ namespace Common
 
     private:
         typename bique_base<T, BufferQueue>::iterator begin_, end_;
-        HeapAlloc_allocator<T> allocator_;
 
         friend void UnsafeClearForMove(bique && b)
         {
@@ -1055,27 +981,28 @@ namespace Common
     struct BiqueRangeReadStream : public ByteStream<BiqueRangeReadStream>
     {
         typedef bique<byte> container;
-        typedef range<container::const_iterator> range;
+        using range = std::ranges::subrange<container::const_iterator>;
 
-        BiqueRangeReadStream( container const & b ) : range_( make_range( b )) {}
-        BiqueRangeReadStream( range const & r ) : range_( r ) {}
+        BiqueRangeReadStream(container const & b) : range_(b.cbegin(), b.cend()) {}
+        BiqueRangeReadStream(range r) : range_(r) {}
 
         void ReadBytes( void * buf, size_t count ) 
         {
             byte * beg = static_cast<byte*>( buf );
 
-            while ( count > 0 )
+            count = std::min(count, range_.size());
+            auto current = range_.begin();
+            while (count > 0)
             {
-                size_t available = std::min( count, range_.first.fragment_size() );
-
-                copy_n_checked( &*range_.first, available, beg, available);
-
+                size_t available = std::min(count, current.fragment_size());
+                std::copy_n(current.fragment_begin(), available, beg);
                 beg += available;
-                range_.first += available;
+                current += available;
                 count -= available;
             }
+            range_ = range(current, range_.end());
         }
-        bool empty() { return range_.end() == range_.begin(); }
+        bool empty() const { return range_.empty(); }
     private:
         DENY_COPY_ASSIGNMENT( BiqueRangeReadStream );
 

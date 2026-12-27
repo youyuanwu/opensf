@@ -13,7 +13,7 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/RwLock.h"
 #include "Common/StateMachine.h"
 #include "Common/StringLiteral.h"
@@ -91,7 +91,7 @@ void FileChangeMonitor2::INotify::WaitForNextChange()
 
 void FileChangeMonitor2::INotify::RetryWithDelay()
 {
-    Threadpool::Post([this] { WaitForNextChange(); }, TimeSpan::FromMilliseconds(Random().Next(5000)));
+    Threadpool::Post([this] { WaitForNextChange(); }, TimeSpan::FromMilliseconds(ThreadRandom::Next(5000)));
 }
 
 void FileChangeMonitor2::INotify::OnAioComplete(sigval_t sigval)

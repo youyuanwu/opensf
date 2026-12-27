@@ -686,7 +686,7 @@ namespace Communication
             TcpServiceMessageHeader headers{ headerByteBlock, 10 };
             vector<Common::const_buffer> buffers;
             buffers.push_back(bodyBuffer);
-            auto sendmessgae = Common::make_unique<Message>(
+            auto sendmessgae = std::make_unique<Message>(
                 buffers, [](vector<Common::const_buffer> const &, void *) {}, state);
             sendmessgae->Headers.Add(headers);
             ComPointer<IFabricServiceCommunicationMessage> message = make_com<ComFabricServiceCommunicationMessage,
@@ -703,7 +703,7 @@ namespace Communication
             replyMsgSize = bodyBuffer1.len;
             vector<Common::const_buffer> replybuffers;
             replybuffers.push_back(bodyBuffer1);
-            auto replymsg = Common::make_unique<Message>(
+            auto replymsg = std::make_unique<Message>(
                 replybuffers, [](vector<Common::const_buffer> const &, void *) {}, nullptr);
             replymsg->Headers.Add(replyheaders);
 

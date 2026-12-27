@@ -549,7 +549,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
             if (error.IsSuccess())
             {
                 reply = NamingTcpMessage::GetNotificationClientConnectionReply(
-                    Common::make_unique<NotificationClientConnectionReplyBody>(
+                    std::make_unique<NotificationClientConnectionReplyBody>(
                         cacheGeneration, 
                         lastDeletedEmptyPartitionVersion,
                         this->CreateGatewayDescription()))->GetTcpMessage();
@@ -584,7 +584,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
             if (error.IsSuccess())
             {
                 reply = NamingTcpMessage::GetNotificationClientSynchronizationReply(
-                    Common::make_unique<NotificationClientSynchronizationReplyBody>(cacheGeneration, move(deletedVersions)))->GetTcpMessage();
+                    std::make_unique<NotificationClientSynchronizationReplyBody>(cacheGeneration, move(deletedVersions)))->GetTcpMessage();
             }
         }
         else

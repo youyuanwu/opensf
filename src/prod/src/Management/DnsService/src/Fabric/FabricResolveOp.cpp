@@ -5,6 +5,7 @@
 
 #include "DnsServiceTypes.h"
 #include "FabricResolveOp.h"
+#include "Common/ThreadRandom.h"
 
 import std;
 
@@ -516,7 +517,7 @@ void FabricResolveOp::OnFabricGetServiceDescriptionCompleted(
             FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION* pPartitionDesc =
                 static_cast<FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION*>(partitionSchemeDescription);
 
-            LONG id = rand() % pPartitionDesc->PartitionCount;
+            auto id = Common::ThreadRandom::Next(pPartitionDesc->PartitionCount);
             KString::Create(/*out*/_spStrPartitionName, GetThisAllocator(), pPartitionDesc->Names[id]);
 
             _tracer.Trace(DnsTraceLevel_Noise,

@@ -242,7 +242,7 @@ void Cases::TryCancelWithEqualSequenceNumberCancelsCallback()
     expect(timer.IsSet) << fatal;
     expect(timer.TryCancel(timer.SequenceNumber)) << fatal;
     expect(!(timer.IsSet)) << fatal;
-    Sleep(2 * MiddleTimerDurationInMs);
+    std::this_thread::sleep_for(std::chrono::milliseconds(2 * MiddleTimerDurationInMs));
 
     // the isInvoked should be false
     expect(!(isInvoked.load())) << fatal;
@@ -345,7 +345,7 @@ void Cases::SetIsNoOpAfterClosingTimer()
     expect(!(timer.IsSet)) << fatal;
 
     // wait 
-    Sleep(MiddleTimerDurationInMs * 4);
+    std::this_thread::sleep_for(std::chrono::milliseconds(MiddleTimerDurationInMs * 4));
 
     // assert that cb was not invoked
     expect(!(isInvoked.load())) << fatal;

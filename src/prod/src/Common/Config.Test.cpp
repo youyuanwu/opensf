@@ -95,6 +95,19 @@ static void ParseStringBackedValues()
     expect((values == StringCollection{L"one", L"two"}));
 }
 
+static void ParseNumericFields()
+{
+    double ratio;
+    expect(Config::TryParse(ratio, L" +1.25e-1 ") && ratio == 0.125);
+    expect(!Config::TryParse(ratio, L"0.5 extra"));
+    expect(!Config::TryParse(ratio, L"NaN"));
+
+    TimeSpan timeout;
+    expect(Config::TryParse(timeout, L"1.5") && timeout == TimeSpan::FromMilliseconds(1500));
+    expect(!Config::TryParse(timeout, L"1.5s"));
+    expect(!Config::TryParse(timeout, L"invalid"));
+}
+
 static void ParseFabricVersionInstance()
 {
     FabricVersionInstance version;
@@ -458,6 +471,7 @@ static const boost::ut::suite<"ConfigTests"> tests = []
 {
     using boost::ut::operator""_test;
     "ConfigTests/ParseStringBackedValues"_test = ParseStringBackedValues;
+    "ConfigTests/ParseNumericFields"_test = ParseNumericFields;
     "ConfigTests/ParseFabricVersionInstance"_test = ParseFabricVersionInstance;
     "ConfigTests/UpdateTestWithSectionAddingAndRemoving"_test = UpdateTestWithSectionAddingAndRemoving;
     "ConfigTests/BasicUpdatetest"_test = BasicUpdatetest;

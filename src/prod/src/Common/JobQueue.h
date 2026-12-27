@@ -22,6 +22,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/JobQueueDequePolicyHelper.h"
 #include "Common/JobQueuePerfCounters.h"
+#include "Common/ProcessUtility.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
@@ -400,7 +401,7 @@ namespace Common
 
         void Process()
         {
-            int crtThread = GetCurrentThreadId();
+            int crtThread = ProcessUtility::GetThreadId();
 
             if (traceProcessingThreads_)
             {

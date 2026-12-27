@@ -79,7 +79,7 @@ namespace DNS
         UDP_OVERLAPPED _olap;
         UdpReadOpCompletedCallback _callback;
 #if !defined(PLATFORM_UNIX)
-        WSABUF _wsaBuf;
+        WSABUF _wsaBuf{};
 #endif
         KTimer::SPtr _spTimer;
         DWORD _flags;

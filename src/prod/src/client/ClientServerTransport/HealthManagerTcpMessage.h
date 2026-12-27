@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -28,14 +29,14 @@ namespace ClientServerTransport
             Common::ActivityId const & activityId,
             std::unique_ptr<Management::HealthManager::ReportHealthMessageBody> && body) 
         {
-            return Common::make_unique<HealthManagerTcpMessage>(ReportHealthAction, std::move(body), activityId);
+            return std::make_unique<HealthManagerTcpMessage>(ReportHealthAction, std::move(body), activityId);
         }
 
         static Client::ClientServerRequestMessageUPtr GetSequenceStreamProgressRequest(
             std::unique_ptr<Management::HealthManager::GetSequenceStreamProgressMessageBody> && body,
             Common::ActivityId const & activityId) 
         {
-            return Common::make_unique<HealthManagerTcpMessage>(GetSequenceStreamProgressAction, std::move(body), activityId);
+            return std::make_unique<HealthManagerTcpMessage>(GetSequenceStreamProgressAction, std::move(body), activityId);
         }
 
     private:

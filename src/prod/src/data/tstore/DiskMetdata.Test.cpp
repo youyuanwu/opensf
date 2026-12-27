@@ -4,7 +4,10 @@
 // ------------------------------------------------------------
 
 #include "StoreTestTypes.h"
+#include "Common/Directory.h"
+#include "data/utilities/KPath.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -65,29 +68,10 @@ namespace TStoreTests
 
       KString::SPtr CreateFileName(__in KWString const & name, __out KString::SPtr& currentFilePathSPtr)
       {
-         WCHAR currentDirectoryPathCharArray[MAX_PATH] = {L'O'};
-         GetCurrentDirectory(MAX_PATH, currentDirectoryPathCharArray);
-         PathAppendW(currentDirectoryPathCharArray, name);
-
-         #if !defined(PLATFORM_UNIX)
-         KWString fileName(GetAllocator(), L"\\??\\");
-         #else
-         KWString fileName(GetAllocator(), L"");
-         #endif
-         expect(NT_SUCCESS(fileName.Status())) << fatal;
-
-         KWString currentFilePath(GetAllocator(), currentDirectoryPathCharArray);
-         expect(NT_SUCCESS(currentFilePath.Status())) << fatal;
-
-         auto status = KString::Create(currentFilePathSPtr, GetAllocator(), static_cast<LPCWSTR>(currentFilePath));
-         CODING_ERROR_ASSERT(NT_SUCCESS(status));
-
-         fileName += currentFilePath;
-
-         KString::SPtr result;
-         status = KString::Create(result, GetAllocator(), static_cast<LPCWSTR>(fileName));
-         CODING_ERROR_ASSERT(NT_SUCCESS(status));
-         return result;
+         using Data::Utilities::KPath;
+         auto directory = Common::Directory::GetCurrentDirectory();
+         currentFilePathSPtr = KPath::Combine(directory.c_str(), static_cast<LPCWSTR>(name), GetAllocator());
+         return KPath::CreatePath(*currentFilePathSPtr, GetAllocator());
       }
 
       ktl::Awaitable<void> CreateFileStreamAsync(__in KWString& name)

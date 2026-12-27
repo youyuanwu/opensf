@@ -2239,6 +2239,21 @@ SendPingResponseMessage(
     );
 
 NTSTATUS
+SerializeLeaseRelationshipIdentifierList(
+    __in LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
+    __in_bcount(BufferSize) PBYTE Buffer,
+    __in ULONG ElementCount,
+    __in ULONG BufferSize
+    );
+
+NTSTATUS
+DeserializeLeaseRelationshipIdentifierList(
+    __in LEASE_RELATIONSHIP_IDENTIFIER_SET & HashTable,
+    __in PVOID Buffer,
+    __in ULONG Size
+    );
+
+NTSTATUS
 DeserializeMessageListenEndPoint(
     __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
     __in PVOID Buffer,

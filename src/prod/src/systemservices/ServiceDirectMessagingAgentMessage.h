@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace SystemServices
 {    
@@ -15,7 +16,7 @@ namespace SystemServices
 
         static Transport::MessageUPtr CreateFailureMessage(Common::ErrorCode const & error, Common::ActivityId const & activityId)
         { 
-            auto message = Common::make_unique<Transport::Message>(DirectMessagingFailureBody(error));
+            auto message = std::make_unique<Transport::Message>(DirectMessagingFailureBody(error));
 
             message->Headers.Add(Transport::ActorHeader(Transport::Actor::DirectMessagingAgent));
             message->Headers.Add(Transport::ActionHeader(DirectMessagingFailureAction));

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace Common
 {
     //
@@ -56,8 +58,8 @@ namespace Common
         void PushObject(_In_ TPoolObjectHeader* pObject);
      
         PSLIST_HEADER listHeader_;
-        volatile LONG poolObjectCount_;
-        volatile LONG inUseObjectCount_;
+        std::atomic<LONG> poolObjectCount_;
+        std::atomic<LONG> inUseObjectCount_;
         LONG initialObjectCount_;
         double allowedPercentageOfExtraObjects_;
         size_t objectBufferSize_;
@@ -164,7 +166,7 @@ namespace Common
             (void)new (pObject) TPoolObjectHeader;
         }
         
-        ::InterlockedIncrement(&inUseObjectCount_);
+        ++inUseObjectCount_;
 
         return pObject;
     }
@@ -176,8 +178,8 @@ namespace Common
         pObject->~TPoolObjectHeader();
 
         // Get the information we need to decide whether or not to free the object's memory.
-        LONG approximateObjectsInUse = ::InterlockedDecrement(&inUseObjectCount_);
-        LONG approximateTotalPoolSize = poolObjectCount_;
+        LONG approximateObjectsInUse = --inUseObjectCount_;
+        LONG approximateTotalPoolSize = poolObjectCount_.load();
         LONG approximateOpenPoolSize = (approximateTotalPoolSize > approximateObjectsInUse) ? approximateTotalPoolSize - approximateObjectsInUse : 0;
         
         // After a spike in used objects occurs (such as during a traffic spike), we may be left with large amounts of objects that will never be used again.
@@ -194,7 +196,7 @@ namespace Common
         {
             PoolItem* pPoolItem = CONTAINING_RECORD(pObject, PoolItem, m_object);
             allocator_.Free(pPoolItem);
-            ::InterlockedDecrement(&poolObjectCount_);
+            --poolObjectCount_;
             
             return;
         }
@@ -215,7 +217,7 @@ namespace Common
     template<typename TPoolObjectHeader>
     inline LONG InterlockedPool<TPoolObjectHeader>::GetPoolObjectCount() const
     {
-        return poolObjectCount_;
+        return poolObjectCount_.load();
     }
  
     template<typename TPoolObjectHeader>
@@ -229,7 +231,7 @@ namespace Common
             return nullptr;
         }
 
-        (void)::InterlockedIncrement(&poolObjectCount_);
+        ++poolObjectCount_;
 
         return &pPoolItem->m_object;
     }

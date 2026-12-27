@@ -5,6 +5,7 @@
 
 #pragma once
 #include "RATestPointers.h"
+#include <memory>
 
 namespace Reliability
 {
@@ -497,7 +498,7 @@ namespace Reliability
                 void ProcessRequestHelper(Transport::MessageUPtr && message, Federation::NodeInstance const & from)
                 {
                     auto metadata = RA.MessageMetadataTable.LookupMetadata(message);
-                    auto context = Common::make_unique<Federation::OneWayReceiverContext>(nullptr, from, Transport::MessageId());
+                    auto context = std::make_unique<Federation::OneWayReceiverContext>(nullptr, from, Transport::MessageId());
 
                     RA.ProcessRequest(metadata, std::move(message), std::move(context));
                 }
@@ -630,7 +631,7 @@ namespace Reliability
                 template<typename TBody>
                 static Transport::MessageUPtr CreateMessage(TBody & body, std::wstring const & action, Reliability::GenerationHeader const & genHeader)
                 {
-                    auto message = Common::make_unique<Transport::Message>(body);
+                    auto message = std::make_unique<Transport::Message>(body);
                     message->Headers.Add(Transport::ActionHeader(action));
                     message->Headers.Add(genHeader);
 

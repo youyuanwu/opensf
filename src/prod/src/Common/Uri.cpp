@@ -7,6 +7,9 @@
 #include <stddef.h>
 #include <windows.h>
 #include <winuser.h>
+#if defined(PLATFORM_UNIX)
+#include <unicode/uchar.h>
+#endif
 #include "Common/CommonEventSource.h"
 #include "Common/FabricSerializer.h"
 #include "Common/IntegerTypes.h"
@@ -331,8 +334,15 @@ namespace Common
 
     void Uri::Normalize()
     {
-        CharLowerBuff(const_cast<wchar_t*>(scheme_.c_str()), static_cast<DWORD>(scheme_.size()));
-        CharLowerBuff(const_cast<wchar_t*>(authority_.c_str()), static_cast<DWORD>(authority_.size()));
+#if defined(PLATFORM_UNIX)
+        // Simple case mapping keeps the UTF-16 offsets used by the URI parser.
+        auto lower = [](wchar_t ch) { return static_cast<wchar_t>(u_tolower(ch)); };
+        std::ranges::transform(scheme_, scheme_.begin(), lower);
+        std::ranges::transform(authority_, authority_.begin(), lower);
+#else
+        CharLowerBuff(scheme_.data(), static_cast<DWORD>(scheme_.size()));
+        CharLowerBuff(authority_.data(), static_cast<DWORD>(authority_.size()));
+#endif
 
         // Removing trailing slash from authority with no path.
         if ((type_ == UriType::AuthorityAbEmpty) && (path_.size() == 1) && (path_[0] == L'/'))

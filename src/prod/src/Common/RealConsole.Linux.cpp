@@ -43,8 +43,8 @@ static Global<ColorMap> colorMap(CreateColorMap());
 static const GlobalString escSequence = make_global<string>("\033[");
 
 RealConsole::RealConsole() :
-    inHandle_( GetStdHandle( STD_INPUT_HANDLE )),
-    outHandle_( GetStdHandle( STD_OUTPUT_HANDLE ))
+    inHandle_(reinterpret_cast<HANDLE>(STDIN_FILENO)),
+    outHandle_(reinterpret_cast<HANDLE>(STDOUT_FILENO))
 {
     consoleOutput_ = (0 != ttyname(STDERR_FILENO));
 }

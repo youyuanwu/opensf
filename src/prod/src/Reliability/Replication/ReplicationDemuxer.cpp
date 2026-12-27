@@ -23,7 +23,7 @@ ReplicationDemuxer::ReplicationDemuxer(ComponentRoot const & root, IDatagramTran
 
 ReceiverContextUPtr ReplicationDemuxer::CreateReceiverContext(Message & message, ISendTarget::SPtr const & replyTargetSPtr)
 {
-    return Common::make_unique<ReceiverContext>(message.MessageId, replyTargetSPtr, this->datagramTransport_);
+    return std::make_unique<ReceiverContext>(message.MessageId, replyTargetSPtr, this->datagramTransport_);
 }
 
 ReplicationEndpointId ReplicationDemuxer::GetActor(Message & message)

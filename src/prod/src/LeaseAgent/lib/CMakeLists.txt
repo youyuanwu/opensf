@@ -8,6 +8,12 @@ set( LINUX_SOURCES
 
 include_directories("..")
 
+if(WIN32)
+    list(APPEND LINUX_SOURCES ../LeaseAgent.Windows.cpp)
+else()
+    list(APPEND LINUX_SOURCES ../LeaseAgent.Linux.cpp)
+endif()
+
 add_library(objects_LeaseAgent OBJECT ${LINUX_SOURCES})
 add_library(${lib_LeaseAgent} STATIC $<TARGET_OBJECTS:objects_LeaseAgent>)
 
@@ -20,8 +26,8 @@ if(BUILD_SF_NATIVE)
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/lease/events.cppm")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/lease/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
-    target_link_libraries(objects_LeaseAgent PRIVATE Transport)
-    target_link_libraries(${lib_LeaseAgent} PUBLIC Lease)
+    target_link_libraries(objects_LeaseAgent PRIVATE Transport opensf::os_module)
+    target_link_libraries(${lib_LeaseAgent} PUBLIC Lease PRIVATE opensf::os_module)
 else()
     include_directories("../pch")
     add_precompiled_header(objects_LeaseAgent ../stdafx.h)

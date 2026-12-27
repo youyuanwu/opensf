@@ -144,7 +144,7 @@ ErrorCode GetContainerCodePackageLogsQuerySpecification::GetNext(
         }
         case QueryNames::GetContainerInfoDeployedOnNode:
         {
-            replyMessage = Common::make_unique<Transport::Message>(queryResults[previousQuerySpecification->QueryName]);
+            replyMessage = std::make_unique<Transport::Message>(queryResults[previousQuerySpecification->QueryName]);
             return ErrorCodeValue::EnumerationCompleted;
         }
         default:

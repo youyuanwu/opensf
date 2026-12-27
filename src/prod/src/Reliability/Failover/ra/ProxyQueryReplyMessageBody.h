@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Reliability
 {
@@ -71,7 +72,7 @@ namespace Reliability
 
             ServiceModel::QueryResult CreateQueryResult()
             {
-                return ServiceModel::QueryResult(Common::make_unique<T>(queryResult_));
+                return ServiceModel::QueryResult(std::make_unique<T>(queryResult_));
             }
 
         private:

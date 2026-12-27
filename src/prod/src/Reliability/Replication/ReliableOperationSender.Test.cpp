@@ -740,7 +740,7 @@ namespace ReplicationUnitTest
         {
             // Sleep more than retry interval and 
             // the timer callback should request ack
-            Sleep(ReliableOperationSenderWrapper::WaitMsec);
+            std::this_thread::sleep_for(std::chrono::milliseconds(ReliableOperationSenderWrapper::WaitMsec));
     
             requestAckCount = requestAckCount_.load();
             if (requestAckCount > minExpectedValue)
@@ -760,7 +760,7 @@ namespace ReplicationUnitTest
         {
             // Sleep more than retry interval and 
             // the timer callback should request ack
-            Sleep(ReliableOperationSenderWrapper::WaitMsec);
+            std::this_thread::sleep_for(std::chrono::milliseconds(ReliableOperationSenderWrapper::WaitMsec));
     
             list<std::pair<ComOperationRawPtr, Common::DateTime>> ops;
             bool timerActive;

@@ -69,7 +69,7 @@ namespace Client
             }
 
             handlers_.erase(it);
-            handlerList_.erase(remove_if(handlerList_.begin(), handlerList_.end(), [handlerId](HandlerIdWrapper const & wrapper) -> bool{ return wrapper.Id == handlerId; }));
+            std::erase_if(handlerList_, [handlerId](HandlerIdWrapper const & wrapper) { return wrapper.Id == handlerId; });
             return true;
         }
         

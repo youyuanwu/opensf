@@ -4,11 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/Timer.h"
-#include <cerrno>
 #include <cstring>
 #include <ctime>
 #include <fcntl.h>
-#include <ktl.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stddef.h>
@@ -36,6 +34,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using std::move;
 using std::vector;
@@ -267,7 +266,8 @@ void* Timer::SignalPipeLoop(void*)
         auto len = read(pipeFd[0], expiredTimers, sizeof(expiredTimers));
         if (len< 0)
         {
-            ASSERT_IF(errno != EINTR, "{0}: read failed with errno = {1:x}", __FUNCTION__, errno);
+            auto error = opensf::os::errno_code();
+            ASSERT_IF(error != std::errc::interrupted, "{0}: read failed with errno = {1:x}", __FUNCTION__, error.value());
             continue;
         }
 
@@ -293,8 +293,7 @@ void* Timer::SignalPipeLoop(void*)
 
 void Timer::SigHandler(int sig, siginfo_t *si, void*)
 {
-    auto savedErrno = errno;
-    KFinally([=] { errno = savedErrno; });
+    opensf::os::errno_guard guard;
 
     Timer* thisPtr = (Timer*)si->si_value.sival_ptr;
     auto overrun = si->si_overrun;
@@ -357,8 +356,8 @@ bool Timer::CreatePosixTimer_CallerHoldingLock()
 
     if (timer_create(CLOCK_MONOTONIC, &sigEvent, &timer_))
     {
-        --posixTimerCount; 
-        auto err = errno;
+        auto err = opensf::os::errno_code().value();
+        --posixTimerCount;
         WriteWarning(
             __FUNCTION__,
             "{0}: timer_create failed: {1}, posixTimerCount = {2}, will add to timerQueue", 

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Common/TimeoutHelper.h"
 #include "Transport/ConnectionTypes.h"
@@ -12,6 +12,7 @@
 #include "Transport/ListenSocket.h"
 #include "Transport/AcceptThrottle.h"
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessUtility.h"
 #include "Transport/Throttle.h"
 #include "Common/PerformanceCounterSet.h"
 #include "Common/PerformanceProviderDefinition.h"
@@ -99,7 +100,7 @@ void TcpDatagramTransport::Initialize()
     trace.ConnectionIdleTimeoutSet(traceId_, connectionIdleTimeout_.TotalSeconds());
     WriteInfo(Constants::TcpTrace, traceId_, "setting compact threshold to {0}", InitOnceMessageHeaderCompactThreshold());
 
-    auto pci = wformatString("{0}-{1}-{2}-{3}", ::GetCurrentProcessId(), owner_, traceId_, Guid::NewGuid());
+    auto pci = wformatString("{0}-{1}-{2}-{3}", ProcessUtility::GetProcessId(), owner_, traceId_, Guid::NewGuid());
     WriteNoise(Constants::TcpTrace, traceId_, "perf counter: {0}", pci); 
     perfCounters_ = PerfCounters::CreateInstance(pci);
 
@@ -292,8 +293,7 @@ void TcpDatagramTransport::StartCertMonitorTimerIfNeeded_CallerHoldingWLock()
 
     certMonitorTimer_->SetCancelWait();
 
-    Random r;
-    TimeSpan dueTime = TimeSpan::FromMilliseconds(certMonitorInterval.TotalMilliseconds() * r.NextDouble());
+    TimeSpan dueTime = TimeSpan::FromMilliseconds(certMonitorInterval.TotalMilliseconds() * ThreadRandom::NextDouble());
     certMonitorTimer_->Change(dueTime, certMonitorInterval);
 }
 
@@ -321,7 +321,7 @@ void TcpDatagramTransport::StartListenerStateTraceTimer_CallerHoldingWLock()
         Throttle::GetThrottle()->MonitorCallbackEnv());
 
     listenerStateTraceTimer_->SetCancelWait();
-    auto randomStartDelay = TimeSpan::FromMilliseconds(traceInterval.TotalMilliseconds() * (0.5 + 0.5 * Random().NextDouble()));
+    auto randomStartDelay = TimeSpan::FromMilliseconds(traceInterval.TotalMilliseconds() * (0.5 + 0.5 * ThreadRandom::NextDouble()));
     listenerStateTraceTimer_->Change(randomStartDelay, traceInterval);
 }
 
@@ -359,7 +359,7 @@ void TcpDatagramTransport::StartConnectionValicationTimer_CallerHoldingWLock()
         false);
 
     connectionValidationTimer_->SetCancelWait();
-    auto randomStartDelay = TimeSpan::FromMilliseconds(checkInterval.TotalMilliseconds() * (0.5 + 0.5 * Random().NextDouble()));
+    auto randomStartDelay = TimeSpan::FromMilliseconds(checkInterval.TotalMilliseconds() * (0.5 + 0.5 * ThreadRandom::NextDouble()));
     connectionValidationTimer_->Change(randomStartDelay, checkInterval);
 }
 
@@ -382,7 +382,7 @@ void TcpDatagramTransport::StartSendQueueCheckTimer_CallerHoldingWLock()
         false);
 
     sendQueueCheckTimer_->SetCancelWait();
-    auto randomStartDelay = TimeSpan::FromMilliseconds(checkInterval.TotalMilliseconds() * (0.5 + 0.5 * Random().NextDouble()));
+    auto randomStartDelay = TimeSpan::FromMilliseconds(checkInterval.TotalMilliseconds() * (0.5 + 0.5 * ThreadRandom::NextDouble()));
     sendQueueCheckTimer_->Change(randomStartDelay, checkInterval);
 }
 
@@ -916,7 +916,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
                     SOCKADDR_IN sockAddrIn = {};
                     sockAddrIn.sin_family = AF_INET;
                     sockAddrIn.sin_port = htons(port);
-                    sockAddrIn.sin_addr = in4addr_any;
+                    sockAddrIn.sin_addr.s_addr = htonl(INADDR_ANY);
 
                     Endpoint anyEndpoint((::sockaddr&)sockAddrIn);
                     listenEndpoints_.push_back(anyEndpoint);

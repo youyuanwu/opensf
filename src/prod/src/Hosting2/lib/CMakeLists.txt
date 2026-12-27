@@ -225,7 +225,6 @@ set( LINUX_SOURCES
     ../RuntimeSharingHelper.cpp
     ../SecurityGroup.cpp
     ../SecurityIdentityMap.cpp
-    ../SecurityPrincipalHelper.cpp
     ../SecurityPrincipalInformation.cpp
     ../SecurityPrincipalsProvider.cpp
     ../SecurityUser.cpp
@@ -350,7 +349,7 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties(../DownloadManager.cpp ../VersionedApplication.cpp ../ProcessActivationManager.cpp
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")
     target_link_libraries(${lib_Hosting2} PUBLIC Federation Query ServiceGroup ImageStore
-        PRIVATE SfHostingGuest SfHostingNetwork PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
+        PRIVATE opensf::os_module SfHostingGuest SfHostingNetwork PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
         NetworkInventoryManager SystemServices FileStoreService Testability Failover
         TransactionalReplicator LogicalLog KtlLoggerNode)
     set_target_properties(${lib_Hosting2} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})

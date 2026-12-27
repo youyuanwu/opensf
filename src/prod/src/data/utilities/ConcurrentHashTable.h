@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <algorithm>
+
 #define CONCURRENTHASHTABLE_TAG 'btHC'
 
 namespace Data
@@ -113,6 +115,12 @@ namespace Data
 
             void Clear() override
             {
+                auto emptyTable = AllocateBuckets(Primes[0]);
+                if (emptyTable == nullptr)
+                {
+                    throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
+                }
+
                 // Acquire all locks
                 for (ULONG32 i = 0; i < numLocks_; i++)
                 {
@@ -124,13 +132,7 @@ namespace Data
 
                 currentPrimeIndex_ = 0;
                 numBuckets_ = Primes[currentPrimeIndex_];
-                table_ = _newArray<HashElement*>(CONCURRENTHASHTABLE_TAG, this->GetThisAllocator(), numBuckets_);
-
-                if (table_ == nullptr)
-                {
-                    throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
-                }
-
+                table_ = emptyTable;
                 count_ = 0;
 
                 // Release all locks
@@ -330,6 +332,13 @@ namespace Data
                 }
             }
 
+            HashElement** AllocateBuckets(ULONG count)
+            {
+                auto buckets = _newArray<HashElement*>(CONCURRENTHASHTABLE_TAG, this->GetThisAllocator(), count);
+                if (buckets) std::fill_n(buckets, count, nullptr);
+                return buckets;
+            }
+
             // Resize should be called sparingly
             // Since Resize takes all the locks, there can potentially be a pause in the system while all threads wait for the resize to complete
             void Resize(__in HashElement** snappedTable, __in bool grow)
@@ -383,14 +392,12 @@ namespace Data
                 ULONG newSize = Primes[currentPrimeIndex_];
 
                 // Create the new hash bucket table
-                HashElement** tempTable = _newArray<HashElement*>(CONCURRENTHASHTABLE_TAG, this->GetThisAllocator(), newSize);
+                HashElement** tempTable = AllocateBuckets(newSize);
 
                 if (tempTable == nullptr)
                 {
                     throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
                 }
-
-                RtlZeroMemory(tempTable, sizeof(HashElement*) * newSize);
 
                 // TODO: Grow locks array?
 
@@ -447,14 +454,12 @@ namespace Data
                 , currentPrimeIndex_(0)
             {
                 numBuckets_ = Primes[currentPrimeIndex_];
-                table_ = _newArray<HashElement*>(CONCURRENTHASHTABLE_TAG, this->GetThisAllocator(), numBuckets_);
+                table_ = AllocateBuckets(numBuckets_);
                 if (table_ == nullptr)
                 {
                     this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                     return;
                 }
-
-                RtlZeroMemory(table_, sizeof(HashElement *) * numBuckets_);
 
                 locks_ = _newArray<KReaderWriterSpinLock>(CONCURRENTHASHTABLE_TAG, this->GetThisAllocator(), numLocks_);
                 if (locks_ == nullptr)

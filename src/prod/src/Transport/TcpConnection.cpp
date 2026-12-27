@@ -6,7 +6,7 @@
 #include <cerrno>
 #include <netinet/tcp.h>
 #include <sys/epoll.h>
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ClaimsTypes.h"
 #include "Transport/ConnectionTypes.h"
@@ -18,6 +18,7 @@
 #include "Transport/FabricActivityHeader.h"
 #include "Transport/AcceptThrottle.h"
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessUtility.h"
 #include "Transport/Throttle.h"
 
 import std;
@@ -816,12 +817,13 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
         lastReceivedMessages_[1].Id,
         lastReceivedMessages_[1].Actor);
 
+    auto processId = static_cast<DWORD>(ProcessUtility::GetProcessId());
     trace.ReceiveMissingDetected(
         traceId_,
         localAddress_,
         targetAddress_,
         receiveMissingThreshold_,
-        GetCurrentProcessId(),
+        processId,
         lastDispatchedMessages);
 
     if (TcpDatagramTransport::Test_ReceiveMissingAssertDisabled)
@@ -832,13 +834,13 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
     }
 
     ASSERT_IF(
-        Random().NextDouble() < TransportConfig::GetConfig().FailFastProbabilityOnReceiveMissingDetected,
+        ThreadRandom::NextDouble() < TransportConfig::GetConfig().FailFastProbabilityOnReceiveMissingDetected,
         "{0}: " PENDING_RECEIVE_MISSING_DIAGNOSTIC_MESSAGE,
         traceId_,
         localAddress_,
         targetAddress_,
         receiveMissingThreshold_,
-        GetCurrentProcessId(),
+        processId,
         lastDispatchedMessages);
 }
 

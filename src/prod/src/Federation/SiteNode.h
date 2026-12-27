@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace Federation
 {
     class PointToPointManager;
@@ -356,7 +358,7 @@ namespace Federation
         Client::HealthReportingComponentSPtr healthClient_;
         Common::RwLock healthClientLock_;
 
-        volatile LONG arbitrationFailure_;
+        std::atomic_flag arbitrationFailureReported_ = ATOMIC_FLAG_INIT;
 
         Store::IStoreFactorySPtr storeFactory_;
 

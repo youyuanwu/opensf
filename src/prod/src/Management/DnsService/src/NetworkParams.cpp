@@ -366,7 +366,7 @@ void NetworkParams::GetSearchList(
         return;
     }
 
-    for (int i = 0; i < ARRAYSIZE(state.dnsrch); i++)
+    for (int i = 0; i < std::size(state.dnsrch); i++)
     {
         if (state.dnsrch[i] == nullptr)
         {

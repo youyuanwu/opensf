@@ -304,7 +304,7 @@ Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplet
     // Insert health data into the resultsPager.
     resultsPager.UpdateHealthStates(activityId, healthResultMap);
 
-    replyMessage = move(Common::make_unique<Transport::Message>(QueryResult(resultsPager.TakePager(activityId))));
+    replyMessage = std::make_unique<Transport::Message>(QueryResult(resultsPager.TakePager(activityId)));
     return ErrorCode::Success();
 }
 

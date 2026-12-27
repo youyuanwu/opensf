@@ -92,7 +92,7 @@ namespace FederationUnitTests
                 TimeSpan::FromSeconds(60),
                 [weakRoot = weak_ptr<Root>(root), &closeCompleted] (AsyncOperationSPtr const& operation)
                 { 
-                    Sleep(1000); // The close operation must keep the root alive.
+                    std::this_thread::sleep_for(std::chrono::seconds(1)); // The close operation must keep the root alive.
                     auto closingRoot = weakRoot.lock();
                     expect(closingRoot != nullptr) << fatal;
                     ErrorCode error = closingRoot->FS->EndClose(operation);

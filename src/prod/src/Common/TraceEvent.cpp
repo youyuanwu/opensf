@@ -12,6 +12,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/StringLiteral.h"
+#include "Common/StructuredTrace.h"
 #include "Common/TimeSpan.h"
 #include "Common/Trace.h"
 #include "Common/TraceChannelType.h"
@@ -45,9 +46,13 @@ namespace Common
 
     bool TraceEvent::IsETWSinkEnabled() const
     {
-        return (filterStates_[TraceSinkType::ETW] ||
-                (samplingRatio_ > 0 && ++SamplingCount % samplingRatio_ == 0)) &&
-               EventEnabled(etwHandle_, &descriptor_);
+        bool enabled = filterStates_[TraceSinkType::ETW] ||
+            (samplingRatio_ > 0 && ++SamplingCount % samplingRatio_ == 0);
+#if defined(PLATFORM_UNIX)
+        return enabled;
+#else
+        return enabled && EventEnabled(etwHandle_, &descriptor_);
+#endif
     }
 
     bool TraceEvent::IsFileSinkEnabled() const
@@ -343,37 +348,19 @@ namespace Common
 
     void TraceEvent::Write(PEVENT_DATA_DESCRIPTOR data)
     {
-        if ((descriptor_.Keyword & TraceKeywords::ForQuery) != 0)
+        std::span fields(data, fields_.size());
+        if ((descriptor_.Keyword & TraceKeywords::ForQuery) == 0)
         {
-            EVENT_DESCRIPTOR eventDesc = descriptor_;
-
-            // If both the Default keyword and the ForQuery keyword bits are set, we 
-            // write the event twice. Once for the default trace session and once again
-            // for the special trace session for query. 
-            // An alternative would be to write the event just once and direct it to 
-            // both trace sessions by setting both keyword bits. However, this is not
-            // desirable because ETW behavior is such that if one of the trace session
-            // buffers is full, the event will not go to either trace session. Events
-            // with the ForQuery keyword are considered important events and we want
-            // to make sure they go to the special trace session even if the buffers
-            // of the default trace session are full. Hence we write the event twice.
-            if ((eventDesc.Keyword & TraceKeywords::Default) != 0)
-            {
-                // Write it to the default trace session
-                eventDesc.Keyword = eventDesc.Keyword & (~TraceKeywords::ForQuery);
-                EventWrite(etwHandle_, &eventDesc, static_cast<ULONG>(fields_.size()), data);
-            }
-
-            // Write it to the special trace session for query
-            // We don't want this write going to any other session, so we make sure
-            // the ForQuery bit is the only keyword bit that we set.
-            eventDesc.Keyword = TraceKeywords::ForQuery | testKeyword_;
-            EventWrite(etwHandle_, &eventDesc, static_cast<ULONG>(fields_.size()), data);
+            WriteStructuredTrace(etwHandle_, {&descriptor_, 1}, fields);
+            return;
         }
-        else
-        {
-            EventWrite(etwHandle_, &descriptor_, static_cast<ULONG>(fields_.size()), data);
-        }
+
+        // Keep query writes separate so a full default-session buffer cannot drop them.
+        EVENT_DESCRIPTOR events[] = {descriptor_, descriptor_};
+        events[0].Keyword &= ~TraceKeywords::ForQuery;
+        events[1].Keyword = TraceKeywords::ForQuery | testKeyword_;
+        auto first = (descriptor_.Keyword & TraceKeywords::Default) != 0 ? 0u : 1u;
+        WriteStructuredTrace(etwHandle_, std::span(events).subspan(first), fields);
     }
 
     void TraceEvent::WriteToTextSinkInternal(std::wstring const & id, std::wstring const & data, bool useConsole, bool useFile, bool useETW)

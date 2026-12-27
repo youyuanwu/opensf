@@ -33,7 +33,7 @@ namespace Common
     LinkableAsyncOperation::LinkableAsyncOperation(AsyncCallback const & callback, AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
           primary_(),
-          secondaries_(Common::make_unique<vector<AsyncOperationSPtr>>()),
+          secondaries_(std::make_unique<vector<AsyncOperationSPtr>>()),
           lock_()
     {
     }
@@ -175,7 +175,7 @@ namespace Common
         }
 
         primary_.reset();
-        secondaries_ = move(Common::make_unique<vector<AsyncOperationSPtr>>());
+        secondaries_ = std::make_unique<vector<AsyncOperationSPtr>>();
         return true;
     }
 

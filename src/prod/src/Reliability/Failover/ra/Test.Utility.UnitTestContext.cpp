@@ -80,7 +80,7 @@ public:
 
     static Infrastructure::IThreadpoolUPtr Factory(ReconfigurationAgent & ra)
     {
-        return Common::make_unique<InitializationThreadpool>(ra);
+        return std::make_unique<InitializationThreadpool>(ra);
     }
 
 private:

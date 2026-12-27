@@ -28,6 +28,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -66,7 +67,7 @@ protected:
             "Opening NodeRestartManagerClient: {0}",
             timeoutHelper_.GetRemainingTime());
 
-        owner_.processId_ = ::GetCurrentProcessId();
+        owner_.processId_ = opensf::os::process_id();
 
         // Step 1: Open IPC Client
         OpenIPC(thisSPtr);
@@ -418,8 +419,7 @@ private:
         state.Executor = owner_.executor_.c_str();
         state.ExecutorData = owner_.upgradeDomainId_.c_str();
 
-        FABRIC_REPAIR_TASK task;
-        SecureZeroMemory(&task, sizeof(task));
+        FABRIC_REPAIR_TASK task{};
 
         task.Scope = &scope;
         task.State = FABRIC_REPAIR_TASK_STATE_CLAIMED;

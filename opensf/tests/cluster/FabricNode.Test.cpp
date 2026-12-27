@@ -57,7 +57,7 @@ namespace FabricNodeTests
                 expect(result.IsSuccess()) << formatString("{0}: {1}", operation, result) << fatal;
                 return;
             }
-            Sleep(200);
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
         }
     }
 
@@ -399,7 +399,7 @@ namespace FabricNodeTests
             do
             {
                 result = waitpid(pid_, &status, WNOHANG);
-                if (result == 0) { Sleep(100); }
+                if (result == 0) { std::this_thread::sleep_for(std::chrono::milliseconds(100)); }
             }
             while ((result == 0 || (result < 0 && errno == EINTR)) && !deadline.IsExpired);
             expect(eq(result, pid_)) << fatal;
@@ -431,7 +431,7 @@ namespace FabricNodeTests
                 }
                 expect(result == 0 || errno == EINTR) << fatal;
                 expect(!deadline.IsExpired) << "Service factory registration timed out" << fatal;
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
         }
 
@@ -643,7 +643,7 @@ namespace FabricNodeTests
                     error.IsError(ErrorCodeValue::OperationCanceled) || error.IsError(ErrorCodeValue::Timeout) ||
                     error.IsError(ErrorCodeValue::GatewayUnreachable)) << formatString("GetReplicaList: {0}", error) << fatal;
             }
-            Sleep(500);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
         }
         expect(false) << "Naming replica set did not converge" << fatal;
         return {};
@@ -695,7 +695,7 @@ namespace FabricNodeTests
                 std::clog << "Replicas caught up: " << applied.size() << ", committed LSN: " << committed << '\n';
                 return committed;
             }
-            Sleep(200);
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
         }
         expect(false) << "Naming secondaries did not acknowledge the committed sequence number" << fatal;
         return 0;
@@ -758,7 +758,7 @@ namespace FabricNodeTests
             // Fresh seed voters need a full lease and arbitration history to decide a crash.
             auto const & federation = Federation::FederationConfig::GetConfig();
             auto const history = federation.MaxLeaseDuration + federation.MaxArbitrationTimeout;
-            Sleep(history.TotalPositiveMilliseconds());
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(history.TotalPositiveMilliseconds())));
             initial = WaitForNamingReplicas(query);
         }
         auto primary = initial.primary;

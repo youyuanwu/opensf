@@ -13,8 +13,10 @@
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -107,14 +109,14 @@ namespace Common
             //Wait for parent process to lock first
             bool shouldStart = false;
             int retval = 0;
-            do { retval = read(pipeToChild[0], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
+            do { retval = read(pipeToChild[0], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
 
             Trace.WriteInfo(TraceType, "child process read shouldStart: {0}", shouldStart);
             Invariant(shouldStart);
 
             auto mutex2 = MutexHandle::CreateUPtr(mutexName);
             bool locked = mutex2->WaitOne(TimeSpan::Zero).IsSuccess();
-            do { retval = write(pipeToParent[1], &locked, sizeof(locked)); } while (retval < 0 && errno == EINTR);
+            do { retval = write(pipeToParent[1], &locked, sizeof(locked)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
             Invariant(retval == sizeof(locked));
 
             Trace.WriteInfo(TraceType, "child process exiting");
@@ -131,11 +133,11 @@ namespace Common
 
         bool shouldStart = true;
         int retval = 0;
-        do { retval = write(pipeToChild[1], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
+        do { retval = write(pipeToChild[1], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
         expect(retval == sizeof(shouldStart)) << fatal;
 
         bool childLockSuccess = true;
-        do { retval = read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)); } while (retval < 0 && errno == EINTR);
+        do { retval = read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
         expect(retval == 1) << fatal;
         expect(!childLockSuccess) << fatal;
 
@@ -157,7 +159,7 @@ namespace Common
 
             auto mutex3 = MutexHandle::CreateUPtr(mutexName);
             bool locked = mutex3->WaitOne(TimeSpan::Zero).IsSuccess();
-            do { retval = write(pipeToParent[1], &locked, sizeof(locked)); } while (retval < 0 && errno == EINTR);
+            do { retval = write(pipeToParent[1], &locked, sizeof(locked)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
             Invariant(retval == sizeof(locked));
 
             Trace.WriteInfo(TraceType, "child process exiting");
@@ -169,7 +171,7 @@ namespace Common
         close(pipeToParent[1]);
 
         childLockSuccess = false;
-        do { retval = read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)); } while (retval < 0 && errno == EINTR);
+        do { retval = read(pipeToParent[0], &childLockSuccess, sizeof(childLockSuccess)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
         expect(retval == 1) << fatal;
         expect(childLockSuccess) << fatal;
 
@@ -199,7 +201,7 @@ namespace Common
 
             bool shouldStart = true;
             int retval = 0;
-            do { retval = write(pipeToParent[1], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
+            do { retval = write(pipeToParent[1], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
             expect(retval == sizeof(shouldStart)) << fatal;
 
             Trace.WriteInfo(TraceType, "child holding mutex, waiting to be killed");
@@ -214,7 +216,7 @@ namespace Common
         //Wait for child process to lock first
         bool shouldStart = false;
         int retval = 0;
-        do { retval = read(pipeToParent[0], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && errno == EINTR);
+        do { retval = read(pipeToParent[0], &shouldStart, sizeof(shouldStart)); } while (retval < 0 && opensf::os::errno_is(std::errc::interrupted));
         expect(shouldStart) << fatal;
 
         Trace.WriteInfo(TraceType, "parent acquiring mutex");

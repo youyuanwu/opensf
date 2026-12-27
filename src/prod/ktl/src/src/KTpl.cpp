@@ -14,6 +14,11 @@
 
 #include "ktl.h"
 #include "KTpl.h"
+#include <algorithm>
+
+#if defined(OPENSF_OS_DIAGNOSTICS)
+import opensf.os.diagnostics;
+#endif
 
 #if defined(K_UseResumable)
 #if KTL_USER_MODE
@@ -106,20 +111,24 @@ void Exception::ClearDebugInfoProvider() noexcept
 	g_InfoProvider = &((ExceptionDebugInfoProvider&)defaultKExceptionDebugInfoProvider);
 }
 
-bool Exception::TryCopyStackTrace(
-    KUniquePtr<StackTrace, HeapDeleter<StackTrace>>& Dest,
-    KUniquePtr<StackTrace, HeapDeleter<StackTrace>> const& Src,
-    USHORT Size) const noexcept
+void Exception::CaptureStack() noexcept
 {
-    Dest = (StackTrace*)(::HeapAlloc(::GetProcessHeap(), 0, Size * sizeof(void*)));
-    if ((StackTrace*)Dest != nullptr)
-    {
-        // Have memory - copy and save length
-        KMemCpySafe(&Dest->_stack[0], Size * sizeof(void*), &Src->_stack[0], Size * sizeof(void*));
-        return true;
-    }
+#if defined(OPENSF_OS_DIAGNOSTICS)
+    void* buffer[_maxStackItems + 2];
+    auto frames = opensf::os::capture_stack(buffer, 1);
+    SaveStackTrace(frames.data(), static_cast<USHORT>(frames.size()));
+#else
+    void* buffer[_maxStackItems];
+    auto count = ::CaptureStackBackTrace(1, _maxStackItems, buffer, nullptr);
+    SaveStackTrace(buffer, count);
+#endif
+}
 
-    return false;
+void Exception::SaveStackTrace(void* const* frames, USHORT count) noexcept
+{
+    _stack.reset(count ? new (std::nothrow) void*[count] : nullptr);
+    _stackSize = _stack ? count : 0;
+    if (_stack) std::copy_n(frames, count, _stack.get());
 }
 
 bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) noexcept
@@ -152,8 +161,6 @@ bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) 
 		// Sym* methods are not thread safe - Perf warning!
         while (currentExcp != nullptr)
         {
-            DWORD64*            elements = (DWORD64*)&((StackTrace*)(currentExcp->_stack)->_stack)[0];
-
             if (!Result.Concat((currentExcp == this) ? "***** Exception *****" : "***** Nested Exception *****"))
             {
                 return false;
@@ -166,11 +173,12 @@ bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) 
 
 			for (int ix = 0; ix < currentExcp->_stackSize; ix++)
             {
-                if (!provider->UnsafeSymFromAddr(process, elements[ix], 0, &entry.symbol))
+                auto address = reinterpret_cast<DWORD64>(currentExcp->_stack[ix]);
+                if (!provider->UnsafeSymFromAddr(process, address, 0, &entry.symbol))
                 {
                     continue;
                 }
-                if (!provider->UnsafeSymGetLineFromAddr64(process, elements[ix], &lineDisplacement, &imageHelp))
+                if (!provider->UnsafeSymGetLineFromAddr64(process, address, &lineDisplacement, &imageHelp))
                 {
                     continue;
                 }

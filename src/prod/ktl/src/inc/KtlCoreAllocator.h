@@ -19,6 +19,9 @@
 #endif
 #endif
 
+#if KTL_USER_MODE && defined(TRACK_ALLOCATIONS)
+#include <atomic>
+#endif
 #include <ktl.h>
 #if !defined(KTL_CORE_LIB)
 #include <ktrace.h>
@@ -40,7 +43,7 @@ public:
 	#if KTL_USER_MODE
 		#if DBG
 			ULONGLONG 
-			GetTotalAllocations() override { return (ULONGLONG)_TotalAllocations; }
+			GetTotalAllocations() override { return _TotalAllocations.load(); }
 		#endif
 	#endif
 
@@ -53,7 +56,7 @@ protected:
     BOOLEAN             _IsLocked;      // TRUE - means fail any further allocations
 	#if KTL_USER_MODE
 		#if defined(TRACK_ALLOCATIONS)
-			volatile LONGLONG	_TotalAllocations;
+			std::atomic<ULONGLONG> _TotalAllocations{0};
 		#endif
 	#endif
 

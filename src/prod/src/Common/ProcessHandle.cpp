@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessHandle.h"
+#include "Common/ProcessUtility.h"
 #include <memory>
 #include <windows.h>
 #include "Common/ErrorCodeValue.h"
@@ -53,7 +54,9 @@ void ProcessHandle::Cleanup(HANDLE hValue, bool autoTerminate)
 {
     if (autoTerminate)
     {
-        ::TerminateProcess(hValue, ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
+        ProcessUtility::TerminateProcess(hValue);
     }
-   ::CloseHandle(hValue);
+#if !defined(PLATFORM_UNIX)
+    ::CloseHandle(hValue);
+#endif
 }

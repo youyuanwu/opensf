@@ -70,7 +70,7 @@ void FMServiceLookupTable::Dispose()
 
 void FMServiceLookupTable::UpdateLookupVersion(FailoverUnit & failoverUnit)
 {
-	failoverUnit.LookupVersion = InterlockedIncrement64(&endVersion_) - 1;
+	failoverUnit.LookupVersion = endVersion_.fetch_add(1);
 }
 
 void FMServiceLookupTable::OnUpdateFailed(FailoverUnit const& failoverUnit)

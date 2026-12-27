@@ -12,6 +12,7 @@
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -29,7 +30,8 @@ using namespace Client;
 using namespace ClientServerTransport;
 using namespace Naming;
 
-#define VERIFY(condition, ...) if (!(condition)) { DebugBreak(); } expect(condition) << Common::formatString("{0}", wformatString(__VA_ARGS__).c_str()) << fatal;
+#define VERIFY(condition, ...) \
+    expect(condition) << Common::formatString("{0}", wformatString(__VA_ARGS__).c_str()) << fatal
 
 StringLiteral const TraceComponent("ServiceNotificationManagerTest");
 
@@ -496,7 +498,7 @@ private:
             if (message_->Action == NamingTcpMessage::PingRequestAction)
             {
                 reply_ = NamingTcpMessage::GetGatewayPingReply(
-                    Common::make_unique<PingReplyMessageBody>(owner_.GetGatewayDescription()))->GetTcpMessage();
+                    std::make_unique<PingReplyMessageBody>(owner_.GetGatewayDescription()))->GetTcpMessage();
 
                 reply_->Headers.Add(*ClientProtocolVersionHeader::CurrentVersionHeader);
                 this->TryComplete(thisSPtr, ErrorCodeValue::Success);
@@ -1150,7 +1152,7 @@ public: // Test Functions
         }
         else
         {
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
         }
 
         map<int64, ServiceTableEntrySPtr> expectedNotifications;
@@ -1869,7 +1871,7 @@ void Cases::ExactFiltersBasicTest()
     gateway->Close();
     client->WaitForDisconnection();
 
-    Sleep(ReOpenDelayInMilliseconds);
+    std::this_thread::sleep_for(std::chrono::milliseconds(ReOpenDelayInMilliseconds));
 
     generator.AddUpdateMatch(L"a", client);
     generator.AddUpdateMatch(L"b", client);
@@ -1887,7 +1889,7 @@ void Cases::ExactFiltersBasicTest()
     generator.AddUpdateMatch(L"b/c/d", client);
     generator.DispatchUpdatesNoVerify(gateway);
 
-    Sleep(ReOpenDelayInMilliseconds);
+    std::this_thread::sleep_for(std::chrono::milliseconds(ReOpenDelayInMilliseconds));
 
     gateway->Close();
 }
@@ -1973,7 +1975,7 @@ void Cases::PrefixFiltersBasicTest()
 
     gateway->CloseAndReOpen();
 
-    Sleep(ReOpenDelayInMilliseconds);
+    std::this_thread::sleep_for(std::chrono::milliseconds(ReOpenDelayInMilliseconds));
 
     generator.AddUpdateMatch(L"a/e", client);
     generator.AddUpdateMatch(L"b/c/d", client);
@@ -1992,7 +1994,7 @@ void Cases::PrefixFiltersBasicTest()
     generator.AddUpdateMatch(L"b/c/d", client);
     generator.DispatchUpdatesNoVerify(gateway);
 
-    Sleep(ReOpenDelayInMilliseconds);
+    std::this_thread::sleep_for(std::chrono::milliseconds(ReOpenDelayInMilliseconds));
 
     gateway->Close();
 }
@@ -4054,7 +4056,7 @@ void ServiceNotificationManagerTest::DeadlockedClientTest()
 
         for (auto jx=0; jx<10; ++jx)
         {
-            Sleep(1000);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
 
             auto count = gateway->GetTotalPendingTransportMessageCount(clientId);
             VERIFY(count == ix || count == (ix + 1), "Pending count = {0}", count);
@@ -4071,7 +4073,7 @@ void ServiceNotificationManagerTest::DeadlockedClientTest()
 
     for (auto jx=0; jx<10; ++jx)
     {
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         auto count = gateway->GetTotalPendingTransportMessageCount(clientId);
         VERIFY(count == 0, "Pending count = {0}", count);

@@ -279,7 +279,7 @@ namespace Common
             { 
                 Trace.WriteInfo("AsyncJobItem", "+active={0}", count);
 
-                Sleep(delayMillis_);
+                std::this_thread::sleep_for(std::chrono::milliseconds(delayMillis_));
 
                 auto postCount = --activeJobCounter_; 
 
@@ -362,7 +362,7 @@ namespace Common
                 auto count = activeJobCounter.load();
                 expect(count <= throttleLimit) << fatal;
 
-                Sleep(500);
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
             }
 
             verifyEvent.Set();
@@ -420,7 +420,7 @@ namespace Common
             jobQueue->Enqueue(make_unique<JobRoot::TestJobItem>(*jobRoot, i));
         }
 
-        Sleep(1000 * 30);
+        std::this_thread::sleep_for(std::chrono::seconds(30));
         expect(jobRoot->processedJobs_.load() == 0) << fatal;
         expect(jobRoot->timedoutJobs_.load() == 1000) << fatal;
         jobQueue->Close();
@@ -461,7 +461,7 @@ namespace Common
         expect(enqueueFailuresWithMethod == 4) << fatal;
         expect(jobRoot->queueFullJobs_.load() == 4) << fatal;
         event->Set();
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
         jobQueueNonEncapsulated->Close();
     }
 
@@ -526,7 +526,7 @@ namespace Common
         expect(enqueueFailuresNoMethod == 4) << fatal;
         expect(jobRoot->queueFullJobs_.load() == 0) << fatal;
         event->Set();
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
         jobQueueNonEncapsulatedNoMethod->Close();
     }
 
@@ -564,7 +564,7 @@ namespace Common
         expect(enqueueFailures == 4) << fatal;
         expect(jobRoot->queueFullJobs_.load() == 4) << fatal;
         event->Set();
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
         jobQueue->Close();
     }
 
@@ -604,7 +604,7 @@ namespace Common
 
         jobProcessingBlocked->Set();
 
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
         expect(wformatString(jobRoot->ProcessedItems) == L"(1 2 3 4 5 6)") << fatal;
@@ -630,7 +630,7 @@ namespace Common
 
         jobProcessingBlocked->Set();
 
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
         expect(wformatString(jobRoot->ProcessedItems) == L"(1 2 3 4 5 6 7 8 9 10)") << fatal;
@@ -675,7 +675,7 @@ namespace Common
 
         jobProcessingBlocked->Set();
 
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
         expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2)") << fatal;
@@ -701,7 +701,7 @@ namespace Common
 
         jobProcessingBlocked->Set();
 
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
         expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2 7 10 9 8)") << fatal;
@@ -746,7 +746,7 @@ namespace Common
 
         jobProcessingBlocked->Set();
 
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
         expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2)") << fatal;
@@ -772,7 +772,7 @@ namespace Common
 
         jobProcessingBlocked->Set();
 
-        Sleep(1000 * 10);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         expect(jobRoot->ProcessedItems.size() == numberOfEnqueuedItems) << fatal;
         expect(wformatString(jobRoot->ProcessedItems) == L"(1 6 5 4 3 2 7 8 9 10)") << fatal;

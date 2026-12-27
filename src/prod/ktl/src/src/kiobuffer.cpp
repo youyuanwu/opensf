@@ -22,6 +22,7 @@ Revision History:
 
 --*/
 
+#include <cstring>
 #include <ktl.h>
 
 #include <ktrace.h>
@@ -1569,7 +1570,7 @@ KIoBufferStream::CopyFrom(__in KIoBuffer const & IoBuffer, __in ULONG SrcOffset,
     if (src.GetBufferPointerRange() >= Size)
     {
         // Optimize for moving totally within current element
-        __movsb((UCHAR*)ResultPtr, src._CurrentElementBufferBase + src._CurrentElementOffset, Size);
+        std::memmove(ResultPtr, src._CurrentElementBufferBase + src._CurrentElementOffset, Size);
         return TRUE;
     }
 
@@ -1598,7 +1599,7 @@ KIoBufferStream::CopyTo(__in KIoBuffer& IoBuffer, __in ULONG DestOffset, __in UL
     if (dest.GetBufferPointerRange() >= Size)
     {
         // Optimize for moving totally within current element
-        __movsb(dest._CurrentElementBufferBase + dest._CurrentElementOffset, (UCHAR*)SrcPtr, Size);
+        std::memmove(dest._CurrentElementBufferBase + dest._CurrentElementOffset, SrcPtr, Size);
         return TRUE;
     }
 
@@ -1609,7 +1610,7 @@ KIoBufferStream::CopyTo(__in KIoBuffer& IoBuffer, __in ULONG DestOffset, __in UL
 NTSTATUS
 KIoBufferStream::MoveToBufferIterator(void* IoBufferFragment, ULONG& FragmentSize)
 {
-    __movsb((UCHAR*)IoBufferFragment, _MoveInteratorState, FragmentSize);
+    std::memmove(IoBufferFragment, _MoveInteratorState, FragmentSize);
     _MoveInteratorState += FragmentSize;
     return STATUS_SUCCESS;
 }
@@ -1617,7 +1618,7 @@ KIoBufferStream::MoveToBufferIterator(void* IoBufferFragment, ULONG& FragmentSiz
 NTSTATUS
 KIoBufferStream::MoveFromBufferIterator(void* IoBufferFragment, ULONG& FragmentSize)
 {
-    __movsb(_MoveInteratorState, (UCHAR*)IoBufferFragment, FragmentSize);
+    std::memmove(_MoveInteratorState, IoBufferFragment, FragmentSize);
     _MoveInteratorState += FragmentSize;
     return STATUS_SUCCESS;
 }

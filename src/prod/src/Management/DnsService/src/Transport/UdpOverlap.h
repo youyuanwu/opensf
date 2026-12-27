@@ -19,10 +19,6 @@ namespace DNS
         SOCKET_OP_TYPE _opType;
         IUdpAsyncOp* _pOverlapOp;
 
-        UDP_OVERLAPPED()
-        {
-            _opType = SOCKET_OP_TYPE_INVALID;
-            _pOverlapOp = nullptr;
-        }
+        UDP_OVERLAPPED() : OVERLAPPED{}, _opType(SOCKET_OP_TYPE_INVALID), _pOverlapOp(nullptr) {}
     };
 }

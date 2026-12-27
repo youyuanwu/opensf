@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <chrono>
+#include <thread>
 #include <unistd.h>
 #include <sys/syscall.h>
 #include <sys/user.h>
@@ -858,7 +860,8 @@ namespace Threadpool{
 
         TP_ASSERT(pThis->GateThreadStatus == GateThreadRequested, "GateThreadStart: pThis->GateThreadStatus == GateThreadRequested");
 
-        Sleep(ThreadpoolConfig::GateThreadDelay/ThreadpoolConfig::GateThreadCpuUtilFactor);
+        constexpr int interval = ThreadpoolConfig::GateThreadDelay / ThreadpoolConfig::GateThreadCpuUtilFactor;
+        std::this_thread::sleep_for(std::chrono::milliseconds(interval));
 
         pThis->GetCPUBusyTime_NT(&pThis->PrevCPUInfo);
 
@@ -867,12 +870,11 @@ namespace Threadpool{
         {
             int waitcount = 0;
             int waitincrement = 0;
-            const int interval = ThreadpoolConfig::GateThreadDelay / ThreadpoolConfig::GateThreadCpuUtilFactor;
             do
             {
                 auto tick_start = GetTickCount64();
 
-                Sleep(ThreadpoolConfig::GateThreadDelay/ThreadpoolConfig::GateThreadCpuUtilFactor);
+                std::this_thread::sleep_for(std::chrono::milliseconds(interval));
                 pThis->CpuUtilization = pThis->GetCPUBusyTime_NT(&pThis->PrevCPUInfo);
 
                 auto tick_end = GetTickCount64();

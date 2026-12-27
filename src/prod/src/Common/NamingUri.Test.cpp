@@ -15,6 +15,7 @@
 #include "Common/StringLiteral.h"
 #include <cstdlib>
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -526,7 +527,7 @@ namespace Common
 
         auto fileSize = file.size();
 
-        vector<char> buffer(static_cast<size_t>(fileSize));
+        std::string buffer(static_cast<size_t>(fileSize), '\0');
 
         DWORD bytesRead;
 
@@ -539,22 +540,9 @@ namespace Common
 
         expect(error.IsSuccess()) << fatal;
 
-        vector<wchar_t> wbuffer(buffer.size());
-
-        int written = MultiByteToWideChar(
-          CP_UTF8,
-          MB_ERR_INVALID_CHARS,
-          buffer.data(),
-          static_cast<int>(buffer.size()),
-          wbuffer.data(),
-          static_cast<int>(wbuffer.size()));
-
-        expect(static_cast<size_t>(written) == buffer.size()) << fatal;
-
-        wbuffer.push_back(0);
         vector<wstring> namesToParse;
 
-        StringUtility::Split<wstring>(wstring(wbuffer.data()), namesToParse, L"\n\r");
+        StringUtility::Split<wstring>(StringUtility::Utf8ToUtf16(buffer), namesToParse, L"\n\r");
 
         vector<wstring> failedNames;
 

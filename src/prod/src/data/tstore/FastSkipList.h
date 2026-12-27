@@ -5,6 +5,8 @@
 
 
 #pragma once
+
+#include <mutex>
 #pragma once
 
 #define CONCURRENTSKIPLIST_TAG 'tlSC'
@@ -1032,16 +1034,16 @@ namespace Data
 
             void Lock()
             {
-               nodeLock_.Acquire();
+               nodeLock_.lock();
             }
 
             void Unlock()
             {
-               nodeLock_.Release();
+               nodeLock_.unlock();
             }
 
          private:
-            mutable MonitorLock nodeLock_;
+            mutable std::recursive_mutex nodeLock_;
             KSharedPtr<ShareableArray<typename Node::SPtr>> nextNodeArray_;
             NodeType nodeType_;
             TKey key_;

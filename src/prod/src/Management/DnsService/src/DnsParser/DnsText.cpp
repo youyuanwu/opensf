@@ -10,6 +10,7 @@
 #endif
 
 import std;
+import opensf.dns.text;
 
 using namespace DNS;
 
@@ -76,69 +77,33 @@ bool DnsText::Deserialize(
     KString::Create(/*out*/spText, allocator, MAX_DNS_NAME_SIZE + 1);
     spText->SetNullTerminator();
 
-    char length;
-    if (!reader.PeekByte(/*out*/length))
-    {
-        return false;
-    }
-
-    // label has to start with 0 0 bits (length < 64)
-    // pointer has to start with 1 1 bits (length >= 192)
-    // combinations 0 1 and 1 0 are unused
-    // WE DON'T SUPPORT COMPRESSION POINTERS DUE TO SECURITY
-
-    if (length > MAX_DNS_LABEL_SIZE)
-    {
-        return false;
-    }
-
     KStringA::SPtr spAsciiText;
     if (!ReadDnsText(/*out*/spAsciiText, allocator, reader))
     {
         return false;
     }
 
-    // ASCII can be IDN encoded (punycode)
-    // Decode it here.
-    KString::SPtr spIdnText;
-    KString::Create(/*out*/spIdnText, allocator, spAsciiText->Length());
-    if (!spIdnText->CopyFromAnsi(*spAsciiText, spAsciiText->Length()))
-    {
-        return false;
-    }
-
+    std::string_view bytes(static_cast<LPCSTR>(*spAsciiText), spAsciiText->Length());
+    if (bytes.empty() || bytes.contains('\0')) return false;
     int numberOfCharsReceived = 0;
-
-    DWORD flags = 0;
-    numberOfCharsReceived = IdnToUnicode(
-        flags,
-        *spIdnText, spIdnText->Length(),
-        *spText, spText->BufferSizeInChars() - 1
-    );
-
-    DWORD dwError = 0;
-    if (numberOfCharsReceived == 0)
+    if (std::ranges::all_of(bytes, [](unsigned char ch) { return ch < 0x80; }))
     {
-        dwError = GetLastError();
-
-        // Try UTF-8
-        numberOfCharsReceived = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
-            *spAsciiText, spAsciiText->Length(),
+        // Prefer IDN decoding for ASCII, including punycode.
+        std::wstring ascii(bytes.begin(), bytes.end());
+        numberOfCharsReceived = IdnToUnicode(0, ascii.data(), static_cast<int>(ascii.size()),
             *spText, spText->BufferSizeInChars() - 1);
-
-        if (numberOfCharsReceived != 0)
-        {
-            encodingType = DnsTextEncodingTypeUTF8;
-        }
-        else
-        {
-            dwError = GetLastError();
-            return false;
-        }
+    }
+    if (numberOfCharsReceived > 0)
+    {
+        encodingType = DnsTextEncodingTypeIDN;
     }
     else
     {
-        encodingType = DnsTextEncodingTypeIDN;
+        auto decoded = opensf::dns::from_utf8(bytes);
+        if (!decoded || decoded->size() >= spText->BufferSizeInChars()) return false;
+        std::ranges::copy(*decoded, static_cast<PWCHAR>(*spText));
+        numberOfCharsReceived = static_cast<int>(decoded->size());
+        encodingType = DnsTextEncodingTypeUTF8;
     }
 
     spText->SetLength(static_cast<ULONG>(numberOfCharsReceived));
@@ -213,8 +178,10 @@ bool ReadDnsText(
 
     KStringA::Create(/*out*/spAsciiText, allocator);
 
-    while (length > 0)
+    while (length != 0)
     {
+        // Do not follow compression pointers in question names.
+        if (static_cast<unsigned char>(length) > MAX_DNS_LABEL_SIZE) return false;
         if (spAsciiText->Length() > 0)
         {
             if (!spAsciiText->AppendChar('.'))
@@ -276,7 +243,7 @@ bool WriteDnsLabel(
         int numberOfChars = 0;
         numberOfChars = IdnToAscii(flags,
             text, text.Length(),
-            wszAsciiLabel, ARRAYSIZE(wszAsciiLabel)
+            wszAsciiLabel, std::size(wszAsciiLabel)
         );
 
         if (0 == numberOfChars)
@@ -299,32 +266,10 @@ bool WriteDnsLabel(
     }
     else if (encodingType == DnsTextEncodingTypeUTF8)
     {
-        char szAsciiLabel[MAX_DNS_LABEL_SIZE];
-
-        int numberOfChars = WideCharToMultiByte(
-            CP_UTF8, WC_ERR_INVALID_CHARS,
-            text, text.Length(),
-            szAsciiLabel, ARRAYSIZE(szAsciiLabel),
-            nullptr, nullptr 
-        );
-
-        if (0 == numberOfChars)
-        {
-            return false;
-        }
-
-        if (!spAsciiText->AppendChar((char)numberOfChars))
-        {
-            return false;
-        }
-
-        for (int i = 0; i < numberOfChars; i++)
-        {
-            if (!spAsciiText->AppendChar(szAsciiLabel[i]))
-            {
-                return false;
-            }
-        }
+        auto label = opensf::dns::to_utf8({static_cast<LPCWSTR>(text), text.Length()}, MAX_DNS_LABEL_SIZE);
+        if (!label || !spAsciiText->AppendChar(static_cast<char>(label->size()))) return false;
+        auto size = static_cast<ULONG>(label->size());
+        return spAsciiText->Concat(KStringViewA(label->data(), size, size));
     }
 
     return true;

@@ -16,21 +16,13 @@ using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest;
 using namespace Reliability::ReconfigurationAgentComponent::ReliabilityUnitTest::StateManagement;
 
 StateManagement::Default* StateManagement::Default::singleton_ = nullptr;
-INIT_ONCE StateManagement::Default::initOnce_ = INIT_ONCE_STATIC_INIT;
 
 wstring const Default::Delimiter(L"---------------------------------");
 
 StateManagement::Default & StateManagement::Default::GetInstance()
 {
-    PVOID lpContext = NULL;
-    BOOL bStatus = FALSE;
-    bStatus = ::InitOnceExecuteOnce(
-        &Default::initOnce_,
-        Default::Init,
-        NULL,
-        &lpContext);
-
-    ASSERT_IF(!bStatus, "Failed to init UpgradeStateMapCollection");
+    static std::once_flag once;
+    std::call_once(once, &Default::Init);
     return *singleton_;
 }
 
@@ -111,7 +103,7 @@ namespace
 
 }
 
-BOOL Default::Init(PINIT_ONCE, PVOID, PVOID*)
+void Default::Init()
 {
     wstring const HostId1(L"HostId1");
     wstring const RuntimeId1(L"RuntimeId1");
@@ -417,8 +409,6 @@ BOOL Default::Init(PINIT_ONCE, PVOID, PVOID*)
     singleton_->sdReadContexts_.push_back(&singleton_->fm_STContext_);
     singleton_->sdReadContexts_.push_back(&singleton_->rm_STContext_);
     singleton_->sdReadContexts_.push_back(&singleton_->rmc_STContext_);
-
-    return TRUE;
 }
 
 SingleFTReadContext const & Default::LookupFTContext(wstring const & shortName) const

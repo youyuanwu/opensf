@@ -35,15 +35,6 @@ using namespace Management::ClusterManager;
 
 StringLiteral const TraceComponent("ImageBuilderProxy");
 
-#ifdef PLATFORM_UNIX
-DWORD const ImageBuilderDisabledExitCode = ErrorCodeValue::ImageBuilderDisabled & 0x000000FF;
-DWORD const ImageBuilderAbortedExitCode = 0x80070009; //sigkill
-#else
-DWORD const ImageBuilderDisabledExitCode = ErrorCodeValue::ImageBuilderDisabled & 0x0000FFFF;
-DWORD const ImageBuilderAbortedExitCode = ErrorCodeValue::ImageBuilderAborted & 0x0000FFFF;
-#endif
-
-
 GlobalWString ImageBuilderProxy::UnicodeBOM = make_global<wstring>(L"\uFEFF");
 GlobalWString ImageBuilderProxy::Newline = make_global<wstring>(L"\r\n");
 
@@ -230,8 +221,6 @@ public:
         , applicationParameters_(applicationParameters)
         , tempWorkingDirectory_()
         , errorDetailsFile_()
-        , hProcess_(0)
-        , hThread_(0)
     {
     }
 
@@ -247,10 +236,8 @@ public:
 
     void OnCancel() override
     {
-        if (hProcess_ != 0)
-        {
-            this->Owner.Abort(hProcess_);
-        }
+        lock_guard guard(processLock_);
+        if (process_) this->Owner.Abort(process_->Value);
     }
 
     void OnProcessJob(AsyncOperationSPtr const &) override
@@ -270,6 +257,7 @@ private:
 
         auto actualTimeout = this->Timeout;
         pid_t pid;
+        HandleUPtr process;
         auto error = this->Owner.TryStartImageBuilderProcess(
             operation_,
             outputDirectoryOrFile_,
@@ -278,18 +266,22 @@ private:
             actualTimeout, // inout
             tempWorkingDirectory_, // out
             errorDetailsFile_, // out
-            hProcess_, // out
-            hThread_, // out
+            process, // out
             pid);
 
         if (error.IsSuccess())
         {
+            {
+                lock_guard guard(processLock_);
+                process_ = move(process);
+                if (this->IsCancelRequested) this->Owner.Abort(process_->Value);
+            }
             processWait_ = ProcessWait::CreateAndStart(
-                Handle(hProcess_, Handle::DUPLICATE()),
+                Handle(*process_, Handle::DUPLICATE()),
                 pid,
-                [this, thisSPtr] (pid_t, ErrorCode const & waitResult, DWORD exitCode)
+                [this, thisSPtr] (pid_t child, ErrorCode const & waitResult, DWORD exitCode)
                 {
-                    OnWaitOneComplete(thisSPtr, waitResult, exitCode);
+                    OnWaitOneComplete(thisSPtr, child, waitResult, exitCode);
                 },
                 actualTimeout);
         }
@@ -301,16 +293,22 @@ private:
 
     void OnWaitOneComplete(
         AsyncOperationSPtr const & thisSPtr,
+        pid_t pid,
         ErrorCode const & waitResult,
         DWORD exitCode)
     {
+        HandleUPtr process;
+        {
+            lock_guard guard(processLock_);
+            process = move(process_);
+        }
         auto error = this->Owner.FinishImageBuilderProcess(
             waitResult,
             exitCode,
             tempWorkingDirectory_,
-            errorDetailsFile_, 
-            hProcess_,
-            hThread_);
+            errorDetailsFile_,
+            process,
+            pid);
 
         this->TryComplete(thisSPtr, move(error));
     }
@@ -323,8 +321,8 @@ private:
     wstring tempWorkingDirectory_;
     wstring errorDetailsFile_;
     ProcessWaitSPtr processWait_;
-    HANDLE hProcess_;
-    HANDLE hThread_;
+    HandleUPtr process_;
+    std::mutex processLock_;
 };
 
 class ImageBuilderProxy::DeleteFilesAsyncOperation : public ImageBuilderAsyncOperationBase
@@ -509,8 +507,7 @@ private:
         auto error = builder.Load(buildPath_);
         if (error.IsSuccess())
         {
-            AcquireExclusiveLock lock(this->Owner.processHandlesLock_);
-            if (!this->Owner.isEnabled_ || this->IsCancelRequested)
+            if (!this->Owner.processes_.IsEnabled() || this->IsCancelRequested)
             {
                 error = ErrorCodeValue::OperationCanceled;
             }
@@ -1739,8 +1736,7 @@ private:
             }
             if (error.IsSuccess())
             {
-                AcquireExclusiveLock lock(this->Owner.processHandlesLock_);
-                if (!this->Owner.isEnabled_ || this->IsCancelRequested)
+                if (!this->Owner.processes_.IsEnabled() || this->IsCancelRequested)
                 {
                     error = ErrorCodeValue::OperationCanceled;
                 }
@@ -2452,9 +2448,6 @@ ImageBuilderProxy::ImageBuilderProxy(
     , appTypeOutputBaseDirectory_(Path::Combine(imageBuilderOutputBaseDirectory_, AppTypeOutputDirectory))
     , appOutputBaseDirectory_(Path::Combine(imageBuilderOutputBaseDirectory_, AppOutputDirectory))
     , fabricOutputBaseDirectory_(Path::Combine(imageBuilderOutputBaseDirectory_, FabricUpgradeOutputDirectory))
-    , isEnabled_(false)
-    , processHandles_()
-    , processHandlesLock_()
     , securitySettings_()
     , securitySettingsLock_()
     , applicationJobQueue_()
@@ -2546,78 +2539,17 @@ ErrorCode ImageBuilderProxy::VerifyImageBuilderSetup()
 
 void ImageBuilderProxy::Enable()
 {
-    AcquireExclusiveLock lock(processHandlesLock_);
-
-    isEnabled_ = true;
+    processes_.Enable();
 }
 
 void ImageBuilderProxy::Disable()
 {
-    vector<HANDLE> tempHandles;
-    {
-        AcquireExclusiveLock lock(processHandlesLock_);
-
-        isEnabled_ = false;
-
-        tempHandles.swap(processHandles_);
-    }
-
-    for (auto const & hProcess : tempHandles)
-    {
-        WriteInfo(
-            TraceComponent, 
-            "{0} terminating ImageBuilder process: handle = {1}",
-            NodeTraceComponent::TraceId,
-            HandleToInt(hProcess));
-
-        // Assumes FABRIC_E_* HRESULTs are FACILITY_WIN32 (i.e. 0x8007xxxx)
-        // for conversion back to HRESULT from Win32 error
-        //
-        if (::TerminateProcess(hProcess, ImageBuilderDisabledExitCode) == FALSE)
-        {
-            WriteInfo(
-                TraceComponent, 
-                "{0} failed to terminate ImageBuilder process during Disable(): handle = {1}",
-                NodeTraceComponent::TraceId,
-                HandleToInt(hProcess));
-        }
-
-        // Don't close the handle here - RunImageBuilderExe() will close it
-    }
+    processes_.Disable();
 }
 
 void ImageBuilderProxy::Abort(HANDLE hProcess)
 {
-    if (TryRemoveProcessHandle(hProcess))
-    {
-        auto result = ::TerminateProcess(hProcess, ImageBuilderAbortedExitCode);
-
-        WriteInfo(
-            TraceComponent, 
-            "{0} termination of ImageBuilder process {1}: handle = {2}",
-            NodeTraceComponent::TraceId,
-            result == TRUE ? "succeeded" : "failed",
-            HandleToInt(hProcess));
-    }
-}
-
-bool ImageBuilderProxy::TryRemoveProcessHandle(HANDLE hProcess)
-{
-    AcquireExclusiveLock lock(processHandlesLock_);
-
-    auto findIt = find_if(processHandles_.begin(), processHandles_.end(), 
-        [hProcess](HANDLE const & handle) { return (handle == hProcess); });
-
-    if (findIt != processHandles_.end())
-    {
-        processHandles_.erase(findIt);
-
-        return true;
-    }
-    else
-    {
-        return false;
-    }
+    processes_.Abort(hProcess);
 }
 
 ErrorCode ImageBuilderProxy::GetApplicationTypeInfo(
@@ -3691,8 +3623,7 @@ ErrorCode ImageBuilderProxy::RunImageBuilderExe(
     auto actualTimeout = timeout;
     wstring tempWorkingDirectory;
     wstring errorDetailsFile;
-    HANDLE hProcess;
-    HANDLE hThread;
+    HandleUPtr process;
     pid_t pid;
 
     auto error = this->TryStartImageBuilderProcess(
@@ -3703,8 +3634,7 @@ ErrorCode ImageBuilderProxy::RunImageBuilderExe(
         actualTimeout, // inout
         tempWorkingDirectory, // out
         errorDetailsFile, // out
-        hProcess, // out
-        hThread, // out
+        process, // out
         pid);
 
     if (!error.IsSuccess())
@@ -3714,17 +3644,17 @@ ErrorCode ImageBuilderProxy::RunImageBuilderExe(
 
     AutoResetEvent waitCompleted(false);
     auto processWait = ProcessWait::CreateAndStart(
-        Handle(hProcess, Handle::DUPLICATE()),
+        Handle(*process, Handle::DUPLICATE()),
         pid,
-        [&] (pid_t, ErrorCode const & waitResult, DWORD exitCode)
+        [&] (pid_t child, ErrorCode const & waitResult, DWORD exitCode)
         {
             error = FinishImageBuilderProcess(
                 waitResult,
                 exitCode,
                 tempWorkingDirectory,
-                errorDetailsFile, 
-                hProcess, 
-                hThread);
+                errorDetailsFile,
+                process,
+                child);
 
             waitCompleted.Set();
         },
@@ -3770,8 +3700,7 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
     __inout TimeSpan & timeout,
     __out wstring & tempWorkingDirectory,
     __out wstring & errorDetailsFile,
-    __out HANDLE & hProcess,
-    __out HANDLE & hThread,
+    __out HandleUPtr & process,
     __out pid_t & pid)
 {
     pid = 0;
@@ -3792,18 +3721,6 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
             error);
         return error;
     }
-
-    wchar_t* env = envBlock.data();
-
-    PROCESS_INFORMATION processInfo = { 0 };
-    STARTUPINFO startupInfo = { 0 };
-    startupInfo.cb = sizeof(STARTUPINFO);
-
-    // Set the bInheritHandle flag so pipe handles are inherited (from MSDN example)
-    SECURITY_ATTRIBUTES secAttr; 
-    secAttr.nLength = sizeof(SECURITY_ATTRIBUTES); 
-    secAttr.bInheritHandle = TRUE; 
-    secAttr.lpSecurityDescriptor = NULL;     
 
     tempWorkingDirectory = this->GetImageBuilderTempWorkingDirectory();
     errorDetailsFile = Path::Combine(tempWorkingDirectory, ErrorDetailsFilename);
@@ -3876,81 +3793,24 @@ ErrorCode ImageBuilderProxy::TryStartImageBuilderProcess(
         AddImageBuilderArgument(args, SFVolumeDiskServiceEnabled, L"false"); 
     }
 
-
-#if defined(PLATFORM_UNIX)
-    vector<char> ansiEnvironment;
-    while(*env)
-    {
-        string enva;
-        wstring envw(env);
-        StringUtility::Utf16ToUtf8(envw, enva);
-        ansiEnvironment.insert(ansiEnvironment.end(), enva.begin(), enva.end());
-        ansiEnvironment.push_back(0);
-        env += envw.length() + 1;
-    }
-
-#endif
-
     SecureString secureArgs(move(args));
-
-    BOOL success = FALSE;
-    {
-        AcquireExclusiveLock lock(processHandlesLock_);
-
-        if (isEnabled_)
-        {
-            success = ::CreateProcessW(
-                NULL,
-                const_cast<LPWSTR>(secureArgs.GetPlaintext().c_str()),
-                NULL,   // process attributes
-                NULL,   // thread attributes
-                FALSE,  // do not inherit handles
-#if defined(PLATFORM_UNIX)
-                0,
-                ansiEnvironment.data(),
-#else
-                CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT, // creation flags
-                env,
-#endif
-                NULL,   // current directory
-                &startupInfo,
-                &processInfo);
-
-            if (success == TRUE)
-            {
-                processHandles_.push_back(processInfo.hProcess);
-            }
-        }
-        else
-        {
-            ::SetLastError(ErrorCode(ErrorCodeValue::ObjectClosed).ToHResult());
-        }
-    }
-
-    if (success == TRUE)
+    error = processes_.Start(secureArgs.GetPlaintext(), envBlock, process, pid);
+    if (error.IsSuccess())
     {
         CMEvents::Trace->ImageBuilderCreated(
             this->NodeInstance,
-            HandleToInt(processInfo.hProcess),
-            processInfo.dwProcessId);
-
-        hProcess = processInfo.hProcess;
-        hThread = processInfo.hThread;
-        pid = processInfo.dwProcessId;
+            HandleToInt(process->Value),
+            pid);
 
         return ErrorCodeValue::Success;
     }
     else
     {
-        DWORD winError = ::GetLastError();
-        error = ErrorCode::FromWin32Error(winError);
-
         WriteInfo(
-            TraceComponent, 
-            "{0} could not create ImageBuilder process due to {1} ({2})",
+            TraceComponent,
+            "{0} could not create ImageBuilder process due to {1}",
             NodeTraceComponent::TraceId,
-            error,
-            winError);
+            error);
 
         DeleteOrArchiveDirectory(tempWorkingDirectory, error);
 
@@ -3963,10 +3823,12 @@ ErrorCode ImageBuilderProxy::FinishImageBuilderProcess(
     DWORD exitCode,
     wstring const & tempWorkingDirectory,
     wstring const & errorDetailsFile,
-    HANDLE hProcess,
-    HANDLE hThread)
+    HandleUPtr & process,
+    pid_t pid)
 {
     auto error = waitForProcessError;
+    auto handle = HandleToInt(process->Value);
+    processes_.Finish(process, pid, !error.IsSuccess());
 
     if (error.IsSuccess())
     {
@@ -3979,20 +3841,7 @@ ErrorCode ImageBuilderProxy::FinishImageBuilderProcess(
             "{0} failed to wait for ImageBuilder process due to error '{1}': handle = {2}",
             NodeTraceComponent::TraceId,
             error,
-            HandleToInt(hProcess));
-
-        // ImageBuilder.exe should consume the /timeout parameter and self-terminate,
-        // but also perform a best-effort termination of the process here as well.
-        //
-        if (::TerminateProcess(hProcess, ImageBuilderAbortedExitCode) == FALSE)
-        {
-            WriteInfo(
-                TraceComponent, 
-                "{0} failed to terminate ImageBuilder process on error '{1}': handle = {2}",
-                NodeTraceComponent::TraceId,
-                error,
-                HandleToInt(hProcess));
-        }
+            handle);
     }
 
     if (error.IsError(ErrorCodeValue::Timeout))
@@ -4010,13 +3859,6 @@ ErrorCode ImageBuilderProxy::FinishImageBuilderProcess(
     }
 
     DeleteOrArchiveDirectory(tempWorkingDirectory, error);
-
-    // best-effort
-    //
-    ::CloseHandle(hProcess);
-    ::CloseHandle(hThread);
-
-    TryRemoveProcessHandle(hProcess);
 
     return error;
 }
@@ -4081,13 +3923,13 @@ ErrorCode ImageBuilderProxy::GetImageBuilderError(
         //
         errorValue = ErrorCodeValue::ImageBuilderAccessDenied;
     }
-    else if (error.IsError(ErrorCode::FromWin32Error(ImageBuilderDisabledExitCode).ReadValue()))
+    else if (error.IsError(ErrorCode::FromWin32Error(ImageBuilderProcesses::DisabledExitCode).ReadValue()))
     { 
         // Error details file will not exist if IB.exe is explicitly terminated
         //
         errorValue = ErrorCodeValue::NotPrimary;
     }
-    else if (error.IsError(ErrorCode::FromWin32Error(ImageBuilderAbortedExitCode).ReadValue()))
+    else if (error.IsError(ErrorCode::FromWin32Error(ImageBuilderProcesses::AbortedExitCode).ReadValue()))
     { 
         // Error details file will not exist if IB.exe is explicitly terminated
         //

@@ -247,7 +247,6 @@ FormatMessageA(
     __in_opt va_list *Arguments
     )
 {
-    // TODO: Change the caller: WinErrorCategory.cpp
     return 0;
 }
 

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <atomic>
 
 namespace Reliability
 {
@@ -19,7 +20,7 @@ namespace Reliability
                 Common::ComponentRoot const & root);
 
             __declspec(property(get=get_EndVersion, put=set_EndVersion)) int64 EndVersion;
-            int64 get_EndVersion() const { return endVersion_; }
+            int64 get_EndVersion() const { return endVersion_.load(); }
             void set_EndVersion(int64 value);
 
             // Updates the LookupVersion of the FailoverUnit and increments the EndVersion.
@@ -60,7 +61,7 @@ namespace Reliability
             std::vector<Common::VersionRangeCollection> broadcastVersionRangeCollections_;
 
             // The next available version number. It is one greater than the known version in the table.
-            int64 endVersion_;
+            std::atomic<int64> endVersion_;
 
             // The known collection of version ranges. Typically, this is only one range from 0 to endVersion_.
             // But when there are persistence failures, this will have multiple version ranges in which gaps

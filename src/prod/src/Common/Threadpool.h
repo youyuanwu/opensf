@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Common/GlobalFwd.h"
+#include <atomic>
 #include <functional>
 #include <winnt.h>
 #include "Common/macro.h"
@@ -38,9 +39,12 @@ namespace Common
             PTP_POOL PoolPtr();
             PTP_CALLBACK_ENVIRON CallbackEnvPtr();
 
-            __forceinline static volatile LONG & ActiveCallbackCount() { return activeCallbackCount_; }
+            static LONG ActiveCallbackCount() { return activeCallbackCount_.load(); }
 
 #ifndef PLATFORM_UNIX
+            static void EnterCallback() { ++activeCallbackCount_; }
+            static void LeaveCallback() { --activeCallbackCount_; }
+
             template<class T>
             static void TimerCallback(PTP_CALLBACK_INSTANCE pci, void* callbackParameter, PTP_TIMER pTpTimer)
             {
@@ -74,6 +78,14 @@ namespace Common
                     T::Callback(instance, context, overlapped, result, bytesTransferred, tpIO);
                 END_THREADPOOL_CALLBACK()
             }
+#else
+            class CallbackScope
+            {
+                DENY_COPY(CallbackScope)
+            public:
+                CallbackScope() { ++activeCallbackCount_; }
+                ~CallbackScope() { --activeCallbackCount_; }
+            };
 #endif
 
             template<class T>
@@ -101,7 +113,7 @@ namespace Common
             TP_CALLBACK_ENVIRON cbe_;
             PTP_CALLBACK_ENVIRON pcbe_;
 
-            static volatile LONG activeCallbackCount_;
+            static std::atomic<LONG> activeCallbackCount_;
     };
 }
 

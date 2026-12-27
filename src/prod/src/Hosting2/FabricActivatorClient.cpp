@@ -8,6 +8,7 @@
 #include "Common/Timer.h"
 #include "Common/SequenceNumber.h"
 #include "Common/Environment.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/TimeoutHelper.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Common/SystemHealthReportCode.h"
@@ -36,6 +37,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -76,7 +78,7 @@ protected:
             timeoutHelper_.GetRemainingTime());
 
         //cache the current process Id;
-        owner_.processId_ = ::GetCurrentProcessId();
+        owner_.processId_ = opensf::os::process_id();
         // Step 1: Open IPC Client
         OpenIPC(thisSPtr);
     }
@@ -1091,7 +1093,7 @@ private:
                         owner_.Root.TraceId,
                         "Fabric failed to communicate with FabricHost with : ErrorCode={0}",
                         error);
-                    ::ExitProcess((uint)ErrorCodeValue::Timeout);
+                    ProcessTerminationService::ExitWithCode(static_cast<int>(ErrorCodeValue::Timeout));
                 }
             }
             else

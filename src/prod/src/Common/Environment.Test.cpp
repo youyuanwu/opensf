@@ -4,11 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Environment.h"
-#include <cstdio>
-#include <cstdlib>
 #include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include "Common/DateTime.h"
 #include "Common/File.h"
 #include "Common/Path.h"
@@ -42,7 +38,6 @@ namespace Common
     {
         void GetEnviromentMapTest();
         void CopyAssignmentEnvironmentTest();
-        void ProcessorCountTest();
         void ToEnvironmentBlockTest();
         void FileVersionTest();
         void LastRebootTimeTest();
@@ -50,11 +45,7 @@ namespace Common
 
     void Cases::GetEnviromentMapTest()
     {
-#if defined(PLATFORM_UNIX)
-        expect(setenv("_TestEnvVariable1_", "_TestEnvValue1", 1) == 0) << fatal;
-#else
-        expect(::SetEnvironmentVariableW(L"_TestEnvVariable1_", L"_TestEnvValue1") != 0) << fatal;
-#endif
+        expect(Environment::SetEnvironmentVariable(L"_TestEnvVariable1_", L"_TestEnvValue1")) << fatal;
 
         EnvironmentMap envMap;
         expect(Environment::GetEnvironmentMap(envMap)) << "GetEnvironmentMap" << fatal;
@@ -74,20 +65,6 @@ namespace Common
         expect(envMap2[L"TestKey1"] == L"TestVal1") << fatal;
     }
 
-#if defined(PLATFORM_UNIX)
-    void Cases::ProcessorCountTest()
-    {
-        std::shared_ptr<FILE> pipe(popen("grep -w \"core id\" /proc/cpuinfo | wc -l", "r"), pclose);
-        char buffer[128];
-        std::string result = "";
-        if (fgets(buffer, 128, pipe.get()) != NULL)
-        {
-            result += buffer;
-        }
-        expect(Environment::GetNumberOfProcessors() == atoi(result.c_str())) << fatal;
-    }
-#endif
-    
 #if !defined(PLATFORM_UNIX)
     void Cases::ToEnvironmentBlockTest()
     {
@@ -134,35 +111,55 @@ namespace Common
         WriteInfo(EnvironmentTraceType, "ClientDllVersion: {0}", clientDllVersion->get_String());
      }
 
-     void Cases::LastRebootTimeTest()
-     {
-         ErrorCode error(ErrorCodeValue::Success);
-         DateTime nowTime = DateTime::Now();
-         DateTime lastRebootTime = Environment::GetLastRebootTime();
-         expect(nowTime > lastRebootTime) << fatal;
-
-         wstring pathToOldFile;
-         DateTime oldFileWriteTime;
-         Environment::GetEnvironmentVariableW(L"SystemRoot", pathToOldFile);
-         Path::CombineInPlace(pathToOldFile, L"System32\\rundll32.exe");
-         error = File::GetLastWriteTime(pathToOldFile, oldFileWriteTime);
-         expect(error.IsSuccess()) << fatal;
-         expect(oldFileWriteTime < lastRebootTime) << fatal;
-     }
 #endif
+
+    void Cases::LastRebootTimeTest()
+    {
+        auto lastRebootTime = Environment::GetLastRebootTime();
+        expect(DateTime::Now() > lastRebootTime) << fatal;
+#if !defined(PLATFORM_UNIX)
+        wstring pathToOldFile;
+        DateTime oldFileWriteTime;
+        Environment::GetEnvironmentVariableW(L"SystemRoot", pathToOldFile);
+        Path::CombineInPlace(pathToOldFile, L"System32\\rundll32.exe");
+        auto error = File::GetLastWriteTime(pathToOldFile, oldFileWriteTime);
+        expect(error.IsSuccess()) << fatal;
+        expect(oldFileWriteTime < lastRebootTime) << fatal;
+#endif
+    }
 
     static const boost::ut::suite<"EnvironmentTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
         "EnvironmentTestSuite/GetEnviromentMapTest"_test = [] { Cases().GetEnviromentMapTest(); };
         "EnvironmentTestSuite/CopyAssignmentEnvironmentTest"_test = [] { Cases().CopyAssignmentEnvironmentTest(); };
+        "EnvironmentTestSuite/ProcessorCountTest"_test = []
+        {
+            expect(Environment::GetNumberOfProcessors() == std::max(1u, std::thread::hardware_concurrency()));
+        };
+        "EnvironmentTestSuite/LastRebootTimeTest"_test = [] { Cases().LastRebootTimeTest(); };
+        "EnvironmentTestSuite/NativeExpansion"_test = []
+        {
+            wstring key = L"OPENSF_TEST_EXPANSION";
+            wstring value = L"long value with spaces \u4e2d\U0001f680";
+            expect(Environment::SetEnvironmentVariable(key, value)) << fatal;
+            wstring expanded = L"start/%OPENSF_TEST_EXPANSION%/end";
+            expect(Environment::Expand(expanded, expanded).IsSuccess()) << fatal;
+            expect(expanded == L"start/" + value + L"/end");
+            expect(Environment::SetEnvironmentVariable(key, L"")) << fatal;
 #if defined(PLATFORM_UNIX)
-        "EnvironmentTestSuite/ProcessorCountTest"_test = [] { Cases().ProcessorCountTest(); };
+            expect(Environment::Expand(L"a%OPENSF_TEST_EXPANSION%b") == L"ab");
+            expect(Environment::Expand(L"a%missing") == L"amissing");
+            expect(EnvironmentVariable::AppendDirectoryToPathEnvVarValue(L"/a", L"/b") == L"/a:/b");
+#else
+            expect(Environment::Expand(L"a%OPENSF_TEST_EXPANSION%b") == L"a%OPENSF_TEST_EXPANSION%b");
+            expect(EnvironmentVariable::AppendDirectoryToPathEnvVarValue(L"a", L"b") == L"a;b");
 #endif
+            expect(Environment::GetMachineName().find(L'\0') == wstring::npos);
+        };
 #if !defined(PLATFORM_UNIX)
         "EnvironmentTestSuite/ToEnvironmentBlockTest"_test = [] { Cases().ToEnvironmentBlockTest(); };
         "EnvironmentTestSuite/FileVersionTest"_test = [] { Cases().FileVersionTest(); };
-        "EnvironmentTestSuite/LastRebootTimeTest"_test = [] { Cases().LastRebootTimeTest(); };
 #endif
     };
     }

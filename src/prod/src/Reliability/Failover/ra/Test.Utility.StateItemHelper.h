@@ -5,6 +5,7 @@
 
 #pragma once
 #include "RATestPointers.h"
+#include <memory>
 #include "Reliability/Failover/ra/Diagnostics.IEventWriter.h"
 #include "Test.Utility.EventWriterStub.h"
 
@@ -805,12 +806,12 @@ namespace Reliability
                     {
                         if (!utContext.Options.UseHostingPerfTestStub)
                         {
-                            hostingHelper_ = Common::make_unique<HostingStateHelper>(utContext.Hosting);
+                            hostingHelper_ = std::make_unique<HostingStateHelper>(utContext.Hosting);
                         }
 
                         if (!utContext.Options.UseHealthPerfTestStub)
                         {
-                            healthHelper_ = Common::make_unique<HealthStateItemHelper>(utContext.RA.HealthSubsystem);
+                            healthHelper_ = std::make_unique<HealthStateItemHelper>(utContext.RA.HealthSubsystem);
                         }
                     }
 

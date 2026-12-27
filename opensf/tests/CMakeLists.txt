@@ -1,5 +1,15 @@
 # Upstream tests still use the model round-trip helper and the API proxy module.
 target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
+target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
+target_sources(Federation.Test PRIVATE lease/LeaseEndpoint.Test.cpp)
+target_link_libraries(Federation.Test PRIVATE opensf::os_module)
+target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/BufferOperations.Test.cpp)
+target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
+    target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
+    target_sources(ClusterManager.SingleNode.Test PRIVATE cluster/ImageBuilderProcesses.Linux.Test.cpp)
+endif()
 target_link_libraries(Client.Test PRIVATE SfApiModules)
 
 find_package(CLI11 CONFIG REQUIRED)
@@ -14,13 +24,22 @@ function(add_opensf_test name timeout)
     set_tests_properties(${target} PROPERTIES TIMEOUT ${timeout})
 endfunction()
 
-add_opensf_test(Synchronization 30 Pal Threads::Threads)
+add_opensf_test(Synchronization 30 Threads::Threads)
+target_include_directories(OpenSF.Synchronization.Test PRIVATE ../compat)
 add_opensf_test(Com 60 opensf::com_module FabricUUID)
 add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID)
 add_opensf_test(AsyncContext 30 opensf::async_module)
 add_opensf_test(FabricClient 60 opensf::client_module CLI11::CLI11)
 add_opensf_test(Runtime 60 opensf::runtime)
 add_opensf_test(Net 15 OpenSFTcpServer)
+add_opensf_test(Os 15 opensf::os_module)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_opensf_test(StructuredTrace 15 FabricCommonStatic SystemServices FabricResources)
+    target_link_options(OpenSF.StructuredTrace.Test PRIVATE "LINKER:--wrap=TraceWrapperBinaryStructured")
+    add_sf_test(OpenSF.ServiceHost.Test CUSTOM_MAIN common/ServiceHost.Linux.Test.cpp
+        CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+    target_link_libraries(OpenSF.ServiceHost.Test PRIVATE SfServiceHost)
+endif()
 
 add_executable(SerializationRoundTrip serialization/SerializationRoundTrip.cpp)
 target_compile_definitions(SerializationRoundTrip PRIVATE KTL_CORE_LIB)
@@ -28,7 +47,12 @@ target_link_libraries(SerializationRoundTrip PRIVATE ${lib_Serialization})
 set_target_properties(SerializationRoundTrip PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
 add_test(NAME SerializationRoundTrip COMMAND SerializationRoundTrip WORKING_DIRECTORY "${PROJECT_BINARY_DIR}")
 
-foreach(name IN ITEMS OpenSsl CommonPrimitives TextTraceWriter)
+add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN common/CommonPrimitives.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+add_sf_test(OpenSF.DnsWire.Test CUSTOM_MAIN dns/Wire.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+target_link_libraries(OpenSF.DnsWire.Test PRIVATE DnsService)
+foreach(name IN ITEMS OpenSsl TextTraceWriter)
     add_sf_test(OpenSF.${name}.Test CUSTOM_MAIN common/${name}.Test.cpp
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 endforeach()
@@ -41,7 +65,7 @@ add_sf_test(OpenSF.TcpLoopback.Test CUSTOM_MAIN transport/TcpLoopback.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Transport/test/Transport.Test.exe.cfg")
 add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsystem.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Management/ClusterManager/test1/ClusterManager.SingleNode.Test.exe.cfg"
-    RESCAN ${SF_MANAGEMENT_ARCHIVES} ${SF_NAMING_TEST_ARCHIVES})
+    RESCAN CentralSecretService ResourceManager ${SF_MANAGEMENT_ARCHIVES} ${SF_NAMING_TEST_ARCHIVES})
 
 add_sf_test(FederationLoopback.Test CUSTOM_MAIN federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)

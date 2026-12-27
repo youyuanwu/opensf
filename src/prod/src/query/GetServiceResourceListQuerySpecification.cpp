@@ -166,7 +166,7 @@ ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComp
 
     resultsPager.UpdateHealthStates(activityId, hmResultMap);
 
-    replyMessage = move(Common::make_unique<Transport::Message>(QueryResult(resultsPager.TakePager(activityId))));
+    replyMessage = std::make_unique<Transport::Message>(QueryResult(resultsPager.TakePager(activityId)));
     return error;
 }
 

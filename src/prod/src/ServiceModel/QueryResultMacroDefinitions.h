@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ServiceModel
 {
@@ -32,12 +33,12 @@ namespace ServiceModel
                                                                                                         \
         static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateListWrapper(__in std::vector<TYPE_SERVICEMODEL> && itemList) \
         {                                                                                               \
-            return Common::make_unique<QueryResultListWrapper>(move(itemList));                         \
+            return std::make_unique<QueryResultListWrapper>(move(itemList));                         \
         }                                                                                               \
                                                                                                         \
         static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateItemWrapper(__in std::unique_ptr<TYPE_SERVICEMODEL> && item) \
         {                                                                                               \
-            return Common::make_unique<QueryResultListWrapper>(move(item));                             \
+            return std::make_unique<QueryResultListWrapper>(move(item));                             \
         }                                                                                               \
                                                                                                         \
         virtual void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_QUERY_RESULT_LIST & list) \
@@ -115,12 +116,12 @@ namespace ServiceModel
                                                                                                         \
         static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateListWrapper(__in std::vector<TYPE_SERVICEMODEL> && itemList) \
         {                                                                                               \
-            return Common::make_unique<QueryResultListWrapper>(move(itemList));                         \
+            return std::make_unique<QueryResultListWrapper>(move(itemList));                         \
         }                                                                                               \
                                                                                                         \
         static std::unique_ptr<QueryResultListWrapper<TYPE_SERVICEMODEL>> CreateItemWrapper(__in std::unique_ptr<TYPE_SERVICEMODEL> && item) \
         {                                                                                               \
-            return Common::make_unique<QueryResultListWrapper>(move(item));                             \
+            return std::make_unique<QueryResultListWrapper>(move(item));                             \
         }                                                                                               \
                                                                                                         \
         __declspec(property(get=get_ItemList)) std::vector<TYPE_SERVICEMODEL> & ItemList;               \

@@ -52,10 +52,12 @@ TransportSecurity::TransportSecurity(bool isClientOnly)
 
 TransportSecurity::~TransportSecurity()
 {
+#if !defined(PLATFORM_UNIX)
     if (localTokenHandle_!= INVALID_HANDLE_VALUE)
     {
         ::CloseHandle(localTokenHandle_);
     }
+#endif
 }
 
 ULONG TransportSecurity::GetCredentialRefreshCount()

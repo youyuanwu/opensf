@@ -27,7 +27,7 @@ using Common::ComPointer;
 using Common::ComponentRoot;
 using Common::ErrorCode;
 using Common::make_com;
-using Common::make_unique;
+using std::make_unique;
 using Common::ReaderQueue;
 using Common::Threadpool;
 

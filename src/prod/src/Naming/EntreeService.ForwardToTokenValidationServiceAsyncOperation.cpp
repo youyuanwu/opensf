@@ -86,7 +86,7 @@ void EntreeService::ForwardToTokenValidationServiceAsyncOperation::GetServicePar
 
     argsMap.Insert(QueryResourceProperties::Application::ApplicationName, SystemServiceApplicationNameHelper::SystemServiceApplicationName);
 
-    auto body = Common::make_unique<QueryRequestMessageBody>(
+    auto body = std::make_unique<QueryRequestMessageBody>(
         QueryNames::ToString(QueryNames::GetServiceReplicaListDeployedOnNode),
         argsMap);
 

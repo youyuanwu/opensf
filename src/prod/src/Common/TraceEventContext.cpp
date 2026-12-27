@@ -22,8 +22,10 @@ uint16 TraceEventContext::GenerateContextSequenceId(size_t count)
 void TraceEventContext::WriteTraits<LPCWSTR>::Write(TraceEventContext & context, LPCWSTR t)
 {
     // Skip invalid strings without asserting: assertions themselves emit traces.
+    if (!t) return;
     size_t length = 0;
-    if (t && SUCCEEDED(::StringCchLengthW(t, STRSAFE_MAX_CCH, &length)))
+    while (length < STRSAFE_MAX_CCH && t[length] != L'\0') ++length;
+    if (length < STRSAFE_MAX_CCH)
     {
         context.SetEventData(t, (length + 1) * sizeof(WCHAR));
     }

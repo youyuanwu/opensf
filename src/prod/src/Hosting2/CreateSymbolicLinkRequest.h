@@ -30,4 +30,6 @@ namespace Hosting2
         std::vector<ArrayPair<std::wstring, std::wstring>> symbolicLinks_;
         DWORD flags_;
     };
+
+    Common::ErrorCode CreateSymbolicLinks(CreateSymbolicLinkRequest const & request, std::wstring const & traceId);
 }

@@ -50,6 +50,7 @@ set( LINUX_SOURCES
     ../GetUpgradeStatusAsyncOperation.cpp
     ../GoalStateApplicationUpgradeContext.cpp
     ../ImageBuilderAsyncOperationExecutor.cpp
+    ../ImageBuilderProcesses.cpp
     ../ImageBuilderProxy.cpp
     ../InfrastructureTaskContext.cpp
     ../MigrateDataAsyncOperation.cpp
@@ -118,6 +119,11 @@ set( LINUX_SOURCES
 include_directories("..")
 
 add_library(objects_ClusterManager OBJECT ${LINUX_SOURCES})
+if(WIN32)
+    target_sources(objects_ClusterManager PRIVATE ../ImageBuilderProcesses.Windows.cpp)
+else()
+    target_sources(objects_ClusterManager PRIVATE ../ImageBuilderProcesses.Linux.cpp)
+endif()
 
 if(BUILD_SF_NATIVE)
     set_target_properties(objects_ClusterManager PROPERTIES

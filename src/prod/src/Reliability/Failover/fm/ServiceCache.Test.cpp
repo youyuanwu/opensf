@@ -65,19 +65,21 @@ namespace FailoverManagerUnitTest
         AutoResetEvent wait(false);
 
         int64 maxServiceCount = 1000;
-        int64 currentServiceCount = 0;
+        std::atomic<int64> currentServiceCount{0};
 
         int64 maxThreadCount = 50;
-        int64 activeThreadCount = maxThreadCount;
+        std::atomic<int64> activeThreadCount{maxThreadCount};
 
         for (int i = 0; i < maxThreadCount; i++)
         {
             auto root = fm.CreateComponentRoot();
             Threadpool::Post([&fm, &typeId, &maxServiceCount, &currentServiceCount, &activeThreadCount, &wait, root]()
             {
-                while (InterlockedIncrement64(&currentServiceCount) <= maxServiceCount)
+                for (;;)
                 {
-                    wstring serviceName = L"CreateServiceTest" + StringUtility::ToWString<int64>(currentServiceCount);
+                    auto const number = ++currentServiceCount;
+                    if (number > maxServiceCount) { break; }
+                    wstring serviceName = L"CreateServiceTest" + StringUtility::ToWString<int64>(number);
 
                     ServiceDescription serviceDescription(
                         serviceName,
@@ -110,7 +112,7 @@ namespace FailoverManagerUnitTest
                     fm.MessageEvents.CreateServiceReply(activityId, error);
                 }
 
-                if (InterlockedDecrement64(&activeThreadCount) == 0)
+                if (--activeThreadCount == 0)
                 {
                     wait.Set();
                 }
@@ -131,11 +133,11 @@ namespace FailoverManagerUnitTest
         ServiceModel::ServiceTypeIdentifier typeId(ServiceModel::ServicePackageIdentifier(appId, L"TestPackage"), serviceTypeName);
 
         int64 maxServiceCount = 1000;
-        int64 currentServiceCount = 0;
-        int64 createdServiceCount = 0;
+        std::atomic<int64> currentServiceCount{0};
+        std::atomic<int64> createdServiceCount{0};
 
         int64 maxThreadCount = 50;
-        int64 activeThreadCount = maxThreadCount;
+        std::atomic<int64> activeThreadCount{maxThreadCount};
 
         AutoResetEvent threadWait(false);
         AutoResetEvent serviceWait(false);
@@ -145,9 +147,11 @@ namespace FailoverManagerUnitTest
             auto root = fm.CreateComponentRoot();
             Threadpool::Post([&fm, &typeId, &maxServiceCount, &currentServiceCount, &createdServiceCount, &activeThreadCount, &threadWait, &serviceWait, root]()
             {
-                while (InterlockedIncrement64(&currentServiceCount) <= maxServiceCount)
+                for (;;)
                 {
-                    wstring serviceName = L"CreateServiceAsyncTest" + StringUtility::ToWString<int64>(currentServiceCount);
+                    auto const number = ++currentServiceCount;
+                    if (number > maxServiceCount) { break; }
+                    wstring serviceName = L"CreateServiceAsyncTest" + StringUtility::ToWString<int64>(number);
 
                     ServiceDescription serviceDescription(
                         serviceName,
@@ -186,7 +190,7 @@ namespace FailoverManagerUnitTest
 
                             fm.MessageEvents.CreateServiceReply(activityId, error);
 
-                            if (InterlockedIncrement64(&createdServiceCount) == maxServiceCount)
+                            if (++createdServiceCount == maxServiceCount)
                             {
                                 serviceWait.Set();
                             }
@@ -194,7 +198,7 @@ namespace FailoverManagerUnitTest
                         fm.CreateAsyncOperationRoot());
                 }
 
-                if (InterlockedDecrement64(&activeThreadCount) == 0)
+                if (--activeThreadCount == 0)
                 {
                     threadWait.Set();
                 }

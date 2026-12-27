@@ -151,7 +151,7 @@ namespace Common
         }
 
     private:
-        static const int FirstWaiterDelayInMilliseconds = 300;
+        static constexpr int FirstWaiterDelayInMilliseconds = 300;
         static const int MinWaiterTimeoutInMilliseconds = 10;
         static const int MaxWaiterTimeoutInMilliseconds = 1000;
 
@@ -242,7 +242,7 @@ namespace Common
                     targetWaiterCount_,
                     iteration);
 
-                Sleep(FirstWaiterDelayInMilliseconds);
+                std::this_thread::sleep_for(std::chrono::milliseconds(FirstWaiterDelayInMilliseconds));
                 Threadpool::Post([this, thisSPtr]{ this->ProcessFirstWaiterOnGet(thisSPtr); });
                 return;
             }
@@ -344,7 +344,7 @@ namespace Common
                     targetWaiterCount_,
                     iteration);
 
-                Sleep(FirstWaiterDelayInMilliseconds);
+                std::this_thread::sleep_for(std::chrono::milliseconds(FirstWaiterDelayInMilliseconds));
                 Threadpool::Post([this, thisSPtr]{ this->ProcessFirstWaiterOnInvalidate(thisSPtr); });
                 return;
             }

@@ -474,7 +474,7 @@ void NetworkInventoryAgent::ProcessNetworkMappingTables(
             error);
 
         NetworkErrorCodeResponseMessage inReply(0, error);
-        Transport::MessageUPtr replyMsg = Common::make_unique<Transport::Message>(inReply);
+        Transport::MessageUPtr replyMsg = std::make_unique<Transport::Message>(inReply);
         ctx->Reply(move(replyMsg));
     },
         Root.CreateAsyncOperationRoot());

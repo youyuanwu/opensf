@@ -44,7 +44,7 @@ ErrorCode ComProxyXmlLiteReader::Create(
 
     ComPointer<IXmlReader> reader;
     auto hr = ::CreateXmlReader(
-        ::IID_IXmlReader,
+        __uuidof(IXmlReader),
 #if defined(PLATFORM_UNIX)
         inputName.c_str(),
 #endif
@@ -86,7 +86,7 @@ __out ComProxyXmlLiteReaderUPtr & xmlLiteReader)
 {
     ComPointer<IXmlReader> reader;
     auto hr = ::CreateXmlReader(
-        ::IID_IXmlReader, 
+        __uuidof(IXmlReader),
 #if defined(PLATFORM_UNIX)
         inputName.c_str(),
 #endif

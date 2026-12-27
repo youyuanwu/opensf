@@ -6,6 +6,7 @@
 #include "Common/FileChangeMonitor.h"
 #include "Common/FabricNodeGlobalConfig.h"
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/Directory.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/ExclusiveFile.h"
@@ -1752,7 +1753,7 @@ FabricNode::FabricNode(
     auto networkInventoryAgent = std::make_shared<NetworkInventoryAgent>(*this, *federation, *reliability, hosting);
     hosting->NetworkInventoryAgent = networkInventoryAgent;
         
-    auto communication = Common::make_unique<CommunicationSubsystem>(
+    auto communication = std::make_unique<CommunicationSubsystem>(
         *reliability,
         *hosting,
         *runtimeSharingHelper,
@@ -1818,7 +1819,7 @@ FabricNode::FabricNode(
     reliability->InitializeClientFactory(clientFactoryPtr);
     communication->NamingService.InitializeClientFactory(clientFactoryPtr);
 
-    auto management = Common::make_unique<ManagementSubsystem>(
+    auto management = std::make_unique<ManagementSubsystem>(
         reliability->FederationWrapper,        
         *runtimeSharingHelper,
         hosting->FabricActivatorClientObj,
@@ -1927,17 +1928,17 @@ void FabricNode::InitializeZombieMode(FederationSubsystem & federation, Security
         TraceId,
         "Enter InitializeZombieMode");
 
-    unique_ptr<DummyIRouter> dummyIRouter = Common::make_unique<DummyIRouter>();
-    unique_ptr<FederationWrapper> federationWrapper =  Common::make_unique<FederationWrapper>(federation);    
-    unique_ptr<ServiceResolver> serviceResolver = Common::make_unique<ServiceResolver>(*federationWrapper, *this);
-    unique_ptr<ServiceAdminClient> serviceAdminClient = Common::make_unique<ServiceAdminClient>(*federationWrapper);
+    unique_ptr<DummyIRouter> dummyIRouter = std::make_unique<DummyIRouter>();
+    unique_ptr<FederationWrapper> federationWrapper =  std::make_unique<FederationWrapper>(federation);
+    unique_ptr<ServiceResolver> serviceResolver = std::make_unique<ServiceResolver>(*federationWrapper, *this);
+    unique_ptr<ServiceAdminClient> serviceAdminClient = std::make_unique<ServiceAdminClient>(*federationWrapper);
 
     WriteInfo(
         TraceLifeCycle, 
         TraceId,
         "InitializeZombieMode - creating EntreeService");
 
-    std::unique_ptr<Naming::EntreeService> entreeService = Common::make_unique<Naming::EntreeService>(
+    std::unique_ptr<Naming::EntreeService> entreeService = std::make_unique<Naming::EntreeService>(
         *dummyIRouter,
         *serviceResolver,
         *serviceAdminClient,
@@ -2541,7 +2542,7 @@ void FabricNode::ExitZombieMode()
         Common::Assert::CodingError("Could not delete '{0}'", pathToFile);
     }
     
-    ExitProcess((UINT)(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF));
+    ProcessTerminationService::ExitWithCode(ErrorCodeValue::ProcessDeactivated & 0x0000FFFF);
 }
 
 void FabricNode::CancelTimers()

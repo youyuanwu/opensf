@@ -503,7 +503,7 @@ namespace Transport
         InstallTestCertInScope serverCert(L"CN=ClaimAuthWithServerThumbprint2.TestWithExpiredSelfSignedCert", nullptr, TimeSpan::Zero);
         auto serverCertThumbprint = *(serverCert.Thumbprint());
 
-        Sleep(10); //sleep to make sure certificate expired
+        std::this_thread::sleep_for(std::chrono::milliseconds(10)); //sleep to make sure certificate expired
 
         auto saved = SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking;
         KFinally([=] { SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = saved; });
@@ -4115,7 +4115,7 @@ namespace Transport
             }
         });
 
-        Sleep(3000); // try to avoid duplicate connections between node1 and node2
+        std::this_thread::sleep_for(std::chrono::seconds(3)); // try to avoid duplicate connections between node1 and node2
 
         Threadpool::Post([&]
         {
@@ -4433,7 +4433,7 @@ namespace Transport
                 bool receivedMessageOne = allRequestsReceived.WaitOne(waitTime);
                 expect(receivedMessageOne == true) << fatal;
 
-                Sleep(3000); // ensure reply is sent back
+                std::this_thread::sleep_for(std::chrono::seconds(3)); // ensure reply is sent back
 
                 receiver->Stop();
             }

@@ -87,7 +87,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService0"), 0, CreateReplicas(L"P/1, S/0"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService0"), 0, CreateReplicas(L"P/1"), 0));
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
 
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
@@ -133,7 +133,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService1"), 0, CreateReplicas(L"I/0, I/1, I/2, I/4, I/6, I/8"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(4), wstring(L"TestService1"), 0, CreateReplicas(L"I/1, I/5, I/7, I/9"), 0));
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
 
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
@@ -177,7 +177,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService2"), 0, CreateReplicas(L"P/3, S/1"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService3"), 0, CreateReplicas(L"P/0, S/2"), 0));
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
 
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
@@ -220,7 +220,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(2), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/2, S/3, S/4"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService2"), 0, CreateReplicas(L"P/0, S/2, S/3, S/4"), 0));
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
 
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
@@ -265,7 +265,7 @@ namespace PlacementAndLoadBalancingUnitTest
             }
         }
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
 
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);
@@ -597,7 +597,7 @@ namespace PlacementAndLoadBalancingUnitTest
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(8), wstring(L"TestService3"), 0, CreateReplicas(L"P/3, S/4"), 0));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(9), wstring(L"TestService3"), 0, CreateReplicas(L"P/0, S/4"), 0)); // P/0, S/4
 
-        Sleep(1); // add a slight delay so we can control the searches PLB performs
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); // add a slight delay so we can control the searches PLB performs
 
         StopwatchTime now = Stopwatch::Now();
         fm_->RefreshPLB(now);

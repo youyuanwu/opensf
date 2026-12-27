@@ -7,6 +7,7 @@
 #include "BinaryTypes.h"
 
 import std;
+import opensf.common.strings;
 import opensf.common.tracing;
 
 using namespace ktl;
@@ -28,6 +29,38 @@ BinaryReader::BinaryReader(
 
     status = memChannel_.ResetCursor();
     THROW_ON_FAILURE(status);
+}
+
+ULONG32 BinaryReader::ReadStringLength(ULONG bytesPerCharacter)
+{
+    auto length = VarInt::ReadUInt32(*this);
+    if (length > memChannel_.Remaining() / bytesPerCharacter)
+        throw ktl::Exception(K_STATUS_COULD_NOT_READ_STREAM);
+    return length;
+}
+
+void BinaryReader::Read(__out std::wstring & value)
+{
+    ASSERT_IFNOT(value.empty(), "BinaryReader: Read string must be empty. It is {0}", value);
+    auto length = ReadStringLength(sizeof(CHAR));
+    if (length == 0) return;
+
+    std::string utf8;
+    try
+    {
+        utf8.resize(length);
+    }
+    catch (std::bad_alloc const &)
+    {
+        memChannel_.Log(STATUS_INSUFFICIENT_RESOURCES);
+        throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
+    }
+
+    auto status = memChannel_.Read(length, utf8.data());
+    THROW_ON_FAILURE(status);
+    // Preserve the original null-terminated conversion for embedded NULs.
+    if (auto end = utf8.find('\0'); end != std::string::npos) utf8.resize(end);
+    Common::StringUtility::Utf8ToUtf16(utf8, value);
 }
 
 void BinaryReader::Read(__out KBuffer::SPtr & value)

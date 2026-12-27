@@ -6,6 +6,7 @@
 #include "DnsParserTypes.h"
 #include "DnsQuestionRecord.h"
 #include "DnsText.h"
+#include <unicode/uchar.h>
 
 import std;
 
@@ -87,7 +88,9 @@ bool DnsQuestionRecord::Deserialize(
         return false;
     }
 
-    CharLowerBuff(static_cast<PWCHAR>(*spName), spName->Length());
+    auto name = static_cast<PWCHAR>(*spName);
+    for (auto & ch : std::span(name, spName->Length()))
+        ch = static_cast<WCHAR>(u_tolower(ch));
 
     USHORT qType;
     if (!reader.ReadUInt16(/*out*/qType))

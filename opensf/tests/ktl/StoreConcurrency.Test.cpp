@@ -1,0 +1,55 @@
+#include "data/tstore/RecoveryTypes.h"
+
+import std;
+import boost.ut;
+
+namespace
+{
+    using namespace boost::ut;
+
+    template<class List>
+    void CheckRecursiveUpdate(KAllocator & allocator)
+    {
+        typename List::SPtr list;
+        expect(NT_SUCCESS(List::Create(allocator, list))) << fatal;
+        expect(list->TryAdd(1, 10)) << fatal;
+        // TryUpdate holds the node lock while checking the caller's predicate.
+        auto compare = [&](ULONG current, ULONG expected) {
+            ULONG observed = 0;
+            return list->TryGetValue(1, observed) && observed == current && current == expected;
+        };
+        expect(list->TryUpdate(1, 20, 10, compare));
+        ULONG value = 0;
+        expect(list->TryGetValue(1, value) && value == 20);
+    }
+
+    const suite<"StoreConcurrency"> tests = []
+    {
+        "StoreConcurrency/SkipListUpdateCanReadTheSameNode"_test = []
+        {
+            KtlSystem * system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            CheckRecursiveUpdate<Data::Utilities::ConcurrentSkipList<ULONG, ULONG>>(system->NonPagedAllocator());
+            CheckRecursiveUpdate<Data::TStore::FastSkipList<ULONG, ULONG>>(system->NonPagedAllocator());
+        };
+
+        "StoreConcurrency/ConcurrentKeyBatchesReplaceInitialEstimate"_test = []
+        {
+            KtlSystem * system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            Data::TStore::KeySizeEstimator::SPtr estimator;
+            expect(NT_SUCCESS(Data::TStore::KeySizeEstimator::Create(system->NonPagedAllocator(), estimator))) << fatal;
+            estimator->SetInitialEstimate(8);
+            expect(estimator->GetEstimatedKeySize() == 8);
+            {
+                std::jthread first([&] {
+                    for (int i = 0; i < 1024; ++i) estimator->AddKeySize(4LL << 20, 2);
+                });
+                for (int i = 0; i < 1024; ++i) estimator->AddKeySize(8LL << 20);
+            }
+            expect(estimator->GetEstimatedKeySize() == (4LL << 20));
+        };
+    };
+}

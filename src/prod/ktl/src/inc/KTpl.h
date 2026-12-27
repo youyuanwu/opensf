@@ -16,6 +16,10 @@
 
 #if defined(K_UseResumable)
 
+#include <atomic>
+#include <memory>
+#include <new>
+
 namespace ktl
 {
     using ::_delete;
@@ -34,41 +38,10 @@ namespace ktl
     {
         K_RUNTIME_TYPED(Exception);
 
-    public:
-        template <class T> struct HeapDeleter;
-
     private:
-        struct StackTrace
-        {
-            #pragma warning(disable:4200) 
-            void*       _stack[0];
-            #pragma warning(default:4200) 
-        };
-
-        bool TryCopyStackTrace(
-            KUniquePtr<StackTrace, HeapDeleter<StackTrace>>& Dest,
-            KUniquePtr<StackTrace, HeapDeleter<StackTrace>> const& Src,
-            USHORT Size) const noexcept;
-
+        void SaveStackTrace(void* const* frames, USHORT count) noexcept;
+        void CaptureStack() noexcept;
         static void InitSymbols() noexcept;
-
-        void CommonCtor() noexcept
-        {
-            // Now try and get a capture the stack trace back
-            void*       stack[_maxStackItems];
-            USHORT      size = ::CaptureStackBackTrace(1, _maxStackItems, &stack[0], nullptr);
-
-            // Try and allocate heap space for _stack contents
-            _stack = (StackTrace*)(::HeapAlloc(::GetProcessHeap(), 0, size * sizeof(void*)));
-            if ((StackTrace*)_stack != nullptr)
-            {
-                // Have memory - copy and save length
-                KMemCpySafe(&((StackTrace*)_stack)->_stack[0], size * sizeof(void*), &stack[0], size * sizeof(void*));
-                static_assert((((_maxStackItems * sizeof(void*)) + sizeof(StackTrace)) < MAXINT), "Potential math overflow");   // keep ranges safe
-
-                _stackSize = size;
-            }
-        }
 
         Exception() noexcept
         {
@@ -83,7 +56,7 @@ namespace ktl
 		friend DefaultDebugInfoProvider;
 		
 		NTSTATUS            _status;
-        KUniquePtr<StackTrace, HeapDeleter<StackTrace>>   _stack;
+        std::unique_ptr<void*[]> _stack;
         USHORT              _stackSize;
         std::exception_ptr  _innerExceptionPtr;
 
@@ -99,11 +72,7 @@ namespace ktl
         {
             static void Delete(T * pointer)
             {
-                if (pointer != nullptr)
-                {
-                    pointer->T::~T();
-                    ::HeapFree(::GetProcessHeap(), 0, pointer);
-                }
+                ::delete pointer;
             }
         };
 
@@ -114,7 +83,7 @@ namespace ktl
             _status = Status;
             _stackSize = 0;
             _innerExceptionPtr = std::make_exception_ptr<_NestedT>(NestedException);
-            CommonCtor();
+            CaptureStack();
         }
 
         Exception(NTSTATUS Status) noexcept
@@ -122,7 +91,7 @@ namespace ktl
             _status = Status;
             _stackSize = 0;
             _innerExceptionPtr = nullptr;
-            CommonCtor();
+            CaptureStack();
         }
 
         Exception(Exception&& Right) noexcept
@@ -136,12 +105,13 @@ namespace ktl
         Exception(Exception const& Right) noexcept
         {
             _status = Right._status;
-            _stackSize = (TryCopyStackTrace(_stack, Right._stack, Right._stackSize)) ? Right._stackSize : 0;
+            SaveStackTrace(Right._stack.get(), Right._stackSize);
             _innerExceptionPtr = Right._innerExceptionPtr;
         }
 
         Exception& operator=(Exception&& Right) noexcept
         { 
+            if (this == &Right) return *this;
             _status = Right._status;
             _stack = Ktl::Move(Right._stack);
             _stackSize = Right._stackSize;
@@ -152,8 +122,9 @@ namespace ktl
 
         Exception& operator=(Exception const& Right) noexcept
         {
+            if (this == &Right) return *this;
             _status = Right._status;
-            _stackSize = (TryCopyStackTrace(_stack, Right._stack, Right._stackSize)) ? Right._stackSize : 0;
+            SaveStackTrace(Right._stack.get(), Right._stackSize);
             _innerExceptionPtr = Right._innerExceptionPtr;
             return *this;
         }
@@ -185,8 +156,7 @@ namespace ktl
         {
             if (!_innerExceptionPtr)
             {
-                // Return nullptr
-                return Ktl::Move(KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>());
+                return {};
             }
 
             try
@@ -195,16 +165,12 @@ namespace ktl
             }
             catch (_ExcpT& Ex)
             {
-                _ExcpT*  result = (_ExcpT*)::HeapAlloc(::GetProcessHeap(), 0, sizeof(_ExcpT));
-                if (result != nullptr)
-                {
-                    new(result) _ExcpT(Ex);     // in-place
-                }
-                return Ktl::Move(KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>(result));
+                return KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>(::new (std::nothrow) _ExcpT(Ex));
             }
             catch (...)
             {
                 KInvariant(false);          // All exception must derive from ktl::Exception
+                return {};
             }
         }
 
@@ -259,44 +225,31 @@ namespace ktl
     protected:
         template<typename _RetT> friend class AwaitableCompletionSource;
 
-        #pragma warning(disable:4201)
-        union SetState
-        {
-            SHORT volatile   _Value;
-            struct
-            {
-                bool    _ValueWasSet : 1;
-                bool    _ExceptionWasSet : 1;
-                bool    _CancelWasSet : 1;
-            };
-
-            SetState() { _Value = 0; }
-            static __forceinline SetState MakeValueWasSet()      { SetState x; x._ValueWasSet = true; return x; }
-            static __forceinline SetState MakeExceptionWasSet() { SetState x; x._ExceptionWasSet = true; return x; }
-            static __forceinline SetState MakeCancelWasSet()     { SetState x; x._CancelWasSet = true; return x; }
-        };
-        #pragma warning(default:4201)
+        enum class SetState : SHORT { Pending, Value, Exception, Canceled };
 
         //* Common instance state for all AwaitableCompletionSources
     protected:
-        SetState            _setState;
+        std::atomic<SetState> _setState{SetState::Pending};
         KAsyncEvent         _completionSignal;
         std::exception_ptr  _caughtExecption;
 
     protected:
         __forceinline bool TrySetState(SetState NewState) noexcept
         {
-            return (InterlockedCompareExchange16(&_setState._Value, NewState._Value, 0) == 0) ? true : false;
+            // Claim the single writer here; the event publishes its result to waiters.
+            auto expected = SetState::Pending;
+            return _setState.compare_exchange_strong(expected, NewState);
         }
 
         __declspec(noinline) void ThrowIfExcpetionResult()
         {
             KInvariant(_completionSignal.IsSignaled());         // 06/09/2016
-            if (_setState._ExceptionWasSet)
+            auto state = _setState.load();
+            if (state == SetState::Exception)
             {
                 rethrow_exception(_caughtExecption);
             }
-            if (_setState._CancelWasSet)
+            if (state == SetState::Canceled)
             {
                 throw(ktl::Exception(STATUS_CANCELLED));
             }
@@ -315,7 +268,7 @@ namespace ktl
 
         void SetException(const ktl::Exception& Exception)
         {
-            if (TrySetState(SetState::MakeExceptionWasSet()) == false)
+            if (!TrySetState(SetState::Exception))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -326,7 +279,7 @@ namespace ktl
 
         bool TrySetException(const ktl::Exception& Exception) noexcept
         {
-            if (TrySetState(SetState::MakeExceptionWasSet()) == false)
+            if (!TrySetState(SetState::Exception))
             {
                 return false;
             }
@@ -338,7 +291,7 @@ namespace ktl
 
         void SetCanceled()
         {
-            if (TrySetState(SetState::MakeCancelWasSet()) == false)
+            if (!TrySetState(SetState::Canceled))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -348,7 +301,7 @@ namespace ktl
 
         bool TrySetCanceled() noexcept
         {
-            if (TrySetState(SetState::MakeCancelWasSet()) == false)
+            if (!TrySetState(SetState::Canceled))
             {
                 return false;
             }
@@ -359,7 +312,7 @@ namespace ktl
 
         bool IsExceptionSet() const noexcept
         {
-            return _setState._ExceptionWasSet;
+            return _setState.load() == SetState::Exception;
         }
     };
 
@@ -379,7 +332,7 @@ namespace ktl
         //* AwaitableCompletionSource<T> specific APIs
         void SetResult(_RetT Result)
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -390,7 +343,7 @@ namespace ktl
 
         bool TrySetResult(_RetT Result) noexcept
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 return false;
             }
@@ -461,7 +414,7 @@ namespace ktl
         //** AwaitableCompletionSource<void> specoific APIs
         void Set()
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 throw ktl::Exception(K_STATUS_API_CLOSED);
             }
@@ -471,7 +424,7 @@ namespace ktl
 
         bool TrySet() noexcept
         {
-            if (TrySetState(SetState::MakeValueWasSet()) == false)
+            if (!TrySetState(SetState::Value))
             {
                 return false;
             }

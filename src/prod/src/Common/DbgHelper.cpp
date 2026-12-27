@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/DbgHelper.h"
-#include <cerrno>
 #include <cstdlib>
 #include <cstring>
 #include <ktl.h>
@@ -21,6 +20,8 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.diagnostics;
+import opensf.os.error;
 
 using namespace Common;
 using namespace std;
@@ -96,26 +97,16 @@ BackTrace::BackTrace(int frameToCapture, int skipCount)
     Invariant(frameToCapture > 0);
     Invariant(skipCount>=0);
 
-    auto totalToCapture = frameToCapture + skipCount + 1;
-    vector<void*> bt(totalToCapture, 0);
-    auto captured = backtrace(bt.data(), totalToCapture);
-    Invariant(captured > 0);
-    if (bt[captured-1] == 0)
-    {
-       --captured; //remove trailing 0, backtrace() bug? 
-    }
-
-    bt.resize(captured);
-//    Trace.WriteNoise(TraceType, "totalToCapture = {0}, captured = {1}", totalToCapture, captured); 
-
-    Initialize(&(bt[skipCount + 1]), std::max(captured - skipCount - 1, 0));
+    vector<void*> buffer(static_cast<size_t>(frameToCapture) + skipCount + 2);
+    auto frames = opensf::os::capture_stack(buffer, skipCount + 1);
+    Initialize(frames.data(), frames.size());
 }
 
 void BackTrace::Initialize(void* const * bt, size_t count)
 {
 //    Trace.WriteNoise(TraceType, "Initialize({0}, {1})", TextTracePtr(bt), count);
     backtrace_.resize(count);
-    memcpy(backtrace_.data(), bt, count * sizeof(void*));
+    if (count) memcpy(backtrace_.data(), bt, count * sizeof(void*));
 
     moduleList_.resize(count);
     funcAddrList_.resize(count);
@@ -128,7 +119,7 @@ ErrorCode BackTrace::ResolveSymbols()
     auto symbols = backtrace_symbols(backtrace_.data(), count);
     if (!symbols)
     {
-        auto errNo = errno;
+        auto errNo = opensf::os::errno_code().value();
         Trace.WriteError(TraceType, "backtrace_symbols failed: {0}", errNo);
 
         for(int i = 0; i < backtrace_.size(); ++i)

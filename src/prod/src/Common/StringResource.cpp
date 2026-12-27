@@ -12,6 +12,7 @@
 #include "resources/Resources.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 
 using namespace std;
@@ -69,7 +70,7 @@ wstring StringResource::Get(uint id)
         }
         else
         {
-            int error = GetLastError();
+            int error = opensf::os::last_error();
 
             Trace.WriteWarning(
                 TraceComponent,

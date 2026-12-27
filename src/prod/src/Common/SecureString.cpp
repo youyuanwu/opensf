@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/SecureString.h"
-#include <winbase.h>
 #include "Common/Global.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.os.system;
 
 using namespace std;
 using namespace Common;
@@ -33,7 +33,7 @@ SecureString::SecureString(wstring && secureValue)
 
 SecureString::~SecureString()
 {
-    this->Clear();
+    opensf::os::secure_erase(std::as_writable_bytes(std::span(value_)));
 }
 
 bool SecureString::operator == (SecureString const & other) const
@@ -99,9 +99,4 @@ void SecureString::Replace(std::wstring const & stringToReplace, std::wstring co
 void SecureString::WriteTo(TextWriter& w, FormatOptions const &) const
 {
     w.Write(*TracePlaceholder);
-}
-
-void SecureString::Clear() const
-{
-    SecureZeroMemory((void *) value_.c_str(), value_.size() * sizeof(wchar_t));
 }

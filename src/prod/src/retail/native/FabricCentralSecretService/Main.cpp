@@ -7,6 +7,7 @@
 #include <FabricRuntime_.h>
 #include "Hosting2/ApplicationHostContainer.h"
 #include "Common/TraceTextFileSink.h"
+#include "retail/native/ServiceHost.h"
 
 import std;
 import opensf.common.tracing;
@@ -17,32 +18,7 @@ using namespace Hosting2;
 using namespace Management::CentralSecretService;
 
 
-uint exitCode_ = 2;
-shared_ptr<ManualResetEvent> exitServiceHostEvent_ = make_shared<ManualResetEvent>();
-
 StringLiteral const TraceComponent("CentralSecretServiceMain");
-
-BOOL CtrlHandler(DWORD fdwCtrlType)
-{ 
-    switch(fdwCtrlType)
-    { 
-    case CTRL_C_EVENT: 
-        // Handle the CTRL-C signal. 
-        Trace.WriteInfo(TraceComponent, "Ctrl+C event received ...");
-        exitCode_ = 0;
-        exitServiceHostEvent_->Set();
-        return true;
-    case CTRL_BREAK_EVENT: 
-        Trace.WriteInfo(TraceComponent, "Ctrl+Break event received ...");
-        exitCode_ = 0;
-        exitServiceHostEvent_->Set();
-        return true;
-
-    default: 
-        // Pass other signals to the next handler.
-        return FALSE; 
-    } 
-} 
 
 #if !defined(PLATFORM_UNIX)
 void WaitForDebugger(int argc, __in_ecount(argc) wchar_t* argv[])
@@ -64,9 +40,9 @@ void WaitForDebugger(int argc, __in_ecount(argc) wchar_t* argv[])
 
     Trace.WriteInfo(TraceComponent, "Waiting for debugger to be attached ...");
 
-    while(!IsDebuggerPresent())
+    while (!ServiceHost::IsDebuggerAttached())
     {
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 }
 
@@ -108,11 +84,12 @@ int main(int argc, char* argv[])
 
         // Create CentralSecretServiceFactory and Initialize the factory
         FabricNodeConfigSPtr fabricNodeConfig = make_shared<FabricNodeConfig>();
+        auto exitEvent = ServiceHost::CreateExitEvent();
         auto factorySPtr  = make_shared<CentralSecretServiceFactory>(
             fabricRuntimeCPtr,
             fabricNodeConfig,
             wstring(activationContextCPtr->get_WorkDirectory()),
-            exitServiceHostEvent_);
+            exitEvent);
         auto error = factorySPtr->Initialize();
         if(!error.IsSuccess())
         {
@@ -120,16 +97,10 @@ int main(int argc, char* argv[])
             return error.ToHResult();
         }
 
-        SetConsoleCtrlHandler((PHANDLER_ROUTINE)CtrlHandler, true);
-
         Trace.WriteInfo(TraceComponent, "wmain(): Main thread waiting for exit event (e.g. Ctrl+C) ...");
-
-        // Keep the main thread of the service host alive.
-        exitServiceHostEvent_->WaitOne();
-
-        Trace.WriteInfo(TraceComponent, "wmain(): Exiting with '{0}'", exitCode_);
-
-        return exitCode_;
+        auto exitCode = ServiceHost::WaitForExit(*exitEvent);
+        Trace.WriteInfo(TraceComponent, "wmain(): Exiting with '{0}'", exitCode);
+        return exitCode;
     }
     catch (exception const& e)
     {

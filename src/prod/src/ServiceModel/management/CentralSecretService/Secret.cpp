@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 #include <regex>
+#if defined(PLATFORM_UNIX)
+#include <string.h>
+#endif
 #include <windows.h>
 #include <winbase.h>
 #include "Common/EnumJsonSerializer.h"
@@ -68,7 +71,11 @@ Secret::Secret(std::wstring const & name,
 
 Secret::~Secret()
 {
+#if defined(PLATFORM_UNIX)
+    ::explicit_bzero(value_.data(), value_.size() * sizeof(wchar_t));
+#else
     SecureZeroMemory((void *)this->value_.c_str(), this->value_.size() * sizeof(wchar_t));
+#endif
 }
 
 ErrorCode Secret::FromPublicApi(__in FABRIC_SECRET const & secret)

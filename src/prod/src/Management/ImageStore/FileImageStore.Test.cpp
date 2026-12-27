@@ -9,10 +9,12 @@
 #include "Common/Config.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 #define ONE_MEGABYTE 1024 * 1024
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -172,7 +174,7 @@ void FileImageStoreTests::CleanupFoldersAndFiles()
 
 void FileImageStoreTests::InitializeTest()
 {
-    Sleep(500);
+    std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
     CleanupFoldersAndFiles();
    
@@ -193,6 +195,7 @@ struct Cases : FileImageStoreTests
 {
     void TestRemoveRemoteContentNoCache();
     void TestRemoveRemoteContentWithCache();
+    void RemoveFromReadOnlyStore();
     void TestUploadContentWithCache();
     void UploadFromReadOnlyWorkingDirectory();
     void TestUploadContentNoCache();
@@ -356,6 +359,22 @@ void Cases::TestUploadContentWithCache()
 }
 
 #if defined(PLATFORM_UNIX)
+void Cases::RemoveFromReadOnlyStore()
+{
+    InitializeTest();
+    ImageStoreUPtr store;
+    expect(ImageStoreFactory::CreateImageStore(store, StoreRootUri, 1).IsSuccess()) << fatal;
+    auto const path = Path::Combine(*StoreDir, *File1);
+    GenerateFile(path);
+    auto const directory = StringUtility::Utf16ToUtf8(*StoreDir);
+    expect(::chmod(directory.c_str(), 0500) == 0) << fatal;
+    KFinally([&] { ::chmod(directory.c_str(), 0700); });
+    if (::access(directory.c_str(), W_OK) == 0) return; // Privileged users can still unlink.
+
+    expect(store->RemoveRemoteContent(*File1).IsError(ErrorCodeValue::AccessDenied));
+    expect(File::Exists(path));
+}
+
 void Cases::UploadFromReadOnlyWorkingDirectory()
 {
     InitializeTest();
@@ -799,7 +818,7 @@ void Cases::TestParallelUploadsAndDownloads()
     expect(error.IsSuccess()) << fatal;
         
     startParallelDownload.WaitOne();
-    Sleep(250);    
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
     
     expect(!(imageStoreUPtr->DownloadContent(*File1, *File2, ServiceModelConfig::GetConfig().MaxFileOperationTimeout, CopyFlag::Overwrite).IsSuccess())) << fatal;
     eventToSet.WaitOne();
@@ -869,7 +888,7 @@ void Cases::TestParallelDownloadArchive()
 
                 if (retry)
                 {
-                    Sleep(10);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
                 }
 
             } while (retry);
@@ -915,6 +934,7 @@ static const boost::ut::suite<"FileImageStoreTestSuite"> tests = []
     "FileImageStoreTestSuite/TestRemoveRemoteContentWithCache"_test = [] { Cases().TestRemoveRemoteContentWithCache(); };
     "FileImageStoreTestSuite/TestUploadContentWithCache"_test = [] { Cases().TestUploadContentWithCache(); };
 #if defined(PLATFORM_UNIX)
+    "FileImageStoreTestSuite/RemoveFromReadOnlyStore"_test = [] { Cases().RemoveFromReadOnlyStore(); };
     "FileImageStoreTestSuite/UploadFromReadOnlyWorkingDirectory"_test = [] { Cases().UploadFromReadOnlyWorkingDirectory(); };
 #endif
     "FileImageStoreTestSuite/TestUploadContentNoCache"_test = [] { Cases().TestUploadContentNoCache(); };

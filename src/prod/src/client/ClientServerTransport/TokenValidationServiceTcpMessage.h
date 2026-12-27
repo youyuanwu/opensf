@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once 
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -44,7 +45,7 @@ namespace ClientServerTransport
         {
             return std::unique_ptr<TokenValidationServiceTcpMessage>(new TokenValidationServiceTcpMessage(
                 ValidateTokenAction, 
-                Common::make_unique<Management::TokenValidationService::ValidateTokenMessageBody>(body)));
+                std::make_unique<Management::TokenValidationService::ValidateTokenMessageBody>(body)));
         }
 
     private:

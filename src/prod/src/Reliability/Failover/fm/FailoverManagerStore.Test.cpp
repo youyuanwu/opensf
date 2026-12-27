@@ -128,7 +128,7 @@ namespace FailoverManagerUnitTest
             while (!error.IsSuccess() && retryCount > 0)
             {
                 Trace.WriteWarning(TestConstants::TestSource, "Unable to delete store directory {0} due to error {1}. Retrying...", directory, error);
-                Sleep(1000);
+                std::this_thread::sleep_for(std::chrono::seconds(1));
                 error = Directory::Delete(directory, true);
                 retryCount--;
             }

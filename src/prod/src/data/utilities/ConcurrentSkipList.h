@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <mutex>
+
 #define CONCURRENTSKIPLIST_TAG 'tlSC'
 
 namespace Data
@@ -36,60 +38,6 @@ namespace Data
         // Side effect of this is that nodes are added bottom up and removed top down.
         //
         // Locks: Bottom up. (Unlock order is irrelevant).
-
-        class MonitorLock
-        {
-        private:
-            inline ULONGLONG Encode(DWORD tid)
-            {
-                return ((ULONGLONG)tid) << 31 | 0x40000000;
-            }
-
-            inline ULONGLONG GetTid(ULONGLONG Encoded)
-            {
-                return Encoded & ~((ULONGLONG)0x3FFFFFFF);
-            }
-
-            inline ULONGLONG GetCount(ULONGLONG Encoded)
-            {
-                return Encoded & ((ULONGLONG)0x3FFFFFFF);
-            }
-
-        public:
-            MonitorLock() : value_(0) {}
-
-            void Acquire()
-            {
-                ULONGLONG tid =  Encode(GetCurrentThreadId());
-                if (GetTid(value_) != tid)
-                {
-                    spin_.Acquire();
-                    ULONGLONG oldValue = InterlockedCompareExchange64((volatile LONGLONG*)&value_, tid + 1, 0);
-                    ASSERT_IFNOT(oldValue == 0, "ConcurrentSkipList Acquire() old value is expected to be 0. It is {0}", oldValue);
-                }
-                else
-                {
-                    InterlockedIncrement64((volatile LONGLONG*)&value_);
-                }
-            }
-
-            void Release()
-            {
-                ULONGLONG tid =  Encode(GetCurrentThreadId());
-                ULONGLONG newValue = InterlockedDecrement64((volatile LONGLONG*)&value_);
-                ASSERT_IFNOT(GetTid(newValue) == tid, "ConcurrentSkipList Release() tid {0} is not equal to GetTid(newValue) {1}", tid, GetTid(newValue));
-
-                if (GetCount(newValue) == 0)
-                {
-                    value_ = 0;
-                    spin_.Release();
-                }
-            }
-
-        private:
-            volatile ULONGLONG value_;
-            KSpinLock spin_;
-        };
 
         template<typename TKey, typename TValue>
         class ConcurrentSkipList sealed :
@@ -1013,16 +961,16 @@ namespace Data
 
                 void Lock()
                 {
-                    nodeLock_.Acquire();
+                    nodeLock_.lock();
                 }
 
                 void Unlock()
                 {
-                    nodeLock_.Release();
+                    nodeLock_.unlock();
                 }
 
             private:
-                mutable MonitorLock nodeLock_;
+                mutable std::recursive_mutex nodeLock_;
                 KSharedPtr<ShareableArray<ThreadSafeSPtrCache<Node>>> nextNodeArray_;
                 NodeType nodeType_;
                 TKey key_;

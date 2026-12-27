@@ -44,8 +44,6 @@ namespace Common
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const;
 
     private:
-        void Clear() const;
-
         std::wstring value_;
     };
 }

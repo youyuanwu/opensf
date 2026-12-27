@@ -5,6 +5,7 @@
 
 #include "Hosting2/RuntimeManagerTypes.h"
 #include "Common/ProcessUtility.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/Environment.h"
 #include "Common/File.h"
@@ -54,6 +55,7 @@
 #include "Hosting2/Constants.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 
 using namespace std;
@@ -1607,7 +1609,7 @@ AsyncOperationSPtr HostingSubsystem::BeginTerminateServiceHost(
             Root.TraceId,
             "BeginTerminateServiceHost: Killing node on command from RA");
 
-        ExitProcess(ProcessActivator::ProcessDeactivateExitCode);
+        ProcessTerminationService::ExitWithCode(ProcessActivator::ProcessDeactivateExitCode);
     }
 
     return ApplicationHostManagerObj->BeginTerminateServiceHost(
@@ -2181,7 +2183,7 @@ void HostingSubsystem::ProcessIpcMessage(MessageUPtr & message, IpcReceiverConte
     LONGLONG currentTime = 0;
     if (federation_.LeaseAgent.GetLeasingApplicationExpirationTimeFromIPC(&ttlInMilliseconds, &currentTime) == FALSE)
     {
-        auto err = ::GetLastError();
+        auto err = opensf::os::last_error();
         WriteWarning(TraceType, "ProcessIpcMessage: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);
     }
 

@@ -1,6 +1,6 @@
 # Native Linux build
 
-The root project builds `ktlcore`, `ktlfull`, `Pal`, `Serialization`, `Common`,
+The root project builds `ktlcore`, `ktlfull`, `Serialization`, `Common`,
 `ServiceModel`, `Transport`, `ClientServerTransport`, `Client`, `Lease`,
 `LeaseAgent`, `Federation`, `Failover`, `LoadBalancing`, `Replication`, `Store`,
 `Query`, `ManagementRepairManager`, `ResourceManager`, `CentralSecretService`,
@@ -93,6 +93,31 @@ use `CXX_MODULES` file sets. The [experimental import std gate](../../opensf/cma
 is specific to CMake 4.2.x, so the native build requires that version series.
 For a nonstandard LLVM layout, pass
 `-DCMAKE_CXX_STDLIB_MODULES_JSON=/path/to/libc++.modules.json` on fresh configuration.
+
+Use `std::make_unique` for ordinary ownership. Where a reader must preserve
+the old `new T` default-initialization semantics, use
+`std::make_unique_for_overwrite<T>()` rather than value-initializing `T`.
+The byte readers borrow their input: use `std::span<byte const>` for
+contiguous bytes and `BiqueRangeReadStream::range` (a `std::ranges::subrange`)
+for fragmented buffers. Keep the backing storage alive through the last read.
+
+Use [Common's numeric parsers](../../src/prod/src/Common/Parse.cpp) for SF
+configuration values. They use locale-independent `std::from_chars` for both
+narrow and wide inputs. The entire field must be a finite number, allowing
+surrounding ASCII spaces and a leading `+`. Integer base detection accepts
+`0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
+in seconds (`1.5`, not `1.5s`).
+
+Use `Common::ThreadRandom` for non-security-sensitive selection, shuffling
+and retry jitter. Its standard engine is local to each thread. Keep
+`Common::Random` when a seed must replay the same sequence, as in placement.
+Neither generator is for secrets.
+
+Use `std::chrono::steady_clock` for elapsed time and wait deadlines.
+`DateTime::Now()` converts `system_clock` to SF's 100 ns ticks since 1601.
+Lease code also compares raw timestamps, so Linux `Stopwatch::GetTimestamp()`
+keeps `CLOCK_MONOTONIC_RAW` nanoseconds and `Stopwatch::Now()` converts them
+to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
 
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
@@ -417,8 +442,15 @@ Native `LeaseAgent` uses direct Common and Transport dependencies instead
 of a PCH. Its private [event module](../../opensf/modules/lease/events.cppm)
 owns the TTL trace declaration; the implementation unit retains the
 process-lifetime registration. Only `LeaseConfig.cpp` skips scanning.
+CMake selects the Windows disk-probe heartbeat or the Linux in-process
+driver, which does not use a disk probe. The Windows write callback retains
+the probe file until `AsyncFile::EndWriteFile` completes.
 The Linux `Lease` driver uses `LeaseTypes.h` for shared driver declarations
-and `Transport/BufferTypes.h` only in its transport implementation.
+and `Transport/BufferTypes.h` only in its transport implementation. Its
+public API reports Win32 error values in `errno`, not POSIX error numbers.
+Capture failures immediately with `opensf::os::last_error()` in shared
+code. Internal registration checks the returned `NTSTATUS` directly:
+`STATUS_PENDING` is successful.
 
 Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
 without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,
@@ -514,8 +546,15 @@ owns local, managed service and token accounts. `SecurityUser` and
 `ISecurityPrincipal` keep their shared identities so existing activation
 managers can use the factory results and cross-cast local users. Domain
 and built-in accounts still have concrete callers outside the factory.
-Use `Common/SecurityPrincipalHelper.h` for the principal operations,
-including those implemented in Hosting.
+Use `Common/SecurityPrincipalHelper.h` for principal operations. Common
+selects Linux or Windows implementations in CMake. Linux SF account policy
+lives in `Common/LinuxAccounts.cpp`, including `WF-Int-` shadow users for
+group comments and the File Store primary-group rules. A group without its
+shadow user returns `InvalidState`: reading a comment neither deletes the
+group nor tells Hosting to create a duplicate. The Linux backend
+passes arguments directly to the account tools and supplies `chpasswd`
+input over stdin. The Hosting2 tests inject a command runner so they never
+provision or delete system accounts.
 
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
@@ -725,9 +764,7 @@ Construct a new fixture inside each case, not during registration.
 with their own `main()`. The KTL timer test uses the KTL build settings.
 Use `ctest --preset linux-dev -N` to list the test names.
 
-The Linux PAL keeps the `InitOnceExecuteOnce` interface and pointer-sized
-`INIT_ONCE` storage. Contending callers use C++20 atomic wait/notify and
-retry after failed initialization. [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
+[Common's atomic shims](../../src/prod/src/Common/Atomics.h)
 use `std::atomic` internally but retain SF's `LONG` width and the original
 return values: `+=` and `-=` return the value **before** the operation.
 PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
@@ -738,7 +775,13 @@ Common's [lock wrappers](../../src/prod/src/Common/RwLock.h) own
 Failover Manager and load balancing use the same mutex and condition-variable
 API on all platforms. Waits return with the caller's mutex held; callers must
 recheck their predicate. `TimeSpan::MaxValue` means an indefinite wait.
-Common's COM and intrusive reference counts use `std::atomic` throughout.
+Common's COM, intrusive and Bique buffer reference counts use `std::atomic`.
+The queue keeps its last Bique reference when recycling a buffer. Linux
+threadpool callbacks count active work with a scope guard so an exception
+also releases the count. Performance counters use `std::atomic_ref` over
+the integer registered with perflib. Use `Value` or the counter methods
+for concurrent access, not `RawValue`.
+
 For a lazy singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
 Return `*instance` for a reference or `instance.get()` for a borrowed pointer.
@@ -747,15 +790,190 @@ pointee. Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
 
-To check the PAL and atomic shims without building the full SF test host:
+`OpenSF.Synchronization.Test` checks Common atomics, bit scans and the
+[portable algorithms](../../opensf/compat) behind the legacy
+`InitOnceExecuteOnce` and `_wtoi` entry points without linking PAL or the
+SF test host. Contending callers retry after a failed or throwing initializer.
+Decimal-prefix parsing remains separate from Common's strict integer parser.
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
 ctest --preset linux-dev -R '^OpenSF\.Synchronization\.Test$'
 ```
 
-`OpenSF.CommonPrimitives.Test` exercises the Common lock
-and reference-counting implementations.
+`OpenSF.CommonPrimitives.Test` exercises the Common lock, reference-counting
+and threadpool implementations.
+
+## Portable OS operations
+
+Link `opensf::os_module` and `import opensf.os;` or import just the needed
+[interface](../../opensf/modules/os). The module has no dependency on SF
+Common, KTL or PAL. Its public types come from C++23; convert between UTF-8
+and SF's UTF-16 strings at the Common boundary.
+
+| Module | Operations |
+| --- | --- |
+| `opensf.os.system` | Hostname (Asio), canonical hostname, executable and module paths (whereami), physical memory in bytes, uptime, processor count and secure buffer erasure |
+| `opensf.os.environment` | Read, set, unset, expand and snapshot the process environment; PATH list separator |
+| `opensf.os.error` | Read and write SF last-error values and capture C runtime errors |
+| `opensf.os.identity` | Effective user's name and home directory, group members, user memberships and user comments |
+| `opensf.os.process` | Native process and thread IDs, synchronous `run_process` (reproc++) |
+| `opensf.os.diagnostics` | Capture stack addresses in caller-owned storage, excluding the capture function |
+
+After a failed SF file or Lease call, use `opensf::os::last_error()` for
+the 32-bit value or `last_error_code()` for a `std::error_code` in SF's
+`windows_error` category. `windows_error_code(value)` wraps a saved value.
+Capture the error before logging or cleanup. `set_last_error(value)` writes
+the same thread-local slot: `SetLastError` on Windows, `errno` on POSIX.
+For a failed C runtime call use `errno_code()` instead: it captures `errno`
+in `std::generic_category()` without translating it. Use the return value
+directly for APIs such as `pthread_sigmask` that return their error number.
+`errno_is(std::errc::interrupted)` checks a retry after `fork` without
+accessing an error category. Use an `opensf::os::errno_guard` on entry to
+a POSIX signal handler to restore the interrupted thread's `errno` on exit.
+Common header callers use `THROW_LAST_ERROR` or `THROW_WINDOWS_ERROR` from
+`Common/Throw.h`; their implementation imports the module in `Throw.cpp`.
+
+Use `opensf::os::secure_erase(std::as_writable_bytes(std::span(value)))` to
+wipe a mutable string's contents, including embedded nulls, before releasing
+its storage. Unlike an ordinary fill, the wipe cannot be optimized away.
+
+`opensf::os::getenv` distinguishes an empty value from a missing variable.
+`setenv` stores an empty string; use `unsetenv` to remove a variable. Common
+keeps its historical empty-means-delete behavior.
+
+`group_members`, `user_groups` and `user_comment` are read-only and take
+exact UTF-8 names. A missing account returns `std::errc::no_such_file_or_directory`;
+an empty group or comment is a successful result. On POSIX, `user_groups`
+includes the primary group, while `group_members` lists only explicit members.
+Common's `SecurityPrincipalHelper` retains SF's Linux 32-byte name limit and
+legacy error mapping. Provisioning and shadow-user metadata for Linux group
+comments are not part of `opensf.os`.
+
+`run_process` takes an argument vector starting with the executable, an
+optional environment map (empty by default, not inherited), an optional
+working directory and optional stdin data. It inherits standard streams
+unless given nonempty input, which replaces stdin with a pipe followed by
+EOF. Input is limited to `max_process_input` (4096 bytes) because reproc
+writes it before launching the child. The call waits for the child. A
+nonzero exit status is a result, not a launch error. Do not register this
+child with `ProcessWait`. Asynchronous SF activation and Hosting's privileged
+user and cgroup setup keep their own process lifecycle.
+
+### Selecting and testing platform backends
+
+Use the standard library first. If an operation needs native APIs, expose
+the operation in an `opensf.os` interface and select its implementation in
+[CMake](../../opensf/os/CMakeLists.txt). Keep OS types out of the interfaces.
+`opensf/os/posix` and `opensf/os/windows` implement the same contracts.
+SF-specific bridges such as PID-backed `Handle` and Windows jobs belong in
+Common's selected `ProcessUtility.Linux.cpp` and `ProcessUtility.Windows.cpp`,
+not in portable process code. The native SF graph itself still targets Linux.
+
+After configuring `linux-dev`, build the same OS test without the SF headers,
+platform definitions, short `wchar_t` or PAL runtime:
+
+```sh
+cmake -S opensf/os -B out/build/os-dev -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_PREFIX_PATH="$PWD/out/build/linux-dev/vcpkg_installed/x64-linux-opensf"
+cmake --build out/build/os-dev
+ctest --test-dir out/build/os-dev --output-on-failure
+```
+
+For a standalone toolchain provide CMake 4.2.x, C++23 `import std`, Asio,
+reproc++, whereami and (for tests) bext-ut. The standalone project does not
+need stdexec or the Linux SF dependencies.
+
+### Tracking platform checks
+
+Run `python3 opensf/tools/check_platform.py` after configuring `linux-dev`.
+It counts OS conditionals per distinct project source in `compile_commands.json`,
+including tests and module interfaces, but not headers or inactive sources.
+Only the explicit `opensf/os/posix` and `opensf/os/windows` backends are exempt.
+CI rejects an increase in any file, including the first check in a new file.
+After migrating a branch, compare `--snapshot` with
+[platform_checks.txt](../../opensf/tools/platform_checks.txt) and lower only
+the affected counts. This guard is separate from the PAL symbol audit.
+
+## Removing the SF PAL runtime
+
+After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
+CI rejects direct PAL references in static archives under `lib/` and in
+objects linked directly into executables, tests and shared libraries.
+The check compares undefined references with strong global definitions in
+`libPal.a`. It counts references even when another archive member provides
+a weak fallback. It does not measure header usage.
+
+Archives listed in `REQUIRED_ARCHIVES` in [check_pal.py](../../opensf/tools/check_pal.py)
+must also be present. Common uses the generated `FabricUUID` and
+`InternalFabricUUID` archives for SF interface IDs and `__uuidof` for XmlLite.
+Weak ID definitions are not covered by the strong-symbol check, so CI also
+checks the actual Ninja link inputs. No executable, test or shared library
+may link `libPal.a`. With testing enabled the default build produces `Pal`
+only as a symbol reference for this audit. Configuring with
+`-DBUILD_TESTING=OFF` omits the PAL runtime target entirely.
+
+For a focused check of the runtime and service-host boundaries:
+
+```sh
+cmake --build --preset linux-dev --target FabricCommon FabricRuntimeShared OpenSF.ServiceHost.Test OpenSF.StructuredTrace.Test
+ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
+```
+
+`check_pal.py --snapshot` prints unexpected direct references and should be empty.
+Replace PAL calls at their use sites. Do not move Windows API
+wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
+headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
+wire format and the SDK's COM types and calling conventions intact.
+
+The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
+and managed structured traces use the same `Common::WriteStructuredTrace`
+backend. Linux packs fields once for LTTng, including when a native event
+targets two sessions. Payloads up to and including 64 KiB are supported;
+larger events are dropped. Windows passes the descriptors directly to ETW.
+
+KTL coroutine frames use nonthrowing C++ allocation so allocation failure
+still produces an unstarted `Task` or an unbound `Awaitable`. Only
+[`KTpl.cpp`](../../src/prod/ktl/src/src/KTpl.cpp) imports
+`opensf.os.diagnostics` for KTL exception capture. Keep capture out of the
+shared headers: SF consumers and KTL itself see different PAL macro mappings.
+`KTimerAwaitable` checks allocation failure and preservation of nested
+exception stacks across copies and moves.
+
+On Linux, Common process handles carry positive PIDs, not file descriptors.
+`ProcessUtility::CreateProcess` passes the argument vector and environment
+block to `posix_spawn` without a shell. An empty block means an empty child
+environment. `ProcessWait` handles child exits. Use
+`ProcessTerminationService::ExitWithCode` for a requested process exit so
+concurrent callers do not run exit handlers twice. `ProcessUtility::GetThreadId`
+supplies native thread IDs for traces, lock diagnostics and thread-error messages.
+FabricGateway follows the node's `ShutdownSignal` pattern: signal handlers
+only post a semaphore and the main thread closes the gateway. FabricCSS,
+FabricRM and FileStoreService share a platform-selected `SfServiceHost`
+adapter. On Linux, SIGINT and SIGTERM request a clean exit (0); a service
+factory signaling its failure event wakes the same wait and returns 2.
+File APIs still store translated SF error numbers in
+`errno`; do not translate those a second time.
+
+## Native worker pools
+
+Linux `Common::Threadpool` and KTL system work use separate process-lifetime
+[stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). Immediate
+Common posts go directly to the scheduler without allocating a PAL work
+handle. The [work adapter](../../opensf/threadpool/Work.cpp) still supports
+reusable work handles for KTL and explicit PAL callers.
+KTL retains its own I/O threads, per-thread queues and work-item limits.
+Common still handles delayed posts through SF timers and honors `allowSyncCall`.
+Lease maintenance runs on a dedicated `std::jthread` with an interruptible wait.
+
+Each pool starts with 4 to 16 workers based on hardware concurrency, subject
+to its limit. If queued work makes no progress for 100 ms, the pool adds
+another group of workers to unblock callbacks waiting on queued completions.
+Extra groups retire after 30 seconds idle. Common follows the dynamic
+`Transport.ThreadThrottle` setting (zero disables the cap); KTL retains its
+400-worker ceiling. Lowering the limit does not interrupt running callbacks.
+Scoped pools drain accepted work before joining their workers.
 
 ## Native shared libraries
 
@@ -835,7 +1053,7 @@ import opensf.net;
 | --- | --- | --- |
 | `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
-| `opensf::asio_module` | `opensf.asio` | TCP sockets, buffers, async reads and writes, timers and experimental channels |
+| `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP sockets, buffers, async reads and writes, timers and experimental channels |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
 | `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
 | `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
@@ -1574,7 +1792,8 @@ test source lists. Each executable using the SF test host reads its own
 of loading cluster configuration. `ServiceModel.Test` reads XML and JSON
 fixtures staged in its CTest working directory. `Lease.Test` uses localhost
 ports 20018 and 20019 and takes about 65 seconds per address family because
-it waits for lease renewals and duration changes.
+it waits for lease renewals and duration changes. Its `LeaseWire` cases
+also check unaligned endpoint and identifier records and truncated lists.
 
 CTest runs the local functional cases by default. Allow several minutes for
 the queue, timeout and lease tests. Common, Transport and TcpServiceCommunication use separate test
@@ -1764,6 +1983,14 @@ and SMB dependencies shared by the client and replica.
 node impact, its text writer, and repair history with the task-state flag
 operators. [`opensf.dns.wire`](../../opensf/modules/dns/wire.cppm) exposes
 DNS header serialization through forward-declared readers and writers.
+[`opensf.dns.text`](../../opensf/modules/dns/text.cppm) uses ICU to convert
+explicit-length UTF-16 and UTF-8 strings without using the host `wchar_t`
+ABI. DNS name and label limits count encoded bytes. Windows retains DNSAPI
+name validation through a CMake-selected source.
+`OpenSF.DnsWire.Test` checks network byte order, unaligned fields, buffer
+boundaries, IDN and UTF-8 questions, diagnostics and TXT records without
+opening a socket. Each TXT chunk carries at most 255 octets, excluding
+its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
 
 Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.
@@ -1814,8 +2041,12 @@ The inherited suite covers service-name serialization, package reference countin
 temporary directory cleanup, health policies and upgrade API conversions.
 `OpenSF.ManagementSubsystem.Test` checks the configured Cluster Manager service description and the
 node health threshold. Seven inherited cases that launch the external
-managed ImageBuilder are excluded from CTest. Despite the suite name,
-these tests do not boot a FabricNode.
+managed ImageBuilder are excluded from CTest. The native proxy continues to
+reject unsupported external operations. The Linux `ImageBuilderProcesses`
+cases exercise the external launch, abort, disable and timeout paths with
+local child processes instead. `ProcessUtility` owns platform-specific launch
+and termination; `ProcessWait` reaps children even after a timeout.
+Despite the suite name, these tests do not boot a FabricNode.
 
 ## Service groups
 
@@ -2112,12 +2343,25 @@ adds settings, monitoring and the logging interfaces. Keep allocation tags
 local to their component: logical logging and the logging replicator use
 different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
 
+`BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
+conversion. The length prefix counts bytes for UTF-8 and 16-bit code units
+for UTF-16. Neither includes the terminator. The `BufferOperations` cases in
+`tstore.test` check the wire bytes, short reads, hash table reuse after a
+clear and overlapping moves in aliased COM buffers.
+
 The state manager separates metadata, checkpoints and manager implementations.
 TStore separates collections, versioned items, checkpoints, copying and
 recovery. `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
 Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`
 for the callback and provider implementations, without the integration test
 replica. The module guard checks these targets and both test executables.
+
+The two skip lists use recursive node locks: an update predicate can read
+the same node, and several levels can have the same predecessor. TStore
+uses `std::atomic` for memory estimates. KTL logger counters registered by
+address keep their integer storage and use `std::atomic_ref` for updates and
+reads. The latency and pinned-buffer calculations use the **new** counter
+value, not the previous value returned by `fetch_add`.
 
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,
@@ -2134,7 +2378,8 @@ ctest --preset linux-release -R '^(KNodeTable|txnreplicator\.test|tstore\.test)$
 `KNodeTable` checks the tree used to track outstanding log writes.
 `txnreplicator.test` runs the original Linux transactional replicator unit
 suite, including a committed state-provider checkpoint reopened twice.
-`tstore.test` runs selected checkpoint, metadata, recovery and backup/restore
+`tstore.test` exercises recursive skip-list updates and concurrent key-size
+accounting alongside selected checkpoint, metadata, recovery and backup/restore
 suites. These use real checkpoint files and a mock replicator for store-level
 transactions. They do not test power loss or distributed failover.
 

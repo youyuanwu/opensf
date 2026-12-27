@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -73,7 +74,7 @@ namespace ClientServerTransport
 
                 std::shared_ptr<std::vector<BYTE>> buffer = this->buffer_;
 
-                msg = Common::make_unique<Transport::Message>(
+                msg = std::make_unique<Transport::Message>(
                     constBuffers,
                     [buffer] (std::vector<Common::const_buffer> const &, void *) {},
                     state);
@@ -96,35 +97,35 @@ namespace ClientServerTransport
             Common::Guid const & operationId, 
             Transport::Actor::Enum actor)
         { 
-            return Common::make_unique<FileTransferTcpMessage>(FileContentAction, buffer, sequenceNumber, isLast, operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(FileContentAction, buffer, sequenceNumber, isLast, operationId, actor);
         }
 
         static Client::ClientServerRequestMessageUPtr GetFileCreateMessage(
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
         {
-            return Common::make_unique<FileTransferTcpMessage>(FileCreateAction, operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(FileCreateAction, operationId, actor);
         }
 
         static Client::ClientServerRequestMessageUPtr GetFileUploadCommitMessage(
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
         {
-            return Common::make_unique<FileTransferTcpMessage>(FileUploadCommitAction, operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(FileUploadCommitAction, operationId, actor);
         }
 
         static Client::ClientServerRequestMessageUPtr GetFileUploadCommitAckMessage(
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
         {
-            return Common::make_unique<FileTransferTcpMessage>(FileUploadCommitAckAction, operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(FileUploadCommitAckAction, operationId, actor);
         }
 
         static Client::ClientServerRequestMessageUPtr GetFileUploadDeleteSessionMessage(
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
         {
-            return Common::make_unique<FileTransferTcpMessage>(FileUploadDeleteSessionAction, operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(FileUploadDeleteSessionAction, operationId, actor);
         }
 
         static Client::ClientServerRequestMessageUPtr GetFileDownloadMessage(
@@ -135,7 +136,7 @@ namespace ClientServerTransport
             Common::Guid const & operationId, 
             Transport::Actor::Enum actor)
         { 
-            return Common::make_unique<FileTransferTcpMessage>(FileDownloadAction, Common::make_unique<Naming::FileDownloadMessageBody>(serviceName, storeRelativePath, storeFileVersion, availableShares), operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(FileDownloadAction, std::make_unique<Naming::FileDownloadMessageBody>(serviceName, storeRelativePath, storeFileVersion, availableShares), operationId, actor);
         }    
 
         static Client::ClientServerRequestMessageUPtr GetFailureMessage(
@@ -144,14 +145,14 @@ namespace ClientServerTransport
             Transport::Actor::Enum actor)
         {
             Common::ErrorCode localCopy = error;
-            return Common::make_unique<FileTransferTcpMessage>(ClientOperationFailureAction, Common::make_unique<Naming::ClientOperationFailureMessageBody>(std::move(localCopy)), operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(ClientOperationFailureAction, std::make_unique<Naming::ClientOperationFailureMessageBody>(std::move(localCopy)), operationId, actor);
         }
 
         static Client::ClientServerRequestMessageUPtr GetSuccessMessage(
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
         {
-            return Common::make_unique<FileTransferTcpMessage>(ClientOperationSuccessAction, operationId, actor);
+            return std::make_unique<FileTransferTcpMessage>(ClientOperationSuccessAction, operationId, actor);
         }
 
         static bool TryGetErrorOnClientOperationFailureAction(

@@ -119,6 +119,8 @@ set ( PAL_SOURCES
     internal/palrt.cpp
 )
 
+set_source_files_properties(mbusafecrt.cpp synchapi.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${PROJECT_SOURCE_DIR}/../../opensf/compat")
 add_library(objects_Win OBJECT ${WIN_SOURCES})
 add_library(objects_Pal OBJECT ${PAL_SOURCES})
 add_library(objects_Utl OBJECT ${UTL_SOURCES})

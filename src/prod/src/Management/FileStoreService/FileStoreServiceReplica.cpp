@@ -716,7 +716,7 @@ void FileStoreServiceReplica::LogFreeSpaceForDisks()
     DWORD  error = ERROR_SUCCESS, charCount = 0, sizeOfBuffer = MAX_PATH;
     WCHAR  deviceName[MAX_PATH] = L"", volumeName[MAX_PATH] = L"";
 
-    HANDLE handle = FindFirstVolumeW(volumeName, ARRAYSIZE(volumeName));
+    HANDLE handle = FindFirstVolumeW(volumeName, std::size(volumeName));
     if (handle == INVALID_HANDLE_VALUE)
     {
         error = GetLastError();
@@ -751,7 +751,7 @@ void FileStoreServiceReplica::LogFreeSpaceForDisks()
         }
 
         volumeName[index] = L'\0';
-        charCount = QueryDosDeviceW(&volumeName[4], deviceName, ARRAYSIZE(deviceName));
+        charCount = QueryDosDeviceW(&volumeName[4], deviceName, std::size(deviceName));
         volumeName[index] = L'\\';
 
         if (charCount == 0)
@@ -805,7 +805,7 @@ void FileStoreServiceReplica::LogFreeSpaceForDisks()
             "LogFreeSpaceForDisks : volume name {0}, free space available to FSS {1}, total free space {2}, total space {3} Node name: {4}\n",
             Names, freeSpaceToUser.QuadPart, totalFreeSpace.QuadPart, totalSpace.QuadPart, nodeName);
 
-        ret = FindNextVolumeW(handle, volumeName, ARRAYSIZE(volumeName));
+        ret = FindNextVolumeW(handle, volumeName, std::size(volumeName));
     } while (ret && handle != INVALID_HANDLE_VALUE);
 
     FindVolumeClose(handle);

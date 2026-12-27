@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Naming
 {    
@@ -250,7 +251,7 @@ namespace Naming
         template <class TBody> 
         static Transport::MessageUPtr CreateMessage(std::wstring const & action, TBody const & body, Transport::Actor::Enum actor = DefaultActor)
         {
-            Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+            Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
             NamingMessage::SetHeaders(*message, action, actor);
             return std::move(message);
         }
@@ -258,7 +259,7 @@ namespace Naming
         template <class THeader, class TBody> 
         static Transport::MessageUPtr CreateMessage(std::wstring const & action, THeader const & header, TBody const & body, Transport::Actor::Enum actor = DefaultActor)
         {
-            Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+            Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
             NamingMessage::SetHeaders(*message, action, actor);
             message->Headers.Add(header);
 

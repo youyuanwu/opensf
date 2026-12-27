@@ -81,6 +81,20 @@ jobs:
       - name: Check native module boundaries
         run: python3 opensf/tools/check_modules.py
 
+      - name: Check native PAL dependencies
+        run: python3 opensf/tools/check_pal.py
+
+      - name: Check platform conditionals
+        run: python3 opensf/tools/check_platform.py
+
+      - name: Build and test opensf.os without SF or PAL
+        run: |
+          cmake -S opensf/os -B out/build/os-dev -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_PREFIX_PATH="$PWD/out/build/linux-dev/vcpkg_installed/x64-linux-opensf"
+          cmake --build out/build/os-dev
+          ctest --test-dir out/build/os-dev --output-on-failure --no-tests=error
+
       - name: Package native tests
         run: cmake --build --preset linux-dev --target package-tests
 

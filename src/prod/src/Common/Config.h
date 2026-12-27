@@ -67,12 +67,7 @@ namespace Common
         template<>
         bool TryParse<int64>(int64 & result, std::wstring const & value)
         {
-            if (!TryParseInt64(value, result))
-            {
-                return false;
-            }
-
-            return true;
+            return TryParseInt64(value, result);
         }
 
         template<>
@@ -104,9 +99,7 @@ namespace Common
         template<>
         bool TryParse<double>(double & result, std::wstring const & value)
         {
-            // TODO: not handling incorrect format yet
-            result = Double_Parse(value);
-            return true;
+            return TryParseDouble(value, result);
         }
 
         template<>

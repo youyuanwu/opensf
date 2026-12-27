@@ -58,9 +58,9 @@ namespace Common
             return ErrorCodeValue::ArgumentNull;
         }
 
-        HRESULT hr = StringCchLength(param, maxAllowedLength, &length);
-
-        if (!SUCCEEDED(hr))
+        length = 0;
+        while (length < maxAllowedLength && param[length] != L'\0') ++length;
+        if (length == maxAllowedLength)
         {
             return TraceAndCreateError(
                 ErrorCodeValue::InvalidArgument, 

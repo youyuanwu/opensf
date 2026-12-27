@@ -77,11 +77,11 @@ namespace Common
                     [this, lockOperation]()
                     {
                         uint64 numberVal = number_;
-                        Sleep(50);
+                        std::this_thread::sleep_for(std::chrono::milliseconds(50));
                         number_ = numberVal + number_;
-                        Sleep(50);
+                        std::this_thread::sleep_for(std::chrono::milliseconds(50));
                         number_ = numberVal + number_;
-                        Sleep(50);
+                        std::this_thread::sleep_for(std::chrono::milliseconds(50));
                         Trace.WriteInfo("Common::Test", "number is {0}; should be {1}", number_, numberVal * 3L);
                         expect(numberVal * 3L == number_) << fatal;
                         TryComplete(lockOperation->Parent, ErrorCode(ErrorCodeValue::Success));
@@ -144,7 +144,7 @@ namespace Common
                 Threadpool::Post(
                     [this, lockOperation]()
                     {
-                        Sleep(static_cast<DWORD>(napTime_.TotalMilliseconds()));
+                        std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(napTime_.TotalMilliseconds())));
                         TryComplete(lockOperation->Parent, ErrorCode(ErrorCodeValue::Success));
                     });
             }

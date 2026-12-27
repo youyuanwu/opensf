@@ -12,6 +12,7 @@
 #include "Federation/VoterStore.h"
 #include "Federation/SendMessageAction.h"
 #include "Common/Threadpool.h"
+#include "Common/ThreadRandom.h"
 #include "Common/File.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "ktllogger/KtlLoggerPointers.h"
@@ -27,6 +28,7 @@ namespace ServiceModel { class HealthReport; }
 #include "Federation/TicketGapRequest.h"
 
 import std;
+import opensf.os.error;
 import opensf.federation.events;
 import opensf.common.tracing;
 
@@ -349,7 +351,7 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
     LONGLONG kernelCurrentTime;
     if (!leaseAgent.GetLeasingApplicationExpirationTime(&ttlInMilliseconds, &kernelCurrentTime))
     {
-        WriteError(TraceGlobalTickets, "{0}: GetLeasingApplicationExpirationTime() failed with {1}", siteNode_.Id, ::GetLastError());
+        WriteError(TraceGlobalTickets, "{0}: GetLeasingApplicationExpirationTime() failed with {1}", siteNode_.Id, opensf::os::last_error());
         return;
     }
 
@@ -378,7 +380,7 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
             TraceTTL,
             "{0}: SetLeasingApplicationExpirationTime() failed with {1}",
             siteNode_.Id,
-            ::GetLastError());
+            opensf::os::last_error());
     }
     else
     {
@@ -805,7 +807,7 @@ Common::TimeSpan VoteManager::CheckBootstrapState(StateMachineActionCollection &
     }
 
     VoteEntry* candidate = nullptr;
-    int startIndex = Random().Next(count_);
+    int startIndex = ThreadRandom::Next(count_);
     for (int i = 0; i < count_; i++)
     {
         int index = (startIndex + i) % count_;

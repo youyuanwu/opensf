@@ -67,7 +67,7 @@ namespace Common
         ByteVectorWriteStream writer(bytes);
         writer << source;
 
-        ByteVectorReadStream reader(make_range(bytes.cbegin() + 1, bytes.cend()));
+        ByteVectorReadStream reader{std::span(bytes).subspan(1)};
         std::map<int, int> result;
         reader >> result;
         expect(result == source) << fatal;
@@ -383,6 +383,18 @@ namespace Common
         using boost::ut::operator""_test;
         using boost::ut::operator/;
         "TestBiqueSuite/SerializedMapInIteratorRange"_test = [] { Cases().SerializedMapInIteratorRange(); };
+        "TestBiqueSuite/BoundedFragmentRead"_test = []
+        {
+            bique<byte> bytes(3);
+            for (byte i = 0; i < 8; ++i) { bytes.push_back(byte{i}); }
+            BiqueRangeReadStream reader({bytes.cbegin() + 1, bytes.cbegin() + 5});
+            byte result[5]{};
+            reader.ReadBytes(result, 1);
+            reader.ReadBytes(result + 1, 4);
+            expect(reader.empty()) << fatal;
+            expect(result[0] == 1 && result[1] == 2 && result[2] == 3 && result[3] == 4) << fatal;
+            expect(result[4] == 0) << fatal;
+        };
         "TestBiqueSuite/SmokeTest"_test = [] { Cases().SmokeTest(); };
         "TestBiqueSuite/QueueTest"_test = [] { Cases().QueueTest(); };
         "TestBiqueSuite/BiqueMoveTest"_test = [] { Cases().BiqueMoveTest(); };

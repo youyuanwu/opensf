@@ -5,6 +5,7 @@
 
 #pragma once
 #include "RATestPointers.h"
+#include <memory>
 
 namespace Reliability
 {
@@ -168,7 +169,7 @@ namespace Reliability
 
                 static UnitTestContextUPtr Create(Option options)
                 {
-                    auto context = Common::make_unique<UnitTestContext>(options);
+                    auto context = std::make_unique<UnitTestContext>(options);
                     bool opened = context->Setup();
                     Verify::IsTrueLogOnError(opened, L"Failed to open RA Unit test context with Open RA");
 

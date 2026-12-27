@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Query
 {
@@ -164,7 +165,7 @@ namespace Query
 
             resultsPager.UpdateHealthStates(activityId, healthStateMap);
 
-            replyMessage = Common::make_unique<Transport::Message>(ServiceModel::QueryResult(std::move(resultsPager.TakePager(activityId))));
+            replyMessage = std::make_unique<Transport::Message>(ServiceModel::QueryResult(std::move(resultsPager.TakePager(activityId))));
             return Common::ErrorCode::Success();
         }
 

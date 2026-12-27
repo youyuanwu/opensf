@@ -5,6 +5,9 @@
 
 #include "Common/Stopwatch.h"
 
+#include <chrono>
+#include <ctime>
+#include <exception>
 #include <windows.h>
 #include "Common/DateTime.h"
 #include "Common/IntegerTypes.h"
@@ -13,6 +16,19 @@
 
 namespace Common
 {
+    namespace
+    {
+        using Ticks = std::chrono::duration<int64, std::ratio<1, TimeSpan::TicksPerSecond>>;
+
+#ifdef PLATFORM_UNIX
+        // Lease timestamps share the PAL's CLOCK_MONOTONIC_RAW nanosecond epoch.
+        int64 TimestampToTicks(int64 timestamp)
+        {
+            return std::chrono::duration_cast<Ticks>(std::chrono::nanoseconds(timestamp)).count();
+        }
+#endif
+    }
+
     LARGE_INTEGER const Stopwatch::Frequency = Stopwatch::InitializeFrequency();
     double const Stopwatch::TickFrequency = Stopwatch::InitializeTickFrequency();
     int64 const Stopwatch::Offset = Stopwatch::InitializeOffset();
@@ -20,7 +36,7 @@ namespace Common
     StopwatchTime Stopwatch::Now()
     {
 #ifdef PLATFORM_UNIX
-        return StopwatchTime(static_cast<int64>(GetTimestamp() * TickFrequency));
+        return StopwatchTime(TimestampToTicks(GetTimestamp()));
 #else
         return StopwatchTime(static_cast<int64>(GetTimestamp() * TickFrequency) + Offset);
 #endif
@@ -28,15 +44,25 @@ namespace Common
 
     int64 Stopwatch::GetTimestamp()
     {
+#ifdef PLATFORM_UNIX
+        timespec now{};
+        if (::clock_gettime(CLOCK_MONOTONIC_RAW, &now) != 0) std::terminate();
+        return (std::chrono::seconds(now.tv_sec) + std::chrono::nanoseconds(now.tv_nsec)).count();
+#else
         LARGE_INTEGER currentTimestamp;
         QueryPerformanceCounter(&currentTimestamp);
         return currentTimestamp.QuadPart;
+#endif
     }
 
     LARGE_INTEGER Stopwatch::InitializeFrequency()
     {
         LARGE_INTEGER performanceFrequency;
+#ifdef PLATFORM_UNIX
+        performanceFrequency.QuadPart = std::chrono::nanoseconds::period::den;
+#else
         QueryPerformanceFrequency(&performanceFrequency);
+#endif
         return performanceFrequency;
     }
 
@@ -115,17 +141,21 @@ namespace Common
             elapsed += elapsedUntilNow;
         }
 
+#ifdef PLATFORM_UNIX
+        return TimestampToTicks(elapsed);
+#else
         return static_cast<int64>(Stopwatch::ConvertTimestampToTicks(elapsed));
+#endif
     }
 
     int64 Stopwatch::ConvertTicksToMicroseconds(int64 ticks)
     {
-        return ticks / TicksPerMicrosecond;
+        return std::chrono::duration_cast<std::chrono::microseconds>(Ticks(ticks)).count();
     }
 
     int64 Stopwatch::ConvertTicksToMilliseconds(int64 ticks)
     {
-        return ticks / TicksPerMillisecond;
+        return std::chrono::duration_cast<std::chrono::milliseconds>(Ticks(ticks)).count();
     }
 
     double Stopwatch::ConvertTicksToMilliseconds(double ticks)

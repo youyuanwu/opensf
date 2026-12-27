@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include "servicewrapper.h"
 #include "../inc/KtlLogCounters.h"
 
@@ -647,7 +648,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
 
     inline LONGLONG GetFreeAllocation()
     {
-        return( _TotalAllocationLimit - _CurrentAllocations );
+        return GetTotalAllocationLimit() - GetCurrentAllocations();
     }
 
     inline BOOLEAN IsUnderMemoryPressure()
@@ -657,12 +658,12 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
 
     inline LONGLONG GetCurrentAllocations()
     {
-        return(_CurrentAllocations);
+        return std::atomic_ref(_CurrentAllocations).load();
     }
 
     inline LONGLONG GetTotalAllocationLimit()
     {
-        return(_TotalAllocationLimit);
+        return std::atomic_ref(_TotalAllocationLimit).load();
     }
     
     inline LONGLONG* GetCurrentAllocationsPointer()
@@ -718,7 +719,8 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
     private:
         static const ULONG _ThrottleLinkageOffset;
         ULONG _AllocationTimeoutInMs;
-        LONGLONG _TotalAllocationLimit;
+        // Performance counters retain pointers to the underlying integers.
+        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _TotalAllocationLimit;
         LONGLONG _MaxAllocationLimit;
         LONG _PerStreamAllocation;
 
@@ -727,7 +729,7 @@ class ThrottledKIoBufferAllocator : public KObject<ThrottledKIoBufferAllocator>,
         BOOLEAN _TimerRunning;
         BOOLEAN _ShuttingDown;
         KNodeList<AsyncAllocateKIoBufferContext> _WaitingAllocsList;
-        LONGLONG _CurrentAllocations;
+        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _CurrentAllocations;
 };
 
 class OverlayStreamBase : public WrappedServiceBase
@@ -996,7 +998,7 @@ class OverlayStream : public OverlayStreamBase
 
         LONGLONG GetDedicatedWriteBytesOutstanding()
         {
-            return(_DedicatedWriteBytesOutstanding);
+            return std::atomic_ref(_DedicatedWriteBytesOutstanding).load();
         }
 
         LONGLONG GetDedicatedWriteBytesOutstandingThreshold()
@@ -1020,16 +1022,14 @@ class OverlayStream : public OverlayStreamBase
             __in ULONG NumberBytes
             )
         {
-            LONGLONG numberBytes = (LONGLONG)NumberBytes;
-            InterlockedAdd64(&_DedicatedWriteBytesOutstanding, numberBytes);
+            std::atomic_ref(_DedicatedWriteBytesOutstanding).fetch_add(NumberBytes);
         }
 
         VOID SubtractDedicatedWriteBytesOutstanding(
             __in ULONG NumberBytes
             )
         {
-            LONGLONG numberBytes = (LONGLONG)NumberBytes;
-            InterlockedAdd64(&_DedicatedWriteBytesOutstanding, -1*numberBytes);
+            std::atomic_ref(_DedicatedWriteBytesOutstanding).fetch_sub(NumberBytes);
         }
 
         volatile LONGLONG* GetDedicatedWriteBytesOutstandingPointer()
@@ -1155,8 +1155,8 @@ class OverlayStream : public OverlayStreamBase
 
         inline VOID AddPerfCounterDedicatedBytesWritten(__in LONGLONG TotalNumberBytesToWrite)
         {
-            InterlockedAdd64(&_DedicatedBytesWritten, TotalNumberBytesToWrite);
-            InterlockedAdd64(_ContainerDedicatedBytesWritten, TotalNumberBytesToWrite);
+            std::atomic_ref(_DedicatedBytesWritten).fetch_add(TotalNumberBytesToWrite);
+            std::atomic_ref(*_ContainerDedicatedBytesWritten).fetch_add(TotalNumberBytesToWrite);
         }
         
         inline volatile LONGLONG* GetPerfCounterDedicatedBytesWrittenPointer()
@@ -1166,8 +1166,8 @@ class OverlayStream : public OverlayStreamBase
 
         inline VOID AddPerfCounterSharedBytesWritten(__in LONGLONG TotalNumberBytesToWrite)
         {
-            InterlockedAdd64(&_SharedBytesWritten, TotalNumberBytesToWrite);
-            InterlockedAdd64(_ContainerSharedBytesWritten, TotalNumberBytesToWrite);
+            std::atomic_ref(_SharedBytesWritten).fetch_add(TotalNumberBytesToWrite);
+            std::atomic_ref(*_ContainerSharedBytesWritten).fetch_add(TotalNumberBytesToWrite);
         }
 
         inline volatile LONGLONG* GetPerfCounterSharedBytesWrittenPointer()
@@ -1177,7 +1177,7 @@ class OverlayStream : public OverlayStreamBase
         
         inline VOID AddPerfCounterBytesWritten(__in LONGLONG TotalNumberBytesToWrite)
         {
-            InterlockedAdd64(&_ApplicationBytesWritten, TotalNumberBytesToWrite);
+            std::atomic_ref(_ApplicationBytesWritten).fetch_add(TotalNumberBytesToWrite);
         }
 
         inline volatile LONGLONG* GetPerfConterApplicationBytesWrittenPointer()
@@ -3502,18 +3502,18 @@ class OverlayStream : public OverlayStreamBase
         // Performance counter
         //
         static const ULONG _LatencyOperationSampleCount;
-        volatile LONGLONG _SharedWriteLatencyTime;
-        volatile LONG _SharedWriteLatencyTimeIntervals;
+        std::atomic<LONGLONG> _SharedWriteLatencyTime{0};
+        std::atomic<LONG> _SharedWriteLatencyTimeIntervals{0};
         LONGLONG _SharedWriteLatencyTimeAverage;
-        volatile LONGLONG _DedicatedWriteLatencyTime;
-        volatile LONG _DedicatedWriteLatencyTimeIntervals;
+        std::atomic<LONGLONG> _DedicatedWriteLatencyTime{0};
+        std::atomic<LONG> _DedicatedWriteLatencyTimeIntervals{0};
         LONGLONG _DedicatedWriteLatencyTimeAverage;
                 
         LONGLONG* _ContainerDedicatedBytesWritten;
         LONGLONG* _ContainerSharedBytesWritten;
-        volatile LONGLONG _ApplicationBytesWritten;
-        volatile LONGLONG _SharedBytesWritten;
-        volatile LONGLONG _DedicatedBytesWritten;       
+        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _ApplicationBytesWritten = 0;
+        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _SharedBytesWritten = 0;
+        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _DedicatedBytesWritten = 0;
 #if !defined(PLATFORM_UNIX)
         KPerfCounterSetInstance::SPtr _PerfCounterSetInstance;
 #endif
@@ -3551,7 +3551,7 @@ class OverlayStream : public OverlayStreamBase
         LONGLONG _SharedLogQuota;
         volatile LONGLONG _SharedWriteBytesOutstanding;
 
-        volatile LONGLONG _DedicatedWriteBytesOutstanding;
+        alignas(std::atomic_ref<LONGLONG>::required_alignment) LONGLONG _DedicatedWriteBytesOutstanding;
         LONGLONG _DedicatedWriteBytesOutstandingThreshold;   // TODO: Make configurable
         
         
@@ -6731,8 +6731,8 @@ class OverlayManager : public OverlayManagerBase
             __in ULONG IoBufferElementSize
             )
         {
-            LONGLONG pinnedIoBufferUsage = InterlockedAdd64(&_PinnedIoBufferUsage, (LONG)IoBufferElementSize);
-            KInvariant(_PinnedIoBufferUsage >= 0);
+            LONGLONG pinnedIoBufferUsage = (_PinnedIoBufferUsage += IoBufferElementSize);
+            KInvariant(pinnedIoBufferUsage >= 0);
             return(pinnedIoBufferUsage);
         }
 
@@ -6740,9 +6740,8 @@ class OverlayManager : public OverlayManagerBase
             __in ULONG IoBufferElementSize
             )
         {
-            LONGLONG negativeSize = -1 * (LONG)IoBufferElementSize;
-            LONGLONG pinnedIoBufferUsage = InterlockedAdd64(&_PinnedIoBufferUsage, negativeSize);
-            KInvariant(_PinnedIoBufferUsage >= 0);
+            LONGLONG pinnedIoBufferUsage = (_PinnedIoBufferUsage -= IoBufferElementSize);
+            KInvariant(pinnedIoBufferUsage >= 0);
             return(pinnedIoBufferUsage);
         }
 
@@ -6753,7 +6752,7 @@ class OverlayManager : public OverlayManagerBase
 
         inline LONGLONG GetPinnedIoBufferUsage()
         {
-            return(_PinnedIoBufferUsage);
+            return _PinnedIoBufferUsage.load();
         }
 
         inline BOOLEAN IsPinnedIoBufferUsageOverLimit()
@@ -6763,7 +6762,7 @@ class OverlayManager : public OverlayManagerBase
                 return(FALSE);
             }
             
-            return(_PinnedIoBufferUsage >= GetPinnedIoBufferLimit());
+            return GetPinnedIoBufferUsage() >= GetPinnedIoBufferLimit();
         }
 
         inline KtlLogManager::AcceleratedFlushLimits* GetAcceleratedFlushLimits()
@@ -6814,7 +6813,7 @@ class OverlayManager : public OverlayManagerBase
         KtlLogManager::SharedLogContainerSettings _SharedLogContainerSettings;
         KtlLogManager::AcceleratedFlushLimits _AcceleratedFlushLimits;
         
-        volatile LONGLONG _PinnedIoBufferUsage;
+        std::atomic<LONGLONG> _PinnedIoBufferUsage;
 #if DBG
         volatile LONG _PinMemoryFailureCount;
 #endif

@@ -187,7 +187,7 @@ namespace ReplicationUnitTest
                     }
                 }
 
-                Sleep(500);
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
                 --tryCount;
             }
 
@@ -617,7 +617,7 @@ namespace ReplicationUnitTest
         ComOperationCPtr opCC1;
         SendCopyContextMessage(242, wrongIdPrimary, false, secondary1, primary.ReplicationEndpoint, opCC1);
         
-        Sleep(100);
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
         // Check that all messages have been received correctly
         primary.CheckExpectedMessages();

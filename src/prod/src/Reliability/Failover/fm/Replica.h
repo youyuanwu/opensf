@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Reliability
 {
@@ -236,7 +237,7 @@ namespace Reliability
             {
                 if (CanGenerateAction())
                 {
-                    actions.push_back(Common::make_unique<T>(std::forward<t0>(a0)));
+                    actions.push_back(std::make_unique<T>(std::forward<t0>(a0)));
                     lastActionTime_ = Common::Stopwatch::Now();
                 }
             }
@@ -246,7 +247,7 @@ namespace Reliability
             {
                 if (CanGenerateAction())
                 {
-                    actions.push_back(Common::make_unique<T>(std::forward<t0>(a0), std::forward<t1>(a1)));
+                    actions.push_back(std::make_unique<T>(std::forward<t0>(a0), std::forward<t1>(a1)));
                     lastActionTime_ = Common::Stopwatch::Now();
                 }
             }

@@ -25,6 +25,7 @@
 #include <poll.h>
 #include <sys/eventfd.h>
 
+import std;
 import boost.ut;
 import opensf.common.strings;
 import opensf.common.tracing;
@@ -120,7 +121,6 @@ public:
     //TEST_METHOD(ProcessRedirectionFileSizeLarge);
 
     static wstring GetUnitTestFolder();
-    static bool FileStartsWith(File & file, wstring const & searchString);
     static void DeactivateProcessTest(bool forceTerminateProcess);
     static void ProcessEnvironmentTest();
     static void OpenFileWithRetry(int retryMaxCount, std::wstring const & fileName, File & fileHandle);
@@ -143,16 +143,6 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     {
     }
     expect(fileHandle.GetHandle() != INVALID_HANDLE_VALUE) << fatal;
-}
-
-bool ProcessActivatorTest::FileStartsWith(File & file, wstring const & searchString)
-{
-    char buffer[1000];
-    DWORD bytesRead;
-    wchar_t wideBuffer[1000];
-    file.TryRead2(buffer, 1000, bytesRead);
-    ::MultiByteToWideChar(CP_ACP, 0, buffer, bytesRead, wideBuffer, 1000);
-    return StringUtility::Contains<wstring>(wstring(wideBuffer), searchString);
 }
 
 void ProcessActivatorTest::ActivateTestProcess(

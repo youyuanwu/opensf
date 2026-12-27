@@ -54,7 +54,7 @@ ErrorCode ComProxyXmlLiteWriter::Create(
 #else
     ComPointer<IXmlWriter> writer;
     auto hr = ::CreateXmlWriter(
-        ::IID_IXmlWriter, 
+        __uuidof(IXmlWriter),
         outputName.c_str(),
         writer.VoidInitializationAddress(),
         NULL);
@@ -77,12 +77,12 @@ ErrorCode ComProxyXmlLiteWriter::Create(
 
 #if !defined(PLATFORM_UNIX)
     auto hr = ::CreateXmlWriter(
-        ::IID_IXmlWriter,
+        __uuidof(IXmlWriter),
         writer.VoidInitializationAddress(),
         NULL);
 #else
     auto hr = ::CreateMemoryXmlWriter(
-        ::IID_IXmlWriter,
+        __uuidof(IXmlWriter),
         output.GetRawPointer(),
         writer.VoidInitializationAddress(),
         NULL);

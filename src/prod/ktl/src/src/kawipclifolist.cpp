@@ -230,7 +230,7 @@ KAWIpcMessage* KAWIpcLIFOList::Remove(
     }
     
     static const ULONGLONG lockAbortThreshold = (60 * 1000);   // one minute
-    ULONGLONG startTicks = GetTickCount64();
+    ULONGLONG startTicks = KNt::GetTickCount64();
 
 retry:  
     oldHead = *listHead;
@@ -246,7 +246,7 @@ retry:
     result = (ULONG)InterlockedCompareExchange((volatile LONG*)listHead, (LONG)newHead, (LONG)oldHead);
     if (result != oldHead)
     {
-        if ((GetTickCount64() - startTicks) > lockAbortThreshold)
+        if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
         {
             //
             // If a lock cannot be acquired within a minute then
@@ -314,7 +314,7 @@ VOID KAWIpcLIFOList::Add(
     }
         
     static const ULONGLONG lockAbortThreshold = (60 * 1000);   // one minute
-    ULONGLONG startTicks = GetTickCount64();
+    ULONGLONG startTicks = KNt::GetTickCount64();
 
 retry:
     entryOffset =_SharedMemory->PtrToOffset(message);
@@ -325,7 +325,7 @@ retry:
     
     if (result != oldHead)
     {
-        if ((GetTickCount64() - startTicks) > lockAbortThreshold)
+        if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
         {
             //
             // If a lock cannot be acquired within a minute then

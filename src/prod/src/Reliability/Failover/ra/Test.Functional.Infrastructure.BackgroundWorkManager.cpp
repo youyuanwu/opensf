@@ -42,7 +42,7 @@ public:
     static void WorkFunction(wstring const& activityId, ReconfigurationAgent& ra, BackgroundWorkManager& bgm)
     {
         ThreadpoolStubEx & tp = dynamic_cast<ThreadpoolStubEx&>(ra.Threadpool);
-        Sleep(millisecondsToTakeToProcess_);
+        std::this_thread::sleep_for(std::chrono::milliseconds(millisecondsToTakeToProcess_));
         tp.activityIds_.push_back(activityId);
         tp.workFunctionExecutionTimestamps_.push_back(Stopwatch::Now());
 
@@ -280,7 +280,7 @@ void Cases::RequestProcessAndThenRequestAfterMinIntervalCausesSecondRequestToBeE
     TestLog::WriteInfo(wformatString("Sleep {0}", Stopwatch::Now()).c_str());
 
     // Wait for more than that interval before resuming
-    Sleep(static_cast<DWORD>(InstantaneousTimeSpan.TotalPositiveMilliseconds() * 2));
+    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(InstantaneousTimeSpan.TotalPositiveMilliseconds() * 2)));
 
     TestLog::WriteInfo(wformatString("Request {0}", Stopwatch::Now()).c_str());
 
@@ -446,7 +446,7 @@ void Cases::ClosingWhileTimerIsArmedDoesNotCauseCb()
     // the bgm should wait until the timeout
     tp_->Verify(1, 1);
 
-    Sleep(static_cast<DWORD>(InstantaneousTimeSpan.TotalMilliseconds() * 3));
+    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(InstantaneousTimeSpan.TotalMilliseconds() * 3)));
 
     tp_->Verify(1, 1);
 }

@@ -7,6 +7,9 @@
 
 #include <cctype>
 #include <cstring>
+#if defined(PLATFORM_UNIX)
+#include <strings.h>
+#endif
 #include <cwchar>
 #include <cwctype>
 #include <limits>
@@ -147,12 +150,12 @@ namespace Common
 
         inline static bool AreEqualCaseInsensitive(std::string const & a, std::string const & b)
         {
-            return _stricmp(a.c_str(), b.c_str()) == 0;
+            return CompareCaseInsensitive(a, b) == 0;
         }
 
         inline static bool AreEqualCaseInsensitive(const char * const a, const char * const b)
         {
-            return _stricmp(a, b) == 0;
+            return CompareCaseInsensitive(a, b) == 0;
         }
 
         // -----------------------------------------------------
@@ -177,7 +180,16 @@ namespace Common
 
         inline static int CompareCaseInsensitive(std::string const & a, std::string const & b)
         {
-            return _stricmp(a.c_str(), b.c_str());
+            return CompareCaseInsensitive(a.c_str(), b.c_str());
+        }
+
+        inline static int CompareCaseInsensitive(char const * a, char const * b)
+        {
+#if defined(PLATFORM_UNIX)
+            return ::strcasecmp(a, b);
+#else
+            return _stricmp(a, b);
+#endif
         }
 
         inline static int CompareCaseInsensitive(const wchar_t * const a, const wchar_t * const b)
@@ -272,7 +284,7 @@ namespace Common
 
         inline static bool IsLessCaseInsensitive(std::string const & a, std::string const & b)
         {
-            return _stricmp(a.c_str(), b.c_str())<0;
+            return CompareCaseInsensitive(a, b) < 0;
         }
 
         // -----------------------------------------------------
@@ -316,7 +328,7 @@ namespace Common
         template <typename StringType>
         static bool Contains(StringType const & bigStr, StringType const & smallStr)
         {
-            return StringType::npos != bigStr.find(smallStr);
+            return bigStr.contains(smallStr);
         }
 
         template <typename StringType>
@@ -326,7 +338,7 @@ namespace Common
             StringType smallStrToLower(smallStr);
             ToLower(bigStrToLower);
             ToLower(smallStrToLower);
-            return StringType::npos != bigStrToLower.find(smallStrToLower);
+            return bigStrToLower.contains(smallStrToLower);
         }
 
         // -----------------------------------------------------
@@ -335,7 +347,7 @@ namespace Common
         template <typename StringType>
         static bool StartsWith(StringType const & bigStr, StringType const & smallStr)
         {
-            return (bigStr.substr(0,smallStr.size()).compare(smallStr) == 0);
+            return bigStr.starts_with(smallStr);
         }
 
         static bool StartsWith(std::wstring const & bigStr, WStringLiteral const & smallStr);
@@ -356,8 +368,7 @@ namespace Common
         template <typename StringType>
         static bool EndsWith(StringType const & bigStr, StringType const & smallStr)
         {
-            return (bigStr.size() >= smallStr.size() &&
-                bigStr.substr(bigStr.size() - smallStr.size(), smallStr.size()).compare(smallStr) == 0);
+            return bigStr.ends_with(smallStr);
         }
 
         template <typename StringType>

@@ -5,7 +5,6 @@
 
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
-#include "Common/OperationFlags.h"
 #include "Common/ExclusiveFile.h"
 #include "Common/FileLock.h"
 #include "Common/FileReaderLock.h"
@@ -112,11 +111,12 @@ ErrorCode IImageStore::DeleteObjects(vector<wstring> const & tags, Common::TimeS
                 return err;
             }
         }
-        else if(File::Exists(fileName))
+        else if (File::Exists(fileName))
         {
-            if (!File::Delete(fileName, NOTHROW()))
+            auto err = File::Delete2(fileName);
+            if (!err.IsSuccess())
             {
-                return ErrorCode::FromHResult(HRESULT_FROM_WIN32(::GetLastError()));
+                return err;
             }
         }
     }

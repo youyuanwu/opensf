@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TraceTextFileSink.h"
+#include "Common/ProcessUtility.h"
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -154,7 +155,7 @@ namespace Common
 
             if (option == processIdOption_)
             {
-                DWORD pid = GetCurrentProcessId();
+                DWORD pid = ProcessUtility::GetProcessId();
                 fileName += wformatString("-{0}", pid);
             }
 
@@ -269,7 +270,7 @@ namespace Common
         w.Write(',');
         w.Write(level);
         w.Write(',');
-        w.Write(GetCurrentThreadId());
+        w.Write(ProcessUtility::GetThreadId());
         w.Write(',');
         w.Write(taskName);
 

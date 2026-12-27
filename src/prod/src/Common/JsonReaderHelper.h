@@ -963,7 +963,7 @@ namespace Common
 
             __if_exists(IMPLEMENTS(T, VisitSerializable))
             {
-                *uniquePtr = make_unique<T>();
+                *uniquePtr = std::make_unique_for_overwrite<T>();
 
                 //
                 // Set* is called after reading the initial token,
@@ -980,7 +980,7 @@ namespace Common
 
             __if_not_exists(IMPLEMENTS(T, VisitSerializable))
             {
-                *uniquePtr = make_unique<T>();
+                *uniquePtr = std::make_unique_for_overwrite<T>();
                 return Set<T>(pVisitor, (*uniquePtr).get());
             }
         }
@@ -991,7 +991,7 @@ namespace Common
     static HRESULT SetUniquePointer<T>(JsonReaderVisitor *pVisitor, void *pData)\
         {\
         std::unique_ptr<T> *uniquePtr = static_cast<std::unique_ptr<T>*>(pData); \
-        *uniquePtr = make_unique<T>(); \
+        *uniquePtr = std::make_unique_for_overwrite<T>(); \
         return Set<T>(pVisitor, (*uniquePtr).get()); \
         }\
 
@@ -1226,7 +1226,7 @@ namespace Common
         template<typename T>
         HRESULT Deserialize(std::unique_ptr<T>& sharedPtr)
         {
-            *uniquePtr = make_unique<T>();
+            *uniquePtr = std::make_unique_for_overwrite<T>();
             HRESULT hr = Deserialize(*uniquePtr);
             return hr;
         }

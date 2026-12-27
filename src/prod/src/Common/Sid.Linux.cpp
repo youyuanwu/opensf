@@ -166,7 +166,8 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, __out S
     long buflen = 16384; // large enough
     unique_ptr<char[]> buf(new char[buflen]);
     struct group grbuf, *grbufp;
-    if ((0 == getgrnam_r(accountNameA.c_str(), &grbuf, buf.get(), buflen, &grbufp)) && grbufp) {
+    auto result = getgrnam_r(accountNameA.c_str(), &grbuf, buf.get(), buflen, &grbufp);
+    if (result == 0 && grbufp) {
         gid_t gid = grbuf.gr_gid;
         plSid->Revision = SID_REVISION;
         plSid->SubAuthorityCount = 2;
@@ -180,8 +181,8 @@ ErrorCode BufferedSid::CreateGroupSPtr(std::wstring const & accountName, __out S
     TraceError(
         TraceTaskCodes::Common,
         TraceType_Sid,
-        "CreateAppRunAsGroupSPtr failed. errno={0}. buflen: {1}. account: {2}",
-        errno, buflen, accountNameA);
+        "CreateGroupSPtr failed. getgrnam_r result={0}. buflen: {1}. account: {2}",
+        result, buflen, accountNameA);
 
     return ErrorCodeValue::NotFound;
 }
@@ -378,23 +379,36 @@ ErrorCode BufferedSid::Create(wstring const & accountName,  __inout ByteBuffer &
 
 ErrorCode BufferedSid::Create(WELL_KNOWN_SID_TYPE wellKnownSid,  __inout Common::ByteBuffer & buffer)
 {
-    DWORD sidLength = SECURITY_MAX_SID_SIZE;
-    buffer.resize(sidLength, 0);
-    PSID pSid = GetPSID(buffer);
-
-    if (!::CreateWellKnownSid (wellKnownSid, NULL, pSid, &sidLength))
+    // The SF Linux identity mapping uses root, group 0 and the sfuser account.
+    LSID sid{SID_REVISION, 2, SECURITY_LOCAL_SID_AUTHORITY, {SECURITY_LINUX_DOMAIN_RID, 0}};
+    switch (wellKnownSid)
     {
-        auto error = ErrorCode::FromWin32Error();
-        TraceWarning(
-            TraceTaskCodes::Common,
-            TraceType_Sid,
-            "CreateWellKnownSid failed. Result={0}, WellKnownSid={1}",
-            error,
-            (int)wellKnownSid);
-        return error;
+    case WinLocalSystemSid:
+        break;
+    case WinBuiltinAdministratorsSid:
+        sid.SubAuthority[0] = SECURITY_LINUX_DOMAIN_GROUP_RID;
+        break;
+    case WinNetworkServiceSid:
+    case WinAnonymousSid:
+    case WinWorldSid:
+    {
+        vector<char> storage(16384);
+        passwd entry{}, *user = nullptr;
+        int error;
+        do
+        {
+            error = getpwnam_r("sfuser", &entry, storage.data(), storage.size(), &user);
+            if (error == ERANGE) storage.resize(storage.size() * 2);
+        } while (error == ERANGE || error == EINTR || error == EAGAIN);
+        if (error) return ErrorCode::FromErrno(error);
+        if (!user) return ErrorCodeValue::NotFound;
+        sid.SubAuthority[1] = user->pw_uid;
+        break;
     }
-
-    return ErrorCode(ErrorCodeValue::Success);
+    default:
+        return ErrorCodeValue::InvalidArgument;
+    }
+    return Create(&sid, buffer);
 }
 
 ErrorCode BufferedSid::Create(SID_IDENTIFIER_AUTHORITY const & identifierAuthority, vector<DWORD> const & subAuthority,  __inout ByteBuffer & buffer)

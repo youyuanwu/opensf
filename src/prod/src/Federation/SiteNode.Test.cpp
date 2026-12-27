@@ -93,7 +93,7 @@ namespace FederationUnitTests
         } );
         stopper.WaitOne();
 
-        Sleep(2000);
+        std::this_thread::sleep_for(std::chrono::seconds(2));
 
         ASSERT_IF(
             node.use_count() != 1,
@@ -153,7 +153,7 @@ namespace FederationUnitTests
         } );
         stopper.WaitOne();
 
-        Sleep(2000);
+        std::this_thread::sleep_for(std::chrono::seconds(2));
 
         ASSERT_IF(
             node.use_count() != 1,

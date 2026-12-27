@@ -8,6 +8,7 @@
 #include "Common/CommonConfig.h"
 #include "Common/PerfMonitorEventSource.h"
 #include "Common/ProcessInfo.h"
+#include "Common/ProcessUtility.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
 #include "Common/Timer.h"
@@ -168,7 +169,7 @@ void Throttle::EnableInternal()
         return;
     }
 
-    perfCounters_ = PerfCounters::CreateInstance(wformatString("{0}", ::GetCurrentProcessId()));
+    perfCounters_ = PerfCounters::CreateInstance(wformatString("{0}", ProcessUtility::GetProcessId()));
 
     monitorTimer_ = Timer::Create(
         MonitorTimerTag,

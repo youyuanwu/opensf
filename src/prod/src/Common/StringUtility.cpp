@@ -4,12 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StringUtility.h"
-#include <algorithm>
-#include <cstring>
-#include <locale>
-#include <sstream>
-#include <string>
-#include <vector>
 #include <stddef.h>
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -17,15 +11,16 @@
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ParameterValidator.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
 #include "Common/Throw.h"
 #include "Common/Types.h"
 #include "Common/VariableArgument.h"
-#include "Common/WinErrorCategory.h"
-#include <codecvt>
 #include <pdhmsg.h>
+
+import std;
+import opensf.os.error;
 
 using namespace std;
 
@@ -102,15 +97,15 @@ namespace Common
 
     void StringUtility::GenerateRandomString(int length, wstring & randomString)
     {
-        wstring allowedChars =
+        static constexpr wchar_t allowedChars[] =
             L"0123456789"
             L"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             L"abcdefghijklmnopqrstuvwxyz";
 
-        size_t numberOfPossibilities = allowedChars.length();
+        constexpr size_t numberOfPossibilities = std::size(allowedChars) - 1;
         for (int i = 0; i < length; ++i)
         {
-            randomString += allowedChars[Random().Next() % numberOfPossibilities];
+            randomString += allowedChars[ThreadRandom::Next(numberOfPossibilities)];
         }
     }
 
@@ -161,13 +156,17 @@ namespace Common
 
     void StringUtility::UnicodeToAnsi(std::wstring const &uniString, std::string &dst)
     {
+#if defined(PLATFORM_UNIX)
+        Utf16ToUtf8(uniString, dst);
+#else
         wchar_t const *str = uniString.c_str();
         DWORD size = WideCharToMultiByte(CP_ACP, 0, str, -1, NULL, 0, NULL, NULL);
-        system_error_if_not(size, microsoft::GetLastErrorCode(), "Size of UnicodeToAnsi string would have been 0.");
+        system_error_if_not(size, opensf::os::last_error_code(), "Size of UnicodeToAnsi string would have been 0.");
         cbuffer buffer(size + 2, '\0');
         size = ::WideCharToMultiByte(CP_ACP, 0, str, -1, &buffer[0], size + 1, NULL, NULL);
-        system_error_if_not(size, microsoft::GetLastErrorCode(), "Size of UnicodeToAnsi string would have been 0.");
+        system_error_if_not(size, opensf::os::last_error_code(), "Size of UnicodeToAnsi string would have been 0.");
         dst = &buffer[0];
+#endif
     }
 
     HRESULT StringUtility::LpcwstrToWstring(LPCWSTR ptr, bool acceptNull, __inout std::wstring & output)
@@ -383,8 +382,7 @@ namespace Common
 
     bool StringUtility::StartsWith(std::wstring const & bigStr, WStringLiteral const & smallStr)
     {
-        auto bigStrPrefix = bigStr.substr(0, smallStr.size());
-        return bigStrPrefix == smallStr;
+        return bigStr.starts_with(std::wstring_view(smallStr.begin(), smallStr.size()));
     }
 
     bool operator==(StringLiteral const & lhs, StringLiteral const & rhs)

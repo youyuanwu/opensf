@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Federation
 {
@@ -102,7 +103,7 @@ namespace Federation
         template <class T>
         Transport::MessageUPtr CreateMessage(T const& t, bool isBodyComplete = true) const
         {
-            Transport::MessageUPtr message = Common::make_unique<Transport::Message>(t, isBodyComplete);
+            Transport::MessageUPtr message = std::make_unique<Transport::Message>(t, isBodyComplete);
             message->Headers.Add(Transport::ActorHeader(actor_));
             message->Headers.Add(actionHeader_);
             message->Headers.Add(Transport::HighPriorityHeader(true));

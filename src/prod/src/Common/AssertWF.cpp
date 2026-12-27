@@ -12,9 +12,9 @@
 #include "Common/GeneralEventSource.h"
 #include "Common/StackTrace.h"
 #include "Common/StringLiteral.h"
-#include "Common/WinErrorCategory.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 
 using namespace std;
@@ -173,9 +173,12 @@ void Assert::DoFailFast(string const & message)
     if (!Assert::IsDebugBreakEnabled())
     {
         // some CITs disable debug break within a scope to test negative conditions.  These calls should be let through.
-        throw std::system_error(microsoft::MakeWindowsErrorCode(ERROR_ASSERTION_FAILURE), failFastMessage);
+        throw std::system_error(opensf::os::windows_error_code(ERROR_ASSERTION_FAILURE), failFastMessage);
     }
 
+#if defined(PLATFORM_UNIX)
+    std::abort();
+#else
     if (::IsDebuggerPresent())
     {
         ::DebugBreak();
@@ -196,6 +199,14 @@ void Assert::DoFailFast(string const & message)
 
         ::RaiseFailFastException(NULL, NULL, 1);
     }
+#endif
+}
+
+void Assert::FailZeroReturn(StringLiteral operation, int result)
+{
+    // System calls return -1; pthread functions return the error number directly.
+    auto error = result == -1 ? opensf::os::errno_code().value() : result;
+    CodingError("{0} failed: error={1}", operation, error);
 }
 
 void Assert::CodingError(

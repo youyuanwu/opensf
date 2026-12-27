@@ -380,12 +380,7 @@ void ApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(ULON
 {
     AcquireWriteLock lock(eventHandlersLock_);
 
-    eventHandlers_.erase(remove_if(eventHandlers_.begin(), eventHandlers_.end(),
-        [handlerId](shared_ptr<EventHandlerInfo> const & eventHandler)
-        {
-            return (eventHandler->HanlderId == handlerId);
-        }),
-        eventHandlers_.end());
+    std::erase_if(eventHandlers_, [handlerId](auto const & handler) { return handler->HanlderId == handlerId; });
 }
 
 void ApplicationHostCodePackageActivator::RegisterComCodePackageActivator(

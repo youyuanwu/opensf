@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Transport/Demuxer.h"
+#include <memory>
 
 import opensf.common.tracing;
 
@@ -17,7 +18,7 @@ Demuxer::Demuxer(ComponentRoot const & root, IDatagramTransportSPtr const & data
 
 ReceiverContextUPtr Demuxer::CreateReceiverContext(Message & message, ISendTarget::SPtr const & replyTargetSPtr)
 {
-    return Common::make_unique<ReceiverContext>(message.MessageId, replyTargetSPtr, this->datagramTransport_);
+    return std::make_unique<ReceiverContext>(message.MessageId, replyTargetSPtr, this->datagramTransport_);
 }
 
 Actor::Enum Demuxer::GetActor(Message & message)

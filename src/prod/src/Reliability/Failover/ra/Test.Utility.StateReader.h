@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Test.Utility.ReadContext.h"
+#include "Common/ProcessUtility.h"
 /* 
 This file contains code that defines the RA State Machine Unit testing infrastructure
 
@@ -322,6 +323,7 @@ namespace Reliability
                         ServiceModel::ServicePackageActivationContext const & activationContext,
                         std::wstring const & servicePackagePublicActivationId) const
                     {
+                        auto const processId = static_cast<DWORD>(Common::ProcessUtility::GetProcessId());
                         return Hosting2::ServiceTypeRegistration::Test_Create(
                             ServiceTypeId,
                             versionInstanceOverride,
@@ -331,7 +333,7 @@ namespace Reliability
                             RuntimeId,
                             CodePackageName,
                             ServicePackageInstanceId,
-                            IsHostedInFabricExe ? ::GetCurrentProcessId() : ::GetCurrentProcessId() + 1);
+                            IsHostedInFabricExe ? processId : processId + 1);
                     }
                 };
 

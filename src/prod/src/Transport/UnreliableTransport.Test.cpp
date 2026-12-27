@@ -162,12 +162,12 @@ namespace TransportUnitTest
             root->sender->SendOneWay(targetThree, make_unique<Message>());
         }
 
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         // two shouldn't have anything yet
         expect(receiverTwo.MessageCount == 0) << fatal;
 
-        Sleep(2000);
+        std::this_thread::sleep_for(std::chrono::seconds(2));
 
         // one should have half
         expect(receiverOne.MessageCount > 5 && receiverOne.MessageCount < 45) << fatal;
@@ -175,7 +175,7 @@ namespace TransportUnitTest
         // three should have everything
         expect(receiverThree.MessageCount == TotalMessageCount) << fatal;
 
-        Sleep(10000);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         // one should have received everything
         expect(receiverOne.MessageCount == TotalMessageCount) << fatal;
@@ -183,7 +183,7 @@ namespace TransportUnitTest
         // two still has nothing
         expect(receiverTwo.MessageCount == 0) << fatal;
 
-        Sleep(10000);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
 
         // now two has everything
         expect(receiverTwo.MessageCount == TotalMessageCount) << fatal;

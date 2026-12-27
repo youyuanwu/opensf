@@ -93,13 +93,7 @@ KString::SPtr DnsAnswerRecordSrv::DebugString() const
     KString::SPtr spOutStr;
     KString::Create(/*out*/spOutStr, GetThisAllocator(), Host());
 
-    WCHAR temp[256];
-#if !defined(PLATFORM_UNIX)                
-    _snwprintf_s(temp, ARRAYSIZE(temp), L":%d", Port());
-#else
-    swprintf(temp, ARRAYSIZE(temp), L":%d", Port());
-#endif
-    spOutStr->Concat(temp);
+    spOutStr->Concat(std::format(L":{}", Port()).c_str());
 
     spOutStr->SetNullTerminator();
 

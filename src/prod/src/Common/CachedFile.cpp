@@ -9,7 +9,7 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricComponent.h"
 #include "Common/FileChangeMonitor.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 
@@ -174,7 +174,6 @@ void CachedFile::ProcessChangeNotification()
 
 ErrorCode CachedFile::ReadFile_WithRetry()
 {
-    Random rand;
     ErrorCode lastError(ErrorCodeValue::OperationFailed);
 
     for(int i = 0; i < CachedFile::MaxRetryCount; i++)
@@ -191,7 +190,7 @@ ErrorCode CachedFile::ReadFile_WithRetry()
         {
             // Retry if last operation resulted in an error.
                 lastError.Overwrite(error);
-            std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(CachedFile::MaxRetryIntervalInMillis)));
+            std::this_thread::sleep_for(std::chrono::milliseconds(ThreadRandom::Next(CachedFile::MaxRetryIntervalInMillis)));
         }
     }
 

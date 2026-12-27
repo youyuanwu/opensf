@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "FileClientTypes.h"
 #include "Common/LinkableAsyncOperation.h"
 #include "Common/StringResource.h"
@@ -1162,8 +1162,7 @@ private:
 
     uint64 GetRandomShareIndex(uint64 size)
     {
-        Random rand;
-        return rand.Next() % size;
+        return ThreadRandom::Next(size);
     }
 
 private:

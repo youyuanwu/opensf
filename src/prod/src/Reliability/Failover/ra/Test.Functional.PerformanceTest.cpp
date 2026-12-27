@@ -462,14 +462,14 @@ void PerformanceTest::ExecuteRequests(std::vector<AddInstanceRequest> & v)
 void PerformanceTest::WaitForWorkToDrain(int expected)
 {
     auto & perfCounters = GetScenarioTest().RA.PerfCounters;
-    auto measureFunc = [&]() { return perfCounters.NumberOfCompletedJobItems.RawValue ; };
+    auto measureFunc = [&]() { return perfCounters.NumberOfCompletedJobItems.Value; };
 
     TimeMeasurer timeMeasurer(L"Wait");
 
     for (int iteration = 0; iteration < 500; ++iteration)
     {
         auto start = measureFunc();
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
         auto finish = measureFunc();
         TestLog::WriteInfo(wformatString("Iteration: {0}. Start: {1}. Finish: {2}", iteration, start, finish));
 

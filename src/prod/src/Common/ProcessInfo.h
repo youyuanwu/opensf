@@ -33,7 +33,6 @@ namespace Common
         static ProcessInfo* GetSingleton();
 
     private:
-        void read_proc_self_statm(char* buf, size_t bufSize);
         void read_proc_self_status();
 
         static std::string GenerateSummaryString(

@@ -8,8 +8,6 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-#include <stdmacros.h>
-#include <string.h>
 #include <wchar.h>
 #include <windows.h>
 #include "Common/ComUnknownBase.h"
@@ -56,7 +54,6 @@ namespace Common
     public:
         JSONStack(): m_nIndex(-1)
         {
-            memset(m_values, 0, _countof(m_values));
         }
 
         ~JSONStack()
@@ -110,7 +107,7 @@ namespace Common
         }
 
     private:
-        BYTE m_values[MAX_STACK_SIZE / 8];
+        BYTE m_values[MAX_STACK_SIZE / 8]{};
         SHORT m_nIndex;
 
         // Note: In GetChar we take the current index and divide by 8 (the number of bits in a byte)
@@ -499,6 +496,17 @@ namespace Common
                 char c2 = (char)(0x80 | (c & 0x3f));
                 m_strBuffer += c1;
                 m_strBuffer += c2;
+            }
+            else if ((c & 0xf800) == 0xd800)
+            {
+                // JSON represents a UTF-16 surrogate pair as two \uXXXX escapes.
+                // Encoding either code unit alone as UTF-8 is invalid.
+                static constexpr char hex[] = "0123456789abcdef";
+                m_strBuffer += "\\u";
+                for (int shift = 12; shift >= 0; shift -= 4)
+                {
+                    m_strBuffer += hex[(c >> shift) & 0xf];
+                }
             }
             else
             {

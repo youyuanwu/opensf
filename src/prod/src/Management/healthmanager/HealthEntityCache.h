@@ -6,6 +6,7 @@
 #pragma once
 
 #include "HealthEntityCacheMacros.h"
+#include <memory>
 
 namespace Management
 {
@@ -261,7 +262,7 @@ namespace Management
                 for (auto it = entitySequenceStreams.begin(); it != entitySequenceStreams.end(); ++it)
                 {
                     it->HighestLsn = it->UpToLsn;
-                    sequenceStreams.push_back(Common::make_unique<EntitySequenceStreamStoreData<TEntityId>>(move(*it)));
+                    sequenceStreams.push_back(std::make_unique<EntitySequenceStreamStoreData<TEntityId>>(move(*it)));
                 }
 
                 return error;

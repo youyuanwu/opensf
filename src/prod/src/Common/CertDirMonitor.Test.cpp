@@ -120,7 +120,7 @@ void Cases::CertMonitorTest1()
     WriteToFile(noiseDirectFilePath, noiseFileContent);
 
     // give it some time
-    Sleep(1000);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
 
     // verify
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)
@@ -144,7 +144,7 @@ void Cases::CertMonitorTest1()
         File::Delete(newFilePath);
     }
 
-    Sleep(1000);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
 
     // verify
     for (i = 0; i < CertDirMonitor::NrCertFileExts; i++)

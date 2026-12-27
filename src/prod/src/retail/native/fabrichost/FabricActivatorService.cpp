@@ -7,6 +7,7 @@
 #include "Hosting2/HostedServiceTypes.h"
 #include "Common/TraceSession.h"
 #include "Common/Service.h"
+#include "Common/ProcessTerminationService.h"
 #include "Common/RealConsole.Linux.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
@@ -133,7 +134,7 @@ void FabricActivatorService::OnOpenComplete(AsyncOperationSPtr operation)
         error);
     if(!error.IsSuccess())
     {
-        ::ExitProcess(1);
+        ProcessTerminationService::ExitWithCode(1);
     }
 }
 

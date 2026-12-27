@@ -10,6 +10,7 @@
 #include "Common/StringLiteral.h"
 #include "Common/TestPortHelper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -168,13 +169,12 @@ static void IPv6Comparisons()
 
 static void ConstConstructors()
 {
-    const sockaddr_in6 LinkLocal = { AF_INET6,
-        0,
-        0,
-        in6addr_linklocalprefix,
-        0 };
-    Endpoint e( *reinterpret_cast<sockaddr const *>(&LinkLocal) );
-    Trace.WriteNoise(TraceType, "{0}", e);
+    sockaddr_in6 linkLocal{};
+    linkLocal.sin6_family = AF_INET6;
+    linkLocal.sin6_addr.s6_addr[0] = 0xfe;
+    linkLocal.sin6_addr.s6_addr[1] = 0x80;
+    Endpoint endpoint(*reinterpret_cast<sockaddr const *>(&linkLocal));
+    expect(endpoint.EqualAddress(Endpoint(L"fe80::"))) << fatal;
 }
 
 static void SmokeTest()

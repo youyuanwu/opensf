@@ -12,6 +12,7 @@ This file contains specializations of all the template functions
 */
 
 #include "ServiceModel/management/ResourceMonitor/ResourceMonitorTypes.h"
+#include <memory>
 
 namespace Reliability
 {
@@ -269,7 +270,7 @@ namespace Reliability
                         static std::unique_ptr<ReverseLookupMap> lookupMap;
                         if (lookupMap == nullptr)
                         {
-                            lookupMap = Common::make_unique<ReverseLookupMap>();
+                            lookupMap = std::make_unique<ReverseLookupMap>();
                         }
 
                         rv = lookupMap->Lookup(value);
@@ -3049,7 +3050,7 @@ namespace Reliability
                                 return false;
                             }
 
-                            rv = ServiceModel::QueryResult(std::move(Common::make_unique<ServiceModel::DeployedServiceReplicaDetailQueryResult>(std::move(result))));
+                            rv = ServiceModel::QueryResult(std::make_unique<ServiceModel::DeployedServiceReplicaDetailQueryResult>(std::move(result)));
                             return true;
                         }
                         else

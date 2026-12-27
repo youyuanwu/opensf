@@ -88,6 +88,7 @@ namespace Common
 
             ~Handle()
             {
+#if !defined(PLATFORM_UNIX)
                 if (hValue_)
                 {
                     if (!::CloseHandle(hValue_))
@@ -99,6 +100,7 @@ namespace Common
                             ::GetLastError());
                     }
                 }
+#endif
             }
         
             __declspec(property(get=get_Value)) HANDLE Value;

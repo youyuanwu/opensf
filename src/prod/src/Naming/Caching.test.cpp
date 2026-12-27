@@ -6,12 +6,14 @@
 #include "NamingTestTypes.h"
 
 #include "Common/Config.h"
+#include "Common/Random.h"
 
 #include "FauxStore.h"
 #include "FauxFM.h"
 #include "RouterTestHelper.h"
 #include "TestNodeWrapper.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
 
@@ -229,7 +231,7 @@ namespace Naming
                     return true;
                 }
 
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
 
             return false;
@@ -1884,7 +1886,7 @@ namespace Naming
             if (!previous)
             {
                 // Delay just enough to ensure the operation without Previous starts processing first
-                Sleep(100);
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
         }
 

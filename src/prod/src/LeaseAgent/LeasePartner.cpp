@@ -11,6 +11,7 @@
 #include "LeaseAgent/DummyLeaseDriver.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.tracing;
 
 using namespace Common;
@@ -82,7 +83,7 @@ HANDLE LeasePartner::EstablishLease(LEASE_DURATION_TYPE leaseTimeoutType, PBOOL 
             remoteLeaseAgentInstanceId_);
     }
 
-    TRANSPORT_LISTEN_ENDPOINT endPoint;
+    TRANSPORT_LISTEN_ENDPOINT endPoint{};
     if (!this->agent_.InitializeListenEndpoint(this->remoteLeaseAgentAddress_, endPoint))
     {
         return NULL;
@@ -177,7 +178,7 @@ void LeasePartner::Terminate()
 
         if (!TerminateLease())
         {
-            DWORD errorCode = GetLastError();
+            DWORD errorCode = opensf::os::last_error();
             ASSERT_IF(errorCode != ERROR_INVALID_HANDLE && errorCode != ERROR_INVALID_PARAMETER,
                 "{0} invalid error code {1} from TerminateLease",
                 *this, errorCode);
@@ -269,7 +270,7 @@ void LeasePartner::TryEstablish(LEASE_DURATION_TYPE leaseTimeoutType)
 
     if (leaseHandle_ == NULL)
     {
-        DWORD errorCode = GetLastError();
+        DWORD errorCode = opensf::os::last_error();
         LeaseAgent::WriteWarning(TraceEstablish,
             "{0} got error code {1} from EstablishLease",
             *this, errorCode); 

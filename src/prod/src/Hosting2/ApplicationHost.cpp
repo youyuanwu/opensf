@@ -57,6 +57,7 @@ namespace ServiceModel { class HealthReport; }
 
 import std;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -863,7 +864,7 @@ private:
             *reply,
             replyBody);
 
-        if (replyBody.FabricProcessId != ::GetCurrentProcessId())
+        if (replyBody.FabricProcessId != opensf::os::process_id())
         {
             // provide synchronize access to the sid
             SidSPtr fabricProcessUserSid;
@@ -1440,7 +1441,7 @@ private:
         StartRegisterApplicationHostRequest requestBody(
             owner_.Id,
             owner_.Type,
-            ::GetCurrentProcessId(),
+            opensf::os::process_id(),
             owner_.hostContext_.IsContainerHost,
             owner_.hostContext_.IsCodePackageActivatorHost,
             timeoutHelper_.GetRemainingTime());
@@ -2696,7 +2697,7 @@ ApplicationHost::ApplicationHost(
     systemServicesSharedLogSettings_()
 {
     ASSERT_IF(hostContext_.HostId.length() == 0, "HostId must not be empty.");
-    hostContext_.ProcessId = ::GetCurrentProcessId();
+    hostContext_.ProcessId = opensf::os::process_id();
 
     auto runtimeTable = make_unique<RuntimeTable>(*this);
 
@@ -3417,7 +3418,7 @@ ErrorCode ApplicationHost::InitializeNodeHostMonitoring(DWORD nodeHostProcessId)
     // Additionally when this code is run inside a sandboxed process it does not have 
     // privileges to open handle to another process and synchronize on that
 
-    if ((Type == ApplicationHostType::NonActivated) && (nodeHostProcessId != ::GetCurrentProcessId()))
+    if ((Type == ApplicationHostType::NonActivated) && (nodeHostProcessId != opensf::os::process_id()))
     {
         HandleUPtr nodeHostProcessHandle;
         auto error = ProcessUtility::OpenProcess(

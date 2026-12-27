@@ -65,7 +65,7 @@
     auto retval = functionCall;\
     if (retval)\
     {\
-        Common::Assert::CodingError(COMMON_STRINGIFY(functionCall) " failed: errno={0}", errno); \
+        Common::Assert::FailZeroReturn(COMMON_STRINGIFY(functionCall), retval); \
     }\
 }
 
@@ -85,7 +85,7 @@
 // destructors, so this macro should be added to only functions that dont have C++ objects.
 
 #define BEGIN_THREADPOOL_CALLBACK()                                                 \
-            InterlockedIncrement(&Threadpool::ActiveCallbackCount());               \
+            Threadpool::EnterCallback();                                           \
             __try {
 
 #define END_THREADPOOL_CALLBACK()                                                   \
@@ -94,14 +94,14 @@
                   {                                                                 \
                       ::RaiseFailFastException(NULL, NULL, 1);                      \
                   }                                                                 \
-            InterlockedDecrement(&Threadpool::ActiveCallbackCount());
+            Threadpool::LeaveCallback();
 
 #else
 #define OPERATOR_BOOL	explicit operator bool () const throw()
 #define IMPLEMENTS(T, func)   TestExists<T>::Type::func
 
-#define BEGIN_THREADPOOL_CALLBACK() InterlockedIncrement(&Threadpool::ActiveCallbackCount());
+#define BEGIN_THREADPOOL_CALLBACK() { Threadpool::CallbackScope callbackScope;
 
-#define END_THREADPOOL_CALLBACK() InterlockedDecrement(&Threadpool::ActiveCallbackCount());
+#define END_THREADPOOL_CALLBACK() }
 
 #endif

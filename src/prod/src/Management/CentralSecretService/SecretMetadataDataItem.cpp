@@ -45,16 +45,9 @@ SecretMetadataDataItem::~SecretMetadataDataItem()
 
 wstring const SecretMetadataDataItem::get_LatestVersion() const
 {
-    static int const VersionLength(10);
-    wchar_t str[VersionLength + 1];
-    int swprintfResult;
-
-    if (VersionLength != (swprintfResult = swprintf(str, VersionLength + 1, L"%010d", this->latestVersionNumber_)))
-    {
-        Assert::CodingError("swprintf() returned unexpected value. VersionLength = {0}, ReturnValue = {1}.", VersionLength, swprintfResult);
-    }
-
-    return wstring(str);
+    auto version = std::format(L"{:010d}", latestVersionNumber_);
+    ASSERT_IF(version.size() != 10, "Secret version exceeds ten characters: {0}", latestVersionNumber_);
+    return version;
 }
 
 void SecretMetadataDataItem::WriteTo(__in TextWriter & w, FormatOptions const &) const

@@ -31,11 +31,6 @@ _bytesTransferred(0),
 _flags(0),
 _timeoutInMs(0)
 {
-#if !defined(PLATFORM_UNIX)
-    RtlZeroMemory(&_wsaBuf, sizeof(WSABUF));
-#endif
-
-    RtlZeroMemory(&_olap, sizeof(UDP_OVERLAPPED));
     _olap._pOverlapOp = this;
     _olap._opType = SOCKET_OP_TYPE_READ;
 

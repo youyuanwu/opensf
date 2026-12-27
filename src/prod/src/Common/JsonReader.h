@@ -6,6 +6,7 @@
 #pragma once
 
 #include <string>
+#include <iterator>
 #include <vector>
 #include <ctype.h>
 #include <intsafe.h>
@@ -320,7 +321,7 @@ namespace Common
 
             *pdblValue = 0;
             HRESULT hr = S_OK;
-            if(m_dwCurrentTokenLength >= _countof(m_szNumberConversionBuffer)) return JSON_E_NUMBER_TOO_LONG;
+            if(m_dwCurrentTokenLength >= std::size(m_szNumberConversionBuffer)) return JSON_E_NUMBER_TOO_LONG;
 
             void *pContext = 0;
             for(DWORD i=0;i<m_dwCurrentTokenLength;i++)

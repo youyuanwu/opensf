@@ -1129,6 +1129,7 @@ private:
 #include <kevent.h>
 #include <algorithm>
 #include <exception>
+#include <new>
 
 namespace ktl
 {
@@ -1183,10 +1184,11 @@ namespace ktl
                     }
                 }
 #endif
+                auto frame = ::operator new(sz, std::nothrow);
 #if defined(KCo$IncludeAllocationCounting)
-                InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
+                if (frame) InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
 #endif
-                return ::HeapAlloc(::GetProcessHeap(), 0, sz);
+                return frame;
             }
 
             void operator delete(__in void* p) noexcept
@@ -1194,7 +1196,7 @@ namespace ktl
 #if defined(KCo$IncludeAllocationCounting)
                 KInvariant(InterlockedDecrement((volatile LONG*) &_g_KCo$TotalObjects) < MAXULONGLONG);
 #endif
-                ::HeapFree(::GetProcessHeap(), 0, p);
+                ::operator delete(p);
             }
 
             static Task get_return_object_on_allocation_failure() { return Task(true); }
@@ -1496,10 +1498,11 @@ namespace ktl
                 return nullptr;
             }
 #endif
+            auto frame = ::operator new(sz, std::nothrow);
 #if defined(KCo$IncludeAllocationCounting)
-            InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
+            if (frame) InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
 #endif
-            return ::HeapAlloc(::GetProcessHeap(), 0, sz);
+            return frame;
         }
 
         void operator delete(__in void* p) noexcept
@@ -1507,7 +1510,7 @@ namespace ktl
 #if defined(KCo$IncludeAllocationCounting)
             KInvariant(InterlockedDecrement((volatile LONG*) &_g_KCo$TotalObjects) < MAXULONGLONG);
 #endif
-            ::HeapFree(::GetProcessHeap(), 0, p);
+            ::operator delete(p);
         }
         AwaitableState GetState() { return _state; }
 

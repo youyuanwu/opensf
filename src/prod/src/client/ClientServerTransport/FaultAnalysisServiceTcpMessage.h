@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -47,67 +48,67 @@ namespace ClientServerTransport
         // Requests
         static Client::ClientServerRequestMessageUPtr GetStartPartitionDataLoss(std::unique_ptr<Management::FaultAnalysisService::InvokeDataLossMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(StartPartitionDataLossAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(StartPartitionDataLossAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetGetPartitionDataLossProgress(std::unique_ptr<Management::FaultAnalysisService::GetInvokeDataLossProgressMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(GetPartitionDataLossProgressAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(GetPartitionDataLossProgressAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetStartPartitionQuorumLoss(std::unique_ptr<Management::FaultAnalysisService::InvokeQuorumLossMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(StartPartitionQuorumLossAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(StartPartitionQuorumLossAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetGetPartitionQuorumLossProgress(std::unique_ptr<Management::FaultAnalysisService::GetInvokeQuorumLossProgressMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(GetPartitionQuorumLossProgressAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(GetPartitionQuorumLossProgressAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetStartPartitionRestart(std::unique_ptr<Management::FaultAnalysisService::RestartPartitionMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(StartPartitionRestartAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(StartPartitionRestartAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetGetPartitionRestartProgress(std::unique_ptr<Management::FaultAnalysisService::GetRestartPartitionProgressMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(GetPartitionRestartProgressAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(GetPartitionRestartProgressAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetCancelTestCommand(std::unique_ptr<Management::FaultAnalysisService::CancelTestCommandMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(CancelTestCommandAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(CancelTestCommandAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetStartChaos(std::unique_ptr<Management::FaultAnalysisService::StartChaosMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(StartChaosAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(StartChaosAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetStopChaos(std::unique_ptr<Management::FaultAnalysisService::StopChaosMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(StopChaosAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(StopChaosAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetChaosReport(std::unique_ptr<Management::FaultAnalysisService::GetChaosReportMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(GetChaosReportAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(GetChaosReportAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetChaosEvents(std::unique_ptr<Management::FaultAnalysisService::GetChaosEventsMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(GetChaosEventsAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(GetChaosEventsAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetStartNodeTransition(std::unique_ptr<Management::FaultAnalysisService::StartNodeTransitionMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(StartNodeTransitionAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(StartNodeTransitionAction, std::move(body));
         }
 
         static Client::ClientServerRequestMessageUPtr GetNodeTransitionProgress(std::unique_ptr<Management::FaultAnalysisService::GetNodeTransitionProgressMessageBody> && body)
         {
-            return Common::make_unique<FaultAnalysisServiceTcpMessage>(GetNodeTransitionProgressAction, std::move(body));
+            return std::make_unique<FaultAnalysisServiceTcpMessage>(GetNodeTransitionProgressAction, std::move(body));
         }
 
     private:

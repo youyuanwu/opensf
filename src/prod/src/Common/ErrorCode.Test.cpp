@@ -17,9 +17,12 @@
 #include "Common/StringLiteral.h"
 #include "Common/Threadpool.h"
 #include "Common/WaitHandle.h"
+#include "Common/Throw.h"
 
+import std;
 import boost.ut;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using boost::ut::expect;
 using boost::ut::fatal;
@@ -173,21 +176,21 @@ namespace Common
             {
                 auto inData = wformatString("error message {0}", index);
 
-                Sleep(rand.Next(minSleep, maxSleep));
+                std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
                 {
                     ErrorCode error(ErrorCodeValue::OperationFailed, wformatString(inData));
 
                     error.SetThreadErrorMessage();
 
-                    Sleep(rand.Next(minSleep, maxSleep));
+                    std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
                     wstring outData1 = ErrorCode::GetThreadErrorMessage();
 
                     expect(outData1 == inData) << Common::formatString("{0}", wformatString("[{0}] read '{1}'", index, outData1).c_str()) << fatal;
                 }
 
-                Sleep(rand.Next(minSleep, maxSleep));
+                std::this_thread::sleep_for(std::chrono::milliseconds(rand.Next(minSleep, maxSleep)));
 
                 wstring outData2 = ErrorCode::GetThreadErrorMessage();
 
@@ -254,6 +257,31 @@ namespace Common
     {
         using boost::ut::operator""_test;
         "ErrorCodeTests/BasicErrorCodeTest"_test = [] { Cases().BasicErrorCodeTest(); };
+        "ErrorCodeTests/LastErrorUsesTheSameCategoryAcrossHeadersAndModules"_test = []
+        {
+            opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
+            auto error = ErrorCode::FromWin32Error();
+            expect(error.IsWin32Error(ERROR_INVALID_PARAMETER));
+            try
+            {
+                CHK_WBOOL((opensf::os::set_last_error(ERROR_INVALID_PARAMETER), false));
+                expect(false) << "CHK_WBOOL did not throw";
+            }
+            catch (std::system_error const & failure)
+            {
+                expect(failure.code() == opensf::os::windows_error_code(ERROR_INVALID_PARAMETER));
+            }
+
+            try
+            {
+                CHK_W32(ERROR_ACCESS_DENIED);
+                expect(false) << "CHK_W32 did not throw";
+            }
+            catch (std::system_error const & failure)
+            {
+                expect(failure.code() == opensf::os::windows_error_code(ERROR_ACCESS_DENIED));
+            }
+        };
         "ErrorCodeTests/TransferErrorCodeTest"_test = [] { Cases().TransferErrorCodeTest(); };
         "ErrorCodeTests/UnreadErrorCodeTest"_test = [] { Cases().UnreadErrorCodeTest(); };
         "ErrorCodeTests/InternalErrorCodePositionTest"_test = [] { Cases().InternalErrorCodePositionTest(); };

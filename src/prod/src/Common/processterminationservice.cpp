@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/ProcessTerminationService.h"
+#include <cstdlib>
+#include <mutex>
 #include <memory>
 #include <string>
 #include <ktl.h>
@@ -37,6 +39,18 @@ void ProcessTerminationService::ExitProcess(std::wstring const & reason)
     {
         GeneralEventSource eventSource;
         eventSource.ExitProcess(reason);
-        ::ExitProcess(ErrorCodeValue::ProcessAborted & 0x0000FFFF);
+        ExitWithCode(ErrorCodeValue::ProcessAborted & 0x0000FFFF);
     }
+}
+
+void ProcessTerminationService::ExitWithCode(int code)
+{
+#if defined(PLATFORM_UNIX)
+    // Concurrent callers must not both run the process exit handlers.
+    static std::once_flag exiting;
+    std::call_once(exiting, [code] { std::exit(code); });
+    std::terminate();
+#else
+    ::ExitProcess(code);
+#endif
 }

@@ -5,40 +5,41 @@
 
 #pragma once
 
-#include <windows.h>
+#include <atomic>
 #include "Common/PerformanceCounter.h"
 
 namespace Common
 {
     struct PerformanceCounterData
     {
-        PerformanceCounterValue RawValue;
+        // Perflib registers the address of the integer, not an atomic wrapper.
+        alignas(std::atomic_ref<PerformanceCounterValue>::required_alignment) PerformanceCounterValue RawValue;
 
         inline void Increment()
         {
-            ::InterlockedIncrement64(&RawValue);
+            std::atomic_ref(RawValue).fetch_add(1);
         }
 
         inline void Decrement()
         {
-            ::InterlockedDecrement64(&RawValue);
+            std::atomic_ref(RawValue).fetch_sub(1);
         }
 
         inline void IncrementBy(PerformanceCounterValue value)
         {
-            ::InterlockedExchangeAdd64(&RawValue, value);
+            std::atomic_ref(RawValue).fetch_add(value);
         }
 
         __declspec(property(get=get_Value, put=set_Value)) PerformanceCounterValue Value;
         
-        inline PerformanceCounterValue get_Value(void) 
-        { 
-            return ::InterlockedCompareExchange64(&RawValue, 0, 0); 
+        inline PerformanceCounterValue get_Value()
+        {
+            return std::atomic_ref(RawValue).load();
         }
 
-        inline PerformanceCounterValue set_Value(PerformanceCounterValue value) 
-        { 
-            return ::InterlockedExchange64(&RawValue, value); 
+        inline PerformanceCounterValue set_Value(PerformanceCounterValue value)
+        {
+            return std::atomic_ref(RawValue).exchange(value);
         }
     };
 }

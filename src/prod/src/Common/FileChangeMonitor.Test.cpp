@@ -262,7 +262,7 @@ wstring FileChangeMonitorTest::ReadFromFile(wstring const & filePath)
 void FileChangeMonitorTest::TouchFile(wstring const & filePath, int round)
 {
     wstring fileContents = FileChangeMonitorTest::ReadFromFile(filePath);
-    Sleep(30); // NTFS last write time has a resolution greater than 1 millisecond
+    std::this_thread::sleep_for(std::chrono::milliseconds(30)); // NTFS last write time has a resolution greater than 1 millisecond
 
     for(auto const & context : contexts_)
     {
@@ -319,7 +319,7 @@ void FileChangeMonitorTest::VerifyNotificationCount(LONG expectedNotificationCou
                     "Sleep to wait for more change notifications: current = {0}, expected = {1}",
                     currentNotificationCount, expectedNotificationCount);
 
-                Sleep(static_cast<DWORD>(retryDelay.TotalMilliseconds()));
+                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(retryDelay.TotalMilliseconds())));
             }
         }
     }

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IpUtility.h"
-#include <cerrno>
 #include <netinet/in.h>
 #include <stddef.h>
 #include <sys/socket.h>
@@ -68,7 +67,7 @@ ErrorCode IpUtility::GetDnsServers(
     int error = res_ninit(/*out*/&state);
     if (error == -1)
     {
-        return ErrorCode::FromWin32Error(errno);
+        return ErrorCode::FromErrno();
     }
 
     for (int i = 0; i < state.nscount; i++)
@@ -121,7 +120,7 @@ ErrorCode IpUtility::GetDnsServersPerAdapter(
             SOCKADDR_IN& dns = (SOCKADDR_IN&)*pDnsServer->Address.lpSockaddr;
 
             WCHAR address[INET_ADDRSTRLEN];
-            InetNtop(AF_INET, &dns.sin_addr, address, ARRAYSIZE(address));
+            InetNtop(AF_INET, &dns.sin_addr, address, std::size(address));
             addresses.push_back(address);
 
             pDnsServer = pDnsServer->Next;
@@ -189,7 +188,7 @@ ErrorCode IpUtility::GetIpAddressesPerAdapter(
 
     if (getifaddrs(&ifaddr) == -1)
     {
-        return ErrorCode::FromWin32Error(errno);
+        return ErrorCode::FromErrno();
     }
 
     ifa = ifaddr;
@@ -334,7 +333,7 @@ ErrorCode IpUtility::GetGatewaysPerAdapter(
         {
             SOCKADDR_IN& sockAddr = (SOCKADDR_IN&)*gatewayAddress->Address.lpSockaddr;
             WCHAR ip[16];
-            InetNtop(AF_INET, &sockAddr.sin_addr, ip, ARRAYSIZE(ip));
+            InetNtop(AF_INET, &sockAddr.sin_addr, ip, std::size(ip));
             addresses.push_back(ip);
 
             gatewayAddress = gatewayAddress->Next;

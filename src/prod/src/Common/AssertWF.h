@@ -19,6 +19,8 @@ namespace Common
         DENY_COPY(Assert)
 
     public:
+        static __declspec(noreturn) void FailZeroReturn(StringLiteral operation, int result);
+
         static __declspec(noreturn) void CodingError(
             StringLiteral format
             );

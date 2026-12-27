@@ -26,6 +26,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/JobQueueConfigSettingsHolder.h"
 #include "Common/JobQueueDequePolicyHelper.h"
+#include "Common/ProcessUtility.h"
 #include "Common/RwLock.h"
 #include "Common/StopwatchTime.h"
 #include "Common/Threadpool.h"
@@ -182,7 +183,7 @@ namespace Common
         void Process(ComponentRootSPtr const & root)
         {
             ASSERT_IFNOT(root, "{0}: ProcessJob: root should be set inside Process(): {1}", name_, *this);
-            int crtThread = GetCurrentThreadId();
+            int crtThread = ProcessUtility::GetThreadId();
 
             if (settingsHolder_->TraceProcessingThreads)
             {

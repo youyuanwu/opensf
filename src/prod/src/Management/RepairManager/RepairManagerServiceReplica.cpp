@@ -1316,7 +1316,7 @@ ErrorCode RepairManagerServiceReplica::ProcessQuery(
     switch (queryName) 
     {
     case QueryNames::GetRepairList:
-        queryResult = Common::make_unique<QueryResult>(std::move(GetRepairList(queryArgs, replicaActivityId)));
+        queryResult = std::make_unique<QueryResult>(std::move(GetRepairList(queryArgs, replicaActivityId)));
         break;
 
     default:

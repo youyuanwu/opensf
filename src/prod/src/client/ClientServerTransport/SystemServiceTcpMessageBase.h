@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once 
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -34,14 +35,14 @@ namespace ClientServerTransport
             std::wstring const & action,
             std::unique_ptr<ServiceModel::SystemServiceMessageBody> && body)
         {
-            return Common::make_unique<T>(action, std::move(body));
+            return std::make_unique<T>(action, std::move(body));
         }
 
         template<class T>
         static Client::ClientServerRequestMessageUPtr GetSystemServiceMessage(
             std::wstring const & action)
         {
-            return Common::make_unique<T>(action);
+            return std::make_unique<T>(action);
         }
     };
 }

@@ -18,6 +18,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using namespace std;
 using namespace Common;
@@ -243,7 +244,7 @@ HANDLE WINAPI Dummy_EstablishLease(
     AppContextSPtr const & monitor = GetApp(wstring(RemoteApplicationIdentifier));
     if (!monitor)
     {
-        SetLastError(ERROR_RETRY);;
+        opensf::os::set_last_error(ERROR_RETRY);
         return NULL;
     }
 

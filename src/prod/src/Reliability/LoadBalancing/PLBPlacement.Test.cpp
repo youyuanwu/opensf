@@ -4321,7 +4321,7 @@ namespace PlacementAndLoadBalancingUnitTest
 
         fm_->Clear();
 
-        Sleep(1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
         plb.UpdateFailoverUnit(FailoverUnitDescription(CreateGuid(3), wstring(L"TestService"), 1, CreateReplicas(L"P/2"), 0));
         fm_->RefreshPLB(Stopwatch::Now());
     }

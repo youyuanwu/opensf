@@ -66,6 +66,7 @@ std::shared_ptr<PerformanceCounterSetInstance> PerformanceCounterSet::CreateCoun
 
 HRESULT PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
 {
+#if !defined(PLATFORM_UNIX)
     if (!isInitialized_)
     {
         AcquireExclusiveLock lock(initializationLock_);
@@ -122,5 +123,6 @@ HRESULT PerformanceCounterSet::EnsureInitialized(bool avoidAssert)
             isInitialized_ = true;
         }
     }
+#endif
     return S_OK;
 }

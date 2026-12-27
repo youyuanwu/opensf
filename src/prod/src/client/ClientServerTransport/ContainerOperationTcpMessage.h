@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace ClientServerTransport
 {
@@ -67,7 +68,7 @@ namespace ClientServerTransport
 
             GetFileSizes(composeFiles, sfSettingsFiles, composeFileSizes, sfSettingsFileSizes);
 
-            auto message = Common::make_unique<ContainerOperationTcpMessage>(CreateComposeDeploymentAction, move(composeFiles), move(sfSettingsFiles), activityId);
+            auto message = std::make_unique<ContainerOperationTcpMessage>(CreateComposeDeploymentAction, move(composeFiles), move(sfSettingsFiles), activityId);
             message->Headers.Add(CreateComposeDeploymentRequestHeader(deploymentName, applicationName, move(composeFileSizes), move(sfSettingsFileSizes), repositoryUserName, repositoryPassword, isPasswordEncrypted));
             return std::move(message);
         }
@@ -82,7 +83,7 @@ namespace ClientServerTransport
 
             GetFileSizes(composeFiles, sfSettingsFiles, composeFileSizes, sfSettingsFileSizes);
 
-            auto message = Common::make_unique<ContainerOperationTcpMessage>(UpgradeComposeDeploymentAction, move(composeFiles), move(sfSettingsFiles), activityId);
+            auto message = std::make_unique<ContainerOperationTcpMessage>(UpgradeComposeDeploymentAction, move(composeFiles), move(sfSettingsFiles), activityId);
             message->Headers.Add(UpgradeComposeDeploymentRequestHeader(move(composeFileSizes), move(sfSettingsFileSizes), description));
             return std::move(message);
         }
@@ -92,9 +93,9 @@ namespace ClientServerTransport
             Common::NamingUri const &applicationName,
             Common::ActivityId const &activityId)
         {
-            auto message = Common::make_unique<ContainerOperationTcpMessage>(
+            auto message = std::make_unique<ContainerOperationTcpMessage>(
                 DeleteComposeDeploymentAction,
-                Common::make_unique<Management::ClusterManager::DeleteComposeDeploymentMessageBody>(deploymentName, applicationName),
+                std::make_unique<Management::ClusterManager::DeleteComposeDeploymentMessageBody>(deploymentName, applicationName),
                 activityId);
 
             return std::move(message);
@@ -104,9 +105,9 @@ namespace ClientServerTransport
             std::wstring const & deploymentName,
             Common::ActivityId const &activityId)
         {
-            auto message = Common::make_unique<ContainerOperationTcpMessage>(
+            auto message = std::make_unique<ContainerOperationTcpMessage>(
                 RollbackComposeDeploymentUpgradeAction,
-                Common::make_unique<Management::ClusterManager::RollbackComposeDeploymentMessageBody>(deploymentName),
+                std::make_unique<Management::ClusterManager::RollbackComposeDeploymentMessageBody>(deploymentName),
                 activityId);
 
             return std::move(message);
@@ -116,9 +117,9 @@ namespace ClientServerTransport
             ServiceModel::DeleteSingleInstanceDeploymentDescription const & description,
             Common::ActivityId const & activityId)
         {
-            auto message = Common::make_unique<ContainerOperationTcpMessage>(
+            auto message = std::make_unique<ContainerOperationTcpMessage>(
                 DeleteSingleInstanceDeploymentAction,
-                Common::make_unique<Management::ClusterManager::DeleteSingleInstanceDeploymentMessageBody>(description),
+                std::make_unique<Management::ClusterManager::DeleteSingleInstanceDeploymentMessageBody>(description),
                 activityId);
 
             return std::move(message);
@@ -145,7 +146,7 @@ namespace ClientServerTransport
 
                 Common::MoveUPtr<std::vector<Common::ByteBuffer>> composeMover(std::move(this->composeFiles_));
                 Common::MoveUPtr<std::vector<Common::ByteBuffer>> sfSettingsFileMover(std::move(this->sfSettingsFiles_));
-                msg = Common::make_unique<Transport::Message>(
+                msg = std::make_unique<Transport::Message>(
                     constBuffers,
                     [composeMover, sfSettingsFileMover](std::vector<Common::const_buffer> const &, void *) 
                     { 

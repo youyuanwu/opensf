@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ThreadErrorMessages.h"
+#include "Common/ProcessUtility.h"
 
 #include <string>
 #include <windows.h>
@@ -27,7 +28,7 @@ ThreadErrorMessages::ThreadErrorMessages()
 
 DWORD ThreadErrorMessages::SetMessage(wstring const & msg)
 {
-    auto tid = ::GetCurrentThreadId();
+    auto tid = ProcessUtility::GetThreadId();
 
     AcquireWriteLock lock(lock_);
 
@@ -38,7 +39,7 @@ DWORD ThreadErrorMessages::SetMessage(wstring const & msg)
 
 wstring ThreadErrorMessages::GetMessage()
 {
-    auto tid = ::GetCurrentThreadId();
+    auto tid = ProcessUtility::GetThreadId();
 
     AcquireReadLock lock(lock_);
 

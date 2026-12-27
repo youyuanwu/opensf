@@ -16,6 +16,7 @@ module opensf.hosting.proxies;
 
 import std;
 import opensf.common.tracing;
+import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -615,7 +616,7 @@ InProcessApplicationHostProxy::InProcessApplicationHostProxy(
     , shouldNotify_(true)
     , terminatedExternally_(false)
     , isCodePackageActive_(false)
-    , codePackageRuntimeInformation_(move(make_shared<CodePackageRuntimeInformation>(L"", ::GetCurrentProcessId())))
+    , codePackageRuntimeInformation_(move(make_shared<CodePackageRuntimeInformation>(L"", opensf::os::process_id())))
 {
     ASSERT_IFNOT(
         codePackageInstance_->CodePackageObj.IsImplicitTypeHost == true,

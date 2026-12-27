@@ -71,7 +71,7 @@ HRESULT ComFabricServiceCommunicationMessage::ToNativeTransportMessage(
     ComPointer<IFabricServiceCommunicationMessage> serviceCommunicationMsgCPtr;
     serviceCommunicationMsgCPtr.SetAndAddRef(msg);
 
-    message = Common::make_unique<Message>(
+    message = std::make_unique<Message>(
         buffers,
         [serviceCommunicationMsgCPtr](vector<Common::const_buffer> const &, void *){},
         state);

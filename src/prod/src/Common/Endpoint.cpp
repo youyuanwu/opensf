@@ -24,69 +24,13 @@
 #include "Common/Throw.h"
 
 import std;
+import opensf.os.error;
 import opensf.common.strings;
 import opensf.common.formatting;
 
 #ifdef PLATFORM_UNIX
 
 #include <arpa/inet.h>
-
-typedef void* LPWSAPROTOCOL_INFOW;
-
-static INT WSAAPI WSAStringToAddressW(
-    LPWSTR	AddressString,
-    INT		AddressFamily,
-    LPWSAPROTOCOL_INFOW lpProtocolInfo,
-    LPSOCKADDR 	lpAddress,
-    LPINT	lpAddressLength
-    )
-{
-    memset(lpAddress, *lpAddressLength, 0);
-    std::string addrStr;
-    Common::StringUtility::Utf16ToUtf8(AddressString, addrStr);
-
-    void * ipPtr = nullptr;
-    int outputSize = *lpAddressLength;
-    if (AddressFamily == AF_INET)
-    {
-        if (*lpAddressLength < sizeof(sockaddr_in))
-        {
-            SetLastError(WSAEFAULT);
-            return SOCKET_ERROR;
-        }
-
-        outputSize = sizeof(sockaddr_in);
-        ipPtr = &(((sockaddr_in*)lpAddress)->sin_addr);
-    }
-    else if(AddressFamily == AF_INET6)
-    {
-        if (*lpAddressLength < sizeof(sockaddr_in6))
-        {
-            SetLastError(WSAEFAULT);
-            return SOCKET_ERROR;
-        }
-
-        outputSize = sizeof(sockaddr_in6);
-        ipPtr = &(((sockaddr_in6*)lpAddress)->sin6_addr);
-    }
-    else
-    {
-        SetLastError(WSAEFAULT);
-        return SOCKET_ERROR;
-    }
-
-    memset(lpAddress, *lpAddressLength, 0);
-    if(inet_pton(AddressFamily, addrStr.c_str(), ipPtr) == 1)
-    {
-        lpAddress->sa_family = AddressFamily;
-        *lpAddressLength = outputSize;
-        return 0;
-    }
-
-    SetLastError(WSAEINVAL);
-    return SOCKET_ERROR;
-}
-
 #endif
 
 namespace Common 
@@ -136,8 +80,25 @@ namespace Common
 
     ErrorCode Endpoint::TryParse(std::wstring const & str, Endpoint & ep)
     {
-        ::ZeroMemory(&ep.address, sizeof(ep.address));
+        ep.address = {};
 
+#ifdef PLATFORM_UNIX
+        auto text = StringUtility::Utf16ToUtf8(str);
+        auto address = ep.as_sockaddr();
+        if (::inet_pton(AF_INET, text.c_str(), &reinterpret_cast<sockaddr_in *>(address)->sin_addr) == 1)
+        {
+            address->sa_family = AF_INET;
+        }
+        else if (::inet_pton(AF_INET6, text.c_str(), &reinterpret_cast<sockaddr_in6 *>(address)->sin6_addr) == 1)
+        {
+            address->sa_family = AF_INET6;
+        }
+        else
+        {
+            opensf::os::set_last_error(WSAEINVAL);
+            return ErrorCode::FromWin32Error(WSAEINVAL);
+        }
+#else
         int size = sizeof( ep.address );
 
         //
@@ -164,9 +125,10 @@ namespace Common
 
         if (0 != wsaError)
         {
-            SetLastError(WSAGetLastError());
+            opensf::os::set_last_error(WSAGetLastError());
             return ErrorCode::FromWin32Error();
         }
+#endif
 
         return ErrorCodeValue::Success;
     }
@@ -183,7 +145,10 @@ namespace Common
         )
     {
         if ( !TryParse(str, *this).IsSuccess() )
-            THROW(WinError(GetLastError()), "failed to parse string as ip address");
+        {
+            auto error = opensf::os::last_error_code();
+            THROW(error, "failed to parse string as ip address");
+        }
 
         //
         // Set the port
@@ -194,8 +159,6 @@ namespace Common
 
     Endpoint::Endpoint ( ::ADDRINFOW const & addrInfo )
     {
-        ::ZeroMemory(&address, sizeof(address));
-
         ASSERT_IFNOT(
             addrInfo.ai_addrlen <= sizeof(address),
             "addrInfo.ai_addrlen <= sizeof(address)");
@@ -217,7 +180,6 @@ namespace Common
 
 #pragma prefast(suppress: 24002, "IPv4 and IPv6 code paths provided")
         size_t size = ( addr.sa_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof( sockaddr_in6 );
-        ::ZeroMemory( &address, sizeof( address ) );
         KMemCpySafe(&address, sizeof(address), &addr, size);
     }
 
@@ -229,13 +191,11 @@ namespace Common
 
 #pragma prefast(suppress: 24002, "IPv4 and IPv6 code paths provided")
         size_t size = ( addr.lpSockaddr->sa_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof( sockaddr_in6 );
-        ::ZeroMemory( &address, sizeof( address ) );
         KMemCpySafe(&address, sizeof(address), addr.lpSockaddr, size);
     }
 
     Endpoint::Endpoint ( int32 networkByteOrderAddress )
     {
-        ::ZeroMemory( &address, sizeof( address ) );
         KMemCpySafe(
             &(reinterpret_cast<struct ::sockaddr_in*>(&address)->sin_addr),
             sizeof(reinterpret_cast<struct ::sockaddr_in*>(&address)->sin_addr),
@@ -246,8 +206,6 @@ namespace Common
 
     Endpoint::Endpoint(Socket const & socket)
     {
-        ::ZeroMemory( &address, sizeof(address) );
-
         socklen_t size = static_cast<socklen_t>(sizeof(address));
         CHK_WSA( ::getsockname(socket.GetHandle() ,
             reinterpret_cast<LPSOCKADDR>( &this->address ),
@@ -585,7 +543,7 @@ namespace Common
 #pragma prefast(suppress: 24002, "IPv4 and IPv6 code paths provided")
         sockaddr_in const _any_in = { AF_INET,
                                       0,
-                                      in4addr_any,
+                                      {},
                                       { 0 } };
         sockaddr const * any_in = reinterpret_cast<sockaddr const *>( &_any_in );
 

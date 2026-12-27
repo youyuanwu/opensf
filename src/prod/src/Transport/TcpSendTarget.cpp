@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextTypes.h"
@@ -1018,7 +1018,7 @@ void TcpSendTarget::UpdateSecurity(TransportSecuritySPtr const & value)
         for (auto const & connection : connections_)
         {
             connection->ScheduleSessionExpiration(
-                TimeSpan::FromMilliseconds(refreshDelay.TotalPositiveMilliseconds() * Random().NextDouble()),
+                TimeSpan::FromMilliseconds(refreshDelay.TotalPositiveMilliseconds() * ThreadRandom::NextDouble()),
                 true);
         }
     }

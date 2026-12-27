@@ -260,7 +260,7 @@ namespace Common
 
         auto delay = GetRandomTimeout(rand, L"first_waiter_delay").TotalMilliseconds();
 
-        Sleep(static_cast<DWORD>(delay));
+        std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<std::uint32_t>(delay)));
 
         list.CompleteWaiters(make_shared<int>(expectedValue));
         expect(list.GetSize() == 0) << Common::formatString("waiters = {0}", list.GetSize()) << fatal;
@@ -347,7 +347,7 @@ namespace Common
                     maxRetries,
                     useCount);
 
-                Sleep(200);
+                std::this_thread::sleep_for(std::chrono::milliseconds(200));
                 useCount = waiter.use_count();
             }
 

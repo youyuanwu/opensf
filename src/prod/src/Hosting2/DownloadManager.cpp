@@ -6,6 +6,7 @@
 #include "Hosting2/RuntimeManagerTypes.h"
 #include "Common/StringResource.h"
 #include "Common/Timer.h"
+#include "Common/ThreadRandom.h"
 #include "Common/SequenceNumber.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
@@ -398,7 +399,6 @@ public:
         retryTimer_(),
         lock_(),
         status_(),
-        random_((int)SequenceNumber::GetNext()),
         maxFailureCount_(maxFailureCount)
     {
     }
@@ -611,8 +611,7 @@ private:
             dueTime = GetRetryDueTime(
                 status_.FailureCount,
                 HostingConfig::GetConfig().DeploymentRetryBackoffInterval,
-                HostingConfig::GetConfig().DeploymentMaxRetryInterval,
-                random_);
+                HostingConfig::GetConfig().DeploymentMaxRetryInterval);
         }
 
         WriteNoise(
@@ -1035,33 +1034,33 @@ private:
         return retval;
     }
 
-    static TimeSpan GetRetryDueTime(LONG retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval, Random & random)
+    static TimeSpan GetRetryDueTime(LONG retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
     {
         auto deploymentFailedRetryIntervalRange = HostingConfig::GetConfig().DeploymentFailedRetryIntervalRange;
 
         if (retryCount == 0)
         {
-            return GetRandomizedDueTime(deploymentFailedRetryIntervalRange, TimeSpan::Zero, random);
+            return GetRandomizedDueTime(deploymentFailedRetryIntervalRange, TimeSpan::Zero);
         }
         else
         {
             auto retryTime = TimeSpan::FromMilliseconds((double)retryCount * retryBackoffInterval.TotalMilliseconds());
 
             //Randomize the time to do download
-            retryTime = GetRandomizedDueTime(deploymentFailedRetryIntervalRange, retryTime, random);
+            retryTime = GetRandomizedDueTime(deploymentFailedRetryIntervalRange, retryTime);
 
             if (retryTime.Ticks > maxRetryInterval.Ticks)
             {
-                retryTime = GetRandomizedDueTime(deploymentFailedRetryIntervalRange, maxRetryInterval, random);
+                retryTime = GetRandomizedDueTime(deploymentFailedRetryIntervalRange, maxRetryInterval);
             }
 
             return retryTime;
         }
     }
 
-    static TimeSpan GetRandomizedDueTime(TimeSpan const deploymentFailedRetryIntervalRange, TimeSpan const deploymentGraceInterval, Random & random)
+    static TimeSpan GetRandomizedDueTime(TimeSpan const deploymentFailedRetryIntervalRange, TimeSpan const deploymentGraceInterval)
     {
-        return TimeSpan::FromMilliseconds((random.NextDouble() * deploymentFailedRetryIntervalRange.TotalMilliseconds()) + deploymentGraceInterval.TotalMilliseconds());
+        return TimeSpan::FromMilliseconds(ThreadRandom::NextDouble() * deploymentFailedRetryIntervalRange.TotalMilliseconds() + deploymentGraceInterval.TotalMilliseconds());
     }
 
 public:
@@ -1078,7 +1077,6 @@ private:
     ULONG const maxFailureCount_;
     RwLock lock_;
     TimerSPtr retryTimer_;
-    Random random_;
 };
 
 class DownloadManager::DownloadPackagesAsyncOperation : public AsyncOperation

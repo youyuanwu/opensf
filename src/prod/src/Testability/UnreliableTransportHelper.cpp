@@ -64,7 +64,7 @@ void UnreliableTransportHelper::InitializeHealthReportingComponent(
     healthClient_ = healthClient;
 
     ASSERT_IF(nodeHealthReportManager_ != nullptr, "NodeEntity Manager already set on UnreliableTransportHelper");
-    nodeHealthReportManager_ = Common::make_unique<NodeHealthReportManager>(
+    nodeHealthReportManager_ = std::make_unique<NodeHealthReportManager>(
         *this, healthClient_, nodeConfig_);
     StartTimer();
 }
@@ -281,7 +281,7 @@ ErrorCode UnreliableTransportHelper::RemoveUnreliableTransportBehavior(
     }
     {
         AcquireWriteLock lock(transportBehaviorsListLock_);
-        transportBehaviors_.erase(std::remove(transportBehaviors_.begin(), transportBehaviors_.end(), name), transportBehaviors_.end());
+        std::erase(transportBehaviors_, name);
     }
 
     WriteInfo(TraceType, TraceId, "Removing behavior:{0} from settings", name);

@@ -2550,237 +2550,39 @@ Return Value:
 --*/
 
 {
-    ULONG ByteCount = 0;
-    PBYTE Destination = NULL;
+    if (!Buffer) return STATUS_INVALID_PARAMETER;
+    if (BufferSize < 2 * sizeof(ULONG)) return STATUS_INSUFFICIENT_RESOURCES;
 
-    if (NULL == Buffer) {
+    // An explicit zero count omits this list even when the table is populated.
+    if (ElementCount != 0) ElementCount = static_cast<ULONG>(HashTable.size());
+    std::span remaining(Buffer, BufferSize);
+    std::memcpy(remaining.data(), &BufferSize, sizeof(ULONG));
+    std::memcpy(remaining.data() + sizeof(ULONG), &ElementCount, sizeof(ULONG));
+    remaining = remaining.subspan(2 * sizeof(ULONG));
 
-        return STATUS_INVALID_PARAMETER;
-    }
-    
-    //
-    // Initialize destination buffer.
-    //
-    Destination = Buffer;
-    
-    //
-    // Check buffer size.
-    //
-    if (sizeof(ULONG) > BufferSize) {
-
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-    
-    if (memcpy_s(
-        Destination,
-        BufferSize,
-        &BufferSize,
-        sizeof(ULONG)
-        ))
+    auto writeIdentifier = [&](LPCWSTR identifier, ULONG bytes) -> NTSTATUS
     {
-        return STATUS_DATA_ERROR;
-    }
-
-    //
-    // Move destination.
-    //
-    Destination += sizeof(ULONG);
-    //
-    // Adjust buffer size.
-    //
-    BufferSize -= sizeof(ULONG);
-    
-    //
-    // Serialize the number of elements from the list.
-    //
-    if (HashTable.empty() || 0 == ElementCount) {
-        
-        //
-        // Check buffer size.
-        //
-        if (sizeof(ULONG) > BufferSize) {
-
+        if (!identifier) return STATUS_DATA_ERROR;
+        if (remaining.size() < sizeof(bytes) || bytes > remaining.size() - sizeof(bytes))
             return STATUS_INSUFFICIENT_RESOURCES;
-        }
-        
-        if (memcpy_s(
-            Destination,
-            BufferSize,
-            &ElementCount,
-            sizeof(ULONG)
-            ))
-        {
-            return STATUS_DATA_ERROR;
-        }
-
-        //
-        // Adjust buffer size.
-        //
-        BufferSize -= sizeof(ULONG);
-
-        LAssert(0 == BufferSize);
-
+        std::memcpy(remaining.data(), &bytes, sizeof(bytes));
+        std::memcpy(remaining.data() + sizeof(bytes), identifier, bytes);
+        remaining = remaining.subspan(sizeof(bytes) + bytes);
         return STATUS_SUCCESS;
-    }
+    };
 
-    //
-    // Retrieve element count in the list.
-    //
-    ElementCount = HashTable.size();
-    
-    //
-    // Check buffer size.
-    //
-    if (sizeof(ULONG) > BufferSize) {
-
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    if (memcpy_s(
-        Destination,
-        BufferSize,
-        &ElementCount,
-        sizeof(ULONG)
-        ))
+    if (ElementCount != 0)
     {
-        return STATUS_DATA_ERROR;
+        for (auto relationship : HashTable)
+        {
+            auto local = relationship->LeasingApplicationContext;
+            auto status = writeIdentifier(local->LeasingApplicationIdentifier, local->LeasingApplicationIdentifierByteCount);
+            if (!NT_SUCCESS(status)) return status;
+            status = writeIdentifier(relationship->RemoteLeasingApplicationIdentifier, relationship->RemoteLeasingApplicationIdentifierByteCount);
+            if (!NT_SUCCESS(status)) return status;
+        }
     }
-
-    //
-    // Move destination.
-    //
-    Destination += sizeof(ULONG);
-    //
-    // Adjust buffer size.
-    //
-    BufferSize -= sizeof(ULONG);
-
-    for (PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier: HashTable) {
-        //
-        // Serialize the byte count for the identifier.
-        //
-        ByteCount = LeaseRelationshipIdentifier->LeasingApplicationContext->LeasingApplicationIdentifierByteCount;
-
-        //
-        // Check buffer size.
-        //
-        if (sizeof(ULONG) > BufferSize) {
-
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-        
-        if (memcpy_s(
-            Destination,
-            BufferSize,
-            &ByteCount,
-            sizeof(ULONG)
-            ))
-        {
-            return STATUS_DATA_ERROR;
-        }
-
-        //
-        // Move destination.
-        //
-        Destination += sizeof(ULONG);
-        //
-        // Adjust buffer size.
-        //
-        BufferSize -= sizeof(ULONG);
-
-        //
-        // Check buffer size.
-        //
-        if (ByteCount > BufferSize) {
-
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-       
-        if (memcpy_s(
-            Destination,
-            BufferSize,
-            LeaseRelationshipIdentifier->LeasingApplicationContext->LeasingApplicationIdentifier,
-            LeaseRelationshipIdentifier->LeasingApplicationContext->LeasingApplicationIdentifierByteCount
-            ))
-        {
-            return STATUS_DATA_ERROR;
-        }
-
-        //
-        // Move destination.
-        //
-        Destination += ByteCount;
-        //
-        // Adjust buffer size.
-        //
-        BufferSize -= ByteCount;
-
-        //
-        // Serialize the byte count for the identifier.
-        //
-        ByteCount = LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifierByteCount;
-
-        //
-        // Check buffer size.
-        //
-        if (sizeof(ULONG) > BufferSize) {
-
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-        
-        if (memcpy_s(
-            Destination,
-            BufferSize,
-            &ByteCount,
-            sizeof(ULONG)
-            ))
-        {
-            return STATUS_DATA_ERROR;
-        }
-
-        //
-        // Move destination.
-        //
-        Destination += sizeof(ULONG);
-        //
-        // Adjust buffer size.
-        //
-        BufferSize -= sizeof(ULONG);
-
-        //
-        // Serialize the bytes for the identifier.
-        //
-        //
-        // Check buffer size.
-        //
-        if (ByteCount > BufferSize) {
-
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-
-        if (memcpy_s(
-            Destination,
-            BufferSize,
-            LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifier,
-            LeaseRelationshipIdentifier->RemoteLeasingApplicationIdentifierByteCount
-            ))
-        {
-            return STATUS_DATA_ERROR;
-        }
-
-        //
-        // Move destination.
-        //
-        Destination += ByteCount;
-        //
-        // Adjust buffer size.
-        //
-        BufferSize -= ByteCount;
-    }
-
-    LAssert(0 == BufferSize);
-
-    return STATUS_SUCCESS;
+    return remaining.empty() ? STATUS_SUCCESS : STATUS_DATA_ERROR;
 }
 
 NTSTATUS
@@ -2797,43 +2599,16 @@ Routine description
     - BufferSize is the total length including the resove type and port. 
 --*/
 {
-    NTSTATUS Status = STATUS_SUCCESS;
-    ULONG AddressSize = BufferSize - sizeof(ADDRESS_FAMILY) - sizeof(USHORT);
-
-    if (memcpy_s(
-        StartBuffer,
-        BufferSize,
-        RemoteSocketAddress->Address,
-        AddressSize))
-    {
+    constexpr auto suffix = sizeof(ADDRESS_FAMILY) + sizeof(USHORT);
+    if (!RemoteSocketAddress || !StartBuffer || BufferSize <= suffix) return STATUS_DATA_ERROR;
+    auto addressSize = BufferSize - suffix;
+    if (addressSize > sizeof(RemoteSocketAddress->Address) || addressSize % sizeof(WCHAR))
         return STATUS_DATA_ERROR;
-    }
 
-    StartBuffer += AddressSize;
-    BufferSize -= AddressSize;
-
-    if (memcpy_s(
-        StartBuffer,
-        BufferSize,
-        &RemoteSocketAddress->ResolveType,
-        sizeof(ADDRESS_FAMILY)))
-    {
-        return STATUS_DATA_ERROR;
-    }
-
-    StartBuffer += sizeof(ADDRESS_FAMILY);
-    BufferSize -= sizeof(ADDRESS_FAMILY);
-
-    if (memcpy_s(
-        StartBuffer,
-        BufferSize,
-        &RemoteSocketAddress->Port,
-        sizeof(USHORT)))
-    {
-        return STATUS_DATA_ERROR;
-    }
-
-    return Status;
+    std::memcpy(StartBuffer, RemoteSocketAddress->Address, addressSize);
+    std::memcpy(StartBuffer + addressSize, &RemoteSocketAddress->ResolveType, sizeof(ADDRESS_FAMILY));
+    std::memcpy(StartBuffer + addressSize + sizeof(ADDRESS_FAMILY), &RemoteSocketAddress->Port, sizeof(USHORT));
+    return STATUS_SUCCESS;
 }
 
 NTSTATUS
@@ -2860,14 +2635,8 @@ SerializeMessageExtension(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    if (memcpy_s(
-        StartBuffer,
-        BufferSize,
-        &RemoteLeaseAgentContext->RemoteLeaseAgentInstance,
-        InstanceSize))
-    {
-        return STATUS_DATA_ERROR;
-    }
+    if (!RemoteLeaseAgentContext) return STATUS_INVALID_PARAMETER;
+    std::memcpy(StartBuffer, &RemoteLeaseAgentContext->RemoteLeaseAgentInstance, InstanceSize);
 
     return STATUS_SUCCESS;
 
@@ -3103,7 +2872,7 @@ Return Value:
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    RtlZeroMemory(LeaseMessage, LeaseMessageSize);
+    std::memset(LeaseMessage, 0, LeaseMessageSize);
 
     //
     // Start with the header.
@@ -3695,260 +3464,43 @@ n/a
 --*/
 
 {
-    ULONG ElementCount = 0;
-    ULONG ByteCount = 0;
-    ULONG BufferSize = 0;
-    ULONG CurrentBufferSize = 0;
-    ULONG Index = 0;
-    PBYTE Source = NULL;
-    PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifier = NULL;
-    PLEASE_RELATIONSHIP_IDENTIFIER LeaseRelationshipIdentifierExistent = NULL;
-    LPCWSTR LeasingApplicationIdentifier = NULL;
-    LPCWSTR RemoteLeasingApplicationIdentifier = NULL;
+    constexpr auto headerSize = 2 * sizeof(ULONG);
+    if (!Buffer || Size < headerSize) return STATUS_INVALID_PARAMETER;
+    std::span remaining(static_cast<BYTE const *>(Buffer), Size);
+    ULONG bufferSize, elementCount;
+    std::memcpy(&bufferSize, remaining.data(), sizeof(ULONG));
+    if (bufferSize < headerSize || bufferSize > Size) return STATUS_INVALID_PARAMETER;
+    std::memcpy(&elementCount, remaining.data() + sizeof(ULONG), sizeof(ULONG));
+    remaining = remaining.first(bufferSize).subspan(headerSize);
+    if (elementCount == 0) return STATUS_SUCCESS;
 
-    if (Size < sizeof(ULONG))
+    // The identifier records may not be aligned for either ULONG or WCHAR.
+    auto readIdentifier = [&](WCHAR (&identifier)[MAX_PATH + 1])
     {
-        return STATUS_INVALID_PARAMETER;
-    }
+        ULONG bytes;
+        if (remaining.size() < sizeof(bytes)) return false;
+        std::memcpy(&bytes, remaining.data(), sizeof(bytes));
+        remaining = remaining.subspan(sizeof(bytes));
+        if (bytes == 0 || bytes % sizeof(WCHAR) || bytes > sizeof(identifier) || bytes > remaining.size())
+            return false;
+        std::memcpy(identifier, remaining.data(), bytes);
+        remaining = remaining.subspan(bytes);
+        return IsValidString(identifier, bytes / sizeof(WCHAR)) != FALSE;
+    };
 
-    //
-    // Initialize source buffer.
-    //
-    Source = (PBYTE)Buffer;
-
-    //
-    // Deserialize the size of the list.
-    //
-    if (memcpy_s(
-        &BufferSize,
-        sizeof(ULONG),
-        Source,
-        sizeof(ULONG)
-        ))
+    for (ULONG i = 0; i < elementCount; ++i)
     {
-        return STATUS_DATA_ERROR;
-    }
-
-    if (BufferSize > Size)
-    {
-        return STATUS_INVALID_PARAMETER;
-    }
-    
-    //
-    // Move source.
-    //
-    if (CurrentBufferSize + sizeof(ULONG) > BufferSize) {
-
-        return STATUS_INVALID_PARAMETER;
-    }
-
-    Source = Source + sizeof(ULONG);
-    CurrentBufferSize += sizeof(ULONG);
-
-    //
-    // Deserialize the number of elements from the list.
-    //
-    if (memcpy_s(
-        &ElementCount,
-        sizeof(ULONG),
-        Source,
-        sizeof(ULONG)
-        ))
-    {
-        return STATUS_DATA_ERROR;
-    }
-
-    if (0 == BufferSize && 0 != ElementCount) {
-
-        return STATUS_INVALID_PARAMETER;
-    }
-
-    if (0 == ElementCount) {
-
-        return STATUS_SUCCESS;
-    }
-
-    //
-    // Move source.
-    //
-    if (CurrentBufferSize + sizeof(ULONG) > BufferSize) {
-
-        return STATUS_INVALID_PARAMETER;
-    }
-
-    Source = Source + sizeof(ULONG);
-    CurrentBufferSize += sizeof(ULONG);
-
-    for (Index = 0; Index < ElementCount; Index++) {
-
-        //
-        // Deserialize the leasing application identifier byte count.
-        //
-        if (memcpy_s(
-            &ByteCount,
-            sizeof(ULONG),
-            Source,
-            sizeof(ULONG)
-            ))
+        WCHAR local[MAX_PATH + 1], remote[MAX_PATH + 1];
+        if (!readIdentifier(local) || !readIdentifier(remote)) return STATUS_INVALID_PARAMETER;
+        auto relationship = LeaseRelationshipIdentifierConstructor(local, remote);
+        if (!relationship) return STATUS_INSUFFICIENT_RESOURCES;
+        if (!HashTable.insert(relationship).second)
         {
-            return STATUS_DATA_ERROR;
-        }
-            
-        //
-        // Need positive even number of bytes.
-        //
-        if (0 == ByteCount || 
-            0 != ByteCount % 2 ||
-            sizeof(WCHAR) * (MAX_PATH + 1) < ByteCount) {
-
+            LeaseRelationshipIdentifierDestructor(relationship);
             return STATUS_INVALID_PARAMETER;
         }
-
-        //
-        // Move source.
-        //
-        if (CurrentBufferSize + sizeof(ULONG) > BufferSize) {
-        
-            return STATUS_INVALID_PARAMETER;
-        }
-        
-        Source = Source + sizeof(ULONG);
-        CurrentBufferSize += sizeof(ULONG);
-
-        //
-        // Check incoming string.
-        //
-        if (!IsValidString((PWCHAR)Source, ByteCount / sizeof(WCHAR))) {
-
-            return STATUS_INVALID_PARAMETER;
-        }
-        
-        //
-        // Remember leasing application identifier offset.
-        //
-        LeasingApplicationIdentifier = (LPCWSTR)Source;
-    
-        //
-        // Move source.
-        //
-        if (CurrentBufferSize + ByteCount > BufferSize) {
-        
-            return STATUS_INVALID_PARAMETER;
-        }
-
-        Source = Source + ByteCount;
-        CurrentBufferSize += ByteCount;
-
-        //
-        // Deserialize the leasing application identifier byte count.
-        //
-        if (memcpy_s(
-            &ByteCount,
-            sizeof(ULONG),
-            Source,
-            sizeof(ULONG)
-            ))
-        {
-            return STATUS_DATA_ERROR;
-        }
-            
-        //
-        // Need positive even number of bytes.
-        //
-        if (0 == ByteCount || 
-            0 != ByteCount % 2 ||
-            sizeof(WCHAR) * (MAX_PATH + 1) < ByteCount) {
-
-            return STATUS_INVALID_PARAMETER;
-        }
-
-        //
-        // Move source.
-        //
-        if (CurrentBufferSize + sizeof(ULONG) > BufferSize) {
-        
-            return STATUS_INVALID_PARAMETER;
-        }
-
-        Source = Source + sizeof(ULONG);
-        CurrentBufferSize += sizeof(ULONG);
-
-        //
-        // Check incoming string.
-        //
-        if (!IsValidString((PWCHAR)Source, ByteCount / sizeof(WCHAR))) {
-
-            return STATUS_INVALID_PARAMETER;
-        }
-
-        //
-        // Remember leasing application identifier offset.
-        //
-        RemoteLeasingApplicationIdentifier = (LPCWSTR)Source;
-
-        //
-        // Construct lease relationship identifier.
-        //
-        LeaseRelationshipIdentifier = LeaseRelationshipIdentifierConstructor(
-            LeasingApplicationIdentifier, 
-            RemoteLeasingApplicationIdentifier
-            );
-        
-        if (NULL == LeaseRelationshipIdentifier) {
-            
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-    
-        //
-        // Insert new element into the hash table.
-        //
-        HashTable.insert(LeaseRelationshipIdentifier);
-        LeaseRelationshipIdentifierExistent=LeaseRelationshipIdentifier;
-        //
-        // Check insert result.
-        //
-        if (NULL == LeaseRelationshipIdentifierExistent) {
-            //
-            // Cleanup.
-            //
-            LeaseRelationshipIdentifierDestructor(LeaseRelationshipIdentifier);
-
-            //
-            // Hash table memory allocation failed.
-            //
-            return STATUS_INSUFFICIENT_RESOURCES;
-            
-        } else if (LeaseRelationshipIdentifierExistent != LeaseRelationshipIdentifier) {
-        
-            //
-            // Cleanup.
-            //
-            LeaseRelationshipIdentifierDestructor(LeaseRelationshipIdentifier);
-
-            return STATUS_INVALID_PARAMETER;
-            
-         } else {
-
-        }
-
-        //
-        // Move source.
-        //
-        if (CurrentBufferSize + ByteCount > BufferSize) {
-        
-            return STATUS_INVALID_PARAMETER;
-        }
-        
-        Source = Source + ByteCount;
-        CurrentBufferSize += ByteCount;
     }
-
-    if (CurrentBufferSize != BufferSize) {
-
-        return STATUS_INVALID_PARAMETER;
-    }
-
-    return STATUS_SUCCESS;
+    return remaining.empty() ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
 }
 
 NTSTATUS
@@ -3967,14 +3519,18 @@ DeserializeMessageListenEndPoint(
     //
     // Check incoming string.
     //
-    ListenEndPointAddressSize = Size - sizeof(ADDRESS_FAMILY) - sizeof(USHORT);
-    if (ListenEndPointAddressSize > ENDPOINT_ADDR_CCH_MAX * sizeof(WCHAR))
+    constexpr auto suffix = sizeof(ADDRESS_FAMILY) + sizeof(USHORT);
+    if (!Source || !RemoteSocketAddress || Size <= suffix) return STATUS_INVALID_PARAMETER;
+    ListenEndPointAddressSize = Size - suffix;
+    if (ListenEndPointAddressSize > sizeof(RemoteSocketAddress->Address) || ListenEndPointAddressSize % sizeof(WCHAR))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Deserialize end point fail with invalid address size", Size);
         return STATUS_INVALID_PARAMETER;
     }
 
-    if (!IsValidString((PWCHAR)Source, ListenEndPointAddressSize / sizeof(WCHAR)))
+    WCHAR address[ENDPOINT_ADDR_CCH_MAX];
+    std::memcpy(address, Source, ListenEndPointAddressSize);
+    if (!IsValidString(address, ListenEndPointAddressSize / sizeof(WCHAR)))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Deserialize end point fail with invalid address string", ListenEndPointAddressSize);
         return STATUS_INVALID_PARAMETER;
@@ -3983,7 +3539,7 @@ DeserializeMessageListenEndPoint(
     Status = RtlStringCchCopyW(
         RemoteSocketAddress->Address,
         ListenEndPointAddressSize / sizeof(WCHAR),
-        (PWCHAR)Source);
+        address);
 
     if (!NT_SUCCESS(Status))
     {
@@ -3991,16 +3547,9 @@ DeserializeMessageListenEndPoint(
         return Status;
     }
     Source = Source + ListenEndPointAddressSize;
-    if (memcpy_s(&RemoteSocketAddress->ResolveType, sizeof(ADDRESS_FAMILY), Source, sizeof(ADDRESS_FAMILY)))
-    {
-        return STATUS_DATA_ERROR;
-    }
-
+    std::memcpy(&RemoteSocketAddress->ResolveType, Source, sizeof(ADDRESS_FAMILY));
     Source = Source + sizeof(ADDRESS_FAMILY);
-    if (memcpy_s(&RemoteSocketAddress->Port, sizeof(USHORT), Source, sizeof(USHORT)))
-    {
-        return STATUS_DATA_ERROR;
-    }
+    std::memcpy(&RemoteSocketAddress->Port, Source, sizeof(USHORT));
 
     return Status;
 }
@@ -4019,10 +3568,8 @@ DeserializeMessageExtension(
         return STATUS_INVALID_PARAMETER;
     }
 
-    if (memcpy_s(&MessageExtension->MsgLeaseAgentInstance, MsgExtInstanceSize, Buffer, MsgExtInstanceSize))
-    {
-        return STATUS_DATA_ERROR;
-    }
+    if (!MessageExtension || !Buffer) return STATUS_DATA_ERROR;
+    std::memcpy(&MessageExtension->MsgLeaseAgentInstance, Buffer, MsgExtInstanceSize);
 
     return STATUS_SUCCESS;
 }

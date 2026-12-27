@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "FileTransferTypes.h"
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 
 import std;
 import opensf.common.tracing;
@@ -448,7 +448,6 @@ public:
             resendChunkTimerlock_(),
             fileChunkBuffer_(),
             retryCount_(0),
-            random_(),
             cleanupDone_(false),
             lock_()
         {
@@ -803,7 +802,7 @@ public:
 
         Common::TimeSpan GetDelayInterval()
         {
-            auto delayInterval = random_.Next((int)ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds() - 500, (int)ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds() + 500);
+            auto delayInterval = ClientConfig::GetConfig().FileChunkRetryInterval.TotalMilliseconds() + Common::ThreadRandom::Next(1000) - 500;
             return Common::TimeSpan::FromMilliseconds(static_cast<double>(min<int64>(delayInterval, this->RemainingTime.TotalMilliseconds())));
         }
 
@@ -871,7 +870,6 @@ public:
         ExclusiveLock resendChunkTimerlock_; // lock for the resend timer
         shared_ptr<vector<BYTE>> fileChunkBuffer_; // file content
         Common::atomic_long retryCount_;
-        Common::Random random_;
         bool cleanupDone_; // protected by lock_
         ExclusiveLock lock_;
     };

@@ -5,6 +5,8 @@
 
 #if !defined(PLATFORM_UNIX)
 #include "stdafx.h"
+#include <chrono>
+#include <thread>
 
 using namespace std;
 using namespace Common;
@@ -64,7 +66,7 @@ void SetCtrlHandler(bool returnVal)
     SetEvent();
 
     // Wait to receive the ctrl signal
-    Sleep(20000);
+    std::this_thread::sleep_for(std::chrono::seconds(20));
     exit(0);
 }
 
@@ -84,10 +86,12 @@ void SetEvent()
     ::SetEvent(handle->Value);
 }
 #else
+#include <charconv>
 #include <csignal>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <string_view>
 #include <strings.h>
 #include <unistd.h>
 
@@ -152,7 +156,13 @@ int main(int argc, char* argv[])
 
     if (argc >= 3)
     {
-        syncEventFD = atoi(argv[2]);
+        std::string_view argument(argv[2]);
+        auto end = argument.data() + argument.size();
+        auto [ptr, error] = std::from_chars(argument.data(), end, syncEventFD);
+        if (error != std::errc{} || ptr != end)
+        {
+            return EXIT_FAILURE;
+        }
     }
 
     if (strcasecmp(argv[1], "consoleWrite") == 0)

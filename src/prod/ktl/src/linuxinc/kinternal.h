@@ -13,6 +13,8 @@
 
 #pragma once
 
+void KtlAttachThreadpoolWorker();
+
 HANDLE
 WINAPI
 TlsGetKxmHandle();

@@ -11,6 +11,26 @@
 #include <vector>
 #include "Common/IntegerTypes.h"
 #include "Common/Stopwatch.h"
+#include "Common/ThreadRandom.h"
+
+namespace Common::ThreadRandom
+{
+    std::mt19937 & Engine()
+    {
+        thread_local std::mt19937 engine(std::random_device{}());
+        return engine;
+    }
+
+    std::uint64_t NextBelow(std::uint64_t exclusiveMax)
+    {
+        return std::uniform_int_distribution<std::uint64_t>(0, exclusiveMax - 1)(Engine());
+    }
+
+    double NextDouble()
+    {
+        return std::uniform_real_distribution<double>()(Engine());
+    }
+}
 
 namespace Common
 {

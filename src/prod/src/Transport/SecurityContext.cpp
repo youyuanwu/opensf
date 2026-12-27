@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Random.h"
+#include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/EventTypes.h"
@@ -394,7 +394,7 @@ void SecurityContext::ScheduleSessionExpirationIfNeeded()
     auto threshold = TimeSpan::FromMinutes(10);
     if (expirationFromNow >= threshold)
     {
-        auto randomVariance = TimeSpan::FromMilliseconds(Random().NextDouble() * threshold.TotalMilliseconds());
+        auto randomVariance = TimeSpan::FromMilliseconds(ThreadRandom::NextDouble() * threshold.TotalMilliseconds());
         expirationFromNow = expirationFromNow + randomVariance;
     }
 

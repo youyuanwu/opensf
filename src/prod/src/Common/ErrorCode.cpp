@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ErrorCode.h"
-#include <cerrno>
+#include "Common/ProcessUtility.h"
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
 #include <stddef.h>
@@ -21,6 +21,7 @@
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.os.error;
 
 using namespace std;
 using namespace Common;
@@ -203,7 +204,7 @@ wstring ErrorCode::GetThreadErrorMessage(bool clear)
     {
         if (clear)
         {
-            hr = ::FabricClearLastErrorMessage(::GetCurrentThreadId());
+            hr = ::FabricClearLastErrorMessage(ProcessUtility::GetThreadId());
             if (FAILED(hr))
             {
                 Trace.WriteWarning(TraceComponent, "FabricClearLastErrorMessage, failed: hr = {0}", hr);
@@ -299,20 +300,12 @@ ErrorCode ErrorCode::FromHResult(HRESULT hr, std::wstring && message)
 
 ErrorCode ErrorCode::FromWin32Error()
 {
-#ifdef PLATFORM_UNIX
-    return FromErrno();
-#else
-    return FromWin32Error(::GetLastError());
-#endif
+    return FromWin32Error(opensf::os::last_error());
 }
 
 ErrorCode ErrorCode::FromWin32Error(DWORD win32Error)
 {
-#ifdef PLATFORM_UNIX
-    return FromErrno(win32Error);
-#else
     return FromHResult(HRESULT_FROM_WIN32(win32Error));
-#endif
 }
 
 ErrorCode ErrorCode::FromNtStatus(NTSTATUS status)
@@ -322,14 +315,12 @@ ErrorCode ErrorCode::FromNtStatus(NTSTATUS status)
 
 ErrorCode ErrorCode::FromErrno()
 {
-    return ErrorCode::FromErrno(errno);
+    return FromErrno(opensf::os::errno_code().value());
 }
 
 ErrorCode ErrorCode::FromErrno(int error)
 {
-    //LINUXTODO consider removing HRESULT_FROM_WIN32 below (revert back to commit fab0ac79d978d646454ca13561154f031b5008c8),
-    //so that ErrorCode generated from PAL win32 error will not accidentally collide with ErrorCode generated from errno.
-    //This will require all code call FromWin32Error instead of directly calling FromHResult(HRESULT_FROM_WIN32(error)).
+    // Preserve SF's historical HRESULT encoding for raw errno values.
     return FromHResult(HRESULT_FROM_WIN32(error));
 }
 

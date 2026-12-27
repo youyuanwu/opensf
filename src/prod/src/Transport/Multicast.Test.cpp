@@ -446,7 +446,7 @@ namespace TransportUnitTest
 
         // wait for message to drain
         // TODO: do not use timeout - use request-response in the test.
-        Sleep(1000);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         // verify that one message was received by all receivers.
         Utility::VerifyReceived(sender, receivers, verifyBody, verifyHeaders);

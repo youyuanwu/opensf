@@ -24,7 +24,7 @@ GlobalWString QueryMessage::QueryFailureAction = make_global<wstring>(L"QueryFai
 Transport::MessageUPtr QueryMessage::CreateMessage(std::wstring const & queryName, QueryArgumentMap const & queryArgs, std::wstring const & address)
 {
     QueryRequestMessageBody messageBody(queryName, queryArgs);
-    Transport::MessageUPtr message(Common::make_unique<Transport::Message>(messageBody));
+    Transport::MessageUPtr message(std::make_unique<Transport::Message>(messageBody));
     AddHeaders(*message, address);
     return std::move(message);
 }
@@ -32,7 +32,7 @@ Transport::MessageUPtr QueryMessage::CreateMessage(std::wstring const & queryNam
 Transport::MessageUPtr QueryMessage::CreateMessage(Query::QueryNames::Enum queryName, Query::QueryType::Enum queryType, QueryArgumentMap const & queryArgs, std::wstring const & address)
 {
     QueryRequestMessageBodyInternal messageBody(queryName, queryType, queryArgs);
-    Transport::MessageUPtr message(Common::make_unique<Transport::Message>(messageBody));
+    Transport::MessageUPtr message(std::make_unique<Transport::Message>(messageBody));
     AddHeaders(*message, address);
     return std::move(message);
 }
@@ -45,7 +45,7 @@ void QueryMessage::AddHeaders(Transport::Message & message, std::wstring const &
 
 MessageUPtr QueryMessage::GetQueryReply(ServiceModel::QueryResult const & body)
 {
-    Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+    Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
     message->Headers.Add(ActionHeader(QueryReplyAction));    
     message->Headers.Add(ActorHeader(Actor::NamingGateway));    
     message->Headers.Add(FabricActivityHeader(Guid::NewGuid()));
@@ -54,7 +54,7 @@ MessageUPtr QueryMessage::GetQueryReply(ServiceModel::QueryResult const & body)
 
 MessageUPtr QueryMessage::GetQueryFailure(ServiceModel::QueryResult const & body)
 {
-    Transport::MessageUPtr message(Common::make_unique<Transport::Message>(body));
+    Transport::MessageUPtr message(std::make_unique<Transport::Message>(body));
     message->Headers.Add(ActionHeader(QueryFailureAction));
 
     return std::move(message);

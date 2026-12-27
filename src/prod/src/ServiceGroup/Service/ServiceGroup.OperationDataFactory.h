@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstring>
 #include "Common/ComUnknownBase.h"
 #include "FabricRuntime.h"
 #include "ServiceGroup.Constants.h"
@@ -163,17 +164,8 @@ namespace ServiceGroup
                     }
                     replicaBuffers_[index].BufferSize = buffers[index].Count;
 
-                    auto err = memcpy_s(
-                        replicaBuffers_[index].Buffer,
-                        buffers[index].Count,
-                        buffers[index].Buffer + buffers[index].Offset,
+                    std::memcpy(replicaBuffers_[index].Buffer, buffers[index].Buffer + buffers[index].Offset,
                         buffers[index].Count);
-
-                    if (err != ERROR_SUCCESS)
-                    {
-                        hr = err;
-                        break;
-                    }
 
                     WriteNoise(TraceSubComponentOperationDataFactory, "this={0} - Constructing buffer {1} of size {2}", this, index, buffers[index].Count);
                 }

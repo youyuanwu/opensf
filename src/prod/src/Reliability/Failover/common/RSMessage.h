@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Reliability
 {
@@ -175,7 +176,7 @@ namespace Reliability
         // Creates a message without a body
         Transport::MessageUPtr CreateMessage(bool isHighPriority = false) const
         {
-            Transport::MessageUPtr message = Common::make_unique<Transport::Message>();
+            Transport::MessageUPtr message = std::make_unique<Transport::Message>();
             AddHeaders(*message, isHighPriority);
 
             return message;
@@ -185,7 +186,7 @@ namespace Reliability
         template <class T> 
         Transport::MessageUPtr CreateMessage(T const& t, bool isHighPriority = false) const
         {
-            Transport::MessageUPtr message = Common::make_unique<Transport::Message>(t);
+            Transport::MessageUPtr message = std::make_unique<Transport::Message>(t);
             AddHeaders(*message, isHighPriority);
 
             return message;
@@ -195,7 +196,7 @@ namespace Reliability
         template <class T>
         Transport::MessageUPtr CreateMessage(T const& t, Common::Guid const & partitionId, bool isHighPriority = false) const
         {
-            Transport::MessageUPtr message = Common::make_unique<Transport::Message>(t);
+            Transport::MessageUPtr message = std::make_unique<Transport::Message>(t);
             Transport::UnreliableTransport::AddPartitionIdToMessageProperty(*message, partitionId);
             AddHeaders(*message, isHighPriority);
 
@@ -205,7 +206,7 @@ namespace Reliability
         template <class T>
         Transport::MessageUPtr CreateMessage(Transport::FabricActivityHeader const & activityHeader, T const & body, bool isHighPriority = false) const
         {
-            Transport::MessageUPtr message = Common::make_unique<Transport::Message>(body);
+            Transport::MessageUPtr message = std::make_unique<Transport::Message>(body);
             AddHeaders(*message, isHighPriority);
             AddActivityHeader(*message, activityHeader);
             return message;
@@ -214,7 +215,7 @@ namespace Reliability
         template <class T>
         Transport::MessageUPtr CreateMessage(Common::ActivityId const & activityId, T const & body, bool isHighPriority = false) const
         {
-            Transport::MessageUPtr message = Common::make_unique<Transport::Message>(body);
+            Transport::MessageUPtr message = std::make_unique<Transport::Message>(body);
             AddHeaders(*message, isHighPriority);
             AddActivityHeader(*message, Transport::FabricActivityHeader(activityId));
             return message;
@@ -223,7 +224,7 @@ namespace Reliability
         template <class T>
         Transport::MessageUPtr CreateMessage(Common::ActivityId const & activityId, bool isHighPriority = false) const
         {
-            Transport::MessageUPtr message = Common::make_unique<Transport::Message>();
+            Transport::MessageUPtr message = std::make_unique<Transport::Message>();
             AddHeaders(*message, isHighPriority);
             AddActivityHeader(*message, Transport::FabricActivityHeader(activityId));
             return message;

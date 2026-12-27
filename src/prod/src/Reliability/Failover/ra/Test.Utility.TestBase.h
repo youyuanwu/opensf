@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <memory>
 
 namespace Reliability
 {
@@ -15,7 +16,7 @@ namespace Reliability
             {
             protected:
                 TestBase() : 
-                updateContextQueue_(Common::make_unique<Infrastructure::StateMachineActionQueue>())
+                updateContextQueue_(std::make_unique<Infrastructure::StateMachineActionQueue>())
                 {
                     ConfigurationManager configManager;
                     configManager.InitializeAssertConfig(true);
@@ -28,7 +29,7 @@ namespace Reliability
 
                 virtual Infrastructure::StateUpdateContext CreateContext()
                 {
-                    updateContextQueue_ = Common::make_unique<Infrastructure::StateMachineActionQueue>();
+                    updateContextQueue_ = std::make_unique<Infrastructure::StateMachineActionQueue>();
                     updateContext_ = StubUpdateContext();
                     return Infrastructure::StateUpdateContext(*updateContextQueue_, updateContext_);
                 }

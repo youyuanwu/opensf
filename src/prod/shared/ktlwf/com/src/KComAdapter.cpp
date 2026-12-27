@@ -258,7 +258,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::Zero()
 {
     if (_BackingState.BufferSize > 0) 
     {
-        RtlZeroMemory(_BackingState.Buffer, _BackingState.BufferSize);
+        std::fill_n(_BackingState.Buffer, _BackingState.BufferSize, BYTE{});
     }
 }
 
@@ -269,7 +269,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::Zero(__in ULONG Offset, __in UL
     KFatal(_BackingState.BufferSize - Offset >= Length);
     if (Length > 0) 
     {
-        RtlZeroMemory(_BackingState.Buffer + Offset, Length);
+        std::fill_n(_BackingState.Buffer + Offset, Length, BYTE{});
     }
 }
 
@@ -316,7 +316,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::Move(
     KFatal((_BackingState.BufferSize - TargetOffset) >= Length);
     if (Length > 0) 
     {
-        RtlMoveMemory(_BackingState.Buffer + TargetOffset, _BackingState.Buffer + SourceOffset, Length);
+        std::memmove(_BackingState.Buffer + TargetOffset, _BackingState.Buffer + SourceOffset, Length);
     }
 }
 
@@ -328,13 +328,7 @@ Ktl::Com::KFabricOperationDataArray::FODKBuffer::operator==(__in KBuffer const& 
         return FALSE;
     }
 
-    size_t n = RtlCompareMemory(GetBuffer(), Right.GetBuffer(), QuerySize());
-    if (n != QuerySize())
-    {
-        return FALSE;
-    }
-
-    return TRUE;
+    return QuerySize() == 0 || std::memcmp(GetBuffer(), Right.GetBuffer(), QuerySize()) == 0;
 }
 
 BOOLEAN
