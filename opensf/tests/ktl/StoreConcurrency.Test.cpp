@@ -70,6 +70,141 @@ namespace
             ktl::SyncAwait(manager->CloseAsync());
         };
 
+        "StoreConcurrency/ReaderBatchNeedsNoListGrowthAfterResourceCreation"_test = []
+        {
+            using namespace Data::Utilities;
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            auto& allocator = system->NonPagedAllocator();
+            LockManager::SPtr manager;
+            LockHashValue::SPtr entry;
+            expect(NT_SUCCESS(LockManager::Create(allocator, manager))) << fatal;
+            expect(NT_SUCCESS(LockHashValue::Create(allocator, entry))) << fatal;
+            auto& resource = entry->ResourceControlBlock;
+            auto const waitingCapacity = resource.WaitingQueue.capacity();
+            auto const grantedCapacity = resource.GrantedList.capacity();
+            for (LONG64 owner = 1; owner <= 16; ++owner)
+            {
+                LockControlBlock::SPtr reader;
+                expect(NT_SUCCESS(LockControlBlock::Create(*manager, owner, 7, LockMode::Shared,
+                    Common::TimeSpan::MaxValue, LockStatus::Pending, false, allocator, reader))) << fatal;
+                expect(NT_SUCCESS(resource.Enqueue(reader))) << fatal;
+            }
+            for (auto const& reader : resource.WaitingQueue)
+            {
+                expect(NT_SUCCESS(resource.AddGranted(reader))) << fatal;
+            }
+            expect(resource.WaitingQueue.capacity() == waitingCapacity);
+            expect(resource.GrantedList.capacity() == grantedCapacity);
+        };
+
+        "StoreConcurrency/UpgradesPrecedeOrdinaryWaitersInArrivalOrder"_test = []
+        {
+            using namespace Data::Utilities;
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            LockManager::SPtr manager;
+            expect(NT_SUCCESS(LockManager::Create(system->NonPagedAllocator(), manager))) << fatal;
+            ktl::SyncAwait(manager->OpenAsync());
+            auto acquire = [&](LONG64 owner, LockMode::Enum mode) {
+                return manager->AcquireLockAsync(owner, 7, mode, Common::TimeSpan::FromSeconds(5));
+            };
+            auto first = ktl::SyncAwait(acquire(1, LockMode::Shared));
+            auto second = ktl::SyncAwait(acquire(2, LockMode::Shared));
+            auto writer = acquire(3, LockMode::Exclusive);
+            auto upgrade1 = acquire(1, LockMode::Exclusive);
+            auto upgrade2 = acquire(2, LockMode::Exclusive);
+
+            expect(manager->ReleaseLock(*second) == UnlockStatus::Success);
+            auto a = ktl::SyncAwait(upgrade1);
+            expect(a->GetStatus() == LockStatus::Granted && !upgrade2.IsComplete() && !writer.IsComplete());
+            expect(manager->ReleaseLock(*a) == UnlockStatus::Success);
+            expect(manager->ReleaseLock(*first) == UnlockStatus::Success);
+            auto b = ktl::SyncAwait(upgrade2);
+            expect(b->GetStatus() == LockStatus::Granted && !writer.IsComplete());
+            expect(manager->ReleaseLock(*b) == UnlockStatus::Success);
+            auto last = ktl::SyncAwait(writer);
+            expect(last->GetStatus() == LockStatus::Granted);
+            expect(manager->ReleaseLock(*last) == UnlockStatus::Success);
+            ktl::SyncAwait(manager->CloseAsync());
+        };
+
+        "StoreConcurrency/ExpiringHeadAdmitsCompatibleReader"_test = []
+        {
+            using namespace Data::Utilities;
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            LockManager::SPtr manager;
+            expect(NT_SUCCESS(LockManager::Create(system->NonPagedAllocator(), manager))) << fatal;
+            ktl::SyncAwait(manager->OpenAsync());
+            auto held = ktl::SyncAwait(manager->AcquireLockAsync(1, 7, LockMode::Shared, Common::TimeSpan::Zero));
+            auto writer = manager->AcquireLockAsync(2, 7, LockMode::Exclusive, Common::TimeSpan::FromMilliseconds(100));
+            auto reader = manager->AcquireLockAsync(3, 7, LockMode::Shared, Common::TimeSpan::FromSeconds(5));
+            expect(!reader.IsComplete());
+            auto expired = ktl::SyncAwait(writer);
+            expect(expired->GetStatus() == LockStatus::Timeout && expired->GetCount() == 0);
+            expired->Close();
+            auto admitted = ktl::SyncAwait(reader);
+            expect(admitted->GetStatus() == LockStatus::Granted);
+            expect(manager->ReleaseLock(*admitted) == UnlockStatus::Success);
+            expect(manager->ReleaseLock(*held) == UnlockStatus::Success);
+            ktl::SyncAwait(manager->CloseAsync());
+        };
+
+        "StoreConcurrency/TransactionCloseReleasesRepeatedPrimeAndKeyLocks"_test = []
+        {
+            using namespace Data::Utilities;
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            auto& allocator = system->NonPagedAllocator();
+            LockManager::SPtr manager;
+            expect(NT_SUCCESS(LockManager::Create(allocator, manager))) << fatal;
+            ktl::SyncAwait(manager->OpenAsync());
+            KGuid id;
+            id.CreateNew();
+            Data::TStore::StoreTraceComponent::SPtr trace;
+            expect(NT_SUCCESS(Data::TStore::StoreTraceComponent::Create(id, 1, 1, allocator, trace))) << fatal;
+            KStringComparer::SPtr comparer;
+            expect(NT_SUCCESS(KStringComparer::Create(allocator, comparer))) << fatal;
+            using Transaction = Data::TStore::StoreTransaction<KString::SPtr, int>;
+            Transaction::SPtr transaction;
+            expect(NT_SUCCESS(Transaction::Create(1, 1, *comparer, *trace, allocator, transaction))) << fatal;
+            auto timeout = Common::TimeSpan::FromSeconds(5);
+            for (bool reacquire : {false, true})
+            {
+                ktl::SyncAwait(transaction->AcquirePrimeLockAsync(*manager, LockMode::Shared, timeout, reacquire));
+                ktl::SyncAwait(transaction->AcquireKeyLockAsync(*manager, 7, LockMode::Exclusive, timeout));
+            }
+            auto prime = manager->AcquirePrimeLockAsync(LockMode::Exclusive, timeout);
+            auto key = manager->AcquireLockAsync(2, 7, LockMode::Exclusive, timeout);
+            expect(!prime.IsComplete() && !key.IsComplete());
+            auto blocker = ktl::SyncAwait(manager->AcquireLockAsync(2, 8, LockMode::Exclusive, timeout));
+            auto pending = transaction->AcquireKeyLockAsync(*manager, 8, LockMode::Shared, timeout);
+            expect(!pending.IsComplete());
+            transaction->Close();
+            transaction->Close();
+            ktl::SyncAwait(prime);
+            manager->ReleasePrimeLock(LockMode::Exclusive);
+            auto granted = ktl::SyncAwait(key);
+            expect(granted->GetStatus() == LockStatus::Granted);
+            expect(manager->ReleaseLock(*granted) == UnlockStatus::Success);
+
+            // A grant arriving after close must be returned to the manager.
+            expect(manager->ReleaseLock(*blocker) == UnlockStatus::Success);
+            NTSTATUS status = STATUS_SUCCESS;
+            try { ktl::SyncAwait(pending); }
+            catch (ktl::Exception const& e) { status = e.GetStatus(); }
+            expect(status == SF_STATUS_TRANSACTION_ABORTED);
+            auto afterClose = ktl::SyncAwait(manager->AcquireLockAsync(2, 8, LockMode::Exclusive, Common::TimeSpan::Zero));
+            expect(afterClose->GetStatus() == LockStatus::Granted);
+            expect(manager->ReleaseLock(*afterClose) == UnlockStatus::Success);
+            ktl::SyncAwait(manager->CloseAsync());
+        };
+
         "StoreConcurrency/WriteSetUsesValueEqualityAndSnapshotsSortedKeys"_test = []
         {
             KtlSystem* system = nullptr;

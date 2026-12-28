@@ -16,4 +16,3 @@
 #include "LockHashTable.h"
 #include "LockManager.h"
 #include "ILock.h"
-#include "PrimeLockRequest.h"

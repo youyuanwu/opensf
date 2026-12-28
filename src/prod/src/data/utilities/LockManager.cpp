@@ -200,13 +200,14 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
        //
        // Attempt to find the lock owner in the granted list.
        //
-       auto lockControlBlockSPtr = lockHashValueSPtr->ResourceControlBlock->LocateLockClient(owner, false);
+       auto& resource = lockHashValueSPtr->ResourceControlBlock;
+       auto lockControlBlockSPtr = resource.FindGranted(owner);
        if (lockControlBlockSPtr == nullptr)
        {
           //
           // Lock owner not found in the granted list. 
           //
-          if (lockHashValueSPtr->ResourceControlBlock->WaitingQueue->Count() != 0)
+          if (!resource.WaitingQueue.empty())
           {
              //
              // There are already waiters for this lock. The request therefore cannot be granted in fairness.
@@ -215,7 +216,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           }
           else
           {
-             if (IsCompatible(mode, lockHashValueSPtr->ResourceControlBlock->LockModeGranted))
+             if (IsCompatible(mode, resource.LockModeGranted))
              {
                 isGranted = true;
              }
@@ -247,8 +248,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
              // 1. The lock mode requested is compatible with the existent granted mode.
              // 2. There is a single lock owner in the granted list.
              //
-             if (IsCompatible(mode, lockHashValueSPtr->ResourceControlBlock->LockModeGranted) ||
-                lockHashValueSPtr->ResourceControlBlock->IsSingleLockOwnerGranted(owner))
+             if (IsCompatible(mode, resource.LockModeGranted) || resource.IsSingleLockOwnerGranted(owner))
              {
                 //
                 // Fairness might be violated in this case, in case existent waiters exist.
@@ -285,8 +285,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
              //
              // Grant the max lock mode.
              //
-             bool wasEmpty = lockHashValueSPtr->ResourceControlBlock->HasClients() == false;
-             status = lockHashValueSPtr->ResourceControlBlock->GrantedList->Append(lockControlBlockSPtr);
+             bool wasEmpty = !resource.HasClients();
+             status = resource.AddGranted(lockControlBlockSPtr);
 
              if (wasEmpty)
              {
@@ -298,8 +298,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
              //
              // Set the lock resource granted lock status.
              //
-             lockHashValueSPtr->ResourceControlBlock->LockModeGranted =
-                ConvertToMaxLockMode(mode, lockHashValueSPtr->ResourceControlBlock->LockModeGranted);
+             resource.LockModeGranted = ConvertToMaxLockMode(mode, resource.LockModeGranted);
           }
           else
           {
@@ -347,37 +346,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           //
           status = LockControlBlock::Create(*this, owner, resourceNameHash, mode, timeout, LockStatus::Pending, isUpgrade, GetThisAllocator(), lockControlBlockSPtr);
           THROW_ON_FAILURE(status);
-          if (!isUpgrade)
-          {
-             //
-             // Add the new lock control block to the waiting queue.
-             //
-             status = lockHashValueSPtr->ResourceControlBlock->WaitingQueue->Append(lockControlBlockSPtr);
-             ASSERT_IFNOT(NT_SUCCESS(status), "Failed to apend to waiting queue. status={0}", status);
-
-             // If added to the waiting queue, that means the granted list is non-empty. No need to change the number of empty locks for the hash table
-          }
-          else
-          {
-             //
-             // Add the new lock control block before any lock control block that is not upgraded, 
-             // but after the last upgraded lock control block.
-             //
-             ULONG32 index = 0;
-             for (index = 0; index < lockHashValueSPtr->ResourceControlBlock->WaitingQueue->Count(); index++)
-             {
-                auto waitingQueue = lockHashValueSPtr->ResourceControlBlock->WaitingQueue;
-                auto waiter = (*waitingQueue)[index];
-                if (!waiter->IsUgraded())
-                {
-                   break;
-                }
-             }
-
-             auto waitingQueue = lockHashValueSPtr->ResourceControlBlock->WaitingQueue;
-             status = waitingQueue->InsertAt(index, lockControlBlockSPtr);
-             ASSERT_IFNOT(NT_SUCCESS(status), "Failed to insert into waiting queue at index={0}. status={1}", index, status);
-          }
+          status = resource.Enqueue(lockControlBlockSPtr);
+          ASSERT_IFNOT(NT_SUCCESS(status), "Failed to enqueue lock request. status={0}", status);
 
           //
           // Set the waiting completion task source on the lock control block.
@@ -414,9 +384,9 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
            status = LockControlBlock::Create(*this, owner, resourceNameHash, mode, timeout, LockStatus::Granted, false, GetThisAllocator(), lockControlBlockSPtr);
            THROW_ON_FAILURE(status);
            lockControlBlockSPtr->SetGrantedTime(KDateTime::Now());
-           status = lockHashValueSPtr->ResourceControlBlock->GrantedList->Append(lockControlBlockSPtr);
+           status = lockHashValueSPtr->ResourceControlBlock.AddGranted(lockControlBlockSPtr);
            THROW_ON_FAILURE(status);
-           lockHashValueSPtr->ResourceControlBlock->LockModeGranted = ConvertToMaxLockMode(mode, LockMode::Free);
+           lockHashValueSPtr->ResourceControlBlock.LockModeGranted = ConvertToMaxLockMode(mode, LockMode::Free);
            try { KInvariant(lockHashTableSPtr->entries_.emplace(resourceNameHash, lockHashValueSPtr).second); }
            catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
        }
@@ -464,7 +434,10 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
        //
        lockHashTableSPtr->ExitReadLock();
 
-       if (!ContainsKey(*(lockHashValueSPtr->ResourceControlBlock->GrantedList), acquiredLock))
+       auto& granted = lockHashValueSPtr->ResourceControlBlock.GrantedList;
+       auto found = std::find_if(granted.begin(), granted.end(),
+          [&](auto const& request) { return request.RawPtr() == &acquiredLock; });
+       if (found == granted.end())
        {
           //
           // Release second level lock.
@@ -490,13 +463,9 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           //
           // Remove the lock control block for this lock owner.
           //
-          auto index = GetIndex(*lockHashValueSPtr->ResourceControlBlock->GrantedList, acquiredLock);
-          KInvariant(index >= 0);
-          NTSTATUS status = lockHashValueSPtr->ResourceControlBlock->GrantedList->Remove(index);
-          KInvariant(NT_SUCCESS(status));
+          granted.erase(found);
 
-          bool isEmpty = lockHashValueSPtr->ResourceControlBlock->HasClients() == false;
-          if (isEmpty)
+          if (!lockHashValueSPtr->ResourceControlBlock.HasClients())
           {
               lockHashTableSPtr->IncrementEmptyLocksCount();
           }
@@ -540,52 +509,44 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     __in LockControlBlock & releasedLockControlBlock,
     __in bool isExpired)
  {
-    LockHashValue::SPtr lockHashValueSPtr;
-    lockHashValueSPtr = &lockHashValue;
-
-    LockControlBlock::SPtr releasedLockControlBlockSPtr = &releasedLockControlBlock;
-
-    auto resourceNameHash = releasedLockControlBlockSPtr->LockResourceNameHash;
+    auto& resource = lockHashValue.ResourceControlBlock;
+    auto& waiting = resource.WaitingQueue;
+    auto resourceNameHash = releasedLockControlBlock.LockResourceNameHash;
     ULONG32 lockHashTableIndex = static_cast<ULONG32>(resourceNameHash % lockHashTableCount_);
-
-
-    ULONG32 grantedWaiters = 0;
 
     //
     // Check if there is only one lock owner in the granted list.
     //
     // tood: pass min value.
-    auto isSingleLockOwner = lockHashValue.ResourceControlBlock->IsSingleLockOwnerGranted(INT32_MIN);
-    LockMode::Enum currentGrantedMode = lockHashValueSPtr->ResourceControlBlock->LockModeGranted;
+    auto isSingleLockOwner = resource.IsSingleLockOwnerGranted(INT32_MIN);
+    LockMode::Enum currentGrantedMode = resource.LockModeGranted;
 
     //
     // Validate that the granted list is consistent
     //
-    if (!isExpired && lockHashValueSPtr->ResourceControlBlock->GrantedList->Count() > 0)
+    if (!isExpired && !resource.GrantedList.empty())
     {
 #ifdef DBG
-        for (ULONG32 i = 0; i < lockHashValueSPtr->ResourceControlBlock->GrantedList->Count(); i++)
+        for (auto const& grantedLockControlBlock : resource.GrantedList)
         {
-            auto grantedLockControlBlock = (*lockHashValueSPtr->ResourceControlBlock->GrantedList)[i];
             ASSERT_IFNOT(grantedLockControlBlock->GetStatus() == LockStatus::Enum::Granted, "Lock in granted list should have granted status");
         }
 
         if (!isSingleLockOwner)
         {
-            ValidateLockResourceControlBlock(*lockHashValueSPtr->ResourceControlBlock, *releasedLockControlBlockSPtr);
+            ValidateLockResourceControlBlock(resource, releasedLockControlBlock);
         }
 #endif
-        if (currentGrantedMode == LockMode::Enum::Update && releasedLockControlBlockSPtr->GetLockMode() == LockMode::Enum::Update)
+        if (currentGrantedMode == LockMode::Enum::Update && releasedLockControlBlock.GetLockMode() == LockMode::Enum::Update)
         {
             // If releasing an updater and granted list is not empty, then new mode is shared unless there is another same owner updater
-            lockHashValueSPtr->ResourceControlBlock->LockModeGranted = LockMode::Enum::Shared;
-            for (ULONG32 i = 0; i < lockHashValueSPtr->ResourceControlBlock->GrantedList->Count(); i++)
+            resource.LockModeGranted = LockMode::Enum::Shared;
+            for (auto const& grantedLockControlBlock : resource.GrantedList)
             {
-                auto grantedLockControlBlock = (*lockHashValueSPtr->ResourceControlBlock->GrantedList)[i];
                 if (grantedLockControlBlock->GetLockMode() == LockMode::Enum::Update)
                 {
-                    ASSERT_IFNOT(grantedLockControlBlock->GetOwner() == releasedLockControlBlockSPtr->GetOwner(), "All update locks should belong to the same owner");
-                    lockHashValueSPtr->ResourceControlBlock->LockModeGranted = LockMode::Enum::Update;
+                    ASSERT_IFNOT(grantedLockControlBlock->GetOwner() == releasedLockControlBlock.GetOwner(), "All update locks should belong to the same owner");
+                    resource.LockModeGranted = LockMode::Enum::Update;
                     break;
                 }
             }
@@ -595,9 +556,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
         {
             // Upgrade the lock to the grantee with the highest lock mode
             auto modeToGrant = LockMode::Enum::Free;
-            for (ULONG32 i = 0; i < lockHashValueSPtr->ResourceControlBlock->GrantedList->Count(); i++)
+            for (auto const& grantedLockControlBlock : resource.GrantedList)
             {
-                auto grantedLockControlBlock = (*lockHashValueSPtr->ResourceControlBlock->GrantedList)[i];
                 modeToGrant = ConvertToMaxLockMode(grantedLockControlBlock->GetLockMode(), modeToGrant);
                 if (modeToGrant == LockMode::Enum::Exclusive)
                 {
@@ -606,23 +566,21 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
                 }
             }
 
-            lockHashValueSPtr->ResourceControlBlock->LockModeGranted = modeToGrant;
+            resource.LockModeGranted = modeToGrant;
         }
     }
     
-    if (lockHashValueSPtr->ResourceControlBlock->GrantedList->Count() == 0)
+    if (resource.GrantedList.empty())
     {
-        lockHashValueSPtr->ResourceControlBlock->LockModeGranted = LockMode::Enum::Free;
+        resource.LockModeGranted = LockMode::Enum::Free;
     }
 
     //
     // Go over remaining waiting queue and determine if any new waiter can be granted the lock.
     //
-    for (ULONG32 index = 0; index < lockHashValueSPtr->ResourceControlBlock->WaitingQueue->Count(); index++)
+    auto const firstNewGrant = resource.GrantedList.size();
+    for (auto const& lockControlBlockSPtr : waiting)
     {
-       auto waitingQueue = lockHashValueSPtr->ResourceControlBlock->WaitingQueue;
-       LockControlBlock::SPtr lockControlBlockSPtr = (*waitingQueue)[index];
-
        //
        // Internal state checks.
        //
@@ -631,8 +589,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
        //
        // Check lock compatibility.
        //
-       if (IsCompatible(lockControlBlockSPtr->GetLockMode(), lockHashValueSPtr->ResourceControlBlock->LockModeGranted) ||
-          lockHashValueSPtr->ResourceControlBlock->IsSingleLockOwnerGranted(lockControlBlockSPtr->GetOwner()))
+       if (IsCompatible(lockControlBlockSPtr->GetLockMode(), resource.LockModeGranted) ||
+          resource.IsSingleLockOwnerGranted(lockControlBlockSPtr->GetOwner()))
        {
           //
           // Set lock status to success.
@@ -643,15 +601,12 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
           //
           // Upgrade the lock mode.
           //
-          lockHashValueSPtr->ResourceControlBlock->LockModeGranted = ConvertToMaxLockMode(
-             lockControlBlockSPtr->GetLockMode(),
-             lockHashValueSPtr->ResourceControlBlock->LockModeGranted);
+          resource.LockModeGranted = ConvertToMaxLockMode(lockControlBlockSPtr->GetLockMode(), resource.LockModeGranted);
 
           //
           // This waiter has successfully waited for the lock.
           //
-          ++grantedWaiters;
-          NTSTATUS status = lockHashValueSPtr->ResourceControlBlock->GrantedList->Append(lockControlBlockSPtr);
+          NTSTATUS status = resource.AddGranted(lockControlBlockSPtr);
           KInvariant(NT_SUCCESS(status));
 
           // Since there was a waiter that has moved to granted, the total number of lock clients remains unchanged
@@ -672,13 +627,13 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     }
 
     //
-    // The first conflict stops the scan, so the granted waiters form a prefix.
+    // The newly granted suffix owns the waiting prefix in the same order.
     //
-    auto waiting = lockHashValueSPtr->ResourceControlBlock->WaitingQueue;
-    for (ULONG32 index = 0; index < grantedWaiters; index++)
+    auto const grantedWaiters = resource.GrantedList.size() - firstNewGrant;
+    waiting.erase(waiting.begin(), waiting.begin() + grantedWaiters);
+    for (auto index = firstNewGrant; index < resource.GrantedList.size(); ++index)
     {
-       auto completedWaiter = (*waiting)[0];
-       KInvariant(waiting->Remove(0));
+       auto completedWaiter = resource.GrantedList[index];
        bool result = completedWaiter->Waiter->TrySetResult(completedWaiter);
        KInvariant(result);
     }
@@ -686,7 +641,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     //
     // If there are no granted or waiting lock owner, we can clean up this lock resource lazily.
     //
-    if (lockHashValueSPtr->ResourceControlBlock->HasClients() == false)
+    if (!resource.HasClients())
     {
        if (!status_)
        {
@@ -706,9 +661,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      if (releaseMode == LockMode::Enum::Shared && currentGrantedMode == LockMode::Enum::Shared)
      {
          // Granted list must be all readers
-         for (ULONG32 i = 0; i < lockResourceControlBlock.GrantedList->Count(); i++)
+         for (auto const& grantee : lockResourceControlBlock.GrantedList)
          {
-             auto grantee = (*lockResourceControlBlock.GrantedList)[i];
              ASSERT_IFNOT(grantee->GetLockMode() == LockMode::Enum::Shared, "Expected a shared lock");
          }
      }
@@ -720,9 +674,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      {
          // Granted list should be many readers and same owner updaters
          LONG64 updatesOwner = -1;
-         for (ULONG32 i = 0; i < lockResourceControlBlock.GrantedList->Count(); i++)
+         for (auto const& grantee : lockResourceControlBlock.GrantedList)
          {
-             auto grantee = (*lockResourceControlBlock.GrantedList)[i];
              if (grantee->GetLockMode() == LockMode::Enum::Update)
              {
                  if (updatesOwner == -1)
@@ -762,9 +715,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
      {
          // Must be readers and updaters, all updaters from the same owner
          LONG64 updatesOwner = -1;
-         for (ULONG32 i = 0; i < lockResourceControlBlock.GrantedList->Count(); i++)
+         for (auto const& grantee : lockResourceControlBlock.GrantedList)
          {
-             auto grantee = (*lockResourceControlBlock.GrantedList)[i];
              if (grantee->GetLockMode() == LockMode::Enum::Update)
              {
                  if (updatesOwner == -1)
@@ -778,38 +730,6 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
              ASSERT_IFNOT(grantee->GetLockMode() == LockMode::Enum::Shared || grantee->GetLockMode() == LockMode::Enum::Update, "Lock resource with Update granted mode has invalid granted list");
          }
      }
- }
-
- LONG32 LockManager::GetIndex(
-     __in KSharedArray<KSharedPtr<LockControlBlock>> const & array, 
-     __in LockControlBlock const & item)
- {
-     LockControlBlock::CSPtr itemSPtr = &item;
-     for (ULONG32 index = 0; index < array.Count(); index++)
-     {
-         if (array[index].RawPtr() == itemSPtr.RawPtr())
-         {
-             return index;
-         }
-     }
-
-     return -1;
- }
-
- bool LockManager::ContainsKey(
-     __in KSharedArray<KSharedPtr<LockControlBlock>> const & array, 
-     __in LockControlBlock const & item)
- {
-     LockControlBlock::CSPtr itemSPtr = &item;
-     for (ULONG32 index = 0; index < array.Count(); index++)
-     {
-         if (array[index].RawPtr() == itemSPtr.RawPtr())
-         {
-             return true;
-         }
-     }
-
-     return false;
  }
 
  bool LockManager::ExpireLock(__in LockControlBlock& lockControlBlock)
@@ -845,8 +765,10 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
        //
        // Find the lock control block for this lock owner in the waiting list.
        //
-       auto idx = GetIndex(*lockHashValueSPtr->ResourceControlBlock->WaitingQueue, *lockControlBlockSPtr);
-       if (idx == -1)
+       auto& waiting = lockHashValueSPtr->ResourceControlBlock.WaitingQueue;
+       auto found = std::find_if(waiting.begin(), waiting.end(),
+          [&](auto const& request) { return request.RawPtr() == &lockControlBlock; });
+       if (found == waiting.end())
        {
           //
           // Release second level lock.
@@ -867,8 +789,8 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
        //
        // Remove lock owner from waiting list.
        //
-       NTSTATUS status = lockHashValueSPtr->ResourceControlBlock->WaitingQueue->Remove(idx);
-       KInvariant(NT_SUCCESS(status));
+       bool wasHead = found == waiting.begin();
+       waiting.erase(found);
 
        // Lock only expired because someone else was granted, so no need to update lock hash table's empty locks count
 
@@ -886,7 +808,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
        //
        // Recompute the new grantees and lock granted mode.
        //
-       if (idx == 0)
+       if (wasHead)
        {
           RecomputeLockGrantees(*lockHashValueSPtr, *lockControlBlockSPtr, true);
        }
@@ -956,13 +878,11 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
        //
        // If there are no granted or waiting lock owners, we can clean up this lock resource.
        //
-       bool hasClients = lockHashValueSPtr->ResourceControlBlock->HasClients();
+       bool hasClients = lockHashValueSPtr->ResourceControlBlock.HasClients();
        if (hasClients && !status_)
        {
-          auto grantedList = lockHashValueSPtr->ResourceControlBlock->GrantedList;
-          for (ULONG32 index = 0; index < grantedList->Count(); index++)
+          for (auto const& item : lockHashValueSPtr->ResourceControlBlock.GrantedList)
           {
-             auto item = (*grantedList)[index];
              KInvariant(item->GetStatus() == LockStatus::Enum::Granted);
           }
        }
@@ -1107,7 +1027,6 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
          ClearLocks(static_cast<ULONG32>(index));
      }
 
-     auto countGranted = 0;
      for (auto const& lockHashTableSPtr : lockHashTables_)
      {
 
@@ -1130,11 +1049,9 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
              //
              // Fail out all waiters.
              //
-             for (ULONG32 lIndex = 0; lIndex < lockHashValueSPtr->ResourceControlBlock->WaitingQueue->Count(); lIndex++)
+             auto& resource = lockHashValueSPtr->ResourceControlBlock;
+             for (auto const& lEntry : resource.WaitingQueue)
              {
-                 auto queue = lockHashValueSPtr->ResourceControlBlock->WaitingQueue;
-                 auto lEntry = (*queue)[lIndex];
-
                  //
                  // Internal state checks.
                  //
@@ -1159,20 +1076,10 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
              //
              // Clear waiting queue.
              //
-             lockHashValueSPtr->ResourceControlBlock->WaitingQueue->Clear();
+             resource.WaitingQueue.clear();
 
-             //
-             // Keep track of granted lock count.
-             //
-             countGranted += lockHashValueSPtr->ResourceControlBlock->GrantedList->Count();
-
-             //
-             // Fail out all waiters.
-             //
-             for (ULONG32 wIndex = 0; wIndex < lockHashValueSPtr->ResourceControlBlock->GrantedList->Count(); wIndex++)
+             for (auto const& wEntry : resource.GrantedList)
              {
-                 auto grantedList = lockHashValueSPtr->ResourceControlBlock->GrantedList;
-                 auto wEntry = (*grantedList)[wIndex];
                  wEntry->Close();
              }
 

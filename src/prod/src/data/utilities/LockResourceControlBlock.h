@@ -5,69 +5,23 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Data
 {
    namespace Utilities
    {
-      class LockResourceControlBlock : public KObject<LockResourceControlBlock>, public KShared<LockResourceControlBlock>
+      struct LockResourceControlBlock
       {
-         K_FORCE_SHARED(LockResourceControlBlock)
+         LockMode::Enum LockModeGranted = LockMode::Free;
+         std::vector<LockControlBlock::SPtr> GrantedList;
+         std::vector<LockControlBlock::SPtr> WaitingQueue;
 
-      public:
-         static NTSTATUS
-            Create(
-               __in KAllocator& allocator,
-               __out LockResourceControlBlock::SPtr& result);
-
-         __declspec(property(get = get_LockModeGranted, put = set_LockModeGranted)) LockMode::Enum LockModeGranted;
-         LockMode::Enum get_LockModeGranted() const
-         {
-            return lockModeGranted_;
-         }
-
-         void set_LockModeGranted(__in LockMode::Enum value)
-         {
-            lockModeGranted_ = value;
-         }
-
-         __declspec(property(get = get_GrantedList, put = set_GrantedList)) KSharedArray<LockControlBlock::SPtr>::SPtr GrantedList;
-         KSharedArray<LockControlBlock::SPtr>::SPtr get_GrantedList() const
-         {
-            return grantedList_;
-         }
-
-         void set_GrantedList(KSharedArray<LockControlBlock::SPtr>& value)
-         {
-            grantedList_ = &value;
-         }
-
-         __declspec(property(get = get_WaitingQueue, put = set_WaitingQueue)) KSharedArray<LockControlBlock::SPtr>::SPtr WaitingQueue;
-         KSharedArray<LockControlBlock::SPtr>::SPtr get_WaitingQueue() const
-         {
-            return waitingQueue_;
-         }
-
-         void set_WaitingQueue(__in KSharedArray<LockControlBlock::SPtr>& value)
-         {
-            waitingQueue_ = &value;
-         }
-
-         LockControlBlock::SPtr LocateLockClient(
-            __in LONG64 owner,
-            __in bool isWaitingList);
-
-         bool IsSingleLockOwnerGranted(__in LONG64 owner);
-
-         bool HasClients();
-
-      private:
-         LockResourceControlBlock(
-            __in LONG64 owner,
-            __in bool isWaitingList);
-
-         LockMode::Enum lockModeGranted_;
-         KSharedArray<LockControlBlock::SPtr>::SPtr grantedList_;
-         KSharedArray<LockControlBlock::SPtr>::SPtr waitingQueue_;
+         NTSTATUS AddGranted(LockControlBlock::SPtr const& request);
+         NTSTATUS Enqueue(LockControlBlock::SPtr const& request);
+         LockControlBlock::SPtr FindGranted(LONG64 owner) const;
+         bool IsSingleLockOwnerGranted(LONG64 owner) const;
+         bool HasClients() const { return !GrantedList.empty() || !WaitingQueue.empty(); }
       };
    }
 }

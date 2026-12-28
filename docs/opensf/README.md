@@ -2872,7 +2872,11 @@ format still writes a 32-bit count (`MAXULONG` for null), followed by a
 
 Lock compatibility and conversion are compile-time tables indexed by
 granted mode first, requested mode second. Compatibility is directional:
-an update can follow a shared grant, but not the reverse.
+an update can follow a shared grant, but not the reverse. Each hash entry
+owns its granted and waiting vectors. Upgrades precede ordinary waiters,
+with FIFO order in each group. TStore transactions track each prime lock
+acquisition by value and drain repeated key locks by their grant count.
+
 The two skip lists own fixed-height links and return search results by
 value. Concurrent searches retain strong references to the nodes they
 observe. Both lists use recursive node locks: an update predicate can read

@@ -94,14 +94,6 @@ namespace Data
                 __in LockResourceControlBlock & lockResourceControlBlock,
                 __in LockControlBlock & releasedLock);
 
-            LONG32 GetIndex(
-                __in KSharedArray<KSharedPtr<LockControlBlock>> const & array, 
-                __in LockControlBlock const & item);
-
-            bool ContainsKey(
-                __in KSharedArray<KSharedPtr<LockControlBlock>> const & array, 
-                __in LockControlBlock const & item);
-
             static constexpr ULONG32 lockHashTableCount_ = 12;
             ReaderWriterAsyncLock::SPtr tableLockSPtr_;
             std::array<std::atomic<bool>, lockHashTableCount_> lockReleasedCleanupInProgress_{};

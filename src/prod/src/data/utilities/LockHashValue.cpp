@@ -14,8 +14,17 @@ using namespace Data::Utilities;
 
 LockHashValue::LockHashValue()
 {
-   NTSTATUS status = LockResourceControlBlock::Create(this->GetThisAllocator(), lockResourceControlBlock_);
-   this->SetConstructorStatus(status);
+   // Keep the former KArray headroom so small waiter batches need no allocation on release.
+   constexpr std::size_t initialCapacity = 16;
+   try
+   {
+      ResourceControlBlock.GrantedList.reserve(initialCapacity);
+      ResourceControlBlock.WaitingQueue.reserve(initialCapacity);
+   }
+   catch (std::bad_alloc const&)
+   {
+      SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+   }
 }
 
 LockHashValue::~LockHashValue()

@@ -22,7 +22,6 @@ set( LINUX_SOURCES
   ../KStringComparer.cpp
   ../PartitionedReplicaId.cpp
   ../Partition.cpp
-  ../PrimeLockRequest.cpp
   ../RandomGenerator.cpp
   ../ReaderWriterAsyncLock.cpp
   ../SharedException.cpp

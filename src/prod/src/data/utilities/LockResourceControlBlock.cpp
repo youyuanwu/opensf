@@ -3,101 +3,50 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
 #include "LockTypes.h"
 
 import std;
-import opensf.common.tracing;
-#define LOCKRESOURCECONTROLBLOCK_TAG 'klBL'
 
 using namespace Data::Utilities;
 
-LockResourceControlBlock::LockResourceControlBlock()
-   : grantedList_(nullptr),
-   waitingQueue_(nullptr)
+NTSTATUS LockResourceControlBlock::AddGranted(LockControlBlock::SPtr const& request)
 {
-   grantedList_ =  _new(LOCKRESOURCECONTROLBLOCK_TAG, GetThisAllocator()) KSharedArray<KSharedPtr<LockControlBlock>>();
-   waitingQueue_ = _new(LOCKRESOURCECONTROLBLOCK_TAG, GetThisAllocator()) KSharedArray<KSharedPtr<LockControlBlock>>();
-}
-
-LockResourceControlBlock:: ~LockResourceControlBlock()
-{
-}
- 
-NTSTATUS LockResourceControlBlock::Create(
-   __in KAllocator& allocator,
-   __out LockResourceControlBlock::SPtr& result)
-{
-   result = _new(LOCKRESOURCECONTROLBLOCK_TAG, allocator) LockResourceControlBlock();
-
-   if (result == nullptr)
-   {
-      return STATUS_INSUFFICIENT_RESOURCES;
-   }
-
-   if (!NT_SUCCESS(result->Status()))
-   {
-      // Null Result while fetching failure status with no extra AddRefs or Releases
-      return (SPtr(std::move(result)))->Status();
-   }
-
+   try { GrantedList.push_back(request); }
+   catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
    return STATUS_SUCCESS;
 }
 
-LockControlBlock::SPtr LockResourceControlBlock::LocateLockClient(
-   __in LONG64 owner,
-   __in bool isWaitingList)
+NTSTATUS LockResourceControlBlock::Enqueue(LockControlBlock::SPtr const& request)
 {
-   LockControlBlock::SPtr localControlBlockSPtr = nullptr;
-
-   KSharedArray<LockControlBlock::SPtr>::SPtr workingList = nullptr;
-   if (isWaitingList)
+   // Upgrades precede ordinary waiters, with FIFO order within each group.
+   auto position = WaitingQueue.end();
+   if (request->IsUgraded())
    {
-      workingList = waitingQueue_;
+      position = std::find_if(WaitingQueue.begin(), WaitingQueue.end(),
+         [](auto const& waiter) { return !waiter->IsUgraded(); });
    }
-   else
-   {
-      workingList = grantedList_;
-   }
-
-   for (ULONG32 index = 0; index < workingList->Count(); index++)
-   {
-      if (owner == (*workingList)[index]->GetOwner())
-      {
-         localControlBlockSPtr = (*workingList)[index];
-         break;
-      }
-   }
-
-   return localControlBlockSPtr;
+   try { WaitingQueue.insert(position, request); }
+   catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+   return STATUS_SUCCESS;
 }
 
-bool LockResourceControlBlock::IsSingleLockOwnerGranted(__in LONG64 owner)
+LockControlBlock::SPtr LockResourceControlBlock::FindGranted(LONG64 owner) const
+{
+   for (auto const& request : GrantedList)
+   {
+      if (request->GetOwner() == owner) return request;
+   }
+   return nullptr;
+}
+
+bool LockResourceControlBlock::IsSingleLockOwnerGranted(LONG64 owner) const
 {
    if (owner < 0)
    {
-      if (GrantedList->Count() != 0)
-      {
-         owner = (*GrantedList)[0]->GetOwner();
-      }
-      else
-      {
-         return false;
-      }
+      if (GrantedList.empty()) return false;
+      owner = GrantedList.front()->GetOwner();
    }
 
-   for (ULONG32 index = 0; index < GrantedList->Count(); index++)
-   {
-      if ((*GrantedList)[index]->GetOwner() != owner)
-      {
-         return false;
-      }
-   }
-
-   return true;
-}
-
-bool LockResourceControlBlock::HasClients()
-{
-    return (GrantedList->Count() + WaitingQueue->Count()) != 0;
+   return std::all_of(GrantedList.begin(), GrantedList.end(),
+      [owner](auto const& request) { return request->GetOwner() == owner; });
 }
