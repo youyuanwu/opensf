@@ -945,12 +945,12 @@ public:
 
     LONG AddRef()
     {
-        return InterlockedIncrement(&_RefCount);
+        return ++_RefCount;
     }
 
     LONG Release()
     {
-        LONG result = InterlockedDecrement(&_RefCount);
+        LONG result = --_RefCount;
         KAssert(result >= 0);
         if (result == 0)
         {
@@ -961,34 +961,26 @@ public:
 
     LONG AddRefs(ULONG ToAdd)
     {
-        ULONG oldValue = 0;
-        ULONG newValue = 0;
-        ULONG resultValue = 0;
+        LONG oldValue = _RefCount.load();
+        LONG newValue;
         do
         {
-            oldValue = _RefCount;
-            KInvariant(((ULONGLONG)ToAdd + oldValue) <= MAXULONG);
+            KInvariant(ToAdd <= MAXULONG - static_cast<ULONG>(oldValue));
             newValue = oldValue + ToAdd;
-
-            resultValue = _InterlockedCompareExchange(&_RefCount, newValue, oldValue);
-        } while (resultValue != oldValue);
+        } while (!_RefCount.compare_exchange_weak(oldValue, newValue));
 
         return newValue;
     }
 
     LONG ReleaseRefs(ULONG ToRelease)
     {
-        ULONG oldValue = 0;
-        ULONG newValue = 0;
-        ULONG resultValue = 0;
+        LONG oldValue = _RefCount.load();
+        LONG newValue;
         do
         {
-            oldValue = _RefCount;
-            KInvariant(oldValue >= ToRelease);
+            KInvariant(static_cast<ULONG>(oldValue) >= ToRelease);
             newValue = oldValue - ToRelease;
-
-            resultValue = _InterlockedCompareExchange(&_RefCount, newValue, oldValue);
-        } while (resultValue != oldValue);
+        } while (!_RefCount.compare_exchange_weak(oldValue, newValue));
 
         if (newValue == 0)
         {
@@ -1041,7 +1033,7 @@ protected:
     virtual VOID OnDelete() = 0;
 
     template <class T> friend class KWeakRefType;
-    volatile LONG   _RefCount;
+    std::atomic<LONG> _RefCount;
 
     #if DBG
 
@@ -2105,10 +2097,10 @@ KWeakRefType<T>::TryTakeRef()
 {
     static_assert(isSharedClassImp<T>::value, "Only KShared<> derivations are supported");
 
-    LONG            refCountValue;
-    volatile LONG*  refCountAlias = &((T*)this)->_RefCount;
+    auto& refCount = static_cast<T*>(this)->_RefCount;
+    LONG refCountValue = refCount.load();
 
-    while ((refCountValue = *refCountAlias) > 0)
+    while (refCountValue > 0)
     {
         // Try and increment ref count; allowing for the count to go to 0 under us. We must never allow
         // the ref count to go above 0 once it goes to 0.
@@ -2124,7 +2116,7 @@ KWeakRefType<T>::TryTakeRef()
                 KNt::Sleep(0);
         #endif
 
-        if (_InterlockedCompareExchange(refCountAlias, newRefCount, refCountValue) == refCountValue)
+        if (refCount.compare_exchange_strong(refCountValue, newRefCount))
         {
             return TRUE;
         }

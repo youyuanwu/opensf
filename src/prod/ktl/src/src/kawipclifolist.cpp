@@ -67,7 +67,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         ULONG count64;
         ULONG offset;
         KAWIpcMessage* message;
-        RtlZeroMemory(_SharedMemory->GetBaseAddress(), _SharedMemory->GetSize());
+        std::memset(_SharedMemory->GetBaseAddress(), 0, _SharedMemory->GetSize());
 
         totalSize = _SharedMemory->GetSize();
         sizeLeft = totalSize - sizeof(ListHeads);

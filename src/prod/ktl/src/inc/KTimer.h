@@ -325,7 +325,7 @@ public:
             __in KAdaptiveTimerRoot* TimerRoot
             );
 
-        volatile LONGLONG _StartTime;
+        std::atomic<LONGLONG> _StartTime;
         ULONG _PreviousTimeout;
 
         KSharedPtr<KAdaptiveTimerRoot> _TimerRoot;
@@ -375,7 +375,7 @@ private:
        ULONG PreviousTimeout
         );
 
-    volatile ULONG _CurrentTimeInterval;
+    std::atomic<ULONG> _CurrentTimeInterval;
 
     const ULONG _MaximumTimeout;
     const ULONG _MinimumTimeout;

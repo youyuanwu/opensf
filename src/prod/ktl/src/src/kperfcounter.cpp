@@ -240,7 +240,7 @@ KPerfCounterSet::AllocateAndMap()
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
-    RtlZeroMemory(NewMem, AllocSize);
+    std::memset(NewMem, 0, AllocSize);
 
     _PCounterSetInf = (PERF_COUNTERSET_INFO *) NewMem;
     _PCounterArray =  (PPERF_COUNTER_INFO) (PUCHAR(NewMem) + SetInfSize);
@@ -316,7 +316,7 @@ KPerfCounterSet::SpawnInstance(
         Tmp = InstanceName;
     }
 
-    ULONG NextId = InterlockedIncrement(PLONG(&_NextInstanceId));
+    ULONG NextId = ++_NextInstanceId;
     NewInst = _new(KTL_TAG_PERFCTR, _Allocator) KPerfCounterSetInstance(Tmp, this, NextId);
     if (!NewInst)
     {

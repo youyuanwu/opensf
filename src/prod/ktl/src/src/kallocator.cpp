@@ -16,34 +16,8 @@
 
 #pragma intrinsic(_ReturnAddress)
 
-PVOID ExAllocatePoolWithTag(__in HANDLE HeapHandle, __in POOL_TYPE Type, __in size_t Size, __in ULONG Tag)
-{
-    UNREFERENCED_PARAMETER(Type);
-    UNREFERENCED_PARAMETER(Tag);
-
-    return HeapAlloc(HeapHandle, 0, Size);
-}
-
-VOID ExFreePool(__in HANDLE HeapHandle, __in PVOID Mem)
-{
-    HeapFree(HeapHandle, 0, Mem);
-}
-
-//** KAllocatorSupport implementation
-__declspec(align(16)) LONG volatile KAllocatorSupport::gs_AllocCounts[KAllocatorSupport::gs_AllocCountsSize] =
-{ 
-    0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 0, 0, 0, 0,
-};
-static_assert(sizeof(KAllocatorSupport::gs_AllocCounts) / sizeof(ULONG) == KAllocatorSupport::gs_AllocCountsSize, "gs_AllocCounts size is incorrect");
-
-bool    KAllocatorSupport::gs_AllocCountsDisabled = false;
+std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
+alignas(16) std::atomic<LONG> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 
 size_t
 KAllocatorSupport::GetAllocatedSize(__in PVOID Mem)
@@ -118,13 +92,8 @@ KAllocatorSupport::Allocate(
 	__in void* Caller,
 	__in ULONG NumberOfElements)
 {
-	HRESULT hr;
-	size_t result;
-
-	hr = SizeTAdd(sizeof(Preamble), Size, &result);
-	KInvariant(SUCCEEDED(hr));
-
-	void* base = Allocator.AllocWithTag(result, Tag);
+	if (Size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
+	void* base = Allocator.AllocWithTag(sizeof(Preamble) + Size, Tag);
 
 	if (base == nullptr)
 	{
@@ -136,7 +105,7 @@ KAllocatorSupport::Allocate(
 		// NOTE: The low order 4 bits of heap allocated objects are on 16 bytes boundaries (hence the >> 4) and so the most random
 		//       bits to be usd as a counter index start at the 5th bit.
 
-		InterlockedIncrement(&gs_AllocCounts[(((ULONGLONG)base) >> 4) & (KAllocatorSupport::gs_AllocCountsSize - 1)]);
+		++gs_AllocCounts[(reinterpret_cast<uintptr_t>(base) >> 4) & (gs_AllocCountsSize - 1)];
 	}
 
 	Preamble* preamble = reinterpret_cast<Preamble*>(base);

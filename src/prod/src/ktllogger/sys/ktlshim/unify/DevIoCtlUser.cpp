@@ -263,7 +263,7 @@ DevIoControlUser::Create(
         return(status);
     }   
     
-    RtlZeroMemory(&context->_Overlapped, sizeof(OVERLAPPED));
+    std::memset(&context->_Overlapped, 0, sizeof(OVERLAPPED));
     context->_Overlapped._Parent = context.RawPtr();
 
     context->_KBuffer = nullptr;
@@ -533,7 +533,7 @@ DevIoControlUmKm::OnReuse(
     _BufferTooSmallRetries = 0;
     _OOMRetryTimerWaitInMs = 1;
     _RequestId = (ULONGLONG)-1;
-    RtlZeroMemory(&_Overlapped, sizeof(OVERLAPPED));
+    std::memset(&_Overlapped, 0, sizeof(OVERLAPPED));
 }
 
 VOID

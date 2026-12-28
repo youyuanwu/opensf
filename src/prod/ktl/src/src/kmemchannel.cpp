@@ -160,7 +160,7 @@ NTSTATUS KMemChannel::Grow(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    RtlZeroMemory(NewBuf, BlockSize);
+    std::memset(NewBuf, 0, BlockSize);
 
     // Now we have the memory.  Let's try to add a block to our buffer array.
     //

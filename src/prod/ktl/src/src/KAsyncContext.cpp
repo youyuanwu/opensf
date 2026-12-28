@@ -230,7 +230,7 @@ VOID
 KAsyncContextBase::ReleaseLock(__in KAsyncLock& LockRef)
 {
     LockRef.ReleaseLock(this);
-    LONG result = InterlockedDecrement(&_LocksHeld);
+    LONG result = --_LocksHeld;
     KInvariant(result >= 0);        // NOTE: this test assumes that the corresponding inc (#1) in
                                 //       ScheduleLockAcquireCompletion() is done before
                                 //       actually scheduling the lock completion in the SM.
@@ -501,7 +501,7 @@ KAsyncContextBase::ScheduleLockAcquireCompletion()
 {
     BOOLEAN scheduleThread = FALSE;
 
-    InterlockedIncrement(&_LocksHeld);          // (#1) See ReleaseLock()
+    ++_LocksHeld;          // (#1) See ReleaseLock()
 
     _ThisLock.Acquire();
     {
@@ -1220,7 +1220,7 @@ KAsyncContextBase::CompletedStateDispatcher(__in BOOLEAN Continued)
 
             // Only invalidate the current Apt thread if the callbackPtr() call above did not cause a new thread to
             // be dispatched into this instance due to a Reuse(), Start*() sequence in that callback.
-            InterlockedCompareExchange64((LONGLONG*)&_CurrentDispatchThreadId, KThread::InvalidThreadId, currentThreadId);
+            _CurrentDispatchThreadId.compare_exchange_strong(currentThreadId, KThread::InvalidThreadId);
         }
         else
         {

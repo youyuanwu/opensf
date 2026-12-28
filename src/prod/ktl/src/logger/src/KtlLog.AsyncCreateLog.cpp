@@ -347,7 +347,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
 
     // Build up a master block; also capture the unique log file sig locally
     // which is needed to stamp all log records
-    RtlZeroMemory(masterBlkBuffer, RvdDiskLogConstants::MasterBlockSize);
+    std::memset(masterBlkBuffer, 0, RvdDiskLogConstants::MasterBlockSize);
     masterBlk->MajorVersion = RvdDiskLogConstants::MajorFormatVersion;
     masterBlk->MinorVersion = RvdDiskLogConstants::MinorFormatVersion; 
     masterBlk->LogFormatGuid = RvdDiskLogConstants::LogFormatGuid();

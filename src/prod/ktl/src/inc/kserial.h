@@ -441,7 +441,7 @@ operator >> (
 	   hr = UShortAdd(Length, 2, &result);
 	   KInvariant(SUCCEEDED(hr));
 	   Str->Buffer = PWSTR(_newArray<UCHAR>(KTL_TAG_SERIAL, Ch.Allocator(), result));
-       RtlZeroMemory(Str->Buffer, Length + 2);
+       std::memset(Str->Buffer, 0, Length + 2);
 
        if (Str->Buffer == nullptr)
        {
@@ -860,7 +860,7 @@ KSerializeToBuffer(
     }
 
     KSerializationBaseHeader Header;
-    RtlZeroMemory(&Header, sizeof(Header));
+    std::memset(&Header, 0, sizeof(Header));
 
     Header._Control = KSerialization_Base_Signature;
 

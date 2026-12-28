@@ -630,7 +630,7 @@ public:
             return FALSE;
         }
         KAssert(_BufLenInChars > 0);
-        RtlMoveMemory(&_Buffer[1], &_Buffer[0], _LenInChars*K$CHARSIZE);
+        std::memmove(&_Buffer[1], &_Buffer[0], _LenInChars*K$CHARSIZE);
         _Buffer[0] = Char;
         _LenInChars++;
         return TRUE;
@@ -660,8 +660,8 @@ public:
             return FALSE;
         }
 
-        RtlMoveMemory(&_Buffer[Src._LenInChars], &_Buffer[0], _LenInChars*K$CHARSIZE);
-        RtlMoveMemory(&_Buffer[0], &Src._Buffer[0], Src._LenInChars*K$CHARSIZE);
+        std::memmove(&_Buffer[Src._LenInChars], &_Buffer[0], _LenInChars*K$CHARSIZE);
+        std::memmove(&_Buffer[0], &Src._Buffer[0], Src._LenInChars*K$CHARSIZE);
 
         _LenInChars += Src._LenInChars;
 
@@ -1361,7 +1361,7 @@ public:
             ULONG BytesToCreateHole = (_LenInChars - Offset) * K$CHARSIZE;
 
             // Safe: Doing an intentional overlapped copy.
-            RtlMoveMemory(&_Buffer[Offset + ToBeInserted._LenInChars], &_Buffer[Offset], BytesToCreateHole);
+            std::memmove(&_Buffer[Offset + ToBeInserted._LenInChars], &_Buffer[Offset], BytesToCreateHole);
         }
 
         // Now copy into the hole
@@ -1405,7 +1405,7 @@ public:
         if (Offset < _LenInChars)
         {
             ULONG BytesToCreateHole = (_LenInChars - Offset) * K$CHARSIZE;
-            RtlMoveMemory(&_Buffer[Offset + Count], &_Buffer[Offset], BytesToCreateHole);
+            std::memmove(&_Buffer[Offset + Count], &_Buffer[Offset], BytesToCreateHole);
         }
 
         // Now copy into the hole
@@ -1466,7 +1466,7 @@ public:
         {
             return FALSE;
         }
-        RtlMoveMemory(&_Buffer[Offset], &_Buffer[Offset+Count], (_LenInChars - (Count + Offset)) * K$CHARSIZE);
+        std::memmove(&_Buffer[Offset], &_Buffer[Offset+Count], (_LenInChars - (Count + Offset)) * K$CHARSIZE);
         _LenInChars -= Count;
         return TRUE;
     }

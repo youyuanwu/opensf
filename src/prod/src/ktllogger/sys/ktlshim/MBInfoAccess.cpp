@@ -544,7 +544,7 @@ VOID MBInfoAccess::InitializeMetadataFSM(
                         return;             
                     }
 
-                    RtlZeroMemory(buffer, _BlockSize);
+                    std::memset(buffer, 0, _BlockSize);
                 } else {
                     ioBuffer = (*_InitializationData)[i];
                 }
@@ -631,7 +631,7 @@ VOID MBInfoAccess::InitializeMetadataFSM(
                                 return;             
                             }
 
-                            RtlZeroMemory(buffer, _BlockSize);
+                            std::memset(buffer, 0, _BlockSize);
                         } else {
                             ioBuffer = (*_InitializationData)[i];
                         }

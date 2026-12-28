@@ -96,11 +96,7 @@ public:
 
     static ULONG GetAutoSeed()
     {
-        LARGE_INTEGER li;
-
-        QueryPerformanceCounter(&li);
-
-        return (ULONG)li.LowPart;
+        return static_cast<ULONG>(KNt::GetPerformanceTime());
     }
 
     //

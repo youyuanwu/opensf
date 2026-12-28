@@ -64,7 +64,7 @@ KVariant::Cleanup()
         GetSPtr() = 0;
     }
 
-    RtlZeroMemory(&_Value, sizeof(_Value));
+    std::memset(&_Value, 0, sizeof(_Value));
     _Type = Type_EMPTY;
 }
 

@@ -469,7 +469,7 @@ KMemChannel& operator >>(
         case KVariant::Type_GUID:
         {
             GUID Guid;
-            RtlZeroMemory(&Guid, sizeof(GUID));
+            std::memset(&Guid, 0, sizeof(GUID));
             In >> Guid;
             Var = Guid;
             break;
@@ -1167,7 +1167,7 @@ KMessageTypeInfo::Create(
 
 KMessageTypeInfo::KMessageTypeInfo()
 {
-    RtlZeroMemory(&_MessageTypeId, sizeof(_MessageTypeId));
+    std::memset(&_MessageTypeId, 0, sizeof(_MessageTypeId));
 
     _KConstruct = nullptr;
     _KDeserializer = nullptr;

@@ -626,7 +626,7 @@ namespace KAllocatorTest
         {
             GUID                sysId;
             KtlSystemBase       sys(sysId);
-            KtlSysBaseNonPageAlignedAllocator<POOL_TYPE::NonPagedPool>  alloc1(&sys);
+            KtlSysBaseNonPageAlignedAllocator alloc1(&sys);
 
             for (int i = 0; i < 13; i++)
             {

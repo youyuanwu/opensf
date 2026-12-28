@@ -637,7 +637,7 @@ OverlayLog::OpenServiceFSM(
 
             
 #if !defined(PLATFORM_UNIX)
-            RtlZeroMemory(&_PerfCounterData, sizeof(_PerfCounterData));
+            std::memset(&_PerfCounterData, 0, sizeof(_PerfCounterData));
             OverlayManager::SPtr overlayManager = GetOverlayManager();
             if (overlayManager)
             {

@@ -19,7 +19,6 @@
 //
 // Map RTL functions to KTL equivalents
 //
-#define RtlCopyMemory KtlCopyMemory
 #define RtlInitUnicodeString KtlInitUnicodeString
 #define RtlCopyUnicodeString KtlCopyUnicodeString
 #define RtlFreeUnicodeString KtlFreeUnicodeString
@@ -72,19 +71,9 @@
 #define WaitForSingleObject KtlWaitForSingleObject
 #define NtQuerySystemInformation KtlNtQuerySystemInformation
 #define CloseHandle KtlCloseHandle
-#define HeapDestroy KtlHeapDestroy
-#define VirtualAlloc KtlVirtualAlloc
-#define VirtualFree KtlVirtualFree
-#define RtlCompareMemory KtlRtlCompareMemory
-#define RtlMoveMemory KtlRtlMoveMemory
-#define RtlZeroMemory KtlRtlZeroMemory
-#define GetProcessHeap KtlGetProcessHeap
 #define SetLastError KtlSetLastError
 #define GetCurrentThreadId KtlGetCurrentThreadId
-#define HeapCreate KtlHeapCreate
 #define DbgPrintEx KtlDbgPrintEx
-#define HeapAlloc KtlHeapAlloc
-#define HeapFree KtlHeapFree
 #define EventEnabled KtlEventEnabled
 #define memcpy_s Ktlmemcpy_s
 #define GetModuleFileNameW KtlGetModuleFileNameW
@@ -95,22 +84,11 @@
 #define GetProcessAffinityMask KtlGetProcessAffinityMask
 #define OpenThread KtlOpenThread
 #define SetThreadAffinityMask KtlSetThreadAffinityMask
-#define SleepEx KtlSleepEx
 #define ORClearBits KtlORClearBits
 #define ORSetBits KtlORSetBits
 #define RtlMultiByteToUnicodeSize KtlRtlMultiByteToUnicodeSize
 #define RtlMultiByteToUnicodeN KtlRtlMultiByteToUnicodeN
 #define UuidCreate KtlUuidCreate
-#define RtlExtendedMagicDivide KtlRtlExtendedMagicDivide
-#define RtlExtendedIntegerMultiply KtlRtlExtendedIntegerMultiply
-#define ElapsedDaysToYears KtlElapsedDaysToYears
-#define TimeToDaysAndFraction KtlTimeToDaysAndFraction
-#define RtlTimeToTimeFields KtlRtlTimeToTimeFields
-#define DaysAndFractionToTime KtlDaysAndFractionToTime
-#define RtlTimeFieldsToTime KtlRtlTimeFieldsToTime
-#define FileTimeToSystemTime KtlFileTimeToSystemTime
-#define FILEUnixTimeToFileTime KtlFILEUnixTimeToFileTime
-#define GetSystemTimeAsFileTime KtlGetSystemTimeAsFileTime
 #define RtlMultiByteToUnicodeSize KtlRtlMultiByteToUnicodeSize
 #define RtlMultiByteToUnicodeN KtlRtlMultiByteToUnicodeN
 #define NtQueryVolumeInformationFile KtlNtQueryVolumeInformationFile
@@ -118,15 +96,12 @@
 #define NtOpenSymbolicLinkObject KtlNtOpenSymbolicLinkObject
 #define NtQuerySymbolicLinkObject KtlNtQuerySymbolicLinkObject
 #define NtQueryDirectoryObject KtlNtQueryDirectoryObject
-#define QueryPerformanceFrequency KtlQueryPerformanceFrequency
-#define QueryPerformanceCounter KtlQueryPerformanceCounter
 #define PerfCreateInstance KtlPerfCreateInstance
 #define PerfSetCounterRefValue KtlPerfSetCounterRefValue
 #define PerfDeleteInstance KtlPerfDeleteInstance
 #define PerfSetCounterSetInfo KtlPerfSetCounterSetInfo
 #define PerfStartProviderEx KtlPerfStartProviderEx
 #define PerfStopProvider KtlPerfStopProvider
-#define GetSystemInfo KtlGetSystemInfo
 #define RtlCreateSecurityDescriptor KtlRtlCreateSecurityDescriptor
 #define RtlLengthSid KtlRtlLengthSid
 #define RtlCreateAcl KtlRtlCreateAcl
@@ -222,37 +197,6 @@ NtQuerySystemInformation(
 BOOL
 CloseHandle(
         IN OUT HANDLE hObject);
-BOOL HeapDestroy(_In_ HANDLE hHeap);
-LPVOID
-VirtualAlloc(
-        IN LPVOID lpAddress,
-        IN SIZE_T dwSize,
-        IN DWORD flAllocationType,
-        IN DWORD flProtect);
-
-BOOL
-VirtualFree(
-        IN LPVOID lpAddress,
-        IN SIZE_T dwSize,
-        IN DWORD dwFreeType);
-SIZE_T
-NTAPI
-RtlCompareMemory(
-        _In_ const VOID * Source1,
-        _In_ const VOID * Source2,
-        _In_ SIZE_T Length
-);
-VOID
-RtlMoveMemory(
-        IN PVOID Destination,
-        IN CONST VOID *Source,
-        IN SIZE_T Length);
-VOID
-RtlZeroMemory(
-        IN PVOID Destination,
-        IN SIZE_T Length);
-HANDLE
-GetProcessHeap(VOID);
 VOID
 SetLastError(
         IN DWORD dwErrCode);
@@ -262,26 +206,12 @@ GetCurrentThreadId(
 VOID WINAPI ExitProcess(
         _In_ UINT uExitCode
 );
-WINBASEAPI
-HANDLE
-WINAPI
-HeapCreate(DWORD flOptions, SIZE_T dwInitialSize, SIZE_T dwMaximumSize);
 ULONG
 DbgPrintEx (
         _In_ ULONG ComponentId,
         _In_ ULONG Level,
         _In_ PCSTR Format,
         ...);
-LPVOID
-HeapAlloc(
-        IN HANDLE hHeap,
-        IN DWORD dwFlags,
-        IN SIZE_T dwBytes);
-BOOL
-HeapFree(
-        IN HANDLE hHeap,
-        IN DWORD dwFlags,
-        IN LPVOID lpMem);
 extern "C"
 BOOL EventEnabled(
         _In_ REGHANDLE RegHandle,
@@ -363,12 +293,6 @@ SetThreadAffinityMask(
         __in HANDLE hThread,
         __in DWORD_PTR dwThreadAffinityMask
 );
-DWORD
-APIENTRY
-SleepEx(
-        __in DWORD dwMilliseconds,
-        __in BOOL bAlertable
-);
 VOID
 ORClearBits (
         __in PRTL_BITMAP BitMapHeader,
@@ -406,53 +330,6 @@ RPC_ENTRY
 UuidCreate (
         OUT ::GUID __RPC_FAR * Uuid
 );
-LARGE_INTEGER
-RtlExtendedMagicDivide (
-        _In_ LARGE_INTEGER Dividend,
-        _In_ LARGE_INTEGER MagicDivisor,
-        _In_ CCHAR ShiftCount
-);
-LARGE_INTEGER
-RtlExtendedIntegerMultiply (
-        _In_ LARGE_INTEGER Multiplicand,
-        _In_ LONG Multiplier
-);
-ULONG
-ElapsedDaysToYears (
-        __in ULONG ElapsedDays
-);
-VOID
-TimeToDaysAndFraction (
-        __in PLARGE_INTEGER Time,
-        __out PULONG ElapsedDays,
-        __out PULONG Milliseconds
-);
-VOID
-RtlTimeToTimeFields (
-        __in PLARGE_INTEGER Time,
-        __out PTIME_FIELDS TimeFields
-);
-VOID
-DaysAndFractionToTime (
-        __in ULONG ElapsedDays,
-        __in ULONG Milliseconds,
-        __out PLARGE_INTEGER Time
-);
-BOOLEAN
-RtlTimeFieldsToTime (
-        __in PTIME_FIELDS TimeFields,
-        __out PLARGE_INTEGER Time
-);
-BOOL
-WINAPI
-FileTimeToSystemTime(
-        __in  CONST FILETIME *lpFileTime,
-        __out LPSYSTEMTIME lpSystemTime
-);
-FILETIME FILEUnixTimeToFileTime( time_t sec, long nsec );
-VOID
-GetSystemTimeAsFileTime(
-        OUT LPFILETIME lpSystemTimeAsFileTime);
 STRSAFEAPI
 StringCbLengthA(
         _In_reads_or_z_(cbMax) STRSAFE_PCNZCH psz,
@@ -512,12 +389,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
         _Inout_   PULONG  Context,
         _Out_opt_ PULONG  ReturnLength
 );
-BOOL WINAPI QueryPerformanceFrequency(
-        _Out_ LARGE_INTEGER *lpFrequency
-);
-BOOL WINAPI QueryPerformanceCounter(
-        _Out_ LARGE_INTEGER *lpPerformanceCount
-);
 PPERF_COUNTERSET_INSTANCE PerfCreateInstance(
         _In_ HANDLE  hProvider,
         _In_ LPCGUID CounterSetGuid,
@@ -552,9 +423,6 @@ ULONG PerfStartProviderEx(
 );
 ULONG PerfStopProvider(
         _In_ HANDLE hProvider
-);
-void WINAPI GetSystemInfo(
-        _Out_ LPSYSTEM_INFO lpSystemInfo
 );
 NTSTATUS RtlCreateSecurityDescriptor(
         _Out_ PSECURITY_DESCRIPTOR SecurityDescriptor,
@@ -921,12 +789,6 @@ KtlGUIDFromString(
         __out GUID* Guid
 );
 
-VOID
-KtlCopyMemory (
-        OUT VOID UNALIGNED *Destination,
-        IN CONST VOID UNALIGNED * Sources,
-        IN SIZE_T Length
-);
 NTSTATUS
 KtlStringFromGUIDEx(
         __in REFGUID Guid,

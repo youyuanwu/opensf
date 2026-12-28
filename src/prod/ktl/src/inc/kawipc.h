@@ -1497,7 +1497,7 @@ class KAWIpcPageAlignedHeap : public KAsyncServiceBase
         KAWIpcSharedMemory::SPtr _SharedMemory;
         ULONG _MaximumAllocationPossible;
         KCoQuotaGate::SPtr _QuotaGate;
-        volatile LONG _NumberAllocations;
+        std::atomic<LONG> _NumberAllocations;
 
         KSpinLock _Lock;
         KAllocationBitmap::SPtr _Bitmap;

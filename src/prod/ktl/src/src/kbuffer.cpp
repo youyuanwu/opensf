@@ -420,7 +420,7 @@ VOID
 KBufferStandard::Zero()
 {
     if (_Size) {
-        RtlZeroMemory(_Content, _Size);
+        std::memset(_Content, 0, _Size);
     }
 }
 
@@ -433,7 +433,7 @@ KBufferStandard::Zero(
     KFatal(Offset <= _Size);
     KFatal(_Size - Offset >= Length);
     if (Length) {
-        RtlZeroMemory((UCHAR*) _Content + Offset, Length);
+        std::memset((UCHAR*) _Content + Offset, 0, Length);
     }
 }
 
@@ -485,7 +485,7 @@ KBufferStandard::Move(
     KFatal(TargetOffset <= _Size);
     KFatal(_Size - TargetOffset >= Length);
     if (Length) {
-        RtlMoveMemory((UCHAR*) _Content + TargetOffset, (UCHAR*) _Content + SourceOffset, Length);
+        std::memmove((UCHAR*) _Content + TargetOffset, (UCHAR*) _Content + SourceOffset, Length);
     }
 }
 
@@ -577,13 +577,7 @@ KBufferStandard::operator==(
         return FALSE;
     }
 
-    size_t n = RtlCompareMemory(GetBuffer(), Right.GetBuffer(), QuerySize());
-    if (n != QuerySize())
-    {
-        return FALSE;
-    }
-
-    return TRUE;
+    return QuerySize() == 0 || std::memcmp(GetBuffer(), Right.GetBuffer(), QuerySize()) == 0;
 }
 
 BOOLEAN

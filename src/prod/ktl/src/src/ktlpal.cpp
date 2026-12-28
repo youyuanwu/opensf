@@ -1,5 +1,4 @@
 #include <unistd.h>
-#include <chrono>
 #include <uuid/uuid.h>
 #include <time.h>
 #include <sys/time.h>
@@ -8,7 +7,6 @@
 #include <fcntl.h>
 #include <sys/syscall.h>
 #include <sys/mman.h>
-#include <sys/times.h>
 #include <malloc.h>
 #include <errno.h>
 #include <wchar.h>
@@ -33,14 +31,9 @@
 #if defined(__ELF__)
 // Standalone KTL supplies weak definitions for these operations.
 #pragma weak ExitProcess
-#pragma weak Sleep
-#pragma weak GetTickCount
-#pragma weak GetTickCount64
 #pragma weak EventUnregister
 #pragma weak InterlockedAdd64
 #pragma weak InterlockedCompareExchange16
-#pragma weak __movsb
-#pragma weak __stosq
 #endif
 
 
@@ -268,17 +261,6 @@ WaitForSingleObject(
     return DWORD();
 }
 
-ULONGLONG GetTickCount64()
-{
-    using namespace std::chrono;
-    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
-}
-
-DWORD GetTickCount()
-{
-    return (DWORD)GetTickCount64();
-}
-
 NTSTATUS
 NTAPI
 NtQuerySystemInformation(
@@ -304,91 +286,6 @@ CloseHandle(IN OUT HANDLE hObject)
     return result;
 }
 
-BOOL HeapDestroy(_In_ HANDLE hHeap)
-{
-    return TRUE;
-}
-
-LPVOID
-VirtualAlloc(
-         IN LPVOID lpAddress,
-         IN SIZE_T dwSize,
-         IN DWORD flAllocationType,
-         IN DWORD flProtect)
-{
-    KInvariant(lpAddress == nullptr);
-    KInvariant(flAllocationType == MEM_COMMIT | MEM_RESERVE);
-    KInvariant(flProtect == PAGE_READWRITE);
-
-    void* addr = nullptr;
-    long alignment = sysconf(_SC_PAGESIZE);
-    int ret = posix_memalign(&addr, alignment, dwSize);
-    if (ret < 0) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return nullptr;
-    }
-
-    memset(addr, 0, dwSize);
-    return addr;
-}
-
-BOOL
-VirtualFree(
-        IN LPVOID lpAddress,
-        IN SIZE_T dwSize,
-        IN DWORD dwFreeType)
-{
-    if (lpAddress)
-    {
-        free (lpAddress);
-    }
-    return TRUE;
-}
-
-SIZE_T
-NTAPI
-RtlCompareMemory(
-    _In_ const VOID * Source1,
-    _In_ const VOID * Source2,
-    _In_ SIZE_T Length
-    )
-{
-    SIZE_T idx = 0;
-    for (idx = 0; idx < Length; idx++)
-    {
-        if (((char*)Source1)[idx] != ((char*)Source2)[idx])
-            break;
-    }
-    return idx;
-}
-
-VOID
-RtlMoveMemory(
-          IN PVOID Destination,
-          IN CONST VOID *Source,
-          IN SIZE_T Length)
-{
-    memmove(Destination, Source, Length);
-    return;
-}
-
-VOID
-RtlZeroMemory(
-    IN PVOID Destination,
-    IN SIZE_T Length)
-{
-    memset(Destination, 0, Length);
-    return;
-}
-
-#define DUMMY_HEAP  0x01020304
-
-HANDLE
-GetProcessHeap(VOID)
-{
-    return (HANDLE)DUMMY_HEAP;
-}
-
 VOID 
 WINAPI 
 SetLastError(IN DWORD dwErrCode)
@@ -411,14 +308,6 @@ VOID WINAPI ExitProcess(
     exit(uExitCode);
 }
 
-WINBASEAPI
-HANDLE
-WINAPI
-HeapCreate(DWORD flOptions, SIZE_T dwInitialSize, SIZE_T dwMaximumSize)
-{
-    return (HANDLE)DUMMY_HEAP;
-}
-
 ULONG
 DbgPrintEx (
     _In_ ULONG ComponentId,
@@ -439,64 +328,6 @@ DbgPrintEx (
     va_end(args);
 #endif
     return 0;
-}
-
-LPVOID
-HeapAlloc(
-      IN HANDLE hHeap,
-      IN DWORD dwFlags,
-      IN SIZE_T dwBytes)
-{
-    char* mem;
-    mem = (char *) malloc(dwBytes);
-    if (mem == nullptr)
-    {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return nullptr;
-    }
-    if (dwFlags == HEAP_ZERO_MEMORY)
-    {
-        memset(mem, 0, dwBytes);
-    }
-    return (mem);
-}
-
-BOOL
-HeapFree(
-     IN HANDLE hHeap,
-     IN DWORD dwFlags,
-     IN LPVOID lpMem)
-{
-    if (lpMem)
-    {
-        free (lpMem);
-    }
-    return TRUE;
-}
-
-// -----------------------------------------------------------------------------
-
-VOID
-Sleep(
-      IN DWORD dwMilliseconds)
-{
-    if (dwMilliseconds == 0)
-    {
-        // Special case - must yield to other threads at same priority
-
-        sched_yield();
-        return;
-    }
-
-    struct timespec tim, remain;
-    tim.tv_sec = dwMilliseconds / 1000;
-    tim.tv_nsec = (dwMilliseconds % 1000) * 1000000;
-    while ((nanosleep(&tim, &remain) < 0) && (errno == EINTR))
-    {
-        tim.tv_sec = remain.tv_sec;
-        tim.tv_nsec = remain.tv_nsec;
-    }
-    return;
 }
 
 EXTERN_GUID(IID_IUnknown, 0x00000000, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
@@ -776,17 +607,6 @@ SetThreadAffinityMask(
     return 0;
 }
 
-DWORD
-APIENTRY
-SleepEx(
-        __in DWORD dwMilliseconds,
-        __in BOOL bAlertable
-)
-{
-    Sleep(dwMilliseconds);
-    return 0;
-}
-
 NTSTATUS
 RtlMultiByteToUnicodeSize(
         OUT PULONG BytesInUnicodeString,
@@ -813,85 +633,6 @@ UuidCreate (
     return RPC_S_OK;
 }
 
-
-static const __int64 SECS_BETWEEN_1601_AND_1970_EPOCHS = 11644473600LL;
-static const __int64 SECS_TO_100NS = 10000000; /* 10^7 */
-
-BOOL
-WINAPI
-FileTimeToSystemTime(
-    __in  CONST FILETIME *lpFileTime,
-    __out LPSYSTEMTIME lpSystemTime
-    )
-
-{
-    UINT64 fileTime = 0;
-
-    fileTime = lpFileTime->dwHighDateTime;
-    fileTime <<= 32;
-    fileTime |= (UINT)lpFileTime->dwLowDateTime;
-    fileTime -= SECS_BETWEEN_1601_AND_1970_EPOCHS * SECS_TO_100NS;
-
-    time_t unixFileTime = 0;
-
-    if (((INT64)fileTime) < 0)
-    {
-        unixFileTime =  -1 - ( ( -fileTime - 1 ) / SECS_TO_100NS );
-    }
-    else
-    {
-        unixFileTime = fileTime / SECS_TO_100NS;
-    }
-
-    struct tm * unixSystemTime = 0;
-    struct tm timeBuf;
-
-    unixSystemTime = gmtime_r(&unixFileTime, &timeBuf);
-    lpSystemTime->wDay = unixSystemTime->tm_mday;
-    lpSystemTime->wMonth = unixSystemTime->tm_mon + 1;
-    lpSystemTime->wYear = unixSystemTime->tm_year + 1900;
-    lpSystemTime->wSecond = unixSystemTime->tm_sec;
-    lpSystemTime->wMinute = unixSystemTime->tm_min;
-    lpSystemTime->wHour = unixSystemTime->tm_hour;
-    lpSystemTime->wMilliseconds = (fileTime / 10000) % 1000;
-
-    return TRUE;
-}
-
-/*++
-Function:
-  FILEUnixTimeToFileTime
-
-Convert a time_t value to a win32 FILETIME structure, as described in
-MSDN documentation. time_t is the number of seconds elapsed since
-00:00 01 January 1970 UTC (Unix epoch), while FILETIME represents a
-64-bit number of 100-nanosecond intervals that have passed since 00:00
-01 January 1601 UTC (win32 epoch).
---*/
-FILETIME FILEUnixTimeToFileTime( time_t sec, long nsec )
-{
-    __int64 Result;
-    FILETIME Ret;
-
-    Result = ((__int64)sec + SECS_BETWEEN_1601_AND_1970_EPOCHS) * SECS_TO_100NS +
-        (nsec / 100);
-
-    Ret.dwLowDateTime = (DWORD)Result;
-    Ret.dwHighDateTime = (DWORD)(Result >> 32);
-
-    return Ret;
-}
-
-VOID
-GetSystemTimeAsFileTime(
-            OUT LPFILETIME lpSystemTimeAsFileTime)
-{
-    using namespace std::chrono;
-    auto const now = floor<microseconds>(system_clock::now().time_since_epoch());
-    auto const wholeSeconds = floor<seconds>(now);
-    *lpSystemTimeAsFileTime = FILEUnixTimeToFileTime(
-        wholeSeconds.count(), duration_cast<nanoseconds>(now - wholeSeconds).count());
-}
 
 #define STRSAFEWORKERAPI    EXTERN_C HRESULT __stdcall
 
@@ -1009,34 +750,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
     FAIL_UNIMPLEMENTED(__func__);
 }
 
-BOOL WINAPI QueryPerformanceFrequency(
-  _Out_ LARGE_INTEGER *lpFrequency
-)
-{
-    long f = sysconf(_SC_CLK_TCK);
-    if (f < 0) {
-        return false;
-    }
-    lpFrequency->QuadPart = f;
-    return true;
-}
-
-BOOL WINAPI QueryPerformanceCounter(
-  _Out_ LARGE_INTEGER *lpPerformanceCount
-)
-{
-    // Make sure the size of clock_t is 8 byte.
-    static_assert(sizeof(clock_t) == 8);
-
-    struct tms temp;
-    clock_t ticks = times(&temp);
-    if (ticks < 0) {
-        return false;
-    }
-    lpPerformanceCount->QuadPart = ticks;
-    return true;
-}
-
 PPERF_COUNTERSET_INSTANCE PerfCreateInstance(
   _In_ HANDLE  hProvider,
   _In_ LPCGUID CounterSetGuid,
@@ -1088,14 +801,6 @@ ULONG PerfStopProvider(
 )
 {
     FAIL_UNIMPLEMENTED(__func__);
-}
-
-void WINAPI GetSystemInfo(
-  _Out_ LPSYSTEM_INFO lpSystemInfo
-)
-{
-    lpSystemInfo->dwPageSize = sysconf(_SC_PAGESIZE);
-    // TODO: The rest of lpSystemInfo
 }
 
 NTSTATUS RtlCreateSecurityDescriptor(
@@ -1571,22 +1276,6 @@ BOOL WINAPI SymGetLineFromAddr64(
     return TRUE;
 }
 
-VOID __movsb (
-        PUCHAR Destination,
-        PCUCHAR Source,
-        SIZE_T Count
-)
-{
-    SIZE_T i;
-
-    for (i = 0; i < Count; ++i) {
-        Destination[i] = Source[i];
-    }
-
-    return;
-}
-
-
 ULONG RtlNtStatusToDosError( __in  NTSTATUS Status )
 {
     return (ULONG) Status;
@@ -1604,7 +1293,7 @@ InterlockedCompareExchange16 (
     __in SHORT Comperand
     )
 {
-    return __sync_val_compare_and_swap(Destination, Comperand, ExChange);
+    return ktl::detail::compare_exchange(Destination, ExChange, Comperand);
 }
 
 LONGLONG
@@ -1613,53 +1302,13 @@ InterlockedAdd64 (
     LONGLONG addent
     )
 {
-   return __sync_add_and_fetch(lpAddend, (LONGLONG)addent);
+    return std::atomic_ref(*lpAddend) += addent;
 }
 
 
 CHAR InterlockedExchange8(CHAR volatile *Target, CHAR Value)
 {
-    return __sync_swap(Target, Value);
-}
-
-
-#ifdef __aarch64__ 
-VOID
-__stosq (
-    IN PDWORD64 Destination,
-    IN DWORD64 Value,
-    IN SIZE_T Count
-    )
-{
-    for(size_t i = 0 ;i < Count;i++)
-    {
-        Destination[i] = Value;
-    }
-}
-#else
-VOID
-__stosq (
-    IN PDWORD64 Destination,
-    IN DWORD64 Value,
-    IN SIZE_T Count
-    )
-{
-    __asm__("rep stosq" : : "D"(Destination), "a"(Value), "c"(Count));
-}
-#endif
-
-
-//
-// Run functions
-//
-VOID
-KtlCopyMemory (
-    __out VOID UNALIGNED *Destination,
-    __in CONST VOID UNALIGNED * Sources,
-    __in SIZE_T Length
-)
-{
-    KMemCpySafe(Destination, Length, Sources, Length);
+    return ktl::detail::exchange(Target, Value);
 }
 
 
@@ -1710,7 +1359,7 @@ KtlCopyUnicodeString(
         }
 
         DestinationString->Length = (USHORT)n;
-        KtlCopyMemory(dst, src, n);
+        if (n != 0) { std::memmove(dst, src, n); }
         if( (DestinationString->Length + sizeof (WCHAR)) <= DestinationString->MaximumLength) {
             dst[n / sizeof(WCHAR)] = UNICODE_NULL;
         }
@@ -1727,7 +1376,7 @@ KtlFreeUnicodeString (
 {
     if (UnicodeString->Buffer) {
         free(UnicodeString->Buffer);
-        RtlZeroMemory(UnicodeString, sizeof(*UnicodeString));
+        std::memset(UnicodeString, 0, sizeof(*UnicodeString));
     }
 }
 
@@ -1819,7 +1468,7 @@ KtlAppendUnicodeStringToString (
 
         } else {
             dst = &Destination->Buffer[(Destination->Length / sizeof(WCHAR))];
-            RtlMoveMemory(dst, Source->Buffer, n);
+            std::memmove(dst, Source->Buffer, n);
             Destination->Length = Destination->Length + n;
             if (Destination->Length < Destination->MaximumLength) {
                 dst[n / sizeof(WCHAR)] = UNICODE_NULL;
@@ -2066,7 +1715,7 @@ KtlLargeIntegerToUnicode (
         return (STATUS_BUFFER_OVERFLOW);
     }
     else {
-        KtlCopyMemory (String, s, length * sizeof(WCHAR));
+        std::memcpy(String, s, length * sizeof(WCHAR));
         if ((LONG)length < OutputLength) {
             String [length] = L'\0';
         }
@@ -2133,7 +1782,7 @@ KtlLargeIntegerToChar (
         return (STATUS_BUFFER_OVERFLOW);
     }
     else {
-        KtlCopyMemory (String, s, length);
+        std::memcpy(String, s, length);
         if ((LONG)length < OutputLength) {
             String[length] = '\0';
         }

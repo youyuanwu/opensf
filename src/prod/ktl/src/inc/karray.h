@@ -743,10 +743,10 @@ NTSTATUS KArray<T>::InsertAt(
         if (Index < _Count)
         {
             // Reverse move elements in the range of [_Index, _Count) to [_Index + 1, _Count]
-            RtlMoveMemory(__builtin_addressof(_Array[Index + 1]), __builtin_addressof(_Array[Index]), (_Count - Index) * sizeof(T));
+            std::memmove(__builtin_addressof(_Array[Index + 1]), __builtin_addressof(_Array[Index]), (_Count - Index) * sizeof(T));
 
             // re-init the moved element @ Index 
-            RtlZeroMemory(__builtin_addressof(_Array[Index]), sizeof(T));
+            std::memset(__builtin_addressof(_Array[Index]), 0, sizeof(T));
             _Array[Index].T::~T();
             new(__builtin_addressof(_Array[Index])) T(Obj);
         }

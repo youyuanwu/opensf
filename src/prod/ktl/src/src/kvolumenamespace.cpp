@@ -1706,7 +1706,7 @@ Return Value:
     // is queried.
     //
 
-    RtlZeroMemory(&mountPoint, sizeof(mountPoint));
+    std::memset(&mountPoint, 0, sizeof(mountPoint));
 
     for (;;) {
 
@@ -2595,7 +2595,7 @@ Finish:
 KVolumeNamespaceStandard::DeviceNameNode::DeviceNameNode(KAllocator& Allocator)
     :   DeviceName(Allocator)
 {
-    RtlZeroMemory(&VolumeId, sizeof(GUID));
+    std::memset(&VolumeId, 0, sizeof(GUID));
     DriveLetter = 0;
 }
 #endif

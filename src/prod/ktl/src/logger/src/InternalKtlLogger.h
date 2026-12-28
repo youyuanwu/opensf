@@ -644,8 +644,7 @@ struct RvdLogRecordHeader
         if ((this->MajorVersion != RvdDiskLogConstants::MajorFormatVersion)                                     ||
             (this->MinorVersion != RvdDiskLogConstants::MinorFormatVersion)                                     ||
             (this->LogId != LogId1)                                                                              ||
-            (RtlCompareMemory(&this->LogSignature[0], &LogSignature1[0], RvdLogRecordHeader::LogSignatureSize)
-                        !=  RvdLogRecordHeader::LogSignatureSize)                                               ||
+            (std::memcmp(LogSignature, LogSignature1, RvdLogRecordHeader::LogSignatureSize) != 0)               ||
             (RvdLogRecordHeader::ToFileAddress(this->Lsn, LogFileLsnSpace) != CurrentFileOffset)                ||
             (this->PrevLsnInLogStream >= this->Lsn)                                                             ||
             (this->LastCheckPointLsn >= this->Lsn)                                                              ||
@@ -1282,7 +1281,7 @@ struct RvdLogMasterBlock
 
         if (LogSignature1 != nullptr)
         {
-            if (RtlCompareMemory(LogSignature1, &this->LogSignature[0], sizeof(this->LogSignature)) != sizeof(this->LogSignature))
+            if (std::memcmp(LogSignature1, LogSignature, sizeof(LogSignature)) != 0)
             {
                 return K_STATUS_LOG_STRUCTURE_FAULT;
             }

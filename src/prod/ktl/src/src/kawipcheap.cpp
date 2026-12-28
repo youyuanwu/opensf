@@ -55,7 +55,7 @@ KAWIpcKIoBufferElement::~KAWIpcKIoBufferElement()
     _Heap->Free(_Size, _Buffer);
     _Buffer = nullptr;
     
-    allocations = InterlockedDecrement(&_Heap->_NumberAllocations);
+    allocations = --_Heap->_NumberAllocations;
 
     //
     // Release service activity taken when this KIoBufferElement was
@@ -96,7 +96,7 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
     
     _Heap = &Heap;
 
-    InterlockedIncrement(&_Heap->_NumberAllocations);
+    ++_Heap->_NumberAllocations;
     
     //
     // KIoBufferElement fields
@@ -252,7 +252,7 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
             return;
         }
         
-        RtlZeroMemory(ptr, sizeof(KAWIpcKIoBufferElement));
+        std::memset(ptr, 0, sizeof(KAWIpcKIoBufferElement));
         element =  (KAWIpcKIoBufferElement*)ptr;
         _FreeIoBufferElements.InsertHead(element);
     }

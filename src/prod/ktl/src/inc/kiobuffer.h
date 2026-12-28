@@ -157,9 +157,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         ULONG _Size;
         BOOLEAN _FreeBuffer;
         BOOLEAN _IsReference;
-#if defined(PLATFORM_UNIX)      
-        BOOLEAN _PageAccessChanged;
-#endif
+        bool _PageAccessChanged = false;
 };
 
 class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {

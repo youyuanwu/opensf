@@ -26,8 +26,6 @@ int _wcsicmp(const WCHAR *, const WCHAR *);
 SHORT InterlockedCompareExchange16(volatile SHORT *, SHORT, SHORT);
 LONGLONG InterlockedAdd64(volatile LONGLONG *, LONGLONG);
 CHAR InterlockedExchange8(volatile CHAR *, CHAR);
-void __movsb(PUCHAR, PCUCHAR, SIZE_T);
-void __stosq(PDWORD64, DWORD64, SIZE_T);
 ULONG RtlNtStatusToDosError(NTSTATUS);
 }
 
@@ -933,12 +931,6 @@ RtlMultiByteToUnicodeN(
 #define STATUS_DUPLICATE_OBJECTID        ((NTSTATUS)0xC000022AL)
 #define STATUS_BUFFER_ALL_ZEROS          ((NTSTATUS)0x00000117L)
 
-//#define GetCurrentTime()                GetTickCount()
-
-void GetSystemTimeAsFileTime(
-  _Out_ LPFILETIME lpSystemTimeAsFileTime
-);
-
 NTSTATUS NtCreateFile(
   _Out_    PHANDLE            FileHandle,
   _In_     ACCESS_MASK        DesiredAccess,
@@ -1108,18 +1100,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
   _In_      BOOLEAN RestartScan,
   _Inout_   PULONG  Context,
   _Out_opt_ PULONG  ReturnLength
-);
-
-BOOL WINAPI QueryPerformanceFrequency(
-  _Out_ LARGE_INTEGER *lpFrequency
-);
-
-BOOL WINAPI QueryPerformanceCounter(
-  _Out_ LARGE_INTEGER *lpPerformanceCount
-);
-
-void WINAPI GetSystemInfo(
-  _Out_ LPSYSTEM_INFO lpSystemInfo
 );
 
 HANDLE WINAPI GetCurrentThread(void);

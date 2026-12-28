@@ -1187,6 +1187,27 @@ for SF consumers outside KTL, including Common and serialization. The optional
 Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
+KTL's [clock conversions](../../src/prod/ktl/src/src/KtlTime.h) use 100 ns
+ticks. `KNt::GetSystemTime()` counts from 1601 UTC for persisted timestamps.
+`GetPerformanceTime()` uses `steady_clock` for elapsed time, as does the
+millisecond `GetTickCount64()`. Do not compare monotonic and UTC values.
+
+Paged and nonpaged allocators share the same C++ implementation but track
+their allocations separately. Each KTL system owns its bootstrap allocator;
+`KAllocatorSupport` retains the tag, size and owning allocator for `_new`.
+Raw I/O allocations are page-aligned and zero-filled. Use `std::atomic` for
+owned counters and `std::atomic_ref` for externally visible integer storage.
+The volatile exchange shims and the pointer broker's 128-bit compare-exchange
+remain at the KTL compatibility boundary.
+
+Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
+allocation list and the release counters, respectively:
+
+```sh
+cmake --build --preset linux-dev --target KCoreTest
+ctest --preset linux-dev -R '^KCore$'
+```
+
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
 and managed structured traces use the same `Common::WriteStructuredTrace`
 backend. Linux packs fields once for LTTng, including when a native event

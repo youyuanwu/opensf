@@ -180,7 +180,7 @@ OverlayStream::OverlayStream(
         _OpenGateContext = nullptr;
     }
         
-    RtlZeroMemory(&_RecoveredLogicalLogHeader, sizeof(_RecoveredLogicalLogHeader));
+    std::memset(&_RecoveredLogicalLogHeader, 0, sizeof(_RecoveredLogicalLogHeader));
 }
 
 OverlayStream::~OverlayStream()

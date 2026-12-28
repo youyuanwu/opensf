@@ -15,6 +15,8 @@
 
 #pragma once
 
+#include <atomic>
+
 //
 // Use /W3 for Windows headers to avoid noisy build error under /W4. 
 //
@@ -136,9 +138,9 @@ KInvariantCalloutType SetKInvariantCallout(
     __in KInvariantCalloutType Callout
 );
 
-extern KInvariantCalloutType KInvariantCallout;
+extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 
-#define KFatal(_exp)     ( ((!(_exp)) && (KInvariantCallout(#_exp, __FILE__, __LINE__)))  ? \
+#define KFatal(_exp)     ( ((!(_exp)) && (KInvariantCallout.load()(#_exp, __FILE__, __LINE__)))  ? \
         (__annotation(L"Debug", L"AssertFail", L ## #_exp), \
 	DbgRaiseAssertionFailure(), FALSE) : \
 	TRUE)

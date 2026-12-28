@@ -645,8 +645,8 @@ private:
     ULONG                       _PendingWorkCount;  // Includes all sub-ops that are not complete;
                                                     // a pending lock acquire (if outstanding); and additionally
                                                     // includes count events via AcquireActivity()/ReleaseActivities()
-    LONG volatile               _LocksHeld;         // Count of KAsyncLocks owned by this instance
-    KThread::Id volatile        _CurrentDispatchThreadId;
+    std::atomic<LONG>           _LocksHeld;
+    std::atomic<KThread::Id>    _CurrentDispatchThreadId;
 
     // State to support ReleaseApartment() behavior
     class ApartmentState;
@@ -1203,204 +1203,126 @@ namespace ktl
     typedef std::exception_ptr ExceptionHandle;
 
     // Common state-machine state helper for Awaitable<> implementations
-    #pragma warning(disable:4201)
-    union AwaitableState
+    class AwaitableState
     {
-    private:
-        volatile unsigned __int32 _StateValue;
-        struct
-        {
-            bool    _ResultReady : 1;   // Set if return_value() OR return_void OR set_exception() called
-            bool    _Suspended : 1;     // Set iff _FinalAwaiter not set - await_suspend() suspended
-            bool    _FinalHeld : 1;     // Set iif _Suspended not set - FinalAwaiter::await_suspend() will not resume, 
-                                        //                              await_suspend() must
-            bool    _CalloutOnFinalHeld : 1;    // Set if TryToScheduleCalloutOnFinalHeld() has been called and returned true
-            bool    _AwaitSuspendActive : 1;    // Set iif await_suspend() has been called and is active. Once set first co_await
-                                                // must complete before another can be invoked - racing co_await are illegal
-            bool    _Resumed : 1;               // Set iif continuation calls to await_resume() after compiler statemachine is "done"
-        } _StateBits;
+        static constexpr uint32_t ReadyBit = 1u << 0;
+        static constexpr uint32_t SuspendedBit = 1u << 1;
+        static constexpr uint32_t FinalHeldBit = 1u << 2;
+        static constexpr uint32_t CalloutBit = 1u << 3;
+        static constexpr uint32_t AwaitSuspendBit = 1u << 4;
+        static constexpr uint32_t ResumedBit = 1u << 5;
+        static constexpr uint32_t UnusedBits = ~(ReadyBit | SuspendedBit | FinalHeldBit |
+            CalloutBit | AwaitSuspendBit | ResumedBit);
+        std::atomic<uint32_t> _StateValue{0};
 
-    private:
-        __forceinline bool TrySetBitsWhileNot(
-            AwaitableState BitsToSet, 
-            AwaitableState WhileNotSet, 
-            AwaitableState* ResultOnTrue = nullptr)
-        {
-            AwaitableState          oldValue;
-            AwaitableState          newValue;
-            unsigned __int32        icxResult;
-            static AwaitableState   invalidBits = AwaitableState::Make_None();
+        explicit AwaitableState(uint32_t bits) : _StateValue(bits) {}
 
+        bool TrySetBitsWhileNot(uint32_t bits, uint32_t excluded, AwaitableState* ResultOnTrue = nullptr)
+        {
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-            // Unit Test support
-            bool                didSpin = false;
+            bool didSpin = false;
 #endif
-
-            // Safely set and test state bits
-            do
+            auto current = _StateValue.load();
+            for (;;)
             {
-                oldValue._StateValue = _StateValue;
-
-                KInvariant((oldValue._StateValue & invalidBits._StateValue) == 0);      // Memory corruption!
-
-                if ((oldValue._StateValue & BitsToSet._StateValue) != 0)    // All set bits are one-shots
-                {
-                    // !Failfast!
-                    AwaitableState      faultingBits;
-                    faultingBits._StateValue = (oldValue._StateValue & BitsToSet._StateValue);
-
-                    KInvariant(!faultingBits._StateBits._AwaitSuspendActive);   // Application fault: Awaitable<>: secondary co_awaits can't occur until a first one has
-                                                                                // returned
-                    KInvariant(!faultingBits._StateBits._Suspended);            // Application fault: Awaitable<>: secondary co_awaits can't occur until a first one has
-                                                                                // returned
-
-                    KInvariant(!faultingBits._StateBits._FinalHeld);            // System fault: Multiple completions detected from underpinnings
-                    KInvariant(!faultingBits._StateBits._ResultReady);          // System fault: Multiple attempts to set completion state from underpinnings
-                    KInvariant(!faultingBits._StateBits._CalloutOnFinalHeld);   // System fault: Multiple calls to TryToScheduleCalloutOnFinalHeld()
-                    KInvariant(!faultingBits._StateBits._Resumed);              // System fault: Multiple calls to SetResumed()
-
-                    KInvariant(FALSE);                                          // System Fault: Unknown bits - should never occur
-                }
-
-                if ((oldValue._StateValue & WhileNotSet._StateValue) != 0)
-                {
-                    // at least one of the "WhileNotSet" bits is set, abort set attempt
-                    return false;
-                }
-
-                newValue._StateValue = oldValue._StateValue | BitsToSet._StateValue;
-                icxResult = InterlockedCompareExchange((volatile LONG*) &_StateValue, newValue._StateValue, oldValue._StateValue);
-
+                KInvariant((current & UnusedBits) == 0);
+                KInvariant((current & bits) == 0); // Each transition is a one-shot.
+                if (current & excluded) { return false; }
+                if (_StateValue.compare_exchange_strong(current, current | bits)) { break; }
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-                // Unit Test support
-                if (icxResult != oldValue._StateValue)
-                {
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestCount);
-                    didSpin = true;
-                }
+                InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestCount);
+                didSpin = true;
 #endif
-
-            } while (icxResult != oldValue._StateValue);
+            }
 
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-            // Unit Test support to prove race occured, were detected, and resolved correctly
             if (didSpin)
             {
-                if (BitsToSet.IsReady())
+                if (bits == ReadyBit)
                     InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestResultReadyCount);
-                else if (BitsToSet.IsSuspended())
+                else if (bits == SuspendedBit)
                     InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestSuspendedCount);
-                else if (BitsToSet.IsFinalHeld())
+                else if (bits == FinalHeldBit)
                     InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount);
-                else if (BitsToSet.IsCalloutOnFinalHeld()) {}
-                else if (BitsToSet.IsAwaitSuspendActive()) {}
-                else if (BitsToSet.IsResumed()) {}
-                else
-                    KInvariant(false);
             }
 #endif
 
             if (ResultOnTrue != nullptr)
             {
-                (*ResultOnTrue)._StateValue = newValue._StateValue;
+                ResultOnTrue->_StateValue = current | bits;
             }
             return true;
         }
 
     public:
-        __forceinline AwaitableState() : _StateValue(0) {};
-        __forceinline AwaitableState(const AwaitableState& Other) : _StateValue(Other._StateValue) {};
+        AwaitableState() = default;
+        AwaitableState(const AwaitableState& other) : _StateValue(other._StateValue.load()) {}
+        AwaitableState& operator=(const AwaitableState& other)
+        {
+            _StateValue = other._StateValue.load();
+            return *this;
+        }
 
         __forceinline void Reuse() { _StateValue = 0; }
 
         __forceinline void ResultReady()
         {
             // Indicate Ready: Result (void, value, or exception yielded)
-            TrySetBitsWhileNot(Make_ResultReady(), Make_ResultReady());
+            TrySetBitsWhileNot(ReadyBit, 0);
         }
 
         __forceinline bool TryToSuspend()
         {
             // Set Suspended iif TryToFinalize() has not raced ahead
-            return TrySetBitsWhileNot(Make_Suspended(), Make_FinalHeld());
+            return TrySetBitsWhileNot(SuspendedBit, FinalHeldBit);
         }
 
         __forceinline bool TryToFinalize(AwaitableState* ResultOnTrue = nullptr)
         {
             // Set _FinalHeld iif TryToSuspend() has not raced ahead
-            return TrySetBitsWhileNot(Make_FinalHeld(), Make_Suspended(), ResultOnTrue);
+            return TrySetBitsWhileNot(FinalHeldBit, SuspendedBit, ResultOnTrue);
         }
 
         __forceinline bool TryToScheduleCalloutOnFinalHeld()
         {
             // Set _CalloutOnFinalHeld iif TryToFinalize() has not raced ahead
-            return TrySetBitsWhileNot(Make_CalloutOnFinalHeld(), Make_FinalHeld());
+            return TrySetBitsWhileNot(CalloutBit, FinalHeldBit);
         }
 
         __forceinline void SetAwaitSuspendActive()
         {
             // Indicate suspend_await (co_await) is active and must be completed before another call to is is valid
-            TrySetBitsWhileNot(Make_AwaitSuspendActive(), Make_AwaitSuspendActive());
+            TrySetBitsWhileNot(AwaitSuspendBit, 0);
         }
 
         __forceinline void SetResumed()
         {
             // Indicate that continuation occured async via resume()
-            TrySetBitsWhileNot(Make_Resumed(), Make_None());
+            TrySetBitsWhileNot(ResumedBit, 0);
         }
 
-        __forceinline bool IsUnusedBitsValid()
-        { 
-            static AwaitableState   invalidBits = AwaitableState::Make_None();
-            return ((_StateValue & invalidBits._StateValue) == 0); 
-        }
+        bool IsUnusedBitsValid() const { return !(GetValue() & UnusedBits); }
+        bool IsReady() const { return GetValue() & ReadyBit; }
+        bool IsSuspended() const { return GetValue() & SuspendedBit; }
+        bool IsFinalHeld() const { return GetValue() & FinalHeldBit; }
+        bool IsCalloutOnFinalHeld() const { return GetValue() & CalloutBit; }
+        bool IsAwaitSuspendActive() const { return GetValue() & AwaitSuspendBit; }
+        bool IsResumed() const { return GetValue() & ResumedBit; }
+        ULONGLONG GetValue() const { return _StateValue.load(); }
 
-        __forceinline bool IsReady() { return _StateBits._ResultReady; }
-        __forceinline bool IsSuspended() { return _StateBits._Suspended; }
-        __forceinline bool IsFinalHeld() { return _StateBits._FinalHeld; }
-        __forceinline bool IsCalloutOnFinalHeld() { return _StateBits._CalloutOnFinalHeld; }
-        __forceinline bool IsAwaitSuspendActive() { return _StateBits._AwaitSuspendActive; }
-        __forceinline bool IsResumed() { return _StateBits._Resumed; }
-        __forceinline ULONGLONG GetValue() { return _StateValue; }
+        static AwaitableState Make_ResultReady() { return AwaitableState(ReadyBit); }
+        static AwaitableState Make_Suspended() { return AwaitableState(SuspendedBit); }
+        static AwaitableState Make_FinalHeld() { return AwaitableState(FinalHeldBit); }
+        static AwaitableState Make_CalloutOnFinalHeld() { return AwaitableState(CalloutBit); }
+        static AwaitableState Make_AwaitSuspendActive() { return AwaitableState(AwaitSuspendBit); }
+        static AwaitableState Make_Resumed() { return AwaitableState(ResumedBit); }
+        static AwaitableState Make_None() { return AwaitableState(UnusedBits); }
 
-        __forceinline static AwaitableState Make_ResultReady() { AwaitableState x; x._StateBits._ResultReady = true; return x; }
-        __forceinline static AwaitableState Make_Suspended() { AwaitableState x; x._StateBits._Suspended = true; return x; }
-        __forceinline static AwaitableState Make_FinalHeld() { AwaitableState x; x._StateBits._FinalHeld = true; return x; }
-        __forceinline static AwaitableState Make_CalloutOnFinalHeld() { AwaitableState x; x._StateBits._CalloutOnFinalHeld = true; return x; }
-        __forceinline static AwaitableState Make_AwaitSuspendActive() { AwaitableState x; x._StateBits._AwaitSuspendActive = true; return x; }
-        __forceinline static AwaitableState Make_Resumed() { AwaitableState x; x._StateBits._Resumed = true; return x; }
-
-        __forceinline static AwaitableState Make_None()
-        { 
-            AwaitableState x;
-            x._StateValue = (unsigned __int32)-1;
-            x._StateBits._FinalHeld = false; 
-            x._StateBits._Suspended = false;
-            x._StateBits._ResultReady = false;
-            x._StateBits._CalloutOnFinalHeld = false;
-            x._StateBits._AwaitSuspendActive = false;
-            x._StateBits._Resumed = false;
-            return x;
-        }
-
-        __forceinline bool ResetCalloutOnFinalHeld()
+        bool ResetCalloutOnFinalHeld()
         {
-            AwaitableState          oldValue;
-            AwaitableState          newValue;
-            unsigned __int32        icxResult;
-            const unsigned __int32  notCalloutOnFinalHeld = ~Make_CalloutOnFinalHeld()._StateValue;
-
-            do
-            {
-                oldValue._StateValue = _StateValue;
-                newValue._StateValue = oldValue._StateValue & notCalloutOnFinalHeld;
-                icxResult = InterlockedCompareExchange((volatile LONG*) &_StateValue, newValue._StateValue, oldValue._StateValue);
-            } while (icxResult != oldValue._StateValue);
-
-            return oldValue.IsCalloutOnFinalHeld();
+            return _StateValue.fetch_and(~CalloutBit) & CalloutBit;
         }
     };
-    #pragma warning(default:4201)
 
     // Special exceptions from underlying co_routine allocation plumbing
     struct FrameNotBoundException {};
@@ -1997,18 +1919,18 @@ namespace ktl
         };
 
         ktl::Awaitable<void>    staller = SuspendUntil();           // Start a suspended coroutine
-        CHAR                    firstAwaiter = false;               // set true by first completing awaitable
+        std::atomic<bool>       firstAwaiter{false};
 
                                                                     // Callback Binding w/callback handler
         struct CallbackBinding
         {
             coroutine_handle<>      _stallerCRHandle = nullptr;
             KCoLock                 _awaiterCallbackDone;
-            CHAR&                   _firstAwaiter;
+            std::atomic<bool>&      _firstAwaiter;
 
             CallbackBinding() = delete;
 
-            CallbackBinding(KtlSystem& Sys, coroutine_handle<> Stallerhandle, CHAR& FirstAwaiter)
+            CallbackBinding(KtlSystem& Sys, coroutine_handle<> Stallerhandle, std::atomic<bool>& FirstAwaiter)
                 : _stallerCRHandle(Stallerhandle),
                 _firstAwaiter(FirstAwaiter),
                 _awaiterCallbackDone(Sys)
@@ -2019,7 +1941,7 @@ namespace ktl
             {
                 CallbackBinding&       _this = *((CallbackBinding*)Ctx);
 
-                bool wasSet = (bool)InterlockedExchange8(&_this._firstAwaiter, CHAR(true));
+                bool wasSet = _this._firstAwaiter.exchange(true);
                 if (!wasSet)
                 {
                     // First thru - cause staller to unstall pending co_await

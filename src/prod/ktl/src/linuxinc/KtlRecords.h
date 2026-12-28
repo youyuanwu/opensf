@@ -145,18 +145,6 @@ typedef enum _SECTION_INHERIT
     ViewShare = 1,
     ViewUnmap = 2
 } SECTION_INHERIT;
-typedef struct _TIME_FIELDS
-{
-    CSHORT Year;
-    CSHORT Month;
-    CSHORT Day;
-    CSHORT Hour;
-    CSHORT Minute;
-    CSHORT Second;
-    CSHORT Milliseconds;
-    CSHORT Weekday;
-} TIME_FIELDS;
-typedef TIME_FIELDS *PTIME_FIELDS;
 typedef struct _RTL_BITMAP
 {
     ULONG SizeOfBitMap;

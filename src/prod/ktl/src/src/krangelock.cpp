@@ -303,7 +303,7 @@ KRangeLock::AcquireContext::Initialize(
     )
 {
     _RangeLock = NULL;
-    RtlZeroMemory(&_Id, sizeof(GUID));
+    std::memset(&_Id, 0, sizeof(GUID));
     _Offset = 0;
     _LengthDesired = 0;
     _LengthAcquired = 0;
@@ -321,7 +321,7 @@ KRangeLock::AcquireContext::InitializeForAcquire(
     if (Id) {
         _Id = *Id;
     } else {
-        RtlZeroMemory(&_Id, sizeof(GUID));
+        std::memset(&_Id, 0, sizeof(GUID));
     }
     _Offset = Offset;
     _LengthDesired = Length;

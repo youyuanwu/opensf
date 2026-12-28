@@ -335,8 +335,8 @@ private:
     KWorkerThreadArray  _Threads;
     BOOLEAN             _WaitPerformed;
     KSpinLock           _SpinLock;
-    ULONGLONG            _WorkItemExecutionTimeBoundInMilliseconds;
-    LONGLONG            _WorkItemExecutionTooLongCount;
+    std::atomic<ULONGLONG> _WorkItemExecutionTimeBoundInMilliseconds;
+    std::atomic<LONGLONG>  _WorkItemExecutionTooLongCount;
 
         struct HandleRegistrationContext
         {
@@ -719,7 +719,7 @@ KThreadPoolStandard::ExecuteWorkItem(__in WorkItem& Work)
 
         if (timeTaken > bound)
         {
-            InterlockedIncrement64(&_WorkItemExecutionTooLongCount);
+            ++_WorkItemExecutionTooLongCount;
         }
     }
 }
@@ -844,7 +844,7 @@ KThreadPoolStandard::SetWorkItemExecutionTimeBound(__in ULONG BoundInMilliSecond
 LONGLONG
 KThreadPoolStandard::GetWorkItemExecutionTooLongCount()
 {
-    return InterlockedCompareExchange64(&_WorkItemExecutionTooLongCount, 0, 0);
+    return _WorkItemExecutionTooLongCount.load();
 }
 #pragma endregion ** Standard KTL ThreadPool implementation - Used by KAsyncContextBase
 

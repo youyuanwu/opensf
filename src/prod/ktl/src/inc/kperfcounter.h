@@ -188,7 +188,7 @@ private:
     KSharedPtr<KPerfCounterManager>   _Parent;
     CounterSetType                    _CSetType;
     ULONG                             _State;
-    ULONG                             _NextInstanceId;
+    std::atomic<ULONG>                _NextInstanceId;
 
     NTSTATUS
     AllocateAndMap();

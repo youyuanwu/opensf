@@ -1,71 +1,89 @@
 #pragma once
 
 #include <FabricAbi.h>
+#include <atomic>
+
+namespace ktl::detail
+{
+    // libc++ cannot exchange or compare-exchange through atomic_ref<volatile T>.
+    // Keep the volatile ABI here rather than casting away the caller's qualifier.
+    template<class T>
+    inline T compare_exchange(volatile T* target, T value, T expected)
+    {
+        __atomic_compare_exchange_n(target, &expected, value, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+        return expected;
+    }
+
+    template<class T>
+    inline T exchange(volatile T* target, T value)
+    {
+        return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
+    }
+}
 
 inline LONG InterlockedIncrement(volatile LONG *target)
 {
-    return __sync_add_and_fetch(target, LONG{1});
+    return ++std::atomic_ref(*target);
 }
 
 inline LONGLONG InterlockedIncrement64(volatile LONGLONG *target)
 {
-    return __sync_add_and_fetch(target, LONGLONG{1});
+    return ++std::atomic_ref(*target);
 }
 
 inline LONG InterlockedDecrement(volatile LONG *target)
 {
-    return __sync_sub_and_fetch(target, LONG{1});
+    return --std::atomic_ref(*target);
 }
 
 inline LONGLONG InterlockedDecrement64(volatile LONGLONG *target)
 {
-    return __sync_sub_and_fetch(target, LONGLONG{1});
+    return --std::atomic_ref(*target);
 }
 
 inline LONG InterlockedExchange(volatile LONG *target, LONG value)
 {
-    return __sync_swap(target, value);
+    return ktl::detail::exchange(target, value);
 }
 
 inline LONGLONG InterlockedExchange64(volatile LONGLONG *target, LONGLONG value)
 {
-    return __sync_swap(target, value);
+    return ktl::detail::exchange(target, value);
 }
 
 inline LONG InterlockedCompareExchange(volatile LONG *target, LONG value, LONG expected)
 {
-    return __sync_val_compare_and_swap(target, expected, value);
+    return ktl::detail::compare_exchange(target, value, expected);
 }
 
 inline LONGLONG InterlockedCompareExchange64(volatile LONGLONG *target, LONGLONG value, LONGLONG expected)
 {
-    return __sync_val_compare_and_swap(target, expected, value);
+    return ktl::detail::compare_exchange(target, value, expected);
 }
 
 inline LONG InterlockedExchangeAdd(volatile LONG *target, LONG value)
 {
-    return __sync_fetch_and_add(target, value);
+    return std::atomic_ref(*target).fetch_add(value);
 }
 
 inline LONGLONG InterlockedExchangeAdd64(volatile LONGLONG *target, LONGLONG value)
 {
-    return __sync_fetch_and_add(target, value);
+    return std::atomic_ref(*target).fetch_add(value);
 }
 
 inline void *InterlockedExchangePointer(void *volatile *target, void *value)
 {
-    return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
+    return ktl::detail::exchange(target, value);
 }
 
 inline void *InterlockedCompareExchangePointer(void *volatile *target, void *value, void *expected)
 {
-    __atomic_compare_exchange_n(target, &expected, value, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
-    return expected;
+    return ktl::detail::compare_exchange(target, value, expected);
 }
 
 inline void MemoryBarrier()
 {
-    __sync_synchronize();
+    std::atomic_thread_fence(std::memory_order_seq_cst);
 }
 
 #define _InterlockedCompareExchange InterlockedCompareExchange

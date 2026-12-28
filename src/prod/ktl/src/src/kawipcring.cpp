@@ -61,7 +61,7 @@ KAWIpcRing::KAWIpcRing(
     _Ring = (RingHead*)_RingSharedMemory->OffsetToPtr(ringOffset);
     if (Initialize)
     {
-        RtlZeroMemory(_RingSharedMemory->GetBaseAddress(), _RingSharedMemory->GetSize());
+        std::memset(_RingSharedMemory->GetBaseAddress(), 0, _RingSharedMemory->GetSize());
         ULONG ringSize = ((_RingSharedMemory->GetSize() - FIELD_OFFSET(RingHead, Data)) / sizeof(ULONG))-1;
         _Ring->PC.a.P = 0;
         _Ring->PC.a.C = ringSize;

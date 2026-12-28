@@ -687,7 +687,7 @@ public:
     {
         KFatal(_Type == Type_KString_SPtr);
         UNICODE_STRING Str;
-        RtlZeroMemory(&Str, sizeof(UNICODE_STRING));
+        std::memset(&Str, 0, sizeof(UNICODE_STRING));
         KString::SPtr Tmp = reinterpret_cast<const KSharedPtr<KString>&>(GetSPtr());
 
         KFatal((Tmp->Length() * 2) < 0x10000); // KFata if this string is too large for UNICODE_STRING
@@ -749,7 +749,7 @@ private:
 
     void Initialize()
     {
-        RtlZeroMemory(&_Value, sizeof(_Value));
+        std::memset(&_Value, 0, sizeof(_Value));
         _Type = Type_EMPTY;
     }
 

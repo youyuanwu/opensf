@@ -69,14 +69,14 @@ K$KStringView::ToGUID(
         return FALSE;
     }
     K$KStringView Tmp(*this);
-    RtlZeroMemory(&Dest, sizeof(Dest));
+    Dest = {};
 
 
     // Verify a
     //
     if (Tmp.PeekFirst() != '{')
     {
-        RtlZeroMemory(&Dest, sizeof(Dest));
+        Dest = {};
         return FALSE;
     }
     Tmp.ConsumeChar();
@@ -88,7 +88,7 @@ K$KStringView::ToGUID(
         ULONG Val = 0;
         if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
         {
-             RtlZeroMemory(&Dest, sizeof(Dest));
+             Dest = {};
              return FALSE;
         }
         Dest.Data1 <<= 4;
@@ -100,7 +100,7 @@ K$KStringView::ToGUID(
     //
     if (Tmp.PeekFirst() != '-')
     {
-        RtlZeroMemory(&Dest, sizeof(Dest));
+        Dest = {};
         return FALSE;
     }
     Tmp.ConsumeChar();
@@ -112,7 +112,7 @@ K$KStringView::ToGUID(
         ULONG Val = 0;
         if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
         {
-             RtlZeroMemory(&Dest, sizeof(Dest));
+             Dest = {};
              return FALSE;
         }
         Dest.Data2 <<= 4;
@@ -124,7 +124,7 @@ K$KStringView::ToGUID(
     //
     if (Tmp.PeekFirst() != '-')
     {
-        RtlZeroMemory(&Dest, sizeof(Dest));
+        Dest = {};
         return FALSE;
     }
     Tmp.ConsumeChar();
@@ -136,7 +136,7 @@ K$KStringView::ToGUID(
         ULONG Val = 0;
         if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
         {
-             RtlZeroMemory(&Dest, sizeof(Dest));
+             Dest = {};
              return FALSE;
         }
         Dest.Data3 <<= 4;
@@ -148,7 +148,7 @@ K$KStringView::ToGUID(
     //
     if (Tmp.PeekFirst() != '-')
     {
-        RtlZeroMemory(&Dest, sizeof(Dest));
+        Dest = {};
         return FALSE;
     }
     Tmp.ConsumeChar();
@@ -164,7 +164,7 @@ K$KStringView::ToGUID(
         {
             if (Tmp.PeekFirst() != '-')
             {
-                RtlZeroMemory(&Dest, sizeof(Dest));
+                Dest = {};
                 return FALSE;
             }
             Tmp.ConsumeChar();
@@ -172,7 +172,7 @@ K$KStringView::ToGUID(
         }
         if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
         {
-             RtlZeroMemory(&Dest, sizeof(Dest));
+             Dest = {};
              return FALSE;
         }
         Dest.Data4[i2] <<= 4;
@@ -190,7 +190,7 @@ K$KStringView::ToGUID(
     //
     if (Tmp.PeekFirst() != '}')
     {
-        RtlZeroMemory(&Dest, sizeof(Dest));
+        Dest = {};
         return FALSE;
     }
     Tmp.ConsumeChar();
@@ -803,44 +803,41 @@ K$KStringView::FromSystemTimeToIso8601(
 
     K$KLocalString<Max32BitNumString> Tmp;  // Scratch area
 
-    // Convert to UTC
-    //
-    FILETIME* ft = (FILETIME *) &Time;
-    SYSTEMTIME st;
-    BOOL Res = FileTimeToSystemTime(ft, &st);
-    if (!Res)
-    {
-        return FALSE;
-    }
+    using namespace std::chrono;
+    if (Time < 0) { return FALSE; }
+    auto const utc = ktl::time::epoch + ktl::time::ticks{Time};
+    auto const day = floor<days>(utc);
+    year_month_day const date{day};
+    hh_mm_ss const clock{floor<seconds>(utc) - day};
 
     // The following conversions and concatenations
     // cannot fail.
     //
-    Tmp.FromULONG(st.wYear);
+    Tmp.FromULONG(static_cast<int>(date.year()));
     Concat(Tmp);
     AppendChar('-');
 
-    Tmp.FromULONG(st.wMonth);
+    Tmp.FromULONG(static_cast<unsigned>(date.month()));
     Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
     Concat(Tmp);
     AppendChar('-');
 
-    Tmp.FromULONG(st.wDay);
+    Tmp.FromULONG(static_cast<unsigned>(date.day()));
     Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
     Concat(Tmp);
     AppendChar('T');
 
-    Tmp.FromULONG(st.wHour);
+    Tmp.FromULONG(clock.hours().count());
     Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
     Concat(Tmp);
     AppendChar(L':');
 
-    Tmp.FromULONG(st.wMinute);
+    Tmp.FromULONG(clock.minutes().count());
     Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
     Concat(Tmp);
     AppendChar(':');
 
-    Tmp.FromULONG(st.wSecond);
+    Tmp.FromULONG(clock.seconds().count());
     Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
     Concat(Tmp);
     AppendChar('Z');

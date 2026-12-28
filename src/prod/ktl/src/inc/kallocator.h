@@ -14,19 +14,9 @@
 
 #pragma once
 
+#include <atomic>
+#include <cstring>
 #include <ktlcommon.h>
-
-//
-// Types and routines not available in user mode.
-//
-
-typedef enum _POOL_TYPE {
-    NonPagedPool,
-    PagedPool
-} POOL_TYPE;
-
-PVOID ExAllocatePoolWithTag(__in HANDLE HeapHandle, __in POOL_TYPE Type, __in size_t Size, __in ULONG Tag);
-VOID ExFreePool(__in HANDLE HeapHandle, __in PVOID Mem);
 
 //
 // An abstract memory allocator interface.
@@ -165,17 +155,17 @@ public:
     static ULONG const          MaxAllocationBlockOverhead = sizeof(Preamble) + (2 * sizeof(void*));
     static ULONG const          AllocationBlockOverhead = sizeof(Preamble);
 
-    static bool                 gs_AllocCountsDisabled;
+    static std::atomic<bool> gs_AllocCountsDisabled;
     static const ULONG          gs_AllocCountsSize = 64;
-    static LONG volatile        gs_AllocCounts[gs_AllocCountsSize];
+    alignas(16) static std::atomic<LONG> gs_AllocCounts[gs_AllocCountsSize];
 
     static __inline LONGLONG AllocsRemaining(void)
     {
         LONGLONG    result = 0;
 
-        for (int ix = 0; ix < gs_AllocCountsSize; ix++)
+        for (auto const& count : gs_AllocCounts)
         {
-            result += gs_AllocCounts[ix];
+            result += count.load();
         }
         return result;
     }
@@ -203,13 +193,10 @@ KAllocatorSupport::Free(__in PVOID Mem)
 
     if (!gs_AllocCountsDisabled)
     {
-        KAssert(gs_AllocCounts[(((ULONGLONG)base) >> 4) & (KAllocatorSupport::gs_AllocCountsSize - 1)] > 0);
-
-        // NOTE: The low order 4 bits of heap allocated objects are on 16 bytes boundaries (hence the >> 4) and so the most random
-        //       bits to be usd as a counter index start at the 5th bit.
-
-		InterlockedDecrement(&gs_AllocCounts[(((ULONGLONG)base) >> 4) & (KAllocatorSupport::gs_AllocCountsSize - 1)]);
-	}
+        auto& count = gs_AllocCounts[(reinterpret_cast<uintptr_t>(base) >> 4) & (gs_AllocCountsSize - 1)];
+        KAssert(count.load() > 0);
+        --count;
+    }
 
     KInvariant(preamble->Allocator != nullptr);
     preamble->Allocator->Free(base);
@@ -382,7 +369,7 @@ _newArray<UCHAR>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limi
     UCHAR* ret = _new(Tag, Allocator) UCHAR[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(UCHAR));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(UCHAR));
     }
     return ret;
 }
@@ -394,7 +381,7 @@ _newArray<ULONG>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limi
     ULONG* ret =  _new(Tag, Allocator) ULONG[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(ULONG));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(ULONG));
     }
     return ret;
 }
@@ -406,7 +393,7 @@ _newArray<ULONGLONG>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0
     ULONGLONG* ret = _new(Tag, Allocator) ULONGLONG[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(ULONGLONG));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(ULONGLONG));
     }
     return ret;
 }
@@ -418,7 +405,7 @@ _newArray<WCHAR>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limi
     WCHAR* ret = _new(Tag, Allocator) WCHAR[Dim0Limit];
     if (ret != nullptr)
     {
-        RtlZeroMemory(static_cast<PVOID>(ret), Dim0Limit * sizeof(WCHAR));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(WCHAR));
     }
     return ret;
 }

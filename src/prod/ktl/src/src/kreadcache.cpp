@@ -818,7 +818,7 @@ KReadCache::RegisterForEvictionContext::Initialize(
     )
 {
     _ReadCache = NULL;
-    RtlZeroMemory(&_FileId, sizeof(_FileId));
+    std::memset(&_FileId, 0, sizeof(_FileId));
     _FileOffset = 0;
     _Item = NULL;
 }

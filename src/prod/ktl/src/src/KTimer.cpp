@@ -414,7 +414,7 @@ KAdaptiveTimerRoot::TimerInstance::StopTimer()
 {
     LONGLONG TimeDelta;
 
-    TimeDelta = InterlockedExchange64( &_StartTime, 0 );
+    TimeDelta = _StartTime.exchange(0);
 
     if (TimeDelta == 0)
     {

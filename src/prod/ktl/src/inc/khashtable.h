@@ -602,7 +602,7 @@ public:
         {
             return STATUS_INSUFFICIENT_RESOURCES;
         }
-        RtlZeroMemory(tmpTable, sizeof(_HashEl*) * NewSize);
+        std::memset(tmpTable, 0, sizeof(_HashEl*) * NewSize);
 
         // Redistribute all elements to the new hash bucket table
         for (ULONG ix = 0; ix < _Size; ix++)
@@ -743,7 +743,7 @@ private:
         {
             return STATUS_INSUFFICIENT_RESOURCES;
         }
-        RtlZeroMemory(_Table, sizeof(_HashEl*)*_Size);
+        std::memset(_Table, 0, sizeof(_HashEl*)*_Size);
         return STATUS_SUCCESS;
     }
 
@@ -1206,7 +1206,7 @@ public:
         {
             return STATUS_INSUFFICIENT_RESOURCES;
         }
-        RtlZeroMemory(tmpTable, sizeof(KListEntry) * NewSize);
+        std::memset(tmpTable, 0, sizeof(KListEntry) * NewSize);
 
         // Redistribute all elements to the new hash bucket table
         for (ULONG ix = 0; ix < _Size; ix++)

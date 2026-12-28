@@ -2873,7 +2873,7 @@ Return Value:
         return status;
     }
 
-    InterlockedExchangeAdd64(&g_BlockFileNumBytesReceived, Length);
+    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(Length);
 
     context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, Buffer, Length);
 
@@ -2918,7 +2918,7 @@ KBlockFileStandard::TransferAsync(
         co_return status;
     }
 
-    InterlockedExchangeAdd64(&g_BlockFileNumBytesReceived, Length);
+    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(Length);
 
     context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, Buffer, Length);
 
@@ -2983,7 +2983,7 @@ KBlockFileStandard::TransferAsync(
         co_return status;
     }
 
-    InterlockedExchangeAdd64(&g_BlockFileNumBytesReceived, IoBuffer.QuerySize());
+    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(IoBuffer.QuerySize());
 
     context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, IoBuffer);
 
@@ -3138,7 +3138,7 @@ Return Value:
         return status;
     }
 
-    InterlockedExchangeAdd64(&g_BlockFileNumBytesReceived, IoBuffer.QuerySize());
+    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(IoBuffer.QuerySize());
 
     context->InitializeForTransfer(*this, Priority, IoPriorityHint, Type, Offset, IoBuffer);
 
@@ -3284,7 +3284,7 @@ Return Value:
         return status;
     }
 
-    InterlockedExchangeAdd64(&g_BlockFileNumBytesReceived, 2*Length);
+    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(2*Length);
 
     context->InitializeForCopy(*this, Priority, IoPriorityHint, SourceOffset, TargetOffset, Buffer, Length);
 
@@ -3424,7 +3424,7 @@ Return Value:
         return status;
     }
 
-    InterlockedExchangeAdd64(&g_BlockFileNumBytesReceived, 2*IoBuffer.QuerySize());
+    std::atomic_ref(g_BlockFileNumBytesReceived).fetch_add(2*IoBuffer.QuerySize());
 
     context->InitializeForCopy(*this, Priority, IoPriorityHint, SourceOffset, TargetOffset, IoBuffer);
 
@@ -4397,13 +4397,7 @@ Return Value:
     _IsSparseFile = CreateSparseFile;
 #endif
 
-    //
-    // Figure out the page size.
-    //
-    SYSTEM_INFO systemInfo;
-
-    GetSystemInfo(&systemInfo);
-    _PageSize = systemInfo.dwPageSize;
+    _PageSize = KNt::GetPageSize();
     
     //
     // Query the file size. 
@@ -4499,7 +4493,7 @@ Return Value:
                 goto Finish;
             }
 
-            RtlZeroMemory(sgPacket, sizeof(SGIoPacket));
+            std::memset(sgPacket, 0, sizeof(SGIoPacket));
 
             ioPacket = (IoPacket*)sgPacket;
 
@@ -5165,7 +5159,7 @@ Return Value:
 --*/
 
 {
-    InterlockedExchangeAdd64(&g_BlockFileNumBytesSent, Packet->Length);
+    std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
 
     SGIoPacket* sgPacket = (SGIoPacket*)Packet;
 

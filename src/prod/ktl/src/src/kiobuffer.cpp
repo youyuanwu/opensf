@@ -86,22 +86,12 @@ KIoBufferElement::~KIoBufferElement(
     )
 {
     if (_FreeBuffer) {
-#if defined(PLATFORM_UNIX)
-        //
-        // Windows does not need to change the page protection back as 
-        // VirtualFree will take care of it. Linux requires the page
-        // protection to be reset.
-        //
+        // The allocator must be able to write to the pages when reclaiming them.
         if (_PageAccessChanged)
         {
             DWORD oldPageProtection;
-
-            VirtualProtect((PVOID)GetBuffer(),
-                           QuerySize(),
-                           PAGE_EXECUTE_READWRITE,
-                           &oldPageProtection);         
+            KInvariant(VirtualProtect((PVOID)GetBuffer(), QuerySize(), PAGE_READWRITE, &oldPageProtection));
         }
-#endif
         PageAlignedFree(_Buffer, _Size);
         _FreeBuffer = FALSE;
     }
@@ -398,9 +388,7 @@ KIoBufferElement::SetPageAccess(
     {
         return(STATUS_UNSUCCESSFUL);
     }
-#if defined(PLATFORM_UNIX)      
-    _PageAccessChanged = TRUE;
-#endif
+    _PageAccessChanged = true;
     return(STATUS_SUCCESS);
 }
 
@@ -524,10 +512,6 @@ Return Value:
     _IsReference = FALSE;
     _InIoBuffer = FALSE;
 
-#if defined(PLATFORM_UNIX)      
-    _PageAccessChanged = FALSE;
-#endif
-    
     _Buffer = PageAlignedAllocate(Size, AllocationTag);
 
     if (!_Buffer) {

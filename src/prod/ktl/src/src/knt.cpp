@@ -22,9 +22,8 @@ Revision History:
 
 --*/
 
-#if defined(PLATFORM_UNIX)
-#include <chrono>
-#endif
+#include "KtlTime.h"
+#include <thread>
 #include <ktl.h>
 
 NTSTATUS
@@ -377,6 +376,23 @@ KNt::QueryDirectoryObject(
 }
 
 
+ULONG KNt::GetPageSize()
+{
+    static const auto pageSize = []
+    {
+#if defined(PLATFORM_UNIX)
+        auto size = sysconf(_SC_PAGESIZE);
+        KInvariant(size > 0);
+        return static_cast<ULONG>(size);
+#else
+        SYSTEM_INFO info{};
+        GetSystemInfo(&info);
+        return info.dwPageSize;
+#endif
+    }();
+    return pageSize;
+}
+
 ULONGLONG
 KNt::GetTickCount64(
     )
@@ -398,12 +414,8 @@ Return Value:
 --*/
 
 {
-#if defined(PLATFORM_UNIX)
     using namespace std::chrono;
     return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
-#else
-    return ::GetTickCount64();
-#endif
 }
 
 
@@ -415,9 +427,7 @@ KNt::GetSystemTime(
 
 Routine Description:
 
-    This routine returns the current system in UTC format.
-    It is the number of 100-nanosecond intervals since January 1, 1601 (UTC).
-    System time is typically updated approximately every ten milliseconds.
+    This routine returns the number of 100-nanosecond intervals since January 1, 1601 (UTC).
 
 Arguments:
 
@@ -430,14 +440,8 @@ Return Value:
 --*/
 
 {
-    LARGE_INTEGER li;
-
-    FILETIME ft;
-    GetSystemTimeAsFileTime(&ft);
-    li.u.LowPart = ft.dwLowDateTime;
-    li.u.HighPart = (LONG)ft.dwHighDateTime;
-
-    return li.QuadPart;
+    auto now = std::chrono::floor<ktl::time::ticks>(std::chrono::system_clock::now());
+    return (now - ktl::time::epoch).count();
 }
 
 LONGLONG
@@ -448,7 +452,7 @@ KNt::GetPerformanceTime(
 
 Routine Description:
 
-    This routine returns preformance counter adjusted to 100ns increments.
+    This routine returns a monotonic timestamp in 100 ns ticks.
 
 Arguments:
 
@@ -456,25 +460,13 @@ Arguments:
 
 Return Value:
 
-    Preformance counter
+    Performance counter
 
 --*/
 
 {
-    LARGE_INTEGER perfCount;
-    LARGE_INTEGER perfFreq;
-
-    static ULONGLONG Multiplier = 0;
-
-    if (Multiplier == 0)
-    {
-
-        QueryPerformanceFrequency( &perfFreq );
-        Multiplier = (256 * 1000 * 1000 * 10i64 )/ perfFreq.QuadPart;
-    }
-
-    QueryPerformanceCounter( &perfCount );
-    return((perfCount.QuadPart * Multiplier)/256);
+    using namespace std::chrono;
+    return duration_cast<ktl::time::ticks>(steady_clock::now().time_since_epoch()).count();
 }
 
 #if !defined(PLATFORM_UNIX)
@@ -518,11 +510,10 @@ KNt::Sleep(
  *
  * Routine Description:
  *      This routine causes the thread to sleep for the specified number of
- *      milliseconds.  This routine is called with alerts enabled, so it may
- *      terminate early.
+ *      milliseconds. Windows waits are alertable and may return early.
  *
  * Arguments:
- *      Millisconds - Specifies the number of milliseconds to wait.
+ *      Milliseconds - Specifies the number of milliseconds to wait.
  *
  * Return Value:
  *      None
@@ -535,7 +526,12 @@ KNt::Sleep(
 
 {
 
-        SleepEx(Milliseconds, TRUE);
+#if defined(PLATFORM_UNIX)
+    if (Milliseconds == 0) { std::this_thread::yield(); }
+    else { std::this_thread::sleep_for(std::chrono::milliseconds(Milliseconds)); }
+#else
+    SleepEx(Milliseconds, TRUE);
+#endif
 
 }
 

@@ -16,6 +16,7 @@
 
 --*/
 
+#include "KtlTime.h"
 #include <ktl.h>
 #include <ktrace.h>
 

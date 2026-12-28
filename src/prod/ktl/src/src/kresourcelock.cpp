@@ -153,7 +153,7 @@ Return Value:
 --*/
 
 {
-    InterlockedIncrement(&_SharedRefCount);
+    ++_SharedRefCount;
 
     if (_ExclusiveAcquireInProgress) {
         ReleaseShared();
@@ -185,7 +185,7 @@ KResourceLock::ReleaseShared(
 {
     LONG r;
 
-    r = InterlockedDecrement(&_SharedRefCount);
+    r = --_SharedRefCount;
     KFatal(r >= 0);
 
     if (r) {
@@ -232,8 +232,8 @@ KResourceLock::ReleaseExclusive(
             //
 
 
-            InterlockedIncrement(&_SharedRefCount);
-            InterlockedExchange(&_ExclusiveAcquireInProgress, FALSE);
+            ++_SharedRefCount;
+            _ExclusiveAcquireInProgress = false;
 
             return;
         }
@@ -253,11 +253,11 @@ KResourceLock::ReleaseExclusive(
         // The next waiter is shared.  Grab all of the shared waiters and complete them.
         //
 
-        InterlockedIncrement(&_SharedRefCount);
+        ++_SharedRefCount;
 
         for (;;) {
 
-            InterlockedIncrement(&_SharedRefCount);
+            ++_SharedRefCount;
 
             context->DoComplete(STATUS_SUCCESS);
 
@@ -269,7 +269,7 @@ KResourceLock::ReleaseExclusive(
                 // All of the waiters we're shared.  Allow new shared acquires to proceed from this point.
                 //
 
-                InterlockedExchange(&_ExclusiveAcquireInProgress, FALSE);
+                _ExclusiveAcquireInProgress = false;
 
                 break;
             }
@@ -349,7 +349,7 @@ KResourceLock::AcquireContext::OnStart(
             KFatal(_ResourceLock->_SharedRefCount);
             KFatal(!_ResourceLock->_ExclusiveWaiter);
 
-            InterlockedExchange(&_ResourceLock->_ExclusiveAcquireInProgress, TRUE);
+            _ResourceLock->_ExclusiveAcquireInProgress = true;
 
             _ResourceLock->_ExclusiveWaiter = this;
         }
@@ -387,7 +387,7 @@ KResourceLock::AcquireContext::OnStart(
         KFatal(!_ResourceLock->_ExclusiveWaiter);
         KFatal(!_ResourceLock->_Waiters.Count());
 
-        InterlockedIncrement(&_ResourceLock->_SharedRefCount);
+        ++_ResourceLock->_SharedRefCount;
 
         DoComplete(STATUS_SUCCESS);
     }

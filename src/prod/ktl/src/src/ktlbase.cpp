@@ -56,17 +56,7 @@ KtlSystemImp::Create(
     __out KtlSystemImp*& ResultSystem
     )
 {
-    ResultSystem = nullptr;
-    
-    ResultSystem = (KtlSystemImp*)ExAllocatePoolWithTag(
-        //
-        // Initial KTLSystem is created in the process heap - all other allocations are made in the
-        // heap associated with KtlSystem. This heap is created in the KtlSystemBase constructor.
-        //
-        GetProcessHeap(),
-        NonPagedPool,
-        sizeof(KtlSystemImp),
-        KTL_TAG_BASE);
+    ResultSystem = new (std::nothrow) KtlSystemImp();
 
     NTSTATUS status;
     if (ResultSystem == nullptr)
@@ -75,14 +65,10 @@ KtlSystemImp::Create(
     }
     else
     {
-        ResultSystem->KtlSystemImp::KtlSystemImp();
         status = ResultSystem->Status();
         if (!NT_SUCCESS(status))
         {
-            ResultSystem->KtlSystemImp::~KtlSystemImp();
-            ExFreePool(
-                GetProcessHeap(),
-                ResultSystem);
+            delete ResultSystem;
             ResultSystem = nullptr;
         }
         else
@@ -109,10 +95,7 @@ KtlSystemImp::Delete(
 {
     ULONG       timeout = this->GetStrictAllocationChecks() ? TimeoutInMs : KtlSystem::InfiniteTime;
     this->Deactivate(timeout);
-    this->KtlSystemImp::~KtlSystemImp();
-    ExFreePool(
-        GetProcessHeap(),
-        this);
+    delete this;
 }
 
 NTSTATUS

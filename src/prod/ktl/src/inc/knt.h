@@ -302,6 +302,9 @@ class KNt {
 
 
         static
+        ULONG GetPageSize();
+
+        static
         ULONGLONG
         GetTickCount64(
             );
