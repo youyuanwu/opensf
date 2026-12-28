@@ -1497,28 +1497,12 @@ public:
         }
 
         // TBD: get strncmp to work in kernel mode
-#if KTL_USER_MODE
         ULONG   todo = __min(_LenInChars, Comparand._LenInChars);
         LONG compResult = K$StringCompare(&_Buffer[0], &Comparand._Buffer[0], todo);
         if (compResult != 0)
         {
             return (compResult < 0) ? -1 : 1;
         }
-#else
-        ULONG Max = _LenInChars > Comparand._LenInChars ? Comparand._LenInChars : _LenInChars;
-        for (ULONG ix = 0; ix < Max; ix++)
-        {
-            LONG Diff = LONG(_Buffer[ix] - Comparand._Buffer[ix]);
-            if (Diff > 0)
-            {
-                return 1;
-            }
-            else if (Diff < 0)
-            {
-                return -1;
-            }
-        }
-#endif
 
         if (_LenInChars > Comparand._LenInChars)
         {

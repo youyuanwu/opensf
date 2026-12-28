@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KEvent object.
+    This file contains the user mode implementation of a KEvent object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -65,7 +65,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     ::SetEvent(_EventHandle);
 #else
@@ -78,9 +77,6 @@ Return Value:
         return;
     }
     pthread_cond_signal(&_cond);
-#endif
-#else
-    KeSetEvent(&_Event, IO_NO_INCREMENT, FALSE);
 #endif
 }
 
@@ -105,16 +101,12 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     ::ResetEvent(_EventHandle);
 #else
     pthread_mutex_lock(&_mutex);
     KFinally([this] { pthread_mutex_unlock(&_mutex); });
     _signaled = false;
-#endif
-#else
-    KeResetEvent(&_Event);
 #endif
 }
 
@@ -143,7 +135,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 
 #if !defined(PLATFORM_UNIX)
     DWORD r;
@@ -187,29 +178,6 @@ Return Value:
     if (!_manual) _signaled = false;
     return TRUE;
 #endif
-#else
-
-    NTSTATUS status;
-    LARGE_INTEGER* pTimeout;
-    LARGE_INTEGER timeout;
-
-    if (TimeoutInMilliseconds == Infinite) {
-        pTimeout = NULL;
-    } else {
-        pTimeout = &timeout;
-        timeout.QuadPart = (LONGLONG) (-10000)*TimeoutInMilliseconds;
-    }
-
-    status = KeWaitForSingleObject(&_Event, Executive, KernelMode, FALSE, pTimeout);
-
-    if (status == STATUS_TIMEOUT) {
-        KFatal(pTimeout);
-        return FALSE;
-    }
-
-    return TRUE;
-
-#endif
 }
 
 VOID
@@ -233,10 +201,8 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     _EventHandle = NULL;
-#endif
 #endif
 }
 
@@ -261,7 +227,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     if (_EventHandle) {
         CloseHandle(_EventHandle);
@@ -273,7 +238,6 @@ Return Value:
     _closed = true;
     _signaled = true;
     pthread_cond_broadcast(&_cond);
-#endif
 #endif
 }
 
@@ -302,7 +266,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     _EventHandle = CreateEvent(NULL, IsManualReset, InitialState, NULL);
     if (!_EventHandle) {
@@ -314,9 +277,6 @@ Return Value:
     _signaled = InitialState;
     pthread_cond_init(&_cond, nullptr);
     pthread_mutex_init(&_mutex, nullptr);
-#endif
-#else
-    KeInitializeEvent(&_Event, IsManualReset ? NotificationEvent : SynchronizationEvent, InitialState);
 #endif
 
     return STATUS_SUCCESS;

@@ -258,11 +258,7 @@ private:
         __in ULONG DataLength
         );
 
-#if KTL_USER_MODE
     HKEY _hKey;
-#else
-    HANDLE _hKey;
-#endif
 
     KAllocator&     _Allocator;
 };

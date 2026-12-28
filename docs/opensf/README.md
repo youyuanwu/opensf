@@ -1181,7 +1181,10 @@ ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 `check_pal.py --snapshot` prints unexpected direct references and should be empty.
 Replace PAL calls at their use sites. Do not move Windows API
 wrappers into another library. KTL's own `ktlpal.cpp` remains a separate
-Linux backend. Keep the 16-bit `WCHAR`
+Linux backend. KTL is user-mode only. The build still defines `KTL_USER_MODE=1`
+for SF consumers outside KTL, including Common and serialization. The optional
+`/dev/sfkxm` client is user-space code, not a kernel-mode build of KTL.
+Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native

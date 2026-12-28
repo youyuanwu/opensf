@@ -16,7 +16,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -73,7 +73,6 @@ class KEvent : public KObject<KEvent> {
             __in BOOLEAN InitialState
             );
 
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
         HANDLE _EventHandle;
 #else
@@ -82,9 +81,6 @@ class KEvent : public KObject<KEvent> {
         pthread_mutex_t _mutex;
         bool _signaled;
         bool _closed;
-#endif
-#else
-        KEVENT _Event;
 #endif
 
 };

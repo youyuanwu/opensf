@@ -116,15 +116,7 @@ inline std::string Utf16To8(const wchar_t *wstr)
 
 #endif // PLATFORM_UNIX
 
-#if KTL_USER_MODE
 #define SECURITY_WIN32
-#else
-#define SECURITY_KERNEL
-#endif
-
-#if !KTL_USER_MODE
-#define interface class         // kernel compiler does not current support "interface"
-#endif
 
 //  All types that are blittable SHOULD be decorated with this marco in their type definition to
 //  help cause optimized datastructure behavior - e.g. KArray
@@ -369,9 +361,7 @@ public:
     virtual KAllocator&
     PageAlignedRawAllocator() = 0;
 
-    #if KTL_USER_MODE
-        virtual void SetEnableAllocationCounters(bool ToEnabled) = 0;
-    #endif
+    virtual void SetEnableAllocationCounters(bool ToEnabled) = 0;
 };
 
 __inline
@@ -475,18 +465,15 @@ public:
     virtual BOOLEAN
     GetStrictAllocationChecks() = 0;
 
-    #if KTL_USER_MODE
-        // Set default KAsyncContextBase internal thread pool usage
-        // Defaults: UM - TRUE; KM - FALSE
-        virtual void
-        SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) = 0;
+    // KAsyncContextBase uses the system thread pool by default.
+    virtual void
+    SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) = 0;
 
-        virtual BOOLEAN
-        GetDefaultSystemThreadPoolUsage() = 0;
+    virtual BOOLEAN
+    GetDefaultSystemThreadPoolUsage() = 0;
 
-		//* Returns TRUE is the calling thread is a dedicated KTL thread associated with any active KtlSystem
-		static BOOLEAN	IsCurrentThreadOwned();
-    #endif
+    // Returns TRUE for dedicated KTL threads associated with any active KtlSystem.
+    static BOOLEAN IsCurrentThreadOwned();
 
     // Global allocation support for Test applications
     static KAllocator&

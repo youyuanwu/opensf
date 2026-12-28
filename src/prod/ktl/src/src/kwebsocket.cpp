@@ -1,8 +1,6 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
-
 class KWebSocket::ReceiveFragmentOperationImpl : public ReceiveFragmentOperation, public WebSocketReceiveOperation
 {
     friend KWebSocket;
@@ -818,6 +816,3 @@ KWebSocket::ReceiveMessageOperationImpl::CompleteOperation(
 {
     Complete(Status);
 }
-
-
-#endif

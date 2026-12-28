@@ -20,13 +20,8 @@ Abstract:
     The purpose of a thread pool created with 'CreateSystem' is for work items that will actually block execution, such as
     'CreateFile'.
 
-    The KTL thread pool returned by 'CreateSystem', for kernel mode, is just a wrapper around the default 'DelayedWorkQueue'
-    system thread pool.  So, as to not overwhelm that central thread pool, this class will limit the number of outstanding
-    work items that it queues to the 'DelayedWorkQueue'.
-
-    The KTL thread pool returned by 'CreateSystem', for user mode, is just a wrapper around a newly created TP_POOL thread
-    pool.  So as to not create too many threads, this class will limit the number of outstanding work items that it queues to
-    the TP_POOL.
+    The KTL thread pool returned by 'CreateSystem' limits the number of outstanding work items
+    queued to the underlying system thread pool.
 
 Author:
 
@@ -34,7 +29,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -135,7 +130,6 @@ public:
     VOID
     Wait() = 0;
 
-    #if KTL_USER_MODE
         //* IOCompPort Binding API
         typedef
         VOID
@@ -158,7 +152,6 @@ public:
         virtual
         VOID
         UnregisterIoCompletionCallback(__inout VOID* RegistrationContext);
-    #endif
 
     // Detect if current thread belongs is a KTL-dedicated thread pool (non-system thread pool) thread.
     virtual
@@ -170,7 +163,6 @@ public:
     IsCurrentThreadOwnedSupported()     { return FALSE; }
 
 
-    #if KTL_USER_MODE
         // Attempt to detach the current thread from its KThreadPool responsibilities
         //
         //  Returns: TRUE  - Thread is/was detached
@@ -178,7 +170,6 @@ public:
         virtual
         BOOLEAN
         DetachCurrentThread()               { return FALSE; }
-    #endif
 
     virtual
     BOOLEAN

@@ -26,11 +26,7 @@ Abstract:
 #include "KThreadTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 static LONG g_Global = 0;
 

@@ -26,11 +26,7 @@ Abstract:
 #include "KThreadPoolTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 class TestWorkItem : public KThreadPool::WorkItem {
@@ -164,7 +160,6 @@ KThreadPoolTestX(
 }
 
 
-#if KTL_USER_MODE 
 class NestedWorkItem : public KThreadPool::WorkItem, public KShared<NestedWorkItem>
 {
     KThreadPool&        _ThreadPool;
@@ -400,7 +395,6 @@ TestDetachThread()
 
     EventRegisterMicrosoft_Windows_KTL();
 }
-#endif
 
 //** Test coroutine form of ParameterizedWorkItem
 #if defined(K_UseResumable)
@@ -464,7 +458,6 @@ void TestParameterizedWorkItem()
     EventRegisterMicrosoft_Windows_KTL();
 }
 
-#if KTL_USER_MODE
 __declspec(thread) int  tls_TestCoreLoadingCount = 0;
 bool                    TestCoreLoadingDone = false;
 volatile int            TestCoreLoadingThreadCount = 0;
@@ -521,7 +514,6 @@ void TestCoreLoading()
     KTestPrintf("TestCoreLoading: %llu IOCP events processed over 3mins\n", TotalTestCoreLoadingThreadCount);
     EventRegisterMicrosoft_Windows_KTL();
 }
-#endif
 
 NTSTATUS
 KThreadPoolTest(
@@ -547,19 +539,15 @@ KThreadPoolTest(
         return status;
     }
 
-    #if KTL_USER_MODE
         TestCoreLoading();
-    #endif
     TestParameterizedWorkItem();
     status = KThreadPoolTestX(argc, args);
     if (NT_SUCCESS(status))
     {
-        #if KTL_USER_MODE 
         {
             TestDetachThread();
             TestNestedWorkItems();
         }
-        #endif
     }
 
     KtlSystem::Shutdown();

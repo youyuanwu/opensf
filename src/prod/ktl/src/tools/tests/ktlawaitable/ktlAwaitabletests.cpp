@@ -42,11 +42,7 @@ unsigned long       _g_KCo$TotalObjects = 0;
 #include <ktrace.h>
 #include "KtlAwaitableTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 #include <KTpl.h>
 #include <functional>
 
@@ -54,9 +50,7 @@ unsigned long       _g_KCo$TotalObjects = 0;
 #include <pthread.h>
 #endif
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 using namespace ktl;
 using namespace ktl::kasync;

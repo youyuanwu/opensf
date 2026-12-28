@@ -37,18 +37,10 @@ Abstract:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
 # define VERIFY_IS_TRUE(__condition) if (! (__condition)) {  printf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", "_condition", __FILE__, __LINE__); KInvariant(FALSE); };
-#else
-# define VERIFY_IS_TRUE(__condition) if (! (__condition)) {  KDbgPrintf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", "_condition", __FILE__, __LINE__); KInvariant(FALSE); };
-#endif
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
  extern volatile LONGLONG gs_AllocsRemaining;
-#else
-#include <ktlevents.km.h>
-#endif
 
 KAllocator* g_Allocator = nullptr;
 

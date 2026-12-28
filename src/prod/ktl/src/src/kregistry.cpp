@@ -14,8 +14,6 @@ KRegistry::Open(
 {
     NTSTATUS Res = STATUS_INTERNAL_ERROR;
 
-#if KTL_USER_MODE
-
 
     Res = RegOpenKeyEx(
         HKEY_LOCAL_MACHINE,
@@ -42,33 +40,6 @@ KRegistry::Open(
 
     return STATUS_UNSUCCESSFUL;
 
-#else
-    OBJECT_ATTRIBUTES Attr;
-
-    KWString RealKey(_Allocator, L"\\Registry\\Machine\\");
-    RealKey += HKLM_Subkey;
-
-    if (!NT_SUCCESS(RealKey.Status()))
-    {
-        return RealKey.Status();
-    }
-
-    InitializeObjectAttributes(
-        &Attr,
-        PUNICODE_STRING(RealKey),
-        OBJ_CASE_INSENSITIVE | OBJ_KERNEL_HANDLE,
-        NULL,
-        NULL
-        );
-
-    Res = ZwOpenKey(
-        &_hKey,
-        KEY_ALL_ACCESS,
-        &Attr
-        );
-
-    return Res;
-#endif
 }
 
 // KRegistry::Close
@@ -78,12 +49,7 @@ KRegistry::Open(
 VOID
 KRegistry::Close()
 {
-#if KTL_USER_MODE
     RegCloseKey(_hKey);
-#else
-    ZwClose(_hKey);
-    _hKey = NULL;
-#endif
 }
 
 
@@ -119,8 +85,6 @@ KRegistry::ReadValue(
         return Res;
     }
 
-#if KTL_USER_MODE
-
     if (Length != sizeof(ULONG))
     {
         return STATUS_UNSUCCESSFUL;
@@ -129,17 +93,6 @@ KRegistry::ReadValue(
     Value = *(PULONG) Mem;
     return STATUS_SUCCESS;
 
-#else
-    PKEY_VALUE_PARTIAL_INFORMATION KeyInf = PKEY_VALUE_PARTIAL_INFORMATION(Mem);
-
-    if (KeyInf->DataLength != sizeof(ULONG))
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-    Value = *(PULONG) KeyInf->Data;
-    return STATUS_SUCCESS;
-
-#endif
 }
 
 //  KRegistry::ReadValue
@@ -162,8 +115,6 @@ KRegistry::ReadValue(
         return Res;
     }
 
-#if KTL_USER_MODE
-
     if (Length != sizeof(ULONGLONG))
     {
         return STATUS_UNSUCCESSFUL;
@@ -172,17 +123,6 @@ KRegistry::ReadValue(
     Value = *(PULONGLONG) Mem;
     return STATUS_SUCCESS;
 
-#else
-    PKEY_VALUE_PARTIAL_INFORMATION KeyInf = PKEY_VALUE_PARTIAL_INFORMATION(Mem);
-
-    if (KeyInf->DataLength != sizeof(ULONGLONG))
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-    Value = *(PULONGLONG) KeyInf->Data;
-    return STATUS_SUCCESS;
-
-#endif
 }
 
 
@@ -207,23 +147,9 @@ KRegistry::ReadValue(
         return Res;
     }
 
-#if KTL_USER_MODE
-
     Value = PWSTR(Mem);
     return Value.Status();
 
-#else
-    PKEY_VALUE_PARTIAL_INFORMATION KeyInf = PKEY_VALUE_PARTIAL_INFORMATION(Mem);
-
-    UNICODE_STRING Str;
-    Str.Buffer = (PWSTR) KeyInf->Data;
-    Str.Length = (USHORT) KeyInf->DataLength;
-    Str.MaximumLength = (USHORT) KeyInf->DataLength;
-
-    Value = Str;
-    return Value.Status();
-
-#endif
 }
 
 // WriteValue
@@ -297,7 +223,6 @@ KRegistry::GenericWrite(
     __in ULONG DataLength
     )
 {
-#if KTL_USER_MODE
     LONG Result = RegSetValueEx(
         _hKey,
         PWSTR(ValueName),
@@ -317,16 +242,6 @@ KRegistry::GenericWrite(
     }
     return STATUS_UNSUCCESSFUL;
 
-#else
-    return ZwSetValueKey(
-        _hKey,
-        PUNICODE_STRING(const_cast<KWString&>(ValueName)),
-        0,
-        DataType,
-        DataPtr,
-        DataLength
-        );
-#endif
 }
 
 
@@ -353,7 +268,6 @@ KRegistry::GenericRead(
     __out ULONG& Length
     )
 {
-#if KTL_USER_MODE
     ULONG Required = 0;
 
     LONG Result = RegQueryValueEx(
@@ -401,56 +315,6 @@ KRegistry::GenericRead(
     _deleteArray(Mem);
     return STATUS_UNSUCCESSFUL;
 
-#else  // Kernel mode implementation
-
-    ULONG SizeNeeded = 0;
-
-    // Determine the value size in the first call.
-    //
-    NTSTATUS Result = ZwQueryValueKey(_hKey,
-        PUNICODE_STRING(const_cast<KWString&>(ValueName)),
-        KeyValuePartialInformation,
-        NULL,
-        0,
-        &SizeNeeded
-        );
-
-    if ((Result == STATUS_BUFFER_TOO_SMALL) || (Result == STATUS_BUFFER_OVERFLOW))
-    {
-        // Allocate space to hold the info
-        //
-        PUCHAR Mem = _newArray<UCHAR>(KTL_TAG_REGISTRY, _Allocator, SizeNeeded);
-        if (Mem == nullptr)
-        {
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-        RtlZeroMemory(Mem, SizeNeeded);
-
-        // Get the value into our temp buffer
-        //
-        Result = ZwQueryValueKey(
-             _hKey,
-             PUNICODE_STRING(const_cast<KWString&>(ValueName)),
-             KeyValuePartialInformation,
-             Mem,
-             SizeNeeded,
-             &Length
-             );
-
-        if ((Result != STATUS_SUCCESS) || (Length != SizeNeeded))
-        {
-            _deleteArray(Mem);
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        // Assign it
-        //
-        Data = Mem;
-    }
-
-    return Result;
-
-#endif
 }
 
 
@@ -462,7 +326,6 @@ KRegistry::DeleteValue(
     __in const KWString& ValueName
     )
 {
-#if KTL_USER_MODE
     LONG Res = RegDeleteValue(_hKey, PWSTR(ValueName));
     if (Res == ERROR_SUCCESS)
     {
@@ -478,8 +341,5 @@ KRegistry::DeleteValue(
     }
     return STATUS_UNSUCCESSFUL;
 
-#else
-    return ZwDeleteValueKey(_hKey, PUNICODE_STRING(const_cast<KWString&>(ValueName)));
-#endif
 }
 

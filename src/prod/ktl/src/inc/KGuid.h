@@ -125,13 +125,8 @@ struct KGuid : public GUID
 
     VOID CreateNew()
     {
-#if KTL_USER_MODE
         HRESULT r = UuidCreate(this);
         KFatal(r == RPC_S_OK);
-#else
-        NTSTATUS status = ExUuidCreate(this);
-        KFatal(NT_SUCCESS(status));
-#endif
     }
 };
 

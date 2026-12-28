@@ -16,11 +16,7 @@ Abstract:
 #pragma once
 
 #ifdef KMUNIT_FRAMEWORK
-#if KTL_USER_MODE
 #include <KmUser.h>
-#else
-#include <KmUnit.h>
-#endif
 #endif
 
 #include <string.h>
@@ -102,11 +98,7 @@ public:
     {
         LARGE_INTEGER li;
 
-    #if KTL_USER_MODE
         QueryPerformanceCounter(&li);
-    #else
-        KeQueryPerformanceCounter(&li);
-    #endif
 
         return (ULONG)li.LowPart;
     }

@@ -18,19 +18,13 @@ Module Name:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 #define DEFAULT_PORT 5050
 
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 KAllocator* g_Allocator = nullptr;
 
@@ -729,17 +723,8 @@ HttpTestSequence(LPCWSTR Server, USHORT HttpPort)
     ITransport::SPtr Trans;
     NTSTATUS Status;
 
-#if KTL_USER_MODE
-
     Status = KUmTcpTransport::Initialize(*g_Allocator, Trans);
     RETURN_ON_ERROR(Status);
-
-#else
-
-    Status = KKmTcpTransport::Initialize(*g_Allocator, Trans);
-    RETURN_ON_ERROR(Status);
-
-#endif
 
     // Block to ensure a destructor call
     for (int i = 0; i < 10; i++)
@@ -764,17 +749,8 @@ RunEchoServer(USHORT Port)
     ITransport::SPtr Trans;
     NTSTATUS Status;
 
-#if KTL_USER_MODE
-
     Status = KUmTcpTransport::Initialize(*g_Allocator, Trans);
     RETURN_ON_ERROR(Status);
-
-#else
-
-    Status = KKmTcpTransport::Initialize(*g_Allocator, Trans);
-    RETURN_ON_ERROR(Status);
-
-#endif
 
     EchoServerTest Test;
 

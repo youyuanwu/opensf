@@ -30,11 +30,7 @@ Abstract:
 #include "KBlockFileNoPrivTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 using namespace ktl::test::file;
 
@@ -105,7 +101,6 @@ ULONGLONG
 RandomNumber(
     )
 {
-#if KTL_USER_MODE
     unsigned int r;
 #ifdef PLATFORM_UNIX
     rand_r(&r);
@@ -113,9 +108,6 @@ RandomNumber(
     rand_s(&r);
 #endif
     return r;
-#else
-    return rand();
-#endif
 }
 
 BOOLEAN
@@ -360,11 +352,7 @@ DeleteTestFile(
     status = TestContext::Create(context);
 
     if (!NT_SUCCESS(status)) {
-#if KTL_USER_MODE
         printf("could not create test context %x\n", status);
-#else
-        KTestPrintf("could not create test context %x\n", status);
-#endif
         goto Finish;
     }
 
@@ -377,11 +365,7 @@ DeleteTestFile(
     }
 
     if (!NT_SUCCESS(status)) {
-#if KTL_USER_MODE
         printf("could not delete file %x\n", status);
-#else
-        KTestPrintf("could not delete file %x\n", status);
-#endif
         goto Finish;
     }
 
@@ -1066,11 +1050,7 @@ Finish:
 
 #endif
 
-#if KTL_USER_MODE
 # define VERIFY_IS_TRUE(__condition, s) if (! (__condition)) {  KTestPrintf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", s, __FILE__, __LINE__); DebugBreak(); };
-#else
-# define VERIFY_IS_TRUE(__condition, s) if (! (__condition)) {  KDbgPrintf("VERIFY_IS_TRUE(%s) failed at %s line %d\n", s, __FILE__, __LINE__); KInvariant(FALSE); };
-#endif
 
 
 NTSTATUS
@@ -1229,29 +1209,6 @@ RunTheTests(
         KTestPrintf("knarly testing failed with %x\n", status);
         goto Finish;
     }
-
-#if KTL_USER_MODE
-#else
-    if (! SparseFile)
-    {
-#if !defined(PLATFORM_UNIX) 
-        //
-        // Now do this with high IO priority
-        //
-        status = file->SetSystemIoPriorityHint(KBlockFile::SystemIoPriorityHint::eHigh, sync);
-        KInvariant(NT_SUCCESS(status));
-        status = sync.WaitForCompletion();
-
-        KInvariant(NT_SUCCESS(status));
-#endif
-        status = KnarlyTest(*file, g_TestSize);
-
-        if (!NT_SUCCESS(status)) {
-            KTestPrintf("knarly testing failed with %x\n", status);
-            goto Finish;
-        }
-    }
-#endif
 
 
     //

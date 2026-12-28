@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KSpinLock object.
+    This file contains the user mode implementation of a KSpinLock object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -46,11 +46,7 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
     InitializeSRWLock(&_Lock);
-#else
-    KeInitializeSpinLock(&_SpinLock);
-#endif
 }
 
 #if defined(PLATFORM_UNIX)
@@ -82,22 +78,15 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
     AcquireSRWLockExclusive(&_Lock);
     _ThreadId = GetCurrentThreadId();
-#else
-    KeAcquireSpinLock(&_SpinLock, &_OldIrql);
-    _ThreadId = KeGetCurrentThread();
-#endif
 }
 
-#if KTL_USER_MODE
 BOOLEAN KSPINLOCK_SAL_ACQUIRE
 KSpinLock::TryAcquire()
 {
     return TryAcquireSRWLockExclusive(&_Lock);
 }
-#endif
 
 VOID
 KSPINLOCK_SAL_RELEASE
@@ -120,13 +109,8 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
     _ThreadId = 0;
     ReleaseSRWLockExclusive(&_Lock);
-#else
-    _ThreadId = NULL;
-    KeReleaseSpinLock(&_SpinLock, _OldIrql);
-#endif
 }
 
 BOOLEAN
@@ -153,11 +137,7 @@ Return Value:
 {
     BOOLEAN r;
 
-#if KTL_USER_MODE
     if (_ThreadId == GetCurrentThreadId()) {
-#else
-    if (_ThreadId == KeGetCurrentThread()) {
-#endif
         r = TRUE;
     } else {
         r = FALSE;
@@ -217,7 +197,6 @@ KInStackSpinLock::ReleaseLock(
 }
 
 
-#if KTL_USER_MODE
 //** KReaderWriterSpinLock imp
 KReaderWriterSpinLock::KReaderWriterSpinLock() noexcept
 {
@@ -261,5 +240,4 @@ BOOLEAN KReaderWriterSpinLock::TryAcquireShared() noexcept
 {
     return TryAcquireSRWLockShared(&_Lock);
 }
-#endif
 

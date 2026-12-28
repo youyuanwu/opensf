@@ -19,7 +19,7 @@
 #endif
 #endif
 
-#if KTL_USER_MODE && defined(TRACK_ALLOCATIONS)
+#if defined(TRACK_ALLOCATIONS)
 #include <atomic>
 #endif
 #include <ktl.h>
@@ -40,12 +40,10 @@ public:
     KtlSystem&
     GetKtlSystem();
 
-	#if KTL_USER_MODE
 		#if DBG
 			ULONGLONG 
 			GetTotalAllocations() override { return _TotalAllocations.load(); }
 		#endif
-	#endif
 
 protected:
     VOID
@@ -54,11 +52,9 @@ protected:
 protected:
     KSpinLock           _ThisLock;
     BOOLEAN             _IsLocked;      // TRUE - means fail any further allocations
-	#if KTL_USER_MODE
 		#if defined(TRACK_ALLOCATIONS)
 			std::atomic<ULONGLONG> _TotalAllocations{0};
 		#endif
-	#endif
 
 private:
     // API for KtlSystemBase
@@ -88,9 +84,7 @@ class KtlCoreNonPageAlignedAllocator : public KtlCoreAllocator
 {
 public:
     KtlCoreNonPageAlignedAllocator(
-		#if KTL_USER_MODE
         __in HANDLE HeapHandle,
-		#endif
         __in KtlSystemBase* const System);
 
     virtual ~KtlCoreNonPageAlignedAllocator();
@@ -104,12 +98,10 @@ public:
     ULONGLONG
     GetAllocsRemaining();
 
-    #if KTL_USER_MODE
         void SetEnableAllocationCounters(bool ToEnabled)
         {
             _AllocationCountsEnabled = ToEnabled;
         }
-    #endif
 
 
 protected:
@@ -121,21 +113,16 @@ protected:
     #pragma warning(disable : 4200)
     struct Preamble
     {
-#if KTL_USER_MODE
 #if defined(TRACK_ALLOCATIONS)
         KListEntry          ListEntry;
 #else
         UCHAR               Unused[sizeof(KListEntry)];
-#endif
-#else
-        KListEntry          ListEntry;
 #endif
         UCHAR               AppMemBlk[];
     };
     static_assert((sizeof(Preamble) % (sizeof(void*) * 2)) == 0, "Preamble size not correct");
     #pragma warning(pop)
 
-#if KTL_USER_MODE
     HANDLE                  _HeapHandle;
     bool                    _AllocationCountsEnabled = true;
 
@@ -146,14 +133,9 @@ protected:
     __declspec(align(16)) LONG volatile _AllocationCounts[_AllocationCountsSize];
 #endif
 
-#else
-    KNodeList<Preamble>     _AllocatedEntries;
-#endif
-
 };
 
 //* Non-page aligned allocator implementation
-#if KTL_USER_MODE
 template <POOL_TYPE PoolType>
 KtlCoreNonPageAlignedAllocator<PoolType>::KtlCoreNonPageAlignedAllocator(HANDLE HeapHandle, KtlSystemBase* const System)
     :   KtlCoreAllocator(System),
@@ -169,21 +151,11 @@ KtlCoreNonPageAlignedAllocator<PoolType>::KtlCoreNonPageAlignedAllocator(HANDLE 
 }
 #endif
 
-#else
-template <POOL_TYPE PoolType>
-KtlCoreNonPageAlignedAllocator<PoolType>::KtlCoreNonPageAlignedAllocator(KtlSystemBase* const System)
-    :   KtlCoreAllocator(System),
-        _AllocatedEntries(FIELD_OFFSET(Preamble, ListEntry))
-{
-}
-#endif
-
 template <POOL_TYPE PoolType>
 KtlCoreNonPageAlignedAllocator<PoolType>::~KtlCoreNonPageAlignedAllocator()
 {
 }
 
-#if KTL_USER_MODE
 template <POOL_TYPE PoolType>
 __forceinline PVOID
 KtlCoreNonPageAlignedAllocator<PoolType>::AllocWithTag(__in size_t Size, __in ULONG Tag)
@@ -322,107 +294,6 @@ KtlCoreNonPageAlignedAllocator<PoolType>::DebugDump()
 #endif
 #endif
 }
-
-#else			// !KTL_USER_MODE
-template <POOL_TYPE PoolType>
-PVOID
-KtlCoreNonPageAlignedAllocator<PoolType>::AllocWithTag(__in size_t Size, __in ULONG Tag)
-{
-    PVOID       result;
-    size_t      actualSize;
-
-    HRESULT hr;
-    hr = SizeTAdd(Size, sizeof(Preamble), &actualSize);
-    KInvariant(SUCCEEDED(hr));
-
-    result = ExAllocatePoolWithTag(PoolType, actualSize, Tag);
-    if (result != nullptr)
-    {
-        Preamble* preamble = reinterpret_cast<Preamble*>(result);
-        preamble->Preamble::Preamble();
-
-        BOOLEAN         backoutAllocation = FALSE;
-
-        _ThisLock.Acquire();
-        {
-            if (_IsLocked)
-            {
-                // Allocator is locked - release the memory and return allocation failure
-                backoutAllocation = TRUE;
-            }
-            else
-            {
-                _AllocatedEntries.AppendTail(preamble);
-            }
-        }
-        _ThisLock.Release();
-
-        if (backoutAllocation)
-        {
-            ExFreePool(preamble);
-            return nullptr;
-        }
-
-        return &preamble->AppMemBlk[0];
-    }
-    return result;
-}
-
-template <POOL_TYPE PoolType>
-VOID
-KtlCoreNonPageAlignedAllocator<PoolType>::Free(__in PVOID Mem)
-{
-    if (Mem != nullptr)
-    {
-        Preamble*   preamble = reinterpret_cast<Preamble*>(((UCHAR*)Mem) - sizeof(Preamble));
-        BOOLEAN     heapWentEmpty;
-
-        _ThisLock.Acquire();
-        {
-            _AllocatedEntries.Remove(preamble);
-            heapWentEmpty = (_AllocatedEntries.Count() == 0);
-        }
-        _ThisLock.Release();
-
-        preamble->Preamble::~Preamble();
-        ExFreePool(preamble);
-
-        if (heapWentEmpty)
-        {
-            // Report possible empty heap
-            HeapWentEmptyNotification();
-        }
-    }
-}
-
-template <POOL_TYPE PoolType>
-ULONGLONG
-KtlCoreNonPageAlignedAllocator<PoolType>::GetAllocsRemaining()
-{
-    return _AllocatedEntries.Count();
-}
-
-template <POOL_TYPE PoolType>
-VOID
-KtlCoreNonPageAlignedAllocator<PoolType>::DebugDump()
-{
-#ifndef PLATFORM_UNIX
-    K_LOCK_BLOCK(_ThisLock)
-    {
-        Preamble*   next = _AllocatedEntries.PeekHead();
-        while (next != nullptr)
-        {
-            KDbgPrintf("\t\t@:  0x%016I64X: Allocation Caller: 0x%016I64X; Size: %u\n",
-                next,
-                KAllocatorSupport::GetAllocationCaller(&next->AppMemBlk[KAllocatorSupport::AllocationBlockOverhead]),
-                KAllocatorSupport::GetAllocatedSize(&next->AppMemBlk[KAllocatorSupport::AllocationBlockOverhead]));
-
-            next = _AllocatedEntries.Successor(next);
-        }
-    }
-#endif
-}
-#endif // KTL_USER_MODE
 
 
 //* Page-aligned allocator

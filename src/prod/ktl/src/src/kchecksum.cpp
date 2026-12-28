@@ -6,14 +6,14 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations for checksum computations object.  This code comes from
+    This file implements checksum computations.  This code comes from
     the MSN project.  The contibutors to the implementation are mentioned in comments in the code.
 
 Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -39,11 +39,6 @@ typedef UCHAR UInt8;
 typedef ULONG UInt32;
 typedef ULONGLONG UInt64;
 typedef ULONG_PTR Size_t;
-
-#if KTL_USER_MODE
-#else
-typedef LONG BOOL;
-#endif
 
 LONG KChecksum::DisableHwCrcAssist = FALSE;
 

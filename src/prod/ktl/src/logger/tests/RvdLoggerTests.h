@@ -26,11 +26,7 @@ Abstract:
 #endif
 
 #ifdef KMUNIT_FRAMEWORK
-#if KTL_USER_MODE
 #include <KmUser.h>
-#else
-#include <KmUnit.h>
-#endif
 #endif
 
 #include <InternalKtlLogger.h>

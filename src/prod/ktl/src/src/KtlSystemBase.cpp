@@ -44,13 +44,8 @@ KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit
 
     _IsActive = FALSE;
     _AllocationChecksOn = TRUE;
-    #if KTL_USER_MODE
         _IsSystemThreadPoolDefault = TRUE;
-    #else
-        _IsSystemThreadPoolDefault = FALSE;
-    #endif
 
-    #if KTL_USER_MODE
         _HeapHandle = nullptr;
         //
         // For user mode, create our own heap dedicated to this KtlSystem
@@ -64,7 +59,6 @@ KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit
         SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
         return;
     }
-    #endif
 
     // Create the allocators
     _NonPagedThreadPoolAllocator = nullptr;
@@ -75,9 +69,7 @@ KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit
     // This "first" allocation must be done from an external heap - not using any of the "new"
     // plumbing.
     _SystemHeap = (NonPagedKAllocator*)ExAllocatePoolWithTag(
-#if KTL_USER_MODE
         _HeapHandle,
-#endif
         NonPagedPool,
         sizeof(NonPagedKAllocator),
         KTL_TAG_BASE);
@@ -189,32 +181,24 @@ KtlSystemBase::~KtlSystemBase()
     if (_SystemHeap != nullptr)
     {
         _SystemHeap->~KtlSysBaseNonPageAlignedAllocator();
-#if KTL_USER_MODE
         ExFreePool(_HeapHandle, _SystemHeap);
-#else
-        ExFreePool(_SystemHeap);
-#endif
         _SystemHeap = nullptr;
     }
 
-#if KTL_USER_MODE
     if (_HeapHandle != nullptr)
     {
         HeapDestroy(_HeapHandle);
         _HeapHandle = nullptr;
     }
-#endif
 
     InterlockedDecrement(&CountOfSystemInstances);
 }
 
-#if KTL_USER_MODE
     void KtlSystemBase::SetEnableAllocationCounters(bool ToEnabled)
     {
         _PagedAllocator->SetEnableAllocationCounters(ToEnabled);
         _NonPagedAllocator->SetEnableAllocationCounters(ToEnabled);
     }
-#endif
 
 
 VOID
@@ -235,9 +219,7 @@ KtlSystemBase::Activate(__in ULONG MaxActiveDurationInMsecs)
 VOID
 KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
 {
-    #if KTL_USER_MODE
         KInvariant(!IsCurrentThreadOwned());        // NOTE: Deactivate() can't be called on a KTL thread - will deadlock/fail
-    #endif
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -518,7 +500,6 @@ KtlSystemBase::GetStrictAllocationChecks()
     return _AllocationChecksOn;
 }
 
-#if KTL_USER_MODE
 void
 KtlSystemBase::SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff)
 {
@@ -530,7 +511,6 @@ KtlSystemBase::GetDefaultSystemThreadPoolUsage()
 {
     return _IsSystemThreadPoolDefault;
 }
-#endif
 
 // Debug support
 VOID
@@ -775,7 +755,6 @@ KtlSystem::GlobalPagedAllocator()
     return GetDefaultKtlSystem().PagedAllocator();
 }
 
-#if KTL_USER_MODE
 BOOLEAN
 KtlSystem::IsCurrentThreadOwned()
 {
@@ -815,7 +794,6 @@ KtlSystem::IsCurrentThreadOwned()
 
 	return FALSE;
 }
-#endif
 
 //
 // KtlSystemChildCleanup methods

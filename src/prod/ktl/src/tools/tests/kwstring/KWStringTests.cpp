@@ -27,11 +27,7 @@ Abstract:
 #include "KWStringTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 #pragma warning(disable:4840)
 NTSTATUS

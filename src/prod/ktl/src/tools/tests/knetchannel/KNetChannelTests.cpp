@@ -346,11 +346,7 @@ public:
         )
     {
         WCHAR buffer[] = L"0x12345678 + 0x12345678 = 0x12345678";
-#if KTL_USER_MODE
         StringCchPrintfW(
-#else
-        RtlStringCchPrintfW(
-#endif        
             buffer, ARRAYSIZE(buffer),
             L"0x%08x + 0x%08x = 0x%08x",
             Arg1, Arg2, Arg1 + Arg2

@@ -191,7 +191,6 @@ protected:
     BOOLEAN
     CancelTimer();
 
-#if KTL_USER_MODE
 #if defined(PLATFORM_UNIX)
     static VOID CALLBACK
     TimerCallback(union sigval Context);
@@ -202,9 +201,6 @@ protected:
         __inout_opt PVOID               Context,
         __inout PTP_TIMER               Timer);
 #endif
-#else
-    static KDEFERRED_ROUTINE DpcCallback;
-#endif
 
 protected:
     ULONG               _MSecsToWait;
@@ -212,15 +208,10 @@ protected:
 private:
     volatile SHORT      _TimerFired;
 
-#if KTL_USER_MODE
 #if defined(PLATFORM_UNIX)
     timer_t             _Timer;
 #else
     PTP_TIMER           _TimerPtr;
-#endif
-#else
-    KTIMER              _KTimer;
-    KDPC                _KDpc;
 #endif
 };
 

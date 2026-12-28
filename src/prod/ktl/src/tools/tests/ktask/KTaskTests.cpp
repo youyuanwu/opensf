@@ -29,9 +29,7 @@ Abstract:
 
 KAllocator* g_Allocator = nullptr;
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 
 NTSTATUS

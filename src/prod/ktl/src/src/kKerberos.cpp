@@ -16,17 +16,9 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
  #include <ws2tcpip.h>
  #include <ws2ipdef.h>
  #include <iphlpapi.h>
-#else
- #include <netioapi.h>
- #include <windef.h>
- #include <wbasek.h>
- #include <winerror.h>
- #include <spseal.h>
-#endif
 
 #include <schannel.h>
 
@@ -561,19 +553,11 @@ void KKerbSocketReadOp::DecryptMessage()
     bufferDesc.cBuffers = 3;
     bufferDesc.pBuffers = secBuffer;
 
-#if KTL_USER_MODE
     NTSTATUS status = ::DecryptMessage(
         _sspiSocket->SspiContext().Handle(),
         &bufferDesc,
         0,
         nullptr);
-#else
-    NTSTATUS status = ::UnsealMessage(
-        _sspiSocket->SspiContext().Handle(),
-        &bufferDesc,
-        0,
-        nullptr);
-#endif
 
     if (status != SEC_E_OK)
     {
@@ -664,11 +648,7 @@ NTSTATUS KKerbSocketWriteOp::EncryptMessage()
     secBufferDesc.pBuffers = secBuffer;
     secBufferDesc.ulVersion = SECBUFFER_VERSION;
 
-#if KTL_USER_MODE
     NTSTATUS status = ::EncryptMessage(_sspiSocket->SspiContext().Handle(), 0, &secBufferDesc, 0);
-#else
-    NTSTATUS status = ::SealMessage(_sspiSocket->SspiContext().Handle(), 0, &secBufferDesc, 0);
-#endif
 
     if (status != SEC_E_OK)
     {

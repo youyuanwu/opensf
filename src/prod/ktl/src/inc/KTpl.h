@@ -25,7 +25,6 @@ namespace ktl
     using ::_delete;
 
     // Common User Mode Exceptions for ::ktl
-    #if KTL_USER_MODE
 
     #if !defined(OPENSF_KTL_ABI)
     #include "dbghelp.h"
@@ -205,8 +204,6 @@ namespace ktl
 		virtual BOOL UnsafeSymFromAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol) noexcept = 0;
 		virtual BOOL UnsafeSymGetLineFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64) noexcept = 0;
 	};
-
-    #endif
 
 
     //** AwaitableCompletionSource - A multi-Awaitable<> completion distributer

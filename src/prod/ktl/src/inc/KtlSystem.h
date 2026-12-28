@@ -36,14 +36,10 @@ KtlSysBaseNonPageAlignedAllocator<PoolType>::~KtlSysBaseNonPageAlignedAllocator(
 {
     if (this->GetKtlSystem().GetStrictAllocationChecks())
     {
-#if KTL_USER_MODE
 #if defined(TRACK_ALLOCATIONS)
         KInvariant(this->_AllocatedEntries.Count() == 0);
 #else
         KInvariant(this->GetAllocsRemaining() == 0);
-#endif
-#else
-        KInvariant(this->_AllocatedEntries.Count() == 0);
 #endif
     }
 }
@@ -107,30 +103,20 @@ public:
     BOOLEAN
     GetStrictAllocationChecks() override;
 
-    #if KTL_USER_MODE
     HANDLE
     GetHeapHandle()
     {
         return(_HeapHandle);
     }
-    #endif
 
-    #if KTL_USER_MODE
-        // Controls what thread pool is used by KAsyncContextBase derivations for their internal
-        // threading needs. By default the System thread pool is used in user-mode while in
-        // kernel-mode KTL's dedicated thread pool is the default. This behavior may be overriden
-        // via this method for the async with a current KtlSystem instance and then on an async by
-        // async basis via the KAsyncContextBase::SetDefaultSystemThreadPoolUsage().
-        void
-        SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) override;
+    // Individual async contexts can override the system thread pool default.
+    void
+    SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff) override;
 
-        BOOLEAN
-        GetDefaultSystemThreadPoolUsage() override;
+    BOOLEAN
+    GetDefaultSystemThreadPoolUsage() override;
 
-        #if KTL_USER_MODE
-            void SetEnableAllocationCounters(bool ToEnabled) override;
-        #endif
-    #endif
+    void SetEnableAllocationCounters(bool ToEnabled) override;
 
     static KNodeList<KtlSystemBase>&
     GetKtlSystemBases();
@@ -279,9 +265,7 @@ private:
     KThreadPool::SPtr               _ThreadPool;
     KThreadPool::SPtr               _SystemThreadPool;
 
-    #if KTL_USER_MODE
     HANDLE _HeapHandle;
-    #endif
 
     //
     // General object table.
@@ -294,11 +278,7 @@ private:
 
 template <POOL_TYPE PoolType>
 KtlSysBaseNonPageAlignedAllocator<PoolType>::KtlSysBaseNonPageAlignedAllocator(KtlSystemBase* const System)
-#if KTL_USER_MODE
     :   KtlCoreNonPageAlignedAllocator<PoolType>(System->GetHeapHandle(), System)
-#else
-    :   KtlCoreNonPageAlignedAllocator<PoolType>(System)
-#endif
 {
 }
 

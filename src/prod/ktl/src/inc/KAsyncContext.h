@@ -131,7 +131,6 @@ public:
     CallbackAsyncContext(__in ULONG AllocationTag, __in CompletionCallback Completion);
 
 
-    #if KTL_USER_MODE
     //* Advanced threading behavior control API
 
     // Control which Thread Pool the current async uses to schedule worker threads for itself.
@@ -172,39 +171,6 @@ public:
 
     BOOLEAN
     GetDetachThreadOnCompletion();
-    #else
-    //
-    // Controls how the async is dispatched. Although DPC dispatch flag may change dynamically, the value for it
-    // is snapped when the async starts and is sticky until the async
-    // completes.  Note there are additional restrictions on asyncs that are set to dispatch on a DPC thread.
-    // These are the same restrictions that apply to any code running
-    // at DPC. Some are described below:
-    //
-    // Asyncs that run on a DPC thread run at IRQL = DISPATCH and this need to follow the following guidelines:
-    //     * All code and data must be non-paged
-    //     * All apis called must be safe for running at DISPATCH
-    //     * Other restrictions as described in the DDK
-    //
-    // Asyncs that are DPCDispatch may have children that are DPCDispatch but not children that are not DPCDispatch.
-    // Asyncs that are not DPCDispatch may not have parents that are DPCDispatch.
-    //
-    // Even for DPCDispatch asyncs, not all async operations are dispatched on a DPC thread:
-    //
-    //     OnReuse() - always invoked at Reuse() callers IRQL.  This is
-    //                 ok as the contract is for the async to be ready to go once Reuse() returns.
-    //     OnStart() - always invoked at DPC
-    //     OnComplete() - always invoked at DPC
-    //     OnCancel() - always invoked at DPC
-    //     Completion callback - always invoked at DPC. Note implications for code that starts a DPCDispatch async
-    //
-    // Parameters
-    //    SetDPCDispatch  - TRUE if the async should be marked as DPCDispatch when next started
-    //
-    NTSTATUS
-    SetDispatchOnDPCThread(
-        __in BOOLEAN SetDPCDispatch
-        );
-    #endif
 
 
 protected:
@@ -361,7 +327,6 @@ protected:
     ULONG
     QueryActivityCount();
 
-    #if KTL_USER_MODE
     // Release the current KAsync's apartment.
     //
     //      After this call returns, the calling thread is no longer executing within the async's
@@ -379,7 +344,6 @@ protected:
     //
     VOID
     ReleaseApartment();
-    #endif
 
 protected:
     // Derivation extension API: These methods and any callbacks provided to sub-operations and AcquireLock() are dispatched
@@ -509,14 +473,9 @@ private:
 
         DispatcherState _DispatcherState : 8;
         BOOLEAN         _AcquireLockRequested : 1;
-        #if KTL_USER_MODE
-            BOOLEAN         _DetachThreadOnCompletion : 1;              // Thread will be detached before completion callback
-            BOOLEAN         _UsingSystemThreadPool : 1;                 // Captures the default thread pool for this instance
-            BOOLEAN         _KtlUsingSystemThreadPool : 1;              // Captures the default thread pool for ThisKtlSystem
-        #else
-            BOOLEAN         _IsDPCDispatch : 1;                         // When async is started dispatch async on a DPC thread
-            BOOLEAN         _IsCurrentlyDPCDispatch : 1;                // If async currently running then dispatch async on a DPC thread
-        #endif
+        BOOLEAN         _DetachThreadOnCompletion : 1;              // Thread will be detached before completion callback
+        BOOLEAN         _UsingSystemThreadPool : 1;                 // Captures the default thread pool for this instance
+        BOOLEAN         _KtlUsingSystemThreadPool : 1;              // Captures the default thread pool for ThisKtlSystem
     };
 
     // Data structure types for the overloaded _WaitListEntrySpace storage space
@@ -679,16 +638,6 @@ private:
     inline VOID
     FreeWorkItemEntry();
 
-    #if ! KTL_USER_MODE
-    static VOID
-    DPCHandler(
-        __in PKDPC DPC,
-        __in_opt PVOID Context,
-        __in_opt PVOID SystemArgument1,
-        __in_opt PVOID SystemArgument2
-        );
-
-    #endif
 private:
     KSpinLock                   _ThisLock;
     ExecutionState              _ExecutionState;
@@ -699,16 +648,10 @@ private:
     LONG volatile               _LocksHeld;         // Count of KAsyncLocks owned by this instance
     KThread::Id volatile        _CurrentDispatchThreadId;
 
-    #if KTL_USER_MODE
-        // State to support ReleaseApartment() behavior
-        class ApartmentState;
-        friend class ApartmentState;
-        ApartmentState* volatile    _ApartmentState;
-    #endif
-
-    #if !KTL_USER_MODE
-        KUniquePtr<KDPC> _KDPC;
-    #endif
+    // State to support ReleaseApartment() behavior
+    class ApartmentState;
+    friend class ApartmentState;
+    ApartmentState* volatile    _ApartmentState;
 
     // Current State:
     StateSpecificDispatcher     _CurrentStateDispatcher;
@@ -1103,7 +1046,6 @@ private:
 //
 //
 
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX) && defined (_M_X64) && (_MSC_FULL_VER) && (_MSC_FULL_VER >= 190024215)
     // co_routines only valid on 64-bit ms compiler version 19 update 3 or above
     #if !defined(K_UseResumable)
@@ -1114,7 +1056,6 @@ private:
     #if !defined(K_UseResumable)
         #define K_UseResumable
     #endif
-#endif
 #endif
 
 #if defined(K_UseResumable)

@@ -8,8 +8,7 @@ Module Name:
 
 Abstract:
 
-    This file defines a spin lock class.  This class can be compiled for user mode also.  In this case the implementation
-    uses a SRWLOCK.
+    This file defines a spin lock class backed by an SRWLOCK.
 
 Author:
 
@@ -17,7 +16,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -25,69 +24,39 @@ Notes:
 
 #pragma once
 
-#if KTL_USER_MODE
 #define KSPINLOCK_SAL_ACQUIRE \
         _Requires_lock_not_held_(this->_Lock) _Acquires_lock_(this->_Lock)
-#else
-#define KSPINLOCK_SAL_ACQUIRE \
-        _Requires_lock_not_held_(this->_SpinLock) _Acquires_lock_(this->_SpinLock) \
-        __drv_maxIRQL(DISPATCH_LEVEL) __drv_raisesIRQL(DISPATCH_LEVEL) _At_(this->_OldIrql, __drv_savesIRQL)
-#endif
 
-#if KTL_USER_MODE
 #define KSPINLOCK_SAL_RELEASE \
         _Requires_lock_held_(this->_Lock) _Releases_lock_(this->_Lock)
-#else
-#define KSPINLOCK_SAL_RELEASE \
-        _Requires_lock_held_(this->_SpinLock) _Releases_lock_(this->_SpinLock) \
-        __drv_requiresIRQL(DISPATCH_LEVEL) _At_(this->_OldIrql, __drv_restoresIRQL)
-#endif
 
 #if defined(PLATFORM_UNIX)
 #define KSTACKSPINLOCK_SAL_ACQUIRE
-#elif KTL_USER_MODE
-#define KSTACKSPINLOCK_SAL_ACQUIRE \
-        _Requires_lock_not_held_(this->_Lock->_Lock) _Pre_satisfies_(this->_HasLock == FALSE) _Acquires_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == TRUE)
 #else
 #define KSTACKSPINLOCK_SAL_ACQUIRE \
-        _Requires_lock_not_held_(this->_Lock->_SpinLock) _Pre_satisfies_(this->_HasLock == FALSE) _Acquires_lock_(this->_Lock->_SpinLock) _Post_satisfies_(this->_HasLock == TRUE) \
-        __drv_maxIRQL(DISPATCH_LEVEL) __drv_raisesIRQL(DISPATCH_LEVEL) _At_(this->_Lock->_OldIrql, __drv_savesIRQL)
+        _Requires_lock_not_held_(this->_Lock->_Lock) _Pre_satisfies_(this->_HasLock == FALSE) _Acquires_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == TRUE)
 #endif
 
 #if defined(PLATFORM_UNIX)
 #define KSTACKSPINLOCK_CTOR_SAL
-#elif KTL_USER_MODE
+#else
 #define KSTACKSPINLOCK_CTOR_SAL \
         _Requires_lock_not_held_(this->_Lock->_Lock) _Acquires_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == TRUE) \
         _Post_same_lock_(Lock._Lock, this->_Lock->_Lock)
-#else
-#define KSTACKSPINLOCK_CTOR_SAL \
-        _Requires_lock_not_held_(this->_Lock->_SpinLock) _Acquires_lock_(this->_Lock->_SpinLock) _Post_satisfies_(this->_HasLock == TRUE) \
-        _Post_same_lock_(Lock._SpinLock, this->_Lock->_SpinLock)  \
-        __drv_maxIRQL(DISPATCH_LEVEL) __drv_raisesIRQL(DISPATCH_LEVEL) _At_(this->_Lock->_OldIrql, __drv_savesIRQL)
 #endif
 
 #if defined(PLAFORM_UNIX)
 #define KSTACKSPINLOCK_SAL_RELEASE
-#elif KTL_USER_MODE
-#define KSTACKSPINLOCK_SAL_RELEASE \
-        _Requires_lock_held_(this->_Lock->_Lock) _Pre_satisfies_(this->_HasLock == TRUE) _Releases_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == FALSE)
 #else
 #define KSTACKSPINLOCK_SAL_RELEASE \
-        _Requires_lock_held_(this->_Lock->_SpinLock) _Pre_satisfies_(this->_HasLock == TRUE) _Releases_lock_(this->_Lock->_SpinLock) _Post_satisfies_(this->_HasLock == FALSE) \
-        __drv_requiresIRQL(DISPATCH_LEVEL) _At_(this->_Lock->_OldIrql, __drv_restoresIRQL)
+        _Requires_lock_held_(this->_Lock->_Lock) _Pre_satisfies_(this->_HasLock == TRUE) _Releases_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == FALSE)
 #endif
 
 #if defined(PLAFORM_UNIX)
 #define KSTACKSPINLOCK_DTOR_SAL
-#elif KTL_USER_MODE
-#define KSTACKSPINLOCK_DTOR_SAL \
-        _When_(this->_HasLock != FALSE, _Requires_lock_held_(this->_Lock->_Lock) _Releases_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == FALSE))
 #else
 #define KSTACKSPINLOCK_DTOR_SAL \
-        _When_(this->_HasLock != FALSE, \
-            _Requires_lock_held_(this->_Lock->_SpinLock) _Releases_lock_(this->_Lock->_SpinLock) _Post_satisfies_(this->_HasLock == FALSE) \
-            __drv_requiresIRQL(DISPATCH_LEVEL) _At_(this->_Lock->_OldIrql, __drv_restoresIRQL))
+        _When_(this->_HasLock != FALSE, _Requires_lock_held_(this->_Lock->_Lock) _Releases_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == FALSE))
 #endif
 
 class KSpinLock {
@@ -106,11 +75,9 @@ class KSpinLock {
         KSPINLOCK_SAL_ACQUIRE
         Acquire();
 
-        #if KTL_USER_MODE
             BOOLEAN 
             KSPINLOCK_SAL_ACQUIRE 
             TryAcquire();
-        #endif
 
         VOID
         KSPINLOCK_SAL_RELEASE
@@ -121,14 +88,8 @@ class KSpinLock {
 
     private:
 
-#if KTL_USER_MODE
         SRWLOCK _Lock;
         DWORD _ThreadId;
-#else
-        KSPIN_LOCK _SpinLock;
-        KIRQL _OldIrql;
-        PKTHREAD _ThreadId;
-#endif
 
 };
 
@@ -269,7 +230,6 @@ class KInStackSpinLock {
 //      TryAcquireExclusive()   -- Same as AcquireExclusive() if TRUE is returned; else lock not taken
 //      TryAcquireShared()      -- Same as AcquireShared() if TRUE is returned; else lock not taken
 //
-#if KTL_USER_MODE
 class KReaderWriterSpinLock
 {
     K_DENY_COPY(KReaderWriterSpinLock);
@@ -292,5 +252,3 @@ public:
 private:
     SRWLOCK         _Lock;
 };
-
-#endif

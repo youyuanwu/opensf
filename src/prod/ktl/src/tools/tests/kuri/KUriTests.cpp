@@ -30,23 +30,13 @@ Abstract:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 KAllocator* g_Allocator = nullptr;
 
-#if KTL_USER_MODE
-
 extern volatile LONGLONG gs_AllocsRemaining;
-
-#endif
 
 LPCWSTR LegalUris[] =
 {

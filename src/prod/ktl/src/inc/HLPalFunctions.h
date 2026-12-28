@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -42,7 +42,6 @@ class HLPalFunctions
             __in KAllocator& Allocator
             );
 
-#if KTL_USER_MODE
         static
         BOOL
         ManageVolumePrivilege(
@@ -56,7 +55,6 @@ class HLPalFunctions
             __in ULONGLONG NewFileSize,
             __in KAllocator& Allocator
             );
-#endif
         
         static
         NTSTATUS
@@ -78,7 +76,6 @@ class HLPalFunctions
             KAllocator& Allocator
         );
         
-#if KTL_USER_MODE
         typedef struct
         {
             PVOID buf;
@@ -106,7 +103,6 @@ class HLPalFunctions
             __in LPOVERLAPPED Overlapped,
             __in ULONG PageSize                     
         );
-#endif      
         
         static
         NTSTATUS

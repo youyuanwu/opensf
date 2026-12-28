@@ -20,11 +20,7 @@ Abstract:
 #include "RvdLogStreamAsyncIOTests.h"
 #include <KtlLogRecovery.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 #if (CONSOLE_TEST) || (DISPLAY_ON_CONSOLE)

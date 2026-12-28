@@ -26,16 +26,10 @@ Abstract:
 #include "KAsyncQueueTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 
 extern NTSTATUS LastStaticTestCallbackStatus;
@@ -46,12 +40,7 @@ struct StaticTestCallback;
 // This overhead accounts for allowable expected delays due to CPU contention during test execution.
 static ULONGLONG AllowedTimerOverhead(ULONGLONG timerDelay)
 {
-    #if KTL_USER_MODE
         return (timerDelay / 2);
-    #else
-        UNREFERENCED_PARAMETER(timerDelay);
-        return 40;
-    #endif
 }
 
 //** Basic KTimer Test

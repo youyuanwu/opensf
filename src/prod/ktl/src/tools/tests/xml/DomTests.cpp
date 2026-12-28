@@ -25,11 +25,7 @@ Abstract:
 #include <ktrace.h>
 #include "XmlTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 //** Test version of KIOutputStream
@@ -51,22 +47,13 @@ private:
         static WCHAR        dest[maxXmlLineSize];
         NTSTATUS            status;
 
-        #if KTL_USER_MODE
         status = StringCchVPrintfW(STRSAFE_LPWSTR(dest), maxXmlLineSize, Format, args);
-        #else
-        status = RtlStringCchVPrintfW(dest, maxXmlLineSize, Format, args);
-        #endif
 
         KFatal(NT_SUCCESS(status));
 
         size_t      cb;
 
-        #if KTL_USER_MODE
         status = StringCbLengthW(STRSAFE_LPWSTR(dest), maxXmlLineSize, &cb);
-        #else
-        status = RtlStringCchLengthW(dest, maxXmlLineSize, &cb);
-        cb *= sizeof(WCHAR);
-        #endif
 
         KFatal(NT_SUCCESS(status));
 

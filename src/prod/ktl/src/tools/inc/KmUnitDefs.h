@@ -13,13 +13,13 @@ Abstract:
 
 Environment:
 
-    Kernel mode, user mode.
+    User mode.
 
 --*/
 
 #pragma once
 
-#if KTL_USER_MODE && !defined(OPENSF_KTL_ABI)
+#if !defined(OPENSF_KTL_ABI)
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>

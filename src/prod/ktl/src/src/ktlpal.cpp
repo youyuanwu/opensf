@@ -1860,13 +1860,9 @@ ULONG RtlRandomEx(
   _Inout_ PULONG Seed
 )
 {
-#if KTL_USER_MODE
     std::srand(*Seed);
     *Seed = std::rand() % MAXLONG;
     return *Seed;
-#else
-    // TODO Kernel mode
-#endif
 }
 
 BOOL WINAPI VirtualProtect(

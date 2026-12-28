@@ -20,7 +20,6 @@
 // Types and routines not available in user mode.
 //
 
-#if KTL_USER_MODE
 typedef enum _POOL_TYPE {
     NonPagedPool,
     PagedPool
@@ -28,7 +27,6 @@ typedef enum _POOL_TYPE {
 
 PVOID ExAllocatePoolWithTag(__in HANDLE HeapHandle, __in POOL_TYPE Type, __in size_t Size, __in ULONG Tag);
 VOID ExFreePool(__in HANDLE HeapHandle, __in PVOID Mem);
-#endif
 
 //
 // An abstract memory allocator interface.
@@ -45,11 +43,9 @@ public:
     virtual KtlSystem& GetKtlSystem() = 0;
     virtual ULONGLONG GetAllocsRemaining() = 0;
 	
-	#if KTL_USER_MODE
 		#if DBG
 			virtual ULONGLONG GetTotalAllocations() = 0;	// Test support only: Returns the total bytes allocated by a KAllocator 
 		#endif
-	#endif
 
 protected:
     friend class KAllocatorSupport;

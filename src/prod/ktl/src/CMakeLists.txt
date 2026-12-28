@@ -66,7 +66,6 @@ add_definitions(-DNDEBUG)
 add_definitions(-DDEVL=1)
 #add_definitions(-D_DISABLE_DEPRECATE_STATIC_CPPLIB)
 add_definitions(-DKTL_BUILD=1)
-add_definitions(-DKTL_USER_MODE=1)
 add_definitions(-DKTL_MIXED_STL_ATL)
 
 add_definitions(-DTODO_KTL_INCLUDE=0)

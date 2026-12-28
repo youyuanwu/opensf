@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KSemaphore object.
+    This file contains the user mode implementation of a KSemaphore object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -64,7 +64,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     WaitForSingleObject(_SemaphoreHandle, INFINITE);
 #else
@@ -72,9 +71,6 @@ Return Value:
     do {
         ret = sem_wait(&_Semaphore);
     } while (ret != 0 && errno == EINTR);
-#endif
-#else
-    KeWaitForSingleObject(&_Semaphore, Executive, KernelMode, FALSE, NULL);
 #endif
 }
 
@@ -100,7 +96,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 
 #if !defined(PLATFORM_UNIX)
     BOOL b = ReleaseSemaphore(_SemaphoreHandle, Count, NULL);
@@ -110,9 +105,6 @@ Return Value:
 
     KFatal(b);
 
-#else
-    KeReleaseSemaphore(&_Semaphore, IO_NO_INCREMENT, Count, FALSE);
-#endif
 }
 
 VOID
@@ -136,10 +128,8 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     _SemaphoreHandle = NULL;
-#endif
 #endif
 }
 
@@ -164,14 +154,12 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     if (_SemaphoreHandle) {
         CloseHandle(_SemaphoreHandle);
     }
 #else
         sem_destroy(&_Semaphore);
-#endif
 #endif
 }
 
@@ -200,7 +188,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
     _SemaphoreHandle = CreateSemaphore(NULL, InitialCount, MaximumCount, NULL);
     if (!_SemaphoreHandle) {
@@ -211,9 +198,6 @@ Return Value:
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
-#endif
-#else
-    KeInitializeSemaphore(&_Semaphore, InitialCount, MaximumCount);
 #endif
 
     return STATUS_SUCCESS;

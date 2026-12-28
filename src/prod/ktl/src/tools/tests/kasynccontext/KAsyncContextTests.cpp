@@ -30,24 +30,14 @@ Abstract:
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 //**** Common support
 VOID
 PauseThread(ULONG MSecs)
 {
-#if KTL_USER_MODE
     Sleep(MSecs);
-#else
-    LARGE_INTEGER ticksToWait;
-    ticksToWait.QuadPart = (ULONGLONG)MSecs * -1 * (LONGLONG)10000;     // To100NanoTicksFromMSecs()
-    KeDelayExecutionThread(KernelMode, FALSE, &ticksToWait);
-#endif
 }
 
 
@@ -178,786 +168,6 @@ BasicKAsyncLockTest()
 
     return STATUS_SUCCESS;
 }
-
-#if ! KTL_USER_MODE
-//** Entry for KAsyncContext DPC testing
-
-NTSTATUS VerifyIRQL(
-    KIRQL ExpectedIrql
-    )
-{
-    KIRQL actualIrql;
-
-    actualIrql = KeGetCurrentIrql();
-    if (actualIrql != ExpectedIrql)
-    {
-        KTestPrintf("Expected irql %d, current IRQL is %d\n", ExpectedIrql, actualIrql);
-
-        KInvariant(FALSE);
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    return(STATUS_SUCCESS);
-}
-
-class MySynchronizer;
-
-class DPCAsyncContext : public KAsyncContextBase
-{
-    K_FORCE_SHARED(DPCAsyncContext);
-
-    friend MySynchronizer;
-
-    public:
-        typedef enum {
-            Unassigned,
-            CompleteImmediately,
-            WaitForLater,
-            CompleteParentAsync,
-            CompleteOnCancel,
-            StartChildAndWait
-        } DPCAsyncMode;
-
-        DPCAsyncMode GetMode()
-        {
-            return(_Mode);
-        }
-
-        static NTSTATUS Create(
-            PWCHAR Name,
-            DPCAsyncContext::SPtr& Context
-            );
-
-        VOID SetExpectDPC(
-            BOOLEAN ExpectDPC
-            )
-        {
-            _ExpectDPC = ExpectDPC;
-        }
-
-        VOID SetMode(DPCAsyncMode Mode)
-        {
-            _Mode = Mode;
-        }
-
-        VOID StartMe(
-            DPCAsyncMode Mode,
-            DPCAsyncContext* const Child,
-            KAsyncContextBase::CompletionCallback ChildCallback,
-            DPCAsyncContext* const Parent,
-            KAsyncContextBase::CompletionCallback Callback
-            )
-        {
-            _Mode = Mode;
-            _Child = Child;
-            _ChildCallback = ChildCallback;
-            _Parent = Parent;
-            Start((KAsyncContextBase *const)Parent, Callback);
-        }
-
-        VOID CompleteMe(
-            NTSTATUS Status
-            )
-        {
-            Complete(Status);
-        }
-
-        VOID CompleteParent(
-            NTSTATUS Status
-            )
-        {
-            _Parent->CompleteMe(Status);
-        }
-
-    protected:
-        NTSTATUS VerifyAtDPC();  // TODO: delme
-
-        VOID OnStart()
-        {
-            KTestPrintf("OnStart %p at %d\n", this, __LINE__);
-
-            VerifyIRQL(_ExpectDPC ? 2 : 0);
-
-            switch(_Mode)
-            {
-                case CompleteImmediately:
-                {
-                    KTestPrintf("Complete %p at %d\n", this, __LINE__);
-                    Complete(STATUS_SUCCESS);
-                    break;
-                }
-
-                case CompleteParentAsync:
-                {
-                    KTestPrintf("CompleteParent %p %p at %d\n", this, _Parent, __LINE__);
-                    _Parent->Complete(STATUS_SUCCESS);
-                    break;
-                }
-
-                case StartChildAndWait:
-                {
-                    KTestPrintf("StartChildAndWait %p start %p at %d\n", this, _Child, __LINE__);
-                    _Child->Start(this, _ChildCallback);
-                    break;
-                }
-
-                default:
-                {
-                    KTestPrintf("Do not complete Mode %d at %d\n", _Mode, __LINE__);
-                    break;
-                }
-            }
-        }
-
-        VOID OnCompleted()
-        {
-            KTestPrintf("OnCompleted %p at %d\n", this, __LINE__);
-
-            VerifyIRQL(_ExpectDPC ? 2 : 0);
-        }
-
-        VOID OnReuse()
-        {
-            KTestPrintf("OnReuse %p at %d\n", this, __LINE__);
-            _Mode = Unassigned;
-        }
-
-        VOID OnCancel()
-        {
-            KTestPrintf("OnCancel %p at %d\n", this, __LINE__);
-
-            VerifyIRQL(_ExpectDPC ? 2 : 0);
-
-            if (_Mode == DPCAsyncContext::DPCAsyncMode::CompleteOnCancel)
-            {
-                KTestPrintf("CompleteOnCancel %p at %d\n", this, __LINE__);
-                Complete(STATUS_CANCELLED);
-            }
-        }
-
-    private:
-
-    private:
-        PWCHAR _Name;
-        BOOLEAN _ExpectDPC;
-        DPCAsyncMode _Mode;
-        DPCAsyncContext* _Child;
-        KAsyncContextBase::CompletionCallback _ChildCallback;
-        DPCAsyncContext* _Parent;
-};
-
-class MySynchronizer : public KSynchronizer
-{
-    public:
-        VOID SetExpectDPC(BOOLEAN ExpectDPC)
-        {
-            _ExpectDPC = ExpectDPC;
-        }
-
-        VOID SetDPCAsyncContext(DPCAsyncContext* Context)
-        {
-            _Context = Context;
-        }
-
-        VOID SetAssociatedDPCAsyncContext(DPCAsyncContext* Context)
-        {
-            _AssociatedContext = Context;
-        }
-
-    protected:
-        VOID
-        OnCompletion(
-            __in_opt KAsyncContextBase* const Parent,
-            __in KAsyncContextBase& CompletingOperation
-            ) override
-        {
-            UNREFERENCED_PARAMETER(Parent);
-            UNREFERENCED_PARAMETER(CompletingOperation);
-
-            KTestPrintf("CompletionCallback %p at %d\n", _AssociatedContext, __LINE__);
-
-            VerifyIRQL(_ExpectDPC ? 2 : 0);
-
-            if (_Context)
-            {
-                KTestPrintf("CompletionCallback %p completing %p at %d\n", _AssociatedContext,
-                     _Context,
-                    __LINE__);
-                _Context->CompleteMe(STATUS_SUCCESS);
-            }
-
-            _Context = NULL;
-        }
-
-    private:
-        BOOLEAN _ExpectDPC;
-        DPCAsyncContext* _AssociatedContext;
-        DPCAsyncContext* _Context;
-};
-
-
-DPCAsyncContext::DPCAsyncContext()
-{
-}
-
-DPCAsyncContext::~DPCAsyncContext()
-{
-}
-
-NTSTATUS DPCAsyncContext::Create(
-    PWCHAR Name,
-    DPCAsyncContext::SPtr& Context
-    )
-{
-    NTSTATUS status;
-    DPCAsyncContext::SPtr context;
-
-    context = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) DPCAsyncContext();
-    if (context == nullptr)
-    {
-        return(STATUS_INSUFFICIENT_RESOURCES);
-    }
-
-    status = context->SetDispatchOnDPCThread(TRUE);
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("SetDispatchOnDPCThread failed %x\n", status);
-        return(status);
-    }
-
-    context->_Name = Name;
-
-    Context.Attach(context.Detach());
-    return(STATUS_SUCCESS);
-}
-
-
-
-
-NTSTATUS
-DPCDispatchTest()
-{
-    NTSTATUS status;
-    DPCAsyncContext::SPtr context;
-    DPCAsyncContext::SPtr parentContext;
-    MySynchronizer sync, syncParent;
-
-    status = DPCAsyncContext::Create(L"Child", context);
-    if (! NT_SUCCESS(status))
-    {
-        return(status);
-    }
-
-    status = DPCAsyncContext::Create(L"Parent", parentContext);
-    if (! NT_SUCCESS(status))
-    {
-        return(status);
-    }
-
-    sync.SetAssociatedDPCAsyncContext(context.RawPtr());
-    syncParent.SetAssociatedDPCAsyncContext(parentContext.RawPtr());
-
-    //
-    // Test 1: Single Async lifecycle
-    //
-
-    //     Start Async
-    //     Verify OnStart() is at DPC
-    //     Complete Async in OnStart()
-    //     Verify OnCompleted() is at DPC
-    //     Verify Completion Callback is at DPC
-    //
-    KTestPrintf("Test 1.1\n");
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    status = context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::CompleteImmediately, NULL, NULL, NULL, sync);
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("CompleteImmediately failed %x\n", status);
-        return(status);
-    }
-
-    //     StartAsync
-    //     Verify OnStart() is at DPC
-    //     Cancel Async in main thread
-    //     Verify OnCancel is at DPC
-    //     Complete Async in OnCancel()
-    //     Verify OnCompleted is at DPC
-    //     Verify Completion Callback is at DPC
-    //
-    KTestPrintf("Test 1.2\n");
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    status = context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, NULL, sync);
-    context->SetMode(DPCAsyncContext::DPCAsyncMode::CompleteOnCancel);
-    context->Cancel();
-    status = sync.WaitForCompletion();
-
-    if (status != STATUS_CANCELLED)
-    {
-        KTestPrintf("WaitForLater failed %x\n", status);
-        return(status);
-    }
-
-    //     StartAsync
-    //     Verify OnStart() is at DPC
-    //     Cancel Async in main thread
-    //     Verify OnCancel is at DPC
-    //     Complete Async in main thread
-    //     Verify OnCompleted is at DPC
-    //     Verify Completion Callback is at DPC
-    //
-    KTestPrintf("Test 1.3\n");
-
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    status = context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, NULL, sync);
-    context->Cancel();
-    context->CompleteMe(STATUS_CANCELLED);
-    status = sync.WaitForCompletion();
-
-    if (status != STATUS_CANCELLED)
-    {
-        KTestPrintf("WaitForLater failed %x\n", status);
-        return(status);
-    }
-
-    // Test 1.4: Start DPC async from DPC
-    //     Start Async
-    //     Verify OnStart() is at DPC
-    //     Complete Async in OnStart()
-    //     Verify OnCompleted() is at DPC
-    //     Verify Completion Callback is at DPC
-    //
-    KTestPrintf("Test 1.4\n");
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    status = context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    KIRQL oldIrql;
-    oldIrql = KeRaiseIrqlToDpcLevel();
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::CompleteImmediately, NULL, NULL, NULL, sync);
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("CompleteImmediately failed %x at %d\n", status, __LINE__);
-        KeLowerIrql(oldIrql);
-        return(status);
-    }
-    KeLowerIrql(oldIrql);
-
-    // Test 1.5: Start passive async from DPC
-    //     Start Async
-    //     Verify OnStart() is at DPC
-    //     Complete Async in OnStart()
-    //     Verify OnCompleted() is at DPC
-    //     Verify Completion Callback is at DPC
-    //
-    KTestPrintf("Test 1.5\n");
-    sync.SetExpectDPC(FALSE);
-    sync.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    status = context->SetDispatchOnDPCThread(FALSE);
-    context->SetExpectDPC(FALSE);
-
-    oldIrql = KeRaiseIrqlToDpcLevel();
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::CompleteImmediately, NULL, NULL, NULL, sync);
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("CompleteImmediately failed %x at %d\n", status, __LINE__);
-        KeLowerIrql(oldIrql);
-        return(status);
-    }
-    KeLowerIrql(oldIrql);
-
-
-    //
-    // Test 2: Both Parent/Child are DPC
-    //
-    //     Start Parent
-    //     Verify Parent OnStart() is at DPC
-    //     Start Child
-    //     Verify Child OnStart() is at DPC
-    //     Complete Parent in child OnStart()
-    //     Verify Parent OnCompleted is at DPC
-    //     Verify Parent completion callback is at DPC
-    //     Complete Child in main thread
-    //     Verify child OnCompleted is at DPC
-    //     Verify child completion callback is at DPC
-    //
-    KTestPrintf("Test 2.1\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(TRUE);
-    parentContext->SetExpectDPC(TRUE);
-
-    syncParent.SetExpectDPC(TRUE);
-    syncParent.SetDPCAsyncContext(NULL);
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, NULL, syncParent);
-
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::CompleteParentAsync, NULL, NULL, parentContext.RawPtr(), sync);
-    context->CompleteMe(STATUS_SUCCESS);
-
-    status = syncParent.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Parent failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("child failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    //     Start Parent
-    //     Verify Parent OnStart() is at DPC
-    //     Start Child
-    //     Verify Child OnStart() is at DPC
-    //     Complete Child in OnStart()
-    //     Verify Child OnCompleted is at DPC
-    //     Verify Parent Completion callback is at DPC
-    //     Complete Parent in Parent Completion callback
-    //     Verify Parent OnCompleted is at DPC
-    //     Verify completion callback is at passive
-    //
-    KTestPrintf("Test 2.2\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(TRUE);
-    parentContext->SetExpectDPC(TRUE);
-
-    syncParent.SetExpectDPC(TRUE);
-    syncParent.SetDPCAsyncContext(NULL);
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, NULL, syncParent);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(parentContext.RawPtr());
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::CompleteImmediately, NULL, NULL, parentContext.RawPtr(), sync);
-
-    status = syncParent.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Parent failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("child failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    //     Start Parent
-    //     Verify Parent OnStart() is at DPC
-    //     Start Child in Parent OnStart()
-    //     Verify Child OnStart() is at DPC
-    //     Complete Child in main thread
-    //     Verify Child OnCompleted is at DPC
-    //     Verify Parent Completion callback is at DPC
-    //     Complete Parent in main thread
-    //     Verify Parent OnCompleted is at DPC
-    //     Verify completion callback is at DPC
-    //
-    KTestPrintf("Test 2.3\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(TRUE);
-    parentContext->SetExpectDPC(TRUE);
-
-    syncParent.SetExpectDPC(TRUE);
-    syncParent.SetDPCAsyncContext(NULL);
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, NULL, syncParent);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, parentContext.RawPtr(), sync);
-    context->CompleteMe(STATUS_SUCCESS);
-    parentContext->CompleteMe(STATUS_SUCCESS);
-
-    status = syncParent.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Parent failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("child failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    //     Start Parent
-    //     Verify Parent OnStart() is at DPC
-    //     Start Child in Parent OnStart()
-    //     Verify Child OnStart() is at DPC
-    //     Complete Parent in main thread
-    //     Verify Parent OnCompleted is at DPC
-    //     Complete Child in main thread
-    //     Verify Child OnCompleted is at DPC
-    //     Verify Parent Completion callback is at DPC
-    //     Verify completion callback is at DPC
-    //
-    KTestPrintf("Test 2.4\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(TRUE);
-    parentContext->SetExpectDPC(TRUE);
-
-    syncParent.SetExpectDPC(TRUE);
-    syncParent.SetDPCAsyncContext(NULL);
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, NULL, syncParent);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(TRUE);
-    context->SetExpectDPC(TRUE);
-
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, parentContext.RawPtr(), sync);
-    parentContext->CompleteMe(STATUS_SUCCESS);
-    context->CompleteMe(STATUS_SUCCESS);
-
-    status = syncParent.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Parent failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("child failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-
-    //
-    // Test 3: Parent is passive, Child is DPC
-    //
-
-    //     Start Parent
-    //     Verify Parent OnStart() is at passive
-    //     Start Child in Parent OnStart()
-    //     Verify Child OnStart() is at DPC
-    //     Complete Child in OnStart()
-    //     Verify Child OnCompleted is at DPC
-    //     Verify Parent Completion callback is at DPC
-    //     Complete Parent in Parent Completion callback
-    //     Verify Parent OnCompleted is at passive
-    //     Verify main completion callback is at passive
-    //
-    KTestPrintf("Test 3.1\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(FALSE);    // Passive
-    parentContext->SetExpectDPC(FALSE);
-
-    syncParent.SetExpectDPC(FALSE);
-    syncParent.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(TRUE);
-    context->SetMode(DPCAsyncContext::DPCAsyncMode::CompleteImmediately);
-    context->SetExpectDPC(TRUE);
-
-    sync.SetDPCAsyncContext(parentContext.RawPtr());
-    sync.SetExpectDPC(TRUE);
-
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::StartChildAndWait, context.RawPtr(), sync, NULL, syncParent);
-
-    status = syncParent.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Parent failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("child failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    //     Start Parent
-    //     Verify Parent OnStart() is at passive
-    //     Start Child in Parent OnStart()
-    //     Verify Child OnStart() is at DPC
-    //     Complete Child in main thread
-    //     Verify Child OnCompleted is at DPC
-    //     Verify Parent Completion callback is at DPC
-    //     Complete Parent in main thread
-    //     Verify Parent OnCompleted is at passive
-    //     Verify completion callback is at passive
-    //
-    KTestPrintf("Test 3.2\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(FALSE);    // Passive
-    parentContext->SetExpectDPC(FALSE);
-
-    syncParent.SetExpectDPC(FALSE);
-    syncParent.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(TRUE);
-    context->SetMode(DPCAsyncContext::DPCAsyncMode::WaitForLater);
-    context->SetExpectDPC(TRUE);
-
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::StartChildAndWait, context.RawPtr(), sync, NULL, syncParent);
-
-    //
-    // Wait here for the parent to start the child
-    //
-    PauseThread(500);
-
-    context->CompleteMe(STATUS_SUCCESS);
-    parentContext->CompleteMe(STATUS_SUCCESS);
-
-    status = syncParent.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Parent failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("child failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    //     Start Parent
-    //     Verify Parent OnStart() is at passive
-    //     Start Child in Parent OnStart()
-    //     Verify Child OnStart() is at DPC
-    //     Complete Parent in main thread
-    //     Verify Parent OnCompleted is at passive
-    //     Verify completion callback is at passive
-    //     Complete Child in main thread
-    //     Verify Child OnCompleted is at DPC
-    //     Verify Parent Completion callback is at passive
-    //
-    KTestPrintf("Test 3.3\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(FALSE);    // Passive
-    parentContext->SetExpectDPC(FALSE);
-
-    syncParent.SetExpectDPC(FALSE);
-    syncParent.SetDPCAsyncContext(NULL);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(TRUE);
-    context->SetMode(DPCAsyncContext::DPCAsyncMode::WaitForLater);
-    context->SetExpectDPC(TRUE);
-
-    sync.SetExpectDPC(TRUE);
-    sync.SetDPCAsyncContext(NULL);
-
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::StartChildAndWait, context.RawPtr(), sync, NULL, syncParent);
-    //
-    // Wait here for the parent to start the child
-    //
-    PauseThread(500);
-
-    parentContext->CompleteMe(STATUS_SUCCESS);
-    context->CompleteMe(STATUS_SUCCESS);
-
-    status = syncParent.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("Parent failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-    status = sync.WaitForCompletion();
-    if (! NT_SUCCESS(status))
-    {
-        KTestPrintf("child failed %x at %d\n", status, __LINE__);
-        return(status);
-    }
-
-
-    //
-    // Test 4: Parent is DPC, Child is not
-    //
-    // This is an illegal combination and will cause KInvariant.
-    //
-
-    // TODO: Use KInvariant Hook to keep this from crashing
-#if 0
-    KTestPrintf("Test 4.1\n");
-
-    parentContext->Reuse();
-    parentContext->SetDispatchOnDPCThread(TRUE);
-    parentContext->SetExpectDPC(TRUE);
-    syncParent.SetExpectDPC(TRUE);
-    syncParent.SetDPCAsyncContext(NULL);
-
-    parentContext->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, NULL, syncParent);
-
-    context->Reuse();
-    context->SetDispatchOnDPCThread(FALSE);
-    context->SetExpectDPC(FALSE);
-    sync.SetExpectDPC(FALSE);
-    sync.SetDPCAsyncContext(NULL);
-    context->StartMe(DPCAsyncContext::DPCAsyncMode::WaitForLater, NULL, NULL, parentContext.RawPtr(), syncParent);
-#endif
-
-    return STATUS_SUCCESS;
-}
-#endif
 
 //**** KAsyncContext Tests
 
@@ -1354,7 +564,6 @@ VOID
 KAsyncContextTestDerivation::OnStart()
 {
     // Prove we are on the thread pool for the ktl system
-    #if KTL_USER_MODE
     {
         KInvariant
         (
@@ -1365,11 +574,6 @@ KAsyncContextTestDerivation::OnStart()
             )
         );
     }
-    #else
-    {
-        KInvariant( GetThisKtlSystem().DefaultThreadPool().IsCurrentThreadOwned());
-    }
-    #endif
 
     if (_DoImdCancelTest)
     {
@@ -1429,7 +633,6 @@ KAsyncContextTestDerivation::OnCancel()
     // Cancel() is used in NoParentTest and ImdCancelTest to complete test instances
 
     // Prove we are on the thread pool for the ktl system
-    #if KTL_USER_MODE
     {
         KInvariant
         (
@@ -1440,11 +643,6 @@ KAsyncContextTestDerivation::OnCancel()
             )
         );
     }
-    #else
-    {
-        KInvariant( GetThisKtlSystem().DefaultThreadPool().IsCurrentThreadOwned());
-    }
-    #endif
 
     BOOLEAN haveCallback = _CallbackPtr;
     _CompletionWorked = Complete(STATUS_CANCELLED);
@@ -1521,7 +719,6 @@ KAsyncContextTestDerivation::OnSubOpCompleteCallback(
     KInvariant(!CompletedContext.IsInApartment());
 
     // Prove we are on the thread pool for the ktl system
-    #if KTL_USER_MODE
     {
         KInvariant
         (
@@ -1532,11 +729,6 @@ KAsyncContextTestDerivation::OnSubOpCompleteCallback(
             )
         );
     }
-    #else
-    {
-        KInvariant( GetThisKtlSystem().DefaultThreadPool().IsCurrentThreadOwned());
-    }
-    #endif
 
     // Lock is owned - the fact this method was called should allow this parent to complete
     _NestedTestContext->ReleaseLock();
@@ -1573,7 +765,6 @@ KAsyncContextTestDerivation::OnStartDoAlertTestCallback(
     KInvariant(_DoAlertTest);
 
     // Prove we are on the thread pool for the ktl system
-    #if KTL_USER_MODE
     {
         KInvariant
         (
@@ -1584,11 +775,6 @@ KAsyncContextTestDerivation::OnStartDoAlertTestCallback(
             )
         );
     }
-    #else
-    {
-        KInvariant( GetThisKtlSystem().DefaultThreadPool().IsCurrentThreadOwned());
-    }
-    #endif
 
     // Lock is owned - request an acquire - will be alerted when Cancel() is called
     KAsyncContextBase::LockAcquiredCallback callback;
@@ -2465,21 +1651,11 @@ InternalBasicStateMachine(int argc, WCHAR* args[])
         UNREFERENCED_PARAMETER(argc);
         UNREFERENCED_PARAMETER(args);
 
-        #if !KTL_USER_MODE
-        // DPC dispatching test
-        if (!NT_SUCCESS(DPCDispatchTest()))
-        {
-            KTestPrintf("BasicStateMachine: %i: DPCDispatchTest Failed\n", __LINE__);
-            return STATUS_UNSUCCESSFUL;
-        }
-        #endif
-
         //** Basic state transision and ref counting test - with no sub operations
         BOOLEAN testInstDestructed = FALSE;
         KEvent testSyncEvent(FALSE, FALSE);
         KAsyncContextTestDerivation::SPtr testInst = KAsyncContextTestDerivation::Create(&testSyncEvent, testInstDestructed);
 
-        #if KTL_USER_MODE
         {
             // Prove the correct default thread pool propagates correctly
             BOOLEAN isSystemThreadPoolUsed = underlyingSystem->GetDefaultSystemThreadPoolUsage();
@@ -2489,7 +1665,6 @@ InternalBasicStateMachine(int argc, WCHAR* args[])
             testInst->SetDefaultSystemThreadPoolUsage(isSystemThreadPoolUsed);
             KInvariant(isSystemThreadPoolUsed == testInst->GetDefaultSystemThreadPoolUsage());;
         }
-        #endif
 
         KAsyncContextBase::CompletionCallback callback;
         callback.Bind(testInst.RawPtr(), &KAsyncContextTestDerivation::CancelTestCallback);
@@ -2663,7 +1838,6 @@ InternalBasicStateMachine(int argc, WCHAR* args[])
         return STATUS_SUCCESS;
     });
 
-    #if KTL_USER_MODE
     {
         // Run the test with all thread pool configuratons and thread-level queuing
         underlyingSystem->SetDefaultSystemThreadPoolUsage(FALSE);
@@ -2674,11 +1848,6 @@ InternalBasicStateMachine(int argc, WCHAR* args[])
             status = Test(argc, args);
         }
     }
-    #else
-    {
-        status = Test(argc, args);
-    }
-    #endif
 
     KtlSystem::Shutdown();
 
@@ -2687,7 +1856,6 @@ InternalBasicStateMachine(int argc, WCHAR* args[])
 }
 
 
-#if KTL_USER_MODE
 class ReleaseApartmentTestAsync : public KAsyncContextBase
 {
     K_FORCE_SHARED(ReleaseApartmentTestAsync);
@@ -2976,7 +2144,6 @@ DetachOnCompletionCallbackTest()
     KtlSystem::Shutdown();
     KTestPrintf("KAsyncContextBase Unit Test: Complete: DetachOnCompletionCallbackTest\n");
 }
-#endif
 
 //
 // This template can be used to wrap a KAsyncContext and have its
@@ -3247,12 +2414,10 @@ BasicStateMachine(int argc, WCHAR* args[])
     }
     else
     {
-        #if KTL_USER_MODE
         {
             ReleaseApartmentTest();
             DetachOnCompletionCallbackTest();
         }
-        #endif
     }
 
     EventUnregisterMicrosoft_Windows_KTL();

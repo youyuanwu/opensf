@@ -48,14 +48,7 @@ KPerfCounterSetInstance::SetCounterAddress(
     NewDef._Address = Address;
     NewDef._Id = CounterId;
 
-    // We insert the mapping at the same ordinal
-    // position as is defined in the parent KPerfCounterSet
-    // object.  This is because kernel mode relies on
-    // ordinal position of the counter source address relative
-    // to that map, so all the address+id pairs must be in the same
-    // ordinal positions as registred in the PCW_COUNTER_DESCRIPTORS.
-    // For user mode, this is harmless, although not required.
-    //
+    // Keep the same ordering as the parent KPerfCounterSet.
     Result = _Definitions.InsertAt(Pos, NewDef);
     if (!NT_SUCCESS(Result))
     {
@@ -66,8 +59,6 @@ KPerfCounterSetInstance::SetCounterAddress(
 }
 
 
-
-#if KTL_USER_MODE
 
 //
 //  KPerfCounterSetInstance::Start
@@ -118,86 +109,6 @@ KPerfCounterSetInstance::Start()
     _State = eStart;
     return STATUS_SUCCESS;
 }
-#else
-
-//
-// KPerfCounterSetInstance::Start
-// (Kernel mode)
-//
-NTSTATUS
-KPerfCounterSetInstance::Start()
-{
-    NTSTATUS Result;
-    PPCW_DATA pData = nullptr;
-
-    // No harm done if we are already started.
-    //
-    if (_State == eStart)
-    {
-        return STATUS_SUCCESS;
-    }
-
-    if (_Definitions.Count() == 0)
-    {
-        return STATUS_BUFFER_ALL_ZEROS;
-    }
-
-    // Map the data fields.
-    //
-    pData = _new(KTL_TAG_PERFCTR, GetThisAllocator()) PCW_DATA[_Definitions.Count()];
-    if (!pData)
-    {
-        _State = eStop;
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    // Auto-cleanup on partial failure.
-    //
-    KFinally([&]()
-        {
-           if (_State != eStart) { Stop(); }
-          _delete(pData);
-        }
-        );
-
-    // This loop relies on the precondition that the counter value addresses are laid
-    // out in the same order as in PcwRegister.  The ordering is enforced in SetCounterAddress,
-    // so it is not necessary here.
-    //
-    for (ULONG i = 0; i < _Definitions.Count(); i++)
-    {
-        ULONG Size = 0;
-        ULONG Type, Pos;
-
-        if (!_Parent->LookupCounter(_Definitions[i]._Id, Pos, Type))
-        {
-            _State = eStop;
-            return STATUS_INTERNAL_ERROR;
-        }
-
-        switch (Type)
-        {
-            case KPerfCounterSet::Type_ULONG : Size = sizeof(ULONG); break;
-            case KPerfCounterSet::Type_ULONGLONG: Size = sizeof(ULONGLONG); break;
-        }
-
-        pData[i].Data = _Definitions[i]._Address;
-        pData[i].Size = Size;
-    }
-
-    // Create the instance.
-    //
-    Result = PcwCreateInstance(&_PcwInstance, _Parent->_Registration, PUNICODE_STRING(_InstanceName), _Definitions.Count(), pData);
-    if (!NT_SUCCESS(Result))
-    {
-        _State = eStop;
-        return Result;
-    }
-
-    _State = eStart;
-    return STATUS_SUCCESS;
-}
-#endif
 
 
 //
@@ -220,7 +131,6 @@ KPerfCounterSetInstance::~KPerfCounterSetInstance()
     Stop();
 }
 
-#if KTL_USER_MODE
 //
 // KPerfCounterSetInstance::Cleanup
 //
@@ -233,23 +143,6 @@ KPerfCounterSetInstance::Cleanup()
         _CounterSetInst = NULL;
     }
 }
-#else
-
-//
-// KPerfCounterSetInstance::Cleanup
-//
-VOID
-KPerfCounterSetInstance::Cleanup()
-{
-    if (_PcwInstance)
-    {
-        PcwCloseInstance(_PcwInstance);
-        _PcwInstance = nullptr;
-    }
-}
-
-
-#endif
 
 //
 //  KPerfCounterSet::CommitDefinition
@@ -324,7 +217,6 @@ KPerfCounterSet::LookupCounter(
 //  This maps the counter set (the 'template' or type of perf counter, not instances.
 //
 //
-#if KTL_USER_MODE
 
 NTSTATUS
 KPerfCounterSet::AllocateAndMap()
@@ -393,64 +285,6 @@ KPerfCounterSet::AllocateAndMap()
 
 
 
-#else   // Kernel
-
-
-
-//
-//  KPerfCounterSet::AllocateAndMap
-//
-//  (Kernel mode)
-//
-NTSTATUS
-KPerfCounterSet::AllocateAndMap()
-{
-    NTSTATUS Result;
-    PCW_REGISTRATION_INFORMATION  RegInfo;
-    RtlZeroMemory(&RegInfo, sizeof(PCW_REGISTRATION_INFORMATION));
-
-    // Allocate and populate the descriptors.
-    //
-    PPCW_COUNTER_DESCRIPTOR Descriptors = _new(KTL_TAG_PERFCTR, _Allocator) PCW_COUNTER_DESCRIPTOR[_Definitions.Count()];
-    if (!Descriptors)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-    KFinally([&]() { _delete(Descriptors); } );
-
-    for (ULONG i = 0; i < _Definitions.Count(); i++)
-    {
-        ULONG Size = 0;
-        switch (_Definitions[i]._Type)
-        {
-            case Type_ULONG : Size = sizeof(ULONG); break;
-            case Type_ULONGLONG: Size = sizeof(ULONGLONG); break;
-        }
-
-        Descriptors[i].Id = USHORT(_Definitions[i]._Id);
-        Descriptors[i].StructIndex = (USHORT) i;
-        Descriptors[i].Offset = 0;
-        Descriptors[i].Size = (USHORT) Size;
-    }
-
-
-    // Register everything.
-    //
-    RegInfo.Version = PCW_CURRENT_VERSION;
-    RegInfo.Counters = Descriptors;
-    RegInfo.CounterCount = _Definitions.Count();
-    RegInfo.Callback = nullptr;
-    RegInfo.CallbackContext = nullptr;
-    RegInfo.Name = PUNICODE_STRING(_Name);
-
-    Result = PcwRegister(&_Registration, &RegInfo);
-    return Result;
-}
-
-#endif
-
-
-
 //
 //  KPerfCounterSet::SpawnInstance
 //
@@ -506,13 +340,8 @@ KPerfCounterSet::~KPerfCounterSet()
 VOID
 KPerfCounterSet::Cleanup()
 {
-#if KTL_USER_MODE
     _delete(_PCounterSetInf);
     _PCounterSetInf = nullptr;
-#else
-    PcwUnregister(_Registration);
-    _Registration = nullptr;
-#endif
 }
 
 
@@ -540,7 +369,6 @@ KPerfCounterManager::Create(
 //
 //  KPerfCounterManager::Initialize
 //
-#if KTL_USER_MODE
 NTSTATUS
 KPerfCounterManager::Initialize()
 {
@@ -562,20 +390,6 @@ KPerfCounterManager::Initialize()
 
     return STATUS_SUCCESS;
 }
-#else
-
-//
-//  KPerfCounterManager::Initialize
-//
-//  In kernel mode, there is no provider-level ininitialization.
-//
-NTSTATUS
-KPerfCounterManager::Initialize()
-{
-    return STATUS_SUCCESS;
-}
-
-#endif
 
 
 //
@@ -590,7 +404,6 @@ KPerfCounterManager::~KPerfCounterManager()
 //  KPerfCounterManager::Cleanup
 //
 
-#if KTL_USER_MODE
 VOID
 KPerfCounterManager::Cleanup()
 {
@@ -600,13 +413,6 @@ KPerfCounterManager::Cleanup()
         _hThisProvider = NULL;
     }
 }
-#else
-VOID KPerfCounterManager::Cleanup()
-{
-
-}
-
-#endif
 
 
 //

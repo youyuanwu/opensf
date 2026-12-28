@@ -15,7 +15,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -27,11 +27,6 @@ Revision History:
 #include <ktl.h>
 #include <ktrace.h>
 #include <ntdddisk.h>
-
-#if KTL_USER_MODE
-#else
-#include <mountmgr.h>
-#endif
 
 #include <HLPalFunctions.h>
 
@@ -102,7 +97,6 @@ Finish:
     return status;
 }
 
-#if KTL_USER_MODE
 BOOL HLPalFunctions::ManageVolumePrivilege(
     )
 {
@@ -175,7 +169,6 @@ NTSTATUS HLPalFunctions::AdjustExtentTable(
 
     return STATUS_SUCCESS;
 }
-#endif
 
 NTSTATUS HLPalFunctions::SetValidDataLength(
     __in HANDLE Handle,
@@ -345,7 +338,6 @@ HLPalFunctions::SetFileSize(
         status = KNt::SetInformationFile(Handle, &ioStatus, &validDataLength, sizeof(validDataLength),
                 FileValidDataLengthInformation);
 
-#if KTL_USER_MODE
         if (status == STATUS_PRIVILEGE_NOT_HELD || status == STATUS_NOT_SUPPORTED)
         {
             //
@@ -354,7 +346,6 @@ HLPalFunctions::SetFileSize(
             //
             status = STATUS_SUCCESS;
         }
-#endif
         
         if (!NT_SUCCESS(status)) {
             KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)Handle, validDataLength.ValidDataLength.QuadPart);
@@ -376,8 +367,6 @@ Finish:
 
     return(status);
 }
-
-#if KTL_USER_MODE
 
 //
 // Note that MAX_FILE_SEGMENT_ELEMENT must match KBlockFile::MaxBlocksPerIo
@@ -507,7 +496,6 @@ HLPalFunctions::WriteFileGatherPal(
     
     return(b);
 }
-#endif
 
 NTSTATUS
 HLPalFunctions::NtCreateFileForKBlockFile(

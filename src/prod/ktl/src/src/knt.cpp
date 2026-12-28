@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of the KNt routines.
+    This file contains the user mode implementation of the KNt routines.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -42,12 +42,7 @@ KNt::CreateFile(
     __in ULONG EaLength
     )
 {
-#if KTL_USER_MODE
     return NtCreateFile(
-#else
-    ObjectAttributes->Attributes |= OBJ_KERNEL_HANDLE;
-    return ZwCreateFile(
-#endif
             FileHandle, DesiredAccess, ObjectAttributes, IoStatusBlock, AllocationSize, FileAttributes, ShareAccess,
             CreateDisposition, CreateOptions, EaBuffer, EaLength);
 }
@@ -62,12 +57,7 @@ KNt::OpenFile(
     __in ULONG OpenOptions
     )
 {
-#if KTL_USER_MODE
     return NtOpenFile(
-#else
-    ObjectAttributes->Attributes |= OBJ_KERNEL_HANDLE;
-    return ZwOpenFile(
-#endif
             FileHandle, DesiredAccess, ObjectAttributes, IoStatusBlock, ShareAccess, OpenOptions);
 }
 
@@ -90,12 +80,7 @@ KNt::DeleteFile(
         NULL
         );
 
-#if KTL_USER_MODE
     LocalStatus = NtDeleteFile( &ObjectAttributes );
-#else
-    ObjectAttributes.Attributes |= OBJ_KERNEL_HANDLE;
-    LocalStatus = ZwDeleteFile( &ObjectAttributes );
-#endif
 
     return(LocalStatus);
 }
@@ -105,11 +90,7 @@ KNt::Close(
     __in HANDLE Handle
     )
 {
-#if KTL_USER_MODE
     return NtClose(
-#else
-    return ZwClose(
-#endif
             Handle);
 }
 
@@ -125,12 +106,7 @@ KNt::CreateSection(
     __in_opt HANDLE const               FileHandle
     )
 {
-#if KTL_USER_MODE
     return NtCreateSection(&SectionHandle, DesiredAccess, ObjectAttributes, MaximumSize, SectionPageProtection, AllocationAttributes, FileHandle);
-#else
-    ObjectAttributes->Attributes |= OBJ_KERNEL_HANDLE;
-    return ZwCreateSection(&SectionHandle, DesiredAccess, ObjectAttributes, MaximumSize, SectionPageProtection, AllocationAttributes, FileHandle);
-#endif
 }
 
 NTSTATUS
@@ -146,13 +122,8 @@ KNt::MapViewOfSection(
     __in        ULONG                   Win32Protect
     )
 {
-#if KTL_USER_MODE
     HANDLE currentProcessHandle = NtCurrentProcess();
     return NtMapViewOfSection(SectionHandle, currentProcessHandle, &BaseAddress, ZeroBits, CommitSize, SectionOffset, &ViewSize, InheritDisposition, AllocationType, Win32Protect);
-#else
-    HANDLE currentProcessHandle = ZwCurrentProcess();
-    return ZwMapViewOfSection(SectionHandle, currentProcessHandle, &BaseAddress, ZeroBits, CommitSize, SectionOffset, &ViewSize, InheritDisposition, AllocationType, Win32Protect);
-#endif
 
 }
 
@@ -161,13 +132,8 @@ KNt::UnmapViewOfSection(
     __in_opt VOID* const    BaseAddress
     )
 {
-#if KTL_USER_MODE
     HANDLE currentProcessHandle = NtCurrentProcess();
     return NtUnmapViewOfSection(currentProcessHandle, BaseAddress);
-#else
-    HANDLE currentProcessHandle = ZwCurrentProcess();
-    return ZwUnmapViewOfSection(currentProcessHandle, BaseAddress);
-#endif
 }
 
 NTSTATUS
@@ -177,13 +143,8 @@ KNt::FlushVirtualMemory(
     __out   IO_STATUS_BLOCK&    IoStatus
     )
 {
-#if KTL_USER_MODE
     HANDLE currentProcessHandle = NtCurrentProcess();
     return  NtFlushVirtualMemory(currentProcessHandle, &BaseAddress, &RegionSize, &IoStatus);
-#else
-    HANDLE currentProcessHandle = ZwCurrentProcess();
-    return  ZwFlushVirtualMemory(currentProcessHandle, &BaseAddress, &RegionSize, &IoStatus);
-#endif
 }
 #endif
 
@@ -196,11 +157,7 @@ KNt::QueryInformationFile(
     __in FILE_INFORMATION_CLASS FileInformationClass
     )
 {
-#if KTL_USER_MODE
     return NtQueryInformationFile(
-#else
-    return ZwQueryInformationFile(
-#endif
             FileHandle, IoStatusBlock, FileInformation, Length, FileInformationClass);
 }
 
@@ -209,12 +166,7 @@ KNt::QueryFullAttributesFile(
     __in OBJECT_ATTRIBUTES& ObjectAttributes,
     __out FILE_NETWORK_OPEN_INFORMATION& Result)
 {
-#if KTL_USER_MODE
     return NtQueryFullAttributesFile(&ObjectAttributes, &Result);
-#else
-    ObjectAttributes.Attributes |= OBJ_KERNEL_HANDLE;
-    return ZwQueryFullAttributesFile(&ObjectAttributes, &Result);
-#endif
 }
 
 NTSTATUS
@@ -226,11 +178,7 @@ KNt::SetInformationFile(
     __in FILE_INFORMATION_CLASS FileInformationClass
     )
 {
-#if KTL_USER_MODE
     return NtSetInformationFile(
-#else
-    return ZwSetInformationFile(
-#endif
             FileHandle, IoStatusBlock, FileInformation, Length, FileInformationClass);
 }
 
@@ -248,11 +196,7 @@ KNt::FsControlFile(
     __in ULONG OutputBufferLength
     )
 {
-#if KTL_USER_MODE
     return NtFsControlFile(
-#else
-    return ZwFsControlFile(
-#endif
             FileHandle, Event, ApcRoutine, ApcContext, IoStatusBlock, FsControlCode, InputBuffer, InputBufferLength,
             OutputBuffer, OutputBufferLength);
 }
@@ -271,11 +215,7 @@ KNt::DeviceIoControlFile(
     __in ULONG OutputBufferLength
     )
 {
-#if KTL_USER_MODE
     return NtDeviceIoControlFile(
-#else
-    return ZwDeviceIoControlFile(
-#endif
             FileHandle, Event, ApcRoutine, ApcContext, IoStatusBlock, IoControlCode, InputBuffer, InputBufferLength,
             OutputBuffer, OutputBufferLength);
 }
@@ -293,11 +233,7 @@ KNt::WriteFile(
     __in_opt ULONG* Key
     )
 {
-#if KTL_USER_MODE
     return NtWriteFile(
-#else
-    return ZwWriteFile(
-#endif
             FileHandle, Event, ApcRoutine, ApcContext, IoStatusBlock, Buffer, Length, ByteOffset, Key);
 }
 
@@ -314,11 +250,7 @@ KNt::ReadFile(
     __in_opt ULONG* Key
     )
 {
-#if KTL_USER_MODE
     return NtReadFile(
-#else
-    return ZwReadFile(
-#endif
             FileHandle, Event, ApcRoutine, ApcContext, IoStatusBlock, Buffer, Length, ByteOffset, Key);
 }
 
@@ -328,11 +260,7 @@ KNt::FlushBuffersFile(
     __out IO_STATUS_BLOCK* IoStatusBlock
     )
 {
-#if KTL_USER_MODE
     return NtFlushBuffersFile(
-#else
-    return ZwFlushBuffersFile(
-#endif
             FileHandle, IoStatusBlock);
 }
 
@@ -343,11 +271,7 @@ KNt::WaitForSingleObject(
     __in_opt LARGE_INTEGER* Timeout
     )
 {
-#if KTL_USER_MODE
     return NtWaitForSingleObject(
-#else
-    return ZwWaitForSingleObject(
-#endif
             Handle, Alertable, Timeout);
 }
 
@@ -366,11 +290,7 @@ KNt::QueryDirectoryFile(
     __in BOOLEAN RestartScan
     )
 {
-#if KTL_USER_MODE
     return NtQueryDirectoryFile(
-#else
-    return ZwQueryDirectoryFile(
-#endif
             FileHandle, Event, ApcRoutine, ApcContext, IoStatusBlock, FileInformation, Length, FileInformationClass,
             ReturnSingleEntry, FileName, RestartScan);
 }
@@ -384,11 +304,7 @@ KNt::QuerySystemInformation(
     __out_opt ULONG* ReturnLength
     )
 {
-#if KTL_USER_MODE
     return NtQuerySystemInformation(
-#else
-    return ZwQuerySystemInformation(
-#endif
             SystemInformationClass, SystemInformation, SystemInformationLength, ReturnLength);
 }
 
@@ -402,15 +318,7 @@ KNt::CreateEvent(
     __in BOOLEAN InitialState
     )
 {
-#if KTL_USER_MODE
     return NtCreateEvent(
-#else
-    if (ObjectAttributes != nullptr)
-    {
-        ObjectAttributes->Attributes |= OBJ_KERNEL_HANDLE;
-    }
-    return ZwCreateEvent(
-#endif
             EventHandle, DesiredAccess, ObjectAttributes, EventType, InitialState);
 }
 
@@ -423,11 +331,7 @@ KNt::QueryVolumeInformationFile(
     __in FS_INFORMATION_CLASS FsInformationClass
     )
 {
-#if KTL_USER_MODE
     return NtQueryVolumeInformationFile(
-#else
-    return ZwQueryVolumeInformationFile(
-#endif
             FileHandle, IoStatusBlock, FsInformation, Length, FsInformationClass);
 }
 
@@ -438,12 +342,7 @@ KNt::OpenDirectoryObject(
     __in ACCESS_MASK DesiredAccess,
     __in OBJECT_ATTRIBUTES& ObjectAttributes)
 {
-#if KTL_USER_MODE
     return NtOpenDirectoryObject(&DirectoryHandle, DesiredAccess, &ObjectAttributes);
-#else
-    ObjectAttributes.Attributes |= OBJ_KERNEL_HANDLE;
-    return ZwOpenDirectoryObject(&DirectoryHandle, DesiredAccess, &ObjectAttributes);
-#endif
 }
 
 NTSTATUS
@@ -452,12 +351,7 @@ KNt::OpenSymbolicLinkObject(
     __in ACCESS_MASK DesiredAccess,
     __in OBJECT_ATTRIBUTES& ObjectAttributes)
 {
-#if KTL_USER_MODE
     return NtOpenSymbolicLinkObject(&LinkHandle, DesiredAccess, &ObjectAttributes);
-#else
-    ObjectAttributes.Attributes |= OBJ_KERNEL_HANDLE;
-    return ZwOpenSymbolicLinkObject(&LinkHandle, DesiredAccess, &ObjectAttributes);
-#endif
 }
 
 NTSTATUS
@@ -466,11 +360,7 @@ KNt::QuerySymbolicLinkObject(
     __inout UNICODE_STRING& LinkTarget,
     __out_opt ULONG* ReturnedLength)
 {
-#if KTL_USER_MODE
     return NtQuerySymbolicLinkObject(LinkHandle, &LinkTarget, ReturnedLength);
-#else
-    return ZwQuerySymbolicLinkObject(LinkHandle, &LinkTarget, ReturnedLength);
-#endif
 }
 
 NTSTATUS
@@ -483,11 +373,7 @@ KNt::QueryDirectoryObject(
     __inout ULONG& Context,
     __out_opt ULONG* ReturnLength)
 {
-#if KTL_USER_MODE
     return NtQueryDirectoryObject(DirectoryHandle, Buffer, Length, ReturnSingleEntry, RestartScan, &Context, ReturnLength);
-#else
-    return ZwQueryDirectoryObject(DirectoryHandle, Buffer, Length, ReturnSingleEntry, RestartScan, &Context, ReturnLength);
-#endif
 }
 
 
@@ -515,16 +401,8 @@ Return Value:
 #if defined(PLATFORM_UNIX)
     using namespace std::chrono;
     return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
-#elif KTL_USER_MODE
-    return ::GetTickCount64();
 #else
-
-    LARGE_INTEGER tickCount;
-
-    KeQueryTickCount(&tickCount);
-
-    return ((ULONGLONG) tickCount.QuadPart)*KeQueryTimeIncrement()/10000;
-
+    return ::GetTickCount64();
 #endif
 }
 
@@ -554,14 +432,10 @@ Return Value:
 {
     LARGE_INTEGER li;
 
-#if KTL_USER_MODE
     FILETIME ft;
     GetSystemTimeAsFileTime(&ft);
     li.u.LowPart = ft.dwLowDateTime;
     li.u.HighPart = (LONG)ft.dwHighDateTime;
-#else
-    KeQuerySystemTime(&li);
-#endif
 
     return li.QuadPart;
 }
@@ -595,19 +469,11 @@ Return Value:
     if (Multiplier == 0)
     {
 
-#if KTL_USER_MODE
         QueryPerformanceFrequency( &perfFreq );
-#else
-        KeQueryPerformanceCounter( &perfFreq );
-#endif
         Multiplier = (256 * 1000 * 1000 * 10i64 )/ perfFreq.QuadPart;
     }
 
-#if KTL_USER_MODE
     QueryPerformanceCounter( &perfCount );
-#else
-    perfCount = KeQueryPerformanceCounter(nullptr);
-#endif
     return((perfCount.QuadPart * Multiplier)/256);
 }
 
@@ -631,7 +497,6 @@ KNt::IsWithinStack(
  *
 -*/
 {
-#if KTL_USER_MODE
     ULONG_PTR StackBase = (ULONG_PTR)(((PNT_TIB)NtCurrentTeb())->StackBase);
     ULONG_PTR StackLimit = (ULONG_PTR)(((PNT_TIB)NtCurrentTeb())->StackLimit);
 
@@ -641,9 +506,6 @@ KNt::IsWithinStack(
     }
 
     return(FALSE);
-#else
-    return(IoWithinStackLimits((ULONG_PTR) Address, 1) != 0);
-#endif
 }
 
 #endif
@@ -673,28 +535,11 @@ KNt::Sleep(
 
 {
 
-#if KTL_USER_MODE
-
         SleepEx(Milliseconds, TRUE);
 
-#else
-         LARGE_INTEGER  WaitTime;
-
-         WaitTime.QuadPart = -(Milliseconds * 10 * 1000I64);
-
-         //
-         // Wait with kernel mode to prevent the thread from paging out.  Which is
-         // likely to cause problems if there are objects on the stack as part of
-         // tests.
-         //
-
-         KeDelayExecutionThread( KernelMode, TRUE, &WaitTime);
-
-#endif
 }
 
 #if !defined(PLATFORM_UNIX)
-#if KTL_USER_MODE
 
 NTSTATUS
 KNt::UrlCanonicalize(
@@ -740,6 +585,5 @@ KNt::UrlEscape(
     }
 }
 
-#endif
 #endif
 

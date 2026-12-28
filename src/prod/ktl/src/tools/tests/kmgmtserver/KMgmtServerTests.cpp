@@ -27,15 +27,9 @@ Abstract:
 #include "KMgmtServerTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 KAllocator* g_Allocator = nullptr;
 KEvent*  g_MgmtStartupEvent = 0;
@@ -367,20 +361,11 @@ TestSequence(
     // Activate and wait for callback.
     //
 
-#if KTL_USER_MODE
     Res = Server->Activate(HttpServer, KUriView(L"mgmt"), KStringView(L"KMgmtServer Unit Test"), MgmtStartupCompletion, nullptr, MgmtDeactivateCompletion, nullptr);
     if (!NT_SUCCESS(Res))
     {
         return Res;
     }
-#else
-    Res = Server->Activate(StartupCompletion, nullptr, DeactivateCompletion, nullptr);
-    if (Res != STATUS_PENDING)
-    {
-        return Res;
-    }
-
-#endif
 
     MgmtStartupEvent.WaitUntilSet();
     if (!NT_SUCCESS(g_StartupStatus))

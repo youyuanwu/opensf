@@ -9,12 +9,7 @@ This file contains test case implementations for memory map file related APIs in
 #include "kntmemorymaptests.h"
 #include "KtlCommonTests.h"
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#include "KTrace.h"
-#endif
 
 NTSTATUS
 WriteTest(__in void* baseAddress, __in const int numberOfItems)

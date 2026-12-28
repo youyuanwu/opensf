@@ -8,7 +8,7 @@ Module Name:
 
 Abstract:
 
-    This file defines a KNt class for a user/kernel agnostic way of calling some of the NT API set.
+    This file defines the KNt wrappers for the NT API.
 
 Author:
 
@@ -16,7 +16,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -66,7 +66,6 @@ class KNt {
             );
 
         // Summary:
-        // Abstracts User/Kernel Mode for Nt/ZwCreateSection;
         // MCoskun:
         // As part of adding Linux support,
         // we will want to consider whether KNt APIs will keep taking OBJECT_ATTRIBUTES
@@ -84,7 +83,6 @@ class KNt {
             );
 
         // Summary:
-        // Abstracts User/Kernel Mode for Nt/ZwMapViewOfSection;
         // MCoskun:
         // Note that explicit decision has been made to hide process handle for making
         // Linux port simpler.
@@ -103,7 +101,6 @@ class KNt {
             );
 
         // Summary:
-        // Abstracts User/Kernel Mode for Nt/ZwUnmapViewOfSection;
         // MCoskun:
         // Note that explicit decision has been made to hide process handle for making
         // Linux port simpler.
@@ -114,7 +111,6 @@ class KNt {
             );
 
         // Summary:
-        // Abstracts User/Kernel Mode for Nt/ZwFlushVirtualMemory;
         static
         NTSTATUS
         FlushVirtualMemory(
@@ -333,8 +329,6 @@ class KNt {
             __in ULONG Milliseconds
             );
 
-#if KTL_USER_MODE
-
         static
         NTSTATUS
         UrlCanonicalize(
@@ -351,5 +345,4 @@ class KNt {
             __inout ULONG *pcchEscaped,
             __in ULONG flags);
 
-#endif
 };

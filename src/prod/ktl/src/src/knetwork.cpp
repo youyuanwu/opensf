@@ -1892,12 +1892,7 @@ void VNetwork::ShutdownSequence()
 
     while (~VNET_SHUTDOWN_FLAG & _g_VNetPtrUseCount)
     {
-#if KTL_USER_MODE
         SleepEx(50, TRUE);
-#else
-        ULONGLONG WaitIn100nsUnit = 10000 * 50;
-        KeDelayExecutionThread(KernelMode, FALSE, PLARGE_INTEGER(&WaitIn100nsUnit));
-#endif
     }
 
     _ShutdownEvent.SetEvent();
@@ -1934,27 +1929,12 @@ NTSTATUS
 VNetwork::StartThreads()
 {
     // Create the servicing thread
-#if KTL_USER_MODE
     DWORD dwId;
     _ThreadHandle = CreateThread(0, 0, &VNetwork::_UmThreadEntry, this, 0, &dwId);
     if (_ThreadHandle == NULL)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
-#else
-
-    NTSTATUS Status;
-    OBJECT_ATTRIBUTES oa;
-
-    InitializeObjectAttributes(&oa, NULL, OBJ_KERNEL_HANDLE, NULL, NULL);
-
-    Status = PsCreateSystemThread(&_ThreadHandle, 0, &oa, 0, NULL, &VNetwork::_KmThreadEntry, this);
-
-    if (!NT_SUCCESS(Status)) {
-        _ThreadHandle = NULL;
-        return Status;
-    }
-#endif
 
     return STATUS_SUCCESS;
 }
@@ -3418,25 +3398,12 @@ KNetServiceLayer::Startup(
 
     KDbgCheckpoint(3, "Initializing transport");
 
-#if KTL_USER_MODE
-
     Result = KUmTcpTransport::Initialize(GetThisAllocator(), _Transport);
     if (!NT_SUCCESS(Result))
     {
         _StartupCallback(Result, _StartupCtx);
         return;
     }
-
-#else
-
-    Result = KKmTcpTransport::Initialize(GetThisAllocator(), _Transport);
-    if (!NT_SUCCESS(Result))
-    {
-        _StartupCallback(Result, _StartupCtx);
-        return;
-    }
-
-#endif
 
     //
     // Use the default wildcard local address.

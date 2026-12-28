@@ -13,7 +13,7 @@ Abstract:
 
 #pragma once
 
-#if defined(KTL_USER_MODE)
+#ifndef __KERNEL__
 #include <ktlpal.h>
 #endif
 

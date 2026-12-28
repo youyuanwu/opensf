@@ -2,9 +2,7 @@
 
 static KtlSystemCoreImp* DefaultKtlSystemCoreImpSingleton = nullptr;
 
-#if KTL_USER_MODE
 KSpinLock KtlSystemCoreImp::gs_SingletonLock;
-#endif
 
 KtlSystemCore&
 KtlSystemCoreImp::GetDefaultKtlSystemCore()
@@ -13,7 +11,6 @@ KtlSystemCoreImp::GetDefaultKtlSystemCore()
     return *DefaultKtlSystemCoreImpSingleton;
 }
 
-#if KTL_USER_MODE
 KtlSystemCore*
 KtlSystemCoreImp::TryGetDefaultKtlSystemCore()
 {
@@ -38,13 +35,6 @@ KtlSystemCoreImp::TryGetDefaultKtlSystemCore()
 
     return system;
 }
-#else
-KtlSystemCore*
-KtlSystemCoreImp::TryGetDefaultKtlSystemCore()
-{
-    return DefaultKtlSystemCoreImpSingleton;
-}
-#endif
 
 NTSTATUS
 KtlSystemCoreImp::Create(__out KtlSystemCoreImp*& ResultSystem)
@@ -53,9 +43,7 @@ KtlSystemCoreImp::Create(__out KtlSystemCoreImp*& ResultSystem)
     ResultSystem = nullptr;
 
     result = (KtlSystemCoreImp*)ExAllocatePoolWithTag(
-#if KTL_USER_MODE
         GetProcessHeap(),
-#endif
         NonPagedPool,
         sizeof(KtlSystemCoreImp),
         KTL_TAG_BASE);
@@ -72,13 +60,9 @@ KtlSystemCoreImp::Create(__out KtlSystemCoreImp*& ResultSystem)
         if (!NT_SUCCESS(status))
         {
             result->KtlSystemCoreImp::~KtlSystemCoreImp();
-#if KTL_USER_MODE
             ExFreePool(
                 GetProcessHeap(),
                 result);
-#else
-            ExFreePool(result);
-#endif
             result = nullptr;
         }
         else
@@ -114,7 +98,6 @@ KtlSystemCoreImp::PageAlignedRawAllocator()
 //** KtlSystemCoreImp Implementation
 KtlSystemCoreImp::KtlSystemCoreImp()
 {
-#if KTL_USER_MODE
     _HeapHandle = nullptr;
     //
     // For user mode, create our own heap dedicated to this KtlSystem
@@ -128,7 +111,6 @@ KtlSystemCoreImp::KtlSystemCoreImp()
         SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
         return;
     }
-#endif
 
     // Create the allocators
     _NonPagedAllocator = nullptr;
@@ -138,9 +120,7 @@ KtlSystemCoreImp::KtlSystemCoreImp()
     // This "first" allocation must be done from an external heap - not using any of the "new"
     // plumbing.
     _SystemHeap = (NonPagedKAllocator*)ExAllocatePoolWithTag(
-#if KTL_USER_MODE
         _HeapHandle,
-#endif
         NonPagedPool,
         sizeof(NonPagedKAllocator),
         KTL_TAG_BASE);
@@ -151,17 +131,13 @@ KtlSystemCoreImp::KtlSystemCoreImp()
         return;
     }
     _SystemHeap->KtlCoreNonPageAlignedAllocator<NonPagedPool>::KtlCoreNonPageAlignedAllocator(
-#if KTL_USER_MODE
         _HeapHandle,
-#endif
         nullptr);    // CTOR
 
     // Now we can use _SystemHeap for the internal KtlSystemCoreImp state - using the normal
     // "new" plumbing
     _NonPagedAllocator = _new(KTL_TAG_BASE, *_SystemHeap) NonPagedKAllocator(
-#if KTL_USER_MODE
         _HeapHandle,
-#endif
         nullptr);
     if (_NonPagedAllocator == nullptr)
     {
@@ -170,9 +146,7 @@ KtlSystemCoreImp::KtlSystemCoreImp()
     }
 
     _PagedAllocator = _new(KTL_TAG_BASE, *_SystemHeap) PagedKAllocator(
-#if KTL_USER_MODE
         _HeapHandle,
-#endif
         nullptr);
     if (_PagedAllocator == nullptr)
     {
@@ -211,28 +185,20 @@ KtlSystemCoreImp::~KtlSystemCoreImp()
     if (_SystemHeap != nullptr)
     {
         _SystemHeap->~KtlCoreNonPageAlignedAllocator();
-#if KTL_USER_MODE
         ExFreePool(_HeapHandle, _SystemHeap);
-#else
-        ExFreePool(_SystemHeap);
-#endif
         _SystemHeap = nullptr;
     }
 
-#if KTL_USER_MODE
     if (_HeapHandle != nullptr)
     {
         HeapDestroy(_HeapHandle);
         _HeapHandle = nullptr;
     }
-#endif
 }
 
-#if KTL_USER_MODE
     void 
     KtlSystemCoreImp::SetEnableAllocationCounters(bool ToEnabled)
     {
         _PagedAllocator->SetEnableAllocationCounters(ToEnabled);
         _NonPagedAllocator->SetEnableAllocationCounters(ToEnabled);
     }
-#endif

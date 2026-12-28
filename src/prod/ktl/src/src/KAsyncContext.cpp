@@ -38,31 +38,21 @@ KAsyncContextBase::KAsyncContextBase()
     _ParentAsyncContextPtr = nullptr;
     InitializeWaitListEntry();
     this->_CurrentDispatchThreadId = KThread::InvalidThreadId;
-    #if KTL_USER_MODE
     {
         _ApartmentState = nullptr;
         _ExecutionState._KtlUsingSystemThreadPool = GetThisKtlSystem().GetDefaultSystemThreadPoolUsage();
         _ExecutionState._UsingSystemThreadPool = _ExecutionState._KtlUsingSystemThreadPool;
         _ExecutionState._DetachThreadOnCompletion = FALSE;
     }
-    #else
-    {
-        _ExecutionState._IsDPCDispatch = FALSE;
-        _ExecutionState._IsCurrentlyDPCDispatch = FALSE;
-        _KDPC = NULL;
-    }
-    #endif
 }
 
 KAsyncContextBase::~KAsyncContextBase()
 {
     KInvariant(IsReusable());
-    #if KTL_USER_MODE
     {
         KInvariant(_ApartmentState == nullptr);
     }
 
-    #endif
 }
 
 
@@ -111,13 +101,11 @@ KAsyncContextBase::Reuse()
         // ** ChangeState
         _CurrentStateDispatcher = &KAsyncContextBase::InitializedStateDispatcher;
         KObject<KAsyncContextBase>::SetStatus(K_STATUS_NOT_STARTED);
-        #if KTL_USER_MODE
         {
             KInvariant(_ApartmentState == nullptr);
             _ExecutionState._UsingSystemThreadPool = _ExecutionState._KtlUsingSystemThreadPool;
             _ExecutionState._DetachThreadOnCompletion = FALSE;
         }
-        #endif
     }
     _ThisLock.Release();
 
@@ -132,7 +120,6 @@ KAsyncContextBase::IsInApartment()
     return KThread::GetCurrentThreadId() == _CurrentDispatchThreadId;
 }
 
-#if KTL_USER_MODE
 VOID
 KAsyncContextBase::SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff)
 {
@@ -166,35 +153,6 @@ KAsyncContextBase::GetDetachThreadOnCompletion()
 {
     return _ExecutionState._DetachThreadOnCompletion;
 }
-#else
-NTSTATUS
-KAsyncContextBase::SetDispatchOnDPCThread(
-    __in BOOLEAN SetDPCDispatch
-    )
-{
-    _ThisLock.Acquire();
-    {
-        if ((SetDPCDispatch) && (! _KDPC))
-        {
-            _KDPC = _new(GetThisAllocationTag(), GetThisAllocator()) KDPC;
-
-            if (_KDPC)
-            {
-                KeInitializeDpc(_KDPC, KAsyncContextBase::DPCHandler, this);
-            } else {
-                _ThisLock.Release();
-                return(STATUS_INSUFFICIENT_RESOURCES);
-            }
-        }
-
-        _ExecutionState._IsDPCDispatch = SetDPCDispatch;
-        _ExecutionState._IsCurrentlyDPCDispatch = SetDPCDispatch;
-    }
-    _ThisLock.Release();
-
-    return(STATUS_SUCCESS);
-}
-#endif
 
 
 //* Derivation support API
@@ -407,18 +365,11 @@ KAsyncContextBase::ExecutionState::ExecutionState()
 {
     _DispatcherState = Idle;
     _AcquireLockRequested = FALSE;
-    #if KTL_USER_MODE
     {
         _UsingSystemThreadPool = FALSE;
         _KtlUsingSystemThreadPool = FALSE;
         _DetachThreadOnCompletion = FALSE;
     }
-    #else
-    {
-        _IsDPCDispatch = FALSE;
-        _IsCurrentlyDPCDispatch = FALSE;
-    }
-    #endif
 }
 
 // scheduling primitives
@@ -435,20 +386,6 @@ KAsyncContextBase::ScheduleStart(
     {
         KInvariant(IsInitializedState());
         KInvariant(!_ExecutionState._StartPending);
-
-	    #if !KTL_USER_MODE
-		{
-			_ExecutionState._IsCurrentlyDPCDispatch = _ExecutionState._IsDPCDispatch;
-			if (ParentAsyncContext)
-			{
-				//
-				// It is not valid for a child to be passive while the parent is DPC dispatch
-				//
-				KInvariant( ! (! _ExecutionState._IsCurrentlyDPCDispatch &&
-							   ParentAsyncContext->_ExecutionState._IsCurrentlyDPCDispatch));
-			}
-		}
-	    #endif
 
         _ExecutionState._StartPending = TRUE;
         SetStatus(STATUS_PENDING);
@@ -552,20 +489,6 @@ KAsyncContextBase::ScheduleCompletionDone()
         // not informed of a sub-op completion until that sub-op is in an Idle state - see
         // CompletingStateDispatcher().
 
-#if !KTL_USER_MODE
-        if (_ExecutionState._IsCurrentlyDPCDispatch)
-        {
-            //
-            // if this async is DPCDispatch we need to raise irql to dispatch
-            //
-            KIRQL irql;
-
-            irql= KeRaiseIrqlToDpcLevel();
-            Dispatcher();
-            KeLowerIrql(irql);
-        }
-        else
-#endif
         {
             Dispatcher();
         }
@@ -621,16 +544,10 @@ inline
 KThreadPool&
 KAsyncContextBase::GetThreadPool()
 {
-    #if KTL_USER_MODE
     {
         KtlSystem&  sys = GetThisKtlSystem();
         return (_ExecutionState._UsingSystemThreadPool ? sys.DefaultSystemThreadPool() : sys.DefaultThreadPool());
     }
-    #else
-    {
-        return GetThisKtlSystem().DefaultThreadPool();
-    }
-    #endif
 }
 
 VOID
@@ -647,56 +564,11 @@ KAsyncContextBase::ScheduleThreadPoolThread()
     KInvariant(!WaitListEntry().IsLinked());
     FreeWaitListEntry();
 
-    #if !KTL_USER_MODE
-        //
-        // If this async is one that is designated to run on a DPC
-        // thread and we are already at DPC then queue up
-        // the DPC for it. If we are not at DPC then do not hijack the
-        // current thread to run at DPC.
-        //
-        if ((_ExecutionState._IsCurrentlyDPCDispatch) && (KeGetCurrentIrql() == DISPATCH_LEVEL))
-        {
-            BOOLEAN queued;
-            queued = KeInsertQueueDpc(_KDPC, NULL, NULL);
-
-            // Do not expect it to already be in the queue
-            KInvariant(queued);
-            return;
-        }
-    #endif
-
     // Format (construct) a WorkItem stored in _WaitListEntrySpace for use by thread pool
     InitializeWorkItemEntry();
 
     GetThreadPool().QueueWorkItem(WorkItemEntry(), TRUE);
 }
-
-#if ! KTL_USER_MODE
-// Entry point from DPC dispatch
-VOID
-KAsyncContextBase::DPCHandler(
-    __in PKDPC DPC,
-    __in_opt PVOID Context,
-    __in_opt PVOID SystemArgument1,
-    __in_opt PVOID SystemArgument2
-    )
-{
-    UNREFERENCED_PARAMETER(SystemArgument1);
-    UNREFERENCED_PARAMETER(SystemArgument2);
-
-    KAsyncContextBase* thisPtr = (KAsyncContextBase*)Context;
-
-    KInvariant(thisPtr->_KDPC == DPC);
-    KInvariant(thisPtr->_ExecutionState._IsCurrentlyDPCDispatch);
-
-    thisPtr->InitializeWaitListEntry();
-    KInvariant(!thisPtr->WaitListEntry().IsLinked());
-
-    thisPtr->Dispatcher();
-    // *** Access to 'this' is not safe from this point on given Dispatcher can
-    //     indirectly cause destruction of the underlying instance.
-}
-#endif
 
 // Entry point from threadpool dispatch
 VOID
@@ -718,20 +590,6 @@ KAsyncContextBase::WorkItem::Execute()
 VOID
 KAsyncContextBase::Dispatcher()
 {
-#if !KTL_USER_MODE
-    BOOLEAN raisedIrql = FALSE;
-    KIRQL oldIrql = 0;
-
-    //
-    // If the async is DPC dispatch and we are not at DPC then we need
-    // to raise IRQL for the async
-    //
-    if ((_ExecutionState._IsCurrentlyDPCDispatch) && (KeGetCurrentIrql() < DISPATCH_LEVEL))
-    {
-        raisedIrql = TRUE;
-        oldIrql = KeRaiseIrqlToDpcLevel();
-    }
-#endif
 
     BOOLEAN continueDispatching = FALSE;
     do
@@ -739,17 +597,10 @@ KAsyncContextBase::Dispatcher()
         continueDispatching = (this->*_CurrentStateDispatcher)(continueDispatching);
     } while (continueDispatching);
 
-#if !KTL_USER_MODE
-    if (raisedIrql)
-    {
-        KeLowerIrql(oldIrql);
-    }
-#endif
     // *** Access to 'this' is not safe from this point on given CompletedStateDispatcher() can
     //     indirectly cause destruction of the underlying instance.
 }
 
-#if KTL_USER_MODE
 //** A private imp class used by ReleaseApartment() to communicate that a dispatched thread
 //   was hijacked out of the apartment - telling the thread that it has been relieved of
 //   it dispatch duties - and that other threads may and can race with it.
@@ -832,7 +683,6 @@ KAsyncContextBase::ReleaseApartment()
         ScheduleThreadPoolThread();
     }
 }
-#endif
 
 
 // Dispatchers for each possible state.
@@ -870,7 +720,6 @@ KAsyncContextBase::InitializedStateDispatcher(__in BOOLEAN Continued)
         {
             //** Start event received - dispatch to derivation
             _CurrentDispatchThreadId = KThread::GetCurrentThreadId();
-            #if KTL_USER_MODE
             {
                 ApartmentState  as(*this);
                 OnStart();
@@ -881,11 +730,6 @@ KAsyncContextBase::InitializedStateDispatcher(__in BOOLEAN Continued)
                     return FALSE;
                 }
             }
-            #else
-            {
-                OnStart();
-            }
-            #endif
             _CurrentDispatchThreadId = KThread::InvalidThreadId;
 
             return TRUE;
@@ -992,7 +836,6 @@ KAsyncContextBase::OperatingStateDispatcher(__in BOOLEAN Continued)
             case CancelEvent:
                 //** Dispatch OnCancel()
                 _CurrentDispatchThreadId = KThread::GetCurrentThreadId();
-                #if KTL_USER_MODE
                 {
                     ApartmentState  as(*this);
                     OnCancel();
@@ -1003,11 +846,6 @@ KAsyncContextBase::OperatingStateDispatcher(__in BOOLEAN Continued)
                         return FALSE;
                     }
                 }
-                #else
-                {
-                    OnCancel();
-                }
-                #endif
                 _CurrentDispatchThreadId = KThread::InvalidThreadId;
                 break;
 
@@ -1021,7 +859,6 @@ KAsyncContextBase::OperatingStateDispatcher(__in BOOLEAN Continued)
                 {
                     //** Invoke derivation callback for lock acquire
                     _CurrentDispatchThreadId = KThread::GetCurrentThreadId();
-                    #if KTL_USER_MODE
                     {
                         ApartmentState  as(*this);
 #pragma prefast(push)
@@ -1035,14 +872,6 @@ KAsyncContextBase::OperatingStateDispatcher(__in BOOLEAN Continued)
                             return FALSE;
                         }
                     }
-                    #else
-                    {
-#pragma prefast(push)
-#pragma prefast(disable:6011, "lockPtr must be non-null given AcquireLock()")
-                        acquiredLockCallback(waitCompletionStatus == STATUS_SUCCESS, *lockPtr);
-#pragma prefast(pop)
-                    }
-                    #endif
                     acquiredLockCallback.Reset();
                     _CurrentDispatchThreadId = KThread::InvalidThreadId;
                 }
@@ -1076,22 +905,9 @@ KAsyncContextBase::OperatingStateDispatcher(__in BOOLEAN Continued)
                     FailFast();
                 }
 
-                #if !KTL_USER_MODE
-                KIRQL irql = 0;
-
-#pragma prefast(push)
-#pragma prefast(disable:6011, "completedSubOpContextPtr must be non-null given SubOpCompleteEvent logic in above switch statement")
-                if (completedSubOpContextPtr->_ExecutionState._IsCurrentlyDPCDispatch)
-#pragma prefast(pop)
-                {
-                    irql = KeRaiseIrqlToDpcLevel();
-                }
-                #endif
-
                 completedSubOpContextPtr->OnCompleted();
                 if (callbackPtr)
                 {
-                    #if KTL_USER_MODE
                     {
                         ApartmentState  as(*this);
                         callbackPtr(this, *completedSubOpContextPtr);
@@ -1102,19 +918,7 @@ KAsyncContextBase::OperatingStateDispatcher(__in BOOLEAN Continued)
                             return FALSE;
                         }
                     }
-                    #else
-                    {
-                        callbackPtr(this, *completedSubOpContextPtr);
-                    }
-                    #endif
                 }
-
-                #if !KTL_USER_MODE
-                if (completedSubOpContextPtr->_ExecutionState._IsCurrentlyDPCDispatch)
-                {
-                    KeLowerIrql(irql);
-                }
-                #endif
 
                 completedSubOpContextPtr = nullptr;
                 completedSubOpContextSPtr.Reset();
@@ -1220,7 +1024,6 @@ KAsyncContextBase::CompletingStateDispatcher(__in BOOLEAN Continued)
                 {
                     //** Invoke derivation callback for lock acquire
                     _CurrentDispatchThreadId = KThread::GetCurrentThreadId();
-                    #if KTL_USER_MODE
                     {
                         ApartmentState  as(*this);
 #pragma prefast(push)
@@ -1234,14 +1037,6 @@ KAsyncContextBase::CompletingStateDispatcher(__in BOOLEAN Continued)
                             return FALSE;
                         }
                     }
-                    #else
-                    {
-#pragma prefast(push)
-#pragma prefast(disable:6011, "lockPtr must be non-null given AcquireLock()")
-                        acquiredLockCallback(waitCompletionStatus == STATUS_SUCCESS, *lockPtr);
-#pragma prefast(pop)
-                    }
-                    #endif
                     acquiredLockCallback.Reset();
                     _CurrentDispatchThreadId = KThread::InvalidThreadId;
                 }
@@ -1270,19 +1065,9 @@ KAsyncContextBase::CompletingStateDispatcher(__in BOOLEAN Continued)
                     FailFast();
                 }
 
-                #if !KTL_USER_MODE
-                KIRQL irql = 0;
-
-                if (completedSubOpContextPtr->_ExecutionState._IsCurrentlyDPCDispatch)
-                {
-                    irql = KeRaiseIrqlToDpcLevel();
-                }
-                #endif
-
                 completedSubOpContextPtr->OnCompleted();
                 if (callbackPtr)
                 {
-                    #if KTL_USER_MODE
                     {
                         ApartmentState  as(*this);
                         callbackPtr(this, *completedSubOpContextPtr);
@@ -1293,19 +1078,7 @@ KAsyncContextBase::CompletingStateDispatcher(__in BOOLEAN Continued)
                             return FALSE;
                         }
                     }
-                    #else
-                    {
-                        callbackPtr(this, *completedSubOpContextPtr);
-                    }
-                    #endif
                 }
-
-                #if !KTL_USER_MODE
-                if (completedSubOpContextPtr->_ExecutionState._IsCurrentlyDPCDispatch)
-                {
-                    KeLowerIrql(irql);
-                }
-                #endif
 
                 completedSubOpContextPtr = nullptr;
                 completedSubOpContextSPtr.Reset();
@@ -1435,14 +1208,12 @@ KAsyncContextBase::CompletedStateDispatcher(__in BOOLEAN Continued)
 
             if (callbackPtr)
             {
-                #if KTL_USER_MODE
                 {
                     if (_ExecutionState._DetachThreadOnCompletion)
                     {
                         KInvariant(GetThreadPool().DetachCurrentThread());      // Remove any pending work from the thread - now a free thread
                     }
                 }
-                #endif
 
                 callbackPtr(nullptr, *this);
             }
@@ -1560,19 +1331,6 @@ KAsyncContextBase::CallbackAsyncContext(
         context.Reset();     // Cause destruction of object just created.
         return status;
     }
-
-    #if !KTL_USER_MODE
-    {
-        //
-        // If our async is DPCDispatch then the child that kicks us must
-        // also be DPCDispatch
-        //
-        if (_ExecutionState._IsCurrentlyDPCDispatch)
-        {
-            context->SetDispatchOnDPCThread(TRUE);
-        }
-    }
-    #endif
 
     //
     // This context will complete immediately

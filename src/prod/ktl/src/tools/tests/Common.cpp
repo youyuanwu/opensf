@@ -2,13 +2,8 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
 #include <KmUser.h>
 #include <ktlevents.um.h>
-#else
-#include <KmUnit.h>
-#include <ktlevents.km.h>
-#endif
 
 using namespace ktl::test::file;
 

@@ -26,11 +26,7 @@ Abstract:
 #include "KNodeTableTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
 struct Node {

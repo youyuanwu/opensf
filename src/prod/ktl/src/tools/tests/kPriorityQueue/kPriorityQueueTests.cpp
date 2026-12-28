@@ -13,11 +13,7 @@ Abstract:   This file contains test case implementations for KPriorityQueue.
 #include "KPriorityQueueTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 void IsEmpty_EmptyPriorityQueue_True(__in KAllocator & allocator)
 {

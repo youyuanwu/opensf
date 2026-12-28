@@ -58,22 +58,6 @@ public:
         SecInvalidateHandle(&_value);
     }
 
-#if KTL_USER_MODE == 0
-    static SECURITY_STATUS AcquireSsl(
-        _Out_ SPtr & credential,
-        KAllocator & alloc,
-        UCHAR const* certHashValue,
-        WCHAR const* certStoreName,
-        size_t cbCertStoreNameLength,
-        ULONG credentialUse);
-
-    static SECURITY_STATUS QueryRemoteCertificate(
-        PCtxtHandle securityContext,
-        __inout ULONG & cbCertificateChain,
-        __out_bcount(cbCertificateChain) UCHAR * pbCertificateChain);
-
-#endif
-
     static SECURITY_STATUS AcquireNegotiate(
         _Out_ SPtr & credential,
         _In_ KAllocator & alloc,
@@ -280,11 +264,7 @@ public:
     AuthorizationContext* ClientAuthContext();
     AuthorizationContext* ServerAuthContext();
 
-    #if KTL_USER_MODE
     LPWSTR SspiPackageName() { return _sspiPackageName.Buffer; }
-    #else
-    PSECURITY_STRING SspiPackageName() { return &_sspiPackageName; }
-    #endif
 
     void SetClientContextRequirement(ULONG contextRequirement);
     void SetServerContextRequirement(ULONG contextRequirement);

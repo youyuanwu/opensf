@@ -18,8 +18,6 @@
 #include <ktrace.h>
 
 
-#if KTL_USER_MODE
-
 KtlTraceCallback g_KtlTraceCallback;
 
 VOID RegisterKtlTraceCallback(
@@ -28,5 +26,3 @@ VOID RegisterKtlTraceCallback(
 {
     g_KtlTraceCallback = Callback;
 }
-
-#endif

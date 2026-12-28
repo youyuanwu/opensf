@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KIoBuffer object.
+    This file contains the user mode implementation of a KIoBuffer object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -376,7 +376,6 @@ KIoBufferElement::IsReference(
 {
     return _IsReference ? TRUE : FALSE;
 }
-#if KTL_USER_MODE
 
 NTSTATUS
 KIoBufferElement::SetPageAccess(
@@ -404,7 +403,6 @@ KIoBufferElement::SetPageAccess(
 #endif
     return(STATUS_SUCCESS);
 }
-#endif
 
 KIoBufferElement::KIoBufferElement(
     __in ULONG Size,

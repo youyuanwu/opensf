@@ -21,25 +21,17 @@ Abstract:
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
 #include <process.h>
-#endif
 #endif
 #include <ktl.h>
 #include <ktrace.h>
 #include "XmlTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
     extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 //** Generated XML file support
 struct XmlOutput
@@ -61,21 +53,13 @@ PrintXmlLine(XmlOutput* GenXmlStr, CHAR* Format, ...)
     static CHAR         dest[maxXmlLineSize];
     NTSTATUS            status;
 
-    #if KTL_USER_MODE
     status = StringCchVPrintfA(STRSAFE_LPSTR(dest), maxXmlLineSize, Format, args);
-    #else
-    status = RtlStringCchVPrintfA(dest, maxXmlLineSize, Format, args);
-    #endif
 
     KFatal(NT_SUCCESS(status));
 
     size_t      cb;
 
-    #if KTL_USER_MODE
     status = StringCbLengthA(STRSAFE_LPSTR(dest), maxXmlLineSize, &cb);
-    #else
-    status = RtlStringCchLengthA(dest, maxXmlLineSize, &cb);
-    #endif
 
     KFatal(NT_SUCCESS(status));
 

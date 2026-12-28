@@ -26,11 +26,7 @@ Abstract:
 #include "ktrace.h"
 #include "CommandLineParser.h"
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 #define TEST_NUMBER 7
 #ifndef MAX_PATH

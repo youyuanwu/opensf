@@ -31,15 +31,9 @@ Abstract:
 #include <ktrace.h>
 #include "KtlCommonTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 // hasTestElementWithContentCount detects the presence of TestElementWithContentCount in T.
 template <class T, class = int>
@@ -628,7 +622,6 @@ namespace KAllocatorTest
     Execute(KtlSystem& System)
     {
         // Prove KAllocator::GetTotalAllocations() 
-        #if KTL_USER_MODE
         #if DBG
         {
             GUID                sysId;
@@ -651,7 +644,6 @@ namespace KAllocatorTest
             KInvariant(alloc2.GetAllocsRemaining() == 0);
             KInvariant(alloc2.GetTotalAllocations() == 17 * 4096);
         }
-        #endif
         #endif
 
         ULONGLONG           initialAllocationCount = KAllocatorSupport::gs_AllocsRemaining;
@@ -1443,7 +1435,6 @@ namespace KConstSharedTest
     }
 }
 
-#if KTL_USER_MODE
 namespace KReaderWriterSpinLockTest
 {
     using ::_delete;
@@ -1651,7 +1642,6 @@ namespace KReaderWriterSpinLockTest
         AwakenAndWaitUntilAllActive(_g_DoneHoldEvent, _g_ThreadsDoneHeld, 4);
     }
 }
-#endif
 
 namespace KEnumeration
 {
@@ -1814,7 +1804,6 @@ namespace KEnumeration
 
 namespace KtlTraceTests
 {
-#if KTL_USER_MODE
 #define SOME_TEXT "The quick brown fox jumped over the lazy dog"
 
     VOID KtlTraceTestCallback(
@@ -1838,7 +1827,6 @@ namespace KtlTraceTests
 
         RegisterKtlTraceCallback(nullptr);
     }
-#endif
 }
 
 namespace KArrayBasicUnitTests
@@ -1891,13 +1879,11 @@ namespace KArrayBasicUnitTests
             return _wrappedAllocator.GetAllocsRemaining();
         }
 
-#if KTL_USER_MODE
 #if DBG
         ULONGLONG GetTotalAllocations() override
         {
             return _wrappedAllocator.GetTotalAllocations();
         }
-#endif
 #endif
 
     private:
@@ -3775,7 +3761,6 @@ namespace KSPtrBrokerTest
     }
 }
 
-#if KTL_USER_MODE
 namespace KAllocatorPerfTest
 {
     using ::_delete;
@@ -3908,7 +3893,6 @@ namespace KAllocatorPerfTest
         KTestPrintf("KAllocatorPerfTest: Complete\n");
     }
 }
-#endif
 
 NTSTATUS
 KtlCommonTest(
@@ -3930,19 +3914,15 @@ KtlCommonTest(
         return status;
     }
 
-    #if KTL_USER_MODE
         KAllocatorPerfTest::Execute(*underlyingSystem);
-    #endif
     
     KSPtrBrokerTest::Execute(*underlyingSystem);
     KArrayBasicUnitTests::Execute(*underlyingSystem);
     KArrayBlit::Execute(*underlyingSystem);
     KEnumeration::Execute(*underlyingSystem);
 
-    #if KTL_USER_MODE
         KtlTraceTests::KtlTraceTest();
         KReaderWriterSpinLockTest::Execute(*underlyingSystem);
-    #endif
     KConstSharedTest::Execute(*underlyingSystem);
     KtlSystemTest::Execute();
     KtlSystemChildTest::Execute(*underlyingSystem);

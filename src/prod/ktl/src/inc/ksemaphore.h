@@ -16,7 +16,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -61,14 +61,10 @@ class KSemaphore : public KObject<KSemaphore> {
             __in LONG MaximumCount
             );
 
-#if KTL_USER_MODE
 #if !defined(PLATFORM_UNIX)
         HANDLE _SemaphoreHandle;
 #else
         sem_t _Semaphore;
-#endif
-#else
-        KSEMAPHORE _Semaphore;
 #endif
 
 };

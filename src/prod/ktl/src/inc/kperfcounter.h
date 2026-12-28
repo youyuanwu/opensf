@@ -10,9 +10,7 @@
 
     How to add perfcounters to your application:
 
-    1. Create performance counter manifests for user and kernel modes.
-       The manifests should look very similar but must have different
-       guids and different ApplicationIdentities. See
+    1. Create a performance counter manifest. See
        http://msdn.microsoft.com/en-us/library/windows/desktop/aa373092(v=vs.85).aspx
        for more details on the performance counter schema.
 
@@ -31,24 +29,19 @@
 
     How to test/deploy performance counters with your application:
 
-    1. On the target machine deploy the user mode manifest in the same
-       directory as the user mode binary and the kernel manifest in the
-       same directory as the kernel mode binary. Also deploy the .mui
+    1. On the target machine deploy the manifest in the same
+       directory as the binary. Also deploy the .mui
        file for the binary in the en-US subdirectory from where the
        binary is located.
 
     2. On the target machine you need to run lodctr.exe to load the
-       manifests into the registry and specify on the lodctr command
+       manifest into the registry and specify on the lodctr command
        line the path to the binary:
 
        lodctr /m:manifest.um.man %PathToBinary%\MyBinary.Exe
 
 
-    Note that the name attribute of the CounterSet element in the
-    manifest must exactly match the Name parameter to
-    CreatePerfCounterSet() for kernel mode as this is how PCW matches
-    counter sets. In user mode this does not matter as matching is done
-    by GUID.
+    Counter sets are matched by GUID.
 
 
     History:
@@ -177,12 +170,8 @@ private:
         _Name = CounterSetName;
         _NextInstanceId = 0;
 
-#if KTL_USER_MODE
         _PCounterSetInf = nullptr;
         _PCounterArray = nullptr;
-#else
-        _Registration = nullptr;
-#endif
     }
 
 private:
@@ -201,20 +190,12 @@ private:
     ULONG                             _State;
     ULONG                             _NextInstanceId;
 
-#if KTL_USER_MODE
     NTSTATUS
     AllocateAndMap();
 
     PERF_COUNTERSET_INFO *          _PCounterSetInf;
     PERF_COUNTER_INFO    *          _PCounterArray;
 
-#else   // Kernel mode
-    NTSTATUS
-    AllocateAndMap();
-
-    PPCW_REGISTRATION               _Registration;
-
-#endif
 };
 
 
@@ -292,11 +273,7 @@ private:
         _InstanceId = InstanceId;
         _State = eSetAddresses;
 
-#if KTL_USER_MODE
         _CounterSetInst = nullptr;
-#else
-        _PcwInstance = 0;
-#endif
     };
 
     VOID
@@ -318,11 +295,7 @@ private:
     KWString                     _InstanceName;
     ULONG                        _InstanceId;
 
-#if KTL_USER_MODE
     PERF_COUNTERSET_INSTANCE*    _CounterSetInst;
-#else
-    PPCW_INSTANCE                _PcwInstance;
-#endif
 };
 
 
@@ -332,8 +305,7 @@ private:
 //
 //  The rootmost object which is used to initialize the system and begin creating and mapping perf counter sets.
 //
-//  In user mode, this hosts the actual perf provider object.  In kernel mode, this acts as a convenient
-//  root object for creating perf counter sets.
+//  Hosts the perf provider object.
 //
 class KPerfCounterManager : public KObject<KPerfCounterManager>, public KShared<KPerfCounterManager>
 {
@@ -385,13 +357,11 @@ public:
 
 private:
 
-#if KTL_USER_MODE
     HANDLE
     GetProvider()
     {
         return _hThisProvider;
     }
-#endif
 
     NTSTATUS
     Initialize();
@@ -406,16 +376,12 @@ private:
         : _Allocator(Alloc)
     {
         _ProviderGuid = ProviderGuid;
-#if KTL_USER_MODE
         _hThisProvider = NULL;
-#endif
     }
 
 private:
 
-#if KTL_USER_MODE
     HANDLE      _hThisProvider;
-#endif
     KAllocator& _Allocator;
     KGuid       _ProviderGuid;
 };

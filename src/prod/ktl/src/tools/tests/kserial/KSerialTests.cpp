@@ -31,16 +31,10 @@ Abstract:
 #include "KSerialTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 KAllocator* g_Alloc = nullptr;
 
@@ -168,8 +162,6 @@ NTSTATUS Test1_b()
     return Result;
 }
 
-#if KTL_USER_MODE
-
 NTSTATUS SimpleTest()
 {
     NTSTATUS Res;
@@ -186,15 +178,6 @@ NTSTATUS SimpleTest()
 
     return STATUS_SUCCESS;
 }
-
-#else
-
-NTSTATUS SimpleTest()
-{
-    return Test1_b();
-}
-
-#endif
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////

@@ -77,7 +77,6 @@ set( FULL_SOURCES
     ../ktask.cpp
 
     ../KAsyncService.cpp
-    ../ProbeAndLock.c
 
     ../KTpl.cpp
     ../kfilestream.cpp

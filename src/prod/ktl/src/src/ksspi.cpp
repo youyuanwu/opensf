@@ -19,17 +19,9 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-#if KTL_USER_MODE
  #include <ws2tcpip.h>
  #include <ws2ipdef.h>
  #include <iphlpapi.h>
-#else
- #include <netioapi.h>
- #include <windef.h>
- #include <wbasek.h>
- #include <winerror.h>
- #include <spseal.h>
-#endif
 
 #include <schannel.h>
 
@@ -793,11 +785,7 @@ void KSspiNegotiateOp::TraceNegoInfo(NTSTATUS status)
 {
     if (!NT_SUCCESS(status))
     {
-#if KTL_USER_MODE
         TRACE_SecurityNegotiationFailed((unsigned __int64)_traceId, _sspiSocket->_sspiContext->InBound(), status);
-#else
-        TRACE_SecurityNegotiationFailed(NULL, (unsigned __int64)_traceId, _sspiSocket->_sspiContext->InBound(), status);
-#endif
         return;
     }
 
@@ -805,20 +793,11 @@ void KSspiNegotiateOp::TraceNegoInfo(NTSTATUS status)
     _sspiSocket->_sspiContext->QueryContextAttributes(SECPKG_ATTR_NEGOTIATION_INFO, &negotiationInfo);
     KFinally([&negotiationInfo] { FreeContextBuffer(negotiationInfo.PackageInfo); });
 
-#if KTL_USER_MODE
     TRACE_SecurityNegotiationSucceeded(
         (unsigned __int64)_traceId,
         _sspiSocket->_sspiContext->InBound(),
         negotiationInfo.PackageInfo ? negotiationInfo.PackageInfo->Name : L"",
         negotiationInfo.PackageInfo ? negotiationInfo.PackageInfo->fCapabilities : 0);
-#else
-    TRACE_SecurityNegotiationSucceeded(
-        NULL,
-        (unsigned __int64)_traceId,
-        _sspiSocket->_sspiContext->InBound(),
-        negotiationInfo.PackageInfo ? negotiationInfo.PackageInfo->Name : L"",
-        negotiationInfo.PackageInfo ? negotiationInfo.PackageInfo->fCapabilities : 0);
-#endif
 }
 
 void KSspiNegotiateOp::CompleteNegotiate(NTSTATUS status)
@@ -1139,103 +1118,6 @@ ISocket::SPtr KSspiSocketAcceptOp::GetSocket()
 
 #pragma region KSspiCredential
 
-#if KTL_USER_MODE == 0
-
-_Use_decl_annotations_
-SECURITY_STATUS KSspiCredential::AcquireSsl(
-    SPtr & credential,
-    KAllocator & alloc,
-    UCHAR const* certHashValue,
-    WCHAR const* certStoreName,
-    size_t cbCertStoreNameLength,
-    ULONG credentialUse)
-{
-    if (cbCertStoreNameLength > (SCH_CRED_MAX_STORE_NAME_SIZE - 1) * sizeof(WCHAR))
-    {
-        credential = nullptr;
-        return STATUS_INVALID_PARAMETER;
-    }
-
-    SCHANNEL_CERT_HASH_STORE certHash = { 0 };
-    certHash.dwLength = sizeof(certHash);
-    certHash.dwFlags = SCH_MACHINE_CERT_HASH;
-    certHash.hProv = 0;
-
-    KMemCpySafe(certHash.ShaHash, sizeof(certHash.ShaHash), certHashValue, sizeof(certHash.ShaHash));
-    KMemCpySafe(certHash.pwszStoreName, sizeof(certHash.pwszStoreName), certStoreName, cbCertStoreNameLength);
-
-    SCHANNEL_CRED schannelCred = {};
-    schannelCred.dwVersion = SCHANNEL_CRED_VERSION;
-    schannelCred.dwCredFormat = SCH_CRED_FORMAT_CERT_HASH_STORE;
-    schannelCred.cCreds = 1;
-    schannelCred.paCred = reinterpret_cast<PCCERT_CONTEXT*>(&certHash);
-    schannelCred.dwFlags = SCH_CRED_MANUAL_CRED_VALIDATION;
-
-    credential = _new (KTL_TAG_SSPI, alloc) KSspiCredential();
-
-    if (credential == nullptr)
-    {
-        KDbgPrintf(__FUNCTION__ ": Allocate credential failed");
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    UNICODE_STRING schannelName = { 0 };
-    RtlInitUnicodeString(&schannelName, SCHANNEL_NAME_W);
-
-    return AcquireCredentialsHandleW(
-        nullptr,
-        &schannelName,
-        credentialUse,
-        nullptr,
-        &schannelCred,
-        nullptr,
-        nullptr,
-        &credential->_value,
-        &credential->_expiry);
-}
-
-SECURITY_STATUS KSspiCredential::QueryRemoteCertificate(
-        PCtxtHandle securityContext,
-        __inout ULONG & cbCertificateChain,
-        __out_bcount(cbCertificateChain) UCHAR * pbCertificateChain)
-{
-    SECURITY_STATUS SecStatus;
-    SecPkgContext_Certificates ClientCert;
-
-    SecStatus = QueryContextAttributesW(securityContext,
-                                        SECPKG_ATTR_REMOTE_CERTIFICATES,
-                                        &ClientCert);
-
-    if (SecStatus != SEC_E_OK || ClientCert.cbCertificateChain == 0)
-    {
-        RtlZeroMemory(pbCertificateChain, cbCertificateChain);
-        cbCertificateChain = 0;
-        return STATUS_INVALID_PARAMETER;
-    }
-
-    if (cbCertificateChain < ClientCert.cbCertificateChain)
-    {
-        RtlZeroMemory(pbCertificateChain, cbCertificateChain);
-        cbCertificateChain = ClientCert.cbCertificateChain;
-        SecStatus = STATUS_BUFFER_TOO_SMALL;
-    }
-    else
-    {
-        cbCertificateChain = ClientCert.cbCertificateChain;
-        KMemCpySafe(
-            pbCertificateChain,
-            cbCertificateChain,
-            ClientCert.pbCertificateChain,
-            cbCertificateChain);
-    }
-
-    FreeContextBuffer(ClientCert.pbCertificateChain);
-
-    return SecStatus;
-}
-
-#endif
-
 _Use_decl_annotations_
 SECURITY_STATUS KSspiCredential::AcquireKerberos(
     SPtr & credential,
@@ -1254,7 +1136,6 @@ SECURITY_STATUS KSspiCredential::AcquireKerberos(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-#if KTL_USER_MODE
     return AcquireCredentialsHandle(
         principal,
         const_cast<WCHAR*>(MICROSOFT_KERBEROS_NAME),
@@ -1265,24 +1146,6 @@ SECURITY_STATUS KSspiCredential::AcquireKerberos(
         getKeyArgument,
         &credential->_value,
         &credential->_expiry);
-#else
-    SECURITY_STRING kerberosPackageName;
-    RtlInitUnicodeString(&kerberosPackageName, MICROSOFT_KERBEROS_NAME);
-
-    SECURITY_STRING principalName;
-    RtlInitUnicodeString(&principalName, principal);
-
-    return AcquireCredentialsHandle(
-        &principalName,
-        &kerberosPackageName,
-        credentialUse,
-        logonId,
-        authData,
-        getKeyFn,
-        getKeyArgument,
-        &credential->_value,
-        &credential->_expiry);
-#endif
 }
 
 _Use_decl_annotations_
@@ -1303,7 +1166,6 @@ SECURITY_STATUS KSspiCredential::AcquireNegotiate(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-#if KTL_USER_MODE
     return AcquireCredentialsHandle(
         principal,
         const_cast<WCHAR*>(NEGOSSP_NAME),
@@ -1314,24 +1176,6 @@ SECURITY_STATUS KSspiCredential::AcquireNegotiate(
         getKeyArgument,
         &credential->_value,
         &credential->_expiry);
-#else
-    SECURITY_STRING securityPackageName;
-    RtlInitUnicodeString(&securityPackageName, NEGOSSP_NAME);
-
-    SECURITY_STRING principalName;
-    RtlInitUnicodeString(&principalName, principal);
-
-    return AcquireCredentialsHandle(
-        &principalName,
-        &securityPackageName,
-        credentialUse,
-        logonId,
-        authData,
-        getKeyFn,
-        getKeyArgument,
-        &credential->_value,
-        &credential->_expiry);
-#endif
 }
 
 #pragma endregion

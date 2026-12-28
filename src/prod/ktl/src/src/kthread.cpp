@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KThread object.
+    This file contains the user mode implementation of a KThread object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -118,7 +118,6 @@ Return Value:
 --*/
 
 {
-#if KTL_USER_MODE
 
     #if !defined(PLATFORM_UNIX)
     WaitForSingleObject(_ThreadHandle, INFINITE);
@@ -126,13 +125,6 @@ Return Value:
     VOID WaitThread(HANDLE hThread);
     WaitThread(_ThreadHandle);
     #endif
-
-#else
-
-    KeWaitForSingleObject(&_ThreadStarted, Executive, KernelMode, FALSE, NULL);
-    KeWaitForSingleObject(_Thread, Executive, KernelMode, FALSE, NULL);
-
-#endif
 
     _WaitPerformed = TRUE;
 }
@@ -163,11 +155,6 @@ Return Value:
     _Parameter = NULL;
     _WaitPerformed = FALSE;
 
-#if KTL_USER_MODE
-#else
-    _Thread = NULL;
-    KeInitializeEvent(&_ThreadStarted, NotificationEvent, FALSE);
-#endif
 }
 
 VOID
@@ -199,19 +186,10 @@ Return Value:
         Wait();
     }
 
-#if KTL_USER_MODE
-
     CloseHandle(_ThreadHandle);
 
-#else
-
-    KNt::Close(_ThreadHandle);
-
-#endif
 }
 
-
-#if KTL_USER_MODE
 
 DWORD
 KThread::HostStartRoutine(
@@ -242,41 +220,6 @@ Return Value:
     return 0;
 }
 
-#else
-
-VOID
-KThread::HostStartRoutine(
-    __inout VOID* Thread
-    )
-
-/*++
-
-Routine Description:
-
-    This routine is the proxy start routine for this thread object.
-
-Arguments:
-
-    Thread  - Supplies a pointer to the thread object.
-
-Return Value:
-
-    None.
-
---*/
-
-{
-    KThread* thread = (KThread*) Thread;
-
-    thread->_Thread = KeGetCurrentThread();
-    KeSetEvent(&thread->_ThreadStarted, IO_NO_INCREMENT, FALSE);
-
-    thread->_StartRoutine(thread->_Parameter);
-
-    PsTerminateSystemThread(STATUS_SUCCESS);
-}
-
-#endif
 
 NTSTATUS
 KThread::Initialize(
@@ -306,29 +249,11 @@ Return Value:
     _StartRoutine = StartRoutine;
     _Parameter = Parameter;
 
-#if KTL_USER_MODE
-
     _ThreadHandle = CreateThread(NULL, 0, KThread::HostStartRoutine, this, 0, NULL);
 
     if (!_ThreadHandle) {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
-
-#else
-
-    NTSTATUS status;
-    OBJECT_ATTRIBUTES oa;
-
-    InitializeObjectAttributes(&oa, NULL, OBJ_KERNEL_HANDLE, NULL, NULL);
-
-    status = PsCreateSystemThread(&_ThreadHandle, 0, &oa, 0, NULL, KThread::HostStartRoutine, this);
-
-    if (!NT_SUCCESS(status)) {
-        _ThreadHandle = NULL;
-        return status;
-    }
-
-#endif
 
     return STATUS_SUCCESS;
 }
@@ -340,11 +265,7 @@ KThread::GetCurrentThreadId()
 //  Return the calling thread's unique ThreadId
 //
 {
-    #if KTL_USER_MODE
         return static_cast<KThread::Id>(::GetCurrentThreadId());
-    #else
-        return reinterpret_cast<KThread::Id>(KeGetCurrentThread());
-    #endif
 }
 
 const KThread::Id
@@ -355,11 +276,6 @@ KThread::SetThreadPriority(
     __in KThread::Priority Priority
     )
 {
-#if KTL_USER_MODE
     BOOL b = ::SetThreadPriority(_ThreadHandle, Priority);
     return b ? TRUE : FALSE;
-#else
-    KeSetPriorityThread(_Thread, Priority);
-    return TRUE;
-#endif
 }

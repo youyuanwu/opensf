@@ -747,12 +747,8 @@ NtFileHandle::Close() {
             return LinuxError::LinuxErrorToNTStatus(errno);
         }
         if (_DeleteOnClose) {
-#if KTL_USER_MODE
             // TODO: Is this correct to use std::remove ? Why not remove()
             ret = std::remove(_PathToFile.c_str());   // TODO: Remove STL usage
-#else
-            // TODO: Kernel mode
-#endif
             if (ret < 0) {
                 return STATUS_INTERNAL_ERROR;         // TODO: Map to NTStatus
             }
@@ -2546,7 +2542,6 @@ NtCreateEvent(PHANDLE            EventHandle,
     return ret;
 }
 
-#if KTL_USER_MODE
 BOOL
 WINAPI
 WriteFile(HANDLE       hFile,
@@ -2592,7 +2587,6 @@ ReadFile(HANDLE       hFile,
     NtAsyncFileHandle* handle = static_cast<NtAsyncFileHandle*>(hFile);
     return handle->ReadFile(lpBuffer, nNumberOfBytesToRead, lpNumberBytesRead, lpOverlapped);
 }
-#endif
 
 NTSTATUS HLPalFunctions::CreateSecurityDescriptor(
     __out SECURITY_DESCRIPTOR& SecurityDescriptor,

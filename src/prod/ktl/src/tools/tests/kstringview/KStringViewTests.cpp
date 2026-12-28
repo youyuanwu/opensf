@@ -29,17 +29,11 @@ Abstract:
 #include "KStringViewTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 KAllocator* g_Allocator = nullptr;
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 // {77D752E7-213D-406F-848C-A73B3E0A33D2}
 static const GUID TestGUID =

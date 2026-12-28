@@ -112,7 +112,6 @@
     <ClCompile Include="..\..\KtlCoreAllocator.cpp" />
     <ClCompile Include="..\..\KtlSystemCoreImp.cpp" />
     <ClCompile Include="..\..\ktpl.cpp" />
-    <ClCompile Include="..\..\probeandlock.c" />
     <ClCompile Include="..\..\kwebsocket.cpp" />
     <ClCompile Include="..\..\KAWIpcSharedMemory.cpp" />
     <ClCompile Include="..\..\KAWIpcEventWaiter.cpp" />

@@ -5,7 +5,6 @@
       <PreprocessorDefinitions>
         %(PreprocessorDefinitions)
         CONDITION_HANDLING=1;
-        KTL_USER_MODE=1;
       </PreprocessorDefinitions>
       <AdditionalIncludeDirectories>
         %(AdditionalIncludeDirectories)

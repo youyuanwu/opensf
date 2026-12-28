@@ -16,22 +16,16 @@ History:
 
 #pragma once
 
-#if KTL_USER_MODE
 #include <stdarg.h>
 #include <strsafe.h>
 #include <ktlevents.um.h>
 #if defined(PLATFORM_UNIX)
 #include <ktlevents.um.linux.h>
 #endif
-#else
-#include <ntstrsafe.h>
-#include <ktlevents.km.h>
-#endif
 
 extern volatile BOOLEAN KDbgMirrorToDebugger;
 
 
-#if KTL_USER_MODE
 //
 // This section describes a hook where KTL traces can be routed back up
 // to another component. 
@@ -93,7 +87,6 @@ inline VOID InvokeKtlTraceCallback(
 #define levelInfo     4
 #define levelNoise    5
 #define levelAll      99
-#endif
 
 class __KDbgFuncTracker
 {
@@ -103,11 +96,7 @@ class __KDbgFuncTracker
 public:
      __KDbgFuncTracker(const char* FuncName, int Line, const char* File)
      {
-#if KTL_USER_MODE
          TRACE_EID_DBG_FUNCTION_ENTRY(FuncName, Line, File);
-#else
-         TRACE_EID_DBG_FUNCTION_ENTRY(NULL, FuncName, Line, File);
-#endif
 
          _FuncName = FuncName;
          _Message = "";
@@ -121,11 +110,7 @@ public:
 
      ~__KDbgFuncTracker()
      {
-#if KTL_USER_MODE
          TRACE_EID_DBG_FUNCTION_EXIT(_FuncName, _ExitCode, _Message);
-#else
-         TRACE_EID_DBG_FUNCTION_EXIT(NULL, _FuncName, _ExitCode, _Message);
-#endif
      }
 };
 
@@ -136,7 +121,6 @@ inline NTSTATUS __KDbgPrintf(const char *Fmt, ...)
     va_list args;
     va_start(args, Fmt);
 
-#if KTL_USER_MODE
     NTSTATUS Res = StringCchVPrintfA(STRSAFE_LPSTR(Dest), 512, Fmt, args);
     TRACE_EID_DBG_PRINTF(Dest);
 
@@ -144,11 +128,6 @@ inline NTSTATUS __KDbgPrintf(const char *Fmt, ...)
     {
         InvokeKtlTraceCallback(typePRINTF, levelNoise, Dest);
     }
-
-#else
-    NTSTATUS Res = RtlStringCchVPrintfA(Dest, 512, Fmt, args);
-    TRACE_EID_DBG_PRINTF(NULL, Dest);
-#endif
 
     if (KDbgMirrorToDebugger)
     {
@@ -162,7 +141,6 @@ inline NTSTATUS __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
 {
     char Dest[512];
 
-#if KTL_USER_MODE
     NTSTATUS Res = StringCchVPrintfA(STRSAFE_LPSTR(Dest), 512, Fmt, Args);
     TRACE_EID_DBG_PRINTF(Dest);
     
@@ -170,10 +148,6 @@ inline NTSTATUS __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
     {
         InvokeKtlTraceCallback(typePRINTF, levelNoise, Dest);
     }
-#else
-    NTSTATUS Res = RtlStringCchVPrintfA(Dest, 512, Fmt, Args);
-    TRACE_EID_DBG_PRINTF(NULL, Dest);
-#endif
 
     if (KDbgMirrorToDebugger)
     {
@@ -189,7 +163,6 @@ inline NTSTATUS __KDbgPrintfInformational(const char *Fmt, ...)
     va_list args;
     va_start(args, Fmt);
 
-#if KTL_USER_MODE
     NTSTATUS Res = StringCchVPrintfA(STRSAFE_LPSTR(Dest), 512, Fmt, args);
     TRACE_EID_DBG_PRINTF_INFORMATIONAL(Dest);
     
@@ -197,10 +170,6 @@ inline NTSTATUS __KDbgPrintfInformational(const char *Fmt, ...)
     {
         InvokeKtlTraceCallback(typeINFORMATIONAL, levelInfo, Dest);
     }
-#else
-    NTSTATUS Res = RtlStringCchVPrintfA(Dest, 512, Fmt, args);
-    TRACE_EID_DBG_PRINTF_INFORMATIONAL(NULL, Dest);
-#endif
 
     if (KDbgMirrorToDebugger)
     {
@@ -213,7 +182,6 @@ inline NTSTATUS __KDbgPrintfInformational(const char *Fmt, ...)
 
 inline void __KDbgCheckpoint(ULONG Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT(Id, Message, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -229,9 +197,6 @@ inline void __KDbgCheckpoint(ULONG Id, LPCSTR Message, LPCSTR Func, int Line, LP
                 File);
         InvokeKtlTraceCallback(typeCHECKPOINT, levelNoise, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT(NULL, Id, Message, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -247,7 +212,6 @@ inline void __KDbgCheckpoint(ULONG Id, LPCSTR Message, LPCSTR Func, int Line, LP
 
 inline void __KDbgCheckpoint(KActivityId Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_AI(Id.Get(), Message, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -264,9 +228,6 @@ inline void __KDbgCheckpoint(KActivityId Id, LPCSTR Message, LPCSTR Func, int Li
         InvokeKtlTraceCallback(typeCHECKPOINT, levelNoise, Dest);
     }
     
-#else
-    TRACE_EID_DBG_CHECKPOINT_AI(NULL, Id.Get(), Message, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -282,7 +243,6 @@ inline void __KDbgCheckpoint(KActivityId Id, LPCSTR Message, LPCSTR Func, int Li
 
 inline void __KDbgCheckpointInformational(KActivityId Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_INFORMATIONAL(Id.Get(), Message, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -298,9 +258,6 @@ inline void __KDbgCheckpointInformational(KActivityId Id, LPCSTR Message, LPCSTR
                 File);
         InvokeKtlTraceCallback(typeINFORMATIONAL, levelInfo, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT_INFORMATIONAL(NULL, Id.Get(), Message, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -327,7 +284,6 @@ inline void __KDbgCheckpointWData(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_WDATA(Id, Message, Status, D1, D2, D3, D4, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -349,9 +305,6 @@ inline void __KDbgCheckpointWData(
                 File);
         InvokeKtlTraceCallback(typeWDATA, levelNoise, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT_WDATA(NULL, Id, Message, Status, D1, D2, D3, D4, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -383,7 +336,6 @@ inline void __KDbgCheckpointWData(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_WDATA_AI(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -405,9 +357,6 @@ inline void __KDbgCheckpointWData(
                 File);
         InvokeKtlTraceCallback(typeWDATA, levelNoise, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT_WDATA_AI(NULL, Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -439,7 +388,6 @@ inline void __KDbgCheckpointWDataInformational(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_WDATA_INFORMATIONAL(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -461,9 +409,6 @@ inline void __KDbgCheckpointWDataInformational(
                 File);
         InvokeKtlTraceCallback(typeINFORMATIONAL, levelInfo, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT_WDATA_INFORMATIONAL(NULL, Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -491,7 +436,6 @@ inline void __KDbgCheckpointWStatus(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_WSTATUS(Id, Message, Status, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -509,9 +453,6 @@ inline void __KDbgCheckpointWStatus(
                 File);
         InvokeKtlTraceCallback(typeWSTATUS, levelNoise, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT_WSTATUS(NULL, Id, Message, Status, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -535,7 +476,6 @@ inline void __KDbgCheckpointWStatus(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_WSTATUS_AI(Id.Get(), Message, Status, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -554,9 +494,6 @@ inline void __KDbgCheckpointWStatus(
                     );
         InvokeKtlTraceCallback(typeWSTATUS, levelNoise, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT_WSTATUS_AI(NULL, Id.Get(), Message, Status, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -580,7 +517,6 @@ inline void __KDbgCheckpointWStatusInformational(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL(Id.Get(), Message, Status, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -598,9 +534,6 @@ inline void __KDbgCheckpointWStatusInformational(
                 File);
         InvokeKtlTraceCallback(typeINFORMATIONAL, levelInfo, Dest);
     }
-#else
-    TRACE_EID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL(NULL, Id.Get(), Message, Status, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -629,7 +562,6 @@ inline void __KDbgErrorWData(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_ERROR_WDATA(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -651,9 +583,6 @@ inline void __KDbgErrorWData(
                 File);
         InvokeKtlTraceCallback(typeERROR, levelError, Dest);
     }
-#else
-    TRACE_EID_DBG_ERROR_WDATA(NULL, Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -681,7 +610,6 @@ inline void __KDbgErrorWStatus(
                     int Line,
                     LPCSTR File)
 {
-#if KTL_USER_MODE
     TRACE_EID_DBG_ERROR_WSTATUS(Id.Get(), Message, Status, 0, 0, 0, 0, Func, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -699,9 +627,6 @@ inline void __KDbgErrorWStatus(
                 File);
         InvokeKtlTraceCallback(typeERROR, levelError, Dest);
     }
-#else
-    TRACE_EID_DBG_ERROR_WSTATUS(NULL, Id.Get(), Message, Status, 0, 0, 0, 0, Func, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -774,7 +699,6 @@ __KTraceOutOfMemory(
     LPCSTR File
 )
 {
-#if KTL_USER_MODE
     TRACE_EID_ERR_OUT_OF_MEMORY(ActivityId.Get(), Status, ContextPointer, D1, D2, Function, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -793,9 +717,6 @@ __KTraceOutOfMemory(
                 File );
         InvokeKtlTraceCallback(typeERROR, levelError, Dest);
     }
-#else
-    TRACE_EID_ERR_OUT_OF_MEMORY(NULL, ActivityId.Get(), Status, ContextPointer, D1, D2, Function, Line, File);
-#endif
 
     if (KDbgMirrorToDebugger)
     {
@@ -853,7 +774,6 @@ __KTraceFailedAsyncRequest(
 {
     ULONGLONG ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
 
-#if KTL_USER_MODE
     TRACE_EID_FAILED_ASYNC_REQUEST(ActivityId, Status, AsyncContext, D1, D2, Function, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -872,9 +792,6 @@ __KTraceFailedAsyncRequest(
                 File );
         InvokeKtlTraceCallback(typeREQUEST, levelWarning, Dest);
     }
-#else
-    TRACE_EID_FAILED_ASYNC_REQUEST(NULL, ActivityId, Status, AsyncContext, D1, D2, Function, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -925,7 +842,6 @@ __KTraceCancelCalled(
 )
 {
     ULONGLONG ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
-#if KTL_USER_MODE
     TRACE_EID_TRACE_CANCEL_CALLED(ActivityId, AsyncContext, Cancelable, Completed, D1, Function, Line, File);
 
     if (IsKtlTraceCallbackEnabled())
@@ -944,9 +860,6 @@ __KTraceCancelCalled(
                 File );
         InvokeKtlTraceCallback(typeCALLED, levelNoise, Dest);
     }
-#else
-    TRACE_EID_TRACE_CANCEL_CALLED(NULL, ActivityId, AsyncContext, Cancelable, Completed, D1, Function, Line, File);
-#endif
     if (KDbgMirrorToDebugger)
     {
         DbgPrintEx(DPFLTR_DEFAULT_ID,
@@ -1021,7 +934,6 @@ KTraceConfigurationChange(
  *
 -*/
 {
-#if KTL_USER_MODE
     TRACE_EID_TRACE_CONFIG_CHANGE(ClassName, Context, ParameterName, OldValue, NewValue);
 
     if (IsKtlTraceCallbackEnabled())
@@ -1037,7 +949,4 @@ KTraceConfigurationChange(
                 NewValue);
         InvokeKtlTraceCallback(typeCONFIG, levelInfo, Dest);
     }
-#else
-    TRACE_EID_TRACE_CONFIG_CHANGE(NULL, ClassName, Context, ParameterName, OldValue, NewValue);
-#endif
 }

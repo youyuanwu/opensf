@@ -2115,7 +2115,6 @@ KWeakRefType<T>::TryTakeRef()
         LONG newRefCount = refCountValue + 1;
 
         #if EnableKWeakRefUnitTest
-            #if KTL_USER_MODE
                 //
                 // Add yield here to allow other threads to run in this
                 // window where a collision could occur and thus ensure
@@ -2123,7 +2122,6 @@ KWeakRefType<T>::TryTakeRef()
                 // condition on single proc machines
                 //
                 KNt::Sleep(0);
-            #endif
         #endif
 
         if (_InterlockedCompareExchange(refCountAlias, newRefCount, refCountValue) == refCountValue)

@@ -30,19 +30,13 @@ Abstract:
 
 #include "ServiceSync.h"
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 #define ALLOCATION_TAG 'LLKT'
  
 KAllocator* g_Allocator = nullptr;
 
-#if KTL_USER_MODE
-
 extern volatile LONGLONG gs_AllocsRemaining;
-
-#endif
 
 const LONGLONG DefaultTestLogFileSize = (LONGLONG)1024*1024*1024;
 

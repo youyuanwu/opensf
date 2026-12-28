@@ -24,9 +24,6 @@
 #include <ktrace.h>
 
 
-// No kernel mode implementation for now
-
-#if KTL_USER_MODE
 
 #if NTDDI_VERSION >= NTDDI_WIN8
 #include <websocket.h>
@@ -6795,7 +6792,5 @@ KHttpServerWebSocket::PongTimeoutTimerCallback(
 #pragma endregion KHttpServerWebSocket_TimerCallbacks
 
 #endif  //  NTDDI_VERSION >= NTDDI_WIN8
-
-#endif  //  KTL_USER_MODE
 
 // kernel proxy code would go here, when/if we need it

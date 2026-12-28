@@ -23,9 +23,6 @@
 #include <ktl.h>
 #include <ktrace.h>
 
-// No kernel mode implementation for now
-
-#if KTL_USER_MODE
 
 #pragma region KHttpClient
 //  KHttpClient constructor
@@ -5725,7 +5722,5 @@ VOID KHttpClientWebSocket::KHttpClientSendMessageOperation::OnCompleted()
 #pragma endregion KHttpClientWebSocketSendMessageOperation
 
 #endif  //  #if NTDDI_VERSION >= NTDDI_WIN8
-
-#endif  //  #if KTL_USER_MODE
 
 // kernel proxy code would go here, when/if we need it

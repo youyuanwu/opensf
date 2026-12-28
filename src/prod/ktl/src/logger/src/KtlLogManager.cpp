@@ -220,13 +220,6 @@ RvdLogManagerImp::FindOrCreateLog(
                     }
                     else
                     {
-#if KTL_USER_MODE
-#else
-                        //
-                        // Verify that this is not being called at raised IRQL
-                        //
-                        KInvariant(KeGetCurrentIrql() <= APC_LEVEL);
-#endif
 
                         logObject.Reset();      // May cause destruction
                     }

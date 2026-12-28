@@ -27,16 +27,13 @@ See this link for perf counter types:
 
 KAllocator* g_Allocator = nullptr;
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 
 // Provider & Counter Set GUIDs
 //
 // Because of manifest registration conflicts, user & kernel cannot have the same GUIDs
 //
-#if KTL_USER_MODE
 
 // {FFFFFFFF-F41B-42e6-8D58-84FA32174792}
 static const GUID GUID_RVD_TEST_PROVIDER =
@@ -50,23 +47,6 @@ static const GUID GUID_SINGLETON_TEST =
 // {76A0AFC1-F41B-42e6-8D58-84FA32174791}
 static const GUID GUID_MULTI_INST_TEST =
 { 0x76a0afc1, 0xf41b, 0x42e6, { 0x8d, 0x58, 0x84, 0xfa, 0x32, 0x17, 0x47, 0x91 } };
-
-#else
-
-// {6041B507-3C86-40fd-93CD-CDF762487E17}
-static const GUID GUID_RVD_TEST_PROVIDER =
-{ 0x6041b507, 0x3c86, 0x40fd, { 0x93, 0xcd, 0xcd, 0xf7, 0x62, 0x48, 0x7e, 0x17 } };
-
-// {F1930498-93EE-431d-A9A9-E48CC7BC4FCC}
-static const GUID GUID_SINGLETON_TEST =
-{ 0xf1930498, 0x93ee, 0x431d, { 0xa9, 0xa9, 0xe4, 0x8c, 0xc7, 0xbc, 0x4f, 0xcc } };
-
-
-// {DF9175F2-20A6-4bc3-85E5-A71E14B28BB5}
-static const GUID GUID_MULTI_INST_TEST =
-{ 0xdf9175f2, 0x20a6, 0x4bc3, { 0x85, 0xe5, 0xa7, 0x1e, 0x14, 0xb2, 0x8b, 0xb5 } };
-
-#endif
 
 
 

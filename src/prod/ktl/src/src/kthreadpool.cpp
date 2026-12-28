@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KThreadPool object.
+    This file contains the user mode implementation of a KThreadPool object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -56,8 +56,6 @@ KThreadPool::~KThreadPool()
 {
 }
  
-#if KTL_USER_MODE
-
 NTSTATUS
 KThreadPool::RegisterIoCompletionCallback(
     __in HANDLE Handle,
@@ -82,8 +80,6 @@ KThreadPool::UnregisterIoCompletionCallback(
     UNREFERENCED_PARAMETER(RegistrationContext);
 }
 
-#endif
- 
 KThreadPool::WorkItem*
 KThreadPool::GetLink(
     __in WorkItem& WI)
@@ -235,7 +231,6 @@ public:
     VOID
     Wait() override;
 
-    #if KTL_USER_MODE
         NTSTATUS
         RegisterIoCompletionCallback(
             __in HANDLE Handle,
@@ -246,7 +241,6 @@ public:
 
         VOID
         UnregisterIoCompletionCallback(__inout VOID* RegistrationContext) override;
-    #endif
 
     BOOLEAN
     IsCurrentThreadOwnedSupported() override    { return TRUE; }
@@ -299,11 +293,6 @@ private:
     NTSTATUS
     QueryCacheLineSize(__out ULONG& CacheLineSize, __in KAllocator& Allocator);
 
-    #if !KTL_USER_MODE
-    _IRQL_requires_same_
-    __drv_maxIRQL(PASSIVE_LEVEL)
-    _Function_class_(WORKER_THREAD_ROUTINE)
-    #endif
     static
     VOID
     Worker(__inout VOID* Parameter);
@@ -315,19 +304,11 @@ private:
         BOOLEAN volatile               ThreadIsDetached;
         KThreadPoolStandard::WorkQueue PerThreadQueue;
 
-        #if KTL_USER_MODE
             DWORD                      ThreadId;
-        #else
-            PKTHREAD                   Thread;
-        #endif
 
         KThread::Id __inline GetThreadId()
         {
-            #if KTL_USER_MODE
                 return static_cast<KThread::Id>(ThreadId);
-            #else
-                return reinterpret_cast<KThread::Id>(Thread);
-            #endif
         }
     };
 
@@ -356,7 +337,6 @@ private:
     ULONGLONG            _WorkItemExecutionTimeBoundInMilliseconds;
     LONGLONG            _WorkItemExecutionTooLongCount;
 
-    #if KTL_USER_MODE
         struct HandleRegistrationContext
         {
             KListEntry           ListEntry;
@@ -366,10 +346,6 @@ private:
 
         HANDLE                               _CompletionPort;
         KNodeList<HandleRegistrationContext> _HandleRegistrationList;
-    #else
-        KSemaphore                          _Semaphore;
-        WorkQueue                           _Queue;
-    #endif
 };
 
 NTSTATUS
@@ -435,12 +411,8 @@ KThreadPoolStandard::KThreadPoolStandard(
     __in ULONG MaximumNumberOfThreads,
     __in ULONG AllocationTag
     )
-    #if KTL_USER_MODE
         :   _HandleRegistrationList(FIELD_OFFSET(HandleRegistrationContext, ListEntry)),
             _Threads(GetThisAllocator())
-    #else
-        :   _Threads(GetThisAllocator())
-    #endif
 {
     Zero();
     SetConstructorStatus(Initialize(MaximumNumberOfThreads, AllocationTag));
@@ -463,9 +435,7 @@ KThreadPoolStandard::Zero()
     _WaitPerformed = FALSE;
     _WorkItemExecutionTimeBoundInMilliseconds = 0;
     _WorkItemExecutionTooLongCount = 0;
-    #if KTL_USER_MODE
         _CompletionPort = NULL;
-    #endif
 }
  
 VOID
@@ -492,7 +462,6 @@ Return Value:
 
     _delete(_CacheAlignedState);
 
-    #if KTL_USER_MODE
     {
         if (_CompletionPort)
         {
@@ -505,7 +474,6 @@ Return Value:
             _delete(registrationContext);
         }
     }
-    #endif
 }
 
 NTSTATUS
@@ -544,17 +512,7 @@ Return Value:
         return _Threads.Status();
     }
 
-    #if KTL_USER_MODE
-    #else
-        if (!NT_SUCCESS(_Semaphore.Status()))
-        {
-            return _Semaphore.Status();
-        }
-    #endif
-
-    // Figure out a maximum number of processors that can be used for this thread pool.  In kernel mode, we can
-    // use threads from accross all processor groups.  In user mode, we can use threads within the processor group
-    // assigned to this process.
+    // Use processors in the group assigned to this process.
     maximumProcessors = QueryMaximumProcessors();
 
     // Figure out the cache line size.
@@ -610,14 +568,12 @@ Return Value:
     RtlZeroMemory(_CacheAlignedState, _CacheAlignedStateSize);
     _FirstCacheAlignedState = (VOID*) ((((ULONG_PTR) _CacheAlignedState) + cacheLineSize - 1)/cacheLineSize*cacheLineSize);
 
-    #if KTL_USER_MODE
         // Create the completion port.
         _CompletionPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, _NumberOfThreads);
         if (!_CompletionPort)
         {
             return STATUS_INSUFFICIENT_RESOURCES;
         }
-    #endif
 
     // Iterate through the processors again, creating processor affinity threads.
     KEvent                      threadReadySignal(FALSE, FALSE);
@@ -696,19 +652,7 @@ Return Value:
 {
     ULONG maximumProcessors;
 
-    #if KTL_USER_MODE
         maximumProcessors = sizeof(DWORD_PTR)*8;
-    #else
-        //
-        // BUGBUG
-        // This code does not correctly accommodate changes to CPU count in hot-add CPU environments.
-        // It cannot use processors in non-zero groups either.
-        //
-        // It is a work-around for a bug in KeGetProcessorNumberFromIndex()
-        // that always returns success for processor indexes higher than KeNumberProcessors.
-        //
-        maximumProcessors = KeQueryActiveProcessorCountEx(0);
-    #endif
 
     // Limit the max proc count to 32 until underlying PAL... is updated to support more
     maximumProcessors = __min(maximumProcessors, 32);
@@ -738,7 +682,6 @@ Return Value:
 {
         KInvariant(ProcessorIndex < 32);            // Guarantee limit to 32 procs until PAL... supports more
 
-    #if KTL_USER_MODE
         DWORD       currentThreadId;
         HANDLE      h;
         DWORD_PTR   affinityMask;
@@ -767,18 +710,6 @@ Return Value:
         CPU_ZERO(&set);
         CPU_SET(ProcessorIndex, &set);
         sched_setaffinity(currentThreadId, sizeof(set), &set);
-    #endif
-    #else
-        PROCESSOR_NUMBER    procNumber;
-        GROUP_AFFINITY      affinity;
-
-        KeGetProcessorNumberFromIndex(ProcessorIndex, &procNumber);
-
-        RtlZeroMemory(&affinity, sizeof(affinity));
-        affinity.Mask = AFFINITY_MASK(procNumber.Number);
-        affinity.Group = procNumber.Group;
-
-        KeSetSystemGroupAffinityThread(&affinity, NULL);
     #endif
 
     return STATUS_SUCCESS;
@@ -890,8 +821,7 @@ KThreadPoolStandard::DoesProcessorExist(__in ULONG ProcessorIndex)
 
 Routine Description:
 
-    This routine returns whether or not there is a processor in the system with the given index.  In user mode this means
-    a processor in the processor group assigned to the process.  In kernel mode this means a processor in any group.
+    This routine checks for a processor with the given index in the group assigned to the process.
 
 Arguments:
 
@@ -910,7 +840,6 @@ Return Value:
 
         KInvariant(ProcessorIndex < 32);        // Limit proc count to less than 33 until PAL... support added for more
 
-    #if KTL_USER_MODE
         DWORD_PTR processorMask;
         DWORD_PTR allowedMask;
 
@@ -945,18 +874,6 @@ Return Value:
         } else {
             b = FALSE;
         }
-    #else
-        NTSTATUS status;
-        PROCESSOR_NUMBER procNumber;
-
-        status = KeGetProcessorNumberFromIndex(ProcessorIndex, &procNumber);
-        if (NT_SUCCESS(status))
-        {
-            b = TRUE;
-        } else {
-            b = FALSE;
-        }
-    #endif
 
     return b;
 }
@@ -990,22 +907,11 @@ Return Value:
                                                                 // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
 
     // Check to see if we are at passive level.
-    #if KTL_USER_MODE
     // None of our user mode code runs at any level other than passive.
     {
 
-    #else
-    if (KeGetCurrentIrql() == PASSIVE_LEVEL)
-    {
-    #endif
-
         // Find the thread state for the thread assigned to this processor.
-        #if KTL_USER_MODE
             ULONG thisProcessorIndex = GetCurrentProcessorNumber();
-        #else
-            UseCurrentThreadQueue = TRUE;
-            ULONG thisProcessorIndex = KeGetCurrentProcessorNumberEx(NULL);
-        #endif
 
         // If there isn't any thread state then queue this to the central queue.
         KPerWorkerThreadState* threadState = nullptr;
@@ -1024,23 +930,11 @@ Return Value:
     }
 
     // Not one of this pool's threads, not the right Irql, or the thread has been detached - put on central queue
-    #if KTL_USER_MODE
     {
         // Queue to the completion port.  This can fail, unfortunately.  In the case of user mode and failing this call,
         // the process will just exit to be restarted later.
         KInvariant(PostQueuedCompletionStatus(_CompletionPort, 0, (ULONG_PTR) &WorkItem, NULL));
     }
-    #else
-    {
-        // Queue to the central queue, signal the semaphore.
-        _SpinLock.Acquire();
-        {
-            _Queue.Insert(WorkItem);
-        }
-        _SpinLock.Release();
-        _Semaphore.Add();
-    }
-    #endif
 }
 
 VOID
@@ -1071,14 +965,10 @@ Return Value:
 
     ULONG numThreads = _Threads.Count();
 
-    #if KTL_USER_MODE
         for (ULONG i = 0; i < numThreads; i++)
         {
             KInvariant(PostQueuedCompletionStatus(_CompletionPort, 0, 0, NULL));
         }
-    #else
-        _Semaphore.Add(numThreads);
-    #endif
 
     for (ULONG i = 0; i < numThreads; i++)
     {
@@ -1086,8 +976,6 @@ Return Value:
     }
 }
  
-#if KTL_USER_MODE
-
 NTSTATUS
 KThreadPoolStandard::RegisterIoCompletionCallback(
     __in HANDLE Handle,
@@ -1142,10 +1030,6 @@ Return Value:
     return STATUS_SUCCESS;
 }
 
-#endif
- 
-#if KTL_USER_MODE
-
 VOID
 KThreadPoolStandard::UnregisterIoCompletionCallback(
     __inout VOID* RegistrationContext
@@ -1160,8 +1044,6 @@ KThreadPoolStandard::UnregisterIoCompletionCallback(
     _delete(registrationContext);
 }
 
-#endif
- 
 VOID
 KThreadPoolStandard::ExecuteWorkItem(__in WorkItem& Work)
 {
@@ -1179,19 +1061,11 @@ KThreadPoolStandard::ExecuteWorkItem(__in WorkItem& Work)
 
         if (timeTaken > bound)
         {
-            #if !KTL_USER_MODE
-                TRACE_ThreadHeldTooLong(NULL, timeTaken);
-            #endif
             InterlockedIncrement64(&_WorkItemExecutionTooLongCount);
         }
     }
 }
 
-#if !KTL_USER_MODE
-_IRQL_requires_same_
-__drv_maxIRQL(PASSIVE_LEVEL)
-_Function_class_(WORKER_THREAD_ROUTINE)
-#endif
 VOID
 KThreadPoolStandard::Worker(__inout VOID* Parameter)
 
@@ -1227,7 +1101,6 @@ Return Value:
     }
 
     // Set the thread field correctly in the thread state.
-    #if KTL_USER_MODE
     {
 #ifdef PLATFORM_UNIX
         InterlockedExchange((LONG*)&threadState->ThreadId, (LONG)GetCurrentThreadId());
@@ -1235,11 +1108,6 @@ Return Value:
         InterlockedExchange(&threadState->ThreadId, GetCurrentThreadId());
 #endif
     }
-    #else
-    {
-        InterlockedExchangePointer((VOID**) &threadState->Thread, KeGetCurrentThread());
-    }
-    #endif
 
     // Signal this thread is ready to do work
     ((WorkerThreadStartupInfo*)Parameter)->ReadyEvent->SetEvent();
@@ -1248,7 +1116,6 @@ Return Value:
     //** Main thread loop.
     for (;;)
     {
-        #if KTL_USER_MODE
         {
             DWORD       numBytes = 0;
             ULONG_PTR   completionKey = 0;
@@ -1276,30 +1143,6 @@ Return Value:
                 threadPool->ExecuteWorkItem(*workItem);
             }
         }
-        #else
-        {
-            // Wait until the semaphore indicates that there are work items on the queue.
-            threadPool->_Semaphore.Subtract();
-
-            // Acquire the lock for the queue.
-            threadPool->_SpinLock.Acquire();
-            {
-                // Check the central queue.
-                workItem = threadPool->_Queue.Remove();
-            }
-            // Release the queue lock.
-            threadPool->_SpinLock.Release();
-
-            // If the queue is empty then this indicates the signal to exit the thread.
-            if (!workItem)
-            {
-                break;
-            }
-
-            // Call the work item that was on the global queue.
-            threadPool->ExecuteWorkItem(*workItem);
-        }
-        #endif
 
         // The work item might have generated more per-thread-queue work, continue to process this work until complete.
         for (;;)
@@ -1326,11 +1169,7 @@ KThreadPoolStandard::IsCurrentThreadOwned()
     ULONG   thisProcessorIndex;
 
     // Find the thread state for the thread assigned to this processor.
-    #if KTL_USER_MODE
         thisProcessorIndex = GetCurrentProcessorNumber();
-    #else
-        thisProcessorIndex = KeGetCurrentProcessorNumberEx(NULL);
-    #endif
 
     if (thisProcessorIndex >= _NumberOfWorkerStates)
     {
@@ -1408,7 +1247,6 @@ class KSystemThreadPoolStandard : public KThreadPool
             return 0;
         }
 
-        #if KTL_USER_MODE
             BOOLEAN
             DetachCurrentThread() override;
 
@@ -1417,7 +1255,6 @@ class KSystemThreadPoolStandard : public KThreadPool
 
             BOOLEAN
             IsCurrentThreadOwned() override;
-        #endif
 
         ULONG 
         GetThreadCount() override { return 0; }
@@ -1435,7 +1272,6 @@ class KSystemThreadPoolStandard : public KThreadPool
         NTSTATUS
         Initialize(__in ULONG AllocationTag, __in ULONG MaxActive);
 
-        #if KTL_USER_MODE
             // TLS Support
             __declspec(align(8)) struct KtlTlsUsage
             {
@@ -1503,15 +1339,6 @@ class KSystemThreadPoolStandard : public KThreadPool
                 __inout_opt VOID* Context,
                 __inout TP_WORK* Work);
 
-        #else
-            _IRQL_requires_same_
-            __drv_maxIRQL(PASSIVE_LEVEL)
-            _Function_class_(WORKER_THREAD_ROUTINE)
-            static
-            VOID
-            Worker(__inout VOID* Context);
-        #endif
-
         struct PreAllocatedWorkItem
         {
             KListEntry ListEntry;
@@ -1519,12 +1346,8 @@ class KSystemThreadPoolStandard : public KThreadPool
             KSystemThreadPoolStandard* ThreadPool;
             void* QueueWorkItemCaller;
 
-            #if KTL_USER_MODE
                 TP_WORK*        HostWorkItem;
                 BOOLEAN         UseThreadQueue;
-            #else
-                WORK_QUEUE_ITEM HostWorkItem;
-            #endif
         };
 
         friend class KThreadPool;
@@ -1545,7 +1368,6 @@ class KSystemThreadPoolStandard : public KThreadPool
         #endif
 };
 
-#if KTL_USER_MODE
  __declspec(align(8)) ULONG KSystemThreadPoolStandard::KtlTlsUsageStorage[sizeof(KtlTlsUsage) / sizeof(ULONG)] = { TLS_OUT_OF_INDEXES, 0 };
 KSystemThreadPoolStandard::KtlTlsUsage volatile& KSystemThreadPoolStandard::g_KtlTlsUsage =
                        *((KSystemThreadPoolStandard::KtlTlsUsage *)&KSystemThreadPoolStandard::KtlTlsUsageStorage);
@@ -1668,7 +1490,6 @@ KSystemThreadPoolStandard::PerThreadState::Detach()
         }
     }
 }
-#endif
  
 NTSTATUS
 KThreadPool::CreateSystem(
@@ -1732,11 +1553,9 @@ KSystemThreadPoolStandard::~KSystemThreadPoolStandard()
 VOID
 KSystemThreadPoolStandard::Zero()
 {
-    #if KTL_USER_MODE
     {
         _TtlSlotAllocated = FALSE;
     }
-    #endif
 
     _RefCount = 0;
     _Draining = FALSE;
@@ -1775,7 +1594,6 @@ Return Value:
         return _Drained.Status();
     }
 
-    #if KTL_USER_MODE
     {
         NTSTATUS    status = TryAcquireTLSSlot();
         if (!NT_SUCCESS(status))
@@ -1784,7 +1602,6 @@ Return Value:
         }
         _TtlSlotAllocated = TRUE;
     }
-    #endif
 
     // Set the maximum number of simultaneously running work items to within some reasonable limits.
     if (!MaxActive)
@@ -1808,7 +1625,6 @@ Return Value:
         preAllocatedWorkItem->WorkItem = nullptr;
         preAllocatedWorkItem->ThreadPool = this;
 
-        #if KTL_USER_MODE
         {
             preAllocatedWorkItem->UseThreadQueue = FALSE;
             preAllocatedWorkItem->QueueWorkItemCaller = nullptr;
@@ -1819,11 +1635,6 @@ Return Value:
                 return STATUS_INSUFFICIENT_RESOURCES;
             }
         }
-        #else
-        {
-            ExInitializeWorkItem(&preAllocatedWorkItem->HostWorkItem, Worker, preAllocatedWorkItem);
-        }
-        #endif
 
         _PreAllocatedWorkItems.AppendTail(preAllocatedWorkItem);
     }
@@ -1860,17 +1671,14 @@ Return Value:
     {
         preAllocatedWorkItem = _PreAllocatedWorkItems.RemoveHead();
 
-        #if KTL_USER_MODE
         {
             WaitForThreadpoolWorkCallbacks(preAllocatedWorkItem->HostWorkItem, NULL);
             CloseThreadpoolWork(preAllocatedWorkItem->HostWorkItem);
         }
-        #endif
 
         _delete(preAllocatedWorkItem);
     }
 
-    #if KTL_USER_MODE
     {
         if (_TtlSlotAllocated)
         {
@@ -1878,11 +1686,9 @@ Return Value:
             ReleaseTLSSlot();
         }
     }
-    #endif
 
 }
 
-#if KTL_USER_MODE
 BOOLEAN
 KSystemThreadPoolStandard::IsCurrentThreadOwned()
 {
@@ -1901,7 +1707,6 @@ KSystemThreadPoolStandard::IsCurrentThreadOwned()
 
     return FALSE;
 }
-#endif
 
 #pragma warning(push)
 #pragma warning( disable : 4996 )
@@ -1930,7 +1735,6 @@ Return Value:
     WorkItem._EnqueuerCallerAddress = _ReturnAddress();         // Capture caller's return address - cleared automatically by 
                                                                 // WorkItem::Dispatch() but captured on it's stack in case of dispatch fault
 
-    #if KTL_USER_MODE
     {
         // Check to see if this thread has a tls-based work queue - if it does, then just add the work item there and return, else...
         //
@@ -1945,11 +1749,6 @@ Return Value:
             }
         }
     }
-    #else
-    {
-        UNREFERENCED_PARAMETER(UseCurrentThreadQueue);
-    }
-    #endif
 
     PreAllocatedWorkItem* preAllocatedWorkItem;
 
@@ -1973,17 +1772,11 @@ Return Value:
 
     preAllocatedWorkItem->WorkItem = &WorkItem;
 
-    #if KTL_USER_MODE
     {
         preAllocatedWorkItem->UseThreadQueue = UseCurrentThreadQueue;
         preAllocatedWorkItem->QueueWorkItemCaller = _ReturnAddress();
         SubmitThreadpoolWork(preAllocatedWorkItem->HostWorkItem);
     }
-    #else
-    {
-        ExQueueWorkItem(&preAllocatedWorkItem->HostWorkItem, DelayedWorkQueue);
-    }
-    #endif
 }
 #pragma warning(pop)
 
@@ -2025,20 +1818,11 @@ Return Value:
 }
  
  
-#if KTL_USER_MODE
 VOID
 KSystemThreadPoolStandard::Worker(
     __inout TP_CALLBACK_INSTANCE* Instance,
     __inout_opt VOID* Context,
     __inout TP_WORK* Work)
-#else
-
-_IRQL_requires_same_
-__drv_maxIRQL(PASSIVE_LEVEL)
-_Function_class_(WORKER_THREAD_ROUTINE)
-VOID
-KSystemThreadPoolStandard::Worker(__inout VOID* Context)
-#endif
 
 /*++
 
@@ -2061,11 +1845,9 @@ Return Value:
 --*/
 
 {
-    #if KTL_USER_MODE
     {
         UNREFERENCED_PARAMETER(Work);
     }
-    #endif
 
     PreAllocatedWorkItem*       preAllocatedWorkItem = (PreAllocatedWorkItem*) Context;
     KSystemThreadPoolStandard*  threadPool = preAllocatedWorkItem->ThreadPool;
@@ -2076,7 +1858,6 @@ Return Value:
     KInvariant(workItem);
     preAllocatedWorkItem->WorkItem = NULL;
 
-    #if KTL_USER_MODE
         // Establish this threads tls-based state descriptor - provides per thread (lock free work queue)
         PerThreadState          threadState(*threadPool, *Instance);
         KAssert(KSystemThreadPoolStandard::g_KtlTlsUsage.AllocatedSlot != TLS_OUT_OF_INDEXES);
@@ -2092,7 +1873,6 @@ Return Value:
             // Otherwise act as detached thread
             threadState._IsDetached = TRUE;
         }
-    #endif
 
     // Just execute the work item.
     WorkItem::Dispatch(*workItem);
@@ -2117,7 +1897,6 @@ Return Value:
     ULONG       toReleaseCount = 1;     // Note: The '1' represets the ref count held by this thread
     for (;;)
     {
-        #if KTL_USER_MODE
         if (!threadState._IsDetached)
         {
             for (;;)
@@ -2153,7 +1932,6 @@ Return Value:
             // NOTE: This is done here because we lean toward adding ReAttach() at some point.
             threadState._IsDetached = TRUE;
         }
-        #endif
 
         threadPool->_SpinLock.Acquire();
         {
@@ -2179,12 +1957,10 @@ Return Value:
     // There is nothing pending, at this point just decrement the ref count and check for draining.
     signalDrained = (threadPool->_Draining && (threadPool->_RefCount == 0));
 
-    #if KTL_USER_MODE
     {
         // clear tls-based thread state
         KInvariant(TlsSetValue(KSystemThreadPoolStandard::g_KtlTlsUsage.AllocatedSlot, nullptr));
     }
-    #endif
 
     threadPool->_SpinLock.Release();
 
@@ -2197,7 +1973,6 @@ Return Value:
     }
 }
 
-#if KTL_USER_MODE
 BOOLEAN
 KSystemThreadPoolStandard::DetachCurrentThread()
 {
@@ -2218,7 +1993,6 @@ KSystemThreadPoolStandard::DetachCurrentThread()
 
     return TRUE;
 }
-#endif
 
 #if defined(PLATFORM_UNIX)
 BOOL

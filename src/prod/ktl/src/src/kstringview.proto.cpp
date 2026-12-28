@@ -803,7 +803,6 @@ K$KStringView::FromSystemTimeToIso8601(
 
     K$KLocalString<Max32BitNumString> Tmp;  // Scratch area
 
-#if KTL_USER_MODE
     // Convert to UTC
     //
     FILETIME* ft = (FILETIME *) &Time;
@@ -848,47 +847,6 @@ K$KStringView::FromSystemTimeToIso8601(
 
     return TRUE;
 
-#else
-    // Kernel
-    //
-    TIME_FIELDS st;
-    RtlTimeToTimeFields(
-        PLARGE_INTEGER(&Time),
-        &st
-        );
-
-    Tmp.FromULONG(st.Year);
-    Concat(Tmp);
-    AppendChar('-');
-
-    Tmp.FromULONG(st.Month);
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar('-');
-
-    Tmp.FromULONG(st.Day);
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar('T');
-
-    Tmp.FromULONG(st.Hour);
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar(':');
-
-    Tmp.FromULONG(st.Minute);
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar(':');
-
-    Tmp.FromULONG(st.Second);
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar('Z');
-
-    return TRUE;
-
-#endif
 }
 
 //

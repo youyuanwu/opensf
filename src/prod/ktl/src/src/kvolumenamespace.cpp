@@ -6,7 +6,7 @@ Module Name:
 
 Abstract:
 
-    This file contains the user mode and kernel mode implementations of a KVolumeNamespace object.
+    This file contains the user mode implementation of a KVolumeNamespace object.
 
 Author:
 
@@ -14,7 +14,7 @@ Author:
 
 Environment:
 
-    Kernel mode and User mode
+    User mode
 
 Notes:
 
@@ -2199,9 +2199,7 @@ KVolumeNamespaceStandard::DeleteFileOrDirectoryContext::Execute(
     //
 
 
-#if KTL_USER_MODE
 #undef DeleteFile
-#endif
 
     dispInfo.DeleteFile = TRUE;
 

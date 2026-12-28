@@ -109,21 +109,15 @@ KtlCorePageAlignedAllocator::AllocWithTag(__in size_t Size, __in ULONG Tag)
 {
     PVOID       result;
 
-    #if KTL_USER_MODE
         UNREFERENCED_PARAMETER(Tag);
         result = VirtualAlloc(NULL, Size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    #else
-        result = ExAllocatePoolWithTag(NonPagedPool, Size < PAGE_SIZE ? PAGE_SIZE : Size, Tag);
-    #endif
 
     if (result != nullptr)
     {
         InterlockedIncrement64(&_AllocationCount);
-		#if KTL_USER_MODE
 			#if defined(TRACK_ALLOCATIONS)
 				_TotalAllocations += Size;
 			#endif
-		#endif
     }
 
     return result;
@@ -139,11 +133,7 @@ KtlCorePageAlignedAllocator::Free(__in PVOID Mem)
         KInvariant(_AllocationCount > 0);
 		heapWentEmpty = (InterlockedDecrement64(&_AllocationCount) == 0);
 
-        #if KTL_USER_MODE
             VirtualFree(Mem, 0, MEM_RELEASE);
-        #else
-            ExFreePool(Mem);
-        #endif
 
         if (heapWentEmpty)
         {

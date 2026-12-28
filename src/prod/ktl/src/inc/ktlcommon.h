@@ -23,7 +23,6 @@
 #if !defined(OPENSF_KTL_ABI)
 extern "C" {
 
-#if KTL_USER_MODE
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>
@@ -39,12 +38,6 @@ extern "C" {
 #include <http.h>
 #include <Shlwapi.h>
 #include <wincrypt.h>
-
-#else
-#include <ntosp.h>
-#include <zwapi.h>
-#include <wsk.h>
-#endif
 
 #include <security.h>
 #include <winerror.h>
@@ -84,11 +77,7 @@ extern "C" {
 #endif
 
 // A debug target KTL Assert() that will failfast the runtime environment
-#if KTL_USER_MODE
 #define KAssert NT_ASSERT
-#else
-#define KAssert ASSERT
-#endif
 
 //
 // Define KFatal
@@ -116,7 +105,7 @@ extern "C" {
 //
 // Return:
 //
-//    TRUE if there should be an assertion in user mode and bugcheck in kernel
+//    TRUE if the assertion should fire.
 //
 //    FALSE if the execution should continue. This should almost NEVER be the case.
 //
@@ -149,25 +138,10 @@ KInvariantCalloutType SetKInvariantCallout(
 
 extern KInvariantCalloutType KInvariantCallout;
 
-#if KTL_USER_MODE
 #define KFatal(_exp)     ( ((!(_exp)) && (KInvariantCallout(#_exp, __FILE__, __LINE__)))  ? \
         (__annotation(L"Debug", L"AssertFail", L ## #_exp), \
 	DbgRaiseAssertionFailure(), FALSE) : \
 	TRUE)
-#else
-#define RVD_BUGCHECK_CODE (0xE0010001)
-
-//
-// Suppress Prefast warning 28159 (Consider using 'error logging or driver shutdown' instead of 'KeBugCheckEx').
-// KFatal is only meant to be used when a fatal error has happened.
-// Use of KeBugCheckEx() is justified.
-//
-#define KFatal(cond) \
-    __pragma(warning(disable:28159)) \
-    ( ((!(cond)) && (KInvariantCallout(#cond, __FILE__, __LINE__)))  ? \
-    (KeBugCheckEx(RVD_BUGCHECK_CODE, (ULONG_PTR) #cond, (ULONG_PTR) __FILE__, __LINE__, NULL ), FALSE) : \
-    TRUE)
-#endif
 
 // Invariant assert for both debug and release build
 #define KInvariant(_exp) KFatal(_exp)

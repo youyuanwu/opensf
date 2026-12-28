@@ -21,20 +21,12 @@
 // Constructor
 //
 
-#if KTL_USER_MODE
 KMgmtServer::KMgmtServer()
    :
    _Providers(GetThisAllocator())
 {
     _Stopped = FALSE;
 }
-#else
-KMgmtServer::KMgmtServer()
-   :
-   _Providers(GetThisAllocator())
-{
-}
-#endif
 
 KMgmtServer::~KMgmtServer()
 {
@@ -265,8 +257,6 @@ KMgmtServer::RegisterProvider(
 // Activate
 //
 //
-
-#if KTL_USER_MODE
 
 NTSTATUS
 KMgmtServer::Activate(
@@ -1128,16 +1118,3 @@ KMgmtServer::TryParseContent(
 
     return STATUS_SUCCESS;
 }
-
-
-//
-// ************** Kernel Mode **********************
-//
-
-#else
-
-
-#endif
-
-
-

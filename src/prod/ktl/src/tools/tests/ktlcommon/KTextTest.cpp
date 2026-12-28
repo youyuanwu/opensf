@@ -16,7 +16,7 @@ Author:
 
 Environment:
 
-    Kernel Mode or User Mode
+    User mode
 
 Notes:
 
@@ -28,11 +28,7 @@ Revision History:
 #include "ktl.h"
 #include "ktrace.h"
 #include "CommandLineParser.h"
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 NTSTATUS
 WriteSynchronous(

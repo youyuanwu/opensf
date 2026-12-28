@@ -32,12 +32,8 @@ Abstract:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
  extern volatile LONGLONG gs_AllocsRemaining;
-#else
-#include <ktlevents.km.h>
-#endif
 
 KAllocator* g_Allocator = nullptr;
 

@@ -16,8 +16,6 @@
 
 #pragma intrinsic(_ReturnAddress)
 
-#if KTL_USER_MODE
-
 PVOID ExAllocatePoolWithTag(__in HANDLE HeapHandle, __in POOL_TYPE Type, __in size_t Size, __in ULONG Tag)
 {
     UNREFERENCED_PARAMETER(Type);
@@ -30,8 +28,6 @@ VOID ExFreePool(__in HANDLE HeapHandle, __in PVOID Mem)
 {
     HeapFree(HeapHandle, 0, Mem);
 }
-
-#endif
 
 //** KAllocatorSupport implementation
 __declspec(align(16)) LONG volatile KAllocatorSupport::gs_AllocCounts[KAllocatorSupport::gs_AllocCountsSize] =
@@ -110,14 +106,6 @@ operator delete(__in void *, __in ULONG, __in KAllocator&)
     // Must use _delete
     KInvariant(TRUE);
 }
-
-#if !KTL_USER_MODE
-    // When targeting kernel-mode, global delete must be defined to avoid undef link errors
-    void __cdecl operator delete(__in void* )
-    {
-        KInvariant(FALSE);     // Should never be called
-    }
-#endif
 
 // BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where
 //      bogus indexing code is gen'ed when maintaining the gs_AllocCounts[] values - until then it is here

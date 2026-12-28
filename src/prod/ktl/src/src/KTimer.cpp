@@ -59,7 +59,6 @@ KTimer::Create(KTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
 KTimer::KTimer()
     : _TimerFired(FALSE)
 {
-#if KTL_USER_MODE
     #if defined(PLATFORM_UNIX)
         sigevent sigEvent = {};
         sigEvent.sigev_notify = SIGEV_THREAD;
@@ -79,15 +78,10 @@ KTimer::KTimer()
             SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
         }
     #endif
-#else
-        KeInitializeTimer(&_KTimer);
-        KeInitializeDpc(&_KDpc, &DpcCallback, (PVOID)this);
-#endif
 }
 
 KTimer::~KTimer()
 {
-#if KTL_USER_MODE
     #if defined(PLATFORM_UNIX)
 	if (_Timer != 0)
 	{
@@ -100,7 +94,6 @@ KTimer::~KTimer()
             _TimerPtr = nullptr;
         }
     #endif
-#endif
 }
 
 VOID
@@ -168,7 +161,6 @@ KTimer::CancelTimerAndComplete(NTSTATUS Status)
 BOOLEAN
 KTimer::CancelTimer()
 {
-#if KTL_USER_MODE
     #if defined(PLATFORM_UNIX)
         itimerspec disarmTimerSpec = {};
         timer_settime(_Timer, 0, &disarmTimerSpec, NULL);
@@ -178,10 +170,6 @@ KTimer::CancelTimer()
         WaitForThreadpoolTimerCallbacks(_TimerPtr, TRUE);
         return !_TimerFired;
     #endif
-#else
-        // DPC callback will not be called if TRUE is returned
-        return KeCancelTimer(&_KTimer);
-#endif
 }
 
 VOID
@@ -210,24 +198,15 @@ KTimer::ScheduleTimer()
     LARGE_INTEGER ticksToWait;
     ticksToWait.QuadPart = -1 * (((ULONGLONG)_MSecsToWait) * TicksPerMillisecond);     // To100NanoTicksFromMSecs()
 
-    #if KTL_USER_MODE
         FILETIME t;
         t.dwHighDateTime = ticksToWait.u.HighPart;
         t.dwLowDateTime = ticksToWait.u.LowPart;
         SetThreadpoolTimer(_TimerPtr, &t, 0, 0);
-    #else
-        BOOLEAN timerWasQueued = KeSetTimer(&_KTimer, ticksToWait, &_KDpc);
-        KAssert(!timerWasQueued);
-        #if !DBG
-        UNREFERENCED_PARAMETER(timerWasQueued);
-        #endif
-    #endif
 #endif
 }
 
 // Called by the system timer facility when timer expires:
 // NOTE: can be called on any thread - can race with OnCancel() calls
-#if KTL_USER_MODE
 #if defined(PLATFORM_UNIX)
 VOID CALLBACK
 KTimer::TimerCallback(union sigval Context)
@@ -246,22 +225,6 @@ KTimer::TimerCallback(
     UNREFERENCED_PARAMETER(Timer);
 
     KTimer* thisPtr = (KTimer*)Context;
-    thisPtr->UnsafeOnTimerFiring();
-}
-#endif
-
-#else
-VOID
-KTimer::DpcCallback(
-    __in      struct _KDPC* Dpc,
-    __in_opt  PVOID DeferredContext,
-    __in_opt  PVOID SystemArgument1,
-    __in_opt  PVOID SystemArgument2)
-{
-    UNREFERENCED_PARAMETER(Dpc);
-    UNREFERENCED_PARAMETER(SystemArgument1);
-    UNREFERENCED_PARAMETER(SystemArgument2);
-    KTimer* thisPtr = (KTimer*)DeferredContext;
     thisPtr->UnsafeOnTimerFiring();
 }
 #endif

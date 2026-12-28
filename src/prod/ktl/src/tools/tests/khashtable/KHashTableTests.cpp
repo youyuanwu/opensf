@@ -35,9 +35,7 @@ Abstract:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 KAllocator* gp_Allocator = 0;
 
@@ -1105,9 +1103,7 @@ TestSequence()
     NTSTATUS Result = STATUS_SUCCESS;
     unsigned Iterations = 1;
 
-#if KTL_USER_MODE
     DWORD dwStart = GetTickCount();
-#endif
 
     SaturationTest();
     
@@ -1159,10 +1155,8 @@ TestSequence()
         Hash_KUriSmartPointer_Deterministic();
     }
 
-#if KTL_USER_MODE
     DWORD dwStop = GetTickCount();
     KTestPrintf("Elapsed = %d\n", dwStop - dwStart);
-#endif
 
     return Result;
 }

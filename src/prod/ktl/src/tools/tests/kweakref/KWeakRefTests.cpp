@@ -33,11 +33,7 @@ Abstract:
 #include "KWeakRefTests.h"
 #include <CommandLineParser.h>
 
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
 class TestObj : public KObject<TestObj>, public KShared<TestObj>
 {
@@ -145,14 +141,6 @@ TakeRefRaceTest()
     // held over the race window. Therefore the test is not run in
     // kernel mode on single proc machines
     //
-#if !KTL_USER_MODE
-
-    if (KeQueryActiveProcessorCountEx(0) == 1)
-    {
-        KTestPrintf("TakeRefRaceTest: Skipping test on single proc machine\n", __LINE__);
-        return STATUS_SUCCESS;
-    }
-#endif
 
     status = DerivedTestObj::CreateDerivedTestObj(testObj);
     if (!NT_SUCCESS(status))
@@ -305,14 +293,6 @@ DestructorRaceTest()
     // held over the race window. Therefore the test is not run in
     // kernel mode on single proc machines
     //
-#if !KTL_USER_MODE
-
-    if (KeQueryActiveProcessorCountEx(0) == 1)
-    {
-        KTestPrintf("DestructorRaceTest: Skipping test on single proc machine\n", __LINE__);
-        return STATUS_SUCCESS;
-    }
-#endif
 
     while (!raceWasDetected && (timeToStop > KNt::GetTickCount64()))
     {

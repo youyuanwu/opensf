@@ -30,9 +30,7 @@ Abstract:
 #include <CommandLineParser.h>
 
 
-#if KTL_USER_MODE
  extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 
 void CleanupPreviousRun()

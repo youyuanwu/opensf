@@ -30,15 +30,9 @@ Abstract:
 #include <ktrace.h>
 #include "KInvariantTests.h"
 #include <CommandLineParser.h>
-#if KTL_USER_MODE
 #include <ktlevents.um.h>
-#else
-#include <ktlevents.km.h>
-#endif
 
-#if KTL_USER_MODE
 extern volatile LONGLONG gs_AllocsRemaining;
-#endif
 
 #define TextConditionSize 256
 #define TextFileSize 512
