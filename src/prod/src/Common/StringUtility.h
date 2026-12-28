@@ -18,12 +18,11 @@
 #include <typeinfo>
 #include <utility>
 #include <vector>
-#include <objbase.h>
 
 #include "Common/GlobalFwd.h"
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TryParse.h"
+#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -109,7 +108,7 @@ namespace Common
 //
 
 #define ON_PUBLIC_COM_PARSE_RESULT( InputPtr, OutputVar, HResult ) \
-    if (FAILED(HResult)) \
+    if (static_cast<Common::Win32Long>(HResult) < 0) \
     { \
         TRACE_PARSE_FAILURE( InputPtr, OutputVar, HResult ) \
         return Common::ComUtility::OnPublicApiReturn(HResult); \
@@ -140,12 +139,12 @@ namespace Common
         // -----------------------------------------------------
         inline static bool AreEqualCaseInsensitive(std::wstring const & a, std::wstring const & b)
         {
-            return _wcsicmp(a.c_str(), b.c_str()) == 0;
+            return CompareCaseInsensitive(a, b) == 0;
         }
 
         inline static bool AreEqualCaseInsensitive(const wchar_t * const a, const wchar_t * const b)
         {
-            return _wcsicmp(a, b) == 0;
+            return CompareCaseInsensitive(a, b) == 0;
         }
 
         inline static bool AreEqualCaseInsensitive(std::string const & a, std::string const & b)
@@ -175,7 +174,7 @@ namespace Common
 
         inline static int CompareCaseInsensitive(std::wstring const & a, std::wstring const & b)
         {
-            return _wcsicmp(a.c_str(), b.c_str());
+            return CompareCaseInsensitive(a.c_str(), b.c_str());
         }
 
         inline static int CompareCaseInsensitive(std::string const & a, std::string const & b)
@@ -192,10 +191,7 @@ namespace Common
 #endif
         }
 
-        inline static int CompareCaseInsensitive(const wchar_t * const a, const wchar_t * const b)
-        {
-            return _wcsicmp(a, b);
-        }
+        static int CompareCaseInsensitive(wchar_t const * a, wchar_t const * b);
 
         inline static int Compare(std::wstring const & a, std::wstring const & b)
         {
@@ -274,7 +270,7 @@ namespace Common
 
         inline static bool IsLessCaseInsensitive(std::wstring const & a, std::wstring const & b)
         {
-            return _wcsicmp(a.c_str(), b.c_str()) < 0;
+            return CompareCaseInsensitive(a, b) < 0;
         }
 
         inline static bool IsLessCaseSensitive(std::wstring const & a, std::wstring const & b)
@@ -532,18 +528,18 @@ namespace Common
             return FormatValue(item);
         }
 
-        static HRESULT LpcwstrToWstring(LPCWSTR ptr, bool acceptNull, __inout std::wstring & output);
-        static HRESULT LpcwstrToWstring(LPCWSTR ptr, bool acceptNull, size_t minSize, size_t maxSize, __inout std::wstring & output);
-        static ErrorCode LpcwstrToWstring2(LPCWSTR ptr, bool acceptNull, __inout std::wstring & output);
-        static ErrorCode LpcwstrToWstring2(LPCWSTR ptr, bool acceptNull, size_t minSize, size_t maxSize, __inout std::wstring & output);
-        static HRESULT LpcwstrToFilePath(LPCWSTR ptr, __out std::wstring & path);
-        static ErrorCode LpcwstrToTruncatedWstring(LPCWSTR ptr, bool acceptNull, size_t minSize, size_t maxSize, __inout std::wstring & output);
+        static Win32Long LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output);
+        static Win32Long LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
+        static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, std::wstring & output);
+        static ErrorCode LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
+        static Win32Long LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path);
+        static ErrorCode LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output);
 
-        static bool TruncateIfNeeded(__in std::wstring & s, size_t maxSize);
-        static void ReplaceEndWithTruncateMarker(__in std::wstring & s);
-        static std::wstring LimitNumberOfCharacters(__in const std::wstring & s, wchar_t token, size_t maxSize);
-        static bool TruncateStartIfNeeded(__in std::wstring & s, size_t maxSize);
-        static void ReplaceStartWithTruncateMarker(__in std::wstring & s);
+        static bool TruncateIfNeeded(std::wstring & s, size_t maxSize);
+        static void ReplaceEndWithTruncateMarker(std::wstring & s);
+        static std::wstring LimitNumberOfCharacters(const std::wstring & s, wchar_t token, size_t maxSize);
+        static bool TruncateStartIfNeeded(std::wstring & s, size_t maxSize);
+        static void ReplaceStartWithTruncateMarker(std::wstring & s);
 
         // -----------------------------------------------------
         // Convert from wstring to basic types
@@ -552,7 +548,7 @@ namespace Common
         template <typename T>
         static bool TryFromWString(
             std::wstring const & string,
-            __out T & parsed)
+            T & parsed)
         {
             return TryFromWString(string, parsed, 0);
         }
@@ -560,7 +556,7 @@ namespace Common
         template <>
         bool TryFromWString<double>(
             std::wstring const & string,
-            __out double & parsed)
+            double & parsed)
         {
             return TraceParseReturn(
                 TryParseDouble(string, parsed),
@@ -577,14 +573,13 @@ namespace Common
                 std::is_same<T, short>::value ||
                 std::is_same<T, int>::value ||
                 std::is_same<T, long>::value ||
-                std::is_same<T, int64>::value ||
-                std::is_same<T, __int64>::value;
+                std::is_same<T, int64>::value;
         };
 
         template <typename T>
         static bool TryFromWString(
             std::wstring const & string,
-            __out T & parsed,
+            T & parsed,
             uint base)
         {
             static_assert(std::is_integral<T>::value, "must be integral types");
@@ -601,7 +596,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                __out TInt & parsed,
+                TInt & parsed,
                 uint base);
         };
 
@@ -610,7 +605,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                __out TInt & parsed,
+                TInt & parsed,
                 uint base)
             {
                 uint64 value = 0;
@@ -625,7 +620,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                __out TInt & parsed,
+                TInt & parsed,
                 uint base)
             {
                 int64 value = 0;
@@ -639,7 +634,7 @@ namespace Common
         {
             static bool Try(
                 std::wstring const & string,
-                __out bool & parsed)
+                bool & parsed)
             {
                 if (AreEqualCaseInsensitive(string, L"true"))
                 {
@@ -659,13 +654,13 @@ namespace Common
         // -----------------------------------------------------
         // Convert from NATIVE type
         // -----------------------------------------------------
-        static HRESULT FromLPCWSTRArray(ULONG count, LPCWSTR * items, __out std::vector<std::wstring> & output);
+        static Win32Long FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output);
 
-        static ULONG GetDataLength(LPCWSTR data)
+        static Win32ULong GetDataLength(wchar_t const * data)
         {
             // +1 to include trailing null character.
             // http://msdn.microsoft.com/en-us/library/78zh94ax.aspx
-            return (data == NULL) ? 0 : static_cast<ULONG>((wcslen(data) + 1) * sizeof(wchar_t));
+            return data == nullptr ? 0 : static_cast<Win32ULong>((std::char_traits<wchar_t>::length(data) + 1) * sizeof(wchar_t));
         }
 
         // -----------------------------------------------------
@@ -685,7 +680,7 @@ namespace Common
     };
 
     template <>
-    bool StringUtility::TryFromWString<bool>(std::wstring const & string, __out bool & parsed);
+    bool StringUtility::TryFromWString<bool>(std::wstring const & string, bool & parsed);
 
     template<class StringType>
     struct IsLessCaseInsensitiveComparer

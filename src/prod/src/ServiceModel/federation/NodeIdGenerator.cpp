@@ -7,8 +7,8 @@
 #include "Common/Global.h"
 #include "Common/StringCollection.h"
 #include "Common/StringUtility.h"
-#include "Common/LargeInteger.h"
 #include "ServiceModel/Constants.h"
+#include "Common/LargeInteger.h"
 #include "ServiceModel/federation/NodeId.h"
 #if !defined(PLATFORM_UNIX)
 #include <wincrypt.h>

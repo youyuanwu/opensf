@@ -5,10 +5,10 @@
 
 #include "Common/ContainerEnvironment.h"
 #include "Common/EnvironmentMap.h"
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 #include "ServiceModel/NetworkType.h"
 

@@ -11,13 +11,13 @@
 #include <utility>
 #include <vector>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/Guid.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/TimeSpan.h"
 #include "Common/TypeTraits.h"
+#include "Common/Win32Types.h"
 
 namespace Federation { struct NodeId; }
 
@@ -103,28 +103,27 @@ namespace Common
         }
                 
         VALUE_TYPE_EVALUATE_SIZE(bool)
-        VALUE_TYPE_EVALUATE_SIZE(byte)
+        VALUE_TYPE_EVALUATE_SIZE(unsigned char)
             
         COMPRESSED_TYPE_EVALUATE_SIZE(double)
-        COMPRESSED_TYPE_EVALUATE_SIZE(__int64)
-        COMPRESSED_TYPE_EVALUATE_SIZE(unsigned __int64)
+        COMPRESSED_TYPE_EVALUATE_SIZE(int64)
+        COMPRESSED_TYPE_EVALUATE_SIZE(uint64)
 
 #if !defined(PLATFORM_UNIX)
-        COMPRESSED_TYPE_EVALUATE_SIZE(LONG)
-        COMPRESSED_TYPE_EVALUATE_SIZE(ULONG)
+        COMPRESSED_TYPE_EVALUATE_SIZE(Win32Long)
+        COMPRESSED_TYPE_EVALUATE_SIZE(Win32ULong)
 #endif
 
         COMPRESSED_TYPE_EVALUATE_SIZE(int)
         COMPRESSED_TYPE_EVALUATE_SIZE(unsigned int)
 
-        static size_t EvaluateDynamicSize(Federation::NodeId const & value)
+        static size_t EvaluateDynamicSize(Federation::NodeId const &)
         {
             // NodeId is serialized as byte array
-            UNREFERENCED_PARAMETER(value);
             return 0;
         }
 
-        static size_t EvaluateDynamicSize(std::vector<byte> const & value)
+        static size_t EvaluateDynamicSize(std::vector<unsigned char> const & value)
         {
             return value.size();
         }

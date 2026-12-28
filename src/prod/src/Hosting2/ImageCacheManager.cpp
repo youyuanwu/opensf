@@ -33,7 +33,7 @@ class ImageCacheManager::DownloadLinkedAsyncOperation
 
 public:
     DownloadLinkedAsyncOperation(
-        __in ImageCacheManager & owner,
+        ImageCacheManager & owner,
         wstring const & remoteSourcePath,
         wstring const & localDestinationPath,
         TimeSpan const timeout,
@@ -169,7 +169,7 @@ class ImageCacheManager::GetChecksumLinkedAsyncOperation
 
 public:
     GetChecksumLinkedAsyncOperation(
-        __in ImageCacheManager & owner,
+        ImageCacheManager & owner,
         wstring const & storeManifestChechsumFilePath,
         Guid const & activityId,
         AsyncCallback const & callback,
@@ -201,7 +201,7 @@ public:
     __declspec(property(get = get_ActivityId)) Common::Guid const & ActivityId;
     inline Common::Guid const & get_ActivityId() const { return activityId_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out wstring & expectedChecksum)
+    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & expectedChecksum)
     {
         auto thisSPtr = AsyncOperation::End<GetChecksumLinkedAsyncOperation>(operation);
         if (thisSPtr->get_Error().IsSuccess())
@@ -254,7 +254,7 @@ private:
 
 ImageCacheManager::ImageCacheManager(
     ComponentRoot const & root,
-    __in ImageStoreUPtr & imageStore)
+    ImageStoreUPtr & imageStore)
     : RootedObject(root),
     imageStore_(imageStore)
     , downloadLock_()
@@ -397,7 +397,7 @@ AsyncOperationSPtr ImageCacheManager::BeginGetChecksum(
     return linkedGetChecksumOperation;
 }
 
-ErrorCode ImageCacheManager::EndGetChecksum(AsyncOperationSPtr const & operation, __out wstring & checksum)
+ErrorCode ImageCacheManager::EndGetChecksum(AsyncOperationSPtr const & operation, wstring & checksum)
 {
     return GetChecksumLinkedAsyncOperation::End(operation, checksum);
 }
@@ -433,7 +433,7 @@ void ImageCacheManager::RemoveActiveGetCheckSum(wstring const & storeManifestChe
 
 ErrorCode ImageCacheManager::GetStoreChecksumValue(
     wstring const & remoteObject,
-    _Inout_ wstring & checksumValue) const
+    wstring & checksumValue) const
 {
     return imageStore_->GetStoreChecksumValue(remoteObject, checksumValue);
 }

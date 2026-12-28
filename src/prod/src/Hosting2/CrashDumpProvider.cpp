@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/StringUtility.h"
+#include "Common/Path.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationWaiter.h"
-#include "Common/Path.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/TimeoutHelper.h"
 #include "Common/TraceTaskCodes.h"

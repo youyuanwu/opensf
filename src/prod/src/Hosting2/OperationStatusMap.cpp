@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/StringUtility.h"
+#include "Common/TraceEvent.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
-#include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
 #include "Hosting2/OperationStatus.h"
 #include "Hosting2/OperationStatusMap.h"

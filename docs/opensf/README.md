@@ -140,6 +140,8 @@ Use `import opensf.common.strings;` for `Common::StringUtility` without
 parsing its headers. For example, [TraceKeywords.cpp](../../src/prod/src/Common/TraceKeywords.cpp)
 only needs strings and `std`, while [TimeSpan.cpp](../../src/prod/src/Common/TimeSpan.cpp)
 also imports formatting. Keep `Common/StringUtility.h` for its parsing macros.
+The header does not provide COM or SAL declarations. Its wide comparisons
+use the existing short-wchar `_wcsicmp` implementation via `StringUtility.cpp`.
 `StringUtility::ToWString` needs the implicit argument conversions from the
 formatting module or `Common/VariableArgument.h`. Likewise, include
 `Common/Throw.h` for the error macros and import formatting or include

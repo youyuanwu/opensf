@@ -28,7 +28,7 @@ FabricUpgradeOrchestrationService 1
 Federation.Test 11
 FederationLoopback.Test 2
 FileStoreServiceExe 1
-Hosting2 181
+Hosting2 178
 Hosting2.Test 5
 ImageModel.Test 2
 ImageStore.Test 2
@@ -60,7 +60,7 @@ ServiceModel.Test 9
 SfApiModules 2
 SfConfigTestMain 1
 SfFailoverModules 3
-SfFormatting 5
+SfFormatting 4
 SfHostingGuest 1
 SfHostingNetwork 1
 SfImageModelModules 1
@@ -94,7 +94,7 @@ objects_FabricUUID 3
 objects_Failover 14
 objects_FailoverCommon 18
 objects_FailoverFM 77
-objects_FailoverRA 140
+objects_FailoverRA 139
 objects_FaultAnalysisService 7
 objects_Federation 53
 objects_FileStoreService 37
@@ -146,7 +146,7 @@ objects_ktlcore 9
 objects_ktlfull 63
 objects_replication 68
 objects_serialization 4
-objects_servicemodel 315
+objects_servicemodel 313
 objects_statemanager 32
 objects_store 64
 objects_store_repairpolicy 1

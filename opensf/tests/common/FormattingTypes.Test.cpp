@@ -1,5 +1,7 @@
 #include "Common/DateTime.h"
 #include "Common/Stopwatch.h"
+#include "Common/StringUtility.h"
+#include "Common/SizeEstimatorHelper.h"
 #include "Common/VariableArgument.h"
 #include "Common/Guid.h"
 #include "Common/LargeInteger.h"
@@ -23,6 +25,24 @@ namespace
     boost::ut::suite<"FormattingTypes"> const tests = []
     {
         using boost::ut::operator""_test;
+
+        "FormattingTypes/Utf16ArrayPreservesNullEntriesAndLengths"_test = []
+        {
+            wchar_t const * items[]{L"A\xd83d\xde80", nullptr, L""};
+            std::vector<std::wstring> values;
+            expect(StringUtility::FromLPCWSTRArray(3, items, values) == HResultValues::Success);
+            expect(values == std::vector<std::wstring>{items[0], L"", L""});
+            expect(StringUtility::GetDataLength(items[0]) == 8u);
+            expect(StringUtility::GetDataLength(items[1]) == 0u);
+            expect(StringUtility::GetDataLength(items[2]) == 2u);
+        };
+
+        "FormattingTypes/ByteVectorUsesRawPayloadSize"_test = []
+        {
+            std::vector<unsigned char> bytes{0, 0x80, 0xff};
+            expect(SizeEstimatorHelper::EvaluateDynamicSize(bytes) == bytes.size());
+            expect(SizeEstimatorHelper::EvaluateDynamicSize(std::vector<unsigned char>{}) == 0u);
+        };
 
         "FormattingTypes/FileTimeRetainsSubMillisecondTicks"_test = []
         {
