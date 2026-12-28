@@ -3,11 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/EndpointProviderTypes.h"
+#include <set>
+#include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -71,7 +79,7 @@ ErrorCode EndpointProvider::AddEndpoint(EndpointResourceSPtr const & endpoint)
         return ErrorCode(ErrorCodeValue::OperationFailed);
     }
 
-    UINT claimedPort;
+    uint claimedPort;
     auto error = this->ClaimNextAvailablePort(claimedPort);
     if (!error.IsSuccess()) { return error; }
 
@@ -97,7 +105,7 @@ ErrorCode EndpointProvider::RemoveEndpoint(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode EndpointProvider::ClaimNextAvailablePort(UINT & claimedPort)
+ErrorCode EndpointProvider::ClaimNextAvailablePort(uint & claimedPort)
 {
     claimedPort = 0;
     {
@@ -131,7 +139,7 @@ ErrorCode EndpointProvider::ClaimNextAvailablePort(UINT & claimedPort)
     return error;
 }
 
-void EndpointProvider::UnclaimPort(UINT const claimedPort)
+void EndpointProvider::UnclaimPort(uint const claimedPort)
 {
     bool success = false;
     {
@@ -152,7 +160,7 @@ void EndpointProvider::UnclaimPort(UINT const claimedPort)
         claimedPort);
 }
 
-ErrorCode EndpointProvider::GetPrincipal(EndpointResourceSPtr const & endpointResource, __out SecurityPrincipalInformationSPtr & principal)
+ErrorCode EndpointProvider::GetPrincipal(EndpointResourceSPtr const & endpointResource, SecurityPrincipalInformationSPtr & principal)
 {
     EnvironmentResource::ResourceAccess resourceAccess;
     auto error  = endpointResource->GetDefaultSecurityAccess(resourceAccess);
@@ -167,18 +175,7 @@ bool EndpointProvider::IsHttpEndpoint(EndpointResourceSPtr const & endpoint)
     return (endpoint->Protocol == ProtocolType::Http || endpoint->Protocol == ProtocolType::Https);
 }
 
-wstring EndpointProvider::GetHttpEndpoint(UINT port, bool isHttps)
+wstring EndpointProvider::GetHttpEndpoint(uint port, bool isHttps)
 {
-    wstringstream formatstream;
-
-    if (isHttps)
-    {
-        formatstream << L"https://+:" << port << L"/";
-    }
-    else
-    {
-        formatstream << L"http://+:" << port << L"/";
-    }
-
-    return formatstream.str();
+    return wformatString("{0}://+:{1}/", isHttps ? L"https" : L"http", port);
 }

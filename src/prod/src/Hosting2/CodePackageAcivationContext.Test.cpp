@@ -8,6 +8,7 @@
 #include "Hosting2/SecurityUserTypes.h"
 #include "Hosting2/ApplicationPrincipalTypes.h"
 #include "Hosting2/EndpointProviderTypes.h"
+#include "Hosting2/PortAclRef.h"
 #include "Hosting2/GuestActivationTypes.h"
 #include "Hosting2/ApplicationHostTypes.h"
 #include "Hosting2/SingleCodePackageApplicationHost.h"
@@ -719,6 +720,24 @@ void Cases::EndpointReservationLifecycle()
     expect(provider.RemoveEndpoint(first).IsSuccess()) << fatal;
     expect(provider.AddEndpoint(third).IsSuccess()) << fatal;
     expect(third->Port == 8100);
+
+    PortAclRef acl(L"principal", third->Port, true, {L"/"});
+    int changes = 0;
+    HttpPortAclCallback update = [&](wstring, uint port, bool https, vector<wstring> prefixes)
+    {
+        expect(port == 8100u && https && prefixes == vector<wstring>{L"/"});
+        ++changes;
+        return ErrorCode::Success();
+    };
+    expect(acl.ConfigurePortAclsIfNeeded(L"node", L"a", L"acl", update).IsSuccess());
+    expect(acl.ConfigurePortAclsIfNeeded(L"node", L"a", L"acl", update).IsSuccess());
+    expect(acl.ConfigurePortAclsIfNeeded(L"node", L"b", L"acl", update).IsSuccess());
+    expect(changes == 1 && acl.CurrentRefCount == 2u);
+    expect(acl.RemovePortAclsIfNeeded(L"node", L"a", L"acl", update).IsSuccess());
+    expect(changes == 1 && !acl.IsClosed);
+    expect(acl.RemovePortAclsIfNeeded(L"node", L"b", L"acl", update).IsSuccess());
+    expect(changes == 2 && acl.IsClosed);
+
     expect(provider.Close().IsSuccess()) << fatal;
     expect(provider.RemoveEndpoint(third).IsError(ErrorCodeValue::OperationFailed));
 }

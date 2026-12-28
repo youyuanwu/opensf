@@ -3,14 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingPointers.h"
-#include "Common/ErrorCode.h"
+#include <map>
+#include <set>
+#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
-#include "Common/TextTraceComponent.h"
-#include "Hosting2/PortAclRef.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -20,7 +23,7 @@ StringLiteral const TraceSource("PortAclRef");
 
 PortAclRef::PortAclRef(
     wstring const & principalSid,
-    UINT port,
+    uint port,
     bool isHttps,
     vector<wstring> const & prefixes)
     : ownerIds_()
@@ -141,7 +144,7 @@ ErrorCode PortAclRef::RemoveAllForNode(
         {
             if (!it->second.empty())
             {
-                refCount_ -= static_cast<UINT>(it->second.size());
+                refCount_ -= static_cast<uint>(it->second.size());
                 if (refCount_ == 0 )
                 {
                     if (!sddl.empty())

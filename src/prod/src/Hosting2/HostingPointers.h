@@ -236,9 +236,9 @@ namespace Hosting2
     typedef std::unique_ptr<TraceSessionManager> TraceSessionManagerUPtr;
 
     typedef std::function<void(DWORD exitCode)> ServiceTerminationCallback;
-    typedef std::function < Common::ErrorCode(std::wstring sddl, UINT port, bool isHttps, std::vector<std::wstring> prefixes)> HttpPortAclCallback;
+    typedef std::function < Common::ErrorCode(std::wstring sddl, uint port, bool isHttps, std::vector<std::wstring> prefixes)> HttpPortAclCallback;
     typedef std::function < Common::ErrorCode(
-        UINT port,
+        uint port,
         std::wstring const & x509FindValue,
         std::wstring const & x509StoreName,
         Common::X509FindType::Enum x509FindType,

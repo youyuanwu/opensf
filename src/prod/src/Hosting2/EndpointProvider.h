@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class EndpointProvider : 
@@ -27,7 +29,7 @@ namespace Hosting2
 
         static Common::ErrorCode GetPrincipal(
             EndpointResourceSPtr const & endpointResource, 
-            __out SecurityPrincipalInformationSPtr & principal);
+            SecurityPrincipalInformationSPtr & principal);
 
         static bool IsHttpEndpoint(EndpointResourceSPtr const & endpoint);
 
@@ -38,10 +40,10 @@ namespace Hosting2
 
     private:
 
-        Common::ErrorCode ClaimNextAvailablePort(UINT & claimedPort);
-        void UnclaimPort(UINT const claimedPort);        
+        Common::ErrorCode ClaimNextAvailablePort(uint & claimedPort);
+        void UnclaimPort(uint const claimedPort);
         
-        static std::wstring GetHttpEndpoint(UINT port, bool isHttps = false);
+        static std::wstring GetHttpEndpoint(uint port, bool isHttps = false);
 
     private:
         std::wstring const nodeId_;        
@@ -50,6 +52,6 @@ namespace Hosting2
         int currentOffset_;
         int maxPortsAvailable_;
         Common::ExclusiveLock portReservationLock_;
-        std::set<UINT> reservedPorts_;
+        std::set<uint> reservedPorts_;
     };
 }

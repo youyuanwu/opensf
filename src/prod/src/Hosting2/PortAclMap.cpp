@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingPointers.h"
-#include "Common/ErrorCode.h"
+#include <map>
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
 #include "Common/StringResource.h"
-#include "Common/TextTraceComponent.h"
+#include "Common/StringUtility.h"
 #include "inc/resourceids.h"
-#include "Hosting2/PortAclRef.h"
-#include "Hosting2/portcertref.h"
-#include "Hosting2/PortAclMap.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -35,7 +35,7 @@ PortAclMap::~PortAclMap()
 
 ErrorCode PortAclMap::GetOrAdd(
     wstring const & principalSid,
-    UINT port, 
+    uint port,
     bool isHttps,
     vector<wstring> const & prefixes,
     PortAclRefSPtr & portAclRef)
@@ -70,8 +70,8 @@ ErrorCode PortAclMap::GetOrAdd(
 
 ErrorCode PortAclMap::Find(
     wstring const & principalSid,
-    UINT port,
-    __out PortAclRefSPtr & portAclRef) const
+    uint port,
+    PortAclRefSPtr & portAclRef) const
 {
     {
         AcquireReadLock readlock(lock_);
@@ -90,7 +90,7 @@ ErrorCode PortAclMap::Find(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode PortAclMap::Remove(UINT port)
+ErrorCode PortAclMap::Remove(uint port)
 {
     {
         AcquireWriteLock writelock(lock_);
@@ -113,7 +113,7 @@ ErrorCode PortAclMap::Remove(UINT port)
 }
 
 ErrorCode PortAclMap::GetOrAddCertRef(
-    UINT port,
+    uint port,
     wstring const & principalSid,
     wstring const & x509FindValue,
     wstring const & x509StoreName,
@@ -151,7 +151,7 @@ ErrorCode PortAclMap::GetOrAddCertRef(
 }
 
 ErrorCode PortAclMap::GetCertRef(
-    UINT port,
+    uint port,
     wstring const &,
     wstring const & x509FindValue,
     wstring const &,
@@ -179,8 +179,8 @@ ErrorCode PortAclMap::GetCertRef(
 }
 
 ErrorCode PortAclMap::FindCertRef(
-    UINT port,
-    __out PortCertRefSPtr & portCertRef) const
+    uint port,
+    PortCertRefSPtr & portCertRef) const
 {
     {
         AcquireReadLock readlock(certLock_);
@@ -198,7 +198,7 @@ ErrorCode PortAclMap::FindCertRef(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode PortAclMap::RemoveCertRef(UINT port)
+ErrorCode PortAclMap::RemoveCertRef(uint port)
 {
     {
         AcquireWriteLock writelock(certLock_);

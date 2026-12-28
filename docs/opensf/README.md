@@ -652,6 +652,12 @@ passes arguments directly to the account tools and supplies `chpasswd`
 input over stdin. The Hosting2 tests inject a command runner so they never
 provision or delete system accounts.
 
+The private [endpoint module](../../opensf/modules/hosting/endpoints.cppm)
+provides endpoint reservations, service-package network assignments and port
+ACL and certificate callbacks. Ports and reference counts use `uint`; the
+firewall port list retains `Common::Win32Long` to match the activation IPC
+contract.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
@@ -2287,7 +2293,8 @@ lifetime after releasing the activation context, and X.509 settings via
 address conversion, NAT JSON and reservation conflicts in memory, without
 enabling container networking. `SecurityUserFactory` exercises both account
 factory overloads without creating OS accounts. `EndpointReservationLifecycle`
-checks port exhaustion and reuse without binding sockets. These tests need no root
+checks port exhaustion, reuse and shared ACL ownership without binding sockets
+or applying system ACLs. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 

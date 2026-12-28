@@ -3,14 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingPointers.h"
-#include "Common/ErrorCode.h"
+#include <map>
+#include <set>
+#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
-#include "Common/TextTraceComponent.h"
-#include "Hosting2/portcertref.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -20,7 +23,7 @@ StringLiteral const TraceSource("PortCertRef");
 
 PortCertRef::PortCertRef(
     wstring const & principalSid,
-    UINT port,
+    uint port,
     std::wstring const & x509FindValue,
     std::wstring const & x509StoreName,
     Common::X509FindType::Enum x509FindType)
@@ -161,7 +164,7 @@ ErrorCode PortCertRef::RemoveAllForNode(
         {
             if (!it->second.empty())
             {
-                refCount_ -= static_cast<UINT>(it->second.size());
+                refCount_ -= static_cast<uint>(it->second.size());
                 if (refCount_ == 0)
                 {
                     error = certCallback(port_, x509FindValue_, x509StoreName_, x509FindType_, principalSid_);

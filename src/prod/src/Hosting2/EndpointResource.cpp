@@ -3,19 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerialization.h"
-#include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/TextWriter.h"
-#include "ServiceModel/GrantAccessType.h"
-#include "Hosting2/HostingPointers.h"
-#include "Hosting2/SecurityPrincipalInformation.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "Hosting2/EnvironmentResource.h"
-#include "Hosting2/EndpointResource.h"
-
 import std;
 import opensf.common.formatting;
+import opensf.hosting.endpoints;
 
 using namespace std;
 using namespace Common;

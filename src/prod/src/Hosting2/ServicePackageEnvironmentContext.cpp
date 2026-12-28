@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TextTraceComponent.h"
-#include "ServiceModel/NetworkType.h"
-#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
-#include "Hosting2/HostingPointers.h"
-#include "Hosting2/ServicePackageEnvironmentContext.h"
+#include <map>
+#include "Common/FormatHandler.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -102,8 +102,8 @@ void ServicePackageInstanceEnvironmentContext::AddAssignedOverlayNetworkResource
 
 ErrorCode ServicePackageInstanceEnvironmentContext::GetNetworkResourceAssignedToCodePackage(
     std::wstring const & codePackageName,
-    __out std::wstring & openNetworkIpAddress,
-    __out std::map<std::wstring, std::wstring> & overlayNetworkResources)
+    std::wstring & openNetworkIpAddress,
+    std::map<std::wstring, std::wstring> & overlayNetworkResources)
 {
     if (setupContainerGroup_)
     {
@@ -141,7 +141,7 @@ ErrorCode ServicePackageInstanceEnvironmentContext::GetNetworkResourceAssignedTo
     return ErrorCodeValue::NotFound;
 }
 
-void ServicePackageInstanceEnvironmentContext::GetCodePackageOverlayNetworkNames(__out std::map<wstring, vector<wstring>> & codePackageNetworkNames)
+void ServicePackageInstanceEnvironmentContext::GetCodePackageOverlayNetworkNames(std::map<wstring, vector<wstring>> & codePackageNetworkNames)
 {
     if (!overlayNetworkResources_.empty())
     {

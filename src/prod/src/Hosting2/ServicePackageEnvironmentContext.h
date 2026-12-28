@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Hosting2
 {
     class ServicePackageInstanceEnvironmentContext : 
@@ -72,18 +74,18 @@ namespace Hosting2
         __declspec(property(get = get_CertificatePasswordPaths)) std::map<std::wstring, std::wstring> const & CertificatePasswordPaths;
         std::map<std::wstring, std::wstring> const & get_CertificatePasswordPaths() { return this->certificatePasswordPaths_; }
 
-        __declspec(property(get = get_FirewallPorts, put = set_FirewallPorts)) std::vector<LONG> FirewallPorts;
-        std::vector<LONG> get_FirewallPorts() const { return this->firewallPorts_; }
-        void set_FirewallPorts(std::vector<LONG> const& firewallPorts) { this->firewallPorts_ = firewallPorts; }
+        __declspec(property(get = get_FirewallPorts, put = set_FirewallPorts)) std::vector<Common::Win32Long> FirewallPorts;
+        std::vector<Common::Win32Long> get_FirewallPorts() const { return this->firewallPorts_; }
+        void set_FirewallPorts(std::vector<Common::Win32Long> const& firewallPorts) { this->firewallPorts_ = firewallPorts; }
 
-        Common::ErrorCode GetIpAddressAssignedToCodePackage(std::wstring const & codePackageName, __out std::wstring & ipAddress);
+        Common::ErrorCode GetIpAddressAssignedToCodePackage(std::wstring const & codePackageName, std::wstring & ipAddress);
 
         Common::ErrorCode GetNetworkResourceAssignedToCodePackage(
             std::wstring const & codePackageName,
-            __out std::wstring & openNetworkIpAddress,
-            __out std::map<std::wstring, std::wstring> & overlayNetworkResources);
+            std::wstring & openNetworkIpAddress,
+            std::map<std::wstring, std::wstring> & overlayNetworkResources);
 
-        void GetCodePackageOverlayNetworkNames(__out std::map<std::wstring, std::vector<std::wstring>> & codePackageNetworkNames);
+        void GetCodePackageOverlayNetworkNames(std::map<std::wstring, std::vector<std::wstring>> & codePackageNetworkNames);
 
     private:
         std::vector<EndpointResourceSPtr> endpointResources_;    
@@ -100,6 +102,6 @@ namespace Hosting2
 #endif
         bool setupContainerGroup_;
         // On succesful cleanup the ports are set to empty. Firewall cleanup during abort will be a no op.
-        std::vector<LONG> firewallPorts_;
+        std::vector<Common::Win32Long> firewallPorts_;
     };
 }
