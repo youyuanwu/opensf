@@ -5,10 +5,12 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     typedef std::function<void(Common::ErrorCode, int64)> StartCallback;
-    typedef std::function<void(DWORD, int64)> TerminationCallback;
+    typedef std::function<void(uint32, int64)> TerminationCallback;
     
     class CodePackageInstance :
         public Common::ComponentRoot,
@@ -122,8 +124,8 @@ namespace Hosting2
             return this->CodePackageObj.Description.ContainerPolicies; 
         }
 
-        __declspec(property(get = get_CountinuousFailureCount)) ULONG ContinuousFailureCount;
-        ULONG get_CountinuousFailureCount() const { return this->codePackageHolder_.RootedObject.GetMaxContinuousFailureCount(); }
+        __declspec(property(get = get_CountinuousFailureCount)) uint32 ContinuousFailureCount;
+        uint32 get_CountinuousFailureCount() const { return this->codePackageHolder_.RootedObject.GetMaxContinuousFailureCount(); }
 
         Common::DateTime GetLastActivationTime();
 
@@ -168,7 +170,7 @@ namespace Hosting2
 
         void OnEntryPointTerminated(
             CodePackageActivationId const & activationId,
-            DWORD exitCode, 
+            uint32 exitCode,
             bool ignoreReporting);
 
         void OnHealthCheckStatusChanged(

@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/CodePackageInstanceTypes.h"
-#include "Common/CompletedAsyncOperation.h"
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
-#include "Hosting2/FabricRuntimeManager.h"
-#include "Hosting2/ProcessActivator.Linux.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/DateTime.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.process;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
@@ -391,7 +391,7 @@ public:
     {
     }
 
-    static ErrorCode GetContaninerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, __out wstring & containerInfo)
+    static ErrorCode GetContaninerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContaninerInfoAsyncOperation>(operation);
         if (thisPtr->Error.ReadValue() == ErrorCodeValue::Success)
@@ -631,7 +631,7 @@ class CodePackageInstance::ApplicationHostCodePackageOperation :
 {
 public:
     ApplicationHostCodePackageOperation(
-        __in CodePackageInstance & owner,
+        CodePackageInstance & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -864,7 +864,7 @@ AsyncOperationSPtr CodePackageInstance::BeginGetContainerInfo(
         parent);
 }
 
-ErrorCode CodePackageInstance::EndGetContainerInfo(AsyncOperationSPtr const & operation, __out wstring & containerInfo)
+ErrorCode CodePackageInstance::EndGetContainerInfo(AsyncOperationSPtr const & operation, wstring & containerInfo)
 {
     return GetContaninerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -894,7 +894,7 @@ void CodePackageInstance::ScheduleStart()
     dueTime_ = this->codePackageHolder_.RootedObject.GetDueTime(this->GetRunStats(), this->runInterval_);
 
     auto thisSPtr = this->CreateAsyncOperationRoot();
-    runTimer_ = Timer::Create(TimerTagDefault, [this, thisSPtr](Common::TimerSPtr const &) { this->OnScheduledStart(thisSPtr); }, true);	
+    runTimer_ = Timer::Create(__PRETTY_FUNCTION__, [this, thisSPtr](Common::TimerSPtr const &) { this->OnScheduledStart(thisSPtr); }, true);
 
     ErrorCode transitionResult = this->TransitionToScheduled();
 
@@ -988,12 +988,12 @@ void CodePackageInstance::FinishStartCompleted(AsyncOperationSPtr const & operat
     }
 }
 
-void CodePackageInstance::OnEntryPointTerminated(CodePackageActivationId const & activationId, DWORD exitCode, bool ignoreReporting)
+void CodePackageInstance::OnEntryPointTerminated(CodePackageActivationId const & activationId, uint32 exitCode, bool ignoreReporting)
 {
     // TODO: Bug check activationId value and ignore any stale notification
     // since this code needs to run outside of the state machine, the use of activationId must be protected
     // here and elsewhere in the code as well. Since, operations such as TerminateExternally can be in-flight in parallel and need to access activationId_.
-    UNREFERENCED_PARAMETER(activationId);
+    static_cast<void>(activationId);
 
     ErrorCode transitionError = this->TransitionToStopping();
     if(transitionError.IsSuccess())
@@ -1033,7 +1033,7 @@ void CodePackageInstance::OnHealthCheckStatusChanged(
     CodePackageActivationId const & activationId,
     ContainerHealthStatusInfo const & healthStatusInfo)
 {
-    UNREFERENCED_PARAMETER(activationId);
+    static_cast<void>(activationId);
 
     this->stats_.UpdateDockerHealthCheckStatusStats(healthStatusInfo, this->instanceId_);
 }
@@ -1071,7 +1071,7 @@ void CodePackageInstance::CleanupTimer()
     }
 }
 
-void CodePackageInstance::GetCodePackageActivationId(__out CodePackageActivationId & activationId)
+void CodePackageInstance::GetCodePackageActivationId(CodePackageActivationId & activationId)
 {
     {
         AcquireReadLock lock(this->Lock);

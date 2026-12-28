@@ -43,6 +43,9 @@ module;
 #include "ServiceModel/ServiceTypeRemovalSpecification.h"
 #include "ServiceModel/ApplicationUpgradeSpecification.h"
 #include "ServiceModel/DeployedApplicationQueryResult.h"
+#include "ServiceModel/HostType.h"
+#include "ServiceModel/HostIsolationMode.h"
+#include "ServiceModel/DeployedCodePackageQueryResult.h"
 #include "ServiceModel/DeployedServiceManifestQueryResult.h"
 #include "Hosting2/VersionedApplication.h"
 #include "Hosting2/ApplicationManager.h"
@@ -58,8 +61,10 @@ module;
 #include "Hosting2/CertificateAccessDescription.h"
 #include "Hosting2/LocalResourceManager.h"
 #include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
+#include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
 #include "Hosting2/DnsServiceEnvironmentManager.h"
 #include "Common/AccountHelper.h"
+#include "Common/Directory.h"
 #include "Common/Environment.h"
 #include "Common/FileWriter.h"
 #include "Common/SecurityUtility.h"
@@ -84,6 +89,8 @@ template Hosting2::ServicePackage2Holder::RootedObjectHolder(
     Hosting2::ServicePackage2 &, Common::ComponentRootSPtr const &);
 template Hosting2::VersionedServicePackageHolder::RootedObjectHolder(
     Hosting2::VersionedServicePackage &, Common::ComponentRootSPtr const &);
+template Hosting2::CodePackageHolder::RootedObjectHolder(
+    Hosting2::CodePackage &, Common::ComponentRootSPtr const &);
 template class Common::ResourceHolder<Common::HHandler>;
 using Applications = std::map<ServiceModel::ApplicationIdentifier, Hosting2::Application2SPtr>;
 template Applications::iterator Applications::erase(Applications::const_iterator);
@@ -111,9 +118,12 @@ export namespace Common
     using ::Common::CommonConfig;
     using ::Common::ComponentRoot;
     using ::Common::ConfigSettings;
+    using ::Common::Directory;
     using ::Common::Environment;
     using ::Common::EventArgs;
     using ::Common::File;
+    using ::Common::FileChangeMonitor2;
+    using ::Common::FileChangeMonitor2SPtr;
     using ::Common::FileWriter;
     using ::Common::HHandler;
     using ::Common::Path;
@@ -125,7 +135,13 @@ export namespace Common
     using ::Common::TimerSPtr;
     namespace SystemHealthReportCode
     {
+        using ::Common::SystemHealthReportCode::Enum;
         using ::Common::SystemHealthReportCode::Hosting_ApplicationActivated;
+        using ::Common::SystemHealthReportCode::Hosting_CodePackageActivated;
+        using ::Common::SystemHealthReportCode::Hosting_CodePackageActivationError;
+        using ::Common::SystemHealthReportCode::Hosting_CodePackageActivationWarning;
+        using ::Common::SystemHealthReportCode::Hosting_DockerHealthCheckStatusHealthy;
+        using ::Common::SystemHealthReportCode::Hosting_DockerHealthCheckStatusUnhealthy;
         using ::Common::SystemHealthReportCode::Hosting_ServicePackageActivated;
     }
 }
@@ -163,11 +179,16 @@ export namespace ServiceModel
     using ::ServiceModel::ApplicationPackageDescription;
     using ::ServiceModel::ApplicationUpgradeSpecification;
     using ::ServiceModel::ApplicationVersion;
+    using ::ServiceModel::CodePackageEntryPoint;
+    using ::ServiceModel::CodePackageEntryPointStatistics;
+    using ::ServiceModel::ContainerHealthConfigDescription;
     using ::ServiceModel::ContainerPoliciesDescription;
     using ::ServiceModel::DeployedApplicationQueryResult;
+    using ::ServiceModel::DeployedCodePackageQueryResult;
     using ::ServiceModel::DeployedServiceManifestQueryResult;
     using ::ServiceModel::DigestedCodePackageDescription;
     using ::ServiceModel::DigestedConfigPackageDescription;
+    using ::ServiceModel::EntryPointDescription;
     using ::ServiceModel::Parser;
     using ::ServiceModel::RolloutVersion;
     using ::ServiceModel::RunAsPolicyDescription;
@@ -185,9 +206,30 @@ export namespace ServiceModel
         using ::ServiceModel::DeploymentStatus::Enum;
         using enum ::ServiceModel::DeploymentStatus::Enum;
     }
-    namespace EntryPointType { using ::ServiceModel::EntryPointType::Exe; }
+    namespace EntryPointStatus
+    {
+        using ::ServiceModel::EntryPointStatus::Enum;
+        using enum ::ServiceModel::EntryPointStatus::Enum;
+    }
+    namespace EntryPointType
+    {
+        using ::ServiceModel::EntryPointType::Enum;
+        using enum ::ServiceModel::EntryPointType::Enum;
+    }
     namespace ExeHostWorkingFolder { using ::ServiceModel::ExeHostWorkingFolder::Work; }
     namespace GrantAccessType { using ::ServiceModel::GrantAccessType::Enum; }
+    namespace HostType
+    {
+        using ::ServiceModel::HostType::Enum;
+        using ::ServiceModel::HostType::ContainerHost;
+        using ::ServiceModel::HostType::FromEntryPointType;
+    }
+    namespace HostIsolationMode
+    {
+        using ::ServiceModel::HostIsolationMode::Enum;
+        using ::ServiceModel::HostIsolationMode::None;
+        using ::ServiceModel::HostIsolationMode::FromContainerIsolationMode;
+    }
     namespace ProtocolType
     {
         using ::ServiceModel::ProtocolType::Udp;
@@ -199,6 +241,14 @@ export namespace ServiceModel
         using ::ServiceModel::UpgradeType::Enum;
         using enum ::ServiceModel::UpgradeType::Enum;
     }
+}
+
+export namespace Hosting2::CodePackageEventType
+{
+    using ::Hosting2::CodePackageEventType::Started;
+    using ::Hosting2::CodePackageEventType::StartFailed;
+    using ::Hosting2::CodePackageEventType::Stopped;
+    using ::Hosting2::CodePackageEventType::Terminated;
 }
 
 export namespace Hosting2::OperationState
@@ -233,11 +283,20 @@ export namespace Hosting2
     using ::Hosting2::CaseInsensitiveStringSet;
     using ::Hosting2::CertificateAccessDescription;
     using ::Hosting2::CodePackage;
+    using ::Hosting2::CodePackageActivationId;
+    using ::Hosting2::CodePackageActivationIdUPtr;
     using ::Hosting2::CodePackageContext;
     using ::Hosting2::CodePackageEventDescription;
+    using ::Hosting2::CodePackageEventProperties;
+    using ::Hosting2::CodePackageHolder;
+    using ::Hosting2::CodePackageInstance;
+    using ::Hosting2::CodePackageInstanceIdentifier;
+    using ::Hosting2::CodePackageInstanceSPtr;
     using ::Hosting2::CodePackageMap;
+    using ::Hosting2::CodePackageRuntimeInformationSPtr;
     using ::Hosting2::CodePackageSPtr;
     using ::Hosting2::ContainerConfigHelper;
+    using ::Hosting2::ContainerHealthStatusInfo;
     using ::Hosting2::Deactivator;
     using ::Hosting2::EnvironmentManager;
     using ::Hosting2::EnvironmentManagerUPtr;
@@ -268,6 +327,8 @@ export namespace Hosting2
     using ::Hosting2::ServicePackageOperation;
     using ::Hosting2::ServiceTypeInstanceIdentifier;
     using ::Hosting2::ServiceTypeStateManagerUPtr;
+    using ::Hosting2::StartCallback;
+    using ::Hosting2::TerminationCallback;
     using ::Hosting2::VersionedApplication;
     using ::Hosting2::VersionedApplicationSPtr;
     using ::Hosting2::VersionedServicePackage;

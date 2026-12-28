@@ -3,31 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/CodePackageInstanceTypes.h"
-#include "Common/StringResource.h"
-#include "Common/Timer.h"
-#include "Common/SequenceNumber.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
-#include "Common/CompletedAsyncOperation.h"
+#include <map>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ServicePackageTypes.h"
-#include "Hosting2/VersionedServicePackage.h"
-#include "Hosting2/RuntimeManagerTypes.h"
-#include "Common/SystemHealthReportCode.h"
-#include "Hosting2/HostingHealthManager.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "ServiceModel/DeploymentStatus.h"
-#include "ServiceModel/HostType.h"
-#include "ServiceModel/HostIsolationMode.h"
-#include "ServiceModel/DeployedCodePackageQueryResult.h"
-#include "resources/Resources.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/DateTime.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Guid.h"
+#include "Common/RootedObject.h"
+#include "Common/SequenceNumber.h"
+#include "Common/StringResource.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
-#include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
+#include "inc/resourceids.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.process;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
@@ -44,7 +38,7 @@ class CodePackage::UpdateContextAsyncOperation
 
 public:
     UpdateContextAsyncOperation(
-        __in CodePackage & owner,
+        CodePackage & owner,
         RolloutVersion const & updatedCodePackageRolloutVersion,
         ServicePackageVersionInstance const & updatedServicePackageVersionInstance,
         TimeSpan const timeout,
@@ -352,7 +346,7 @@ public:
     }
 
     static ErrorCode GetContainerInfoAsyncOperation::End(
-        AsyncOperationSPtr const & operation, __out wstring & containerInfo)
+        AsyncOperationSPtr const & operation, wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -573,7 +567,7 @@ class CodePackage::ApplicationHostCodePackageOperation :
 {
 public:
     ApplicationHostCodePackageOperation(
-        __in CodePackage & owner,
+        CodePackage & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         int64 requestorInstanceId,
         AsyncCallback const & callback,
@@ -838,7 +832,7 @@ void CodePackage::RunStats::UpdateProcessActivationStats(ErrorCode const & error
     }    
 }
 
-void CodePackage::RunStats::UpdateProcessExitStats(DWORD exitCode, bool ignoreReporting)
+void CodePackage::RunStats::UpdateProcessExitStats(uint32 exitCode, bool ignoreReporting)
 {
     bool shouldReportHealth = false;
     SystemHealthReportCode::Enum reportCode = SystemHealthReportCode::Hosting_CodePackageActivated;
@@ -895,9 +889,9 @@ void CodePackage::RunStats::UpdateProcessExitStats(DWORD exitCode, bool ignoreRe
     }
 }
 
-void CodePackage::RunStats::OnContinousExitFailureResetTimeout(TimerSPtr const & timer, ULONG exitCount)
+void CodePackage::RunStats::OnContinousExitFailureResetTimeout(TimerSPtr const & timer, uint32 exitCount)
 {
-    UNREFERENCED_PARAMETER(timer);
+    static_cast<void>(timer);
 
     bool shouldReportHealth = false;
     SystemHealthReportCode::Enum reportCode;
@@ -941,14 +935,14 @@ void CodePackage::RunStats::OnContinousExitFailureResetTimeout(TimerSPtr const &
 }
 
 void CodePackage::RunStats::GetHealth_CallerHoldsLock(
-    __out bool & shouldReportHealth, 
-    __out SystemHealthReportCode::Enum & reportCode, 
-    __out FABRIC_SEQUENCE_NUMBER & sequenceNumber)
+    bool & shouldReportHealth,
+    SystemHealthReportCode::Enum & reportCode,
+    FABRIC_SEQUENCE_NUMBER & sequenceNumber)
 {
     shouldReportHealth = false;
     FABRIC_HEALTH_STATE healthState;
     sequenceNumber = -1;
-    ULONG maxContinousFailureCount = GetMaxContinuousFailureCount_CallerHoldsLock();
+    uint32 maxContinousFailureCount = GetMaxContinuousFailureCount_CallerHoldsLock();
 
     if(maxContinousFailureCount < HostingConfig::GetConfig().CodePackageHealthWarningThreshold)
     {
@@ -974,7 +968,7 @@ void CodePackage::RunStats::GetHealth_CallerHoldsLock(
     }    
 }
 
-ULONG CodePackage::RunStats::GetMaxContinuousFailureCount()
+uint32 CodePackage::RunStats::GetMaxContinuousFailureCount()
 {
     {
         AcquireReadLock lock(statsLock_);
@@ -982,7 +976,7 @@ ULONG CodePackage::RunStats::GetMaxContinuousFailureCount()
     }
 }
 
-ULONG CodePackage::RunStats::GetMaxContinuousFailureCount_CallerHoldsLock()
+uint32 CodePackage::RunStats::GetMaxContinuousFailureCount_CallerHoldsLock()
 {
     if (this->stats_.ContinuousExitFailureCount > this->stats_.ContinuousActivationFailureCount)
     {
@@ -1254,7 +1248,7 @@ DeployedCodePackageQueryResult CodePackage::GetDeployedCodePackageQueryResult()
             hostType,
             hostIsolationMode,
             status,
-            (ULONG)mainEntryPointRunInterval_.TotalSeconds(),
+            static_cast<uint32>(mainEntryPointRunInterval_.TotalSeconds()),
             this->description_.CodePackage.HasSetupEntryPoint,
             move(mainEntryPoint),
             move(setupEntryPoint),
@@ -1270,7 +1264,7 @@ DeployedCodePackageQueryResult CodePackage::GetDeployedCodePackageQueryResult()
             hostType,
             hostIsolationMode,
             status,
-            (ULONG)mainEntryPointRunInterval_.TotalSeconds(),
+            static_cast<uint32>(mainEntryPointRunInterval_.TotalSeconds()),
             this->description_.CodePackage.HasSetupEntryPoint,
             move(mainEntryPoint),
             move(setupEntryPoint),
@@ -1300,7 +1294,7 @@ TimeSpan CodePackage::GetDueTime(CodePackageEntryPointStatistics stats, TimeSpan
         return TimeSpan::Zero;
     }
 
-    LONG failureCounts = stats.ContinuousExitFailureCount + stats.ContinuousActivationFailureCount;
+    int32 failureCounts = stats.ContinuousExitFailureCount + stats.ContinuousActivationFailureCount;
 
     WriteNoise(
         TraceType,
@@ -1350,7 +1344,7 @@ TimeSpan CodePackage::GetDueTime(CodePackageEntryPointStatistics stats, TimeSpan
     return dueTime;
 }
 
-ULONG CodePackage::GetMaxContinuousFailureCount()
+uint32 CodePackage::GetMaxContinuousFailureCount()
 {
     auto maxSetupEntryPointFailure = this->setupEntryPointStats_.GetMaxContinuousFailureCount();
     auto maxMainEntryPointFailure = this->mainEntryPointStats_.GetMaxContinuousFailureCount();
@@ -1362,7 +1356,7 @@ AsyncOperationSPtr CodePackage::BeginActivate(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(timeout);
+    static_cast<void>(timeout);
     
     WriteNoise(
         TraceType,
@@ -1465,7 +1459,7 @@ AsyncOperationSPtr CodePackage::BeginGetContainerInfo(
         parent);
 }
 
-ErrorCode CodePackage::EndGetContainerInfo(AsyncOperationSPtr const & operation, __out wstring & containerInfo)
+ErrorCode CodePackage::EndGetContainerInfo(AsyncOperationSPtr const & operation, wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1567,7 +1561,7 @@ ErrorCode CodePackage::InitializeSetupEntryPoint()
             CodePackageHolder(*this, this->CreateComponentRoot()),
             setupEntryPoint,
             [this](ErrorCode error, int64 instanceId) { this->OnSetupEntryPointStarted(error, instanceId); },
-            [this](DWORD exitCode, int64 instanceId) { this->OnSetupEntryPointTerminated(exitCode, instanceId); },
+            [this](uint32 exitCode, int64 instanceId) { this->OnSetupEntryPointTerminated(exitCode, instanceId); },
             false /* isShared */,
             true /* isSetupEntryPoint */,
             false /* IsActivator */,
@@ -1650,7 +1644,7 @@ ErrorCode CodePackage::InitializeMainEntryPoint()
         CodePackageHolder(*this, this->CreateComponentRoot()),
         description_.CodePackage.EntryPoint,
         [this](ErrorCode error, int64 instanceId) { this->OnMainEntryPointStarted(error, instanceId); },
-        [this] (DWORD exitCode, int64 instanceId) { this->OnMainEntryPointTerminated(exitCode, instanceId); },
+        [this] (uint32 exitCode, int64 instanceId) { this->OnMainEntryPointTerminated(exitCode, instanceId); },
         description_.CodePackage.IsShared,
         false /* isSetupEntryPoint */,
         this->IsActivator,
@@ -1719,7 +1713,7 @@ void CodePackage::RestartTerminatedCodePackageInstance(int64 instanceId)
                 id_,
                 instanceId_);
 
-            lockFileMonitor_ = FileChangeMonitor2::Create(debugParameters_.LockFile, TRUE);
+            lockFileMonitor_ = FileChangeMonitor2::Create(debugParameters_.LockFile, true);
             lockFileMonitor_->RegisterFailedEventHandler(
                 [this, instanceId](ErrorCode const &)
                 {
@@ -1796,13 +1790,13 @@ void CodePackage::RestartTerminatedCodePackageInstance(int64 instanceId)
 
 void CodePackage::OnSetupEntryPointStarted(ErrorCode error, int64 instanceId)
 {
-    UNREFERENCED_PARAMETER(error);
-    UNREFERENCED_PARAMETER(instanceId);
+    static_cast<void>(error);
+    static_cast<void>(instanceId);
 
     // NO-OP
 }
 
-void CodePackage::OnSetupEntryPointTerminated(DWORD exitCode, int64 instanceId)
+void CodePackage::OnSetupEntryPointTerminated(uint32 exitCode, int64 instanceId)
 {
     WriteTrace(
         ((exitCode == 0) ? LogLevel::Info : LogLevel::Warning),
@@ -1927,10 +1921,10 @@ void CodePackage::SendDependentCodePackageEvent(
     mainEntryPoint->SendDependentCodePackageEvent(eventDesc);
 }
 
-void CodePackage::OnMainEntryPointTerminated(DWORD exitCode, int64 instanceId)
+void CodePackage::OnMainEntryPointTerminated(uint32 exitCode, int64 instanceId)
 {
     WriteTrace(
-        ((exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == STATUS_CONTROL_C_EXIT) ? LogLevel::Info : LogLevel::Warning),
+        ((exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == ControlCExitCode) ? LogLevel::Info : LogLevel::Warning),
         TraceType,
         TraceId,
         "MainEntryPoint:{0} terminated with exitcode {1}. {2}:{3}",
@@ -1973,7 +1967,7 @@ void CodePackage::NotifyMainEntryPointDeactivation(CodePackageInstanceSPtr mainE
         this->ActivatorCodePackageInstanceId);
 }
 
-void CodePackage::NotifyMainEntryPointTermination(DWORD exitCode, int64 instanceId)
+void CodePackage::NotifyMainEntryPointTermination(uint32 exitCode, int64 instanceId)
 {
     uint64 currentState;
     CodePackageInstanceSPtr mainEntryPoint;
@@ -2073,7 +2067,7 @@ void CodePackage::FinishTerminateFabricTypeHostCodePackage(
     this->RestartTerminatedCodePackageInstance(instanceId);
 }
 
-ErrorCode CodePackage::TerminateCodePackageExternally(__out TimeSpan & retryDueTime)
+ErrorCode CodePackage::TerminateCodePackageExternally(TimeSpan & retryDueTime)
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::Success);
     retryDueTime = TimeSpan::Zero;
@@ -2127,8 +2121,8 @@ ErrorCode CodePackage::TerminateCodePackageExternally(__out TimeSpan & retryDueT
 }
 
 void CodePackage::GetMainEntryPointAndCurrentState(
-    _Out_ CodePackageInstanceSPtr & mainEntryPoint,
-    _Out_ uint64 & currentState)
+    CodePackageInstanceSPtr & mainEntryPoint,
+    uint64 & currentState)
 {
     AcquireReadLock lock(this->Lock);
 
@@ -2138,7 +2132,7 @@ void CodePackage::GetMainEntryPointAndCurrentState(
 
 ErrorCode CodePackage::GetEntryPoint(
     int64 const instanceIdOfCodePackageInstance, 
-    __out CodePackageInstanceSPtr & entryPoint)
+    CodePackageInstanceSPtr & entryPoint)
 {
     AcquireReadLock lock(this->Lock);
 
