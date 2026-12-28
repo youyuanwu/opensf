@@ -1230,9 +1230,22 @@ default-constructed pools share the [Common scheduler](../../opensf/threadpool/C
 and delayed `Submit` calls. Keep the portable interface free of SDK types;
 Windows wait and I/O registrations use the
 [Windows callback adapter](../../src/prod/src/Common/ThreadpoolCallbacks.Windows.h).
-The [work adapter](../../opensf/threadpool/Work.cpp) supports reusable work
-handles for KTL and direct work-handle callers.
-KTL retains its own I/O threads, per-thread queues and work-item limits.
+The [work adapter](../../opensf/threadpool/Work.cpp) supports Common callers
+that need reusable work handles. KTL posts directly to its own pool without
+Win32 work handles. Its system and dedicated I/O workers use `thread_local`
+state for nested work. Detaching a system worker requeues pending local work
+before the caller can block. KXM registration remains tied to thread lifetime.
+
+`KThread` joins its `std::thread` on `Wait()` or destruction. KTL locks use
+`std::mutex` and `std::shared_mutex`; events and bounded semaphores use
+condition variables. The native pool suite exercises nested work, ownership,
+detachment and coroutine dispatch without the CPU saturation benchmark.
+
+```sh
+cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest
+ctest --preset linux-dev -R '^(KThreadPool|KThreading)$'
+```
+
 Delayed posts use a one-shot SF timer. Only nonpositive delays can run inline
 with `allowSyncCall`. Linux TCP cleanup and monitoring timers use the shared
 pool; Windows keeps separate cleanup and monitoring capacity.

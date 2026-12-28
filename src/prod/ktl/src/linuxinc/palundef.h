@@ -15,13 +15,6 @@
 #undef RtlCompareMemory
 #undef RtlMoveMemory
 #undef RtlZeroMemory
-#undef InitializeSRWLock
-#undef AcquireSRWLockExclusive
-#undef TryAcquireSRWLockExclusive
-#undef AcquireSRWLockShared
-#undef TryAcquireSRWLockShared
-#undef ReleaseSRWLockExclusive
-#undef ReleaseSRWLockShared
 #undef GetProcessHeap
 #undef SetLastError
 #undef GetCurrentThreadId
@@ -32,11 +25,6 @@
 #undef EventEnabled
 #undef memcpy_s
 #undef GetModuleFileNameW
-#undef CreateThread
-#undef CreateThreadpoolWork
-#undef CloseThreadpoolWork
-#undef SubmitThreadpoolWork
-#undef WaitForThreadpoolWorkCallbacks
 #undef GetLastError
 #undef DebugBreak
 #undef GetCurrentProcess
@@ -44,7 +32,6 @@
 #undef GetProcessAffinityMask
 #undef OpenThread
 #undef SetThreadAffinityMask
-#undef SetThreadPriority
 #undef SleepEx
 #undef RtlMultiByteToUnicodeSize
 #undef RtlMultiByteToUnicodeN
@@ -93,10 +80,6 @@
 #undef RegQueryValueExW
 #undef RegSetValueExW
 #undef RegDeleteValueW
-#undef SetThreadpoolTimer
-#undef CloseThreadpoolTimer
-#undef CreateThreadpoolTimer
-#undef WaitForThreadpoolTimerCallbacks
 #undef RtlStringCchCatW
 #undef RtlStringCchLengthW
 #undef RtlStringCchCopyW
@@ -106,7 +89,6 @@
 #undef ExpandEnvironmentStringsW
 #undef RtlRandomEx
 #undef VirtualProtect
-#undef WaitForMultipleObjects
 #undef SymInitialize
 #undef CaptureStackBackTrace
 #undef SymFromAddr

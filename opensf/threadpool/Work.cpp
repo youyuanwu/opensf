@@ -1,30 +1,7 @@
 #include "WorkerPool.h"
 #include <condition_variable>
 #include <mutex>
-#include "Common/Global.h"
-
-// Common and KTL compile this file separately, with KTL-prefixed PAL symbols
-// in the second copy. Each has its own default pool so blocked Common callbacks
-// do not occupy KTL workers, or vice versa.
-#ifdef KTL_BUILD
-#include <ktl.h>
-#include <kinternal.h>
-#else
 #include "Common/ThreadpoolWork.h"
-#endif
-
-namespace
-{
-    opensf::worker_pool & DefaultPool()
-    {
-#ifdef KTL_BUILD
-        static auto pool = Common::make_global<opensf::worker_pool>(400);
-        return *pool;
-#else
-        return opensf::common_worker_pool();
-#endif
-    }
-}
 
 struct _TP_CALLBACK_INSTANCE
 {
@@ -58,7 +35,7 @@ struct _TP_WORK
 PTP_WORK CreateThreadpoolWork(PTP_WORK_CALLBACK callback, void * context, PTP_CALLBACK_ENVIRON environment)
 {
     if (environment) { return nullptr; }
-    return new TP_WORK{callback, context, DefaultPool()};
+    return new TP_WORK{callback, context, opensf::common_worker_pool()};
 }
 
 void SubmitThreadpoolWork(PTP_WORK work)
@@ -76,9 +53,6 @@ void SubmitThreadpoolWork(PTP_WORK work)
             lock.unlock();
             if (run)
             {
-#ifdef KTL_BUILD
-                KtlAttachThreadpoolWorker();
-#endif
                 TP_CALLBACK_INSTANCE instance{work};
                 work->callback(&instance, work->context, work);
             }

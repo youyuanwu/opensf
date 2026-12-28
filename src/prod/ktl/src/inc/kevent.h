@@ -24,9 +24,8 @@ Notes:
 
 #pragma once
 
-#if defined(PLATFORM_UNIX)
-#include <pthread.h>
-#endif
+#include <condition_variable>
+#include <mutex>
 
 class KEvent : public KObject<KEvent> {
 
@@ -59,29 +58,12 @@ class KEvent : public KObject<KEvent> {
 
         K_DENY_COPY(KEvent);
 
-        VOID
-        Zero(
-            );
-
-        VOID
-        Cleanup(
-            );
-
-        NTSTATUS
-        Initialize(
-            __in BOOLEAN IsManualReset,
-            __in BOOLEAN InitialState
-            );
-
-#if !defined(PLATFORM_UNIX)
-        HANDLE _EventHandle;
-#else
-        bool _manual;
-        pthread_cond_t _cond;
-        pthread_mutex_t _mutex;
+        std::mutex _mutex;
+        std::condition_variable _cond;
+        unsigned _waiters = 0;
+        bool const _manual;
         bool _signaled;
-        bool _closed;
-#endif
+        bool _closed = false;
 
 };
 

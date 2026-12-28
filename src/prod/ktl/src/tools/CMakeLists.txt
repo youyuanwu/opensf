@@ -14,16 +14,26 @@ if (BUILD_SF_NATIVE)
     target_link_libraries(KTimerTest PRIVATE ${lib_KmUnitUser} ${lib_ktlfull})
     set_target_properties(KTimerTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
     add_test(NAME KTimer COMMAND KTimerTest)
-    # The console tests write the same trace file in the working directory.
-    set_tests_properties(KBuffer KChecksum KNodeTable KTimer PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    add_executable(KTimerAwaitableTest "${OPENSF_TEST_DIR}/ktl/KTimerAwaitableTest.cpp")
-    set_target_properties(KTimerAwaitableTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
-    target_link_libraries(KTimerAwaitableTest PRIVATE ${lib_ktlfull})
-    add_test(NAME KTimerAwaitable COMMAND KTimerAwaitableTest)
+    add_executable(KThreadPoolTest tests/kthreadpool/KThreadPoolTests.cpp tests/kthreadpool/KThreadPoolTestCases.cpp)
+    target_compile_definitions(KThreadPoolTest PRIVATE CONSOLE_TEST=1)
+    target_link_libraries(KThreadPoolTest PRIVATE ${lib_KmUnitUser} ${lib_ktlfull})
+    set_target_properties(KThreadPoolTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
+    add_test(NAME KThreadPool COMMAND KThreadPoolTest)
+
+    # The console tests write the same trace file in the working directory.
+    set_tests_properties(KBuffer KChecksum KNodeTable KTimer KThreadPool PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
+
+    foreach(test KTimerAwaitable KThreading)
+        add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
+        set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
+        target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})
+        add_test(NAME ${test} COMMAND ${test}Test)
+        set_tests_properties(${test} PROPERTIES TIMEOUT 30)
+        set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${test}Test)
+    endforeach()
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
-        ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests} KTimerTest KTimerAwaitableTest)
-    set_tests_properties(KTimerAwaitable PROPERTIES TIMEOUT 30)
+        ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests} KTimerTest KThreadPoolTest)
     return()
 endif()
 

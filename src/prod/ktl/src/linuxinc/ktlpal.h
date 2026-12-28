@@ -22,10 +22,6 @@
 
 extern "C" {
 ULONG EventUnregister(REGHANDLE);
-DWORD TlsAlloc();
-BOOL TlsFree(DWORD);
-BOOL TlsSetValue(DWORD, LPVOID);
-LPVOID TlsGetValue(DWORD);
 int _wcsicmp(const WCHAR *, const WCHAR *);
 SHORT InterlockedCompareExchange16(volatile SHORT *, SHORT, SHORT);
 LONGLONG InterlockedAdd64(volatile LONGLONG *, LONGLONG);
@@ -246,30 +242,6 @@ AssignProcessToJobObject(
     HANDLE hProcess
     );
 
-WINBASEAPI
-VOID
-WINAPI
-CloseThreadpoolWait(
-    __inout PTP_WAIT pwa
-    );
-
-WINBASEAPI
-VOID
-WINAPI
-SetThreadpoolWait(
-    __inout  PTP_WAIT  pwa,
-    __in_opt HANDLE    h,
-    __in_opt PFILETIME pftTimeout
-    );
-
-WINBASEAPI
-VOID
-WINAPI
-WaitForThreadpoolWaitCallbacks(
-    __inout PTP_WAIT pwa,
-    __in    BOOL     fCancelPendingCallbacks
-    );
-
 // Registry
 //
 // Registry Specific Access Rights.
@@ -469,15 +441,6 @@ WINAPI
 CreateJobObjectW(
     LPSECURITY_ATTRIBUTES lpJobAttributes,
     LPCWSTR lpName
-    );
-
-WINBASEAPI
-PTP_WAIT
-WINAPI
-CreateThreadpoolWait(
-    __in        PTP_WAIT_CALLBACK    pfnwa,
-    __inout_opt PVOID                pv,
-    __in_opt    PTP_CALLBACK_ENVIRON pcbe
     );
 
 LWSTDAPI_(BOOL)

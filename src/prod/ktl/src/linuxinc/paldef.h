@@ -78,13 +78,6 @@
 #define RtlCompareMemory KtlRtlCompareMemory
 #define RtlMoveMemory KtlRtlMoveMemory
 #define RtlZeroMemory KtlRtlZeroMemory
-#define InitializeSRWLock KtlInitializeSRWLock
-#define AcquireSRWLockExclusive KtlAcquireSRWLockExclusive
-#define TryAcquireSRWLockExclusive KtlTryAcquireSRWLockExclusive
-#define AcquireSRWLockShared KtlAcquireSRWLockShared
-#define TryAcquireSRWLockShared KtlTryAcquireSRWLockShared
-#define ReleaseSRWLockExclusive KtlReleaseSRWLockExclusive
-#define ReleaseSRWLockShared KtlReleaseSRWLockShared
 #define GetProcessHeap KtlGetProcessHeap
 #define SetLastError KtlSetLastError
 #define GetCurrentThreadId KtlGetCurrentThreadId
@@ -95,11 +88,6 @@
 #define EventEnabled KtlEventEnabled
 #define memcpy_s Ktlmemcpy_s
 #define GetModuleFileNameW KtlGetModuleFileNameW
-#define CreateThread KtlCreateThread
-#define CreateThreadpoolWork KtlCreateThreadpoolWork
-#define CloseThreadpoolWork KtlCloseThreadpoolWork
-#define SubmitThreadpoolWork KtlSubmitThreadpoolWork
-#define WaitForThreadpoolWorkCallbacks KtlWaitForThreadpoolWorkCallbacks
 #define GetLastError KtlGetLastError
 #define DebugBreak KtlDebugBreak
 #define GetCurrentProcess KtlGetCurrentProcess
@@ -107,7 +95,6 @@
 #define GetProcessAffinityMask KtlGetProcessAffinityMask
 #define OpenThread KtlOpenThread
 #define SetThreadAffinityMask KtlSetThreadAffinityMask
-#define SetThreadPriority KtlSetThreadPriority
 #define SleepEx KtlSleepEx
 #define ORClearBits KtlORClearBits
 #define ORSetBits KtlORSetBits
@@ -158,10 +145,6 @@
 #define RegQueryValueExW KtlRegQueryValueExW
 #define RegSetValueExW KtlRegSetValueExW
 #define RegDeleteValueW KtlRegDeleteValueW
-#define SetThreadpoolTimer KtlSetThreadpoolTimer
-#define CloseThreadpoolTimer KtlCloseThreadpoolTimer
-#define CreateThreadpoolTimer KtlCreateThreadpoolTimer
-#define WaitForThreadpoolTimerCallbacks KtlWaitForThreadpoolTimerCallbacks
 #define RtlStringCchCatW KtlRtlStringCchCatW
 #define RtlStringCchLengthW KtlRtlStringCchLengthW
 #define RtlStringCchCopyW KtlRtlStringCchCopyW
@@ -173,7 +156,6 @@
 #define ExpandEnvironmentStringsW KtlExpandEnvironmentStringsW
 #define RtlRandomEx KtlRtlRandomEx
 #define VirtualProtect KtlVirtualProtect
-#define WaitForMultipleObjects KtlWaitForMultipleObjects
 #define SymInitialize KtlSymInitialize
 #define CaptureStackBackTrace KtlCaptureStackBackTrace
 #define SymFromAddr KtlSymFromAddr
@@ -269,48 +251,6 @@ VOID
 RtlZeroMemory(
         IN PVOID Destination,
         IN SIZE_T Length);
-WINBASEAPI
-VOID
-WINAPI
-InitializeSRWLock(
-        OUT PSRWLOCK SRWLock
-);
-WINBASEAPI
-VOID
-WINAPI
-AcquireSRWLockExclusive(
-        PSRWLOCK SRWLock
-);
-WINBASEAPI
-BOOLEAN
-WINAPI
-TryAcquireSRWLockExclusive(
-        PSRWLOCK SRWLock
-);
-WINBASEAPI
-VOID
-WINAPI
-AcquireSRWLockShared(
-        PSRWLOCK SRWLock
-);
-WINBASEAPI
-BOOLEAN
-WINAPI
-TryAcquireSRWLockShared(
-        PSRWLOCK SRWLock
-);
-WINBASEAPI
-VOID
-WINAPI
-ReleaseSRWLockExclusive(
-        IN OUT PSRWLOCK SRWLock
-);
-WINBASEAPI
-VOID
-WINAPI
-ReleaseSRWLockShared(
-        IN OUT PSRWLOCK SRWLock
-);
 HANDLE
 GetProcessHeap(VOID);
 VOID
@@ -378,20 +318,6 @@ GetModuleFileNameW(
         IN HMODULE hModule,
         OUT LPWSTR lpFileName,
         IN DWORD nSize);
-HANDLE
-CreateThread(
-        IN LPSECURITY_ATTRIBUTES lpThreadAttributes,
-        IN DWORD dwStackSize,
-        IN LPTHREAD_START_ROUTINE lpStartAddress,
-        IN LPVOID lpParameter,
-        IN DWORD dwCreationFlags,
-        OUT LPDWORD lpThreadId);
-
-PTP_WORK CreateThreadpoolWork(PTP_WORK_CALLBACK pfnwk, PVOID pv, PTP_CALLBACK_ENVIRON pcbe);
-VOID CloseThreadpoolWork(PTP_WORK pwk);
-VOID SubmitThreadpoolWork(PTP_WORK pwk);
-VOID WaitForThreadpoolWorkCallbacks(PTP_WORK pwk, BOOL fCancelPendingCallbacks);
-
 DWORD
 GetLastError(
         VOID);
@@ -436,12 +362,6 @@ WINAPI
 SetThreadAffinityMask(
         __in HANDLE hThread,
         __in DWORD_PTR dwThreadAffinityMask
-);
-BOOL
-__stdcall
-SetThreadPriority(
-        _In_ HANDLE hThread,
-        _In_ int nPriority
 );
 DWORD
 APIENTRY
@@ -737,36 +657,6 @@ RegDeleteValueW(
         _In_ HKEY hKey,
         _In_opt_ LPCWSTR lpValueName
 );
-WINBASEAPI
-VOID
-WINAPI
-SetThreadpoolTimer(
-        PTP_TIMER pti,
-        PFILETIME pftDueTime,
-        DWORD msPeriod,
-        DWORD msWindowLength
-);
-WINBASEAPI
-VOID
-WINAPI
-CloseThreadpoolTimer(
-        PTP_TIMER pti
-);
-WINBASEAPI
-PTP_TIMER
-WINAPI
-CreateThreadpoolTimer(
-        PTP_TIMER_CALLBACK pfnti,
-        PVOID pv,
-        PTP_CALLBACK_ENVIRON pcbe
-);
-WINBASEAPI
-VOID
-WINAPI
-WaitForThreadpoolTimerCallbacks(
-        PTP_TIMER pti,
-        BOOL fCancelPendingCallbacks
-);
 NTSTATUS
 RtlStringCchCatW(
         __out_ecount(cchDest) STRSAFE_LPWSTR pszDest,
@@ -807,12 +697,6 @@ BOOL WINAPI VirtualProtect(
         _In_  SIZE_T dwSize,
         _In_  DWORD  flNewProtect,
         _Out_ PDWORD lpflOldProtect
-);
-DWORD WINAPI WaitForMultipleObjects(
-        _In_       DWORD  nCount,
-        _In_ const HANDLE *lpHandles,
-        _In_       BOOL   bWaitAll,
-        _In_       DWORD  dwMilliseconds
 );
 BOOL
 SymInitialize(

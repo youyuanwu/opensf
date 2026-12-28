@@ -8,7 +8,7 @@ Module Name:
 
 Abstract:
 
-    This file defines a spin lock class backed by an SRWLOCK.
+    This file defines the KTL exclusive and reader/writer locks.
 
 Author:
 
@@ -23,6 +23,10 @@ Notes:
 --*/
 
 #pragma once
+
+#include <atomic>
+#include <mutex>
+#include <shared_mutex>
 
 #define KSPINLOCK_SAL_ACQUIRE \
         _Requires_lock_not_held_(this->_Lock) _Acquires_lock_(this->_Lock)
@@ -65,11 +69,7 @@ class KSpinLock {
 
     public:
 
-        NOFAIL KSpinLock();
-#if defined(PLATFORM_UNIX)
-        // need to destroy the lock explicity on Linux
-        ~KSpinLock();
-#endif
+        NOFAIL KSpinLock() = default;
 
         VOID
         KSPINLOCK_SAL_ACQUIRE
@@ -88,21 +88,15 @@ class KSpinLock {
 
     private:
 
-        SRWLOCK _Lock;
-        DWORD _ThreadId;
+        std::mutex _Lock;
+        std::atomic<void const*> _Owner{nullptr};
 
 };
 
-//
-// Struct that defines storage for a KSpinLock that is defined as a
-// static global. KTL static globals may not have constructors. Luckily
-// in the case of a KSpinLock (and underlying KSPIN_LOCK and SRWLOCK)
-// that initialization the initialization to all zeros that the C
-// compiler provides is sufficient.
-//
 struct KGlobalSpinLockStorage {
-    inline KSpinLock& Lock() { return (*((KSpinLock*)&_Storage)); };
-    UCHAR _Storage[sizeof(KSpinLock)];
+    KSpinLock& Lock() { return _Lock; }
+private:
+    KSpinLock _Lock;
 };
 
 //
@@ -235,11 +229,7 @@ class KReaderWriterSpinLock
     K_DENY_COPY(KReaderWriterSpinLock);
 
 public:
-    NOFAIL KReaderWriterSpinLock() noexcept;
-#if defined(PLATFORM_UNIX)
-    // Need to destroy the lock explicitly on Linux
-    ~KReaderWriterSpinLock();
-#endif
+    NOFAIL KReaderWriterSpinLock() noexcept = default;
 
     void KSPINLOCK_SAL_ACQUIRE AcquireExclusive() noexcept;
     void KSPINLOCK_SAL_RELEASE ReleaseExclusive() noexcept;
@@ -250,5 +240,5 @@ public:
     BOOLEAN KSPINLOCK_SAL_ACQUIRE TryAcquireShared() noexcept;
 
 private:
-    SRWLOCK         _Lock;
+    std::shared_mutex _Lock;
 };

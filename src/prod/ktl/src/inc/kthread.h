@@ -22,6 +22,11 @@ Notes:
 
 --*/
 
+#pragma once
+
+#include <mutex>
+#include <thread>
+
 class KThread : public KObject<KThread>, public KShared<KThread> {
 
     K_FORCE_SHARED(KThread);
@@ -74,29 +79,7 @@ class KThread : public KObject<KThread>, public KShared<KThread> {
             __inout_opt VOID* Parameter
             );
 
-        VOID
-        Zero(
-            );
-
-        VOID
-        Cleanup(
-            );
-
-        NTSTATUS
-        Initialize(
-            __in StartRoutine StartRoutine,
-            __inout VOID* Parameter
-            );
-
-        static
-        DWORD
-        HostStartRoutine(
-            __inout VOID* Thread
-            );
-
-        HANDLE _ThreadHandle;
-        StartRoutine _StartRoutine;
-        VOID* _Parameter;
-        BOOLEAN _WaitPerformed;
+        std::thread _thread;
+        std::once_flag _joined;
 
 };

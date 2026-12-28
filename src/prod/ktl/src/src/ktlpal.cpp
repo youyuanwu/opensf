@@ -1,7 +1,6 @@
 #include <unistd.h>
 #include <chrono>
 #include <uuid/uuid.h>
-#include <pthread.h>
 #include <time.h>
 #include <sys/time.h>
 #include <sys/types.h>
@@ -23,6 +22,7 @@
 #include <execinfo.h>
 #include <cxxabi.h>
 #include <KXMApi.h>
+#include <Unknwn.h>
 #include <palio.h>
 #include "ktlpal.h"
 #include "palhandle.h"
@@ -77,10 +77,6 @@ WINAPI __int2c(VOID)
 
 using namespace std;
 
-//** Global new Ktl PAL defs
-#define __thread __declspec( thread )
-
-static const int    _g_MaxTlsSlots = 256;
 static const ULONG  _g_KPalTag = 'laPK';
 
 static void ReleaseKxmHandle();
@@ -89,24 +85,9 @@ static void ReleaseKxmHandle();
 class KPalThreadInfo
 {
 public:
-    HANDLE              _kxmHandle;             // Set when thread has been registered with kxm IOCP
-    HANDLE              _kxmIocpHandle;         // Effectively one per-thread pool
-
-    void*               _tlsSlotValues[_g_MaxTlsSlots];
-
-    static __thread KPalThreadInfo* _tls_CurrentThreadInfo;
-
-    KPalThreadInfo()
-    {
-        // clear thread state
-        _kxmHandle = INVALID_HANDLE_VALUE;
-        _kxmIocpHandle = INVALID_HANDLE_VALUE;
-
-        for (int ix = 0; ix < _g_MaxTlsSlots; ix++)
-        {
-            _tlsSlotValues[ix] = nullptr;
-        }
-    }
+    HANDLE _kxmHandle = INVALID_HANDLE_VALUE;
+    HANDLE _kxmIocpHandle = INVALID_HANDLE_VALUE;
+    inline static thread_local KPalThreadInfo* current = nullptr;
 
     ~KPalThreadInfo()
     {
@@ -118,17 +99,15 @@ public:
             }
             ReleaseKxmHandle();
         }
-        _tls_CurrentThreadInfo = nullptr;
+        current = nullptr;
     }
 };
-__thread KPalThreadInfo* KPalThreadInfo::_tls_CurrentThreadInfo = nullptr;
-static __thread DWORD                    tls_Win32LastError = 0;
+static thread_local DWORD tls_Win32LastError = 0;
 
-void KtlAttachThreadpoolWorker()
+void KtlAttachThread()
 {
-    // stdexec owns these threads, so they do not pass through KPalThreadEntry.
     thread_local KPalThreadInfo info;
-    KPalThreadInfo::_tls_CurrentThreadInfo = &info;
+    KPalThreadInfo::current = &info;
 }
 
 IHandleObject::IHandleObject() {}
@@ -402,87 +381,6 @@ RtlZeroMemory(
     return;
 }
 
-WINBASEAPI
-VOID
-WINAPI
-InitializeSRWLock(
-    OUT PSRWLOCK SRWLock
-    )
-{
-    pthread_rwlock_t *lock = (pthread_rwlock_t*)SRWLock;
-    *lock = PTHREAD_RWLOCK_INITIALIZER;
-    int result = pthread_rwlock_init(lock, nullptr);
-    ASSERT(result == 0);
-}
-
-WINBASEAPI
-VOID
-WINAPI
-AcquireSRWLockExclusive(
-    PSRWLOCK SRWLock
-    )
-{
-    pthread_rwlock_t *lock = (pthread_rwlock_t*)SRWLock;
-    int result = pthread_rwlock_wrlock(lock);
-}
-
-WINBASEAPI
-BOOLEAN
-WINAPI
-TryAcquireSRWLockExclusive(
-    PSRWLOCK SRWLock
-    )
-{
-    pthread_rwlock_t *lock = (pthread_rwlock_t*)SRWLock;
-    int result = pthread_rwlock_trywrlock(lock);
-    return(result == 0);
-}
-
-WINBASEAPI
-VOID
-WINAPI
-AcquireSRWLockShared(
-    PSRWLOCK SRWLock
-    )
-{
-    pthread_rwlock_t *lock = (pthread_rwlock_t*)SRWLock;
-    int result = pthread_rwlock_rdlock(lock);
-}
-
-WINBASEAPI
-BOOLEAN
-WINAPI
-TryAcquireSRWLockShared(
-    PSRWLOCK SRWLock
-    )
-{
-    pthread_rwlock_t *lock = (pthread_rwlock_t*)SRWLock;
-    int result = pthread_rwlock_tryrdlock(lock);
-    return(result == 0);
-}
-
-WINBASEAPI
-VOID
-WINAPI
-ReleaseSRWLockExclusive(
-    IN OUT PSRWLOCK SRWLock
-    )
-{
-    pthread_rwlock_t *lock = (pthread_rwlock_t*)SRWLock;
-    int result = pthread_rwlock_unlock(lock);
-}
-
-WINBASEAPI
-VOID
-WINAPI
-ReleaseSRWLockShared(
-    IN OUT PSRWLOCK SRWLock
-    )
-{
-    pthread_rwlock_t *lock = (pthread_rwlock_t*)SRWLock;
-    int result = pthread_rwlock_unlock(lock);
-}
-
 #define DUMMY_HEAP  0x01020304
 
 HANDLE
@@ -676,250 +574,18 @@ GetModuleFileNameW(
     return 0;
 }
 
-//* WIN32: Threading API
-
-// Common top of stack thread entry and startup state 
-class ThreadStartupState : public IHandleObject
-{
-    K_RUNTIME_TYPED(ThreadStartupState);
-    K_FORCE_SHARED(ThreadStartupState);
-
-public:
-    LPTHREAD_START_ROUTINE  _lpStartAddress = nullptr;
-    LPVOID                  _lpParameter = nullptr;
-    KEvent*                 _startupEvent = nullptr;
-    pthread_t               _pthread = (pthread_t)INVALID_HANDLE_VALUE;
-
-    static ThreadStartupState::SPtr Create()
-    {
-        return _new(_g_KPalTag, KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator()) ThreadStartupState();
-    }
-
-    BOOL Close() override
-    {
-        return TRUE;
-    }
-};
-
-ThreadStartupState::ThreadStartupState() {}
-ThreadStartupState::~ThreadStartupState() {}
-
-static DWORD WINAPI KPalThreadEntry(LPVOID lpThreadParameter)
-{
-    KPalThreadInfo              thisThreadInfo;
-    ThreadStartupState::SPtr    thisThreadsStartupHandState = (ThreadStartupState*)lpThreadParameter;
-
-    KPalThreadInfo::_tls_CurrentThreadInfo = &thisThreadInfo;   // Make this per thread state available to the Wind32 API imp
-    thisThreadsStartupHandState->_startupEvent->SetEvent();
-    lpThreadParameter = thisThreadsStartupHandState->_lpParameter;
-    LPTHREAD_START_ROUTINE  lpStartAddress = thisThreadsStartupHandState->_lpStartAddress;
-    //thisThreadsStartupHandState = nullptr;
-
-    return lpStartAddress(lpThreadParameter);
-}
-
-#define CREATE_THREAD_DETACHED 0x80000000
-
-HANDLE
-InternalCreateThread(
-         IN LPSECURITY_ATTRIBUTES lpThreadAttributes,
-         IN DWORD dwStackSize,
-         IN LPTHREAD_START_ROUTINE lpStartAddress,
-         IN LPVOID lpParameter,
-         IN DWORD dwCreationFlags,
-         OUT LPDWORD lpThreadId)
-{
-    const int DefaultStackSize = 256 * 1024;
-    pthread_t pthread;
-    pthread_attr_t attr;
-    size_t def_stacksize;
-
-    if (dwCreationFlags != CREATE_THREAD_DETACHED && dwCreationFlags != 0)
-    {
-        SetLastError(STATUS_INVALID_PARAMETER);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    if (pthread_attr_init(&attr) != 0)
-    {
-        SetLastError(STATUS_INTERNAL_ERROR);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    if (0 == dwStackSize)
-    {
-        dwStackSize = DefaultStackSize;
-    }
-    if (pthread_attr_getstacksize(&attr, &def_stacksize) == 0)
-    {
-        if (def_stacksize < dwStackSize)
-        {
-            pthread_attr_setstacksize(&attr, dwStackSize);
-        }
-    }
-    if (dwCreationFlags == CREATE_THREAD_DETACHED && pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) != 0)
-    {
-        pthread_attr_destroy(&attr);
-        SetLastError(STATUS_INTERNAL_ERROR);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    if(pthread_create(&pthread, &attr, (void *(*)(void *))lpStartAddress, lpParameter) != 0)
-    {
-        pthread_attr_destroy(&attr);
-        SetLastError(STATUS_INTERNAL_ERROR);
-        return INVALID_HANDLE_VALUE;
-    }
-
-    if (lpThreadId)
-    {
-        *lpThreadId = (DWORD)pthread;
-    }
-
-    pthread_attr_destroy(&attr);
-
-    return (HANDLE)pthread;
-}
-
-VOID
-WaitThread(HANDLE hThread)
-{
-    ThreadStartupState::SPtr threadHandleState = ResolveHandle<ThreadStartupState>(hThread);
-    pthread_join(threadHandleState->_pthread, 0);
-    return;
-}
-
-//** TODO:  To be merged with current PAL CreateThread imp
-HANDLE
-CreateThread(
-    IN LPSECURITY_ATTRIBUTES lpThreadAttributes,
-    IN DWORD dwStackSize,
-    IN LPTHREAD_START_ROUTINE lpStartAddress,
-    IN LPVOID lpParameter,
-    IN DWORD dwCreationFlags,
-    OUT LPDWORD lpThreadId)
-{
-    ThreadStartupState::SPtr newThreadHandleState = ThreadStartupState::Create();
-    if (newThreadHandleState == nullptr)
-    {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return NULL;
-    }
-
-    KEvent startupSyncEvent(FALSE, FALSE);
-    newThreadHandleState->_startupEvent = &startupSyncEvent;
-    newThreadHandleState->_lpParameter = lpParameter;
-    newThreadHandleState->_lpStartAddress = lpStartAddress;
-
-    HANDLE actualHandle = InternalCreateThread(lpThreadAttributes, dwStackSize, KPalThreadEntry, newThreadHandleState.RawPtr(), dwCreationFlags, lpThreadId);
-    if (actualHandle == INVALID_HANDLE_VALUE)
-    {
-        return NULL;
-    }
-    newThreadHandleState->_pthread = (pthread_t)actualHandle;
-    startupSyncEvent.WaitUntilSet();                // Wait for thread to start and sync
-
-    // NOTE: CloseHandle() on return HANDLE will cause deletion of ThreadStartupState
-    return (HANDLE)newThreadHandleState.Detach();               // See CloseHandle() - Returned HANDLE has ref count held for it
-}
-
-
-//*** (New) Win32 APIs 
-
-//* TLS API
-static KSpinLock    _g_TlsAllocationLock;
-static ULONGLONG    _g_TlsAllocationMapStorage[(_g_MaxTlsSlots + ((sizeof(ULONGLONG) * 8) - 1)) / (sizeof(ULONGLONG) * 8)];
-static KBitmap      _g_TlsAllocationMap(&_g_TlsAllocationMapStorage[0], sizeof(_g_TlsAllocationMapStorage), _g_MaxTlsSlots);
-static bool         _g_TlsAllocationIsFirstUse = true;
-
-DWORD WINAPI TlsAlloc(VOID)
-{
-    K_LOCK_BLOCK(_g_TlsAllocationLock)
-    {
-        if (_g_TlsAllocationIsFirstUse)
-        {
-            _g_TlsAllocationMap.ClearAllBits();
-            _g_TlsAllocationIsFirstUse = false;
-        }
-
-        for (ULONG ix = 0; ix < _g_MaxTlsSlots; ix++)
-        {
-            if (!_g_TlsAllocationMap.CheckBit(ix))
-            {
-                _g_TlsAllocationMap.SetBits(ix, 1);
-                return ix;
-            }
-        }
-    }
-
-    return TLS_OUT_OF_INDEXES;
-}
-
-BOOL WINAPI TlsFree(__in DWORD dwTlsIndex)
-{
-    K_LOCK_BLOCK(_g_TlsAllocationLock)
-    {
-        if (_g_TlsAllocationIsFirstUse)
-        {
-            _g_TlsAllocationMap.ClearAllBits();
-            _g_TlsAllocationIsFirstUse = false;
-        }
-
-        if (!_g_TlsAllocationMap.CheckBit(dwTlsIndex))
-        {
-            return FALSE;
-        }
-
-        _g_TlsAllocationMap.ClearBits(dwTlsIndex, 1);
-    }
-
-    return TRUE;
-}
-
-BOOL WINAPI TlsSetValue(__in DWORD dwTlsIndex, __in_opt LPVOID lpTlsValue)
-{
-    if ((dwTlsIndex >= _g_MaxTlsSlots) || (KPalThreadInfo::_tls_CurrentThreadInfo == nullptr))
-    {
-        return FALSE;
-    }
-
-    KPalThreadInfo::_tls_CurrentThreadInfo->_tlsSlotValues[dwTlsIndex] = lpTlsValue;
-    return TRUE;
-}
-
-LPVOID WINAPI TlsGetValue(__in DWORD dwTlsIndex)
-{
-    if ((dwTlsIndex >= _g_MaxTlsSlots) || (KPalThreadInfo::_tls_CurrentThreadInfo == nullptr))
-    {
-        return nullptr;
-    }
-
-    return KPalThreadInfo::_tls_CurrentThreadInfo->_tlsSlotValues[dwTlsIndex];
-}
-
 HANDLE WINAPI TlsGetKxmHandle()
 {
-    if (KPalThreadInfo::_tls_CurrentThreadInfo == nullptr) {
+    auto info = KPalThreadInfo::current;
+    if (!info) {
         return nullptr;
     }
 
-    if (KPalThreadInfo::_tls_CurrentThreadInfo->_kxmHandle == INVALID_HANDLE_VALUE) {
-        BOOL result = TlsSetupKxmHandle();
-        KInvariant(result);
+    if (info->_kxmHandle == INVALID_HANDLE_VALUE) {
+        info->_kxmHandle = AcquireKxmHandle();
     }
 
-    return KPalThreadInfo::_tls_CurrentThreadInfo->_kxmHandle;
-}
-
-BOOL WINAPI TlsSetupKxmHandle()
-{
-    KPalThreadInfo& thisThreadInfo = *KPalThreadInfo::_tls_CurrentThreadInfo;
-
-    if (thisThreadInfo._kxmHandle == INVALID_HANDLE_VALUE) {
-        thisThreadInfo._kxmHandle = AcquireKxmHandle();
-    }
-
-    return TRUE;
+    return info->_kxmHandle;
 }
 
 
@@ -1003,7 +669,7 @@ BOOL WINAPI GetQueuedCompletionStatus(
 {
     IocpHandle::SPtr iocpObj = Ktl::Move(ResolveHandle<IocpHandle>(CompletionPort));
 
-    KPalThreadInfo&     thisThreadInfo = *KPalThreadInfo::_tls_CurrentThreadInfo;
+    KPalThreadInfo&     thisThreadInfo = *KPalThreadInfo::current;
     if (thisThreadInfo._kxmHandle == INVALID_HANDLE_VALUE)
     {
         // Thread has never registered with Kxm
@@ -1104,17 +770,6 @@ WINAPI
 SetThreadAffinityMask(
         __in HANDLE hThread,
         __in DWORD_PTR dwThreadAffinityMask
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-    return 0;
-}
-
-BOOL
-__stdcall
-SetThreadPriority(
-        _In_ HANDLE hThread,
-        _In_ int nPriority
 )
 {
     FAIL_UNIMPLEMENTED(__func__);
@@ -1608,52 +1263,6 @@ RegDeleteValueW(
     FAIL_UNIMPLEMENTED(__func__);
 }
 
-WINBASEAPI
-VOID
-WINAPI
-SetThreadpoolTimer(
-    PTP_TIMER pti,
-    PFILETIME pftDueTime,
-    DWORD msPeriod,
-    DWORD msWindowLength
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINBASEAPI
-VOID
-WINAPI
-CloseThreadpoolTimer(
-    PTP_TIMER pti
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINBASEAPI
-PTP_TIMER
-WINAPI
-CreateThreadpoolTimer(
-    PTP_TIMER_CALLBACK pfnti,
-    PVOID pv,
-    PTP_CALLBACK_ENVIRON pcbe
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINBASEAPI
-VOID
-WINAPI
-WaitForThreadpoolTimerCallbacks(
-    PTP_TIMER pti,
-    BOOL fCancelPendingCallbacks
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
 NTSTATUS
 RtlStringCchCatW(
     __out_ecount(cchDest) STRSAFE_LPWSTR pszDest,
@@ -1898,23 +1507,6 @@ BOOL WINAPI VirtualProtect(
     }
     int ret = mprotect(lpAddress, dwSize, prot);
     return ret == 0;
-}
-
-DWORD WINAPI WaitForMultipleObjects(
-  _In_       DWORD  nCount,
-  _In_ const HANDLE *lpHandles,
-  _In_       BOOL   bWaitAll,
-  _In_       DWORD  dwMilliseconds
-)
-{
-    int i = 0;
-    WaitThread(lpHandles[i++]);
-
-    while (bWaitAll && i < nCount) {
-        WaitThread(lpHandles[i++]);
-    }
-
-    return WAIT_OBJECT_0;
 }
 
 BOOL

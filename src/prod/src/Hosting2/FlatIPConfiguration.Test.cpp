@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <deque>
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Common/XmlException.h"
 
-import std;
+import opensf.common.components;
 import boost.ut;
-import opensf.common.json;
 import opensf.hosting.addresses;
 import opensf.hosting.nat;
 
@@ -173,7 +171,7 @@ void Cases::NatNetworkJson()
     NetworkConfig network(L"test", L"nat", true,
         NetworkIPAM({NetworkIPAMConfig(L"10.0.0.0/24", L"10.0.0.1")}));
     wstring json;
-    expect(opensf::serialize_json(network, json).IsSuccess()) << fatal;
+    expect(Common::JsonHelper::Serialize(network, json).IsSuccess()) << fatal;
     expect(json == LR"({"Name":"test","Driver":"nat","CheckDuplicate":true,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24","Gateway":"10.0.0.1"}]}})") << fatal;
 }
 

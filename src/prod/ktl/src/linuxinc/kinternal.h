@@ -13,13 +13,9 @@
 
 #pragma once
 
-void KtlAttachThreadpoolWorker();
+void KtlAttachThread();
 
 HANDLE
 WINAPI
 TlsGetKxmHandle();
-
-BOOL
-WINAPI
-TlsSetupKxmHandle();
 

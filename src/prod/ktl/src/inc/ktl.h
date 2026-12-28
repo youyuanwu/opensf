@@ -34,7 +34,6 @@
 #include <string>
 #include <codecvt>
 #include <locale>
-#include <semaphore.h>
 #include <ktlpal.h>
 #if !defined(OPENSF_KTL_ABI)
 #include "winrt/ntassert.h"
@@ -659,11 +658,11 @@ namespace Ktl
 #ifndef OPENSF_KTL_NO_LEGACY_NETWORK
 #include <kserial.h>
 #endif
-#include <knetfaultinjector.h>
 #include <ksocket.h>
 #include <kmessageport.h>
 
 #if !defined(PLATFORM_UNIX)
+#include <knetfaultinjector.h>
 #include <knetwork.h>
 #endif
 

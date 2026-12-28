@@ -113,6 +113,9 @@ public:
         __in ULONG MaxActive = 16
         );
 
+    // Post without inheriting the current KTL work queue or thread ownership.
+    static bool TrySubmit(void (*callback)(void*), void* context);
+
     // Schedule a WorkItem derivation for executionion via WorkItem::Execute()
     //
     //  If UsePerThreadQueue is set true all attempts will be made to optimize the queuing of

@@ -13,6 +13,8 @@ Abstract:
 --*/
 
 #include <stdio.h>
+#include <condition_variable>
+#include <mutex>
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -56,37 +58,27 @@ public:
     TpIoCompletionPort(KAllocator& Allocator)
     : _Msgs(Allocator)
     {
-        pthread_mutex_init(&_Mutex, NULL);
-        sem_init(&_Sem, 0, 0);
-    };
-
-    ~TpIoCompletionPort()
-    {
-        pthread_mutex_destroy(&_Mutex);
-        sem_destroy(&_Sem);
     };
 
     TpIoCompletionMessage Get()
     {
-        sem_wait(&_Sem);
-        pthread_mutex_lock(&_Mutex);
+        std::unique_lock lock(_Mutex);
+        _Ready.wait(lock, [this] { return !_Msgs.IsEmpty(); });
         TpIoCompletionMessage msg = _Msgs.Peek();
         _Msgs.Deq();
-        pthread_mutex_unlock(&_Mutex);
         return msg;
     };
 
     void Post(TpIoCompletionMessage msg)
     {
-        pthread_mutex_lock(&_Mutex);
-        _Msgs.Enq(msg);
-        pthread_mutex_unlock(&_Mutex);
-        sem_post(&_Sem);
+        std::lock_guard lock(_Mutex);
+        KInvariant(_Msgs.Enq(msg));
+        _Ready.notify_one();
     };
 
 private:
-    sem_t                         _Sem;
-    pthread_mutex_t               _Mutex;
+    std::condition_variable       _Ready;
+    std::mutex                    _Mutex;
     KQueue<TpIoCompletionMessage> _Msgs;
 };
 

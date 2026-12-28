@@ -22,11 +22,14 @@ Notes:
 
 --*/
 
+#pragma once
+
+#include <condition_variable>
+#include <mutex>
+
 class KSemaphore : public KObject<KSemaphore> {
 
     public:
-
-        ~KSemaphore();
 
         FAILABLE
         KSemaphore(
@@ -47,24 +50,9 @@ class KSemaphore : public KObject<KSemaphore> {
 
         K_DENY_COPY(KSemaphore);
 
-        VOID
-        Zero(
-            );
-
-        VOID
-        Cleanup(
-            );
-
-        NTSTATUS
-        Initialize(
-            __in LONG InitialCount,
-            __in LONG MaximumCount
-            );
-
-#if !defined(PLATFORM_UNIX)
-        HANDLE _SemaphoreHandle;
-#else
-        sem_t _Semaphore;
-#endif
+        std::mutex _mutex;
+        std::condition_variable _available;
+        unsigned _count;
+        unsigned const _maximum;
 
 };

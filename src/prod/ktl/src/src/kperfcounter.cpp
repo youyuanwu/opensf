@@ -15,6 +15,7 @@
 --*/
 
 #include <ktl.h>
+#include <winperf.h>
 
 
 //

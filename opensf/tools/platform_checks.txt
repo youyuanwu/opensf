@@ -23,14 +23,11 @@ src/prod/ktl/src/src/kawipcserverpipeendpoint.cpp 4
 src/prod/ktl/src/src/kawipcsharedmemory.cpp 10
 src/prod/ktl/src/src/kblockfile.cpp 3
 src/prod/ktl/src/src/kchecksum.cpp 4
-src/prod/ktl/src/src/kevent.cpp 7
 src/prod/ktl/src/src/kfilestream.cpp 1
 src/prod/ktl/src/src/kiobuffer.cpp 3
 src/prod/ktl/src/src/knt.cpp 5
-src/prod/ktl/src/src/ksemaphore.cpp 6
-src/prod/ktl/src/src/kspinlock.cpp 3
 src/prod/ktl/src/src/kthread.cpp 2
-src/prod/ktl/src/src/kthreadpool.cpp 6
+src/prod/ktl/src/src/kthreadpool.cpp 3
 src/prod/ktl/src/src/ktlbase.cpp 2
 src/prod/ktl/src/src/kvolumenamespace.cpp 17
 src/prod/ktl/src/src/kwstring.cpp 2

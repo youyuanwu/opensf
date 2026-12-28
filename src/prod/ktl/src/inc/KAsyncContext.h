@@ -1889,7 +1889,6 @@ namespace ktl
         {
             LinkListEntry*      nextOwner = nullptr;
             bool                doScheduleOnSysTP = ((!AllowRecursion) && (!_system.IsCurrentThreadOwned()));
-            PTP_WORK            work = nullptr;
 
             K_LOCK_BLOCK(_myLock)
             {
@@ -1905,16 +1904,6 @@ namespace ktl
                 nextOwner = &_awaiters.GetTop().Remove();
                 _isOwned = true;
 
-                if (doScheduleOnSysTP)
-                {
-                    // Must be done under lock in case we need to backout and we only now know the nextOwner
-                    work = CreateThreadpoolWork(Callback, Continuation::FromLinkAddress(*nextOwner), nullptr);
-                    if (work == nullptr)
-                    {
-                        // #1 must backout scheduling next awaiter
-                        &_awaiters.InsertTop(*nextOwner);
-                    }
-                }
             }
 
             if (AllowRecursion)
@@ -1929,16 +1918,14 @@ namespace ktl
                 // Defer to top of this ktl thread stack
                 _system.DefaultSystemThreadPool().QueueWorkItem(*Continuation::FromLinkAddress(*nextOwner), TRUE);
             }
-            else
+            else if (!KThreadPool::TrySubmit(Callback, Continuation::FromLinkAddress(*nextOwner)))
             {
-                // Continuance must done on sys TP worker thread - "work" was allocated under lock above
-                if (work == nullptr)
+                // Ownership was reserved, so new waiters can only have joined the tail.
+                K_LOCK_BLOCK(_myLock)
                 {
-                    // Was undone because of #1 above 
-                    return false;
+                    _awaiters.InsertTop(*nextOwner);
                 }
-
-                SubmitThreadpoolWork(work);
+                return false;
             }
 
             return true;
@@ -1965,9 +1952,8 @@ namespace ktl
         KCoLock() = delete;
 
         // continue from a sys TP worker thread
-        static void Callback(PTP_CALLBACK_INSTANCE, PVOID Param, PTP_WORK Work)
+        static void Callback(void* Param)
         {
-            CloseThreadpoolWork(Work);
             ((Continuation*)Param)->_crHandle.resume();
         }
 
@@ -2221,7 +2207,7 @@ namespace ktl
                 coroutine_handle<>  _coToContinue = nullptr;
                 bool                _WasScheduled = false;
                 KSpinLock           _callbackThreadHold;
-                PTP_WORK_CALLBACK   _startFunc;
+                void (*_startFunc)(void*);
 
                 // Guarenteeded to be called after the current ktl thread has returned from QueueUserWorkItem
                 // because of co_await suspension
@@ -2231,16 +2217,10 @@ namespace ktl
                     // before it is allowed to run
                     _callbackThreadHold.Acquire();
 
-                    PTP_WORK work = CreateThreadpoolWork(_startFunc, this, nullptr);
-                    _WasScheduled = (work != nullptr);
-
-                    if (_WasScheduled)
-                    {
-                        SubmitThreadpoolWork(work);
-                        work = nullptr;
-                    }
+                    bool scheduled = KThreadPool::TrySubmit(_startFunc, this);
+                    _WasScheduled = scheduled;
                     _callbackThreadHold.Release();      // let _startFunc() run
-                    if (!_WasScheduled)
+                    if (!scheduled)
                     {
                         // Could not schedule the sys TP work item - force resumption
                         _coToContinue.resume();
@@ -2249,7 +2229,7 @@ namespace ktl
 
             } deferedCallback;
 
-            static auto callback = [](_TP_CALLBACK_INSTANCE*, void* Param, _TP_WORK* Work) -> void
+            static auto callback = [](void* Param) -> void
             {
                 DeferredCallback&       callbackState = *((DeferredCallback*)Param);
 
@@ -2257,7 +2237,6 @@ namespace ktl
                 callbackState._callbackThreadHold.Acquire();
                 callbackState._callbackThreadHold.Release();
 
-                CloseThreadpoolWork(Work);
                 callbackState._coToContinue.resume();               // Continue at #1
             };
 

@@ -3,20 +3,15 @@
 #define OPENSF_KTL_ABI
 #define __PLACEMENT_NEW_INLINE
 
-#include <Unknwn.h>
 #include "KtlRecords.h"
+#include <rpc.h>
 #include <ntstatus.h>
 #include <winbase.h>
 #include <windef.h>
-#include <synchapi.h>
 #include <winsock2.h>
-#include <wincrypt.h>
-#include <security.h>
 #include <evntprov.h>
 #include <perflib.h>
-#include <winperf.h>
 #include <strsafe.h>
-#include <objidl.h>
 #include <intsafe.h>
 #include <IntrusiveLinks.h>
 #include <assert.h>
