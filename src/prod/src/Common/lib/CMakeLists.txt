@@ -439,7 +439,7 @@ if(BUILD_SF_NATIVE)
         PRIVATE OpenSFWorkerPool opensf::os_module ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
-    target_link_libraries(${lib_Common} ${Ktlfull} ${lib_Pal} minizip z)
+    target_link_libraries(${lib_Common} ${Ktlfull} minizip z)
 endif()
 
 set_target_properties(${lib_Common} PROPERTIES

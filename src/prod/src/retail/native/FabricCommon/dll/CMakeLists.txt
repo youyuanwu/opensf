@@ -20,7 +20,7 @@ set( LINUX_SOURCES
   ../CommonRuntime.cpp
   ../ConfigLoader.cpp
   ../stdafx.cpp
-  ../../../../pal/wc16.c
+  ../../../../../ktl/src/src/wc16.c
 )
 
 set( LINUX_SOURCES2

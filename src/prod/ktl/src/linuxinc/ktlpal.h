@@ -17,7 +17,6 @@
 
 #pragma once
 
-#if __has_include(<FabricAbi.h>)
 #include "KtlAbi.h"
 #include "KInterlocked.h"
 
@@ -35,9 +34,6 @@ void __movsb(PUCHAR, PCUCHAR, SIZE_T);
 void __stosq(PDWORD64, DWORD64, SIZE_T);
 ULONG RtlNtStatusToDosError(NTSTATUS);
 }
-#else
-#include <PAL.h>
-#endif
 
 /* ---- From WTypes.h, or sspicli.h, sspi.h ----*/
 #define SEC_FAR
@@ -878,22 +874,6 @@ ReadFileScatter(
         __reserved LPDWORD lpReserved,
         __inout    LPOVERLAPPED lpOverlapped
 );
-
-#if !defined(OPENSF_KTL_ABI)
-BOOL WINAPI WriteFile(
-  _In_       HANDLE               hFile,
-  _In_       LPVOID               lpBuffer,
-  _In_       DWORD                nNumberOfBytesToWrite,
-  _Out_opt_  LPDWORD              lpNumberBytesWriten,
-  _Inout_    LPOVERLAPPED         lpOverlapped);
-
-BOOL WINAPI ReadFile(
-  _In_       HANDLE               hFile,
-  _In_       LPVOID               lpBuffer,
-  _In_       DWORD                nNumberOfBytesToRead,
-  _Out_opt_  LPDWORD              lpNumberBytesRead,
-  _Inout_    LPOVERLAPPED         lpOverlapped);
-#endif
 
 BOOL
 WINAPI

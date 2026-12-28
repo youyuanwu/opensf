@@ -1,6 +1,6 @@
 set( LINUX_SOURCES
   ../StringResourceRepo.cpp
-  ../../pal/wc16.c
+  ../../../ktl/src/src/wc16.c
 )
 
 include_directories("../..")

@@ -6,7 +6,7 @@ endif()
 set( LINUX_SOURCES
   ./stdafx.cpp
   ./dllmain.cpp
-  ../../../../pal/wc16.c
+  ../../../../../ktl/src/src/wc16.c
 )
 
 include_directories(".")

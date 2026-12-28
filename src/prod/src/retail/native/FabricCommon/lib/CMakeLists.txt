@@ -3,7 +3,6 @@ set( LINUX_SOURCES
   ../CommonRuntime.cpp
   ../ConfigLoader.cpp
   ../stdafx.cpp
-  ../../../../pal/wc16.c
 )
 
 set( LINUX_SOURCES2
@@ -13,8 +12,7 @@ set( LINUX_SOURCES2
 )
 
 if(BUILD_SF_NATIVE)
-    # PAL provides the short-wide CRT implementation.
-    list(REMOVE_ITEM LINUX_SOURCES ../stdafx.cpp ../../../../pal/wc16.c)
+    list(REMOVE_ITEM LINUX_SOURCES ../stdafx.cpp)
     add_library(FabricCommonStatic STATIC ${LINUX_SOURCES} ${LINUX_SOURCES2})
     set_property(TARGET FabricCommonStatic PROPERTY CXX_COMPILER_LAUNCHER "")
     target_sources(FabricCommonStatic PRIVATE FILE_SET CXX_MODULES
@@ -29,6 +27,7 @@ if(BUILD_SF_NATIVE)
     return()
 endif()
 
+list(APPEND LINUX_SOURCES ../../../../../ktl/src/src/wc16.c)
 include_directories("../pch")
 
 add_library(objects_fabriccommonstatic OBJECT ${LINUX_SOURCES})

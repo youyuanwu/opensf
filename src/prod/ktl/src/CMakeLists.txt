@@ -31,7 +31,7 @@ endif()
 # Dependent libs
 set (EXTERNAL_LIB_PATH ${EXTERNAL_DEPS_DIR}/WinFab.Linux.Libs)
 
-# configure PAL
+# Linux SDK ABI
 add_definitions(-DPLATFORM_UNIX=1)
 add_definitions(-D__LINUX__=1)
 add_definitions(-DUSE_STL=1)
@@ -40,15 +40,12 @@ add_definitions(-DUNICODE=1)
 add_definitions(-DUSE_PLATFORM_MATH=1)
 # paulmey: still unsure what all these do, but ProjectK had them in the root CMakeLists.txt
 add_definitions(-DLP64COMPATIBLE=1)
-#add_definitions(-DFEATURE_PAL=1) // When developing a PAL feature. Enabling it undefs UNICODE string et al
 add_definitions(-DCORECLR=1)
 add_definitions(-DPIC=1)
-#add_definitions(-DFEATURE_PAL_INLINABLE_TLS=1)
 add_definitions(-DBIT64=1)
 add_definitions(-D_WIN64=1)
 
 # sriramsh Pre processor definitions used in ServiceModel.props when compiling Windows Fabric.
-# These have effect on PAL
 add_definitions(-D_STATIC_CPPLIB)
 add_definitions(-D_USE_DECLSPECS_FOR_SAL=1)
 
@@ -81,9 +78,6 @@ add_definitions(-D__SSE4_2__)
 add_definitions(-D__SSE4_1__)
 add_definitions(-D__SSSE3__)
 add_definitions(-D__SSE3__)
-if(NOT BUILD_SF_NATIVE)
-    add_definitions(-DRTCPAL_INCLUDED)
-endif()
 #add_definitions(-DCONSOLE_TEST)
 
 # enable KXM
@@ -213,8 +207,7 @@ include_directories ("./inc")
 include_directories ("./linuxinc")
 include_directories ("./boost/inc") # for boost-taef.h
 
-# BUG!!!: These inc dirs are forming an upward source dependency on SF
-include_directories ("${PROJECT_SOURCE_DIR}/../../src/pal/src")
+include_directories ("${CMAKE_CURRENT_SOURCE_DIR}/../../../../opensf/compat/sdk")
 
 set(BOOST_ROOT "${THIRD_PARTY_LIB_DIR}/Boost_1_61_0")
 set(BOOST_INCLUDEDIR "${BOOST_ROOT}/boost")

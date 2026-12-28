@@ -1,6 +1,6 @@
 set( LINUX_SOURCES
   ./dllmain.cpp
-  ../../../../pal/wc16.c
+  ../../../../../ktl/src/src/wc16.c
 )
 
 include_directories(".")

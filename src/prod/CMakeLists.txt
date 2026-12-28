@@ -119,9 +119,6 @@ add_definitions(-DCORECLR=1)
 add_definitions(-DPIC=1)
 add_definitions(-DBIT64=1)
 add_definitions(-D_WIN64=1)
-if(NOT BUILD_SF_NATIVE)
-    add_definitions(-DPAL_STDCPP_COMPAT=1)
-endif()
 
 # Preprocessor definitions used in ServiceModel.props.
 add_definitions(-D_STATIC_CPPLIB)
@@ -331,8 +328,6 @@ if(BUILD_SF_NATIVE)
     endfunction()
 
     if(BUILD_TESTING)
-        # Reference definitions for check_pal.py only. No native target links Pal.
-        add_subdirectory(src/pal)
         include("${OPENSF_TEST_DIR}/SfTest.cmake")
 
         add_subdirectory(src/Common/test)
@@ -454,7 +449,7 @@ if(BUILD_SF_NATIVE)
     get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
     foreach(dir IN LISTS subdirs)
         cmake_path(IS_PREFIX sf_sources "${dir}" is_sf)
-        if(is_sf AND NOT dir STREQUAL "${sf_sources}/pal")
+        if(is_sf)
             opensf_configure_fabric_targets("${dir}")
         endif()
     endforeach()
@@ -595,8 +590,7 @@ include_directories ("src/prebuilt/internal")
 include_directories ("src/prebuilt/idl/public")
 include_directories ("src/prebuilt/idl/internal")
 
-# for PAL
-include_directories ("src/pal/src")
+include_directories ("${CMAKE_CURRENT_SOURCE_DIR}/../../opensf/compat/sdk")
 
 # for ktlwf 
 include_directories ("shared/ktlwf/ktlwf/inc")

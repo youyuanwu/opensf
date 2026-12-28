@@ -294,10 +294,10 @@ from the repository root. Native CI runs this [check](../../opensf/tools/check_m
 before packaging tests. It rejects PCHs and the listed umbrella headers for
 every native object, including unscanned sources and each compilation of
 shared sources. No target registration is needed for these checks.
-Only the SDK module providers and the audit-only PAL sources may read the
+Only the SDK module providers may read the
 generated `FabricTypes.h` and `FabricTypes_.h` directly.
 For scanned objects it also compares Clang's import requirements with
-CMake's module maps. Leave standalone registrations, PAL sources and other
+CMake's module maps. Leave standalone registrations and other
 header-only consumers unscanned when they do not import modules.
 
 Native tests import `boost.ut` for registration and assertions. Import
@@ -967,8 +967,7 @@ use `std::atomic` internally. Use `Common::atomic_long::value_type` for a
 compare-exchange expected value: it matches `LONG` (`int` on Linux, `long`
 on Windows) without requiring `<windef.h>`. Both are 32-bit. The shims'
 `+=` and `-=` return the value **before** the operation.
-[Bit scans](../../opensf/compat/BitScan.h) use C++20 `<bit>` and leave the index unchanged
-for a zero mask. The process exit guard uses `std::atomic_flag`.
+The process exit guard uses `std::atomic_flag`.
 
 Common's [lock guards](../../src/prod/src/Common/RwLock.h) use
 `std::shared_lock` for reads and `std::lock_guard` for writes. Both go
@@ -996,11 +995,8 @@ pointee. Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
 
-`OpenSF.Synchronization.Test` checks Common atomics, bit scans and the
-[portable algorithms](../../opensf/compat) behind the legacy
-`InitOnceExecuteOnce` and `_wtoi` entry points without linking PAL or the
-SF test host. Contending callers retry after a failed or throwing initializer.
-Decimal-prefix parsing remains separate from Common's strict integer parser.
+`OpenSF.Synchronization.Test` checks Common atomics, including compare-exchange
+and pointer arithmetic, without linking the SF test host.
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
@@ -1104,8 +1100,8 @@ the affected counts. This guard is separate from the PAL symbol audit.
 
 ### Native SDK and PAL header boundary
 
-Only the audit-only `Pal` archive may use `src/prod/src/pal/src`. After a
-full build, `python3 opensf/tools/check_modules.py` checks the compiler
+The original SF PAL source tree has been removed. After a full build,
+`python3 opensf/tools/check_modules.py` checks the compiler
 commands and Ninja dependencies of every native object, including module
 providers and tests. There are no per-target allowances. The diagnostic
 `--snapshot-pal-headers` output should be empty.
@@ -1115,9 +1111,7 @@ required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
 type identities and layouts. These headers do not provide an OS runtime.
 Keep KTL-specific records and compiler intrinsics at the
-[KTL boundary](../../src/prod/ktl/src/linuxinc/KtlAbi.h). Do not add the
-SDK include directory to the PAL reference archive or use PAL as a fallback
-for a missing declaration.
+[KTL boundary](../../src/prod/ktl/src/linuxinc/KtlAbi.h).
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
@@ -1151,23 +1145,22 @@ checks both compiler dependencies and direct imports. `FabricSerializationHelper
 owns the NT status returns for primitive fields; use its `Write` and `Read`
 overloads instead of adding serialization methods to native values.
 
-## Removing the SF PAL runtime
+## Keeping the SF PAL runtime out of the build
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
 CI rejects direct PAL references in static archives under `lib/` and in
 objects linked directly into executables, tests and shared libraries.
-The check compares undefined references with strong global definitions in
-`libPal.a`. It counts references even when another archive member provides
+The check compares undefined references with the [strong symbol names](../../opensf/tools/pal_symbols.txt)
+from the last Linux `libPal.a` before removal (`c492d3ac`, `nm -gP --defined-only`,
+types `TDBRSC`). It counts references even when another archive member provides
 a weak fallback. The module check above tracks header usage separately.
 
 Archives listed in `REQUIRED_ARCHIVES` in [check_pal.py](../../opensf/tools/check_pal.py)
 must also be present. Common uses the generated `FabricUUID` and
 `InternalFabricUUID` archives for SF interface IDs and `__uuidof` for XmlLite.
 Weak ID definitions are not covered by the strong-symbol check, so CI also
-checks the actual Ninja link inputs. No executable, test or shared library
-may link `libPal.a`. With testing enabled the default build produces `Pal`
-only as a symbol reference for this audit. Configuring with
-`-DBUILD_TESTING=OFF` omits the PAL runtime target entirely.
+checks the actual Ninja link inputs. No configuration may build or link
+`libPal.a`, including builds with testing enabled.
 
 For a focused check of the runtime and service-host boundaries:
 
@@ -1179,7 +1172,7 @@ ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 `check_pal.py --snapshot` prints unexpected direct references and should be empty.
 Replace PAL calls at their use sites. Do not move Windows API
 wrappers into another library. KTL's own `ktlpal.cpp` remains a separate
-Linux backend, independent of the SF PAL archive. Keep the 16-bit `WCHAR`
+Linux backend. Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
@@ -1217,7 +1210,7 @@ Linux `Common::Threadpool` and KTL system work use separate process-lifetime
 [stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). Immediate
 Common posts go directly to the scheduler without allocating a PAL work
 handle. The [work adapter](../../opensf/threadpool/Work.cpp) still supports
-reusable work handles for KTL and explicit PAL callers.
+reusable work handles for KTL and direct work-handle callers.
 KTL retains its own I/O threads, per-thread queues and work-item limits.
 Common still handles delayed posts through SF timers and honors `allowSyncCall`.
 Lease maintenance runs on a dedicated `std::jthread` with an interruptible wait.

@@ -108,7 +108,6 @@ target_link_libraries(${exe_CommonTest}
   ${lib_FabricCommon}
   ${lib_ServiceModel}
   ${BoostTest2}
-  ${lib_Pal}
   ${Cxx}
   ${CxxABI}
   ${lib_FabricResources}

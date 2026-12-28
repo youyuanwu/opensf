@@ -5,23 +5,27 @@
 
 #pragma once
 
-// PAL, serialization, tracing and error handling have ordering dependencies.
+// SDK types, serialization, tracing and error handling have ordering dependencies.
 #pragma warning(push)
 #pragma warning(disable: 4201) // nameless struct/union
 #include <ntdef.h>
+#if !defined(PLATFORM_UNIX)
 #include <nt.h>
 #include <ntrtl.h>
 #include <bldver.h>
 #include <ntrtl_x.h>
 #include <nturtl.h>
 #include <ntregapi.h>
+#endif
 #pragma warning(pop)
 
 #include <winsock2.h>
 #include <windef.h>
+#if !defined(PLATFORM_UNIX)
 #include <ws2ipdef.h>
 #include <iphlpapi.h>
 #include <psapi.h>
+#endif
 
 #undef max
 #undef min
@@ -38,7 +42,6 @@
 #include <grp.h>
 #include <sys/epoll.h>
 #include <signal.h>
-#include "PAL.h"
 
 #undef __in    // is used in stdlib
 #undef __out   // is used in stdlib
@@ -91,6 +94,7 @@ using std::wstring;
 #include <wintrust.h>
 #endif
 #include <evntprov.h>
+#if !defined(PLATFORM_UNIX)
 #include <evntrace.h>
 #include <lm.h>
 #include <pdh.h>
@@ -104,9 +108,10 @@ using std::wstring;
 #include <fwpvi.h>
 #include <fwpmu.h>
 #include <fwpmtypes.h>
+#include <shlobj.h>
+#endif
 #include <xmllite.h>
 #include <Shlwapi.h>
-#include <shlobj.h>
 #include <system_error>
 #include <limits>
 #include <tuple>

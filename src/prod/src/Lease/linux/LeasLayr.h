@@ -4,25 +4,8 @@
 // ------------------------------------------------------------
 
 #pragma once
-#if __has_include(<FabricAbi.h>)
 #include <ntdef.h>
 #include <winsock2.h>
-#else
-#include <ntdef.h>
-#include <nt.h>
-#include <ntrtl.h>
-#include <bldver.h>
-#include <ntrtl_x.h>
-#include <nturtl.h>
-#include <ntregapi.h>
-#pragma warning(pop)
-
-#include <winsock2.h>
-#include <windef.h>
-#include <ws2ipdef.h>
-#include <iphlpapi.h>
-#include <psapi.h>
-#endif
 #if !defined(PLATFORM_UNIX)
 #include <KtmW32.h>
 #endif
@@ -32,9 +15,6 @@
 #define _LEASLAYR_H_
 
 #define RTL_USE_AVL_TABLES 0 // switches from splay trees to AVL trees for improved performance
-#if !__has_include(<FabricAbi.h>)
-#include <ntosp.h>
-#endif
 #include <limits.h>
 
 //#include "Microsoft-WindowsFabric-LeaseEvents.h"

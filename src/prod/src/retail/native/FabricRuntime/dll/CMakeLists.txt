@@ -22,7 +22,7 @@ endif()
 
 set( LINUX_SOURCES
   ./dllmain.cpp
-  ../../../../pal/wc16.c
+  ../../../../../ktl/src/src/wc16.c
 )
 
 # Build position independent to be included in shared libraries

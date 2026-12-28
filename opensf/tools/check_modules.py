@@ -10,8 +10,7 @@ import subprocess
 import sys
 
 
-PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal/src"
-PAL_TARGETS = {"objects_Pal", "objects_Win", "objects_Utl"}
+PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal"
 SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
 
 
@@ -163,9 +162,9 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
-                if (not target or obj in native_values) and path.lstrip().startswith(abi_prefixes):
+                if obj in native_values and path.lstrip().startswith(abi_prefixes):
                     yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
-                if target and not uses_pal and path.lstrip().startswith(pal_prefixes):
+                if not uses_pal and path.lstrip().startswith(pal_prefixes):
                     uses_pal = True
                     if not snapshot or obj in native_values:
                         yield f"{obj}: unexpected PAL dependency on {path.strip()}"
@@ -199,8 +198,7 @@ def main():
         # Keep each compilation of shared sources, not just one per filename.
         forbidden = FORBIDDEN
         if "-DOPENSF_IMPORT_SERIALIZATION" in command:
-            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h",
-                          "/pal/src/ntdef.h", "/pal/src/ntstatus.h", "/linuxinc/kstatus.h")
+            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h", "/linuxinc/kstatus.h")
         match = re.search(r"CMakeFiles/([^/]+)\.dir/", obj)
         if not match:
             errors.append(f"{obj}: cannot identify CMake target")
@@ -214,7 +212,6 @@ def main():
         if ".modmap" in command:
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports))
-        # PAL's own audit-only sources are not consumers of its headers.
         source = Path(entry["directory"]) / entry["file"]
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
@@ -225,13 +222,11 @@ def main():
             for name, consumers in sdk_imports.items():
                 if obj in consumers:
                     errors.append(f"{obj}: native value imports {name}; use a boundary adapter")
-        if target in PAL_TARGETS and source.is_relative_to(PAL_ROOT):
-            target = None
-        elif not args.snapshot_pal_headers and str(PAL_ROOT) in command:
+        if not args.snapshot_pal_headers and str(PAL_ROOT) + "/" in command:
             errors.append(f"{obj}: PAL source or include directory in native compiler command")
         if target == "opensf_fabrictypes_module":
             forbidden += ("/prebuilt/internal/FabricTypes_.h",)
-        elif target and target != "opensf_fabrictypes_internal_module":
+        elif target != "opensf_fabrictypes_internal_module":
             forbidden += SDK_HEADERS
             for name, wrappers in SDK_IMPORTS.items():
                 if obj not in sdk_imports[name]:

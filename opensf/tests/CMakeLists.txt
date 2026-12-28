@@ -30,7 +30,6 @@ function(add_opensf_test name timeout)
 endfunction()
 
 add_opensf_test(Synchronization 30 Threads::Threads)
-target_include_directories(OpenSF.Synchronization.Test PRIVATE ../compat)
 add_opensf_test(Com 60 opensf::com_module FabricUUID)
 add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID)
 add_opensf_test(AsyncContext 30 opensf::async_module)

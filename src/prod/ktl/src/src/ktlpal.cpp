@@ -31,7 +31,7 @@
 #include <kinternal.h>
 
 #if defined(__ELF__)
-// Standalone KTL supplies these operations; prefer the SF PAL when both are linked.
+// Standalone KTL supplies weak definitions for these operations.
 #pragma weak ExitProcess
 #pragma weak Sleep
 #pragma weak GetTickCount
@@ -461,7 +461,6 @@ TryAcquireSRWLockShared(
     return(result == 0);
 }
 
-// pal missing, defined in PAL.cpp 3525
 WINBASEAPI
 VOID
 WINAPI
@@ -499,7 +498,6 @@ SetLastError(IN DWORD dwErrCode)
     tls_Win32LastError = dwErrCode;
 }
 
-// declared in pal.h, defined in PAL.cpp 5250
 DWORD
 GetCurrentThreadId(
            VOID)

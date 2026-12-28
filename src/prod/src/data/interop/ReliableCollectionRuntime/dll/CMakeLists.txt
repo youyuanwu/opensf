@@ -27,7 +27,6 @@ set_target_properties(${lib_ReliableCollectionRuntime} PROPERTIES
 target_link_libraries( ${lib_ReliableCollectionRuntime}
   ${lib_Common}
   ${Ktlfull}
-  ${lib_Pal}
   ${lib_FabricCommonStatic}
   ${lib_Federation}
   ${lib_Transport}

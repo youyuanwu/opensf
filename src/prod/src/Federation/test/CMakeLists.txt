@@ -47,7 +47,6 @@ target_link_libraries(${exe_Federation.Test}
   ${lib_Common}
   ${lib_ServiceModel}
   ${lib_Serialization}
-  ${lib_Pal}
   ${BoostTest2}
   ${Cxx}
   ${CxxABI}
