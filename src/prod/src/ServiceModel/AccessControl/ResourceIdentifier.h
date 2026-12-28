@@ -47,16 +47,6 @@ public: \
 private: \
     const static ResourceType::Enum type_ = TypeEnum;
 
-#define DEFINE_RESOURCE_IDENTIFIER_TYPE(TypeName) \
-    ResourceType::Enum TypeName::Type() const { return type_; } \
-    _Use_decl_annotations_ Serialization::Status TypeName::GetTypeInformation( \
-        Serialization::FabricTypeInformation & typeInformation) const \
-    { \
-        typeInformation.buffer = reinterpret_cast<UCHAR const *>(&type_); \
-        typeInformation.length = sizeof(type_); \
-        return FabricSerializationStatus::Success; \
-    }
-
     class ResourceIdentifierPathInImageStore : public ResourceIdentifier
     {
     public:

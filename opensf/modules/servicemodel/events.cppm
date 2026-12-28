@@ -1,8 +1,12 @@
 module;
 
+#include "Common/ComPointer.h"
 #include "ServiceModel/EventTypes.h"
 
 export module opensf.servicemodel.events;
+
+// Clang may select this fragment's delayed COM copy constructor in settings importers.
+template Common::ComPointer<IUnknown>::ComPointer(Common::ComPointer<IUnknown> const &) noexcept;
 
 // Parse each trace writer arity here, before Clang delays its body in importers.
 template void Common::TraceEventWriter<std::wstring>::operator()(std::wstring const &) const;

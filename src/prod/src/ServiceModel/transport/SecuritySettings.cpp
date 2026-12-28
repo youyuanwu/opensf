@@ -3,20 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <security.h>
-#include <schannel.h>
+#include <map>
+#include <memory>
+#include <set>
 #include "Common/AssertWF.h"
-#include "Common/CryptoUtility.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 #include "Common/TracePointer.h"
-#include "Common/FabricSerialization.h"
-#include "ServiceModel/Claim.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/transport/ServicePrincipalName.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.security;
 
 using namespace Transport;
 using namespace Common;
@@ -30,7 +34,6 @@ SecuritySettings::SecuritySettings()
 {
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::CreateNegotiateServer(wstring const & clientIdentity, SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -46,7 +49,6 @@ ErrorCode SecuritySettings::CreateNegotiateServer(wstring const & clientIdentity
 
     return ErrorCode::Success();
 }
-_Use_decl_annotations_
 ErrorCode SecuritySettings::CreateNegotiateClient(wstring const & serverIdentity, SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -60,7 +62,6 @@ ErrorCode SecuritySettings::CreateNegotiateClient(wstring const & serverIdentity
     return ErrorCode::Success();
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::CreateNegotiate(
 wstring const & serverIdentity,
 wstring const & clientIdentities,
@@ -79,7 +80,6 @@ SecuritySettings & object)
     return ProtectionLevel::Parse(protectionLevel, object.protectionLevel_);
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::GenerateClientCert(SecureString & certKey, CertContextUPtr & cert) const
 {
     wstring commonName = Guid::NewGuid().ToString();
@@ -110,7 +110,6 @@ ErrorCode SecuritySettings::GenerateClientCert(SecureString & certKey, CertConte
     return ErrorCode::Success();
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::CreateSelfGeneratedCertSslServer(SecuritySettings & object)
 {
     object = SecuritySettings();
@@ -142,7 +141,6 @@ ErrorCode SecuritySettings::CreateSelfGeneratedCertSslServer(SecuritySettings & 
 
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::CreateSslClient(
     Common::CertContextUPtr & certContext,
     wstring const & serverThumbprint,
@@ -164,7 +162,7 @@ ErrorCode SecuritySettings::CreateSslClient(
 
 ErrorCode SecuritySettings::CreateSslClient(
     wstring const & serverThumbprint,
-    _Out_ SecuritySettings & object)
+    SecuritySettings & object)
 {
     object = SecuritySettings();
     object.securityProvider_ = SecurityProvider::Ssl;
@@ -178,7 +176,6 @@ ErrorCode SecuritySettings::CreateSslClient(
     return object.remoteCertThumbprints_.Add(serverThumbprint);
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::CreateKerberos(
 wstring const & remoteSpn,
 wstring const & clientIdentities,
@@ -197,7 +194,7 @@ SecuritySettings & object)
     return ProtectionLevel::Parse(protectionLevel, object.protectionLevel_);
 }
 
-_Use_decl_annotations_ ErrorCode SecuritySettings::FromConfiguration(
+ErrorCode SecuritySettings::FromConfiguration(
     wstring const & credentialType,
     wstring const & x509StoreName,
     wstring const & x509StoreLocation,
@@ -307,7 +304,6 @@ _Use_decl_annotations_ ErrorCode SecuritySettings::FromConfiguration(
     return X509FindValue::Create(x509FindType, x509FindValue, x509FindValueSecondary, object.x509FindValue_);
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::CreateClaimTokenClient(
 wstring const & localClaimToken,
 wstring const & serverCertThumbpints,
@@ -472,7 +468,6 @@ bool SecuritySettings::operator != (SecuritySettings const & rhs) const
     return !(*this == rhs);
 }
 
-_Use_decl_annotations_
 ErrorCode SecuritySettings::FromPublicApi(
 FABRIC_SECURITY_CREDENTIALS const& securityCredentials,
 SecuritySettings & object)
@@ -492,7 +487,7 @@ SecuritySettings & object)
     {
         auto windowsCredentials = reinterpret_cast<FABRIC_WINDOWS_CREDENTIALS*>(securityCredentials.Value);
         object.remoteSpn_ = windowsCredentials->RemoteSpn;
-        for (ULONG i = 0; i < windowsCredentials->RemoteIdentityCount; ++i)
+        for (uint32 i = 0; i < windowsCredentials->RemoteIdentityCount; ++i)
         {
             object.remoteIdentities_.insert(windowsCredentials->RemoteIdentities[i]);
         }
@@ -504,9 +499,9 @@ SecuritySettings & object)
     {
         auto claimCredentials = reinterpret_cast<FABRIC_CLAIMS_CREDENTIALS*>(securityCredentials.Value);
 
-        for (ULONG i = 0; i < claimCredentials->IssuerThumbprintCount; ++i)
+        for (uint32 i = 0; i < claimCredentials->IssuerThumbprintCount; ++i)
         {
-            LPCWSTR const& issuerThumbprint = claimCredentials->IssuerThumbprints[i];
+            wchar_t const * const& issuerThumbprint = claimCredentials->IssuerThumbprints[i];
             error = object.defaultX509IssuerThumbprints_.AddThumbprint(issuerThumbprint);
             if (!error.IsSuccess())
             {
@@ -515,7 +510,7 @@ SecuritySettings & object)
         }
 
         // Public API only support client side settings, thus we do not have to worry about RBAC
-        for (ULONG i = 0; i < claimCredentials->ServerCommonNameCount; i++)
+        for (uint32 i = 0; i < claimCredentials->ServerCommonNameCount; i++)
         {
             if (claimCredentials->ServerCommonNames[i] == nullptr)
             {
@@ -531,7 +526,7 @@ SecuritySettings & object)
         {
             auto claimCredentialsEx1 = reinterpret_cast<FABRIC_CLAIMS_CREDENTIALS_EX1*>(claimCredentials->Reserved);
 
-            for (ULONG i = 0; i < claimCredentialsEx1->ServerThumbprintCount; i++)
+            for (uint32 i = 0; i < claimCredentialsEx1->ServerThumbprintCount; i++)
             {
                 if (claimCredentialsEx1->ServerThumbprints[i] == nullptr)
                 {
@@ -567,7 +562,7 @@ SecuritySettings & object)
         return ErrorCodeValue::InvalidCredentials; 
 #else
         auto x509SCredentials = reinterpret_cast<FABRIC_X509_CREDENTIALS2*>(securityCredentials.Value);
-        if (x509SCredentials == NULL) { return ErrorCode(ErrorCodeValue::InvalidCredentials); }
+        if (x509SCredentials == nullptr) { return ErrorCode(ErrorCodeValue::InvalidCredentials); }
 
         error = ProtectionLevel::FromPublic(x509SCredentials->ProtectionLevel, object.protectionLevel_);
         if (!error.IsSuccess()) { return error; }
@@ -576,9 +571,9 @@ SecuritySettings & object)
         object.x509StoreName_ = wstring(x509SCredentials->CertLoadPath);
         // x509FindValue_ is left empty
 
-        for (ULONG i = 0; i < x509SCredentials->RemoteCertThumbprintCount; ++i)
+        for (uint32 i = 0; i < x509SCredentials->RemoteCertThumbprintCount; ++i)
         {
-            LPCWSTR remoteCertThumbprint = x509SCredentials->RemoteCertThumbprints[i];
+            wchar_t const * remoteCertThumbprint = x509SCredentials->RemoteCertThumbprints[i];
             error = object.remoteCertThumbprints_.Add(remoteCertThumbprint);
             if (!error.IsSuccess())
             {
@@ -626,7 +621,7 @@ SecuritySettings & object)
     }
 
     auto x509SCredentials = reinterpret_cast<FABRIC_X509_CREDENTIALS*>(securityCredentials.Value);
-    if (x509SCredentials == NULL) { return ErrorCode(ErrorCodeValue::InvalidCredentials); }
+    if (x509SCredentials == nullptr) { return ErrorCode(ErrorCodeValue::InvalidCredentials); }
 
     error = ProtectionLevel::FromPublic(x509SCredentials->ProtectionLevel, object.protectionLevel_);
     if (!error.IsSuccess()) { return error; }
@@ -639,7 +634,7 @@ SecuritySettings & object)
     if (object.x509StoreName_.empty()) { return ErrorCode(ErrorCodeValue::InvalidX509StoreName); }
 #endif
 
-    for (ULONG i = 0; i < x509SCredentials->AllowedCommonNameCount; i++)
+    for (uint32 i = 0; i < x509SCredentials->AllowedCommonNameCount; i++)
     {
         if (x509SCredentials->AllowedCommonNames[i] == nullptr)
         {
@@ -651,15 +646,15 @@ SecuritySettings & object)
 
     if (x509SCredentials->Reserved == nullptr)
     {
-        error = X509FindValue::Create(x509SCredentials->FindType, (LPCWSTR)x509SCredentials->FindValue, nullptr, object.x509FindValue_);
+        error = X509FindValue::Create(x509SCredentials->FindType, (wchar_t const *)x509SCredentials->FindValue, nullptr, object.x509FindValue_);
         if (!error.IsSuccess()) WriteError(TraceType, "FromPublicApi: X509FindValue::Create(primary) failed: {0}", error);
         return error;
     }
 
     FABRIC_X509_CREDENTIALS_EX1 const * x509Ex1 = (FABRIC_X509_CREDENTIALS_EX1 const *)(x509SCredentials->Reserved);
-    for (ULONG i = 0; i < x509Ex1->IssuerThumbprintCount; ++i)
+    for (uint32 i = 0; i < x509Ex1->IssuerThumbprintCount; ++i)
     {
-        LPCWSTR issuerThumbprint = x509Ex1->IssuerThumbprints[i];
+        wchar_t const * issuerThumbprint = x509Ex1->IssuerThumbprints[i];
         error = object.defaultX509IssuerThumbprints_.AddThumbprint(issuerThumbprint);
         if (!error.IsSuccess())
         {
@@ -680,15 +675,15 @@ SecuritySettings & object)
 
     if (x509Ex1->Reserved == nullptr)
     {
-        error = X509FindValue::Create(x509SCredentials->FindType, (LPCWSTR)x509SCredentials->FindValue, nullptr, object.x509FindValue_);
+        error = X509FindValue::Create(x509SCredentials->FindType, (wchar_t const *)x509SCredentials->FindValue, nullptr, object.x509FindValue_);
         if (!error.IsSuccess()) WriteError(TraceType, "FromPublicApi: X509FindValue::Create(primary) failed: {0}", error);
         return error;
     }
 
     FABRIC_X509_CREDENTIALS_EX2 const * x509Ex2 = (FABRIC_X509_CREDENTIALS_EX2 const *)(x509Ex1->Reserved);
-    for (ULONG i = 0; i < x509Ex2->RemoteCertThumbprintCount; ++i)
+    for (uint32 i = 0; i < x509Ex2->RemoteCertThumbprintCount; ++i)
     {
-        LPCWSTR remoteCertThumbprint = x509Ex2->RemoteCertThumbprints[i];
+        wchar_t const * remoteCertThumbprint = x509Ex2->RemoteCertThumbprints[i];
         error = object.remoteCertThumbprints_.Add(remoteCertThumbprint);
         if (!error.IsSuccess())
         {
@@ -747,7 +742,6 @@ SecuritySettings & object)
     return error;
 }
 
-_Use_decl_annotations_
 void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CREDENTIALS & securityCredentials) const
 {
     if (securityProvider_ == SecurityProvider::Ssl)
@@ -761,9 +755,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
             x509SCredentials->ProtectionLevel = ProtectionLevel::ToPublic(protectionLevel_);
             x509SCredentials->CertLoadPath = heap.AddString(x509StoreName_);
 
-            x509SCredentials->RemoteCertThumbprintCount = (ULONG)remoteCertThumbprints_.Value().size();
-            auto remoteCertThumbprints = heap.AddArray<LPCWSTR>(remoteCertThumbprints_.Value().size());
-            ULONG index = 0;
+            x509SCredentials->RemoteCertThumbprintCount = (uint32)remoteCertThumbprints_.Value().size();
+            auto remoteCertThumbprints = heap.AddArray<wchar_t const *>(remoteCertThumbprints_.Value().size());
+            uint32 index = 0;
             for (auto const & thumbprint : remoteCertThumbprints_.Value())
             {
                 remoteCertThumbprints[index++] = heap.AddString(thumbprint.PrimaryToString());
@@ -771,9 +765,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
             x509SCredentials->RemoteCertThumbprints = remoteCertThumbprints.GetRawArray();
 
             auto nameList = remoteX509Names_.ToVector();
-            x509SCredentials->RemoteX509NameCount = (ULONG)nameList.size();
+            x509SCredentials->RemoteX509NameCount = (uint32)nameList.size();
             auto remoteX509NameArray = heap.AddArray<FABRIC_X509_NAME>(nameList.size());
-            for (ULONG i = 0; i < x509SCredentials->RemoteX509NameCount; ++i)
+            for (uint32 i = 0; i < x509SCredentials->RemoteX509NameCount; ++i)
             {
                 remoteX509NameArray[i].Name = heap.AddString(nameList[i].first, true);
                 remoteX509NameArray[i].IssuerCertThumbprint = heap.AddString(nameList[i].second, true);
@@ -815,9 +809,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
         ReferencePointer<FABRIC_X509_CREDENTIALS_EX3> x509Ex3RPtr = heap.AddItem<FABRIC_X509_CREDENTIALS_EX3>(); //allocate and zero memory
         x509Ex2.Reserved = x509Ex3RPtr.GetRawPointer();
 
-        x509Ex2.RemoteCertThumbprintCount = (ULONG)remoteCertThumbprints_.Value().size();
-        auto remoteCertThumbprints = heap.AddArray<LPCWSTR>(remoteCertThumbprints_.Value().size());
-        ULONG index = 0;
+        x509Ex2.RemoteCertThumbprintCount = (uint32)remoteCertThumbprints_.Value().size();
+        auto remoteCertThumbprints = heap.AddArray<wchar_t const *>(remoteCertThumbprints_.Value().size());
+        uint32 index = 0;
         for (auto const & thumbprint : remoteCertThumbprints_.Value())
         {
             remoteCertThumbprints[index++] = heap.AddString(thumbprint.PrimaryToString());
@@ -830,9 +824,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
         }
 
         auto nameList = remoteX509Names_.ToVector();
-        x509Ex2.RemoteX509NameCount = (ULONG)nameList.size();
+        x509Ex2.RemoteX509NameCount = (uint32)nameList.size();
         auto remoteX509NameArray = heap.AddArray<FABRIC_X509_NAME>(nameList.size());
-        for (ULONG i = 0; i < x509Ex2.RemoteX509NameCount; ++i)
+        for (uint32 i = 0; i < x509Ex2.RemoteX509NameCount; ++i)
         {
             remoteX509NameArray[i].Name = heap.AddString(nameList[i].first, true);
             remoteX509NameArray[i].IssuerCertThumbprint = heap.AddString(nameList[i].second, true);
@@ -853,9 +847,9 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
 
         windowsCredentials->RemoteSpn = heap.AddString(remoteSpn_);
 
-        windowsCredentials->RemoteIdentityCount = (ULONG)(remoteIdentities_.size());
-        auto remoteIdentities = heap.AddArray<LPCWSTR>(remoteIdentities_.size());
-        ULONG i = 0;
+        windowsCredentials->RemoteIdentityCount = (uint32)(remoteIdentities_.size());
+        auto remoteIdentities = heap.AddArray<wchar_t const *>(remoteIdentities_.size());
+        uint32 i = 0;
         for (auto iter = remoteIdentities_.cbegin(); iter != remoteIdentities_.cend(); ++iter, ++i)
         {
             remoteIdentities[i] = heap.AddString(*iter);
@@ -870,7 +864,7 @@ void SecuritySettings::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECURITY_CR
     ASSERT_IFNOT(securityProvider_ == SecurityProvider::None, "Unexpected security CredentialType at ToPublicApi: {0}", securityProvider_);
     // Set credentials to null
     securityCredentials.Kind = FABRIC_SECURITY_CREDENTIAL_KIND_NONE;
-    securityCredentials.Value = NULL;
+    securityCredentials.Value = nullptr;
 }
 
 void SecuritySettings::WriteTo(TextWriter & w, FormatOptions const &) const
@@ -1049,7 +1043,7 @@ void SecuritySettings::AddClientToAdminRole(std::wstring const & clientIdentity)
     }
 
     // SecurityProvider::Claims is not supported on server side
-    KInvariant(securityProvider_ == SecurityProvider::Ssl);
+    SecurityProvider::RequireSsl(securityProvider_);
     adminClientX509Names_.Add(clientIdentity, defaultX509IssuerThumbprints_);
     remoteX509Names_.Add(clientIdentity, defaultX509IssuerThumbprints_);
 }
@@ -1150,7 +1144,7 @@ ErrorCode SecuritySettings::StringToRoleClaims(std::wstring const & inputString,
     return ErrorCode::Success();
 }
 
-bool SecuritySettings::ClaimListToRoleClaim(vector<ServiceModel::Claim> const& claimList, _Out_ RoleClaims &roleClaims)
+bool SecuritySettings::ClaimListToRoleClaim(vector<ServiceModel::Claim> const& claimList, RoleClaims &roleClaims)
 {
     for (ServiceModel::Claim const& claim : claimList)
     {
@@ -1548,7 +1542,7 @@ SecurityConfig::X509NameMap const & SecuritySettings::AdminClientX509Names() con
     return adminClientX509Names_;
 }
 
-DWORD SecuritySettings::X509CertChainFlags() const
+Common::Win32ULong SecuritySettings::X509CertChainFlags() const
 {
     return x509CertChainFlagCallback_ ? x509CertChainFlagCallback_() : SecurityConfig::GetConfig().CrlCheckingFlag;
 }

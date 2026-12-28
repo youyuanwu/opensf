@@ -351,11 +351,11 @@ TimeSpan ServiceDescription::get_ReplicaRestartWaitDuration() const
     {
         if (type_.IsSystemServiceType())
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().SystemReplicaRestartWaitDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_SystemReplicaRestartWaitDuration();
         }
         else
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().UserReplicaRestartWaitDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_UserReplicaRestartWaitDuration();
         }
     }
 
@@ -366,7 +366,7 @@ TimeSpan ServiceDescription::get_QuorumLossWaitDuration() const
 {
     if (quorumLossWaitDuration_ < TimeSpan::Zero)
     {
-        return ServiceModel::ServiceModelConfig::GetConfig().QuorumLossWaitDuration;
+        return ServiceModel::ServiceModelConfig::GetConfig().get_QuorumLossWaitDuration();
     }
 
     return quorumLossWaitDuration_;
@@ -378,11 +378,11 @@ TimeSpan ServiceDescription::get_StandByReplicaKeepDuration() const
     {
         if (type_.IsSystemServiceType())
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().SystemStandByReplicaKeepDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_SystemStandByReplicaKeepDuration();
         }
         else
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().UserStandByReplicaKeepDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_UserStandByReplicaKeepDuration();
         }
     }
 

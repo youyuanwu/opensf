@@ -3,18 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/SecurityConfig.h"
-#include "Common/EnumJsonSerializer.h"
-#include "Common/FabricSerialization.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/Constants.h"
-#include "ServiceModel/transport/ClaimsRetrievalMetadata.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.error;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.security;
 
 using namespace Common;
 using namespace std;
@@ -123,8 +121,8 @@ void ClaimsRetrievalMetadata::WriteTo(Common::TextWriter& w, Common::FormatOptio
 }
 
 void ClaimsRetrievalMetadata::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CLAIMS_RETRIEVAL_METADATA & metadata) const
+    ScopedHeap & heap,
+    FABRIC_CLAIMS_RETRIEVAL_METADATA & metadata) const
 {
     if (this->IsAAD)
     {

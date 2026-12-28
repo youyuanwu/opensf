@@ -5,23 +5,17 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/Sid.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/EnumJsonSerializer.h"
-#include "Common/FabricSerialization.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/Constants.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "ServiceModel/AccessControl/SecurityPrincipal.h"
-#include "Common/CommonEventSource.h"
-#include "ServiceModel/AccessControl/FabricAcl.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.security;
 
 using namespace AccessControl;
 using namespace Common;
@@ -51,7 +45,6 @@ namespace AccessControl
     }
 }
 
-_Use_decl_annotations_
 ErrorCode FabricAce::FromPublic(const FABRIC_SECURITY_ACE & ace, FabricAce & result)
 {
     result.type_ = (FabricAceType::Enum)ace.AceType;
@@ -70,7 +63,6 @@ ErrorCode FabricAce::FromPublic(const FABRIC_SECURITY_ACE & ace, FabricAce & res
     return error;
 }
 
-_Use_decl_annotations_
 void FabricAce::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_ACE & fabricAce) const
 {
     fabricAce.AceType = (FABRIC_SECURITY_ACE_TYPE)type_;
@@ -95,7 +87,7 @@ SecurityPrincipal const & FabricAce::Principal() const
     return *principal_;
 }
 
-DWORD FabricAce::AccessMask() const
+uint32 FabricAce::AccessMask() const
 {
     return accessMask_;
 }
@@ -124,7 +116,6 @@ FabricAcl::FabricAcl()
 {
 }
 
-_Use_decl_annotations_
 ErrorCode FabricAcl::FromPublic(const FABRIC_SECURITY_ACL * acl, FabricAcl & result)
 {
     result = FabricAcl();
@@ -133,7 +124,7 @@ ErrorCode FabricAcl::FromPublic(const FABRIC_SECURITY_ACL * acl, FabricAcl & res
         return ErrorCodeValue::ArgumentNull;
     }
 
-    for (ULONG i = 0; i < acl->AceCount; ++i)
+    for (uint32 i = 0; i < acl->AceCount; ++i)
     {
         FabricAce ace;
         auto error = FabricAce::FromPublic(acl->AceItems[i], ace);
@@ -148,23 +139,22 @@ ErrorCode FabricAcl::FromPublic(const FABRIC_SECURITY_ACL * acl, FabricAcl & res
     return ErrorCodeValue::Success;
 }
 
-_Use_decl_annotations_
 void FabricAcl::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_ACL & fabricAcl) const
 {
-    fabricAcl.AceCount = (ULONG)aceList_.size();
+    fabricAcl.AceCount = (uint32)aceList_.size();
     fabricAcl.Reserved = nullptr;
     auto refArray = heap.AddArray<FABRIC_SECURITY_ACE>(fabricAcl.AceCount);
     fabricAcl.AceItems = refArray.GetRawArray();
 
-    for (ULONG i = 0; i < fabricAcl.AceCount; ++ i)
+    for (uint32 i = 0; i < fabricAcl.AceCount; ++ i)
     {
         aceList_[i].ToPublic(heap, refArray[i]);
     }
 }
 
-bool FabricAcl::AccessCheckX509(wstring const & commonName, DWORD desiredAccess) const
+bool FabricAcl::AccessCheckX509(wstring const & commonName, uint32 desiredAccess) const
 {
-    DWORD accessGranted = 0;
+    uint32 accessGranted = 0;
     for (auto const & ace : aceList_)
     {
         if ((ace.Type() == FabricAceType::Allowed) && ace.Principal().CheckCommonName(commonName))
@@ -180,9 +170,9 @@ bool FabricAcl::AccessCheckX509(wstring const & commonName, DWORD desiredAccess)
     return false;
 }
 
-bool FabricAcl::AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, DWORD desiredAccess) const
+bool FabricAcl::AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, uint32 desiredAccess) const
 {
-    DWORD accessGranted = 0;
+    uint32 accessGranted = 0;
     for (auto const & ace : aceList_)
     {
         if ((ace.Type() == FabricAceType::Allowed) && ace.Principal().CheckClaim(claims))
@@ -198,11 +188,11 @@ bool FabricAcl::AccessCheckClaim(Transport::SecuritySettings::RoleClaims const &
     return false;
 }
 
-bool FabricAcl::AccessCheckWindows(HANDLE token, DWORD desiredAccess) const
+bool FabricAcl::AccessCheckWindows(TokenHandle token, uint32 desiredAccess) const
 {
     // Possible optimization: create a security descriptor from all Windows ACE and cache it,
     // for each access check, we just need to call ::AccessCheck() on the security descriptor.
-    DWORD accessGranted = 0;
+    uint32 accessGranted = 0;
     for (auto const & ace : aceList_)
     {
         if ((ace.Type() == FabricAceType::Allowed) && ace.Principal().CheckTokenMembership(token))

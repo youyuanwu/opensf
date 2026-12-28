@@ -57,7 +57,7 @@ namespace Management
                     status = Stopped;
                     break;
                 default:
-                    return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0}", FASResource::GetResources().ChaosScheduleStatusUnknown));
+                    return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0}", FASResource::GetResources().get_ChaosScheduleStatusUnknown()));
                 }
 
                 return ErrorCode(ErrorCodeValue::Success);

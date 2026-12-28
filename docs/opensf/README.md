@@ -309,8 +309,10 @@ CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.
 The native `ServiceModel` library and `ServiceModel.Test` build without
 PCHs. Module scanning is on for both targets, except for three resource and
 registration sources in the library that need only headers.
-New implementations should import the relevant domain modules rather than
-include `ServiceModel.h`. The parser, serializer, size estimator and
+`objects_servicemodel` has a zero PAL-header limit. Import the relevant
+domain modules rather than including `ServiceModel.h` or the compatibility
+SDK wrappers. Keep legacy SDK, COM and KTL declarations in the providers'
+global module fragments. The parser, serializer, size estimator and
 ModelV2 tests use focused model headers with Common imports.
 
 [opensf.servicemodel.configstores](../../opensf/modules/servicemodel/configstores.cppm)
@@ -333,7 +335,8 @@ are private modules of their respective targets. Both targets that compile
 `CommonRuntime.cpp` (FabricCommonStatic and SfTestHost) scan it for imports.
 
 Import [opensf.servicemodel.federation](../../opensf/modules/servicemodel/federation.cppm)
-for `NodeIdGenerator` and its configuration. This interface uses eager
+for `NodeIdGenerator` and its configuration from `opensf.servicemodel.configstores`.
+This declaration-only interface uses eager
 parsing and forward declares `NodeId` through the generator header; use
 `ServiceModel/federation/NodeId.h` or a model import for the value type.
 It does not include the Federation runtime.
@@ -342,9 +345,8 @@ It does not include the Federation runtime.
 the existing field declarations in its global module fragment. Import it
 instead of including individual model headers that depend on the declaration
 order in [ModelV2Types.h](../../src/prod/src/ServiceModel/modelV2/ModelV2Types.h).
-Seven implementations still include that header and import `std` or other
-Common modules: Clang 21 cannot instantiate some delayed `shared_ptr` and
-`unordered_set` operations from the model interface.
+The provider instantiates the duplicate checks' `unordered_set` operations
+before Clang defers parsing their bodies in the importers.
 
 The [Chaos](../../opensf/modules/servicemodel/chaos.cppm) and
 [Naming](../../opensf/modules/servicemodel/naming.cppm) modules use the same pattern.
@@ -352,8 +354,7 @@ Their declarations are shared with header consumers through
 [ChaosTypes.h](../../src/prod/src/ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h)
 and [NamingTypes.h](../../src/prod/src/ServiceModel/naming/NamingTypes.h).
 All production sources in these two ServiceModel directories skip the PCH.
-`PartitionedServiceDescriptor.cpp` still includes `NamingTypes.h` for
-template definitions. Import `opensf.servicemodel.events` for structured
+Import `opensf.servicemodel.events` for structured
 event writers, and include `Common/FormatHandler.h`
 where delayed formatting templates require it, including in public string
 parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
@@ -429,9 +430,9 @@ for Clang's delayed environment-map templates.
 the failover models, including service descriptions, scaling policies, safety
 checks and upgrade progress, not the Reliability runtime. It shares
 [ServiceDescriptionTypes.h](../../src/prod/src/ServiceModel/reliability/failover/ServiceDescriptionTypes.h)
-with Naming and the event interface. Keep enum headers where a writer is
-found by argument-dependent lookup, even when the enum itself is reachable
-through an imported model.
+with Naming and the event interface. Export each enum's text writer and
+SDK conversions alongside the enum so consumers can resolve them without
+including the legacy enum header.
 
 Use [opensf.servicemodel.query](../../opensf/modules/servicemodel/query.cppm) for query
 arguments, paging, network queries, load metrics and replicator status.
@@ -446,16 +447,20 @@ upgrade base and ModelV2 payload with a direct header for the derived type.
 ImageStore and FileStoreService models. For resource, secret, token and
 orchestration messages use
 [opensf.servicemodel.management](../../opensf/modules/servicemodel/management.cppm).
-`Secret.cpp` and `SecretResourceMetadata.cpp` still use focused declarations
-for delayed regex templates and internal-linkage metadata names respectively.
+`Secret.cpp` clears its value with `opensf.os.system` and validates ASCII
+names without a platform-specific regular expression.
 
 Use [opensf.servicemodel.replication](../../opensf/modules/servicemodel/replication.cppm)
-for the replication settings and their COM results. The query factory imports
-its payload modules before expanding the legacy wrapper registrations.
-`ListPager.cpp` and `ReplicatorSettings.cpp` retain
-[QueryResultTypes.h](../../src/prod/src/ServiceModel/QueryResultTypes.h) and
-[EventTypes.h](../../src/prod/src/ServiceModel/EventTypes.h), respectively,
-because Clang otherwise selects delayed libc++ tree templates. The query
+for the replication settings, configuration package interfaces and COM results.
+[opensf.servicemodel.security](../../opensf/modules/servicemodel/security.cppm)
+provides the ACL, security settings and credential types. The OS identity
+backend owns Windows token membership checks.
+
+The query factory imports its payload modules before expanding the wrapper
+registrations. Clang can select delayed `unique_ptr` serialization and
+ordered-map operations from any of the imported global fragments. Keep
+the representative instantiations in the providers, not in `ListPager.cpp`
+or `QueryResultHelpers.cpp`. The query
 activation round trip runs in `OpenSF.ManagementSubsystem.Test`, which links
 the RepairManager factory required by `QueryResultHelpers::CreateNew`.
 

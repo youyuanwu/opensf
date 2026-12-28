@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace AccessControl
 {
     namespace FabricAceType
@@ -33,7 +35,7 @@ namespace AccessControl
 
         FabricAceType::Enum Type() const;
         SecurityPrincipal const & Principal() const;
-        DWORD AccessMask() const;
+        uint32 AccessMask() const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
@@ -57,9 +59,9 @@ namespace AccessControl
 
         FabricAcl();
 
-        bool AccessCheckX509(std::wstring const & commonName, DWORD desiredAccess) const;
-        bool AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, DWORD desiredAccess) const;
-        bool AccessCheckWindows(HANDLE token, DWORD desiredAccess) const;
+        bool AccessCheckX509(std::wstring const & commonName, uint32 desiredAccess) const;
+        bool AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, uint32 desiredAccess) const;
+        bool AccessCheckWindows(HANDLE token, uint32 desiredAccess) const;
 
         std::vector<FabricAce> const & AceList() const;
 

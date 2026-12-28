@@ -99,6 +99,7 @@ export namespace Common::X509FindType
 export namespace Common::X509StoreLocation
 {
     using ::Common::X509StoreLocation::Parse;
+    using ::Common::X509StoreLocation::WriteToTextWriter;
 }
 
 export namespace Reliability

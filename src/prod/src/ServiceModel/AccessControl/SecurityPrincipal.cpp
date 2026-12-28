@@ -3,23 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <memory>
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/Sid.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/EnumJsonSerializer.h"
-#include "Common/FabricSerialization.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/Constants.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "ServiceModel/AccessControl/SecurityPrincipal.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
+#include "ServiceModel/AccessControl/IdentifierType.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.os.identity;
+import opensf.servicemodel.security;
 
 using namespace AccessControl;
 using namespace Common;
@@ -31,13 +30,13 @@ static StringLiteral TraceType("SecurityPrincipal");
 const SecurityPrincipalType::Enum SecurityPrincipal::type_;
 
 const SecurityPrincipalType::Enum SecurityPrincipalX509::type_;
-DEFINE_PRINCIPAL_IDENTIFIER_TYPE(SecurityPrincipalX509)
+DEFINE_IDENTIFIER_TYPE(SecurityPrincipalX509, SecurityPrincipalType)
 
 const SecurityPrincipalType::Enum SecurityPrincipalClaim::type_;
-DEFINE_PRINCIPAL_IDENTIFIER_TYPE(SecurityPrincipalClaim)
+DEFINE_IDENTIFIER_TYPE(SecurityPrincipalClaim, SecurityPrincipalType)
 
 const SecurityPrincipalType::Enum SecurityPrincipalWindows::type_;
-DEFINE_PRINCIPAL_IDENTIFIER_TYPE(SecurityPrincipalWindows)
+DEFINE_IDENTIFIER_TYPE(SecurityPrincipalWindows, SecurityPrincipalType)
 
 namespace AccessControl
 {
@@ -140,7 +139,7 @@ bool SecurityPrincipal::CheckClaim(Transport::SecuritySettings::RoleClaims const
     return false;
 }
 
-bool SecurityPrincipal::CheckTokenMembership(HANDLE) const
+bool SecurityPrincipal::CheckTokenMembership(TokenHandle) const
 {
     return false;
 }
@@ -232,7 +231,6 @@ SecurityPrincipalX509::SecurityPrincipalX509(wstring const & commonName) : commo
     StringUtility::TrimSpaces(commonName_);
 }
 
-_Use_decl_annotations_
 void SecurityPrincipalX509::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal)
 {
     securityPrincipal.Kind = FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_X509;
@@ -260,7 +258,6 @@ SecurityPrincipalClaim::SecurityPrincipalClaim(wstring const & claim)
     error_ = TryParseClaim(claim, claimType_, claimValue_);
 }
 
-_Use_decl_annotations_
 void SecurityPrincipalClaim::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal)
 {
     securityPrincipal.Kind = FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_CLAIM;
@@ -314,7 +311,6 @@ SecurityPrincipalWindows::SecurityPrincipalWindows(std::wstring const & accountN
     error_ = BufferedSid::Create(accountName, sid_);
 }
 
-_Use_decl_annotations_
 void SecurityPrincipalWindows::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal)
 {
     securityPrincipal.Kind = FABRIC_SECURITY_PRINCIPAL_IDENTIFIER_KIND_WINDOWS;
@@ -326,37 +322,31 @@ void SecurityPrincipalWindows::ToPublic(Common::ScopedHeap & heap, FABRIC_SECURI
     refPtr->AccountName = heap.AddString(accountName);
 }
 
-bool SecurityPrincipalWindows::CheckTokenMembership(HANDLE token) const
+bool SecurityPrincipalWindows::CheckTokenMembership(TokenHandle token) const
 {
-#ifdef PLATFORM_UNIX
-    Assert::CodingError("not implemented");
-    return false;
-#else
-    BOOL isMember;
-    if (::CheckTokenMembership(token, (PSID)sid_.data(), &isMember) == FALSE)
+    auto member = opensf::os::token_membership(token, sid_);
+    if (member) return *member;
+    if (member.error() == std::make_error_code(std::errc::operation_not_supported))
     {
-        WriteWarning(TraceType, "CheckTokenMembership failed: {0}", ErrorCode::FromWin32Error());
-        return false;
+        Assert::CodingError("not implemented");
     }
-
-    return isMember == TRUE;
-#endif
+    WriteWarning(TraceType, "CheckTokenMembership failed: {0}", ErrorCode::FromWin32Error(member.error().value()));
+    return false;
 }
 
-_Use_decl_annotations_
 ErrorCode SecurityPrincipalWindows::GetAccountName(wstring & accountName) const
 {
     // This object was created by deserialization
     wstring domain;
     wstring account;
-    auto error = Sid::LookupAccount((PSID)sid_.data(), domain, account);
+    auto error = Sid::LookupAccount((SidPointer)sid_.data(), domain, account);
     if (error.IsSuccess())
     {
         accountName = move(domain) +L"\\" + move(account);
         return error;
     }
 
-    return Sid::ToString((PSID)sid_.data(), accountName);
+    return Sid::ToString((SidPointer)sid_.data(), accountName);
 }
 
 

@@ -10,7 +10,7 @@ import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.fabrictypes;
-import opensf.servicemodel.management;
+import opensf.servicemodel.security;
 
 using namespace std;
 using namespace Common;

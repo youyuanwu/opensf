@@ -70,16 +70,6 @@ public: \
 private: \
     const static SecurityPrincipalType::Enum type_ = TypeEnum;
 
-#define DEFINE_PRINCIPAL_IDENTIFIER_TYPE(TypeName) \
-    SecurityPrincipalType::Enum TypeName::Type() const { return type_; } \
-    _Use_decl_annotations_ Serialization::Status TypeName::GetTypeInformation( \
-        Serialization::FabricTypeInformation & typeInformation) const \
-    { \
-        typeInformation.buffer = reinterpret_cast<UCHAR const *>(&type_); \
-        typeInformation.length = sizeof(type_); \
-        return FabricSerializationStatus::Success; \
-    }
-
     class SecurityPrincipalX509 : public SecurityPrincipal
     {
     public:

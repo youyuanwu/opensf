@@ -7,7 +7,7 @@
 
 import std;
 import opensf.common.tracing;
-import opensf.servicemodel.management;
+import opensf.servicemodel.security;
 
 namespace AccessControl
 {

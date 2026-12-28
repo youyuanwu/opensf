@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/FormatHandler.h"
+
 import std;
 import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.fabrictypes;
-import opensf.servicemodel.management;
+import opensf.servicemodel.security;
 
 using namespace Common;
 using namespace std;

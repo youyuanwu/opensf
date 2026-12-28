@@ -57,6 +57,7 @@ export namespace ServiceModel
         using ::ServiceModel::ServicePackageActivationMode::FromPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::ToPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::SharedProcess;
+        using ::ServiceModel::ServicePackageActivationMode::WriteToTextWriter;
     }
 }
 

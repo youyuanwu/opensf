@@ -212,7 +212,6 @@ src/prod/src/Reliability/Failover/ra/Test.Functional.PerformanceTest.cpp 1
 src/prod/src/Reliability/Failover/ra/Test.Functional.Storage.KeyValueStore.cpp 1
 src/prod/src/Reliability/Replication/PublicApi.Test.cpp 2
 src/prod/src/Reliability/Replication/ReplicationTransport.cpp 1
-src/prod/src/ServiceModel/AccessControl/SecurityPrincipal.cpp 1
 src/prod/src/ServiceModel/ApplicationHealthPolicyMap.cpp 1
 src/prod/src/ServiceModel/Constants.cpp 1
 src/prod/src/ServiceModel/NodeIdGenerator.Test.cpp 2

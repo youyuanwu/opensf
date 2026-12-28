@@ -10,6 +10,11 @@ import std;
 
 namespace opensf::os
 {
+    std::expected<bool, std::error_code> token_membership(void *, std::span<std::uint8_t const>)
+    {
+        return std::unexpected(std::make_error_code(std::errc::operation_not_supported));
+    }
+
     namespace
     {
         // Copy the requested fields while the reentrant lookup's storage is alive.

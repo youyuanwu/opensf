@@ -46,7 +46,7 @@ ErrorCode ChaosSchedule::FromPublicApi(
 
         if (publicParametersMapItem.Name == nullptr || publicParametersMapItem.Parameters == nullptr)
         {
-            return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0}", FASResource::GetResources().ChaosContextNullKeyOrValue));
+            return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0}", FASResource::GetResources().get_ChaosContextNullKeyOrValue()));
         }
 
         // Key

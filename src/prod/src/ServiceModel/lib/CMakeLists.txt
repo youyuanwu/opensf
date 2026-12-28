@@ -774,6 +774,7 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/upgrades.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/queryresults.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/replication.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/security.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/resourcemonitor.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)

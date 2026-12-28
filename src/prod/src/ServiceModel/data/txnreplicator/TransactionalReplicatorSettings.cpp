@@ -3,30 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <memory>
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
-#include "Common/ScopedHeap.h"
-#include "Common/CommonConfig.h"
-#include "Common/ComponentConfig.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "ServiceModel/data/txnreplicator/TRConfigPointers.h"
-#include "ServiceModel/data/txnreplicator/TRConfigMacros.h"
-#include "ServiceModel/data/txnreplicator/TRConfigBase.h"
-#include "ServiceModel/data/txnreplicator/TRConfigValues.h"
-#include "ServiceModel/data/txnreplicator/TransactionalReplicatorSettings.h"
-#include "ServiceModel/data/txnreplicator/ComTransactionalReplicatorSettingsResult.h"
-#include "Common/TraceEventWriter.h"
-
-#include "ServiceModel/Parser.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
+import opensf.servicemodel.replication;
 
 using namespace std;
 using namespace Common;
@@ -56,8 +46,8 @@ TransactionalReplicatorSettings::TransactionalReplicatorSettings()
 }
 
 ErrorCode TransactionalReplicatorSettings::FromPublicApi(
-    __in TRANSACTIONAL_REPLICATOR_SETTINGS const & transactionalReplicatorSettings2,
-    __out TransactionalReplicatorSettingsUPtr & output)
+    TRANSACTIONAL_REPLICATOR_SETTINGS const & transactionalReplicatorSettings2,
+    TransactionalReplicatorSettingsUPtr & output)
 {
     TransactionalReplicatorSettingsUPtr created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
 
@@ -150,8 +140,8 @@ ErrorCode TransactionalReplicatorSettings::FromPublicApi(
 }
 
 ErrorCode TransactionalReplicatorSettings::FromConfig(
-    __in TRConfigBase const & trConfig,
-    __out TransactionalReplicatorSettingsUPtr & output)
+    TRConfigBase const & trConfig,
+    TransactionalReplicatorSettingsUPtr & output)
 {
     TransactionalReplicatorSettingsUPtr created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
 
@@ -223,26 +213,26 @@ ErrorCode TransactionalReplicatorSettings::FromConfig(
         output);
 }
 
-HRESULT TxnReplicator::TransactionalReplicatorSettings::FromConfig(
-    __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    __in std::wstring const & configurationPackageName,
-    __in std::wstring const & sectionName,
-    __out IFabricTransactionalReplicatorSettingsResult ** replicatorSettings)
+Common::Win32Long TxnReplicator::TransactionalReplicatorSettings::FromConfig(
+    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    std::wstring const & configurationPackageName,
+    std::wstring const & sectionName,
+    IFabricTransactionalReplicatorSettingsResult ** replicatorSettings)
 {
     // Validate code package activation context is not null
-    if (codePackageActivationContextCPtr.GetRawPointer() == NULL)
+    if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
     {
         ServiceModelEventSource::Trace->ReplicatorSettingsError(L"CodePackageActivationContext is NULL");
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(Common::HResultValues::ArgumentNull);
     }
 
     ComPointer<IFabricConfigurationPackage> configPackageCPtr;
-    HRESULT hr = codePackageActivationContextCPtr->GetConfigurationPackage(
+    auto hr = codePackageActivationContextCPtr->GetConfigurationPackage(
         configurationPackageName.c_str(),
         configPackageCPtr.InitializationAddress());
 
-    if (hr != S_OK ||
-        configPackageCPtr.GetRawPointer() == NULL)
+    if (hr != Common::HResultValues::Success ||
+        configPackageCPtr.GetRawPointer() == nullptr)
     {
         wstring errorMessage;
         StringWriter messageWriter(errorMessage);
@@ -263,7 +253,7 @@ HRESULT TxnReplicator::TransactionalReplicatorSettings::FromConfig(
         sectionName,
         settings).ToHResult();
 
-    if (hr == S_OK)
+    if (hr == Common::HResultValues::Success)
     {
         ASSERT_IFNOT(settings, "Transactional replicator settings cannot be null if validation succeeded");
         return ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(
@@ -276,50 +266,50 @@ HRESULT TxnReplicator::TransactionalReplicatorSettings::FromConfig(
     }
 }
 
-void TransactionalReplicatorSettings::ToPublicApi(__out TRANSACTIONAL_REPLICATOR_SETTINGS & transactionalReplicatorSettings)
+void TransactionalReplicatorSettings::ToPublicApi(TRANSACTIONAL_REPLICATOR_SETTINGS & transactionalReplicatorSettings)
 {
-    transactionalReplicatorSettings.Reserved = NULL;
+    transactionalReplicatorSettings.Reserved = nullptr;
     transactionalReplicatorSettings.Flags = flags_;
 
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_CHECKPOINT_THRESHOLD_MB) 
     {
-        transactionalReplicatorSettings.CheckpointThresholdInMB = static_cast<DWORD>(checkpointThresholdInMB_);
+        transactionalReplicatorSettings.CheckpointThresholdInMB = static_cast<uint32>(checkpointThresholdInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_API_MONITORING_DURATION_SECONDS)
     {
-        transactionalReplicatorSettings.SlowApiMonitoringDurationSeconds = static_cast<DWORD>(slowApiMonitoringDuration_.TotalSeconds());
+        transactionalReplicatorSettings.SlowApiMonitoringDurationSeconds = static_cast<uint32>(slowApiMonitoringDuration_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_ACCUMULATED_BACKUP_LOG_SIZE_MB)
     {
-        transactionalReplicatorSettings.MaxAccumulatedBackupLogSizeInMB = static_cast<DWORD>(maxAccumulatedBackupLogSizeInMB_);
+        transactionalReplicatorSettings.MaxAccumulatedBackupLogSizeInMB = static_cast<uint32>(maxAccumulatedBackupLogSizeInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MIN_LOG_SIZE_MB)
     {
-        transactionalReplicatorSettings.MinLogSizeInMB = static_cast<DWORD>(minLogSizeInMB_);
+        transactionalReplicatorSettings.MinLogSizeInMB = static_cast<uint32>(minLogSizeInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_TRUNCATION_THRESHOLD_FACTOR)
     {
-        transactionalReplicatorSettings.TruncationThresholdFactor = static_cast<DWORD>(truncationThresholdFactor_);
+        transactionalReplicatorSettings.TruncationThresholdFactor = static_cast<uint32>(truncationThresholdFactor_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_THROTTLING_THRESHOLD_FACTOR)
     {
-        transactionalReplicatorSettings.ThrottlingThresholdFactor = static_cast<DWORD>(throttlingThresholdFactor_);
+        transactionalReplicatorSettings.ThrottlingThresholdFactor = static_cast<uint32>(throttlingThresholdFactor_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_RECORD_SIZE_KB)
     {
-        transactionalReplicatorSettings.MaxRecordSizeInKB = static_cast<DWORD>(maxRecordSizeInKB_);
+        transactionalReplicatorSettings.MaxRecordSizeInKB = static_cast<uint32>(maxRecordSizeInKB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_STREAM_SIZE_MB)
     {
-        transactionalReplicatorSettings.MaxStreamSizeInMB = static_cast<DWORD>(maxStreamSizeInMB_);
+        transactionalReplicatorSettings.MaxStreamSizeInMB = static_cast<uint32>(maxStreamSizeInMB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_METADATA_SIZE_KB)
     {
-        transactionalReplicatorSettings.MaxMetadataSizeInKB = static_cast<DWORD>(maxMetadataSizeInKB_);
+        transactionalReplicatorSettings.MaxMetadataSizeInKB = static_cast<uint32>(maxMetadataSizeInKB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_WRITE_QUEUE_DEPTH_KB)
     {
-        transactionalReplicatorSettings.MaxWriteQueueDepthInKB = static_cast<DWORD>(maxWriteQueueDepthInKB_);
+        transactionalReplicatorSettings.MaxWriteQueueDepthInKB = static_cast<uint32>(maxWriteQueueDepthInKB_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_OPTIMIZE_FOR_LOCAL_SSD) 
     {
@@ -335,27 +325,27 @@ void TransactionalReplicatorSettings::ToPublicApi(__out TRANSACTIONAL_REPLICATOR
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_DURATION_SECONDS)
     {
-        transactionalReplicatorSettings.SlowLogIODurationSeconds = static_cast<DWORD>(slowLogIODuration_.TotalSeconds());
+        transactionalReplicatorSettings.SlowLogIODurationSeconds = static_cast<uint32>(slowLogIODuration_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_COUNT_THRESHOLD)
     {
-        transactionalReplicatorSettings.SlowLogIOCountThreshold = static_cast<DWORD>(slowLogIOCountThreshold_);
+        transactionalReplicatorSettings.SlowLogIOCountThreshold = static_cast<uint32>(slowLogIOCountThreshold_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_TIME_THRESHOLD_SECONDS)
     {
-        transactionalReplicatorSettings.SlowLogIOTimeThresholdSeconds = static_cast<DWORD>(slowLogIOTimeThreshold_.TotalSeconds());
+        transactionalReplicatorSettings.SlowLogIOTimeThresholdSeconds = static_cast<uint32>(slowLogIOTimeThreshold_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_HEALTH_REPORT_TTL_SECONDS)
     {
-        transactionalReplicatorSettings.SlowLogIOHealthReportTTLSeconds = static_cast<DWORD>(slowLogIOHealthReportTTL_.TotalSeconds());
+        transactionalReplicatorSettings.SlowLogIOHealthReportTTLSeconds = static_cast<uint32>(slowLogIOHealthReportTTL_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SERIALIZATION_VERSION)
     {
-        transactionalReplicatorSettings.SerializationVersion = static_cast<DWORD>(serializationVersion_);
+        transactionalReplicatorSettings.SerializationVersion = static_cast<uint32>(serializationVersion_);
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_LOG_TRUNCATION_INTERVAL_SECONDS)
     {
-        transactionalReplicatorSettings.LogTruncationIntervalSeconds = static_cast<DWORD>(truncationInterval_.TotalSeconds());
+        transactionalReplicatorSettings.LogTruncationIntervalSeconds = static_cast<uint32>(truncationInterval_.TotalSeconds());
     }
     if (flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_INCREMENTAL_BACKUPS_ACROSS_REPLICAS)
     {
@@ -364,13 +354,13 @@ void TransactionalReplicatorSettings::ToPublicApi(__out TRANSACTIONAL_REPLICATOR
 }
 
 Common::ErrorCode TxnReplicator::TransactionalReplicatorSettings::ReadFromConfigurationPackage(
-    __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-    __in std::wstring const & sectionName,
-    __out TransactionalReplicatorSettingsUPtr & output)
+    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+    std::wstring const & sectionName,
+    TransactionalReplicatorSettingsUPtr & output)
 {
-    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == NULL, "activationContext is null");
-    ASSERT_IF(configPackageCPtr.GetRawPointer() == NULL, "configPackageCPtr is null");
+    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
+    ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
 
     auto created = unique_ptr<TransactionalReplicatorSettings>(new TransactionalReplicatorSettings());
     bool hasValue = false;
@@ -702,8 +692,8 @@ Common::TimeSpan TransactionalReplicatorSettings::get_TruncationInterval() const
 }
 
 ErrorCode TransactionalReplicatorSettings::MoveIfValid(
-    __in TransactionalReplicatorSettingsUPtr && toBeValidated,
-    __in TransactionalReplicatorSettingsUPtr & output)
+    TransactionalReplicatorSettingsUPtr && toBeValidated,
+    TransactionalReplicatorSettingsUPtr & output)
 {
     wstring errorMessage;
     StringWriter messageWriter(errorMessage);
@@ -801,9 +791,9 @@ ErrorCode TransactionalReplicatorSettings::MoveIfValid(
 }
 
 int64 TransactionalReplicatorSettings::GetThrottleThresholdInMB(
-    __in int64 throttleThresholdFactor,
-    __in int64 checkpointThresholdInMB,
-    __in int64 minLogSizeInMb)
+    int64 throttleThresholdFactor,
+    int64 checkpointThresholdInMB,
+    int64 minLogSizeInMb)
 {
     int64 throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInMB * throttleThresholdFactor;
     int64 throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInMb * throttleThresholdFactor;
@@ -811,9 +801,9 @@ int64 TransactionalReplicatorSettings::GetThrottleThresholdInMB(
 }
 
 ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
-    __in Common::StringWriter & messageWriter,
-    __in TransactionalReplicatorSettingsUPtr & toBeValidated,
-    __in std::shared_ptr<TRConfigValues> & defaultValues)
+    Common::StringWriter & messageWriter,
+    TransactionalReplicatorSettingsUPtr & toBeValidated,
+    std::shared_ptr<TRConfigValues> & defaultValues)
 {
     ErrorCode e;
 
@@ -938,8 +928,8 @@ ErrorCode TransactionalReplicatorSettings::ValidateMinLogSize(
 }
 
 Common::ErrorCode TransactionalReplicatorSettings::ValidateLoggerSettings(
-    __in Common::StringWriter & messageWriter,
-    __in TransactionalReplicatorSettingsUPtr & toBeValidated)
+    Common::StringWriter & messageWriter,
+    TransactionalReplicatorSettingsUPtr & toBeValidated)
 {
     if(toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_MAX_WRITE_QUEUE_DEPTH_KB)
     {
@@ -1044,9 +1034,9 @@ Common::ErrorCode TransactionalReplicatorSettings::ValidateLoggerSettings(
 }
 
 Common::ErrorCode TransactionalReplicatorSettings::ValidateLogIOHealthReportSettings(
-    __in Common::StringWriter & messageWriter,
-    __in TransactionalReplicatorSettingsUPtr & toBeValidated, 
-    __in std::shared_ptr<TRConfigValues> & defaultValues)
+    Common::StringWriter & messageWriter,
+    TransactionalReplicatorSettingsUPtr & toBeValidated,
+    std::shared_ptr<TRConfigValues> & defaultValues)
 {
     if (toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_DURATION_SECONDS &&
         toBeValidated->flags_ & FABRIC_TRANSACTIONAL_REPLICATOR_SLOW_LOG_IO_TIME_THRESHOLD_SECONDS)
@@ -1085,9 +1075,9 @@ Common::ErrorCode TransactionalReplicatorSettings::ValidateLogIOHealthReportSett
 }
 
 Common::ErrorCode TransactionalReplicatorSettings::GetMinLogSizeInMB(
-    __in Common::StringWriter & messageWriter,
-    __in int64 checkpointThresholdInMB,
-    __out int64 & minLogSizeInMB)
+    Common::StringWriter & messageWriter,
+    int64 checkpointThresholdInMB,
+    int64 & minLogSizeInMB)
 {
     if(minLogSizeInMB < 0)
     {
@@ -1123,7 +1113,7 @@ bool TransactionalReplicatorSettings::IsMultipleOf4(int64 value)
     return ((value % 4) == 0);
 }
 
-bool TransactionalReplicatorSettings::IsTRSettingsEx1FlagsUsed(DWORD64 const & flags)
+bool TransactionalReplicatorSettings::IsTRSettingsEx1FlagsUsed(uint64 const & flags)
 {
     return flags & FABRIC_TRANSACTIONAL_REPLICATOR_ENABLE_INCREMENTAL_BACKUPS_ACROSS_REPLICAS;
 }

@@ -121,14 +121,14 @@ namespace Naming
 
     void AddressDetectionFailure::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
-        w.Write("ADF(serviceName='{0}',error={1},version={2})", name_.Name, error_, storeVersion_);
+        w.Write("ADF(serviceName='{0}',error={1},version={2})", name_.get_Name(), error_, storeVersion_);
     }
 
     void AddressDetectionFailure::WriteToEtw(uint16 contextSequenceId) const
     {
         ServiceModelEventSource::Trace->ADFTrace(
             contextSequenceId,
-            name_.Name,
+            name_.get_Name(),
             ErrorCode(error_),
             storeVersion_);
     }

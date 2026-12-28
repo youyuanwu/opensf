@@ -111,7 +111,7 @@ objects_KtlLoggerUser 19
 objects_Lease 8
 objects_LeaseAgent 6
 objects_LoadBalancing 68
-objects_LoadBalancingCommon 3
+objects_LoadBalancingCommon 2
 objects_LogRecordLib 37
 objects_LoggingReplicator 48
 objects_LogicalLog 16
@@ -146,7 +146,6 @@ objects_ktlcore 9
 objects_ktlfull 63
 objects_replication 68
 objects_serialization 4
-objects_servicemodel 10
 objects_statemanager 32
 objects_store 64
 objects_store_repairpolicy 1

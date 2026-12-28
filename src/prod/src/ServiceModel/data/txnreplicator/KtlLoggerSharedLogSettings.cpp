@@ -3,36 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
-#include "Common/ScopedHeap.h"
-#include "Common/CommonConfig.h"
-#include "Common/ComponentConfig.h"
-#include "Common/Global.h"
-#include "Common/ComponentRoot.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Path.h"
-#include "Common/RootedObjectPointer.h"
+#include <memory>
 #include "Common/FormatHandler.h"
-#include "Common/StringUtility.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/ServiceModelConfig.h"
-#include "ServiceModel/data/txnreplicator/SLConfigPointers.h"
-#include "ServiceModel/data/txnreplicator/SLConfigMacros.h"
-#include "ServiceModel/data/txnreplicator/SLConfigBase.h"
-#include "ServiceModel/data/txnreplicator/SLConfigValues.h"
-#include "ServiceModel/data/txnreplicator/KvsSystemServiceConfig.h"
-#include "ServiceModel/data/txnreplicator/KtlLoggerSharedLogSettings.h"
-
-#include "ServiceModel/Parser.h"
+#include "Common/StringUtility.h"
+#include "Common/Win32Types.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.configstores;
+import opensf.servicemodel.replication;
 
 using namespace std;
 using namespace Common;
@@ -66,8 +53,8 @@ KtlLoggerSharedLogSettings::KtlLoggerSharedLogSettings(KtlLoggerSharedLogSetting
 }
 
 ErrorCode KtlLoggerSharedLogSettings::FromPublicApi(
-    __in KTLLOGGER_SHARED_LOG_SETTINGS const & publicSettings,
-    __out KtlLoggerSharedLogSettingsUPtr & output)
+    KTLLOGGER_SHARED_LOG_SETTINGS const & publicSettings,
+    KtlLoggerSharedLogSettingsUPtr & output)
 {
     auto created = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
 
@@ -83,33 +70,33 @@ ErrorCode KtlLoggerSharedLogSettings::FromPublicApi(
     return MoveIfValid(move(created), output);
 }
 
-HRESULT KtlLoggerSharedLogSettings::FromConfig(
-    __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    __in std::wstring const & configurationPackageName,
-    __in std::wstring const & sectionName,
-    __out IFabricSharedLogSettingsResult ** sharedLogSettingsResult)
+Common::Win32Long KtlLoggerSharedLogSettings::FromConfig(
+    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    std::wstring const & configurationPackageName,
+    std::wstring const & sectionName,
+    IFabricSharedLogSettingsResult ** sharedLogSettingsResult)
 {
     // Validate code package activation context is not null
-    if (codePackageActivationContextCPtr.GetRawPointer() == NULL)
+    if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
     {
         Trace.WriteError(TraceSource, "CodePackageActivationContext is NULL");
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(Common::HResultValues::ArgumentNull);
     }
 
     ComPointer<IFabricConfigurationPackage> configPackageCPtr;
-    HRESULT hr = codePackageActivationContextCPtr->GetConfigurationPackage(
+    auto hr = codePackageActivationContextCPtr->GetConfigurationPackage(
         configurationPackageName.c_str(),
         configPackageCPtr.InitializationAddress());
 
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteError(TraceSource, "Failed to load Settings configuration package - {0}, HRESULT = {1}", configurationPackageName, hr);
         return ComUtility::OnPublicApiReturn(hr);
     }
-    else if (configPackageCPtr.GetRawPointer() == NULL)
+    else if (configPackageCPtr.GetRawPointer() == nullptr)
     {
         Trace.WriteError(TraceSource, "IFabricConfigurationPackage is NULL - {0}, HRESULT = {1}", configurationPackageName, hr);
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(Common::HResultValues::ArgumentNull);
     }
 
     KtlLoggerSharedLogSettingsUPtr settings;
@@ -119,7 +106,7 @@ HRESULT KtlLoggerSharedLogSettings::FromConfig(
         sectionName,
         settings).ToHResult();
 
-    if (hr == S_OK)
+    if (hr == Common::HResultValues::Success)
     {
         ASSERT_IFNOT(settings, "SharedLog settings cannot be null if validation succeeded");
         auto settingsSptr = shared_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings(*settings));
@@ -133,13 +120,13 @@ HRESULT KtlLoggerSharedLogSettings::FromConfig(
 
 // Get sharedLog settings from configuration package after merging with cluster config settings
 Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
-    __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-    __in std::wstring const & sectionName,
-    __out KtlLoggerSharedLogSettingsUPtr & output)
+    Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+    std::wstring const & sectionName,
+    KtlLoggerSharedLogSettingsUPtr & output)
 {
-    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == NULL, "activationContext is null");
-    ASSERT_IF(configPackageCPtr.GetRawPointer() == NULL, "configPackageCPtr is null");
+    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
+    ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
 
     auto created = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
     KtlLoggerSharedLogSettings::GetDefaultSettingsFromClusterConfig(*created);
@@ -153,7 +140,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     ErrorCode error = Parser::ReadSettingsValue(
         configPackageCPtr,
         sectionName,
-        configNames.ContainerIdEntry.Key,
+        configNames.ContainerIdEntry.get_Key(),
         temp.containerId_,
         hasValue);
 
@@ -164,7 +151,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     error = Parser::ReadSettingsValue(
         configPackageCPtr,
         sectionName,
-        configNames.ContainerPathEntry.Key,
+        configNames.ContainerPathEntry.get_Key(),
         temp.containerPath_,
         hasValue);
 
@@ -175,7 +162,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     error = Parser::ReadSettingsValue(
         configPackageCPtr,
         sectionName,
-        configNames.CreateFlagsEntry.Key,
+        configNames.CreateFlagsEntry.get_Key(),
         (int&)temp.createFlags_,
         hasValue);
 
@@ -186,7 +173,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     error = Parser::ReadSettingsValue(
         configPackageCPtr,
         sectionName,
-        configNames.EnableHashSharedLogIdFromPathEntry.Key,
+        configNames.EnableHashSharedLogIdFromPathEntry.get_Key(),
         temp.hashSharedLogIdFromPath_,
         hasValue);
 
@@ -197,7 +184,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     error = Parser::ReadSettingsValue(
         configPackageCPtr,
         sectionName,
-        configNames.LogSizeEntry.Key,
+        configNames.LogSizeEntry.get_Key(),
         temp.logSize_,
         hasValue);
 
@@ -208,7 +195,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     error = Parser::ReadSettingsValue(
         configPackageCPtr,
         sectionName,
-        configNames.MaximumNumberStreamsEntry.Key,
+        configNames.MaximumNumberStreamsEntry.get_Key(),
         temp.maximumNumberStreams_,
         hasValue);
 
@@ -219,7 +206,7 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
     error = Parser::ReadSettingsValue(
         configPackageCPtr,
         sectionName,
-        configNames.MaximumRecordSizeEntry.Key,
+        configNames.MaximumRecordSizeEntry.get_Key(),
         temp.maximumRecordSize_,
         hasValue);
 
@@ -232,8 +219,8 @@ Common::ErrorCode KtlLoggerSharedLogSettings::ReadFromConfigurationPackage(
 }
 
 void KtlLoggerSharedLogSettings::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out KTLLOGGER_SHARED_LOG_SETTINGS & publicSettings) const
+    ScopedHeap & heap,
+    KTLLOGGER_SHARED_LOG_SETTINGS & publicSettings) const
 {
     publicSettings.ContainerPath = heap.AddString(containerPath_);
     publicSettings.ContainerId = heap.AddString(containerId_);
@@ -245,8 +232,8 @@ void KtlLoggerSharedLogSettings::ToPublicApi(
 }
 
 ErrorCode KtlLoggerSharedLogSettings::FromConfig(
-    __in SLConfigBase const & configBase,
-    __out KtlLoggerSharedLogSettingsUPtr & result)
+    SLConfigBase const & configBase,
+    KtlLoggerSharedLogSettingsUPtr & result)
 {
     result = unique_ptr<KtlLoggerSharedLogSettings>(new KtlLoggerSharedLogSettings());
 
@@ -265,12 +252,12 @@ ErrorCode KtlLoggerSharedLogSettings::FromConfig(
 }
 
 ErrorCode KtlLoggerSharedLogSettings::CreateForSystemService(
-    __in SLConfigBase const & configBase,
+    SLConfigBase const & configBase,
     wstring const & workingDirectory,
     wstring const & sharedLogDirectory,
     wstring const & sharedLogFilename,
     Common::Guid const & logId,
-    __out KtlLoggerSharedLogSettingsUPtr & result)
+    KtlLoggerSharedLogSettingsUPtr & result)
 {
     auto error = KtlLoggerSharedLogSettings::FromConfig(configBase, result);
     if (!error.IsSuccess()) { return error; }
@@ -381,10 +368,10 @@ ErrorCode KtlLoggerSharedLogSettings::GetSharedLogFullPath(
     wstring const & workingDirectory,
     wstring const & sharedLogDirectory,
     wstring const & sharedLogFilename,
-    __out wstring & sharedLogPath)
+    wstring & sharedLogPath)
 {
 #if !defined(PLATFORM_UNIX)
-        UNREFERENCED_PARAMETER(workingDirectory);
+        static_cast<void>(workingDirectory);
 
         wstring fabricDataRoot;
         auto error = FabricEnvironment::GetFabricDataRoot(fabricDataRoot);
@@ -478,8 +465,8 @@ bool KtlLoggerSharedLogSettings::get_EnableHashSharedLogIdFromPath() const
 }
 
 ErrorCode KtlLoggerSharedLogSettings::MoveIfValid(
-    __in KtlLoggerSharedLogSettingsUPtr && toBeValidated,
-    __in KtlLoggerSharedLogSettingsUPtr & output)
+    KtlLoggerSharedLogSettingsUPtr && toBeValidated,
+    KtlLoggerSharedLogSettingsUPtr & output)
 {   
     output = move(toBeValidated);
     return ErrorCode();

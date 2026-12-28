@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <vector>
 
 namespace Transport
@@ -13,12 +14,12 @@ namespace Transport
     {
         #include "SecurityProviderEnum.h"
 
-        byte EnumToMask(Enum e, byte inputMask = 0);
-        byte EnumsToMask(std::vector<Enum> es);
-        std::vector<Enum> MaskToEnums(byte mask);
+        std::uint8_t EnumToMask(Enum e, std::uint8_t inputMask = 0);
+        std::uint8_t EnumsToMask(std::vector<Enum> es);
+        std::vector<Enum> MaskToEnums(std::uint8_t mask);
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
-        void WriteMaskToTextWriter(Common::TextWriter & w, byte e);
+        void WriteMaskToTextWriter(Common::TextWriter & w, std::uint8_t e);
 
         wchar_t * GetSspiProviderName(Enum e);
         Common::ErrorCode FromCredentialType(std::wstring const & credentialTypeString, Enum & result);

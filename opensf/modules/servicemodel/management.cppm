@@ -2,7 +2,6 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/ManagementTypes.h"
-#include "ServiceModel/AccessControl/ResourceType.h"
 #include "ServiceModel/management/RepairManager/RepairImpactKind.h"
 #include "ServiceModel/management/RepairManager/RepairResourceIdentifierKind.h"
 #include "ServiceModel/management/RepairManager/RepairTargetKind.h"
@@ -11,8 +10,6 @@ module;
 #include "ServiceModel/management/RepairManager/RepairTaskResult.h"
 #include "ServiceModel/management/RepairManager/RepairTaskState.h"
 #include "ServiceModel/management/UpgradeOrchestrationService/OrchestrationUpgradeState.h"
-#include "ServiceModel/transport/ProtectionLevel.h"
-#include "ServiceModel/transport/RoleMask.h"
 
 export module opensf.servicemodel.management;
 
@@ -70,15 +67,6 @@ export namespace Management::CentralSecretService
     using ::Management::CentralSecretService::SecretResourceMetadata;
     using ::Management::CentralSecretService::SecretsDescription;
     using ::Management::CentralSecretService::ServiceModelConstants;
-}
-
-export namespace AccessControl::ResourceType
-{
-    using ::AccessControl::ResourceType::Enum;
-    using enum ::AccessControl::ResourceType::Enum;
-    using ::AccessControl::ResourceType::IsValid;
-    using ::AccessControl::ResourceType::WriteToTextWriter;
-    using ::AccessControl::ResourceType::Trace;
 }
 
 export namespace Management::RepairManager::RepairImpactKind
@@ -175,23 +163,4 @@ export namespace Management::UpgradeOrchestrationService::OrchestrationUpgradeSt
     using ::Management::UpgradeOrchestrationService::OrchestrationUpgradeState::WriteToTextWriter;
     using ::Management::UpgradeOrchestrationService::OrchestrationUpgradeState::FromPublicApi;
     using ::Management::UpgradeOrchestrationService::OrchestrationUpgradeState::ToPublicApi;
-}
-
-export namespace Transport::ProtectionLevel
-{
-    using ::Transport::ProtectionLevel::Enum;
-    using enum ::Transport::ProtectionLevel::Enum;
-    using ::Transport::ProtectionLevel::Parse;
-    using ::Transport::ProtectionLevel::FromPublic;
-    using ::Transport::ProtectionLevel::ToPublic;
-    using ::Transport::ProtectionLevel::WriteToTextWriter;
-}
-
-export namespace Transport::RoleMask
-{
-    using ::Transport::RoleMask::Enum;
-    using enum ::Transport::RoleMask::Enum;
-    using ::Transport::RoleMask::WriteToTextWriter;
-    using ::Transport::RoleMask::TryParse;
-    using ::Transport::RoleMask::EnumToString;
 }

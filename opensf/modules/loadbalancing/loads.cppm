@@ -15,6 +15,11 @@ export module opensf.loadbalancing.loads;
 // Instantiate the secondary load map destructor before delayed-parsing consumers use it.
 template std::map<Federation::NodeId, std::vector<Reliability::LoadBalancingComponent::LoadMetricStats>>::~map();
 
+export namespace Federation
+{
+    using ::Federation::NodeId;
+}
+
 export namespace Reliability::LoadBalancingComponent
 {
     using ::Reliability::LoadBalancingComponent::LoadMetric;

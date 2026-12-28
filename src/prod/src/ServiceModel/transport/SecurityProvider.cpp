@@ -3,19 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <security.h>
-#include <schannel.h>
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecurityProvider.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.security;
 
 namespace Transport
 {
-    using ::byte;
     using namespace Common;
     using namespace std;
 
@@ -73,8 +73,8 @@ namespace Transport
             switch (e)
             {
                 case None: w << L"None"; return;
-                case Negotiate: w << NEGOSSP_NAME; return;
-                case Kerberos: w << MICROSOFT_KERBEROS_NAME; return;
+                case Negotiate: w << NegotiateName; return;
+                case Kerberos: w << KerberosName; return;
                 case Ssl: w << L"SSL"; return;
                 case Claims: w << L"Claims"; return;
             }
@@ -82,18 +82,18 @@ namespace Transport
             w << "SecurityProvider(" << static_cast<int>(e) << ')';
         }
 
-        byte EnumToMask(Enum e, byte inputMask)
+        std::uint8_t EnumToMask(Enum e, std::uint8_t inputMask)
         {
             if (e == None) return inputMask;
 
             Invariant((int)e <= 8);
-            byte newMask = 1 << ((int)e - 1);
+            std::uint8_t newMask = 1 << ((int)e - 1);
             return inputMask | newMask; 
         }
 
-        byte EnumsToMask(vector<Enum> es)
+        std::uint8_t EnumsToMask(vector<Enum> es)
         {
-            byte mask = 0;
+            std::uint8_t mask = 0;
             for(auto const & e : es)
             {
                 mask = EnumToMask(e, mask);
@@ -101,7 +101,7 @@ namespace Transport
             return mask;
         }
 
-        vector<Enum> MaskToEnums(byte mask)
+        vector<Enum> MaskToEnums(std::uint8_t mask)
         {
             vector<Enum> es;
 
@@ -114,7 +114,7 @@ namespace Transport
             return es;
         }
 
-        void WriteMaskToTextWriter(Common::TextWriter & w, byte mask)
+        void WriteMaskToTextWriter(Common::TextWriter & w, std::uint8_t mask)
         {
             if (mask == SecurityProvider::None)
             {
@@ -137,11 +137,11 @@ namespace Transport
         {
             switch (e)
             {
-                case Negotiate: return NEGOSSP_NAME;
-                case Kerberos: return MICROSOFT_KERBEROS_NAME;
+                case Negotiate: return NegotiateName;
+                case Kerberos: return KerberosName;
                 case Ssl:
                 case Claims:
-                    return UNISP_NAME;
+                    return SchannelName;
             }
 
             Common::Assert::CodingError("Unknown security provider: {0}", static_cast<int>(e));

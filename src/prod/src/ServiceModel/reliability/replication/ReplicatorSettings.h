@@ -9,14 +9,6 @@ namespace Reliability
 {
     namespace ReplicationComponent
     {
-        namespace ReplicatorSettingsParameterNames
-        {
-            std::wstring const ReplicatorEndpoint = L"ReplicatorEndpoint";
-
-            std::wstring const ProtocolScheme = L"TCP";
-            std::wstring const EndpointType = L"Internal";
-        }
-
         class ReplicatorSettings;
         typedef std::unique_ptr<ReplicatorSettings> ReplicatorSettingsUPtr;
 
@@ -84,6 +76,12 @@ namespace Reliability
 
             ReplicatorSettings();
             ReplicatorSettings(ReplicatorSettings const&);
+
+            void SetSecuritySettings(Transport::SecuritySettings const & settings)
+            {
+                securitySettings_ = settings;
+                flags_ |= FABRIC_REPLICATOR_SECURITY;
+            }
 
             static Common::ErrorCode Validate(ReplicatorSettingsUPtr const & object);
 

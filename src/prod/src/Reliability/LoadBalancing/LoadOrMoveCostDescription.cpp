@@ -10,7 +10,6 @@
 #include "Common/TextWriter.h"
 #include "ServiceModel/Constants.h"
 #include "Common/VariableArgument.h"
-#include "ServiceModel/federation/NodeId.h"
 #include "ReplicaRole.h"
 
 import std;
