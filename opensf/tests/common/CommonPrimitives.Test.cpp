@@ -211,6 +211,15 @@ int main()
         expect(eq(replay.Next(), 1434747710));
     };
 
+    "SeededByteSequencePreservesReplay"_test = []
+    {
+        Random replay(42);
+        expect(replay.NextByte() == 171);
+        std::vector<unsigned char> bytes(8);
+        replay.NextBytes(bytes);
+        expect(bytes == std::vector<unsigned char>{35, 32, 133, 42, 66, 184, 130, 44});
+    };
+
     "ClockConversionsPreserveFileTimeAndRawLeaseTicks"_test = []
     {
         using namespace std::chrono;

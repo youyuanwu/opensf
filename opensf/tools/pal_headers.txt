@@ -1,7 +1,7 @@
 CentralSecretServiceConfig 1
 Client.Test 4
 ClusterManager.SingleNode.Test 3
-Common.Test 57
+Common.Test 55
 CounterService 1
 EchoService 1
 FM.Test 14
@@ -52,7 +52,7 @@ OpenSF.StructuredTrace.Test 1
 OpenSF.Synchronization.Test 1
 OpenSF.TcpLoopback.Test 1
 OpenSF.TextTraceWriter.Test 1
-RA.Test 95
+RA.Test 94
 Replication.Test 16
 SerializationRoundTrip 1
 ServiceGroup.Test 2
@@ -81,7 +81,7 @@ objects_CentralSecretService 17
 objects_Client 47
 objects_ClientServerTransport 40
 objects_ClusterManager 61
-objects_Common 170
+objects_Common 169
 objects_Common_Threadpool 1
 objects_Communication 2
 objects_DnsService 37
