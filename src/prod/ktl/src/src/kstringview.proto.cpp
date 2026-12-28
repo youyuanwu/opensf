@@ -64,142 +64,11 @@ K$KStringView::ToGUID(
     __out GUID& Dest
     ) const
 {
-    if (IsNull() || _LenInChars != GuidLengthInChars)
-    {
-        return FALSE;
-    }
-    K$KStringView Tmp(*this);
+    if (IsNull() || _LenInChars != GuidLengthInChars) { return FALSE; }
+    auto text = AsView();
     Dest = {};
-
-
-    // Verify a
-    //
-    if (Tmp.PeekFirst() != '{')
-    {
-        Dest = {};
-        return FALSE;
-    }
-    Tmp.ConsumeChar();
-
-    // Next eight characters are hex digits
-    //
-    for (ULONG i = 0; i < 8; i++)
-    {
-        ULONG Val = 0;
-        if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
-        {
-             Dest = {};
-             return FALSE;
-        }
-        Dest.Data1 <<= 4;
-        Dest.Data1 |= Val;
-        Tmp.ConsumeChar();
-    }
-
-    // Verify a -
-    //
-    if (Tmp.PeekFirst() != '-')
-    {
-        Dest = {};
-        return FALSE;
-    }
-    Tmp.ConsumeChar();
-
-    // Next four characters are hex digits
-    //
-    for (ULONG i = 0; i < 4; i++)
-    {
-        ULONG Val = 0;
-        if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
-        {
-             Dest = {};
-             return FALSE;
-        }
-        Dest.Data2 <<= 4;
-        Dest.Data2 |= Val;
-        Tmp.ConsumeChar();
-    }
-
-    // Verify a -
-    //
-    if (Tmp.PeekFirst() != '-')
-    {
-        Dest = {};
-        return FALSE;
-    }
-    Tmp.ConsumeChar();
-
-    // Next four characters are hex digits
-    //
-    for (ULONG i = 0; i < 4; i++)
-    {
-        ULONG Val = 0;
-        if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
-        {
-             Dest = {};
-             return FALSE;
-        }
-        Dest.Data3 <<= 4;
-        Dest.Data3 |= Val;
-        Tmp.ConsumeChar();
-    }
-
-    // Verify a -
-    //
-    if (Tmp.PeekFirst() != '-')
-    {
-        Dest = {};
-        return FALSE;
-    }
-    Tmp.ConsumeChar();
-
-    // The final 16 digits plus one hyphen at position 4.
-    //
-    ULONG i2 = 0;
-    ULONG NybbleCount = 0;
-    for (ULONG i = 0; i < 17; i++)
-    {
-        ULONG Val = 0;
-        if (i == 4)
-        {
-            if (Tmp.PeekFirst() != '-')
-            {
-                Dest = {};
-                return FALSE;
-            }
-            Tmp.ConsumeChar();
-            continue;
-        }
-        if (!HexDigitToULONG(Tmp.PeekFirst(), Val))
-        {
-             Dest = {};
-             return FALSE;
-        }
-        Dest.Data4[i2] <<= 4;
-        Dest.Data4[i2] |= Val;
-        NybbleCount++;
-        if (NybbleCount == 2)
-        {
-            i2++;
-            NybbleCount = 0;
-        }
-        Tmp.ConsumeChar();
-    }
-
-    // Verify a final curly
-    //
-    if (Tmp.PeekFirst() != '}')
-    {
-        Dest = {};
-        return FALSE;
-    }
-    Tmp.ConsumeChar();
-
-    if (Tmp.Length() != 0)
-    {
-        return FALSE;
-    }
-    return TRUE;
+    return text.front() == '{' && text.back() == '}' &&
+        opensf::guid_text::parse(text.substr(1, text.size() - 2), Dest);
 }
 
 //
@@ -269,56 +138,11 @@ K$KStringView::FromGUID(
     __in BOOLEAN DoAppend
     )
 {
-    if (!DoAppend)
-    {
-        Clear();
-    }
-
-    if ((_BufLenInChars - _LenInChars) < K$KStringView::GuidLengthInChars)
-    {
-        return FALSE;
-    }
-
-    ULONG Accumulator = Src.Data1;
-    UCHAR Char;
-    AppendChar('{');
-    for (ULONG i = 0; i < 8; i++)
-    {
-        (Char = (((Accumulator & 0xF0000000) >> 28) + 0x30)) > '9' ? Char += 0x27: 0;
-        AppendChar(Char);
-        Accumulator <<= 4;
-    }
-    AppendChar('-');
-    Accumulator = Src.Data2;
-    for (ULONG i = 0; i < 4; i++)
-    {
-        (Char = (((Accumulator & 0xF000) >> 12) + 0x30)) > '9' ? Char += 0x27: 0;
-        AppendChar(Char);
-        Accumulator <<= 4;
-    }
-    AppendChar('-');
-    Accumulator = Src.Data3;
-    for (ULONG i = 0; i < 4; i++)
-    {
-        (Char = (((Accumulator & 0xF000) >> 12) + 0x30)) > '9' ? Char += 0x27: 0;
-        AppendChar(Char);
-        Accumulator <<= 4;
-    }
-    AppendChar('-');
-    UCHAR Acc;
-    for (ULONG i = 0; i < 8; i++)
-    {
-        Acc = Src.Data4[i];
-        (Char = (Acc >> 4) + 0x30) > '9' ? Char += 0x27 : 0;
-        AppendChar(Char);
-        (Char = (Acc & 0xF) + 0x30) > '9' ? Char += 0x27 : 0;
-        AppendChar(Char);
-        if (i == 1)
-        {
-            AppendChar('-');
-        }
-    }
-    AppendChar('}');
+    if (!DoAppend) { Clear(); }
+    if (_BufLenInChars - _LenInChars < GuidLengthInChars) { return FALSE; }
+    auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(Src);
+    std::copy(text.begin(), text.end(), _Buffer + _LenInChars);
+    _LenInChars += GuidLengthInChars;
     return TRUE;
 }
 
@@ -331,61 +155,9 @@ K$KStringView::ToULONGLONG(
     __out ULONGLONG& Destination
     ) const
 {
-    Destination = 0;
-    ULONGLONG Prev = 0;
-    BOOLEAN Hex = FALSE;
-
-    if (_LenInChars == 0)
-    {
-        return TRUE;
-    }
-
-    K$KStringView Tmp(*this);
-    Tmp.StripWs(TRUE, TRUE);
-
-    if (Tmp.LeftString(2).CompareNoCase(K$KStringView(K$STRING("0x"))) == 0)
-    {
-        Hex = TRUE;
-        Tmp.ResetOrigin(2);
-    }
-    while (Tmp.Length())
-    {
-        K$CHAR c = Tmp.PeekFirst();
-        if (Hex)
-        {
-            Destination <<= 4;
-            ULONG Val = 0;
-            if (!HexDigitToULONG(c, Val))
-            {
-                Destination = 0;
-                return FALSE;
-            }
-            Destination |= Val;
-        }
-        else
-        {
-            if (c >= '0' && c <= '9')
-            {
-                Destination = Destination * 10 + (c - 0x30);
-            }
-            else  // Not a number after all
-            {
-                Destination = 0;
-                return FALSE;
-            }
-        }
-
-        if (Destination  < Prev) // Overflow test
-        {
-            Destination = 0;
-            return FALSE;
-        }
-        Prev = Destination;
-
-        Tmp.ConsumeChar();
-    }
-
-    return TRUE;
+    K$KStringView text(*this);
+    text.StripWs(TRUE, TRUE);
+    return ktl::detail::parse_integer(text.AsView(), Destination);
 }
 
 
@@ -398,56 +170,11 @@ K$KStringView::FromLONGLONG(
     __in BOOLEAN DoAppend
     )
 {
-    K$KLocalString<Max64BitNumString> temp;
-    K$KStringView&      dest = (DoAppend) ? temp : *this;
-
-    if (!DoAppend)
-    {
-        _LenInChars = 0;
-    }
-
-    ULONG       savedLength = dest._LenInChars;
-
-    BOOLEAN Neg = FALSE;
-    if (Src < 0)
-    {
-        Src = -Src;
-        Neg = TRUE;
-    }
-
-    do
-    {
-        K$CHAR Digit = K$CHAR(Src % 10 + 0x30);
-        if (!dest.AppendChar(Digit))
-        {
-            dest._LenInChars = savedLength;
-            return FALSE;
-        }
-        Src /= 10;
-    }
-    while (Src);
-
-    dest.Reverse();
-    if (Neg)
-    {
-        if (!dest.PrependChar('-'))
-        {
-            dest._LenInChars = savedLength;
-            return FALSE;
-        }
-    }
-
-    if (DoAppend)
-    {
-        if ((this->_BufLenInChars - this->_LenInChars) < temp.Length())
-        {
-            return FALSE;
-        }
-
-        KInvariant(this->Concat(temp));
-    }
-
-    return TRUE;
+    if (!DoAppend) { Clear(); }
+    if (IsNull()) { return FALSE; }
+    auto length = ktl::detail::format_integer(_Buffer + _LenInChars, _BufLenInChars - _LenInChars, Src, 10);
+    _LenInChars += length;
+    return length != 0;
 }
 
 
@@ -459,43 +186,9 @@ K$KStringView::ToLONGLONG(
     __out LONGLONG& Destination
     ) const
 {
-    Destination = 0;
-    if (IsNull())
-    {
-        Destination = 0;
-        return TRUE;
-    }
-
-    K$KStringView Tmp(*this);
-    Tmp.StripWs(TRUE, TRUE);
-
-    BOOLEAN Negate = Tmp.PeekFirst() == '-' ? Tmp.ConsumeChar(), TRUE : FALSE;
-    LONGLONG Prev = 0;
-    while (Tmp.Length())
-    {
-        K$CHAR c = Tmp.PeekFirst ();
-        if (c >= '0' && c <= '9')
-        {
-            Destination = Destination * 10 + (c - 0x30);
-            if (Destination  < Prev) // Overflow test
-            {
-                Destination = 0;
-                return FALSE;
-            }
-            Prev = Destination;
-        }
-        else
-        {
-            Destination = 0;
-            return FALSE;
-        }
-        Tmp.ConsumeChar();
-    }
-    if (Negate)
-    {
-        Destination = -Destination;
-    }
-    return TRUE;
+    K$KStringView text(*this);
+    text.StripWs(TRUE, TRUE);
+    return ktl::detail::parse_integer(text.AsView(), Destination);
 }
 
 
@@ -509,66 +202,12 @@ K$KStringView::FromULONGLONG(
     __in BOOLEAN DoAppend
     )
 {
-    K$KLocalString<Max64BitNumString> temp;
-    K$KStringView&      dest = (DoAppend) ? temp : *this;
-
-    if (!DoAppend)
-    {
-        _LenInChars = 0;
-    }
-
-    ULONG       savedLength = dest._LenInChars;
-
-    do
-    {
-        K$CHAR c;
-        if (EncodeAsHex)
-        {
-            c = Src & 0xF;
-            c += c > 9 ? 0x37 : 0x30;
-            Src >>= 4;
-        }
-        else
-        {
-            c = K$CHAR(Src % 10 + 0x30);
-            Src /= 10;
-        }
-        if (!dest.AppendChar(c))
-        {
-            dest._LenInChars = savedLength;
-            return FALSE;
-        }
-    }
-    while (Src);
-
-    dest.Reverse();
-    if (EncodeAsHex)
-    {
-        BOOLEAN Res = dest.PrependChar('x');
-        if (!Res)
-        {
-            dest._LenInChars = savedLength;
-            return FALSE;
-        }
-        Res = dest.PrependChar('0');
-        if (!Res)
-        {
-            dest._LenInChars = savedLength;
-            return FALSE;
-        }
-    }
-
-    if (DoAppend)
-    {
-        if ((this->_BufLenInChars - this->_LenInChars) < temp.Length())
-        {
-            return FALSE;
-        }
-
-        KInvariant(this->Concat(temp));
-    }
-
-    return TRUE;
+    if (!DoAppend) { Clear(); }
+    if (IsNull()) { return FALSE; }
+    auto length = ktl::detail::format_integer(_Buffer + _LenInChars, _BufLenInChars - _LenInChars,
+        Src, EncodeAsHex ? 16 : 10, EncodeAsHex);
+    _LenInChars += length;
+    return length != 0;
 }
 
 //
@@ -1082,33 +721,11 @@ K$KStringView::Search(
     __in ULONG  StartPos
     ) const
 {
-    if (IsNull() || Target.IsNull() || IsEmpty() || Target.IsEmpty())
-    {
-        return FALSE;
-    }
-
-    for (ULONG i = StartPos; i < _LenInChars; i++)
-    {
-        ULONG MatchCount = 0;
-        for (ULONG i2 = 0; i2 < Target._LenInChars && i2 + i < _LenInChars; i2++)
-        {
-            if (Target._Buffer[i2] == _Buffer[i + i2])
-            {
-                MatchCount++;
-            }
-            else
-            {
-                break;
-            }
-        }
-        if (MatchCount == Target._LenInChars)
-        {
-            Pos = i;
-            return TRUE;
-        }
-    }
-
-    return FALSE;
+    if (Target.IsEmpty()) { return FALSE; }
+    auto index = AsView().find(Target.AsView(), StartPos);
+    if (index == std::basic_string_view<K$CHAR>::npos) { return FALSE; }
+    Pos = static_cast<ULONG>(index);
+    return TRUE;
 }
 
 BOOLEAN
@@ -1118,35 +735,13 @@ K$KStringView::RSearch(
     __in ULONG  LimitPos
     ) const
 {
-    if (IsNull() || Target.IsNull() || IsEmpty() || Target.IsEmpty())
-    {
-        return FALSE;
-    }
-
-    LimitPos = __min(LimitPos, (_LenInChars-1));
-
-    for (LONG i =  LimitPos; i >= 0; i--)
-    {
-        ULONG MatchCount = 0;
-        for (LONG i2 = (LONG)(Target._LenInChars-1); i2 >= 0; i2--)
-        {
-            if (Target._Buffer[i2] == _Buffer[i + (i2 - (Target._LenInChars-1))])
-            {
-                MatchCount++;
-            }
-            else
-            {
-                break;
-            }
-        }
-        if (MatchCount == Target._LenInChars)
-        {
-            Pos = i - (MatchCount - 1);
-            return TRUE;
-        }
-    }
-
-    return FALSE;
+    if (Target.IsEmpty()) { return FALSE; }
+    auto text = AsView();
+    if (LimitPos < text.size()) { text = text.substr(0, LimitPos + 1); }
+    auto index = text.rfind(Target.AsView());
+    if (index == text.npos) { return FALSE; }
+    Pos = static_cast<ULONG>(index);
+    return TRUE;
 }
 
 

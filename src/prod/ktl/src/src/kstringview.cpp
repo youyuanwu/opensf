@@ -16,7 +16,9 @@
 
 --*/
 
+#include "KtlNumber.h"
 #include "KtlTime.h"
+#include <opensf/detail/guid_text.h>
 #include <ktl.h>
 #include <ktrace.h>
 

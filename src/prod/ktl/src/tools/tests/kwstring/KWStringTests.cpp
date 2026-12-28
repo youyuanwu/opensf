@@ -351,10 +351,8 @@ KWStringNewTests()
     KWString Str1_b(KtlSystem::GlobalNonPagedAllocator(), L"ABCD");
     KWString Str3(KtlSystem::GlobalNonPagedAllocator(), L"BCD");
     KWString Str4(KtlSystem::GlobalNonPagedAllocator(), L"");
-    UNICODE_STRING StrX;
+    UNICODE_STRING StrX{};
     KWString StrY(KtlSystem::GlobalNonPagedAllocator());
-
-    RtlZeroMemory(&StrX, sizeof(UNICODE_STRING));
 
     LONG Res = Str1.Compare(Str2);
 

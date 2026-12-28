@@ -20,15 +20,6 @@
 // Map RTL functions to KTL equivalents
 //
 #define RtlInitUnicodeString KtlInitUnicodeString
-#define RtlCopyUnicodeString KtlCopyUnicodeString
-#define RtlCompareUnicodeStrings KtlCompareUnicodeStrings
-#define RtlCompareUnicodeString KtlCompareUnicodeString
-#define RtlAppendUnicodeStringToString KtlAppendUnicodeStringToString
-#define RtlAnsiStringToUnicodeString   KtlAnsiStringToUnicodeString
-#define RtlExtendedLargeIntegerDivide KtlExtendedLargeIntegerDivide
-#define RtlLargeIntegerToUnicode KtlLargeIntegerToUnicode
-#define RtlLargeIntegerToChar KtlLargeIntegerToChar
-#define RtlInt64ToUnicodeString KtlInt64ToUnicodeString
 
 
 //
@@ -565,54 +556,4 @@ VOID
 KtlInitUnicodeString (
         __out PUNICODE_STRING DestinationString,
         __in_opt PCWSTR SourceString
-);
-VOID
-KtlCopyUnicodeString(
-        __inout PUNICODE_STRING DestinationString,
-        __in_opt PCUNICODE_STRING SourceString
-);
-LONG
-KtlCompareUnicodeStrings (
-        __in_ecount(String1Length) PCWCH String1,
-        __in SIZE_T String1Length,
-        __in_ecount(String2Length) PCWCH String2,
-        __in SIZE_T String2Length,
-        __in BOOLEAN CaseInSensitive
-);
-LONG
-KtlCompareUnicodeString (
-        __in PCUNICODE_STRING String1,
-        __in PCUNICODE_STRING String2,
-        __in BOOLEAN CaseInSensitive
-);
-NTSTATUS
-KtlAppendUnicodeStringToString (
-        __inout PUNICODE_STRING Destination,
-        __in PCUNICODE_STRING Source
-);
-NTSTATUS
-KtlLargeIntegerToUnicode (
-        IN PLARGE_INTEGER Value,
-        IN ULONG Base OPTIONAL,
-        IN LONG OutputLength,
-        OUT PWSTR String
-);
-NTSTATUS
-KtlLargeIntegerToChar (
-        IN PLARGE_INTEGER Value,
-        IN ULONG Base OPTIONAL,
-        IN LONG OutputLength,
-        OUT PSZ String
-);
-NTSTATUS
-KtlAnsiStringToUnicodeString (
-        __inout PUNICODE_STRING DestinationString,
-        __in ANSI_STRING *SourceString,
-        __in BOOLEAN AllocateDestinationString
-);
-NTSTATUS
-KtlInt64ToUnicodeString (
-        IN ULONGLONG Value,
-        IN ULONG Base OPTIONAL,
-        IN OUT PUNICODE_STRING String
 );

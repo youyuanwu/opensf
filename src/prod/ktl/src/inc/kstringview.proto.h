@@ -50,7 +50,6 @@
 #define K$LPCSTR LPCSTR
 #define K$PCHAR PCHAR
 #define K$STRING(s) s
-#define K$StringCompare strncmp
 
 
 #else
@@ -67,7 +66,6 @@
 #define K$LPCSTR LPCWSTR
 #define K$PCHAR PWCHAR
 #define K$STRING(s) L##s
-#define K$StringCompare wcsncmp
 #endif
 
 
@@ -668,6 +666,12 @@ public:
         return TRUE;
     }
 
+    std::basic_string_view<K$CHAR> AsView() const
+    {
+        if (IsEmpty()) { return {}; }
+        return {_Buffer, _LenInChars};
+    }
+
     // operator K$LPCSTR
     //
     //
@@ -807,17 +811,10 @@ public:
         __out ULONG& Pos
         ) const
     {
-        K$PCHAR Scanner = _Buffer;
-        while ((ULONG)(Scanner - _Buffer) < _LenInChars)
-        {
-            if (*Scanner == Target)
-            {
-                Pos = ULONG(Scanner - _Buffer);
-                return TRUE;
-            }
-            Scanner++;
-        }
-        return FALSE;
+        auto index = AsView().find(Target);
+        if (index == std::basic_string_view<K$CHAR>::npos) { return FALSE; }
+        Pos = static_cast<ULONG>(index);
+        return TRUE;
     }
 
 
@@ -840,23 +837,10 @@ public:
         __in ULONG& Pos
         ) const
     {
-        if (_LenInChars == 0)
-        {
-            return FALSE;
-        }
-
-        K$PCHAR const   bufferPtr = _Buffer;
-        K$PCHAR         scannerPtr = &bufferPtr[_LenInChars - 1];
-        while (scannerPtr >= bufferPtr)
-        {
-            if (*scannerPtr == Target)
-            {
-                Pos = ULONG(scannerPtr - bufferPtr);
-                return TRUE;
-            }
-            scannerPtr--;
-        }
-        return FALSE;
+        auto index = AsView().rfind(Target);
+        if (index == std::basic_string_view<K$CHAR>::npos) { return FALSE; }
+        Pos = static_cast<ULONG>(index);
+        return TRUE;
     }
 
 
@@ -1484,35 +1468,9 @@ public:
             __in K$KStringView const & Comparand
         ) const
     {
-        if (Comparand.IsNull())
-        {
-            if (IsNull())
-            {
-                return 0;
-            }
-            else
-            {
-                return 1;
-            }
-        }
-
-        // TBD: get strncmp to work in kernel mode
-        ULONG   todo = __min(_LenInChars, Comparand._LenInChars);
-        LONG compResult = K$StringCompare(&_Buffer[0], &Comparand._Buffer[0], todo);
-        if (compResult != 0)
-        {
-            return (compResult < 0) ? -1 : 1;
-        }
-
-        if (_LenInChars > Comparand._LenInChars)
-        {
-            return 1;
-        }
-        else if (Comparand._LenInChars > _LenInChars)
-        {
-            return -1;
-        }
-        return 0;
+        if (Comparand.IsNull()) { return IsNull() ? 0 : 1; }
+        auto result = AsView().compare(Comparand.AsView());
+        return (result > 0) - (result < 0);
     }
 
     BOOLEAN
@@ -3303,4 +3261,3 @@ private:
 #undef K$PCHAR
 #undef K$CHARSIZE
 #undef K$STRING
-#undef K$StringCompare

@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Guid.h"
+#include <opensf/detail/guid_text.h>
 #if defined(PLATFORM_UNIX)
 #include <uuid/uuid.h>
 #endif
 #include <ktl.h>
 #include <windows.h>
-#include "Common/Guid.h"
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
-#include <ctype.h>
 #include <rpc.h>
 
 import std;
@@ -26,19 +26,6 @@ namespace Common
     StringLiteral Guid::TraceCategory("Guid");
 
     Guid Guid::empty_ = Guid();
-
-    inline wchar_t HexVal(int ch) {
-        return wchar_t( (ch >= '0' && ch <= '9') ? ch - '0' : ( (ch >= 'a' && ch <= 'f') ? ch - 'a' + 10 : ch - 'A' + 10 ) ); 
-    }
-
-    ::UINT HexHelper(const wchar_t* s, int n)
-    {
-        ::UINT res = 0;
-        while(n--) {
-            res = res * 16 + HexVal(*s++);
-        }
-        return res;
-    }
 
     Guid Guid::NewGuid()
     {
@@ -58,10 +45,9 @@ namespace Common
         return Guid::empty_;
     }
 
-    Guid::Guid(std::wstring const & value) {
-        coding_error_assert( value.size() == 36 );
-
-        Parse(value, *this);
+    Guid::Guid(std::wstring const & value)
+    {
+        coding_error_assert(TryParse(value, *this));
     }
 
     Guid::Guid(std::vector<byte> const & bytes)
@@ -78,10 +64,8 @@ namespace Common
 
     std::wstring Guid::ToString() const
     {
-        std::wstring result;
-        result.reserve(39);
-        StringWriter(result).Write(*this);
-        return result;
+        auto text = opensf::guid_text::format(guid);
+        return {text.begin(), text.end()};
     }
 
     std::wstring Guid::ToString(char format) const
@@ -90,23 +74,12 @@ namespace Common
         {
         case 'N':
         {
-            return wformatString(
-                "{0,08:x}{1,04:x}{2,04:x}{3,02:x}{4,02:x}{5,02:x}{6,02:x}{7,02:x}{8,02:x}{9,02:x}{10,02:x}",
-                guid.Data1,
-                guid.Data2,
-                guid.Data3,
-                guid.Data4[0], guid.Data4[1], guid.Data4[2], guid.Data4[3],
-                guid.Data4[4], guid.Data4[5], guid.Data4[6], guid.Data4[7]);
+            auto text = opensf::guid_text::format<opensf::guid_text::layout::compact>(guid);
+            return {text.begin(), text.end()};
         }
         case 'D':
         {
-            return wformatString(
-                "{0,08:x}-{1,04:x}-{2,04:x}-{3,02:x}{4,02:x}-{5,02:x}{6,02:x}{7,02:x}{8,02:x}{9,02:x}{10,02:x}",
-                guid.Data1,
-                guid.Data2,
-                guid.Data3,
-                guid.Data4[0], guid.Data4[1], guid.Data4[2], guid.Data4[3],
-                guid.Data4[4], guid.Data4[5], guid.Data4[6], guid.Data4[7]);
+            return ToString();
         }
         default:
         {
@@ -117,19 +90,13 @@ namespace Common
 
     std::string Guid::ToStringA() const
     {
-        std::string result;
-        result.reserve(39);
-        Common::StringWriterA(result).Write(*this);
-        return result;
+        auto text = opensf::guid_text::format(guid);
+        return {text.begin(), text.end()};
     }
 
     void Guid::WriteTo (TextWriter& w, FormatOptions const&) const
     {
-        w.Write("{0,08:x}-{1,04:x}-{2,04:x}-{3,02:x}{4,02:x}-",
-            guid.Data1, guid.Data2, guid.Data3, guid.Data4[0], guid.Data4[1]);
-        w.Write("{0,02:x}{1,02:x}{2,02:x}{3,02:x}{4,02:x}{5,02:x}",
-            guid.Data4[2], guid.Data4[3], guid.Data4[4], 
-            guid.Data4[5], guid.Data4[6], guid.Data4[7]); 
+        w.WriteBuffer(opensf::guid_text::format(guid));
     }
 
     void Luid::WriteTo (TextWriter& w, FormatOptions const &) const
@@ -176,19 +143,7 @@ namespace Common
 
     bool Guid::TryParse(std::wstring const & value, Guid & guid)
     {
-        if (value.length() != 36) return false;
-        for (int i = 0; i < 36; i++) {
-            if (i == 8 || i == 13 || i == 18 || i == 23) {
-                if (value[i] != '-') return false;
-            }
-            else {
-                if (isxdigit(value[i]) == 0) return false;
-            }
-        }
-        
-        Parse(value, guid);
-        
-        return true;
+        return opensf::guid_text::parse(std::wstring_view(value), guid.guid);
     }
 
     bool Guid::TryParse(std::wstring const & value, std::wstring const & traceId, Guid & guid)
@@ -202,19 +157,4 @@ namespace Common
         return true;
     }
     
-    void Guid::Parse(std::wstring const & value, Guid & guid)
-    {
-        guid.guid.Data1 = HexHelper(value.c_str() +  0, 8);
-        guid.guid.Data2 = ::USHORT(HexHelper(value.c_str() +  9, 4));
-        guid.guid.Data3 = ::USHORT(HexHelper(value.c_str() + 14, 4));
-        guid.guid.Data4[0] = byte(HexHelper(value.c_str() + 19, 2));
-        guid.guid.Data4[1] = byte(HexHelper(value.c_str() + 21, 2));
-        guid.guid.Data4[2] = byte(HexHelper(value.c_str() + 24, 2));
-        guid.guid.Data4[3] = byte(HexHelper(value.c_str() + 26, 2));
-        guid.guid.Data4[4] = byte(HexHelper(value.c_str() + 28, 2));
-        guid.guid.Data4[5] = byte(HexHelper(value.c_str() + 30, 2));
-        guid.guid.Data4[6] = byte(HexHelper(value.c_str() + 32, 2));
-        guid.guid.Data4[7] = byte(HexHelper(value.c_str() + 34, 2));
-    }
-
 } // end namespace Common

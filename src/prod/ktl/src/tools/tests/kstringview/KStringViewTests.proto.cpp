@@ -1473,18 +1473,14 @@ K$TestFunction(KBufferStringTests)()
     K$KBufferString secondString;
     K$KSharedBufferString::SPtr sharedString;
 
-    const K$CHAR* const buffer = K$STRING("...First.stringSecond.string..");
+    constexpr K$CHAR buffer[] = K$STRING("...First.stringSecond.string..");
 
     //  Create the backing kBuffer, with buffer as data
-    HRESULT hr;
-    size_t result;
-    hr = SIZETMult(K$STRLEN(buffer), sizeof(K$CHAR), &result);
-    KInvariant(SUCCEEDED(hr));
     KBuffer::SPtr kBuffer;
     status = KBuffer::CreateOrCopy(
         kBuffer,
         buffer,
-        static_cast<ULONG>(result),
+        sizeof(buffer) - sizeof(K$CHAR),
         *g_Allocator
         );
     if (! NT_SUCCESS(status))

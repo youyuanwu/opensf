@@ -94,6 +94,8 @@ set( FULL_SOURCES
 if(NOT BUILD_SF_NATIVE)
     message(FATAL_ERROR "KTL requires the OpenSF worker pool. Configure from the repository root with cmake --preset linux-dev or linux-release.")
 endif()
+set_source_files_properties(../kstringview.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
 set_source_files_properties(../kthreadpool.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool;${CMAKE_SOURCE_DIR}/src/prod/src")
 

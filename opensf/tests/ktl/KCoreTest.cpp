@@ -41,6 +41,11 @@ static void CheckGuidStrings(KAllocator& allocator)
     KInvariant(std::memcmp(value.Buffer, expected, sizeof(expected)) == 0);
 
     KGuid parsed;
+    KLocalStringA<39> narrow;
+    KInvariant(narrow.AppendChar('!') && narrow.FromGUID(guid, TRUE));
+    KInvariant(narrow.Compare(KStringViewA("!{0123abcd-45ef-6789-8009-abcdef012345}")) == 0);
+    KInvariant(narrow.RightString(38).ToGUID(parsed) && parsed == guid);
+    KInvariant(!narrow.FromGUID(guid, TRUE) && narrow.Length() == 39);
     KWString name(allocator, L"Log");
     name += guid;
     KInvariant(NT_SUCCESS(name.Status()));
@@ -53,6 +58,52 @@ static void CheckGuidStrings(KAllocator& allocator)
         name = invalid;
         KInvariant(name.ExtractGuidSuffix(parsed) == STATUS_INVALID_PARAMETER);
     }
+}
+
+static void CheckStringsAndNumbers(KAllocator& allocator)
+{
+    KWString name(allocator, L"prefix-AbC");
+    name = static_cast<WCHAR*>(name) + 7;
+    name += name;
+    KInvariant(NT_SUCCESS(name.Status()) && name.CompareTo(L"AbCAbC") == 0);
+    KInvariant(name.CompareTo(L"abcabc", TRUE) == 0 && name.CompareTo(L"abcabc") != 0);
+    WCHAR counted[] = {L'x', 0, L'y'};
+    UNICODE_STRING source{sizeof(counted), sizeof(counted), counted};
+    name = source;
+    KInvariant(name.Length() == sizeof(counted) && name.Compare(source) == 0 && name.CompareTo(L"x") > 0);
+    KInvariant(name.AsView() == std::wstring_view(counted, 3));
+    KStringView view(source);
+    ULONG pos = 7;
+    KInvariant(view.Find(0, pos) && pos == 1);
+    KInvariant(view.RFind(L'y', pos) && pos == 2);
+    KInvariant(view.Search(KStringView(L"y"), pos, 1) && pos == 2);
+    KStringViewA repeated("ababa");
+    KInvariant(repeated.RSearch(KStringViewA("aba"), pos) && pos == 2);
+    KInvariant(repeated.RSearch(KStringViewA("aba"), pos, 3) && pos == 0);
+    KInvariant(!repeated.RSearch(KStringViewA("aba"), pos, 1) && pos == 0);
+    KInvariant(!repeated.Search(KStringViewA(""), pos));
+
+    KWString binary(allocator, UINT64_MAX, 2);
+    KInvariant(NT_SUCCESS(binary.Status()) && binary.Length() == 64 * sizeof(WCHAR));
+    KInvariant(binary.CompareTo(L"1111111111111111111111111111111111111111111111111111111111111111") == 0);
+    KInvariant(KWString(allocator, 255, 16).CompareTo(L"FF") == 0);
+    KInvariant(KWString(allocator, 255, 8).CompareTo(L"377") == 0);
+    KInvariant(KWString(allocator, UINT64_MAX, 0).CompareTo(L"18446744073709551615") == 0);
+    KInvariant(KWString(allocator, 42, 3).Status() == STATUS_INVALID_PARAMETER);
+
+    KLocalString<20> number;
+    LONGLONG signedValue;
+    KInvariant(number.FromLONGLONG(INT64_MIN) && number.Compare(KStringView(L"-9223372036854775808")) == 0);
+    KInvariant(number.ToLONGLONG(signedValue) && signedValue == INT64_MIN);
+    KInvariant(!KStringView(L"9223372036854775808").ToLONGLONG(signedValue) && signedValue == 0);
+    KInvariant(!KStringView(L"-9223372036854775809").ToLONGLONG(signedValue) && signedValue == 0);
+    ULONGLONG unsignedValue;
+    KInvariant(KStringViewA("  0X0000ff  ").ToULONGLONG(unsignedValue) && unsignedValue == 255);
+    KInvariant(!KStringViewA("28446744073709551616").ToULONGLONG(unsignedValue) && unsignedValue == 0);
+    KInvariant(!KStringView(L"1\u0131").ToULONGLONG(unsignedValue) && unsignedValue == 0);
+    KLocalStringA<5> hex;
+    KInvariant(hex.AppendChar(':') && hex.FromULONGLONG(255, TRUE, TRUE));
+    KInvariant(!hex.FromLONGLONG(1, TRUE) && hex.Compare(KStringViewA(":0xFF")) == 0);
 }
 
 static void CheckAllocators(KtlSystem& system)
@@ -150,6 +201,7 @@ int main()
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckClocks();
     CheckGuidStrings(system.NonPagedAllocator());
+    CheckStringsAndNumbers(system.NonPagedAllocator());
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());
     CheckAwaitableRace();

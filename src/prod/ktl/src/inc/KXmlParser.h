@@ -16,6 +16,8 @@
 
 #pragma once
 
+#include <string_view>
+
 class KXmlParser : public KObject<KXmlParser>, public KShared<KXmlParser>
 {
     K_FORCE_SHARED(KXmlParser);
@@ -136,31 +138,7 @@ private:
 
     inline LONG StrNCmp(__in_ecount(Size) const WCHAR* String1, __in_ecount(Size) const WCHAR* String2, __in ULONG Size)
     {
-        #pragma warning(disable:4127)   // C4127: conditional expression is constant 
-        while (TRUE)
-        {
-            USHORT         todo = (Size*2 > MAXUSHORT) ? MAXUSHORT : (USHORT)(Size*2);  // todo is the buffer chunk size to compare in bytes
-            UNICODE_STRING string1;
-            UNICODE_STRING string2;
-
-            string2.MaximumLength = (string2.Length = (string1.MaximumLength = (string1.Length = todo)));
-            string1.Buffer = (WCHAR*)String1;
-            string2.Buffer = (WCHAR*)String2;
-
-            LONG    result =  RtlCompareUnicodeString(&string1, &string2, FALSE);
-            if (result != 0)
-            {
-                return result;
-            }
-
-            if ((Size -= todo/2) == 0)
-            {
-                return 0;
-            }
-
-            String1 += todo/2;
-            String2 += todo/2;
-        }
+        return std::wstring_view(String1, Size).compare(std::wstring_view(String2, Size));
     }
 
     inline NTSTATUS 

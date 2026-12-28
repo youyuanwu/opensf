@@ -12,6 +12,8 @@
 
 #pragma once
 
+#include <string_view>
+
 #define K$AnsiStringTarget
 #include <kstringview.proto.h>
 #undef K$AnsiStringTarget

@@ -229,6 +229,8 @@ else()
 endif()
 list(APPEND LINUX_SOURCES ${common_os_sources})
 
+set_source_files_properties(../Guid.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
 set_source_files_properties(../Threadpool.cpp ../Timer.cpp ../TimerQueue.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
 add_library(objects_Common_Threadpool OBJECT

@@ -1200,9 +1200,17 @@ owned counters and `std::atomic_ref` for externally visible integer storage.
 The volatile exchange shims and the pointer broker's 128-bit compare-exchange
 remain at the KTL compatibility boundary.
 
-Use `KStringView::ToGUID` and `FromGUID` for KTL's 38-character braced
-GUIDs. `KWString` writes lowercase UTF-16 and accepts either case when
-parsing a suffix. Logger diagnostics retain uppercase ASCII.
+Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
+It converts numeric fields with `std::from_chars` and `std::to_chars`, not
+the raw byte order of a UUID. Common parses dashed GUIDs and also emits
+compact text. KTL requires braces, writes lowercase UTF-16 and accepts
+either case. Logger diagnostics retain uppercase ASCII.
+
+`KWString` keeps KTL-owned, byte-counted `UNICODE_STRING` storage so it
+can adopt buffers and expose mutable descriptors. `AsView()` on `KWString`
+and `KStringView` borrows that storage in character units, including embedded
+nulls. Do not keep a view across mutation or destruction of its owner.
+KTL integer conversions use `charconv` with fixed-size ASCII buffers.
 
 Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
