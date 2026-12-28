@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     // activates application and service packages with retries. This is used by
@@ -70,7 +72,7 @@ namespace Hosting2
             ServiceModel::ApplicationIdentifier const & applicationId,
             ServiceModel::ApplicationVersion const & applicationVersion,
             std::wstring const & applicationName,
-            ULONG maxFailureCount,
+            uint32 maxFailureCount,
             bool onlyIfUsed,
             bool ensureLatestVersion,
             Common::AsyncCallback const & callback,
@@ -81,7 +83,7 @@ namespace Hosting2
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
             ServiceModel::ServicePackageVersionInstance const & servicePackageVersionInstance,
             std::shared_ptr<ServiceModel::ServicePackageDescription> const & packageDescription,
-            ULONG maxFailureCount,
+            uint32 maxFailureCount,
             bool onlyIfUsed,
             bool ensureLatestVersion,
             Common::AsyncCallback const & callback,

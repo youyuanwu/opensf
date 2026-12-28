@@ -644,6 +644,8 @@ parsing on the provider for KTL, but compile the private in-process and
 multi-package proxy implementations eagerly for their allocation and
 atomic operations. The single-package proxy stays header-defined because
 the activation table needs its concrete type for resource reporting.
+`HostingHealthManager` imports the health client and the message header
+replacement used to forward application host reports to Health Manager.
 The private [Hosting events module](../../opensf/modules/hosting/events.cppm)
 owns the structured trace writers and the single `hostingTrace` registration.
 The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) supplies
@@ -2350,10 +2352,13 @@ selection, file access masks and well-known SID types. `ParseDebugEnvironment`
 passes the manifest string's character buffer to the environment parser
 with an extra null terminator for the final empty entry. Code packages
 and their instances keep process exit codes and continuous failure counts
-as `uint32` through the termination callbacks and health updates.
+as `uint32` through the termination callbacks and health updates. The
+activator uses the same width for retry limits, including the maximum
+value used after upgrades. The deactivator's usage counts remain signed.
+
 `OperationStatusMap` keeps its trace methods out of line so callers need
-no trace descriptor headers. Its trace copies both unsigned 32-bit failure counts into the
-formatted status string. Certificate and principal request implementations use
+no trace descriptor headers. Its trace copies both unsigned 32-bit failure
+counts into the formatted status string. Certificate and principal request implementations use
 [`opensf.hosting.activation`](../../opensf/modules/hosting/activation.cppm)
 without pulling in the subsystem.
 

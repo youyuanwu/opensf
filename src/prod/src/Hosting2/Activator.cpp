@@ -3,36 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationTypes.h"
-#include "Common/Timer.h"
+#include "Common/TimeSpan.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/RootedObject.h"
 #include "Common/SequenceNumber.h"
-#include "Hosting2/RuntimeManagerTypes.h"
-#include "Common/SystemHealthReportCode.h"
-#include "Hosting2/HostingHealthManager.h"
-#include "Hosting2/OperationStatus.h"
-#include "Hosting2/OperationStatusMap.h"
-#include "Hosting2/PendingOperationMap.h"
-#include "ServiceModel/DeploymentStatus.h"
-#include "Hosting2/ApplicationManager.h"
-#include "Hosting2/ApplicationMap.h"
-#include "ServiceModel/ServicePackageUpgradeSpecification.h"
-#include "ServiceModel/ServiceTypeRemovalSpecification.h"
-#include "ServiceModel/ApplicationUpgradeSpecification.h"
-#include "ServiceModel/QueryResultMacroDefinitions.h"
-#include "ServiceModel/IPageContinuationToken.h"
-#include "ServiceModel/DeployedApplicationQueryResult.h"
-#include "ServiceModel/DeployedServiceManifestQueryResult.h"
-#include "Hosting2/Activator.h"
-#include "Hosting2/Deactivator.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Management;
-using namespace ImageModel;
 using namespace ServiceModel;
 
 StringLiteral const TraceType("Activator");
@@ -57,10 +44,10 @@ public:
 public:
     ActivateAsyncOperation(
         Kind kind,
-        __in Activator & owner,
+        Activator & owner,
         wstring const & applicationName,
         wstring const & activationId,
-        int maxFailureCount,
+        uint32 maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
         AsyncCallback const & callback,
@@ -138,8 +125,8 @@ protected:
             thisSPtr,
             [thisSPtr](AsyncOperationSPtr const & existing, uint64 existingInstanceId, OperationStatus const & existingStatus) -> bool
               {
-                  UNREFERENCED_PARAMETER(existingStatus);
-                  UNREFERENCED_PARAMETER(existingInstanceId);
+                  static_cast<void>(existingStatus);
+                  static_cast<void>(existingInstanceId);
 
                   return ShouldReplace(existing, thisSPtr);
               },
@@ -203,7 +190,7 @@ protected:
 
     void FinishActivateEntity(AsyncOperationSPtr const & thisSPtr, ErrorCode error, bool shouldRetry = true)
     {
-        ULONG retryCount = 0;
+        uint32 retryCount = 0;
         {
             AcquireReadLock lock(lock_);
             retryCount = status_.FailureCount;
@@ -301,7 +288,7 @@ private:
     {
         if(isRetry)
         {
-            TimerSPtr timer = Timer::Create(TimerTagDefault, [this, thisSPtr](TimerSPtr const & timer) { this->OnScheduledCallback(timer, thisSPtr); }, false);
+            TimerSPtr timer = Timer::Create(__PRETTY_FUNCTION__, [this, thisSPtr](TimerSPtr const & timer) { this->OnScheduledCallback(timer, thisSPtr); }, false);
             TimeSpan dueTime;
             {
                 AcquireWriteLock lock(lock_);
@@ -442,7 +429,7 @@ private:
         return retval;
     }
 
-    static TimeSpan GetRetryDueTime(LONG retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
+    static TimeSpan GetRetryDueTime(int32 retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
     {
         int64 retryTicks = max(
             retryCount * retryBackoffInterval.Ticks,
@@ -468,7 +455,7 @@ protected:
     bool ensureLatestVersion_;
 
 private:
-    ULONG const maxFailureCount_;
+    uint32 const maxFailureCount_;
     bool onlyIfUsed_;
     bool healthReported_;
     RwLock lock_;
@@ -486,11 +473,11 @@ class Activator::ActivateApplicationAsyncOperation
 
 public:
     ActivateApplicationAsyncOperation(
-        __in Activator & owner,
+        Activator & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
         wstring const & applicationName,
-        ULONG maxFailureCount,
+        uint32 maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
         AsyncCallback const & callback,
@@ -518,8 +505,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out OperationStatus & activationStatus,
-        __out Application2SPtr & application)
+        OperationStatus & activationStatus,
+        Application2SPtr & application)
     {
         auto thisPtr = AsyncOperation::End<ActivateApplicationAsyncOperation>(operation);
         activationStatus = thisPtr->status_;
@@ -534,7 +521,7 @@ public:
         return thisPtr->Error;
     }
 
-    void GetApplicationInfo(__out wstring & applicationName, __out ApplicationIdentifier & applicationId)
+    void GetApplicationInfo(wstring & applicationName, ApplicationIdentifier & applicationId)
     {
         applicationName = applicationName_;
         applicationId = applicationId_;
@@ -702,12 +689,12 @@ class Activator::ActivateServicePackageInstanceAsyncOperation
 
 public:
     ActivateServicePackageInstanceAsyncOperation(
-        __in Activator & owner,
+        Activator & owner,
         Application2SPtr const & application,
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
         ServicePackageVersionInstance const & servicePackageVersionInstance,
         shared_ptr<ServicePackageDescription> const & servicePackageDescriptionPtr,
-        ULONG maxFailureCount,
+        uint32 maxFailureCount,
         bool onlyIfUsed,
         bool ensureLatestVersion,
         AsyncCallback const & callback,
@@ -737,7 +724,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out OperationStatus & activationStatus)
+        OperationStatus & activationStatus)
     {
         auto thisPtr = AsyncOperation::End<ActivateServicePackageInstanceAsyncOperation>(operation);
         activationStatus = thisPtr->status_;
@@ -745,10 +732,10 @@ public:
     }
 
     void GetServicePackageInstanceInfo(
-        __out wstring & applicationName,
-        __out wstring & serviceManifestName,
-        __out wstring servicePackagePublicActivationId,
-        __out wstring & serviceManifestVersion)
+        wstring & applicationName,
+        wstring & serviceManifestName,
+        wstring servicePackagePublicActivationId,
+        wstring & serviceManifestVersion)
     {
         applicationName = applicationName_;
         serviceManifestName = servicePackageInstanceId_.ServicePackageName;
@@ -922,7 +909,7 @@ class Activator::EnsureActivationAsyncOperation
 
 public:
     EnsureActivationAsyncOperation(
-        __in Activator & owner,
+        Activator & owner,
         ApplicationUpgradeSpecification const & appUpgradeSpec,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -968,7 +955,7 @@ private:
                 appUpgradeSpecification_.ApplicationId,
                 appUpgradeSpecification_.AppVersion,
                 appUpgradeSpecification_.AppName,
-                MAXULONG, /* max retry count, give up when not used or higher or same version is already running */
+                numeric_limits<uint32>::max(), /* give up when not used or higher or same version is already running */
                 true,     /* only if used */
                 true,     /* ensure latest version */
                 [this](AsyncOperationSPtr const & operation)
@@ -1085,7 +1072,7 @@ private:
             servicePackageInstanceId,
             servicePackageVersionInstance,
             nullptr,
-            ULONG_MAX,  /* give up only if latest version is used or package is not needed */
+            numeric_limits<uint32>::max(), /* give up only if latest version is used or package is not needed */
             true,       /* onlyIfUsed */
             true,       /* ensureLatestVersion */
             [servicePackageInstanceId, servicePackageVersionInstance, this](AsyncOperationSPtr const & operation)
@@ -1164,7 +1151,7 @@ private:
 
 Activator::Activator(
     ComponentRoot const & root,
-    __in ApplicationManager & applicationManager)
+    ApplicationManager & applicationManager)
     : RootedObject(root),
     FabricComponent(),
     applicationManager_(applicationManager),
@@ -1201,7 +1188,7 @@ AsyncOperationSPtr Activator::BeginActivateApplication(
     ApplicationIdentifier const & applicationId,
     ApplicationVersion const & applicationVersion,
     wstring const & applicationName,
-    ULONG maxFailureCount,
+    uint32 maxFailureCount,
     bool onlyIfUsed,
     bool ensureLatestVersion,
     AsyncCallback const & callback,
@@ -1221,8 +1208,8 @@ AsyncOperationSPtr Activator::BeginActivateApplication(
 
 ErrorCode Activator::EndActivateApplication(
     AsyncOperationSPtr const & operation,
-    __out OperationStatus & activationStatus,
-    __out Application2SPtr & application)
+    OperationStatus & activationStatus,
+    Application2SPtr & application)
 {
     return ActivateApplicationAsyncOperation::End(operation, activationStatus, application);
 }
@@ -1274,7 +1261,7 @@ AsyncOperationSPtr Activator::BeginActivateServicePackageInstance(
     ServicePackageInstanceIdentifier const & servicePackageId,
     ServicePackageVersionInstance const & servicePackageVersionInstance,
     shared_ptr<ServicePackageDescription> const & packageDescriptionPtr,
-    ULONG maxFailureCount,
+    uint32 maxFailureCount,
     bool onlyIfUsed,
     bool ensureLatestVersion,
     AsyncCallback const & callback,
@@ -1295,7 +1282,7 @@ AsyncOperationSPtr Activator::BeginActivateServicePackageInstance(
 
 ErrorCode Activator::EndActivateServicePackageInstance(
     AsyncOperationSPtr const & operation,
-    __out OperationStatus & activationStatus)
+    OperationStatus & activationStatus)
 {
     return ActivateServicePackageInstanceAsyncOperation::End(operation, activationStatus);
 }
@@ -1335,7 +1322,7 @@ wstring Activator::GetOperationId(ServicePackageInstanceIdentifier const & servi
     return wformatString("Activate:{0}:{1}", servicePackageInstanceId, servicePackageVersionInstance);
 }
 
-ErrorCode Activator::GetApplicationsQueryResult(std::wstring const & filterApplicationName, __out vector<DeployedApplicationQueryResult> & deployedApplications, std::wstring const & continuationToken)
+ErrorCode Activator::GetApplicationsQueryResult(std::wstring const & filterApplicationName, vector<DeployedApplicationQueryResult> & deployedApplications, std::wstring const & continuationToken)
 {
     vector<AsyncOperationSPtr> pendingAsyncOperations;
     auto error = pendingActivations_->GetPendingAsyncOperations(pendingAsyncOperations);

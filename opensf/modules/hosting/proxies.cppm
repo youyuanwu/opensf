@@ -56,6 +56,8 @@ module;
 #include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
 #include "ServiceModel/ClientServerMessageBody.h"
 #include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/HealthAttributeNames.h"
+#include "ServiceModel/HealthReportSendOptions.h"
 #include "ServiceModel/management/HealthManager/SequenceStreamId.h"
 #include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
 #include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
@@ -64,6 +66,11 @@ module;
 #include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistrationResponse.h"
 #include "client/ClientServerTransport/ClientServerRequestMessage.h"
 #include "client/ClientServerTransport/HealthManagerTcpMessage.h"
+#include "client/ClientConfig.h"
+#include "client/HealthReportingTransport.h"
+#include "client/INotificationClientSettings.h"
+#include "client/FabricClientInternalSettingsHolder.h"
+#include "client/HealthReportingComponent.h"
 #include "Hosting2/ApplicationHostCodePackageOperationReply.h"
 #include "Hosting2/CodePackageTerminationNotificationRequest.h"
 
@@ -96,6 +103,7 @@ template void Common::TextLevelTraceWriter::operator()(
 // Parse the proxy message adapters with the transport serializers visible.
 template NTSTATUS Transport::MessageHeaders::Add(Transport::ActorHeader const &);
 template NTSTATUS Transport::MessageHeaders::Add(Transport::ActionHeader const &);
+template void Transport::MessageHeaders::Replace(Transport::ActorHeader const &);
 template Transport::Message::Message(Hosting2::ActivateCodePackageRequest const &, bool);
 template Transport::Message::Message(Hosting2::DeactivateCodePackageRequest const &, bool);
 template Transport::Message::Message(Hosting2::UpdateCodePackageContextRequest const &, bool);
@@ -142,6 +150,7 @@ export namespace Common
     using ::Common::EnvironmentVariable;
     using ::Common::EventArgs;
     using ::Common::FabricEnvironment;
+    using ::Common::FabricComponent;
     using ::Common::FabricComponentState;
     using ::Common::File;
     using ::Common::FileWriter;
@@ -155,6 +164,9 @@ export namespace Common
     namespace SystemHealthReportCode
     {
         using ::Common::SystemHealthReportCode::Enum;
+        using ::Common::SystemHealthReportCode::Hosting_DeleteDeployedApplication;
+        using ::Common::SystemHealthReportCode::Hosting_DeleteDeployedServicePackage;
+        using ::Common::SystemHealthReportCode::Hosting_DeleteEvent;
         using ::Common::SystemHealthReportCode::Hosting_ServiceTypeDisabled;
         using ::Common::SystemHealthReportCode::Hosting_ServiceTypeRegistered;
         using ::Common::SystemHealthReportCode::Hosting_ServiceTypeRegistrationTimeout;
@@ -180,6 +192,7 @@ export namespace Transport
 {
     using ::Transport::ActionHeader;
     using ::Transport::ActorHeader;
+    using ::Transport::IpcReceiverContext;
     using ::Transport::IpcReceiverContextUPtr;
     using ::Transport::Message;
     using ::Transport::MessageUPtr;
@@ -188,6 +201,7 @@ export namespace Transport
         using ::Transport::Actor::ApplicationHost;
         using ::Transport::Actor::ApplicationHostManager;
         using ::Transport::Actor::FabricRuntimeManager;
+        using ::Transport::Actor::HM;
         using ::Transport::Actor::ResourceMonitor;
     }
 }
@@ -198,6 +212,12 @@ export namespace Management::ResourceMonitor
     using ::Management::ResourceMonitor::HostUpdateRM;
     using ::Management::ResourceMonitor::ResourceMonitorServiceRegistration;
     using ::Management::ResourceMonitor::ResourceMonitorServiceRegistrationResponse;
+}
+
+export namespace Client
+{
+    using ::Client::ClientConfig;
+    using ::Client::HealthReportingComponentSPtr;
 }
 
 export namespace ClientServerTransport
@@ -228,6 +248,10 @@ export namespace DNS
 export namespace ServiceModel
 {
     using ::ServiceModel::ApplicationIdentifier;
+    using ::ServiceModel::AttributeList;
+    using ::ServiceModel::EntityHealthInformation;
+    using ::ServiceModel::HealthAttributeNames;
+    using ::ServiceModel::HealthReport;
     using ::ServiceModel::DeployedServiceTypeQueryResult;
     using ::ServiceModel::ServicePackageActivationContext;
     using ::ServiceModel::ServicePackageVersionInstance;
@@ -361,6 +385,7 @@ export namespace Hosting2
     using ::Hosting2::GuestServiceTypeHostManagerUPtr;
     using ::Hosting2::GuestServiceTypeInfo;
     using ::Hosting2::HostingConfig;
+    using ::Hosting2::HostingHealthManager;
     using ::Hosting2::HostingHelper;
     using ::Hosting2::HostingSubsystem;
     using ::Hosting2::HostingSubsystemHolder;

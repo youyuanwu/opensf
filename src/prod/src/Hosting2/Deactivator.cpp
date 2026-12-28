@@ -3,22 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationTypes.h"
-#include "Common/Timer.h"
+#include <map>
+#include "Common/DateTime.h"
+#include "Common/AssertWF.h"
+#include "Common/ComponentRoot.h"
+#include "Common/LogLevel.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
 #include "Common/SequenceNumber.h"
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "Hosting2/ServicePackageTypes.h"
-#include "Hosting2/ApplicationManager.h"
-#include "Hosting2/Deactivator.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Hosting2;
-using namespace Management;
 
 StringLiteral const TraceType("Deactivator");
 
@@ -111,7 +114,7 @@ public:
         }        
     }
 
-    LONG GetUsageCount()
+    int32 GetUsageCount()
     {
         {
             AcquireReadLock readLock(entryLock_);
@@ -287,7 +290,7 @@ private:
 
     /* These members should always be accessed under lock */
     bool closing_;
-    LONG servicePackageUsageCount_;
+    int32 servicePackageUsageCount_;
     DateTime servicePackageInstanceUnusedSince_;
     uint64  servicePackageSequenceNumber_;
     int64 continuousDeactivationFailureCount_;
@@ -588,7 +591,7 @@ public:
         }
     }
 
-    bool DoesServicePackageInstanceEntryExists(ServicePackageInstanceIdentifier const & servicePackageInstanceId, __out LONG & servicePackageReplicaCount)
+    bool DoesServicePackageInstanceEntryExists(ServicePackageInstanceIdentifier const & servicePackageInstanceId, int32 & servicePackageReplicaCount)
     {
         Deactivator::ServicePackageInstanceReplicaCountEntrySPtr servicePackageReplicaCountEntry;
         ErrorCode error = GetServicePackageEntry(servicePackageInstanceId, servicePackageReplicaCountEntry);
@@ -602,7 +605,7 @@ public:
 
     void GetServicePackageInstanceEntries(
         ServicePackageIdentifier const & servicePackageId,
-        __out vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
+        vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
     {
         {
             AcquireReadLock readLock(entryLock_);
@@ -634,7 +637,7 @@ public:
             servicePackageInstances.size());
     }
 
-    LONG GetUsageCount()
+    int32 GetUsageCount()
     {
         AcquireReadLock readLock(entryLock_);
         return applicationUsageCount_;
@@ -680,7 +683,7 @@ private:
 
     /* These members should always be accessed under lock */
     bool closing_;  
-    LONG applicationUsageCount_;
+    int32 applicationUsageCount_;
     DateTime applicationUnusedSince_;
     uint64 applicationSequenceNumber_;        
 
@@ -785,7 +788,7 @@ public:
     ErrorCode Remove(
         TIdentifier const & id,    
         uint64 const sequenceNumber,
-        __out shared_ptr<Deactivator::DeactivationEntry<TIdentifier>> & entry)
+        shared_ptr<Deactivator::DeactivationEntry<TIdentifier>> & entry)
     {
         {
             AcquireWriteLock lock(lock_);
@@ -852,7 +855,7 @@ template class Deactivator::DeactivationQueue<ApplicationIdentifier>;
 // ********************************************************************************************************************
 // Deactivator Implementation
 //
-Deactivator::Deactivator(ComponentRoot const & root, __in ApplicationManager & appManager)
+Deactivator::Deactivator(ComponentRoot const & root, ApplicationManager & appManager)
     : RootedObject(root),
     appManager_(appManager),
     pendingServicePackageDeactivations_(),
@@ -1035,7 +1038,7 @@ ErrorCode Deactivator::DecrementUsageCount(ServicePackageInstanceIdentifier cons
     return error;
 }
 
-ErrorCode Deactivator::ScheduleDeactivationIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, __out bool & isDeactivationScheduled)
+ErrorCode Deactivator::ScheduleDeactivationIfNotUsed(ServicePackageInstanceIdentifier const & servicePackageInstanceId, bool & isDeactivationScheduled)
 {
     ApplicationReplicaCountEntrySPtr applicationReplicaCountEntry;
     ErrorCode error = this->GetApplicationEntry(servicePackageInstanceId.ApplicationId, applicationReplicaCountEntry);
@@ -1115,7 +1118,7 @@ bool Deactivator::IsUsed(ServicePackageInstanceIdentifier const & servicePackage
 
     if(error.IsSuccess())
     {
-        LONG servicePackageReplicaCount;
+        int32 servicePackageReplicaCount;
         if(applicationReplicaCountEntry->DoesServicePackageInstanceEntryExists(servicePackageInstanceId, servicePackageReplicaCount) && servicePackageReplicaCount > 0)
         {
             return true;
@@ -1141,7 +1144,7 @@ bool Deactivator::IsUsed(ApplicationIdentifier const & applicationId)
 
 void Deactivator::GetServicePackageInstanceEntries(
     ServicePackageIdentifier const & servicePackageId,
-    __out vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
+    vector<ServicePackageInstanceIdentifier> & servicePackageInstances)
 {
     ApplicationReplicaCountEntrySPtr applicationReplicaCountEntry;
     ErrorCode error = this->GetApplicationEntry(servicePackageId.ApplicationId, applicationReplicaCountEntry);
@@ -1214,7 +1217,7 @@ void Deactivator::ScanForUnusedApplications()
     }
 }
 
-ErrorCode Deactivator::ScheduleDeactivationIfNotUsed(ApplicationIdentifier const & applicationId, __out bool & isDeactivationScheduled)
+ErrorCode Deactivator::ScheduleDeactivationIfNotUsed(ApplicationIdentifier const & applicationId, bool & isDeactivationScheduled)
 {
     ApplicationReplicaCountEntrySPtr applicationReplicaCountEntry;
     ErrorCode error = this->GetApplicationEntry(applicationId, applicationReplicaCountEntry);

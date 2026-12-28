@@ -83,6 +83,8 @@ export module opensf.hosting.subsystem;
 template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
     Common::AsyncOperationSPtr const &) noexcept;
 template Hosting2::HostingSubsystemHolder::RootedObjectHolder(Hosting2::HostingSubsystemHolder const &);
+template Hosting2::HostingSubsystemHolder::RootedObjectHolder(
+    Hosting2::HostingSubsystem &, Common::ComponentRootSPtr const &);
 template Hosting2::Application2Holder::RootedObjectHolder(
     Hosting2::Application2 &, Common::ComponentRootSPtr const &);
 template Hosting2::ServicePackage2Holder::RootedObjectHolder(
@@ -121,6 +123,8 @@ export namespace Common
     using ::Common::Directory;
     using ::Common::Environment;
     using ::Common::EventArgs;
+    using ::Common::FabricComponent;
+    using ::Common::FabricComponentState;
     using ::Common::File;
     using ::Common::FileChangeMonitor2;
     using ::Common::FileChangeMonitor2SPtr;
@@ -136,6 +140,7 @@ export namespace Common
     namespace SystemHealthReportCode
     {
         using ::Common::SystemHealthReportCode::Enum;
+        using ::Common::SystemHealthReportCode::Hosting_ActivationFailed;
         using ::Common::SystemHealthReportCode::Hosting_ApplicationActivated;
         using ::Common::SystemHealthReportCode::Hosting_CodePackageActivated;
         using ::Common::SystemHealthReportCode::Hosting_CodePackageActivationError;
@@ -314,6 +319,7 @@ export namespace Hosting2
     using ::Hosting2::OperationStatus;
     using ::Hosting2::OperationStatusMap;
     using ::Hosting2::OperationStatusMapSPtr;
+    using ::Hosting2::PendingOperationMap;
     using ::Hosting2::ProcessDebugParameters;
     using ::Hosting2::SecurityPrincipalInformationSPtr;
     using ::Hosting2::ServicePackage2;
