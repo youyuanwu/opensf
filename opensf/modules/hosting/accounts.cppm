@@ -5,6 +5,7 @@
 
 module;
 
+#include "../common/AsyncCallback.h"
 #include "Hosting2/SecurityUserTypes.h"
 #if DBG
 #include "Common/ComponentConfig.h"
@@ -14,6 +15,8 @@ module;
 #endif
 
 export module opensf.hosting.accounts;
+
+template Common::AsyncCallback::function(Common::AsyncCallback const &);
 
 #if DBG
 namespace Hosting2
@@ -25,6 +28,8 @@ namespace Hosting2
 
 export namespace Hosting2
 {
+    using ::Hosting2::SecurityUser;
+
     class LocalUser : public ISecurityPrincipal, public SecurityUser
     {
         DENY_COPY(LocalUser)

@@ -5,8 +5,12 @@
 
 module;
 
-#include "Hosting2/ProcessActivator.Linux.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/macro.h"
+#include <queue>
 #include <libcgroup.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
@@ -17,10 +21,12 @@ module;
 #include <sys/ioctl.h>
 #include <pwd.h>
 #include <grp.h>
+#include <unistd.h>
 
 module opensf.hosting.process;
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 
 using namespace std;
@@ -271,13 +277,13 @@ private:
                 pwait = ProcessWait::Create();
                 pwait->StartWait(
                     pID,
-                    [pwait, exitCallback](pid_t pid, ErrorCode const & waitResult, DWORD exitCode)
+                    [pwait, exitCallback](pid_t pid, ErrorCode const & waitResult, uint32 exitCode)
                     {
                         TraceInfo(TraceTaskCodes::Hosting, TraceType_Activator, "wait callback called for process {0}, waitResult={1}, exitCode={2}", pid, waitResult, exitCode);
-                        DWORD signalCode = WTERMSIG(exitCode);
+                        auto signalCode = WTERMSIG(exitCode);
                         if (signalCode == SIGINT)
                         {
-                            exitCode = STATUS_CONTROL_C_EXIT;
+                            exitCode = ControlCExitCode;
                         }
                         else if (signalCode == SIGKILL)
                         {

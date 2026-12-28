@@ -8,6 +8,7 @@
 #include "Common/ProcessWait.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"
+#include "Common/IntegerTypes.h"
 #include "Common/RootedObject.h"
 #include "Common/RwLock.h"
 #include "Hosting2/ProcessPointers.h"
@@ -46,7 +47,7 @@ namespace Hosting2
 
         Common::ErrorCode EndActivate(
             Common::AsyncOperationSPtr const & operation,
-            __out IProcessActivationContextSPtr & activationContext);
+            IProcessActivationContextSPtr & activationContext);
 
         Common::AsyncOperationSPtr BeginDeactivate(
             IProcessActivationContextSPtr const & activationContext,
@@ -56,9 +57,9 @@ namespace Hosting2
         Common::ErrorCode EndDeactivate(
             Common::AsyncOperationSPtr const & operation);
 
-        Common::ErrorCode Terminate(IProcessActivationContextSPtr const & activationContext, UINT uExitCode);
+        Common::ErrorCode Terminate(IProcessActivationContextSPtr const & activationContext, uint uExitCode);
 
-        Common::ErrorCode Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, UINT uExitCode);
+        Common::ErrorCode Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, uint uExitCode);
 
         //In case the caller does not need the pCgroupObj null should be passed
         //Else it is the callers responsibility to free the cgroup structure with cgroup_free
@@ -84,8 +85,8 @@ namespace Hosting2
         //Use this to synchronize access to cgroup hierarchy as the libcgroup library is not really threadsafe
         static Common::RwLock cgroupLock_;
 
-        static UINT ProcessDeactivateExitCode;
-        static UINT ProcessAbortExitCode;
+        static uint ProcessDeactivateExitCode;
+        static uint ProcessAbortExitCode;
 
     private:
         class ActivateAsyncOperation;

@@ -554,9 +554,10 @@ Native process-only Hosting is migrating incrementally. Its private
 [process module](../../opensf/modules/hosting/process.cppm) owns the Linux
 startup worker, queue and fork/exec path. `StartProcess` waits for the
 worker to consume the borrowed arguments; the exit callback remains
-asynchronous. The activator, activation context, console redirector,
-configuration helpers and Linux process tests build without the Hosting
-PCH. The private [configuration module](../../opensf/modules/hosting/config.cppm)
+asynchronous. The module supplies the wait callback, SID-to-UID conversion
+and Ctrl-C exit status. The Linux activator, startup worker, activation
+context and console redirector use native process IDs and exit codes
+without PAL headers. The private [configuration module](../../opensf/modules/hosting/config.cppm)
 supplies the singleton declarations, hosted-service map and COM settings
 result. Include `Common/ComponentConfigMacros.h` for singleton definitions
 without importing the configuration implementation headers.

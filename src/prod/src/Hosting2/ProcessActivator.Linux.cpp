@@ -3,27 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/ProcessActivationContext.Linux.h"
-#include "Common/AccessToken.h"
-#include "Common/Environment.h"
-#include "Common/Sid.h"
 #include "Common/TimeoutHelper.h"
-#include "Common/X509StoreLocation.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
-#include "ServiceModel/NTLMAuthenticationPolicyDescription.h"
-#include "ServiceModel/SecurityPrincipalAccountType.h"
-#include "Hosting2/SecurityUser.h"
+#include "Common/ComponentRoot.h"
+#include "Common/AsyncOperation.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/LogLevel.h"
+#include "Common/RootedObject.h"
 #include "Hosting2/Constants.h"
-#include "Hosting2/ContainerConfigHelper.h"
+#include "Hosting2/ProcessPointers.h"
 #include <libcgroup.h>
 #include <signal.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 import std;
-import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
 import opensf.hosting.process;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -34,8 +31,8 @@ StringLiteral const TraceType_Activator("ProcessActivator");
 
 // The HRESULT values of the fabric error codes are of 0x8007XXXX format. The win32 error values of these
 // error codes can be got by dropping the 0x8007 part of the HRESULT.
-UINT ProcessActivator::ProcessDeactivateExitCode = ErrorCodeValue::ProcessDeactivated & 0x0000FFFF;
-UINT ProcessActivator::ProcessAbortExitCode = ErrorCodeValue::ProcessAborted & 0x0000FFFF;
+uint ProcessActivator::ProcessDeactivateExitCode = ErrorCodeValue::ProcessDeactivated & 0x0000FFFF;
+uint ProcessActivator::ProcessAbortExitCode = ErrorCodeValue::ProcessAborted & 0x0000FFFF;
 
 // ********************************************************************************************************************
 // ProcessActivator::ActivateAsyncOperation Implementation
@@ -46,7 +43,7 @@ class ProcessActivator::ActivateAsyncOperation : public AsyncOperation
 
 public:
     ActivateAsyncOperation(
-        __in ProcessActivator & owner,
+        ProcessActivator & owner,
         SecurityUserSPtr const & runAs,
         ProcessDescription const & processDescription,
         wstring const & fabricbinPath,
@@ -69,7 +66,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation, 
-        __out IProcessActivationContextSPtr & activationContext)
+        IProcessActivationContextSPtr & activationContext)
     {
         auto thisPtr = AsyncOperation::End<ActivateAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -90,7 +87,7 @@ public:
             WriteTrace(error ? Common::LogLevel::Warning : Common::LogLevel::Info,
                       TraceType_Activator,
                       thisPtr->owner_.Root.TraceId,
-                      "Cgroup cleanup of {0} completed with error code {1}, description of error if available {2}",
+                      StringLiteral("Cgroup cleanup of {0} completed with error code {1}, description of error if available {2}"),
                       thisPtr->processDescription_.CgroupName, error, cgroup_get_last_errno());
         }
         return thisPtr->Error;
@@ -114,15 +111,11 @@ private:
         // retrieve arguments
         string arguments;
         StringUtility::Utf16ToUtf8(this->processDescription_.Arguments, arguments);
-        istringstream buf(arguments);
-        copy(istream_iterator<string>(buf),
-             istream_iterator<string>(),
-             back_inserter(this->arguments_));
+        arguments_ = SplitProcessArguments(arguments);
 
         // retrieve environment variables
         vector<wchar_t> envBlock = processDescription_.EnvironmentBlock;
-        LPVOID penvBlock = envBlock.data();
-        Environment::FromEnvironmentBlock(penvBlock, envMap_);
+        Environment::FromEnvironmentBlock(envBlock.data(), envMap_);
 
         auto error = DecryptEnvironmentVariables();
         if (!error.IsSuccess())
@@ -240,7 +233,7 @@ private:
         uid_t uid = geteuid();
         if(runAs_!=nullptr && runAs_->get_Sid() && runAs_->get_Sid()->PSid)
         {
-            uid = ((PLSID) (runAs_->get_Sid()->PSid))->SubAuthority[SID_SUBAUTH_ARRAY_UID];
+            uid = UserIdFromSid(*runAs_->get_Sid());
         }
 
         return StartProcess(exeA.data(), arg, env,
@@ -275,7 +268,7 @@ class ProcessActivator::DeactivateAsyncOperation : public AsyncOperation
 
 public:
     DeactivateAsyncOperation(
-        __in ProcessActivator & owner,
+        ProcessActivator & owner,
         IProcessActivationContextSPtr const & activationContext,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -314,14 +307,14 @@ protected:
 
         pwait_ = ProcessWait::CreateAndStart(
             pid,
-            [this, thisSPtr] (pid_t pid, ErrorCode const& waitResult, DWORD)
+            [this, thisSPtr] (pid_t, ErrorCode const& waitResult, uint32)
             {
-                OnProcessTerminated(thisSPtr, Common::Handle(NULL), waitResult);
+                OnProcessTerminated(thisSPtr, waitResult);
             },
             timeoutHelper_.GetRemainingTime());
     }
 
-    void OnProcessTerminated(AsyncOperationSPtr const & thisSPtr, Common::Handle const &, Common::ErrorCode const & waitResult)
+    void OnProcessTerminated(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & waitResult)
     {
         bool isProcessTerminated = true;
 
@@ -388,11 +381,8 @@ AsyncOperationSPtr ProcessActivator::BeginActivate(
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent,
-    bool allowWinfabAdminSync)
+    bool)
 {
-    //LINUXTODO
-    UNREFERENCED_PARAMETER(allowWinfabAdminSync);
-
     return AsyncOperation::CreateAndStart<ActivateAsyncOperation>(
         *this,
         runAs,
@@ -406,7 +396,7 @@ AsyncOperationSPtr ProcessActivator::BeginActivate(
 
 ErrorCode ProcessActivator::EndActivate(
     AsyncOperationSPtr const & operation,
-    __out IProcessActivationContextSPtr & activationContext)
+    IProcessActivationContextSPtr & activationContext)
 {
     return ActivateAsyncOperation::End(operation, activationContext);
 }
@@ -438,12 +428,12 @@ ErrorCode ProcessActivator::UpdateRGPolicy(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ProcessActivator::Terminate(IProcessActivationContextSPtr const & activationContext, UINT uExitCode)
+ErrorCode ProcessActivator::Terminate(IProcessActivationContextSPtr const & activationContext, uint uExitCode)
 {
     return Cleanup(activationContext, false, uExitCode);
 }
 
-ErrorCode ProcessActivator::Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, UINT uExitCode)
+ErrorCode ProcessActivator::Cleanup(IProcessActivationContextSPtr const & activationContext, bool processClosedUsingCtrlC, uint uExitCode)
 {
     int result = 0;
     if (!processClosedUsingCtrlC)

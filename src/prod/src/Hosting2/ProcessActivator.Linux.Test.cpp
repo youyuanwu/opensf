@@ -49,10 +49,10 @@ private:
     {
         ManualResetEvent received;
         std::atomic<int> count{0};
-        DWORD code = 0;
+        uint32 code = 0;
         bool success = false;
 
-        void Record(ErrorCode const & error, DWORD exitCode)
+        void Record(ErrorCode const & error, uint32 exitCode)
         {
             if (++count == 1)
             {
@@ -62,7 +62,7 @@ private:
             }
         }
 
-        void Verify(DWORD expectedCode)
+        void Verify(uint32 expectedCode)
         {
             expect(received.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
             expect(count.load() == 1) << fatal;
@@ -227,7 +227,7 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
 
     auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [procExited](pid_t, ErrorCode const & error, DWORD exitCode)
+        [procExited](pid_t, ErrorCode const & error, uint32 exitCode)
         {
             procExited->Record(error, exitCode);
         };
@@ -277,7 +277,7 @@ void ProcessActivatorTest::ProcessEnvironmentTestHelper(Common::EnvironmentMap c
 
     auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [procExited](pid_t, ErrorCode const & error, DWORD exitCode)
+        [procExited](pid_t, ErrorCode const & error, uint32 exitCode)
         {
             procExited->Record(error, exitCode);
         };

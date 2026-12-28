@@ -1,17 +1,60 @@
 module;
 
-#include "Common/ProcessWait.h"
-
-namespace ServiceModel
-{
-    struct ResourceGovernancePolicyDescription;
-    struct ServicePackageResourceGovernanceDescription;
-}
+#include <iterator>
+#include <sstream>
+#include <vector>
+#include "Common/FabricComponent.h"
+#include "Common/Sid.h"
+#include "Common/TextTraceWriter.h"
+#include "Common/Threadpool.h"
+#include "Hosting2/ProcessActivator.Linux.h"
+#include "Hosting2/ProcessActivationContext.Linux.h"
+#include "Hosting2/ProcessConsoleRedirector.Linux.h"
+namespace ServiceModel { struct DriverOptionDescription; }
+#include "Hosting2/ContainerConfigHelper.h"
 
 export module opensf.hosting.process;
 
+// Instantiate the activation operations' weak owner and cgroup trace before import.
+template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
+    Common::AsyncOperationSPtr const &) noexcept;
+template void Common::TextLevelTraceWriter::operator()(
+    Common::LogLevel::Enum, Common::StringLiteral, std::wstring const &, Common::StringLiteral const &,
+    std::wstring const &, int const &, int const &) const;
+
+export namespace Common
+{
+    using ::Common::ProcessWait;
+    using ::Common::ProcessWaitSPtr;
+    using ::Common::Threadpool;
+}
+
+export namespace ServiceModel
+{
+    using ::ServiceModel::ResourceGovernancePolicyDescription;
+    using ::ServiceModel::ServicePackageResourceGovernanceDescription;
+}
+
 export namespace Hosting2
 {
+    using ::Hosting2::ContainerConfigHelper;
+    using ::Hosting2::ProcessActivationContext;
+    using ::Hosting2::ProcessActivator;
+    using ::Hosting2::ProcessConsoleRedirector;
+
+    inline constexpr uint32 ControlCExitCode = STATUS_CONTROL_C_EXIT;
+
+    inline uid_t UserIdFromSid(Common::Sid const & sid)
+    {
+        return sid.GetSubAuthority(SID_SUBAUTH_ARRAY_UID);
+    }
+
+    inline std::vector<std::string> SplitProcessArguments(std::string const & arguments)
+    {
+        std::istringstream input(arguments);
+        return {std::istream_iterator<std::string>(input), std::istream_iterator<std::string>()};
+    }
+
     // The worker finishes reading these borrowed arguments before StartProcess returns.
     Common::ErrorCode StartProcess(
         char * filename, char ** argv, char ** envp, char * workdir, uid_t uid, bool detach,
