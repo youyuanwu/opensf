@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
-#include "ServiceModel/Constants.h"
-#include "Hosting2/ContainerApiResult.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.json;
+import opensf.hosting.activation;
 
 using namespace std;
 using namespace Common;
@@ -31,7 +29,7 @@ void ContainerApiResult::WriteTo(Common::TextWriter & w, Common::FormatOptions c
 wstring ContainerApiResult::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ContainerApiResult&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ContainerApiResult&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();
@@ -48,7 +46,7 @@ ContainerApiResponse::ContainerApiResponse(unsigned status, wstring && contentTy
 wstring ContainerApiResponse::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ContainerApiResponse&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ContainerApiResponse&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();

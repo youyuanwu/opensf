@@ -3,14 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostedServiceTypes.h"
-#include "Hosting2/HostedServiceMap.h"
+#include <map>
+#include "Common/RwLock.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
+import opensf.hosting.config;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 HostedServiceMap::HostedServiceMap()
@@ -44,7 +46,7 @@ ErrorCode HostedServiceMap::Add(HostedServiceSPtr const & hostedService)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode HostedServiceMap::Contains(wstring const & serviceName, __out bool & contains)
+ErrorCode HostedServiceMap::Contains(wstring const & serviceName, bool & contains)
 {
     HostedServiceSPtr hostedService;
     auto error = this->Get(serviceName, hostedService);
@@ -67,7 +69,7 @@ ErrorCode HostedServiceMap::Contains(wstring const & serviceName, __out bool & c
 
 ErrorCode HostedServiceMap::Get(
     wstring const & serviceName, 
-    __out HostedServiceSPtr & hostedService)
+    HostedServiceSPtr & hostedService)
 {
     {
         AcquireReadLock lock(lock_);

@@ -556,8 +556,10 @@ startup worker, queue and fork/exec path. `StartProcess` waits for the
 worker to consume the borrowed arguments; the exit callback remains
 asynchronous. The activator, activation context, console redirector,
 configuration helpers and Linux process tests build without the Hosting
-PCH. The four standalone configuration registrations and the COM hosting
-settings result need no imports.
+PCH. The private [configuration module](../../opensf/modules/hosting/config.cppm)
+supplies the singleton declarations, hosted-service map and COM settings
+result. Include `Common/ComponentConfigMacros.h` for singleton definitions
+without importing the configuration implementation headers.
 
 The [IPC](../../opensf/modules/hosting/ipc.cppm),
 [activation](../../opensf/modules/hosting/activation.cppm) and
@@ -603,7 +605,7 @@ the Hosting PCH. The host stores the log manager through its underlying
 The registration module also supplies the host, runtime and factory tables.
 Its global fragment and the header-based registration callers use
 [SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
-on both sides to keep the KTL log ID and fixed-width path serializers visible.
+to keep the KTL log ID and fixed-width path serializers visible.
 
 The [proxy module](../../opensf/modules/hosting/proxies.cppm) owns the
 in-process and multi-package host proxies. The single-package proxy stays

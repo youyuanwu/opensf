@@ -3,14 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostedServiceTypes.h"
+#include <map>
+#include "Common/AssertWF.h"
+#include "Common/ComponentConfigMacros.h"
+#include "Common/RwLock.h"
+#include "Common/StringUtility.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.config;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 DEFINE_SINGLETON_COMPONENT_CONFIG(FabricHostConfig)

@@ -16,6 +16,7 @@ module;
 #include "Hosting2/SecurityPrincipalInformation.h"
 #include "Hosting2/ConfigureSecurityPrincipalReply.h"
 #include "Hosting2/ConfigureSecurityPrincipalRequest.h"
+#include "Hosting2/ContainerApiResult.h"
 #include "Hosting2/DeactivateContainerRequest.h"
 #include "Hosting2/DownloadContainerImagesRequest.h"
 #include "Hosting2/GetContainerInfoReply.h"
@@ -25,6 +26,7 @@ module;
 #include "Hosting2/InvokeContainerApiRequest.h"
 #include "Hosting2/ManageOverlayNetworkAction.h"
 #include "Hosting2/ManageOverlayNetworkResourcesRequest.h"
+#include "Hosting2/NodeAvailableImages.h"
 #include "Hosting2/SetupContainerGroupRequest.h"
 #include "Management/NetworkInventoryManager/common/NIMNetworkAllocationEntry.h"
 #include "Hosting2/UpdateOverlayNetworkRoutesRequest.h"
@@ -69,6 +71,8 @@ export namespace Hosting2
     using ::Hosting2::ConfigureResourceACLsRequest;
     using ::Hosting2::ConfigureSecurityPrincipalReply;
     using ::Hosting2::ConfigureSecurityPrincipalRequest;
+    using ::Hosting2::ContainerApiResponse;
+    using ::Hosting2::ContainerApiResult;
     using ::Hosting2::DeactivateContainerRequest;
     using ::Hosting2::DownloadContainerImagesRequest;
     using ::Hosting2::EndpointCertificateBinding;
@@ -79,6 +83,7 @@ export namespace Hosting2
     using ::Hosting2::InvokeContainerApiReply;
     using ::Hosting2::InvokeContainerApiRequest;
     using ::Hosting2::ManageOverlayNetworkResourcesRequest;
+    using ::Hosting2::NodeAvailableImage;
     using ::Hosting2::SecurityPrincipalInformationSPtr;
     using ::Hosting2::SetupContainerGroupRequest;
     using ::Hosting2::UpdateOverlayNetworkRoutesRequest;

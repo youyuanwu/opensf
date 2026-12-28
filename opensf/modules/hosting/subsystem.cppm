@@ -33,6 +33,8 @@ template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOper
 using Applications = std::map<ServiceModel::ApplicationIdentifier, Hosting2::Application2SPtr>;
 template Applications::iterator Applications::erase(Applications::const_iterator);
 template Applications::size_type Applications::erase(Applications::key_type const &);
+template void Common::TraceError(Common::TraceTaskCodes::Enum, Common::StringLiteral,
+    Common::StringLiteral const &, std::wstring const &, Common::ErrorCode const &);
 
 export namespace Common
 {

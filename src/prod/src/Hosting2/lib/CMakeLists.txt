@@ -333,6 +333,7 @@ if(BUILD_SF_NATIVE)
     set(delayed_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/accounts.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activation.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/config.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/network.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm"

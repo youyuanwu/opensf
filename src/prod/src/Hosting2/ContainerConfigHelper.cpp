@@ -3,17 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/CryptoUtility.h"
+#include <map>
+#include "Common/FormatHandler.h"
 #include "Common/StringResource.h"
-#include "Common/TextTraceWriter.h"
-#include "resources/Resources.h"
-
-namespace ServiceModel { struct DriverOptionDescription; }
-#include "Hosting2/ContainerConfigHelper.h"
+#include "Common/TraceTaskCodes.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.hosting.subsystem;
 import opensf.servicemodel.manifest;
+import opensf.servicemodel.security;
 
 using namespace std;
 using namespace Common;
@@ -22,7 +24,7 @@ using namespace ServiceModel;
 
 StringLiteral TraceType_ContainerConfigHelper = "ContainerConfigHelper";
 
-ErrorCode ContainerConfigHelper::DecryptValue(std::wstring const& encryptedValue, __out std::wstring & decryptedValue)
+ErrorCode ContainerConfigHelper::DecryptValue(std::wstring const& encryptedValue, std::wstring & decryptedValue)
 {
     SecureString decryptedString;
     auto error = CryptoUtility::DecryptText(encryptedValue, decryptedString);
@@ -35,7 +37,7 @@ ErrorCode ContainerConfigHelper::DecryptValue(std::wstring const& encryptedValue
     return error;
 }
 
-ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDescription> const& driverOpts, __out map<wstring, wstring> & logDriverOpts)
+ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDescription> const& driverOpts, map<wstring, wstring> & logDriverOpts)
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -51,7 +53,7 @@ ErrorCode ContainerConfigHelper::ParseDriverOptions(std::vector<DriverOptionDesc
                 TraceError(
                     TraceTaskCodes::Hosting,
                     TraceType_ContainerConfigHelper,
-                    "Unable to decrypt the value for the Driver Option Name:{0} error:{1}",
+                    StringLiteral("Unable to decrypt the value for the Driver Option Name:{0} error:{1}"),
                     iter->Name,
                     error);
 
