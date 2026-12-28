@@ -5,6 +5,7 @@
 
 #include <windows.h>
 #include "Common/ErrorCode.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/ProcessUtility.h"
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
@@ -158,9 +159,9 @@ bool ErrorCode::IsWin32Error(DWORD win32Error) const
     return ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_WIN32(win32Error));
 }
 
-bool ErrorCode::IsNtStatus(NTSTATUS status) const
+bool Common::NtStatusInterop::Matches(ErrorCode const & error, NtStatus status)
 {
-    return ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_NT(status));
+    return error.ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_NT(status));
 }
 
 void ErrorCode::SetThreadErrorMessage() const
@@ -176,7 +177,9 @@ void ErrorCode::SetThreadErrorMessage() const
             }
         }
 
-        auto hr = ::FabricSetLastErrorMessage(message_.c_str(), &messageTid_);
+        DWORD tid = messageTid_;
+        auto hr = ::FabricSetLastErrorMessage(message_.c_str(), &tid);
+        messageTid_ = tid;
         if (FAILED(hr))
         {
             Trace.WriteWarning(TraceComponent, "FabricSetLastErrorMessage failed: hr = {0}", hr);
@@ -261,9 +264,9 @@ HRESULT ErrorCode::ToHResult() const
     return static_cast<HRESULT>(value);
 }
 
-NTSTATUS ErrorCode::ToNTStatus() const
+Common::NtStatus Common::NtStatusInterop::FromErrorCode(ErrorCode const & error)
 {
-    return ToHResult() & ~FACILITY_NT_BIT;
+    return error.ToHResult() & ~FACILITY_NT_BIT;
 }
 
 ErrorCode ErrorCode::FromHResult(HRESULT hr)
@@ -308,9 +311,9 @@ ErrorCode ErrorCode::FromWin32Error(DWORD win32Error)
     return FromHResult(HRESULT_FROM_WIN32(win32Error));
 }
 
-ErrorCode ErrorCode::FromNtStatus(NTSTATUS status)
+ErrorCode Common::NtStatusInterop::ToErrorCode(NtStatus status)
 {
-    return FromHResult(HRESULT_FROM_NT(status));
+    return ErrorCode::FromHResult(HRESULT_FROM_NT(status));
 }
 
 ErrorCode ErrorCode::FromErrno()

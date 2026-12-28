@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/KtlProxyAsyncOperation.h"
+#include "Common/NtStatusInterop.h"
 #include <ktl.h>
 #include <ntdef.h>
 #include <windows.h>
@@ -30,7 +31,7 @@ namespace Common
         NTSTATUS status = StartKtlAsyncOperation(parentAsyncContext_, callback);
         if (!NT_SUCCESS(status))
         {
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+            TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
             thisSPtr_ = nullptr;
             return;
         }
@@ -53,7 +54,7 @@ namespace Common
         //
         // Complete this async operation and invoke the user callback.
         //
-        TryComplete(shared_from_this(), ErrorCode::FromNtStatus(thisKtlOperation_->Status()));
+        TryComplete(shared_from_this(), Common::NtStatusInterop::ToErrorCode(thisKtlOperation_->Status()));
 
         //
         // Release the self reference.

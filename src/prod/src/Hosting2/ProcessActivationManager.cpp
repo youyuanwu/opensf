@@ -2689,7 +2689,7 @@ protected:
             Management::NetworkInventoryManager::NetworkAllocationResponseMessage networkAllocationResponse;
             if (!reply->GetBody<Management::NetworkInventoryManager::NetworkAllocationResponseMessage>(networkAllocationResponse))
             {
-                error = ErrorCode::FromNtStatus(reply->Status);
+                error = reply->GetStatusError();
                 WriteWarning(
                     TraceType_ActivationManager,
                     owner_.Root.TraceId,
@@ -2842,7 +2842,7 @@ protected:
             Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage networkRemoveResponse;
             if (!reply->GetBody<Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage>(networkRemoveResponse))
             {
-                error = ErrorCode::FromNtStatus(reply->Status);
+                error = reply->GetStatusError();
                 WriteWarning(
                     TraceType_ActivationManager,
                     owner_.Root.TraceId,
@@ -2954,7 +2954,7 @@ protected:
             Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage publishNetworkTablesResponse;
             if (!reply->GetBody<Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage>(publishNetworkTablesResponse))
             {
-                error = ErrorCode::FromNtStatus(reply->Status);
+                error = reply->GetStatusError();
                 WriteWarning(
                     TraceType_ActivationManager,
                     owner_.Root.TraceId,
@@ -3682,7 +3682,7 @@ void ProcessActivationManager::ProcessActivateProcessRequest(
 
     if (!message.GetBody<ActivateProcessRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3755,7 +3755,7 @@ void ProcessActivationManager::ProcessDeactivateProcessRequest(
 
     if (!message.GetBody<DeactivateProcessRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3815,7 +3815,7 @@ void ProcessActivationManager::ProcessTerminateProcessRequest(
 
     if (!message.GetBody<DeactivateProcessRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3882,7 +3882,7 @@ void ProcessActivationManager::ProcessRegisterClientRequest(
 
     if (!message.GetBody<RegisterFabricActivatorClientRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3928,7 +3928,7 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
 
         if (!message.GetBody<ConfigureSecurityPrincipalRequest>(request))
         {
-            error = ErrorCode::FromNtStatus(message.Status);
+            error = message.GetStatusError();
             WriteWarning(
                 TraceType_ActivationManager,
                 Root.TraceId,
@@ -3958,7 +3958,7 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
         CleanupSecurityPrincipalRequest cleanupRequest;
         if (!message.GetBody<CleanupSecurityPrincipalRequest>(cleanupRequest))
         {
-            error = ErrorCode::FromNtStatus(message.Status);
+            error = message.GetStatusError();
             WriteWarning(
                 TraceType_ActivationManager,
                 Root.TraceId,
@@ -4006,7 +4006,7 @@ void ProcessActivationManager::ProcessConfigureResourceACLsRequest(
         ConfigureResourceACLsRequest request;
         if (!message.GetBody<ConfigureResourceACLsRequest>(request))
         {
-            error = ErrorCode::FromNtStatus(message.Status);
+            error = message.GetStatusError();
             WriteWarning(
                 TraceType_ActivationManager,
                 Root.TraceId,
@@ -4207,7 +4207,7 @@ void ProcessActivationManager::ProcessRemoveApplicationGroupRequest(
     CleanupSecurityPrincipalRequest cleanupRequest;
     if (!message.GetBody<CleanupSecurityPrincipalRequest>(cleanupRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4273,7 +4273,7 @@ void ProcessActivationManager::ProcessDeleteApplicationFolderRequest(
     DeleteFolderRequest deleteRequest;
     if (!message.GetBody<DeleteFolderRequest>(deleteRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4325,7 +4325,7 @@ void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
     ConfigureEndpointSecurityRequest request;
     if (!message.GetBody<ConfigureEndpointSecurityRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4490,7 +4490,7 @@ void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPo
     ConfigureEndpointBindingAndFirewallPolicyRequest request;
     if (!message.GetBody<ConfigureEndpointBindingAndFirewallPolicyRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4560,7 +4560,7 @@ void ProcessActivationManager::ProcessAssignIPAddressesRequest(
     AssignIpAddressesRequest request;
     if (!message.GetBody<AssignIpAddressesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4597,7 +4597,7 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
     ManageOverlayNetworkResourcesRequest request;
     if (!message.GetBody<ManageOverlayNetworkResourcesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4684,7 +4684,7 @@ void ProcessActivationManager::ProcessUpdateOverlayNetworkRoutesRequest(
     UpdateOverlayNetworkRoutesRequest request;
     if (!message.GetBody<UpdateOverlayNetworkRoutesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4737,7 +4737,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
     GetNetworkDeployedPackagesRequest request;
     if (!message.GetBody<GetNetworkDeployedPackagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4825,7 +4825,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
     GetDeployedNetworksRequest request;
     if (!message.GetBody<GetDeployedNetworksRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4873,7 +4873,7 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
 
     if (!message.GetBody<ConfigureContainerCertificateExportRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5054,7 +5054,7 @@ void ProcessActivationManager::ProcessCleanupContainerCertificateExportRequest(
     CleanupContainerCertificateExportRequest request;
     if (!message.GetBody<CleanupContainerCertificateExportRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5121,7 +5121,7 @@ void ProcessActivationManager::ProcessUnregisterActivatorClientRequest(
 
     if (!message.GetBody<RegisterFabricActivatorClientRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5146,7 +5146,7 @@ void ProcessActivationManager::ProcessFabricUpgradeRequest(
     FabricUpgradeRequest request;
     if (!message.GetBody<FabricUpgradeRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5199,7 +5199,7 @@ void ProcessActivationManager::ProcessSetupContainerGroupRequest(
 
     if (!message.GetBody<SetupContainerGroupRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5252,7 +5252,7 @@ void ProcessActivationManager::ProcessCreateSymbolicLinkRequest(
     CreateSymbolicLinkRequest request;
     if (!message.GetBody<CreateSymbolicLinkRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5329,7 +5329,7 @@ void ProcessActivationManager::ProcessDownloadContainerImagesMessage(
     DownloadContainerImagesRequest request;
     if (!message.GetBody<DownloadContainerImagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5357,7 +5357,7 @@ void ProcessActivationManager::ProcessDeleteContainerImagesMessage(
     DeleteContainerImagesRequest request;
     if (!message.GetBody<DeleteContainerImagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5403,7 +5403,7 @@ void ProcessActivationManager::ProcessGetContainerInfoMessage(
     GetContainerInfoRequest request;
     if (!message.GetBody<GetContainerInfoRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5445,7 +5445,7 @@ void ProcessActivationManager::ProcessGetResourceUsage(
     ResourceMeasurementRequest request;
     if (!message.GetBody<ResourceMeasurementRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5519,7 +5519,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
     ConfigreSharedFolderACLRequest request;
     if (!message.GetBody<ConfigreSharedFolderACLRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5621,7 +5621,7 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
     ConfigureSMBShareRequest request;
     if (!message.GetBody<ConfigureSMBShareRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5968,7 +5968,7 @@ void ProcessActivationManager::ProcessConfigureNodeForDnsServiceMessage(
     ConfigureNodeForDnsServiceRequest request;
     if (!message.GetBody<ConfigureNodeForDnsServiceRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(TraceType_ActivationManager, Root.TraceId, "ProcessConfigureNodeForDnsServiceMessage Invalid message received: {0}, dropping", message);
         return;
     }

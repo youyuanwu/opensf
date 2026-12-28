@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace Common;
 using namespace HttpServer;
@@ -20,7 +21,7 @@ void HttpServerImpl::AsyncKtlServiceOperationBase::OnStart(__in AsyncOperationSP
     NTSTATUS status = StartKtlServiceOperation(parentAsyncContext_, callback);
     if (!NT_SUCCESS(status))
     {
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         thisSPtr_ = nullptr;
     }
 }
@@ -38,6 +39,6 @@ void HttpServerImpl::AsyncKtlServiceOperationBase::OnOperationComplete(
     UNREFERENCED_PARAMETER(parent);
     UNREFERENCED_PARAMETER(currentInstance);
 
-    TryComplete(shared_from_this(), ErrorCode::FromNtStatus(status));
+    TryComplete(shared_from_this(), Common::NtStatusInterop::ToErrorCode(status));
     thisSPtr_ = nullptr;
 }

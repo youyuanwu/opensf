@@ -95,7 +95,7 @@ ErrorCode SingleCodePackageApplicationHostCodePackageActivator::EndSendRequest(
     {
         if (!reply->GetBody<ApplicationHostCodePackageOperationReply>(responseBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             
             WriteWarning(
                 TraceType,

@@ -49,7 +49,6 @@ namespace Common
         bool IsSuccess() const;
         bool IsError(ErrorCodeValue::Enum value) const;
         bool IsWin32Error(Win32ULong win32Error) const;
-        bool IsNtStatus(NtStatus status) const;
         bool IsErrno(int error) const;
 
         void SetThreadErrorMessage() const;
@@ -64,13 +63,11 @@ namespace Common
         std::wstring ErrorCodeValueToString() const;
 
         Win32Long ToHResult() const;
-        NtStatus ToNTStatus() const;
         static ErrorCode FromHResult(Win32Long);
         static ErrorCode FromHResult(Win32Long, std::wstring && message);
         static ErrorCode FromHResult(Win32Long hr, bool captureThreadErrorMessage);
         static ErrorCode FromWin32Error();
         static ErrorCode FromWin32Error(Win32ULong win32Error);
-        static ErrorCode FromNtStatus(NtStatus status);
         static ErrorCode FromErrno();
         static ErrorCode FromErrno(int error);
 
@@ -101,7 +98,7 @@ namespace Common
         ErrorCodeValue::Enum value_;
 
         std::wstring message_;
-        mutable Win32ULong messageTid_;
+        mutable uint32 messageTid_;
         mutable bool read_;
 
         // This is set to true whenever we initialize or assign this from another ErrorCode.

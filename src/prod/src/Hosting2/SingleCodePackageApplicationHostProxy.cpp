@@ -1370,7 +1370,7 @@ private:
         CodePackageEventNotificationReply replyBody;
         if (!reply->GetBody<CodePackageEventNotificationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
 
             WriteWarning(
                 TraceType,

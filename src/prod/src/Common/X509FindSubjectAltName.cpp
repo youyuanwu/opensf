@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/X509FindSubjectAltName.h"
+#include "Common/NtStatusInterop.h"
 #include <ktl.h>
 #include <ntstatus.h>
 #include <wincrypt.h>
@@ -62,7 +63,7 @@ ErrorCode X509FindSubjectAltName::Initialize(CERT_ALT_NAME_ENTRY const & certAlt
 {
     certAltName_.dwAltNameChoice = certAltName.dwAltNameChoice;
     if (certAltName_.dwAltNameChoice != CERT_ALT_NAME_DNS_NAME)
-        return ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED);
+        return Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED);
 
     wstring dnsName(certAltName.pwszDNSName);
     nameBuffer_.resize((dnsName.size() + 1) * sizeof(WCHAR));

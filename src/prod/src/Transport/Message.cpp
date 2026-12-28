@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/KtlSF.Common.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/Threadpool.h"
 #include "Common/TracePointer.h"
 #include "Transport/EventTypes.h"
@@ -129,6 +130,11 @@ NTSTATUS Message::GetStatus() const
     }
 
     return TransportObject::GetStatus();
+}
+
+ErrorCode Message::GetStatusError() const
+{
+    return NtStatusInterop::ToErrorCode(GetStatus());
 }
 
 uint Message::SerializedHeaderSize()

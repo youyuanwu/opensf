@@ -67,7 +67,7 @@ void GetSecretVersionsAsyncOperation::Execute(AsyncOperationSPtr const & thisSPt
     }
     else
     {
-        error = ErrorCode::FromNtStatus(this->RequestMsg.GetStatus());
+        error = this->RequestMsg.GetStatusError();
         WriteWarning(
             this->TraceComponent,
             "{0}: {1} -> Failed to get the body of the request. Error: {2}.",

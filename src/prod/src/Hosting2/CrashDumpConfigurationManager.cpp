@@ -435,7 +435,7 @@ void CrashDumpConfigurationManager::ProcessConfigureCrashDumpRequest(
     ConfigureCrashDumpRequest request;
     if (!message.GetBody<ConfigureCrashDumpRequest>(request))
     {
-        error = ErrorCode::FromNtStatus(message.Status);
+        error = message.GetStatusError();
         WriteWarning(
             TraceCrashDumpConfigurationManager,
             Root.TraceId,

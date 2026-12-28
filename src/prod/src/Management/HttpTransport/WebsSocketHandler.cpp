@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 #if NTDDI_VERSION >= NTDDI_WIN8 
 
 using namespace std;
@@ -67,7 +68,7 @@ private:
                 status);
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(status));
         thisSPtr_.reset();
     }
 
@@ -139,7 +140,7 @@ private:
                 status);
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(status));
         thisSPtr_.reset();
     }
 

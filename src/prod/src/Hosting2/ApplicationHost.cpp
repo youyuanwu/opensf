@@ -846,7 +846,7 @@ private:
         GetFabricProcessSidReply replyBody;
         if (!reply->GetBody<GetFabricProcessSidReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -964,7 +964,7 @@ private:
         StartRegisterApplicationHostReply replyBody;
         if (!reply->GetBody<StartRegisterApplicationHostReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -1117,7 +1117,7 @@ private:
         FinishRegisterApplicationHostReply replyBody;
         if (!reply->GetBody<FinishRegisterApplicationHostReply>(replyBody))
         {
-           error = ErrorCode::FromNtStatus(reply->Status);
+           error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -1261,7 +1261,7 @@ private:
         if (!NT_SUCCESS(status))
         {
             // todo: use ntstatus -> hresult converter
-            ErrorCode error = ErrorCode(ErrorCodeValue::OperationFailed); // ErrorCode::FromNtStatus(status);
+            ErrorCode error = ErrorCode(ErrorCodeValue::OperationFailed);
 
             Assert::TestAssert(
                 "Data::Log::LogManager Create failed with {0}",
@@ -1781,7 +1781,7 @@ private:
         UnregisterApplicationHostReply replyBody;
         if (!reply->GetBody<UnregisterApplicationHostReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -2176,7 +2176,7 @@ private:
         RegisterFabricRuntimeReply replyBody;
         if (!reply->GetBody<RegisterFabricRuntimeReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -2337,7 +2337,7 @@ private:
         UnregisterFabricRuntimeReply replyBody;
         if (!reply->GetBody<UnregisterFabricRuntimeReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -3300,7 +3300,7 @@ void ApplicationHost::ProcessUpdateCodePackageContextRequest(Message & message, 
     UpdateCodePackageContextRequest requestBody;
     if (!message.GetBody<UpdateCodePackageContextRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             TraceId,
@@ -3384,7 +3384,7 @@ void ApplicationHost::ProcessCodePackageEventRequest(Message & message, IpcRecei
     CodePackageEventNotificationRequest requestBody;
     if (!message.GetBody<CodePackageEventNotificationRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             TraceId,

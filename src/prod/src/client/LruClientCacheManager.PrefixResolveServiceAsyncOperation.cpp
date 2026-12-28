@@ -136,7 +136,7 @@ void LruClientCacheManager::PrefixResolveServiceAsyncOperation::ProcessReply(
     ResolvedServicePartition body;
     if (!reply->GetBody(body))
     {
-        error = ErrorCode::FromNtStatus(reply->GetStatus());
+        error = reply->GetStatusError();
 
         this->WriteError(
             TraceComponent, 

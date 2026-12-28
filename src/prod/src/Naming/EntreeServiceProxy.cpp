@@ -691,7 +691,7 @@ ErrorCode EntreeServiceProxy::EndAuthenticate(
         }
         else
         {
-            error = ErrorCode::FromNtStatus(replyMessage->GetStatus());
+            error = replyMessage->GetStatusError();
         }
     }
 

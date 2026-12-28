@@ -142,7 +142,7 @@ private:
         RegisterServiceTypeReply replyBody;
         if (!reply->GetBody<RegisterServiceTypeReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.runtime_.TraceId,

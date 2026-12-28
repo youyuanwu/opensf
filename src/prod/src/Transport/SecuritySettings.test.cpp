@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/CryptoUtility.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/X509PubKey.h"
 #include "TestCommon.h"
 #include "Common/CryptoTest.h"
@@ -98,7 +99,7 @@ namespace Transport
 
         wstring invalidFindValue = L"2.5.29.17:2=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue, findValue);
-        expect(error.IsError(ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
+        expect(error.IsError(Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
 
         wstring invalidFindValue2 = L"2.5.29.17=xyz" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue2, findValue);
@@ -110,7 +111,7 @@ namespace Transport
 
         wstring invalidFindValue4 = L"2.5.29.8:3=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue4, findValue);
-        expect(error.IsError(ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
+        expect(error.IsError(Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
 
         SecuritySettings secSettings = TTestUtil::CreateX509Settings3(
             findValueString,

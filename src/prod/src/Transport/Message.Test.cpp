@@ -2329,6 +2329,17 @@ namespace Transport
     static const boost::ut::suite<"MessageTests"> tests = []
     {
         using boost::ut::operator""_test;
+        "MessageTests/StatusErrorPreservesHeaderFaultPrecedence"_test = []
+        {
+            Assert::DisableTestAssertInThisScope disableTestAssert;
+            Message message;
+            expect(message.GetStatusError().IsSuccess());
+            message.Fault(STATUS_INVALID_PARAMETER);
+            expect(message.GetStatusError().ToHResult() == HRESULT_FROM_NT(STATUS_INVALID_PARAMETER));
+            message.Headers.Fault(STATUS_INSUFFICIENT_RESOURCES);
+            expect(message.GetStatusError().ToHResult() == HRESULT_FROM_NT(STATUS_INSUFFICIENT_RESOURCES));
+        };
+
         "MessageTests/SerializeOnce_SingleThread"_test = SerializeOnce_SingleThread;
         "MessageTests/SerializeOnce_MultiThread"_test = SerializeOnce_MultiThread;
         "MessageTests/SerializeOnceWithBufferMerging_SingleThread"_test = SerializeOnceWithBufferMerging_SingleThread;

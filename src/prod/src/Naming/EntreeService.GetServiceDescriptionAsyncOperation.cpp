@@ -476,7 +476,7 @@ namespace Naming
         }
         else
         {
-            this->TryCompleteAndFailCacheWaiters(thisSPtr, ErrorCode::FromNtStatus(reply->GetStatus()));
+            this->TryCompleteAndFailCacheWaiters(thisSPtr, reply->GetStatusError());
         }
     }
 

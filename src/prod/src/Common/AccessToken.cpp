@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/AccessToken.h"
+#include "Common/NtStatusInterop.h"
 #include <charconv>
 #include <memory>
 #include <string_view>
@@ -1185,7 +1186,7 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
 
     if (status != STATUS_SUCCESS)
     {
-        error = ErrorCode::FromNtStatus(status);
+        error = Common::NtStatusInterop::ToErrorCode(status);
 
     }
     else
@@ -1203,7 +1204,7 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
 
         if (status != STATUS_SUCCESS)
         {
-            error = ErrorCode::FromNtStatus(status);
+            error = Common::NtStatusInterop::ToErrorCode(status);
         }
         else
         {
@@ -1223,11 +1224,11 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
             {
                 if (status != STATUS_SUCCESS)
                 {
-                    error = ErrorCode::FromNtStatus(status);
+                    error = Common::NtStatusInterop::ToErrorCode(status);
                 }
                 else
                 {
-                    error = ErrorCode::FromNtStatus(status);
+                    error = Common::NtStatusInterop::ToErrorCode(status);
                 }
             }
 
@@ -1249,7 +1250,7 @@ ErrorCode AccessToken::UpdateCachedCredentials(wstring const & username, wstring
             TraceError(TraceTaskCodes::Common,
                 TraceType_AccessToken,
                 "LsaDeregisterLogonProcess failed. Returned error {0}",
-                ErrorCode::FromNtStatus(status));
+                Common::NtStatusInterop::ToErrorCode(status));
 
         }
     }

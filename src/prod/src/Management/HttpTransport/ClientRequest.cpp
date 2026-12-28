@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -53,7 +54,7 @@ private:
             clientRequest_->winHttpError_ = clientRequest_->kHttpRequest_->GetWinHttpError();
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(status));
         thisSPtr_.reset();
     }
 
@@ -165,7 +166,7 @@ private:
         if (!NT_SUCCESS(status))
         {
             clientRequest_->winHttpError_ = clientRequest_->kHttpRequest_->GetWinHttpError();
-            TryComplete(thisSPtr_, ErrorCode::FromNtStatus(status));
+            TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(status));
             thisSPtr_.reset();
             return;
         }
@@ -182,7 +183,7 @@ private:
             //
             // There is still more data to send.
             //
-            TryComplete(thisSPtr_, ErrorCode::FromNtStatus(status));
+            TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(status));
             thisSPtr_.reset();
         }
 
@@ -198,7 +199,7 @@ private:
             clientRequest_->winHttpError_ = clientRequest_->kHttpRequest_->GetWinHttpError();
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(status));
         thisSPtr_.reset();
     }
 
@@ -283,7 +284,7 @@ private:
             clientRequest_->winHttpError_ = clientRequest_->kHttpRequest_->GetWinHttpError();
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(status));
         thisSPtr_.reset();
     }
 
@@ -360,7 +361,7 @@ ErrorCode ClientRequest::Initialize(
 
     if (!NT_SUCCESS(result))
     {
-        auto error = ErrorCode::FromNtStatus(result);
+        auto error = Common::NtStatusInterop::ToErrorCode(result);
         WriteWarning(
             TraceType,
             "Creation of client request for uri {0} failed with {1}",
@@ -377,7 +378,7 @@ ErrorCode ClientRequest::Initialize(
 
     if (!NT_SUCCESS(result))
     {
-        auto error = ErrorCode::FromNtStatus(result);
+        auto error = Common::NtStatusInterop::ToErrorCode(result);
         WriteWarning(
             TraceType,
             "Creation of AsyncRequestDataContext for uri {0} failed with {1}",
@@ -395,7 +396,7 @@ ErrorCode ClientRequest::Initialize(
 
     if (!NT_SUCCESS(result))
     {
-        auto error = ErrorCode::FromNtStatus(result);
+        auto error = Common::NtStatusInterop::ToErrorCode(result);
         WriteWarning(
             TraceType,
             "Creation of kNetworkEndpoint for uri {0} failed with {1}",
@@ -408,7 +409,7 @@ ErrorCode ClientRequest::Initialize(
     result = kHttpRequest_->SetAllowRedirects(allowRedirects ? TRUE : FALSE);
     if (!NT_SUCCESS(result))
     {
-        auto error = ErrorCode::FromNtStatus(result);
+        auto error = Common::NtStatusInterop::ToErrorCode(result);
         WriteWarning(
             TraceType,
             "SetAllowRedirects for uri {0} failed with {1}",
@@ -421,7 +422,7 @@ ErrorCode ClientRequest::Initialize(
     result = kHttpRequest_->SetEnableCookies(enableCookies ? TRUE : FALSE);
     if (!NT_SUCCESS(result))
     {
-        auto error = ErrorCode::FromNtStatus(result);
+        auto error = Common::NtStatusInterop::ToErrorCode(result);
         WriteWarning(
             TraceType,
             "SetEnableCookies for uri {0} failed with {1}",
@@ -434,7 +435,7 @@ ErrorCode ClientRequest::Initialize(
     result = kHttpRequest_->SetAutoLogonForAllRequests(enableWinauthAutoLogon ? TRUE : FALSE);
     if (!NT_SUCCESS(result))
     {
-        auto error = ErrorCode::FromNtStatus(result);
+        auto error = Common::NtStatusInterop::ToErrorCode(result);
         WriteWarning(
             TraceType,
             "SetAutoLogonForAllRequests for uri {0} failed with {1}",
@@ -494,7 +495,7 @@ ErrorCode ClientRequest::SetRequestHeader(
         return ErrorCodeValue::Success; 
     }
 
-    return ErrorCode::FromNtStatus(status);
+    return Common::NtStatusInterop::ToErrorCode(status);
 }
 
 ErrorCode ClientRequest::SetRequestHeaders(wstring const &headers)
@@ -509,7 +510,7 @@ ErrorCode ClientRequest::SetRequestHeaders(wstring const &headers)
 
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return SetRequestHeaders(headersSPtr);
@@ -521,7 +522,7 @@ ErrorCode ClientRequest::SetRequestHeaders(__in KString::SPtr const &headerBlock
 
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;
@@ -533,7 +534,7 @@ ErrorCode ClientRequest::SetClientCertificate(PCCERT_CONTEXT pCertContext)
 
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;
@@ -545,7 +546,7 @@ ErrorCode ClientRequest::SetServerCertValidationHandler(KHttpCliRequest::ServerC
 
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;
@@ -695,7 +696,7 @@ ErrorCode ClientRequest::GetResponseHeader(
     auto status = kHttpResponse_->GetHeader(headerName.c_str(), headerValue);
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;
@@ -724,7 +725,7 @@ ErrorCode ClientRequest::GetAllResponseHeaders(__out KString::SPtr &headerValue)
     auto status = kHttpResponse_->GetAllHeaders(headerValue);
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;

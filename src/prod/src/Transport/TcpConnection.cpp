@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <cerrno>
+#include "Common/NtStatusInterop.h"
 #include <netinet/tcp.h>
 #include <sys/epoll.h>
 #include "Common/ThreadRandom.h"
@@ -561,7 +562,7 @@ ErrorCode TcpConnection::SendOneWay(MessageUPtr && message, TimeSpan expiration)
     auto status = message->Headers.FinalizeIdempotentHeader();
     if (status != STATUS_SUCCESS)
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return Send(move(message), expiration, securityContext_ != nullptr);

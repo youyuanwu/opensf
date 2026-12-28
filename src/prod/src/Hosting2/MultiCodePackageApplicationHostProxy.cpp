@@ -728,7 +728,7 @@ protected:
         ActivateCodePackageReply replyBody;
         if (!reply->GetBody<ActivateCodePackageReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -897,7 +897,7 @@ private:
         DeactivateCodePackageReply replyBody;
         if (!reply->GetBody<DeactivateCodePackageReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,

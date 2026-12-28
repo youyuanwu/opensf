@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 #if NTDDI_VERSION >= NTDDI_WIN8 
 
 using namespace std;
@@ -79,7 +80,7 @@ private:
                 owner_.kWebSocket_->GetWinhttpError());
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(openStatus));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(openStatus));
         thisSPtr_.reset();
     }
 
@@ -98,7 +99,7 @@ void HttpClientWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             status,
             owner_.requestUri_);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -111,7 +112,7 @@ void HttpClientWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.requestUri_,
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -124,7 +125,7 @@ void HttpClientWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.requestUri_,
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -147,7 +148,7 @@ void HttpClientWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.requestUri_,
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -162,7 +163,7 @@ void HttpClientWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.requestUri_,
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -192,7 +193,7 @@ void HttpClientWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             status);
 
         thisSPtr_.reset();
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 }
@@ -240,7 +241,7 @@ private:
                 owner_.kWebSocket_->GetWinhttpError());
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(closeStatus));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(closeStatus));
         thisSPtr_.reset();
     }
 
@@ -270,7 +271,7 @@ void HttpClientWebSocket::CloseAsyncOperation::OnStart(AsyncOperationSPtr const 
 
         thisSPtr_.reset();
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 }
@@ -355,7 +356,7 @@ ErrorCode HttpClientWebSocket::SetTimingConstants()
             status,
             requestUri_);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = kWebSocket_->SetTimingConstant(
@@ -370,7 +371,7 @@ ErrorCode HttpClientWebSocket::SetTimingConstants()
             status,
             requestUri_);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;
@@ -400,7 +401,7 @@ ErrorCode HttpClientWebSocket::GetResponseHeader(
     auto status = kWebSocket_->GetHttpResponseHeader(headerName.c_str(), value);
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     headerValue = *value;

@@ -6,6 +6,7 @@
 #pragma once
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace Common;
 
@@ -128,7 +129,7 @@ namespace ReliableMessaging
 		}
 
 		NTSTATUS status = StartOpen(ParentAsync,OpenCallbackPtr,GlobalContextOverride);
-		return Common::ErrorCode::FromNtStatus(status);
+		return Common::NtStatusInterop::ToErrorCode(status);
 	}
 
 	void SessionManagerService::OnServiceOpen()
@@ -152,7 +153,7 @@ namespace ReliableMessaging
 		}
 		else
 		{
-			return Common::ErrorCode::FromNtStatus(status);
+			return Common::NtStatusInterop::ToErrorCode(status);
 		}
 	}
 
@@ -363,7 +364,7 @@ namespace ReliableMessaging
 					else if (!NT_SUCCESS(newNode->Status()))
 					{
 						RMTRACE->KtlObjectCreationFailed("KNodeReliableSessionService");
-						return Common::ErrorCode::FromNtStatus(newNode->Status());
+						return Common::NtStatusInterop::ToErrorCode(newNode->Status());
 					}
 
 					inboundSessionsToRelease.AppendTail(newNode);
@@ -389,7 +390,7 @@ namespace ReliableMessaging
 				else if (!NT_SUCCESS(newNode->Status()))
 				{
 					RMTRACE->KtlObjectCreationFailed("KNodeReliableSessionService");
-					return Common::ErrorCode::FromNtStatus(newNode->Status());
+					return Common::NtStatusInterop::ToErrorCode(newNode->Status());
 				}
 
 				outboundSessionsToRelease.AppendTail(newNode);

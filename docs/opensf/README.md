@@ -161,6 +161,12 @@ SDK errors, `import opensf.fabrictypes;` and qualify enumerators such as
 `FABRIC_ERROR_CODE::FABRIC_E_TIMEOUT`. Use `ErrorCode::ToHResult()` for
 public results: internal error values can map to a different public code.
 
+Use `message.GetStatusError()` (or `reply->GetStatusError()`) to propagate
+transport failures. It checks header faults before body faults and returns a
+`Common::ErrorCode`. Only code adapting KTL or a raw NT status should include
+`Common/NtStatusInterop.h`. Use `ToErrorCode`, `FromErrorCode` and `Matches`
+there instead of interpreting NT severity or facility bits in callers.
+
 The native error headers import the SDK directly, without including Windows
 headers. `Common::HResultValues` retains the platform's HRESULT constants
 for error-code declarations. In mixed sources include any required PAL or COM
@@ -1007,7 +1013,8 @@ On Linux even `<sal.h>` pulls in `internal/pal.h`. Keep SDK, COM and Windows
 contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
-For implementations matching SDK declarations, use `Common::Win32Long`
+Use fixed-width integers and native value types in business logic. For
+implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 [Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve
 the exact C++ types on LP64 and Windows, not just the 32-bit width. For

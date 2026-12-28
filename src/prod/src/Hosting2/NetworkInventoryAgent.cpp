@@ -447,7 +447,7 @@ void NetworkInventoryAgent::ProcessNetworkMappingTables(
     PublishNetworkTablesRequestMessage requestBody;
     if (!message->GetBody<PublishNetworkTablesRequestMessage>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message->Status);
+        auto error = message->GetStatusError();
         WriteWarning(TraceType, Root.TraceId, "GetBody<PublishNetworkTablesRequestMessage> failed: Message={0}, ErrorCode={1}",
             message,
             error);

@@ -63,7 +63,7 @@ namespace Naming
         }
         else
         {
-            this->TryComplete(thisSPtr, ErrorCode::FromNtStatus(this->ReceivedMessage->GetStatus()));
+            this->TryComplete(thisSPtr, this->ReceivedMessage->GetStatusError());
         }
     }
 

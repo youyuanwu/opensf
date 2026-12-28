@@ -78,7 +78,7 @@ void EntreeService::Test_TestNamespaceManagerAsyncOperation::OnStartRequest(Comm
     }
     else
     {
-        auto error = ErrorCode::FromNtStatus(this->ReceivedMessage->GetStatus());
+        auto error = this->ReceivedMessage->GetStatusError();
 
         WriteWarning(
             TraceComponent,

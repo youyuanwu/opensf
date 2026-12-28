@@ -85,7 +85,7 @@ bool ClaimBasedAsyncOperation<TReceiverContext>::RetrieveClaim(AsyncOperationSPt
 
 	if (!this->RequestMsg.GetBody<Management::ResourceManager::Claim>(this->claim_))
 	{
-		error = ErrorCode::FromNtStatus(this->RequestMsg.GetStatus());
+		error = this->RequestMsg.GetStatusError();
 		this->Complete(thisSPtr, error);
 		return false;
 	}

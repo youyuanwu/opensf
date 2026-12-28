@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -46,7 +47,7 @@ ErrorCode HttpClientImpl::Initialize(
             "Creating KHttpClient failed with {0}",
             status);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;

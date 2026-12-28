@@ -71,10 +71,9 @@ namespace Client
             }
         }
 
-        NTSTATUS GetStatus()
+        Common::ErrorCode GetStatusError() const
         {
-            // if (transportMessage_)
-            return transportMessage_->GetStatus();
+            return transportMessage_->GetStatusError();
         }
 
     private:

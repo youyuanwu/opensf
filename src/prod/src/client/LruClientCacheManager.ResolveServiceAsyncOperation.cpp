@@ -237,7 +237,7 @@ void LruClientCacheManager::ResolveServiceAsyncOperation::ProcessReply(
         }
         else
         {
-            error = ErrorCode::FromNtStatus(reply->GetStatus());
+            error = reply->GetStatusError();
 
             this->WriteInfo(
                 TraceComponent, 

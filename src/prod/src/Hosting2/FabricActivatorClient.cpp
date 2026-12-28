@@ -169,7 +169,7 @@ private:
         RegisterFabricActivatorClientReply replyBody;
         if (!reply->GetBody<RegisterFabricActivatorClientReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -297,7 +297,7 @@ private:
         RegisterFabricActivatorClientReply replyBody;
         if (!reply->GetBody<RegisterFabricActivatorClientReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -413,7 +413,7 @@ private:
         ActivateProcessReply replyBody;
         if (!reply->GetBody<ActivateProcessReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -609,7 +609,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -772,7 +772,7 @@ private:
         DeactivateProcessReply replyBody;
         if (!reply->GetBody<DeactivateProcessReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1217,7 +1217,7 @@ private:
         ConfigureSecurityPrincipalReply replyBody;
         if (!reply->GetBody<ConfigureSecurityPrincipalReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1338,7 +1338,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1447,7 +1447,7 @@ private:
         CleanupApplicationPrincipalsReply replyBody;
         if (!reply->GetBody<CleanupApplicationPrincipalsReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1556,7 +1556,7 @@ private:
         DeleteApplicationFoldersReply replyBody;
         if (!reply->GetBody<DeleteApplicationFoldersReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1667,7 +1667,7 @@ private:
         ConfigureCrashDumpReply replyBody;
         if (!reply->GetBody<ConfigureCrashDumpReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteError(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1783,7 +1783,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1933,7 +1933,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2110,7 +2110,7 @@ private:
         ConfigureContainerCertificateExportReply replyBody;
         if (!reply->GetBody<ConfigureContainerCertificateExportReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2223,7 +2223,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2328,7 +2328,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2432,7 +2432,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2541,7 +2541,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2660,7 +2660,7 @@ private:
         AssignIpAddressesReply replyBody;
         if (!reply->GetBody<AssignIpAddressesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2788,7 +2788,7 @@ private:
         ManageOverlayNetworkResourcesReply replyBody;
         if (!reply->GetBody<ManageOverlayNetworkResourcesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2937,7 +2937,7 @@ private:
         UpdateOverlayNetworkRoutesReply replyBody;
         if (!reply->GetBody<UpdateOverlayNetworkRoutesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3069,7 +3069,7 @@ private:
         GetNetworkDeployedPackagesReply replyBody;
         if (!reply->GetBody<GetNetworkDeployedPackagesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3248,7 +3248,7 @@ private:
         GetDeployedNetworksReply replyBody;
         if (!reply->GetBody<GetDeployedNetworksReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3358,7 +3358,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3476,7 +3476,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3598,7 +3598,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3763,7 +3763,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3883,7 +3883,7 @@ private:
         GetContainerInfoReply replyBody;
         if (!reply->GetBody<GetContainerInfoReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3999,7 +3999,7 @@ private:
         GetImagesReply replyBody;
         if (!reply->GetBody<GetImagesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -4434,7 +4434,7 @@ void FabricActivatorClient::ProcessApplicationServiceTerminatedRequest(
 
     if (!message.GetBody<ServiceTerminatedNotification>(notification))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,
@@ -4466,7 +4466,7 @@ void FabricActivatorClient::ProcessContainerHealthCheckStatusChangeRequest(
 
     if (!message.GetBody<ContainerHealthCheckStatusChangeNotification>(notification))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
 
         WriteWarning(
             TraceType_ActivatorClient,
@@ -4493,7 +4493,7 @@ void FabricActivatorClient::ProcessDockerProcessTerminatedRequest(
 
     if (!message.GetBody<DockerProcessTerminatedNotification>(notification))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
 
         WriteWarning(
             TraceType_ActivatorClient,
@@ -4525,7 +4525,7 @@ void FabricActivatorClient::ProcessGetOverlayNetworkDefinitionRequest(
     Management::NetworkInventoryManager::NetworkAllocationRequestMessage request;
     if (!message.GetBody<Management::NetworkInventoryManager::NetworkAllocationRequestMessage>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,
@@ -4560,7 +4560,7 @@ void FabricActivatorClient::ProcessDeleteOverlayNetworkDefinitionRequest(
     Management::NetworkInventoryManager::NetworkRemoveRequestMessage request;
     if (!message.GetBody<Management::NetworkInventoryManager::NetworkRemoveRequestMessage>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,
@@ -4595,7 +4595,7 @@ void FabricActivatorClient::ProcessPublishNetworkTablesRequest(
     Management::NetworkInventoryManager::PublishNetworkTablesMessageRequest publishNetworkTablesRequest;
     if (!message.GetBody<Management::NetworkInventoryManager::PublishNetworkTablesMessageRequest>(publishNetworkTablesRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,

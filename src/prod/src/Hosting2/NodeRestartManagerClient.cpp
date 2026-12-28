@@ -1084,7 +1084,7 @@ void NodeRestartManagerClient::ProcessDisableNodeRequest(__in Message & message,
 
     if (!message.GetBody<DisableNodeRequest>(disableNodeRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_RestartManagerClient,
             Root.TraceId,
@@ -1131,7 +1131,7 @@ void NodeRestartManagerClient::ProcessEnableNodeRequest(__in Message & message, 
 
     if (!message.GetBody<EnableNodeRequest>(enableNodeRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_RestartManagerClient,
             Root.TraceId,

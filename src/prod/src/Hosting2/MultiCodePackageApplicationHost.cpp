@@ -852,7 +852,7 @@ void MultiCodePackageApplicationHost::ProcessActivateCodePackageRequest(
     ActivateCodePackageRequest requestBody;
     if (!message.GetBody<ActivateCodePackageRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             TraceId,
@@ -897,7 +897,7 @@ void MultiCodePackageApplicationHost::ProcessDeactivateCodePackageRequest(
     DeactivateCodePackageRequest requestBody;
     if (!message.GetBody<DeactivateCodePackageRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             TraceId,

@@ -290,7 +290,7 @@ private:
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->Status);
+                error = reply->GetStatusError();
                 WriteWarning(
                     TraceType,
                     owner_.Root.TraceId,
@@ -1693,7 +1693,7 @@ void ApplicationHostManager::ProcessApplicationHostCodePackageOperationRequest(
     ApplicationHostCodePackageOperationRequest requestBody;
     if (!message.GetBody<ApplicationHostCodePackageOperationRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteError(
             TraceType,
             Root.TraceId,
@@ -1765,7 +1765,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
     StartRegisterApplicationHostRequest requestBody;
     if (!message.GetBody<StartRegisterApplicationHostRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,
@@ -2061,7 +2061,7 @@ void ApplicationHostManager::ProcessFinishRegisterApplicationHostRequest(
     FinishRegisterApplicationHostRequest requestBody;
     if (!message.GetBody<FinishRegisterApplicationHostRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,
@@ -2126,7 +2126,7 @@ void ApplicationHostManager::ProcessUnregisterApplicationHostRequest(
     UnregisterApplicationHostRequest requestBody;
     if (!message.GetBody<UnregisterApplicationHostRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,
@@ -2192,7 +2192,7 @@ void ApplicationHostManager::ProcessCodePackageTerminationNotification(
     CodePackageTerminationNotificationRequest requestBody;
     if (!message.GetBody<CodePackageTerminationNotificationRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,
@@ -2262,7 +2262,7 @@ void Hosting2::ApplicationHostManager::ProcessRegisterResourceMonitorService(Tra
     Management::ResourceMonitor::ResourceMonitorServiceRegistration requestBody;
     if (!message.GetBody<Management::ResourceMonitor::ResourceMonitorServiceRegistration>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,

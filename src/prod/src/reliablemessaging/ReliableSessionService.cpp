@@ -6,6 +6,7 @@
 #pragma once
  
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 
 namespace ReliableMessaging
@@ -1513,7 +1514,7 @@ namespace ReliableMessaging
 		}
 		else
 		{
-			return Common::ErrorCode::FromNtStatus(status);
+			return Common::NtStatusInterop::ToErrorCode(status);
 		}
 	}
 

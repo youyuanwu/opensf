@@ -207,6 +207,10 @@ def main():
         source = Path(entry["directory"]) / entry["file"]
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
+            forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",
+                          "/Common/FabricSerializationHelper.h")
+            if source.name == "NativeValues.Test.cpp":
+                forbidden += ("/Common/Win32Types.h",)
             for name, consumers in sdk_imports.items():
                 if obj in consumers:
                     errors.append(f"{obj}: native value imports {name}; use a boundary adapter")

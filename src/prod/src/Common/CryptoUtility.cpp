@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
 #include <cctype>
@@ -1743,7 +1744,7 @@ ErrorCode CryptoUtility::GetCertificateByExtension(
     X509FindSubjectAltName* subjectAltName = dynamic_cast<X509FindSubjectAltName*>(findValue.get());
     if (!subjectAltName)
     {
-        return ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED);
+        return Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED);
     }
 
     // Enumerate certs in store, looking for the right match.

@@ -523,7 +523,7 @@ void FabricRuntimeManager::ProcessRegisterFabricRuntimeRequest(
     RegisterFabricRuntimeRequest requestBody;
     if (!message.GetBody<RegisterFabricRuntimeRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,
@@ -656,7 +656,7 @@ void FabricRuntimeManager::ProcessUnregisterFabricRuntimeRequest(
     UnregisterFabricRuntimeRequest requestBody;
     if (!message.GetBody<UnregisterFabricRuntimeRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,
@@ -720,7 +720,7 @@ void FabricRuntimeManager::ProcessRegisterServiceTypeRequest(
     RegisterServiceTypeRequest requestBody;
     if (!message.GetBody<RegisterServiceTypeRequest>(requestBody))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType,
             Root.TraceId,

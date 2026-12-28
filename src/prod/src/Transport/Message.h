@@ -63,6 +63,7 @@ namespace Transport
         ~Message() override;
 
         NTSTATUS GetStatus() const override;
+        Common::ErrorCode GetStatusError() const;
 
         bool HasReceiveTime() const { return headers_.HasReceiveTime(); }
         Common::StopwatchTime ReceiveTime() const { return headers_.ReceiveTime(); }

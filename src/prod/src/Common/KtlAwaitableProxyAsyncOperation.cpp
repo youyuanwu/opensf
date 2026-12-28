@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/KtlAwaitableProxyAsyncOperation.h"
+#include "Common/NtStatusInterop.h"
 #include <ktl.h>
 #include <windows.h>
 #include "Common/AsyncOperationFwd.h"
@@ -45,7 +46,7 @@ namespace Common
         //
         // Complete this async operation and invoke the user callback.
         //
-        TryComplete(shared_from_this(), ErrorCode::FromNtStatus(status));
+        TryComplete(shared_from_this(), Common::NtStatusInterop::ToErrorCode(status));
 
         //
         // Release the self reference.

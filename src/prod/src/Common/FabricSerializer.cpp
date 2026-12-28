@@ -59,32 +59,32 @@ namespace Common
 
     ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes)
     {
-        return ErrorCode::FromNtStatus(FabricSerializer::InnerSerialize(serializable, bytes));
+        return Common::NtStatusInterop::ToErrorCode(FabricSerializer::InnerSerialize(serializable, bytes));
     }
 
     ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy)
     {
-        return ErrorCode::FromNtStatus(FabricSerializer::InnerSerialize(serializable, streamUPtr, maxGrowBy));
+        return Common::NtStatusInterop::ToErrorCode(FabricSerializer::InnerSerialize(serializable, streamUPtr, maxGrowBy));
     }
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, std::vector<byte> & bytes)
     {
-        return ErrorCode::FromNtStatus(InnerDeserialize(serializable, static_cast<ULONG>(bytes.size()), bytes.data()));
+        return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, static_cast<ULONG>(bytes.size()), bytes.data()));
     }
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer)
     {
-        return ErrorCode::FromNtStatus(InnerDeserialize(serializable, size, buffer));
+        return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, size, buffer));
     }
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers)
     {
-        return ErrorCode::FromNtStatus(InnerDeserialize(serializable, size, buffers)); 
+        return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, size, buffers));
     }
 
     ErrorCode FabricSerializer::GetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize)
     {
-        return ErrorCode::FromNtStatus(InnerGetOperationBuffersFromSerializableStream(streamUPtr, buffers, totalSize));
+        return Common::NtStatusInterop::ToErrorCode(InnerGetOperationBuffersFromSerializableStream(streamUPtr, buffers, totalSize));
     }
 
     NTSTATUS FabricSerializer::InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize)
@@ -172,10 +172,10 @@ namespace Common
         NTSTATUS status = KBuffer::Create(0, bytes, GetSFDefaultPagedKAllocator());
         if (NT_ERROR(status))
         {
-            return ErrorCode::FromNtStatus(status);
+            return Common::NtStatusInterop::ToErrorCode(status);
         }
 
-        return ErrorCode::FromNtStatus(Serialize(serializable, *bytes));
+        return Common::NtStatusInterop::ToErrorCode(Serialize(serializable, *bytes));
     }
 
     Serialization::IFabricSerializableStreamUPtr FabricSerializer::CreateSerializableStream()

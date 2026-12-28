@@ -6,6 +6,7 @@
 #pragma once
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 // Need to convert BOOLEAN to bool for Common asserts
 #define KSHARED_IS_NULL(shared_ptr) ((shared_ptr==nullptr)==TRUE)
@@ -73,16 +74,16 @@
 			if (KSHARED_IS_NULL(result))														\
 			{																			\
 				RMTRACE->trace_name(#object_type);										\
-				return Common::ErrorCode::FromNtStatus(STATUS_INSUFFICIENT_RESOURCES);	\
+				return Common::NtStatusInterop::ToErrorCode(STATUS_INSUFFICIENT_RESOURCES);	\
 			}																			\
 			else if (!NT_SUCCESS(result->Status()))										\
 			{																			\
 				RMTRACE->trace_name(#object_type);										\
-				return Common::ErrorCode::FromNtStatus(result->Status());				\
+				return Common::NtStatusInterop::ToErrorCode(result->Status());				\
 			}																			\
 			else																		\
 			{																			\
-				return Common::ErrorCode::FromNtStatus(STATUS_SUCCESS);					\
+				return Common::NtStatusInterop::ToErrorCode(STATUS_SUCCESS);					\
 			}
 
 

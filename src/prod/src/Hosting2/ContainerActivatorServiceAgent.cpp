@@ -1180,7 +1180,7 @@ void ContainerActivatorServiceAgent::ProcessDownloadContainerImagesMessage(
     DownloadContainerImagesRequest request;
     if (!message.GetBody<DownloadContainerImagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.GetStatus());
+        auto error = message.GetStatusError();
 
         WriteWarning(
             TraceType,
@@ -1210,7 +1210,7 @@ void ContainerActivatorServiceAgent::ProcessDeleteContainerImagesMessage(
     DeleteContainerImagesRequest request;
     if (!message.GetBody<DeleteContainerImagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.GetStatus());
+        auto error = message.GetStatusError();
 
         WriteWarning(
             TraceType,
@@ -1240,7 +1240,7 @@ void ContainerActivatorServiceAgent::ProcessContainerUpdateRoutesMessage(
     ContainerUpdateRoutesRequest request;
     if (!message.GetBody<ContainerUpdateRoutesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.GetStatus());
+        auto error = message.GetStatusError();
 
         WriteWarning(
             TraceType,

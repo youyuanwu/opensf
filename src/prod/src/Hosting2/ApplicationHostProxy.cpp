@@ -125,7 +125,7 @@ private:
         UpdateCodePackageContextReply replyBody;
         if (!reply->GetBody<UpdateCodePackageContextReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
