@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/VariableArgument.h"
 #include "Common/RwLock.h"
 #include "Common/FabricSerialization.h"
+#include "Common/VariableArgument.h"
 #include "ServiceModel/federation/NodeInstance.h"
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/GlobalStoreProvider.h"

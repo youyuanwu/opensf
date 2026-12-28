@@ -6,8 +6,8 @@
 #include <functional>
 #include "Common/AssertWF.h"
 #include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ApplicationTypes.h"
+#include "Common/VariableArgument.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "ApplicationLoad.h"
 

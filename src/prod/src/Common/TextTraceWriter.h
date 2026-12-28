@@ -11,12 +11,12 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include "Common/Trace.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/StdFormat.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextTraceComponent.h"
-#include "Common/Trace.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/VariableArgument.h"

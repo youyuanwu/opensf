@@ -6,9 +6,8 @@
 #include <deque>
 #include <unordered_set>
 #include "Common/RwLock.h"
-#include "Common/FormatHandler.h"
-#include "Common/VariableArgument.h"
 #include "Hosting2/HostingPointers.h"
+#include "Common/FormatHandler.h"
 #include "Hosting2/OverlayNetworkResource.h"
 #include "Hosting2/OverlayNetworkReservationManager.h"
 

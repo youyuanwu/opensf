@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/Atomics.h"
-#include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/TraceEvent.h"
+#include "Common/Guid.h"
 #include "Common/TraceEventContext.h"
 
 import std;

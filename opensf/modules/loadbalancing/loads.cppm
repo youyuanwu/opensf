@@ -1,10 +1,10 @@
 module;
 
 #include "Common/AssertWF.h"
+#include "ServiceModel/federation/NodeInstance.h"
 #include "Common/Guid.h"
 #include "Common/VariableArgument.h"
 #include "Common/StopwatchTime.h"
-#include "ServiceModel/federation/NodeInstance.h"
 #include "Reliability/Failover/common/ReplicaFlags.h"
 #include "Reliability/Failover/common/ReplicaStates.h"
 #include "Reliability/LoadBalancing/LoadMetric.h"

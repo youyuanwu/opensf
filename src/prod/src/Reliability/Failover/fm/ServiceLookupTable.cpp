@@ -7,10 +7,10 @@
 #include <unordered_map>
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
-#include "Common/FormatHandler.h"
 #include "Common/RootedObject.h"
 #include "Common/RwLock.h"
 #include "Common/VersionRangeCollection.h"
+#include "Common/FormatHandler.h"
 
 import std;
 import opensf.common.tracing;

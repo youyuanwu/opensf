@@ -55,6 +55,7 @@ target_link_libraries(OpenSFWorkerPool PRIVATE opensf::stdexec_module Threads::T
 opensf_sdk_module(asio asio::asio)
 add_subdirectory(os)
 opensf_sdk_module(com opensf::com)
+opensf_sdk_module(win32types)
 include(cmake/FabricTypes.cmake)
 opensf_sdk_module(fabrictypes)
 opensf_export_fabric_types(opensf_fabrictypes_module "${PROJECT_SOURCE_DIR}/src/prebuilt/sdk/FabricTypes.h")

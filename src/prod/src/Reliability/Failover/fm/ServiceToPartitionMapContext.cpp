@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Guid.h"
 #include "Common/TextTraceWriter.h"
+#include "Common/Guid.h"
 #include "Common/Utility.h"
 
 import std;

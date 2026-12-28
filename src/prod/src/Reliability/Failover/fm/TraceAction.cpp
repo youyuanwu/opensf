@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FormatHandler.h"
 #include "Common/TraceEventWriter.h"
 #include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
 #include "ServiceModel/reliability/failover/Epoch.h"

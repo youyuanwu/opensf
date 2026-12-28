@@ -7,9 +7,9 @@
 
 #include <memory>
 #include <string>
-#include "Common/Guid.h"
 #include "Common/macro.h"
 #include "Common/PerformanceCounter.h"
+#include "Common/Guid.h"
 #include "Common/PerformanceCounterData.h"
 #include "Common/PerformanceCounterDefinition.h"
 #include "Common/PerformanceCounterSet.h"

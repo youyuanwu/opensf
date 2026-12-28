@@ -16,7 +16,7 @@ PAL_BASELINE = Path(__file__).with_name("pal_headers.txt")
 
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
-    "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module",
+    "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
@@ -96,8 +96,10 @@ UMBRELLAS = (
 FORBIDDEN = PCH_FILES + UMBRELLAS
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
-    "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h"),
+    "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
+                           "/Common/VariableArgument.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
+    "opensf.win32types": ("/Common/Guid.h", "/Common/VariableArgument.h"),
 }
 
 

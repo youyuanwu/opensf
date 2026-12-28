@@ -7,6 +7,7 @@
 
 #include "internal/pal_common.h"
 #include "objidl.h"
+#include "xmlnodetype.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,22 +39,6 @@ STDAPI CreateXmlWriterOutputWithEncodingName(
     __in_opt IMalloc *pMalloc,
     __in LPCWSTR pwszEncodingName,
     __out IXmlWriterOutput **ppOutput);
-
-typedef 
-enum XmlNodeType
-    {	XmlNodeType_None	= 0,
-	XmlNodeType_Element	= 1,
-	XmlNodeType_Attribute	= 2,
-	XmlNodeType_Text	= 3,
-	XmlNodeType_CDATA	= 4,
-	XmlNodeType_ProcessingInstruction	= 7,
-	XmlNodeType_Comment	= 8,
-	XmlNodeType_DocumentType	= 10,
-	XmlNodeType_Whitespace	= 13,
-	XmlNodeType_EndElement	= 15,
-	XmlNodeType_XmlDeclaration	= 17,
-	_XmlNodeType_Last	= 17
-    } 	XmlNodeType;
 
 typedef 
 enum XmlStandalone

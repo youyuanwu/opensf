@@ -1,7 +1,7 @@
 module;
 
-#include "Common/VariableArgument.h"
 #include "Common/ComponentConfig.h"
+#include "Common/VariableArgument.h"
 #include "Common/Global.h"
 #include "Reliability/LoadBalancing/Constants.h"
 #include "Reliability/LoadBalancing/PLBConfig.h"

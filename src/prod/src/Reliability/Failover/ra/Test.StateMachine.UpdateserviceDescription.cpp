@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <iostream>
-#include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 #include "Common/ActivityDescription.h"
 #include "Common/EnumTrace.h"

@@ -59,7 +59,7 @@ function(opensf_prepare_sdk_imports)
 endfunction()
 
 function(opensf_import_fabric_types target)
-    target_link_libraries(${target} PRIVATE opensf::fabrictypes_internal_module)
+    target_link_libraries(${target} PRIVATE opensf::fabrictypes_internal_module opensf::win32types_module)
     target_include_directories(${target} BEFORE PRIVATE
         "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_BINARY_DIR}/opensf/sdk-imports>")
     target_compile_definitions(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:OPENSF_IMPORT_FABRIC_TYPES>")

@@ -6,16 +6,16 @@
 #include "Common/TextWriter.h"
 
 #include "Common/AssertWF.h"
+#include "Common/StdFormat.h"
 #include "Common/FormatHandler.h"
 #include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
-#include "Common/StdFormat.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/VariableArgument.h"
 
 import std;
+import opensf.common.strings;
 
 namespace Common
 {

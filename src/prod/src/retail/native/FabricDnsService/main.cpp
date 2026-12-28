@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "DnsHostTypes.h"
-#include "Common/ProcessTerminationService.h"
-#include "FabricTracer.h"
 #include "FabricDnsService.h"
 #include "FabricDnsServiceFactory.h"
+#include "Common/ProcessTerminationService.h"
+#include "FabricTracer.h"
 #include "Constants.h"
 
 import std;

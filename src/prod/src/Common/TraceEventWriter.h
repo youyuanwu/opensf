@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include <string>
 #include <utility>
+#include "Common/Trace.h"
 #include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
 #include "Common/ExtendedEventMetadata.h"
@@ -19,7 +20,6 @@
 #include "Common/macro.h"
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
-#include "Common/Trace.h"
 #include "Common/TraceChannelType.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"

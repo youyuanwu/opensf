@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Guid.h"
 #if defined(PLATFORM_UNIX)
 #include <uuid/uuid.h>
 #endif
 #include <ktl.h>
 #include <windows.h>
+#include "Common/Guid.h"
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"

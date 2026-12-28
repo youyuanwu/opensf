@@ -1,7 +1,7 @@
 module;
 
-#include "Common/VariableArgument.h"
 #include "Common/CommonConfig.h"
+#include "Common/VariableArgument.h"
 #include "Common/Global.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "ServiceModel/federation/NodeIdGenerator.h"

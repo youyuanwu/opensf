@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/VariableArgument.h"
 #include <cstring>
 #include <cwchar>
-#include <FabricTypes.h>
-#include <windows.h>
-#include <xmllite.h>
 #include "Common/DateTime.h"
+#include "Common/VariableArgument.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Formatter.h"
@@ -89,13 +86,13 @@ VariableArgument::VariableArgument(uint16 value)
     value_.valueUInt64_ = value;
 }
 
-VariableArgument::VariableArgument(UCHAR value)
+VariableArgument::VariableArgument(unsigned char value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
 }
 
-VariableArgument::VariableArgument(DWORD value)
+VariableArgument::VariableArgument(Win32ULong value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
