@@ -156,7 +156,6 @@ set( LINUX_SOURCES
   ../TextWriter.cpp
   ../ThreadErrorMessages.cpp
   ../Threadpool.cpp
-  #../Threadpool.Linux.cpp
   ../ProcessWait.Linux.cpp
   ../Throw.cpp
   ../Thumbprint.cpp
@@ -230,23 +229,9 @@ else()
 endif()
 list(APPEND LINUX_SOURCES ${common_os_sources})
 
-if(BUILD_SF_NATIVE)
-    set(LINUX_SOURCES_THREADPOOL "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
-    set_source_files_properties(../Threadpool.cpp PROPERTIES
-        COMPILE_DEFINITIONS OPENSF_NATIVE_THREADPOOL
-        INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
-else()
-    set(LINUX_SOURCES_THREADPOOL
-        ../Threadpool/Win32ThreadpoolWrapper.cpp
-        ../Threadpool/Win32ThreadpoolConfig.cpp
-        ../Threadpool/Threadpool.cpp
-        ../Threadpool/ThreadpoolRequest.cpp
-        ../Threadpool/HillClimbing.cpp
-        ../Threadpool/MinPal.cpp
-        ../Threadpool/UnfairSemaphore.cpp)
-endif()
-
-add_library(objects_Common_Threadpool OBJECT ${LINUX_SOURCES_THREADPOOL})
+set_source_files_properties(../Threadpool.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
+add_library(objects_Common_Threadpool OBJECT "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
 
 include_directories("..")
 

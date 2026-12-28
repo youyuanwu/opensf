@@ -4,11 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/Threadpool.h"
-#ifdef OPENSF_NATIVE_THREADPOOL
+#ifdef PLATFORM_UNIX
 #include "WorkerPool.h"
 #include "Common/ThreadpoolWork.h"
-#else
-#include <ktl.h>
 #endif
 #include <windows.h>
 #include "Common/AssertWF.h"
@@ -26,49 +24,15 @@ using namespace std;
 
 std::atomic<LONG> Threadpool::activeCallbackCount_{0};
 
-#ifndef OPENSF_NATIVE_THREADPOOL
-class Threadpool::WorkItem : public enable_shared_from_this<WorkItem>
-{
-    DENY_COPY(WorkItem);
-
-public:
-    WorkItem(ThreadpoolCallback const & callback)
-        : enable_shared_from_this<WorkItem>(),
-        callback_(callback), work_(nullptr), selfReferenceSPtr_(nullptr)
-    {
-    }
-
-    PTP_WORK CreateWork(PTP_CALLBACK_ENVIRON pcbe)
-    {
-        KAssert(nullptr == work_);
-
-        work_ = ::CreateThreadpoolWork(&Threadpool::WorkCallback<WorkItem>, this, pcbe);
-        CHK_WBOOL(work_ != nullptr);
-
-        // Keep this WorkItem referenced until its callback has been
-        // executed
-        selfReferenceSPtr_ = shared_from_this();
-
-        return work_;
-    }
-
-    static void Callback(PTP_CALLBACK_INSTANCE, PVOID state, PTP_WORK)
-    {
-        WorkItem* workItem = static_cast<WorkItem*>(state);
-
-        workItem->callback_();
-        ::CloseThreadpoolWork(workItem->work_);
-        workItem->selfReferenceSPtr_.reset();
-    }
-
-private:
-    ThreadpoolCallback callback_;
-    PTP_WORK work_;
-    shared_ptr<WorkItem> selfReferenceSPtr_;
-};
-#endif
-
 #if !defined(PLATFORM_UNIX)
+void Threadpool::InitializeCustomPool()
+{
+    ptpPool_ = ::CreateThreadpool(nullptr);
+    ::InitializeThreadpoolEnvironment(&cbe_);
+    pcbe_ = &cbe_;
+    ::SetThreadpoolCallbackPool(pcbe_, ptpPool_);
+}
+
 class Threadpool::TimerSimple
 {
     DENY_COPY(TimerSimple);
@@ -137,6 +101,35 @@ void Threadpool::TimerSimple::Callback(PTP_CALLBACK_INSTANCE, void* callbackPara
     delete timerPtr;
     timerPtr = nullptr;
 }
+
+void Threadpool::SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const & callback)
+{
+    struct Work
+    {
+        static void Callback(PTP_CALLBACK_INSTANCE, PVOID state, PTP_WORK work)
+        {
+            unique_ptr<ThreadpoolCallback> run(static_cast<ThreadpoolCallback *>(state));
+            (*run)();
+            ::CloseThreadpoolWork(work);
+        }
+    };
+
+    auto state = make_unique<ThreadpoolCallback>(callback);
+    auto work = ::CreateThreadpoolWork(&Threadpool::WorkCallback<Work>, state.get(), pcbe);
+    CHK_WBOOL(work != nullptr);
+    state.release();
+    ::SubmitThreadpoolWork(work);
+}
+#else
+void Threadpool::SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const & callback)
+{
+    Invariant(pcbe == nullptr);
+    opensf::common_worker_pool().post([callback]
+    {
+        CallbackScope scope;
+        callback();
+    });
+}
 #endif
 
 Threadpool::Threadpool() : ptpPool_(nullptr), pcbe_(nullptr)
@@ -156,17 +149,6 @@ Threadpool::~Threadpool()
     {
         ::CloseThreadpool(ptpPool_);
     }
-}
-
-
-void Threadpool::InitializeCustomPool()
-{
-#ifndef PLATFORM_UNIX
-    ptpPool_ = ::CreateThreadpool(nullptr);
-    ::InitializeThreadpoolEnvironment(&cbe_);
-    pcbe_ = &cbe_;
-    ::SetThreadpoolCallbackPool(pcbe_, ptpPool_);
-#endif
 }
 
 
@@ -209,22 +191,6 @@ PTP_POOL Threadpool::PoolPtr()
 PTP_CALLBACK_ENVIRON Threadpool::CallbackEnvPtr()
 {
     return pcbe_;
-}
-
-void Threadpool::SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const & callback)
-{
-#ifdef OPENSF_NATIVE_THREADPOOL
-    // Linux Common pools share the default scheduler. Only reusable PAL work needs a handle.
-    Invariant(pcbe == nullptr);
-    opensf::common_worker_pool().post([callback]
-    {
-        CallbackScope scope;
-        callback();
-    });
-#else
-    auto workItem = make_shared<WorkItem>(callback);
-    ::SubmitThreadpoolWork(workItem->CreateWork(pcbe));
-#endif
 }
 
 void Threadpool::SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const & callback, Common::TimeSpan delay, bool allowSyncCall)

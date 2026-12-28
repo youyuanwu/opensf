@@ -93,20 +93,12 @@ set( FULL_SOURCES
     ../palio.cpp
 )
 
-if(BUILD_SF_NATIVE)
-    set(work "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
-    set_source_files_properties("${work}" PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
-    list(APPEND FULL_SOURCES "${work}")
-else()
-    list(APPEND FULL_SOURCES
-        ../Threadpool/Win32ThreadpoolWrapper.cpp
-        ../Threadpool/Win32ThreadpoolConfig.cpp
-        ../Threadpool/Threadpool.cpp
-        ../Threadpool/ThreadpoolRequest.cpp
-        ../Threadpool/HillClimbing.cpp
-        ../Threadpool/MinPal.cpp
-        ../Threadpool/UnfairSemaphore.cpp)
+if(NOT BUILD_SF_NATIVE)
+    message(FATAL_ERROR "KTL requires the OpenSF worker pool. Configure from the repository root with cmake --preset linux-dev or linux-release.")
 endif()
+set(work "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
+set_source_files_properties("${work}" PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/src/prod/src")
+list(APPEND FULL_SOURCES "${work}")
 
 set( SOURCES
     ../kwebsocket.cpp
@@ -144,24 +136,20 @@ target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
-if (BUILD_SF_NATIVE)
-    set_source_files_properties(../KTpl.cpp PROPERTIES
-        CXX_SCAN_FOR_MODULES ON COMPILE_DEFINITIONS OPENSF_OS_DIAGNOSTICS)
-    target_link_libraries(objects_ktlfull PRIVATE opensf::os_module)
-    # Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
-    set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
-    add_library(SfWideString STATIC ../WideString.Linux.cpp)
-    set_target_properties(SfWideString PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
-    target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
-    target_link_libraries(${lib_ktlcore} PRIVATE SfWideString)
-    target_link_libraries(${lib_ktlfull} PRIVATE SfWideString)
-    foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
-        target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
-    endforeach()
-    target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool rt ${lib_KtlLttng})
-else()
-    target_link_libraries(${lib_ktlfull} rt uuid)
-endif()
+set_source_files_properties(../KTpl.cpp PROPERTIES
+    CXX_SCAN_FOR_MODULES ON COMPILE_DEFINITIONS OPENSF_OS_DIAGNOSTICS)
+target_link_libraries(objects_ktlfull PRIVATE opensf::os_module)
+# Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
+set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
+add_library(SfWideString STATIC ../WideString.Linux.cpp)
+set_target_properties(SfWideString PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
+target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
+target_link_libraries(${lib_ktlcore} PRIVATE SfWideString)
+target_link_libraries(${lib_ktlfull} PRIVATE SfWideString)
+foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
+    target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
+endforeach()
+target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool rt ${lib_KtlLttng})
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 

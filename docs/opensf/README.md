@@ -1218,6 +1218,10 @@ File APIs still store translated SF error numbers in
 
 ## Native worker pools
 
+Build KTL and Common from the repository root using `linux-dev` or
+`linux-release`. Both require `OpenSFWorkerPool`; there is no standalone
+thread pool fallback.
+
 Linux `Common::Threadpool` and KTL system work use separate process-lifetime
 [stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). Immediate
 Common posts go directly to the scheduler without allocating a PAL work

@@ -105,7 +105,6 @@ namespace Common
             static void SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const &);
             static void SubmitInternal(PTP_CALLBACK_ENVIRON pcbe, ThreadpoolCallback const &, Common::TimeSpan delay, bool allowSyncCall);
 
-            class WorkItem;
             class TimerSimple;
 
         private:
