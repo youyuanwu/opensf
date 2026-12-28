@@ -120,7 +120,7 @@ bool Message::IsReply() const
     return headers_.IsReply();
 }
 
-Serialization::Status Message::GetStatus() const
+Common::SfStatus Message::GetStatus() const
 {
     if (!headers_.IsValid)
     {
@@ -322,7 +322,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
         return nullptr;
     }
 
-    Serialization::Status status = memoryStream->Status();
+    Common::SfStatus status = memoryStream->Status();
     if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
@@ -433,7 +433,7 @@ bool Message::GetBodyInternal(Serialization::IFabricSerializable* body)
         return false;
     }
 
-    Serialization::Status status = readStreamUPtr->ReadSerializable(body);
+    Common::SfStatus status = readStreamUPtr->ReadSerializable(body);
     if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
@@ -589,7 +589,7 @@ void Message::BodyBuffers::PrepareForSend()
     Serialization::FabricIOBuffer buffer;
     bool isExtensionBuffer;
 
-    Serialization::Status status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
+    Common::SfStatus status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
 
     while (status >= 0)
     {
@@ -601,7 +601,7 @@ void Message::BodyBuffers::PrepareForSend()
         status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
     }
 
-    if (status != (Serialization::Status)opensf::abi::NoMoreExtensionBuffers)
+    if (status != (Common::SfStatus)opensf::abi::NoMoreExtensionBuffers)
     {
         Assert::CodingError("GetNextBuffer returned an error other than opensf::abi::NoMoreExtensionBuffers: {0}", status);
     }

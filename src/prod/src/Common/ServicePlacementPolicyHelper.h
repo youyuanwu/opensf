@@ -20,13 +20,13 @@ namespace Common
     {
     public:
 
-        static Win32Long PolicyDescriptionToPlacementConstraints(
+        static SfResult PolicyDescriptionToPlacementConstraints(
             const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
             const std::wstring & domainName,
             std::wstring & placementConstraints
             );
 
-        static Win32Long PolicyDescriptionToDomainName(
+        static SfResult PolicyDescriptionToDomainName(
             const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
             std::wstring & domainName
             );

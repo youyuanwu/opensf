@@ -8,17 +8,17 @@ export module opensf.common.serialization;
 // Parse delayed template bodies here, while the KTL stream types are visible.
 template Common::ErrorCode Common::FabricSerializer::EstimateSize(
     Serialization::IFabricSerializable const &, size_t &);
-template NTSTATUS FabricSerializationHelper::Write<Serialization::FabricSerializable>(
+template Common::SfStatus FabricSerializationHelper::Write<Serialization::FabricSerializable>(
     Serialization::FabricSerializable &);
-template NTSTATUS FabricSerializationHelper::Read<Serialization::FabricSerializable>(
+template Common::SfStatus FabricSerializationHelper::Read<Serialization::FabricSerializable>(
     Serialization::FabricSerializable &);
 template Serialization::Status FabricSerializationHelper::Write(
     std::unique_ptr<Serialization::FabricSerializable> &);
 template Serialization::Status FabricSerializationHelper::Read(
     std::unique_ptr<Serialization::FabricSerializable> &, Serialization::FabricActivatorFunction);
-template NTSTATUS FabricSerializationHelper::Write<std::wstring, std::wstring>(
+template Common::SfStatus FabricSerializationHelper::Write<std::wstring, std::wstring>(
     std::map<std::wstring, std::wstring> &);
-template NTSTATUS FabricSerializationHelper::Read<std::wstring, std::wstring>(
+template Common::SfStatus FabricSerializationHelper::Read<std::wstring, std::wstring>(
     std::map<std::wstring, std::wstring> &);
 template std::map<std::wstring, std::wstring>::~map();
 
@@ -52,4 +52,5 @@ export namespace Serialization
 export namespace Common
 {
     using ::Common::FabricSerializer;
+    using ::Common::SfStatus;
 }

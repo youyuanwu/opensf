@@ -47,7 +47,7 @@ public:
     }
 
 protected:
-     Win32Long BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
+     SfResult BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
      {
          return owner_.codePackageHost_->BeginActivate(
              codePackageId_.c_str(),
@@ -57,7 +57,7 @@ protected:
              context);
      }
 
-     Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context) override
+     SfResult EndComAsyncOperation(IFabricAsyncOperationContext * context) override
      {
          return owner_.codePackageHost_->EndActivate(context);
      }
@@ -100,7 +100,7 @@ public:
     }
 
 protected:
-     Win32Long BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
+     SfResult BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
      {
          return owner_.codePackageHost_->BeginDeactivate(
              codePackageId_.c_str(),
@@ -108,7 +108,7 @@ protected:
              context);
      }
 
-     Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context) override
+     SfResult EndComAsyncOperation(IFabricAsyncOperationContext * context) override
      {
          return owner_.codePackageHost_->EndDeactivate(context);
      }

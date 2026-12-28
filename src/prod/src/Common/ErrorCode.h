@@ -62,10 +62,10 @@ namespace Common
         void WriteToEtw(uint16 contextSequenceId) const;
         std::wstring ErrorCodeValueToString() const;
 
-        Win32Long ToHResult() const;
-        static ErrorCode FromHResult(Win32Long);
-        static ErrorCode FromHResult(Win32Long, std::wstring && message);
-        static ErrorCode FromHResult(Win32Long hr, bool captureThreadErrorMessage);
+        SfResult ToHResult() const;
+        static ErrorCode FromHResult(SfResult);
+        static ErrorCode FromHResult(SfResult, std::wstring && message);
+        static ErrorCode FromHResult(SfResult hr, bool captureThreadErrorMessage);
         static ErrorCode FromWin32Error();
         static ErrorCode FromWin32Error(Win32ULong win32Error);
         static ErrorCode FromErrno();

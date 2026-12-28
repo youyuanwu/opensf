@@ -66,7 +66,7 @@ namespace Transport
 
         ~Message() override;
 
-        Serialization::Status GetStatus() const override;
+        Common::SfStatus GetStatus() const override;
         Common::ErrorCode GetStatusError() const;
 
         bool HasReceiveTime() const { return headers_.HasReceiveTime(); }
@@ -309,7 +309,7 @@ namespace Transport
     {
         Serialization::IFabricSerializableStream * stream = nullptr;
 
-        Serialization::Status status = Serialization::FabricSerializableStream::Create(&stream);
+        Common::SfStatus status = Serialization::FabricSerializableStream::Create(&stream);
 
         Serialization::IFabricSerializableStreamUPtr streamUPtr(stream);
 
@@ -331,7 +331,7 @@ namespace Transport
         ASSERT_IF(this->bodyBuffers_->size() != 0, "Body already complete")
 
         Serialization::IFabricSerializable * body = const_cast<T*>(&t);
-        Serialization::Status status = streamUPtr->WriteSerializable(body);
+        Common::SfStatus status = streamUPtr->WriteSerializable(body);
         if (FabricSerializationStatus::IsError(status))
         {
             Common::Assert::CodingError("Writing object to stream failed: {0}", status);

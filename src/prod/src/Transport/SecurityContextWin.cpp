@@ -42,7 +42,7 @@ void SecurityContextWin::OnInitialize()
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextWin::OnNegotiateSecurityContext(
+SecurityStatus SecurityContextWin::OnNegotiateSecurityContext(
     MessageUPtr const & inputMessage,
     PSecBufferDesc pOutput,
     MessageUPtr & outputMessage)
@@ -133,7 +133,7 @@ SECURITY_STATUS SecurityContextWin::OnNegotiateSecurityContext(
     return negotiationState_;
 }
 
-SECURITY_STATUS SecurityContextWin::EncodeMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & encrypted)
+SecurityStatus SecurityContextWin::EncodeMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & encrypted)
 {
     if (transportSecurity_->MessageHeaderProtectionLevel == ProtectionLevel::EncryptAndSign)
     {
@@ -144,7 +144,7 @@ SECURITY_STATUS SecurityContextWin::EncodeMessage(TcpFrameHeader const & frameHe
     return SignMessage(frameHeader, message, encrypted);
 }
 
-SECURITY_STATUS SecurityContextWin::DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output)
+SecurityStatus SecurityContextWin::DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output)
 {
     if (transportSecurity_->MessageHeaderProtectionLevel == ProtectionLevel::EncryptAndSign)
     {
@@ -174,7 +174,7 @@ namespace
     };
 }
 
-SECURITY_STATUS SecurityContextWin::EncryptMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & encrypted)
+SecurityStatus SecurityContextWin::EncryptMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & encrypted)
 {
     auto encryptCount = (frameHeader.FrameLength() + maxEncryptSize_ - 1) / maxEncryptSize_;
     auto chunkOverhead = uint(sizeof(SecBufferSizes)) + sizes_.cbSecurityTrailer + sizes_.cbBlockSize;
@@ -249,7 +249,7 @@ SECURITY_STATUS SecurityContextWin::EncryptMessage(TcpFrameHeader const & frameH
         secBufferDesc.pBuffers = buffers;
         secBufferDesc.cBuffers = 3;
 
-        SECURITY_STATUS status = ::EncryptMessage(&hSecurityContext_, 0, &secBufferDesc, 0);
+        SecurityStatus status = ::EncryptMessage(&hSecurityContext_, 0, &secBufferDesc, 0);
         if (FAILED(status))
         {
             WriteError(TraceType, id_, "EncryptMessage failed: 0x{0:x}", (uint)status);
@@ -278,7 +278,7 @@ SECURITY_STATUS SecurityContextWin::EncryptMessage(TcpFrameHeader const & frameH
     return SEC_E_OK;
 }
 
-SECURITY_STATUS SecurityContextWin::DecryptMessage(bique<byte> & receiveQueue, bique<byte> & decrypted)
+SecurityStatus SecurityContextWin::DecryptMessage(bique<byte> & receiveQueue, bique<byte> & decrypted)
 {
     auto inputIter = receiveQueue.begin();
     auto const inputEnd = receiveQueue.end();
@@ -384,7 +384,7 @@ SECURITY_STATUS SecurityContextWin::DecryptMessage(bique<byte> & receiveQueue, b
 #endif
 
         ULONG fQOP = 0;
-        SECURITY_STATUS status = ::DecryptMessage(&hSecurityContext_, &secBufferDesc, 0, &fQOP);
+        SecurityStatus status = ::DecryptMessage(&hSecurityContext_, &secBufferDesc, 0, &fQOP);
         if (FAILED(status))
         {
             WriteError(TraceType, id_, "DecryptMessage failed: 0x{0:x}", (uint)status);
@@ -403,7 +403,7 @@ SECURITY_STATUS SecurityContextWin::DecryptMessage(bique<byte> & receiveQueue, b
     return SEC_E_OK;
 }
 
-SECURITY_STATUS SecurityContextWin::SignMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & signedMessage)
+SecurityStatus SecurityContextWin::SignMessage(TcpFrameHeader const & frameHeader, Message & message, ByteBuffer2 & signedMessage)
 {
     auto encryptCount = (frameHeader.FrameLength() + maxEncryptSize_ - 1) / maxEncryptSize_;
     auto chunkOverhead = (uint)sizeof(SecBufferSizes) + sizes_.cbSecurityTrailer;
@@ -473,7 +473,7 @@ SECURITY_STATUS SecurityContextWin::SignMessage(TcpFrameHeader const & frameHead
         secBufferDesc.pBuffers = buffers;
         secBufferDesc.cBuffers = 2;
 
-        SECURITY_STATUS status = ::MakeSignature(&hSecurityContext_, 0, &secBufferDesc, 0);
+        SecurityStatus status = ::MakeSignature(&hSecurityContext_, 0, &secBufferDesc, 0);
         if (FAILED(status))
         {
             WriteError(TraceType, id_, "SignMessage: MakeSignature failed: 0x{0:x}", (uint)status);
@@ -490,7 +490,7 @@ SECURITY_STATUS SecurityContextWin::SignMessage(TcpFrameHeader const & frameHead
     return SEC_E_OK;
 }
 
-SECURITY_STATUS SecurityContextWin::VerifySignedMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output)
+SecurityStatus SecurityContextWin::VerifySignedMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output)
 {
     auto inputIter = receiveQueue.begin();
     auto const inputEnd = receiveQueue.end();
@@ -602,9 +602,9 @@ SECURITY_STATUS SecurityContextWin::VerifySignedMessage(Common::bique<byte> & re
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextWin::EncodeMessage(MessageUPtr & message)
+SecurityStatus SecurityContextWin::EncodeMessage(MessageUPtr & message)
 {
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
 
     if (transportSecurity_->MessageHeaderProtectionLevel == ProtectionLevel::None
         && transportSecurity_->MessageBodyProtectionLevel == ProtectionLevel::None)
@@ -714,15 +714,15 @@ SECURITY_STATUS SecurityContextWin::EncodeMessage(MessageUPtr & message)
     return status;
 }
 
-SECURITY_STATUS SecurityContextWin::ProcessClaimsMessage(MessageUPtr &)
+SecurityStatus SecurityContextWin::ProcessClaimsMessage(MessageUPtr &)
 {
     return SEC_E_OK;
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextWin::DecodeMessage(MessageUPtr & message)
+SecurityStatus SecurityContextWin::DecodeMessage(MessageUPtr & message)
 {
-    SECURITY_STATUS status = SEC_E_OK;
+    SecurityStatus status = SEC_E_OK;
 
     if (transportSecurity_->MessageHeaderProtectionLevel == ProtectionLevel::None 
         && transportSecurity_->MessageBodyProtectionLevel == ProtectionLevel::None)
@@ -831,7 +831,7 @@ SECURITY_STATUS SecurityContextWin::DecodeMessage(MessageUPtr & message)
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextWin::EncryptMessagePart(vector<byte> & token, vector<byte> & data, vector<byte> & padding)
+SecurityStatus SecurityContextWin::EncryptMessagePart(vector<byte> & token, vector<byte> & data, vector<byte> & padding)
 {
     token.resize(sizes_.cbSecurityTrailer);
     padding.resize(sizes_.cbBlockSize);
@@ -845,7 +845,7 @@ SECURITY_STATUS SecurityContextWin::EncryptMessagePart(vector<byte> & token, vec
         buffers.AddPaddingBuffer(padding);
     }
 
-    SECURITY_STATUS status = ::EncryptMessage(&hSecurityContext_, 0, buffers.GetBuffers(), 0);
+    SecurityStatus status = ::EncryptMessage(&hSecurityContext_, 0, buffers.GetBuffers(), 0);
 
     if (SUCCEEDED(status))
     {
@@ -857,7 +857,7 @@ SECURITY_STATUS SecurityContextWin::EncryptMessagePart(vector<byte> & token, vec
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextWin::DecryptMessageHeaders(vector<byte> & token, vector<byte> & data, vector<byte> & padding)
+SecurityStatus SecurityContextWin::DecryptMessageHeaders(vector<byte> & token, vector<byte> & data, vector<byte> & padding)
 {
     SecurityBuffers buffers;
     ULONG fQOP = 0;
@@ -870,13 +870,13 @@ SECURITY_STATUS SecurityContextWin::DecryptMessageHeaders(vector<byte> & token, 
         buffers.AddPaddingBuffer(padding);
     }
 
-    SECURITY_STATUS status = ::DecryptMessage(&hSecurityContext_, buffers.GetBuffers(), 0, &fQOP);
+    SecurityStatus status = ::DecryptMessage(&hSecurityContext_, buffers.GetBuffers(), 0, &fQOP);
 
     return status;
 }
 
 _Use_decl_annotations_
-SECURITY_STATUS SecurityContextWin::DecryptMessageBody(MessageUPtr & message, vector<byte> & token, vector<byte> & padding)
+SecurityStatus SecurityContextWin::DecryptMessageBody(MessageUPtr & message, vector<byte> & token, vector<byte> & padding)
 {
     SecurityBuffers buffers;
     ULONG fQOP = 0;
@@ -895,7 +895,7 @@ SECURITY_STATUS SecurityContextWin::DecryptMessageBody(MessageUPtr & message, ve
 
     auto buffersDesc = buffers.GetBuffers();
 
-    SECURITY_STATUS status = ::DecryptMessage(&hSecurityContext_, buffersDesc, 0, &fQOP);
+    SecurityStatus status = ::DecryptMessage(&hSecurityContext_, buffersDesc, 0, &fQOP);
     if (SUCCEEDED(status))
     {
         // Find out the total length of decrypted data first, so that we can guarantee that the new message body bique has
@@ -928,7 +928,7 @@ SECURITY_STATUS SecurityContextWin::DecryptMessageBody(MessageUPtr & message, ve
     return status;
 }
 
-SECURITY_STATUS SecurityContextWin::AuthorizeRemoteEnd()
+SecurityStatus SecurityContextWin::AuthorizeRemoteEnd()
 {
     if (inbound_)
     {
@@ -1006,9 +1006,9 @@ void SecurityContextWin::TraceRemoteSid() const
     WriteInfo(TraceType, id_, "remote sid = {0}", remoteSid);
 }
 
-SECURITY_STATUS SecurityContextWin::AuthorizeWindowsClient()
+SecurityStatus SecurityContextWin::AuthorizeWindowsClient()
 {
-    SECURITY_STATUS status = ::QuerySecurityContextToken(&hSecurityContext_, &remoteToken_);
+    SecurityStatus status = ::QuerySecurityContextToken(&hSecurityContext_, &remoteToken_);
     if (FAILED(status))
     {
         WriteWarning(TraceType, id_, "QuerySecurityContextToken() failed with 0x{0:x}", (uint)status);
@@ -1036,7 +1036,7 @@ SECURITY_STATUS SecurityContextWin::AuthorizeWindowsClient()
     return E_FAIL;
 }
 
-SECURITY_STATUS SecurityContextWin::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo)
+SecurityStatus SecurityContextWin::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo)
 {
     bool mutualAuth = (negotiationInfo.PackageInfo->fCapabilities & SECPKG_FLAG_MUTUAL_AUTH) != 0;
     if (!mutualAuth)
@@ -1058,7 +1058,7 @@ SECURITY_STATUS SecurityContextWin::OnNegotiationSucceeded(SecPkgContext_Negotia
         }
     }
 
-    SECURITY_STATUS status = QueryAttributes(SECPKG_ATTR_SIZES, &sizes_);
+    SecurityStatus status = QueryAttributes(SECPKG_ATTR_SIZES, &sizes_);
     if (status != SEC_E_OK)
     {
         WriteWarning(
@@ -1189,7 +1189,7 @@ void SecurityContextWin::SignatureBuffers(
     }
 }
 
-SECURITY_STATUS SecurityContextWin::CalculateSignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature)
+SecurityStatus SecurityContextWin::CalculateSignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature)
 {
     SecurityBuffers buffers;
 
@@ -1197,7 +1197,7 @@ SECURITY_STATUS SecurityContextWin::CalculateSignature(MessageUPtr const & messa
 
     SignatureBuffers(buffers, message, headers, signature);
 
-    SECURITY_STATUS status = ::MakeSignature(&hSecurityContext_, 0, buffers.GetBuffers(), 0);
+    SecurityStatus status = ::MakeSignature(&hSecurityContext_, 0, buffers.GetBuffers(), 0);
 
     if (SUCCEEDED(status)) 
     {
@@ -1207,7 +1207,7 @@ SECURITY_STATUS SecurityContextWin::CalculateSignature(MessageUPtr const & messa
     return status;
 }
 
-SECURITY_STATUS SecurityContextWin::VerifySignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature)
+SecurityStatus SecurityContextWin::VerifySignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature)
 {
     SecurityBuffers buffers;
     SignatureBuffers(buffers, message, headers, signature);

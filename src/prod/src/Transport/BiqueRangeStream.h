@@ -13,19 +13,19 @@ namespace Transport
         TransportObject();
         virtual ~TransportObject() = 0;
 
-        __declspec(property(get=GetStatus)) Serialization::Status Status;
+        __declspec(property(get=GetStatus)) Common::SfStatus Status;
         __declspec(property(get=GetIsValid)) bool IsValid;
 
-        virtual Serialization::Status GetStatus() const;
+        virtual Common::SfStatus GetStatus() const;
         bool GetIsValid() const;
 
-        void Fault(Serialization::Status status);
+        void Fault(Common::SfStatus status);
 
     private:
-        virtual void OnFault(Serialization::Status /*status*/);
+        virtual void OnFault(Common::SfStatus /*status*/);
 
     private:
-        Serialization::Status status_;
+        Common::SfStatus status_;
     };
 
     //

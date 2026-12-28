@@ -45,7 +45,7 @@ public:
     {
     }
 
-    Win32Long Initialize(
+    SfResult Initialize(
         ComponentRootSPtr const & rootSPtr,
         FABRIC_STRING_LIST *codePackageNames,
         FABRIC_STRING_MAP *environment,
@@ -83,7 +83,7 @@ public:
         return HResultValues::Success;
     }
 
-    static Win32Long End(IFabricAsyncOperationContext * context)
+    static SfResult End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -153,7 +153,7 @@ public:
     {
     }
 
-    Win32Long Initialize(
+    SfResult Initialize(
         ComponentRootSPtr const & rootSPtr,
         FABRIC_STRING_LIST *codePackageNames,
         uint32 timeoutMilliseconds,
@@ -181,7 +181,7 @@ public:
         return HResultValues::Success;
     }
 
-    static Win32Long End(IFabricAsyncOperationContext * context)
+    static SfResult End(IFabricAsyncOperationContext * context)
     {
         if (context == NULL) { return HResultValues::ArgumentNull; }
 
@@ -245,7 +245,7 @@ Win32ULong  ComApplicationHostCodePackageActivator::TryAddRef()
     return this->BaseTryAddRef();
 }
 
-Win32Long ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
+SfResult ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames,
     /* [in] */ FABRIC_STRING_MAP *environment,
     /* [in] */ uint32 timeoutMilliseconds,
@@ -274,14 +274,14 @@ Win32Long ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
         ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-Win32Long ComApplicationHostCodePackageActivator::EndActivateCodePackage(
+SfResult ComApplicationHostCodePackageActivator::EndActivateCodePackage(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(
         ActivateCodePackageComAsyncOperationContext::End(context));
 }
 
-Win32Long ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
+SfResult ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames,
     /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
@@ -308,14 +308,14 @@ Win32Long ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
         ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-Win32Long ComApplicationHostCodePackageActivator::EndDeactivateCodePackage(
+SfResult ComApplicationHostCodePackageActivator::EndDeactivateCodePackage(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(
         DeactivateCodePackageComAsyncOperationContext::End(context));
 }
 
-Win32Long ComApplicationHostCodePackageActivator::AbortCodePackage(
+SfResult ComApplicationHostCodePackageActivator::AbortCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames)
 {
     if (codePackageNames == nullptr || codePackageNames->Count == 0)
@@ -335,7 +335,7 @@ Win32Long ComApplicationHostCodePackageActivator::AbortCodePackage(
     return HResultValues::Success;
 }
 
-Win32Long ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
+SfResult ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     /* [in] */ IFabricCodePackageEventHandler *eventHandler,
     /* [retval][out] */ uint64 *callbackHandle)
 {
@@ -356,7 +356,7 @@ Win32Long ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandle
     return HResultValues::Success;
 }
 
-Win32Long ComApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(
+SfResult ComApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(
     /* [in] */ uint64 callbackHandle)
 {
     activatorImpl_->UnregisterCodePackageEventHandler(callbackHandle);

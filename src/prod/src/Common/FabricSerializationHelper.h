@@ -16,6 +16,7 @@
 #include <vector>
 #include "serialization/inc/Serialization.h"
 #include "Common/FabricSerializationMacros.h"
+#include "Common/Win32Types.h"
 
 struct FabricSerializationHelper;
 template <class TKey, class TValue> struct ArrayPair;
@@ -23,7 +24,7 @@ template <class TKey, class TValue> struct ArrayPair;
 namespace Serialization
 {
     // The stream overrides and primitive overloads require exact KTL type identities.
-    using Status = NTSTATUS;
+    using Status = Common::SfStatus;
     using Char = CHAR;
     using UChar = UCHAR;
     using Int16 = SHORT;
@@ -47,11 +48,11 @@ namespace Common
 // Field macros also expand in module consumers, where NT and KTL macros are not visible.
 struct FabricSerializationStatus
 {
-    static constexpr NTSTATUS Success = STATUS_SUCCESS;
-    static constexpr NTSTATUS ScopeEnd = K_STATUS_SCOPE_END;
-    static constexpr NTSTATUS InsufficientResources = STATUS_INSUFFICIENT_RESOURCES;
+    static constexpr Common::SfStatus Success = STATUS_SUCCESS;
+    static constexpr Common::SfStatus ScopeEnd = K_STATUS_SCOPE_END;
+    static constexpr Common::SfStatus InsufficientResources = STATUS_INSUFFICIENT_RESOURCES;
 
-    static constexpr bool IsError(NTSTATUS status) { return NT_ERROR(status); }
+    static constexpr bool IsError(Common::SfStatus status) { return NT_ERROR(status); }
 };
 
 template <class T>
@@ -76,22 +77,22 @@ struct EnumSerializer
 template <class T>
 struct EnumSerializer<true, T>
 {
-    static NTSTATUS Serialize(FabricSerializationHelper * helper, T & t);
-    static NTSTATUS Deserialize(FabricSerializationHelper * helper, T & t);
+    static Common::SfStatus Serialize(FabricSerializationHelper * helper, T & t);
+    static Common::SfStatus Deserialize(FabricSerializationHelper * helper, T & t);
 };
 
 // This specialization is for non-enums and the type must have a definition for serializing
 template <class T>
 struct EnumSerializer<false, T>
 {
-    static NTSTATUS Serialize(FabricSerializationHelper * helper, T & t)
+    static Common::SfStatus Serialize(FabricSerializationHelper * helper, T & t)
     {
         static_assert(FabricSerializableTraits<T>::IsSerializable, "Type T must declare a primitive to be serialized as");
 
         return FabricSerializableTraits<T>::FabricSerialize(helper, t);
     }
 
-    static NTSTATUS Deserialize(FabricSerializationHelper * helper, T & t)
+    static Common::SfStatus Deserialize(FabricSerializationHelper * helper, T & t)
     {
         static_assert(FabricSerializableTraits<T>::IsSerializable, "Type T must declare a primitive to be serialized as");
 
@@ -104,18 +105,18 @@ struct EnumSerializer<false, T>
 template <class T>
 struct ArrayUtility
 {
-    static NTSTATUS WriteArray(__in Serialization::IFabricSerializableStream * stream, __in T * data, __in ULONG count)
+    static Common::SfStatus WriteArray(__in Serialization::IFabricSerializableStream * stream, __in T * data, __in ULONG count)
     {
         static_assert(FabricSerializationTraits<T>::IsBlittable, "This type T is not supported in a KArray/std::vector, consider using a DEFINE_USER_ARRAY_UTILITY or DEFINE_AS_BLITTABLE macro.");
 
         return stream->WriteUCharArray(reinterpret_cast<UCHAR*>(data), static_cast<ULONG>(count * sizeof(T)));
     }
 
-    static NTSTATUS ReadArray(__in Serialization::IFabricSerializableStream * stream, __out T * data, __inout ULONG & count)
+    static Common::SfStatus ReadArray(__in Serialization::IFabricSerializableStream * stream, __out T * data, __inout ULONG & count)
     {
         static_assert(FabricSerializationTraits<T>::IsBlittable, "This type T is not supported in a KArray/std::vector, consider using a DEFINE_USER_ARRAY_UTILITY or DEFINE_AS_BLITTABLE macro.");
 
-        NTSTATUS _status;
+        Common::SfStatus _status;
         ULONG byteCount = static_cast<ULONG>(count * sizeof(T));
 
         if (byteCount == 0)
@@ -138,12 +139,12 @@ struct ArrayUtility
 #define DEFINE_ARRAY_UTILITY(TYPE, FUNCTIONNAME)                                                                \
 template <> struct ArrayUtility<TYPE>                                                                           \
 {                                                                                                               \
-    static NTSTATUS WriteArray(__in Serialization::IFabricSerializableStream * stream, __in TYPE * data, __in ULONG count)     \
+    static Common::SfStatus WriteArray(__in Serialization::IFabricSerializableStream * stream, __in TYPE * data, __in ULONG count)     \
     {                                                                                                           \
         return stream->Write##FUNCTIONNAME##Array(data, count);                                                 \
     }                                                                                                           \
                                                                                                                 \
-    static NTSTATUS ReadArray(__in Serialization::IFabricSerializableStream * stream, __out TYPE * data, __inout ULONG & count)\
+    static Common::SfStatus ReadArray(__in Serialization::IFabricSerializableStream * stream, __out TYPE * data, __inout ULONG & count)\
     {                                                                                                           \
         return stream->Read##FUNCTIONNAME##Array(data, count);                                                  \
     }                                                                                                           \
@@ -168,13 +169,13 @@ Serialization::IFabricSerializable * DefaultActivator(Serialization::FabricTypeI
 }
 
 #define DEFINE_WRITE_READ(TYPE, FUNCTIONTYPE, FUNCTIONNAME)                                 \
-    NTSTATUS Write(TYPE field) { return this->stream_->Write##FUNCTIONNAME  (field); }      \
+    Common::SfStatus Write(TYPE field) { return this->stream_->Write##FUNCTIONNAME  (field); }      \
                                                                                             \
-    NTSTATUS Read(TYPE & field)                                                             \
+    Common::SfStatus Read(TYPE & field)                                                             \
     {                                                                                       \
         FUNCTIONTYPE temp;                                                                  \
                                                                                             \
-        NTSTATUS _status =  this->stream_->Read##FUNCTIONNAME  (temp);                      \
+        Common::SfStatus _status =  this->stream_->Read##FUNCTIONNAME  (temp);                      \
         CheckReadFieldSuccess(_status);                                                     \
         field = temp;                                                                       \
                                                                                             \
@@ -192,31 +193,31 @@ public:
     {
     }
 
-    NTSTATUS Write(Common::DateTime & value);
-    NTSTATUS Read(Common::DateTime & value);
-    NTSTATUS Write(Common::ErrorCode & value);
-    NTSTATUS Read(Common::ErrorCode & value);
-    NTSTATUS Write(Common::Guid & value);
-    NTSTATUS Read(Common::Guid & value);
-    NTSTATUS Write(Common::LargeInteger & value);
-    NTSTATUS Read(Common::LargeInteger & value);
-    NTSTATUS Write(Common::StopwatchTime & value);
-    NTSTATUS Read(Common::StopwatchTime & value);
-    NTSTATUS Write(Common::TimeSpan & value);
-    NTSTATUS Read(Common::TimeSpan & value);
+    Common::SfStatus Write(Common::DateTime & value);
+    Common::SfStatus Read(Common::DateTime & value);
+    Common::SfStatus Write(Common::ErrorCode & value);
+    Common::SfStatus Read(Common::ErrorCode & value);
+    Common::SfStatus Write(Common::Guid & value);
+    Common::SfStatus Read(Common::Guid & value);
+    Common::SfStatus Write(Common::LargeInteger & value);
+    Common::SfStatus Read(Common::LargeInteger & value);
+    Common::SfStatus Write(Common::StopwatchTime & value);
+    Common::SfStatus Read(Common::StopwatchTime & value);
+    Common::SfStatus Write(Common::TimeSpan & value);
+    Common::SfStatus Read(Common::TimeSpan & value);
 
-    NTSTATUS Write(Serialization::IFabricSerializable * object)
+    Common::SfStatus Write(Serialization::IFabricSerializable * object)
     {
         return this->stream_->WritePointer(object);
     }
 
-    NTSTATUS Read(__out Serialization::IFabricSerializable ** object, __in  Serialization::FabricActivatorFunction activator)
+    Common::SfStatus Read(__out Serialization::IFabricSerializable ** object, __in  Serialization::FabricActivatorFunction activator)
     {
         return this->stream_->ReadPointer(object, activator);
     }
 
     template <class T>
-    NTSTATUS Write(std::deque<T> & field)
+    Common::SfStatus Write(std::deque<T> & field)
     {
         std::vector<T> items;
 
@@ -229,11 +230,11 @@ public:
     }
 
     template <class T>
-    NTSTATUS Read(std::deque<T> & field)
+    Common::SfStatus Read(std::deque<T> & field)
     {
         std::vector<T> items;
 
-        NTSTATUS _status = this->Read(items);
+        Common::SfStatus _status = this->Read(items);
 
         CheckReadFieldSuccess(_status);
 
@@ -248,7 +249,7 @@ public:
     }    
     
     template <class TKey, class TValue>
-    NTSTATUS Write(std::map<TKey, TValue> & field)
+    Common::SfStatus Write(std::map<TKey, TValue> & field)
     {
         std::vector<ArrayPair<TKey, TValue>> items;
 
@@ -266,11 +267,11 @@ public:
     }
 
     template <class TKey, class TValue>
-    NTSTATUS Read(std::map<TKey, TValue> & field)
+    Common::SfStatus Read(std::map<TKey, TValue> & field)
     {
         std::vector<ArrayPair<TKey, TValue>> items;
 
-        NTSTATUS _status = this->Read(items);
+        Common::SfStatus _status = this->Read(items);
 
         CheckReadFieldSuccess(_status);
 
@@ -290,13 +291,13 @@ public:
     }
 
     template <class TKey, class TValue>
-    NTSTATUS Write(KHashTable<TKey, TValue> & field)
+    Common::SfStatus Write(KHashTable<TKey, TValue> & field)
     {
         field.Reset();
 
         std::vector<ArrayPair<TKey, TValue>> items;
 
-        NTSTATUS _status = STATUS_SUCCESS;
+        Common::SfStatus _status = STATUS_SUCCESS;
         
         do
         {
@@ -315,11 +316,11 @@ public:
     }
 
     template <class TKey, class TValue>
-    NTSTATUS Read(KHashTable<TKey, TValue> & field)
+    Common::SfStatus Read(KHashTable<TKey, TValue> & field)
     {
         std::vector<ArrayPair<TKey, TValue>> items;
 
-        NTSTATUS _status = this->Read(items);
+        Common::SfStatus _status = this->Read(items);
 
         CheckReadFieldSuccess(_status);
 
@@ -336,7 +337,7 @@ public:
     }
 
     template <class TElem>
-    NTSTATUS Write(std::set<TElem> & field)
+    Common::SfStatus Write(std::set<TElem> & field)
     {
         std::vector<TElem> items;
 
@@ -349,11 +350,11 @@ public:
     }
 
     template <class TElem>
-    NTSTATUS Read(std::set<TElem> & field)
+    Common::SfStatus Read(std::set<TElem> & field)
     {
         std::vector<TElem> items;
 
-        NTSTATUS _status = this->Read(items);
+        Common::SfStatus _status = this->Read(items);
 
         CheckReadFieldSuccess(_status);
 
@@ -368,7 +369,7 @@ public:
     }
 
 	template <class TElem>
-	NTSTATUS Write(std::unordered_set<TElem> & field)
+	Common::SfStatus Write(std::unordered_set<TElem> & field)
 	{
 		std::vector<TElem> items;
 
@@ -381,11 +382,11 @@ public:
 	}
 
 	template <class TElem>
-	NTSTATUS Read(std::unordered_set<TElem> & field)
+	Common::SfStatus Read(std::unordered_set<TElem> & field)
 	{
 		std::vector<TElem> items;
 
-		NTSTATUS _status = this->Read(items);
+		Common::SfStatus _status = this->Read(items);
 
 		CheckReadFieldSuccess(_status);
 
@@ -400,13 +401,13 @@ public:
 	}
 
     template <class T>
-    NTSTATUS Write(std::unique_ptr<T> & object)
+    Common::SfStatus Write(std::unique_ptr<T> & object)
     {
         return this->stream_->WritePointer(object.get());
     }
 
     template <class T>
-    NTSTATUS Read(std::unique_ptr<T> & object, __in  Serialization::FabricActivatorFunction activator = nullptr)
+    Common::SfStatus Read(std::unique_ptr<T> & object, __in  Serialization::FabricActivatorFunction activator = nullptr)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
 
@@ -422,7 +423,7 @@ public:
             }
         }
 
-        NTSTATUS _status = this->stream_->ReadPointer(&pointer, activator);
+        Common::SfStatus _status = this->stream_->ReadPointer(&pointer, activator);
 
         CheckReadFieldSuccess(_status);
 
@@ -432,7 +433,7 @@ public:
     }
 
     template <class T>
-    NTSTATUS Write(std::shared_ptr<T> & object)
+    Common::SfStatus Write(std::shared_ptr<T> & object)
     {
         __if_exists(T::GetTypeInformation)
         {
@@ -453,7 +454,7 @@ public:
 //shared_ptr<bool> is needed for nullable bool
 #if defined(PLATFORM_UNIX)
     template <>
-    NTSTATUS Write(std::shared_ptr<bool> & object)
+    Common::SfStatus Write(std::shared_ptr<bool> & object)
     {
         std::shared_ptr<PointerWrapper<bool>> wrapper;
         if (object)
@@ -466,10 +467,10 @@ public:
 #endif
 
     template <class T>
-    NTSTATUS Read(std::shared_ptr<T> & object, __in  Serialization::FabricActivatorFunction activator = nullptr)
+    Common::SfStatus Read(std::shared_ptr<T> & object, __in  Serialization::FabricActivatorFunction activator = nullptr)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
-        NTSTATUS _status = STATUS_SUCCESS;
+        Common::SfStatus _status = STATUS_SUCCESS;
 
         __if_exists(T::GetTypeInformation)
         {
@@ -518,10 +519,10 @@ public:
     }
 #if defined(PLATFORM_UNIX)
     template <>
-    NTSTATUS Read<bool>(std::shared_ptr<bool> & object, __in  Serialization::FabricActivatorFunction activator)
+    Common::SfStatus Read<bool>(std::shared_ptr<bool> & object, __in  Serialization::FabricActivatorFunction activator)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
-        NTSTATUS _status;
+        Common::SfStatus _status;
         if (activator == nullptr)
         {
             activator = DefaultActivator < PointerWrapper<bool> >;
@@ -541,16 +542,16 @@ public:
         return _status;
     }
 
-    NTSTATUS Read(std::shared_ptr<bool> & object)
+    Common::SfStatus Read(std::shared_ptr<bool> & object)
     {
         return Read(object, nullptr);
     }
 #endif
 
     template <class T>
-    NTSTATUS Write(std::vector<std::shared_ptr<T>> & field)
+    Common::SfStatus Write(std::vector<std::shared_ptr<T>> & field)
     {
-        NTSTATUS _status = this->Write(static_cast<ULONG>(field.size()));
+        Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
 
         if (NT_ERROR(_status))
         {
@@ -571,9 +572,9 @@ public:
     }
 
     template <class T>
-    NTSTATUS Write(std::vector<std::unique_ptr<T>> & field)
+    Common::SfStatus Write(std::vector<std::unique_ptr<T>> & field)
     {
-        NTSTATUS _status = this->Write(static_cast<ULONG>(field.size()));
+        Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
 
         if (NT_ERROR(_status))
         {
@@ -594,11 +595,11 @@ public:
     }
 
     template <class T>
-    NTSTATUS Read(std::vector<std::shared_ptr<T>> & field)
+    Common::SfStatus Read(std::vector<std::shared_ptr<T>> & field)
     {
         ULONG size = 0;
 
-        NTSTATUS _status = this->Read(size);
+        Common::SfStatus _status = this->Read(size);
 
         CheckReadFieldSuccess(_status);
 
@@ -618,11 +619,11 @@ public:
     }
 
     template <class T>
-    NTSTATUS Read(std::vector<std::unique_ptr<T>> & field)
+    Common::SfStatus Read(std::vector<std::unique_ptr<T>> & field)
     {
         ULONG size = 0;
 
-        NTSTATUS _status = this->Read(size);
+        Common::SfStatus _status = this->Read(size);
 
         CheckReadFieldSuccess(_status);
 
@@ -641,7 +642,7 @@ public:
         return _status;
     }
     template<class T>
-    NTSTATUS Write(T & object)
+    Common::SfStatus Write(T & object)
     {
         __if_exists(T::GetTypeInformation)
         {
@@ -663,7 +664,7 @@ public:
     }
 
     template<class T>
-    NTSTATUS Read(T & object)
+    Common::SfStatus Read(T & object)
     {
         __if_exists(T::GetTypeInformation)
         {
@@ -682,19 +683,19 @@ public:
         }
     }
 
-    NTSTATUS Write(Serialization::IFabricSerializable & object)
+    Common::SfStatus Write(Serialization::IFabricSerializable & object)
     {
         return this->stream_->WriteSerializable(&object);
     }
 
-    NTSTATUS Read(Serialization::IFabricSerializable & object)
+    Common::SfStatus Read(Serialization::IFabricSerializable & object)
     {
         return this->stream_->ReadSerializable(&object);
     }
 
-    NTSTATUS Write(std::vector<std::wstring> & field)
+    Common::SfStatus Write(std::vector<std::wstring> & field)
     {
-        NTSTATUS _status = this->Write(static_cast<ULONG>(field.size()));
+        Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
 
         if (NT_ERROR(_status))
         {
@@ -714,11 +715,11 @@ public:
         return _status;
     }
 
-    NTSTATUS Read(std::vector<std::wstring> & field)
+    Common::SfStatus Read(std::vector<std::wstring> & field)
     {
         ULONG size = 0;
 
-        NTSTATUS _status = this->Read(size);
+        Common::SfStatus _status = this->Read(size);
 
         CheckReadFieldSuccess(_status);
 
@@ -738,16 +739,16 @@ public:
     }
 
 
-    NTSTATUS Write(std::wstring & field)
+    Common::SfStatus Write(std::wstring & field)
     {
         return this->stream_->WriteString(const_cast<wchar_t*>(field.c_str()), static_cast<ULONG>(field.size()));
     }
 
-    NTSTATUS Read(std::wstring & field)
+    Common::SfStatus Read(std::wstring & field)
     {
         ULONG size = 0;
 
-        NTSTATUS _status = this->stream_->ReadString(nullptr, size);
+        Common::SfStatus _status = this->stream_->ReadString(nullptr, size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
@@ -766,14 +767,14 @@ public:
         return this->stream_->ReadString(const_cast<wchar_t*>(field.c_str()), size);
     }
 
-    NTSTATUS WriteByteArray(void * field, ULONG size)
+    Common::SfStatus WriteByteArray(void * field, ULONG size)
     {
         return this->stream_->WriteUCharArray(static_cast<UCHAR*>(field), size);
     }
 
-    NTSTATUS ReadByteArray(void * field, ULONG size)
+    Common::SfStatus ReadByteArray(void * field, ULONG size)
     {
-        NTSTATUS _status = this->stream_->ReadUCharArray(static_cast<UCHAR*>(field), size);
+        Common::SfStatus _status = this->stream_->ReadUCharArray(static_cast<UCHAR*>(field), size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
@@ -783,16 +784,16 @@ public:
         return _status;
     }
 
-    NTSTATUS Write(std::vector<byte> & field)
+    Common::SfStatus Write(std::vector<byte> & field)
     {
         return this->stream_->WriteUCharArray(const_cast<UCHAR*>(field.data()), static_cast<ULONG>(field.size()));
     }
 
-    NTSTATUS Read(std::vector<byte> & field)
+    Common::SfStatus Read(std::vector<byte> & field)
     {
         ULONG size = 0;
 
-        NTSTATUS _status = this->stream_->ReadUCharArray(nullptr, size);
+        Common::SfStatus _status = this->stream_->ReadUCharArray(nullptr, size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
@@ -812,18 +813,18 @@ public:
     }
 
     template <class T>
-    NTSTATUS Write(std::vector<T> & field)
+    Common::SfStatus Write(std::vector<T> & field)
     {
         ULONG size = static_cast<ULONG>(field.size());
         return ArrayUtility<T>::WriteArray(this->stream_, field.data(), size);
     }
 
     template <class T>
-    NTSTATUS Read(std::vector<T> & field)
+    Common::SfStatus Read(std::vector<T> & field)
     {
         field.resize(field.capacity());
         ULONG size = static_cast<ULONG>(field.capacity());
-        NTSTATUS _status = ArrayUtility<T>::ReadArray(this->stream_, field.data(), size);
+        Common::SfStatus _status = ArrayUtility<T>::ReadArray(this->stream_, field.data(), size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
@@ -853,18 +854,18 @@ public:
     }
 
     template <class T>
-    NTSTATUS Write(KArray<T> & field)
+    Common::SfStatus Write(KArray<T> & field)
     {
         ULONG size = field.Count();
         return ArrayUtility<T>::WriteArray(this->stream_, field.Data(), size);
     }
 
     template <class T>
-    NTSTATUS Read(KArray<T> & field)
+    Common::SfStatus Read(KArray<T> & field)
     {
         field.SetCount(field.Max());
         ULONG size = field.Count();
-        NTSTATUS _status = ArrayUtility<T>::ReadArray(this->stream_, field.Data(), size);
+        Common::SfStatus _status = ArrayUtility<T>::ReadArray(this->stream_, field.Data(), size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
@@ -894,57 +895,57 @@ public:
         return _status;
     }
 
-    NTSTATUS WriteStartType() { return this->stream_->WriteStartType(); };
+    Common::SfStatus WriteStartType() { return this->stream_->WriteStartType(); };
 
-    NTSTATUS WriteEndType(Serialization::FabricCompletionCallback callback = nullptr, VOID * state = nullptr) { return this->stream_->WriteEndType(callback, state); };
+    Common::SfStatus WriteEndType(Serialization::FabricCompletionCallback callback = nullptr, VOID * state = nullptr) { return this->stream_->WriteEndType(callback, state); };
 
-    NTSTATUS Write(bool field) { return this->stream_->WriteBool(field); };
+    Common::SfStatus Write(bool field) { return this->stream_->WriteBool(field); };
 
-    NTSTATUS Write(CHAR field) { return this->stream_->WriteChar(field); };
+    Common::SfStatus Write(CHAR field) { return this->stream_->WriteChar(field); };
 
-    NTSTATUS Write(UCHAR field) { return this->stream_->WriteUChar(field); };
+    Common::SfStatus Write(UCHAR field) { return this->stream_->WriteUChar(field); };
 
-    NTSTATUS Write(SHORT field) { return this->stream_->WriteShort(field); };
+    Common::SfStatus Write(SHORT field) { return this->stream_->WriteShort(field); };
 
-    NTSTATUS Write(USHORT field) { return this->stream_->WriteUShort(field); };
+    Common::SfStatus Write(USHORT field) { return this->stream_->WriteUShort(field); };
 
-    NTSTATUS Write(LONG field) { return this->stream_->WriteInt32(field); };
+    Common::SfStatus Write(LONG field) { return this->stream_->WriteInt32(field); };
 
-    NTSTATUS Write(ULONG field) { return this->stream_->WriteUInt32(field); };
+    Common::SfStatus Write(ULONG field) { return this->stream_->WriteUInt32(field); };
 
-    NTSTATUS Write(LONG64 field) { return this->stream_->WriteInt64(field); };
+    Common::SfStatus Write(LONG64 field) { return this->stream_->WriteInt64(field); };
 
-    NTSTATUS Write(ULONG64 field) { return this->stream_->WriteUInt64(field); };
+    Common::SfStatus Write(ULONG64 field) { return this->stream_->WriteUInt64(field); };
 
-    NTSTATUS Write(GUID field) { return this->stream_->WriteGuid(field); };
+    Common::SfStatus Write(GUID field) { return this->stream_->WriteGuid(field); };
 
-    NTSTATUS Write(DOUBLE field) { return this->stream_->WriteDouble(field); };
+    Common::SfStatus Write(DOUBLE field) { return this->stream_->WriteDouble(field); };
 
-    NTSTATUS ReadStartType() { return this->stream_->ReadStartType(); };
+    Common::SfStatus ReadStartType() { return this->stream_->ReadStartType(); };
 
-    NTSTATUS ReadEndType() { return this->stream_->ReadEndType(); };
+    Common::SfStatus ReadEndType() { return this->stream_->ReadEndType(); };
 
-    NTSTATUS Read(bool & field) { return this->stream_->ReadBool(field); };
+    Common::SfStatus Read(bool & field) { return this->stream_->ReadBool(field); };
 
-    NTSTATUS Read(CHAR & field) { return this->stream_->ReadChar(field); };
+    Common::SfStatus Read(CHAR & field) { return this->stream_->ReadChar(field); };
 
-    NTSTATUS Read(UCHAR & field) { return this->stream_->ReadUChar(field); };
+    Common::SfStatus Read(UCHAR & field) { return this->stream_->ReadUChar(field); };
 
-    NTSTATUS Read(SHORT & field) { return this->stream_->ReadShort(field); };
+    Common::SfStatus Read(SHORT & field) { return this->stream_->ReadShort(field); };
 
-    NTSTATUS Read(USHORT & field) { return this->stream_->ReadUShort(field); };
+    Common::SfStatus Read(USHORT & field) { return this->stream_->ReadUShort(field); };
 
-    NTSTATUS Read(LONG & field) { return this->stream_->ReadInt32(field); };
+    Common::SfStatus Read(LONG & field) { return this->stream_->ReadInt32(field); };
 
-    NTSTATUS Read(ULONG & field) { return this->stream_->ReadUInt32(field); };
+    Common::SfStatus Read(ULONG & field) { return this->stream_->ReadUInt32(field); };
 
-    NTSTATUS Read(LONG64 & field) { return this->stream_->ReadInt64(field); };
+    Common::SfStatus Read(LONG64 & field) { return this->stream_->ReadInt64(field); };
 
-    NTSTATUS Read(ULONG64 & field) { return this->stream_->ReadUInt64(field); };
+    Common::SfStatus Read(ULONG64 & field) { return this->stream_->ReadUInt64(field); };
 
-    NTSTATUS Read(GUID & field) { return this->stream_->ReadGuid(field); };
+    Common::SfStatus Read(GUID & field) { return this->stream_->ReadGuid(field); };
 
-    NTSTATUS Read(DOUBLE & field) { return this->stream_->ReadDouble(field); };
+    Common::SfStatus Read(DOUBLE & field) { return this->stream_->ReadDouble(field); };
 
     // Other typedefs for things defined in Types.h
 #if !defined(PLATFORM_UNIX)
@@ -977,16 +978,16 @@ private:
 };
 
 template <class T>
-NTSTATUS EnumSerializer<true, T>::Serialize(FabricSerializationHelper * helper, T & t)
+Common::SfStatus EnumSerializer<true, T>::Serialize(FabricSerializationHelper * helper, T & t)
 {
     return helper->Write(static_cast<LONG64>(t));
 }
 
 template <class T>
-NTSTATUS EnumSerializer<true, T>::Deserialize(FabricSerializationHelper * helper, T & t)
+Common::SfStatus EnumSerializer<true, T>::Deserialize(FabricSerializationHelper * helper, T & t)
 {
     LONG64 temp;
-    NTSTATUS status = helper->Read(temp);
+    Common::SfStatus status = helper->Read(temp);
     CheckReadFieldSuccess(status);
     t = static_cast<T>(temp);
     return status;

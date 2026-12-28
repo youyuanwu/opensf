@@ -64,7 +64,7 @@ Serialization::IFabricSerializable * ApplicationScopedVolumeCreationParameters::
     }
 }
 
-Serialization::Status ApplicationScopedVolumeCreationParameters::GetTypeInformation(
+Common::SfStatus ApplicationScopedVolumeCreationParameters::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&provider_);

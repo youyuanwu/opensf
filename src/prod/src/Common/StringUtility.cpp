@@ -174,12 +174,12 @@ namespace Common
 #endif
     }
 
-    Win32Long StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output)
+    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output)
     {
         return LpcwstrToWstring2(ptr, acceptNull, output).ToHResult();
     }
 
-    Win32Long StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
+    SfResult StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
     {
         return LpcwstrToWstring2(ptr, acceptNull, minSize, maxSize, output).ToHResult();
     }
@@ -327,13 +327,13 @@ namespace Common
 #endif
     }
 
-    Win32Long StringUtility::LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path)
+    SfResult StringUtility::LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path)
     {
         // Allow empty paths for current directory
         return StringUtility::LpcwstrToWstring2(ptr, true, 0, ParameterValidator::MaxFilePathSize, path).ToHResult();
     }
 
-    Win32Long StringUtility::FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output)
+    SfResult StringUtility::FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output)
     {
         ASSERT_IF(((count > 0) && (items == NULL)), "The items must not be null.");
 

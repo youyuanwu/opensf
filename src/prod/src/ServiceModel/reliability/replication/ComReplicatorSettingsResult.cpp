@@ -31,7 +31,7 @@ const FABRIC_REPLICATOR_SETTINGS * ComReplicatorSettingsResult::get_ReplicatorSe
 }
 
 
-Common::Win32Long ComReplicatorSettingsResult::ReturnReplicatorSettingsResult(
+Common::SfResult ComReplicatorSettingsResult::ReturnReplicatorSettingsResult(
     ReplicatorSettingsUPtr && settings,
     IFabricReplicatorSettingsResult ** value)
 {

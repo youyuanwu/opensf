@@ -70,7 +70,7 @@ ErrorCode KtlLoggerSharedLogSettings::FromPublicApi(
     return MoveIfValid(move(created), output);
 }
 
-Common::Win32Long KtlLoggerSharedLogSettings::FromConfig(
+Common::SfResult KtlLoggerSharedLogSettings::FromConfig(
     Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
     std::wstring const & configurationPackageName,
     std::wstring const & sectionName,

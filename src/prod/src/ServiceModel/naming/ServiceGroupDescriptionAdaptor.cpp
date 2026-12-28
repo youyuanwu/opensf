@@ -15,7 +15,7 @@ using namespace std;
 using namespace ServiceModel;
 using namespace Common;
 
-Common::Win32Long ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper()
+Common::SfResult ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrapper()
 {
     CServiceGroupDescription cServiceGroupDescription;
 
@@ -63,7 +63,7 @@ Common::Win32Long ServiceGroupDescriptionAdaptor::ToPartitionedServiceDescWrappe
     return ErrorCodeValue::Success;
 }
 
-Common::Win32Long ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index)
+Common::SfResult ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index)
 {
     cServiceGroupMemberDescription.Identifier = Common::Guid::NewGuid().AsGUID();
 
@@ -110,7 +110,7 @@ Common::Win32Long ServiceGroupDescriptionAdaptor::MemberDescriptionToPartitioned
     return ErrorCodeValue::Success;
 }
 
-Common::Win32Long ServiceGroupDescriptionAdaptor::FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription)
+Common::SfResult ServiceGroupDescriptionAdaptor::FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription)
 {
     serviceGroupMemberDescriptions_.resize(cServiceGroupDescription.ServiceGroupMemberData.size());
 

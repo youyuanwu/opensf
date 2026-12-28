@@ -213,7 +213,7 @@ ErrorCode TransactionalReplicatorSettings::FromConfig(
         output);
 }
 
-Common::Win32Long TxnReplicator::TransactionalReplicatorSettings::FromConfig(
+Common::SfResult TxnReplicator::TransactionalReplicatorSettings::FromConfig(
     Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
     std::wstring const & configurationPackageName,
     std::wstring const & sectionName,

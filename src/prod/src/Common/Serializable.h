@@ -331,7 +331,7 @@ inline Common::ErrorCode EnumFromString(std::wstring const &enumString, __out En
         BASE_CLASS_NAME(KIND_ENUM_NAME::Enum kind) : kind_(kind) { } \
     public: \
         FABRIC_FIELDS_01(kind_) \
-        virtual NTSTATUS GetTypeInformation(__out Serialization::FabricTypeInformation &) const; \
+        virtual Common::SfStatus GetTypeInformation(__out Serialization::FabricTypeInformation &) const; \
         static Serialization::IFabricSerializable * FabricSerializerActivator(Serialization::FabricTypeInformation); \
     public: \
     BEGIN_JSON_SERIALIZABLE_PROPERTIES() \

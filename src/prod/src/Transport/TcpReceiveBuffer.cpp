@@ -22,7 +22,7 @@ TcpReceiveBuffer::TcpReceiveBuffer(TcpConnection* connectionPtr) : ReceiveBuffer
 {
 }
 
-Serialization::Status TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
+Common::SfStatus TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
 {
     message = nullptr;
     size_t totalBufferUsed = receiveQueue_.end() - receiveQueue_.begin();

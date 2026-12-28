@@ -39,7 +39,7 @@ void LTReceiveBuffer::AssembleMessage(MessageUPtr & message, StopwatchTime recvT
     message = std::make_unique<Message>(std::move(headerRange), std::move(bodyRange), recvTime, bodyBufferToReserve);
 }
 
-Serialization::Status LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
+Common::SfStatus LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
 {
     message = nullptr;
 

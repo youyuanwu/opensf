@@ -66,7 +66,7 @@ public: \
         Common::ScopedHeap & heap, \
         _Out_ FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) override; \
     SecurityPrincipalType::Enum Type() const override; \
-    Serialization::Status GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
+    Common::SfStatus GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
 private: \
     const static SecurityPrincipalType::Enum type_ = TypeEnum;
 

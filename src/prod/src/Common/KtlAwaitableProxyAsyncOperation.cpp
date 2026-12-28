@@ -31,7 +31,7 @@ namespace Common
 
     ktl::Task KtlAwaitableProxyAsyncOperation::StartTask()
     {
-        NTSTATUS status;
+        SfStatus status;
 
         try
         {

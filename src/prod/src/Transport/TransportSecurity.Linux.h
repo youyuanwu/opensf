@@ -23,12 +23,14 @@
 
 #pragma once
 
+#include "Transport/SecurityStatus.h"
+
 #define SECPKG_CRED_INBOUND         0x00000001
 #define SECPKG_CRED_OUTBOUND        0x00000002
 
-#define SEC_E_OK 0
-#define SEC_I_COMPLETE_NEEDED ((HRESULT)0x00090313L)
-#define SEC_I_CONTINUE_NEEDED ((HRESULT)0x00090312L)
+inline constexpr Transport::SecurityStatus SEC_E_OK = 0;
+inline constexpr Transport::SecurityStatus SEC_I_COMPLETE_NEEDED = 0x00090313;
+inline constexpr Transport::SecurityStatus SEC_I_CONTINUE_NEEDED = 0x00090312;
 
 #define ASC_REQ_MUTUAL_AUTH             0x00000002
 #define ASC_REQ_REPLAY_DETECT           0x00000004
@@ -44,8 +46,8 @@
 #define ISC_REQ_STREAM                  0x00008000
 #define ISC_REQ_INTEGRITY               0x00010000
 
-#define CRYPT_E_REVOCATION_OFFLINE ((HRESULT)0x80092013L)
-#define SEC_E_CERT_UNKNOWN ((HRESULT)0x80090327L)
+inline constexpr Common::SfResult CRYPT_E_REVOCATION_OFFLINE = static_cast<Common::SfResult>(0x80092013u);
+inline constexpr Transport::SecurityStatus SEC_E_CERT_UNKNOWN = static_cast<Transport::SecurityStatus>(0x80090327u);
 
 typedef Common::PrivKeyContext CredHandle;
 typedef CredHandle* PCredHandle;

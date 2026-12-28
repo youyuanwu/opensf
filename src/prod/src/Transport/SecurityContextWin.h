@@ -21,18 +21,18 @@ namespace Transport
 
         static bool Supports(SecurityProvider::Enum provider);
 
-        SECURITY_STATUS EncodeMessage(_Inout_ MessageUPtr & message) override;
-        SECURITY_STATUS EncodeMessage(
+        SecurityStatus EncodeMessage(_Inout_ MessageUPtr & message) override;
+        SecurityStatus EncodeMessage(
             TcpFrameHeader const & frameHeader,
             Message & message,
             Common::ByteBuffer2 & encrypted) override;
 
-        SECURITY_STATUS DecodeMessage(_Inout_ MessageUPtr & message) override; 
-        SECURITY_STATUS DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override; 
+        SecurityStatus DecodeMessage(_Inout_ MessageUPtr & message) override;
+        SecurityStatus DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override;
 
-        SECURITY_STATUS ProcessClaimsMessage(MessageUPtr & message) override;
+        SecurityStatus ProcessClaimsMessage(MessageUPtr & message) override;
 
-        SECURITY_STATUS AuthorizeRemoteEnd() override;
+        SecurityStatus AuthorizeRemoteEnd() override;
 
         void CompleteClaimsRetrieval(Common::ErrorCode const &, std::wstring const &) override { };
         void CompleteClientAuth(Common::ErrorCode const &, SecuritySettings::RoleClaims const & clientClaims, Common::TimeSpan expiration) override;
@@ -42,41 +42,41 @@ namespace Transport
     private:
         void OnInitialize() override;
 
-        SECURITY_STATUS OnNegotiateSecurityContext(
+        SecurityStatus OnNegotiateSecurityContext(
             _In_ MessageUPtr const & inputMessage,
             _Inout_opt_ PSecBufferDesc pOutput,
             _Out_ MessageUPtr & outputMessage) override;
 
-        SECURITY_STATUS OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) override;
+        SecurityStatus OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) override;
 
         bool AccessCheck(
             _In_ PSECURITY_DESCRIPTOR securityDescriptor,
             DWORD desiredAccess,
             _In_ PGENERIC_MAPPING genericMapping) const;
 
-        SECURITY_STATUS EncryptMessagePart(
+        SecurityStatus EncryptMessagePart(
             _Inout_ std::vector<byte> & token,
             _Inout_ std::vector<byte> & data,
             _Inout_ std::vector<byte> & padding);
 
-        SECURITY_STATUS DecryptMessageHeaders(
+        SecurityStatus DecryptMessageHeaders(
             _Inout_ std::vector<byte> & token,
             _Inout_ std::vector<byte> & data,
             _Inout_ std::vector<byte> & padding);
 
-        SECURITY_STATUS DecryptMessageBody(
+        SecurityStatus DecryptMessageBody(
             _Inout_ MessageUPtr & message,
             _Inout_ std::vector<byte> & token,
             _Inout_ std::vector<byte> & padding);
 
-        SECURITY_STATUS CalculateSignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature);
-        SECURITY_STATUS VerifySignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature);
+        SecurityStatus CalculateSignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature);
+        SecurityStatus VerifySignature(MessageUPtr const & message, bool headers, std::vector<byte> & signature);
 
-        SECURITY_STATUS EncryptMessage(TcpFrameHeader const & frameHeader, Message & message, Common::ByteBuffer2 & encrypted);
-        SECURITY_STATUS DecryptMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted);
+        SecurityStatus EncryptMessage(TcpFrameHeader const & frameHeader, Message & message, Common::ByteBuffer2 & encrypted);
+        SecurityStatus DecryptMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted);
 
-        SECURITY_STATUS SignMessage(TcpFrameHeader const & frameHeader, Message & message, Common::ByteBuffer2 & signedMessage);
-        SECURITY_STATUS VerifySignedMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output);
+        SecurityStatus SignMessage(TcpFrameHeader const & frameHeader, Message & message, Common::ByteBuffer2 & signedMessage);
+        SecurityStatus VerifySignedMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & output);
 
         void SignatureBuffers(
             SecurityBuffers & buffers,
@@ -84,7 +84,7 @@ namespace Transport
             bool headers,
             std::vector<byte> & signature);
 
-        SECURITY_STATUS AuthorizeWindowsClient();
+        SecurityStatus AuthorizeWindowsClient();
 
         void TraceRemoteSid() const;
         void TryTraceRemoteGroupSidAndLocalSecuritySettings() const;

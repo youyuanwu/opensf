@@ -22,9 +22,9 @@ namespace
 
         "ErrorCodeModule/StatusConversionPreservesFacility"_test = []
         {
-            constexpr int32 status = static_cast<int32>(0xc000000du);
+            constexpr SfStatus status = static_cast<SfStatus>(0xc000000du);
             auto error = NtStatusInterop::ToErrorCode(status);
-            expect(error.ToHResult() == static_cast<int32>(0xd000000du));
+            expect(error.ToHResult() == static_cast<SfResult>(0xd000000du));
             expect(NtStatusInterop::Matches(error, status));
             expect(NtStatusInterop::FromErrorCode(error) == status);
             expect(NtStatusInterop::ToErrorCode(1).IsSuccess());

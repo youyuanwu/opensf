@@ -43,7 +43,7 @@ public: \
         Common::ScopedHeap & heap, \
         _Out_ FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const override; \
     ResourceType::Enum Type() const override; \
-    Serialization::Status GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
+    Common::SfStatus GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
 private: \
     const static ResourceType::Enum type_ = TypeEnum;
 

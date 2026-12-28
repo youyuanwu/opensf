@@ -11,7 +11,7 @@ import opensf.common.strings;
 using namespace std;
 using namespace Common;
 
-Win32Long ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
+SfResult ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
     const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
     const std::wstring & domainName,
     std::wstring & placementConstraints
@@ -55,7 +55,7 @@ Win32Long ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
     return HResultValues::Success;
 }
 
-Win32Long ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(
+SfResult ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(
     const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
     std::wstring & domainName)
 {

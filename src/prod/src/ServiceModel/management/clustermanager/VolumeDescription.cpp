@@ -49,7 +49,7 @@ Serialization::IFabricSerializable * VolumeDescription::FabricSerializerActivato
     }
 }
 
-Serialization::Status VolumeDescription::GetTypeInformation(
+Common::SfStatus VolumeDescription::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&provider_);

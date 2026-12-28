@@ -27,24 +27,24 @@
 import std;
 import opensf.common.formatting;
 
-NTSTATUS FabricSerializationHelper::Write(Common::Guid & value) { return Write(value.guid); }
-NTSTATUS FabricSerializationHelper::Read(Common::Guid & value) { return Read(value.guid); }
-NTSTATUS FabricSerializationHelper::Write(Common::ErrorCode & value) { return Write(value.value_); }
-NTSTATUS FabricSerializationHelper::Read(Common::ErrorCode & value) { return Read(value.value_); }
-NTSTATUS FabricSerializationHelper::Write(Common::TimeSpan & value) { return Write(value.ticks_); }
-NTSTATUS FabricSerializationHelper::Read(Common::TimeSpan & value) { return Read(value.ticks_); }
-NTSTATUS FabricSerializationHelper::Write(Common::DateTime & value) { return Write(value.ticks_); }
-NTSTATUS FabricSerializationHelper::Read(Common::DateTime & value) { return Read(value.ticks_); }
-NTSTATUS FabricSerializationHelper::Write(Common::StopwatchTime & value) { return Write(value.ticks_); }
-NTSTATUS FabricSerializationHelper::Read(Common::StopwatchTime & value) { return Read(value.ticks_); }
+Common::SfStatus FabricSerializationHelper::Write(Common::Guid & value) { return Write(value.guid); }
+Common::SfStatus FabricSerializationHelper::Read(Common::Guid & value) { return Read(value.guid); }
+Common::SfStatus FabricSerializationHelper::Write(Common::ErrorCode & value) { return Write(value.value_); }
+Common::SfStatus FabricSerializationHelper::Read(Common::ErrorCode & value) { return Read(value.value_); }
+Common::SfStatus FabricSerializationHelper::Write(Common::TimeSpan & value) { return Write(value.ticks_); }
+Common::SfStatus FabricSerializationHelper::Read(Common::TimeSpan & value) { return Read(value.ticks_); }
+Common::SfStatus FabricSerializationHelper::Write(Common::DateTime & value) { return Write(value.ticks_); }
+Common::SfStatus FabricSerializationHelper::Read(Common::DateTime & value) { return Read(value.ticks_); }
+Common::SfStatus FabricSerializationHelper::Write(Common::StopwatchTime & value) { return Write(value.ticks_); }
+Common::SfStatus FabricSerializationHelper::Read(Common::StopwatchTime & value) { return Read(value.ticks_); }
 
-NTSTATUS FabricSerializationHelper::Write(Common::LargeInteger & value)
+Common::SfStatus FabricSerializationHelper::Write(Common::LargeInteger & value)
 {
     auto status = Write(value.high_);
     return NT_ERROR(status) ? status : Write(value.low_);
 }
 
-NTSTATUS FabricSerializationHelper::Read(Common::LargeInteger & value)
+Common::SfStatus FabricSerializationHelper::Read(Common::LargeInteger & value)
 {
     auto status = Read(value.high_);
     return NT_ERROR(status) ? status : Read(value.low_);
@@ -87,12 +87,12 @@ namespace Common
         return Common::NtStatusInterop::ToErrorCode(InnerGetOperationBuffersFromSerializableStream(streamUPtr, buffers, totalSize));
     }
 
-    NTSTATUS FabricSerializer::InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize)
+    SfStatus FabricSerializer::InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize)
     {
         Serialization::FabricIOBuffer buffer;
         bool isExtensionBuffer;
 
-        NTSTATUS status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer);
+        SfStatus status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer);
 
         while (NT_SUCCESS(status))
         {
@@ -112,7 +112,7 @@ namespace Common
             status = streamUPtr->GetNextBuffer(buffer, isExtensionBuffer);
         }
 
-        if (status != (NTSTATUS)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
+        if (status != (SfStatus)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
         {
             Common::Assert::TestAssert("GetNextBuffer returned an error other than K_STATUS_NO_MORE_EXTENSION_BUFFERS: {0}", status);
             return status;                
@@ -127,7 +127,7 @@ namespace Common
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy)
+    SfStatus FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy)
     {
         if(serializable == nullptr)
         {
@@ -136,7 +136,7 @@ namespace Common
         }
 
         Serialization::IFabricStream * innerStream = nullptr;
-        NTSTATUS status = Serialization::FabricStream::Create(&innerStream, maxGrowBy);
+        SfStatus status = Serialization::FabricStream::Create(&innerStream, maxGrowBy);
 
         if (NT_ERROR(status) || innerStream == nullptr)
         {
@@ -169,7 +169,7 @@ namespace Common
 
     ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, KBuffer::SPtr & bytes)
     {
-        NTSTATUS status = KBuffer::Create(0, bytes, GetSFDefaultPagedKAllocator());
+        SfStatus status = KBuffer::Create(0, bytes, GetSFDefaultPagedKAllocator());
         if (NT_ERROR(status))
         {
             return Common::NtStatusInterop::ToErrorCode(status);
@@ -181,7 +181,7 @@ namespace Common
     Serialization::IFabricSerializableStreamUPtr FabricSerializer::CreateSerializableStream()
     {
         Serialization::IFabricSerializableStream* stream = nullptr;
-        NTSTATUS status = Serialization::FabricSerializableStream::Create(&stream);
+        SfStatus status = Serialization::FabricSerializableStream::Create(&stream);
         Serialization::IFabricSerializableStreamUPtr streamUPtr(stream);
 
         // todo, consider setting failure status on message instead of assert
@@ -192,7 +192,7 @@ namespace Common
         return streamUPtr;
     }
 
-    NTSTATUS FabricSerializer::CreateKBufferFromStream(Serialization::IFabricSerializableStream const& stream, KBuffer::SPtr& buffer)
+    SfStatus FabricSerializer::CreateKBufferFromStream(Serialization::IFabricSerializableStream const& stream, KBuffer::SPtr& buffer)
     {
         Serialization::FabricIOBuffer bufferListOnStack[16];
         Serialization::FabricIOBuffer* bufferList = bufferListOnStack;
@@ -223,10 +223,10 @@ namespace Common
         return status;
     }
 
-    NTSTATUS FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, KBuffer & bytes)
+    SfStatus FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, KBuffer & bytes)
     {
         Serialization::IFabricSerializableStreamUPtr streamUPtr;
-        NTSTATUS status = InnerSerialize(serializable, streamUPtr);
+        SfStatus status = InnerSerialize(serializable, streamUPtr);
         if (NT_ERROR(status))
         {
             return status;
@@ -255,7 +255,7 @@ namespace Common
             size += buffer.length;
         }
 
-        if (status != (NTSTATUS)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
+        if (status != (SfStatus)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
         {
             Common::Assert::TestAssert("GetNextBuffer returned an error other than K_STATUS_NO_MORE_EXTENSION_BUFFERS: {0}", status);
             return status;
@@ -271,10 +271,10 @@ namespace Common
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes)
+    SfStatus FabricSerializer::InnerSerialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes)
     {
         Serialization::IFabricSerializableStreamUPtr streamUPtr;
-        NTSTATUS status = InnerSerialize(serializable, streamUPtr);
+        SfStatus status = InnerSerialize(serializable, streamUPtr);
         if (NT_ERROR(status))
         {
             return status;
@@ -298,7 +298,7 @@ namespace Common
             size += buffer.length;
         }
 
-        if (status != (NTSTATUS)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
+        if (status != (SfStatus)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
         {
             Common::Assert::TestAssert("GetNextBuffer returned an error other than K_STATUS_NO_MORE_EXTENSION_BUFFERS: {0}", status);
             return status;                
@@ -313,7 +313,7 @@ namespace Common
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer)
+    SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer)
     {
         Serialization::FabricIOBuffer ioBuffer;
         ioBuffer.buffer = static_cast<UCHAR*>(buffer);
@@ -325,7 +325,7 @@ namespace Common
         return InnerDeserialize(serializable, size, ioBuffers);
     }
 
-    NTSTATUS FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers)
+    SfStatus FabricSerializer::InnerDeserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers)
     {
         KMemChannel::UPtr memoryStream = KMemChannel::UPtr(_new (WF_SERIALIZATION_TAG, GetSFDefaultNonPagedKAllocator()) KMemChannel(GetSFDefaultNonPagedKAllocator(), static_cast<ULONG>(size)));
 
@@ -335,7 +335,7 @@ namespace Common
             return K_STATUS_NULL_REF_POINTER;                
         }
 
-        NTSTATUS status = memoryStream->Status();
+        SfStatus status = memoryStream->Status();
 
         if (NT_ERROR(status))
         {

@@ -271,11 +271,11 @@ bool SecurityContext::ShouldWaitForConnectionAuthStatus() const
     return shouldWait;
 }
 
-Common::Win32Long SecurityContext::NegotiateSecurityContext(MessageUPtr const & input, MessageUPtr & output)
+SecurityStatus SecurityContext::NegotiateSecurityContext(MessageUPtr const & input, MessageUPtr & output)
 {
     output.reset();
 
-    Common::Win32Long state = negotiationState_;
+    SecurityStatus state = negotiationState_;
     if ((state != opensf::abi::FalseResult) && (state != SEC_I_CONTINUE_NEEDED))
     {
         WriteWarning(
@@ -329,7 +329,7 @@ Common::Win32Long SecurityContext::NegotiateSecurityContext(MessageUPtr const & 
             0,
             contextExpiration_.ToString());
 #else
-        SECURITY_STATUS status = QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO, &negotiationInfo);
+        SecurityStatus status = QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO, &negotiationInfo);
         if (FAILED(status) && (status != SEC_E_UNSUPPORTED_FUNCTION))
         {
             WriteError(TraceType, id_, "QueryAttributes(SECPKG_ATTR_NEGOTIATION_INFO) failed: 0x{0:x}", (uint)status);
@@ -443,7 +443,7 @@ wchar_t* SecurityContext::TargetName() const
     return const_cast<wchar_t*>(targetName_.c_str());
 }
 
-Common::Win32Long SecurityContext::QueryAttributes(Common::Win32ULong ulAttribute, void* pBuffer)
+SecurityStatus SecurityContext::QueryAttributes(Common::Win32ULong ulAttribute, void* pBuffer)
 {
 #ifdef PLATFORM_UNIX
     return SEC_E_OK;

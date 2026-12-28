@@ -153,13 +153,22 @@ formatting module or `Common/VariableArgument.h`. Likewise, include
 `Common/FormatHandler.h` when using the formatted (`*_FMT`) versions.
 
 Use `import opensf.common.error;` for `Common::ErrorCode`,
-`Common::FirstErrorTracker`, `Common::ParameterValidator` and
+`Common::SfStatus`, `Common::SfResult`, `Common::FirstErrorTracker`,
+`Common::ParameterValidator` and
 `Common::ErrorCodeValue` enumerators such as
 `ErrorCodeValue::Timeout`. This exposes the original declarations without
 bringing SDK headers or Windows macros into the implementation. For public
 SDK errors, `import opensf.fabrictypes;` and qualify enumerators such as
 `FABRIC_ERROR_CODE::FABRIC_E_TIMEOUT`. Use `ErrorCode::ToHResult()` for
 public results: internal error values can map to a different public code.
+
+Use `Common::SfStatus` for NT/KTL `NTSTATUS` values and `Common::SfResult`
+for COM `HRESULT` values in native implementations. Use
+`Transport::SecurityStatus` from [SecurityStatus.h](../../src/prod/src/Transport/SecurityStatus.h)
+for `SECURITY_STATUS` in negotiation and message protection. An informational
+result such as `SEC_I_CONTINUE_NEEDED` does not mean negotiation is complete.
+These are aliases, not distinct C++ types: assigning one to another does
+not convert the error encoding. Keep SDK names in the SDK declarations.
 
 Use `message.GetStatusError()` (or `reply->GetStatusError()`) to propagate
 transport failures. It checks header faults before body faults and returns a
@@ -202,7 +211,7 @@ otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
 the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
 This enables scanning and sets `OPENSF_IMPORT_SERIALIZATION` per source.
 The wrapper imports the helper and stream types and includes the field macros.
-Use `Serialization::Status` for stream overrides. The module keeps the exact
+`Serialization::Status` is the stream alias for `Common::SfStatus`. The module keeps the exact
 KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
 `ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
 check and KTL scope-end value so an absent trailing field keeps its default.
@@ -481,7 +490,7 @@ connection headers, import
 [opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
 Use the matching enum header for its values and non-member text writer.
 Use `uint32` for IPC process IDs and `int64` for request instances.
-`Serialization::Status` preserves stream status values. A negative status
+`Common::SfStatus` preserves stream status values. A negative status
 fails a success check, but use `FabricSerializationStatus::IsError` where
 the serializer distinguishes warnings from errors.
 Use [opensf.transport.buffers](../../opensf/modules/transport/buffers.cppm)

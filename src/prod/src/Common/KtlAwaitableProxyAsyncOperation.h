@@ -9,6 +9,7 @@
 #include <windows.h>
 #include "Common/AllocableAsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
+#include "Common/Win32Types.h"
 #include "Common/macro.h"
 
 namespace Common
@@ -31,7 +32,7 @@ namespace Common
         {
         }
 
-        virtual ktl::Awaitable<NTSTATUS>
+        virtual ktl::Awaitable<SfStatus>
         ExecuteOperationAsync() = 0;
 
         void OnStart(AsyncOperationSPtr const & thisSPtr) override;

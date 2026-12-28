@@ -11,6 +11,8 @@ export namespace Common
     using ::Common::ErrorCode;
     using ::Common::FirstErrorTracker;
     using ::Common::ParameterValidator;
+    using ::Common::SfResult;
+    using ::Common::SfStatus;
 }
 
 export namespace Common::ErrorCodeValue

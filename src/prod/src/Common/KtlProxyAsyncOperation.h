@@ -9,6 +9,7 @@
 #include <windows.h>
 #include "Common/AllocableAsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
+#include "Common/Win32Types.h"
 #include "Common/macro.h"
 
 namespace Common
@@ -35,7 +36,7 @@ namespace Common
         {
         }
 
-        virtual NTSTATUS StartKtlAsyncOperation(
+        virtual SfStatus StartKtlAsyncOperation(
             __in KAsyncContextBase* const parentAsyncContext, 
             __in KAsyncContextBase::CompletionCallback callback) = 0;
 

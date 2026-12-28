@@ -2,7 +2,7 @@
 
 #define DEFINE_IDENTIFIER_TYPE(TypeName, Kind) \
     Kind::Enum TypeName::Type() const { return type_; } \
-    Serialization::Status TypeName::GetTypeInformation( \
+    Common::SfStatus TypeName::GetTypeInformation( \
         Serialization::FabricTypeInformation & typeInformation) const \
     { \
         typeInformation.buffer = reinterpret_cast<Serialization::UChar const *>(&type_); \

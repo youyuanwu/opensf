@@ -572,7 +572,7 @@ bool TcpConnection::Open()
     MessageUPtr negoMessageToSend = nullptr;
     if (securityContext_ && !inbound_)
     {
-        Common::Win32Long status = securityContext_->NegotiateSecurityContext(nullptr, negoMessageToSend);
+        SecurityStatus status = securityContext_->NegotiateSecurityContext(nullptr, negoMessageToSend);
         if (securityContext_->NegotiationSucceeded())
         {
             OnSessionSecured(move(negoMessageToSend), false);
@@ -1351,7 +1351,7 @@ void TcpConnection::ProcessReceivedBytes()
         // return value is true if there are enough bytes for an entire message and
         // succeeded is true if the tcp frames were correct
         MessageUPtr message;
-        Serialization::Status status = receiveBuffer_->GetNextMessage(message, lastReceiveCompleteTime_);
+        Common::SfStatus status = receiveBuffer_->GetNextMessage(message, lastReceiveCompleteTime_);
         if (status == opensf::abi::Pending)
         {
             break;
@@ -2066,7 +2066,7 @@ void TcpConnection::OnNegotiationMessageReceived(MessageUPtr && message)
     trace.SecurityNegotiationDispatch(traceId_, message->TraceId(), message->IsReply(), message->Actor);
 
     unique_ptr<Message> negoMessageToSend;
-    Common::Win32Long status = securityContext_->NegotiateSecurityContext(message, negoMessageToSend);
+    SecurityStatus status = securityContext_->NegotiateSecurityContext(message, negoMessageToSend);
     if (securityContext_->NegotiationSucceeded())
     {
         OnSessionSecured(move(negoMessageToSend), true);
@@ -2114,9 +2114,9 @@ void TcpConnection::OnSecuredMessageReceived(MessageUPtr && message)
 {
 //LINUXTODO remove this conditional compile and always call ProcessClaimsMessage here
 #ifdef PLATFORM_UNIX
-    Common::Win32Long status = securityContext_->ProcessClaimsMessage(message);
+    SecurityStatus status = securityContext_->ProcessClaimsMessage(message);
 #else
-    SECURITY_STATUS status =
+    SecurityStatus status =
         securityContext_->FramingProtectionEnabled() ?
         securityContext_->ProcessClaimsMessage(message) : securityContext_->DecodeMessage(message);
 #endif

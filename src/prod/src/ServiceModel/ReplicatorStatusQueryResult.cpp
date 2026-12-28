@@ -84,7 +84,7 @@ ReplicatorStatusQueryResult * ReplicatorStatusQueryResult::CreateNew(FABRIC_REPL
     }
 }
 
-Serialization::Status ReplicatorStatusQueryResult::GetTypeInformation(
+Common::SfStatus ReplicatorStatusQueryResult::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&role_);

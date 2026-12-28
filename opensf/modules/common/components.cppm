@@ -327,6 +327,8 @@ export namespace Common
     using ::Common::StringLiteral;
     using ::Common::StringMap;
     using ::Common::StringResource;
+    using ::Common::SfResult;
+    using ::Common::SfStatus;
     using ::Common::StringUtility;
     using ::Common::StringWriter;
     using ::Common::SynchronizedMap;

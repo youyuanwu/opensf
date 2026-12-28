@@ -64,7 +64,7 @@ const FABRIC_SECURITY_CREDENTIALS * ComSecurityCredentialsResult::get_SecurityCr
 }
 
 
-Common::Win32Long ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(
+Common::SfResult ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(
     SecuritySettings && settings,
     IFabricSecurityCredentialsResult ** value)
 {
@@ -73,7 +73,7 @@ Common::Win32Long ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(
     return ComUtility::OnPublicApiReturn(Common::HResultValues::Success);
 }
 
-Common::Win32Long ComSecurityCredentialsResult::FromConfig(
+Common::SfResult ComSecurityCredentialsResult::FromConfig(
     ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
     std::wstring const & configurationPackageName,
     std::wstring const & sectionName,
@@ -209,7 +209,7 @@ Common::Win32Long ComSecurityCredentialsResult::FromConfig(
     }
 }
  
-Common::Win32Long ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig(
+Common::SfResult ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig(
     IFabricSecurityCredentialsResult ** securityCredentialsResult)
 {
     SecurityConfig & securityConfig = SecurityConfig::GetConfig();  

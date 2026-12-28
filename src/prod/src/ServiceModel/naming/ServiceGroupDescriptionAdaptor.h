@@ -23,8 +23,8 @@ namespace ServiceModel
         // ie:
         // serviceGroupDescriptionAdaptor.ToPartitionedServiceDescWrapper();
         // PartitionedServiceDescWrapper &psd = serviceGroupDescriptionAdaptor;
-        Common::Win32Long ToPartitionedServiceDescWrapper();
-        Common::Win32Long FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription);
+        Common::SfResult ToPartitionedServiceDescWrapper();
+        Common::SfResult FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription);
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY_CHAIN()
@@ -34,6 +34,6 @@ namespace ServiceModel
     private:
         std::vector<ServiceGroupMemberDescriptionAdaptor> serviceGroupMemberDescriptions_;
 
-        Common::Win32Long MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index);
+        Common::SfResult MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index);
     };
 }

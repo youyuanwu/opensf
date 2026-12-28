@@ -37,7 +37,7 @@ shared_ptr<RepartitionDescription> RepartitionDescription::CreateSPtr(PartitionK
 
 // FabricSerializable activation
 //
-Serialization::Status RepartitionDescription::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
+Common::SfStatus RepartitionDescription::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);

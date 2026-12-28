@@ -315,7 +315,7 @@ ErrorCode SecurityUtil::GetX509CltCredExpiration(
 
 #else
 
-SECURITY_STATUS SecurityUtil::VerifyCertificate(
+SecurityStatus SecurityUtil::VerifyCertificate(
     PCCERT_CONTEXT certContext,
     ThumbprintSet const & certThumbprintsToMatch,
     SecurityConfig::X509NameMap const & x509NamesToMatch,

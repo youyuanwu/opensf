@@ -68,7 +68,7 @@ namespace ServiceModel
         static Serialization::IFabricSerializable * FabricSerializerActivator(
             Serialization::FabricTypeInformation typeInformation);
 
-        virtual Serialization::Status GetTypeInformation(
+        virtual Common::SfStatus GetTypeInformation(
             Serialization::FabricTypeInformation & typeInformation) const;
 
         static HealthEvaluationBase * CreateNew(FABRIC_HEALTH_EVALUATION_KIND kind);
