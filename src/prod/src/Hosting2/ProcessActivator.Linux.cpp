@@ -20,7 +20,8 @@ import std;
 import opensf.common.tracing;
 import opensf.hosting.accounts;
 import opensf.hosting.process;
-import opensf.servicemodel.hosting;
+import opensf.common.components;
+import opensf.servicemodel.deployment;
 
 using namespace std;
 using namespace Common;

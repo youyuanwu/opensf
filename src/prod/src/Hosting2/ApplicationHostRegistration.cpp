@@ -5,6 +5,8 @@
 
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
+#include "Hosting2/ApplicationHostRegistrationStatus.h"
 
 import std;
 import opensf.common.error;

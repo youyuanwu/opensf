@@ -1,9 +1,8 @@
 module;
 
+#include "Hosting2/DeploymentTypes.h"
+#include "Common/ComImports.h"
 #include <string>
-#include "ServiceModel/PublicFabricTypes.h"
-#include <FabricRuntime.h>
-#include "Common/ComStringResult.h"
 
 namespace Common { struct ConfigSettings; }
 namespace ServiceModel

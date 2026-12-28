@@ -9,6 +9,7 @@
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
+#include "ServiceModel/SecurityPrincipalAccountType.h"
 
 import std;
 import opensf.common.error;

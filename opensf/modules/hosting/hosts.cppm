@@ -1,11 +1,10 @@
 module;
 
-#include "../common/AsyncCallback.h"
+#include "Hosting2/NodeServiceTypes.h"
+#include "Common/ComImports.h"
 #include "Hosting2/InProcessHostTypes.h"
 #include "Hosting2/ApplicationHostManagerTypes.h"
 #include "Hosting2/ActivationContextTypes.h"
-#include <FabricRuntime_.h>
-#include "Common/AsyncOperationWaiter.h"
 #include "Hosting2/CodePackageActivationId.h"
 #include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
 #include "Hosting2/ApplicationHostCodePackageOperationReply.h"
@@ -35,110 +34,10 @@ module;
 #include "Hosting2/ServiceFactoryRegistrationTable.h"
 #include "Hosting2/ServiceFactoryManager.h"
 #include "Hosting2/ComFabricRuntime.h"
-#include "Common/Threadpool.h"
-#include "Common/TimeoutHelper.h"
-#include "Common/TraceSession.h"
-#include "Common/Environment.h"
-#include "Common/ContainerEnvironment.h"
-#include "Common/CryptoUtility.h"
-#include "Common/FabricNodeConfig.h"
-#include "Common/IpUtility.h"
-#include "Common/KtlSF.Common.h"
-#include "Common/SecurityConfig.h"
-#include "Common/SecurityUtility.h"
-#include "Common/FileChangeMonitor.h"
-#include "Federation/FederationConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "Transport/UnreliableTransportSpecification.h"
-#include "Transport/UnreliableTransportConfig.h"
-#include "ServiceModel/HealthReportTypes.h"
-#include "ServiceModel/Parser.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "client/HealthReportingTransport.h"
-#include "client/IpcHealthReportingClient.h"
-#include "data/logicallog/LogManagerTypes.h"
-#include "ktllogger/KtlLoggerNode.h"
 #include "Hosting2/IRuntimeSharingHelper.h"
 #include "Hosting2/RuntimeSharingHelper.h"
-#include "Reliability/Replication/IReplicatorFactory.h"
-#include "data/txnreplicator/ITransactionalReplicatorFactory.h"
-#include "Reliability/Failover/ra/IReconfigurationAgentProxy.h"
 
 export module opensf.hosting.hosts;
-
-// Keep the host owners and the trace writers visible during delayed template parsing.
-template std::weak_ptr<Common::ComponentRoot> & std::weak_ptr<Common::ComponentRoot>::operator=(
-    std::shared_ptr<Common::ComponentRoot> const &) noexcept;
-template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
-    Common::AsyncOperationSPtr const &) noexcept;
-template Hosting2::ApplicationHostSPtr & Hosting2::ApplicationHostSPtr::operator=(
-    std::shared_ptr<Hosting2::NonActivatedApplicationHost> &&);
-template Hosting2::HostingSubsystemHolder::RootedObjectHolder(Hosting2::HostingSubsystemHolder const &);
-template Hosting2::HostingSubsystemHolder::RootedObjectHolder(
-    Hosting2::HostingSubsystem &, Common::ComponentRootSPtr const &);
-using GuestHostMap = std::map<std::wstring, Hosting2::GuestServiceTypeHostSPtr,
-    Common::IsLessCaseInsensitiveComparer<std::wstring>>;
-template GuestHostMap::iterator GuestHostMap::erase(GuestHostMap::iterator);
-template Common::Global<Hosting2::ApplicationHostContainer> Common::make_global<Hosting2::ApplicationHostContainer>();
-template Common::ComPointer<IFabricAsyncOperationContext>::ComPointer(IUnknown *, REFIID) noexcept;
-using RuntimePointer = Common::ComPointer<Hosting2::ComFabricRuntime>;
-template RuntimePointer const & RuntimePointer::operator=(RuntimePointer const &) noexcept;
-template class Hosting2::PackageChangeHandler<IFabricCodePackageChangeHandler>;
-template class Hosting2::PackageChangeHandler<IFabricConfigurationPackageChangeHandler>;
-template class Hosting2::PackageChangeHandler<IFabricDataPackageChangeHandler>;
-template class Common::EventT<Hosting2::NodeHostProcessClosedEventArgs>;
-using PackageSettings = Hosting2::CodePackageActivationContext::ConfigSettingsMap;
-template void PackageSettings::swap(PackageSettings &);
-template PackageSettings::const_iterator PackageSettings::find(std::wstring const &) const;
-template Common::RootedObjectHolder<Hosting2::MultiCodePackageApplicationHost>::RootedObjectHolder(
-    Hosting2::MultiCodePackageApplicationHost &, Common::ComponentRootSPtr const &);
-template Common::ComPointer<IFabricRuntime>::ComPointer(
-    Common::ComPointer<Hosting2::ComFabricRuntime> const &, REFIID) noexcept;
-using GuestActivationManager = Common::ComPointer<Hosting2::ComGuestServiceCodePackageActivationManager>;
-template GuestActivationManager const & GuestActivationManager::operator=(GuestActivationManager &&) noexcept;
-template Common::ComPointer<IFabricProcessExitHandler>::ComPointer(
-    Common::ComPointer<IFabricProcessExitHandler> const &) noexcept;
-template Common::ComPointer<IFabricProcessExitHandler>::ComPointer(
-    Common::ComPointer<IFabricProcessExitHandler> &&) noexcept;
-template void Common::ComPointer<Hosting2::IGuestServiceInstance>::SetAndAddRef(
-    Hosting2::IGuestServiceInstance *) noexcept;
-template void Common::TraceNoise(Common::TraceTaskCodes::Enum, Common::StringLiteral,
-    std::wstring const &, Common::StringLiteral const &, std::wstring const &);
-template void Common::TextTraceWriter::operator()(
-    Common::StringLiteral, Common::StringLiteral, std::wstring const &) const;
-template void Common::TextLevelTraceWriter::operator()(
-    Common::LogLevel::Enum, Common::StringLiteral, Common::StringLiteral const &,
-    std::wstring const &, Common::ErrorCode const &) const;
-
-// Instantiate IPC serialization where the message bodies and headers are complete.
-template NTSTATUS Transport::MessageHeaders::Add(Transport::ActorHeader const &);
-template NTSTATUS Transport::MessageHeaders::Add(Transport::ActionHeader const &);
-template Transport::Message::Message(Hosting2::ApplicationHostCodePackageOperationRequest const &, bool);
-template Transport::Message::Message(Hosting2::RegisterServiceTypeRequest const &, bool);
-template Transport::Message::Message(Hosting2::ActivateCodePackageReply const &, bool);
-template Transport::Message::Message(Hosting2::DeactivateCodePackageReply const &, bool);
-template Transport::Message::Message(Hosting2::CodePackageTerminationNotificationRequest const &, bool);
-template bool Transport::Message::GetBody(Hosting2::ApplicationHostCodePackageOperationReply &);
-template bool Transport::Message::GetBody(Hosting2::RegisterServiceTypeReply &);
-template bool Transport::Message::GetBody(Hosting2::ActivateCodePackageRequest &);
-template bool Transport::Message::GetBody(Hosting2::DeactivateCodePackageRequest &);
-template Transport::Message::Message(Hosting2::StartRegisterApplicationHostRequest const &, bool);
-template Transport::Message::Message(Hosting2::FinishRegisterApplicationHostRequest const &, bool);
-template Transport::Message::Message(Hosting2::UnregisterApplicationHostRequest const &, bool);
-template Transport::Message::Message(Hosting2::RegisterFabricRuntimeRequest const &, bool);
-template Transport::Message::Message(Hosting2::UnregisterFabricRuntimeRequest const &, bool);
-template Transport::Message::Message(Hosting2::InvalidateLeaseReplyBody const &, bool);
-template Transport::Message::Message(Hosting2::UpdateCodePackageContextReply const &, bool);
-template Transport::Message::Message(Hosting2::CodePackageEventNotificationReply const &, bool);
-template bool Transport::Message::GetBody(Hosting2::GetFabricProcessSidReply &);
-template bool Transport::Message::GetBody(Hosting2::StartRegisterApplicationHostReply &);
-template bool Transport::Message::GetBody(Hosting2::FinishRegisterApplicationHostReply &);
-template bool Transport::Message::GetBody(Hosting2::UnregisterApplicationHostReply &);
-template bool Transport::Message::GetBody(Hosting2::RegisterFabricRuntimeReply &);
-template bool Transport::Message::GetBody(Hosting2::UnregisterFabricRuntimeReply &);
-template bool Transport::Message::GetBody(Hosting2::UpdateCodePackageContextRequest &);
-template bool Transport::Message::GetBody(Hosting2::CodePackageEventNotificationRequest &);
-template bool Transport::Message::GetBody(Hosting2::LeaseReply &);
 
 export using ::KtlSystem;
 export using ::IID_IFabricCodePackageActivator;
@@ -378,13 +277,13 @@ export namespace Hosting2
 
     inline bool IsValidLeaseHandle(NodeLeaseHandle handle)
     {
-        return handle != nullptr && handle != INVALID_HANDLE_VALUE;
+        return handle != nullptr && handle != opensf::abi::InvalidHandle;
     }
 
     inline Common::ErrorCode GrantProcessSynchronization(Common::SidSPtr const & sid)
     {
         return Common::SecurityUtility::UpdateProcessAcl(
-            Common::ProcessHandle(::GetCurrentProcess(), false), sid, SYNCHRONIZE);
+            Common::ProcessHandle(::GetCurrentProcess(), false), sid, opensf::abi::Synchronize);
     }
 
     inline KtlSystem * CreateHostKtlSystem()
@@ -401,7 +300,7 @@ export namespace Hosting2
 
     inline bool TryGetContainerNetworkingMode(std::wstring & mode)
     {
-        return Common::Environment::GetEnvironmentVariable(
+        return Common::Environment::GetEnvironmentVariableW(
             Common::ContainerEnvironment::ContainerNetworkingModeEnvironmentVariable, mode, Common::NOTHROW());
     }
 

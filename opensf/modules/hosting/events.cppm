@@ -5,10 +5,8 @@
 
 module;
 
-#include "Common/DateTime.h"
-#include "Common/ErrorCode.h"
+#include "Hosting2/DeploymentTypes.h"
 #include "Common/TraceEventWriter.h"
-#include "ServiceModel/EntryPointType.h"
 
 namespace Common
 {

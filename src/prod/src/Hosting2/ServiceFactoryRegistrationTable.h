@@ -25,8 +25,8 @@ namespace Hosting2
 
             Common::ErrorCode EndFind(
                 Common::AsyncOperationSPtr const & operation,
-                __out ServiceFactoryRegistrationSPtr & registration,
-                __out ServiceModel::ServiceTypeIdentifier & serviceTypeId);
+                ServiceFactoryRegistrationSPtr & registration,
+                ServiceModel::ServiceTypeIdentifier & serviceTypeId);
             //TODO: serviceTypeId is required as a part of End as caller is not aware about the type of operation
             //To avoid this we can create an AsyncOperation in the caller, store serviceTypeId and can pass it as a parent to BeginFind
 

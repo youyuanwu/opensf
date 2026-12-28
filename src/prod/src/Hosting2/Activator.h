@@ -21,7 +21,7 @@ namespace Hosting2
     public:
         Activator(
             Common::ComponentRoot const & root,
-            __in ApplicationManager & applicationManager);
+            ApplicationManager & applicationManager);
         virtual ~Activator();
 
         Common::AsyncOperationSPtr BeginActivateApplication(
@@ -33,8 +33,8 @@ namespace Hosting2
 
         Common::ErrorCode EndActivateApplication(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatus & activationStatus,
-            __out Application2SPtr & application);
+            OperationStatus & activationStatus,
+            Application2SPtr & application);
 
         void EnsureActivationAsync(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec);
@@ -49,12 +49,12 @@ namespace Hosting2
 
         Common::ErrorCode EndActivateServicePackageInstance(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatus & activationStatus);
+            OperationStatus & activationStatus);
 
         // Note: The continuation token is expected to be the application name
         Common::ErrorCode GetApplicationsQueryResult(
             std::wstring const & filterApplicationName,
-            __out std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
+            std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
             std::wstring const & continuationToken = L"");
 
         Common::ErrorCode GetServiceManifestQueryResult(

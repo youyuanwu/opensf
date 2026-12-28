@@ -1,14 +1,9 @@
 module;
 
+#include "Common/ComponentImports.h"
 #include <iterator>
 #include <sstream>
 #include <vector>
-#include <winerror.h>
-#include "Common/FabricComponent.h"
-#include "Common/ProcessUtility.h"
-#include "Common/Sid.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/Threadpool.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/ProcessActivationContext.Linux.h"
 #include "Hosting2/ProcessConsoleRedirector.Linux.h"
@@ -16,13 +11,6 @@ namespace ServiceModel { struct DriverOptionDescription; }
 #include "Hosting2/ContainerConfigHelper.h"
 
 export module opensf.hosting.process;
-
-// Instantiate the activation operations' weak owner and cgroup trace before import.
-template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
-    Common::AsyncOperationSPtr const &) noexcept;
-template void Common::TextLevelTraceWriter::operator()(
-    Common::LogLevel::Enum, Common::StringLiteral, std::wstring const &, Common::StringLiteral const &,
-    std::wstring const &, int const &, int const &) const;
 
 export namespace Common
 {
@@ -46,19 +34,19 @@ export namespace Hosting2
     using ::Hosting2::ProcessActivator;
     using ::Hosting2::ProcessConsoleRedirector;
 
-    inline constexpr uint32 ControlCExitCode = STATUS_CONTROL_C_EXIT;
-    inline constexpr uint32 ControlCErrorCode = ERROR_CONTROL_C_EXIT;
+    inline constexpr uint32 ControlCExitCode = opensf::abi::ControlCStatus;
+    inline constexpr uint32 ControlCErrorCode = opensf::abi::ControlCError;
 
     inline Common::ErrorCode OpenProcessForWait(
         uint32 processId, Common::HandleUPtr & process, bool queryInformation = false)
     {
-        auto const access = SYNCHRONIZE | (queryInformation ? PROCESS_QUERY_INFORMATION : 0);
-        return Common::ProcessUtility::OpenProcess(access, FALSE, processId, process);
+        auto const access = opensf::abi::Synchronize | (queryInformation ? opensf::abi::ProcessQueryInformation : 0);
+        return Common::ProcessUtility::OpenProcess(access, false, processId, process);
     }
 
     inline uid_t UserIdFromSid(Common::Sid const & sid)
     {
-        return sid.GetSubAuthority(SID_SUBAUTH_ARRAY_UID);
+        return sid.GetSubAuthority(opensf::abi::UserIdIndex);
     }
 
     inline std::vector<std::string> SplitProcessArguments(std::string const & arguments)

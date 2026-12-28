@@ -5,7 +5,9 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Handle.h"
+#endif
 
 namespace Hosting2
 {
@@ -49,8 +51,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            __out CodePackageActivationId & activationId,
-            __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
+            CodePackageActivationId & activationId,
+            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -71,7 +73,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerInfo) override;
+            std::wstring & containerInfo) override;
 
         virtual Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & requestBody,
@@ -87,7 +89,7 @@ namespace Hosting2
         virtual bool HasHostedCodePackages() override;
 
         virtual void OnApplicationHostRegistered() override;
-        virtual void OnApplicationHostTerminated(DWORD exitCode) override;
+        virtual void OnApplicationHostTerminated(uint32 exitCode) override;
 
         virtual void OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo) override;
 
@@ -117,20 +119,20 @@ namespace Hosting2
         virtual void OnAbort() override;
 
     private:
-        Common::ErrorCode GetProcessDescription(__out ProcessDescriptionUPtr & processDescription);
+        Common::ErrorCode GetProcessDescription(ProcessDescriptionUPtr & processDescription);
 
         Common::ErrorCode GetContainerNetworkConfigDescription(
-            __out ContainerNetworkConfigDescription & networkConfig,
-            __out std::wstring & assignedIpAddresses);
+            ContainerNetworkConfigDescription & networkConfig,
+            std::wstring & assignedIpAddresses);
 
         Common::ErrorCode GetAssignedNetworkResources(
-            __out std::wstring & openNetworkAssignedIpAddress,
-            __out std::map<std::wstring, std::wstring> & overlayNetworkResources,
-            __out std::wstring & assignedIpAddresses);
+            std::wstring & openNetworkAssignedIpAddress,
+            std::map<std::wstring, std::wstring> & overlayNetworkResources,
+            std::wstring & assignedIpAddresses);
 
         Common::ErrorCode GetContainerDnsServerConfiguration(
             ContainerNetworkConfigDescription const & networkConfig,
-            __out std::vector<std::wstring> & dnsServers);
+            std::vector<std::wstring> & dnsServers);
 
         std::wstring GetUniqueName();
         void NotifyTermination();

@@ -1,31 +1,13 @@
 module;
 
-#include "Common/ComponentRoot.h"
-#include "Common/TextTraceWriter.h"
+#include "Hosting2/DeploymentTypes.h"
 #include "Hosting2/EndpointProviderTypes.h"
 #include "Hosting2/PortAclRef.h"
 #include "Hosting2/portcertref.h"
 #include "Hosting2/PortAclMap.h"
-#include "ServiceModel/NetworkType.h"
-#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
 #include "Hosting2/ServicePackageEnvironmentContext.h"
 
 export module opensf.hosting.endpoints;
-
-// Keep delayed ownership, callback and trace parsing with the endpoint declarations.
-template std::set<std::wstring>::iterator std::set<std::wstring>::erase(
-    std::set<std::wstring>::const_iterator);
-template void Common::TextWriter::Write<ServiceModel::EndpointDescription const &>(
-    Common::StringLiteral, ServiceModel::EndpointDescription const &);
-template Common::ErrorCode Hosting2::HttpPortAclCallback::operator()(
-    std::wstring, uint, bool, std::vector<std::wstring>) const;
-template Common::ErrorCode Hosting2::PortCertificateBindingCallback::operator()(
-    uint, std::wstring const &, std::wstring const &, Common::X509FindType::Enum, std::wstring const &) const;
-template void Common::TextTraceWriter::operator()(
-    Common::StringLiteral, Common::StringLiteral, Common::ErrorCode const &, uint const &) const;
-template void Common::TextLevelTraceWriter::operator()(
-    Common::LogLevel::Enum, Common::StringLiteral, Common::StringLiteral const &,
-    Common::ErrorCode const &, uint const &) const;
 
 export namespace Common
 {

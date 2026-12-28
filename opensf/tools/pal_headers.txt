@@ -13,7 +13,6 @@ FabricDnsService 8
 FabricFaultAnalysisService 1
 FabricGateway.Test 1
 FabricGatewayExe 1
-FabricHost 2
 FabricImageStore 1
 FabricInfrastructureService 1
 FabricNode.Test 1
@@ -28,8 +27,6 @@ FabricUpgradeOrchestrationService 1
 Federation.Test 11
 FederationLoopback.Test 2
 FileStoreServiceExe 1
-Hosting2 36
-Hosting2.Test 4
 ImageModel.Test 2
 ImageStore.Test 2
 KTimerAwaitableTest 1
@@ -58,11 +55,10 @@ SerializationRoundTrip 1
 ServiceGroup.Test 2
 ServiceModel.Test 9
 SfApiModules 2
+SfComponentModules 4
 SfConfigTestMain 1
 SfFailoverModules 3
 SfFormatting 4
-SfHostingGuest 1
-SfHostingNetwork 1
 SfImageModelModules 1
 SfLoadBalancingModules 2
 SfRAModules 5

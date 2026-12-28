@@ -13,6 +13,7 @@
 #include "Common/LogLevel.h"
 #include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
+#include "ServiceModel/SecurityPrincipalAccountType.h"
 
 import std;
 import opensf.common.tracing;

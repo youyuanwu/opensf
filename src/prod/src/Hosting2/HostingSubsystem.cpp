@@ -3,40 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/RuntimeManagerTypes.h"
-#include "Common/ProcessUtility.h"
-#include "Common/ProcessTerminationService.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Environment.h"
-#include "Common/File.h"
-#include "Common/TimeoutHelper.h"
-#include "Common/SystemHealthReportCode.h"
 #include "Hosting2/HostingHealthManager.h"
-#include "ServiceModel/UpgradeType.h"
-#include "ServiceModel/FabricUpgradeSpecification.h"
 #include "Hosting2/IFabricUpgradeImpl.h"
 #include "Hosting2/LocalSecretServiceManager.h"
 #include "Hosting2/ApplicationHostManagerTypes.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/FabricConstants.h"
-#include "Common/StateMachine.h"
-#include "ServiceModel/ReplicationConfigTypes.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "ktllogger/sys/inc/ktllogger.h"
-#include "ktllogger/KtlLoggerNode.h"
-#include "Management/Common/ManagementConfig.h"
-#include "Management/CentralSecretService/CentralSecretServiceConfig.h"
-#include "Transport/FabricActivityHeader.h"
-#include "Transport/TimeoutHeader.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/QueryArgumentMap.h"
-#include "ServiceModel/Query/QueryNames.h"
-#include "ServiceModel/Query/QueryType.h"
-#include "ServiceModel/Query/QueryRequestMessageBody.h"
-#include "client/ClientServerTransport/QueryAddressHeader.h"
-#include "client/ClientServerTransport/ClientServerRequestMessage.h"
-#include "client/ClientServerTransport/QueryTcpMessage.h"
-#include "api/definitions/IClientFactory.h"
 #include "Hosting2/ApplicationManager.h"
 #include "Hosting2/DeletionManager.h"
 #include "Hosting2/DnsServiceEnvironmentManager.h"
@@ -87,7 +60,7 @@ private:
     bool TryGetInstanceInfo(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        __out InstanceInfo & instanceInfo) const
+        InstanceInfo & instanceInfo) const
     {
         auto key = this->CreateKey(servicePackageId, activationContext);
 
@@ -107,7 +80,7 @@ private:
     }
 
 public:
-    ServicePackageInstanceInfoMap(__in HostingSubsystem & hosting)
+    ServicePackageInstanceInfoMap(HostingSubsystem & hosting)
         : lock_()
         , map_()
         , hosting_(hosting)
@@ -117,7 +90,7 @@ public:
     bool TryGetActivationId(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        __out wstring & activationId) const
+        wstring & activationId) const
     {
         if (!activationContext.IsExclusive)
         {
@@ -139,7 +112,7 @@ public:
     bool TryGetServiceName(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        __out wstring & serviceName) const
+        wstring & serviceName) const
     {
         ASSERT_IFNOT(activationContext.IsExclusive, "ServiceName requested for shared service package activation.");
 
@@ -157,7 +130,7 @@ public:
     bool TryGetApplicationName(
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageActivationContext const & activationContext,
-        __out wstring & applicationName) const
+        wstring & applicationName) const
     {
         InstanceInfo instanceInfo;
         if (!TryGetInstanceInfo(servicePackageId, activationContext, instanceInfo))
@@ -237,7 +210,7 @@ class HostingSubsystem::HostingSubsystemQueryHandler : public AsyncOperation
 {
 public:
     HostingSubsystemQueryHandler(
-        __in HostingQueryManagerUPtr & hostingQueryManager,
+        HostingQueryManagerUPtr & hostingQueryManager,
         MessageUPtr && request,
         RequestReceiverContextUPtr && requestContext,
         Common::TimeSpan timeout,
@@ -254,8 +227,8 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & asyncOperation,
-        __out Transport::MessageUPtr &reply,
-        __out Federation::RequestReceiverContextUPtr & requestContext)
+        Transport::MessageUPtr &reply,
+        Federation::RequestReceiverContextUPtr & requestContext)
     {
         auto casted = AsyncOperation::End<HostingSubsystemQueryHandler>(asyncOperation);
 
@@ -1204,11 +1177,11 @@ HostingSubsystem::HostingSubsystem(
     ComponentRoot const & root,
     Federation::FederationSubsystem & federation,
     wstring const & nodeWorkingDir,
-    __in FabricNodeConfigSPtr const & fabricNodeConfig,
-    __in Transport::IpcServer & ipcServer,
+    FabricNodeConfigSPtr const & fabricNodeConfig,
+    Transport::IpcServer & ipcServer,
     bool serviceTypeBlocklistingEnabled,
     wstring const & deploymentFolder,
-    __in KtlLogger::KtlLoggerNodeSPtr const & ktlLoggerNode)
+    KtlLogger::KtlLoggerNodeSPtr const & ktlLoggerNode)
     : RootedObject(root),
     nodeId_(federation.Id.ToString()),
     runtimeManager_(),
@@ -1449,8 +1422,8 @@ ErrorCode HostingSubsystem::FindServiceTypeRegistration(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     Reliability::ServiceDescription const & serviceDescription,
     ServicePackageActivationContext const & activationContext,
-    __out uint64 & sequenceNumber,
-    __out ServiceTypeRegistrationSPtr & registration)
+    uint64 & sequenceNumber,
+    ServiceTypeRegistrationSPtr & registration)
 {
     return FabricRuntimeManagerObj->FindServiceTypeRegistration(
         versionedServiceTypeId,
@@ -1463,7 +1436,7 @@ ErrorCode HostingSubsystem::FindServiceTypeRegistration(
 ErrorCode HostingSubsystem::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     wstring const & applicationName,
-    __out wstring & hostId)
+    wstring & hostId)
 {
     return FabricRuntimeManagerObj->GetHostId(
         versionedServiceTypeId,
@@ -1475,7 +1448,7 @@ ErrorCode HostingSubsystem::GetHostId(
     VersionedServiceTypeIdentifier const & versionedServiceTypeId,
     wstring const & applicationName,
     ServicePackageActivationContext const & activationContext,
-    __out wstring & hostId)
+    wstring & hostId)
 {
     return FabricRuntimeManagerObj->GetHostId(
         versionedServiceTypeId,
@@ -1522,7 +1495,7 @@ ErrorCode HostingSubsystem::EndDownloadApplication(
 
 ErrorCode HostingSubsystem::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    __out CaseInsensitiveStringSet & affectedRuntimeIds)
+    CaseInsensitiveStringSet & affectedRuntimeIds)
 {	
     return this->ApplicationManagerObj->AnalyzeApplicationUpgrade(appUpgradeSpec, affectedRuntimeIds);	
 }
@@ -1570,7 +1543,7 @@ AsyncOperationSPtr HostingSubsystem::BeginValidateFabricUpgrade(
 }
 
 ErrorCode HostingSubsystem::EndValidateFabricUpgrade(  
-    __out bool & shouldRestartReplica,
+    bool & shouldRestartReplica,
     AsyncOperationSPtr const & operation)
 {
     return this->FabricUpgradeManagerObj->EndValidateFabricUpgrade(
@@ -1698,9 +1671,9 @@ bool HostingSubsystem::UnregisterSendAvailableContainerImagesEventHandler(
 }
 
 ErrorCode HostingSubsystem::GetDeploymentFolder(
-    __in FabricNodeConfig & fabricNodeConfig,
+    FabricNodeConfig & fabricNodeConfig,
     wstring const & nodeWorkingDirectory,
-    __out wstring & deploymentFolder)
+    wstring & deploymentFolder)
 {
     ErrorCode error(ErrorCodeValue::Success);
     
@@ -1737,7 +1710,7 @@ ErrorCode HostingSubsystem::GetDeploymentFolder(
 }
 
 
-wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(__in FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
+wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
 {
     wstring fabricUpgradedeploymentFolder(ManagementConfig::GetConfig().FabricUpgradeDeploymentDirectory);
     if (fabricUpgradedeploymentFolder.empty())
@@ -1760,7 +1733,7 @@ wstring HostingSubsystem::GetFabricUpgradeDeploymentFolder(__in FabricNodeConfig
 }
 
 
-wstring HostingSubsystem::GetImageCacheFolder(__in FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
+wstring HostingSubsystem::GetImageCacheFolder(FabricNodeConfig & fabricNodeConfig, wstring const & nodeWorkingDirectory)
 {
     wstring imageCacheFolder(ManagementConfig::GetConfig().ImageCacheDirectory);
 
@@ -1926,15 +1899,15 @@ AsyncOperationSPtr HostingSubsystem::BeginRestartDeployedPackage(
 
 ErrorCode HostingSubsystem::EndRestartDeployedPackage(
     Common::AsyncOperationSPtr const &operation,
-    __out Transport::MessageUPtr& reply)
+    Transport::MessageUPtr& reply)
 {
     return hostingQueryManager_->EndRestartDeployedPackage(operation, reply);
 }
 
 ErrorCode HostingSubsystem::EndProcessRequest(
     AsyncOperationSPtr const & asyncOperation,
-    __out Transport::MessageUPtr & reply,
-    __out Federation::RequestReceiverContextUPtr & requestContext)
+    Transport::MessageUPtr & reply,
+    Federation::RequestReceiverContextUPtr & requestContext)
 {
     return HostingSubsystemQueryHandler::End(asyncOperation, reply, requestContext);
 }
@@ -2179,15 +2152,15 @@ void HostingSubsystem::ProcessIpcMessage(MessageUPtr & message, IpcReceiverConte
     message;
 
     TimeSpan leaseTTL;
-    LONG ttlInMilliseconds = 0;
-    LONGLONG currentTime = 0;
-    if (federation_.LeaseAgent.GetLeasingApplicationExpirationTimeFromIPC(&ttlInMilliseconds, &currentTime) == FALSE)
+    int32 ttlInMilliseconds = 0;
+    int64 currentTime = 0;
+    if (!federation_.LeaseAgent.GetLeasingApplicationExpirationTimeFromIPC(&ttlInMilliseconds, &currentTime))
     {
         auto err = opensf::os::last_error();
         WriteWarning(TraceType, "ProcessIpcMessage: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);
     }
 
-    if (MAXLONG == ttlInMilliseconds)
+    if (std::numeric_limits<int32>::max() == ttlInMilliseconds)
     {
         leaseTTL = federation_.LeaseAgent.LeaseDuration();
         WriteNoise(TraceType, Root.TraceId, "ProcessIpcMessage: leaseTTL = {0}, GetLeasingApplicationExpirationTimeFromIPC returned MAXLONG TTL, LeaseDuration is used", leaseTTL); 

@@ -1,7 +1,6 @@
 module;
 
-#include "../common/AsyncCallback.h"
-#include "Common/ConfigSettings.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
@@ -10,23 +9,9 @@ module;
 #include "Hosting2/RuntimeManagerTypes.h"
 #include "Hosting2/ServicePackageTypes.h"
 #include "Hosting2/VersionedServicePackage.h"
-#include "Common/TimeoutHelper.h"
 #include "Hosting2/ServicePackageEnvironmentContext.h"
 #include "Hosting2/EnvironmentManager.h"
-#include "ServiceModel/ServiceModelConfig.h"
-#include "ServiceModel/management/ImageStore/CopyFlag.h"
-#include "Management/ImageStore/IImageStore.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/management/CentralSecretService/SecretReference.h"
-#include "ServiceModel/management/CentralSecretService/SecretReferencesDescription.h"
-#include "ServiceModel/management/CentralSecretService/GetSecretsDescription.h"
-#include "ServiceModel/management/CentralSecretService/Secret.h"
-#include "ServiceModel/management/CentralSecretService/SecretsDescription.h"
-#include "api/definitions/ISecretStoreClient.h"
 #include "Hosting2/LocalSecretServiceManager.h"
-#include "ServiceModel/Parser.h"
-#include "ServiceModel/ReplicationConfigTypes.h"
-#include "Management/CentralSecretService/CentralSecretServiceConfig.h"
 #include "Hosting2/ContainerConfigHelper.h"
 #include "Hosting2/ApplicationMap.h"
 #include "Hosting2/OperationStatus.h"
@@ -36,17 +21,6 @@ module;
 #include "Hosting2/Deactivator.h"
 #include "Hosting2/DownloadManager.h"
 #include "Hosting2/ApplicationHostTerminatedEventArgs.h"
-#include "ServiceModel/DeploymentStatus.h"
-#include "ServiceModel/IPageContinuationToken.h"
-#include "ServiceModel/QueryResultMacroDefinitions.h"
-#include "ServiceModel/ServicePackageUpgradeSpecification.h"
-#include "ServiceModel/ServiceTypeRemovalSpecification.h"
-#include "ServiceModel/ApplicationUpgradeSpecification.h"
-#include "ServiceModel/DeployedApplicationQueryResult.h"
-#include "ServiceModel/HostType.h"
-#include "ServiceModel/HostIsolationMode.h"
-#include "ServiceModel/DeployedCodePackageQueryResult.h"
-#include "ServiceModel/DeployedServiceManifestQueryResult.h"
 #include "Hosting2/VersionedApplication.h"
 #include "Hosting2/ApplicationManager.h"
 #include "Hosting2/ApplicationServiceTypes.h"
@@ -63,52 +37,9 @@ module;
 #include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
 #include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
 #include "Hosting2/DnsServiceEnvironmentManager.h"
-#include "Common/AccountHelper.h"
-#include "Common/Directory.h"
-#include "Common/Environment.h"
-#include "Common/FileWriter.h"
-#include "Common/SecurityUtility.h"
-#include "Common/AccessToken.h"
-#include "ServiceModel/ServiceModelPointers.h"
-#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
-#include "Management/FileStoreService/Utility.h"
-#include "Management/FileStoreService/Constants.h"
-#include "Management/FileStoreService/FileStoreServiceConfig.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "OneboxHostingConfig.h"
 
 export module opensf.hosting.subsystem;
-
-// The importer instantiates the timer owner and application table with delayed parsing.
-template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
-    Common::AsyncOperationSPtr const &) noexcept;
-template Hosting2::HostingSubsystemHolder::RootedObjectHolder(Hosting2::HostingSubsystemHolder const &);
-template Hosting2::HostingSubsystemHolder::RootedObjectHolder(
-    Hosting2::HostingSubsystem &, Common::ComponentRootSPtr const &);
-template Hosting2::Application2Holder::RootedObjectHolder(
-    Hosting2::Application2 &, Common::ComponentRootSPtr const &);
-template Hosting2::ServicePackage2Holder::RootedObjectHolder(
-    Hosting2::ServicePackage2 &, Common::ComponentRootSPtr const &);
-template Hosting2::VersionedServicePackageHolder::RootedObjectHolder(
-    Hosting2::VersionedServicePackage &, Common::ComponentRootSPtr const &);
-template Hosting2::CodePackageHolder::RootedObjectHolder(
-    Hosting2::CodePackage &, Common::ComponentRootSPtr const &);
-template class Common::ResourceHolder<Common::HHandler>;
-using Applications = std::map<ServiceModel::ApplicationIdentifier, Hosting2::Application2SPtr>;
-template Applications::iterator Applications::erase(Applications::const_iterator);
-template Applications::size_type Applications::erase(Applications::key_type const &);
-template Hosting2::CodePackageMap::iterator Hosting2::CodePackageMap::erase(Hosting2::CodePackageMap::iterator);
-template Hosting2::CodePackageMap::map(Hosting2::CodePackageMap const &);
-template Hosting2::CodePackageMap::const_iterator Hosting2::CodePackageMap::find(std::wstring const &) const;
-template void Common::TraceError(Common::TraceTaskCodes::Enum, Common::StringLiteral,
-    Common::StringLiteral const &, std::wstring const &, Common::ErrorCode const &);
-template void Common::TraceNoise(Common::TraceTaskCodes::Enum, Common::StringLiteral,
-    Common::StringLiteral const &, std::wstring const &, std::wstring const &);
-template void Common::TextLevelTraceWriter::operator()(
-    Common::LogLevel::Enum, Common::StringLiteral, std::wstring const &, Common::StringLiteral const &,
-    Common::ErrorCode const &, ServiceModel::ApplicationIdentifier const &, ServiceModel::ApplicationVersion const &) const;
-template std::wstring Common::detail::wformat_handler::operator()(
-    std::wstring const &, std::wstring const &) const;
 
 export namespace Common
 {
@@ -264,10 +195,10 @@ export namespace Hosting2::OperationState
 
 export namespace Hosting2
 {
-    inline constexpr uint32 GenericAllAccess = GENERIC_ALL;
-    inline constexpr uint32 ShareReadExecuteAccess = GENERIC_READ | GENERIC_EXECUTE;
-    inline constexpr uint32 FileReadAccess = FILE_GENERIC_READ;
-    inline constexpr uint32 FileAllAccess = FILE_ALL_ACCESS;
+    inline constexpr uint32 GenericAllAccess = opensf::abi::GenericAll;
+    inline constexpr uint32 ShareReadExecuteAccess = opensf::abi::GenericRead | opensf::abi::GenericExecute;
+    inline constexpr uint32 FileReadAccess = opensf::abi::FileGenericRead;
+    inline constexpr uint32 FileAllAccess = opensf::abi::FileAllAccess;
     inline constexpr auto AnonymousSidType = WELL_KNOWN_SID_TYPE::WinAnonymousSid;
     inline constexpr auto EveryoneSidType = WELL_KNOWN_SID_TYPE::WinWorldSid;
 

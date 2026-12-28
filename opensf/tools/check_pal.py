@@ -8,7 +8,8 @@ import sys
 
 REQUIRED_ARCHIVES = {
     "Serialization", "ktlcore", "ktlfull", "Federation", "ServiceModel", "Transport",
-    "Common", "opensf_os_module", "Hosting2", "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
+    "Common", "opensf_os_module", "Hosting2", "SfComponentModules",
+    "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
     "ClusterManager", "StoreService", "EntreeService", "FabricNode", "Failover", "Testability",
     "KtlLoggerShimUDriver", "KtlLoggerShimUnify", "ReliableConcurrentQueue",
     "KComAdapter", "LoggingReplicator", "TStore", "statemanager", "txnreplicator.testcommon",

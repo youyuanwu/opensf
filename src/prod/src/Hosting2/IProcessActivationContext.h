@@ -20,17 +20,17 @@ namespace Hosting2
         {
         }
 
-        virtual Common::ErrorCode TerminateAndCleanup(bool processGracefulExited, UINT uExitCode) = 0;
+        virtual Common::ErrorCode TerminateAndCleanup(bool processGracefulExited, uint uExitCode) = 0;
         virtual Common::ErrorCode ResumeProcess() = 0;
 
-        __declspec(property(get=get_ProcessId)) DWORD ProcessId;
-        virtual DWORD get_ProcessId() const = 0;
+        __declspec(property(get=get_ProcessId)) uint32 ProcessId;
+        virtual uint32 get_ProcessId() const = 0;
 
         __declspec(property(get = get_ContainerId)) std::wstring ContainerId;
         virtual std::wstring get_ContainerId() const = 0;
 
-        __declspec(property(get = get_DebuggerProcessId)) DWORD DebuggerProcessId;
-        virtual DWORD get_DebuggerProcessId() const = 0;
+        __declspec(property(get = get_DebuggerProcessId)) uint32 DebuggerProcessId;
+        virtual uint32 get_DebuggerProcessId() const = 0;
 
         __declspec(property(get=get_HasConsole)) bool const & HasConsole;
         virtual bool const & get_HasConsole() const = 0;

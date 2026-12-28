@@ -1,7 +1,6 @@
 module;
 
-#include "ServiceModel/ManifestTypes.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingPointers.h"
 #include "Hosting2/ActivateContainerRequest.h"
 #include "Hosting2/ActivateProcessRequest.h"
@@ -28,13 +27,9 @@ module;
 #include "Hosting2/ManageOverlayNetworkResourcesRequest.h"
 #include "Hosting2/NodeAvailableImages.h"
 #include "Hosting2/SetupContainerGroupRequest.h"
-#include "Management/NetworkInventoryManager/common/NIMNetworkAllocationEntry.h"
 #include "Hosting2/UpdateOverlayNetworkRoutesRequest.h"
 
 export module opensf.hosting.activation;
-
-template void Common::TextWriter::Write<ServiceModel::SecretsCertificateDescription const &>(
-    Common::StringLiteral, ServiceModel::SecretsCertificateDescription const &);
 
 export namespace Common::X509FindType
 {

@@ -3,12 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/RegistryKey.h"
-#include "Common/ComponentRoot.h"
-#include "Common/ErrorCode.h"
-#include "Common/RootedObject.h"
-#include "Common/RwLock.h"
-#include "Common/TextTraceComponent.h"
+#include "Common/ComponentImports.h"
 #include "Hosting2/ConfigureNodeForDnsService.h"
 
 import std;

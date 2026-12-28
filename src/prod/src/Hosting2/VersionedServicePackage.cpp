@@ -15,6 +15,7 @@
 #include "Common/SequenceNumber.h"
 #include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
+#include "Hosting2/ApplicationHostCodePackageOperationType.h"
 #include "ServiceModel/Constants.h"
 
 import std;

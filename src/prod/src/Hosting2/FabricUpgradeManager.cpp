@@ -3,25 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/ProcessTerminationService.h"
-#include "Common/SequenceNumber.h"
-#include "Common/ResourceHolder.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/HostContextTypes.h"
-#include "ServiceModel/UpgradeType.h"
-#include "ServiceModel/FabricUpgradeSpecification.h"
 #include "Hosting2/IFabricUpgradeImpl.h"
-#include "Common/SystemHealthReportCode.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/OperationStatus.h"
 #include "Hosting2/OperationStatusMap.h"
 #include "Hosting2/PendingOperationMap.h"
-#include "client/ClientConfig.h"
-#include "Common/StateMachine.h"
-#include "ServiceModel/ReplicationConfigTypes.h"
-#include "Management/ImageModel/WinFabRunLayoutSpecification.h"
-#include "Reliability/Failover/common/FailoverConfig.h"
 #include "Hosting2/FabricUpgradeImpl.h"
 #include "Hosting2/FabricUpgradeManager.h"
 
@@ -143,7 +133,7 @@ public:
     {
     }
 
-    static ErrorCode End(__out bool & shouldRestartReplica, AsyncOperationSPtr const & operation)
+    static ErrorCode End(bool & shouldRestartReplica, AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<ValidateFabricUpgradeAsyncOperation>(operation);
         shouldRestartReplica = thisPtr->shouldRestartReplica_;
@@ -461,7 +451,7 @@ private:
 
 FabricUpgradeManager::FabricUpgradeManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root),
     StateMachine(Inactive),
     hosting_(hosting),
@@ -558,7 +548,7 @@ AsyncOperationSPtr FabricUpgradeManager::BeginValidateFabricUpgrade(
 }
 
 ErrorCode FabricUpgradeManager::EndValidateFabricUpgrade(
-    __out bool & shouldRestartReplica,
+    bool & shouldRestartReplica,
     AsyncOperationSPtr const & operation)
 {
     return ValidateFabricUpgradeAsyncOperation::End(

@@ -28,7 +28,7 @@ namespace Hosting2
             Common::ComponentRootSPtr const & root,
             InternalReplenishNetworkResourcesCallback const & replenishNetworkResourcesCallback,
             GhostChangeCallback const & ghostChangeCallback,
-            __in Common::TimeSpan const & poolRefreshRetryInterval);
+            Common::TimeSpan const & poolRefreshRetryInterval);
 
         virtual ~OverlayIPAM();
 

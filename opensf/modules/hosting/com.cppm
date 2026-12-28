@@ -1,15 +1,7 @@
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComAsyncOperationWaiter.h"
-#include "Common/ComComponentRoot.h"
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ComStringResult.h"
-#include "Common/ComponentRoot.h"
-#include "Common/Guid.h"
+#include "Hosting2/DeploymentTypes.h"
+#include "Common/ComImports.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Hosting2/FabricNodeContextResult.h"
 #include "Hosting2/ComFabricNodeContextResult.h"
@@ -20,8 +12,6 @@ module;
 #include "Hosting2/ComDummyReplicator.h"
 #include "Hosting2/ComGuestServiceInstance.h"
 #include "Hosting2/ComGuestServiceReplica.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
 
 export module opensf.hosting.com;
 
@@ -70,9 +60,9 @@ export namespace ServiceModel
 
 export namespace Hosting2
 {
-    inline constexpr auto InfiniteComTimeout = INFINITE;
-    inline const auto StatelessGroupFactoryId = IID_InternalStatelessServiceGroupFactory;
-    inline const auto StatefulGroupFactoryId = IID_InternalIStatefulServiceGroupFactory;
+    inline constexpr auto InfiniteComTimeout = opensf::abi::Infinite;
+    inline const auto StatelessGroupFactoryId = opensf::abi::StatelessGroupFactoryId;
+    inline const auto StatefulGroupFactoryId = opensf::abi::StatefulGroupFactoryId;
 
     // End methods query the concrete operation by its class ID.
     template<class TOperation, GUID const & ClassId>

@@ -3,20 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/Timer.h"
-#include "Common/Environment.h"
-#include "Common/TimeoutHelper.h"
 #include "Hosting2/HostContextTypes.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "Common/AsyncOperationWaiter.h"
-#include "Management/RepairManager/RepairTaskTypes.h"
-#include "Management/RepairManager/ApproveRepairTaskMessageBody.h"
-#include "Management/RepairManager/CancelRepairTaskMessageBody.h"
-#include "Management/RepairManager/DeleteRepairTaskMessageBody.h"
-#include "Management/RepairManager/UpdateRepairTaskHealthPolicyMessageBody.h"
-#include "api/definitions/IRepairManagementClient.h"
 #include "Hosting2/DisableNodeRequest.h"
 #include "Hosting2/EnableNodeRequest.h"
 #include "Hosting2/NodeDisabledNotification.h"
@@ -171,7 +160,7 @@ class NodeRestartManagerClient::CloseAsyncOperation : public AsyncOperation
 {
 public:
     CloseAsyncOperation(
-        __in NodeRestartManagerClient & owner,
+        NodeRestartManagerClient & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
@@ -261,7 +250,7 @@ class NodeRestartManagerClient::DisableNodeRequestAsyncOperation : public AsyncO
 {
 public:
     DisableNodeRequestAsyncOperation(
-        __in NodeRestartManagerClient & owner,
+        NodeRestartManagerClient & owner,
         wstring const & disableReason,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -305,7 +294,7 @@ private:
         {
             if (!pollingTimer_)
             {
-                pollingTimer_ = Timer::Create(TimerTagDefault, [this, thisSPtr](TimerSPtr const&) { PollingTimerCallback(thisSPtr); });
+                pollingTimer_ = Timer::Create(__PRETTY_FUNCTION__, [this, thisSPtr](TimerSPtr const&) { PollingTimerCallback(thisSPtr); });
             }
 
             pollingTimer_->Change(dueTime);
@@ -397,12 +386,12 @@ private:
 
         // Add current node as the target
         const int size = 1;
-        LPCWSTR targets[size];
+        wchar_t const * targets[size];
         wstring nodeName = owner_.hosting_.FabricNodeConfigObj.InstanceNameEntry.GetValue();
         targets[0] = nodeName.c_str();
 
         FABRIC_STRING_LIST targetsFabricStringList;
-        targetsFabricStringList.Count = static_cast<ULONG>(size);
+        targetsFabricStringList.Count = static_cast<uint32>(size);
         targetsFabricStringList.Items = targets;
 
         FABRIC_REPAIR_TARGET_DESCRIPTION target;
@@ -589,7 +578,7 @@ class NodeRestartManagerClient::EnableNodeRequestAsyncOperation : public AsyncOp
 {
 public:
     EnableNodeRequestAsyncOperation(
-        __in NodeRestartManagerClient & owner,
+        NodeRestartManagerClient & owner,
         wstring const & disableReason,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -644,7 +633,7 @@ private:
         {
             if (!pollingTimer_)
             {
-                pollingTimer_ = Timer::Create(TimerTagDefault, [this, thisSPtr](TimerSPtr const&) { PollingTimerCallback(thisSPtr); });
+                pollingTimer_ = Timer::Create(__PRETTY_FUNCTION__, [this, thisSPtr](TimerSPtr const&) { PollingTimerCallback(thisSPtr); });
             }
 
             pollingTimer_->Change(dueTime);
@@ -727,7 +716,7 @@ private:
     {
         FABRIC_REPAIR_CANCEL_DESCRIPTION description;
         description.RepairTaskId = repairTask.TaskId.c_str();
-        description.RequestAbort = TRUE;
+        description.RequestAbort = true;
         description.Version = repairTask.Version;
         FABRIC_REPAIR_SCOPE_IDENTIFIER scope;
         if (repairTask.Scope->Kind == RepairScopeIdentifierKind::Cluster)
@@ -894,7 +883,7 @@ private:
 
 NodeRestartManagerClient::NodeRestartManagerClient(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting,
+    HostingSubsystem & hosting,
     wstring const & nodeId)
     : RootedObject(root)
     , hosting_(hosting)
@@ -909,7 +898,7 @@ NodeRestartManagerClient::NodeRestartManagerClient(
     this->enableNodeRequestOperation_ = nullptr;
     this->disableNodeRequestOperation_ = nullptr;
     
-    if(Environment::GetEnvironmentVariable(Constants::FabricActivatorAddressEnvVariable, activatorAddress, NOTHROW()))
+    if(Environment::GetEnvironmentVariableW(Constants::FabricActivatorAddressEnvVariable, activatorAddress, NOTHROW()))
     {
         clientId_ = Guid::NewGuid().ToString();
         this->executor_ = executorPrefix_;
@@ -1049,7 +1038,7 @@ bool NodeRestartManagerClient::IsIpcClientInitialized()
     return (ipcClient_ != nullptr);
 }
 
-void NodeRestartManagerClient::IpcMessageHandler(__in Message & message, __in IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::IpcMessageHandler(Message & message, IpcReceiverContextUPtr & context)
 {
     WriteNoise(TraceType_RestartManagerClient, Root.TraceId, "Received message: actor={0}, action={1}", message.Actor, message.Action);
 
@@ -1063,7 +1052,7 @@ void NodeRestartManagerClient::IpcMessageHandler(__in Message & message, __in Ip
     }
 }
 
-void NodeRestartManagerClient::ProcessIpcMessage(__in Transport::Message & message, __in Transport::IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::ProcessIpcMessage(Transport::Message & message, Transport::IpcReceiverContextUPtr & context)
 {
     if (message.Action == Hosting2::Protocol::Actions::DisableNodeRequest)
     {
@@ -1078,7 +1067,7 @@ void NodeRestartManagerClient::ProcessIpcMessage(__in Transport::Message & messa
     }
 }
 
-void NodeRestartManagerClient::ProcessDisableNodeRequest(__in Message & message, __in IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::ProcessDisableNodeRequest(Message & message, IpcReceiverContextUPtr & context)
 {
     DisableNodeRequest disableNodeRequest;
 
@@ -1125,7 +1114,7 @@ void NodeRestartManagerClient::OnDisableNodeRequestOperationComplete(AsyncOperat
     this->disableNodeRequestOperation_ = nullptr;
 }
 
-void NodeRestartManagerClient::ProcessEnableNodeRequest(__in Message & message, __in IpcReceiverContextUPtr & context)
+void NodeRestartManagerClient::ProcessEnableNodeRequest(Message & message, IpcReceiverContextUPtr & context)
 {
     EnableNodeRequest enableNodeRequest;
 

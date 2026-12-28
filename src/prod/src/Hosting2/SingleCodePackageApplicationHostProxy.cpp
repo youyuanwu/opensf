@@ -17,6 +17,7 @@
 #include "Common/TraceTaskCodes.h"
 #include "Common/Win32Types.h"
 #include "inc/resourceids.h"
+#include "Hosting2/ApplicationHostType.h"
 #include "Hosting2/Constants.h"
 #include "Hosting2/Hosting.Protocol.h"
 

@@ -53,10 +53,10 @@ namespace Hosting2
 
         Common::ErrorCode RegisterServiceInstance(
             Common::ComPointer<IGuestServiceInstance> const & serviceInstance,
-            _Out_ ULONGLONG & registrationHandle);
+            ULONGLONG & registrationHandle);
         Common::ErrorCode RegisterServiceReplica(
             Common::ComPointer<IGuestServiceReplica> const & serviceReplica,
-            _Out_ ULONGLONG & registrationHandle);
+            ULONGLONG & registrationHandle);
 
         void UnregisterServiceReplicaOrInstance(ULONGLONG serviceRegistrationhandle);
 

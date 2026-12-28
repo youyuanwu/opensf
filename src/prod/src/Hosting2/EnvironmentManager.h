@@ -17,7 +17,7 @@ namespace Hosting2
     public:
         EnvironmentManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
         virtual ~EnvironmentManager();
 
         __declspec(property(get=get_Hosting)) HostingSubsystem const & Hosting;
@@ -41,7 +41,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndSetupApplicationEnvironment(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out ApplicationEnvironmentContextSPtr & context);
+            ApplicationEnvironmentContextSPtr & context);
 
         Common::AsyncOperationSPtr BeginCleanupApplicationEnvironment(
             ApplicationEnvironmentContextSPtr const & context,
@@ -69,7 +69,7 @@ namespace Hosting2
 
         Common::ErrorCode EndSetupServicePackageInstanceEnvironment(
             Common::AsyncOperationSPtr const & asyncOperation,
-            _Out_ ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext);
+            ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext);
 
         Common::AsyncOperationSPtr BeginCleanupServicePackageInstanceEnvironment(
             ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,

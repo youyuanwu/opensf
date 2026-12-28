@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Hosting2
 {
     class EtwSessionProvider : 
@@ -39,7 +41,7 @@ namespace Hosting2
     private:
         Common::ErrorCode ComputePropertiesBufferSize(
             std::wstring const & logFileName,
-            __out ULONG & propertiesBufferSize);
+            Common::Win32ULong & propertiesBufferSize);
 
         PEVENT_TRACE_PROPERTIES GetEventTraceProperties(Common::ByteBuffer const & buffer);
 
@@ -59,7 +61,7 @@ namespace Hosting2
         std::map<std::wstring, int> etwGuidMap_;
         Common::RwLock etwGuidMapLock_;
         bool etwGuidMapIsClosed_;
-        static const ULONG DefaultTraceSessionFlushIntervalInSeconds = 60;
+        static const Common::Win32ULong DefaultTraceSessionFlushIntervalInSeconds = 60;
         static const std::wstring TraceSessionNamePrefix;
         static const std::wstring TracesFolderName;
         static const std::wstring LogFileNamePrefix;

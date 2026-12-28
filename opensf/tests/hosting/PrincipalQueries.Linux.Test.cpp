@@ -1,4 +1,4 @@
-#include "Common/SecurityPrincipalHelper.h"
+#include "Common/ComponentImports.h"
 #include <grp.h>
 #include <pwd.h>
 #include <unistd.h>
@@ -20,7 +20,7 @@ namespace
             std::vector<std::wstring> names{L"existing"};
             std::wstring comment = L"unchanged";
             expect(SecurityPrincipalHelper::GetMembers(missing, names).IsError(ErrorCodeValue::NotFound));
-            expect(SecurityPrincipalHelper::GetMembership(missing, names).IsErrno(ERROR_INVALID_PARAMETER));
+            expect(SecurityPrincipalHelper::GetMembership(missing, names).IsErrno(opensf::abi::ErrorInvalidParameter));
             expect(SecurityPrincipalHelper::GetUserComment(missing, comment).IsError(ErrorCodeValue::NotFound));
             expect(SecurityPrincipalHelper::GetGroupComment(missing, comment).IsError(ErrorCodeValue::NotFound));
             expect(names.size() == 1 && names.front() == L"existing");

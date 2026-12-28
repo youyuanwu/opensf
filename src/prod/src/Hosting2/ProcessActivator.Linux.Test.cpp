@@ -3,23 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentConfig.h"
-#include "Common/Directory.h"
-#include "Common/Environment.h"
-#include "Common/FabricSerializer.h"
-#include "Common/File.h"
-#include "Common/Path.h"
-#include "Common/WaitHandle.h"
-#include "Common/AsyncOperationWaiter.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
-#include "ServiceModel/ImageTypeDescription.h"
-#include "ServiceModel/ImageOverridesDescription.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/ActivateProcessRequest.h"
 #include "Hosting2/ActivateProcessReply.h"
 #include "Hosting2/DeactivateProcessRequest.h"
-#include "ktllogger/SharedLogSettingsTypes.h"
+#include "Hosting2/EndpointCertificateBinding.h"
+#include "Hosting2/ConfigureEndpointBindingAndFirewallPolicyRequest.h"
+#include "Hosting2/ConfigureEndpointSecurityRequest.h"
 #include "Hosting2/StartRegisterApplicationHostReply.h"
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/HostedServiceTypes.h"
@@ -147,7 +138,7 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     while (++retryCount < retryMaxCount && !fileHandle.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::None).IsSuccess())
     {
     }
-    expect(fileHandle.GetHandle() != INVALID_HANDLE_VALUE) << fatal;
+    expect(fileHandle.GetHandle() != opensf::abi::InvalidHandle) << fatal;
 }
 
 void ProcessActivatorTest::ActivateTestProcess(
@@ -343,11 +334,11 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     // Save and clear old value of LD_LIBRARY_PATH before testing
     // in case Hosting2.Test.exe is run with LD_LIBRARY_PATH set.
     std::wstring oldLdLibraryPathValue;
-    bool oldLdLibraryPath = Environment::GetEnvironmentVariable(ldLibraryPathKey, oldLdLibraryPathValue, NOTHROW());
+    bool oldLdLibraryPath = Environment::GetEnvironmentVariableW(ldLibraryPathKey, oldLdLibraryPathValue, NOTHROW());
     if (oldLdLibraryPath)
     {
         // Clear the existing value.
-        expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring())) << fatal;
+        expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, std::wstring())) << fatal;
     }
 
     // 1. Test process activation with empty environment.
@@ -366,7 +357,7 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     expect(emapOutLD2[ldLibraryPathKey].compare(ldLibraryPathValueGuest) == 0) << fatal;
 
     // For tests 3 and 4 set LD_LIBRARY_PATH in the host evnironment (i.e. current process).
-    expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, ldLibraryPathValueHost)) << fatal;
+    expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, ldLibraryPathValueHost)) << fatal;
 
     // 3. Test process activation with LD_LIBRARY_PATH specified in the
     // in the host environment and a non empty guest environment.
@@ -391,12 +382,12 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     expect(emapOutLD4[ldLibraryPathKey].compare(expectedValue) == 0) << fatal;
 
     // Unset LD_LIBRARY_PATH in the host evnironment (i.e. current process).
-    expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring())) << fatal;
+    expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, std::wstring())) << fatal;
 
     // Restore old LD_LIBRARY_PATH value if needed.
     if (oldLdLibraryPath)
     {
-        expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, oldLdLibraryPathValue)) << fatal;
+        expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, oldLdLibraryPathValue)) << fatal;
     }
 }
 
@@ -449,6 +440,25 @@ void Cases::ProcessActivationMessagesRoundTrip()
     expect(deactivation.TimeoutInTicks == timeout);
     expect(deactivation.ParentId == L"parent");
     expect(deactivation.ApplicationServiceId == L"service");
+
+    ConfigureEndpointSecurityRequest endpoint(L"sid", 65535, true, L"prefix", L"package", L"node", false);
+    bytes.clear();
+    expect(FabricSerializer::Serialize(&endpoint, bytes).IsSuccess()) << fatal;
+    ConfigureEndpointSecurityRequest decodedEndpoint;
+    expect(FabricSerializer::Deserialize(decodedEndpoint, bytes).IsSuccess()) << fatal;
+    expect(decodedEndpoint.Port == 65535u);
+    expect(decodedEndpoint.IsHttps && !decodedEndpoint.IsSharedPort);
+
+    vector<Win32Long> ports{80, 443, 65535};
+    ConfigureEndpointBindingAndFirewallPolicyRequest policy(
+        L"node", L"package", {}, false, true, ports, 0x100000001ULL);
+    bytes.clear();
+    expect(FabricSerializer::Serialize(&policy, bytes).IsSuccess()) << fatal;
+    ConfigureEndpointBindingAndFirewallPolicyRequest decodedPolicy;
+    expect(FabricSerializer::Deserialize(decodedPolicy, bytes).IsSuccess()) << fatal;
+    expect(decodedPolicy.FirewallPorts == ports);
+    expect(!decodedPolicy.Cleanup && decodedPolicy.CleanupFirewallPolicy);
+    expect(decodedPolicy.NodeInstanceId == 0x100000001ULL);
 
     auto log = make_unique<KtlLogManager::SharedLogContainerSettings>();
     log->LogSize = 0x200000000LL;

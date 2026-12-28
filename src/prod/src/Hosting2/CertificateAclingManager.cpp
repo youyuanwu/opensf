@@ -3,15 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/DeploymentTypes.h"
 #include "Hosting2/HostContextTypes.h"
-#include "Common/Timer.h"
-#include "Common/RootedObject.h"
-#include "Common/FabricComponent.h"
-#include "Common/SecurityUtility.h"
-#include "Common/CryptoUtility.h"
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/FabricConstants.h"
-#include "Common/ComponentRoot.h"
 #include "Hosting2/CertificateAclingManager.h"
 #include "Hosting2/Constants.h"
 
@@ -181,7 +174,7 @@ void CertificateAclingManager::StopTimer()
 
 void CertificateAclingManager::TimerCallback(TimerSPtr const & timer)
 {
-    _Unreferenced_parameter_(timer);
+    (void)timer;
     if (!IsOpened())
     {
         return;
@@ -319,7 +312,7 @@ Common::ErrorCode CertificateAclingManager::AclConfiguredCertificates(vector<Sid
         }
     }
 
-    return errorsFound ? ErrorCode::FromHResult(E_FAIL) : ErrorCode::Success();
+    return errorsFound ? ErrorCode::FromHResult(Common::HResultValues::OperationFailed) : ErrorCode::Success();
 }
 
 bool CertificateAclingManager::TryReadConfigKey(wstring const & section, wstring const & key, wstring & value)
@@ -523,7 +516,7 @@ Common::ErrorCode CertificateAclingManager::SetCertificateAcls(
         findType,
         userNames,
         targetSids,
-        FILE_ALL_ACCESS,
+        opensf::abi::FileAllAccess,
         Common::TimeSpan::FromMinutes(1));
 #else
     error = SecurityUtility::SetCertificateAcls(
@@ -575,10 +568,10 @@ bool CertificateAclingManager::OnUpdate(std::wstring const & section, std::wstri
 
 bool CertificateAclingManager::CheckUpdate(std::wstring const & section, std::wstring const & key, std::wstring const & value, bool isEncrypted)
 {
-    _Unreferenced_parameter_(section);
-    _Unreferenced_parameter_(key);
-    _Unreferenced_parameter_(value);
-    _Unreferenced_parameter_(isEncrypted);
+    (void)section;
+    (void)key;
+    (void)value;
+    (void)isEncrypted;
 
     return true;
 }

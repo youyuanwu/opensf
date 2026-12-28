@@ -1,7 +1,6 @@
 module;
 
-#include "../common/AsyncCallback.h"
-#include "Common/ConfigSettings.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/ApplicationHostProxyTypes.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
 #include "Hosting2/SingleCodePackageApplicationHostProxy.h"
@@ -23,21 +22,6 @@ module;
 #include "Hosting2/ActivateCodePackageReply.h"
 #include "Hosting2/DeactivateCodePackageRequest.h"
 #include "Hosting2/DeactivateCodePackageReply.h"
-#include "Common/AsyncWaitHandle.h"
-#include "Common/ProcessUtility.h"
-#include "Common/ComProxyConfigStore.h"
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/Environment.h"
-#include "Common/Directory.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/File.h"
-#include "Common/FileWriter.h"
-#include "Common/IpUtility.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "Management/DnsService/config/DnsServiceConfig.h"
-#include "Management/ResourceMonitor/config/ResourceMonitorServiceConfig.h"
-#include "ServiceModel/management/ResourceMonitor/ApplicationHostEvent.h"
-#include "ServiceModel/management/ResourceMonitor/HostUpdateRM.h"
 #include "Hosting2/ApplicationHostActivationTable.h"
 #include "Hosting2/RuntimeManagerTypes.h"
 #include "Hosting2/ApplicationManager.h"
@@ -52,86 +36,10 @@ module;
 #include "Hosting2/ServiceTypeRegistrationHelper.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/EventDispatcher.h"
-#include "ServiceModel/DeployedServiceTypeQueryResult.h"
-#include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/HealthReportTypes.h"
-#include "ServiceModel/HealthAttributeNames.h"
-#include "ServiceModel/HealthReportSendOptions.h"
-#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
-#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
-#include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
-#include "ServiceModel/management/HealthManager/ReportHealthMessageBody.h"
-#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistration.h"
-#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistrationResponse.h"
-#include "client/ClientServerTransport/ClientServerRequestMessage.h"
-#include "client/ClientServerTransport/HealthManagerTcpMessage.h"
-#include "client/ClientConfig.h"
-#include "client/HealthReportingTransport.h"
-#include "client/INotificationClientSettings.h"
-#include "client/FabricClientInternalSettingsHolder.h"
-#include "client/HealthReportingComponent.h"
 #include "Hosting2/ApplicationHostCodePackageOperationReply.h"
 #include "Hosting2/CodePackageTerminationNotificationRequest.h"
 
 export module opensf.hosting.proxies;
-
-template std::weak_ptr<Common::ComponentRoot> & std::weak_ptr<Common::ComponentRoot>::operator=(
-    std::shared_ptr<Common::ComponentRoot> const &) noexcept;
-template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
-    Common::AsyncOperationSPtr const &) noexcept;
-template Hosting2::HostingSubsystemHolder::RootedObjectHolder(Hosting2::HostingSubsystemHolder const &);
-template Hosting2::HostingSubsystemHolder::RootedObjectHolder(
-    Hosting2::HostingSubsystem &, Common::ComponentRootSPtr const &);
-template class Common::ResourceHolder<Common::HHandler>;
-template Hosting2::HostProxyMap::iterator Hosting2::HostProxyMap::erase(Hosting2::HostProxyMap::iterator);
-using SettingsMap = std::map<std::wstring, std::wstring>;
-template SettingsMap::const_iterator SettingsMap::find(std::wstring const &) const;
-template SettingsMap::map(SettingsMap const &);
-template void Common::TraceError(Common::TraceTaskCodes::Enum, Common::StringLiteral,
-    Common::StringLiteral const &);
-template void Common::TraceWarning(Common::TraceTaskCodes::Enum, Common::StringLiteral,
-    Common::StringLiteral const &, std::wstring const &);
-template void Common::TraceInfo(Common::TraceTaskCodes::Enum, Common::StringLiteral,
-    Common::StringLiteral const &, std::wstring const &, size_t const &);
-template void Common::TextTraceWriter::operator()(
-    Common::StringLiteral, Common::StringLiteral, std::wstring const &) const;
-template void Common::TextLevelTraceWriter::operator()(
-    Common::LogLevel::Enum, Common::StringLiteral, std::wstring const &, Common::StringLiteral const &,
-    Common::ErrorCode const &, std::wstring const &) const;
-
-// Parse the proxy message adapters with the transport serializers visible.
-template NTSTATUS Transport::MessageHeaders::Add(Transport::ActorHeader const &);
-template NTSTATUS Transport::MessageHeaders::Add(Transport::ActionHeader const &);
-template void Transport::MessageHeaders::Replace(Transport::ActorHeader const &);
-template Transport::Message::Message(Hosting2::ActivateCodePackageRequest const &, bool);
-template Transport::Message::Message(Hosting2::DeactivateCodePackageRequest const &, bool);
-template Transport::Message::Message(Hosting2::UpdateCodePackageContextRequest const &, bool);
-template Transport::Message::Message(Hosting2::CodePackageEventNotificationRequest const &, bool);
-template Transport::Message::Message(Management::ResourceMonitor::HostUpdateRM const &, bool);
-template bool Transport::Message::GetBody(Hosting2::ActivateCodePackageReply &);
-template bool Transport::Message::GetBody(Hosting2::DeactivateCodePackageReply &);
-template bool Transport::Message::GetBody(Hosting2::UpdateCodePackageContextReply &);
-template bool Transport::Message::GetBody(Hosting2::CodePackageEventNotificationReply &);
-template bool Transport::Message::GetBody(Hosting2::ApplicationHostCodePackageOperationRequest &);
-template bool Transport::Message::GetBody(Hosting2::CodePackageTerminationNotificationRequest &);
-template bool Transport::Message::GetBody(Hosting2::InvalidateLeaseReplyBody &);
-template bool Transport::Message::GetBody(Hosting2::StartRegisterApplicationHostRequest &);
-template bool Transport::Message::GetBody(Hosting2::FinishRegisterApplicationHostRequest &);
-template bool Transport::Message::GetBody(Hosting2::UnregisterApplicationHostRequest &);
-template bool Transport::Message::GetBody(Hosting2::RegisterFabricRuntimeRequest &);
-template bool Transport::Message::GetBody(Hosting2::UnregisterFabricRuntimeRequest &);
-template bool Transport::Message::GetBody(Hosting2::RegisterServiceTypeRequest &);
-template bool Transport::Message::GetBody(Management::ResourceMonitor::ResourceMonitorServiceRegistration &);
-template Transport::Message::Message(Hosting2::ApplicationHostCodePackageOperationReply const &, bool);
-template Transport::Message::Message(Hosting2::GetFabricProcessSidReply const &, bool);
-template Transport::Message::Message(Hosting2::StartRegisterApplicationHostReply const &, bool);
-template Transport::Message::Message(Hosting2::FinishRegisterApplicationHostReply const &, bool);
-template Transport::Message::Message(Hosting2::UnregisterApplicationHostReply const &, bool);
-template Transport::Message::Message(Hosting2::RegisterFabricRuntimeReply const &, bool);
-template Transport::Message::Message(Hosting2::UnregisterFabricRuntimeReply const &, bool);
-template Transport::Message::Message(Hosting2::RegisterServiceTypeReply const &, bool);
-template Transport::Message::Message(Management::ResourceMonitor::ResourceMonitorServiceRegistrationResponse const &, bool);
 
 export namespace Common
 {
@@ -182,9 +90,9 @@ namespace Common
     using ::Common::ProcessWait;
     using ::Common::ProcessWaitSPtr;
 
-    inline ErrorCode OpenHostProcess(DWORD processId, HandleUPtr & handle)
+    inline ErrorCode OpenHostProcess(uint32 processId, HandleUPtr & handle)
     {
-        return ProcessUtility::OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId, handle);
+        return ProcessUtility::OpenProcess(opensf::abi::Synchronize | opensf::abi::ProcessQueryLimitedInformation, false, processId, handle);
     }
 }
 
@@ -403,7 +311,7 @@ export namespace Hosting2
 
     inline void ReadActivatorAddress(std::wstring const & variable, std::wstring & address)
     {
-        Common::Environment::GetEnvironmentVariable(variable, address, Common::NOTHROW());
+        Common::Environment::GetEnvironmentVariableW(variable, address, Common::NOTHROW());
     }
 
     inline Common::ErrorCode ReadProcessDebugParameters(

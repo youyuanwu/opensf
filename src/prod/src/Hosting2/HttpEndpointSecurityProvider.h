@@ -21,7 +21,7 @@ namespace Hosting2
 
         Common::ErrorCode ConfigurePortAcls(
             std::wstring const & principalSid,
-            UINT port,
+            uint port,
             bool isHttps,
             std::wstring const & additionalPrefix = std::wstring(),
             std::wstring const & servicePackageId = std::wstring(),
@@ -30,7 +30,7 @@ namespace Hosting2
 
         Common::ErrorCode CleanupPortAcls(
             std::wstring const & principalSid,
-            UINT port,
+            uint port,
             bool isHttps,
             std::wstring const & additionalPrefix = std::wstring(),
             std::wstring const & servicePackageId = std::wstring(),
@@ -38,19 +38,19 @@ namespace Hosting2
             bool isExplicitPort = false);
 
         Common::ErrorCode ConfigurePortCertificate(
-            UINT port,
+            uint port,
             std::wstring const& sslCertificateFindValue,
             std::wstring const& sslCertStoreName,
             Common::X509FindType::Enum sslCertificateFindType);
 
         Common::ErrorCode CleanupPortCertificate(
-            UINT port,
+            uint port,
             std::wstring const& sslCertificateFindValue,
             std::wstring const& sslCertStoreName,
             Common::X509FindType::Enum sslCertificateFindType);
 
         Common::ErrorCode ConfigurePortCertificate(
-            UINT port,
+            uint port,
             std::wstring const & principalSid,
             bool isSharedPort,
             bool removeConfiguration,
@@ -62,7 +62,7 @@ namespace Hosting2
 
         Common::ErrorCode CertificateConfigurationHelper(
             bool setup,
-            UINT port,
+            uint port,
             std::wstring const& sslCertificateFindValue,
             std::wstring const& sslCertStoreName,
             Common::X509FindType::Enum sslCertificateFindType);
@@ -75,7 +75,7 @@ namespace Hosting2
         virtual void OnAbort();
 
     private:
-        typedef std::shared_ptr<Common::ResourceHolder<PVOID>> HttpEngineSPtr;
+        typedef std::shared_ptr<Common::ResourceHolder<void *>> HttpEngineSPtr;
 
     private:
         Common::ErrorCode InitializeHttpEngine();
@@ -109,18 +109,18 @@ namespace Hosting2
            std::wstring const & nodeId,
            std::wstring const & sddl,
            std::wstring const & principalSid,
-           UINT port,
+           uint port,
            bool isHttps,
            std::vector<std::wstring> const & prefixes);
 
         static Common::ErrorCode GetSddl(
             std::wstring const & principalSid, 
-            __out std::wstring & sddl);
+            std::wstring & sddl);
 
         Common::ErrorCode CleanupSharedPortCert(PortCertRefSPtr const & portCertRef);
         Common::ErrorCode CleanupSharedPortAcl(PortAclRefSPtr const & portAclRef);
 
-        static std::wstring GetHttpEndpoint(UINT port, std::wstring const & prefix, bool isHttps = false);
+        static std::wstring GetHttpEndpoint(uint port, std::wstring const & prefix, bool isHttps = false);
 
     private:
         HttpEngineSPtr httpEngine_;

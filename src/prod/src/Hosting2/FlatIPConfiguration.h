@@ -10,7 +10,9 @@
 #include <memory>
 #include <string>
 #include "Common/IntegerTypes.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/TextTraceComponent.h"
+#endif
 #include "Common/macro.h"
 
 namespace Common

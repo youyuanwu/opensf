@@ -5,37 +5,16 @@
 
 module;
 
-#include "../common/AsyncCallback.h"
+#include "Hosting2/DeploymentTypes.h"
 #include "Hosting2/SecurityUserTypes.h"
-#include "Common/AccountHelper.h"
-#include "Common/CryptoUtility.h"
-#include "Common/Handle.h"
-#include "Common/ProcessHandle.h"
-#include "Common/SecurityPrincipalHelper.h"
-#include "Common/SecurityUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "ServiceModel/SecurityGroupDescription.h"
 #include "Hosting2/BuiltinServiceAccount.h"
 #include "Hosting2/DomainUser.h"
 #include "Hosting2/SecurityGroup.h"
-#include <lmaccess.h>
 #if DBG
-#include "Common/ComponentConfig.h"
-#include "Common/Path.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Hosting2/HostingConfig.h"
 #endif
 
 export module opensf.hosting.accounts;
-
-template Common::AsyncCallback::function(Common::AsyncCallback const &);
-template Common::AccessTokenSPtr::shared_ptr(Common::AccessTokenSPtr const &) noexcept;
-template Common::AccessTokenSPtr & Common::AccessTokenSPtr::operator=(Common::AccessTokenSPtr const &) noexcept;
-template void Common::TextTraceWriter::operator()(
-    Common::StringLiteral, Common::StringLiteral, std::wstring const &) const;
-template void Common::TextLevelTraceWriter::operator()(
-    Common::LogLevel::Enum, Common::StringLiteral, Common::StringLiteral const &,
-    ServiceModel::SecurityPrincipalAccountType::Enum const &, Common::ErrorCode const &) const;
 
 export namespace Common
 {
@@ -65,7 +44,7 @@ export namespace ServiceModel::SecurityPrincipalAccountType
 #if DBG
 namespace Hosting2
 {
-    // Keep the delayed config templates in one fragment for LocalUser's debug-only lookup.
+    // LocalUser reads this configuration only in debug builds.
     using ::Hosting2::HostingConfig;
 }
 #endif
@@ -81,12 +60,12 @@ export namespace Hosting2
 
     inline Common::ErrorCode EnsureRequestorPrivilege()
     {
-        return Common::SecurityUtility::EnsurePrivilege(SE_DEBUG_NAME);
+        return Common::SecurityUtility::EnsurePrivilege(opensf::abi::DebugPrivilege);
     }
 
     inline Common::ErrorCode CreateRequestorToken(Common::Handle const & process, Common::AccessTokenSPtr & token)
     {
-        return Common::AccessToken::CreateProcessToken(process.Value, READ_CONTROL | WRITE_DAC | TOKEN_DUPLICATE, token);
+        return Common::AccessToken::CreateProcessToken(process.Value, opensf::abi::ReadControl | opensf::abi::WriteDac | opensf::abi::TokenDuplicate, token);
     }
 
     inline Common::ErrorCode CreateBuiltinSid(
@@ -194,7 +173,7 @@ export namespace Hosting2
 
     private:
 
-        static constexpr auto ManagedAccountPassword = SERVICE_ACCOUNT_PASSWORD;
+        static constexpr auto ManagedAccountPassword = opensf::abi::ServiceAccountPassword;
 
         std::wstring domain_;
         std::wstring serviceAccountName_;

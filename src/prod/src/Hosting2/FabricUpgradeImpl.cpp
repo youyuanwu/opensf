@@ -3,30 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
+#include "Common/LinuxPackageManagerType.h"
 #include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/StringResource.h"
-#include "Common/ProcessUtility.h"
-#include "Common/ProcessWait.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Environment.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
-#include "Common/TimeoutHelper.h"
 #include "Hosting2/HostContextTypes.h"
-#include "ServiceModel/UpgradeType.h"
-#include "ServiceModel/FabricUpgradeSpecification.h"
 #include "Hosting2/IFabricUpgradeImpl.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/CabOperations.h"
-#include "Common/ComProxyConfigStore.h"
-#include "Common/LinuxPackageManagerType.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/DownloadManager.h"
-#include "Management/ImageModel/FabricDeploymentSpecification.h"
-#include "Management/ImageModel/WinFabRunLayoutSpecification.h"
-#include "Common/FileWriter.h"
 #include "Hosting2/FabricUpgradeImpl.h"
-#include "resources/Resources.h"
+#include <inc/resourceids.h>
 #include "Hosting2/Constants.h"
 
 import std;
@@ -69,7 +55,7 @@ public:
     }
 
     static ErrorCode End(
-        __out bool & shouldRestartReplica,
+        bool & shouldRestartReplica,
         AsyncOperationSPtr const & operation)
     {
         auto thisPtr = AsyncOperation::End<ValidateFabricUpgradeAsyncOperation>(operation);
@@ -140,10 +126,10 @@ protected:
 
             pid_t pid = 0;
             auto error = ProcessUtility::CreateProcessW(
-                ProcessUtility::GetCommandLine(deployerPath, commandLineArguments),
+                ProcessUtility::GetCommandLineW(deployerPath, commandLineArguments),
                 L"",
                 envBlock,
-                DETACHED_PROCESS /* Do not inherit console */,
+                opensf::abi::DetachedProcess /* Do not inherit console */,
                 fabricDeployerProcessHandle_,
                 fabricDeployerThreadHandle,
                 pid);
@@ -163,7 +149,7 @@ protected:
             fabricDeployerProcessWait_ = ProcessWait::CreateAndStart(
                 Handle(fabricDeployerProcessHandle_->Value, Handle::DUPLICATE()),
                 pid,
-                [this, thisSPtr, tempOutputFile, tempErrorFile](pid_t, ErrorCode const & waitResult, DWORD exitCode) { OnFabricDeployerProcessTerminated(thisSPtr, waitResult, exitCode, tempOutputFile, tempErrorFile); });
+                [this, thisSPtr, tempOutputFile, tempErrorFile](pid_t, ErrorCode const & waitResult, uint32 exitCode) { OnFabricDeployerProcessTerminated(thisSPtr, waitResult, exitCode, tempOutputFile, tempErrorFile); });
         }
         else
         {
@@ -175,7 +161,7 @@ protected:
     void OnFabricDeployerProcessTerminated(
         AsyncOperationSPtr const & thisSPtr,
         Common::ErrorCode const & waitResult,
-        DWORD fabricDeployerExitCode,
+        uint32 fabricDeployerExitCode,
         wstring const & tempOutputFile, 
         wstring const & tempErrorFile)
     {
@@ -255,7 +241,7 @@ protected:
         TryComplete(thisSPtr, ErrorCodeValue::Success);
     }
 
-    ErrorCode CheckIfRestartRequired(wstring const & validateOutputFileName, __out bool & staticParameterModified)
+    ErrorCode CheckIfRestartRequired(wstring const & validateOutputFileName, bool & staticParameterModified)
     {
         staticParameterModified = false;
 
@@ -817,7 +803,7 @@ protected:
         ASSERT_IF(!error.IsSuccess(), "GetLinuxPackageManagerType failed. Type: {0}. Error: {1}", packageManagerType, error);
         CODING_ERROR_ASSERT(packageManagerType != Common::LinuxPackageManagerType::Enum::Unknown);
 
-        DWORD dwErr = ERROR_SUCCESS;
+        uint32 dwErr = 0;
         string command;
 
         // Extract doupgrade.sh to [DataRoot]/doupgrade.sh
@@ -851,10 +837,10 @@ protected:
                     metaFilePathInArchive);
 
                 dwErr = system(command.c_str());
-                if (dwErr != ERROR_SUCCESS)
+                if (dwErr != 0)
                 {
                     dwErr = dwErr >> 8;
-                    if (dwErr == ERROR_FILE_NOT_FOUND)
+                    if (dwErr == opensf::abi::ErrorFileNotFound)
                     {
                         WriteWarning(TraceType,
                             owner_.Root.TraceId,
@@ -899,10 +885,10 @@ protected:
                     upgradeScriptMetaPath);
 
                 dwErr = system(command.c_str());
-                if (dwErr != ERROR_SUCCESS)
+                if (dwErr != 0)
                 {
                     dwErr = dwErr >> 8;
-                    if (dwErr == ERROR_INVALID_NAME)
+                    if (dwErr == opensf::abi::ErrorInvalidName)
                     {
                         WriteWarning(TraceType,
                             owner_.Root.TraceId,
@@ -956,7 +942,7 @@ protected:
         command = formatString("cat \"{0}\" | sed \"s/^ExecStart=.*/{1}/g\" > \"{2}\"", servicePath, replacementExecStart, tmpServicePath);
 
         dwErr = system(command.c_str());
-        if (dwErr != ERROR_SUCCESS)
+        if (dwErr != 0)
         {
             dwErr = dwErr >> 8;
             WriteError(TraceType, owner_.Root.TraceId, "SwapUpdaterService: Write tmp service file failed with err {0} ; Command: {1}", dwErr, command);
@@ -979,7 +965,7 @@ protected:
         command = formatString("cat \"{0}\" > \"{1}\"", tmpServicePath, servicePath);
 
         dwErr = system(command.c_str());
-        if (dwErr != ERROR_SUCCESS)
+        if (dwErr != 0)
         {
             dwErr = dwErr >> 8;
             WriteError(TraceType, owner_.Root.TraceId, "SwapUpdaterService: Rewrite service file failed with err {0} ; Command: {1}", dwErr, command);
@@ -1082,7 +1068,7 @@ private:
 
 FabricUpgradeImpl::FabricUpgradeImpl(
     ComponentRoot const & root, 
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     fabricUpgradeRunLayout_(hosting.FabricUpgradeDeploymentFolder)
@@ -1125,7 +1111,7 @@ AsyncOperationSPtr FabricUpgradeImpl::BeginValidateAndAnalyze(
 }
 
 ErrorCode FabricUpgradeImpl::EndValidateAndAnalyze(       
-    __out bool & shouldCloseReplica,
+    bool & shouldCloseReplica,
     AsyncOperationSPtr const & operation)
 {
     return ValidateFabricUpgradeAsyncOperation::End(shouldCloseReplica, operation);

@@ -12,8 +12,10 @@
 #include "Common/RootedObject.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"
+#include "Hosting2/ApplicationHostType.h"
 #include "Hosting2/Constants.h"
 #include "Hosting2/Hosting.Protocol.h"
+#include "ServiceModel/CodePackageIsolationPolicyTypeEnum.h"
 
 import std;
 import opensf.os.error;

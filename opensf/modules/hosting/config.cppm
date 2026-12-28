@@ -1,6 +1,7 @@
 module;
 
-#include "../common/AsyncCallback.h"
+#include "Hosting2/NodeServiceTypes.h"
+#include "Common/ComImports.h"
 #include "Hosting2/HostedServiceTypes.h"
 #include "Hosting2/HostedServiceInstance.h"
 #include "Hosting2/HostedServiceMap.h"
@@ -15,74 +16,17 @@ module;
 #include "Hosting2/NodeDisabledNotification.h"
 #include "Hosting2/NodeEnabledNotification.h"
 #include "Hosting2/RegisterFabricActivatorClientReply.h"
-#include "Common/ResourceHolder.h"
 #include "Hosting2/HttpEndpointSecurityProvider.h"
 #include "Hosting2/ActivateHostedServiceRequest.h"
 #include "Hosting2/DeactivateHostedServiceRequest.h"
 #include "Hosting2/FabricHostOperationReply.h"
-#include "Common/Directory.h"
-#include "Common/Environment.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/File.h"
-#include "Common/FileWriter.h"
-#include "Common/RegistryKey.h"
-#include "Common/SecurityUtility.h"
-#include "Common/Threadpool.h"
-#include "Common/Timer.h"
-#include "ServiceModel/transport/SecuritySettings.h"
 #include "Hosting2/ContainerActivatorServiceConfig.h"
 #include "Hosting2/ContainerLogDriverConfig.h"
 #include "Hosting2/RunAsConfig.h"
 #include "Hosting2/SetupConfig.h"
-#include <FabricContainerActivatorService_.h>
-#include "Common/ComUnknownBase.h"
 #include "Hosting2/ComHostingSettingsResult.h"
 
 export module opensf.hosting.config;
-
-// Parse find here but let HostedService emit it. An explicit instantiation
-// makes FabricHost pull the same lookup from ApplicationHostProxy and its runtime.
-namespace opensf::detail
-{
-    inline auto find_environment_entry(Common::EnvironmentMap & environment, std::wstring const & key)
-    {
-        return environment.find(key);
-    }
-}
-
-template std::weak_ptr<Common::ComponentRoot> & std::weak_ptr<Common::ComponentRoot>::operator=(
-    std::shared_ptr<Common::ComponentRoot> const &) noexcept;
-using ServiceSettings = std::map<std::wstring, std::wstring>;
-template ServiceSettings::map(ServiceSettings const &);
-template void Common::TextLevelTraceWriter::operator()(
-    Common::LogLevel::Enum, Common::StringLiteral, std::wstring const &, Common::StringLiteral const &,
-    Common::ErrorCode const &) const;
-template void Hosting2::HostedServiceMap::Operation::operator()(Hosting2::HostedServiceSPtr &) const;
-template Hosting2::HostedServiceHolder::RootedObjectHolder(Hosting2::HostedServiceHolder const &);
-template Hosting2::HostedServiceHolder::RootedObjectHolder(
-    Hosting2::HostedService &, Common::ComponentRootSPtr const &);
-template Hosting2::HostedServiceActivationManagerHolder::RootedObjectHolder(
-    Hosting2::HostedServiceActivationManagerHolder const &);
-template Hosting2::HostedServiceActivationManagerHolder::RootedObjectHolder(
-    Hosting2::HostedServiceActivationManager &, Common::ComponentRootSPtr const &);
-template Hosting2::ProcessActivationManagerHolder::RootedObjectHolder(
-    Hosting2::ProcessActivationManagerHolder const &);
-template Hosting2::FabricHostClientProcessTerminationCallback::function(
-    Hosting2::FabricHostClientProcessTerminationCallback const &);
-template void Hosting2::FabricHostClientProcessTerminationCallback::operator()(
-    uint32, std::wstring, Common::ErrorCode, uint64) const;
-template bool Transport::Message::GetBody(Hosting2::ActivateHostedServiceRequest &);
-template bool Transport::Message::GetBody(Hosting2::DeactivateHostedServiceRequest &);
-template Transport::Message::Message(Hosting2::FabricHostOperationReply const &, bool);
-template NTSTATUS Transport::MessageHeaders::Add(Transport::ActorHeader const &);
-template NTSTATUS Transport::MessageHeaders::Add(Transport::ActionHeader const &);
-template Transport::Message::Message(Hosting2::RegisterFabricActivatorClientReply const &, bool);
-template Transport::Message::Message(Hosting2::DisableNodeRequest const &, bool);
-template Transport::Message::Message(Hosting2::EnableNodeRequest const &, bool);
-template Transport::Message::Message(Hosting2::NodeDisabledNotification const &, bool);
-template Transport::Message::Message(Hosting2::NodeEnabledNotification const &, bool);
-template bool Transport::Message::GetBody(Hosting2::NodeDisabledNotification &);
-template bool Transport::Message::GetBody(Hosting2::NodeEnabledNotification &);
 
 export namespace Common
 {

@@ -158,7 +158,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerInfo);
+            std::wstring & containerInfo);
 
         Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & request,
@@ -202,7 +202,7 @@ namespace Hosting2
         void FinishStartCompleted(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously);
         void CleanupTimer();
         ServiceModel::CodePackageEntryPointStatistics GetRunStats();
-        void GetCodePackageActivationId(__out CodePackageActivationId & activationId);
+        void GetCodePackageActivationId(CodePackageActivationId & activationId);
         void ResetCodePackageActivationId();
 
     private:

@@ -550,7 +550,32 @@ its `NodeId` prerequisite when using the table: the node and range wire
 types remain shared with header-based callers. This is separate from
 `opensf.servicemodel.federation`, which provides node ID generation.
 
-Native process-only Hosting is migrating incrementally. Its private
+Native process-only Hosting builds without including PAL headers. This
+includes `Hosting2`, its module providers (`SfHostingGuest` and
+`SfHostingNetwork` included), `Hosting2.Test` and `FabricHost`. The shared
+`SfComponentModules` target still compiles four interfaces against the
+upstream platform headers. It must not include Hosting2 headers:
+
+- [Common components](../../opensf/modules/common/components.cppm) supplies
+  configuration, async operations, process and account APIs, tracing,
+  serialization and typed platform values.
+- [Runtime contracts](../../opensf/modules/fabricruntime/contracts.cppm)
+  exposes SDK interfaces and IIDs. Only COM implementations need
+  `Common/ComImports.h` for the MIDL calling convention and interface lists.
+- [Deployment](../../opensf/modules/servicemodel/deployment.cppm) supplies
+  manifest, layout, query result and transport declarations.
+- [Node services](../../opensf/modules/node/services.cppm) supplies Federation,
+  reliability, management client and KTL log interfaces.
+
+Include `Common/ComponentImports.h`, `Hosting2/DeploymentTypes.h` or
+`Hosting2/NodeServiceTypes.h` before the local declarations that need them.
+They import the upstream definitions and retain the textual macros that
+generate local class members. Other consumers of the same Hosting headers
+can still use their direct prerequisites. The shared interfaces and Hosting
+providers parse templates eagerly; the shared interfaces omit the unused
+KTL legacy network serializer and DDK AVL wrapper.
+
+The private
 [process module](../../opensf/modules/hosting/process.cppm) owns the Linux
 startup worker, queue and fork/exec path. `StartProcess` waits for the
 worker to consume the borrowed arguments; the exit callback remains
@@ -573,8 +598,9 @@ container, endpoint and overlay-network messages, including the nested map
 serializers. Keep `<map>` visible when moving `ContainerActivationArgs`
 with delayed template parsing.
 `ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout,
-the legacy three-field activation reply (no application service ID) and the
-registration reply's lease handle, directory map and shared-log settings.
+the legacy three-field activation reply (no application service ID), endpoint
+and firewall policy ports, and the registration reply's lease handle,
+directory map and shared-log settings.
 
 The private [COM module](../../opensf/modules/hosting/com.cppm) supplies
 the code-package host and service factory proxies and the node context
@@ -617,32 +643,31 @@ IPC action names without pulling in the protocol payload umbrella.
 
 The private [host module](../../opensf/modules/hosting/hosts.cppm) supplies
 the in-process, single-package, multi-package and non-activated hosts,
-guest activation manager and runtime implementation. It instantiates the
+guest activation manager and runtime implementation. It exposes the
 code-package and service-registration messages for both sides of the host
 IPC boundary. Its importers do not need the KTL
 and COM headers of `ApplicationHostTypes.h`. Both sides of host and runtime
 registration use [HostRegistrationMessages.h](../../src/prod/src/Hosting2/HostRegistrationMessages.h).
 The provider owns creation and deletion of per-host KTL systems. Shared
 and global systems remain borrowed. The host stores the log manager
-through its underlying `KSharedPtr` so only the provider needs
+through its underlying `KSharedPtr` so only the node services interface needs
 [LogManagerTypes.h](../../src/prod/src/data/logicallog/LogManagerTypes.h).
 Include `ApplicationHostType.h` where traces format the host type so the
 enum's `WriteToTextWriter` overload is visible. `CloseHostLeaseMonitor`
 checks that closing a monitor overrides a cached future expiration for
 both direct and IPC leases.
 The registration module also supplies the host, runtime and factory tables.
-Its global fragment and the header-based registration callers use
+The node services interface and the header-based registration callers use
 [SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
 to keep the KTL log ID and fixed-width path serializers visible.
 
 The [proxy module](../../opensf/modules/hosting/proxies.cppm) supplies the
 activation table, host proxies and node-side host, runtime and service-type
-state managers. It instantiates registration requests and replies on the
+state managers. It exposes registration requests and replies on the
 node side. For non-activated hosts use `OpenProcessForWait` from the process
 module with its wait-only default. The proxy's `OpenHostProcess` requests
 limited query access; `ActivatorRequestor` requests full query access only
-when it needs the client's account. Keep delayed parsing on the provider
-for KTL, but compile the private in-process and
+when it needs the client's account. Compile the private in-process and
 multi-package proxy implementations eagerly for their allocation and
 atomic operations. The single-package proxy stays header-defined because
 the activation table needs its concrete type for resource reporting.
@@ -650,9 +675,8 @@ the activation table needs its concrete type for resource reporting.
 replacement used to forward application host reports to Health Manager.
 The private [Hosting events module](../../opensf/modules/hosting/events.cppm)
 owns the structured trace writers and the single `hostingTrace` registration.
-The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) supplies
-the complete activity and version types so the interface can be parsed
-eagerly without KTL serialization headers.
+The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) imports
+the activity and version types without KTL serialization headers.
 
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
@@ -662,8 +686,7 @@ tests share these interfaces. The private
 [network module](../../opensf/modules/hosting/network.cppm) supplies the
 flat IP XML reader, overlay JSON payloads and IPAM timer dependencies.
 The reservation pools use native containers without XML or JSON headers.
-Only the address module uses eager parsing; the JSON visitors still
-require delayed parsing. The network inventory
+The network inventory
 agent uses the existing Federation and failover interfaces without their
 component umbrellas.
 
@@ -2344,15 +2367,15 @@ is enabled target-wide. The module boundary
 check covers these sources along with the DNS and ResourceMonitor
 configuration targets. The activator client and process activation manager
 share [process activation messages](../../src/prod/src/Hosting2/ProcessActivationMessages.h)
-directly because importing the IPC module here triggers delayed map template
-instantiation errors. Hosting queries and the ServiceModel query factory
+directly, with the serializers supplied by the shared interfaces.
+Hosting queries and the ServiceModel query factory
 use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
 for deployed resources and cleanup requests.
 
 The FabricHost activation, restart and trace session managers share
 [`opensf.hosting.config`](../../opensf/modules/hosting/config.cppm) with
 `ActivatorRequestor`, `ApplicationService` and the hosted service lifecycle.
-The provider instantiates the hosted service and restart IPC messages.
+The provider exposes the hosted service and restart IPC messages.
 Process IDs and exit codes use `uint32` across activation callbacks, with
 `pid_t` at the Linux wait boundary. The process module
 keeps the Win32 and NT status values for Ctrl+C distinct.

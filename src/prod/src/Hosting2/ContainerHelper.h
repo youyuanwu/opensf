@@ -14,8 +14,8 @@ namespace Hosting2
     public:
         static ContainerHelper & GetContainerHelper();
         ~ContainerHelper();
-        Common::ErrorCode GetCurrentOsBuildNumber(__out std::wstring & os);
-        Common::ErrorCode GetContainerImageName(ServiceModel::ImageOverridesDescription const& images, __inout std::wstring & imageName);
+        Common::ErrorCode GetCurrentOsBuildNumber(std::wstring & os);
+        Common::ErrorCode GetContainerImageName(ServiceModel::ImageOverridesDescription const& images, std::wstring & imageName);
         void MarkContainerLogFolder(
             std::wstring const & appServiceId,
             bool forProcessing = false,
@@ -23,7 +23,7 @@ namespace Hosting2
 
     private:
         ContainerHelper();
-        Common::ErrorCode GetContainerLogRoot(_Out_ std::wstring & containerLogRoot);
+        Common::ErrorCode GetContainerLogRoot(std::wstring & containerLogRoot);
 
     private:
         std::wstring osBuildNumber_;

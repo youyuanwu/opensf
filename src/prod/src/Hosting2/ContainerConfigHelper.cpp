@@ -14,8 +14,8 @@ import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
-import opensf.servicemodel.manifest;
-import opensf.servicemodel.security;
+import opensf.common.components;
+import opensf.servicemodel.deployment;
 
 using namespace std;
 using namespace Common;

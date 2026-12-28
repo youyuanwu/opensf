@@ -55,7 +55,7 @@ namespace Hosting2
         ServicePackageInstanceOperation const & operator = (ServicePackageInstanceOperation const & other);
         ServicePackageInstanceOperation const & operator = (ServicePackageInstanceOperation && other);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
     private:
         ServiceModel::ServicePackageActivationContext activationContext_;

@@ -5,8 +5,10 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/JobQueue.h"
 #include "ServiceModel/Query/QueryNames.h"
+#endif
 
 namespace Query { class QueryMessageHandler; }
 namespace ServiceModel
@@ -35,7 +37,7 @@ namespace Hosting2
     public:
         HostingQueryManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
 
         virtual ~HostingQueryManager();
 
@@ -52,33 +54,33 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessIncomingQueryMessage(
             Common::AsyncOperationSPtr const & asyncOperation,
-            _Out_ Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
 
         // Query implementations
         Common::ErrorCode GetApplicationListDeployedOnNode(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode GetApplicationPagedListDeployedOnNode(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode GetServiceManifestListDeployedOnNode(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode GetServiceTypeListDeployedOnNode(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode GetCodePackageListDeployedOnNode(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::AsyncOperationSPtr BeginRestartDeployedPackage(
             int64 codePackageInstanceId,
@@ -103,20 +105,20 @@ namespace Hosting2
 
         Common::ErrorCode EndRestartDeployedPackage(
             Common::AsyncOperationSPtr const &operation,
-            __out Transport::MessageUPtr& reply);
+            Transport::MessageUPtr& reply);
 
     private:
 
         Common::ErrorCode GetApplicationEntry(
             std::wstring const & filterApplicationName,
             Common::ActivityId const & activityId,
-            __out Application2SPtr & applicationEntry);
+            Application2SPtr & applicationEntry);
 
         Common::ErrorCode GetServicePackages(
             Application2SPtr const & applicationEntry,
             std::wstring const & filterServiceManifestName,
             Common::ActivityId const & activityId,
-            __out std::vector<ServicePackage2SPtr> & servicePackages);
+            std::vector<ServicePackage2SPtr> & servicePackages);
 
         void TraceDeployedApplicationQueryResult(
             Common::ActivityId const & activityId,
@@ -141,14 +143,14 @@ namespace Hosting2
             std::wstring const & servicePackageActivationId,
             std::wstring const & codePackageNameArgument,
             Common::ActivityId const activityId,
-            __out CodePackageSPtr & matchingCodePackage);
+            CodePackageSPtr & matchingCodePackage);
         
         // If a non empty continuation token is provided, then don't return DeployedApplicationQueryResults which do not comply with the continuation token
         Common::ErrorCode GetAggregatedApplicationsDeployedOnNode(
             std::wstring const & applicationNameArgument,
             Common::ActivityId const & activityId,
             std::wstring const & continuationToken,
-            __out std::map<std::wstring, ServiceModel::DeployedApplicationQueryResult> & deployedApplicationsMap);
+            std::map<std::wstring, ServiceModel::DeployedApplicationQueryResult> & deployedApplicationsMap);
 
         template<class T>
         std::vector<T> GetValues(std::map<std::wstring, T> const & deployedMap)
@@ -193,6 +195,6 @@ namespace Hosting2
 
         Common::ErrorCode EndProcessQuery(
             Common::AsyncOperationSPtr const & operation,
-            _Out_ Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
     };
 }

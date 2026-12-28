@@ -1,20 +1,7 @@
 module;
 
-#include "Common/FabricSerialization.h"
-#include "Common/ErrorCode.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Common/EnvironmentMap.h"
-#include "Common/Global.h"
-#include "../common/AsyncCallback.h"
-#include "Common/EnumTrace.h"
-#include "Common/ProcessWait.h"
-#include "Common/RootedObject.h"
-#include "Common/Timer.h"
-#include "Common/Threadpool.h"
-#include "ServiceModel/DllHostIsolationPolicyType.h"
 // ProcessDescription supplies the wchar_t array serializer for the environment block.
-#include "ServiceModel/hosting2/HostingTypes.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingPointers.h"
 #include "Hosting2/Hosting.RuntimePointers.h"
 #include "Hosting2/ApplicationHostType.h"
@@ -41,17 +28,9 @@ module;
 #include "Hosting2/RegisterServiceTypeRequest.h"
 #include "Hosting2/StartRegisterApplicationHostRequest.h"
 #include "Hosting2/UpdateCodePackageContextRequest.h"
-#include "ktllogger/SharedLogSettingsTypes.h"
 #include "Hosting2/StartRegisterApplicationHostReply.h"
 
 export module opensf.hosting.registration;
-
-template void Common::TextWriter::Write<Hosting2::CodePackageContext const &>(
-    Common::StringLiteral, Hosting2::CodePackageContext const &);
-template void Common::TextWriter::WriteLine<std::wstring const &, std::wstring const &>(
-    Common::StringLiteral, std::wstring const &, std::wstring const &);
-template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
-    Common::AsyncOperationSPtr const &) noexcept;
 
 export namespace Common
 {

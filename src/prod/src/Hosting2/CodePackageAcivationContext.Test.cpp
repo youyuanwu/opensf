@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
+#include "Common/ComImports.h"
 #include "Hosting2/ActivationContextTypes.h"
 #include "Hosting2/HostingHelper.h"
 #include "Hosting2/ComCodePackageActivationContext.h"
@@ -12,7 +14,6 @@
 #include "Hosting2/PortAclRef.h"
 #include "Hosting2/GuestActivationTypes.h"
 #include "Hosting2/ApplicationHostTypes.h"
-#include <FabricRuntime_.h>
 #include "Hosting2/ApplicationHostContainer.h"
 #include "Hosting2/LeaseMonitor.h"
 #include "Hosting2/CodePackageActivatorTypes.h"
@@ -22,15 +23,6 @@
 #include "Hosting2/FabricNodeContextResult.h"
 #include "Hosting2/ComFabricNodeContextResult.h"
 #include "Hosting2/SingleCodePackageApplicationHost.h"
-#include "Common/CryptoUtility.h"
-#include "Common/Directory.h"
-#include "Common/Environment.h"
-#include "Common/FabricNodeConfig.h"
-#include "Common/File.h"
-#include "Common/Path.h"
-#include "Common/SecurityConfig.h"
-#include "Common/X509PubKey.h"
-#include "ServiceModel/transport/SecuritySettings.h"
 
 import boost.ut;
 import opensf.common.tracing;
@@ -875,7 +867,7 @@ void Cases::NonActivatedHostContextLookup()
 {
     ComPointer<IFabricAsyncOperationContext> operation;
     expect(ApplicationHostContainer::FabricBeginGetActivationContext(
-        IID_IFabricCodePackageActivationContext, INFINITE, nullptr, operation.InitializationAddress()) == S_OK) << fatal;
+        IID_IFabricCodePackageActivationContext, opensf::abi::Infinite, nullptr, operation.InitializationAddress()) == S_OK) << fatal;
     expect(operation->CompletedSynchronously()) << fatal;
 
     ComPointer<IFabricAsyncOperationContext> queried;
@@ -998,7 +990,7 @@ void Cases::CodePackageChangeNotifications()
 
     auto root = Path::Combine(Directory::GetCurrentDirectoryW(), Guid::NewGuid().ToString());
     expect(Directory::Copy(DeploymentRoot, root, false).IsSuccess()) << fatal;
-    KFinally([&] { expect(Directory::Delete(root, true, true).IsSuccess()); });
+    auto cleanup = Common::OnScopeExit([&] { expect(Directory::Delete(root, true, true).IsSuccess()); });
     auto context = TestGetComActivationContext(root);
     auto handler = make_com<Handler>();
     LONGLONG handle;
@@ -1040,7 +1032,7 @@ void Cases::PackagesOutliveActivationContext()
     expect(policy != nullptr) << fatal;
     expect(wstring(policy->UserName) == L"UserA");
 
-    BOOLEAN encrypted = TRUE;
+    BOOLEAN encrypted = true;
     LPCWSTR value = nullptr;
     expect(config->GetValue(L"SectionA", L"Param1", &encrypted, &value) == S_OK) << fatal;
     expect(!encrypted);

@@ -1,0 +1,452 @@
+module;
+
+#include <lmaccess.h>
+#include <winerror.h>
+#include "Common/AssertWF.h"
+#include "Common/TraceEventContext.h"
+#include "Common/FabricSerializer.h"
+#include "Common/CommonConfig.h"
+#include "Common/SynchronizedMap.h"
+#include "Common/ConfigSettings.h"
+#include "Common/Atomics.h"
+#include "Common/Path.h"
+#include "Common/RootedObjectHolderT.h"
+#include "Common/AsyncFabricComponent.h"
+#include "Common/FabricNodeConfig.h"
+#include "Common/X509FindType.h"
+#include "Common/StateMachine.h"
+#include "Common/ActivityDescription.h"
+#include "Common/ResourceHolder.h"
+#include "Common/FileChangeMonitor.h"
+#include "Common/Random.h"
+#include "Common/SystemHealthReportCode.h"
+#include "Common/AsyncWaitHandle.h"
+#include "Common/ProcessWait.h"
+#include "Common/RootedObject.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/AccessToken.h"
+#include "Common/Timer.h"
+#include "Common/FabricComponent.h"
+#include "Common/AccountHelper.h"
+#include "Common/Directory.h"
+#include "Common/Environment.h"
+#include "Common/FileWriter.h"
+#include "Common/SecurityUtility.h"
+#include "Common/ComUnknownBase.h"
+#include "Common/AsyncOperationWaiter.h"
+#include "Common/TraceSession.h"
+#include "Common/ContainerEnvironment.h"
+#include "Common/CryptoUtility.h"
+#include "Common/IpUtility.h"
+#include "Common/KtlSF.Common.h"
+#include "Common/SecurityConfig.h"
+#include "Common/StringResource.h"
+#include "Common/SequenceNumber.h"
+#include "Common/FabricEnvironment.h"
+#include "Common/SecurityPrincipalHelper.h"
+#include "Common/CryptoUtility.Linux.h"
+#include "Common/FabricConstants.h"
+#include "Common/CabOperations.h"
+#include "Common/RegistryKey.h"
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessTerminationService.h"
+#include "Common/JobQueue.h"
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComAsyncOperationWaiter.h"
+#include "Common/ComComponentRoot.h"
+#include "Common/ComProxyAsyncOperation.h"
+#include "Common/ComStringResult.h"
+#include "Common/ComCompletedAsyncOperationContext.h"
+using std::make_unique;
+#include "Common/JsonReaderHelper.h"
+#include "Common/DesktopHandle.h"
+#include "Common/JobHandle.h"
+#include "Common/WorkstationHandle.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComProxyConfigStore.h"
+#include "Common/X509PubKey.h"
+#include "Common/FileWriterLock.h"
+#include "Common/Service.h"
+#include "Common/RealConsole.Linux.h"
+#include "Common/CertDirMonitor.Linux.h"
+
+export module opensf.common.components;
+export import opensf.fabrictypes.internal;
+
+export using ::ArrayPair;
+export using ::ArrayUtility;
+export using ::FabricSerializableTraits;
+export using ::FabricSerializationHelper;
+export using ::FabricSerializationStatus;
+export using ::FabricSerializationTraits;
+export using ::GUID;
+export using ::GetCurrentProcess;
+export using ::HANDLE;
+export using ::HRESULT;
+export using ::IID;
+export using ::IID_IUnknown;
+export using ::IUnknown;
+export using ::KGuid;
+export using ::KSharedPtr;
+export using ::KtlSystem;
+export using ::KtlSystemBase;
+export using ::PEVENT_TRACE_PROPERTIES;
+export using ::PSID;
+export using ::TRACEHANDLE;
+export using ::Trace;
+export using ::WELL_KNOWN_SID_TYPE;
+export using ::WinAnonymousSid;
+export using ::WinBuiltinAdministratorsSid;
+export using ::WinLocalServiceSid;
+export using ::WinLocalSid;
+export using ::WinLocalSystemSid;
+export using ::WinNetworkServiceSid;
+export using ::WinWorldSid;
+export using ::byte;
+export using ::operator!=;
+export using ::operator==;
+
+export namespace Common
+{
+    template<class F>
+    auto OnScopeExit(F && cleanup)
+    {
+        return __MakeKFinally(std::forward<F>(cleanup));
+    }
+
+    using ::Common::AccessToken;
+    using ::Common::AccessTokenSPtr;
+    using ::Common::AccountHelper;
+    using ::Common::AcquireExclusiveLock;
+    using ::Common::AcquireReadLock;
+    using ::Common::AcquireWriteLock;
+    using ::Common::ActivityDescription;
+    using ::Common::ActivityId;
+    using ::Common::Assert;
+    using ::Common::AsyncAutoResetEvent;
+    using ::Common::AsyncCallback;
+    using ::Common::AsyncFabricComponent;
+    using ::Common::AsyncManualResetEvent;
+    using ::Common::AsyncOperation;
+    using ::Common::AsyncOperationSPtr;
+    using ::Common::AsyncOperationWaiter;
+    using ::Common::AsyncOperationWaiterSPtr;
+    using ::Common::AutoResetEvent;
+    using ::Common::BufferedSecurityDescriptor;
+    using ::Common::BufferedSid;
+    using ::Common::ByteBuffer;
+    using ::Common::ByteBufferUPtr;
+    using ::Common::CabOperations;
+    using ::Common::CertContextUPtr;
+    using ::Common::CertDirMonitor;
+    using ::Common::ComAsyncOperationContext;
+    using ::Common::ComAsyncOperationWaiter;
+    using ::Common::ComCompletedAsyncOperationContext;
+    using ::Common::ComComponentRoot;
+    using ::Common::ComPointer;
+    using ::Common::ComProxyAsyncOperation;
+    using ::Common::ComProxyConfigStore;
+    using ::Common::ComProxyXmlLiteReader;
+    using ::Common::ComProxyXmlLiteReaderUPtr;
+    using ::Common::ComSecureStringResult;
+    using ::Common::ComStringCollectionResult;
+    using ::Common::ComStringResult;
+    using ::Common::ComUnknownBase;
+    using ::Common::ComUtility;
+    using ::Common::CommonConfig;
+    using ::Common::CompletedAsyncOperation;
+    using ::Common::ComponentConfig;
+    using ::Common::ComponentRoot;
+    using ::Common::ComponentRootSPtr;
+    using ::Common::Config;
+    using ::Common::ConfigEntry;
+    using ::Common::ConfigGroup;
+    using ::Common::ConfigSettings;
+    using ::Common::ConfigStoreSPtr;
+    using ::Common::ContainerEnvironment;
+    using ::Common::CryptoUtility;
+    using ::Common::DateTime;
+    using ::Common::Default;
+    using ::Common::DefaultJobItem;
+    using ::Common::DefaultTimedJobQueue;
+    using ::Common::DequePolicy;
+    using ::Common::DesktopHandleUPtr;
+    using ::Common::Directory;
+    using ::Common::Endpoint;
+    using ::Common::EnumInStringFormat;
+    using ::Common::EnumJsonSerializer;
+    using ::Common::EnumToWStringHelper;
+    using ::Common::Environment;
+    using ::Common::EnvironmentMap;
+    using ::Common::EnvironmentVariable;
+    using ::Common::ErrorCode;
+    using ::Common::Event;
+    using ::Common::EventArgs;
+    using ::Common::EventHandler;
+    using ::Common::EventT;
+    using ::Common::ExclusiveFile;
+    using ::Common::ExclusiveLock;
+    using ::Common::ExtendedEventMetadata;
+    using ::Common::FabricComponent;
+    using ::Common::FabricComponentState;
+    using ::Common::FabricConstants;
+    using ::Common::FabricEnvironment;
+    using ::Common::FabricNodeConfig;
+    using ::Common::FabricNodeConfigSPtr;
+    using ::Common::FabricSerializer;
+    using ::Common::FabricVersion;
+    using ::Common::FabricVersionInstance;
+    using ::Common::FifoLifo;
+    using ::Common::File;
+    using ::Common::FileChangeMonitor2;
+    using ::Common::FileChangeMonitor2SPtr;
+    using ::Common::FileWriter;
+    using ::Common::FileWriterLock;
+    using ::Common::FormatOptions;
+    using ::Common::GetSFDefaultKtlSystem;
+    using ::Common::Global;
+    using ::Common::GlobalString;
+    using ::Common::GlobalWString;
+    using ::Common::Guid;
+    using ::Common::HHandler;
+    using ::Common::Handle;
+    using ::Common::HandleUPtr;
+    using ::Common::IConfigUpdateSink;
+    using ::Common::IFabricJsonSerializable;
+    using ::Common::IPPrefix;
+    using ::Common::IsLessCaseInsensitiveComparer;
+    using ::Common::JobHandle;
+    using ::Common::JobHandleUPtr;
+    using ::Common::JobItem;
+    using ::Common::JobQueue;
+    using ::Common::JsonHelper;
+    using ::Common::JsonReaderVisitor;
+    using ::Common::JsonSerializerFlags;
+    using ::Common::JsonWriterVisitor;
+    using ::Common::LargeInteger;
+    using ::Common::LinuxCryptUtil;
+    using ::Common::ManualResetEvent;
+    using ::Common::MutexHandleUPtr;
+    using ::Common::NOTHROW;
+    using ::Common::NamingUri;
+    using ::Common::PCCertContext;
+    using ::Common::Path;
+    using ::Common::PrivKeyContext;
+    using ::Common::ProcessHandle;
+    using ::Common::ProcessHandleUPtr;
+    using ::Common::ProcessTerminationService;
+    using ::Common::ProcessUtility;
+    using ::Common::ProcessWait;
+    using ::Common::ProcessWaitSPtr;
+    using ::Common::Random;
+    using ::Common::RealConsole;
+    using ::Common::ReferencePointer;
+    using ::Common::RegistryKey;
+    using ::Common::ResourceHolder;
+    using ::Common::RootedObject;
+    using ::Common::RootedObjectHolder;
+    using ::Common::RwLock;
+    using ::Common::ScopedHeap;
+    using ::Common::SecureString;
+    using ::Common::SecurityConfig;
+    using ::Common::SecurityDescriptorSPtr;
+    using ::Common::SecurityPrincipalHelper;
+    using ::Common::SecurityUtility;
+    using ::Common::SequenceNumber;
+    using ::Common::ServiceBase;
+    using ::Common::Sid;
+    using ::Common::SidSPtr;
+    using ::Common::SidUPtr;
+    using ::Common::StateMachine;
+    using ::Common::StopwatchTime;
+    using ::Common::StringCollection;
+    using ::Common::StringLiteral;
+    using ::Common::StringMap;
+    using ::Common::StringResource;
+    using ::Common::StringUtility;
+    using ::Common::StringWriter;
+    using ::Common::SynchronizedMap;
+    using ::Common::TextLevelTraceWriter;
+    using ::Common::TextTraceComponent;
+    using ::Common::TextTraceWriter;
+    using ::Common::TextWriter;
+    using ::Common::Threadpool;
+    using ::Common::Thumbprint;
+    using ::Common::TimeSpan;
+    using ::Common::TimedAsyncOperation;
+    using ::Common::TimeoutHelper;
+    using ::Common::Timer;
+    using ::Common::TimerSPtr;
+    using ::Common::TraceError;
+    using ::Common::TraceEvent;
+    using ::Common::TraceEventContext;
+    using ::Common::TraceEventWriter;
+    using ::Common::TraceInfo;
+    using ::Common::TraceNoise;
+    using ::Common::TraceSession;
+    using ::Common::TraceWarning;
+    using ::Common::WStringLiteral;
+    using ::Common::WStringToEnumHelper;
+    using ::Common::Win32Long;
+    using ::Common::WorkstationHandleUPtr;
+    using ::Common::WriteToTextWriter;
+    using ::Common::X509Default;
+    using ::Common::X509FindValue;
+    using ::Common::X509PubKey;
+    using ::Common::atomic_bool;
+    using ::Common::atomic_uint64;
+    using ::Common::byte;
+    using ::Common::formatString;
+    using ::Common::is_blittable;
+    using ::Common::literal_holder;
+    using ::Common::make_com;
+    using ::Common::make_global;
+    using ::Common::make_unique;
+    using ::Common::operator!=;
+    using ::Common::operator==;
+    using ::Common::wformatString;
+}
+
+export namespace Common::ActivityType
+{
+    using ::Common::ActivityType::Enum;
+    using enum ::Common::ActivityType::Enum;
+    using ::Common::ActivityType::Trace;
+}
+
+export namespace Common::ConfigEntryUpgradePolicy
+{
+    using ::Common::ConfigEntryUpgradePolicy::Enum;
+    using enum ::Common::ConfigEntryUpgradePolicy::Enum;
+}
+
+export namespace Common::ErrorCodeValue
+{
+    using ::Common::ErrorCodeValue::Enum;
+    using enum ::Common::ErrorCodeValue::Enum;
+    using ::Common::ErrorCodeValue::Trace;
+}
+
+export namespace Common::FileAccess
+{
+    using ::Common::FileAccess::Enum;
+    using enum ::Common::FileAccess::Enum;
+}
+
+export namespace Common::FileAttributes
+{
+    using ::Common::FileAttributes::Enum;
+    using enum ::Common::FileAttributes::Enum;
+}
+
+export namespace Common::FileMode
+{
+    using ::Common::FileMode::Enum;
+    using enum ::Common::FileMode::Enum;
+}
+
+export namespace Common::FileShare
+{
+    using ::Common::FileShare::Enum;
+    using enum ::Common::FileShare::Enum;
+}
+
+export namespace Common::IpUtility
+{
+    using ::Common::IpUtility::GetAdapterAddressOnTheSameNetwork;
+    using ::Common::IpUtility::GetFirstNonLoopbackAddress;
+    using ::Common::IpUtility::GetIpAddressOnAdapter;
+    using ::Common::IpUtility::GetIpAddressesPerAdapter;
+}
+
+export namespace Common::LinuxPackageManagerType
+{
+    using ::Common::LinuxPackageManagerType::Enum;
+    using enum ::Common::LinuxPackageManagerType::Enum;
+    using ::Common::LinuxPackageManagerType::Trace;
+}
+
+export namespace Common::LogLevel
+{
+    using ::Common::LogLevel::Enum;
+    using enum ::Common::LogLevel::Enum;
+}
+
+export namespace Common::SystemHealthReportCode
+{
+    using ::Common::SystemHealthReportCode::Enum;
+    using enum ::Common::SystemHealthReportCode::Enum;
+    using ::Common::SystemHealthReportCode::Trace;
+}
+
+export namespace Common::TraceChannelType
+{
+    using ::Common::TraceChannelType::Enum;
+    using enum ::Common::TraceChannelType::Enum;
+}
+
+export namespace Common::TraceKeywords
+{
+    using ::Common::TraceKeywords::Enum;
+    using enum ::Common::TraceKeywords::Enum;
+}
+
+export namespace Common::TraceTaskCodes
+{
+    using ::Common::TraceTaskCodes::Enum;
+    using enum ::Common::TraceTaskCodes::Enum;
+}
+
+export namespace Common::X509FindType
+{
+    using ::Common::X509FindType::Enum;
+    using enum ::Common::X509FindType::Enum;
+    using ::Common::X509FindType::Parse;
+}
+
+export namespace Common::X509StoreLocation
+{
+    using ::Common::X509StoreLocation::Enum;
+    using enum ::Common::X509StoreLocation::Enum;
+}
+
+export namespace Serialization
+{
+    using ::Serialization::FabricSerializable;
+    using ::Serialization::FabricTypeInformation;
+    using ::Serialization::IFabricSerializable;
+    using ::Serialization::IFabricSerializableStream;
+    using ::Serialization::Status;
+    using ::Serialization::UInt32;
+}
+
+export namespace opensf::abi
+{
+    inline const auto InvalidHandle = INVALID_HANDLE_VALUE;
+    inline constexpr auto DebugPrivilege = SE_DEBUG_NAME;
+    inline constexpr auto ReadControl = READ_CONTROL;
+    inline constexpr auto WriteDac = WRITE_DAC;
+    inline constexpr auto TokenDuplicate = TOKEN_DUPLICATE;
+    inline constexpr auto ServiceAccountPassword = SERVICE_ACCOUNT_PASSWORD;
+    inline constexpr auto GenericAll = GENERIC_ALL;
+    inline constexpr auto GenericRead = GENERIC_READ;
+    inline constexpr auto GenericWrite = GENERIC_WRITE;
+    inline constexpr auto GenericExecute = GENERIC_EXECUTE;
+    inline constexpr auto FileGenericRead = FILE_GENERIC_READ;
+    inline constexpr auto FileAllAccess = FILE_ALL_ACCESS;
+    inline constexpr auto ControlCError = ERROR_CONTROL_C_EXIT;
+    inline constexpr auto ControlCStatus = STATUS_CONTROL_C_EXIT;
+    inline constexpr auto Synchronize = SYNCHRONIZE;
+    inline constexpr auto DirectoryLink = SYMBOLIC_LINK_FLAG_DIRECTORY;
+    inline constexpr auto GroupDomainId = SECURITY_LINUX_DOMAIN_GROUP_RID;
+    inline constexpr auto UserDomainId = SECURITY_LINUX_DOMAIN_RID;
+    inline constexpr auto Infinite = INFINITE;
+    inline constexpr auto ProcessQueryInformation = PROCESS_QUERY_INFORMATION;
+    inline constexpr auto ProcessQueryLimitedInformation = PROCESS_QUERY_LIMITED_INFORMATION;
+    inline constexpr auto UserIdIndex = SID_SUBAUTH_ARRAY_UID;
+    inline constexpr auto ErrorInvalidParameter = ERROR_INVALID_PARAMETER;
+    inline constexpr auto ErrorFileNotFound = ERROR_FILE_NOT_FOUND;
+    inline constexpr auto ErrorPathNotFound = ERROR_PATH_NOT_FOUND;
+    inline constexpr auto ErrorInvalidName = ERROR_INVALID_NAME;
+    inline constexpr auto DetachedProcess = DETACHED_PROCESS;
+}

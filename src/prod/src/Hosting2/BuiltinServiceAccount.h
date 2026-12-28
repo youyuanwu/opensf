@@ -29,11 +29,11 @@ namespace Hosting2
 
         virtual ~BuiltinServiceAccount();
 
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
         virtual Common::ErrorCode ConfigureAccount();
         virtual Common::ErrorCode LoadAccount(std::wstring const& accountName);
     private:
-        Common::ErrorCode GetProcessHandle(__out Common::ProcessHandleUPtr & procHandle); 
+        Common::ErrorCode GetProcessHandle(Common::ProcessHandleUPtr & procHandle);
         std::wstring domain_;
         bool configured_;
     };

@@ -9,7 +9,7 @@
 import std;
 import opensf.common.error;
 import opensf.hosting.registration;
-import opensf.servicemodel.hosting;
+import opensf.servicemodel.deployment;
 
 using namespace std;
 using namespace Common;

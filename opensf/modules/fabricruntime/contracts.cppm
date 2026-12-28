@@ -1,0 +1,92 @@
+module;
+
+#include "ServiceModel/InternalFabricTypes.h"
+#include "FabricRuntime.h"
+#include "FabricRuntime_.h"
+#include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
+#include "FabricContainerActivatorService_.h"
+
+export module opensf.fabricruntime.contracts;
+
+export using ::BOOLEAN;
+export using ::DWORD;
+export using ::LONG;
+export using ::LONGLONG;
+export using ::LPCWSTR;
+export using ::ULONG;
+export using ::ULONGLONG;
+
+export using ::CreateServiceGroupFactoryBuilder;
+export using ::FabricLoadSecurityCredentials;
+export using ::IFabricAsyncOperationCallback;
+export using ::IFabricAsyncOperationContext;
+export using ::IFabricCodePackage;
+export using ::IFabricCodePackage2;
+export using ::IFabricCodePackageActivationContext;
+export using ::IFabricCodePackageActivationContext2;
+export using ::IFabricCodePackageActivationContext3;
+export using ::IFabricCodePackageActivationContext4;
+export using ::IFabricCodePackageActivationContext5;
+export using ::IFabricCodePackageActivationContext6;
+export using ::IFabricCodePackageActivator;
+export using ::IFabricCodePackageChangeHandler;
+export using ::IFabricCodePackageEventHandler;
+export using ::IFabricCodePackageHost;
+export using ::IFabricConfigurationPackage;
+export using ::IFabricConfigurationPackage2;
+export using ::IFabricConfigurationPackageChangeHandler;
+export using ::IFabricDataPackage;
+export using ::IFabricDataPackageChangeHandler;
+export using ::IFabricHostingSettingsResult;
+export using ::IFabricNodeContextResult;
+export using ::IFabricNodeContextResult2;
+export using ::IFabricPrimaryReplicator;
+export using ::IFabricProcessExitHandler;
+export using ::IFabricReplicator;
+export using ::IFabricRuntime;
+export using ::IFabricSecurityCredentialsResult;
+export using ::IFabricServiceGroupFactory;
+export using ::IFabricServiceGroupFactoryBuilder;
+export using ::IFabricStatefulServiceFactory;
+export using ::IFabricStatefulServicePartition;
+export using ::IFabricStatefulServicePartition2;
+export using ::IFabricStatefulServiceReplica;
+export using ::IFabricStatelessServiceFactory;
+export using ::IFabricStatelessServiceInstance;
+export using ::IFabricStatelessServicePartition;
+export using ::IFabricStatelessServicePartition2;
+export using ::IFabricStringListResult;
+export using ::IFabricStringResult;
+export using ::IID_IFabricAsyncOperationContext;
+export using ::IID_IFabricCodePackage;
+export using ::IID_IFabricCodePackage2;
+export using ::IID_IFabricCodePackageActivationContext;
+export using ::IID_IFabricCodePackageActivationContext2;
+export using ::IID_IFabricCodePackageActivationContext3;
+export using ::IID_IFabricCodePackageActivationContext4;
+export using ::IID_IFabricCodePackageActivationContext5;
+export using ::IID_IFabricCodePackageActivationContext6;
+export using ::IID_IFabricCodePackageActivator;
+export using ::IID_IFabricCodePackageChangeHandler;
+export using ::IID_IFabricCodePackageEventHandler;
+export using ::IID_IFabricCodePackageHost;
+export using ::IID_IFabricConfigurationPackage;
+export using ::IID_IFabricConfigurationPackage2;
+export using ::IID_IFabricDataPackage;
+export using ::IID_IFabricHostingSettingsResult;
+export using ::IID_IFabricNodeContextResult;
+export using ::IID_IFabricNodeContextResult2;
+export using ::IID_IFabricPrimaryReplicator;
+export using ::IID_IFabricReplicator;
+export using ::IID_IFabricRuntime;
+export using ::IID_IFabricStatefulServiceFactory;
+export using ::IID_IFabricStatefulServiceReplica;
+export using ::IID_IFabricStatelessServiceFactory;
+export using ::IID_IFabricStatelessServiceInstance;
+
+export namespace opensf::abi
+{
+    inline constexpr auto NoInterface = E_NOINTERFACE;
+    inline const auto StatelessGroupFactoryId = IID_InternalStatelessServiceGroupFactory;
+    inline const auto StatefulGroupFactoryId = IID_InternalIStatefulServiceGroupFactory;
+}

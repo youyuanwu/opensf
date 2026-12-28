@@ -8,6 +8,7 @@
 #include "Common/Guid.h"
 #include "Common/LinkableAsyncOperation.h"
 #include "Common/TraceTaskCodes.h"
+#include "ServiceModel/management/ImageStore/CopyFlagEnum.h"
 
 import std;
 import opensf.common.tracing;

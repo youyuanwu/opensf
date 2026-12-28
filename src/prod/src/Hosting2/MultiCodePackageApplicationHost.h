@@ -25,28 +25,28 @@ namespace Hosting2
             Common::PCCertContext certContext,
             std::wstring const & serverThumbprint,
             Common::ComPointer<IFabricCodePackageHost> codePackageHost, 
-            __out ApplicationHostSPtr & host);
+            ApplicationHostSPtr & host);
 
     protected:
 
         virtual Common::ErrorCode OnCreateAndAddFabricRuntime(
             FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,            
             Common::ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-            __out FabricRuntimeImplSPtr & fabricRuntime);
+            FabricRuntimeImplSPtr & fabricRuntime);
 
         virtual Common::ErrorCode OnGetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            __out CodePackageActivationContextSPtr & codePackageActivationContext);
+            CodePackageActivationContextSPtr & codePackageActivationContext);
 
         virtual Common::ErrorCode OnUpdateCodePackageContext(
             CodePackageContext const & codeContext);
 
-        virtual void ProcessIpcMessage(__in Transport::Message & message, __in Transport::IpcReceiverContextUPtr & context);
+        virtual void ProcessIpcMessage(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
 
     private:
         void ProcessActivateCodePackageRequest(
             Transport::Message & message, 
-            __in Transport::IpcReceiverContextUPtr & context);
+            Transport::IpcReceiverContextUPtr & context);
 
         void OnProcessActivateCodePackageRequestCompleted(
             Common::AsyncOperationSPtr const & operation);
@@ -57,7 +57,7 @@ namespace Hosting2
         
         void ProcessDeactivateCodePackageRequest(
             Transport::Message & message, 
-            __in Transport::IpcReceiverContextUPtr & context);
+            Transport::IpcReceiverContextUPtr & context);
         
         void OnProcessDeactivateCodePackageRequestCompleted(
             Common::AsyncOperationSPtr const & operation);

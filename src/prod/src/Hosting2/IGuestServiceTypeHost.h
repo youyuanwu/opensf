@@ -25,6 +25,6 @@ namespace Hosting2
         __declspec(property(get = get_CodeContext)) CodePackageContext const & CodeContext;
         virtual CodePackageContext const & get_CodeContext() = 0;
 
-        virtual Common::ErrorCode GetCodePackageActivator(_Out_ Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) = 0;
+        virtual Common::ErrorCode GetCodePackageActivator(Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) = 0;
     };
 }

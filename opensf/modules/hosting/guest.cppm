@@ -4,13 +4,13 @@
 
 module;
 
+#include "Common/ComImports.h"
 #include <string>
 #include <vector>
 #include "Hosting2/GuestServiceTypes.h"
 #include "Hosting2/ComDummyReplicator.h"
 #include "Hosting2/ComGuestServiceInstance.h"
 #include "Hosting2/ComGuestServiceReplica.h"
-#include "Common/ComCompletedAsyncOperationContext.h"
 
 namespace Hosting2 { class ServicePackageInstanceIdentifier; }
 

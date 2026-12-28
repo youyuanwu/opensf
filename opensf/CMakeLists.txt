@@ -61,6 +61,19 @@ opensf_sdk_module(fabrictypes)
 opensf_export_fabric_types(opensf_fabrictypes_module "${PROJECT_SOURCE_DIR}/src/prebuilt/sdk/FabricTypes.h")
 opensf_sdk_module(fabrictypes.internal opensf::fabrictypes_module)
 opensf_export_fabric_types(opensf_fabrictypes_internal_module "${PROJECT_SOURCE_DIR}/src/prebuilt/internal/FabricTypes_.h")
+
+add_library(SfComponentModules STATIC)
+set_target_properties(SfComponentModules PROPERTIES
+    CXX_COMPILER_LAUNCHER "" ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
+target_sources(SfComponentModules PUBLIC FILE_SET CXX_MODULES
+    BASE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules"
+    FILES modules/common/components.cppm modules/fabricruntime/contracts.cppm
+        modules/servicemodel/deployment.cppm modules/node/services.cppm)
+target_compile_options(SfComponentModules PRIVATE -fno-delayed-template-parsing)
+# The legacy network serializer and DDK AVL wrapper require MSVC delayed parsing.
+target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
+opensf_import_fabric_types(SfComponentModules)
+
 opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)
 opensf_sdk_module(client opensf::client opensf::async_module)
 opensf_sdk_module(runtime opensf::runtime opensf::async_module)

@@ -11,6 +11,7 @@ module;
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/Win32Types.h"
+#include "Hosting2/ApplicationHostType.h"
 
 module opensf.hosting.proxies;
 

@@ -3,58 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/RuntimeManagerTypes.h"
-#include "Common/StringResource.h"
-#include "Common/Timer.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Common/ThreadRandom.h"
-#include "Common/SequenceNumber.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
-#include "Common/FileWriterLock.h"
-#include "Common/CompletedAsyncOperation.h"
-#include "Common/TimeoutHelper.h"
-#include "Common/SystemHealthReportCode.h"
+#include "Hosting2/RuntimeManagerTypes.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/OperationStatus.h"
 #include "Hosting2/OperationStatusMap.h"
 #include "Hosting2/PendingOperationMap.h"
-#include "ServiceModel/management/ImageStore/CopyFlag.h"
-#include "Management/ImageStore/IImageStore.h"
 #include "Hosting2/ImageCacheManager.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/SecurityUtility.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "ServiceModel/Parser.h"
-#include "ServiceModel/DeploymentStatus.h"
-#include "ServiceModel/ServiceModelConfig.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "Common/AccessToken.h"
-#include "Common/ConfigSettings.h"
-#include "ServiceModel/management/ImageStore/Constants.h"
-#include "ServiceModel/ServicePackageSharingType.h"
-#include "ServiceModel/PackageSharingPolicyQueryObject.h"
-#include "ServiceModel/PackageSharingPolicyList.h"
 #include "Hosting2/ApplicationPrincipalTypes.h"
 #include "Hosting2/SecurityPrincipalInformation.h"
 #include "Hosting2/PrincipalsProviderContext.h"
-#include "ServiceModel/ReplicationConfigTypes.h"
-#include "Hosting2/ApplicationQueryClientTypes.h"
-#include "Management/ImageStore/ImageStoreFactory.h"
-#include "Management/ImageStore/ImageStoreServiceConfig.h"
-#include "ServiceModel/ServiceModelPointers.h"
-#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
-#include "Management/FileStoreService/Utility.h"
-#include "Management/Common/ManagementConfig.h"
-#include "Management/CentralSecretService/CentralSecretServiceConfig.h"
-#include "ServiceModel/Query/QueryNames.h"
-#include "ServiceModel/Query/QueryResourceProperties.h"
 #include "Hosting2/CertificateAccessDescription.h"
 #include "Hosting2/ContainerHelper.h"
 #include "Hosting2/HostingHelper.h"
 #include "Hosting2/ApplicationManager.h"
 #include "Hosting2/EnvironmentManager.h"
 #include "Hosting2/DownloadManager.h"
-#include "resources/Resources.h"
+#include <inc/resourceids.h>
 #include "Hosting2/Constants.h"
 #ifdef SF_PROCESS_ONLY_HOSTING
 #include "OneboxHostingConfig.h"
@@ -88,7 +55,7 @@ class DownloadManager::OpenAsyncOperation
 
 public:
     OpenAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -320,7 +287,7 @@ class DownloadManager::CloseAsyncOperation
 
 public:
     CloseAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -382,7 +349,7 @@ public:
 public:
     DownloadAsyncOperation(
         Kind kind,
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         ApplicationIdentifier const & applicationId,
         ServicePackageActivationContext const & activationContext,
         wstring const & applicationName,
@@ -554,7 +521,7 @@ protected:
     virtual void OnReportHealth(SystemHealthReportCode::Enum reportCode, wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber) = 0;
     virtual bool IsNonRetryableError(ErrorCode const & error)
     {
-        UNREFERENCED_PARAMETER(error);
+        (void)error;
         return false;
     }
 
@@ -650,7 +617,7 @@ private:
             return;
         }
 
-        ULONG retryCount = 0;
+        uint32 retryCount = 0;
         {
             AcquireReadLock lock(lock_);
             retryCount = status_.FailureCount;
@@ -826,7 +793,7 @@ private:
             vector<wstring> sidStrings{sidStr};
             auto operation = owner_.hosting_.FabricActivatorClientObj->BeginConfigureResourceACLs(
                 sidStrings,
-                GENERIC_ALL,
+                opensf::abi::GenericAll,
                 certificateAccessDescriptions,
                 applicationFolders,
                 applicationId_.ApplicationNumber,
@@ -857,7 +824,7 @@ private:
         }
     }
 
-    ErrorCode GetFolderAclSid(__out wstring & sidStr)
+    ErrorCode GetFolderAclSid(wstring & sidStr)
     {
 #ifdef SF_PROCESS_ONLY_HOSTING
         if (OneboxHostingConfig::UseCurrentUser())
@@ -897,7 +864,7 @@ private:
 
     }
 
-    void GetApplicationRootDirectories(__inout std::vector<wstring> & applicationFolders)
+    void GetApplicationRootDirectories(std::vector<wstring> & applicationFolders)
     {
         wstring appInstanceId = applicationId_.ToString();
 
@@ -920,7 +887,7 @@ private:
 
 #endif
 
-    void QueryDeletedApplicationInstance(AsyncOperationSPtr const & thisSPtr, ULONG const retryCount, ErrorCode && originalError)
+    void QueryDeletedApplicationInstance(AsyncOperationSPtr const & thisSPtr, uint32 const retryCount, ErrorCode && originalError)
     {
         vector<wstring> appIds;
         appIds.push_back(applicationId_.ToString());
@@ -959,7 +926,7 @@ private:
             thisSPtr);
     }
 
-    void OnGetDeletedApplicationsListCompleted(AsyncOperationSPtr const & operation, ULONG const retryCount, ErrorCode const & originalError)
+    void OnGetDeletedApplicationsListCompleted(AsyncOperationSPtr const & operation, uint32 const retryCount, ErrorCode const & originalError)
     {
         QueryResult result;
         wstring queryObStr;
@@ -1034,7 +1001,7 @@ private:
         return retval;
     }
 
-    static TimeSpan GetRetryDueTime(LONG retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
+    static TimeSpan GetRetryDueTime(int32 retryCount, TimeSpan const retryBackoffInterval, TimeSpan const maxRetryInterval)
     {
         auto deploymentFailedRetryIntervalRange = HostingConfig::GetConfig().DeploymentFailedRetryIntervalRange;
 
@@ -1074,7 +1041,7 @@ protected:
     ApplicationIdentifier applicationId_;
 
 private:
-    ULONG const maxFailureCount_;
+    uint32 const maxFailureCount_;
     RwLock lock_;
     TimerSPtr retryTimer_;
 };
@@ -1085,7 +1052,7 @@ class DownloadManager::DownloadPackagesAsyncOperation : public AsyncOperation
 
 public:
     DownloadPackagesAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         vector<FileDownloadSpec> filesToDownload,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1204,7 +1171,7 @@ class DownloadManager::DownloadApplicationPackageContentsAsyncOperation : public
 
 public:
     DownloadApplicationPackageContentsAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
         AsyncCallback const & callback,
@@ -1408,7 +1375,7 @@ protected:
     {
         auto operation = owner_.hosting_.FabricActivatorClientObj->BeginCreateSymbolicLink(
             this->symbolicLinks_,
-            SYMBOLIC_LINK_FLAG_DIRECTORY,
+            opensf::abi::DirectoryLink,
             HostingConfig::GetConfig().RequestTimeout,
             [this](AsyncOperationSPtr const & operation)
         {
@@ -1458,12 +1425,12 @@ class DownloadManager::DownloadApplicationPackageAsyncOperation
 
 public:
     DownloadApplicationPackageAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationVersion const & applicationVersion,
         ServicePackageActivationContext const & activationContext,
         wstring const & applicationName,
-        ULONG maxFailureCount,
+        uint32 maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -1494,8 +1461,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out OperationStatus & downloadStatus,
-        __out ApplicationPackageDescription & applicationPackageDescription)
+        OperationStatus & downloadStatus,
+        ApplicationPackageDescription & applicationPackageDescription)
     {
         auto thisPtr = AsyncOperation::End<DownloadApplicationPackageAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -1510,7 +1477,7 @@ public:
         return thisPtr->Error;
     }
 
-    void GetApplicationInfo(__out wstring & applicationName, __out ApplicationIdentifier & applicationId)
+    void GetApplicationInfo(wstring & applicationName, ApplicationIdentifier & applicationId)
     {
         applicationName = applicationName_;
         applicationId = applicationId_;
@@ -1578,7 +1545,7 @@ public:
     DownloadContainerImagesAsyncOperation(
         vector<ContainerImageDescription> const & containerImages,
         ServicePackageActivationContext const & activationContext,
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(
@@ -1672,7 +1639,7 @@ class DownloadManager::DownloadServicePackageContentsAsyncOperation : public Asy
 
 public:
     DownloadServicePackageContentsAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         wstring const & applicationIdStr,
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageVersion const & servicePackageVersion,
@@ -1700,7 +1667,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out ServicePackageDescription & packageDescription)
+        ServicePackageDescription & packageDescription)
     {
         auto thisPtr = AsyncOperation::End<DownloadServicePackageContentsAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -2057,9 +2024,9 @@ protected:
     }
 
     void GetSecretStoreRefForRepositoryCredentials(
-        _Out_ vector<wstring> & secretStoreRefs,
+        vector<wstring> & secretStoreRefs,
         ServiceModel::ContainerPoliciesDescription const& containerPolicies,
-        _Inout_ bool & getRespositoryPwdForSecretStore)
+        bool & getRespositoryPwdForSecretStore)
     {
         // Retrive the default repository credentials.
         // Only reterieve if :
@@ -2322,7 +2289,7 @@ protected:
                 symbolicLinks_.size());
             auto operation = owner_.hosting_.FabricActivatorClientObj->BeginCreateSymbolicLink(
                 this->symbolicLinks_,
-                SYMBOLIC_LINK_FLAG_DIRECTORY,
+                opensf::abi::DirectoryLink,
                 HostingConfig::GetConfig().RequestTimeout,
                 [this](AsyncOperationSPtr const & operation)
             {
@@ -2567,12 +2534,12 @@ class DownloadManager::DownloadServicePackageAsyncOperation
 
 public:
     DownloadServicePackageAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         ServicePackageIdentifier const & servicePackageId,
         ServicePackageVersion const & servicePackageVersion,
         ServicePackageActivationContext const & activationContext,
         wstring const & applicationName,
-        ULONG maxFailureCount,
+        uint32 maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -2606,8 +2573,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out OperationStatus & downloadStatus,
-        __out ServicePackageDescription & servicePackageDescription)
+        OperationStatus & downloadStatus,
+        ServicePackageDescription & servicePackageDescription)
     {
         auto thisPtr = AsyncOperation::End<DownloadServicePackageAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -2622,7 +2589,7 @@ public:
         return thisPtr->Error;
     }
 
-    void GetServicePackageInfo(__out wstring & applicationName, __out wstring & serviceManifestName)
+    void GetServicePackageInfo(wstring & applicationName, wstring & serviceManifestName)
     {
         applicationName = applicationName_;
         serviceManifestName = servicePackageId_.ServicePackageName;
@@ -3250,7 +3217,7 @@ private:
     wstring storeManifestFilePath_;
     wstring storeManifestChechsumFilePath_;
     PackageSharingPolicyList sharingPolicies_;
-    DWORD sharingScope_;
+    uint32 sharingScope_;
     vector<ContainerImageDescription> containerImages_;
     vector<ContainerPoliciesDescription> containerPolicies_;
     vector<FileDownloadSpec> filesToDownload_;
@@ -3271,12 +3238,12 @@ class DownloadManager::DownloadServiceManifestAsyncOperation
 
 public:
     DownloadServiceManifestAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         wstring const & applicationTypeName,
         wstring const & applicationTypeVersion,
         wstring const & serviceManifestName,
         PackageSharingPolicyList const & sharingPolicies,
-        ULONG maxFailureCount,
+        uint32 maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -3344,9 +3311,9 @@ protected:
     virtual void OnReportHealth(SystemHealthReportCode::Enum reportCode, std::wstring const & description, FABRIC_SEQUENCE_NUMBER sequenceNumber)
     {
         // No health report for Fabric download
-        UNREFERENCED_PARAMETER(reportCode);
-        UNREFERENCED_PARAMETER(description);
-        UNREFERENCED_PARAMETER(sequenceNumber);
+        (void)reportCode;
+        (void)description;
+        (void)sequenceNumber;
     }
 
     virtual bool IsNonRetryableError(ErrorCode const & error)
@@ -3367,7 +3334,7 @@ private:
     wstring const serviceManifestName_;
     StoreLayoutSpecification cacheLayout_;
     PackageSharingPolicyList sharingPolicies_;
-    DWORD sharingScope_;
+    uint32 sharingScope_;
     vector<ContainerImageDescription> containerImages_;
 };
 
@@ -3383,9 +3350,9 @@ class DownloadManager::DownloadFabricUpgradePackageAsyncOperation
 
 public:
     DownloadFabricUpgradePackageAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         FabricVersion const & fabricVersion,
-        ULONG maxFailureCount,
+        uint32 maxFailureCount,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : DownloadAsyncOperation(
@@ -3684,7 +3651,7 @@ class DownloadManager::DownloadApplicationAsyncOperation : public AsyncOperation
 
 public:
     DownloadApplicationAsyncOperation(
-        __in DownloadManager & owner,
+        DownloadManager & owner,
         ApplicationDownloadSpecification const & downloadSpecification,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3702,7 +3669,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out OperationStatusMapSPtr & appPendingDownload)
+    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & appPendingDownload)
     {
         auto thisPtr = AsyncOperation::End<DownloadApplicationAsyncOperation>(operation);
         appPendingDownload = thisPtr->statusMap_;
@@ -3867,7 +3834,7 @@ private:
 
 DownloadManager::DownloadManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting,
+    HostingSubsystem & hosting,
     FabricNodeConfigSPtr const & nodeConfig)
     : RootedObject(root),
     hosting_(hosting),
@@ -4130,7 +4097,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplication(
 
 ErrorCode DownloadManager::EndDownloadApplication(
     AsyncOperationSPtr const & operation,
-    __out OperationStatusMapSPtr & appPendingDownload)
+    OperationStatusMapSPtr & appPendingDownload)
 {
     return DownloadApplicationAsyncOperation::End(operation, appPendingDownload);
 }
@@ -4159,7 +4126,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplicationPackage(
     ApplicationVersion const & applicationVersion,
     ServicePackageActivationContext const & activationContext,
     wstring const & applicationName,
-    ULONG maxFailureCount,
+    uint32 maxFailureCount,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4176,8 +4143,8 @@ AsyncOperationSPtr DownloadManager::BeginDownloadApplicationPackage(
 
 ErrorCode DownloadManager::EndDownloadApplicationPackage(
     AsyncOperationSPtr const & operation,
-    __out OperationStatus & downloadStatus,
-    __out ApplicationPackageDescription & applicationPackageDescription)
+    OperationStatus & downloadStatus,
+    ApplicationPackageDescription & applicationPackageDescription)
 {
     return DownloadApplicationPackageAsyncOperation::End(operation, downloadStatus, applicationPackageDescription);
 }
@@ -4205,7 +4172,7 @@ AsyncOperationSPtr DownloadManager::BeginDownloadServicePackage(
     ServicePackageVersion const & servicePackageVersion,
     ServicePackageActivationContext const & activationContext,
     wstring const & applicationName,
-    ULONG maxFailureCount,
+    uint32 maxFailureCount,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
@@ -4222,8 +4189,8 @@ AsyncOperationSPtr DownloadManager::BeginDownloadServicePackage(
 
 ErrorCode DownloadManager::EndDownloadServicePackage(
     AsyncOperationSPtr const & operation,
-    __out OperationStatus & downloadStatus,
-    __out ServicePackageDescription & servicePackageDescription)
+    OperationStatus & downloadStatus,
+    ServicePackageDescription & servicePackageDescription)
 {
     return DownloadServicePackageAsyncOperation::End(operation, downloadStatus, servicePackageDescription);
 }
@@ -4290,7 +4257,7 @@ wstring DownloadManager::GetOperationId(wstring const & applicationTypeName, wst
     return wformatString("Download:{0}:{1}:{2}", applicationTypeName, applicationTypeVersion, serviceManifestName);
 }
 
-ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filterApplicationName, __out vector<DeployedApplicationQueryResult> & deployedApplications, wstring const & continuationToken)
+ErrorCode DownloadManager::GetApplicationsQueryResult(std::wstring const & filterApplicationName, vector<DeployedApplicationQueryResult> & deployedApplications, wstring const & continuationToken)
 {
     vector<AsyncOperationSPtr> pendingAsyncOperations;
     auto error = pendingDownloads_->GetPendingAsyncOperations(pendingAsyncOperations);

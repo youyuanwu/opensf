@@ -11,6 +11,7 @@
 #include "Common/Guid.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/VariableArgument.h"
+#include "Hosting2/ApplicationHostType.h"
 #include "Hosting2/Constants.h"
 #include "Hosting2/Hosting.Protocol.h"
 

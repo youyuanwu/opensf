@@ -49,12 +49,12 @@ namespace Hosting2
             std::wstring const & runasAccountName,
             std::wstring const & runasPassword,
             bool runasPasswordEncrypted,
-            __out SecurityUserSPtr & secUser);
+            SecurityUserSPtr & secUser);
 
-        Common::ErrorCode CreateSecurityUser(std::wstring const & section, Common::StringMap const & entries, __out SecurityUserSPtr & secUser);
-        Common::ErrorCode CreateSecurityUser(HostedServiceParameters const & params, __out SecurityUserSPtr & secUser);
+        Common::ErrorCode CreateSecurityUser(std::wstring const & section, Common::StringMap const & entries, SecurityUserSPtr & secUser);
+        Common::ErrorCode CreateSecurityUser(HostedServiceParameters const & params, SecurityUserSPtr & secUser);
 
-        void GetHostedServiceCertificateThumbprint(Common::StringMap const & entries, __out std::wstring & thumbprint);
+        void GetHostedServiceCertificateThumbprint(Common::StringMap const & entries, std::wstring & thumbprint);
 
     protected:
         virtual Common::AsyncOperationSPtr OnBeginOpen(
@@ -80,13 +80,13 @@ namespace Hosting2
 
         static void SendReply(
             Common::ErrorCode error,
-            __in Transport::IpcReceiverContextUPtr & context);
+            Transport::IpcReceiverContextUPtr & context);
 
         void EnableChangeMonitoring();
 
         HostedServiceSPtr CreateHostedService(std::wstring const & section, Common::StringMap const & entries);
         HostedServiceSPtr CreateHostedService(HostedServiceParameters const & request);
-        Common::ErrorCode CreateContainerActivatorService(__out HostedServiceSPtr & containerActivatorSerivce);
+        Common::ErrorCode CreateContainerActivatorService(HostedServiceSPtr & containerActivatorSerivce);
 
         void NotifyHostedServiceTermination(std::wstring const & hostedServiceName);
 
@@ -94,35 +94,35 @@ namespace Hosting2
         void UnregisterIpcRequestHandler();
 
         void ProcessIpcMessage(
-            __in Transport::Message & message, 
-            __in Transport::IpcReceiverContextUPtr & context);
+            Transport::Message & message,
+            Transport::IpcReceiverContextUPtr & context);
 
         void ProcessActivateHostedServiceRequest(
-            __in Transport::Message & message, 
-            __in Transport::IpcReceiverContextUPtr & context);
+            Transport::Message & message,
+            Transport::IpcReceiverContextUPtr & context);
 
         void ProcessDeactivateHostedServiceRequest(
-            __in Transport::Message & message, 
-            __in Transport::IpcReceiverContextUPtr & context);
+            Transport::Message & message,
+            Transport::IpcReceiverContextUPtr & context);
 
         void StartHostedService(
-            __in HostedServiceSPtr const & hostedService,
-            __in_opt Transport::IpcReceiverContextUPtr context = nullptr);
+            HostedServiceSPtr const & hostedService,
+            Transport::IpcReceiverContextUPtr context = nullptr);
         void FinishStartHostedService(Common::AsyncOperationSPtr op, bool expectedCompletedSynchronously);
 
         void UpdateHostedService(
-            __in HostedServiceSPtr const & hostedService,
-            __in HostedServiceParameters const & params,
-            __in Transport::IpcReceiverContextUPtr context);
+            HostedServiceSPtr const & hostedService,
+            HostedServiceParameters const & params,
+            Transport::IpcReceiverContextUPtr context);
         void UpdateHostedService(
-            __in HostedServiceSPtr const & hostedService,
-            __in std::wstring const & section);
+            HostedServiceSPtr const & hostedService,
+            std::wstring const & section);
         void FinishUpdateHostedService(Common::AsyncOperationSPtr op, bool expectedCompletedSynchronously);
 
         void StopHostedService(
-            __in HostedServiceSPtr const & hostedService,
-            __in bool stopGracefully,
-            __in_opt Transport::IpcReceiverContextUPtr context = nullptr);
+            HostedServiceSPtr const & hostedService,
+            bool stopGracefully,
+            Transport::IpcReceiverContextUPtr context = nullptr);
         void FinishStopHostedService(Common::AsyncOperationSPtr op, bool expectedCompletedSynchronously);
         bool IsFabricService(const std::wstring & hostedServiceName, const std::wstring & serviceNodeName);
 

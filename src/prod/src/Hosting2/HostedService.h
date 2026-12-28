@@ -54,7 +54,7 @@ namespace Hosting2
             void UpdateProcessActivationStats(bool success);
             void UpdateProcessExitStats(uint32 exitCode);
             uint32 GetMaxContinuousFailureCount();
-            void WriteTo( __in Common::TextWriter& w, Common::FormatOptions const &) const;
+            void WriteTo( Common::TextWriter& w, Common::FormatOptions const &) const;
         };
 
     public:
@@ -92,7 +92,7 @@ namespace Hosting2
             std::wstring const & sslCertStoreLocation,
             Common::X509FindType::Enum sslCertificateFindType,
             ServiceModel::ResourceGovernancePolicyDescription const & rgPolicyDescription,
-            __out HostedServiceSPtr & hostedService
+            HostedServiceSPtr & hostedService
             );
 
         uint32 GetMaxContinuousFailureCount();

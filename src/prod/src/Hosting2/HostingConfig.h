@@ -466,7 +466,7 @@ namespace Hosting2
         }
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_HOSTING_SETTINGS & settings) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HOSTING_SETTINGS & settings) const;
     };
 }
