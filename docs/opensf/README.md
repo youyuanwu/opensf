@@ -583,8 +583,10 @@ an independent COM string that can outlive the context.
 
 The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.
-Their concrete classes, COM interface lists and heaps live in the module
-implementation units. The `Hosting2.Test` sources use imports and direct
+The provider keeps the concrete classes and COM interface lists private
+and instantiates the three factories. The implementation units populate
+each package's heap from imported manifest types. The `Hosting2.Test`
+sources use imports and direct
 prerequisites instead of runtime umbrellas.
 
 The [guest service module](../../opensf/modules/hosting/guest.cppm) owns

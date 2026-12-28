@@ -914,6 +914,15 @@ void Cases::PackagesOutliveActivationContext()
     expect(config->GetValue(L"SectionA", L"Param1", &encrypted, &value) == S_OK) << fatal;
     expect(!encrypted);
     expect(wstring(value) == L"Override_1000");
+    ComPointer<IFabricConfigurationPackage2> config2;
+    expect(config->QueryInterface(IID_IFabricConfigurationPackage2, config2.VoidInitializationAddress()) == S_OK) << fatal;
+    config.Release();
+    FABRIC_CONFIGURATION_PARAMETER_LIST * matches = nullptr;
+    expect(config2->GetValues(L"sectiona", L"pArAm", &matches) == S_OK) << fatal;
+    expect(matches && matches->Count == 2u) << fatal;
+    expect(wstring(matches->Items[0].Value) == L"Override_1000");
+    expect(config2->GetValues(L"SectionA", L"missing", &matches) == FABRIC_E_CONFIGURATION_PARAMETER_NOT_FOUND);
+    expect(config2->GetValues(L"missing", L"Param", &matches) == FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND);
     expect(wstring(data->get_Description()->Name) == L"DataA");
     expect(wstring(data->get_Description()->Version) == L"1.0");
 }

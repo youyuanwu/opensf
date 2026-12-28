@@ -5,104 +5,23 @@
 
 module;
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
+#include <list>
+#include "Common/StringUtility.h"
+#include "Common/Win32Types.h"
 #include "Common/ScopedHeap.h"
-#include "Common/ComStringResult.h"
-#include "Common/ConfigSettings.h"
-#include "Common/CryptoUtility.h"
-#include "ServiceModel/ManifestTypes.h"
 
 module opensf.hosting.packages;
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
+import opensf.servicemodel.security;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
-namespace Hosting2
-{
-    class ComConfigPackage :
-        public IFabricConfigurationPackage2,
-        private Common::ComUnknownBase
-    {
-        DENY_COPY(ComConfigPackage)
-
-        BEGIN_COM_INTERFACE_LIST(ComConfigPackage)
-          COM_INTERFACE_ITEM(IID_IUnknown, IFabricConfigurationPackage)
-          COM_INTERFACE_ITEM(IID_IFabricConfigurationPackage, IFabricConfigurationPackage)
-          COM_INTERFACE_ITEM(IID_IFabricConfigurationPackage2, IFabricConfigurationPackage2)
-        END_COM_INTERFACE_LIST()
-
-    public:
-        ComConfigPackage(
-            ServiceModel::ConfigPackageDescription const & configPackageDescription,
-            std::wstring const& serviceManifestName,
-            std::wstring const& serviceManifestVersion,
-            std::wstring const& path,
-            Common::ConfigSettings const & configSettings);
-
-        virtual ~ComConfigPackage();
-
-        const FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION * STDMETHODCALLTYPE get_Description(void);
-
-        LPCWSTR STDMETHODCALLTYPE get_Path(void);
-
-        const FABRIC_CONFIGURATION_SETTINGS * STDMETHODCALLTYPE get_Settings(void);
-
-        HRESULT STDMETHODCALLTYPE GetSection(
-            /* [in] */ LPCWSTR sectionName,
-            /* [retval][out] */ const FABRIC_CONFIGURATION_SECTION **bufferedValue);
-
-        HRESULT STDMETHODCALLTYPE GetValue(
-            /* [in] */ LPCWSTR sectionName,
-            /* [in] */ LPCWSTR parameterName,
-            /* [out] */ BOOLEAN *isEncrypted,
-            /* [retval][out] */ LPCWSTR *bufferedValue);
-
-        HRESULT STDMETHODCALLTYPE GetValues(
-            /* [in] */ LPCWSTR sectionName,
-            /* [in] */ LPCWSTR parameterPrefix,
-            /* [out, retval] */ FABRIC_CONFIGURATION_PARAMETER_LIST ** bufferedValue);
-
-        HRESULT STDMETHODCALLTYPE DecryptValue(
-            /* [in] */ LPCWSTR encryptedValue,
-            /* [out, retval] */ IFabricStringResult ** decryptedValue);
-
-
-    private:
-        static HRESULT FindSection(
-            const FABRIC_CONFIGURATION_SETTINGS * settings,
-            LPCWSTR sectionName,
-            const FABRIC_CONFIGURATION_SECTION **section);
-
-        static HRESULT FindParameter(
-            const FABRIC_CONFIGURATION_SECTION * section,
-            LPCWSTR parameterName,
-            const FABRIC_CONFIGURATION_PARAMETER **parameter);
-
-    private:
-        Common::ScopedHeap heap_;
-        Common::ReferencePointer<FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION> configPackageDescription_;
-        std::wstring path_;
-        Common::ReferencePointer<FABRIC_CONFIGURATION_SETTINGS> configSettings_;
-    };
-}
-
 using namespace Hosting2;
-
-ComPointer<IFabricConfigurationPackage> Hosting2::CreateConfigPackage(
-    ConfigPackageDescription const & package,
-    wstring const & manifestName,
-    wstring const & manifestVersion,
-    wstring const & path,
-    ConfigSettings const & settings)
-{
-    return make_com<ComConfigPackage, IFabricConfigurationPackage>(
-        package, manifestName, manifestVersion, path, settings);
-}
 
 ComConfigPackage::ComConfigPackage(
     ConfigPackageDescription const & configPackageDescription,
@@ -131,7 +50,7 @@ const FABRIC_CONFIGURATION_PACKAGE_DESCRIPTION * ComConfigPackage::get_Descripti
     return configPackageDescription_.GetRawPointer();
 }
 
-LPCWSTR ComConfigPackage::get_Path()
+wchar_t const * ComConfigPackage::get_Path()
 {
     return path_.c_str();
 }
@@ -141,39 +60,39 @@ const FABRIC_CONFIGURATION_SETTINGS * ComConfigPackage::get_Settings(void)
     return configSettings_.GetRawPointer();
 }
 
-HRESULT ComConfigPackage::GetSection(
-    /* [in] */ LPCWSTR sectionName,
+Win32Long ComConfigPackage::GetSection(
+    /* [in] */ wchar_t const * sectionName,
     /* [retval][out] */ const FABRIC_CONFIGURATION_SECTION **bufferedValue)
 {
-    if ((sectionName == NULL) || (bufferedValue == NULL))
+    if ((sectionName == nullptr) || (bufferedValue == nullptr))
     {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull);
     }
 
     return FindSection(configSettings_.GetRawPointer(), sectionName, bufferedValue);
 }
 
-HRESULT ComConfigPackage::GetValue(
-    /* [in] */ LPCWSTR sectionName,
-    /* [in] */ LPCWSTR parameterName,
-    /* [out] */ BOOLEAN *isEncrypted,
-    /* [retval][out] */ LPCWSTR *bufferedValue)
+Win32Long ComConfigPackage::GetValue(
+    /* [in] */ wchar_t const * sectionName,
+    /* [in] */ wchar_t const * parameterName,
+    /* [out] */ uint8_t *isEncrypted,
+    /* [retval][out] */ wchar_t const **bufferedValue)
 {
-    if ((sectionName == NULL) || (parameterName == NULL) || (bufferedValue == NULL))
+    if ((sectionName == nullptr) || (parameterName == nullptr) || (bufferedValue == nullptr))
     {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull);
     }
 
     const FABRIC_CONFIGURATION_SECTION * section;
     auto hr = FindSection(configSettings_.GetRawPointer(), sectionName, &section);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return hr;
     }
 
     const FABRIC_CONFIGURATION_PARAMETER * parameter;
     hr = FindParameter(section, parameterName, &parameter);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return hr;
     }
@@ -181,22 +100,22 @@ HRESULT ComConfigPackage::GetValue(
     *isEncrypted = parameter->IsEncrypted;
     *bufferedValue = parameter->Value;
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComConfigPackage::GetValues(
-    /* [in] */ LPCWSTR sectionName,
-    /* [in] */ LPCWSTR parameterPrefix,
+Win32Long ComConfigPackage::GetValues(
+    /* [in] */ wchar_t const * sectionName,
+    /* [in] */ wchar_t const * parameterPrefix,
     /* [out, retval] */ FABRIC_CONFIGURATION_PARAMETER_LIST ** bufferedValue)
 {
-    if ((sectionName == NULL) || (parameterPrefix == NULL) || (bufferedValue == NULL))
+    if ((sectionName == nullptr) || (parameterPrefix == nullptr) || (bufferedValue == nullptr))
     {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull);
     }
 
     const FABRIC_CONFIGURATION_SECTION * section;
     auto hr = FindSection(configSettings_.GetRawPointer(), sectionName, &section);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return hr;
     }
@@ -217,7 +136,7 @@ HRESULT ComConfigPackage::GetValues(
     }
 
     auto parameterList = heap_.AddItem<FABRIC_CONFIGURATION_PARAMETER_LIST>();
-    parameterList->Count = static_cast<ULONG>(values.size());
+    parameterList->Count = static_cast<Win32ULong>(values.size());
     auto parameterItems = heap_.AddArray<FABRIC_CONFIGURATION_PARAMETER>(values.size());
     parameterList->Items = parameterItems.GetRawArray();
     int i = 0;
@@ -229,16 +148,16 @@ HRESULT ComConfigPackage::GetValues(
 
     *bufferedValue = parameterList.GetRawPointer();
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComConfigPackage::DecryptValue(
-    /* [in] */ LPCWSTR encryptedValue,
+Win32Long ComConfigPackage::DecryptValue(
+    /* [in] */ wchar_t const * encryptedValue,
     /* [out, retval] */ IFabricStringResult ** decryptedValue)
 {
-    if(encryptedValue == NULL)
+    if(encryptedValue == nullptr)
     {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull);
     }
 
     SecureString result;
@@ -254,9 +173,9 @@ HRESULT ComConfigPackage::DecryptValue(
     }
 }
 
-HRESULT ComConfigPackage::FindSection(
+Win32Long ComConfigPackage::FindSection(
     const FABRIC_CONFIGURATION_SETTINGS * settings,
-    LPCWSTR sectionName,
+    wchar_t const * sectionName,
     const FABRIC_CONFIGURATION_SECTION **section)
 {
     for(size_t ix = 0; ix < settings->Sections->Count; ++ix)
@@ -264,16 +183,16 @@ HRESULT ComConfigPackage::FindSection(
         if (StringUtility::AreEqualCaseInsensitive(sectionName, settings->Sections->Items[ix].Name))
         {
             *section = &settings->Sections->Items[ix];
-            return S_OK;
+            return HResultValues::Success;
         }
     }
 
     return ::FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND;
 }
 
-HRESULT ComConfigPackage::FindParameter(
+Win32Long ComConfigPackage::FindParameter(
     const FABRIC_CONFIGURATION_SECTION * section,
-    LPCWSTR parameterName,
+    wchar_t const * parameterName,
     const FABRIC_CONFIGURATION_PARAMETER **parameter)
 {
     for(size_t ix = 0; ix < section->Parameters->Count; ++ix)
@@ -281,7 +200,7 @@ HRESULT ComConfigPackage::FindParameter(
         if (StringUtility::AreEqualCaseInsensitive(parameterName, section->Parameters->Items[ix].Name))
         {
             *parameter = &section->Parameters->Items[ix];
-            return S_OK;
+            return HResultValues::Success;
         }
     }
 
