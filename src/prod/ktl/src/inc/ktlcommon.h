@@ -42,9 +42,6 @@ extern "C" {
 #include <security.h>
 #include <winerror.h>
 #include <intrin.h>
-#if !defined(PLATFORM_UNIX)
-#include <intsafe.h>
-#endif
 }
 #endif
 

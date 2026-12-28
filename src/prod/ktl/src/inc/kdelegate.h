@@ -72,48 +72,6 @@ public:
     void     Reset() { _U._MethodPtr = nullptr; _Obj = nullptr; }
     BOOLEAN  IsStatic() { return _Obj ? FALSE : TRUE; }
 
-#if !defined(PLATFORM_UNIX)
-
-    template<size_t n, class Src>
-    struct Adjuster
-    {
-        void Adjust(Src*&, R(Src::*In)(Ts...), MethodType& Out) { int x[-1]; }
-    };
-    
-    template<class Src>
-    struct Adjuster<__KDelegSingleInhMemPtrSize, Src>
-    {
-        void Adjust(Src*&, R(Src::*In)(Ts...), MethodType& Out)
-        {
-            Out = MethodType(In);
-        }
-    };
-    template<class Src>
-    struct Adjuster<__KDelegMultiInhMemPtrSize, Src>
-    {
-        using MemFuncPtr = R(Src::*)(Ts...);
-        void Adjust(Src*& SrcThis, MemFuncPtr In, MethodType& Out)
-        {
-            union
-            {
-                MemFuncPtr InPtr;
-                struct
-                {
-                    MethodType _Normalized;
-                    int _ThisOffset;
-                }   S;
-            } Caster;
-            
-            Caster.InPtr = In;
-            
-            UCHAR* p = (UCHAR*) SrcThis;
-            p += Caster.S._ThisOffset;
-            SrcThis = (Src *)p;
-            
-            Out = Caster.S._Normalized;
-        }
-    };
-#else
 
 #if __KDelegSingleInhMemPtrSize != __KDelegMultiInhMemPtrSize
 #error "Expected __single_inheritance and __multiple_inheritance pointers to be of equal size on this platform"
@@ -133,7 +91,6 @@ public:
         }
     };
 
-#endif
 
     void Bind(R(*Method)(Ts...))
     {

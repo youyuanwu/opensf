@@ -62,12 +62,7 @@ KWString::KWString(__in const KWString&& Source)
     :   _Allocator(nullptr)
 {
     Zero();
-#if !defined(PLATFORM_UNIX)
-    #pragma warning(disable:4213)   // C4213: nonstandard extension used : cast on l-value
-    const_cast<KAllocator*>(_Allocator) = Source._Allocator;    // Copy Allocator
-#else
     _Allocator = Source._Allocator;
-#endif
 
     SetConstructorStatus(Source.Status());                      // Move Status
     ((KWString&)Source).SetConstructorStatus(STATUS_SUCCESS);
@@ -138,12 +133,7 @@ KWString::operator=(
 {
     Cleanup();      // Deallocate this.<state>
 
-#if !defined(PLATFORM_UNIX)
-    #pragma warning(disable:4213)   // C4213: nonstandard extension used : cast on l-value
-    const_cast<KAllocator*>(_Allocator) = Source._Allocator;    // Copy Allocator
-#else
     _Allocator = Source._Allocator;    // Copy Allocator
-#endif
 
     SetConstructorStatus(Source.Status());                      // Move Status
     ((KWString&)Source).SetConstructorStatus(STATUS_SUCCESS);

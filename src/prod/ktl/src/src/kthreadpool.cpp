@@ -32,11 +32,9 @@ Revision History:
 #include <ktl.h>
 #include <ktrace.h>
 
-#if defined(PLATFORM_UNIX)
 #include <sched.h>
 #include <palio.h>
 #include <kinternal.h>
-#endif  // PLATFORM_UNIX
 
 #pragma region ** KThreadPool common and default implementation
 KThreadPool::KThreadPool()
@@ -54,9 +52,7 @@ bool KThreadPool::TrySubmit(void (*callback)(void*), void* context)
         static auto pool = Common::make_global<opensf::worker_pool>(400);
         pool->post([callback, context]
         {
-#if defined(PLATFORM_UNIX)
             KtlAttachThread();
-#endif
             callback(context);
         });
         return true;
@@ -240,7 +236,6 @@ namespace
     class WorkerAffinity
     {
     public:
-#if defined(PLATFORM_UNIX)
         ULONG Capacity = CPU_SETSIZE;
 
         NTSTATUS Load()
@@ -269,22 +264,6 @@ namespace
     private:
         std::unique_ptr<cpu_set_t, decltype([](cpu_set_t* p) { CPU_FREE(p); })> mask;
         size_t maskSize = 0;
-#else
-        static constexpr ULONG Capacity = 32;
-
-        NTSTATUS Load()
-        {
-            DWORD_PTR systemMask;
-            return GetProcessAffinityMask(GetCurrentProcess(), &mask, &systemMask) && systemMask
-                ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
-        }
-
-        bool Allows(ULONG cpu) const { return mask & (DWORD_PTR{1} << cpu); }
-        bool Pin(ULONG cpu) { return SetThreadAffinityMask(GetCurrentThread(), DWORD_PTR{1} << cpu) != 0; }
-
-    private:
-        DWORD_PTR mask = 0;
-#endif
     };
 }
 

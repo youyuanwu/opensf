@@ -102,9 +102,7 @@ public:
 
 private:
     friend void* operator new(__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator);
-#if defined(PLATFORM_UNIX)
     friend void* operator new[](__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator);
-#endif
 
     friend void operator delete(__in void*, __in ULONG Tag, __in KAllocator& Allocator);
     template<typename T> friend VOID _deleteArray(T* HeapArrayObj);
@@ -129,25 +127,8 @@ private:
         void*           AllocationCaller;
         size_t          AllocatedSize;
 
-        union
-        {
-            #pragma warning(push)
-            #pragma warning(disable:4201)   // C4201: nonstandard extension used : nameless struct/union
-
-            struct
-            {
-            #if defined(_WIN64)
-                ULONG   Tag;
-            #endif
-                ULONG   ArrayElementCount;  // 0 == not treated as an array
-            };
-
-            #pragma warning(pop)
-
-            // Padding to make sure the user-visible buffer is aligned properly
-            // for interlocked singly linked lists. See static_assert below.
-            void* Reserved;
-        };
+        ULONG           Tag;
+        ULONG           ArrayElementCount;  // 0 == not treated as an array
     };
     static_assert((sizeof(Preamble) % (sizeof(void*) * 2)) == 0, "Preamble size not correct");
 
@@ -209,12 +190,10 @@ inline void* operator new(__in size_t Size, __in ULONG Tag, __in KAllocator& All
     return KAllocatorSupport::Allocate(Allocator, Size, Tag, _ReturnAddress());
 }
 
-#if defined(PLATFORM_UNIX)
 inline void* operator new[](__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator)
 {
     return KAllocatorSupport::Allocate(Allocator, Size, Tag, _ReturnAddress());
 }
-#endif
 
 // Simple operator placement delete for matching operator placement new
 void operator delete(__in void *, __in ULONG, __in KAllocator&);

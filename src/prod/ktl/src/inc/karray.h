@@ -792,15 +792,6 @@ NTSTATUS KArray<T>::TestGrow()
 {
     if (_Count == _Size)
     {
-#if !defined(PLATFORM_UNIX)
-        constexpr bool isBlittableType = isBlittable<T>::value;
-        constexpr bool  isBlittableTypeDefaultIsZero = isBlittableDefaultIsZero<T>::value;
-        static_assert((
-            (isBlittableTypeDefaultIsZero && isBlittableType) ||
-            (!isBlittableTypeDefaultIsZero && isBlittableType) ||
-            (!isBlittableTypeDefaultIsZero && !isBlittableType)),
-            "KIsBlittableType_DefaultIsZero()/KIs_BlittableType() misconfigured for type T");
-#endif
 
         if (_GrowByPercent == 0)
         {

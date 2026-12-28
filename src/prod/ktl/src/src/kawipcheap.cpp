@@ -27,10 +27,8 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
 #include <palio.h>
 
-#endif
 
 ULONG KAWIpcKIoBufferElement::GetSharedMemoryOffset()
 {
@@ -105,9 +103,7 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
     _IsReference = FALSE;
     _Buffer = Buffer;
     _Size = Size;
-#if defined(PLATFORM_UNIX)      
     _PageAccessChanged = FALSE;
-#endif
     
     //
     // Acquire a service activity on the parent heap which will be

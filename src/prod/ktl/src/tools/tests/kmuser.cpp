@@ -9,18 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef PLATFORM_UNIX
 extern "C" {
-#endif
 
-#ifndef PLATFORM_UNIX
-namespace KmUser
-{
-#endif
     DWORD
-#ifndef PLATFORM_UNIX
-    KmUserFuncs::
-#endif
     QueryNumberOfTests(ULONG& numberOfTests)
     {
         numberOfTests = ARRAY_SIZE(gs_KuTestCases);
@@ -28,9 +19,6 @@ namespace KmUser
     }
 
     DWORD
-#ifndef PLATFORM_UNIX
-    KmUserFuncs::
-#endif
     QueryTests(PKU_TEST_ID_ARRAY testIdArray, ULONG& testIdArraySize)
     {
         HRESULT hr = S_OK;
@@ -68,9 +56,6 @@ namespace KmUser
     }
 
     NTSTATUS
-#ifndef PLATFORM_UNIX
-    KmUserFuncs::
-#endif
     RunTest(PKU_TEST_ID testId, PVOID testParameters, ULONG& testParametersSize, int argc, WCHAR *args[])
     {
         UNREFERENCED_PARAMETER(testParameters);
@@ -80,13 +65,8 @@ namespace KmUser
         testEntry = &gs_KuTestCases[testId->Id];
         return testEntry->TestRoutine(argc, args);
     }
-#ifndef PLATFORM_UNIX
-}
-#endif
 
-#ifdef PLATFORM_UNIX
 }
-#endif
 
 void KTestPrintf(const char *Fmt, ...)
 {
@@ -94,11 +74,6 @@ void KTestPrintf(const char *Fmt, ...)
     va_start(args, Fmt);
 
     vprintf(Fmt, args);
-
-#if !defined(PLATFORM_UNIX)
-    KDbgPrintfVarArgs(Fmt, args);
-#endif
-
     va_end(args);
 }
 

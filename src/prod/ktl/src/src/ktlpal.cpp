@@ -39,8 +39,6 @@
 //
 ULONG Microsoft_Windows_KTLEnableBits[1] = { 0x1a8 }; 
 
-#define FAIL_UNIMPLEMENTED(funcname) KInvariant(FALSE)
-
 #define WINBASEAPI extern "C"
 
 #if !__has_builtin(__int2c)
@@ -188,19 +186,6 @@ ULONG EVNTAPI EventWrite(
 )
 {
     return 0;
-}
-
-NTSTATUS
-NTAPI
-NtQuerySystemInformation(
-    _In_ SYSTEM_INFORMATION_CLASS SystemInformationClass,
-    _Out_ PVOID SystemInformation,
-    _In_ ULONG SystemInformationLength,
-    _Out_ PULONG ReturnLength
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-    return NTSTATUS();
 }
 
 //------------------------------------------------------------------------------
@@ -466,57 +451,6 @@ UuidCreate (
 {
     uuid_generate((unsigned char *)Uuid);
     return RPC_S_OK;
-}
-
-NTSTATUS NtQueryVolumeInformationFile(
-  _In_  HANDLE               FileHandle,
-  _Out_ PIO_STATUS_BLOCK     IoStatusBlock,
-  _Out_ PVOID                FsInformation,
-  _In_  ULONG                Length,
-  _In_  FS_INFORMATION_CLASS FsInformationClass
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-NTSTATUS WINAPI NtOpenDirectoryObject(
-  _Out_ PHANDLE            DirectoryHandle,
-  _In_  ACCESS_MASK        DesiredAccess,
-  _In_  POBJECT_ATTRIBUTES ObjectAttributes
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-NTSTATUS WINAPI NtOpenSymbolicLinkObject(
-  _Out_ PHANDLE            LinkHandle,
-  _In_  ACCESS_MASK        DesiredAccess,
-  _In_  POBJECT_ATTRIBUTES ObjectAttributes
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-NTSTATUS WINAPI NtQuerySymbolicLinkObject(
-  _In_      HANDLE          LinkHandle,
-  _Inout_   PUNICODE_STRING LinkTarget,
-  _Out_opt_ PULONG          ReturnedLength
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-NTSTATUS WINAPI NtQueryDirectoryObject(
-  _In_      HANDLE  DirectoryHandle,
-  _Out_opt_ PVOID   Buffer,
-  _In_      ULONG   Length,
-  _In_      BOOLEAN ReturnSingleEntry,
-  _In_      BOOLEAN RestartScan,
-  _Inout_   PULONG  Context,
-  _Out_opt_ PULONG  ReturnLength
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
 }
 
 ULONG RtlRandomEx(

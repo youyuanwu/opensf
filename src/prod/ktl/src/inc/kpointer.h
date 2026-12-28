@@ -487,10 +487,6 @@ KSharedPtr<typename T>& KSharedPtr<T>::operator=(
 template <class T> inline
 T& KSharedPtr<T>::operator*() const
 {
-#if !defined(PLATFORM_UNIX)
-    // Do not need this check on Linux because the Clang compiler does this check already.
-    KAssert(_Proxy != nullptr);
-#endif
     return *_Proxy;
 }
 
@@ -1117,11 +1113,7 @@ private:
 //
 
 // VC doesn't support ::_delete right now, so use this to workaround
-#if defined(PLATFORM_UNIX)
     #define K_DELETE ::_delete
-#else
-    #define K_DELETE _delete
-#endif
 
 #define K_FORCE_SHARED(class_name) \
     private: \

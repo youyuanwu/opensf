@@ -36,19 +36,6 @@ class HLPalFunctions
     public:
         static
         NTSTATUS
-        CreateSecurityDescriptor(
-            __out SECURITY_DESCRIPTOR& SecurityDescriptor,
-            __out ACL*& Acl,
-            __in KAllocator& Allocator
-            );
-
-        static
-        BOOL
-        ManageVolumePrivilege(
-            );
-
-        static
-        NTSTATUS
         AdjustExtentTable(
             __in HANDLE Handle,
             __in ULONGLONG OldFileSize,
@@ -126,13 +113,4 @@ class HLPalFunctions
             __in HANDLE Handle,
             __in BOOLEAN UseFileSystemOnly
             );
-
-        static
-        NTSTATUS RenameFile(
-            __in PWCHAR FromPathName,
-            __in PWCHAR ToPathName,
-            __in ULONG ToPathNameLength,
-            __in BOOLEAN OverwriteIfExists,
-            __in KAllocator& Allocator                                  
-        );        
 };

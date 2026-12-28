@@ -107,6 +107,12 @@ class KWString : public KObject<KWString> {
             __in const KStringView& View
             );
 
+        KWString& operator=(std::wstring_view source)
+        {
+            SetConstructorStatus(Assign(source));
+            return *this;
+        }
+
         FAILABLE
         KWString&
         operator=(
@@ -230,6 +236,8 @@ class KWString : public KObject<KWString> {
             return View(_String);
         }
 
+        operator std::wstring_view() const { return AsView(); }
+
         PVOID
         Buffer() const
         {
@@ -300,10 +308,6 @@ class KWString : public KObject<KWString> {
             );
 
         UNICODE_STRING      _String;
-#if !defined(PLATFORM_UNIX)
-        KAllocator* const   _Allocator;
-#else
         KAllocator*   _Allocator;
-#endif
 };
 

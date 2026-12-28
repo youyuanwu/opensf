@@ -918,35 +918,19 @@ protected:
     virtual void OnCompletedIntercepted() {}
     virtual void OnReuseIntercepted() {}
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnStartVtableOffset = 2;
-#else
     static const ULONG OnStartVtableOffset = 3;
-#endif
     typedef void(*OnStartCallback)(PVOID);
     OnStartCallback _OnStartCallback;
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnCancelVtableOffset = 3;
-#else
     static const ULONG OnCancelVtableOffset = 4;
-#endif
     typedef void(*OnCancelCallback)(PVOID);
     OnCancelCallback _OnCancelCallback;
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnReuseVtableOffset = 4;
-#else
     static const ULONG OnReuseVtableOffset = 5;
-#endif
     typedef void(*OnReuseCallback)(PVOID);
     OnReuseCallback _OnReuseCallback;
 
-#if !defined(PLATFORM_UNIX)
-    static const ULONG OnCompletedVtableOffset = 5;
-#else
     static const ULONG OnCompletedVtableOffset = 6;
-#endif
     typedef void(*OnCompletedCallback)(PVOID);
     OnCompletedCallback _OnCompletedCallback;
 
@@ -1046,25 +1030,12 @@ private:
 //
 //
 
-#if !defined(PLATFORM_UNIX) && defined (_M_X64) && (_MSC_FULL_VER) && (_MSC_FULL_VER >= 190024215)
-    // co_routines only valid on 64-bit ms compiler version 19 update 3 or above
-    #if !defined(K_UseResumable)
-        #define K_UseResumable
-    #endif
-#elif defined(PLATFORM_UNIX) && (__clang__) && (__clang_major__ >= 4)
-    // For Linux, co_routines only valid on clang compiler version 4.* and above
-    #if !defined(K_UseResumable)
-        #define K_UseResumable
-    #endif
+#ifndef K_UseResumable
+#define K_UseResumable
 #endif
 
 #if defined(K_UseResumable)
 
-#if !defined(PLATFORM_UNIX)
-#if DBG
-    // #define K_UseResumableDbgExt
-#endif
-#endif
 
 #include <KResumable.h>
 #include <kevent.h>
@@ -1110,12 +1081,7 @@ namespace ktl
     {
         struct promise_type
         {
-            #if defined(PLATFORM_UNIX)
             void *operator new(__in size_t sz) noexcept
-            #else
-            template <typename... Args>
-            void *operator new(__in size_t sz, std::nothrow_t, Args const&...) noexcept
-            #endif
             {
 #if defined(KCo$ForceTaskFrameAllocationFailure)
                 {
@@ -1348,12 +1314,7 @@ namespace ktl
         std::exception_ptr          _exception = nullptr;
         AwaitableState              _state;
 
-#if defined(PLATFORM_UNIX)
         void *operator new(__in size_t sz) noexcept
-#else
-        template <typename... Args>
-        void *operator new(__in size_t sz, std::nothrow_t, Args const&...) noexcept
-#endif
         {
 #if defined(KCo$ForceAwaitableTFrameAllocationFailure)
             if (::_g_ForceAwaitableTFrameAllocationFailure)
@@ -1610,11 +1571,7 @@ namespace ktl
 
             if ((bool)(_myHandle.promise()._exception))
             {
-#if !defined(PLATFORM_UNIX)
-                _myHandle.promise()._exception._RethrowException();
-#else
                 rethrow_exception(_myHandle.promise()._exception);
-#endif
             }
 
             return _myHandle.promise().value();

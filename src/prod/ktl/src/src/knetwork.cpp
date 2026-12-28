@@ -446,11 +446,7 @@ KNetwork::MakeAndRegisterLocalEndpoint(
     //
     if (RelativeOrFullUri.IsRelative())
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("MakeAndRegisterLocalEndpoint() URI is relative [%s]  Creating a new composed URI\n", Utf16To8(LPWSTR(RelativeOrFullUri.Get(KUri::eRaw))).c_str());
-#else
-        KDbgPrintf("MakeAndRegisterLocalEndpoint() URI is relative [%S]  Creating a new composed URI\n", LPWSTR(RelativeOrFullUri.Get(KUri::eRaw)));
-#endif
 
         Result = KUri::Create(*RootUri, RelativeOrFullUri, GetThisAllocator(), NewEpUri);
         if (!NT_SUCCESS(Result))
@@ -471,13 +467,8 @@ KNetwork::MakeAndRegisterLocalEndpoint(
             KDbgPrintf("MakeAndRegisterLocalEndpoint() failed to create new full URI\n");
             return Result;
         }
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("NewEpUri is %s\n", Utf16To8(LPWSTR(NewEpUri->Get(KUri::eRaw))).c_str());
         KDbgPrintf("RootUri is %s\n", Utf16To8(LPWSTR(RootUri->Get(KUri::eRaw))).c_str());
-#else
-        KDbgPrintf("NewEpUri is %S\n", LPWSTR(NewEpUri->Get(KUri::eRaw)));
-        KDbgPrintf("RootUri is %S\n", LPWSTR(RootUri->Get(KUri::eRaw)));
-#endif
 
         if (!RootUri->IsPrefixFor(*NewEpUri))
         {
@@ -507,11 +498,7 @@ KNetwork::MakeAndRegisterLocalEndpoint(
         return StrFormOfUri.Status();
     }
 
-#if defined(PLATFORM_UNIX)
     KDbgPrintf("MakeAndRegisterLocalEp is registering %s\n", Utf16To8(LPCWSTR(StrFormOfUri)).c_str());
-#else
-    KDbgPrintf("MakeAndRegisterLocalEp is registering %S\n", LPCWSTR(StrFormOfUri));
-#endif
 
     // See if it is there.
     //
@@ -3723,11 +3710,7 @@ KNetServiceLayerStartup::StartNetwork(
         return STATUS_INVALID_PARAMETER;
     }
 
-#if defined(PLATFORM_UNIX)
     KDbgPrintf("Startup root endpoint URI = %s\n", Utf16To8(LPCWSTR(TestUri->Get(KUri::eRaw))).c_str());
-#else
-    KDbgPrintf("Startup root endpoint URI = %S\n", LPCWSTR(TestUri->Get(KUri::eRaw)));
-#endif
 
     _SvcLayer = _new(KTL_TAG_NET, GetThisAllocator()) KNetServiceLayer(Ep);
     if (!_SvcLayer)
@@ -4663,11 +4646,7 @@ KNetHeaderReadOp::Phase2ReadComplete(
 
     if (!NT_SUCCESS(Result))
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("Unable to find a KNetwork to receive destination URI=%s [SourceUri=%s]\n", Utf16To8(PWSTR(_DestUriInf->_FullUri)).c_str(), Utf16To8(PWSTR(_SrcUriInf->_FullUri)).c_str());
-#else
-        KDbgPrintf("Unable to find a KNetwork to receive destination URI=%S [SourceUri=%S]\n", PWSTR(_DestUriInf->_FullUri), PWSTR(_SrcUriInf->_FullUri));
-#endif
         StripMessage();
         InterlockedIncrement(&__KNetwork_DroppedInboundMessages);
         return;
@@ -4938,17 +4917,10 @@ KNetServiceLayer::DumpAddressTableToDebugger()
             break;
         }
 
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("Entry Key=<%s>\n", Utf16To8(PWSTR(UriStr)).c_str());
         KDbgPrintf("    _FullUri      = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_FullUri)).c_str());
         KDbgPrintf("    _Authority    = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_Authority)).c_str());
         KDbgPrintf("    _RelUri       = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_RelUri)).c_str());
-#else
-        KDbgPrintf("Entry Key=<%S>\n", PWSTR(UriStr));
-        KDbgPrintf("    _FullUri      = <%S>\n", PWSTR(Entry->_UriInfo->_FullUri));
-        KDbgPrintf("    _Authority    = <%S>\n", PWSTR(Entry->_UriInfo->_Authority));
-        KDbgPrintf("    _RelUri       = <%S>\n", PWSTR(Entry->_UriInfo->_RelUri));
-#endif
         KDbgPrintf("    _Port         = %u\n", Entry->_UriInfo->_Port);
         KDbgPrintf("\n");
     }
@@ -4974,17 +4946,10 @@ KNetServiceLayer::DumpEpTableToDebugger()
             break;
         }
 
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("Entry Key=<%s>\n", Utf16To8(PWSTR(RelUri)).c_str());
         KDbgPrintf("    _FullUri      = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_FullUri)).c_str());
         KDbgPrintf("    _Authority    = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_Authority)).c_str());
         KDbgPrintf("    _RelUri       = <%s>\n", Utf16To8(PWSTR(Entry->_UriInfo->_RelUri)).c_str());
-#else
-        KDbgPrintf("Entry Key=<%S>\n", PWSTR(RelUri));
-        KDbgPrintf("    _FullUri      = <%S>\n", PWSTR(Entry->_UriInfo->_FullUri));
-        KDbgPrintf("    _Authority    = <%S>\n", PWSTR(Entry->_UriInfo->_Authority));
-        KDbgPrintf("    _RelUri       = <%S>\n", PWSTR(Entry->_UriInfo->_RelUri));
-#endif
         KDbgPrintf("    _Port         = %u\n", Entry->_UriInfo->_Port);
         KDbgPrintf("\n");
     }

@@ -27,143 +27,19 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
 #include <unistd.h>
 #include <poll.h>
 
 #include <palio.h>
-#endif
 
 VOID KAWIpcPipe::CloseSocketHandleFd(
     __in SOCKETHANDLEFD SocketHandleFd
     )
 {
-#if !defined(PLATFORM_UNIX)
-    CloseHandle(SocketHandleFd.Get());
-#else
     shutdown(SocketHandleFd.Get(), SHUT_RDWR);
     close(SocketHandleFd.Get());
-#endif
 }
 
-#if !defined(PLATFORM_UNIX)
-NTSTATUS KAWIpcPipe::MapErrorToNTStatus(
-    __in DWORD Error
-    )
-{
-    NTSTATUS status;
-    
-    switch(Error)
-    {
-        case ERROR_FILE_NOT_FOUND:
-        {
-            status = STATUS_NO_SUCH_FILE;
-            break;
-        }
-
-        case ERROR_INVALID_HANDLE:
-        {
-            status = STATUS_INVALID_HANDLE;
-            break;
-        }
-
-        case ERROR_PIPE_LISTENING:
-        {
-            status = STATUS_PIPE_LISTENING;
-            break;
-        }
-
-        case ERROR_PIPE_CONNECTED:
-        {
-            status = STATUS_PIPE_CONNECTED;
-            break;
-        }
-
-        case ERROR_PIPE_NOT_CONNECTED:
-        {
-            status = STATUS_PIPE_DISCONNECTED;
-            break;
-        }
-
-        case ERROR_BROKEN_PIPE:
-        {
-            status = STATUS_PIPE_BROKEN;
-            break;
-        }
-
-        case ERROR_NO_DATA:
-        {
-            status = STATUS_PIPE_EMPTY;
-            break;
-        }
-        
-        case ERROR_BAD_PIPE:
-        {
-            status = STATUS_INVALID_PIPE_STATE;
-            break;
-        }
-        
-        case ERROR_PIPE_BUSY:
-        {
-            status = STATUS_PIPE_BUSY;
-            break;
-        }
-
-        case ERROR_SEM_TIMEOUT:
-        {
-            status = STATUS_IO_TIMEOUT;
-            break;
-        }
-
-        case ERROR_NOT_FOUND:
-        {
-            status = STATUS_NOT_FOUND;
-            break;
-        }
-        
-        default:
-        {
-            KAssert(FALSE);                 // Fail to catch unmapped errors
-            status = STATUS_UNSUCCESSFUL;
-            KTraceFailedAsyncRequest(status, nullptr, 0, Error);            
-            break;
-        }
-    }
-    return(status);
-}
-
-NTSTATUS KAWIpcPipe::GetSocketName(
-    __in ULONGLONG SocketAddress,
-    __out KDynString& Name
-)
-{
-    NTSTATUS status = STATUS_SUCCESS;
-    KStringView prefix(L"\\\\.\\pipe\\_KtlLogger_Microsoft_");
-    BOOLEAN b;
-
-    b = Name.Concat(prefix);
-    if (! b)
-    {
-        status = STATUS_UNSUCCESSFUL;
-        return(status);
-    }
-    
-    b = Name.FromULONGLONG(SocketAddress, FALSE, TRUE);
-    if (! b)
-    {
-        status = STATUS_UNSUCCESSFUL;
-        return(status);
-    }
-
-    b = Name.SetNullTerminator();
-    if (! b)
-    {
-        status = STATUS_UNSUCCESSFUL;
-    }
-    
-    return(status);
-}
-#endif
 
 
 const ULONG KAWIpcPipe::_OperationLinkageOffset = FIELD_OFFSET(KAWIpcPipeAsyncOperation,
@@ -240,14 +116,6 @@ KAWIpcPipe::AsyncSendData::AsyncSendData(
     __in SOCKETHANDLEFD SocketHandleFd                                       
     )
 {
-#if !defined(PLATFORM_UNIX)
-    _IoCompleteEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-    if (_IoCompleteEvent == nullptr)
-    {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        return;
-    }
-#endif
     _Pipe = &Pipe;
     _SocketHandleFd = SocketHandleFd;
     _Cancelled = FALSE;
@@ -255,9 +123,6 @@ KAWIpcPipe::AsyncSendData::AsyncSendData(
 
 KAWIpcPipe::AsyncSendData::~AsyncSendData()
 {
-#if !defined(PLATFORM_UNIX)
-    CloseHandle(_IoCompleteEvent);
-#endif
 }
 
 NTSTATUS KAWIpcPipe::CreateAsyncSendData(
@@ -344,83 +209,6 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
     //
     KAWIpcPipe::AsyncSendData::SPtr thisPtr = this;
     
-#if !defined(PLATFORM_UNIX)
-    //
-    // TODO: Do not use a dedicated thread but instead use async
-    // completion ports.
-    //
-    NTSTATUS status = STATUS_SUCCESS;
-    BOOL b;
-    DWORD error;
-    ULONG bytes;
-
-    memset(&_Overlapped, 0, sizeof(_Overlapped));
-    _Overlapped.hEvent = _IoCompleteEvent;
-    
-    b = WriteFile(_SocketHandleFd.Get(),
-                 _Data->GetBuffer(),
-                 _Data->QuerySize(),
-                 &bytes,
-                 &_Overlapped);
-
-    if (! b)
-    {
-        error = GetLastError();
-        if (error != ERROR_IO_PENDING)
-        {
-            status = KAWIpcPipe::MapErrorToNTStatus(error);
-            KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), error);
-            Complete(status);
-            return;
-        }
-    } else {
-        status = STATUS_SUCCESS;
-        *_BytesSent = bytes;
-        Complete(status);
-        return;
-    }
-
-    while (! _Cancelled)
-    {
-        b = GetOverlappedResultEx(_SocketHandleFd.Get(),
-                                &_Overlapped,
-                                &bytes,
-                                1000,
-                                TRUE);
-        if (! b)
-        {
-            error = GetLastError();
-            if ((error == WAIT_IO_COMPLETION) || (error == WAIT_TIMEOUT))
-            {
-                continue;
-            }
-
-            status = KAWIpcPipe::MapErrorToNTStatus(error);
-            KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), error);
-            Complete(status);
-            return;
-        } else {
-            *_BytesSent = bytes;
-            Complete(STATUS_SUCCESS);
-            return;
-        }                               
-    }
-
-    KDbgCheckpointWDataInformational(0,
-                        "CancelIo", status, (ULONGLONG)this, (ULONGLONG)_SocketHandleFd.Get(), (ULONGLONG)_Pipe.RawPtr(), 0);
-    
-    b = CancelIoEx(_SocketHandleFd.Get(),
-                   &_Overlapped);
-    if (! b)
-    {
-        error = GetLastError();
-        status = KAWIpcPipe::MapErrorToNTStatus(error);
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), error);
-    }
-    
-    KTraceFailedAsyncRequest(STATUS_CANCELLED, this, (ULONGLONG)_SocketHandleFd.Get(), 0);
-    Complete(STATUS_CANCELLED);
-#else
     NTSTATUS status;
     ssize_t bytesSent;
     int error;
@@ -542,7 +330,6 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
     Complete(status);
     return;
     
-#endif  
 }
 
 VOID KAWIpcPipe::AsyncSendData::OnReuse(
@@ -569,14 +356,6 @@ KAWIpcPipe::AsyncReceiveData::AsyncReceiveData(
     __in SOCKETHANDLEFD SocketHandleFd                                       
     )
 {
-#if !defined(PLATFORM_UNIX)
-    _IoCompleteEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-    if (_IoCompleteEvent == nullptr)
-    {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        return;
-    }
-#endif
     _Pipe = &Pipe;
     _SocketHandleFd = SocketHandleFd;
     _Cancelled = FALSE;
@@ -584,9 +363,6 @@ KAWIpcPipe::AsyncReceiveData::AsyncReceiveData(
 
 KAWIpcPipe::AsyncReceiveData::~AsyncReceiveData()
 {
-#if !defined(PLATFORM_UNIX)
-    CloseHandle(_IoCompleteEvent);
-#endif
 }
 
 NTSTATUS KAWIpcPipe::CreateAsyncReceiveData(
@@ -674,103 +450,6 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
     //
     KAWIpcPipe::AsyncReceiveData::SPtr thisPtr = this;
     
-#if !defined(PLATFORM_UNIX)
-    //
-    // TODO: Do not use a dedicated thread but instead use async
-    // completion ports.
-    //
-    NTSTATUS status = STATUS_SUCCESS;
-    BOOL b;
-    DWORD error;
-    ULONG bytes;
-
-    while (! _Cancelled)
-    {
-        memset(&_Overlapped, 0, sizeof(_Overlapped));
-        _Overlapped.hEvent = _IoCompleteEvent;
-
-        b = ReadFile(_SocketHandleFd.Get(),
-                     _Data->GetBuffer(),
-                     _Data->QuerySize(),
-                     &bytes,
-                     &_Overlapped);
-
-        if (! b)
-        {
-            error = GetLastError();
-            if (error == ERROR_MORE_DATA) {
-                if (bytes == 0)
-                {
-                    KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), bytes);
-                    KNt::Sleep(50);
-                    continue;
-                }
-                *_BytesReceived = bytes;
-                Complete(STATUS_SUCCESS);
-                return;             
-            } else if (error != ERROR_IO_PENDING) {
-                status = KAWIpcPipe::MapErrorToNTStatus(error);
-                KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), error);
-                Complete(status);
-                return;
-            }
-
-        } else {
-            *_BytesReceived = bytes;
-            status = STATUS_SUCCESS;
-            Complete(status);
-            return;
-        }
-
-        while (! _Cancelled)
-        {
-            b = GetOverlappedResultEx(_SocketHandleFd.Get(),
-                                    &_Overlapped,
-                                    &bytes,
-                                    1000,
-                                    TRUE);
-            if (! b)
-            {
-                error = GetLastError();
-                if ((error == WAIT_IO_COMPLETION) || (error == WAIT_TIMEOUT))
-                {
-                    continue;
-                }
-
-                if (error == ERROR_MORE_DATA)
-                {
-                    *_BytesReceived = bytes;
-                    Complete(STATUS_SUCCESS);
-                    return;             
-                }
-
-                status = KAWIpcPipe::MapErrorToNTStatus(error);
-                KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), error);
-                Complete(status);
-                return;
-            } else {
-                *_BytesReceived = bytes;
-                Complete(STATUS_SUCCESS);
-                return;
-            }                               
-        }
-    }
-
-    KDbgCheckpointWDataInformational(0,
-                        "CancelIo", status, (ULONGLONG)this, (ULONGLONG)_SocketHandleFd.Get(), (ULONGLONG)_Pipe.RawPtr(), 0);
-    
-    b = CancelIoEx(_SocketHandleFd.Get(),
-                   &_Overlapped);
-    if (! b)
-    {
-        error = GetLastError();
-        status = KAWIpcPipe::MapErrorToNTStatus(error);
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), error);
-    }
-    
-    KTraceFailedAsyncRequest(STATUS_CANCELLED, this, (ULONGLONG)_SocketHandleFd.Get(), 0);
-    Complete(STATUS_CANCELLED);
-#else
     NTSTATUS status;
     int error;
     ssize_t bytesReceived;
@@ -948,7 +627,6 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
     Complete(status);
     return;
     
-#endif  
 }
 
 VOID KAWIpcPipe::AsyncReceiveData::OnReuse(

@@ -21,9 +21,7 @@ History:
 #include <format>
 #include <strsafe.h>
 #include <ktlevents.um.h>
-#if defined(PLATFORM_UNIX)
 #include <ktlevents.um.linux.h>
-#endif
 
 extern volatile BOOLEAN KDbgMirrorToDebugger;
 

@@ -115,12 +115,6 @@ KtlSystem::Initialize(
     {
         *OptResultSystem = GrandFatheredKtlSystemSingleton;
     }
-#if !defined(PLATFORM_UNIX)
-    if (EnableVNetworking)
-    {
-        status = VNetwork::Startup(GlobalNonPagedAllocator());
-    }
-#endif    
     GrandFatheredKtlSystemSingleton->_EnableVNetworking = EnableVNetworking;
     
     return status;
@@ -143,12 +137,6 @@ KtlSystem::Shutdown(
 {
     if (GrandFatheredKtlSystemSingleton != nullptr)
     {
-#if !defined(PLATFORM_UNIX)
-        if (GrandFatheredKtlSystemSingleton->_EnableVNetworking)
-        {
-            VNetwork::Shutdown();
-        }
-#endif
         GrandFatheredKtlSystemSingleton->Delete(TimeoutInMs);
         GrandFatheredKtlSystemSingleton = nullptr;
     }

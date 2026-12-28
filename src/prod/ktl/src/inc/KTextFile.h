@@ -14,14 +14,6 @@ Author:
 
     Jeff Havens (jhavens)  30-Mar-2011
 
-Environment:
-
-    Kernel Mode or User Mode
-
-Notes:
-
-Revision History:
-
 --*/
 
 #pragma once
@@ -35,7 +27,7 @@ public:
     static
     NTSTATUS
     OpenSynchronous(
-        __in const KWString& FileName,
+        std::wstring_view FileName,
         __in ULONG MaxLineLength,
         __out KTextFile::SPtr& File,
         __in ULONG AllocationTag,
@@ -45,7 +37,7 @@ public:
     static
     NTSTATUS
     OpenAsynchronous(
-        __in const KWString& FileName,
+        std::wstring_view FileName,
         __in ULONG MaxLineLength,
         __out KTextFile::SPtr& File,
         __in ULONG AllocationTag,
@@ -54,18 +46,10 @@ public:
         __in_opt KAsyncContextBase* const ParentAsync
         );
 
-    KTextFile(
-        __in KUniquePtr<WCHAR>& Buffer,
-        __in ULONG Length,
-        __in ULONG MaxLineLength,
-        __in ULONG AllocationTag,
-        __in KAllocator* Allocator
-        );
-
     BOOLEAN
-    EndOfFile()
+    EndOfFile() const
     {
-        return(_LineStart == _EndBuffer);
+        return _Remaining.empty();
     }
 
     ULONG
@@ -95,13 +79,12 @@ private:
 
     class OpenContext;
 
-    KUniquePtr<WCHAR> _Buffer;
-    PWCHAR _EndBuffer;
-    PWCHAR _LineStart;
-    ULONG _LineNumber;
+    KTextFile(std::wstring buffer, ULONG maxLineLength, ULONG allocationTag);
+    std::wstring _Buffer;
+    std::wstring_view _Remaining;
+    ULONG _LineNumber = 0;
     ULONG _MaxLength;
     ULONG _AllocationTag;
-    KAllocator* _Allocator;
 
     static const KTagType TagName;
     static const ULONG MaximumFileSize = 10000000;

@@ -10,12 +10,10 @@
 #if defined(LINUX_DISTRIB_REDHAT)
 #include <linux/falloc.h>
 #endif
-#include <sys/syscall.h>
 #include <errno.h>
 #include <string.h>
 #include <thread>
 #include <aio.h>
-#include <dirent.h>
 #include <linux/fs.h>
 #include <linux/fiemap.h>
 #include <linux/unistd.h>
@@ -119,6 +117,9 @@ NTSTATUS LinuxError::LinuxErrorToNTStatus(int LinuxError)
             break;
         }
 
+        case ENOTEMPTY:
+            return STATUS_DIRECTORY_NOT_EMPTY;
+
         case ENOTDIR:
         {
             status = STATUS_NOT_A_DIRECTORY;
@@ -171,7 +172,6 @@ NTSTATUS LinuxError::LinuxErrorToNTStatus(int LinuxError)
         default:
         {
             KTraceFailedAsyncRequest(status, NULL, LinuxError, 0);
-            KAssert(FALSE);
         }
     }
 
@@ -708,7 +708,6 @@ NtFileHandle::NtFileHandle(ACCESS_MASK        DesiredAccess,
                           )
 : NtHandle()
 , _FileDescriptor(-1)
-, _DeleteOnClose(false)
 , _PathToFile(Utf16To8(ObjectAttributes->ObjectName->Buffer))
 , _KXMDescriptor(INVALID_HANDLE_VALUE)
 , _KXMFileDescriptor(INVALID_HANDLE_VALUE)
@@ -745,13 +744,6 @@ NtFileHandle::Close() {
         ret = close(_FileDescriptor);
         if (ret < 0) {
             return LinuxError::LinuxErrorToNTStatus(errno);
-        }
-        if (_DeleteOnClose) {
-            // TODO: Is this correct to use std::remove ? Why not remove()
-            ret = std::remove(_PathToFile.c_str());   // TODO: Remove STL usage
-            if (ret < 0) {
-                return STATUS_INTERNAL_ERROR;         // TODO: Map to NTStatus
-            }
         }
         _FileDescriptor = -1;
     }
@@ -811,17 +803,10 @@ NtFileHandle::SetInformationFile(PIO_STATUS_BLOCK       IoStatusBlock,
     NTSTATUS status;
     
     KInvariant((FileInformationClass == FileEndOfFileInformation) ||
-               (FileInformationClass == FileDispositionInformation) ||
                (FileInformationClass == FileAllocationInformation) ||
                (FileInformationClass == FileIoPriorityHintInformation));
 
     switch (FileInformationClass) {
-      case FileDispositionInformation: {
-        FILE_DISPOSITION_INFORMATION *DispositionInformation = (FILE_DISPOSITION_INFORMATION*) FileInformation;
-        _DeleteOnClose = DispositionInformation->DeleteFile;
-        break;
-      }
-
       case FileEndOfFileInformation: {
         FILE_END_OF_FILE_INFORMATION *EndOfFileInformation = (FILE_END_OF_FILE_INFORMATION*) FileInformation;
         int fd = GetFileDescriptor();
@@ -2018,167 +2003,6 @@ NtAsyncFileHandle::FlushBuffersFile(
 }
 
 
-//
-// class NtDirFileHandle
-//
-
-NtDirHandle::NtDirHandle(ACCESS_MASK        DesiredAccess,
-                         POBJECT_ATTRIBUTES ObjectAttributes,
-                         PIO_STATUS_BLOCK   IoStatusBlock,
-                         PLARGE_INTEGER     AllocationSize,
-                         ULONG              FileAttributes,
-                         ULONG              ShareAccess,
-                         ULONG              CreateDisposition,
-                         ULONG              CreateOptions,
-                         PVOID              EaBuffer,
-                         ULONG              EaLength)
-: NtHandle()
-, _Dir(nullptr)
-{
-    SetConstructorStatus(Initialize(DesiredAccess,
-                                    ObjectAttributes,
-                                    IoStatusBlock,
-                                    AllocationSize,
-                                    FileAttributes,
-                                    ShareAccess,
-                                    CreateDisposition,
-                                    CreateOptions,
-                                    EaBuffer,
-                                    EaLength));
-}
-
-NtDirHandle::~NtDirHandle()
-{
-    Close();
-}
-
-NTSTATUS
-NtDirHandle::Close()
-{
-    if (_Dir) {
-        int ret = closedir(_Dir);
-        if (ret != 0) {
-            return LinuxError::LinuxErrorToNTStatus(errno);
-        }
-    }
-    _Dir = nullptr;
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS
-NtDirHandle::QueryDirectoryFile(HANDLE                 Event,
-                                PIO_APC_ROUTINE        ApcRoutine,
-                                PVOID                  ApcContext,
-                                PIO_STATUS_BLOCK       IoStatusBlock,
-                                PVOID                  FileInformation,
-                                ULONG                  Length,
-                                FILE_INFORMATION_CLASS FileInformationClass,
-                                BOOLEAN                ReturnSingleEntry,
-                                PUNICODE_STRING        FileName,
-                                BOOLEAN                RestartScan)
-{
-    NTSTATUS status;
-    
-    KInvariant(_Dir != nullptr);
-    KInvariant(Event == nullptr);
-    KInvariant(ApcRoutine == nullptr);
-    KInvariant(ApcContext == nullptr);
-    KInvariant(FileName == nullptr);
-
-    KInvariant(FileInformationClass == FileDirectoryInformation);
-    errno = 0;
-    struct dirent* entry = readdir(_Dir);
-    if (!entry) {
-        if (errno == 0)
-        {
-            status = STATUS_NO_MORE_FILES;
-        } else {
-            status = LinuxError::LinuxErrorToNTStatus(errno);
-        }
-        return(status);
-    }
-
-    PFILE_DIRECTORY_INFORMATION dirInfo = (PFILE_DIRECTORY_INFORMATION) FileInformation;
-
-    switch (entry->d_type) {
-      case DT_DIR: {
-        dirInfo->FileAttributes = FILE_ATTRIBUTE_DIRECTORY;
-      } break;
-      case DT_REG: {
-        dirInfo->FileAttributes = FILE_ATTRIBUTE_NORMAL;
-      } break;
-      default: KInvariant(false); break;
-    }
-
-    // TODO: Remove STL usage
-    std::wstring fileName = Utf8To16(entry->d_name);
-    dirInfo->FileNameLength = fileName.length() * sizeof(wchar_t);
-    memcpy(dirInfo->FileName, fileName.c_str(), fileName.length() * sizeof(wchar_t));
-
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS
-NtDirHandle::Initialize(ACCESS_MASK        DesiredAccess,
-                        POBJECT_ATTRIBUTES ObjectAttributes,
-                        PIO_STATUS_BLOCK   IoStatusBlock,
-                        PLARGE_INTEGER     AllocationSize,
-                        ULONG              FileAttributes,
-                        ULONG              ShareAccess,
-                        ULONG              CreateDisposition,
-                        ULONG              CreateOptions,
-                        PVOID              EaBuffer,
-                        ULONG              EaLength)
-{
-    KInvariant(ObjectAttributes->Length >= sizeof(OBJECT_ATTRIBUTES));
-    KInvariant(ObjectAttributes->ObjectName);
-    // TODO: Remove STL usage
-    std::string pathname = Utf16To8(ObjectAttributes->ObjectName->Buffer);
-
-    DIR *dir = nullptr;
-    mode_t mode = S_IFDIR | S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH;
-    switch (CreateDisposition)
-    {
-      case FILE_CREATE:
-      {
-          // Create directory
-          int ret = mkdir(pathname.c_str(), mode);
-          if (ret != 0) {
-              if (errno == EEXIST) {
-                  return STATUS_OBJECT_NAME_COLLISION;
-              }
-              return LinuxError::LinuxErrorToNTStatus(errno);
-          }
-
-          // Open directory
-          dir = opendir(pathname.c_str());
-          if (!dir) {
-              return LinuxError::LinuxErrorToNTStatus(errno);
-          }
-          break;
-      }
-
-      case FILE_OPEN:
-      {
-          // Open directory
-          dir = opendir(pathname.c_str());
-          if (!dir) {
-              if (errno == ENOENT) {
-                  return STATUS_NOT_A_DIRECTORY;
-              }
-              return LinuxError::LinuxErrorToNTStatus(errno);
-          }
-          break;
-      }
-
-      default: ASSERT(FALSE);
-    }
-
-    _Dir = dir;
-
-    return STATUS_SUCCESS;
-}
-
 NTSTATUS
 NtCreateFileForKBlockFile(PHANDLE            FileHandle,
              ACCESS_MASK        DesiredAccess,
@@ -2195,27 +2019,7 @@ NtCreateFileForKBlockFile(PHANDLE            FileHandle,
 {
     NtHandle *handle = nullptr;
     
-    if (CreateOptions & FILE_DIRECTORY_FILE) {
-        //
-        // these are used for directory type operations from
-        // KVolumeNamspace.cpp
-        //
-        handle = new NtDirHandle(DesiredAccess,
-                                 ObjectAttributes,
-                                 IoStatusBlock,
-                                 AllocationSize,
-                                 FileAttributes,
-                                 ShareAccess,
-                                 CreateDisposition,
-                                 CreateOptions,
-                                 EaBuffer,
-                                 EaLength);
-    }
-    else if (DesiredAccess & SYNCHRONIZE) {
-        //
-        // these are used for volume type operations from
-        // KVolumeNamspace.cpp
-        //
+    if (DesiredAccess & SYNCHRONIZE) {
         handle = new NtSyncFileHandle(DesiredAccess,
                                       ObjectAttributes,
                                       IoStatusBlock,
@@ -2341,45 +2145,6 @@ NtQueryInformationFile(HANDLE                 FileHandle,
 }
 
 NTSTATUS
-NtQueryFullAttributesFile(POBJECT_ATTRIBUTES             ObjectAttributes,
-                          PFILE_NETWORK_OPEN_INFORMATION FileInformation)
-{
-    KInvariant(ObjectAttributes->Length >= sizeof(OBJECT_ATTRIBUTES));
-    KInvariant(ObjectAttributes->ObjectName);
-    // TODO: Remove STL usage
-    std::string pathname = Utf16To8(ObjectAttributes->ObjectName->Buffer);
-
-    struct stat buf;
-    int ret = stat(pathname.c_str(), &buf);
-    if (ret < 0) {
-        if (errno == ENOENT) {
-            return STATUS_OBJECT_NAME_NOT_FOUND;
-        }
-        return LinuxError::LinuxErrorToNTStatus(errno);
-    }
-
-    auto TimeConverter = [] (const struct timespec& t) -> LONGLONG {
-        return t.tv_sec * 1e9 + t.tv_nsec;
-    };
-
-    FileInformation->CreationTime.QuadPart = 0;
-    FileInformation->LastAccessTime.QuadPart = TimeConverter(buf.st_atim);
-    FileInformation->LastWriteTime.QuadPart = TimeConverter(buf.st_mtim);
-    FileInformation->ChangeTime.QuadPart = TimeConverter(buf.st_ctim);
-    FileInformation->AllocationSize.QuadPart = buf.st_blocks * 512;
-    FileInformation->EndOfFile.QuadPart = buf.st_size;
-
-    if (S_ISDIR(buf.st_mode)) {
-        FileInformation->FileAttributes = FILE_ATTRIBUTE_DIRECTORY;
-    }
-    else {
-        FileInformation->FileAttributes = FILE_ATTRIBUTE_NORMAL;
-    }
-
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS
 NtSetInformationFile(HANDLE                 FileHandle,
                      PIO_STATUS_BLOCK       IoStatusBlock,
                      PVOID                  FileInformation,
@@ -2415,22 +2180,6 @@ NtFsControlFile(HANDLE           FileHandle,
                                  InputBufferLength,
                                  OutputBuffer,
                                  OutputBufferLength);
-}
-
-NTSTATUS
-WINAPI
-NtDeviceIoControlFile(HANDLE           FileHandle,
-                      HANDLE           Event,
-                      PIO_APC_ROUTINE  ApcRoutine,
-                      PVOID            ApcContext,
-                      PIO_STATUS_BLOCK IoStatusBlock,
-                      ULONG            IoControlCode,
-                      PVOID            InputBuffer,
-                      ULONG            InputBufferLength,
-                      PVOID            OutputBuffer,
-                      ULONG            OutputBufferLength)
-{
-    FAIL_UNIMPLEMENTED(__func__);
 }
 
 NTSTATUS
@@ -2493,32 +2242,6 @@ NtWaitForSingleObject(HANDLE         Handle,
 {
     NtEventHandle* eventHandle = static_cast<NtEventHandle*>(Handle);
     return eventHandle->WaitForSingleObject(Alertable, Timeout);
-}
-
-NTSTATUS
-NtQueryDirectoryFile(HANDLE                 FileHandle,
-                     HANDLE                 Event,
-                     PIO_APC_ROUTINE        ApcRoutine,
-                     PVOID                  ApcContext,
-                     PIO_STATUS_BLOCK       IoStatusBlock,
-                     PVOID                  FileInformation,
-                     ULONG                  Length,
-                     FILE_INFORMATION_CLASS FileInformationClass,
-                     BOOLEAN                ReturnSingleEntry,
-                     PUNICODE_STRING        FileName,
-                     BOOLEAN                RestartScan)
-{
-    NtDirHandle* dirHandle = static_cast<NtDirHandle*>(FileHandle);
-    return dirHandle->QueryDirectoryFile(Event,
-                                         ApcRoutine,
-                                         ApcContext,
-                                         IoStatusBlock,
-                                         FileInformation,
-                                         Length,
-                                         FileInformationClass,
-                                         ReturnSingleEntry,
-                                         FileName,
-                                         RestartScan);
 }
 
 NTSTATUS
@@ -2587,25 +2310,6 @@ ReadFile(HANDLE       hFile,
     NtAsyncFileHandle* handle = static_cast<NtAsyncFileHandle*>(hFile);
     return handle->ReadFile(lpBuffer, nNumberOfBytesToRead, lpNumberBytesRead, lpOverlapped);
 }
-
-NTSTATUS HLPalFunctions::CreateSecurityDescriptor(
-    __out SECURITY_DESCRIPTOR& SecurityDescriptor,
-    __out ACL*& Acl,
-    __in KAllocator& Allocator
-    )
-{
-    // TODO: Linux equivalent
-    Acl = NULL;
-    return STATUS_SUCCESS;
-}
-
-BOOL HLPalFunctions::ManageVolumePrivilege(
-    )
-{
-    // No linux equivalent
-    return TRUE;
-}
-
 
 NTSTATUS HLPalFunctions::AdjustExtentTable(
     __in HANDLE Handle,
@@ -2832,38 +2536,5 @@ HLPalFunctions::SetFileSize(
 
 Finish:
 
-    return(status);
-}
-
-
-
-
-NTSTATUS HLPalFunctions::RenameFile(
-    __in PWCHAR FromPathName,
-    __in PWCHAR ToPathName,
-    __in ULONG ToPathNameLength,
-    __in BOOLEAN OverwriteIfExists,
-    __in KAllocator& Allocator                                  
-)
-{
-    NTSTATUS status;
-    int result;
-    std::string fromPathname = Utf16To8(FromPathName);
-    std::string toPathname = Utf16To8(ToPathName);
-
-    result = syscall(SYS_renameat2,
-                         0,
-                         fromPathname.c_str(),
-                         0,
-                         toPathname.c_str(),
-                         OverwriteIfExists ? 0 : RENAME_NOREPLACE);
-        
-    if (result == -1)
-    {
-        status = LinuxError::LinuxErrorToNTStatus(errno);
-    } else {
-        status = STATUS_SUCCESS;
-    }   
-    
     return(status);
 }

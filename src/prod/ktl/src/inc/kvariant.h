@@ -570,9 +570,6 @@ public:
     K_VARIANT_RAW_CAST(BOOLEAN, Type_BOOLEAN);
     K_VARIANT_RAW_CAST(LONG, Type_LONG);
     K_VARIANT_RAW_CAST(ULONG, Type_ULONG);
-#if !defined(PLATFORM_UNIX)
-    K_VARIANT_RAW_CAST(LONGLONG, Type_LONGLONG);
-#else
     operator LONGLONG() const
     {
         KFatal(_Type == Type_KDateTime
@@ -580,7 +577,6 @@ public:
             || _Type == Type_LONGLONG);
         return _Value._LONGLONG_Val;
     }
-#endif
     K_VARIANT_RAW_CAST(ULONGLONG, Type_ULONGLONG);
     K_VARIANT_RAW_CAST(GUID, Type_GUID);
 
@@ -590,19 +586,6 @@ public:
         return KMemRef(_Value._KMemRef_Val);
     }
 
-#if !defined(PLATFORM_UNIX)
-    operator KDateTime() const
-    {
-        KFatal(_Type == Type_KDateTime);
-        return KDateTime(_Value._LONGLONG_Val);
-    }
-
-    operator KDuration() const
-    {
-        KFatal(_Type == Type_KDuration);
-        return KDuration(_Value._LONGLONG_Val);
-    }
-#endif
 
     operator PWSTR() const
     {
@@ -617,11 +600,7 @@ public:
         }
         else if (_Type == Type_KUri_SPtr)
         {
-#ifdef PLATFORM_UNIX
             KStringView Tmp = (KStringView)((LPCWSTR)(*reinterpret_cast<const KUri::SPtr&>(GetSPtr())));
-#else
-            KStringView Tmp = (KStringView) *reinterpret_cast<const KUri::SPtr&>(GetSPtr());
-#endif
             if (!Tmp.IsNullTerminated())
             {
                 KFatal(FALSE);

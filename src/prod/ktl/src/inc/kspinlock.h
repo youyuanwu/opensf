@@ -34,20 +34,9 @@ Notes:
 #define KSPINLOCK_SAL_RELEASE \
         _Requires_lock_held_(this->_Lock) _Releases_lock_(this->_Lock)
 
-#if defined(PLATFORM_UNIX)
 #define KSTACKSPINLOCK_SAL_ACQUIRE
-#else
-#define KSTACKSPINLOCK_SAL_ACQUIRE \
-        _Requires_lock_not_held_(this->_Lock->_Lock) _Pre_satisfies_(this->_HasLock == FALSE) _Acquires_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == TRUE)
-#endif
 
-#if defined(PLATFORM_UNIX)
 #define KSTACKSPINLOCK_CTOR_SAL
-#else
-#define KSTACKSPINLOCK_CTOR_SAL \
-        _Requires_lock_not_held_(this->_Lock->_Lock) _Acquires_lock_(this->_Lock->_Lock) _Post_satisfies_(this->_HasLock == TRUE) \
-        _Post_same_lock_(Lock._Lock, this->_Lock->_Lock)
-#endif
 
 #if defined(PLAFORM_UNIX)
 #define KSTACKSPINLOCK_SAL_RELEASE

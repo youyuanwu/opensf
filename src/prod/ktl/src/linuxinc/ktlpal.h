@@ -630,11 +630,6 @@ NTSTATUS NtQueryInformationFile(
   _In_  FILE_INFORMATION_CLASS FileInformationClass
 );
 
-NTSTATUS NtQueryFullAttributesFile(
-  _In_  POBJECT_ATTRIBUTES             ObjectAttributes,
-  _Out_ PFILE_NETWORK_OPEN_INFORMATION FileInformation
-);
-
 NTSTATUS NtSetInformationFile(
   _In_  HANDLE                 FileHandle,
   _Out_ PIO_STATUS_BLOCK       IoStatusBlock,
@@ -654,19 +649,6 @@ NTSTATUS NtFsControlFile(
   _In_      ULONG            InputBufferLength,
   _Out_opt_ PVOID            OutputBuffer,
   _In_      ULONG            OutputBufferLength
-);
-
-NTSTATUS WINAPI NtDeviceIoControlFile(
-  _In_  HANDLE           FileHandle,
-  _In_  HANDLE           Event,
-  _In_  PIO_APC_ROUTINE  ApcRoutine,
-  _In_  PVOID            ApcContext,
-  _Out_ PIO_STATUS_BLOCK IoStatusBlock,
-  _In_  ULONG            IoControlCode,
-  _In_  PVOID            InputBuffer,
-  _In_  ULONG            InputBufferLength,
-  _Out_ PVOID            OutputBuffer,
-  _In_  ULONG            OutputBufferLength
 );
 
 NTSTATUS NtWriteFile(
@@ -704,62 +686,12 @@ NTSTATUS NtWaitForSingleObject(
   _In_opt_ PLARGE_INTEGER Timeout
 );
 
-NTSTATUS NtQueryDirectoryFile(
-  _In_     HANDLE                 FileHandle,
-  _In_opt_ HANDLE                 Event,
-  _In_opt_ PIO_APC_ROUTINE        ApcRoutine,
-  _In_opt_ PVOID                  ApcContext,
-  _Out_    PIO_STATUS_BLOCK       IoStatusBlock,
-  _Out_    PVOID                  FileInformation,
-  _In_     ULONG                  Length,
-  _In_     FILE_INFORMATION_CLASS FileInformationClass,
-  _In_     BOOLEAN                ReturnSingleEntry,
-  _In_opt_ PUNICODE_STRING        FileName,
-  _In_     BOOLEAN                RestartScan
-);
-
 NTSTATUS NtCreateEvent(
   _Out_    PHANDLE            EventHandle,
   _In_     ACCESS_MASK        DesiredAccess,
   _In_opt_ POBJECT_ATTRIBUTES ObjectAttributes,
   _In_     EVENT_TYPE         EventType,
   _In_     BOOLEAN            InitialState
-);
-
-NTSTATUS NtQueryVolumeInformationFile(
-  _In_  HANDLE               FileHandle,
-  _Out_ PIO_STATUS_BLOCK     IoStatusBlock,
-  _Out_ PVOID                FsInformation,
-  _In_  ULONG                Length,
-  _In_  FS_INFORMATION_CLASS FsInformationClass
-);
-
-NTSTATUS WINAPI NtOpenDirectoryObject(
-  _Out_ PHANDLE            DirectoryHandle,
-  _In_  ACCESS_MASK        DesiredAccess,
-  _In_  POBJECT_ATTRIBUTES ObjectAttributes
-);
-
-NTSTATUS WINAPI NtOpenSymbolicLinkObject(
-  _Out_ PHANDLE            LinkHandle,
-  _In_  ACCESS_MASK        DesiredAccess,
-  _In_  POBJECT_ATTRIBUTES ObjectAttributes
-);
-
-NTSTATUS WINAPI NtQuerySymbolicLinkObject(
-  _In_      HANDLE          LinkHandle,
-  _Inout_   PUNICODE_STRING LinkTarget,
-  _Out_opt_ PULONG          ReturnedLength
-);
-
-NTSTATUS WINAPI NtQueryDirectoryObject(
-  _In_      HANDLE  DirectoryHandle,
-  _Out_opt_ PVOID   Buffer,
-  _In_      ULONG   Length,
-  _In_      BOOLEAN ReturnSingleEntry,
-  _In_      BOOLEAN RestartScan,
-  _Inout_   PULONG  Context,
-  _Out_opt_ PULONG  ReturnLength
 );
 
 #define LONGLONG_MAX    9223372036854775807i64

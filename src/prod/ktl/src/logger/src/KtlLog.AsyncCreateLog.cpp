@@ -155,66 +155,26 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
     //
     // Try and create the Log directory
     //
-    NTSTATUS            status = STATUS_SUCCESS;
-    KWString            fullyQualifiedDirName(GetThisAllocator());
-
-#if !defined(PLATFORM_UNIX)
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(_Owner->_DiskId, fullyQualifiedDirName);
-#else
-    fullyQualifiedDirName = L"";
-    status = fullyQualifiedDirName.Status();
-#endif
-    if (!NT_SUCCESS(status))
-    {
-        DoComplete(status);
-        return;
-    }
-
+    std::wstring_view directory(&RvdDiskLogConstants::DirectoryName());
     if (_OptionalLogFileLocation != nullptr)
     {
-        KWString path(GetThisAllocator());
-        KWString filename(GetThisAllocator());
-        status = KVolumeNamespace::SplitObjectPathInPathAndFilename(GetThisAllocator(),
-                                                  *_OptionalLogFileLocation,
-                                                  path,
-                                                  filename);
-        if (NT_SUCCESS(status))
+        auto path = _OptionalLogFileLocation->AsView();
+        auto separator = path.rfind(L'/');
+        if (separator == path.npos)
         {
-            
-            KWString rootPath(GetThisAllocator(), KVolumeNamespace::PathSeparator);
-        
-            status = rootPath.Status();        
-            if (! NT_SUCCESS(status))
-            {
-                DoComplete(status);
-                return;
-            }
-            
-            if (path == rootPath)
-            {
-                //
-                // Logs in the root directory are a special case
-                //
-                OnLogDirCreateComplete();
-                return;
-            }
-            
-            fullyQualifiedDirName += path;
-            status = fullyQualifiedDirName.Status();
+            DoComplete(STATUS_INVALID_PARAMETER);
+            return;
         }
-    } else {
-        fullyQualifiedDirName += &RvdDiskLogConstants::DirectoryName();
-        status = fullyQualifiedDirName.Status();
+        if (separator == 0)
+        {
+            OnLogDirCreateComplete();
+            return;
+        }
+        directory = path.substr(0, separator + 1);
     }
-        
-    if (!NT_SUCCESS(status))
-    {
-        DoComplete(status);
-        return;
-    }
-        
-    status = KVolumeNamespace::CreateDirectory(
-        fullyQualifiedDirName, 
+
+    auto status = KVolumeNamespace::CreateDirectory(
+        directory,
         GetThisAllocator(),
         CompletionCallback(this, &AsyncCreateLog::LogDirCreateComplete),
         this);

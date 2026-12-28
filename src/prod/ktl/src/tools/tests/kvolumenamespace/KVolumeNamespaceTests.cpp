@@ -18,6 +18,7 @@ Abstract:
 
 --*/
 #pragma once
+#include <filesystem>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,8 +26,6 @@ Abstract:
 #include <ktrace.h>
 #include "KVolumeNamespaceTests.h"
 #include <CommandLineParser.h>
-
-#include <ktlevents.um.h>
 
 class TestContext : public KAsyncContextBase {
 
@@ -278,501 +277,6 @@ DeleteAFileAsync(
 }
 #endif
 
-#if !defined(PLATFORM_UNIX)
-/*   Test QueryGlobalVolumeDirectoryName(), 
-          QueryVolumeIdFromRootDirectoryName, 
-          SetHardLink(), 
-          QueryFullFileAttributes(), 
-          and QueryHardLinks()
-*/
-
-NTSTATUS
-PerformHardLinkTest(
-    KWString convertedVolName,
-    BOOLEAN rootDir
-    )
-{
-    NTSTATUS status;
-    KSynchronizer       compSync;
-    KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
-
-    static WCHAR*       subDirs[] =
-    {
-        L"",
-        L"TestHLinks1",
-        L"TestHLinks1\\TestHLinks2",
-        nullptr
-    };
-
-    WCHAR**             subDirNamePtr = &subDirs[0];
-    while (*subDirNamePtr != nullptr)
-    {
-        if (rootDir && **subDirNamePtr == 0)
-        {
-            subDirNamePtr++;
-            continue;
-        }
-
-        KWString        subDirName(convertedVolName);  
-            KInvariant(NT_SUCCESS(subDirName.Status()));
-        
-        subDirName += L"\\";
-            KInvariant(NT_SUCCESS(subDirName.Status()));
-
-        subDirName += *subDirNamePtr;
-            KInvariant(NT_SUCCESS(subDirName.Status()));
-
-
-        DeleteDir(subDirName, allocator, rootDir);
-
-
-        status = KVolumeNamespace::CreateDirectory(subDirName, allocator, compSync);
-        KInvariant(NT_SUCCESS(status));
-        status = compSync.WaitForCompletion();
-        KInvariant(NT_SUCCESS(status));
-
-        subDirNamePtr++;
-    }
-
-    // Build up FQN for root HardLink
-    KWString                hl0(convertedVolName);
-        KInvariant(NT_SUCCESS(hl0.Status()));
-    hl0 += L"\\real.txt";
-        KInvariant(NT_SUCCESS(hl0.Status()));
-
-    HANDLE                  realFileHandle; 
-    OBJECT_ATTRIBUTES       oa;
-    IO_STATUS_BLOCK         ioStatus;
-            
-    InitializeObjectAttributes(&oa, hl0, OBJ_CASE_INSENSITIVE, NULL, NULL);
-    status = KNt::CreateFile(
-        &realFileHandle, 
-        GENERIC_ALL, 
-        &oa, 
-        &ioStatus, 
-        NULL, 
-        FILE_ATTRIBUTE_NORMAL, 
-        0, 
-        FILE_OVERWRITE_IF, 
-        FILE_NON_DIRECTORY_FILE, 
-        NULL, 
-        0);
-
-    KInvariant(NT_SUCCESS(status));
-
-    //*****
-    union
-    {
-        FILE_FS_VOLUME_INFORMATION    info;
-        UCHAR           filler1[1024];
-    };
-    
-    // Get the volume's guid
-    status = KNt::QueryVolumeInformationFile(
-        realFileHandle,
-        &ioStatus,
-        &info,
-        sizeof(filler1),
-        FS_INFORMATION_CLASS::FileFsVolumeInformation);
-
-
-    KInvariant(NT_SUCCESS(status));
-    KNt::Close(realFileHandle);
-
-    // Prove it exists - testing QueryFullFileAttributes()
-    FILE_NETWORK_OPEN_INFORMATION   fnoi;
-
-    status = KVolumeNamespace::QueryFullFileAttributes(hl0, allocator, fnoi, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    KArray<KWString>        fqHardLinkNames(allocator);
-    WCHAR*                  fqHardLinkNamesPtrs[] =
-    {
-        L"\\hl2.txt",
-        L"\\hl1.txt",
-        L"\\TestHLinks1\\hl3.txt",
-        L"\\TestHLinks1\\TestHLinks2\\hl4.txt",
-    };
-
-    for (ULONG ix = 0; ix < sizeof(fqHardLinkNamesPtrs) / sizeof(WCHAR*); ix++)
-    {
-        KWString        hlPath(convertedVolName);
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-
-        hlPath += fqHardLinkNamesPtrs[ix];
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-
-        status = KVolumeNamespace::SetHardLink(hl0, hlPath, allocator, compSync, nullptr);
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-        status = compSync.WaitForCompletion();
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-    
-        status = fqHardLinkNames.Append(Ktl::Move(hlPath));
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-
-    }
-
-    KVolumeNamespace::NameArray     links(allocator);
-    status = KVolumeNamespace::QueryHardLinks(hl0, allocator, links, compSync, nullptr);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    // Prove all (and only) HardLinks created above are returned from QueryHardLinks()
-    for (ULONG ix = 0; ix < links.Count(); ix++)
-    {
-        KTestPrintf("KVolumeNamespaceTest: Link(%u): %S\n", ix, (PWCHAR)(links[ix]));
-
-        KStringView             currentHardLink((UNICODE_STRING&)links[ix]);
-        BOOLEAN                 foundLink = FALSE;
-        for (ULONG ix1 = 0; ix1 < fqHardLinkNames.Count(); ix1++)
-        {
-            if (currentHardLink.CompareNoCase(KStringView((UNICODE_STRING&)fqHardLinkNames[ix1])) == 0)
-            {
-                KInvariant(fqHardLinkNames.Remove(ix1));
-                foundLink = TRUE;
-                break;
-            }
-        }
-
-        KInvariant(foundLink);
-    }
-    KInvariant(fqHardLinkNames.Count() == 0);
-
-    return(STATUS_SUCCESS);
-}
-
-
-#if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
-PerformHardLinkTestAsync(
-    KWString convertedVolName,
-    BOOLEAN rootDir
-    )
-{
-    NTSTATUS status;
-    KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
-
-    static WCHAR*       subDirs[] =
-    {
-        L"",
-        L"TestHLinks1",
-        L"TestHLinks1\\TestHLinks2",
-        nullptr
-    };
-
-    WCHAR**             subDirNamePtr = &subDirs[0];
-    while (*subDirNamePtr != nullptr)
-    {
-        if (rootDir && **subDirNamePtr == 0)
-        {
-            subDirNamePtr++;
-            continue;
-        }
-
-        KWString        subDirName(convertedVolName);  
-            KInvariant(NT_SUCCESS(subDirName.Status()));
-        
-        subDirName += L"\\";
-            KInvariant(NT_SUCCESS(subDirName.Status()));
-
-        subDirName += *subDirNamePtr;
-            KInvariant(NT_SUCCESS(subDirName.Status()));
-
-
-        co_await DeleteDirAsync(subDirName, allocator, rootDir);
-
-
-        status = co_await KVolumeNamespace::CreateDirectoryAsync(subDirName, allocator);
-        KInvariant(NT_SUCCESS(status));
-
-        subDirNamePtr++;
-    }
-
-    // Build up FQN for root HardLink
-    KWString                hl0(convertedVolName);
-        KInvariant(NT_SUCCESS(hl0.Status()));
-    hl0 += L"\\real.txt";
-        KInvariant(NT_SUCCESS(hl0.Status()));
-
-    status = co_await CreateAFileAsync(hl0, allocator);
-    KInvariant(NT_SUCCESS(status));
-    
-    
-    // Prove it exists - testing QueryFullFileAttributes()
-    FILE_NETWORK_OPEN_INFORMATION   fnoi;
-
-    status = co_await KVolumeNamespace::QueryFullFileAttributesAsync((LPCWSTR)hl0, allocator, fnoi);
-    KInvariant(NT_SUCCESS(status));
-
-    KArray<KWString>        fqHardLinkNames(allocator);
-    WCHAR*                  fqHardLinkNamesPtrs[] =
-    {
-        L"\\hl2.txt",
-        L"\\hl1.txt",
-        L"\\TestHLinks1\\hl3.txt",
-        L"\\TestHLinks1\\TestHLinks2\\hl4.txt",
-    };
-
-    for (ULONG ix = 0; ix < sizeof(fqHardLinkNamesPtrs) / sizeof(WCHAR*); ix++)
-    {
-        KWString        hlPath(convertedVolName);
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-
-        hlPath += fqHardLinkNamesPtrs[ix];
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-
-        status = co_await KVolumeNamespace::SetHardLinkAsync(hl0, hlPath, allocator, nullptr);
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-    
-        status = fqHardLinkNames.Append(Ktl::Move(hlPath));
-            KInvariant(NT_SUCCESS(hlPath.Status()));
-
-    }
-
-    KVolumeNamespace::NameArray     links(allocator);
-    status = co_await KVolumeNamespace::QueryHardLinksAsync(hl0, allocator, links, nullptr);
-    KInvariant(NT_SUCCESS(status));
-
-    // Prove all (and only) HardLinks created above are returned from QueryHardLinks()
-    for (ULONG ix = 0; ix < links.Count(); ix++)
-    {
-        KTestPrintf("KVolumeNamespaceTest: Link(%u): %S\n", ix, (PWCHAR)(links[ix]));
-
-        KStringView             currentHardLink((UNICODE_STRING&)links[ix]);
-        BOOLEAN                 foundLink = FALSE;
-        for (ULONG ix1 = 0; ix1 < fqHardLinkNames.Count(); ix1++)
-        {
-            if (currentHardLink.CompareNoCase(KStringView((UNICODE_STRING&)fqHardLinkNames[ix1])) == 0)
-            {
-                KInvariant(fqHardLinkNames.Remove(ix1));
-                foundLink = TRUE;
-                break;
-            }
-        }
-
-        KInvariant(foundLink);
-    }
-    KInvariant(fqHardLinkNames.Count() == 0);
-
-    co_return(STATUS_SUCCESS);
-}
-#endif
-
-void
-HardLinksSupportTest()
-{
-    KSynchronizer       compSync;
-    KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
-    NTSTATUS            status;
-    GUID                volId;
-    GUID                volId1;
-    KWString            volumeName(allocator);
-
-    KWString dirName(allocator);
-    //** Prove QueryVolumeIdFromRootDirectoryName() works
-
-    dirName = KWString(allocator, L"C:");
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(dirName, allocator, volId, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"c:");
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(dirName, allocator, volId, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"C:\\temp");
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(dirName, allocator, volId, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"\\??\\C:");
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(dirName, allocator, volId, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"\\global??\\C:\\Windows\\System32");
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(dirName, allocator, volId, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    // prove that a resolved volume name path still works with QueryVolumeIdFromRootDirectoryName
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(volId, volumeName);
-    KInvariant(NT_SUCCESS(status));
-
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(volumeName, allocator, volId1, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-    KInvariant(volId == volId1);
-
-    // Prove proper error returns
-    dirName = KWString(allocator, L"1:");
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(dirName, allocator, volId, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(!NT_SUCCESS(status));
-    KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
-
-    dirName = KWString(allocator, L"\\Device\\HarddiskVolume1");
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(dirName, allocator, volId1, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(!NT_SUCCESS(status));
-    KInvariant(status == STATUS_OBJECT_TYPE_MISMATCH);
-
-    //** Prove QueryGlobalVolumeDirectoryName() works
-    KWString                        convertedVolName(allocator);
-    dirName = KWString(allocator, L"\\??\\C:");
-    status = KVolumeNamespace::QueryGlobalVolumeDirectoryName(dirName, allocator, convertedVolName, compSync);
-    //status = KVolumeNamespace::QueryGlobalVolumeDirectoryName(KWString(allocator, L"\\??\\F:"), allocator, convertedVolName, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status));
-
-    // Validate a result in the following form:
-    //      \GLOBAL??\Volume{d498b863-8a6d-44f9-b040-48eab3b42b02}
-    //      012345678901234567890123456789012345678901234567890123
-    //                1         2         3         4         5
-
-    KInvariant(convertedVolName.Length() == (sizeof(WCHAR) * 54));
-    KInvariant(memcmp((WCHAR*)convertedVolName, L"\\GLOBAL??\\Volume{", 17) == 0);
-    KInvariant(*(((WCHAR*)convertedVolName) + 25) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 30) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 35) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 40) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 53) == '}');
-
-    //* Prove hardlink creation
-
-    // First try in the root directory
-    status = PerformHardLinkTest(convertedVolName, TRUE);
-    
-    // Next try in a subdirectory
-    //      Create some sub-dirs
-    convertedVolName += L"\\KtlCITDir";
-    KInvariant(NT_SUCCESS(convertedVolName.Status()));
-
-    // Just an easy way to make sure DeleteDir works
-    status = KVolumeNamespace::CreateDirectory(convertedVolName, allocator, compSync);
-    KInvariant(NT_SUCCESS(status));
-    status = compSync.WaitForCompletion();
-    KInvariant(NT_SUCCESS(status) || (status == STATUS_OBJECT_NAME_COLLISION));
-
-    DeleteDir(convertedVolName, allocator);
-
-    status = PerformHardLinkTest(convertedVolName, FALSE);
-
-    //* Cleanup temp dir
-    DeleteDir(convertedVolName, allocator);
-}
-
-
-#if defined(K_UseResumable)
-ktl::Awaitable<void>
-HardLinksSupportTestAsync()
-{
-    KAllocator&         allocator = KtlSystem::GlobalNonPagedAllocator();
-    NTSTATUS            status;
-    GUID                volId;
-    GUID                volId1;
-    KWString            volumeName(allocator);
-
-    KWString dirName(allocator);
-    //** Prove QueryVolumeIdFromRootDirectoryName() works
-
-    dirName = KWString(allocator, L"C:");
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(dirName, allocator, volId);
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"c:");
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(dirName, allocator, volId);
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"C:\\temp");
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(dirName, allocator, volId);
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"\\??\\C:");
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(dirName, allocator, volId);
-    KInvariant(NT_SUCCESS(status));
-
-    dirName = KWString(allocator, L"\\global??\\C:\\Windows\\System32");
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(dirName, allocator, volId);
-    KInvariant(NT_SUCCESS(status));
-
-    // prove that a resolved volume name path still works with QueryVolumeIdFromRootDirectoryName
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(volId, volumeName);
-    KInvariant(NT_SUCCESS(status));
-
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(volumeName, allocator, volId1);
-    KInvariant(NT_SUCCESS(status));
-    KInvariant(volId == volId1);
-
-    // Prove proper error returns
-    dirName = KWString(allocator, L"1:");
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(dirName, allocator, volId);
-    KInvariant(!NT_SUCCESS(status));
-    KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
-
-    dirName = KWString(allocator, L"\\Device\\HarddiskVolume1");
-    status = co_await KVolumeNamespace::QueryVolumeIdFromRootDirectoryNameAsync(dirName, allocator, volId1);
-    KInvariant(!NT_SUCCESS(status));
-    KInvariant(status == STATUS_OBJECT_TYPE_MISMATCH);
-
-    //** Prove QueryGlobalVolumeDirectoryName() works
-    KWString                        convertedVolName(allocator);
-    dirName = KWString(allocator, L"\\??\\C:");
-    status = co_await KVolumeNamespace::QueryGlobalVolumeDirectoryNameAsync(dirName, allocator, convertedVolName);
-    //status = KVolumeNamespace::QueryGlobalVolumeDirectoryName(KWString(allocator, L"\\??\\F:"), allocator, convertedVolName, compSync);
-    KInvariant(NT_SUCCESS(status));
-
-    // Validate a result in the following form:
-    //      \GLOBAL??\Volume{d498b863-8a6d-44f9-b040-48eab3b42b02}
-    //      012345678901234567890123456789012345678901234567890123
-    //                1         2         3         4         5
-
-    KInvariant(convertedVolName.Length() == (sizeof(WCHAR) * 54));
-    KInvariant(memcmp((WCHAR*)convertedVolName, L"\\GLOBAL??\\Volume{", 17) == 0);
-    KInvariant(*(((WCHAR*)convertedVolName) + 25) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 30) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 35) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 40) == '-');
-    KInvariant(*(((WCHAR*)convertedVolName) + 53) == '}');
-
-    //* Prove hardlink creation
-
-    // First try in the root directory
-    status = co_await PerformHardLinkTestAsync(convertedVolName, TRUE);
-    
-    // Next try in a subdirectory
-    //      Create some sub-dirs
-    convertedVolName += L"\\KtlCITDir";
-    KInvariant(NT_SUCCESS(convertedVolName.Status()));
-
-    // Just an easy way to make sure DeleteDir works
-    status = co_await KVolumeNamespace::CreateDirectoryAsync(convertedVolName, allocator);
-    KInvariant(NT_SUCCESS(status) || (status == STATUS_OBJECT_NAME_COLLISION));
-
-    co_await DeleteDirAsync(convertedVolName, allocator);
-
-    status = co_await PerformHardLinkTestAsync(convertedVolName, FALSE);
-
-    //* Cleanup temp dir
-    co_await DeleteDirAsync(convertedVolName, allocator);
-
-    co_return;
-}
-#endif
-#endif
 
 typedef struct
 {
@@ -786,28 +290,9 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
     )
 {
     NTSTATUS status;
-#if !defined(PLATFORM_UNIX)
-    const ULONG testCaseCount = 10;
-#else
     const ULONG testCaseCount = 5;
-#endif
     TESTCASE testCase[testCaseCount] = {
 
-#if !defined(PLATFORM_UNIX)
-        // Positive test cases
-        { L"\\", STATUS_SUCCESS, L"\\", L"" },
-        { L"\\Filename", STATUS_SUCCESS, L"\\", L"Filename" },
-        { L"\\Path1\\Filename", STATUS_SUCCESS, L"\\Path1\\", L"Filename" },
-        { L"\\Path1\\Path2\\Filename", STATUS_SUCCESS, L"\\Path1\\Path2\\", L"Filename" },
-        { L"\\??\\c:\\", STATUS_SUCCESS, L"\\??\\c:\\", L"" },
-        { L"\\??\\c:\\onelevel", STATUS_SUCCESS, L"\\??\\c:\\", L"onelevel" },
-        { L"\\??\\c:\\onelevel\\twolevel", STATUS_SUCCESS, L"\\??\\c:\\onelevel\\", L"twolevel"  },
-        { L"\\??\\c:\\onelevel\\twolevel\\", STATUS_SUCCESS, L"\\??\\c:\\onelevel\\twolevel\\", L""  },
-        { L"\\??\\c:\\a\\b\\c\\d\\e\\f\\g", STATUS_SUCCESS, L"\\??\\c:\\a\\b\\c\\d\\e\\f\\", L"g"  },
-
-        // Negative test cases
-        { L"abcd", STATUS_INVALID_PARAMETER, L"", L""  },
-#else
         // Positive test cases
         { L"/", STATUS_SUCCESS, L"/", L"" },
         { L"/Filename", STATUS_SUCCESS, L"/", L"Filename" },
@@ -816,7 +301,6 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
 
         // Negative test cases
         { L"abcd", STATUS_INVALID_PARAMETER, L"", L""  },       
-#endif
     };
 
     for (ULONG i = 0; i < testCaseCount; i++)
@@ -825,18 +309,13 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
         KWString filename(KtlSystem::GlobalNonPagedAllocator());
 
         status = KVolumeNamespace::SplitObjectPathInPathAndFilename(KtlSystem::GlobalNonPagedAllocator(),
-                                                                    testCase[i].ObjectPath,
+                                                                    testCase[i].ObjectPath.AsView(),
                                                                     path,
                                                                     filename);
         if (status != testCase[i].ExpectedStatus)
         {
-#if defined(PLATFORM_UNIX)
             KTestPrintf("TestSplitObjectPathInPathAndFilename: %s expected status %x, actual status %x\n",
                          Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(), testCase[i].ExpectedStatus, status);
-#else
-            KTestPrintf("TestSplitObjectPathInPathAndFilename: %ws expected status %x, actual status %x\n",
-                        (PWCHAR)testCase[i].ObjectPath, testCase[i].ExpectedStatus, status);
-#endif
             KInvariant(FALSE);
         }
 
@@ -845,30 +324,20 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
             KWString expectedPath(KtlSystem::GlobalNonPagedAllocator(), (PWCHAR)(testCase[i].ExpectedPath));
             if (path != expectedPath)
             {
-#if defined(PLATFORM_UNIX)
                 KTestPrintf("TestSplitObjectPathInPathAndFilename: %s expected path %s, actual path %s\n",
                             Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(),
                             Utf16To8((PWCHAR)testCase[i].ExpectedPath).c_str(),
                             Utf16To8((PWCHAR)path).c_str());
-#else
-                KTestPrintf("TestSplitObjectPathInPathAndFilename: %ws expected path %ws, actual path %ws\n",
-                            (PWCHAR)testCase[i].ObjectPath, (PWCHAR)testCase[i].ExpectedPath, (PWCHAR)path);
-#endif
                 KInvariant(FALSE);
             }
 
             KWString expectedFilename(KtlSystem::GlobalNonPagedAllocator(), (PWCHAR)(testCase[i].ExpectedFilename));
             if (filename != expectedFilename)
             {
-#if defined(PLATFORM_UNIX)
                 KTestPrintf("TestSplitObjectPathInPathAndFilename: %s expected filename %s, actual filename %s\n",
                             Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(),
                             Utf16To8((PWCHAR)testCase[i].ExpectedFilename).c_str(),
                             Utf16To8((PWCHAR)filename).c_str());
-#else
-                KTestPrintf("TestSplitObjectPathInPathAndFilename: %ws expected filename %ws, actual filename %ws\n",
-                            (PWCHAR)testCase[i].ObjectPath, (PWCHAR)testCase[i].ExpectedFilename, (PWCHAR)filename);
-#endif
                 KInvariant(FALSE);
             }
         }
@@ -1358,10 +827,6 @@ KVolumeNamespaceTestX(
     NTSTATUS status = STATUS_SUCCESS;
     TestContext::SPtr context;
     KAsyncContextBase::CompletionCallback completion;
-#if !defined(PLATFORM_UNIX) 
-    KVolumeNamespace::VolumeIdArray idArray(KtlSystem::GlobalNonPagedAllocator());
-    KVolumeNamespace::VolumeInformationArray informationArray(KtlSystem::GlobalNonPagedAllocator());
-#endif
     KWString volumeName(KtlSystem::GlobalNonPagedAllocator());
     KWString testDirName(KtlSystem::GlobalNonPagedAllocator());
     KWString dirName(KtlSystem::GlobalNonPagedAllocator());
@@ -1374,8 +839,6 @@ KVolumeNamespaceTestX(
     LONG r;
     KBlockFile::SPtr file;
 
-    EventRegisterMicrosoft_Windows_KTL();
-
     KTestPrintf("Starting KVolumeNamespaceTest test\n");
 
     //
@@ -1384,7 +847,6 @@ KVolumeNamespaceTestX(
     status = TestSplitObjectPathInPathAndFilename();
     KInvariant(NT_SUCCESS(status));
 
-#if defined(PLATFORM_UNIX)  
     //
     // Test CreateFullyQualifiedName for / on Linux
     //
@@ -1458,7 +920,6 @@ KVolumeNamespaceTestX(
     }
     
     }
-#endif    
     //
     // Create the test context that will allow this test to just run on this thread.
     //
@@ -1476,85 +937,15 @@ KVolumeNamespaceTestX(
 
     completion.Bind(context.RawPtr(), &TestContext::Completion);
 
-#if !defined(PLATFORM_UNIX)
-    //
-    // Enumerate all of the volumes.
-    //
-
-    status = KVolumeNamespace::QueryVolumeList(idArray, KtlSystem::GlobalNonPagedAllocator(), completion);
-
-    if (status == STATUS_PENDING) {
-        status = context->Wait();
-    }
-
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("could not query the volume list %x\n", status);
-        goto Finish;
-    }
-
-    //
-    // Enumerate all of the unstable volumes.
-    //
-
-    status = KVolumeNamespace::QueryVolumeListEx(informationArray, KtlSystem::GlobalNonPagedAllocator(), completion);
-
-    if (status == STATUS_PENDING) {
-        status = context->Wait();
-    }
-
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("could not query the unstable volume list %x\n", status);
-        goto Finish;
-    }
-
-    for (i = 0; i < informationArray.Count(); i++) {
-        if (!informationArray[i].IsStableId) {
-            idArray.Append(informationArray[i].VolumeId);
-        }
-    }
-
-    //
-    // Create the union of the stable and unstable lists.
-    //
-
-    //
-    // If the list of volumes is empty, then just finish now.
-    //
-
-    if (!idArray.Count()) {
-        KTestPrintf("There are no volumes to experiment on.  Probably there are no GPT volumes, only MBR volumes.\n");
-        goto Finish;
-    }
-
-    GUID gguid;
-
-    //
-    // Pick out c:. If C: is not present them pick first one from the stable list
-    //
-    if (! (KVolumeNamespace::QueryVolumeIdFromDriveLetter(informationArray, 'C', gguid))) {
-        gguid = idArray[0];
-    }
-
-    //
-    // Make the volume name from the guid.
-    //
-
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(gguid, volumeName);
-
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("could not create volume name %x\n", status);
-        goto Finish;
-    }
-#else
-    volumeName = L"/tmp";
+    volumeName = Utf8To16(std::filesystem::current_path().native());
     status = volumeName.Status();
     if (!NT_SUCCESS(status)) {
         KTestPrintf("could not create volume name %x\n", status);
         goto Finish;
     }   
-#endif
 
-    testDirName = L"KVolumeNamespaceTestDirectory";
+    guid.CreateNew();
+    testDirName = guid;
 
     status = testDirName.Status();
 
@@ -1584,10 +975,7 @@ KVolumeNamespaceTestX(
         status = context->Wait();
     }
 
-    //
-    // Ignore the error, the directory might already be there.
-    //
-
+    if (!NT_SUCCESS(status)) { goto Finish; }
 
     //
     // Rename files tests
@@ -1811,13 +1199,8 @@ KVolumeNamespaceTestX(
         goto Finish;
     }
 
-#if !defined(PLATFORM_UNIX)
-    HardLinksSupportTest();
-#endif
 
 Finish:
-
-    EventUnregisterMicrosoft_Windows_KTL();
 
     return status;
 }
@@ -1845,13 +1228,11 @@ LongPathnameTestAsync(
 
             status = co_await KVolumeNamespace::CreateDirectoryAsync((LPCWSTR)dirName, Allocator);
 
-#if defined(PLATFORM_UNIX)
             if (! NT_SUCCESS(status))
             {
                 std::string fmtA = Utf16To8((LPCWSTR)dirName);
                 printf("\nStatus %x %s %llx \n", status, fmtA.c_str(), (ULONGLONG)((LPCWSTR)dirName));
             }
-#endif
             
             KInvariant(NT_SUCCESS(status));     
         }
@@ -1914,10 +1295,6 @@ KVolumeNamespaceTestXAsync(
     NTSTATUS status = STATUS_SUCCESS;
     TestContext::SPtr context;
     KAsyncContextBase::CompletionCallback completion;
-#if !defined(PLATFORM_UNIX) 
-    KVolumeNamespace::VolumeIdArray idArray(KtlSystem::GlobalNonPagedAllocator());
-    KVolumeNamespace::VolumeInformationArray informationArray(KtlSystem::GlobalNonPagedAllocator());
-#endif
     KWString volumeName(KtlSystem::GlobalNonPagedAllocator());
     KWString testDirName(KtlSystem::GlobalNonPagedAllocator());
     KWString dirName(KtlSystem::GlobalNonPagedAllocator());
@@ -1930,81 +1307,17 @@ KVolumeNamespaceTestXAsync(
     LONG r;
     KBlockFile::SPtr file;
 
-    EventRegisterMicrosoft_Windows_KTL();
-
     KTestPrintf("Starting KVolumeNamespaceTest Async test\n");
 
-#if !defined(PLATFORM_UNIX)
-    //
-    // Enumerate all of the volumes.
-    //
-
-    status = co_await KVolumeNamespace::QueryVolumeListAsync(idArray, KtlSystem::GlobalNonPagedAllocator());
-
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("could not query the volume list %x\n", status);
-        goto Finish;
-    }
-
-    //
-    // Enumerate all of the unstable volumes.
-    //
-
-    status = co_await KVolumeNamespace::QueryVolumeListExAsync(informationArray, KtlSystem::GlobalNonPagedAllocator());
-    
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("could not query the unstable volume list %x\n", status);
-        goto Finish;
-    }
-
-    for (i = 0; i < informationArray.Count(); i++) {
-        if (!informationArray[i].IsStableId) {
-            idArray.Append(informationArray[i].VolumeId);
-        }
-    }
-
-    //
-    // Create the union of the stable and unstable lists.
-    //
-
-    //
-    // If the list of volumes is empty, then just finish now.
-    //
-
-    if (!idArray.Count()) {
-        KTestPrintf("There are no volumes to experiment on.  Probably there are no GPT volumes, only MBR volumes.\n");
-        goto Finish;
-    }
-
-    GUID gguid;
-
-    //
-    // Pick out c:. If C: is not present them pick first one from the stable list
-    //
-    if (! (KVolumeNamespace::QueryVolumeIdFromDriveLetter(informationArray, 'C', gguid))) {
-        gguid = idArray[0];
-    }
-
-    //
-    // Make the volume name from the guid.
-    //
-
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(gguid, volumeName);
-
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("could not create volume name %x\n", status);
-        goto Finish;
-    }
-#else
-    volumeName = L"/tmp";
+    volumeName = Utf8To16(std::filesystem::current_path().native());
     status = volumeName.Status();
     if (!NT_SUCCESS(status)) {
         KTestPrintf("could not create volume name %x\n", status);
         goto Finish;
     }   
-#endif
 
-    testDirName = L"KVolumeNamespaceTestDirectory";
+    guid.CreateNew();
+    testDirName = guid;
 
     status = testDirName.Status();
 
@@ -2030,9 +1343,7 @@ KVolumeNamespaceTestXAsync(
 
     status = co_await KVolumeNamespace::CreateDirectoryAsync(dirName, KtlSystem::GlobalNonPagedAllocator());
 
-    //
-    // Ignore the error, the directory might already be there.
-    //
+    if (!NT_SUCCESS(status)) { goto Finish; }
 
     //
     // Rename files tests
@@ -2213,13 +1524,8 @@ KVolumeNamespaceTestXAsync(
 
     co_await LongPathnameTestAsync(KtlSystem::GlobalNonPagedAllocator(), dirName);
     
-#if !defined(PLATFORM_UNIX)
-    co_await HardLinksSupportTestAsync();
-#endif
 
 Finish:
-
-    EventUnregisterMicrosoft_Windows_KTL();
 
     co_return status;
 }
@@ -2233,14 +1539,12 @@ KVolumeNamespaceTest(
 {
     NTSTATUS status;
 
-#if defined(PLATFORM_UNIX)
     status = KtlTraceRegister();
     if (! NT_SUCCESS(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
-#endif
     
     KTestPrintf("KVolumeNamespaceTest: STARTED\n");
 
@@ -2268,9 +1572,7 @@ KVolumeNamespaceTest(
 
     KTestPrintf("KVolumeNamespaceTest: COMPLETED\n");
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
     
     return status;
 }
@@ -2282,6 +1584,6 @@ main(int argc, char* args[])
     UNREFERENCED_PARAMETER(argc);
     UNREFERENCED_PARAMETER(args);
 
-    return RtlNtStatusToDosError(KVolumeNamespaceTest(0, NULL));
+    return NT_SUCCESS(KVolumeNamespaceTest(0, nullptr)) ? 0 : 1;
 }
 #endif

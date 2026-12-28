@@ -1214,9 +1214,19 @@ KTL integer conversions use `charconv` with fixed-size ASCII buffers.
 
 KTL's [UTF converters](../../src/prod/ktl/src/src/KtlUtf.cpp) use ICU on
 16-bit code units. The string-view overloads preserve embedded nulls and
-throw `std::range_error` for malformed input. `KTextFile` decodes UTF-8 once
-into a KTL allocation and returns `STATUS_FILE_INVALID` on decoding errors.
-Files starting with the UTF-16 BOM keep their existing byte-based read path.
+throw `std::range_error` for malformed input. `KTextFile` reads a binary
+file through a scoped `std::FILE`, decodes UTF-8 once or reads BOM-tagged
+UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
+Malformed UTF-8 returns `STATUS_FILE_INVALID`. `ReadRawBinary` copies all
+decoded code units, including a BOM; `ReadBinary` consumes only unread units.
+
+`KVolumeNamespace` accepts UTF-16 views and copies each path into an owned
+UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
+entry points use the same Linux implementation. Directory enumeration returns
+only regular files or directories, without following symlinks. Removal is
+nonrecursive. `mkdir` retains the requested 0775 mode before umask, and
+`renameat2` supports atomic no-overwrite renames. Block-file data transfers
+still use the native direct and vectored I/O path.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
 keep printf syntax through `std::vsnprintf`. KTL's environment and executable
@@ -1227,8 +1237,8 @@ Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
 
 ```sh
-cmake --build --preset linux-dev --target KCoreTest KTextTest
-ctest --preset linux-dev -R '^(KCore|KText)$'
+cmake --build --preset linux-dev --target KCoreTest KTextTest KVolumeNamespaceTest KVolumeNamespaceUserTests.exe
+ctest --preset linux-dev -R '^(KCore|KText|KVolumeNamespace(Integration)?)$'
 ```
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native

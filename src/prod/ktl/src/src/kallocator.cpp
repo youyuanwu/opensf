@@ -50,12 +50,7 @@ KAllocatorSupport::GetAllocationTag(__in void const * ApplicationObject)
 {
     Preamble* preamble = reinterpret_cast<Preamble*>((void*)((ULONG_PTR)(ApplicationObject) - sizeof(Preamble)));
 
-#if defined(_WIN64)
     return preamble->Tag;
-#else
-    preamble;
-    return 0;
-#endif
 }
 
 VOID
@@ -111,9 +106,7 @@ KAllocatorSupport::Allocate(
 	Preamble* preamble = reinterpret_cast<Preamble*>(base);
 	preamble->Allocator = &Allocator;
 
-#if defined(_WIN64)
 	preamble->Tag = Tag;
-#endif
 
 	preamble->ArrayElementCount = NumberOfElements;
 	preamble->AllocationCaller = Caller;

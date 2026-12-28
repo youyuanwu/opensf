@@ -2178,46 +2178,6 @@ VOID AsyncParseLogFilename::OnStart()
         return;
     }
     
-#if !defined(PLATFORM_UNIX)
-    //
-    // return back the component parts of the pathname
-    //
-    *_RootPath = rootPath;
-    status = _RootPath->Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    *_RelativePath = rootRelativePath;
-    status = _RelativePath->Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    //
-    // Convert the rootPath into the appropriate disk id
-    //
-    status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(
-            rootPath,
-            GetThisAllocator(),
-            *_DiskId,
-            KAsyncContextBase::CompletionCallback(this, &AsyncParseLogFilename::OnQueryStableVolumeId), 
-            this);
-
-    if (!K_ASYNC_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-    // Continued @ OnQueryStableVolumeId
-#else
     *_DiskId = RvdDiskLogConstants::HardCodedVolumeGuid();
     
     *_RelativePath = _Filename;
@@ -2231,29 +2191,7 @@ VOID AsyncParseLogFilename::OnStart()
     
     OnStartContinue();
     // Continued @ OnStartContinue
-#endif
 }
-
-// Continued from OnStartOpenByPath
-VOID 
-AsyncParseLogFilename::OnQueryStableVolumeId(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
-{
-    UNREFERENCED_PARAMETER(Parent);
-
-    NTSTATUS        status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }    
-
-    OnStartContinue();
-    // Continued @ OnStartContinue
-}
-
 
 // Continued from OnStartOpenByPath
 VOID 
@@ -2276,36 +2214,6 @@ AsyncParseLogFilename::OnStartContinue()
         return;
     }
 
-    KWString        filePath(GetThisAllocator());
-    
-#if !defined(PLATFORM_UNIX)
-    //
-    // rebuild the filename using the disk id instead of drive letter
-    //
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-                            *_DiskId,
-                            filePath);
-
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-
-    filePath += *_RelativePath;
-#else
-    filePath = _Filename;
-#endif
-
-    status = filePath.Status();
-    if (!NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-        Complete(status);
-        return;
-    }
-        
     //
     // Open the logfile so that we can read the log id for it
     //
@@ -2315,7 +2223,7 @@ AsyncParseLogFilename::OnStartContinue()
                           static_cast<ULONG>(KBlockFile::CreateOptions::eReadOnly);
     
     status = KBlockFile::Create(
-        filePath,
+        _Filename,
         FALSE,
         KBlockFile::CreateDisposition::eOpenExisting,
         static_cast<KBlockFile::CreateOptions>(createOptions),

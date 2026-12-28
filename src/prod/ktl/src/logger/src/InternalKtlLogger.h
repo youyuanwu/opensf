@@ -107,13 +107,8 @@ public:
     // Directory and file name strings:
     //      Log file names have the following format: "Log{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}.log"
     //                                                 0123456789012345678901234567890123456789012345
-#if !defined(PLATFORM_UNIX)
-    static __inline wchar_t const&  DirectoryName() {return *(L"\\RvdLog\\");}
-    static __inline wchar_t const&  RawDirectoryName() {return *(L"RvdLog\\");}
-#else
     static __inline wchar_t const&  DirectoryName() {return *(L"/RvdLog/");}
     static __inline wchar_t const&  RawDirectoryName() {return *(L"RvdLog/");}
-#endif
     static __inline wchar_t const&  RawDirectoryNameStr() {return *(L"RvdLog");}
     static __inline wchar_t const&  NamePrefix()    {return *(L"Log");}
     static ULONG const              NamePrefixSize = 3;
@@ -184,7 +179,6 @@ public:
         return *(reinterpret_cast<RvdLogStreamType const*>(&dummyStreamType));
     }
 
-#if defined(PLATFORM_UNIX)
     //
     // RvdOnDiskLog uses the diskId and logId as keys for identifying the logs. As Linux does not have a
     // concept of a diskId, we define a hardcoded disk id used on linux platform.    
@@ -197,7 +191,6 @@ public:
         
         return hardcodedVolumeGuid;
     }
-#endif
 
 private:
     RvdDiskLogConstants();      // Disallow construction
@@ -206,46 +199,13 @@ public:
     //** Common utility functions
 
     static NTSTATUS
-    BuildFullyQualifiedLogName(__in const KGuid& DiskId, __in const RvdLogId& LogId, __out KWString& FullyQualifiedLogName)
-    // Build up _FullyQualifiedLogName from DiskId and LogId
+    BuildFullyQualifiedLogName(const KGuid&, const RvdLogId& LogId, KWString& FullyQualifiedLogName)
     {
-        FullyQualifiedLogName = L"";
-        NTSTATUS status = FullyQualifiedLogName.Status();
-
-        if (NT_SUCCESS(status))
-        {
-#if !defined(PLATFORM_UNIX)    
-            status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-                DiskId,
-                FullyQualifiedLogName);
-#else
-            FullyQualifiedLogName = L"";
-            status = FullyQualifiedLogName.Status();
-#endif
-
-            if (NT_SUCCESS(status))
-            {
-                FullyQualifiedLogName += &DirectoryName();
-                status = FullyQualifiedLogName.Status();
-                if (NT_SUCCESS(status))
-                {
-                    FullyQualifiedLogName += &NamePrefix();
-                    status = FullyQualifiedLogName.Status();
-                    if (NT_SUCCESS(status))
-                    {
-                        FullyQualifiedLogName += LogId.Get();
-                        status = FullyQualifiedLogName.Status();
-                        if (NT_SUCCESS(status))
-                        {
-                            FullyQualifiedLogName += &NameExtension();
-                            status = FullyQualifiedLogName.Status();
-                        }
-                    }
-                }
-            }
-        }
-
-        return status;
+        FullyQualifiedLogName = &DirectoryName();
+        FullyQualifiedLogName += &NamePrefix();
+        FullyQualifiedLogName += LogId.Get();
+        FullyQualifiedLogName += &NameExtension();
+        return FullyQualifiedLogName.Status();
     }
     
     static ULONG __inline
@@ -3470,10 +3430,6 @@ private:
     VOID OnStart() override;
     VOID OnCompleted() override;
 
-    VOID
-    OnQueryStableVolumeId(
-        __in_opt KAsyncContextBase* const Parent,
-        __in KAsyncContextBase& CompletingSubOp);
     VOID
     OnStartContinue();
     

@@ -239,12 +239,8 @@ public:
         __in LPCWSTR RawUri
         )
         {
-#if defined(PLATFORM_UNIX)
             KStringView StrView(RawUri);
             Initialize(StrView);
-#else
-            Initialize(KStringView(RawUri));
-#endif
         }
 
     // KUriView constructor overload.

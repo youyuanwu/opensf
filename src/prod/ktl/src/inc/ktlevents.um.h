@@ -4,9 +4,6 @@
 //* Copyright (c) Microsoft Corporation. All Rights Reserved.          *`
 //**********************************************************************`
 #pragma once
-#if !defined(PLATFORM_UNIX)
-#include <wmistr.h>
-#endif
 #if !defined(OPENSF_KTL_ABI)
 #include <evntrace.h>
 #endif

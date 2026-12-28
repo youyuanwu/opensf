@@ -1380,16 +1380,6 @@ K_DefaultHashFunction(__in const KWString& Str)
     return K_DefaultHashFunction(Mem);
 }
 
-#ifndef PLATFORM_UNIX
-inline ULONG
-K_DefaultHashFunction(__in KStringViewA& Str)
-{
-    KMemRef Mem;
-    Mem._Address = PSTR(Str);
-    Mem._Size = Str.Length();
-    return K_DefaultHashFunction(Mem);
-}
-#endif
 
 inline ULONG
 K_DefaultHashFunction(__in KStringView& StrView)

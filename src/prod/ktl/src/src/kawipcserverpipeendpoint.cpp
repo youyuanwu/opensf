@@ -27,7 +27,6 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
 #include <sys/eventfd.h>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -39,7 +38,6 @@ Revision History:
 #include <fcntl.h>
 
 #include <palio.h>
-#endif
 
 NTSTATUS KAWIpcServerPipeEndpoint::CreateServerPipe(
     __out KSharedPtr<KAWIpcServerPipe>& Context
@@ -158,15 +156,7 @@ done:
     }
 }
 
-//
-// This is the server pipe endpoint worker routine and it runs on its
-// own thread and its purpose is to serve incoming pipe connections and
-// establish them. Note that pipes themselves are opened as blocking
-// and so this thread will block waiting for incoming connections as
-// well as reads and writes to the pipe will be blocking. Note that
-// although this is not strictly needed for Windows, we follow a common
-// pattern for Linux and Windows.
-//
+// A dedicated thread waits for incoming Unix socket connections or cancellation.
 VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
 {
     NTSTATUS status;
@@ -186,176 +176,6 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
     // thread not go away until this thread has exited.
     //
 
-#if !defined(PLATFORM_UNIX)
-    HANDLE pipeHandle = nullptr;
-    OVERLAPPED pipeOverlapped;
-    HANDLE pipeEvent;
-    BOOLEAN firstInstance;
-    BOOLEAN createPipe;
-    BOOL b;
-    DWORD error;
-    HANDLE waitHandles[2];
-    KDynString name(GetThisAllocator(), KAWIpcPipe::_SocketNameLength);
-
-    {
-        KFinally([&] { if (! NT_SUCCESS(status)) { _WorkerStartAcs->SetResult(status); } });
-        
-        _CancelThreadEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-        if (_CancelThreadEvent == NULL)
-        {
-            error = GetLastError();
-            status = STATUS_UNSUCCESSFUL;
-            KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-
-            // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
-            return;
-        }
-
-        pipeEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-        if (pipeEvent == NULL)
-        {
-            error = GetLastError();
-            status = STATUS_UNSUCCESSFUL;
-            KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-
-            // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
-            return;
-        }
-
-        status = KAWIpcPipe::GetSocketName(_SocketAddress,
-                                           name);
-        if (! NT_SUCCESS(status))
-        {
-            KTraceFailedAsyncRequest(status, this, _SocketAddress, 0);
-            // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
-            return;
-        }
-    }
-    
-    waitHandles[0] = _CancelThreadEvent;
-    waitHandles[1] = pipeEvent;
-
-    createPipe = TRUE;
-    firstInstance = TRUE;
-    do
-    {
-        //
-        // First check if it is time to exit the thread
-        //
-        status = WaitForSingleObject(_CancelThreadEvent, 0);
-        if (status == WAIT_OBJECT_0)
-        {
-            break;
-        }
-        
-        memset(&pipeOverlapped, 0, sizeof(OVERLAPPED));
-        pipeOverlapped.hEvent = pipeEvent;
-
-        if (createPipe)
-        {
-            pipeHandle = CreateNamedPipe((PWCHAR)name,
-                                  PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED |
-                                  (firstInstance ? FILE_FLAG_FIRST_PIPE_INSTANCE : 0),
-                                  PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_REJECT_REMOTE_CLIENTS,
-                                  PIPE_UNLIMITED_INSTANCES,
-                                  0, // outBufferSize
-                                  0, // inBufferSize
-                                  0, // timeout
-                                  nullptr);
-
-            if (pipeHandle == INVALID_HANDLE_VALUE)
-            {
-                pipeHandle = NULL;
-                error = GetLastError();
-                status = STATUS_UNSUCCESSFUL;
-                
-                //
-                // For some reason creating the named pipe failed. This
-                // need not be fatal - lets just wait a bit and try
-                // again. Consider giving up after a while.
-                //              
-                KTraceFailedAsyncRequest(status, this, _SocketAddress, 0);
-                Sleep(1000);
-                continue;
-            }
-            
-            b = ConnectNamedPipe(pipeHandle, &pipeOverlapped);
-            if (! b)
-            {
-                error = GetLastError();
-                if (error == ERROR_PIPE_CONNECTED)
-                {
-                    //
-                    // This is the case where the client connects
-                    // before we call connect.
-                    //
-                    SetEvent(pipeEvent);
-                } else if (error != ERROR_IO_PENDING) {
-                    //
-                    // For some reason connecting the named pipe failed. This
-                    // need not be fatal - lets just wait a bit and try
-                    // again. Consider giving up after a while.
-                    //              
-                    status = STATUS_UNSUCCESSFUL;
-                    KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-
-                    CloseHandle(pipeHandle);
-                    pipeHandle = NULL;
-                    Sleep(1000);
-                    continue;
-                }
-            }
-
-            if (firstInstance)
-            {
-                _WorkerStartAcs->SetResult(STATUS_SUCCESS);
-                firstInstance = FALSE;
-            }
-            
-            createPipe = FALSE;
-        }
-        
-        status = WaitForMultipleObjectsEx(2, waitHandles, FALSE, INFINITE, TRUE);
-        if (status == WAIT_OBJECT_0)
-        {
-            //
-            // Thread cancel event
-            //
-            break;
-        } else if (status == WAIT_OBJECT_0 + 1)
-        {
-            //
-            // pipe connected event. Start the processing task and then
-            // loop back to create a new pipe instance
-            //
-            ProcessIncomingConnection(pipeHandle);
-            pipeHandle = NULL;
-            createPipe = TRUE;
-        } else if (status == WAIT_IO_COMPLETION) {
-            //
-            // APC was serviced on this thread
-            //
-            continue;
-        }
-    } while (TRUE);
-
-    //
-    // Shutdown this thread
-    //
-    if (pipeHandle != NULL)
-    {
-        CloseHandle(pipeHandle);
-    }
-
-    if (_CancelThreadEvent != NULL)
-    {
-        _CancelThreadEvent = nullptr;
-    }
-    
-#else
     struct sockaddr_un serverAddress;
     int epollFileDescriptor = -1;
     struct epoll_event evnts[1];
@@ -559,7 +379,6 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
         }       
     }
 
-#endif
   
     //
     // Indicate that the worker thread is completed. No work should be
@@ -580,9 +399,6 @@ ktl::Awaitable<VOID> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
 {
     NTSTATUS status;
     
-#if !defined(PLATFORM_UNIX)
-    SetEvent(_CancelThreadEvent);   
-#else
     int error;
     error = eventfd_write(_CancelThreadEventFd, 1);
     if (error != 0)
@@ -594,7 +410,6 @@ ktl::Awaitable<VOID> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
         KInvariant(FALSE);
     }
     
-#endif
 
     status = co_await _WorkerThreadExitWait->StartWaitUntilSetAsync(nullptr);
     if (! NT_SUCCESS(status))
@@ -861,25 +676,7 @@ VOID KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::Execute(
 
     KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::SPtr thisPtr = this;
     
-#if !defined(PLATFORM_UNIX)
-    BOOL b;
-    DWORD error;
-    
-    b = ConnectNamedPipe(_ListeningSocketHandleFd.Get(), nullptr);
-    if (! b)
-    {
-        error = GetLastError();
-        if (error != ERROR_PIPE_CONNECTED)
-        {
-            status = STATUS_UNSUCCESSFUL;
-            KTraceFailedAsyncRequest(status, this, 0, error);
-        }
-    }
-    
-    *_SocketHandleFd = _ListeningSocketHandleFd;    
-#else
     // On Linux this is done on the server thread
-#endif
     
     Complete(status);
 }

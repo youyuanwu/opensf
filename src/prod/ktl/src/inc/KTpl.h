@@ -213,9 +213,7 @@ namespace ktl
 
     //* Common base class for AwaitableCompletionSource<void> and AwaitableCompletionSource<_RetT>
 
-#if defined(PLATFORM_UNIX)
     template<typename _RetT> class AwaitableCompletionSource;
-#endif
     class AwaitableCompletionSourceBase : public KShared<AwaitableCompletionSourceBase>, public KObject<AwaitableCompletionSourceBase>
     {
         K_FORCE_SHARED_WITH_INHERITANCE(AwaitableCompletionSourceBase);

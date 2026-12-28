@@ -25,7 +25,6 @@
 #pragma warning(disable:4481)   // C4481: nonstandard extension used: override specifier 'override'
 #pragma warning(disable:4239)   // C4239: nonstandard extension used : 'token' : conversion from 'type' to 'type'
 
-#if defined(PLATFORM_UNIX)
 #include <unistd.h>
 // At this point NULL is defined to be __null, but this gets set to nothing by our PAL headers (__null is used by SAL)
 // Let's define it to 0, which is "normal" for C++
@@ -90,13 +89,7 @@ namespace KtlIfExistsUtil
 
 #include "paldef.h"
 
-#else // PLATFORM_UNIX
 
-#define IMPLEMENTS(T, func)   T::func
-
-#endif // PLATFORM_UNIX
-
-#define SECURITY_WIN32
 
 //  All types that are blittable SHOULD be decorated with this marco in their type definition to
 //  help cause optimized datastructure behavior - e.g. KArray
@@ -640,10 +633,6 @@ namespace Ktl
 #include <ksocket.h>
 #include <kmessageport.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <knetfaultinjector.h>
-#include <knetwork.h>
-#endif
 
 #include <KTextFile.h>
 #include <KQuotaGate.h>
@@ -651,35 +640,21 @@ namespace Ktl
 #include <KtlSystem.h>
 #include <KtlSystemCoreImp.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <knetchannel.h>
-#endif
 
 #include <KXmlParser.h>
 #include <kdompath.h>
 #include <KDom.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <kwebsocket.h>
-#include <khttp.h>
-#include <kmgmt.h>
-#include <kmgmtserver.h>
-#endif
 
 #include <ktask.h>
 #include <KAsyncService.h>
 
-#if !defined(PLATFORM_UNIX)
-#include <ksspi.h>
-#include <kssl.h>
-#include <kKerberos.h>
-#endif
 #include <kstream.h>
 #include <kfilestream.h>
 
 #endif
 
-#if defined(PLATFORM_UNIX) && !defined(KTL_BUILD)
+#if !defined(KTL_BUILD)
 #include "palundef.h"
 #endif
 #pragma warning(pop)

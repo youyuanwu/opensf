@@ -181,7 +181,6 @@
     <ClCompile Include="..\..\ksspi.cpp" />
     <ClCompile Include="..\..\kpointer.cpp" />
     <ClCompile Include="..\..\kfilestream.cpp" />
-    <ClCompile Include="..\..\winpal.cpp" />
   </ItemGroup>
   <ItemGroup>
     <PostBuildCopy Include="$(IntDir)\$(TargetName).pdb">

@@ -98,12 +98,9 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator)
 NTSTATUS
 FileExists(const KStringView& FullFileNamePath)
 {
-    OBJECT_ATTRIBUTES   oa;
-    FILE_NETWORK_OPEN_INFORMATION   info;
-    UNICODE_STRING ucs = FullFileNamePath.ToUNICODE_STRING();
-
-    InitializeObjectAttributes(&oa, &ucs, OBJ_CASE_INSENSITIVE, NULL, NULL);
-    return KNt::QueryFullAttributesFile(oa, info);
+    FILE_NETWORK_OPEN_INFORMATION info;
+    return ktl::SyncAwait(KVolumeNamespace::QueryFullFileAttributesAsync(
+        FullFileNamePath.AsView(), KtlSystem::GlobalNonPagedAllocator(), info));
 }
 
 NTSTATUS

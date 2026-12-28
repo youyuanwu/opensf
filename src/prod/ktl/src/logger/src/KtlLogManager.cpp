@@ -174,17 +174,8 @@ RvdLogManagerImp::FindOrCreateLog(
             return status;
         }
     } else {
-#if !defined(PLATFORM_UNIX)
-        status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-                    DiskId,
-                    fullyQualifiedLogName);
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-#endif
 
-        fullyQualifiedLogName += OptionalLoggerPath;
+        fullyQualifiedLogName = OptionalLoggerPath;
     }
 
     status = fullyQualifiedLogName.Status();

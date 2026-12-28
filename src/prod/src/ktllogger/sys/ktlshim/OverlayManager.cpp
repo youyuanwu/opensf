@@ -3002,7 +3002,7 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
                             Status = rootRelative.Status();
                             if (NT_SUCCESS(Status))
                             {
-                                Status = KVolumeNamespace::SplitAndNormalizeObjectPath(*path,
+                                Status = KVolumeNamespace::SplitAndNormalizeObjectPath(path->AsView(),
                                                                                        objectRoot,
                                                                                        rootRelative);
                             }

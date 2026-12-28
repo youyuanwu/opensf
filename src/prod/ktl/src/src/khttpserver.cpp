@@ -1525,11 +1525,7 @@ KHttpServerRequest::ReadCertificate()
 
     if (error == ERROR_NOT_FOUND)
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("HttpServer Client certificate requested, but not found for url %s", Utf16To8(_PHttpRequest->CookedUrl.pFullUrl).c_str());
-#else
-        KDbgPrintf("HttpServer Client certificate requested, but not found for url %S", _PHttpRequest->CookedUrl.pFullUrl);
-#endif
         return(STATUS_NOT_FOUND);
     }
     
@@ -1740,13 +1736,8 @@ KHttpServerRequest::GetRequestCertificate(
         CertInfo = (PHTTP_SSL_CLIENT_CERT_INFO)_ClientCertificateInfoBuffer->GetBuffer();
         if ( (! CertInfo->pCertEncoded) || (CertInfo->CertFlags))
         {
-#if defined(PLATFORM_UNIX)
             KDbgPrintf("Client certificate for url %s has CERT_CHAIN_POLICY_STATUS other than S_OK: - 0x%x", 
                 Utf16To8(_PHttpRequest->CookedUrl.pFullUrl).c_str(), CertInfo->CertFlags);
-#else
-            KDbgPrintf("Client certificate for url %S has CERT_CHAIN_POLICY_STATUS other than S_OK: - 0x%x",
-                _PHttpRequest->CookedUrl.pFullUrl, CertInfo->CertFlags);
-#endif
         }
         return(STATUS_SUCCESS);
     }
@@ -3338,11 +3329,7 @@ KHttpServer::Initialize()
         goto done;
     }
 
-#if defined(PLATFORM_UNIX)
     KDbgPrintf("HttpServer configured for URL %s", Utf16To8(PWSTR(KStringView(_Url))).c_str());
-#else
-    KDbgPrintf("HttpServer configured for URL %S", PWSTR(KStringView(_Url)));
-#endif
 
     HTTP_BINDING_INFO BindingInfo;
     BindingInfo.Flags.Present = 1;
@@ -3370,11 +3357,7 @@ KHttpServer::Initialize()
 done:
     if (Result != NO_ERROR)
     {
-#if defined(PLATFORM_UNIX)
         KDbgPrintf("HttpServer initialization for URL %s failed with error - 0x%x", Utf16To8(PWSTR(KStringView(_Url))).c_str(), Result);
-#else
-        KDbgPrintf("HttpServer initialization for URL %S failed with error - 0x%x", PWSTR(KStringView(_Url)), Result);
-#endif
 
         if (Result == ERROR_ALREADY_EXISTS)
         {

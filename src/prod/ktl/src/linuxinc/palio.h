@@ -16,7 +16,6 @@
 #include <ktl.h>
 #include <mutex>
 #include <string>
-#include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -163,7 +162,6 @@ class NtFileHandle : public NtHandle {
 
       
     int         _FileDescriptor;
-    bool        _DeleteOnClose;
     HANDLE      _KXMDescriptor;
     HANDLE      _KXMFileDescriptor;
     ULONG       _CreateOptions;
@@ -374,52 +372,3 @@ class NtAsyncFileHandle : public NtFileHandle {
         PIO_STATUS_BLOCK IoStatusBlock
         );
 };
-
-class NtDirHandle : public NtHandle {
-
-  private:
-    DIR* _Dir;
-
-    NtDirHandle(const NtDirHandle& rhs) = delete;
-    NtDirHandle& operator=(const NtDirHandle& rhs) = delete;
-
-  public:
-    NtDirHandle(ACCESS_MASK        DesiredAccess,
-                POBJECT_ATTRIBUTES ObjectAttributes,
-                PIO_STATUS_BLOCK   IoStatusBlock,
-                PLARGE_INTEGER     AllocationSize,
-                ULONG              FileAttributes,
-                ULONG              ShareAccess,
-                ULONG              CreateDisposition,
-                ULONG              CreateOptions,
-                PVOID              EaBuffer,
-                ULONG              EaLength);
-
-    virtual ~NtDirHandle();
-
-    NTSTATUS Close();
-
-    NTSTATUS QueryDirectoryFile(HANDLE                 Event,
-                                PIO_APC_ROUTINE        ApcRoutine,
-                                PVOID                  ApcContext,
-                                PIO_STATUS_BLOCK       IoStatusBlock,
-                                PVOID                  FileInformation,
-                                ULONG                  Length,
-                                FILE_INFORMATION_CLASS FileInformationClass,
-                                BOOLEAN                ReturnSingleEntry,
-                                PUNICODE_STRING        FileName,
-                                BOOLEAN                RestartScan);
-
-  private:
-    NTSTATUS Initialize(ACCESS_MASK        DesiredAccess,
-                        POBJECT_ATTRIBUTES ObjectAttributes,
-                        PIO_STATUS_BLOCK   IoStatusBlock,
-                        PLARGE_INTEGER     AllocationSize,
-                        ULONG              FileAttributes,
-                        ULONG              ShareAccess,
-                        ULONG              CreateDisposition,
-                        ULONG              CreateOptions,
-                        PVOID              EaBuffer,
-                        ULONG              EaLength);
-};
-

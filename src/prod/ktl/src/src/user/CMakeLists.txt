@@ -52,7 +52,6 @@ set( FULL_SOURCES
     ../KAsyncService.cpp
     ../kvolumenamespace.cpp
     ../kuri.cpp
-    ../kvariant.cpp
     ../kserial.cpp
 
     ../KQuotaGate.cpp
@@ -77,8 +76,6 @@ set( FULL_SOURCES
     ../kresourcelock.cpp
     ../ktask.cpp
 
-    ../KAsyncService.cpp
-
     ../KTpl.cpp
     ../kfilestream.cpp
 
@@ -100,24 +97,6 @@ set_source_files_properties(../kstringview.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
 set_source_files_properties(../kthreadpool.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool;${CMAKE_SOURCE_DIR}/src/prod/src")
-
-set( SOURCES
-    ../kwebsocket.cpp
-    ../khttp.cpp
-    ../khttpserver.cpp
-    ../khttpclient.cpp
-    ../knetwork.cpp
-    ../knetfaultinjector.cpp
-    ../ksocket.cpp
-    ../knetchannel.cpp
-    ../kalpc.cpp
-    ../kmgmt.cpp
-    ../kmgmtserver.cpp
-    ../kssl.cpp
-    ../kKerberos.cpp
-    ../ksspi.cpp
-    ../KSparseFile.cpp
-)
 
 include_directories("../../inc")
 include_directories("../kxm/common/")

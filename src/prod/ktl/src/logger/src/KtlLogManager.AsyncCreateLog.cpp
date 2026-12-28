@@ -99,12 +99,6 @@ private:
 		__out KWString& Path
 		);
 	
-#if !defined(PLATFORM_UNIX)
-    VOID
-    OnQueryVolumeIdCompleted(
-        KAsyncContextBase* const Parent,
-        KAsyncContextBase& CompletingSubOp);
-#endif
     
     VOID
     CreateCompletionCallback(
@@ -406,24 +400,6 @@ RvdLogManagerImp::AsyncCreateLogImp::OnStart()
     
     if (_FilePath.Length() > 0)
     {
-#if !defined(PLATFORM_UNIX)
-        // Must extract the DiskId from FQN and store the volume-relative back into _VolumeRelativeFilePath
-        status = KVolumeNamespace::QueryVolumeIdFromRootDirectoryName(
-            _FilePath,
-            GetThisAllocator(),
-            _DiskId,
-            CompletionCallback(this, &AsyncCreateLogImp::OnQueryVolumeIdCompleted),
-            this);
-
-        if (!K_ASYNC_SUCCESS(status))
-        {
-            DoComplete(status);
-            return;
-        }
-
-        // Continued @ OnQueryVolumeIdCompleted
-        return;
-#else
         _RelativeFilePath.KStringView::KStringView((UNICODE_STRING)_FilePath);
         _DiskId = RvdDiskLogConstants::HardCodedVolumeGuid();
 
@@ -434,7 +410,6 @@ RvdLogManagerImp::AsyncCreateLogImp::OnStart()
             DoComplete(status);
             return;
         }       
-#endif
     }
 
     OnStartContinue();
@@ -461,36 +436,6 @@ RvdLogManagerImp::AsyncCreateLogImp::VerifyNotReservedDirectory(
     return(STATUS_SUCCESS);
 }
 
-#if !defined(PLATFORM_UNIX)
-VOID
-RvdLogManagerImp::AsyncCreateLogImp::OnQueryVolumeIdCompleted(
-    KAsyncContextBase* const Parent,
-    KAsyncContextBase& CompletingSubOp)
-{
-    UNREFERENCED_PARAMETER(Parent);
-
-    NTSTATUS status = CompletingSubOp.Status();     // capture completion status locally
-    if (!NT_SUCCESS(status))
-    {
-        DoComplete(status);
-        return;
-    }
-
-    // Have DiskId - now get volume relative path
-    KWString            path(GetThisAllocator());
-    status = VerifyNotReservedDirectory(path);
-    if (! NT_SUCCESS(status))
-    {
-        DoComplete(status);
-        return;
-    }
-    
-    _FilePath = path;
-    KAssert(NT_SUCCESS(_FilePath.Status()));
-    _RelativeFilePath.KStringView::KStringView((UNICODE_STRING)_FilePath);
-    OnStartContinue();
-}
-#endif
 
 VOID
 RvdLogManagerImp::AsyncCreateLogImp::OnStartContinue()

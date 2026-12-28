@@ -715,11 +715,7 @@ protected:
 
 private:
     BOOLEAN const                   _IsMutable;
-#if !defined(PLATFORM_UNIX)
-    DomNode* const                  _Parent;
-#else
     DomNode*                        _Parent;
-#endif
     KArray<DomNode::SPtr>           _Children;
     KNodeList<DomElementAttribute>  _Attributes;
     KWeakRef<DomNodeApi>::SPtr      _ApiObj;
@@ -1233,11 +1229,7 @@ DomNode::DomNode(DomNode&& From, DomNode& Parent)
     {
         // Override const to update existing children's parent
         #pragma warning(disable:4213)   // C4213: nonstandard extension used : cast on l-value
-#if !defined(PLATFORM_UNIX)
-        const_cast<DomNode*>(_Children[ix]->_Parent) = this;
-#else
         _Children[ix]->_Parent = this;
-#endif
     }
 }
 

@@ -41,9 +41,7 @@ private:
     RvdLogManagerImp::SPtr      _LogManager;
 
     // Per operation state
-    KGuid                       _DiskId;
     KArray<RvdLogId>*           _LogIdArray;
-    KWString                    _DirectoryName;
     KVolumeNamespace::NameArray _NameArray;
 };
 
@@ -77,8 +75,7 @@ RvdLogManager::AsyncEnumerateLogs::~AsyncEnumerateLogs()
 
 RvdLogManagerImp::AsyncEnumerateLogsImp::AsyncEnumerateLogsImp(RvdLogManagerImp* Owner)
     : _LogManager(Owner),
-      _NameArray(GetThisAllocator()),
-      _DirectoryName(GetThisAllocator())
+      _NameArray(GetThisAllocator())
 {
 }
 
@@ -89,8 +86,7 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::StartEnumerateLogs(
     __in KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    // BUG, richhas, xxxxx, validate _out params as !IsOnStack()...
-    _DiskId = DiskId;
+    UNREFERENCED_PARAMETER(DiskId);
     _LogIdArray = &LogIdArray;
 
     LogIdArray.Clear();
@@ -124,30 +120,8 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::OnStart()
     // NOTE: Beyond this point all completion is done thru DoComplete() to
     //       Release the acquired activity slot for this operation.
 
-	NTSTATUS status;
-#if !defined(PLATFORM_UNIX)     
-    status = KVolumeNamespace::CreateFullyQualifiedRootDirectoryName(
-        _DiskId,
-        _DirectoryName);
-#else
-    _DirectoryName = L"";
-#endif
-
-    if (!NT_SUCCESS(status))
-    {
-        DoComplete(status);
-        return;
-    }
-
-    _DirectoryName += &RvdDiskLogConstants::DirectoryName();
-    if (!NT_SUCCESS(_DirectoryName.Status()))
-    {
-        DoComplete(_DirectoryName.Status());
-        return;
-    }
-
-    status = KVolumeNamespace::QueryFiles(
-        _DirectoryName,
+    auto status = KVolumeNamespace::QueryFiles(
+        &RvdDiskLogConstants::DirectoryName(),
         _NameArray,
         GetThisAllocator(),
         KAsyncContextBase::CompletionCallback(this, &AsyncEnumerateLogsImp::EnumCompletionCallback),

@@ -28,7 +28,6 @@ Revision History:
 #include <KAsyncService.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
 #include <sys/types.h>          /* See NOTES */
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -36,7 +35,6 @@ Revision History:
 #include <unistd.h>
 
 #include <palio.h>
-#endif
 
 ktl::Awaitable<NTSTATUS> KAWIpcClientPipe::OpenAsync(
     __in ULONGLONG SocketAddress,
@@ -260,76 +258,6 @@ VOID KAWIpcClientPipe::AsyncConnectToServer::Execute(
     //
     KAWIpcClientPipe::AsyncConnectToServer::SPtr thisPtr = this;
     
-#if !defined(PLATFORM_UNIX)
-    BOOL b;
-    DWORD error = 0;
-    HANDLE pipe = nullptr;
-    KDynString name(GetThisAllocator(), KAWIpcPipe::_SocketNameLength);
-
-    status = KAWIpcPipe::GetSocketName(_SocketAddress, name);
-    if (! NT_SUCCESS(status))
-    {
-        KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-        Complete(status);
-        return;
-    }
-
-    // CONSIDER: Retries ?
-    while (! _Cancelled)
-    {
-        pipe = CreateFile((PWCHAR)name,
-                          GENERIC_ALL,
-                          0,
-                          nullptr,
-                          OPEN_EXISTING,
-                          FILE_FLAG_OVERLAPPED,
-                          nullptr);
-        if (pipe != INVALID_HANDLE_VALUE)
-        {
-            //
-            // Success !!
-            //
-            break;
-        } else {
-            error = GetLastError();
-            if (error != ERROR_PIPE_BUSY)
-            {
-                status = KAWIpcPipe::MapErrorToNTStatus(error);
-                KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-                Complete(status);
-                return;
-            }
-        }
-
-        b = WaitNamedPipe((PWCHAR)name, 1000);
-        if (! b)
-        {
-            error = GetLastError();
-            status = KAWIpcPipe::MapErrorToNTStatus(error);
-            KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-            Complete(status);
-            return;
-        }
-    } 
-
-    DWORD mode = PIPE_READMODE_MESSAGE;
-    b = SetNamedPipeHandleState(pipe,
-                                &mode,
-                                nullptr,
-                                nullptr);
-    if (! b)
-    {
-        CloseHandle(pipe);
-        error = GetLastError();
-        status = KAWIpcPipe::MapErrorToNTStatus(error);
-        KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
-        Complete(status);
-        return;
-    }
-
-    *_SocketHandleFd = pipe;
-    status = STATUS_SUCCESS;
-#else
     struct sockaddr_un serverAddress;
     int error;
     int sx;
@@ -441,7 +369,6 @@ done:
     } else {
         close(sx);
     }   
-#endif
     Complete(status);
 }
 

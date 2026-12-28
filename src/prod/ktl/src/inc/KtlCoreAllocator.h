@@ -121,26 +121,6 @@ private:
 inline VOID
 KtlCoreNonPageAlignedAllocator::DebugDump()
 {
-#ifndef PLATFORM_UNIX
-#if defined(TRACK_ALLOCATIONS)
-    K_LOCK_BLOCK(_ThisLock)
-    {
-        Preamble*   next = _AllocatedEntries.PeekHead();
-        while (next != nullptr)
-        {
-            auto object = reinterpret_cast<UCHAR*>(next + 1) + KAllocatorSupport::AllocationBlockOverhead;
-            KDbgPrintf("\t\t@:  0x%016llx: Allocation Caller: 0x%016llx; Size: %u\n",
-                next,
-                KAllocatorSupport::GetAllocationCaller(object),
-                KAllocatorSupport::GetAllocatedSize(object));
-
-            next = _AllocatedEntries.Successor(next);
-        }
-    }
-#else
-    KDbgPrintf("Debug dump not available for retail builds + user mode");
-#endif
-#endif
 }
 
 

@@ -27,41 +27,25 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#if defined(PLATFORM_UNIX)
 #include <sys/epoll.h>
 #include <unistd.h>
 #include <sys/eventfd.h>
 #include <palio.h>
-#endif
 
 NTSTATUS KAWIpcEventWaiter::CreateEventWaiter(
     __in_opt PWCHAR Name,
     __out EVENTHANDLEFD& EventHandleFd
     )
 {
-#if defined(PLATFORM_UNIX)
     UNREFERENCED_PARAMETER(Name);
-#endif
 
     NTSTATUS status = STATUS_SUCCESS;
     
-#if !defined(PLATFORM_UNIX)
-    EventHandleFd = CreateEvent(NULL,
-                    FALSE,
-                    FALSE,
-                    Name);
-    if (EventHandleFd == NULL)
-    {
-//      DWORD error = GetLastError();
-        status = STATUS_UNSUCCESSFUL;
-    }
-#else
     EventHandleFd = eventfd(0, EFD_CLOEXEC);
     if (EventHandleFd == -1)
     {
         status = LinuxError::LinuxErrorToNTStatus(EventHandleFd.Get());
     }
-#endif
 
     return(status);
 }
@@ -70,11 +54,7 @@ NTSTATUS KAWIpcEventWaiter::CleanupEventWaiter(
     __in EVENTHANDLEFD EventHandleFd
     )
 {
-#if !defined(PLATFORM_UNIX)
-    CloseHandle(EventHandleFd.Get());
-#else
     close(EventHandleFd.Get());
-#endif
 
     return(STATUS_SUCCESS);
 }
@@ -162,7 +142,6 @@ VOID KAWIpcEventWaiter::Execute(
     //
     KAWIpcEventWaiter::SPtr thisPtr = this;
     
-#if defined(PLATFORM_UNIX)
     int err;
     int epollFileDescriptor;
     struct epoll_event evnt = {0};
@@ -190,7 +169,6 @@ VOID KAWIpcEventWaiter::Execute(
         Complete(status);
         return;
     }
-#endif
     
     while (TRUE)
     {
@@ -200,21 +178,6 @@ VOID KAWIpcEventWaiter::Execute(
             return;
         }
 
-#if !defined(PLATFORM_UNIX)
-        status = WaitForSingleObject(_EventHandleFd.Get(), _PollIntervalInMs);
-        if (status == WAIT_OBJECT_0)
-        {
-            Complete(STATUS_SUCCESS);
-            return;
-        }
-
-        if (status != STATUS_TIMEOUT)
-        {
-            _LastError = GetLastError();
-            Complete(STATUS_UNSUCCESSFUL);
-            return;
-        }
-#else       
         err = epoll_wait(epollFileDescriptor, evnts, 1, _PollIntervalInMs);
         if (err == 0)
         {
@@ -247,7 +210,6 @@ VOID KAWIpcEventWaiter::Execute(
         
         Complete(STATUS_SUCCESS);
         return;
-#endif
 
     }
 }
@@ -324,15 +286,6 @@ NTSTATUS KAWIpcEventKicker::Kick()
 {
     NTSTATUS status = STATUS_SUCCESS;
     
-#if !defined(PLATFORM_UNIX)
-    BOOL b;
-
-    b = SetEvent(_EventHandleFd.Get());
-    if (! b)
-    {
-        status = STATUS_UNSUCCESSFUL;
-    }
-#else
     int err;
 
     err = eventfd_write(_EventHandleFd.Get(), 1);
@@ -340,7 +293,6 @@ NTSTATUS KAWIpcEventKicker::Kick()
     {
         status = LinuxError::LinuxErrorToNTStatus(err);
     }
-#endif
     
     return(status);
 }

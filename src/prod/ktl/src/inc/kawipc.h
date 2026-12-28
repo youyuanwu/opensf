@@ -70,9 +70,7 @@
 
 #pragma once
 
-#if defined(PLATFORM_UNIX)
 #include <palerr.h>
-#endif
 
 #include <KTpl.h>
 
@@ -110,29 +108,6 @@ public:
 //
 // Platform independent type for identifying an eventing object
 //
-#if !defined(PLATFORM_UNIX)
-class EVENTHANDLEFD : public KStrongType<EVENTHANDLEFD, HANDLE>
-{
-    K_STRONG_TYPE(EVENTHANDLEFD, HANDLE);
-
-public:
-    EVENTHANDLEFD() {};
-    ~EVENTHANDLEFD() {};
-};
-
-//
-// Platform independent type for identifying a pipe socket
-//
-class SOCKETHANDLEFD : public KStrongType<SOCKETHANDLEFD, HANDLE>
-{
-    K_STRONG_TYPE(SOCKETHANDLEFD, HANDLE);
-
-public:
-    SOCKETHANDLEFD() {};
-    ~SOCKETHANDLEFD() {};
-};
-
-#else
 class EVENTHANDLEFD : public KStrongType<EVENTHANDLEFD, int>
 {
     K_STRONG_TYPE(EVENTHANDLEFD, int);
@@ -150,7 +125,6 @@ public:
     SOCKETHANDLEFD() {};
     ~SOCKETHANDLEFD() {};
 };
-#endif
 
 //
 // Platform encapsulation for functionality to execute a work item on a
@@ -162,20 +136,6 @@ template<class T> class SystemThreadWorker
         
     NTSTATUS StartThread()
     {
-#if !defined(PLATFORM_UNIX)
-        NTSTATUS status = STATUS_SUCCESS;
-        ULONG error;
-        BOOL b;
-        b = QueueUserWorkItem(T::ThreadProcA, (T*)this, WT_EXECUTEDEFAULT);
-        
-        if (! b)
-        {
-            error = GetLastError();
-            status = KAWIpcPipe::MapErrorToNTStatus(error);
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)this, (ULONGLONG)error);
-        }
-        return(status);
-#else
         NTSTATUS status = STATUS_SUCCESS;
         int error;
         pthread_t thread;
@@ -219,23 +179,14 @@ template<class T> class SystemThreadWorker
         }
 
         return(status);
-#endif
     }
     
     protected:
-#if !defined(PLATFORM_UNIX)
-    static DWORD WINAPI ThreadProcA(_In_ LPVOID lpParameter)
-    {
-        ((T*)lpParameter)->Execute();
-        return 0;
-    }
-#else
     static void* ThreadProcA(void* context)
     {
         ((T*)context)->Execute();
         return(nullptr);
     }
-#endif
 
     protected:
         
@@ -338,7 +289,6 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
             __out KAWIpcSharedMemory::SPtr& Context
         );
 
-#if defined(PLATFORM_UNIX)
         //
         // Remove any shared memory sections that might not have been
         // cleaned up previously due to a crash. This would typically
@@ -353,7 +303,6 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         // This is for testing purposes only
         //
         __inline VOID SetOwnSection(__in BOOLEAN OwnSection) { _OwnSection = OwnSection; };
-#endif
         
         __inline SHAREDMEMORYID GetId() { return(_Id); };
         __inline ULONG GetSize() { return(_Size); };
@@ -416,11 +365,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         // This is the base address that the shared memory is mapped
         // into this process.
         PVOID _BaseAddress;
-#if !defined(PLATFORM_UNIX)
-        HANDLE _SectionHandle;
-#else
         int _SectionFd;
-#endif
 };
 
 //
@@ -520,11 +465,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         EVENTHANDLEFD _EventHandleFd;
         BOOLEAN _Cancel;
         static const ULONG _PollIntervalInMs = 2000;
-#if !defined(PLATFORM_UNIX)
-        ULONG _LastError;
-#else
         int _LastError;
-#endif
 };
 
 //
@@ -733,12 +674,7 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         KAsyncEvent::WaitContext::SPtr _WorkerThreadExitWait;
         KThread::SPtr _WorkerThread;
 
-#if !defined(PLATFORM_UNIX)
-        HANDLE _CancelThreadEvent;
-        static const ULONG _ListenBacklog = 1024;
-#else
         int _CancelThreadEventFd;
-#endif
 };
 
 //
@@ -781,18 +717,6 @@ class KAWIpcPipe : public KAsyncServiceBase
         // or pipe handle.
         //
         static VOID CloseSocketHandleFd(__in SOCKETHANDLEFD SocketHandleFd);
-#if !defined(PLATFORM_UNIX)
-        static NTSTATUS MapErrorToNTStatus(
-            __in DWORD Error
-            );
-
-        static const ULONG _SocketNameLength = 128;
-        
-        static NTSTATUS GetSocketName(
-            __in ULONGLONG SocketAddress,
-            __out KDynString& Name
-        );
-#endif
         VOID SetSocketHandleFd(__in SOCKETHANDLEFD SocketHandleFd) { _SocketHandleFd = SocketHandleFd; };
         SOCKETHANDLEFD GetSocketHandleFd() { return(_SocketHandleFd); };
 
@@ -853,10 +777,6 @@ class KAWIpcPipe : public KAsyncServiceBase
                 ULONG* _BytesSent;
                 BOOLEAN _Cancelled;
 				BOOLEAN _SendFd;
-#if !defined(PLATFORM_UNIX)
-                HANDLE _IoCompleteEvent;
-                OVERLAPPED _Overlapped;
-#endif
         };
         
         NTSTATUS CreateAsyncSendData(
@@ -931,10 +851,6 @@ class KAWIpcPipe : public KAsyncServiceBase
                 ULONG* _BytesReceived;
                 BOOLEAN _Cancelled;
 				BOOLEAN _ReceiveFd;
-#if !defined(PLATFORM_UNIX)         
-                HANDLE _IoCompleteEvent;
-                OVERLAPPED _Overlapped;
-#endif
         };
         
         NTSTATUS CreateAsyncReceiveData(

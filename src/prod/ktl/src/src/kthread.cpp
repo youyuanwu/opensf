@@ -23,11 +23,7 @@ Revision History:
 --*/
 
 #include <ktl.h>
-#if defined(PLATFORM_UNIX)
 #include <kinternal.h>
-#else
-static void KtlAttachThread() {}
-#endif
 
 import opensf.os.process;
 
@@ -70,12 +66,8 @@ const KThread::Id KThread::InvalidThreadId = MAXULONGLONG;
 
 BOOLEAN KThread::SetThreadPriority(Priority priority)
 {
-#if defined(PLATFORM_UNIX)
     UNREFERENCED_PARAMETER(priority);
     return FALSE;
-#else
-    return ::SetThreadPriority(_thread.native_handle(), priority) != FALSE;
-#endif
 }
 
 NTSTATUS

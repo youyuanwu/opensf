@@ -24,21 +24,14 @@ Revision History:
 
 #include <ktl.h>
 
-#if defined(PLATFORM_UNIX)
 #include <ktlpal.h>
 #include <unistd.h>
 #include <sys/types.h>
 
 #include <KXMApi.h>
-#endif
 
 #include <ktrace.h>
 #include <kinstrumentop.h>
-
-#if !defined(PLATFORM_UNIX)
-#include <ntdddisk.h>
-#endif
-
 #include <HLPalFunctions.h>
 
 
@@ -967,14 +960,6 @@ class KBlockFileStandard : public KBlockFile {
             __in ULONG AllocationTag
             );
 
-        static
-        NTSTATUS
-        CreateSecurityDescriptor(
-            __out SECURITY_DESCRIPTOR& SecurityDescriptor,
-            __out ACL*& Acl,
-            __in KAllocator& Allocator
-            );
-
         VOID
         DispatchIoPackets(
             );
@@ -1000,11 +985,6 @@ class KBlockFileStandard : public KBlockFile {
         VOID
         SendIoPacket(
             __inout IoPacket* Packet
-            );
-
-        static
-        BOOL
-        ManageVolumePrivilege(
             );
 
         static
@@ -4137,8 +4117,6 @@ Return Value:
 --*/
 
 {
-    ACL* acl = NULL;
-    SECURITY_DESCRIPTOR* sd;
     NTSTATUS status;
     ULONG createDisposition;
     ULONG createOptionsFlags;
@@ -4148,7 +4126,6 @@ Return Value:
     IO_STATUS_BLOCK ioStatus;
     FILE_STANDARD_INFORMATION standardInformation;
     ULONG i;
-    GET_LENGTH_INFORMATION lengthInfo;
     ULONG createFlags = 0;
     KStringView fileName((PWCHAR)FileName);
 
@@ -4276,36 +4253,7 @@ Return Value:
         _IsReadOnlyFile = FALSE;
     }
 
-    //
-    // Security descriptor
-    //
-    //
-    // For user mode on windows we need to use the default security
-    // descriptor
-    //
-    sd = NULL;
-    
-    //
-    // Create/Open the file.
-    //
-
-    if (! CreateSparseFile)
-    {
-        BOOL b = ManageVolumePrivilege();
-
-        if (!b) {
-
-            //
-            // The needed privilege for setting the valid data length
-            // could not be acquired.  Warn but do not fail.
-            //
-            status = STATUS_PRIVILEGE_NOT_HELD;
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
-            status = STATUS_SUCCESS;
-        }
-    }
-
-    InitializeObjectAttributes(&oa, FileName, OBJ_CASE_INSENSITIVE, NULL, sd);
+    InitializeObjectAttributes(&oa, FileName, OBJ_CASE_INSENSITIVE, nullptr, nullptr);
 
     if ((CreateSparseFile) || (Options & eAlwaysUseFileSystem))
     {
@@ -4376,26 +4324,7 @@ Return Value:
     // equivalent way to do this on Linux, we need to rely upon the
     // flags being passed in and the upper layer tracking the file type.
     //
-#if !defined(PLATFORM_UNIX)
-    FILE_BASIC_INFORMATION basicInformation;
-
-    status = KNt::QueryInformationFile(_Handle, &ioStatus, &basicInformation, sizeof(basicInformation),
-        FileBasicInformation);
-
-    if (! NT_SUCCESS(status)) {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
-        goto Finish;
-    }
-
-    if ((basicInformation.FileAttributes & FILE_ATTRIBUTE_SPARSE_FILE) == FILE_ATTRIBUTE_SPARSE_FILE)
-    {
-        _IsSparseFile =  TRUE;
-    } else {
-        _IsSparseFile =  FALSE;
-    }
-#else
     _IsSparseFile = CreateSparseFile;
-#endif
 
     _PageSize = KNt::GetPageSize();
     
@@ -4437,22 +4366,7 @@ Return Value:
             }
         }
     } else {
-
-        //
-        // This is not a file, but a block device.  Continue by getting the size of the "file" via IOCTLs.
-        // And then, there's no need to set the valid data length either.
-        //
-
-        status = KNt::DeviceIoControlFile(_Handle, NULL, NULL, NULL, &ioStatus, IOCTL_DISK_GET_LENGTH_INFO, NULL, 0, &lengthInfo,
-                sizeof(lengthInfo));
-
-        if (!NT_SUCCESS(status)) {
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
-            goto Finish;
-        }
-
-        _FileSize = lengthInfo.Length.QuadPart;
-
+        goto Finish;
     }
 
     status = GetThisKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
@@ -4520,43 +4434,7 @@ Return Value:
     _InstrumentedComponent->SetReportFrequency(DefaultReportFrequency);
     
 Finish:
-
-
-    if (acl != NULL)
-    {
-        _delete(acl);
-    }
-
     return status;
-}
-
-NTSTATUS
-KBlockFileStandard::CreateSecurityDescriptor(
-    __out SECURITY_DESCRIPTOR& SecurityDescriptor,
-    __out ACL*& Acl,
-    __in KAllocator& Allocator
-    )
-
-/*++
-
-Routine Description:
-
-    This routine creates a strong security descriptor.
-
-Arguments:
-
-    SecurityDescriptor  - Returns the security descriptor.
-
-    Acl                 - Return the ACL.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
-{
-    return HLPalFunctions::CreateSecurityDescriptor(SecurityDescriptor, Acl, Allocator);
 }
 
 VOID
@@ -5211,32 +5089,6 @@ Return Value:
         IoCompletionRoutineUserMode(this, &sgPacket->Overlapped, error, 0);
     }
 }
-
-
-BOOL
-KBlockFileStandard::ManageVolumePrivilege(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine will turn on or turn off the manage volume privilege.
-
-Arguments:
-
-Return Value:
-
-    FALSE   - The privilege could not be granted to the thread.
-
-    TRUE    - Success.
-
---*/
-
-{
-    return HLPalFunctions::ManageVolumePrivilege();
-}
-
 
 
 VOID

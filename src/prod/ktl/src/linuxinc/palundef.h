@@ -1,7 +1,6 @@
 #undef EventRegister
 #undef EventDataDescCreate
 #undef EventWrite
-#undef NtQuerySystemInformation
 #undef CloseHandle
 #undef SetLastError
 #undef DbgPrintEx
@@ -12,11 +11,6 @@
 #undef DebugBreak
 #undef GetCurrentProcess
 #undef UuidCreate
-#undef NtQueryVolumeInformationFile
-#undef NtOpenDirectoryObject
-#undef NtOpenSymbolicLinkObject
-#undef NtQuerySymbolicLinkObject
-#undef NtQueryDirectoryObject
 #undef WriteFile
 #undef ReadFile
 #undef GetEnvironmentVariableA
@@ -34,15 +28,12 @@
 #undef NtClose
 #undef NtOpenFile
 #undef NtQueryInformationFile
-#undef NtQueryFullAttributesFile
 #undef NtSetInformationFile
 #undef NtFsControlFile
-#undef NtDeviceIoControlFile
 #undef NtWriteFile
 #undef NtReadFile
 #undef NtFlushBuffersFile
 #undef NtWaitForSingleObject
-#undef NtQueryDirectoryFile
 #undef NtCreateEvent
 #undef WriteFileGather
 #undef ReadFileScatter
