@@ -639,8 +639,10 @@ The [proxy module](../../opensf/modules/hosting/proxies.cppm) supplies the
 activation table, host proxies and node-side host, runtime and service-type
 state managers. It instantiates registration requests and replies on the
 node side. For non-activated hosts use `OpenProcessForWait` from the process
-module: the proxy's `OpenHostProcess` also requests query access. Keep delayed
-parsing on the provider for KTL, but compile the private in-process and
+module with its wait-only default. The proxy's `OpenHostProcess` requests
+limited query access; `ActivatorRequestor` requests full query access only
+when it needs the client's account. Keep delayed parsing on the provider
+for KTL, but compile the private in-process and
 multi-package proxy implementations eagerly for their allocation and
 atomic operations. The single-package proxy stays header-defined because
 the activation table needs its concrete type for resource reporting.
@@ -2319,9 +2321,11 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 ```
 
 `Hosting2.Test` launches a child process and checks graceful and forced
-shutdown, exit callbacks and environment handling. Both shutdown paths
-reset the hosted service's consecutive exit failures without clearing its
-total failure count. The test also stages the original
+shutdown, exit callbacks and environment handling. A second monitor checks
+that the requestor callback receives the child's PID, requestor name and
+64-bit node instance ID without starting the activation daemon. Both
+shutdown paths reset the hosted service's consecutive exit failures without
+clearing its total failure count. The test also stages the original
 code package fixtures to test activation errors, logical directories, package
 lifetime after releasing the activation context, and X.509 settings via
 `FabricLoadSecurityCredentials`. The network tests cover flat network XML,
@@ -2345,11 +2349,15 @@ instantiation errors. Hosting queries and the ServiceModel query factory
 use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
 for deployed resources and cleanup requests.
 
-`HostedService`, its instance and the activation manager import
-[`opensf.hosting.config`](../../opensf/modules/hosting/config.cppm), which
-instantiates the hosted service IPC requests and reply. The process module
-keeps the Win32 and NT status values for Ctrl+C distinct. The manager treats
-both as expected terminations for tracing, but only zero and explicit
+The FabricHost activation, restart and trace session managers share
+[`opensf.hosting.config`](../../opensf/modules/hosting/config.cppm) with
+`ActivatorRequestor`, `ApplicationService` and the hosted service lifecycle.
+The provider instantiates the hosted service and restart IPC messages.
+Process IDs and exit codes use `uint32` across activation callbacks, with
+`pid_t` at the Linux wait boundary. The process module
+keeps the Win32 and NT status values for Ctrl+C distinct.
+`HostedServiceActivationManager` traces both as expected terminations,
+but only zero and explicit
 process deactivation count as successful exits in `HostedService::RunStats`.
 
 [`opensf.hosting.subsystem`](../../opensf/modules/hosting/subsystem.cppm)

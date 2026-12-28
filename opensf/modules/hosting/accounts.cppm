@@ -9,8 +9,10 @@ module;
 #include "Hosting2/SecurityUserTypes.h"
 #include "Common/AccountHelper.h"
 #include "Common/CryptoUtility.h"
+#include "Common/Handle.h"
 #include "Common/ProcessHandle.h"
 #include "Common/SecurityPrincipalHelper.h"
+#include "Common/SecurityUtility.h"
 #include "Common/TextTraceWriter.h"
 #include "ServiceModel/SecurityGroupDescription.h"
 #include "Hosting2/BuiltinServiceAccount.h"
@@ -76,6 +78,16 @@ export namespace Hosting2
     using ::Hosting2::SecurityUser;
     using ::Hosting2::SecurityUserSPtr;
     using SidPointer = ::PSID;
+
+    inline Common::ErrorCode EnsureRequestorPrivilege()
+    {
+        return Common::SecurityUtility::EnsurePrivilege(SE_DEBUG_NAME);
+    }
+
+    inline Common::ErrorCode CreateRequestorToken(Common::Handle const & process, Common::AccessTokenSPtr & token)
+    {
+        return Common::AccessToken::CreateProcessToken(process.Value, READ_CONTROL | WRITE_DAC | TOKEN_DUPLICATE, token);
+    }
 
     inline Common::ErrorCode CreateBuiltinSid(
         ServiceModel::SecurityPrincipalAccountType::Enum accountType, Common::SidSPtr & sid)

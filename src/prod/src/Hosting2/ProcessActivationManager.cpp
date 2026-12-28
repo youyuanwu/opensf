@@ -75,7 +75,7 @@ public:
         ActivityDescription const & activityDescription,
         wstring const & parentId,
         vector<wstring> const & appServiceId,
-        DWORD exitCode,
+        uint32 exitCode,
         bool isRootContainer,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -154,7 +154,7 @@ private:
     ActivityDescription activityDescription_;
     wstring parentId_;
     vector<wstring> appServiceId_;
-    DWORD exitCode_;
+    uint32 exitCode_;
     bool isRootContainer_;
 };
 
@@ -262,8 +262,8 @@ class ProcessActivationManager::NotifyDockerProcessTerminationAsyncOperation :
 public:
     NotifyDockerProcessTerminationAsyncOperation(
         ProcessActivationManager & owner,
-        DWORD exitCode,
-        ULONG continuousFailurecount,
+        uint32 exitCode,
+        uint32 continuousFailurecount,
         TimeSpan const& nextStartTime,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -347,8 +347,8 @@ protected:
 private:
     ProcessActivationManager & owner_;
     atomic_uint64 pendingOperationCount_;
-    DWORD exitCode_;
-    ULONG continuousFailurecount_;
+    uint32 exitCode_;
+    uint32 continuousFailurecount_;
     TimeSpan nextStartTime_;
 };
 
@@ -976,7 +976,7 @@ private:
     wstring const fabricBinFolder_;
     wstring const securityUserId_;
     Transport::IpcReceiverContextUPtr context_;
-    DWORD processId_;
+    uint32 processId_;
     bool isContainerHost_;
     ContainerDescription const containerDescription_;
 };
@@ -1072,7 +1072,7 @@ private:
             return;
         }
         auto error = appService->EndDeactivate(operation);
-        DWORD exitCode = error.IsSuccess() ? ProcessActivator::ProcessDeactivateExitCode : ProcessActivator::ProcessAbortExitCode;
+        uint32 exitCode = error.IsSuccess() ? ProcessActivator::ProcessDeactivateExitCode : ProcessActivator::ProcessAbortExitCode;
 
         owner_.SendApplicationServiceTerminationNotification(parentId_, appServiceId_, exitCode, ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), appService->IsContainerRoot);
         SendDeactivationReplyAndComplete(error, operation->Parent);
@@ -1544,7 +1544,7 @@ private:
     ContainerPodDescription podDescription_;
 #endif
     ProcessActivationManager & owner_;
-    DWORD processId_;
+    uint32 processId_;
     Transport::IpcReceiverContextUPtr context_;
 };
 
@@ -1625,7 +1625,7 @@ protected:
                 nullptr,
                 processDesc,
                 workingDir,
-                [this, thisSPtr](pid_t, Common::ErrorCode const & error, DWORD exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
+                [this, thisSPtr](pid_t, Common::ErrorCode const & error, uint32 exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->FinishActivate(operation, false); },
                 thisSPtr);
@@ -1982,7 +1982,7 @@ private:
         }
     }
 
-    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & waitError, DWORD processExitCode)
+    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & waitError, uint32 processExitCode)
     {
         if (!waitError.IsSuccess())
         {
@@ -3025,11 +3025,11 @@ ProcessActivationManager::ProcessActivationManager(
     auto containerActivator = make_unique<ContainerActivator>(
         root,
         *this,
-        [this](wstring const & appHostId, wstring const & nodeId, DWORD exitCode)
+        [this](wstring const & appHostId, wstring const & nodeId, uint32 exitCode)
         {
             this->OnContainerTerminated(appHostId, nodeId, exitCode);
         },
-        [this](DWORD exitCode, ULONG continuousFailureCount, TimeSpan const& nextStartTime)
+        [this](uint32 exitCode, uint32 continuousFailureCount, TimeSpan const& nextStartTime)
         {
             this->OnContainerEngineTerminated(exitCode, continuousFailureCount, nextStartTime);
         },
@@ -3101,10 +3101,10 @@ void ProcessActivationManager::OnAbort()
 }
 
 void ProcessActivationManager::OnApplicationServiceTerminated(
-    DWORD processId,
+    uint32 processId,
     DateTime const & startTime,
     ErrorCode const & waitResult,
-    DWORD exitCode,
+    uint32 exitCode,
     wstring const & parentId,
     wstring const & appServiceId,
     wstring const & exePath)
@@ -3188,7 +3188,7 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
 void ProcessActivationManager::SendApplicationServiceTerminationNotification(
     wstring const & parentId,
     wstring const & appServiceId,
-    DWORD exitCode,
+    uint32 exitCode,
     ActivityDescription const & activityDescription,
     bool isRootContainer)
 {
@@ -3213,7 +3213,7 @@ void ProcessActivationManager::SendApplicationServiceTerminationNotification(
     ActivityDescription const & activityDescription,
     wstring const & parentId,
     vector<wstring> const & appServiceId,
-    DWORD exitCode,
+    uint32 exitCode,
     bool isRootContainer)
 {
     auto operation = AsyncOperation::CreateAndStart<NotifyServiceTerminationAsyncOperation>(
@@ -3381,7 +3381,7 @@ bool ProcessActivationManager::IsRequestorRegistered(wstring const & requestorId
 }
 
 ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
-    DWORD parentId,
+    uint32 parentId,
     wstring const & nodeId,
     wstring const & callbackAddress,
     uint64 nodeInstanceId)
@@ -3420,7 +3420,7 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
                 parentId);
             requestor = make_shared<ActivatorRequestor>(
                 ProcessActivationManagerHolder(*this, this->Root.CreateComponentRoot()),
-                [this](DWORD parentId, wstring const & nodeId, ErrorCode waitResult, uint64 nodeInstanceId)
+                [this](uint32 parentId, wstring const & nodeId, ErrorCode waitResult, uint64 nodeInstanceId)
                 {
                     this->OnParentProcessTerminated(parentId, nodeId, waitResult, nodeInstanceId);
                 },
@@ -3470,7 +3470,7 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
 
 
 void ProcessActivationManager::OnParentProcessTerminated(
-    DWORD parentId,
+    uint32 parentId,
     wstring const & nodeId,
     ErrorCode const & waitResult,
     uint64 nodeInstanceId)
@@ -5984,7 +5984,7 @@ void ProcessActivationManager::ProcessConfigureNodeForDnsServiceMessage(
 
 ErrorCode ProcessActivationManager::TerminateAndCleanup(
     wstring const & nodeId,
-    DWORD processId,
+    uint32 processId,
     uint64 nodeInstanceId)
 {
     ActivatorRequestorSPtr activatorRequestor;
@@ -6103,7 +6103,7 @@ void ProcessActivationManager::CleanupPortAclsForNode(wstring const & nodeId)
 void ProcessActivationManager::OnContainerTerminated(
     wstring const & appServiceId,
     std::wstring const & nodeId,
-    DWORD exitCode)
+    uint32 exitCode)
 {
     ApplicationServiceSPtr appService;
     auto err = applicationServiceMap_->Remove(nodeId, appServiceId, appService);
@@ -6200,8 +6200,8 @@ void ProcessActivationManager::OnUnmapAllVolumesCompleted(
 #endif
 
 void ProcessActivationManager::OnContainerEngineTerminated(
-    DWORD exitCode,
-    ULONG continuousFailureCount,
+    uint32 exitCode,
+    uint32 continuousFailureCount,
     TimeSpan const& nextStartTime)
 {
     //Step1: Send a notification for AppService termination to Fabric.exe
@@ -6256,7 +6256,7 @@ void ProcessActivationManager::OnContainerEngineTerminated(
     }
 }
 
-void ProcessActivationManager::SendDockerProcessTerminationNotification(DWORD exitCode, ULONG continuousFailureCount, TimeSpan const& nextStartTime)
+void ProcessActivationManager::SendDockerProcessTerminationNotification(uint32 exitCode, uint32 continuousFailureCount, TimeSpan const& nextStartTime)
 {
     auto operation = AsyncOperation::CreateAndStart<NotifyDockerProcessTerminationAsyncOperation>(
         *this,

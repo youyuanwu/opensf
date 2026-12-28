@@ -3,31 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/FabricActivationTypes.h"
-#include "Common/Timer.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Environment.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
-#include "Common/CompletedAsyncOperation.h"
+#include <unistd.h>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Common/SecurityPrincipalHelper.h"
-#include "Common/SecurityUtility.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/EnvironmentMap.h"
 #include "Common/FabricConstants.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "Hosting2/HostedServiceTypes.h"
-#include "Hosting2/ProcessActivationManager.h"
-#include "Hosting2/FabricRestartManager.h"
-#include "Hosting2/FirewallSecurityProvider.h"
-#include "Hosting2/TraceSessionManager.h"
-#include "Hosting2/CertificateAclingManager.h"
+#include "Common/Global.h"
+#include "Common/RwLock.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
-#include "Common/FileWriter.h"
-#include "Hosting2/IContainerActivator.h"
+#include "Hosting2/ProcessPointers.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.config;
+import opensf.hosting.process;
 
 using namespace std;
 using namespace Common;
@@ -138,14 +129,14 @@ protected:
             nullptr, 
             processDescriptor, 
             binPath,
-            [this, thisSPtr](pid_t, Common::ErrorCode const & error, DWORD exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
+            [this, thisSPtr](pid_t, Common::ErrorCode const & error, uint32 exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
             timeoutHelper_.GetRemainingTime(),
             [this] (AsyncOperationSPtr const & operation) { this->FinishActivate(operation, false); },
             thisSPtr);
         FinishActivate(operation, true);
     }
 
-    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & error, DWORD processExitCode)
+    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & error, uint32 processExitCode)
     {
         if(thisSPtr->TryStartComplete())
         {

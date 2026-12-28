@@ -39,7 +39,7 @@ namespace Hosting2
         void OnContainerTerminated(
             std::wstring const & appServiceId,
             std::wstring const & nodeId,
-            DWORD exitCode);
+            uint32 exitCode);
 
         void OnContainerHealthCheckStatusEvent(std::wstring const & nodeId, std::vector<ContainerHealthStatusInfo> const & healthStatusInfoList);
 
@@ -106,22 +106,22 @@ namespace Hosting2
 
     private:  
         Common::ErrorCode CheckAddParentProcessMonitoring(
-            DWORD parentId,
+            uint32 parentId,
             std::wstring const & nodeId,
             std::wstring const & callbackAddress,
             uint64 nodeInstanceId);
 
         void OnParentProcessTerminated(
-            DWORD parentId,
+            uint32 parentId,
             std::wstring const & nodeId,
             Common::ErrorCode const & waitResult,
             uint64 nodeInstanceId);
 
         void OnApplicationServiceTerminated(
-            DWORD processId,
+            uint32 processId,
             Common::DateTime const & startTime,
             Common::ErrorCode const & waitResult,
-            DWORD exitCode,
+            uint32 exitCode,
             std::wstring const & parentId,
             std::wstring const & appServiceId,
             std::wstring const & exePath);
@@ -129,7 +129,7 @@ namespace Hosting2
         void RegisterIpcRequestHandler();
         void UnregisterIpcRequestHandler();
 
-        Common::ErrorCode TerminateAndCleanup(std::wstring const & nodeId, DWORD processId, uint64 nodeInstanceId);
+        Common::ErrorCode TerminateAndCleanup(std::wstring const & nodeId, uint32 processId, uint64 nodeInstanceId);
 
         void CleanupPortAclsForNode(std::wstring const & nodeId);
 
@@ -297,7 +297,7 @@ namespace Hosting2
        void OnGetContainerInfoOperationCompleted(Common::AsyncOperationSPtr const & operation);
        void OnGetResourceUsageComplete(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously);
        void OnGetImagesCompleted(Common::AsyncOperationSPtr const & operation, bool expectedCompletedSynhronously);
-       void OnContainerEngineTerminated(DWORD exitCode, ULONG continuousFailureCount, Common::TimeSpan const& nextStartTime);
+       void OnContainerEngineTerminated(uint32 exitCode, uint32 continuousFailureCount, Common::TimeSpan const& nextStartTime);
        Common::ErrorCode CopyAndACLCertificateFromDataPackage(
            std::wstring const & dataPackageName,
            std::wstring const & dataPackageVersion,
@@ -333,14 +333,14 @@ namespace Hosting2
        void SendApplicationServiceTerminationNotification(
            std::wstring const & parentId,
            std::wstring const & appServiceId,
-           DWORD exitCode,
+           uint32 exitCode,
            Common::ActivityDescription const & activityDescription,
            bool isRootContainer);
        void SendApplicationServiceTerminationNotification(
            Common::ActivityDescription const & activityDescription,
            std::wstring const & parentId,
            std::vector<std::wstring> const & appServiceIds,
-           DWORD exitCode,
+           uint32 exitCode,
            bool isRootContainer);
 
        void SendContainerHealthCheckStatusNotification(
@@ -371,7 +371,7 @@ namespace Hosting2
        void ScheduleTimerForStats(Common::TimeSpan const& timeSpan);
        void PostStatistics(Common::TimerSPtr const & timer);
 
-       void SendDockerProcessTerminationNotification(DWORD exitCode, ULONG continuousFailureCount, Common::TimeSpan const& nextStartTime);
+       void SendDockerProcessTerminationNotification(uint32 exitCode, uint32 continuousFailureCount, Common::TimeSpan const& nextStartTime);
        void FinishSendDockerProcessTerminationNotification(
            Common::AsyncOperationSPtr const & operation,
            bool expectedCompletedSynchronously);

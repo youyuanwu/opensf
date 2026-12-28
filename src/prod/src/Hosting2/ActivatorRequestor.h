@@ -9,7 +9,7 @@ namespace Hosting2
 {
     namespace ActivatorRequestorType
     {
-        enum Enum : ULONG
+        enum Enum : uint32
         {
             FabricNode = 0,
             ContainerActivatorService = 1
@@ -28,8 +28,8 @@ namespace Hosting2
             ActivatorRequestorType::Enum requestorType,
             std::wstring const & requestorId,
             std::wstring const & callbackAddress,
-            DWORD processId,
-            BOOL obtainToken,
+            uint32 processId,
+            int32 obtainToken,
             uint64 nodeInstanceId = 0);
 
         ~ActivatorRequestor();
@@ -37,16 +37,16 @@ namespace Hosting2
         __declspec(property(get=get_RequestorId)) std::wstring const& RequestorId;
         std::wstring const& get_RequestorId() const { return requestorId_; }
 
-        __declspec(property(get=get_ProcessId)) DWORD ProcessId;
-        DWORD get_ProcessId() const { return processId_; }
+        __declspec(property(get=get_ProcessId)) uint32 ProcessId;
+        uint32 get_ProcessId() const { return processId_; }
 
         __declspec(property(get=get_CallbackAddress)) std::wstring const& CallbackAddress;
         std::wstring const& get_CallbackAddress() const { return callbackAddress_; }
 
-        Common::ErrorCode GetDefaultSecurityUser(__out SecurityUserSPtr & secUser, bool isWinFabAdminGroupMemeber);
+        Common::ErrorCode GetDefaultSecurityUser(SecurityUserSPtr & secUser, bool isWinFabAdminGroupMemeber);
 
 #if defined(PLATFORM_UNIX)
-        Common::ErrorCode GetDefaultAppSecurityUser(__out SecurityUserSPtr & secUser);
+        Common::ErrorCode GetDefaultAppSecurityUser(SecurityUserSPtr & secUser);
 #endif
 
         __declspec(property(get=get_ProcessActivationManager)) ProcessActivationManager & ActivationManager;
@@ -65,13 +65,13 @@ namespace Hosting2
     private:
         Common::ErrorCode GetRequestorUserToken(
             Common::HandleUPtr const & appHostProcessHandle,
-            __out Common::AccessTokenSPtr & requestorTokenRestricted,
-            __out Common::AccessTokenSPtr & requestorTokenUnrestricted);
+            Common::AccessTokenSPtr & requestorTokenRestricted,
+            Common::AccessTokenSPtr & requestorTokenUnrestricted);
 
     private:
         std::wstring requestorId_;
-        DWORD processId_;
-        BOOL obtainToken_; 
+        uint32 processId_;
+        int32 obtainToken_;
         Common::ProcessWaitSPtr processMonitor_;
         std::wstring callbackAddress_;
         Common::AccessTokenSPtr accessTokenRestricted_;

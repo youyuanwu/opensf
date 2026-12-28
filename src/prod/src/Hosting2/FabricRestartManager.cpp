@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/FabricActivationTypes.h"
 #include "Common/TimeoutHelper.h"
-#include "Common/RegistryKey.h"
-#include "Hosting2/FabricRestartManager.h"
-#include "Hosting2/DisableNodeRequest.h"
-#include "Hosting2/EnableNodeRequest.h"
-#include "Hosting2/NodeDisabledNotification.h"
-#include "Hosting2/NodeEnabledNotification.h"
-#include "Hosting2/RegisterFabricActivatorClientReply.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Hosting.Protocol.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.config;
 
 using namespace std;
 using namespace Common;
@@ -202,7 +201,7 @@ void FabricRestartManager::UnregisterIpcRequestHandler()
     this->fabricHost_.IpcServerObj.UnregisterMessageHandler(Actor::RestartManager);
 }
 
-void FabricRestartManager::ProcessIpcMessage(__in Message & message, __in IpcReceiverContextUPtr & context)
+void FabricRestartManager::ProcessIpcMessage(Message & message, IpcReceiverContextUPtr & context)
 {
     wstring const & action = message.Action;
     WriteNoise(TraceType_FabricRestartManager,
@@ -241,7 +240,7 @@ void FabricRestartManager::ProcessIpcMessage(__in Message & message, __in IpcRec
     }
 }
 
-void FabricRestartManager::ProcessNodeEnabledNotification(__in Transport::Message & message, __in Transport::IpcReceiverContextUPtr & context)
+void FabricRestartManager::ProcessNodeEnabledNotification(Transport::Message & message, Transport::IpcReceiverContextUPtr & context)
 {
     NodeEnabledNotification enableNotification;
     if (!message.GetBody<NodeEnabledNotification>(enableNotification))
@@ -266,7 +265,7 @@ void FabricRestartManager::ProcessNodeEnabledNotification(__in Transport::Messag
     context->Reply(move(response));
 }
 
-void FabricRestartManager::ProcessNodeDisabledNotification(__in Transport::Message & message, __in Transport::IpcReceiverContextUPtr & context)
+void FabricRestartManager::ProcessNodeDisabledNotification(Transport::Message & message, Transport::IpcReceiverContextUPtr & context)
 {
     NodeDisabledNotification disableNotification;
     if (!message.GetBody<NodeDisabledNotification>(disableNotification))
@@ -327,7 +326,7 @@ void FabricRestartManager::StartPollingAsync()
         this->Run();
     });
 
-    runStarted_.WaitOne(INFINITE);
+    runStarted_.WaitOne();
 }
 
 AsyncOperationSPtr FabricRestartManager::BeginNodeDisable(TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
@@ -349,7 +348,7 @@ void FabricRestartManager::StopPolling()
     if (!runCompleted_.IsSet())
     {
         runShouldExit_.Set();
-        runCompleted_.WaitOne(INFINITE);
+        runCompleted_.WaitOne();
     }
 }
 
@@ -457,7 +456,7 @@ void FabricRestartManager::SendNodeEnableRequest()
     {
         FinishSendEnableNodeRequestMessage(operation, false);
     },
-        NULL);
+        nullptr);
 
     FinishSendEnableNodeRequestMessage(operation, true);
 }
@@ -479,7 +478,7 @@ void FabricRestartManager::SendNodeDisableRequest()
     { 
         FinishSendDisableNodeRequestMessage(operation, false); 
     },
-        NULL);
+        nullptr);
 
     FinishSendDisableNodeRequestMessage(operation, true);
 }
@@ -525,19 +524,19 @@ bool FabricRestartManager::IfNodeNeedToBeEnabled()
     RegistryKey windowsfabricKey(L"SOFTWARE\\Microsoft\\Windows Fabric", true, true);
     if (windowsfabricKey.IsValid)
     {
-        DWORD value;
+        uint32 value;
         if (windowsfabricKey.GetValue(L"RestartTriggered", value))
         {
             return value == 1;
         }
     }
 
-    return FALSE;
+    return false;
 }
 
 bool FabricRestartManager::IfRebootIsPending()
 {
-    if (this->rebootPending_ == TRUE || this->externalRebootPending_ == TRUE)
+    if (this->rebootPending_ || this->externalRebootPending_)
     {
         return true;
     }
@@ -552,7 +551,7 @@ bool FabricRestartManager::IfRebootIsPending()
         Trace.WriteInfo(TraceType_FabricRestartManager,
             Root.TraceId,
             "autoUpdateRebootPending is valid");
-        return TRUE;
+        return true;
     }
 
     RegistryKey cbsRebootPending(
@@ -565,10 +564,10 @@ bool FabricRestartManager::IfRebootIsPending()
         Trace.WriteInfo(TraceType_FabricRestartManager,
             Root.TraceId,
             "cbsRebootPending is valid");
-        return TRUE;
+        return true;
     }
 
-    return FALSE;
+    return false;
 }
 
 void FabricRestartManager::OnAbort()

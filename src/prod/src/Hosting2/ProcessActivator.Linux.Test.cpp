@@ -23,6 +23,8 @@
 #include "Hosting2/StartRegisterApplicationHostReply.h"
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/HostedServiceTypes.h"
+#include "Hosting2/ProcessActivationManager.h"
+#include "Hosting2/ActivatorRequestor.h"
 #include "Hosting2/ContainerHelper.h"
 
 #include <poll.h>
@@ -236,11 +238,30 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
     // Activate the test process.
     ActivateTestProcess(pa, processActivationContext, forceTerminateProcess, processExitCallback);
 
+    auto host = make_shared<FabricActivationManager>();
+    ProcessActivationManager manager(*host, *host);
+    auto const pid = processActivationContext->ProcessId;
+    constexpr uint64 instance = 0x100000003ULL;
+    auto notified = make_shared<promise<bool>>();
+    auto result = notified->get_future();
+    ActivatorRequestor requestor(
+        ProcessActivationManagerHolder(manager, host),
+        [notified, pid](uint32 processId, wstring const & id, ErrorCode const & error, uint64 nodeInstance)
+        {
+            notified->set_value(error.IsSuccess() && processId == pid && id == L"requestor" && nodeInstance == instance);
+        },
+        ActivatorRequestorType::ContainerActivatorService, L"requestor", L"", pid, false, instance);
+    auto monitorError = requestor.Open();
+
     // Deactivate the test process.
     DeactivateTestProcess(pa, processActivationContext);
 
     // Verify process exit callback operation.
     procExited->Verify(forceTerminateProcess ? ProcessActivator::ProcessDeactivateExitCode : 0);
+    expect(monitorError.IsSuccess()) << fatal;
+    expect(result.wait_for(chrono::seconds(5)) == future_status::ready) << fatal;
+    expect(result.get());
+    expect(requestor.Close().IsSuccess());
 
     HostedService::RunStats stats;
     stats.UpdateProcessActivationStats(true);

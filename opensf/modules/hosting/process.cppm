@@ -49,9 +49,11 @@ export namespace Hosting2
     inline constexpr uint32 ControlCExitCode = STATUS_CONTROL_C_EXIT;
     inline constexpr uint32 ControlCErrorCode = ERROR_CONTROL_C_EXIT;
 
-    inline Common::ErrorCode OpenProcessForWait(uint32 processId, Common::HandleUPtr & process)
+    inline Common::ErrorCode OpenProcessForWait(
+        uint32 processId, Common::HandleUPtr & process, bool queryInformation = false)
     {
-        return Common::ProcessUtility::OpenProcess(SYNCHRONIZE, FALSE, processId, process);
+        auto const access = SYNCHRONIZE | (queryInformation ? PROCESS_QUERY_INFORMATION : 0);
+        return Common::ProcessUtility::OpenProcess(access, FALSE, processId, process);
     }
 
     inline uid_t UserIdFromSid(Common::Sid const & sid)

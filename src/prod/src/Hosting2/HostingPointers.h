@@ -235,7 +235,7 @@ namespace Hosting2
     class TraceSessionManager;
     typedef std::unique_ptr<TraceSessionManager> TraceSessionManagerUPtr;
 
-    typedef std::function<void(DWORD exitCode)> ServiceTerminationCallback;
+    typedef std::function<void(uint32 exitCode)> ServiceTerminationCallback;
     typedef std::function < Common::ErrorCode(std::wstring sddl, uint port, bool isHttps, std::vector<std::wstring> prefixes)> HttpPortAclCallback;
     typedef std::function < Common::ErrorCode(
         uint port,
@@ -244,10 +244,10 @@ namespace Hosting2
         Common::X509FindType::Enum x509FindType,
         std::wstring const & principalSid)> PortCertificateBindingCallback;
 
-    typedef std::function<void(std::wstring, std::wstring, DWORD)> ContainerTerminationCallback;
-    typedef std::function<void(DWORD, ULONG, Common::TimeSpan)> ContainerEngineTerminationCallback;
+    typedef std::function<void(std::wstring, std::wstring, uint32)> ContainerTerminationCallback;
+    typedef std::function<void(uint32, uint32, Common::TimeSpan)> ContainerEngineTerminationCallback;
 
-    typedef std::function<void(DWORD, std::wstring , Common::ErrorCode, uint64)> FabricHostClientProcessTerminationCallback;
+    typedef std::function<void(uint32, std::wstring, Common::ErrorCode, uint64)> FabricHostClientProcessTerminationCallback;
 
     class ContainerHealthStatusInfo;
     typedef std::function<void(std::wstring, std::vector<ContainerHealthStatusInfo>)> ContainerHealthCheckStatusCallback;
