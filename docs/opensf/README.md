@@ -990,7 +990,7 @@ Resource registrations that need only `IDS_*` constants should include
 `inc/resourceids.h`, not the `LoadStringResource` declaration in
 `resources/Resources.h`.
 Common's COM, intrusive and Bique buffer reference counts use `std::atomic`.
-The queue keeps its last Bique reference when recycling a buffer. Linux
+The queue keeps its last Bique reference when recycling a buffer. Common
 threadpool callbacks count active work with a scope guard so an exception
 also releases the count. Performance counters use `std::atomic_ref` over
 the integer registered with perflib. Use `Value` or the counter methods
@@ -1222,13 +1222,19 @@ Build KTL and Common from the repository root using `linux-dev` or
 `linux-release`. Both require `OpenSFWorkerPool`; there is no standalone
 thread pool fallback.
 
-Linux `Common::Threadpool` and KTL system work use separate process-lifetime
-[stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). Immediate
-Common posts go directly to the scheduler without allocating a PAL work
-handle. The [work adapter](../../opensf/threadpool/Work.cpp) still supports
-reusable work handles for KTL and direct work-handle callers.
+`Common::Threadpool` and KTL system work use separate process-lifetime
+[stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). `Post` and
+default-constructed pools share the [Common scheduler](../../opensf/threadpool/CommonPool.cpp).
+`CreateCustomPool(min, max)` selects a dedicated scheduler for both immediate
+and delayed `Submit` calls. Keep the portable interface free of SDK types;
+Windows wait, timer and I/O registrations use the
+[Windows callback adapter](../../src/prod/src/Common/ThreadpoolCallbacks.Windows.h).
+The [work adapter](../../opensf/threadpool/Work.cpp) supports reusable work
+handles for KTL and direct work-handle callers.
 KTL retains its own I/O threads, per-thread queues and work-item limits.
-Common still handles delayed posts through SF timers and honors `allowSyncCall`.
+Delayed posts use a one-shot SF timer. Only nonpositive delays can run inline
+with `allowSyncCall`. Linux TCP cleanup and monitoring timers continue to use
+the shared pool; Windows keeps separate cleanup and monitoring capacity.
 Lease maintenance runs on a dedicated `std::jthread` with an interruptible wait.
 
 Each pool starts with 4 to 16 workers based on hardware concurrency, subject

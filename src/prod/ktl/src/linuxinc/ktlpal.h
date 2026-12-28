@@ -270,28 +270,6 @@ WaitForThreadpoolWaitCallbacks(
     __in    BOOL     fCancelPendingCallbacks
     );
 
-WINBASEAPI
-VOID
-WINAPI
-DestroyThreadpoolEnvironment(
-    __inout PTP_CALLBACK_ENVIRON pcbe
-    );
-
-WINBASEAPI
-VOID
-WINAPI
-InitializeThreadpoolEnvironment(
-    __out PTP_CALLBACK_ENVIRON pcbe
-    );
-
-WINBASEAPI
-VOID
-WINAPI
-SetThreadpoolCallbackPool(
-    __inout PTP_CALLBACK_ENVIRON pcbe,
-    __in    PTP_POOL             ptpp
-    );
-
 // Registry
 //
 // Registry Specific Access Rights.

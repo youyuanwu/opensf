@@ -671,8 +671,6 @@ Return Value:
 --*/
 
 {
-    BEGIN_THREADPOOL_CALLBACK()
-
     UNREFERENCED_PARAMETER(Instance);
     UNREFERENCED_PARAMETER(Context);
     UNREFERENCED_PARAMETER(Io);
@@ -908,7 +906,6 @@ Return Value:
         delete CompletedOverlapped;
     }
 
-    END_THREADPOOL_CALLBACK()
 }
 
 HANDLE WINAPI 

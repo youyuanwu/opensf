@@ -14,7 +14,6 @@ namespace Transport
     public:
         static Throttle * GetThrottle();
         bool ShouldThrottle(Message const & message, bool mayThrottleReply);
-        PTP_CALLBACK_ENVIRON MonitorCallbackEnv();
 
         static void Enable();
         static bool IsEnabled();
@@ -60,8 +59,6 @@ namespace Transport
 #ifdef PLATFORM_UNIX
         Common::ProcessInfo& processInfo_;
 #endif
-
-        Common::Global<Common::Threadpool> monitorThreadpool_;
 
         Common::Win32Long threadThrottle_;
         Common::StopwatchTime threadThrottleStartedTime_;

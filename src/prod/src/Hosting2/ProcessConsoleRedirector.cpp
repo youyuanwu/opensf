@@ -5,6 +5,7 @@
 
 #include "stdafx.h"
 #include "Common/DateTimeInterop.h"
+#include "Common/ThreadpoolCallbacks.Windows.h"
 
 using namespace std;
 using namespace Common;
@@ -26,7 +27,7 @@ public:
         CODING_ERROR_ASSERT(handle_.Value != nullptr);
         CODING_ERROR_ASSERT(callback_ != nullptr);
 
-        wait_ = CreateThreadpoolWait(&Threadpool::WaitCallback<ProcessConsoleRedirector::ThreadpoolWaitImpl>, this, NULL /*no specific environment*/);
+        wait_ = CreateThreadpoolWait(&WindowsThreadpool::WaitCallback<ProcessConsoleRedirector::ThreadpoolWaitImpl>, this, nullptr);
         CHK_WBOOL(wait_ != nullptr);
         SetThreadpoolWait(wait_, handle_.Value, NULL);
     }

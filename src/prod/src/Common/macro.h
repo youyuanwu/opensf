@@ -80,28 +80,8 @@
 #define OPERATOR_BOOL	operator bool() explicit const throw()
 #define IMPLEMENTS(T, func)   T::func
 
-// Windows threadpool implementation swallows stack overflow exceptions on threadpool threads. This is not a desirable
-// behavior for us, so we crash the process on detecting that. Functions that have SEH(__try) cannot have objects with
-// destructors, so this macro should be added to only functions that dont have C++ objects.
-
-#define BEGIN_THREADPOOL_CALLBACK()                                                 \
-            Threadpool::EnterCallback();                                           \
-            __try {
-
-#define END_THREADPOOL_CALLBACK()                                                   \
-                  }                                                                 \
-            __except (GetExceptionCode() == EXCEPTION_STACK_OVERFLOW ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) \
-                  {                                                                 \
-                      ::RaiseFailFastException(NULL, NULL, 1);                      \
-                  }                                                                 \
-            Threadpool::LeaveCallback();
-
 #else
 #define OPERATOR_BOOL	explicit operator bool () const throw()
 #define IMPLEMENTS(T, func)   TestExists<T>::Type::func
-
-#define BEGIN_THREADPOOL_CALLBACK() { Threadpool::CallbackScope callbackScope;
-
-#define END_THREADPOOL_CALLBACK() }
 
 #endif

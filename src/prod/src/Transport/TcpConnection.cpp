@@ -39,21 +39,10 @@ atomic_uint64  TcpConnection::socketSendShutdownCount_(0);
 atomic_uint64  TcpConnection::socketReceiveDrainedCount_(0);
 #endif
 
-#pragma region ConnectionCleanupThreadpool
-
 namespace
 {
     StringLiteral const TraceType("Connection");
-
-    Threadpool & GetCleanupThreadpool()
-    {
-        static auto threadpoolForCleanup = Threadpool::CreateCustomPool(
-            0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
-        return *threadpoolForCleanup;
-    }
 }
-
-#pragma endregion ConnectionCleanupThreadpool
 
 ErrorCode TcpConnection::Create(
     TcpDatagramTransportSPtr const & transport,
@@ -755,7 +744,7 @@ void TcpConnection::CreateCloseTimer()
         "ConnectionClose",
         [thisSPtr](TimerSPtr const&) { thisSPtr->OnCloseTimeout(); },
         true,
-        Throttle::GetThrottle()->MonitorCallbackEnv());
+        Timer::Dispatch::Monitor);
 }
 
 void TcpConnection::StartCloseTimer_CallerHoldingLock()
@@ -1006,10 +995,14 @@ void TcpConnection::ScheduleCleanup_CallerHoldingLock()
 
 #ifndef PLATFORM_UNIX
     ::CancelIoEx((HANDLE)socket_.GetHandle(), nullptr);
+    static auto pool = Threadpool::CreateCustomPool(0, TransportConfig::GetConfig().ConnectionCleanupThreadMax);
+    auto & cleanup = *pool;
+#else
+    static Threadpool const cleanup;
 #endif
 
     auto tcpConnectionSPtr = this->shared_from_this();
-    GetCleanupThreadpool().Submit(
+    cleanup.Submit(
         [tcpConnectionSPtr]()
         {
             tcpConnectionSPtr->CancelOpenTimer();

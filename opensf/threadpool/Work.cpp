@@ -10,83 +10,20 @@
 #include <ktl.h>
 #include <kinternal.h>
 #else
-#include <winbase.h>
 #include "Common/ThreadpoolWork.h"
-#include "Common/ComponentConfig.h"
-#include "Transport/TransportConfig.h"
 #endif
-
-struct _TP_POOL
-{
-    explicit _TP_POOL(unsigned limit) : workers(limit) {}
-    opensf::worker_pool workers;
-};
 
 namespace
 {
-    PTP_POOL DefaultPool()
+    opensf::worker_pool & DefaultPool()
     {
-        // Timers and shutdown callbacks can still post during static teardown.
 #ifdef KTL_BUILD
-        static auto pool = Common::make_global<TP_POOL>(400);
+        static auto pool = Common::make_global<opensf::worker_pool>(400);
+        return *pool;
 #else
-        static auto pool = []
-        {
-            auto & config = Transport::TransportConfig::GetConfig();
-            auto pool = Common::make_global<TP_POOL>(config.ThreadThrottle);
-            config.ThreadThrottleEntry.AddHandler([p = pool.get()](Common::EventArgs const &)
-            {
-                p->workers.set_limit(Transport::TransportConfig::GetConfig().ThreadThrottle);
-            });
-            return pool;
-        }();
+        return opensf::common_worker_pool();
 #endif
-        return pool.get();
     }
-}
-
-#ifndef KTL_BUILD
-opensf::worker_pool & opensf::common_worker_pool()
-{
-    return DefaultPool()->workers;
-}
-#endif
-
-void InitializeThreadpoolEnvironment(PTP_CALLBACK_ENVIRON environment)
-{
-    *environment = {};
-}
-
-void DestroyThreadpoolEnvironment(PTP_CALLBACK_ENVIRON)
-{
-}
-
-void SetThreadpoolCallbackPool(PTP_CALLBACK_ENVIRON environment, PTP_POOL pool)
-{
-    environment->Pool = pool;
-}
-
-#ifndef KTL_BUILD
-extern "C"
-#endif
-PTP_POOL CreateThreadpool(void *)
-{
-    return new TP_POOL(0);
-}
-
-void CloseThreadpool(PTP_POOL pool)
-{
-    delete pool;
-}
-
-BOOL SetThreadpoolThreadMinimum(PTP_POOL pool, DWORD minimum)
-{
-    return (pool ? pool : DefaultPool())->workers.set_minimum(minimum);
-}
-
-void SetThreadpoolThreadMaximum(PTP_POOL pool, DWORD maximum)
-{
-    (pool ? pool : DefaultPool())->workers.set_limit(maximum);
 }
 
 struct _TP_CALLBACK_INSTANCE
@@ -98,7 +35,7 @@ struct _TP_WORK
 {
     PTP_WORK_CALLBACK callback;
     void * context;
-    PTP_POOL pool;
+    opensf::worker_pool & pool;
     std::mutex mutex;
     std::condition_variable drained;
     unsigned outstanding = 0;
@@ -120,8 +57,8 @@ struct _TP_WORK
 
 PTP_WORK CreateThreadpoolWork(PTP_WORK_CALLBACK callback, void * context, PTP_CALLBACK_ENVIRON environment)
 {
-    auto pool = environment && environment->Pool ? environment->Pool : DefaultPool();
-    return new TP_WORK{callback, context, pool};
+    if (environment) { return nullptr; }
+    return new TP_WORK{callback, context, DefaultPool()};
 }
 
 void SubmitThreadpoolWork(PTP_WORK work)
@@ -132,7 +69,7 @@ void SubmitThreadpoolWork(PTP_WORK work)
     lock.unlock();
     try
     {
-        work->pool->workers.post([work, generation]
+        work->pool.post([work, generation]
         {
             std::unique_lock lock(work->mutex);
             bool run = generation == work->generation;
@@ -166,7 +103,7 @@ void WaitForThreadpoolWorkCallbacks(PTP_WORK work, BOOL cancelPending)
 
 void CloseThreadpoolWork(PTP_WORK work)
 {
-    // WorkItem closes its own handle; KTL can resubmit before a prior callback returns.
+    // A callback may close its own handle or resubmit before a prior callback returns.
     std::unique_lock lock(work->mutex);
     work->closed = true;
     if (!work->outstanding)

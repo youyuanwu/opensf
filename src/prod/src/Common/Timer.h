@@ -44,6 +44,7 @@ namespace Common
 
     public:
         typedef std::function<void(TimerSPtr const &)> TimerCallback;
+        enum class Dispatch { Default, Monitor };
 
         // Please call Create methods to instantiate, do NOT call constructor directly !!!
         // Constructors are made public only to enable make_shared for easier debugging.
@@ -52,9 +53,9 @@ namespace Common
             // You can use TimerTagDefault if you do not want to come up with one
             TimerCallback const & callback,
             bool allowConcurrency = true,
-            PTP_CALLBACK_ENVIRON pcbe = nullptr);
+            Dispatch dispatch = Dispatch::Default);
 
-        Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, PTP_CALLBACK_ENVIRON pcbe);
+        Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, Dispatch dispatch);
         virtual ~Timer();
 
         void SetCallback(TimerCallback const & callback);
@@ -133,7 +134,7 @@ namespace Common
         PTP_TIMER GetTimerCallerHoldingLock();
         DWORD ComputeDWordPeriod(Common::TimeSpan period);
 
-        PTP_CALLBACK_ENVIRON pcbe_ = nullptr;
+        Dispatch dispatch_;
         PTP_TIMER timer_ = nullptr;
         volatile DWORD callbackThreadId_ = 0;
 #endif

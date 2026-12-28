@@ -4,19 +4,41 @@
 // ------------------------------------------------------------
 
 #include "StdAfx.h"
+#include "Common/OneShotTimer.h"
+#include "Common/ThreadpoolCallbacks.Windows.h"
 
 namespace Common
 {
     atomic_uint64 Timer::ObjCount(0);
     static Global<TimerEventSource> const trace = make_global<TimerEventSource>();
 
-    Timer::Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, PTP_CALLBACK_ENVIRON pcbe)
+    namespace
+    {
+        // Keep monitor timers independent of blocked application callbacks on Windows.
+        struct MonitorPool
+        {
+            MonitorPool()
+            {
+                CHK_WBOOL(pool != nullptr);
+                SetThreadpoolThreadMaximum(pool.get(), 10);
+                CHK_WBOOL(SetThreadpoolThreadMinimum(pool.get(), 1));
+                InitializeThreadpoolEnvironment(&environment);
+                SetThreadpoolCallbackPool(&environment, pool.get());
+            }
+
+            ~MonitorPool() { DestroyThreadpoolEnvironment(&environment); }
+
+            std::unique_ptr<TP_POOL, decltype(&CloseThreadpool)> pool{CreateThreadpool(nullptr), CloseThreadpool};
+            TP_CALLBACK_ENVIRON environment;
+        };
+    }
+
+    Timer::Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, Dispatch dispatch)
         : tag_(tag.cbegin())
-        , pcbe_(pcbe)
         , callback_(callback)
         , allowConcurrency_(allowConcurrency)
+        , dispatch_(dispatch)
     {
-        Invariant(callback_);
         Invariant(tag.size()); // empty tag is not allowed
         trace->Created(TraceThis, tag, ++ObjCount);
     }
@@ -34,9 +56,28 @@ namespace Common
         trace->Destructed(TraceThis, --ObjCount);
     }
 
-    TimerSPtr Timer::Create(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, PTP_CALLBACK_ENVIRON pcbe)
+    TimerSPtr Timer::Create(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, Dispatch dispatch)
     {
-        return std::make_shared<Timer>(tag, callback, allowConcurrency, pcbe);
+        return std::make_shared<Timer>(tag, callback, allowConcurrency, dispatch);
+    }
+
+    void StartOneShotTimer(TimeSpan delay, std::function<void()> const & callback)
+    {
+        auto timer = Timer::Create("threadpool", nullptr, false);
+        try
+        {
+            timer->SetCallback([timer, callback](TimerSPtr const &)
+            {
+                timer->Cancel();
+                Threadpool::Post(callback);
+            });
+            timer->Change(delay);
+        }
+        catch (...)
+        {
+            timer->Cancel();
+            throw;
+        }
     }
 
     void Timer::SetCallback(TimerCallback const & callback)
@@ -186,7 +227,14 @@ namespace Common
         if (cancelCalled_) { return nullptr; }
         if (timer_ == nullptr)
         {
-            timer_ = ::CreateThreadpoolTimer(&Threadpool::TimerCallback<Timer>, this, pcbe_);
+            Invariant(callback_);
+            PTP_CALLBACK_ENVIRON environment = nullptr;
+            if (dispatch_ == Dispatch::Monitor)
+            {
+                static auto monitor = make_global<MonitorPool>();
+                environment = &monitor->environment;
+            }
+            timer_ = ::CreateThreadpoolTimer(&WindowsThreadpool::TimerCallback<Timer>, this, environment);
             CHK_WBOOL( timer_ != nullptr );
         }
 

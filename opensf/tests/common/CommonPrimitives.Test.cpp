@@ -114,20 +114,32 @@ int main()
 
     "CallbackCountIsRestoredOnUnwind"_test = []
     {
-        struct Work
+        auto const before = Threadpool::ActiveCallbackCount();
+        int during = 0;
+        expect(throws<std::runtime_error>([&]
         {
-            static void Callback(PTP_CALLBACK_INSTANCE, PVOID state, PTP_WORK)
-            {
-                *static_cast<LONG *>(state) = Threadpool::ActiveCallbackCount();
-                throw std::runtime_error("callback");
-            }
-        };
-
-        LONG const before = Threadpool::ActiveCallbackCount();
-        LONG during = 0;
-        expect(throws<std::runtime_error>([&] { Threadpool::WorkCallback<Work>(nullptr, &during, nullptr); }));
+            Threadpool::CallbackScope scope;
+            during = Threadpool::ActiveCallbackCount();
+            throw std::runtime_error("callback");
+        }));
         expect(eq(during, before + 1));
         expect(eq(Threadpool::ActiveCallbackCount(), before));
+    };
+
+    "DelayedSubmitUsesTheCustomScheduler"_test = []
+    {
+        auto pool = Threadpool::CreateCustomPool(1, 1);
+        auto first = std::make_shared<std::promise<std::thread::id>>();
+        auto worker = first->get_future();
+        pool->Submit([first] { first->set_value(std::this_thread::get_id()); });
+        expect(worker.wait_for(5s) == std::future_status::ready) << fatal;
+
+        auto delayed = std::make_shared<std::promise<std::thread::id>>();
+        auto result = delayed->get_future();
+        pool->Submit([delayed] { delayed->set_value(std::this_thread::get_id()); },
+            TimeSpan::FromMilliseconds(20), true);
+        expect(result.wait_for(5s) == std::future_status::ready) << fatal;
+        expect(result.get() == worker.get());
     };
 
     "QueuedPostRunsOnACountedWorker"_test = []

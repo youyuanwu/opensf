@@ -18,6 +18,7 @@
 #include "Common/CommonConfig.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
+#include "Common/OneShotTimer.h"
 #include "Common/RwLock.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringLiteral.h"
@@ -196,7 +197,7 @@ namespace
     TimerQueue* timerQueue;
 }
 
-Timer::Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, PTP_CALLBACK_ENVIRON)
+Timer::Timer(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, Dispatch)
     : tag_(tag.cbegin())
     , callback_(callback)
     , allowConcurrency_(allowConcurrency)
@@ -310,9 +311,20 @@ Timer::~Timer()
     trace->Destructed(TraceThis, --ObjCount);
 }
 
-TimerSPtr Timer::Create(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, PTP_CALLBACK_ENVIRON pcbe)
+TimerSPtr Timer::Create(StringLiteral tag, TimerCallback const & callback, bool allowConcurrency, Dispatch dispatch)
 {
-    return std::make_shared<Timer>(tag, callback, allowConcurrency, pcbe);
+    return std::make_shared<Timer>(tag, callback, allowConcurrency, dispatch);
+}
+
+void Common::StartOneShotTimer(TimeSpan delay, std::function<void()> const & callback)
+{
+    auto timer = Timer::Create("threadpool", [callback](TimerSPtr const & self)
+    {
+        self->Cancel(true);
+        callback();
+    }, false);
+    timer->LimitToOneShot();
+    timer->Change(delay);
 }
 
 void Timer::SetCallback(TimerCallback const & callback)

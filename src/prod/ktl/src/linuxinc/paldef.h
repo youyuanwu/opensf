@@ -96,13 +96,6 @@
 #define memcpy_s Ktlmemcpy_s
 #define GetModuleFileNameW KtlGetModuleFileNameW
 #define CreateThread KtlCreateThread
-#define InitializeThreadpoolEnvironment KtlInitializeThreadpoolEnvironment
-#define DestroyThreadpoolEnvironment KtlDestroyThreadpoolEnvironment
-#define SetThreadpoolCallbackPool KtlSetThreadpoolCallbackPool
-#define CreateThreadpool KtlCreateThreadpool
-#define CloseThreadpool KtlCloseThreadpool
-#define SetThreadpoolThreadMinimum KtlSetThreadpoolThreadMinimum
-#define SetThreadpoolThreadMaximum KtlSetThreadpoolThreadMaximum
 #define CreateThreadpoolWork KtlCreateThreadpoolWork
 #define CloseThreadpoolWork KtlCloseThreadpoolWork
 #define SubmitThreadpoolWork KtlSubmitThreadpoolWork
@@ -394,13 +387,6 @@ CreateThread(
         IN DWORD dwCreationFlags,
         OUT LPDWORD lpThreadId);
 
-VOID InitializeThreadpoolEnvironment(PTP_CALLBACK_ENVIRON pcbe);
-VOID DestroyThreadpoolEnvironment(PTP_CALLBACK_ENVIRON pcbe);
-VOID SetThreadpoolCallbackPool(PTP_CALLBACK_ENVIRON pcbe, PTP_POOL ptpp);
-PTP_POOL CreateThreadpool(PVOID reserved);
-VOID CloseThreadpool(PTP_POOL ptpp);
-BOOL SetThreadpoolThreadMinimum(PTP_POOL ptpp, DWORD cthrdMic);
-VOID SetThreadpoolThreadMaximum(PTP_POOL ptpp, DWORD cthrdMost);
 PTP_WORK CreateThreadpoolWork(PTP_WORK_CALLBACK pfnwk, PVOID pv, PTP_CALLBACK_ENVIRON pcbe);
 VOID CloseThreadpoolWork(PTP_WORK pwk);
 VOID SubmitThreadpoolWork(PTP_WORK pwk);

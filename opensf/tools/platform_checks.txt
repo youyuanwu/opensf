@@ -91,7 +91,6 @@ src/prod/src/Common/Stopwatch.cpp 3
 src/prod/src/Common/StringUtility.cpp 3
 src/prod/src/Common/SubjectName.cpp 2
 src/prod/src/Common/TestPortHelper.cpp 2
-src/prod/src/Common/Threadpool.cpp 5
 src/prod/src/Common/Throw.cpp 1
 src/prod/src/Common/Thumbprint.cpp 1
 src/prod/src/Common/TimedAsyncOperation.cpp 1

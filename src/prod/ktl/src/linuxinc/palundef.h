@@ -33,13 +33,6 @@
 #undef memcpy_s
 #undef GetModuleFileNameW
 #undef CreateThread
-#undef InitializeThreadpoolEnvironment
-#undef DestroyThreadpoolEnvironment
-#undef SetThreadpoolCallbackPool
-#undef CreateThreadpool
-#undef CloseThreadpool
-#undef SetThreadpoolThreadMinimum
-#undef SetThreadpoolThreadMaximum
 #undef CreateThreadpoolWork
 #undef CloseThreadpoolWork
 #undef SubmitThreadpoolWork

@@ -231,7 +231,9 @@ list(APPEND LINUX_SOURCES ${common_os_sources})
 
 set_source_files_properties(../Threadpool.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
-add_library(objects_Common_Threadpool OBJECT "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
+add_library(objects_Common_Threadpool OBJECT
+    "${CMAKE_SOURCE_DIR}/opensf/threadpool/CommonPool.cpp"
+    "${CMAKE_SOURCE_DIR}/opensf/threadpool/Work.cpp")
 
 include_directories("..")
 
@@ -378,7 +380,6 @@ if(BUILD_SF_NATIVE)
         ../SystemHealthReportCode.cpp
         ../TestPortHelper.cpp
         ../TextWriter.cpp
-        ../Threadpool.cpp
         ../Throw.cpp
         ../Thumbprint.cpp
         ../ThumbprintSet.cpp
