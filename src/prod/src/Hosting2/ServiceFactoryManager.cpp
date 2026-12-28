@@ -3,19 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostTypes.h"
 #include "Common/TimeoutHelper.h"
+#include "Common/ComponentRoot.h"
+#include "Common/AsyncOperation.h"
+#include "Common/LogLevel.h"
+#include "Common/RootedObject.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Hosting.Protocol.h"
-#include "Hosting2/ComProxyStatefulServiceFactory.h"
-#include "Hosting2/ComProxyStatelessServiceFactory.h"
-#include "Hosting2/RegisterServiceTypeRequest.h"
-#include "Hosting2/RegisterServiceTypeReply.h"
-#include "Hosting2/ServiceFactoryRegistration.h"
-#include "Hosting2/ServiceFactoryRegistrationTable.h"
-#include "Hosting2/ServiceFactoryManager.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -316,8 +314,8 @@ AsyncOperationSPtr ServiceFactoryManager::BeginGetStatelessServiceFactory(
 
 ErrorCode ServiceFactoryManager::EndGetStatelessServiceFactory(
     AsyncOperationSPtr const & operation,
-    __out wstring & originalServiceTypeName,
-    __out ComProxyStatelessServiceFactorySPtr & factory)
+    wstring & originalServiceTypeName,
+    ComProxyStatelessServiceFactorySPtr & factory)
 {
     ServiceFactoryRegistrationSPtr registration;
     ServiceTypeIdentifier serviceTypeId;
@@ -359,8 +357,8 @@ AsyncOperationSPtr ServiceFactoryManager::BeginGetStatefulServiceFactory(
 
 ErrorCode ServiceFactoryManager::EndGetStatefulServiceFactory(
     AsyncOperationSPtr const & operation,
-    __out wstring & originalServiceTypeName,
-    __out ComProxyStatefulServiceFactorySPtr & factory)
+    wstring & originalServiceTypeName,
+    ComProxyStatefulServiceFactorySPtr & factory)
 {
     ServiceFactoryRegistrationSPtr registration;
     ServiceTypeIdentifier serviceTypeId;

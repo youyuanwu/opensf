@@ -5,18 +5,18 @@
 
 module;
 
-#include "Hosting2/ApplicationHostTypes.h"
-#include "Hosting2/CodePackageActivatorTypes.h"
-#include "Hosting2/SingleCodePackageApplicationHost.h"
-#include "Hosting2/CodePackageActivationId.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComponentRoot.h"
+#include "Common/StringLiteral.h"
+#include "Common/TimeSpan.h"
 #include "Hosting2/Hosting.Protocol.h"
 
 module opensf.hosting.activators;
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -45,7 +45,7 @@ namespace Hosting2
 
         Common::ErrorCode EndSendRequest(
             Common::AsyncOperationSPtr const & operation,
-            __out ApplicationHostCodePackageOperationReply & reply) override;
+            ApplicationHostCodePackageOperationReply & reply) override;
 
         CodePackageContext GetCodePackageContext() override;
         ApplicationHostContext GetHostContext() override;
@@ -87,7 +87,7 @@ AsyncOperationSPtr SingleCodePackageApplicationHostCodePackageActivator::BeginSe
 
 ErrorCode SingleCodePackageApplicationHostCodePackageActivator::EndSendRequest(
     AsyncOperationSPtr const & operation,
-    __out ApplicationHostCodePackageOperationReply & responseBody)
+    ApplicationHostCodePackageOperationReply & responseBody)
 {
     MessageUPtr reply;
     auto error = appHost_.Client.EndRequest(operation, reply);

@@ -601,13 +601,16 @@ The private [activator module](../../opensf/modules/hosting/activators.cppm)
 creates the in-process and single-package activators behind the existing
 shared base pointer. The in-process path still calls the host manager;
 the single-package path still sends IPC. `SinglePackageActivatorSelection`
-checks the activator-host flag and reuse of the selected activator. Use
+checks the activator-host flag, reuse of the selected activator and
+registration and removal of a 64-bit event handler through COM. Use
 [Hosting.Protocol.h](../../src/prod/src/Hosting2/Hosting.Protocol.h) for
 IPC action names without pulling in the protocol payload umbrella.
 
 The private [host module](../../opensf/modules/hosting/hosts.cppm) supplies
-the in-process, single-package and non-activated hosts, guest activation
-manager and runtime implementation. Its importers do not need the KTL
+the in-process, single-package, multi-package and non-activated hosts,
+guest activation manager and runtime implementation. It instantiates the
+code-package and service-registration messages for both sides of the host
+IPC boundary. Its importers do not need the KTL
 and COM headers of `ApplicationHostTypes.h`. The host stores the log
 manager through its underlying
 `KSharedPtr` so only the implementation needs

@@ -3,32 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostTypes.h"
-#include "Hosting2/ActivationContextTypes.h"
-#include <FabricRuntime_.h>
-#include "Common/RootedObjectHolderT.h"
 #include "Common/TimeoutHelper.h"
+#include "Common/ComponentRoot.h"
+#include "Common/AsyncOperation.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Hosting.Protocol.h"
-#include "Hosting2/CodePackageActivationId.h"
-#include "Hosting2/ActivateCodePackageRequest.h"
-#include "Hosting2/ActivateCodePackageReply.h"
-#include "Hosting2/DeactivateCodePackageRequest.h"
-#include "Hosting2/DeactivateCodePackageReply.h"
-#include "Hosting2/CodePackageTerminationNotificationRequest.h"
-#include "Hosting2/ComCodePackageActivationContext.h"
-#include "Hosting2/ComFabricRuntime.h"
-#include "Hosting2/ComProxyCodePackageHost.h"
-#include "Hosting2/MultiCodePackageApplicationHost.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 using namespace Transport;
 using namespace Hosting2;
-using namespace ServiceModel;
 
 StringLiteral const TraceType("MultiCodePackageApplicationHost");
 
@@ -73,9 +62,9 @@ class MultiCodePackageApplicationHost::ActivateCodePackageRequestAsyncProcessor 
 
 public:
     ActivateCodePackageRequestAsyncProcessor(
-        __in MultiCodePackageApplicationHost & owner,
-        __in ActivateCodePackageRequest && requestBody,
-        __in IpcReceiverContextUPtr & receiverContext,
+        MultiCodePackageApplicationHost & owner,
+        ActivateCodePackageRequest && requestBody,
+        IpcReceiverContextUPtr & receiverContext,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -216,10 +205,10 @@ private:
             return;
         }
 
-        comActivationContext_ = make_com<MultiCodePackageApplicationHost::ComHostedCodePackageActivationContext>(
+        comActivationContext_.SetNoAddRef(new ComHostedCodePackageActivationContext(
             RootedObjectHolder<MultiCodePackageApplicationHost>(owner_, owner_.CreateComponentRoot()),
             requestBody_.ActivationId,
-            activationContext_);
+            activationContext_));
 
         AddTentativeEntry(thisSPtr);
     }
@@ -441,9 +430,9 @@ class MultiCodePackageApplicationHost::DeactivateCodePackageRequestAsyncProcesso
 
 public:
     DeactivateCodePackageRequestAsyncProcessor(
-        __in MultiCodePackageApplicationHost & owner,
-        __in DeactivateCodePackageRequest && requestBody,
-        __in IpcReceiverContextUPtr & receiverContext,
+        MultiCodePackageApplicationHost & owner,
+        DeactivateCodePackageRequest && requestBody,
+        IpcReceiverContextUPtr & receiverContext,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -580,7 +569,7 @@ class MultiCodePackageApplicationHost::CodePackageTerminationAsyncHandler :
 
 public:
     CodePackageTerminationAsyncHandler(
-        __in MultiCodePackageApplicationHost & owner,
+        MultiCodePackageApplicationHost & owner,
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
         AsyncCallback const & callback,
@@ -765,11 +754,11 @@ MultiCodePackageApplicationHost::~MultiCodePackageApplicationHost()
 ErrorCode MultiCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    __out FabricRuntimeImplSPtr & fabricRuntime)
+    FabricRuntimeImplSPtr & fabricRuntime)
 {
-    if (fabricExitHandler.GetRawPointer() != NULL)
+    if (fabricExitHandler.GetRawPointer() != nullptr)
     {
-        auto error = ErrorCode::FromHResult(E_INVALIDARG);
+        auto error = ErrorCode(ErrorCodeValue::InvalidArgument);
         WriteWarning(
             TraceType,
             TraceId,
@@ -780,7 +769,7 @@ ErrorCode MultiCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
 
     if (!fabricRuntimeContextUPtr)
     {
-        auto error = ErrorCode::FromHResult(E_INVALIDARG);
+        auto error = ErrorCode(ErrorCodeValue::InvalidArgument);
         WriteWarning(
             TraceType,
             TraceId,
@@ -813,7 +802,7 @@ ErrorCode MultiCodePackageApplicationHost::Create(
     PCCertContext certContext,
     wstring const & serverThumbprint,
     ComPointer<IFabricCodePackageHost> codePackageHost,
-    __out ApplicationHostSPtr & host)
+    ApplicationHostSPtr & host)
 {
     host = make_shared<MultiCodePackageApplicationHost>(
         hostId,
@@ -826,8 +815,8 @@ ErrorCode MultiCodePackageApplicationHost::Create(
 }
 
 void MultiCodePackageApplicationHost::ProcessIpcMessage(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     if (message.Action == Hosting2::Protocol::Actions::ActivateCodePackageRequest)
     {
@@ -847,7 +836,7 @@ void MultiCodePackageApplicationHost::ProcessIpcMessage(
 
 void MultiCodePackageApplicationHost::ProcessActivateCodePackageRequest(
     Message & message,
-    __in IpcReceiverContextUPtr & context)
+    IpcReceiverContextUPtr & context)
 {
     ActivateCodePackageRequest requestBody;
     if (!message.GetBody<ActivateCodePackageRequest>(requestBody))
@@ -892,7 +881,7 @@ void MultiCodePackageApplicationHost::FinishProcessActivateCodePackageRequest(
 
 void MultiCodePackageApplicationHost::ProcessDeactivateCodePackageRequest(
     Message & message,
-    __in IpcReceiverContextUPtr & context)
+    IpcReceiverContextUPtr & context)
 {
     DeactivateCodePackageRequest requestBody;
     if (!message.GetBody<DeactivateCodePackageRequest>(requestBody))
@@ -969,7 +958,7 @@ void MultiCodePackageApplicationHost::FinishCodePackageTerminationHandler(
 
 Common::ErrorCode MultiCodePackageApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    __out CodePackageActivationContextSPtr &)
+    CodePackageActivationContextSPtr &)
 {
     Assert::CodingError(
         "MultiCodePackageApplicationHost::OnGetCodePackageActivationContext should never be called. CodePackage {0}",
@@ -977,8 +966,7 @@ Common::ErrorCode MultiCodePackageApplicationHost::OnGetCodePackageActivationCon
 }
 
 Common::ErrorCode MultiCodePackageApplicationHost::OnUpdateCodePackageContext(
-    CodePackageContext const & codeContext)
+    CodePackageContext const &)
 {
-    UNREFERENCED_PARAMETER(codeContext);
     return ErrorCode::Success();
 }

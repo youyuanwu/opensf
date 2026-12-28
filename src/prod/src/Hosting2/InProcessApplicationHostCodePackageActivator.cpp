@@ -5,13 +5,15 @@
 
 module;
 
-#include "Hosting2/InProcessHostTypes.h"
-#include "Hosting2/ApplicationHostManagerTypes.h"
-#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/ComponentRoot.h"
+#include "Common/TimeSpan.h"
 
 module opensf.hosting.activators;
 
 import std;
+import opensf.common.error;
+import opensf.hosting.hosts;
 
 using namespace Common;
 using namespace Hosting2;
@@ -35,7 +37,7 @@ namespace Hosting2
 
         Common::ErrorCode EndSendRequest(
             Common::AsyncOperationSPtr const & operation,
-            __out ApplicationHostCodePackageOperationReply & reply) override;
+            ApplicationHostCodePackageOperationReply & reply) override;
 
         CodePackageContext GetCodePackageContext() override;
         ApplicationHostContext GetHostContext() override;
@@ -67,12 +69,10 @@ InProcessApplicationHostCodePackageActivator::InProcessApplicationHostCodePackag
 
 AsyncOperationSPtr InProcessApplicationHostCodePackageActivator::BeginSendRequest(
     ApplicationHostCodePackageOperationRequest && requestBody,
-    TimeSpan const timeout,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(timeout);
-
     return this->AppHostMgr->BeginApplicationHostCodePackageOperation(
         requestBody,
         callback,
@@ -81,7 +81,7 @@ AsyncOperationSPtr InProcessApplicationHostCodePackageActivator::BeginSendReques
 
 ErrorCode InProcessApplicationHostCodePackageActivator::EndSendRequest(
     AsyncOperationSPtr const & operation,
-    __out ApplicationHostCodePackageOperationReply & responseBody)
+    ApplicationHostCodePackageOperationReply & responseBody)
 {
     auto error = this->AppHostMgr->EndApplicationHostCodePackageOperation(operation);
 

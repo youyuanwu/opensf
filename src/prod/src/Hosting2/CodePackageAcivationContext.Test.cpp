@@ -11,6 +11,8 @@
 #include "Hosting2/PortAclRef.h"
 #include "Hosting2/GuestActivationTypes.h"
 #include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/CodePackageActivatorTypes.h"
+#include "Hosting2/ComApplicationHostCodePackageActivator.h"
 #include "Hosting2/ComProxyStatefulServiceFactory.h"
 #include "Hosting2/ComProxyStatelessServiceFactory.h"
 #include "Hosting2/FabricNodeContextResult.h"
@@ -826,6 +828,32 @@ void Cases::SinglePackageActivatorSelection()
             ApplicationHostCodePackageActivatorSPtr second;
             expect(host->GetCodePackageActivator(second).IsSuccess()) << fatal;
             expect(second == activator);
+
+            struct Handler : IFabricCodePackageEventHandler, ComUnknownBase
+            {
+                COM_INTERFACE_LIST1(Handler, IID_IFabricCodePackageEventHandler, IFabricCodePackageEventHandler)
+
+                int calls = 0;
+                void STDMETHODCALLTYPE OnCodePackageEvent(
+                    IFabricCodePackageActivator *, FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION const * event) override
+                {
+                    expect(event->EventType == FABRIC_CODE_PACKAGE_EVENT_TYPE_STARTED);
+                    expect(event->SequenceNumber == 0x100000001LL);
+                    ++calls;
+                }
+            };
+            auto source = make_com<ComApplicationHostCodePackageActivator>(activator);
+            auto handler = make_com<Handler>();
+            ULONGLONG handle = 0;
+            expect(source->RegisterCodePackageEventHandler(handler.GetRawPointer(), &handle) == S_OK) << fatal;
+            expect(handle > UINT32_MAX);
+            CodePackageEventDescription event(
+                L"CodeA", false, false, CodePackageEventType::Started, DateTime::Now(), 0x100000001LL, {});
+            activator->NotifyEventHandlers(event);
+            expect(handler->calls == 1);
+            expect(source->UnregisterCodePackageEventHandler(handle) == S_OK) << fatal;
+            activator->NotifyEventHandlers(event);
+            expect(handler->calls == 1);
         }
         else
         {
