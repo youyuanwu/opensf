@@ -3,22 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Hosting2/ApplicationHostTypes.h"
-#include <FabricRuntime_.h>
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComAsyncOperationWaiter.h"
-#include "Common/ComComponentRoot.h"
-#include "Common/ComUtility.h"
-#include "Common/ParameterValidator.h"
 #include "Common/TimeoutHelper.h"
-#include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
-#include "Hosting2/ServiceFactoryManager.h"
-#include "Hosting2/ApplicationHostContainer.h"
-#include "Hosting2/ComFabricRuntime.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ParameterValidator.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.com;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -33,20 +28,15 @@ static const GUID CLSID_RegisterStatelessServiceFactoryComAsyncOperationContext 
 { 0x1674361b, 0x4a80, 0x43aa, { 0x92, 0x92, 0x13, 0x0, 0x3a, 0xb0, 0x1b, 0x34 } };
 
 class ComFabricRuntime::RegisterStatelessServiceFactoryComAsyncOperationContext
-    : public ComAsyncOperationContext
+    : public HostComAsyncOperationContext<
+        ComFabricRuntime::RegisterStatelessServiceFactoryComAsyncOperationContext,
+        CLSID_RegisterStatelessServiceFactoryComAsyncOperationContext>
 {
       DENY_COPY(RegisterStatelessServiceFactoryComAsyncOperationContext)
 
-    COM_INTERFACE_LIST2(
-        RegisterStatelessServiceFactoryComAsyncOperationContext,
-        IID_IFabricAsyncOperationContext,
-        IFabricAsyncOperationContext,
-        CLSID_RegisterStatelessServiceFactoryComAsyncOperationContext,
-        RegisterStatelessServiceFactoryComAsyncOperationContext)
-
 public:
-    explicit RegisterStatelessServiceFactoryComAsyncOperationContext(__in ComFabricRuntime & owner) 
-        : ComAsyncOperationContext(),
+    explicit RegisterStatelessServiceFactoryComAsyncOperationContext(ComFabricRuntime & owner)
+        : HostComAsyncOperationContext(),
         owner_(owner),
         serviceType_(),
         factory_(),
@@ -58,23 +48,23 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in LPCWSTR serviceType,
-        __in IFabricStatelessServiceFactory *factory,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        ComponentRootSPtr const & rootSPtr,
+        wchar_t const * serviceType,
+        IFabricStatelessServiceFactory *factory,
+        uint32 timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
-        HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        if (hr < 0) { return hr; }
 
-        if (serviceType == NULL || factory == NULL) { return E_POINTER; }
-        if (!ParameterValidator::IsValid(serviceType).IsSuccess()) { return E_INVALIDARG; }
+        if (serviceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
+        if (!ParameterValidator::IsValid(serviceType).IsSuccess()) { return HResultValues::InvalidArgument; }
 
         serviceType_ = wstring(serviceType);
         factory_.SetAndAddRef(factory);
     
-        if (timeoutMilliseconds == INFINITE)
+        if (timeoutMilliseconds == InfiniteComTimeout)
         {
             timeout_ = TimeSpan::MaxValue;
         }
@@ -87,19 +77,19 @@ public:
             timeout_ = TimeSpan::FromMilliseconds(static_cast<double>(timeoutMilliseconds));
         }
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static Win32Long End(IFabricAsyncOperationContext * context)
     {
-        if (context == NULL) { return E_POINTER; }
+        if (context == NULL) { return HResultValues::ArgumentNull; }
 
-        ComPointer<RegisterStatelessServiceFactoryComAsyncOperationContext> thisOperation(context, CLSID_RegisterStatelessServiceFactoryComAsyncOperationContext);
+        auto thisOperation = RegisterStatelessServiceFactoryComAsyncOperationContext::FromContext(context);
         return thisOperation->Result;
     }
 
 protected:
-    void OnStart(__in AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.Runtime->FactoryManager->BeginRegisterStatelessServiceFactory(
             serviceType_,
@@ -138,20 +128,15 @@ static const GUID CLSID_RegisterStatefulServiceFactoryComAsyncOperationContext =
 { 0x727a535f, 0xa361, 0x4626, { 0x84, 0xca, 0x4f, 0xdb, 0xeb, 0x9b, 0xc0, 0xd4 } };
 
 class ComFabricRuntime::RegisterStatefulServiceFactoryComAsyncOperationContext
-    : public ComAsyncOperationContext
+    : public HostComAsyncOperationContext<
+        ComFabricRuntime::RegisterStatefulServiceFactoryComAsyncOperationContext,
+        CLSID_RegisterStatefulServiceFactoryComAsyncOperationContext>
 {
       DENY_COPY(RegisterStatefulServiceFactoryComAsyncOperationContext)
 
-    COM_INTERFACE_LIST2(
-        RegisterStatefulServiceFactoryComAsyncOperationContext,
-        IID_IFabricAsyncOperationContext,
-        IFabricAsyncOperationContext,
-        CLSID_RegisterStatefulServiceFactoryComAsyncOperationContext,
-        RegisterStatefulServiceFactoryComAsyncOperationContext)
-
 public:
-    explicit RegisterStatefulServiceFactoryComAsyncOperationContext(__in ComFabricRuntime & owner) 
-        : ComAsyncOperationContext(),
+    explicit RegisterStatefulServiceFactoryComAsyncOperationContext(ComFabricRuntime & owner)
+        : HostComAsyncOperationContext(),
         owner_(owner),
         serviceType_(),
         factory_(),
@@ -163,23 +148,23 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in LPCWSTR serviceType,
-        __in IFabricStatefulServiceFactory *factory,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        ComponentRootSPtr const & rootSPtr,
+        wchar_t const * serviceType,
+        IFabricStatefulServiceFactory *factory,
+        uint32 timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
-        HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        if (hr < 0) { return hr; }
         
-        if (serviceType == NULL || factory == NULL) { return E_POINTER; }
-        if (!ParameterValidator::IsValid(serviceType).IsSuccess()) { return E_INVALIDARG; }
+        if (serviceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
+        if (!ParameterValidator::IsValid(serviceType).IsSuccess()) { return HResultValues::InvalidArgument; }
 
         serviceType_ = wstring(serviceType);
         factory_.SetAndAddRef(factory);
     
-        if (timeoutMilliseconds == INFINITE)
+        if (timeoutMilliseconds == InfiniteComTimeout)
         {
             timeout_ = TimeSpan::MaxValue;
         }
@@ -192,19 +177,19 @@ public:
             timeout_ = TimeSpan::FromMilliseconds(static_cast<double>(timeoutMilliseconds));
         }
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static Win32Long End(IFabricAsyncOperationContext * context)
     {
-        if (context == NULL) { return E_POINTER; }
+        if (context == NULL) { return HResultValues::ArgumentNull; }
 
-        ComPointer<RegisterStatefulServiceFactoryComAsyncOperationContext> thisOperation(context, CLSID_RegisterStatefulServiceFactoryComAsyncOperationContext);
+        auto thisOperation = RegisterStatefulServiceFactoryComAsyncOperationContext::FromContext(context);
         return thisOperation->Result;
     }
 
 protected:
-    void OnStart(__in AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.Runtime->FactoryManager->BeginRegisterStatefulServiceFactory(
             serviceType_,
@@ -244,20 +229,15 @@ static const GUID CLSID_RegisterServiceGroupFactoryComAsyncOperationContext =
 { 0x889b8afb, 0xd901, 0x45f3, { 0xa8, 0xe, 0x46, 0xc2, 0x4c, 0xb2, 0xbd, 0xc2 } };
 
 class ComFabricRuntime::RegisterServiceGroupFactoryComAsyncOperationContext
-    : public ComAsyncOperationContext
+    : public HostComAsyncOperationContext<
+        ComFabricRuntime::RegisterServiceGroupFactoryComAsyncOperationContext,
+        CLSID_RegisterServiceGroupFactoryComAsyncOperationContext>
 {
       DENY_COPY(RegisterServiceGroupFactoryComAsyncOperationContext)
 
-    COM_INTERFACE_LIST2(
-        RegisterServiceGroupFactoryComAsyncOperationContext,
-        IID_IFabricAsyncOperationContext,
-        IFabricAsyncOperationContext,
-        CLSID_RegisterServiceGroupFactoryComAsyncOperationContext,
-        RegisterServiceGroupFactoryComAsyncOperationContext)
-
 public:
-    explicit RegisterServiceGroupFactoryComAsyncOperationContext(__in ComFabricRuntime & owner) 
-        : ComAsyncOperationContext(),
+    explicit RegisterServiceGroupFactoryComAsyncOperationContext(ComFabricRuntime & owner)
+        : HostComAsyncOperationContext(),
         owner_(owner),
         groupServiceType_(),
         statelessFactory_(),
@@ -270,46 +250,46 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in LPCWSTR groupServiceType,
-        __in IFabricServiceGroupFactory * factory,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        ComponentRootSPtr const & rootSPtr,
+        wchar_t const * groupServiceType,
+        IFabricServiceGroupFactory * factory,
+        uint32 timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
-        HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        if (hr < 0) { return hr; }
 
-        if (groupServiceType == NULL || factory == NULL) { return E_POINTER; }
-        if (!ParameterValidator::IsValid(groupServiceType).IsSuccess()) { return E_INVALIDARG; }
+        if (groupServiceType == NULL || factory == NULL) { return HResultValues::ArgumentNull; }
+        if (!ParameterValidator::IsValid(groupServiceType).IsSuccess()) { return HResultValues::InvalidArgument; }
         
         groupServiceType_ = wstring(groupServiceType);
 
         IFabricStatelessServiceFactory * statelessFactory = NULL;
-        hr = factory->QueryInterface(IID_InternalStatelessServiceGroupFactory, (void**)&statelessFactory);
-        if (SUCCEEDED(hr))
+        hr = factory->QueryInterface(StatelessGroupFactoryId, (void**)&statelessFactory);
+        if (hr >= 0)
         {
             statelessFactory_.SetNoAddRef(statelessFactory);
         }
         
         IFabricStatefulServiceFactory * statefulFactory = NULL;
-        hr = factory->QueryInterface(IID_InternalIStatefulServiceGroupFactory, (void**)&statefulFactory);
-        if (SUCCEEDED(hr))
+        hr = factory->QueryInterface(StatefulGroupFactoryId, (void**)&statefulFactory);
+        if (hr >= 0)
         {
             statefulFactory_.SetNoAddRef(statefulFactory);
         }
 
         if ((statelessFactory_.GetRawPointer() == NULL) && (statefulFactory_.GetRawPointer() == NULL))
         {
-            return E_INVALIDARG;
+            return HResultValues::InvalidArgument;
         }
         if ((statelessFactory_.GetRawPointer() != NULL) && (statefulFactory_.GetRawPointer() != NULL))
         {
-            return E_INVALIDARG;
+            return HResultValues::InvalidArgument;
         }
 
         TimeSpan timeout;
-        if (timeoutMilliseconds == INFINITE)
+        if (timeoutMilliseconds == InfiniteComTimeout)
         {
             timeout = TimeSpan::MaxValue;
         }
@@ -323,19 +303,19 @@ public:
         }
         timeoutHelper_ = make_unique<TimeoutHelper>(timeout);
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static Win32Long End(IFabricAsyncOperationContext * context)
     {
-        if (context == NULL) { return E_POINTER; }
+        if (context == NULL) { return HResultValues::ArgumentNull; }
 
-        ComPointer<RegisterServiceGroupFactoryComAsyncOperationContext> thisOperation(context, CLSID_RegisterServiceGroupFactoryComAsyncOperationContext);
+        auto thisOperation = RegisterServiceGroupFactoryComAsyncOperationContext::FromContext(context);
         return thisOperation->Result;
     }
 
 protected:
-    void OnStart(__in AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         if (statelessFactory_.GetRawPointer() != NULL)
         {
@@ -411,16 +391,16 @@ ComFabricRuntime::~ComFabricRuntime()
         fabricRuntime_->RuntimeId);
 }
 
-HRESULT ComFabricRuntime::BeginRegisterStatelessServiceFactory( 
-    /* [in] */ LPCWSTR serviceType,
+Win32Long ComFabricRuntime::BeginRegisterStatelessServiceFactory(
+    /* [in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatelessServiceFactory *factory,
-    /* [in] */ DWORD timeoutMilliseconds,
+    /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
-    HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    Win32Long hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
@@ -432,25 +412,25 @@ HRESULT ComFabricRuntime::BeginRegisterStatelessServiceFactory(
         factory,
         timeoutMilliseconds,
         callback);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
         
-HRESULT ComFabricRuntime::EndRegisterStatelessServiceFactory( 
+Win32Long ComFabricRuntime::EndRegisterStatelessServiceFactory(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(RegisterStatelessServiceFactoryComAsyncOperationContext::End(context));
 }
 
-HRESULT ComFabricRuntime::RegisterStatelessServiceFactory( 
-    /* [string][in] */ LPCWSTR serviceType,
+Win32Long ComFabricRuntime::RegisterStatelessServiceFactory(
+    /* [string][in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatelessServiceFactory *factory)
 {
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    HRESULT hr = this->BeginRegisterStatelessServiceFactory(
+    Win32Long hr = this->BeginRegisterStatelessServiceFactory(
         serviceType,
         factory,
         0,  // use default from the configuration
@@ -461,7 +441,7 @@ HRESULT ComFabricRuntime::RegisterStatelessServiceFactory(
             waiter->Set();
         }),
         context.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -472,16 +452,16 @@ HRESULT ComFabricRuntime::RegisterStatelessServiceFactory(
     }
 }
 
-HRESULT ComFabricRuntime::BeginRegisterStatefulServiceFactory( 
-    /* [in] */ LPCWSTR serviceType,
+Win32Long ComFabricRuntime::BeginRegisterStatefulServiceFactory(
+    /* [in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatefulServiceFactory *factory,
-    /* [in] */ DWORD timeoutMilliseconds,
+    /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
-    HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    Win32Long hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     ComponentRootSPtr root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
@@ -493,25 +473,25 @@ HRESULT ComFabricRuntime::BeginRegisterStatefulServiceFactory(
         factory,
         timeoutMilliseconds,
         callback);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
         
-HRESULT ComFabricRuntime::EndRegisterStatefulServiceFactory( 
+Win32Long ComFabricRuntime::EndRegisterStatefulServiceFactory(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(RegisterStatefulServiceFactoryComAsyncOperationContext::End(context));
 }
 
-HRESULT ComFabricRuntime::RegisterStatefulServiceFactory( 
-    /* [string][in] */ LPCWSTR serviceType,
+Win32Long ComFabricRuntime::RegisterStatefulServiceFactory(
+    /* [string][in] */ wchar_t const * serviceType,
     /* [in] */ IFabricStatefulServiceFactory *factory)
 {
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    HRESULT hr = this->BeginRegisterStatefulServiceFactory(
+    Win32Long hr = this->BeginRegisterStatefulServiceFactory(
         serviceType,
         factory,
         0, // use default from the configuration
@@ -522,7 +502,7 @@ HRESULT ComFabricRuntime::RegisterStatefulServiceFactory(
             waiter->Set();
         }),
         context.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -533,14 +513,14 @@ HRESULT ComFabricRuntime::RegisterStatefulServiceFactory(
     }
 }
  
-HRESULT ComFabricRuntime::CreateServiceGroupFactoryBuilder(
+Win32Long ComFabricRuntime::CreateServiceGroupFactoryBuilder(
     /* [retval][out] */ IFabricServiceGroupFactoryBuilder ** builder)
 {
     ComPointer<IFabricCodePackageActivationContext> activationContext;
 
     auto hr = ApplicationHostContainer::FabricGetActivationContext(IID_IFabricCodePackageActivationContext, activationContext.VoidInitializationAddress());
 
-    if (FAILED(hr))
+    if (hr < 0)
     {
         // no activation context, we either run in ad-hoc mode and there is not context
         // or this is a CodePackageHost and the CreateServiceGroupFactory should have been detoured
@@ -552,16 +532,16 @@ HRESULT ComFabricRuntime::CreateServiceGroupFactoryBuilder(
     }
 }
 
-HRESULT ComFabricRuntime::BeginRegisterServiceGroupFactory( 
-    /* [in] */ LPCWSTR groupServiceType,
+Win32Long ComFabricRuntime::BeginRegisterServiceGroupFactory(
+    /* [in] */ wchar_t const * groupServiceType,
     /* [in] */ IFabricServiceGroupFactory *factory,
-    /* [in] */ DWORD timeoutMilliseconds,
+    /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
-    HRESULT hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    Win32Long hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     ComponentRootSPtr root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
@@ -573,25 +553,25 @@ HRESULT ComFabricRuntime::BeginRegisterServiceGroupFactory(
         factory,
         timeoutMilliseconds,
         callback);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
         
-HRESULT ComFabricRuntime::EndRegisterServiceGroupFactory( 
+Win32Long ComFabricRuntime::EndRegisterServiceGroupFactory(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(RegisterServiceGroupFactoryComAsyncOperationContext::End(context));
 }
 
-HRESULT ComFabricRuntime::RegisterServiceGroupFactory(
-    /* [string][in] */ LPCWSTR groupServiceType,
+Win32Long ComFabricRuntime::RegisterServiceGroupFactory(
+    /* [string][in] */ wchar_t const * groupServiceType,
     /* [retval][out] */ IFabricServiceGroupFactory * factory)
 {
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    HRESULT hr = this->BeginRegisterServiceGroupFactory(
+    Win32Long hr = this->BeginRegisterServiceGroupFactory(
         groupServiceType,
         factory,
         0, // use default from the configuration,
@@ -602,7 +582,7 @@ HRESULT ComFabricRuntime::RegisterServiceGroupFactory(
             waiter->Set();
         }),
         context.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }

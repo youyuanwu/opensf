@@ -11,6 +11,8 @@
 #include "Hosting2/PortAclRef.h"
 #include "Hosting2/GuestActivationTypes.h"
 #include "Hosting2/ApplicationHostTypes.h"
+#include <FabricRuntime_.h>
+#include "Hosting2/ApplicationHostContainer.h"
 #include "Hosting2/CodePackageActivatorTypes.h"
 #include "Hosting2/ComApplicationHostCodePackageActivator.h"
 #include "Hosting2/ComProxyStatefulServiceFactory.h"
@@ -108,6 +110,7 @@ struct Cases : CodePackageActivationContextTest
     void SecurityUserFactory();
     void GuestServiceEndpoints();
     void SinglePackageActivatorSelection();
+    void NonActivatedHostContextLookup();
     void GuestServicesOutliveFactories();
     void GuestServiceCompletedOperation();
     void PackagesOutliveActivationContext();
@@ -863,6 +866,24 @@ void Cases::SinglePackageActivatorSelection()
     }
 }
 
+void Cases::NonActivatedHostContextLookup()
+{
+    ComPointer<IFabricAsyncOperationContext> operation;
+    expect(ApplicationHostContainer::FabricBeginGetActivationContext(
+        IID_IFabricCodePackageActivationContext, INFINITE, nullptr, operation.InitializationAddress()) == S_OK) << fatal;
+    expect(operation->CompletedSynchronously()) << fatal;
+
+    ComPointer<IFabricAsyncOperationContext> queried;
+    expect(operation->QueryInterface(
+        IID_IFabricAsyncOperationContext, queried.VoidInitializationAddress()) == S_OK) << fatal;
+    operation.Release();
+
+    ComPointer<IFabricCodePackageActivationContext> context;
+    expect(ApplicationHostContainer::FabricEndGetActivationContext(
+        queried.GetRawPointer(), context.VoidInitializationAddress()) == FABRIC_E_INVALID_OPERATION);
+    expect(!context);
+}
+
 void Cases::GuestServicesOutliveFactories()
 {
     struct Host : IGuestServiceTypeHost
@@ -1090,6 +1111,7 @@ static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = [
     "CodePackageActivationContextTestSuite/SecurityUserFactory"_test = [] { Cases().SecurityUserFactory(); };
     "CodePackageActivationContextTestSuite/GuestServiceEndpoints"_test = [] { Cases().GuestServiceEndpoints(); };
     "CodePackageActivationContextTestSuite/SinglePackageActivatorSelection"_test = [] { Cases().SinglePackageActivatorSelection(); };
+    "CodePackageActivationContextTestSuite/NonActivatedHostContextLookup"_test = [] { Cases().NonActivatedHostContextLookup(); };
     "CodePackageActivationContextTestSuite/GuestServicesOutliveFactories"_test = [] { Cases().GuestServicesOutliveFactories(); };
     "CodePackageActivationContextTestSuite/GuestServiceCompletedOperation"_test = [] { Cases().GuestServiceCompletedOperation(); };
     "CodePackageActivationContextTestSuite/PackagesOutliveActivationContext"_test = [] { Cases().PackagesOutliveActivationContext(); };

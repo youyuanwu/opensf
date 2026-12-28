@@ -3,6 +3,9 @@ module;
 #include "ServiceModel/InternalFabricTypes.h"
 #include <FabricRuntime.h>
 #include <FabricRuntime_.h>
+#include "Common/ComAsyncOperationContext.h"
+#include "Common/ComAsyncOperationWaiter.h"
+#include "Common/ComComponentRoot.h"
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/ComStringResult.h"
 #include "Common/ComponentRoot.h"
@@ -17,9 +20,17 @@ module;
 #include "Hosting2/ComDummyReplicator.h"
 #include "Hosting2/ComGuestServiceInstance.h"
 #include "Hosting2/ComGuestServiceReplica.h"
+#include "ServiceModel/PublicApiHelper.h"
+#include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
 
 export module opensf.hosting.com;
 
+export using ::CreateServiceGroupFactoryBuilder;
+export using ::GUID;
+export using ::IUnknown;
+export using ::IID_IUnknown;
+export using ::IID_IFabricCodePackageHost;
+export using ::IID_IFabricNodeContextResult2;
 export using ::IFabricAsyncOperationCallback;
 export using ::IFabricAsyncOperationContext;
 export using ::IFabricCodePackageActivationContext;
@@ -28,6 +39,8 @@ export using ::IFabricNodeContextResult2;
 export using ::IFabricPrimaryReplicator;
 export using ::IFabricReplicator;
 export using ::IFabricRuntime;
+export using ::IFabricServiceGroupFactory;
+export using ::IFabricServiceGroupFactoryBuilder;
 export using ::IFabricStatefulServicePartition;
 export using ::IFabricStatefulServicePartition2;
 export using ::IFabricStatefulServiceReplica;
@@ -39,15 +52,53 @@ export using ::IID_IFabricReplicator;
 
 export namespace Common
 {
+    using ::Common::ComAsyncOperationContext;
+    using ::Common::ComAsyncOperationWaiter;
+    using ::Common::ComComponentRoot;
     using ::Common::ComPointer;
     using ::Common::ComProxyAsyncOperation;
     using ::Common::ComStringResult;
     using ::Common::ComUnknownBase;
     using ::Common::ComUtility;
+    using ::Common::make_com;
+}
+
+export namespace ServiceModel
+{
+    using ::ServiceModel::PublicApiHelper;
 }
 
 export namespace Hosting2
 {
+    inline constexpr auto InfiniteComTimeout = INFINITE;
+    inline const auto StatelessGroupFactoryId = IID_InternalStatelessServiceGroupFactory;
+    inline const auto StatefulGroupFactoryId = IID_InternalIStatefulServiceGroupFactory;
+
+    // End methods query the concrete operation by its class ID.
+    template<class TOperation, GUID const & ClassId>
+    class HostComAsyncOperationContext : public Common::ComAsyncOperationContext
+    {
+        COM_INTERFACE_LIST2(
+            HostComAsyncOperationContext,
+            IID_IFabricAsyncOperationContext,
+            IFabricAsyncOperationContext,
+            ClassId,
+            TOperation)
+
+    public:
+        static Common::ComPointer<TOperation> Create()
+        {
+            Common::ComPointer<TOperation> operation;
+            operation.SetNoAddRef(new TOperation());
+            return operation;
+        }
+
+        static Common::ComPointer<TOperation> FromContext(IFabricAsyncOperationContext * context)
+        {
+            return Common::ComPointer<TOperation>(context, ClassId);
+        }
+    };
+
     using ::Hosting2::ComFabricNodeContextResult;
     using ::Hosting2::ComDummyReplicator;
     using ::Hosting2::ComGuestServiceInstance;

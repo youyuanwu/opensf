@@ -579,7 +579,12 @@ registration reply's lease handle, directory map and shared-log settings.
 The private [COM module](../../opensf/modules/hosting/com.cppm) supplies
 the code-package host and service factory proxies and the node context
 result. The result owns its native node context; a directory lookup returns
-an independent COM string that can outlive the context.
+an independent COM string that can outlive the context. The host container,
+runtime registration and package activators share `HostComAsyncOperationContext`.
+It exposes `IUnknown`, `IFabricAsyncOperationContext` and the concrete
+operation's class ID, which `End` uses to recover the operation.
+`NonActivatedHostContextLookup` checks that a queried interface survives
+release of the original pointer and returns the non-activated host error.
 
 The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.

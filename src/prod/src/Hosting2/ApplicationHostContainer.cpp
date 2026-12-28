@@ -3,37 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostTypes.h"
-#include "Hosting2/ActivationContextTypes.h"
-#include "Hosting2/CodePackageActivatorTypes.h"
-#include <FabricRuntime_.h>
-#include "Common/AsyncOperationWaiter.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComAsyncOperationWaiter.h"
-#include "Common/ComComponentRoot.h"
-#include "Common/ComUtility.h"
-#include "Common/ContainerEnvironment.h"
-#include "Common/CryptoUtility.h"
-#include "Common/Environment.h"
-#include "Common/FabricNodeConfig.h"
-#include "Common/IpUtility.h"
-#include "Common/LinkableAsyncOperation.h"
 #include "Common/TimeoutHelper.h"
-#include "Common/TraceSession.h"
-#include "Hosting2/ApplicationHostContainer.h"
-#include "Hosting2/ComApplicationHostCodePackageActivator.h"
-#include "Hosting2/ComCodePackageActivationContext.h"
-#include "Hosting2/ComFabricRuntime.h"
-#include "Hosting2/ComProxyCodePackageHost.h"
+#include "Common/ComponentRoot.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/LinkableAsyncOperation.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
 #include "Hosting2/Constants.h"
-#include "Hosting2/FabricNodeContextResult.h"
-#include "Hosting2/ComFabricNodeContextResult.h"
-#include "Hosting2/MultiCodePackageApplicationHost.h"
-#include "Hosting2/NonActivatedApplicationHost.h"
-#include "Hosting2/SingleCodePackageApplicationHost.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.com;
+import opensf.hosting.hosts;
 import opensf.transport.endpoints;
 
 using namespace std;
@@ -82,7 +66,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out ApplicationHostSPtr & host)
+    static ErrorCode End(AsyncOperationSPtr const & operation, ApplicationHostSPtr & host)
     {
         auto thisSPtr = AsyncOperation::End<OpenApplicationHostLinkedAsyncOperation>(operation);
         if (thisSPtr->Error.IsSuccess())
@@ -200,7 +184,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out ApplicationHostSPtr & host)
+    static ErrorCode End(AsyncOperationSPtr const & operation, ApplicationHostSPtr & host)
     {
         auto thisPtr = AsyncOperation::End<EnsureApplicationHostAsyncOperation>(operation);
         host = thisPtr->host_;
@@ -330,21 +314,16 @@ static const GUID CLSID_CreateFabricRuntimeComAsyncOperationContext =
 { 0x420e365c, 0x1fd4, 0x4bbe, { 0xb3, 0x8f, 0xc7, 0x99, 0x4, 0x19, 0x5c, 0xf7 } };
   
 class ApplicationHostContainer::CreateFabricRuntimeComAsyncOperationContext
-    : public ComAsyncOperationContext,
+    : public HostComAsyncOperationContext<
+        ApplicationHostContainer::CreateFabricRuntimeComAsyncOperationContext,
+        CLSID_CreateFabricRuntimeComAsyncOperationContext>,
     TextTraceComponent<TraceTaskCodes::Hosting>
 {
       DENY_COPY(CreateFabricRuntimeComAsyncOperationContext)
 
-    COM_INTERFACE_LIST2(
-        CreateFabricRuntimeComAsyncOperationContext,
-        IID_IFabricAsyncOperationContext,
-        IFabricAsyncOperationContext,
-        CLSID_CreateFabricRuntimeComAsyncOperationContext,
-        CreateFabricRuntimeComAsyncOperationContext)
-
 public:
     explicit CreateFabricRuntimeComAsyncOperationContext() 
-        : ComAsyncOperationContext()
+        : HostComAsyncOperationContext()
     {
     }
 
@@ -352,15 +331,15 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in REFIID riid,
-        __in IFabricProcessExitHandler *exitHandler,
-        __in DWORD inTimeoutMilliseconds,
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        GUID const & riid,
+        IFabricProcessExitHandler *exitHandler,
+        uint32 inTimeoutMilliseconds,
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
-        HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        if (hr < 0) { return hr; }
 
         iid_ = riid;
 
@@ -369,7 +348,7 @@ public:
             fabricExitHandler_.SetAndAddRef(exitHandler);
         }
             
-        if (inTimeoutMilliseconds == INFINITE)
+        if (inTimeoutMilliseconds == InfiniteComTimeout)
         {
             timeout_ = TimeSpan::MaxValue;
         }
@@ -382,20 +361,20 @@ public:
             timeout_ = TimeSpan::FromMilliseconds(static_cast<double>(inTimeoutMilliseconds));
         }
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out void **fabricRuntime)
+    static Win32Long End(IFabricAsyncOperationContext * context, void **fabricRuntime)
     {
-        ComPointer<CreateFabricRuntimeComAsyncOperationContext> thisOperation(context, CLSID_CreateFabricRuntimeComAsyncOperationContext);
+        auto thisOperation = CreateFabricRuntimeComAsyncOperationContext::FromContext(context);
         auto hr = thisOperation->Result;
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
 
         return thisOperation->fabricRuntime_->QueryInterface(thisOperation->iid_, fabricRuntime);    
     }
 
 protected:
-    void OnStart(__in AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         ApplicationHostContainer & appHostContainer = GetApplicationHostContainer();
         auto operation = appHostContainer.BeginCreateComFabricRuntime(
@@ -421,7 +400,7 @@ private:
     }
 
 private:
-    IID iid_;
+    GUID iid_;
     TimeSpan timeout_;
     ComPointer<IFabricProcessExitHandler> fabricExitHandler_;
     ComPointer<ComFabricRuntime> fabricRuntime_;
@@ -457,7 +436,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out ComPointer<ComFabricRuntime> & comFabricRuntime)
+    static ErrorCode End(AsyncOperationSPtr const & operation, ComPointer<ComFabricRuntime> & comFabricRuntime)
     {
         auto thisPtr = AsyncOperation::End<CreateComFabricRuntimeAsyncOperation>(operation);
         comFabricRuntime = thisPtr->result_;
@@ -608,21 +587,16 @@ static const GUID CLSID_GetActivationContextComAsyncOperationContext =
 { 0xc9cbb47d, 0xe207, 0x430f, { 0xa8, 0x1a, 0xd5, 0xfc, 0x15, 0xaa, 0x19, 0xe1 } };
 
 class ApplicationHostContainer::GetActivationContextComAsyncOperationContext
-    : public ComAsyncOperationContext,
+    : public HostComAsyncOperationContext<
+        ApplicationHostContainer::GetActivationContextComAsyncOperationContext,
+        CLSID_GetActivationContextComAsyncOperationContext>,
     TextTraceComponent<TraceTaskCodes::Hosting>
 {
       DENY_COPY(GetActivationContextComAsyncOperationContext)
 
-    COM_INTERFACE_LIST2(
-        GetActivationContextComAsyncOperationContext,
-        IID_IFabricAsyncOperationContext,
-        IFabricAsyncOperationContext,
-        CLSID_GetActivationContextComAsyncOperationContext,
-        GetActivationContextComAsyncOperationContext)
-
 public:
     explicit GetActivationContextComAsyncOperationContext() 
-        : ComAsyncOperationContext()
+        : HostComAsyncOperationContext()
     {
     }
 
@@ -630,18 +604,18 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in REFIID riid,
-        __in DWORD inTimeoutMilliseconds,
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        GUID const & riid,
+        uint32 inTimeoutMilliseconds,
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
-        HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        if (hr < 0) { return hr; }
 
         iid_ = riid;
 
-        if (inTimeoutMilliseconds == INFINITE)
+        if (inTimeoutMilliseconds == InfiniteComTimeout)
         {
             timeout_ = TimeSpan::MaxValue;
         }
@@ -654,20 +628,20 @@ public:
             timeout_ = TimeSpan::FromMilliseconds(static_cast<double>(inTimeoutMilliseconds));
         }
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out void **activationContext)
+    static Win32Long End(IFabricAsyncOperationContext * context, void **activationContext)
     {
-        ComPointer<GetActivationContextComAsyncOperationContext> thisOperation(context, CLSID_GetActivationContextComAsyncOperationContext);
+        auto thisOperation = GetActivationContextComAsyncOperationContext::FromContext(context);
         auto hr = thisOperation->Result;
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
 
         return thisOperation->activationContext_->QueryInterface(thisOperation->iid_, activationContext);    
     }
 
 protected:
-    void OnStart(__in AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         ApplicationHostContainer & appHostContainer = GetApplicationHostContainer();
         auto operation = appHostContainer.BeginGetComCodePackageActivationContext(
@@ -692,7 +666,7 @@ private:
     }
 
 private:
-    IID iid_;
+    GUID iid_;
     TimeSpan timeout_;
     ComPointer<ComCodePackageActivationContext> activationContext_;
 };
@@ -705,21 +679,16 @@ static const GUID CLSID_GetCodePackageActivatorComAsyncOperationContext =
 { 0xbdca6bef, 0xc502, 0x4a91, { 0xa2, 0x3a, 0x14, 0xe0, 0x5d, 0xa6, 0xe, 0xa8 } };
 
 class ApplicationHostContainer::GetCodePackageActivatorComAsyncOperationContext
-    : public ComAsyncOperationContext,
+    : public HostComAsyncOperationContext<
+        ApplicationHostContainer::GetCodePackageActivatorComAsyncOperationContext,
+        CLSID_GetCodePackageActivatorComAsyncOperationContext>,
     TextTraceComponent<TraceTaskCodes::Hosting>
 {
     DENY_COPY(GetCodePackageActivatorComAsyncOperationContext)
 
-        COM_INTERFACE_LIST2(
-            GetCodePackageActivatorComAsyncOperationContext,
-            IID_IFabricAsyncOperationContext,
-            IFabricAsyncOperationContext,
-            CLSID_GetCodePackageActivatorComAsyncOperationContext,
-            GetCodePackageActivatorComAsyncOperationContext)
-
 public:
     explicit GetCodePackageActivatorComAsyncOperationContext()
-        : ComAsyncOperationContext()
+        : HostComAsyncOperationContext()
     {
     }
 
@@ -727,18 +696,18 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in REFIID riid,
-        __in DWORD inTimeoutMilliseconds,
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        GUID const & riid,
+        uint32 inTimeoutMilliseconds,
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
 
         iid_ = riid;
 
-        if (inTimeoutMilliseconds == INFINITE)
+        if (inTimeoutMilliseconds == InfiniteComTimeout)
         {
             timeout_ = TimeSpan::MaxValue;
         }
@@ -751,16 +720,15 @@ public:
             timeout_ = TimeSpan::FromMilliseconds(static_cast<double>(inTimeoutMilliseconds));
         }
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context, __out void **activator)
+    static Win32Long End(IFabricAsyncOperationContext * context, void **activator)
     {
-        ComPointer<GetCodePackageActivatorComAsyncOperationContext> thisOperation(
-            context, CLSID_GetCodePackageActivatorComAsyncOperationContext);
+        auto thisOperation = GetCodePackageActivatorComAsyncOperationContext::FromContext(context);
 
         auto hr = thisOperation->Result;
-        if (FAILED(hr))
+        if (hr < 0)
         { 
             return hr;
         }
@@ -769,7 +737,7 @@ public:
     }
 
 protected:
-    void OnStart(__in AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         auto & appHostContainer = ApplicationHostContainer::GetApplicationHostContainer();
 
@@ -802,7 +770,7 @@ private:
     }
 
 private:
-    IID iid_;
+    GUID iid_;
     TimeSpan timeout_;
     ComPointer<ComApplicationHostCodePackageActivator> activator_;
 };
@@ -838,7 +806,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
+        ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
     {
         auto thisPtr = AsyncOperation::End<GetComCodePackageActivationContextAsyncOperation>(operation);
         if(thisPtr->Error.IsSuccess())
@@ -1003,7 +971,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        __out ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
+        ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
     {
         auto thisPtr = AsyncOperation::End<GetComCodePackageActivatorAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -1149,21 +1117,16 @@ static const GUID CLSID_GetNodeContextComAsyncOperationContext =
 { 0xaff0fd05, 0xf49c, 0x4803, { 0xb2, 0x87, 0x4c, 0xf1, 0xc2, 0x45, 0xc3, 0x81 } };
   
 class ApplicationHostContainer::GetNodeContextComAsyncOperationContext
-    : public ComAsyncOperationContext,
+    : public HostComAsyncOperationContext<
+        ApplicationHostContainer::GetNodeContextComAsyncOperationContext,
+        CLSID_GetNodeContextComAsyncOperationContext>,
     TextTraceComponent<TraceTaskCodes::Hosting>
 {
       DENY_COPY(GetNodeContextComAsyncOperationContext)
 
-    COM_INTERFACE_LIST2(
-        GetNodeContextComAsyncOperationContext,
-        IID_IFabricAsyncOperationContext,
-        IFabricAsyncOperationContext,
-        CLSID_GetNodeContextComAsyncOperationContext,
-        GetNodeContextComAsyncOperationContext)
-
 public:
     explicit GetNodeContextComAsyncOperationContext() 
-        : ComAsyncOperationContext(),
+        : HostComAsyncOperationContext(),
         nodeContextResult_()
     {
     }
@@ -1172,15 +1135,15 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in DWORD inTimeoutMilliseconds,
-        __in ComponentRootSPtr const & rootSPtr,
-        __in_opt IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        uint32 inTimeoutMilliseconds,
+        ComponentRootSPtr const & rootSPtr,
+        IFabricAsyncOperationCallback * callback)
     {
-        HRESULT hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        Win32Long hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
+        if (hr < 0) { return hr; }
 
-        if (inTimeoutMilliseconds == INFINITE)
+        if (inTimeoutMilliseconds == InfiniteComTimeout)
         {
             timeout_ = TimeSpan::MaxValue;
         }
@@ -1193,21 +1156,21 @@ public:
             timeout_ = TimeSpan::FromMilliseconds(static_cast<double>(inTimeoutMilliseconds));
         }
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context,
-        __out void ** nodeContext)
+    static Win32Long End(IFabricAsyncOperationContext * context,
+        void ** nodeContext)
     {
-        ComPointer<GetNodeContextComAsyncOperationContext> thisOperation(context, CLSID_GetNodeContextComAsyncOperationContext);
+        auto thisOperation = GetNodeContextComAsyncOperationContext::FromContext(context);
         auto hr = thisOperation->Result;
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
         thisOperation->nodeContextResult_->QueryInterface(IID_IFabricNodeContextResult2, nodeContext);
         return hr;
     }
 
 protected:
-    void OnStart(__in AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         ApplicationHostContainer & appHostContainer = GetApplicationHostContainer();
         auto operation = appHostContainer.BeginGetFabricNodeContext(
@@ -1267,7 +1230,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation,
-        __out ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
+        ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
     {
         auto thisPtr = AsyncOperation::End<GetNodeContextAsyncOperation>(operation);
         if(thisPtr->Error.IsSuccess())
@@ -1520,7 +1483,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginCreateComFabricRuntime(
 
 ErrorCode ApplicationHostContainer::EndCreateComFabricRuntime(
     AsyncOperationSPtr const & operation,
-    __out ComPointer<ComFabricRuntime> & fabricRuntime)
+    ComPointer<ComFabricRuntime> & fabricRuntime)
 {
     return CreateComFabricRuntimeAsyncOperation::End(operation, fabricRuntime);
 }
@@ -1539,7 +1502,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginGetComCodePackageActivationCon
 
 ErrorCode ApplicationHostContainer::EndGetComCodePackageActivationContext(
     AsyncOperationSPtr const & operation,
-    __out ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
+    ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr)
 {
     return GetComCodePackageActivationContextAsyncOperation::End(operation, comCodePackageActivationContextCPtr);
 }
@@ -1558,7 +1521,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginGetComCodePackageActivator(
 
 ErrorCode ApplicationHostContainer::EndGetComCodePackageActivator(
     AsyncOperationSPtr const & operation,
-    _Out_ ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
+    ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr)
 {
     return GetComCodePackageActivatorAsyncOperation::End(operation, comCodePackageActivatorCPtr);
 }
@@ -1577,7 +1540,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginGetFabricNodeContext(
 
 ErrorCode ApplicationHostContainer::EndGetFabricNodeContext(
     AsyncOperationSPtr const & operation,
-    __out ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
+    ComPointer<ComFabricNodeContextResult> & nodeContextResultCPtr)
 {
     return GetNodeContextAsyncOperation::End(operation, nodeContextResultCPtr);
 }
@@ -1783,7 +1746,7 @@ ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
 ErrorCode ApplicationHostContainer::CreateApplicationHost(
     ApplicationHostContext const & hostContext,
     ComPointer<IFabricCodePackageHost> const & codePackageHost,
-    __out ApplicationHostSPtr & host)
+    ApplicationHostSPtr & host)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -1872,7 +1835,7 @@ AsyncOperationSPtr ApplicationHostContainer::BeginEnsureApplicationHost(
 
 ErrorCode ApplicationHostContainer::EndEnsureApplicationHost(
     AsyncOperationSPtr const & operation,
-    __out ApplicationHostSPtr & host)
+    ApplicationHostSPtr & host)
 {
     return EnsureApplicationHostAsyncOperation::End(operation, host);
 }
@@ -1904,7 +1867,7 @@ void ApplicationHostContainer::Test_CloseApplicationHost()
 }
 
 ErrorCode ApplicationHostContainer::GetApplicationHostContext(
-    __out ApplicationHostContext & hostContext)
+    ApplicationHostContext & hostContext)
 {
     EnvironmentMap envMap;
 
@@ -1921,7 +1884,7 @@ ErrorCode ApplicationHostContainer::GetApplicationHostContext(
 
 ErrorCode ApplicationHostContainer::GetApplicationHostContext(
     EnvironmentMap const & envMap,
-    __out ApplicationHostContext & hostContext)
+    ApplicationHostContext & hostContext)
 {
 
     auto error = ApplicationHostContext::FromEnvironmentMap(envMap, hostContext);
@@ -1960,7 +1923,7 @@ ErrorCode ApplicationHostContainer::GetApplicationHostContext(
 
 ErrorCode ApplicationHostContainer::GetCodePackageContext(
     EnvironmentMap const & envMap,
-    __out CodePackageContext & codeContext)
+    CodePackageContext & codeContext)
 {
     auto error = CodePackageContext::FromEnvironmentMap(envMap, codeContext);
     if (!error.IsSuccess())
@@ -1985,12 +1948,12 @@ ErrorCode ApplicationHostContainer::GetCodePackageContext(
 // Implementation of Global Functions provided by ApplicationHostContainer
 //
 
-HRESULT ApplicationHostContainer::FabricBeginCreateRuntime(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ __RPC__in_opt IFabricProcessExitHandler *exitHandler,
-    /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+Win32Long ApplicationHostContainer::FabricBeginCreateRuntime(
+    /* [in] */ GUID const & riid,
+    /* [in] */ IFabricProcessExitHandler *exitHandler,
+    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ErrorCode errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -1998,40 +1961,40 @@ HRESULT ApplicationHostContainer::FabricBeginCreateRuntime(
         return ComUtility::OnPublicApiReturn(errorMTA.ToHResult());
     }
 
-    ComPointer<CreateFabricRuntimeComAsyncOperationContext> operation = make_com<CreateFabricRuntimeComAsyncOperationContext>();
+    auto operation = CreateFabricRuntimeComAsyncOperationContext::Create();
 
-    HRESULT hr = operation->Initialize(
+    Win32Long hr = operation->Initialize(
         riid,
         exitHandler,
         timeoutMilliseconds,
         ComponentRootSPtr(),
         callback);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ApplicationHostContainer::FabricEndCreateRuntime( 
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricRuntime)
+Win32Long ApplicationHostContainer::FabricEndCreateRuntime(
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void **fabricRuntime)
 {
-    if (context == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-    if (fabricRuntime == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (context == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
+    if (fabricRuntime == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     return ComUtility::OnPublicApiReturn(CreateFabricRuntimeComAsyncOperationContext::End(context, fabricRuntime));
 }   
 
 
-HRESULT ApplicationHostContainer::FabricCreateRuntime( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **fabricRuntime)
+Win32Long ApplicationHostContainer::FabricCreateRuntime(
+    /* [in] */ GUID const & riid,
+    /* [retval][out] */ void **fabricRuntime)
 {
-    if (fabricRuntime == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (fabricRuntime == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    HRESULT hr = ApplicationHostContainer::FabricBeginCreateRuntime(
+    Win32Long hr = ApplicationHostContainer::FabricBeginCreateRuntime(
         riid,
         NULL,
         0, // use default from the configuration
@@ -2042,7 +2005,7 @@ HRESULT ApplicationHostContainer::FabricCreateRuntime(
             waiter->Set();
         }),
         context.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -2053,11 +2016,11 @@ HRESULT ApplicationHostContainer::FabricCreateRuntime(
     }
 }
 
-HRESULT ApplicationHostContainer::FabricBeginGetActivationContext(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+Win32Long ApplicationHostContainer::FabricBeginGetActivationContext(
+    /* [in] */ GUID const & riid,
+    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ErrorCode errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -2065,38 +2028,38 @@ HRESULT ApplicationHostContainer::FabricBeginGetActivationContext(
         return ComUtility::OnPublicApiReturn(errorMTA.ToHResult());
     }
 
-    ComPointer<GetActivationContextComAsyncOperationContext> operation = make_com<GetActivationContextComAsyncOperationContext>();
+    auto operation = GetActivationContextComAsyncOperationContext::Create();
 
-    HRESULT hr = operation->Initialize(
+    Win32Long hr = operation->Initialize(
         riid,
         timeoutMilliseconds,
         ComponentRootSPtr(),
         callback);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ApplicationHostContainer::FabricEndGetActivationContext(
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void **activationContext)
+Win32Long ApplicationHostContainer::FabricEndGetActivationContext(
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void **activationContext)
 {
-    if (context == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-    if (activationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (context == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
+    if (activationContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     return ComUtility::OnPublicApiReturn(GetActivationContextComAsyncOperationContext::End(context, activationContext));
 }
 
-HRESULT ApplicationHostContainer::FabricGetActivationContext( 
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **activationContext)
+Win32Long ApplicationHostContainer::FabricGetActivationContext(
+    /* [in] */ GUID const & riid,
+    /* [retval][out] */ void **activationContext)
 {
-    if (activationContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (activationContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    HRESULT hr = ApplicationHostContainer::FabricBeginGetActivationContext(
+    Win32Long hr = ApplicationHostContainer::FabricBeginGetActivationContext(
         riid,
         0, // load default from configuration
         waiter->GetAsyncOperationCallback([waiter,&activationContext](IFabricAsyncOperationContext * context)
@@ -2106,7 +2069,7 @@ HRESULT ApplicationHostContainer::FabricGetActivationContext(
             waiter->Set();
         }),
         context.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -2117,11 +2080,11 @@ HRESULT ApplicationHostContainer::FabricGetActivationContext(
     }
 }
 
-HRESULT ApplicationHostContainer::FabricBeginGetCodePackageActivator(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+Win32Long ApplicationHostContainer::FabricBeginGetCodePackageActivator(
+    /* [in] */ GUID const & riid,
+    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     auto errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -2129,7 +2092,7 @@ HRESULT ApplicationHostContainer::FabricBeginGetCodePackageActivator(
         return ComUtility::OnPublicApiReturn(errorMTA.ToHResult());
     }
 
-    auto operation = make_com<GetCodePackageActivatorComAsyncOperationContext>();
+    auto operation = GetCodePackageActivatorComAsyncOperationContext::Create();
 
     auto hr = operation->Initialize(
         riid,
@@ -2137,7 +2100,7 @@ HRESULT ApplicationHostContainer::FabricBeginGetCodePackageActivator(
         ComponentRootSPtr(),
         callback);
 
-    if (FAILED(hr)) 
+    if (hr < 0)
     { 
         return ComUtility::OnPublicApiReturn(hr); 
     }
@@ -2145,23 +2108,23 @@ HRESULT ApplicationHostContainer::FabricBeginGetCodePackageActivator(
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ApplicationHostContainer::FabricEndGetCodePackageActivator(
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void **activator)
+Win32Long ApplicationHostContainer::FabricEndGetCodePackageActivator(
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void **activator)
 {
     if (context == NULL || activator == NULL)
     {
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull);
     }
 
     return ComUtility::OnPublicApiReturn(GetCodePackageActivatorComAsyncOperationContext::End(context, activator));
 }
 
-HRESULT ApplicationHostContainer::FabricGetCodePackageActivator(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **activator)
+Win32Long ApplicationHostContainer::FabricGetCodePackageActivator(
+    /* [in] */ GUID const & riid,
+    /* [retval][out] */ void **activator)
 {
-    if (activator == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (activator == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
@@ -2176,7 +2139,7 @@ HRESULT ApplicationHostContainer::FabricGetCodePackageActivator(
             waiter->Set();
         }),
         context.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -2185,10 +2148,10 @@ HRESULT ApplicationHostContainer::FabricGetCodePackageActivator(
     return ComUtility::OnPublicApiReturn(waiter->GetHRESULT());
 }
 
-HRESULT ApplicationHostContainer::FabricBeginGetNodeContext(
-    /* [in] */ DWORD timeoutMilliseconds,
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-    /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context)
+Win32Long ApplicationHostContainer::FabricBeginGetNodeContext(
+    /* [in] */ uint32 timeoutMilliseconds,
+    /* [in] */ IFabricAsyncOperationCallback *callback,
+    /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ErrorCode errorMTA = ComUtility::CheckMTA();
     if (!errorMTA.IsSuccess())
@@ -2196,40 +2159,40 @@ HRESULT ApplicationHostContainer::FabricBeginGetNodeContext(
         return ComUtility::OnPublicApiReturn(errorMTA.ToHResult());
     }
 
-    ComPointer<GetNodeContextComAsyncOperationContext> operation = make_com<GetNodeContextComAsyncOperationContext>();
+    auto operation = GetNodeContextComAsyncOperationContext::Create();
 
-    HRESULT hr = operation->Initialize(
+    Win32Long hr = operation->Initialize(
         timeoutMilliseconds,
         ComponentRootSPtr(),
         callback);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ApplicationHostContainer::FabricEndGetNodeContext(
-    /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-    /* [retval][out] */ __RPC__deref_out_opt void ** nodeContext)
+Win32Long ApplicationHostContainer::FabricEndGetNodeContext(
+    /* [in] */ IFabricAsyncOperationContext *context,
+    /* [retval][out] */ void ** nodeContext)
 {
-    if (context == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
-    if (nodeContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (context == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
+    if (nodeContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
     auto hr = GetNodeContextComAsyncOperationContext::End(context, nodeContext);
-    if(FAILED(hr))
+    if(hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ApplicationHostContainer::FabricGetNodeContext( 
-    /* [retval][out] */ __RPC__deref_out_opt void ** nodeContext)
+Win32Long ApplicationHostContainer::FabricGetNodeContext(
+    /* [retval][out] */ void ** nodeContext)
 {
-    if (nodeContext == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (nodeContext == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     auto waiter = make_shared<ComAsyncOperationWaiter>();
     ComPointer<IFabricAsyncOperationContext> context;
 
-    HRESULT hr = ApplicationHostContainer::FabricBeginGetNodeContext(
+    Win32Long hr = ApplicationHostContainer::FabricBeginGetNodeContext(
         0, // use default from the configuration
         waiter->GetAsyncOperationCallback([waiter,&nodeContext](IFabricAsyncOperationContext * context)
         {
@@ -2238,7 +2201,7 @@ HRESULT ApplicationHostContainer::FabricGetNodeContext(
             waiter->Set();
         }),
         context.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -2248,12 +2211,12 @@ HRESULT ApplicationHostContainer::FabricGetNodeContext(
         return ComUtility::OnPublicApiReturn(waiter->GetHRESULT());
     }
 }
-HRESULT ApplicationHostContainer::FabricRegisterCodePackageHost( 
-    /* [in] */ __RPC__in_opt IUnknown *codePackageHost)
+Win32Long ApplicationHostContainer::FabricRegisterCodePackageHost(
+    /* [in] */ IUnknown *codePackageHost)
 {
     if (codePackageHost == NULL)
     {
-        return ComUtility::OnPublicApiReturn(E_INVALIDARG);
+        return ComUtility::OnPublicApiReturn(HResultValues::InvalidArgument);
     }
 
     ErrorCode errorMTA = ComUtility::CheckMTA();
@@ -2264,7 +2227,7 @@ HRESULT ApplicationHostContainer::FabricRegisterCodePackageHost(
 
     ComPointer<IFabricCodePackageHost> codePackageHostCPtr;
     auto hr = codePackageHost->QueryInterface(IID_IFabricCodePackageHost, codePackageHostCPtr.VoidInitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -2288,7 +2251,7 @@ HRESULT ApplicationHostContainer::FabricRegisterCodePackageHost(
     return ComUtility::OnPublicApiReturn(error.ToHResult());
 }
 
-ErrorCode ApplicationHostContainer::GetNodeContext(__out FabricNodeContextResultImplSPtr & result)
+ErrorCode ApplicationHostContainer::GetNodeContext(FabricNodeContextResultImplSPtr & result)
 {    
     ErrorCode error = ErrorCodeValue::NotFound;
     AcquireReadLock lock(lock_);
@@ -2336,19 +2299,19 @@ ErrorCode ApplicationHostContainer::StartTraceSessionInsideContainer()
 }
 
 
-HRESULT ApplicationHostContainer::FabricCreateBackupRestoreAgent(
-    /* [in] */ __RPC__in REFIID riid,
-    /* [retval][out] */ __RPC__deref_out_opt void **backupRestoreAgent)
+Win32Long ApplicationHostContainer::FabricCreateBackupRestoreAgent(
+    /* [in] */ GUID const & riid,
+    /* [retval][out] */ void **backupRestoreAgent)
 {
-    if (backupRestoreAgent == NULL) { return ComUtility::OnPublicApiReturn(E_POINTER); }
+    if (backupRestoreAgent == NULL) { return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull); }
 
     auto & appHostContainer = GetApplicationHostContainer();
     auto result = appHostContainer.CreateBackupRestoreAgent(riid, backupRestoreAgent);
     return ComUtility::OnPublicApiReturn(result);
 }
 
-HRESULT ApplicationHostContainer::CreateBackupRestoreAgent(
-    REFIID riid,
+Win32Long ApplicationHostContainer::CreateBackupRestoreAgent(
+    GUID const & riid,
     void **backupRestoreAgent)
 {
 #if !defined(PLATFORM_UNIX)
@@ -2357,6 +2320,6 @@ HRESULT ApplicationHostContainer::CreateBackupRestoreAgent(
     this->host_->CreateBackupRestoreAgent(comBackupRestoreAgent);
     return comBackupRestoreAgent->QueryInterface(riid, backupRestoreAgent);
 #else
-    return E_NOTIMPL;
+    return HResultValues::NotImplemented;
 #endif
 }

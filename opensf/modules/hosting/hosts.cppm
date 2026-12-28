@@ -15,6 +15,9 @@ module;
 #include "Hosting2/DeactivateCodePackageReply.h"
 #include "Hosting2/CodePackageTerminationNotificationRequest.h"
 #include "Hosting2/ComCodePackageActivationContext.h"
+#include "Hosting2/ComApplicationHostCodePackageActivator.h"
+#include "Hosting2/ApplicationHostContainer.h"
+#include "Hosting2/GuestServiceTypeHostManager.h"
 #include "Hosting2/ComProxyCodePackageHost.h"
 #include "Hosting2/ComProxyStatefulServiceFactory.h"
 #include "Hosting2/ComProxyStatelessServiceFactory.h"
@@ -28,6 +31,10 @@ module;
 #include "Hosting2/ServiceFactoryManager.h"
 #include "Hosting2/ComFabricRuntime.h"
 #include "Common/Threadpool.h"
+#include "Common/TraceSession.h"
+#include "Common/Environment.h"
+#include "Common/CryptoUtility.h"
+#include "Common/FabricNodeConfig.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 
 export module opensf.hosting.hosts;
@@ -40,6 +47,15 @@ template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOper
 template Hosting2::ApplicationHostSPtr & Hosting2::ApplicationHostSPtr::operator=(
     std::shared_ptr<Hosting2::NonActivatedApplicationHost> &&);
 template Hosting2::HostingSubsystemHolder::RootedObjectHolder(Hosting2::HostingSubsystemHolder const &);
+template Hosting2::HostingSubsystemHolder::RootedObjectHolder(
+    Hosting2::HostingSubsystem &, Common::ComponentRootSPtr const &);
+using GuestHostMap = std::map<std::wstring, Hosting2::GuestServiceTypeHostSPtr,
+    Common::IsLessCaseInsensitiveComparer<std::wstring>>;
+template GuestHostMap::iterator GuestHostMap::erase(GuestHostMap::iterator);
+template Common::Global<Hosting2::ApplicationHostContainer> Common::make_global<Hosting2::ApplicationHostContainer>();
+template Common::ComPointer<IFabricAsyncOperationContext>::ComPointer(IUnknown *, REFIID) noexcept;
+using RuntimePointer = Common::ComPointer<Hosting2::ComFabricRuntime>;
+template RuntimePointer const & RuntimePointer::operator=(RuntimePointer const &) noexcept;
 template Common::RootedObjectHolder<Hosting2::MultiCodePackageApplicationHost>::RootedObjectHolder(
     Hosting2::MultiCodePackageApplicationHost &, Common::ComponentRootSPtr const &);
 template Common::ComPointer<IFabricRuntime>::ComPointer(
@@ -87,12 +103,21 @@ export using ::IID_IFabricRuntime;
 
 export namespace Common
 {
+    using ::Common::ActivityDescription;
+    using ::Common::ActivityId;
+    namespace ActivityType { using ::Common::ActivityType::Enum; }
     using ::Common::AsyncOperationWaiter;
+    using ::Common::CertContextUPtr;
     using ::Common::ComPointer;
+    using ::Common::CryptoUtility;
+    using ::Common::Environment;
     using ::Common::FabricComponentState;
+    using ::Common::FabricNodeConfig;
+    using ::Common::FabricNodeConfigSPtr;
     using ::Common::PCCertContext;
     using ::Common::RootedObjectHolder;
     using ::Common::Threadpool;
+    using ::Common::TraceSession;
 }
 
 export namespace Transport
@@ -113,13 +138,22 @@ export namespace ServiceModel
 {
     using ::ServiceModel::EndpointDescription;
     using ::ServiceModel::ServiceTypeIdentifier;
+    using ::ServiceModel::StringList;
     using ::ServiceModel::SystemServiceApplicationNameHelper;
 }
 
 export namespace Hosting2::ApplicationHostType
 {
     using ::Hosting2::ApplicationHostType::Activated_MultiCodePackage;
+    using ::Hosting2::ApplicationHostType::Activated_SingleCodePackage;
     using ::Hosting2::ApplicationHostType::NonActivated;
+}
+
+export namespace Hosting2::CodePackageEventType
+{
+    using ::Hosting2::CodePackageEventType::Started;
+    using ::Hosting2::CodePackageEventType::Stopped;
+    using ::Hosting2::CodePackageEventType::Terminated;
 }
 
 export namespace Hosting2::ApplicationHostCodePackageOperationType
@@ -137,6 +171,7 @@ export namespace Hosting2
     using ::Hosting2::ApplicationHostCodePackageActivatorSPtr;
     using ::Hosting2::ApplicationHostCodePackageOperationReply;
     using ::Hosting2::ApplicationHostCodePackageOperationRequest;
+    using ::Hosting2::ApplicationHostContainer;
     using ::Hosting2::ApplicationHostContext;
     using ::Hosting2::ApplicationHostManagerUPtr;
     using ::Hosting2::ApplicationHostSPtr;
@@ -145,8 +180,11 @@ export namespace Hosting2
     using ::Hosting2::CodePackageActivationId;
     using ::Hosting2::CodePackageContext;
     using ::Hosting2::CodePackageEventDescription;
+    using ::Hosting2::CodePackageEventProperties;
+    using ::Hosting2::CodePackageEventTracker;
     using ::Hosting2::CodePackageInstanceIdentifier;
     using ::Hosting2::CodePackageTerminationNotificationRequest;
+    using ::Hosting2::ComApplicationHostCodePackageActivator;
     using ::Hosting2::ComCodePackageActivationContext;
     using ::Hosting2::ComFabricRuntime;
     using ::Hosting2::ComGuestServiceCodePackageActivationManager;
@@ -162,13 +200,17 @@ export namespace Hosting2
     using ::Hosting2::FabricRuntimeImpl;
     using ::Hosting2::FabricRuntimeImplSPtr;
     using ::Hosting2::GuestServiceTypeHost;
+    using ::Hosting2::GuestServiceTypeHostManager;
+    using ::Hosting2::GuestServiceTypeHostSPtr;
     using ::Hosting2::GuestServiceTypeInfo;
     using ::Hosting2::HostingConfig;
+    using ::Hosting2::HostingSubsystem;
     using ::Hosting2::HostingSubsystemHolder;
     using ::Hosting2::InProcessApplicationHost;
     using ::Hosting2::InProcessApplicationHostSPtr;
     using ::Hosting2::ITentativeApplicationHostCodePackageActivator;
     using ::Hosting2::MultiCodePackageApplicationHost;
+    using ::Hosting2::NodeHostProcessClosedEventArgs;
     using ::Hosting2::NonActivatedApplicationHost;
     using ::Hosting2::RegisterServiceTypeReply;
     using ::Hosting2::RegisterServiceTypeRequest;
@@ -176,6 +218,7 @@ export namespace Hosting2
     using ::Hosting2::ServiceFactoryRegistration;
     using ::Hosting2::ServiceFactoryRegistrationSPtr;
     using ::Hosting2::ServiceFactoryRegistrationTable;
+    using ::Hosting2::ServicePackageInstanceIdentifier;
     using ::Hosting2::ServiceTypeInstanceIdentifier;
     using ::Hosting2::SingleCodePackageApplicationHost;
 

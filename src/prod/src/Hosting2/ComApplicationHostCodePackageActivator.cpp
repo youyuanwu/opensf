@@ -3,15 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/CodePackageActivatorTypes.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComComponentRoot.h"
-#include "Common/ComUtility.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "Hosting2/ComApplicationHostCodePackageActivator.h"
+#include "Common/TimeSpan.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Guid.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.com;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -23,20 +26,15 @@ static const GUID CLSID_ActivateCodePackageComAsyncOperationContext =
 { 0xd067b0c9, 0x710, 0x4a37,{ 0xa2, 0x8c, 0xd5, 0xa9, 0x74, 0x3, 0x67, 0x71 } };
 
 class ComApplicationHostCodePackageActivator::ActivateCodePackageComAsyncOperationContext
-    : public ComAsyncOperationContext
+    : public HostComAsyncOperationContext<
+        ComApplicationHostCodePackageActivator::ActivateCodePackageComAsyncOperationContext,
+        CLSID_ActivateCodePackageComAsyncOperationContext>
 {
     DENY_COPY(ActivateCodePackageComAsyncOperationContext)
 
-    COM_INTERFACE_LIST2(
-        ActivateCodePackageComAsyncOperationContext,
-        IID_IFabricAsyncOperationContext,
-        IFabricAsyncOperationContext,
-        CLSID_ActivateCodePackageComAsyncOperationContext,
-        ActivateCodePackageComAsyncOperationContext)
-
 public:
-    explicit ActivateCodePackageComAsyncOperationContext(_In_ ComApplicationHostCodePackageActivator & owner)
-        : ComAsyncOperationContext()
+    explicit ActivateCodePackageComAsyncOperationContext(ComApplicationHostCodePackageActivator & owner)
+        : HostComAsyncOperationContext()
         , owner_(owner)
         , codePackageNames_()
         , timeout_()
@@ -47,22 +45,22 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in FABRIC_STRING_LIST *codePackageNames,
-        __in FABRIC_STRING_MAP *environment,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        ComponentRootSPtr const & rootSPtr,
+        FABRIC_STRING_LIST *codePackageNames,
+        FABRIC_STRING_MAP *environment,
+        uint32 timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr))
+        if (hr < 0)
         { 
             return hr; 
         }
 
         if (codePackageNames == nullptr)
         { 
-            return E_INVALIDARG; 
+            return HResultValues::InvalidArgument;
         }
         
         auto error = StringList::FromPublicApi(*codePackageNames, codePackageNames_);
@@ -82,21 +80,20 @@ public:
 
         timeout_ = owner_.GetTimeSpan(timeoutMilliseconds);
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static Win32Long End(IFabricAsyncOperationContext * context)
     {
-        if (context == NULL) { return E_POINTER; }
+        if (context == NULL) { return HResultValues::ArgumentNull; }
 
-        ComPointer<ActivateCodePackageComAsyncOperationContext> thisOperation(
-            context, CLSID_ActivateCodePackageComAsyncOperationContext);
+        auto thisOperation = ActivateCodePackageComAsyncOperationContext::FromContext(context);
         
         return thisOperation->Result;
     }
 
 protected:
-    void OnStart(_In_ AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.activatorImpl_->BeginActivateCodePackage(
             codePackageNames_,
@@ -137,20 +134,15 @@ static const GUID CLSID_DeactivateCodePackageComAsyncOperationContext =
 { 0xdf27d9a9, 0x24fe, 0x4b9b,{ 0xb9, 0xa1, 0x85, 0x6a, 0xf7, 0xdf, 0xc1, 0x78 } };
 
 class ComApplicationHostCodePackageActivator::DeactivateCodePackageComAsyncOperationContext
-    : public ComAsyncOperationContext
+    : public HostComAsyncOperationContext<
+        ComApplicationHostCodePackageActivator::DeactivateCodePackageComAsyncOperationContext,
+        CLSID_DeactivateCodePackageComAsyncOperationContext>
 {
     DENY_COPY(DeactivateCodePackageComAsyncOperationContext)
 
-        COM_INTERFACE_LIST2(
-            DeactivateCodePackageComAsyncOperationContext,
-            IID_IFabricAsyncOperationContext,
-            IFabricAsyncOperationContext,
-            CLSID_DeactivateCodePackageComAsyncOperationContext,
-            DeactivateCodePackageComAsyncOperationContext)
-
 public:
-    explicit DeactivateCodePackageComAsyncOperationContext(_In_ ComApplicationHostCodePackageActivator & owner)
-        : ComAsyncOperationContext()
+    explicit DeactivateCodePackageComAsyncOperationContext(ComApplicationHostCodePackageActivator & owner)
+        : HostComAsyncOperationContext()
         , owner_(owner)
         , codePackageNames_()
         , timeout_()
@@ -161,21 +153,21 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        __in ComponentRootSPtr const & rootSPtr,
-        __in FABRIC_STRING_LIST *codePackageNames,
-        __in DWORD timeoutMilliseconds,
-        __in IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        ComponentRootSPtr const & rootSPtr,
+        FABRIC_STRING_LIST *codePackageNames,
+        uint32 timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             return hr;
         }
 
         if (codePackageNames == nullptr)
         {
-            return E_INVALIDARG;
+            return HResultValues::InvalidArgument;
         }
 
         auto error = StringList::FromPublicApi(*codePackageNames, codePackageNames_);
@@ -186,21 +178,20 @@ public:
 
         timeout_ = owner_.GetTimeSpan(timeoutMilliseconds);
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static Win32Long End(IFabricAsyncOperationContext * context)
     {
-        if (context == NULL) { return E_POINTER; }
+        if (context == NULL) { return HResultValues::ArgumentNull; }
 
-        ComPointer<DeactivateCodePackageComAsyncOperationContext> thisOperation(
-            context, CLSID_DeactivateCodePackageComAsyncOperationContext);
+        auto thisOperation = DeactivateCodePackageComAsyncOperationContext::FromContext(context);
 
         return thisOperation->Result;
     }
 
 protected:
-    void OnStart(_In_ AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.activatorImpl_->BeginDeactivateCodePackage(
             codePackageNames_,
@@ -249,21 +240,21 @@ ComApplicationHostCodePackageActivator::~ComApplicationHostCodePackageActivator(
     activatorImpl_->UnregisterComCodePackageActivator(objectId_);
 }
 
-ULONG  ComApplicationHostCodePackageActivator::TryAddRef()
+Win32ULong  ComApplicationHostCodePackageActivator::TryAddRef()
 {
     return this->BaseTryAddRef();
 }
 
-HRESULT ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
+Win32Long ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames,
     /* [in] */ FABRIC_STRING_MAP *environment,
-    /* [in] */ DWORD timeoutMilliseconds,
+    /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
     auto hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
@@ -274,7 +265,7 @@ HRESULT ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
         environment,
         timeoutMilliseconds,
         callback);
-    if (FAILED(hr)) 
+    if (hr < 0)
     { 
         return ComUtility::OnPublicApiReturn(hr); 
     }
@@ -283,22 +274,22 @@ HRESULT ComApplicationHostCodePackageActivator::BeginActivateCodePackage(
         ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ComApplicationHostCodePackageActivator::EndActivateCodePackage(
+Win32Long ComApplicationHostCodePackageActivator::EndActivateCodePackage(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(
         ActivateCodePackageComAsyncOperationContext::End(context));
 }
 
-HRESULT ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
+Win32Long ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames,
-    /* [in] */ DWORD timeoutMilliseconds,
+    /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
     auto hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
     auto root = make_shared<ComComponentRoot<IUnknown>>(move(rootCPtr));
 
@@ -308,7 +299,7 @@ HRESULT ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
         codePackageNames,
         timeoutMilliseconds,
         callback);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -317,19 +308,19 @@ HRESULT ComApplicationHostCodePackageActivator::BeginDeactivateCodePackage(
         ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ComApplicationHostCodePackageActivator::EndDeactivateCodePackage(
+Win32Long ComApplicationHostCodePackageActivator::EndDeactivateCodePackage(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(
         DeactivateCodePackageComAsyncOperationContext::End(context));
 }
 
-HRESULT ComApplicationHostCodePackageActivator::AbortCodePackage(
+Win32Long ComApplicationHostCodePackageActivator::AbortCodePackage(
     /* [in] */ FABRIC_STRING_LIST *codePackageNames)
 {
     if (codePackageNames == nullptr || codePackageNames->Count == 0)
     {
-        return E_INVALIDARG;
+        return HResultValues::InvalidArgument;
     }
 
     vector<wstring> codePackageNameList;
@@ -341,16 +332,16 @@ HRESULT ComApplicationHostCodePackageActivator::AbortCodePackage(
 
     activatorImpl_->AbortCodePackage(codePackageNameList);
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
+Win32Long ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     /* [in] */ IFabricCodePackageEventHandler *eventHandler,
-    /* [retval][out] */ ULONGLONG *callbackHandle)
+    /* [retval][out] */ uint64 *callbackHandle)
 {
     if (eventHandler == NULL || callbackHandle == NULL)
     { 
-        return ComUtility::OnPublicApiReturn(E_POINTER); 
+        return ComUtility::OnPublicApiReturn(HResultValues::ArgumentNull);
     }
 
     ComPointer<IFabricCodePackageEventHandler> handlerCPtr;
@@ -362,20 +353,20 @@ HRESULT ComApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
 
     *callbackHandle = handleId;
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(
-    /* [in] */ ULONGLONG callbackHandle)
+Win32Long ComApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(
+    /* [in] */ uint64 callbackHandle)
 {
     activatorImpl_->UnregisterCodePackageEventHandler(callbackHandle);
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-TimeSpan ComApplicationHostCodePackageActivator::GetTimeSpan(DWORD timeMilliSec)
+TimeSpan ComApplicationHostCodePackageActivator::GetTimeSpan(uint32 timeMilliSec)
 {
-    if (timeMilliSec == INFINITE)
+    if (timeMilliSec == InfiniteComTimeout)
     {
         return TimeSpan::MaxValue;
     }
