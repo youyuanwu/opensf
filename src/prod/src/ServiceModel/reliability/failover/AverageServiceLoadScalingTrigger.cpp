@@ -3,24 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/SchemaNames.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
-
 
 using namespace std;
 using namespace Common;
@@ -84,8 +83,8 @@ void AverageServiceLoadScalingTrigger::WriteTo(TextWriter& writer, FormatOptions
 }
 
 void AverageServiceLoadScalingTrigger::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SCALING_TRIGGER & scalingPolicy) const
+    Common::ScopedHeap & heap,
+    FABRIC_SCALING_TRIGGER & scalingPolicy) const
 {
     auto averageSrvLoadLoad = heap.AddItem<FABRIC_SCALING_TRIGGER_AVERAGE_SERVICE_LOAD>();
     averageSrvLoadLoad->MetricName = heap.AddString(metricName_);
@@ -114,7 +113,7 @@ Common::ErrorCode AverageServiceLoadScalingTrigger::FromPublicApi(
         scaleIntervalInSeconds_ = averagePartLoad->ScaleIntervalInSeconds;
 
         auto hr = StringUtility::LpcwstrToWstring(averagePartLoad->MetricName, false /*acceptNull*/, metricName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         FABRIC_SCALING_TRIGGER_AVERAGE_SERVICE_LOAD_EX1* averagePartLoad2 = (FABRIC_SCALING_TRIGGER_AVERAGE_SERVICE_LOAD_EX1*) averagePartLoad->Reserved;
         if (averagePartLoad2) {
@@ -187,7 +186,7 @@ void AverageServiceLoadScalingTrigger::ReadFromXml(XmlReaderUPtr const & xmlRead
         wstring attrValueScaleInterval = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleInterval);
         if (StringUtility::TryFromWString<uint64>(attrValueScaleInterval, scaleIntervalSeconds))
         {
-            this->scaleIntervalInSeconds_ = (DWORD)scaleIntervalSeconds;
+            this->scaleIntervalInSeconds_ = (uint32)scaleIntervalSeconds;
         }
 
         bool useOnlyPrimaryLoad;

@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
 
@@ -53,7 +54,7 @@ namespace Reliability
         }
     }
 
-    void ConsistencyUnitDescription::WriteTo(__in TextWriter& w, FormatOptions const&) const
+    void ConsistencyUnitDescription::WriteTo(TextWriter& w, FormatOptions const&) const
     {
         w << consistencyUnitId_ << ", " << static_cast<int>(partitionKind_);
 

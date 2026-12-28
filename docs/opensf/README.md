@@ -353,8 +353,8 @@ Their declarations are shared with header consumers through
 and [NamingTypes.h](../../src/prod/src/ServiceModel/naming/NamingTypes.h).
 All production sources in these two ServiceModel directories skip the PCH.
 `PartitionedServiceDescriptor.cpp` still includes `NamingTypes.h` for
-template definitions. Keep direct `Common/TraceEventWriter.h` includes
-where structured events instantiate the writer, and `Common/FormatHandler.h`
+template definitions. Import `opensf.servicemodel.events` for structured
+event writers, and include `Common/FormatHandler.h`
 where delayed formatting templates require it, including in public string
 parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
 for size estimation without importing a second copy of the KTL declarations.
@@ -398,11 +398,9 @@ The aggregated state array serializers live in
 so entity health and query wrappers share the same definitions. Keep derived evaluations
 with their activator specializations in
 [HealthEvaluationTypes.h](../../src/prod/src/ServiceModel/HealthEvaluationTypes.h).
-The JSON filter implementations use `opensf.common.json`. The cluster chunk
-query still includes [HealthFilterTypes.h](../../src/prod/src/ServiceModel/HealthFilterTypes.h)
-directly because Clang defers parsing its filter-list and `unordered_set`
-templates. Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
-for `ServiceModelEventSource` outside Naming. Where Clang sees the same `__declspec(property)`
+The JSON filter implementations use `opensf.common.json`.
+Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
+for `ServiceModelEventSource`, including in Naming. Where Clang sees the same `__declspec(property)`
 in multiple module fragments, call its declared getter directly.
 
 Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for

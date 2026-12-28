@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/UpgradeType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -71,8 +70,8 @@ Common::ErrorCode ApplicationUpgradeUpdateDescription::FromPublicApi(
     FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION const & publicDescription)
 {
     wstring applicationNameString;
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.ApplicationName, false, applicationNameString);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.ApplicationName, false, applicationNameString);
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     if (!NamingUri::TryParse(applicationNameString, applicationName_))
     {

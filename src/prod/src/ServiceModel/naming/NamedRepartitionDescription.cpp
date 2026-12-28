@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/naming/PartitionKind.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
 
 using namespace Common;
@@ -50,7 +51,7 @@ void NamedRepartitionDescription::OnWriteToEtw(uint16 contextSequenceId) const
         wformatString(namesToRemove_));
 }
 
-void NamedRepartitionDescription::WriteTo(__in Common::TextWriter& w, Common::FormatOptions const&) const
+void NamedRepartitionDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
 {
     w << "toAdd=" << namesToAdd_;
     w << ", toRemove=" << namesToRemove_;

@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/UpgradeType.h"
 #include "Common/AssertWF.h"
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 
@@ -17,7 +17,7 @@ namespace ServiceModel
 {
     namespace UpgradeType
     {
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val)
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val)
         {
             switch (val)
             {

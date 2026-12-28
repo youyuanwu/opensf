@@ -3,17 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/DeploymentStatus.h"
-#include "ServiceModel/HostIsolationMode.h"
-#include "ServiceModel/HostType.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -45,7 +43,7 @@ DeployedCodePackageQueryResult::DeployedCodePackageQueryResult(
     HostType::Enum hostType,
     HostIsolationMode::Enum hostIsolationMode,
     DeploymentStatus::Enum deployedCodePackageStatus,
-    ULONG runFrequencyInterval,
+    Common::Win32ULong runFrequencyInterval,
     bool hasSetupEntryPoint,
     CodePackageEntryPoint && mainEntryPoint,
     CodePackageEntryPoint && setupEntryPoint,
@@ -67,8 +65,8 @@ DeployedCodePackageQueryResult::DeployedCodePackageQueryResult(
 }
 
 void DeployedCodePackageQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedCodePackageQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedCodePackageQueryResult) const
 {
     publicDeployedCodePackageQueryResult.CodePackageName = heap.AddString(codePackageName_);
     publicDeployedCodePackageQueryResult.CodePackageVersion = heap.AddString(codePackageVersion_);
@@ -117,7 +115,7 @@ std::wstring DeployedCodePackageQueryResult::ToString() const
     return objectString;
 }
 
-Common::ErrorCode DeployedCodePackageQueryResult::FromPublicApi(__in FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedCodePackageQueryResult)
+Common::ErrorCode DeployedCodePackageQueryResult::FromPublicApi(FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedCodePackageQueryResult)
 {
     auto error = StringUtility::LpcwstrToWstring2(publicDeployedCodePackageQueryResult.CodePackageName, true, codePackageName_);
     if (!error.IsSuccess())
@@ -143,7 +141,7 @@ Common::ErrorCode DeployedCodePackageQueryResult::FromPublicApi(__in FABRIC_DEPL
     if(!error.IsSuccess()) { return error; }
 
     hasSetupEntryPoint_ = false;
-    if (publicDeployedCodePackageQueryResult.SetupEntryPoint != NULL)
+    if (publicDeployedCodePackageQueryResult.SetupEntryPoint != nullptr)
     {
         hasSetupEntryPoint_ = true;
         error = setupEntryPoint_.FromPublicApi(*publicDeployedCodePackageQueryResult.SetupEntryPoint);

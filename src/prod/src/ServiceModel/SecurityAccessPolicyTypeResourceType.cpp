@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/SecurityAccessPolicyTypeResourceType.h"
 #include <string>
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -30,7 +31,7 @@ void SecurityAccessPolicyTypeResourceType::WriteToTextWriter(TextWriter & w, Enu
     }
 }
 
-ErrorCode SecurityAccessPolicyTypeResourceType::FromString(wstring const & value, __out Enum & val)
+ErrorCode SecurityAccessPolicyTypeResourceType::FromString(wstring const & value, Enum & val)
 {
     if (value == L"Certificate")
     {
@@ -44,7 +45,7 @@ ErrorCode SecurityAccessPolicyTypeResourceType::FromString(wstring const & value
     } 
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 }
 

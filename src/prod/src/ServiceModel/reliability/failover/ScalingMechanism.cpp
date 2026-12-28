@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
 using namespace std;
@@ -33,7 +33,7 @@ ScalingMechanism::ScalingMechanism(ScalingMechanismKind::Enum kind)
 
 bool ScalingMechanism::Equals(ScalingMechanismSPtr const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    static_cast<void>(ignoreDynamicContent);
     if (other == nullptr)
     {
         return false;
@@ -47,9 +47,9 @@ void ScalingMechanism::WriteTo(TextWriter & w, FormatOptions const&) const
 }
 
 Serialization::Status ScalingMechanism::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return FabricSerializationStatus::Success;
 }
@@ -76,7 +76,7 @@ Serialization::IFabricSerializable * ScalingMechanism::FabricSerializerActivator
     }
 }
 
-HRESULT ScalingMechanism::CheckScalingMechanism(std::shared_ptr<ScalingMechanism> * scalingMechanismSptr)
+Common::Win32Long ScalingMechanism::CheckScalingMechanism(std::shared_ptr<ScalingMechanism> * scalingMechanismSptr)
 {
     //if the scaling policy is None that means the user is calling update service and resetting it so no need to keep it
     if (*scalingMechanismSptr != nullptr && (*scalingMechanismSptr)->Kind == ScalingMechanismKind::Invalid)
@@ -84,7 +84,7 @@ HRESULT ScalingMechanism::CheckScalingMechanism(std::shared_ptr<ScalingMechanism
         scalingMechanismSptr->reset();
         *scalingMechanismSptr = nullptr;
     }
-    return S_OK;
+    return Common::HResultValues::Success;
 }
 
 ScalingMechanismSPtr ScalingMechanism::CreateSPtr(ScalingMechanismKind::Enum kind)
@@ -102,20 +102,20 @@ ScalingMechanismSPtr ScalingMechanism::CreateSPtr(ScalingMechanismKind::Enum kin
 
 Common::ErrorCode ScalingMechanism::FromPublicApi(FABRIC_SCALING_MECHANISM const & mechanism)
 {
-    UNREFERENCED_PARAMETER(mechanism);
+    static_cast<void>(mechanism);
     kind_ = ScalingMechanismKind::Invalid;
     return ErrorCodeValue::Success;
 }
 
 void ScalingMechanism::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SCALING_MECHANISM & scalingMechanism) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    static_cast<void>(heap);
     scalingMechanism.ScalingMechanismKind = FABRIC_SCALING_MECHANISM_INVALID;
-    scalingMechanism.ScalingMechanismDescription = NULL;
+    scalingMechanism.ScalingMechanismDescription = nullptr;
 }
 
 Common::ErrorCode ScalingMechanism::Validate(bool isStateful) const
 {
-    UNREFERENCED_PARAMETER(isStateful);
+    static_cast<void>(isStateful);
     return ErrorCodeValue::InvalidServiceScalingPolicy;
 }

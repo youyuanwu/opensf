@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/AssemblyType.h"
-#include "ServiceModel/DllHostIsolationPolicyType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -103,7 +102,7 @@ ErrorCode DllHostHostedManagedDllDescription::FromPublicApi(FABRIC_DLLHOST_HOSTE
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DllHostHostedManagedDllDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION & publicDescription) const
+void DllHostHostedManagedDllDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_MANAGED_DLL_DESCRIPTION & publicDescription) const
 {
     publicDescription.AssemblyName = heap.AddString(this->AssemblyName);
 }
@@ -196,7 +195,7 @@ ErrorCode DllHostHostedUnmanagedDllDescription::FromPublicApi(FABRIC_DLLHOST_HOS
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DllHostHostedUnmanagedDllDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION & publicDescription) const
+void DllHostHostedUnmanagedDllDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_UNMANAGED_DLL_DESCRIPTION & publicDescription) const
 {
     publicDescription.DllName = heap.AddString(this->DllName);
 }
@@ -355,7 +354,7 @@ ErrorCode DllHostHostedDllDescription::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_D
     }
 }
 
-void DllHostHostedDllDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION & publicDescription) const
+void DllHostHostedDllDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION & publicDescription) const
 {
     publicDescription.Kind = DllHostHostedDllKind::ToPublicApi(this->Kind);
 
@@ -376,7 +375,7 @@ void DllHostHostedDllDescription::ToPublicApi(__in ScopedHeap & heap, __out FABR
         }
         break;
     default:
-        publicDescription.Value = NULL;
+        publicDescription.Value = nullptr;
     }
 }
 
@@ -591,7 +590,7 @@ ErrorCode DllHostEntryPointDescription::FromPublicApi(FABRIC_DLLHOST_ENTRY_POINT
     if (!error.IsSuccess()) { return error; }
 
     auto descriptionList = description.HostedDlls;
-    if (descriptionList != NULL)
+    if (descriptionList != nullptr)
     {
         for (size_t i = 0; i < descriptionList->Count; ++i)
         {
@@ -606,12 +605,12 @@ ErrorCode DllHostEntryPointDescription::FromPublicApi(FABRIC_DLLHOST_ENTRY_POINT
     return ErrorCode::Success();
 }
 
-void DllHostEntryPointDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void DllHostEntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_DLLHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     auto descriptionList = heap.AddItem<FABRIC_DLLHOST_HOSTED_DLL_DESCRIPTION_LIST>();
     publicDescription.IsolationPolicyType = CodePackageIsolationPolicyType::ToPublicApi(this->IsolationPolicyType);    
     publicDescription.HostedDlls = descriptionList.GetRawPointer();
-    publicDescription.HostedDlls->Count = (ULONG)this->HostedDlls.size();
+    publicDescription.HostedDlls->Count = (uint32)this->HostedDlls.size();
 
     if (publicDescription.HostedDlls->Count > 0)
     {
@@ -625,7 +624,7 @@ void DllHostEntryPointDescription::ToPublicApi(__in ScopedHeap & heap, __out FAB
     }
     else
     {
-        publicDescription.HostedDlls->Items = NULL;
+        publicDescription.HostedDlls->Items = nullptr;
     }
 }
 

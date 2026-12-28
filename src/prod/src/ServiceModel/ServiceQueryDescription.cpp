@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;

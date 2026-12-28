@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/DateTimeInterop.h"
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -108,8 +108,8 @@ void DeployedServiceReplicaDetailQueryResult::SetDeployedServiceReplicaQueryResu
 }
 
 ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult)
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult)
 {
     publicResult.Kind = kind_;
     publicResult.Value = nullptr;

@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/DeploymentStatus.h"
 #include <string>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -71,7 +71,7 @@ FABRIC_DEPLOYMENT_STATUS DeploymentStatus::ToPublicApi(DeploymentStatus::Enum co
     }
 }
 
-ErrorCode DeploymentStatus::FromPublicApi(FABRIC_DEPLOYMENT_STATUS const & publicVal, __out Enum & val)
+ErrorCode DeploymentStatus::FromPublicApi(FABRIC_DEPLOYMENT_STATUS const & publicVal, Enum & val)
 {
     switch(publicVal)
     {
@@ -94,7 +94,7 @@ ErrorCode DeploymentStatus::FromPublicApi(FABRIC_DEPLOYMENT_STATUS const & publi
         val = DeploymentStatus::Deactivating;
         break;
     default:
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     return ErrorCodeValue::Success;

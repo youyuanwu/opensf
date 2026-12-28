@@ -4,18 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/ComposeDeploymentUpgradeState.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/RollingUpgradeMode.h"
-#include "ServiceModel/UpgradeType.h"
-#include "ServiceModel/management/clustermanager/UpgradeFailureReason.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -54,7 +50,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     wstring deploymentName,
     NamingUri && applicationName,
     RollingUpgradeMode::Enum rollingUpgradeMode,
-    ULONG replicaSetCheckTimeoutInSeconds,
+    Common::Win32ULong replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
     shared_ptr<ApplicationHealthPolicy> healthPolicy,
     wstring const & targetAppTypeVersion,
@@ -93,7 +89,7 @@ ComposeDeploymentUpgradeProgress::ComposeDeploymentUpgradeProgress(
     NamingUri && applicationName,
     UpgradeType::Enum const upgradeType,
     RollingUpgradeMode::Enum const rollingUpgradeMode,
-    ULONG const replicaSetCheckTimeoutInSeconds,
+    Common::Win32ULong const replicaSetCheckTimeoutInSeconds,
     RollingUpgradeMonitoringPolicy const & monitoringPolicy,
     shared_ptr<ApplicationHealthPolicy> healthPolicy,
     wstring const & targetAppTypeVersion,
@@ -183,8 +179,8 @@ FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_STATE ComposeDeploymentUpgradeProgress::ToPubl
 }
 
 void ComposeDeploymentUpgradeProgress::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS & publicResult) const
 {
     publicResult.DeploymentName = heap.AddString(deploymentName_);
     publicResult.ApplicationName = heap.AddString(applicationName_.ToString());
@@ -243,7 +239,7 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
             default:
                 policyDescription->RollingUpgradeMode = FABRIC_ROLLING_UPGRADE_MODE_INVALID;
         }
-        policyDescription->ForceRestart = forceRestart_? TRUE : FALSE;
+        policyDescription->ForceRestart = forceRestart_;
         policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds = replicaSetCheckTimeoutInSeconds_;
         publicResult.UpgradePolicyDescription = policyDescription.GetRawPointer();
     }
@@ -264,12 +260,12 @@ void ComposeDeploymentUpgradeProgress::ToPublicApi(
         completedUpgradeDomains_,
         domains);
     auto domainListPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION_LIST>();
-    domainListPtr->Count = static_cast<ULONG>(domains.GetCount());
+    domainListPtr->Count = static_cast<uint32>(domains.GetCount());
     domainListPtr->Items = domains.GetRawArray();
     publicResult.UpgradeDomains = domainListPtr.GetRawPointer();
 
-    publicResult.UpgradeDurationInSeconds = static_cast<DWORD>(upgradeDuration_.TotalSeconds());
-    publicResult.CurrentUpgradeDomainDurationInSeconds = static_cast<DWORD>(currentUpgradeDomainDuration_.TotalSeconds());
+    publicResult.UpgradeDurationInSeconds = static_cast<uint32>(upgradeDuration_.TotalSeconds());
+    publicResult.CurrentUpgradeDomainDurationInSeconds = static_cast<uint32>(currentUpgradeDomainDuration_.TotalSeconds());
     
     auto publicHealthEvaluationsPtr = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
     auto error = PublicApiHelper::ToPublicApiList<HealthEvaluation, FABRIC_HEALTH_EVALUATION, FABRIC_HEALTH_EVALUATION_LIST>(

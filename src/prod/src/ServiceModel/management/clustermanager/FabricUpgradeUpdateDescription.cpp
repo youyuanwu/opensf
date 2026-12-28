@@ -4,14 +4,13 @@
 // ------------------------------------------------------------
 
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/UpgradeType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;

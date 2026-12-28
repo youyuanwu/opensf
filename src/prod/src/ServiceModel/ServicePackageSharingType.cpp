@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServicePackageSharingType.h"
 #include <string>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -40,7 +40,7 @@ void ServicePackageSharingType::WriteToTextWriter(TextWriter & w, Enum const & v
     }
 }
 
-ErrorCode ServicePackageSharingType::FromString(wstring const & value, __out Enum & val)
+ErrorCode ServicePackageSharingType::FromString(wstring const & value, Enum & val)
 {
     if (value == L"None")
     {
@@ -74,11 +74,11 @@ ErrorCode ServicePackageSharingType::FromString(wstring const & value, __out Enu
     }
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 }
 
-ErrorCode ServicePackageSharingType::FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE value, __out Enum & val)
+ErrorCode ServicePackageSharingType::FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE value, Enum & val)
 {
     if(value == FABRIC_PACKAGE_SHARING_POLICY_SCOPE_NONE)
     {
@@ -107,11 +107,11 @@ ErrorCode ServicePackageSharingType::FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SC
     }
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 }
 
-ErrorCode ServicePackageSharingType::ToPublic(Enum const & value, __out FABRIC_PACKAGE_SHARING_POLICY_SCOPE & val)
+ErrorCode ServicePackageSharingType::ToPublic(Enum const & value, FABRIC_PACKAGE_SHARING_POLICY_SCOPE & val)
 {
     switch (value)
     {
@@ -131,6 +131,6 @@ ErrorCode ServicePackageSharingType::ToPublic(Enum const & value, __out FABRIC_P
         val = FABRIC_PACKAGE_SHARING_POLICY_SCOPE_DATA;
         return ErrorCode(ErrorCodeValue::Success);;
     default:
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 }

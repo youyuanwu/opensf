@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ContainerIsolationMode.h"
 #include <string>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -36,7 +36,7 @@ namespace ServiceModel
             }
         }
 
-        ErrorCode FromString(wstring const & value, __out Enum & val)
+        ErrorCode FromString(wstring const & value, Enum & val)
         {
             if (value == L"process" || value == L"default")
             {
@@ -50,7 +50,7 @@ namespace ServiceModel
             }
             else
             {
-                return ErrorCode::FromHResult(E_INVALIDARG);
+                return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
             }
         }
 

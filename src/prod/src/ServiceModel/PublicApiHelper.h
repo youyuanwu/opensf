@@ -6,6 +6,16 @@
 #pragma once 
 
 #include <utility>
+#include <vector>
+#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringUtility.h"
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.fabrictypes.internal;
+#else
+#include "ServiceModel/InternalFabricTypes.h"
+#endif
 
 namespace ServiceModel
 {
@@ -14,11 +24,11 @@ namespace ServiceModel
     public:
         template<class TServiceModel, class TPublicApi, class TPublicApiList>
         static Common::ErrorCode ToPublicApiList(
-            __in Common::ScopedHeap & heap, 
+            Common::ScopedHeap & heap,
             std::vector<TServiceModel> const & list,
-            __inout TPublicApiList & publicList)
+            TPublicApiList & publicList)
         {
-            ULONG count = static_cast<ULONG>(list.size());
+            auto count = static_cast<uint32>(list.size());
             auto publicArray = heap.AddArray<TPublicApi>(count);
             for (size_t i = 0; i < list.size(); ++i)
             {
@@ -36,19 +46,19 @@ namespace ServiceModel
 
         template<class TServiceModel, class TPublicApiList>
         static Common::ErrorCode FromPublicApiList(
-            __in TPublicApiList const * publicList,
-            __inout std::vector<TServiceModel> & list)
+            TPublicApiList const * publicList,
+            std::vector<TServiceModel> & list)
         {
-            if (publicList == NULL)
+            if (publicList == nullptr)
             {
                 return Common::ErrorCode::Success();
             }
 
             auto publicItems = publicList->Items;
-            ULONG listCount = publicList->Count;
+            uint32 listCount = publicList->Count;
             list.clear();
             list.reserve(listCount);
-            for (ULONG i = 0; i < listCount; ++i)
+            for (uint32 i = 0; i < listCount; ++i)
             {
                 TServiceModel listEntry;
                 auto error = listEntry.FromPublicApi(publicItems[i]);
@@ -65,9 +75,9 @@ namespace ServiceModel
 
         template<class TStringMap>
         static Common::ErrorCode ToPublicApiStringPairList(
-            __in Common::ScopedHeap & heap,
-            __in TStringMap const& stringMap,
-            __out FABRIC_STRING_PAIR_LIST & fabricStringPairList)
+            Common::ScopedHeap & heap,
+            TStringMap const& stringMap,
+            FABRIC_STRING_PAIR_LIST & fabricStringPairList)
         {
             return ToPublicApiStringMap<TStringMap, FABRIC_STRING_PAIR_LIST>(
                 heap,
@@ -78,14 +88,14 @@ namespace ServiceModel
 
         template<class TStringMap, class TPublicApiList>
         static Common::ErrorCode ToPublicApiStringMap(
-            __in Common::ScopedHeap & heap,
-            __in TStringMap const& stringMap,
-            __out TPublicApiList & fabricStringPairList)
+            Common::ScopedHeap & heap,
+            TStringMap const& stringMap,
+            TPublicApiList & fabricStringPairList)
         {
-            auto count = static_cast<ULONG>(stringMap.size());
+            auto count = static_cast<uint32>(stringMap.size());
 
             fabricStringPairList.Count = count;
-            fabricStringPairList.Items = NULL;
+            fabricStringPairList.Items = nullptr;
 
             if (count > 0)
             {
@@ -103,13 +113,13 @@ namespace ServiceModel
                 fabricStringPairList.Items = items.GetRawArray();
             }
 
-            return ErrorCode::Success();
+            return Common::ErrorCode::Success();
         }
 
         template<class TStringMap>
         static Common::ErrorCode FromPublicApiStringPairList(
-            _In_ FABRIC_STRING_PAIR_LIST const & fabricStringPairList,
-            _Out_ TStringMap & stringMap)
+            FABRIC_STRING_PAIR_LIST const & fabricStringPairList,
+            TStringMap & stringMap)
         {
             return FromPublicApiStringMap<TStringMap, FABRIC_STRING_PAIR_LIST>(
                 fabricStringPairList,
@@ -118,31 +128,31 @@ namespace ServiceModel
 
         template<class TStringMap, class TPublicApiList>
         static Common::ErrorCode FromPublicApiStringMap(
-            _In_ TPublicApiList const & fabricStringPairList,
-            _Out_ TStringMap & stringMap)
+            TPublicApiList const & fabricStringPairList,
+            TStringMap & stringMap)
         {
-            for (ULONG i = 0; i < fabricStringPairList.Count; ++i)
+            for (uint32 i = 0; i < fabricStringPairList.Count; ++i)
             {
                 auto stringPair = fabricStringPairList.Items[i];
 
-                wstring key;
-                auto error = StringUtility::LpcwstrToWstring2(stringPair.Name, true, key);
+                std::wstring key;
+                auto error = Common::StringUtility::LpcwstrToWstring2(stringPair.Name, true, key);
                 if (!error.IsSuccess())
                 {
                     return error;
                 }
 
-                wstring value;
-                error = StringUtility::LpcwstrToWstring2(stringPair.Value, true, value);
+                std::wstring value;
+                error = Common::StringUtility::LpcwstrToWstring2(stringPair.Value, true, value);
                 if (!error.IsSuccess())
                 {
                     return error;
                 }
 
-                stringMap.insert(make_pair(key, value));
+                stringMap.insert(std::make_pair(key, value));
             }
 
-            return ErrorCode::Success();
+            return Common::ErrorCode::Success();
         }
     };
 }

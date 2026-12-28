@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/reliability/failover/SafetyCheckKind.h"
-#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
 using namespace Common;
@@ -92,8 +90,8 @@ bool UpgradeSafetyCheckWrapper::Equals(UpgradeSafetyCheckWrapper const & other, 
 }
 
 void UpgradeSafetyCheckWrapper::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    Common::ScopedHeap & heap,
+    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
     if (safetyCheck_)
     {
@@ -143,23 +141,23 @@ UpgradeSafetyCheck::UpgradeSafetyCheck(UpgradeSafetyCheckKind::Enum kind)
 
 bool UpgradeSafetyCheck::Equals(UpgradeSafetyCheck const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(other);
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    static_cast<void>(other);
+    static_cast<void>(ignoreDynamicContent);
     return false;
 }
 
 void UpgradeSafetyCheck::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    ScopedHeap & heap,
+    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
-    UNREFERENCED_PARAMETER(heap);
-    UNREFERENCED_PARAMETER(safetyCheck);
+    static_cast<void>(heap);
+    static_cast<void>(safetyCheck);
 }
 
 ErrorCode UpgradeSafetyCheck::FromPublicApi(
     FABRIC_UPGRADE_SAFETY_CHECK const & safetyCheck)
 {
-    UNREFERENCED_PARAMETER(safetyCheck);
+    static_cast<void>(safetyCheck);
     return ErrorCodeValue::NotImplemented;
 }
 
@@ -192,9 +190,9 @@ Serialization::IFabricSerializable * UpgradeSafetyCheck::FabricSerializerActivat
 }
 
 Serialization::Status UpgradeSafetyCheck::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return FabricSerializationStatus::Success;
 }
@@ -236,18 +234,18 @@ SeedNodeUpgradeSafetyCheck::SeedNodeUpgradeSafetyCheck(UpgradeSafetyCheckKind::E
 
 bool SeedNodeUpgradeSafetyCheck::Equals(UpgradeSafetyCheck const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    static_cast<void>(ignoreDynamicContent);
     dynamic_cast<SeedNodeUpgradeSafetyCheck const &>(other);
 
     return true;
 }
 
 void SeedNodeUpgradeSafetyCheck::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    ScopedHeap & heap,
+    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
     auto seedNodeSafetyCheck = heap.AddItem<FABRIC_UPGRADE_SEED_NODE_SAFETY_CHECK>();
-    seedNodeSafetyCheck->Reserved = NULL;
+    seedNodeSafetyCheck->Reserved = nullptr;
 
     safetyCheck.Kind = FABRIC_UPGRADE_SEED_NODE_SAFETY_CHECK_KIND_ENSURE_QUORUM;
     safetyCheck.Value = seedNodeSafetyCheck.GetRawPointer();
@@ -256,7 +254,7 @@ void SeedNodeUpgradeSafetyCheck::ToPublicApi(
 ErrorCode SeedNodeUpgradeSafetyCheck::FromPublicApi(
     FABRIC_UPGRADE_SAFETY_CHECK const & safetyCheck)
 {
-    UNREFERENCED_PARAMETER(safetyCheck);
+    static_cast<void>(safetyCheck);
 
     kind_ = Reliability::UpgradeSafetyCheckKind::EnsureSeedNodeQuorum;
 
@@ -293,12 +291,12 @@ bool PartitionUpgradeSafetyCheck::Equals(UpgradeSafetyCheck const & other, bool 
 }
 
 void PartitionUpgradeSafetyCheck::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
+    ScopedHeap & heap,
+    FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const
 {
     auto partitionSafetyCheck = heap.AddItem<FABRIC_UPGRADE_PARTITION_SAFETY_CHECK>();
     partitionSafetyCheck->PartitionId = partitionId_.AsGUID();
-    partitionSafetyCheck->Reserved = NULL;
+    partitionSafetyCheck->Reserved = nullptr;
 
     switch (kind_)
     {

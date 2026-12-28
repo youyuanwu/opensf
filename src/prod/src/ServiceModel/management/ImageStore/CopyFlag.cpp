@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/ImageStore/CopyFlag.h"
-#include "ServiceModel/InternalFabricTypes.h"
-
+import std;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.storage;
 
 namespace Management
 {

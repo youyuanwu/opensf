@@ -6,9 +6,9 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
-#include "Common/FabricSerializationHelper.h"
+#include "Common/FabricSerialization.h"
 #include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -28,7 +28,7 @@ namespace Common
     ClassName(T flags); \
     static std::string FlagToString(T bit); \
     static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name); \
-    void WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const&) const; \
+    void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const; \
     ClassName & operator |= (T bits); \
     ClassName & operator &= (T bits); \
 
@@ -68,7 +68,7 @@ namespace Common
     { \
         return traceEvent.AddMapField(name, #ClassName); \
     } \
-    void ClassName::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const&) const \
+    void ClassName::WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const \
     { \
         if (this->IsEmptyFlags()) { writer << L"-"; return; } \
         bool isFirstMatch = true; \
@@ -138,7 +138,7 @@ namespace Common
         T & operator*() { return flags_; }
         T const & operator*() const { return flags_; }
 
-        virtual void WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const&) const = 0;
+        virtual void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const = 0;
 
         void FillEventData(Common::TraceEventContext & context) const
         {

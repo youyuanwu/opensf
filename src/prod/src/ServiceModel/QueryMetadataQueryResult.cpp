@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
-#include "ServiceModel/StringList.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.manifest;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -35,8 +35,8 @@ QueryMetadataQueryResult::QueryMetadataQueryResult(
 }
 
 void QueryMetadataQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM & publicQueryResultMetadata) const 
+    Common::ScopedHeap & heap,
+    FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM & publicQueryResultMetadata) const
 {
     publicQueryResultMetadata.QueryName = heap.AddString(queryName_);
     
@@ -49,7 +49,7 @@ void QueryMetadataQueryResult::ToPublicApi(
     publicQueryResultMetadata.OptionalArguments = publicOptionalArguments.GetRawPointer();
 }
 
-ErrorCode QueryMetadataQueryResult::FromPublicApi(__in FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult)
+ErrorCode QueryMetadataQueryResult::FromPublicApi(FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult)
 {
     queryName_ = wstring(publicApplicationQueryResult.QueryName);
     auto error = StringList::FromPublicApi(*publicApplicationQueryResult.RequiredArguments, requiredArguments_);

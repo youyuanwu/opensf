@@ -4,12 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -21,7 +22,7 @@ namespace Hosting2
 {
     namespace ContainerEventType
     {
-        void WriteToTextWriter(__in TextWriter & w, Enum const & e)
+        void WriteToTextWriter(TextWriter & w, Enum const & e)
         {
             switch (e)
             {
@@ -29,11 +30,11 @@ namespace Hosting2
             case Stop: w << "Stop"; return;
             case Die: w << "Die"; return;
             case Health: w << "Health"; return;
-            default: w << "ContainerEventType(" << static_cast<ULONG>(e) << ')'; return;
+            default: w << "ContainerEventType(" << static_cast<uint32>(e) << ')'; return;
             }
         }
 
-        ErrorCode FromPublicApi(__in FABRIC_CONTAINER_EVENT_TYPE publicLevel, __out Enum & internalLevel)
+        ErrorCode FromPublicApi(FABRIC_CONTAINER_EVENT_TYPE publicLevel, Enum & internalLevel)
         {
             switch (publicLevel)
             {

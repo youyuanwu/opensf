@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/DeploymentStatus.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -51,8 +50,8 @@ DeployedApplicationQueryResult::DeployedApplicationQueryResult(
 }
 
 void DeployedApplicationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM & publicDeployedApplicationQueryResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM & publicDeployedApplicationQueryResult) const
 {
     publicDeployedApplicationQueryResult.ApplicationName = heap.AddString(applicationName_);
     publicDeployedApplicationQueryResult.ApplicationTypeName = heap.AddString(applicationTypeName_);
@@ -88,7 +87,7 @@ std::wstring DeployedApplicationQueryResult::ToString() const
     return wformatString(*this);
 }
 
-Common::ErrorCode DeployedApplicationQueryResult::FromPublicApi(__in FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM const & publicDeployedApplicationQueryResult)
+Common::ErrorCode DeployedApplicationQueryResult::FromPublicApi(FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM const & publicDeployedApplicationQueryResult)
 {
     auto error = StringUtility::LpcwstrToWstring2(publicDeployedApplicationQueryResult.ApplicationName, false, applicationName_);
     if (!error.IsSuccess()) { return error; }
@@ -100,7 +99,7 @@ Common::ErrorCode DeployedApplicationQueryResult::FromPublicApi(__in FABRIC_DEPL
     if (!error.IsSuccess()) { return error; }
 
     // Ex1
-    if (publicDeployedApplicationQueryResult.Reserved != NULL)
+    if (publicDeployedApplicationQueryResult.Reserved != nullptr)
     {
         auto publicDeployedApplicationQueryResultEx1 =
             reinterpret_cast<FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM_EX *>(publicDeployedApplicationQueryResult.Reserved);
@@ -115,7 +114,7 @@ Common::ErrorCode DeployedApplicationQueryResult::FromPublicApi(__in FABRIC_DEPL
         if (!error.IsSuccess()) { return error; }
 
         // Ex2
-        if (publicDeployedApplicationQueryResultEx1->Reserved != NULL)
+        if (publicDeployedApplicationQueryResultEx1->Reserved != nullptr)
         {
             auto publicDeployedApplicationQueryResultEx2 =
                 reinterpret_cast<FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM_EX2 *>(publicDeployedApplicationQueryResultEx1->Reserved);

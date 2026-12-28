@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/RepairManager/RepairTaskState.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.management;
 
 using namespace std;
 using namespace Common;

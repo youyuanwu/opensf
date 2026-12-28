@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/UpgradeOrchestrationService/OrchestrationUpgradeState.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
-
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.management;
 
 namespace Management
 {
@@ -51,7 +50,7 @@ namespace Management
                 }
             }
 
-            ErrorCode FromPublicApi(FABRIC_UPGRADE_STATE const & state, __out Enum & progress)
+            ErrorCode FromPublicApi(FABRIC_UPGRADE_STATE const & state, Enum & progress)
             {
                 switch (state)
                 {

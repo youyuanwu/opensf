@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ApplicationTypeStatus.h"
 #include <string>
-#include "ServiceModel/PublicFabricTypes.h"
 
+import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;

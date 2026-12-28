@@ -3,20 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
@@ -67,7 +67,7 @@ ErrorCode ApplicationQueryDescription::FromPublicApi(FABRIC_APPLICATION_QUERY_DE
 
             TRY_PARSE_PUBLIC_STRING_ALLOW_NULL(applicationQueryDescriptionEx2->ApplicationTypeNameFilter, applicationTypeNameFilter_);
 
-            excludeApplicationParameters_ = applicationQueryDescriptionEx2->ExcludeApplicationParameters ? true : false;
+            excludeApplicationParameters_ = applicationQueryDescriptionEx2->ExcludeApplicationParameters;
 
             if (applicationQueryDescriptionEx2->Reserved != nullptr)
             {
@@ -98,7 +98,7 @@ ErrorCode ApplicationQueryDescription::FromPublicApi(FABRIC_APPLICATION_QUERY_DE
     return ErrorCodeValue::Success;
 }
 
-void ApplicationQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void ApplicationQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     if (!applicationNameFilter_.IsRootNamingUri)
     {
@@ -114,7 +114,7 @@ void ApplicationQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & a
             applicationTypeNameFilter_);
     }
 
-    if (applicationDefinitionKindFilter_ != static_cast<DWORD>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT))
+    if (applicationDefinitionKindFilter_ != static_cast<uint32>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT))
     {
         argMap.Insert(
             Query::QueryResourceProperties::Deployment::ApplicationDefinitionKindFilter,
@@ -144,11 +144,11 @@ Common::ErrorCode ApplicationQueryDescription::GetDescriptionFromQueryArgumentMa
     queryArgs.TryGetValue(QueryResourceProperties::ApplicationType::ApplicationTypeName, applicationTypeNameArg);
 
     wstring applicationDefinitionKindFilterArg;
-    DWORD applicationDefinitionKindFilter = static_cast<DWORD>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
+    uint32 applicationDefinitionKindFilter = static_cast<uint32>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
 
     if (queryArgs.TryGetValue(QueryResourceProperties::Deployment::ApplicationDefinitionKindFilter, applicationDefinitionKindFilterArg))
     {
-        if (!StringUtility::TryFromWString<DWORD>(applicationDefinitionKindFilterArg, applicationDefinitionKindFilter))
+        if (!StringUtility::TryFromWString<uint32>(applicationDefinitionKindFilterArg, applicationDefinitionKindFilter))
         {
             return ErrorCode(
                 ErrorCodeValue::InvalidArgument,
@@ -185,7 +185,7 @@ Common::ErrorCode ApplicationQueryDescription::GetDescriptionFromQueryArgumentMa
     if (checkExcludeApplicationParameters)
     {
         StringUtility::ToLower(excludeApplicationParametersStr);
-        excludeApplicationParameters = (excludeApplicationParametersStr.compare(L"true") == 0) ? true : false;
+        excludeApplicationParameters = (excludeApplicationParametersStr.compare(L"true") == 0);
     }
 
     // This checks for the validity of the PagingQueryDescription as well as retrieving the data.

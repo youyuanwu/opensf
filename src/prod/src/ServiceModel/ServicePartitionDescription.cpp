@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/PartitionSchemeDescription.h"
 
 import std;
 import opensf.common.error;
@@ -113,7 +112,7 @@ bool ServicePartitionDescription::operator != (ServicePartitionDescription const
 	return !(*this == other);
 }
 
-void ServicePartitionDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ServicePartitionDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
 	w.Write("ServicePartitionDescription { ");
 	w.Write("Scheme = {0}, ", Scheme);

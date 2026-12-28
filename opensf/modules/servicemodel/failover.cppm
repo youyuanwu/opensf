@@ -25,8 +25,16 @@ module;
 #include "ServiceModel/reliability/failover/InstanceCountScalingMechanism.h"
 #include "ServiceModel/reliability/failover/AveragePartitionLoadScalingTrigger.h"
 #include "ServiceModel/reliability/failover/AverageServiceLoadScalingTrigger.h"
+#include "ServiceModel/reliability/failover/FaultType.h"
+#include "ServiceModel/reliability/failover/NodeDeactivationIntent.h"
+#include "ServiceModel/reliability/failover/NodeDeactivationStatus.h"
+#include "ServiceModel/reliability/failover/ReconfigurationType.h"
+#include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
+#include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
 
 export module opensf.servicemodel.failover;
+
+template void Common::TraceEvent::AddEventField<uint64>(std::string &, std::string const &, size_t &);
 
 // Force Clang to parse these delayed bodies with the XML and formatting dependencies.
 template Common::ErrorCode Common::XmlWriter::WriteNumericAttribute(
@@ -102,4 +110,77 @@ export namespace Reliability
     using ::Reliability::UpgradeSafetyCheck;
     using ::Reliability::UpgradeSafetyCheckSPtr;
     using ::Reliability::UpgradeSafetyCheckWrapper;
+}
+
+export namespace Reliability::FaultType
+{
+    using ::Reliability::FaultType::Enum;
+    using enum ::Reliability::FaultType::Enum;
+    using ::Reliability::FaultType::FromPublicAPI;
+    using ::Reliability::FaultType::WriteToTextWriter;
+    using ::Reliability::FaultType::Trace;
+}
+
+export namespace Reliability::NodeDeactivationIntent
+{
+    using ::Reliability::NodeDeactivationIntent::Enum;
+    using enum ::Reliability::NodeDeactivationIntent::Enum;
+    using ::Reliability::NodeDeactivationIntent::FromPublic;
+    using ::Reliability::NodeDeactivationIntent::ToPublic;
+    using ::Reliability::NodeDeactivationIntent::WriteToTextWriter;
+    using ::Reliability::NodeDeactivationIntent::Trace;
+}
+
+export namespace Reliability::NodeDeactivationStatus
+{
+    using ::Reliability::NodeDeactivationStatus::Enum;
+    using enum ::Reliability::NodeDeactivationStatus::Enum;
+    using ::Reliability::NodeDeactivationStatus::ToPublic;
+    using ::Reliability::NodeDeactivationStatus::WriteToTextWriter;
+    using ::Reliability::NodeDeactivationStatus::Merge;
+    using ::Reliability::NodeDeactivationStatus::Trace;
+}
+
+export namespace Reliability::NodeUpgradePhase
+{
+    using ::Reliability::NodeUpgradePhase::Enum;
+    using enum ::Reliability::NodeUpgradePhase::Enum;
+    using ::Reliability::NodeUpgradePhase::WriteToTextWriter;
+}
+
+export namespace Reliability::ReconfigurationType
+{
+    using ::Reliability::ReconfigurationType::Enum;
+    using enum ::Reliability::ReconfigurationType::Enum;
+    using ::Reliability::ReconfigurationType::WriteToTextWriter;
+    using ::Reliability::ReconfigurationType::ConvertToPublicReconfigurationType;
+    using ::Reliability::ReconfigurationType::Trace;
+}
+
+export namespace Reliability::SafetyCheckKind
+{
+    using ::Reliability::SafetyCheckKind::Enum;
+    using enum ::Reliability::SafetyCheckKind::Enum;
+    using ::Reliability::SafetyCheckKind::WriteToTextWriter;
+}
+
+export namespace Reliability::ScalingMechanismKind
+{
+    using ::Reliability::ScalingMechanismKind::Enum;
+    using enum ::Reliability::ScalingMechanismKind::Enum;
+    using ::Reliability::ScalingMechanismKind::WriteToTextWriter;
+}
+
+export namespace Reliability::ScalingTriggerKind
+{
+    using ::Reliability::ScalingTriggerKind::Enum;
+    using enum ::Reliability::ScalingTriggerKind::Enum;
+    using ::Reliability::ScalingTriggerKind::WriteToTextWriter;
+}
+
+export namespace Reliability::UpgradeSafetyCheckKind
+{
+    using ::Reliability::UpgradeSafetyCheckKind::Enum;
+    using enum ::Reliability::UpgradeSafetyCheckKind::Enum;
+    using ::Reliability::UpgradeSafetyCheckKind::WriteToTextWriter;
 }

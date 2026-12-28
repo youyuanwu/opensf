@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/reliability/failover/NodeDeactivationStatus.h"
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;

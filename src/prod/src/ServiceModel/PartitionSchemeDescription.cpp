@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PartitionSchemeDescription.h"
 #include "Common/AssertWF.h"
 
+import std;
 import opensf.common.formatting;
+import opensf.servicemodel.manifest;
 
 using namespace Common;
 using namespace ServiceModel;
 
-void PartitionSchemeDescription::WriteToTextWriter(__in TextWriter & w, Enum const & val)
+void PartitionSchemeDescription::WriteToTextWriter(TextWriter & w, Enum const & val)
 {
     switch (val)
     {

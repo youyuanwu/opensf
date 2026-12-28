@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -85,28 +85,28 @@ ReplicatorStatusQueryResult * ReplicatorStatusQueryResult::CreateNew(FABRIC_REPL
 }
 
 Serialization::Status ReplicatorStatusQueryResult::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&role_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&role_);
     typeInformation.length = sizeof(role_);   
     return FabricSerializationStatus::Success;
 }
 
 ErrorCode ReplicatorStatusQueryResult::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
 {
-    UNREFERENCED_PARAMETER(heap);
-    UNREFERENCED_PARAMETER(publicResult);
+    static_cast<void>(heap);
+    static_cast<void>(publicResult);
     publicResult.Role = role_;
     publicResult.Value = nullptr;
     return ErrorCodeValue::Success;
 }
 
 ErrorCode ReplicatorStatusQueryResult::FromPublicApi(
-    __in FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
 {
-    UNREFERENCED_PARAMETER(publicResult);
+    static_cast<void>(publicResult);
     this->role_ = FABRIC_REPLICA_ROLE_UNKNOWN;
     return ErrorCodeValue::Success;
 }

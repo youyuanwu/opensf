@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PackageSharingPolicyTypeScope.h"
 #include <string>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -39,7 +40,7 @@ void PackageSharingPolicyTypeScope::WriteToTextWriter(TextWriter & w, Enum const
     }
 }
 
-ErrorCode PackageSharingPolicyTypeScope::FromString(wstring const & value, __out Enum & val)
+ErrorCode PackageSharingPolicyTypeScope::FromString(wstring const & value, Enum & val)
 {
     if (value == L"None")
     {
@@ -73,7 +74,7 @@ ErrorCode PackageSharingPolicyTypeScope::FromString(wstring const & value, __out
     }
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 }
 

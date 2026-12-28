@@ -3,19 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
-import opensf.common.tracing;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.modelv2;
 
 using std::wstring;
@@ -51,7 +51,7 @@ ErrorCode NetworkRef::FromPublicApi(
     NETWORK_REF const & publicNetworkRef)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicNetworkRef.Name, true /* acceptNull */, Name);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         auto error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing NetworkRef name escription in FromPublicAPI: {0}", error);
@@ -62,9 +62,9 @@ ErrorCode NetworkRef::FromPublicApi(
 }
 
 void NetworkRef::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out NETWORK_REF & publicNetworkRef) const
+    ScopedHeap & heap,
+    NETWORK_REF & publicNetworkRef) const
 {
     publicNetworkRef.Name = heap.AddString(this->Name);
-    publicNetworkRef.Reserved = NULL;
+    publicNetworkRef.Reserved = nullptr;
 }

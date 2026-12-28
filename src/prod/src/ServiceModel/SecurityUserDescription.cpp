@@ -5,15 +5,14 @@
 
 #include <map>
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/SecurityPrincipalAccountType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -143,7 +142,7 @@ bool SecurityUserDescription::operator != (SecurityUserDescription const & other
     return !(*this == other);
 }
 
-void SecurityUserDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void SecurityUserDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("SecurityUserDescription { ");
     w.Write("Name = {0}, ", Name);
@@ -404,9 +403,9 @@ void SecurityUserDescription::clear()
 }
 
 void SecurityUserDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in map<wstring, wstring> const& sids, 
-    __out FABRIC_SECURITY_USER_DESCRIPTION & publicDescription) const
+    Common::ScopedHeap & heap,
+    map<wstring, wstring> const& sids,
+    FABRIC_SECURITY_USER_DESCRIPTION & publicDescription) const
 {
     auto iter = sids.find(this->Name);
     ASSERT_IF(iter == sids.end(), "Name {0} not found in sids", this->Name);

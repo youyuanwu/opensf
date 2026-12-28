@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
@@ -63,7 +63,7 @@ ErrorCode ApplicationNetworkQueryDescription::FromPublicApi(FABRIC_APPLICATION_N
     return ErrorCode::Success();
 }
 
-void ApplicationNetworkQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void ApplicationNetworkQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     if (!applicationName_.IsRootNamingUri)
     {

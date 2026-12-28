@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include "Common/IntegerTypes.h"
 
 namespace ServiceModel
 {
@@ -19,9 +21,9 @@ namespace ServiceModel
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-        Common::ErrorCode FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, __out Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, Enum & val);
         FABRIC_EXEHOST_WORKING_FOLDER ToPublicApi(Enum const & val);
-        bool TryParseFromString(std::wstring const& string, __out Enum & val);
+        bool TryParseFromString(std::wstring const& string, Enum & val);
         static std::wstring GetValidValues();
 		static std::wstring EnumToString(Enum val);
     };
@@ -44,7 +46,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION const & publicDescription);
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const;
 
         void clear();
 
@@ -56,10 +58,10 @@ namespace ServiceModel
         ExeHostWorkingFolder::Enum WorkingFolder;
         bool IsExternalExecutable;
         
-        ULONG PeriodicIntervalInSeconds;
+        uint32 PeriodicIntervalInSeconds;
         bool ConsoleRedirectionEnabled;
-        ULONG ConsoleRedirectionFileRetentionCount;
-        ULONG ConsoleRedirectionFileMaxSizeInKb;
+        uint32 ConsoleRedirectionFileRetentionCount;
+        uint32 ConsoleRedirectionFileMaxSizeInKb;
 
     private:
         friend struct CodePackageDescription;
@@ -67,7 +69,7 @@ namespace ServiceModel
 
         void ReadFromXml(Common::XmlReaderUPtr const &);
 		Common::ErrorCode WriteToXml(Common::XmlWriterUPtr const &);
-        static const ULONG DefaultConsoleRedirectionFileRetentionCount = 2;
-        static const ULONG DefaultConsoleRedirectionFileMaxSizeInKb = 20480;
+        static const uint32 DefaultConsoleRedirectionFileRetentionCount = 2;
+        static const uint32 DefaultConsoleRedirectionFileMaxSizeInKb = 20480;
     };
 }

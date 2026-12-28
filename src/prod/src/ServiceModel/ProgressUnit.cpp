@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/Atomics.h"
-#include "ServiceModel/ProgressUnitType.h"
 
 import std;
 import opensf.servicemodel.storage;

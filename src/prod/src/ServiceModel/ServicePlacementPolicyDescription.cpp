@@ -3,21 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "Common/TraceEventWriter.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.manifest;
 
@@ -197,7 +198,7 @@ std::wstring ServicePlacementPolicyDescription::ToString() const
     return wformatString("Type = '{0}'; DomainName = '{1}';", FabricPlacementPolicyTypeToString(), get_DomainName());
 }
 
-void ServicePlacementPolicyDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc) const
+void ServicePlacementPolicyDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc) const
 {
     policyDesc.Type = type_;
 
@@ -243,7 +244,7 @@ void ServicePlacementPolicyDescription::ToPublicApi(__in ScopedHeap & heap, __ou
 
 }
 
-void ServicePlacementPolicyDescription::ToPlacementConstraints(__out std::wstring & placementConstraints) const
+void ServicePlacementPolicyDescription::ToPlacementConstraints(std::wstring & placementConstraints) const
 {
     Common::ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(type_, domainName_, placementConstraints);
 }

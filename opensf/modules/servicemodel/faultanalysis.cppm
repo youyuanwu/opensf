@@ -2,6 +2,11 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/management/FaultAnalysisService/FaultAnalysisTypes.h"
+#include "ServiceModel/management/FaultAnalysisService/DataLossMode.h"
+#include "ServiceModel/management/FaultAnalysisService/PartitionSelectorType.h"
+#include "ServiceModel/management/FaultAnalysisService/QuorumLossMode.h"
+#include "ServiceModel/management/FaultAnalysisService/RestartPartitionMode.h"
+#include "ServiceModel/management/FaultAnalysisService/TestCommandProgressState.h"
 
 export module opensf.servicemodel.faultanalysis;
 
@@ -49,37 +54,45 @@ export namespace Management::FaultAnalysisService
     namespace DataLossMode
     {
         using ::Management::FaultAnalysisService::DataLossMode::Enum;
+        using enum ::Management::FaultAnalysisService::DataLossMode::Enum;
+        using ::Management::FaultAnalysisService::DataLossMode::WriteToTextWriter;
         using ::Management::FaultAnalysisService::DataLossMode::FromPublicApi;
         using ::Management::FaultAnalysisService::DataLossMode::ToPublicApi;
-        using ::Management::FaultAnalysisService::DataLossMode::WriteToTextWriter;
     }
 
     namespace PartitionSelectorType
     {
         using ::Management::FaultAnalysisService::PartitionSelectorType::Enum;
+        using enum ::Management::FaultAnalysisService::PartitionSelectorType::Enum;
         using ::Management::FaultAnalysisService::PartitionSelectorType::WriteToTextWriter;
+        using ::Management::FaultAnalysisService::PartitionSelectorType::FromPublicApi;
+        using ::Management::FaultAnalysisService::PartitionSelectorType::ToPublicApi;
+        using ::Management::FaultAnalysisService::PartitionSelectorType::Trace;
     }
 
     namespace QuorumLossMode
     {
         using ::Management::FaultAnalysisService::QuorumLossMode::Enum;
+        using enum ::Management::FaultAnalysisService::QuorumLossMode::Enum;
+        using ::Management::FaultAnalysisService::QuorumLossMode::WriteToTextWriter;
         using ::Management::FaultAnalysisService::QuorumLossMode::FromPublicApi;
         using ::Management::FaultAnalysisService::QuorumLossMode::ToPublicApi;
-        using ::Management::FaultAnalysisService::QuorumLossMode::WriteToTextWriter;
     }
 
     namespace RestartPartitionMode
     {
         using ::Management::FaultAnalysisService::RestartPartitionMode::Enum;
+        using enum ::Management::FaultAnalysisService::RestartPartitionMode::Enum;
+        using ::Management::FaultAnalysisService::RestartPartitionMode::WriteToTextWriter;
         using ::Management::FaultAnalysisService::RestartPartitionMode::FromPublicApi;
         using ::Management::FaultAnalysisService::RestartPartitionMode::ToPublicApi;
-        using ::Management::FaultAnalysisService::RestartPartitionMode::WriteToTextWriter;
     }
 
     namespace TestCommandProgressState
     {
         using ::Management::FaultAnalysisService::TestCommandProgressState::Enum;
-        using ::Management::FaultAnalysisService::TestCommandProgressState::Invalid;
+        using enum ::Management::FaultAnalysisService::TestCommandProgressState::Enum;
+        using ::Management::FaultAnalysisService::TestCommandProgressState::WriteToTextWriter;
         using ::Management::FaultAnalysisService::TestCommandProgressState::FromPublicApi;
         using ::Management::FaultAnalysisService::TestCommandProgressState::ToPublicApi;
     }

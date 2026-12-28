@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/EntryPointType.h"
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -42,7 +41,7 @@ namespace ServiceModel
             }
         }
 
-        ErrorCode EntryPointType::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND const & publicVal, __out Enum & val)
+        ErrorCode EntryPointType::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_KIND const & publicVal, Enum & val)
         {
             switch (publicVal)
             {
@@ -59,7 +58,7 @@ namespace ServiceModel
                 val = EntryPointType::ContainerHost;
                 break;
             default:
-                return ErrorCode::FromHResult(E_INVALIDARG);
+                return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
             }
 
             return ErrorCode(ErrorCodeValue::Success);
@@ -82,7 +81,7 @@ namespace ServiceModel
             }
         }
 
-        bool EntryPointType::TryParseFromString(std::wstring const& string, __out Enum & val)
+        bool EntryPointType::TryParseFromString(std::wstring const& string, Enum & val)
         {
             val = EntryPointType::None;
 

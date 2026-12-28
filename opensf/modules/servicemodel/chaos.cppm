@@ -3,6 +3,8 @@ module;
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h"
 #include "ServiceModel/management/FaultAnalysisService/FASResource.h"
+#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosScheduleStatus.h"
+#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosStatus.h"
 
 export module opensf.servicemodel.chaos;
 
@@ -58,13 +60,21 @@ export namespace Management::FaultAnalysisService
 
     namespace ChaosScheduleStatus
     {
+        using ::Management::FaultAnalysisService::ChaosScheduleStatus::Enum;
+        using enum ::Management::FaultAnalysisService::ChaosScheduleStatus::Enum;
+        using ::Management::FaultAnalysisService::ChaosScheduleStatus::WriteToTextWriter;
         using ::Management::FaultAnalysisService::ChaosScheduleStatus::FromPublicApi;
         using ::Management::FaultAnalysisService::ChaosScheduleStatus::ToPublicApi;
+        using ::Management::FaultAnalysisService::ChaosScheduleStatus::ToString;
     }
 
     namespace ChaosStatus
     {
+        using ::Management::FaultAnalysisService::ChaosStatus::Enum;
+        using enum ::Management::FaultAnalysisService::ChaosStatus::Enum;
+        using ::Management::FaultAnalysisService::ChaosStatus::WriteToTextWriter;
         using ::Management::FaultAnalysisService::ChaosStatus::FromPublicApi;
         using ::Management::FaultAnalysisService::ChaosStatus::ToPublicApi;
+        using ::Management::FaultAnalysisService::ChaosStatus::ToString;
     }
 }

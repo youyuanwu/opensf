@@ -3,20 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -37,7 +36,7 @@ Common::ErrorCode ServiceModel::DeployedApplicationQueryDescription::FromPublicA
 {
     TRY_PARSE_PUBLIC_STRING(deployedApplicationQueryDescription.NodeName, nodeName_);
 
-    if (deployedApplicationQueryDescription.ApplicationNameFilter != NULL)
+    if (deployedApplicationQueryDescription.ApplicationNameFilter != nullptr)
     {
         auto error = NamingUri::TryParse(
             deployedApplicationQueryDescription.ApplicationNameFilter,
@@ -51,10 +50,10 @@ Common::ErrorCode ServiceModel::DeployedApplicationQueryDescription::FromPublicA
         }
     }
 
-    includeHealthState_ = deployedApplicationQueryDescription.IncludeHealthState ? true : false;
+    includeHealthState_ = deployedApplicationQueryDescription.IncludeHealthState;
 
     // QueryPagingDescription
-    if (deployedApplicationQueryDescription.PagingDescription != NULL)
+    if (deployedApplicationQueryDescription.PagingDescription != nullptr)
     {
         QueryPagingDescription pagingDescription;
 
@@ -133,7 +132,7 @@ Common::ErrorCode DeployedApplicationQueryDescription::GetDescriptionFromQueryAr
     return error;
 }
 
-void DeployedApplicationQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void DeployedApplicationQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     // required parameter
     argMap.Insert(

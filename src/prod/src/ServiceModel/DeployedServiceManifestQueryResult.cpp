@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/DeploymentStatus.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -38,8 +37,8 @@ DeployedServiceManifestQueryResult::DeployedServiceManifestQueryResult(
 }
 
 void DeployedServiceManifestQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedServiceManifestQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedServiceManifestQueryResult) const
 {
     publicDeployedServiceManifestQueryResult.ServiceManifestName = heap.AddString(serviceManifestName_);
     publicDeployedServiceManifestQueryResult.ServiceManifestVersion = heap.AddString(serviceManifestVersion_);
@@ -67,7 +66,7 @@ std::wstring DeployedServiceManifestQueryResult::ToString() const
         deployedServiceManifestStatus_);
 }
 
-Common::ErrorCode DeployedServiceManifestQueryResult::FromPublicApi(__in FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult)
+Common::ErrorCode DeployedServiceManifestQueryResult::FromPublicApi(FABRIC_DEPLOYED_SERVICE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult)
 {
     auto error = StringUtility::LpcwstrToWstring2(publicDeployedServiceManifestQueryResult.ServiceManifestName, true, serviceManifestName_);
     if (!error.IsSuccess())

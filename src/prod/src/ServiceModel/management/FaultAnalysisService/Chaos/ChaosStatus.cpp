@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosStatus.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/FormatHandler.h"
 #include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.chaos;
 
 namespace Management
 {
@@ -35,7 +35,7 @@ namespace Management
                 }
             }
 
-            Common::ErrorCode FromPublicApi(FABRIC_CHAOS_STATUS const & publicStatus, __out Enum & status)
+            Common::ErrorCode FromPublicApi(FABRIC_CHAOS_STATUS const & publicStatus, Enum & status)
             {
                 switch (publicStatus)
                 {

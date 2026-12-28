@@ -3,17 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "inc/resourceids.h"
-#include "ServiceModel/MonitoredUpgradeFailureAction.h"
-#include "ServiceModel/RollingUpgradeMode.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -86,7 +86,7 @@ void RollingUpgradeUpdateDescription::WriteTo(TextWriter & w, FormatOptions cons
     w << "]";
 }
 
-bool RollingUpgradeUpdateDescription::HasRollingUpgradeUpdateDescriptionFlags(DWORD flags)
+bool RollingUpgradeUpdateDescription::HasRollingUpgradeUpdateDescriptionFlags(Common::Win32ULong flags)
 {
     return 
         (flags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_MODE) ||
@@ -129,7 +129,7 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
     FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS const & flags,
     FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION const & publicDescription)
 {
-    auto dwordFlags = static_cast<DWORD>(flags);
+    auto dwordFlags = static_cast<uint32>(flags);
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_UPGRADE_MODE)        
     {
@@ -148,7 +148,7 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_FORCE_RESTART)        
     {
-        forceRestart_ = make_shared<bool>(publicDescription.ForceRestart == TRUE);
+        forceRestart_ = make_shared<bool>(publicDescription.ForceRestart == 1);
 
         dwordFlags &= ~FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_FORCE_RESTART;
     }        
@@ -168,7 +168,7 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
     {
         return ErrorCodeValue::Success;
     }
-    else if (publicDescription.Reserved == NULL)
+    else if (publicDescription.Reserved == nullptr)
     {
         return ErrorCode(ErrorCodeValue::ArgumentNull, wformatString("{0} {1}", GET_CM_RC( Invalid_Null_Pointer ), "Reserved"));
     }
@@ -176,7 +176,7 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
     auto ex1Ptr = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1*>(publicDescription.Reserved);
     auto monitoringPtr = ex1Ptr->MonitoringPolicy;
 
-    if (monitoringPtr == NULL)
+    if (monitoringPtr == nullptr)
     {
         return ErrorCode(ErrorCodeValue::ArgumentNull, wformatString("{0} {1}", GET_CM_RC( Invalid_Null_Pointer ), "MonitoringPolicy"));
     }
@@ -213,7 +213,7 @@ Common::ErrorCode RollingUpgradeUpdateDescription::FromPublicApi(
 
     if (dwordFlags & FABRIC_ROLLING_UPGRADE_UPDATE_FLAGS_HEALTH_CHECK_STABLE)        
     {
-        if (monitoringPtr->Reserved != NULL)
+        if (monitoringPtr->Reserved != nullptr)
         {
             auto monitoringEx1Ptr = reinterpret_cast<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY_EX1*>(monitoringPtr->Reserved);
 

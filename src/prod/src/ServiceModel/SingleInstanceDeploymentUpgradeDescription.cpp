@@ -3,8 +3,6 @@
 //------------------------------------------------------------
 
 #include "Common/StringLiteral.h"
-#include "ServiceModel/RollingUpgradeMode.h"
-#include "ServiceModel/UpgradeType.h"
 
 import std;
 import opensf.common.error;

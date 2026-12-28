@@ -2,9 +2,9 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "ServiceModel/modelV2/HttpPathMatchType.h"
-
+import std;
 import opensf.common.formatting;
+import opensf.servicemodel.modelv2;
 
 namespace ServiceModel
 {

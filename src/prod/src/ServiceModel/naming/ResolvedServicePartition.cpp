@@ -3,18 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/Win32Types.h"
 
 import std;
-import opensf.common.formatting;
-import opensf.common.serialization;
+import opensf.common.error;
 import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
- 
+
 namespace Naming
 {
     using namespace std;
@@ -39,7 +42,7 @@ namespace Naming
         ServiceTableEntry const & locations, 
         PartitionInfo const & partitionData,
         GenerationNumber const & generation,
-        __int64 storeVersion,
+        int64 storeVersion,
         PartitionedServiceDescriptorSPtr const & psd)
       : isServiceGroup_(isServiceGroup)
       , locations_(locations)
@@ -131,7 +134,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionSPtr const & other,
-        __out LONG & compareResult) const
+        Common::Win32Long & compareResult) const
     {
         if (!other)
         {
@@ -143,7 +146,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartition const & other,
-        __out LONG & compareResult) const
+        Common::Win32Long & compareResult) const
     {
         if (isServiceGroup_ != other.isServiceGroup_ ||
             partitionData_ != other.partitionData_)
@@ -170,7 +173,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionMetadata const &metadata,
-        __out LONG & compareResult) const
+        Common::Win32Long & compareResult) const
     {
         if (locations_.ConsistencyUnitId != ConsistencyUnitId(metadata.PartitionId))
         {
@@ -184,7 +187,7 @@ namespace Naming
         return ErrorCodeValue::Success;
     }
 
-    LONG ResolvedServicePartition::CompareVersionNoValidation(
+    Common::Win32Long ResolvedServicePartition::CompareVersionNoValidation(
         ResolvedServicePartition const & other) const
     {
         return CompareVersionNoValidation(
@@ -192,9 +195,9 @@ namespace Naming
             other.FMVersion);
     }
 
-    LONG ResolvedServicePartition::CompareVersionNoValidation(
+    Common::Win32Long ResolvedServicePartition::CompareVersionNoValidation(
         GenerationNumber const &otherGeneration,
-        __int64 otherFMVersion) const
+        int64 otherFMVersion) const
     {
         if (this->Generation < otherGeneration)
         {
@@ -221,7 +224,7 @@ namespace Naming
         }
     }
 
-    bool ResolvedServicePartition::TryGetName(__out NamingUri & name) const
+    bool ResolvedServicePartition::TryGetName(NamingUri & name) const
     {
         return NamingUri::TryParse(locations_.ServiceName, name);
     }
@@ -247,8 +250,8 @@ namespace Naming
     }
 
     void ResolvedServicePartition::ToPublicApi(
-        __inout Common::ScopedHeap & heap, 
-        __out FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const
+        Common::ScopedHeap & heap,
+        FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const
     {
         wstring name = L"";
         NamingUri nativeServiceName;

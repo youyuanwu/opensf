@@ -2,8 +2,6 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/ContainerIsolationMode.h"
-
 import std;
 import opensf.common.error;
 import opensf.common.formatting;

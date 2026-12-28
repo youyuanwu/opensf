@@ -2,6 +2,14 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/ApplicationStatus.h"
+#include "ServiceModel/ApplicationTypeStatus.h"
+#include "ServiceModel/ComposeDeploymentStatus.h"
+#include "ServiceModel/DeploymentStatus.h"
+#include "ServiceModel/EntryPointStatus.h"
+#include "ServiceModel/HostIsolationMode.h"
+#include "ServiceModel/HostType.h"
+#include "ServiceModel/SingleInstanceDeploymentStatus.h"
 
 export module opensf.servicemodel.queryresults;
 
@@ -95,4 +103,83 @@ export namespace Naming
 {
     using ::Naming::PartitionInfo;
     using ::Naming::PartitionKey;
+}
+
+export namespace ServiceModel::ApplicationStatus
+{
+    using ::ServiceModel::ApplicationStatus::Enum;
+    using enum ::ServiceModel::ApplicationStatus::Enum;
+    using ::ServiceModel::ApplicationStatus::ToString;
+    using ::ServiceModel::ApplicationStatus::WriteToTextWriter;
+    using ::ServiceModel::ApplicationStatus::ConvertToPublicApplicationStatus;
+    using ::ServiceModel::ApplicationStatus::ConvertToServiceModelApplicationStatus;
+}
+
+export namespace ServiceModel::ApplicationTypeStatus
+{
+    using ::ServiceModel::ApplicationTypeStatus::Enum;
+    using enum ::ServiceModel::ApplicationTypeStatus::Enum;
+    using ::ServiceModel::ApplicationTypeStatus::ToString;
+    using ::ServiceModel::ApplicationTypeStatus::WriteToTextWriter;
+    using ::ServiceModel::ApplicationTypeStatus::ToPublicApi;
+    using ::ServiceModel::ApplicationTypeStatus::FromPublicApi;
+}
+
+export namespace ServiceModel::ComposeDeploymentStatus
+{
+    using ::ServiceModel::ComposeDeploymentStatus::Enum;
+    using enum ::ServiceModel::ComposeDeploymentStatus::Enum;
+    using ::ServiceModel::ComposeDeploymentStatus::ToPublicApi;
+    using ::ServiceModel::ComposeDeploymentStatus::FromPublicApi;
+    using ::ServiceModel::ComposeDeploymentStatus::ToString;
+    using ::ServiceModel::ComposeDeploymentStatus::WriteToTextWriter;
+}
+
+export namespace ServiceModel::DeploymentStatus
+{
+    using ::ServiceModel::DeploymentStatus::Enum;
+    using enum ::ServiceModel::DeploymentStatus::Enum;
+    using ::ServiceModel::DeploymentStatus::ToString;
+    using ::ServiceModel::DeploymentStatus::WriteToTextWriter;
+    using ::ServiceModel::DeploymentStatus::ToPublicApi;
+    using ::ServiceModel::DeploymentStatus::FromPublicApi;
+}
+
+export namespace ServiceModel::EntryPointStatus
+{
+    using ::ServiceModel::EntryPointStatus::Enum;
+    using enum ::ServiceModel::EntryPointStatus::Enum;
+    using ::ServiceModel::EntryPointStatus::ToString;
+    using ::ServiceModel::EntryPointStatus::WriteToTextWriter;
+    using ::ServiceModel::EntryPointStatus::ToPublicApi;
+    using ::ServiceModel::EntryPointStatus::FromPublicApi;
+}
+
+export namespace ServiceModel::HostIsolationMode
+{
+    using ::ServiceModel::HostIsolationMode::Enum;
+    using enum ::ServiceModel::HostIsolationMode::Enum;
+    using ::ServiceModel::HostIsolationMode::WriteToTextWriter;
+    using ::ServiceModel::HostIsolationMode::ToPublicApi;
+    using ::ServiceModel::HostIsolationMode::FromPublicApi;
+    using ::ServiceModel::HostIsolationMode::FromContainerIsolationMode;
+    using ::ServiceModel::HostIsolationMode::Trace;
+}
+
+export namespace ServiceModel::HostType
+{
+    using ::ServiceModel::HostType::Enum;
+    using enum ::ServiceModel::HostType::Enum;
+    using ::ServiceModel::HostType::WriteToTextWriter;
+    using ::ServiceModel::HostType::ToPublicApi;
+    using ::ServiceModel::HostType::FromPublicApi;
+    using ::ServiceModel::HostType::FromEntryPointType;
+    using ::ServiceModel::HostType::Trace;
+}
+
+export namespace ServiceModel::SingleInstanceDeploymentStatus
+{
+    using ::ServiceModel::SingleInstanceDeploymentStatus::Enum;
+    using enum ::ServiceModel::SingleInstanceDeploymentStatus::Enum;
+    using ::ServiceModel::SingleInstanceDeploymentStatus::WriteToTextWriter;
 }

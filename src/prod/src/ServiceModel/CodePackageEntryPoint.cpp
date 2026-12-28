@@ -4,14 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/EntryPointStatus.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -48,8 +47,8 @@ CodePackageEntryPoint::CodePackageEntryPoint(
 }
 
 void CodePackageEntryPoint::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const
+    Common::ScopedHeap & heap,
+    FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const
 {
     publicCodePackageEntryPoint.EntryPointLocation = heap.AddString(entryPointLocation_);
     publicCodePackageEntryPoint.ProcessId = processId_;
@@ -85,7 +84,7 @@ wstring CodePackageEntryPoint::ToString() const
         instanceId_);
 }
 
-ErrorCode CodePackageEntryPoint::FromPublicApi(__in FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicDeployedCodePackageQueryResult)
+ErrorCode CodePackageEntryPoint::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicDeployedCodePackageQueryResult)
 {
     entryPointLocation_ = wstring(publicDeployedCodePackageQueryResult.EntryPointLocation);
     processId_ = publicDeployedCodePackageQueryResult.ProcessId;
@@ -95,7 +94,7 @@ ErrorCode CodePackageEntryPoint::FromPublicApi(__in FABRIC_CODE_PACKAGE_ENTRY_PO
     auto error = EntryPointStatus::FromPublicApi(publicDeployedCodePackageQueryResult.EntryPointStatus, entryPointStatus_);
     if(!error.IsSuccess()) { return error; }
 
-    if (publicDeployedCodePackageQueryResult.Reserved != NULL)
+    if (publicDeployedCodePackageQueryResult.Reserved != nullptr)
     {
         FABRIC_CODE_PACKAGE_ENTRY_POINT_EX1 * publicCodePackageEntryResultEx1 = (FABRIC_CODE_PACKAGE_ENTRY_POINT_EX1*) publicDeployedCodePackageQueryResult.Reserved;
         instanceId_ = publicCodePackageEntryResultEx1->CodePackageInstanceId;

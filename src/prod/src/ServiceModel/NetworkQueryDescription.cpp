@@ -3,19 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
@@ -38,7 +38,7 @@ ErrorCode NetworkQueryDescription::FromPublicApi(FABRIC_NETWORK_QUERY_DESCRIPTIO
 
     networkStatusFilter_ = networkQueryDescription.NetworkStatusFilter;
     
-    if (networkQueryDescription.PagingDescription != NULL)
+    if (networkQueryDescription.PagingDescription != nullptr)
     {
         QueryPagingDescription pagingDescription;
         
@@ -55,7 +55,7 @@ ErrorCode NetworkQueryDescription::FromPublicApi(FABRIC_NETWORK_QUERY_DESCRIPTIO
     return ErrorCode::Success();
 }
 
-void NetworkQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void NetworkQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     if (!networkNameFilter_.empty())
     {
@@ -64,11 +64,11 @@ void NetworkQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMa
             networkNameFilter_);
     }
 
-    if (networkStatusFilter_ != (DWORD)FABRIC_NETWORK_STATUS_FILTER_DEFAULT)
+    if (networkStatusFilter_ != (uint32)FABRIC_NETWORK_STATUS_FILTER_DEFAULT)
     {
         argMap.Insert(
             QueryResourceProperties::Network::NetworkStatusFilter,
-            StringUtility::ToWString<DWORD>(networkStatusFilter_));
+            StringUtility::ToWString<uint32>(networkStatusFilter_));
     }
 
     if (queryPagingDescription_ != nullptr)

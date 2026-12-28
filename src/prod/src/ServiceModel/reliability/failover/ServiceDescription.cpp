@@ -4,22 +4,23 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/Expression.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "Common/TraceEventWriter.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/ServicePackageActivationContext.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
+import opensf.servicemodel.naming;
 
 using namespace std;
 using namespace Common;

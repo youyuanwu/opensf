@@ -5,6 +5,8 @@ module;
 
 export module opensf.servicemodel.query;
 
+template void Common::TraceEvent::AddField<std::wstring>(std::string const &);
+
 // Parse the delayed formatting overloads before importers instantiate them.
 template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, ServiceModel::NetworkDescription const &) const;

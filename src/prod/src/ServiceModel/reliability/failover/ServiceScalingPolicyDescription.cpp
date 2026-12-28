@@ -3,20 +3,18 @@
 //-----------------------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
-#include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 import opensf.servicemodel.manifest;
 
@@ -135,8 +133,8 @@ void ServiceScalingPolicyDescription::WriteTo(Common::TextWriter& w, Common::For
 }
 
 void ServiceScalingPolicyDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SERVICE_SCALING_POLICY & scalingPolicy) const
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_SCALING_POLICY & scalingPolicy) const
 {
     if (trigger_)
     {

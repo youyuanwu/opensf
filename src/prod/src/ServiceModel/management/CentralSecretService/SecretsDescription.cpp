@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.management;
 
 using namespace Common;
@@ -29,12 +29,12 @@ SecretsDescription::SecretsDescription(std::vector<Secret> const & secrets)
 {
 }
 
-ErrorCode SecretsDescription::FromPublicApi(__in FABRIC_SECRET_LIST const * secretList)
+ErrorCode SecretsDescription::FromPublicApi(FABRIC_SECRET_LIST const * secretList)
 {
     return ServiceModel::PublicApiHelper::FromPublicApiList(secretList, this->secrets_);
 }
 
-ErrorCode SecretsDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SECRET_LIST & secretList) const
+ErrorCode SecretsDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SECRET_LIST & secretList) const
 {
     return ServiceModel::PublicApiHelper::ToPublicApiList<Secret, FABRIC_SECRET, FABRIC_SECRET_LIST>(heap, this->secrets_, secretList);
 }

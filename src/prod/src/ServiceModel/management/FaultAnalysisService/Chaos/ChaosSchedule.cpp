@@ -4,18 +4,18 @@
 // ------------------------------------------------------------
 
 #include "Common/DateTimeInterop.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/PublicApiHelper.h"
 #include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -88,8 +88,8 @@ ErrorCode ChaosSchedule::FromPublicApi(
 }
 
 ErrorCode ChaosSchedule::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_SCHEDULE & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_SCHEDULE & result) const
 {
     result.StartDate = Common::DateTimeInterop::ToFileTime(startDate_);
     result.ExpiryDate = Common::DateTimeInterop::ToFileTime(expiryDate_);
@@ -113,7 +113,7 @@ ErrorCode ChaosSchedule::ToPublicApi(
             ++i;
         }
 
-        publicChaosParametersMap->Count = static_cast<ULONG>(chaosParametersMap_.size());
+        publicChaosParametersMap->Count = static_cast<uint32>(chaosParametersMap_.size());
         publicChaosParametersMap->Items = publicParametersArray.GetRawArray();
     }
 

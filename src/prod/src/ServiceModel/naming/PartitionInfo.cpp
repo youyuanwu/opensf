@@ -4,12 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
-import opensf.common.tracing;
 import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming
@@ -27,7 +28,7 @@ namespace Naming
     {
     }
 
-    PartitionInfo::PartitionInfo(__int64 lowKeyInclusive, __int64 highKeyInclusive) 
+    PartitionInfo::PartitionInfo(int64 lowKeyInclusive, int64 highKeyInclusive)
       : scheme_(FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE)
       , lowKeyInclusive_(lowKeyInclusive)
       , highKeyInclusive_(highKeyInclusive)

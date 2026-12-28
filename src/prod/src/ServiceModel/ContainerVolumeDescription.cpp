@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -150,8 +150,8 @@ void ContainerVolumeDescription::clear()
 }
 
 ErrorCode ContainerVolumeDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_VOLUME_DESCRIPTION & fabricDriverOptionDesc) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_VOLUME_DESCRIPTION & fabricDriverOptionDesc) const
 {
     fabricDriverOptionDesc.Source = heap.AddString(this->Source);
     fabricDriverOptionDesc.Destination = heap.AddString(this->Destination);

@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ProgressUnitType.h"
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.storage;
 
 using namespace std;
 
@@ -53,7 +53,7 @@ namespace ServiceModel
             }
         }
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum val)
+        void WriteToTextWriter(Common::TextWriter & w, Enum val)
         {
             switch (val)
             {

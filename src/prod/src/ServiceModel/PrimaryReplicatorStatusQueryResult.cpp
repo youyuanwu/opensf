@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -65,8 +65,8 @@ PrimaryReplicatorStatusQueryResult & PrimaryReplicatorStatusQueryResult::operato
 }
 
 ErrorCode PrimaryReplicatorStatusQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
 {
     ErrorCode ec;
 
@@ -100,7 +100,7 @@ ErrorCode PrimaryReplicatorStatusQueryResult::ToPublicApi(
 }
 
 ErrorCode PrimaryReplicatorStatusQueryResult::FromPublicApi(
-    __in FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
 {
     if (publicResult.Value == nullptr ||
         publicResult.Role != FABRIC_REPLICA_ROLE_PRIMARY)

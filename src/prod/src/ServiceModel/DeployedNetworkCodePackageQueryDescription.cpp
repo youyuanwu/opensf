@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace ServiceModel;
@@ -72,7 +71,7 @@ ErrorCode DeployedNetworkCodePackageQueryDescription::FromPublicApi(FABRIC_DEPLO
     return ErrorCode::Success();
 }
 
-void DeployedNetworkCodePackageQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void DeployedNetworkCodePackageQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     // NodeName is a mandatory query parameter.
     argMap.Insert(

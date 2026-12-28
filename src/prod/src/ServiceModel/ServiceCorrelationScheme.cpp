@@ -3,19 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServiceCorrelationScheme.h"
 #include "Common/AssertWF.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
-import opensf.common.strings;
 import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-void ServiceCorrelationScheme::WriteToTextWriter(__in TextWriter & w, ServiceCorrelationScheme::Enum const & val)
+void ServiceCorrelationScheme::WriteToTextWriter(TextWriter & w, ServiceCorrelationScheme::Enum const & val)
 {
     switch (val)
     {
@@ -53,7 +53,7 @@ ServiceCorrelationScheme::Enum ServiceCorrelationScheme::GetScheme(std::wstring 
     }
 }
 
-FABRIC_SERVICE_CORRELATION_SCHEME ServiceCorrelationScheme::ToPublicApi(__in ServiceCorrelationScheme::Enum const & scheme)
+FABRIC_SERVICE_CORRELATION_SCHEME ServiceCorrelationScheme::ToPublicApi(ServiceCorrelationScheme::Enum const & scheme)
 {
     switch (scheme)
     {

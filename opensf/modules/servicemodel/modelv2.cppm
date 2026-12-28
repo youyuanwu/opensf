@@ -15,6 +15,10 @@ module;
 #include "ServiceModel/modelV2/VolumeQueryDescription.h"
 #include "ServiceModel/modelV2/VolumeQueryResult.h"
 #include "ServiceModel/modelV2/GatewayResourceQueryDescription.h"
+#include "ServiceModel/modelV2/ApplicationScopedVolumeProvider.h"
+#include "ServiceModel/modelV2/DiagnosticsSinkKind.h"
+#include "ServiceModel/modelV2/HttpHeaderMatchType.h"
+#include "ServiceModel/modelV2/HttpPathMatchType.h"
 
 export module opensf.servicemodel.modelv2;
 
@@ -57,14 +61,23 @@ export namespace ServiceModel::ModelV2
     namespace DiagnosticsSinkKind
     {
         using ::ServiceModel::ModelV2::DiagnosticsSinkKind::Enum;
+        using enum ::ServiceModel::ModelV2::DiagnosticsSinkKind::Enum;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::ToPublicApi;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::FromPublicApi;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::ToString;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::WriteToTextWriter;
     }
     namespace ApplicationScopedVolumeProvider
     {
         using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
+        using enum ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
+        using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::WriteToTextWriter;
     }
     namespace PathMatchType
     {
         using ::ServiceModel::ModelV2::PathMatchType::Enum;
+        using enum ::ServiceModel::ModelV2::PathMatchType::Enum;
+        using ::ServiceModel::ModelV2::PathMatchType::WriteToTextWriter;
     }
 
     using ::ServiceModel::ModelV2::AddRemoveReplicaScalingMechanism;
@@ -127,4 +140,11 @@ export namespace ServiceModel::ModelV2
     using ::ServiceModel::ModelV2::TcpConfig;
     using ::ServiceModel::ModelV2::VolumeQueryDescription;
     using ::ServiceModel::ModelV2::VolumeQueryResult;
+}
+
+export namespace ServiceModel::ModelV2::HeaderMatchType
+{
+    using ::ServiceModel::ModelV2::HeaderMatchType::Enum;
+    using enum ::ServiceModel::ModelV2::HeaderMatchType::Enum;
+    using ::ServiceModel::ModelV2::HeaderMatchType::WriteToTextWriter;
 }

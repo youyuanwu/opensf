@@ -4,15 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ServicePlacementPolicyHelper.h"
-#include "ServiceModel/PartitionSchemeDescription.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -143,7 +143,7 @@ bool ApplicationServiceDescription::operator != (ApplicationServiceDescription c
     return !(*this == other);
 }
 
-void ApplicationServiceDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ApplicationServiceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ApplicationServiceDescription { ");
     w.Write("ServiceTypeName = {0}, ", ServiceTypeName);
@@ -534,8 +534,8 @@ void ApplicationServiceDescription::ParseServicePlacementPolicies(Common::XmlRea
 }
 
 void ApplicationServiceDescription::PlacementPoliciesToPlacementConstraints(
-    __in const std::vector<ServicePlacementPolicyDescription> & policies,
-    __out std::wstring & placementConstraints)
+    const std::vector<ServicePlacementPolicyDescription> & policies,
+    std::wstring & placementConstraints)
 {
     std::map<FABRIC_PLACEMENT_POLICY_TYPE, vector<ServicePlacementPolicyDescription>> typePolicies;
     for (auto it = policies.begin(); it != policies.end(); it++)
@@ -547,7 +547,7 @@ void ApplicationServiceDescription::PlacementPoliciesToPlacementConstraints(
     {
         if (!Common::ServicePlacementPolicyHelper::IsValidPlacementPolicyType(itMap->first))
         {
-            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<ULONG>(itMap->first));
+            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<uint32>(itMap->first));
         }
 
         if (!placementConstraints.empty())

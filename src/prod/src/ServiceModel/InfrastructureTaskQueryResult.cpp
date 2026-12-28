@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/management/clustermanager/InfrastructureTaskState.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;
@@ -32,8 +32,8 @@ InfrastructureTaskQueryResult::InfrastructureTaskQueryResult(
 }
 
 void InfrastructureTaskQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM & result) const 
+    Common::ScopedHeap & heap,
+    FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM & result) const
 {
     result.Description = heap.AddItem<FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION>().GetRawPointer();
     description_->ToPublicApi(heap, *result.Description); 
@@ -41,7 +41,7 @@ void InfrastructureTaskQueryResult::ToPublicApi(
     result.State = InfrastructureTaskState::ToPublicApi(state_);
 }
 
-ErrorCode InfrastructureTaskQueryResult::FromPublicApi(__in FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM const& item)
+ErrorCode InfrastructureTaskQueryResult::FromPublicApi(FABRIC_INFRASTRUCTURE_TASK_QUERY_RESULT_ITEM const& item)
 {
     auto error = description_->FromPublicApi(*item.Description);
     if (!error.IsSuccess()) { return error; }

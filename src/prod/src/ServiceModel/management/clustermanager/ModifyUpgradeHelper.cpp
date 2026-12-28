@@ -3,16 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/StringResource.h"
-#include "inc/resourceids.h"
-#include "ServiceModel/RollingUpgradeMode.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/UpgradeType.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -22,24 +20,24 @@ using namespace Management::ClusterManager;
 
 template bool ModifyUpgradeHelper::TryModifyUpgrade
 <ApplicationUpgradeDescription, ApplicationUpgradeUpdateDescription>(
-    __in ApplicationUpgradeDescription &,
+    ApplicationUpgradeDescription &,
     ApplicationUpgradeUpdateDescription const &,
-    __out std::wstring &);
+    std::wstring &);
 
 template bool ModifyUpgradeHelper::TryModifyUpgrade
 <FabricUpgradeDescription, FabricUpgradeUpdateDescription>(
-    __in FabricUpgradeDescription &,
+    FabricUpgradeDescription &,
     FabricUpgradeUpdateDescription const &,
-    __out std::wstring &);
+    std::wstring &);
 
 // use template instead of base class for version compatibility
 // (fields can only be extended now in derived classes)
 //
 template <class TUpgradeDescription, class TUpdateDescription>
 bool ModifyUpgradeHelper::TryModifyUpgrade(
-    __in TUpgradeDescription & upgrade,
+    TUpgradeDescription & upgrade,
     TUpdateDescription const & update,
-    __out std::wstring & validationErrorMessage)
+    std::wstring & validationErrorMessage)
 {
     shared_ptr<RollingUpgradeUpdateDescription> updateDescription = update.UpdateDescription;
 
@@ -146,12 +144,12 @@ bool ModifyUpgradeHelper::TryModifyUpgrade(
 
 template ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription
 <ApplicationUpgradeUpdateDescription, FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION, ApplicationHealthPolicy, FABRIC_APPLICATION_HEALTH_POLICY>(
-    __in ApplicationUpgradeUpdateDescription & internalDescription,
+    ApplicationUpgradeUpdateDescription & internalDescription,
     FABRIC_APPLICATION_UPGRADE_UPDATE_DESCRIPTION const & publicDescription);
 
 template ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription
 <FabricUpgradeUpdateDescription, FABRIC_UPGRADE_UPDATE_DESCRIPTION, ClusterHealthPolicy, FABRIC_CLUSTER_HEALTH_POLICY>(
-    __in FabricUpgradeUpdateDescription & internalDescription,
+    FabricUpgradeUpdateDescription & internalDescription,
     FABRIC_UPGRADE_UPDATE_DESCRIPTION const & publicDescription);
 
 template <
@@ -160,7 +158,7 @@ template <
     class TInternalHealthPolicy, 
     class TPublicHealthPolicy>
 ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
-    __in TInternalDescription & internalDescription,
+    TInternalDescription & internalDescription,
     TPublicDescription const & publicDescription)
 {
     int expectedKind = FABRIC_UPGRADE_KIND_ROLLING;
@@ -183,7 +181,7 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
             wformatString("{0} {1}", GET_CM_RC( Invalid_Flags ), static_cast<int>(publicDescription.UpdateFlags)));
     }
 
-    if (publicDescription.UpgradePolicyDescription == NULL)
+    if (publicDescription.UpgradePolicyDescription == nullptr)
     {
         return ErrorCode(
             ErrorCodeValue::ArgumentNull,
@@ -214,13 +212,13 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
 
     if (healthPolicyFlagSet || enableDeltasFlagSet || upgradeHealthPolicyFlagSet || applicationHealthPoliciesFlagSet)
     {
-        if (policyPtr->Reserved == NULL) { return ErrorCode::FromHResult(E_POINTER); }
+        if (policyPtr->Reserved == nullptr) { return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull); }
 
         auto ex1Ptr = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1*>(policyPtr->Reserved);
 
         if (healthPolicyFlagSet)
         {
-            if (ex1Ptr->HealthPolicy == NULL) { return ErrorCode::FromHResult(E_POINTER); }
+            if (ex1Ptr->HealthPolicy == nullptr) { return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull); }
 
             auto healthPtr = reinterpret_cast<TPublicHealthPolicy*>(ex1Ptr->HealthPolicy);
 
@@ -239,17 +237,17 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
         {
             if (enableDeltasFlagSet || upgradeHealthPolicyFlagSet || applicationHealthPoliciesFlagSet)
             {
-                if (ex1Ptr->Reserved == NULL) { return ErrorCode::FromHResult(E_POINTER); }
+                if (ex1Ptr->Reserved == nullptr) { return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull); }
 
                 auto ex2Ptr = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX2*>(ex1Ptr->Reserved);
 
                 if (applicationHealthPoliciesFlagSet)
                 {
-                    if (ex2Ptr->Reserved == NULL) { return ErrorCode::FromHResult(E_POINTER); }
+                    if (ex2Ptr->Reserved == nullptr) { return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull); }
 
                     auto ex3Ptr = static_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX3*>(ex2Ptr->Reserved);
                     
-                    if (ex3Ptr->ApplicationHealthPolicyMap == NULL) { return ErrorCode::FromHResult(E_POINTER); }
+                    if (ex3Ptr->ApplicationHealthPolicyMap == nullptr) { return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull); }
                     
                     auto policies = make_shared<ApplicationHealthPolicyMap>();
                     auto error = policies->FromPublicApi(*ex3Ptr->ApplicationHealthPolicyMap);
@@ -260,12 +258,12 @@ ErrorCode ModifyUpgradeHelper::FromPublicUpdateDescription(
 
                 if (enableDeltasFlagSet)
                 {
-                    internalDescription.enableDeltaHealthEvaluation_ = make_shared<bool>(ex2Ptr->EnableDeltaHealthEvaluation == TRUE);
+                    internalDescription.enableDeltaHealthEvaluation_ = make_shared<bool>(ex2Ptr->EnableDeltaHealthEvaluation == 1);
                 }
 
                 if (upgradeHealthPolicyFlagSet)
                 {
-                    if (ex2Ptr->UpgradeHealthPolicy == NULL) { return ErrorCode::FromHResult(E_POINTER); }
+                    if (ex2Ptr->UpgradeHealthPolicy == nullptr) { return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull); }
 
                     auto upgradeHealthPtr = reinterpret_cast<FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY*>(ex2Ptr->UpgradeHealthPolicy);
 

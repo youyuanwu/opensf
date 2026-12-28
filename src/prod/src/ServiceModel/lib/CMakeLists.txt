@@ -782,10 +782,14 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET objects_servicemodel PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(
         ../CodePackageIdentifier.cpp
+        ../ExeEntryPointDescription.cpp
+        ../SingleInstanceApplicationUpgradeDescription.cpp
         ../federation/NodeId.cpp
         ../federation/NodeInstance.cpp
         ../hosting2/CodePackageInstanceIdentifier.cpp
-        ../reliability/failover/ServiceDescription.cpp)
+        ../reliability/failover/ServiceDescription.cpp
+        ../reliability/failover/ServiceNotificationFilter.cpp
+        ../reliability/failover/ServiceNotificationFilterFlags.cpp)
     set_source_files_properties(
         ../HMResource.cpp
         ../management/FaultAnalysisService/FASResource.cpp

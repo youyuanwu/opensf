@@ -3,11 +3,11 @@
 //------------------------------------------------------------
 
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/SingleInstanceDeploymentStatus.h"
 
 import std;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;

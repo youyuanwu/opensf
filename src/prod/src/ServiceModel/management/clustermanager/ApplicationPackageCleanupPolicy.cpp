@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/clustermanager/ApplicationPackageCleanupPolicy.h"
 #include "Common/AssertWF.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;
@@ -20,7 +20,7 @@ namespace Management
     {
         namespace ApplicationPackageCleanupPolicy
         {
-            void WriteToTextWriter(__in Common::TextWriter & w, Enum e)
+            void WriteToTextWriter(Common::TextWriter & w, Enum e)
             {
                 switch (e)
                 {

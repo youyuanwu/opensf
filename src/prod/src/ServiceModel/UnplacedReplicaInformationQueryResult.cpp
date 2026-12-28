@@ -3,16 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
-#include "ServiceModel/StringList.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.manifest;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -73,8 +74,8 @@ UnplacedReplicaInformationQueryResult const & UnplacedReplicaInformationQueryRes
 }
 
 void UnplacedReplicaInformationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_UNPLACED_REPLICA_INFORMATION & queryResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_UNPLACED_REPLICA_INFORMATION & queryResult) const
 {
 
     queryResult.ServiceName = heap.AddString(serviceName_);
@@ -87,7 +88,7 @@ void UnplacedReplicaInformationQueryResult::ToPublicApi(
 
 }
 
-ErrorCode UnplacedReplicaInformationQueryResult::FromPublicApi(__in FABRIC_UNPLACED_REPLICA_INFORMATION const& queryResult)
+ErrorCode UnplacedReplicaInformationQueryResult::FromPublicApi(FABRIC_UNPLACED_REPLICA_INFORMATION const& queryResult)
 {
     ErrorCode error = ErrorCode::Success();
     serviceName_ = queryResult.ServiceName;
@@ -95,7 +96,7 @@ ErrorCode UnplacedReplicaInformationQueryResult::FromPublicApi(__in FABRIC_UNPLA
     unplacedReplicaDetails_.clear();
 
     auto unplacedReplicaInformation = queryResult.UnplacedReplicaReasons;
-    auto reasonItem =(LPCWSTR*) unplacedReplicaInformation->Items;
+    auto reasonItem =(wchar_t const **) unplacedReplicaInformation->Items;
 
     for(uint i=0;i!=unplacedReplicaInformation->Count;++i)
     {
@@ -104,7 +105,7 @@ ErrorCode UnplacedReplicaInformationQueryResult::FromPublicApi(__in FABRIC_UNPLA
 
         unplacedReplicaDetails_.push_back(reason);
 
-        if (FAILED(hr))
+        if (hr < 0)
         {
             return ErrorCode::FromHResult(hr);
         }

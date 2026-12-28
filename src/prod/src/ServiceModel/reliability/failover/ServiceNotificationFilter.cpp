@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/flags.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
 using namespace std;
@@ -81,7 +81,7 @@ void ServiceNotificationFilter::FillEventData(Common::TraceEventContext & contex
     context.Write<uint>(*flags_);
 }
 
-void ServiceNotificationFilter::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const&) const
+void ServiceNotificationFilter::WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const
 {
     writer.Write(
         "(id={0} name={1} flags={2})",

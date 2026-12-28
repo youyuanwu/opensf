@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/FaultAnalysisService/DataLossMode.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/FormatHandler.h"
 #include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.faultanalysis;
 
 namespace Management
 {
@@ -37,7 +38,7 @@ namespace Management
                 }
             }
 
-            ErrorCode FromPublicApi(FABRIC_DATA_LOSS_MODE const & publicMode, __out Enum & mode)
+            ErrorCode FromPublicApi(FABRIC_DATA_LOSS_MODE const & publicMode, Enum & mode)
             {
                 switch (publicMode)
                 {

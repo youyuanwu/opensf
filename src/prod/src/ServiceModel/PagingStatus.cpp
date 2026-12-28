@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -54,8 +53,8 @@ PagingStatus::~PagingStatus()
 }
 
 void PagingStatus::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_PAGING_STATUS & publicPagingStatus) const
+    ScopedHeap & heap,
+    FABRIC_PAGING_STATUS & publicPagingStatus) const
 {
     publicPagingStatus.ContinuationToken = heap.AddString(continuationToken_);
 }
@@ -63,7 +62,7 @@ void PagingStatus::ToPublicApi(
 ErrorCode PagingStatus::FromPublicApi(FABRIC_PAGING_STATUS const & publicPagingStatus)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicPagingStatus.ContinuationToken, true, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, continuationToken_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing continuation token in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -79,7 +78,7 @@ ErrorCode PagingStatus::FromPublicApi(FABRIC_PAGING_STATUS const & publicPagingS
 // This will return an error if the continuation token is empty (same as other specializations of this template's base template)
 template <> ErrorCode PagingStatus::GetContinuationTokenData<wstring>(
     std::wstring const & continuationToken,
-    __inout wstring & data)
+    wstring & data)
 {
     if (continuationToken.empty())
     {
@@ -103,7 +102,7 @@ template <> std::wstring PagingStatus::CreateContinuationToken<NodeId>(NodeId co
 
 template <> ErrorCode PagingStatus::GetContinuationTokenData<NodeId>(
     std::wstring const & continuationToken,
-    __inout NodeId & nodeId)
+    NodeId & nodeId)
 {
     if (!NodeId::TryParse(continuationToken, nodeId))
     {
@@ -122,7 +121,7 @@ template <> std::wstring PagingStatus::CreateContinuationToken<Guid>(Guid const 
 
 template <> ErrorCode PagingStatus::GetContinuationTokenData<Guid>(
     std::wstring const & continuationToken,
-    __inout Guid & guid)
+    Guid & guid)
 {
     if (!Guid::TryParse(continuationToken, guid))
     {
@@ -141,7 +140,7 @@ template <> std::wstring PagingStatus::CreateContinuationToken<FABRIC_REPLICA_ID
 
 template <> ErrorCode PagingStatus::GetContinuationTokenData<FABRIC_REPLICA_ID>(
     std::wstring const & continuationToken,
-    __inout FABRIC_REPLICA_ID & replicaId)
+    FABRIC_REPLICA_ID & replicaId)
 {
     if (!StringUtility::TryFromWString<FABRIC_REPLICA_ID>(continuationToken, replicaId))
     {

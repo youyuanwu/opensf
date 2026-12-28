@@ -3,22 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/reliability/failover/NodeDeactivationIntent.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability::NodeDeactivationIntent;
 
 ErrorCode Reliability::NodeDeactivationIntent::FromPublic(
     FABRIC_NODE_DEACTIVATION_INTENT publicDeactivationIntent,
-    __out Enum & deactivationIntent)
+    Enum & deactivationIntent)
 {
     ErrorCode error(ErrorCodeValue::Success);
 

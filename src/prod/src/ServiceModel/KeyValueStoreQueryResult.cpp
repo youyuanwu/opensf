@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/store/ProviderKind.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
+import opensf.servicemodel.storage;
 
 using namespace std;
 using namespace Common;
@@ -82,8 +82,8 @@ KeyValueStoreQueryResult const & KeyValueStoreQueryResult::operator=(KeyValueSto
 }
 
 void KeyValueStoreQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const
 {
     auto kvsPublicResult = heap.AddItem<FABRIC_KEY_VALUE_STORE_STATUS_QUERY_RESULT>();
 
@@ -116,7 +116,7 @@ void KeyValueStoreQueryResult::ToPublicApi(
 }
 
 ErrorCode KeyValueStoreQueryResult::FromPublicApi(
-    __in FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult)
+    FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult)
 {
     if (publicResult.Value == nullptr)
     {
@@ -139,13 +139,13 @@ ErrorCode KeyValueStoreQueryResult::FromPublicApi(
     {
         copyNotificationCurrentFilter_ = make_shared<wstring>();
         auto hr = StringUtility::LpcwstrToWstring(kvsPublicResult->CopyNotificationCurrentKeyFilter, true, *copyNotificationCurrentFilter_);
-        if (!SUCCEEDED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         copyNotificationCurrentProgress_ = kvsPublicResult->CopyNotificationCurrentProgress;
     }
 
     auto hr = StringUtility::LpcwstrToWstring(kvsPublicResult->StatusDetails, true, statusDetails_);
-    if (!SUCCEEDED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     if (kvsPublicResult->Reserved != nullptr)
     {

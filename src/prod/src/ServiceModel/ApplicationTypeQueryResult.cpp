@@ -3,19 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/ApplicationTypeStatus.h"
-#include "Common/FormatHandler.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/management/clustermanager/ApplicationTypeDefinitionKind.h"
 
 import std;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;
@@ -67,8 +67,8 @@ ApplicationTypeQueryResult::ApplicationTypeQueryResult(
 }
 
 void ApplicationTypeQueryResult::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM & publicResult) const
 {
     // ApplicationTypeName
     publicResult.ApplicationTypeName = heap.AddString(applicationTypeName_);
@@ -78,7 +78,7 @@ void ApplicationTypeQueryResult::ToPublicApi(
 
     // Default parameters
     auto applicationParameters = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
-    applicationParameters->Count = static_cast<ULONG>(parameterList_.size());
+    applicationParameters->Count = static_cast<uint32>(parameterList_.size());
     auto applicationParametersArray = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterList_.size());
 
     int i = 0;

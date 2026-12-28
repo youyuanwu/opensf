@@ -4,7 +4,7 @@ module;
 
 export module opensf.servicemodel.events;
 
-// Parse each health trace writer arity here, before Clang delays its body in importers.
+// Parse each trace writer arity here, before Clang delays its body in importers.
 template void Common::TraceEventWriter<uint16, std::wstring>::operator()(
     uint16 const &, std::wstring const &) const;
 template void Common::TraceEventWriter<uint16, std::wstring, std::wstring>::operator()(
@@ -18,6 +18,14 @@ template void Common::TraceEventWriter<uint16, std::wstring, uint64, uint64, uin
 template void Common::TraceEventWriter<uint16, std::wstring, uint64, uint64, uint64, std::wstring, ServiceModel::HealthEvaluationBase>::operator()(
     uint16 const &, std::wstring const &, uint64 const &, uint64 const &, uint64 const &, std::wstring const &,
     ServiceModel::HealthEvaluationBase const &) const;
+template void Common::TraceEventWriter<uint16, Reliability::ServiceDescription, int, int64, std::wstring,
+    int64, int64, std::wstring>::operator()(uint16 const &, Reliability::ServiceDescription const &,
+    int const &, int64 const &, std::wstring const &, int64 const &, int64 const &, std::wstring const &) const;
+template void Common::TraceEventWriter<uint16, std::wstring, std::wstring, std::wstring, std::wstring,
+    ServiceModel::ServicePackageActivationMode::Trace, ServiceModel::ServicePackageVersionInstance,
+    int32, int32, int32, std::wstring>::operator()(uint16 const &, std::wstring const &, std::wstring const &,
+    std::wstring const &, std::wstring const &, ServiceModel::ServicePackageActivationMode::Trace const &,
+    ServiceModel::ServicePackageVersionInstance const &, int32 const &, int32 const &, int32 const &, std::wstring const &) const;
 template void Common::TraceEventWriter<uint16, std::wstring, std::wstring, int, Common::TimeSpan,
     FABRIC_SEQUENCE_NUMBER, Common::DateTime, std::wstring, Common::DateTime, bool, bool,
     Common::DateTime, Common::DateTime, Common::DateTime>::operator()(

@@ -3,24 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/SchemaNames.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
-
 
 using namespace std;
 using namespace Common;
@@ -81,11 +80,11 @@ void AveragePartitionLoadScalingTrigger::WriteTo(TextWriter& writer, FormatOptio
 }
 
 void AveragePartitionLoadScalingTrigger::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SCALING_TRIGGER & scalingPolicy) const
+    Common::ScopedHeap & heap,
+    FABRIC_SCALING_TRIGGER & scalingPolicy) const
 {
     auto averagePartLoad = heap.AddItem<FABRIC_SCALING_TRIGGER_AVERAGE_PARTITION_LOAD>();
-    averagePartLoad->Reserved = NULL;
+    averagePartLoad->Reserved = nullptr;
     averagePartLoad->MetricName = heap.AddString(metricName_);
     averagePartLoad->LowerLoadThreshold = lowerLoadThreshold_;
     averagePartLoad->UpperLoadThreshold = upperLoadThreshold_;
@@ -106,14 +105,14 @@ Common::ErrorCode AveragePartitionLoadScalingTrigger::FromPublicApi(
         lowerLoadThreshold_ = averagePartLoad->LowerLoadThreshold;
         scaleIntervalInSeconds_ = averagePartLoad->ScaleIntervalInSeconds;
         auto hr = StringUtility::LpcwstrToWstring(averagePartLoad->MetricName, false /*acceptNull*/, metricName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
     }
     return ErrorCodeValue::Success;
 }
 
 Common::ErrorCode AveragePartitionLoadScalingTrigger::Validate(bool isStateful) const
 {
-    UNREFERENCED_PARAMETER(isStateful);
+    static_cast<void>(isStateful);
     if (lowerLoadThreshold_ < 0.0)
     {
         return ErrorCode(
@@ -168,7 +167,7 @@ void AveragePartitionLoadScalingTrigger::ReadFromXml(XmlReaderUPtr const & xmlRe
         wstring attrValueScaleInterval = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ScalingPolicyScaleInterval);
         if (StringUtility::TryFromWString<uint64>(attrValueScaleInterval, scaleIntervalSeconds))
         {
-            this->scaleIntervalInSeconds_ = (DWORD)scaleIntervalSeconds;
+            this->scaleIntervalInSeconds_ = (uint32)scaleIntervalSeconds;
         }
 
         xmlReader->ReadElement();

@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
 using namespace std;
@@ -33,7 +33,7 @@ ScalingTrigger::ScalingTrigger(ScalingTriggerKind::Enum kind)
 
 bool ScalingTrigger::Equals(ScalingTriggerSPtr const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    static_cast<void>(ignoreDynamicContent);
     if (other == nullptr)
     {
         return false;
@@ -47,14 +47,14 @@ void ScalingTrigger::WriteTo(TextWriter & w, FormatOptions const&) const
 }
 
 Serialization::Status ScalingTrigger::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return FabricSerializationStatus::Success;
 }
 
-HRESULT Reliability::ScalingTrigger::CheckScalingTrigger(std::shared_ptr<ScalingTrigger>* scalingTriggerSPtr)
+Common::Win32Long Reliability::ScalingTrigger::CheckScalingTrigger(std::shared_ptr<ScalingTrigger>* scalingTriggerSPtr)
 {
     //if the scaling policy is None that means the user is calling update service and resetting it so no need to keep it
     if (*scalingTriggerSPtr != nullptr && (*scalingTriggerSPtr)->Kind == ScalingTriggerKind::Invalid)
@@ -62,7 +62,7 @@ HRESULT Reliability::ScalingTrigger::CheckScalingTrigger(std::shared_ptr<Scaling
         scalingTriggerSPtr->reset();
         *scalingTriggerSPtr = nullptr;
     }
-    return S_OK;
+    return Common::HResultValues::Success;
 }
 
 Serialization::IFabricSerializable * ScalingTrigger::FabricSerializerActivator(
@@ -102,21 +102,21 @@ Serialization::IFabricSerializable * ScalingTrigger::FabricSerializerActivator(
 
 Common::ErrorCode ScalingTrigger::FromPublicApi(FABRIC_SCALING_TRIGGER const & policy)
 {
-    UNREFERENCED_PARAMETER(policy);
+    static_cast<void>(policy);
     kind_ = ScalingTriggerKind::Invalid;
     return ErrorCodeValue::Success;
 }
 
 void ScalingTrigger::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SCALING_TRIGGER & scalingTrigger) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    static_cast<void>(heap);
     scalingTrigger.ScalingTriggerKind = FABRIC_SCALING_TRIGGER_KIND_INVALID;
-    scalingTrigger.ScalingTriggerDescription = NULL;
+    scalingTrigger.ScalingTriggerDescription = nullptr;
 }
 
 Common::ErrorCode ScalingTrigger::Validate(bool isStateful) const
 {
-    UNREFERENCED_PARAMETER(isStateful);
+    static_cast<void>(isStateful);
     return ErrorCodeValue::InvalidServiceScalingPolicy;
 }
 

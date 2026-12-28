@@ -4,8 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/GrantAccessType.h"
-#include "ServiceModel/SecurityAccessPolicyTypeResourceType.h"
 
 import std;
 import opensf.common.error;
