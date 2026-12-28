@@ -178,7 +178,7 @@ ktl::Task ViewOnlyTask(
     KBlockFile::SPtr file;
     ULONGLONG fileSize;
     ULONGLONG dataSize;
-    KArray<KBlockFile::AllocatedRange> allocations(*g_Allocator);
+    std::vector<KBlockFile::AllocatedRange> allocations;
     
     KWString inFileName(*g_Allocator);
 #if !defined(PLATFORM_UNIX)
@@ -228,19 +228,19 @@ ktl::Task ViewOnlyTask(
     VERIFY_IS_TRUE(NT_SUCCESS(status));
 
     dataSize = 0;
-    for (ULONG i = 0; i < allocations.Count(); i++)
+    for (ULONG i = 0; i < allocations.size(); i++)
     {
         dataSize += allocations[i].Length;
     }
 
 #if !defined(PLATFORM_UNIX)
     printf("%ws is nominal size %lld and data size %lld in %d allocations\n",
-           Options.InFileName, fileSize, dataSize, allocations.Count());
+           Options.InFileName, fileSize, dataSize, static_cast<ULONG>(allocations.size()));
 #else
     printf("%s is nominal size %lld and data size %lld in %d allocations\n",
-           Utf16To8(Options.InFileName).c_str(), fileSize, dataSize, allocations.Count());
+           Utf16To8(Options.InFileName).c_str(), fileSize, dataSize, static_cast<ULONG>(allocations.size()));
 #endif    
-    for (ULONG i = 0; i < allocations.Count(); i++)
+    for (ULONG i = 0; i < allocations.size(); i++)
     {
         printf("    Allocation %d: Offset 0x%16llx Length 0x%16llx\n", i, allocations[i].Offset, allocations[i].Length);
     }
@@ -278,7 +278,7 @@ ktl::Task ConsolidateTask(
     ULONGLONG outFileSizeNeeded;
     KIoBuffer::SPtr headerIoBuffer;
     PVOID p;
-    KArray<KBlockFile::AllocatedRange> allocations(*g_Allocator);
+    std::vector<KBlockFile::AllocatedRange> allocations;
     
     KWString inFileName(*g_Allocator);
 #if !defined(PLATFORM_UNIX)
@@ -328,23 +328,23 @@ ktl::Task ConsolidateTask(
     VERIFY_IS_TRUE(NT_SUCCESS(status));
 
     dataSize = 0;
-    for (ULONG i = 0; i < allocations.Count(); i++)
+    for (ULONG i = 0; i < allocations.size(); i++)
     {
         dataSize += allocations[i].Length;
     }
 
 #if !defined(PLATFORM_UNIX)
     printf("%ws is nominal size %lld and data size %lld in %d allocations\n",
-           Options.InFileName, fileSize, dataSize, allocations.Count());
+           Options.InFileName, fileSize, dataSize, static_cast<ULONG>(allocations.size()));
 #else
     printf("%s is nominal size %lld and data size %lld in %d allocations\n",
-           Utf16To8(Options.InFileName).c_str(), fileSize, dataSize, allocations.Count());
+           Utf16To8(Options.InFileName).c_str(), fileSize, dataSize, static_cast<ULONG>(allocations.size()));
 #endif
 
     //
     // Build the header in the consolidated file
     //      
-    outHeaderSizeNeeded = RoundUpTo4K(sizeof(ConsolidatedHeader) + (allocations.Count() * sizeof(KBlockFile::AllocatedRange)));
+    outHeaderSizeNeeded = RoundUpTo4K(sizeof(ConsolidatedHeader) + (allocations.size() * sizeof(KBlockFile::AllocatedRange)));
     status = KIoBuffer::CreateSimple(outHeaderSizeNeeded, headerIoBuffer, p, *g_Allocator);
     VERIFY_IS_TRUE(NT_SUCCESS(status));
 
@@ -354,11 +354,11 @@ ktl::Task ConsolidateTask(
     outHeader->Signature = SIGNATURE;
     outHeader->FileSize = outFileSizeNeeded;
     outHeader->NominalFileSize = fileSize;
-    outHeader->AllocationCount = allocations.Count();
+    outHeader->AllocationCount = allocations.size();
     outHeader->HeaderSize = outHeaderSizeNeeded;
     
-    KMemCpySafe(outHeader->Allocations, (allocations.Count() * sizeof(KBlockFile::AllocatedRange)),
-                allocations.Data(), (allocations.Count() * sizeof(KBlockFile::AllocatedRange)));
+    KMemCpySafe(outHeader->Allocations, (allocations.size() * sizeof(KBlockFile::AllocatedRange)),
+                allocations.data(), (allocations.size() * sizeof(KBlockFile::AllocatedRange)));
         
     //
     // Create the outfile and write the header
@@ -415,7 +415,7 @@ ktl::Task ConsolidateTask(
     status = KIoBuffer::CreateSimple(oneMB, oneMBIoBuffer, p, *g_Allocator);
     VERIFY_IS_TRUE(NT_SUCCESS(status)); 
         
-    for (ULONG i = 0; i < allocations.Count(); i++)
+    for (ULONG i = 0; i < allocations.size(); i++)
     {
         printf("    Allocation %d: Offset 0x%16llx Length 0x%16llx ....", i, allocations[i].Offset, allocations[i].Length);
         length = allocations[i].Length;

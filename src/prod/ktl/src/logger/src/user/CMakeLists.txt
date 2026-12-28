@@ -23,6 +23,8 @@ set( SOURCES
 include_directories("../../inc")
 
 add_library(objects_KtlLoggerUser OBJECT ${SOURCES})
+set_source_files_properties(../InternalKtlLogger.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/include")
 add_library(${lib_KtlLoggerUser} STATIC $<TARGET_OBJECTS:objects_KtlLoggerUser>)
 
 set_target_properties(${lib_KtlLoggerUser} PROPERTIES

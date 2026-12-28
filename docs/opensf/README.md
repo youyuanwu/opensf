@@ -1206,27 +1206,40 @@ the raw byte order of a UUID. Common parses dashed GUIDs and also emits
 compact text. KTL requires braces, writes lowercase UTF-16 and accepts
 either case. Logger diagnostics retain uppercase ASCII.
 
-`KWString` keeps KTL-owned, byte-counted `UNICODE_STRING` storage so it
-can adopt buffers and expose mutable descriptors. `AsView()` on `KWString`
-and `KStringView` borrows that storage in character units, including embedded
-nulls. Do not keep a view across mutation or destruction of its owner.
-KTL integer conversions use `charconv` with fixed-size ASCII buffers.
+Use `std::wstring_view` for UTF-16 inputs, `std::wstring` for ownership and
+`std::span` for bounded writes. URI parsing stores segment and query views
+into one owned string; DOM paths use `std::views::split` and own the names
+needed by null-terminated QName APIs. Do not retain views across mutation
+or destruction of their owner. Integer conversions use `charconv`; dates
+and durations use `std::format_to` on bounded ASCII storage.
+
+`KString` and `KStringA` retain shared KTL lifetimes but use `std::basic_string`
+for writable storage. The writable extent can be larger than the logical
+text; borrow the latter with `AsView()`. `KWString` remains for code that
+adopts KTL buffers or exposes mutable, byte-counted `UNICODE_STRING`
+descriptors. Its `AsView()` also counts characters, including embedded nulls.
 
 KTL's [UTF converters](../../src/prod/ktl/src/src/KtlUtf.cpp) use ICU on
 16-bit code units. The string-view overloads preserve embedded nulls and
 throw `std::range_error` for malformed input. `KTextFile` reads a binary
 file through a scoped `std::FILE`, decodes UTF-8 once or reads BOM-tagged
 UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
-Malformed UTF-8 returns `STATUS_FILE_INVALID`. `ReadRawBinary` copies all
+Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return
+`std::vector<std::byte>`. `ReadRawBinary` copies all
 decoded code units, including a BOM; `ReadBinary` consumes only unread units.
 
 `KVolumeNamespace` accepts UTF-16 views and copies each path into an owned
 UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
 entry points use the same Linux implementation. Directory enumeration returns
-only regular files or directories, without following symlinks. Removal is
+`std::vector<std::wstring>` names of regular files or directories, without
+following symlinks. Removal is
 nonrecursive. `mkdir` retains the requested 0775 mode before umask, and
 `renameat2` supports atomic no-overwrite renames.
 
+`KBlockFile` and the physical logger copy path views before queuing work.
+The logger keeps the existing UTF-16 master-block fields, including the
+15-character log type plus terminator. Allocation ranges and stream metadata
+use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 `KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
 Its `O_DIRECT` descriptor stays open across renames. Sizing, preallocation,
 hole punching and batched FIEMAP queries run on KTL workers, without NT
@@ -1245,8 +1258,9 @@ Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
 
 ```sh
-cmake --build --preset linux-dev --target KCoreTest KTextTest KVolumeNamespaceTest KVolumeNamespaceUserTests.exe KBlockFileTest
-ctest --preset linux-dev -R '^(KCore|KText|KVolumeNamespace(Integration)?|KBlockFile)$'
+cmake --build --preset linux-dev --target KCoreTest KTextTest KStringViewUserTests.exe KUriUserTests.exe \
+    KVolumeNamespaceTest KVolumeNamespaceUserTests.exe KBlockFileTest KLogPathTest
+ctest --preset linux-dev -R '^K(Core|Text|StringView|Uri|VolumeNamespace(Integration)?|BlockFile|LogPath)$'
 ```
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native

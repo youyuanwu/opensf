@@ -12,13 +12,19 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
 {
     auto path = directory / "data";
     auto renamed = directory / "renamed";
-    KWString name(allocator, Utf8To16(path.native()).c_str());
+    auto name = Utf8To16(path.native());
     File::SPtr file;
     auto open = [&](File::CreateDisposition disposition, File::CreateOptions options = File::eAlwaysUseFileSystem) {
         return SyncAwait(File::CreateAsync(name, TRUE, disposition, options, file, nullptr, allocator));
     };
     KInvariant(open(File::eTruncateExisting) == STATUS_OBJECT_NAME_NOT_FOUND && !fs::exists(path));
-    KInvariant(open(File::eCreateNew) == STATUS_SUCCESS && file->IsWriteThrough());
+    KSynchronizer sync;
+    auto temporary = name + L"-unused";
+    KInvariant(File::Create(std::wstring_view(temporary).substr(0, name.size()), TRUE, File::eCreateNew,
+        File::eAlwaysUseFileSystem, file, sync, nullptr, allocator) == STATUS_PENDING);
+    temporary.assign(temporary.size(), L'?');
+    KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS && file->IsWriteThrough());
+    KInvariant(std::wstring_view(file->GetFileName()) == name);
     fs::rename(path, renamed);
     KInvariant(SyncAwait(file->SetFileSizeAsync(2 * block)) == STATUS_SUCCESS);
     KInvariant(fs::file_size(renamed) == 2 * block && !fs::exists(path));
@@ -31,6 +37,10 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(SyncAwait(file->FlushAsync()) == STATUS_INVALID_HANDLE);
     file.Reset();
 
+    auto invalid = name;
+    invalid.append(L"\0tail", 5);
+    KInvariant(SyncAwait(File::CreateAsync(invalid, FALSE, File::eCreateNew, file, nullptr, allocator))
+        == STATUS_OBJECT_PATH_INVALID && !fs::exists(path));
     fs::rename(renamed, path);
     KInvariant(open(File::eCreateNew) == STATUS_OBJECT_NAME_COLLISION);
     KInvariant(open(File::eTruncateExisting, File::eReadOnly) == STATUS_ACCESS_DENIED);
@@ -45,7 +55,7 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
 
 static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory)
 {
-    KWString name(allocator, Utf8To16((directory / "fragmented").native()).c_str());
+    auto name = Utf8To16((directory / "fragmented").native());
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateAsync(name, FALSE, File::eCreateNew, File::eAlwaysUseFileSystem,
         file, nullptr, allocator)) == STATUS_SUCCESS);
@@ -57,9 +67,9 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     {
         KInvariant(SyncAwait(file->TrimAsync(offset, offset + block)) == STATUS_SUCCESS);
     }
-    KArray<File::AllocatedRange> ranges(allocator);
+    std::vector<File::AllocatedRange> ranges;
     KInvariant(SyncAwait(file->QueryAllocationsAsync(0, size, ranges)) == STATUS_SUCCESS);
-    KInvariant(ranges.Count() == count);
+    KInvariant(ranges.size() == count);
     for (ULONG i = 0; i < count; ++i)
     {
         KInvariant(ranges[i].Offset == 2 * block * i && ranges[i].Length == block);
@@ -69,7 +79,7 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
 static void CheckSparseTransfers(KAllocator& allocator, const fs::path& directory)
 {
     auto path = directory / "sparse";
-    KWString name(allocator, Utf8To16(path.native()).c_str());
+    auto name = Utf8To16(path.native());
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateSparseFileAsync(name, FALSE, File::eCreateNew, file, nullptr, allocator))
         == STATUS_SUCCESS);
@@ -102,9 +112,9 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
     KInvariant(SyncAwait(file->TrimAsync(block, 3 * block)) == STATUS_SUCCESS);
     KInvariant(fs::file_size(path) == 4 * block);
-    KArray<File::AllocatedRange> ranges(allocator);
+    std::vector<File::AllocatedRange> ranges;
     KInvariant(SyncAwait(file->QueryAllocationsAsync(0, 4 * block, ranges)) == STATUS_SUCCESS);
-    KInvariant(ranges.Count() == 2);
+    KInvariant(ranges.size() == 2);
     KInvariant(ranges[0].Offset == 0 && ranges[0].Length == block);
     KInvariant(ranges[1].Offset == 3 * block && ranges[1].Length == block);
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS && filled(first, 0x25) && filled(second, 0));

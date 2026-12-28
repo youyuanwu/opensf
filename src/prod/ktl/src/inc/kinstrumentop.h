@@ -51,16 +51,16 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         static const ULONG DefaultReportFrequency = 60 * 1000;   // every minute
         
         NTSTATUS SetComponentName(
-            __in KStringView& Component
+            __in std::wstring_view Component
             );
         
         NTSTATUS SetComponentName(
-            __in KStringView& ComponentPrefix,
+            __in std::wstring_view ComponentPrefix,
             __in GUID Guid
             );
 
         NTSTATUS SetComponentName(
-            __in KStringView& ComponentPrefix,
+            __in std::wstring_view ComponentPrefix,
             __in GUID Guid1,
             __in GUID Guid2
             );
@@ -75,7 +75,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         inline void Report()
         {
             KDbgPrintfInformational("%s: %d Operations, %lld Total Size, %lld Min Size, %lld Max Size, %lld Total ms, %lld Min ms, %lld Max ms, %lld Between Total ms, %lld Between Min ms, %lld Between Max ms",
-                                    (PCHAR)(*_ComponentName),
+                                    _ComponentName.c_str(),
                                     _OperationCount,
                                     _OperationTotalSize.load(),
                                     _OperationMinSize,
@@ -215,7 +215,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         }
         
     private:
-        KStringA::SPtr _ComponentName;
+        std::string _ComponentName;
         ULONGLONG _ReportFrequency;          // Use MAX_ULONGLONG to disable reporting
         
         ULONGLONG _LastReportTime;

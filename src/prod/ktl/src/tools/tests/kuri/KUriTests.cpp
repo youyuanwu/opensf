@@ -21,16 +21,13 @@ Abstract:
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#if defined(PLATFORM_UNIX)
 #include <vector>
-#endif
 #include <ktl.h>
 #include <ktrace.h>
 #include "KUriTests.h"
 #include <CommandLineParser.h>
 
 
-#include <ktlevents.um.h>
 
  extern volatile LONGLONG gs_AllocsRemaining;
 
@@ -128,10 +125,7 @@ LPCWSTR IllegalUris[] =
 
 VOID PrintStr(KStringView& v)
 {
-    for (ULONG i = 0; i < v.Length(); i++)
-    {
-        KTestPrintf("%C", v[i]);
-    }
+    KTestPrintf("%s", Utf16To8(v.AsView()).c_str());
 }
 
 VOID DumpUri(
@@ -139,12 +133,12 @@ VOID DumpUri(
     )
 {
     KTestPrintf("\n---Uri Parse Result:---\n");
-    KTestPrintf("IsValid    = %S\n", Uri.IsValid() ? L"TRUE" : L"FALSE");
+    KTestPrintf("IsValid    = %s\n", Uri.IsValid() ? "TRUE" : "FALSE");
     if (!Uri.IsValid())
     {
         KTestPrintf("!!! Error at position %d\n", Uri.GetErrorPosition());
     }
-    KTestPrintf("StdQueryStr= %S\n", Uri.HasStandardQueryString() ? L"TRUE" : L"FALSE");
+    KTestPrintf("StdQueryStr= %s\n", Uri.HasStandardQueryString() ? "TRUE" : "FALSE");
 
     KTestPrintf("Raw         = ");
     PrintStr(Uri.Get(KUriView::eRaw));
@@ -711,11 +705,11 @@ ComposeTests()
 
 VOID
 DumpOutput(
-    __in KArray<KDomPath::PToken>& Output
+    __in std::vector<KDomPath::PToken>& Output
     )
 {
     KTestPrintf("\n-------------------------\n");
-    for (ULONG i = 0; i < Output.Count(); i++)
+    for (ULONG i = 0; i < Output.size(); i++)
     {
         KTestPrintf("Item [%d] ", i);
 
@@ -749,10 +743,10 @@ DumpOutput(
 
         }
 
-        KTestPrintf("   Ident = '%S'\n", LPWSTR(*Output[i]._Ident));
-        if (Output[i]._NsPrefix)
+        KTestPrintf("   Ident = '%s'\n", Utf16To8(Output[i]._Ident).c_str());
+        if (!Output[i]._NsPrefix.empty())
         {
-            KTestPrintf("   Ns    = %S\n", LPWSTR(*Output[i]._NsPrefix));
+            KTestPrintf("   Ns    = %s\n", Utf16To8(Output[i]._NsPrefix).c_str());
         }
         else
         {
@@ -798,9 +792,9 @@ NTSTATUS KDomPathTests()
     for (ULONG i = 0; i < GoodPathsCount; i++)
     {
         KDomPath p(GoodPaths[i]);
-        KArray<KDomPath::PToken> ParseOutput(*g_Allocator);
+        std::vector<KDomPath::PToken> ParseOutput;
 
-        NTSTATUS Res = p.Parse(*g_Allocator, ParseOutput);
+        NTSTATUS Res = p.Parse(ParseOutput);
 
         if (!NT_SUCCESS(Res))
         {
@@ -813,9 +807,9 @@ NTSTATUS KDomPathTests()
     for (ULONG i = 0; i < BadPathsCount; i++)
     {
         KDomPath p(BadPaths[i]);
-        KArray<KDomPath::PToken> ParseOutput(*g_Allocator);
+        std::vector<KDomPath::PToken> ParseOutput;
 
-        NTSTATUS Res = p.Parse(*g_Allocator, ParseOutput);
+        NTSTATUS Res = p.Parse(ParseOutput);
 
         if (NT_SUCCESS(Res))
         {
@@ -1086,14 +1080,12 @@ KUriTest(
     int argc, WCHAR* args[]
     )
 {
-#if defined(PLATFORM_UNIX)
     NTSTATUS status = KtlTraceRegister();
     if (! NT_SUCCESS(status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(status);
     }
-#endif
     
     KTestPrintf("KUriTest: STARTED\n");
 
@@ -1108,8 +1100,6 @@ KUriTest(
     g_Allocator = &KtlSystem::GlobalNonPagedAllocator();
 
     ULONGLONG StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
-
-    EventRegisterMicrosoft_Windows_KTL();
 
     if (argc == 0)
     {
@@ -1135,13 +1125,9 @@ KUriTest(
         KTestPrintf("No leaks.\n");
     }
 
-    EventUnregisterMicrosoft_Windows_KTL();
-
     KTestPrintf("KUriTest: COMPLETED\n");
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif  
     
     return Result;
 }
@@ -1149,22 +1135,12 @@ KUriTest(
 
 
 #if CONSOLE_TEST
-int
-#if !defined(PLATFORM_UNIX)
-wmain(int argc, WCHAR* args[])
+int main(int argc, char* argv[])
 {
-#else
-main(int argc, char* cargs[])
-{
-    CONVERT_TO_ARGS(argc, cargs)
-#endif
-    if (argc > 0)
-    {
-        argc--;
-        args++;
-    }
-
-    return KUriTest(argc, args);
+    if (argc < 2) { return NT_SUCCESS(KUriTest(0, nullptr)) ? 0 : 1; }
+    auto uri = Utf8To16(argv[1]);
+    auto arg = uri.data();
+    return NT_SUCCESS(KUriTest(1, &arg)) ? 0 : 1;
 }
 #endif
 

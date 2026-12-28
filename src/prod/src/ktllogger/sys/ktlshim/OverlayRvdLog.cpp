@@ -1448,18 +1448,13 @@ OverlayLog::CreateAsyncEnumerateStreamsContext(
 // Random APIs
 //
 
-VOID
-OverlayLog::QueryLogType(__out KWString& LogType)
+NTSTATUS
+OverlayLog::QueryLogType(std::wstring& LogType)
 {
-    NTSTATUS status = TryAcquireRequestRef();
-    if (!NT_SUCCESS(status))
-    {
-        KInvariant(FALSE);
-        return;
-    }
-    
+    auto status = TryAcquireRequestRef();
+    if (!NT_SUCCESS(status)) { return status; }
     KFinally([&] { ReleaseRequestRef(); });
-    _BaseLogContainer->QueryLogType(LogType);
+    return _BaseLogContainer->QueryLogType(LogType);
 }
 
 VOID

@@ -1154,7 +1154,7 @@ ConfiguredMappedLogTest(
     KWString pathOther(*g_Allocator, (PWCHAR)*containerNameOther);
     KWString pathOther2(*g_Allocator, (PWCHAR)*containerNameOther2);
     KBlockFile::SPtr file;
-    KArray<KBlockFile::AllocatedRange> allocations(*g_Allocator);
+    std::vector<KBlockFile::AllocatedRange> allocations;
     ULONGLONG fileLength;
 
     //
@@ -1221,8 +1221,8 @@ ConfiguredMappedLogTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status));
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status));
-    VERIFY_IS_TRUE(allocations.Count() == 2);
-    allocations.Clear();
+    VERIFY_IS_TRUE(allocations.size() == 2);
+    allocations.clear();
     file = nullptr;
 
     //
@@ -1291,7 +1291,7 @@ ConfiguredMappedLogTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status));
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status));
-    VERIFY_IS_TRUE(allocations.Count() == 2);
+    VERIFY_IS_TRUE(allocations.size() == 2);
     file = nullptr;
 
     status = KBlockFile::Create(pathOther, TRUE, KBlockFile::eOpenExisting, file, sync, NULL, *g_Allocator);
@@ -9239,7 +9239,7 @@ VerifyTrimmedCorrectly(
     // Obtain the allocations for the stream
     //
     KBlockFile::SPtr file;
-    KArray<KBlockFile::AllocatedRange> allocations(*g_Allocator);
+    std::vector<KBlockFile::AllocatedRange> allocations;
     KWString path(*g_Allocator, (PWCHAR)*streamName);
     ULONGLONG fileLength;
 
@@ -9311,8 +9311,8 @@ VerifyTrimmedCorrectly(
 
     printf("LowestLsn %llx, LowestLsn2 %llx, LowestFileOffset %llx\n", lowestLsn, lowestLsn2, lowestFileAddress);
     printf("HighestLsn %llx, HighestLsn2 %llx, HighestFileOffset %llx\n", highestLsn, highestLsn2, highestFileAddress);
-    printf("%d allocations, %llx fileLength\n", allocations.Count(), fileLength);
-    for (ULONG i = 0; i < allocations.Count(); i++)
+    printf("%zu allocations, %llx fileLength\n", allocations.size(), fileLength);
+    for (ULONG i = 0; i < allocations.size(); i++)
     {
         printf("    offset: %16llx to %16llx     length: %16llx\n", allocations[i].Offset,
                                                                        allocations[i].Offset + allocations[i].Length,
@@ -9322,17 +9322,17 @@ VerifyTrimmedCorrectly(
     if (trimmingType == TrimmingType::Front)
     {
         //   Case: [Mxxxx          M]
-        VERIFY_IS_TRUE(allocations.Count() == 2);
+        VERIFY_IS_TRUE(allocations.size() == 2);
     } else if (trimmingType == TrimmingType::End) {
         //   Case: [M          xxxxxM]
-        VERIFY_IS_TRUE(allocations.Count() == 2);
+        VERIFY_IS_TRUE(allocations.size() == 2);
     } else if (trimmingType == TrimmingType::Middle) {
         //   Case: [M      xxxxx    M]
-        VERIFY_IS_TRUE(allocations.Count() == 3);
+        VERIFY_IS_TRUE(allocations.size() == 3);
 
     } else if (trimmingType == TrimmingType::Wrap) {
         //   Case: [Mxx     xxxM]
-        VERIFY_IS_TRUE(allocations.Count() == 2);
+        VERIFY_IS_TRUE(allocations.size() == 2);
     } else {
         VERIFY_IS_TRUE(false);
     }
@@ -10467,7 +10467,7 @@ WriteTruncateAndRecoverTest(
             printf("Reopening stream %d\n", testIndex);
 
             KBlockFile::SPtr file;
-            KArray<KBlockFile::AllocatedRange> allocations(*g_Allocator);
+            std::vector<KBlockFile::AllocatedRange> allocations;
             KWString path(*g_Allocator, (PWCHAR)*streamName);
             ULONGLONG fileLength;
 
@@ -10482,8 +10482,8 @@ WriteTruncateAndRecoverTest(
             status = sync.WaitForCompletion();
             VERIFY_IS_TRUE(NT_SUCCESS(status));
 
-            printf("%d allocations\n", allocations.Count());
-            for (ULONG i = 0; i < allocations.Count(); i++)
+            printf("%zu allocations\n", allocations.size());
+            for (ULONG i = 0; i < allocations.size(); i++)
             {
                 printf("    offset: %16llx to %16llx     length: %16llx\n", allocations[i].Offset,
                                                                                allocations[i].Offset + allocations[i].Length,
@@ -19594,7 +19594,7 @@ VOID DeleteAllContainersOnDisk(
     //
     // Try and enum and delete any existing log files
     //
-    KVolumeNamespace::NameArray files(*g_Allocator);
+    KVolumeNamespace::NameArray files;
     VERIFY_IS_TRUE(NT_SUCCESS(files.Status()));
 
     status = KVolumeNamespace::QueryFiles(rootPath, files, *g_Allocator, sync);
@@ -19611,10 +19611,10 @@ VOID DeleteAllContainersOnDisk(
         
         VERIFY_IS_TRUE(NT_SUCCESS(rootPath.Status()));
 
-        for (ULONG ix = 0; ix < files.Count(); ix++)
+        for (ULONG ix = 0; ix < files.size(); ix++)
         {
             KWString filePath(rootPath);
-            filePath += files[ix];
+            filePath += files[ix].c_str();
             VERIFY_IS_TRUE(NT_SUCCESS(filePath.Status()));
 
             for (ULONG i = 0; i < 6; i++)

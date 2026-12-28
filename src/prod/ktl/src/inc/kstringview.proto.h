@@ -13,7 +13,6 @@
       KLocalString(A)  - template-based, object must be stack/struct local, will consume stack/struct space
       KDynString(A)    - buffer is on the heap, but object itself must be stack/struct local
       KString(A)       - Shared pointer, dynamic buffer
-      KStringPool(A)   - KStringView(A) pool
 
       NOTE: The (A) form of the types support the Ansi (8-bit CHAR) string semantics. Not all methods are support
             for the Ansi types - e.g. To/From Ansi
@@ -38,8 +37,6 @@
 // Type parameter defs
 #if defined(K$AnsiStringTarget)
 #define K$KStringView KStringViewA
-#define K$KStringViewTokenizer KStringViewTokenizerA
-#define K$KStringPool KStringPoolA
 #define K$KLocalString KLocalStringA
 #define K$KDynString KDynStringA
 #define K$KString KStringA
@@ -54,8 +51,6 @@
 
 #else
 #define K$KStringView KStringView
-#define K$KStringViewTokenizer KStringViewTokenizer
-#define K$KStringPool KStringPool
 #define K$KLocalString KLocalString
 #define K$KDynString KDynString
 #define K$KString KString
@@ -71,7 +66,6 @@
 
 class K$KStringView
 {
-    friend class K$KStringPool;
 
 public:
     static const ULONG MaxIso8601DateTime = 24;
@@ -122,7 +116,6 @@ public:
         _Buffer = Buffer;
         _BufLenInChars = BufLenChars;
         _LenInChars = StringLengthInChars;
-        _UseShortBuffer = FALSE;
     }
 
     //  KStringView
@@ -220,7 +213,6 @@ public:
         __in K$KStringView const & Src
         )
     {
-        _UseShortBuffer = FALSE;
         _Buffer = Src._Buffer;
         _LenInChars = Src._LenInChars;
         _BufLenInChars = Src._BufLenInChars;
@@ -252,7 +244,6 @@ public:
         KInvariant(LengthChars <= MaxLength);
         KInvariant(BufLengthChars <= MaxLength);
 
-        _UseShortBuffer = FALSE;
         _Buffer = Address;
         _LenInChars = LengthChars;
         _BufLenInChars = BufLengthChars;
@@ -459,7 +450,6 @@ public:
     VOID
     IncLen()
     {
-        KAssert(!_UseShortBuffer || (_BufLenInChars < (ARRAYSIZE(_ShortBuffer) - 1)));
         _BufLenInChars++;
         _LenInChars++;
     }
@@ -1156,7 +1146,6 @@ public:
     BOOLEAN
     ConsumeChar()
     {
-        KInvariant(!_UseShortBuffer);
         if (IsEmpty())
         {
             return FALSE;
@@ -2201,7 +2190,6 @@ public:
         __in ULONG Offset
         )
     {
-        KInvariant(!_UseShortBuffer);
         if (IsNull() || Offset >= _BufLenInChars)
         {
             return FALSE;
@@ -2223,7 +2211,6 @@ public:
     {
         _Buffer = nullptr;
         _BufLenInChars = _LenInChars = 0;
-        _UseShortBuffer = FALSE;
     }
 
     // SetAddress
@@ -2239,71 +2226,9 @@ public:
         _Buffer = NewAddr;
     }
 
-private:
-    union
-    {
-        K$PCHAR _IntBuffer;
-        K$CHAR  _ShortBuffer[sizeof(void*) / K$CHARSIZE];
-    };
-
-    // High order bit == IsShortBufferInUse; LSB 31 bits == _BufLenInChars
-    ULONG   _IntBufLenInChars;
-
 protected:
-    // K$PCHAR  _Buffer;
-    __declspec(property(get = Get_Buffer, put = Put_Buffer)) K$PCHAR _Buffer;
-    __inline K$PCHAR Get_Buffer(void) const
-    {
-        if (_UseShortBuffer)
-        {
-            KAssert(_BufLenInChars <= ARRAYSIZE(_ShortBuffer));
-
-            if (_BufLenInChars > 0)
-            {
-                return K$PCHAR(&_ShortBuffer[0]);
-            }
-            return nullptr;
-        }
-        return _IntBuffer;
-    }
-
-    __inline ULONGLONG GetRaw_Buffer()          {return (ULONGLONG)_IntBuffer; }
-    __inline void Put_Buffer(__in K$PCHAR NewValue)     {_IntBuffer = NewValue;}
-    __inline void PutRaw_Buffer(__in ULONGLONG NewValue)    {_IntBuffer = (K$PCHAR)NewValue; }
-
-    __declspec(property(get = Get_BufLenInChars, put = Put_BufLenInChars)) ULONG _BufLenInChars;
-    __inline ULONG Get_BufLenInChars(void) const
-    {
-        return _IntBufLenInChars & MAXLONG;
-    }
-    __inline ULONG GetRaw_BufLenInChars(void) const
-    {
-        return _IntBufLenInChars;
-    }
-
-    __inline void Put_BufLenInChars(__in ULONG NewValue)
-    {
-        KAssert(NewValue <= MAXLONG);
-        _IntBufLenInChars = (_IntBufLenInChars & ~MAXLONG) | NewValue;
-    }
-    __inline void PutRaw_BufLenInChars(__in ULONG NewValue)
-    {
-        _IntBufLenInChars = NewValue;
-    }
-
-    // BOOLEAN  _UseShortBuffer;
-    __declspec(property(get = Get_UseShortBuffer, put = Put_UseShortBuffer)) BOOLEAN _UseShortBuffer;
-    __inline BOOLEAN Get_UseShortBuffer(void) const
-    {
-        return (_IntBufLenInChars & ~MAXLONG) == 0 ? FALSE : TRUE;
-    }
-    __inline void Put_UseShortBuffer(__in BOOLEAN NewValue)
-    {
-        _IntBufLenInChars = _BufLenInChars | (NewValue ? ~MAXLONG : 0);
-    }
-
-    __inline ULONG MaxShortBufferSize() { return ARRAYSIZE(_ShortBuffer); }
-
+    K$PCHAR _Buffer;
+    ULONG   _BufLenInChars;
     ULONG   _LenInChars;
 };
 
@@ -2328,7 +2253,7 @@ public:
     {
         KAssert(BufSizeChars > 0);
 
-        _Buffer = _LocalBuffer;
+        _Buffer = _LocalBuffer.data();
         _LenInChars = 0;
         _BufLenInChars = BufSizeChars;
         _LocalBuffer[0] = 0;
@@ -2337,7 +2262,7 @@ public:
     VOID
     Clear()
     {
-        _Buffer = _LocalBuffer;
+        _Buffer = _LocalBuffer.data();
         _LenInChars = 0;
         _BufLenInChars = BufSizeChars;
     }
@@ -2380,345 +2305,77 @@ private:
 
 
 private:
-    K$CHAR _LocalBuffer[BufSizeChars];
+    std::array<K$CHAR, BufSizeChars> _LocalBuffer;
 };
 
 
 //
 //  KDynString
 //
-//  This derivation of KStringView owns its buffer, which is fixed length
-//  at construct-time.   For read-only functions, this class just uses
-//  the base class. For mutating calls, there is a possibility of the buffer
-//  not being large enough.  In these cases, the base class function
-//  will fail.  On an as-needed basis, overrides occur for those functions
-//  are implemented in this class, which resize the buffer so that the base implementation
-//  will succeed.  Eventually all mutating calls should have an override here.
-//
-//
-//  This may be constructed empty and resized later upon first use.
-//
+// The backing string covers the writable extent, not just the logical text.
+// Callers can fill the buffer directly and set its length afterwards.
 //
 class K$KDynString : public K$KStringView
 {
     K_DENY_COPY(K$KDynString);
-
     KAllocator_Required();
 
 public:
-    K$KDynString(
-        __in KAllocator& Alloc
-        )
-        : _Allocator(Alloc)
-        {
-            _Buffer = nullptr;
-            _UseShortBuffer = TRUE;
-        }
+    explicit K$KDynString(KAllocator&) {}
+    K$KDynString(KAllocator&, ULONG count) { Resize(count); }
 
-    K$KDynString(
-        __in KAllocator& Alloc,
-        __in ULONG WCharCount
-        )
-        : _Allocator(Alloc)
+    operator BOOLEAN() const { return _Buffer != nullptr; }
+
+    BOOLEAN Resize(ULONG size)
     {
-        KAssert(WCharCount > 0);
-
-        if (WCharCount <= MaxShortBufferSize())
-        {
-            // Make use of the internal short buffer optimization
-            _UseShortBuffer = TRUE;
-            _BufLenInChars = WCharCount;
-            _Buffer[0] = 0;
-            return;
-        }
-
-        _Buffer = _new(KTL_TAG_BUFFERED_STRINGVIEW, _Allocator) K$CHAR[WCharCount];
-        _LenInChars = 0;
-
-        if (!_Buffer)
-        {
-            _BufLenInChars = 0;
-        }
-        else
-        {
-            _BufLenInChars = WCharCount;
-            _Buffer[0] = 0;
-        }
-    }
-
-    operator BOOLEAN()
-    {
-        return _Buffer ? TRUE : FALSE;
-    }
-
-   ~K$KDynString()
-    {
-        if (!_UseShortBuffer)
-        {
-            _delete(_Buffer);
-        }
-       _Buffer = nullptr;
-       _UseShortBuffer = FALSE;
-    }
-
-
-   //   Expand
-   //
-   //   Expands the buffer by the specifed number of characters.  Retains the content of
-   //   the StringView, if any.
-   //
-   //   This will not resize a string to less than its current size.
-   //   Returns TRUE on success, FALSE on failure, which can only occur on failure to allocate.
-   //
-   BOOLEAN
-   Resize(__in ULONG NewSize)
-   {
-        KInvariant(NewSize <= MaxLength);
-        if (NewSize <= _BufLenInChars)
-        {
-            return TRUE;
-        }
-
-        if ((NewSize <= MaxShortBufferSize()) && _UseShortBuffer)
-        {
-            // Still using short internal buffer; just bump the size
-            _BufLenInChars = NewSize;
-            return TRUE;
-        }
-
-        K$PCHAR Tmp = _new(KTL_TAG_BUFFERED_STRINGVIEW, _Allocator) K$CHAR[NewSize];
-        if (!Tmp)
-        {
-            return FALSE;
-        }
-
-        K$KStringView TmpView(Tmp, NewSize, 0);
-
-        // If there is exiting content, retain it.
-        //
-        if (_Buffer)
-        {
-            TmpView.CopyFrom(*this);  // Can't fail.
-            if (!_UseShortBuffer)
-            {
-                _delete(_Buffer);         // Kill old buffer
-            }
-        }
-
-        // Transfer ownrship
-        //
-        _UseShortBuffer = FALSE;
-        _Buffer = K$PCHAR(TmpView);
-        _LenInChars = TmpView.Length();
-        _BufLenInChars = TmpView.BufferSizeInChars();
-
-        return TRUE;
-   }
-
-   // CopyFrom
-   //
-   // Allocates as necessary to make room.
-   //
-   BOOLEAN
-   CopyFrom(
-       __in K$KStringView const & Src,
-       __in BOOLEAN AppendNull = TRUE
-       )
-   {
-       if (Src.IsNull())
-       {
-           return FALSE;
-       }
-
-       ULONG RequiredLength = Src.Length();
-       if (AppendNull)
-       {
-           HRESULT hr;
-           hr = ULongAdd(RequiredLength, 1, &RequiredLength);
-           KInvariant(SUCCEEDED(hr));
-       }
-
-       if (_BufLenInChars < RequiredLength)
-       {
-            if (!Resize(RequiredLength))
-            {
-                return FALSE;
-            }
-       }
-
-       if (! K$KStringView::CopyFrom(Src))
-       {
-           return FALSE;
-       }
-       if (AppendNull)
-       {
-           SetNullTerminator();
-       }
-       return TRUE;
-   }
-
-    // Concat
-    //
-    // Allocates as necessary to expand the string to accommodate the new total length.
-    // FALSE is returned only on failure to allocate.  A Concat of a null/empty KStringView
-    // is allowed, although it is effectively a no-op.
-    //
-    BOOLEAN
-    Concat(
-        __in K$KStringView const & Src,
-        __in BOOLEAN AppendNull = TRUE
-        )
-    {
-        if (Src.IsEmpty())
-        {
-            return TRUE;
-        }
-
-        HRESULT hr;
-        ULONG RequiredLength;
-
-        hr = ULongAdd(Src.Length(), _LenInChars, &RequiredLength);
-        KInvariant(SUCCEEDED(hr));
-
-        if (AppendNull)
-        {
-           hr = ULongAdd(RequiredLength, 1, &RequiredLength);
-           KInvariant(SUCCEEDED(hr));
-        }
-        if (_BufLenInChars < RequiredLength)
-        {
-            if (!Resize(RequiredLength))
-            {
-                return FALSE;
-            }
-        }
-        if (! K$KStringView::Concat(Src))
-        {
-            return FALSE;
-        }
-        if (AppendNull)
-        {
-            SetNullTerminator();
-        }
+        if (size <= _BufLenInChars) { return TRUE; }
+        if (size > MaxLength) { return FALSE; }
+        try { _Storage.resize(size); }
+        catch (const std::bad_alloc&) { return FALSE; }
+        _Buffer = _Storage.data();
+        _BufLenInChars = size;
         return TRUE;
     }
 
-
-    // Prepend
-    //
-    BOOLEAN
-    Prepend(
-        __in K$KStringView const & Src,
-        __in BOOLEAN AppendNull = TRUE
-        )
+    BOOLEAN CopyFrom(const K$KStringView& source, BOOLEAN terminate = TRUE)
     {
-        if (Src.IsEmpty())
-        {
-            return TRUE;
-        }
+        if (source.IsNull()) { return FALSE; }
+        return Write(0, source.AsView(), terminate);
+    }
 
-        HRESULT hr;
-        ULONG RequiredLength;
+    BOOLEAN Concat(const K$KStringView& source, BOOLEAN terminate = TRUE)
+    {
+        return source.IsEmpty() || Write(_LenInChars, source.AsView(), terminate);
+    }
 
-        hr = ULongAdd(Src.Length(), _LenInChars, &RequiredLength);
-        KInvariant(SUCCEEDED(hr));
-
-        if (AppendNull)
-        {
-           hr = ULongAdd(RequiredLength, 1, &RequiredLength);
-           KInvariant(SUCCEEDED(hr));
-        }
-        if (_BufLenInChars < RequiredLength)
-        {
-            if (!Resize(RequiredLength))
-            {
-                return FALSE;
-            }
-        }
-        if (!K$KStringView::Prepend(Src))
-        {
-            return FALSE;
-        }
-        if (AppendNull)
-        {
-            SetNullTerminator();
-        }
+    BOOLEAN Prepend(const K$KStringView& source, BOOLEAN terminate = TRUE)
+    {
+        if (source.IsEmpty()) { return TRUE; }
+        auto length = _LenInChars;
+        if (!Write(length, source.AsView(), terminate)) { return FALSE; }
+        std::rotate(_Buffer, _Buffer + length, _Buffer + _LenInChars);
         return TRUE;
     }
 
-
-    BOOLEAN
-    SetNullTerminator()
+    BOOLEAN SetNullTerminator()
     {
-        if (K$KStringView::SetNullTerminator() == TRUE)
-        {
-            return TRUE;
-        }
-
-		HRESULT hr;
-		ULONG result;
-		hr = ULongAdd(_LenInChars, 1, &result);
-		KInvariant(SUCCEEDED(hr));
-
-        if (!Resize(result))
-        {
-            return FALSE;
-        }
-        return SetNullTerminator();
+        return Resize(_LenInChars + 1) && K$KStringView::SetNullTerminator();
     }
 
-    BOOLEAN
-    AppendChar(
-        __in K$CHAR Char
-        )
+    BOOLEAN AppendChar(K$CHAR c)
     {
-        if (K$KStringView::AppendChar(Char))
-        {
-            return TRUE;
-        }
-
-		HRESULT hr;
-		ULONG result;
-		hr = ULongAdd(_LenInChars, 1, &result);
-		KInvariant(SUCCEEDED(hr));
-
-        if (!Resize(result))
-        {
-            return FALSE;
-        }
-        return K$KStringView::AppendChar(Char);
+        return Resize(_LenInChars + 1) && K$KStringView::AppendChar(c);
     }
 
-    BOOLEAN
-    PrependChar(
-        __in K$CHAR Char
-        )
+    BOOLEAN PrependChar(K$CHAR c)
     {
-        if (K$KStringView::PrependChar(Char))
-        {
-            return TRUE;
-        }
-
-		HRESULT hr;
-		ULONG result;
-		hr = ULongAdd(_LenInChars, 1, &result);
-		KInvariant(SUCCEEDED(hr));
-
-        if (!Resize(result))
-        {
-            return FALSE;
-        }
-        return K$KStringView::PrependChar(Char);
+        return Resize(_LenInChars + 1) && K$KStringView::PrependChar(c);
     }
 
-    VOID
-    Zero()
+    VOID Zero()
     {
         _LenInChars = 0;
-        if (_Buffer)
-        {
-            _Buffer[0] = 0;
-        }
+        if (_Buffer) { _Buffer[0] = 0; }
     }
 
     BOOLEAN
@@ -2767,10 +2424,39 @@ public:
 
 
 
-protected:
-    KAllocator& _Allocator;
-
 private:
+    std::basic_string<K$CHAR> _Storage;
+
+    bool Write(ULONG offset, std::basic_string_view<K$CHAR> text, bool terminate)
+    {
+        auto length = offset + text.size();
+        auto required = length + terminate;
+        if (required > MaxLength) { return false; }
+        if (required > _Storage.capacity())
+        {
+            // Finish copying any aliased views before releasing the old storage.
+            try
+            {
+                std::basic_string<K$CHAR> next;
+                next.reserve(std::max(required, _Storage.size() * 2));
+                next.append(_Storage, 0, offset).append(text);
+                if (terminate) { next.push_back(0); }
+                _Storage.swap(next);
+            }
+            catch (const std::bad_alloc&) { return false; }
+            _Buffer = _Storage.data();
+            _BufLenInChars = static_cast<ULONG>(required);
+        }
+        else
+        {
+            if (!Resize(static_cast<ULONG>(required))) { return false; }
+            if (!text.empty()) { std::char_traits<K$CHAR>::move(_Buffer + offset, text.data(), text.size()); }
+            if (terminate) { _Buffer[length] = 0; }
+        }
+        _LenInChars = static_cast<ULONG>(length);
+        return true;
+    }
+
 
     // The functions below alter the address of _Buffer.
     // They are inappropriate for this class.  If the functionality
@@ -3050,207 +2736,8 @@ private:
 
 
 //
-//  KStringPool
-//
-//  A generic suballocator for KStringView objects.
-//  Typical use is as a scratch area in loops.  It is allocated once
-//  and KStringViews are allocated from it. Calling Reset()
-//  'frees' all previous KStringView mappings.
-//
-class K$KStringPool
-{
-    K_DENY_COPY(K$KStringPool);
-    K_NO_DYNAMIC_ALLOCATE();
-
-public:
-    // Constructor
-    //
-    // Builds a string pool from the heap in the specified size.
-    //
-    // After construction, either FreeSpace() can be checked to verify
-    // that there is sufficient work space, or each call to operator() can
-    // be checked (which must occur anyway)
-    //
-    K$KStringPool(
-        __in KAllocator& Alloc,
-        __in ULONG Size
-        )
-    {
-        _Buffer = _new(KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$CHAR[Size];
-        _Size = Size;
-        _Remaining = Size;
-        if (!_Buffer)
-        {
-            _Size = 0;
-            _Remaining = 0;
-        }
-    }
-
-    // FreeSpace
-    //
-    // Returns the number of characters remaining in the pool.
-    //
-    ULONG
-    FreeSpace() const
-    {
-        return _Remaining;
-    }
-
-    // Used
-    //
-    // Returns the number of characters used from the pool.
-    //
-    ULONG
-    Used() const
-    {
-        return _Remaining - _Size;
-    }
-
-   ~K$KStringPool()
-    {
-        _delete(_Buffer);
-    }
-
-    // operator()
-    //
-    // Used to allocate a new KStringView from the pool.
-    //
-    // Note that the returned value is mapped onto a reserved chunk of memory, but not
-    // allocated using normal heap calls.
-    //
-    // Parameters:
-    //      Len         The number of characters for the buffer size of the new string.
-    //                  Add 1 if a null terminator will be set on the string at some point.
-    //
-    // Return value:
-    //      The mapped KStringView. This will be a null KStringView if there was insufficient
-    //      pool space to allocate a KStringView of the requested size. This can be checked
-    //      with IsNull()
-    //
-    //      KStringPool Pool(Alloc, 1024);
-    //      KStringView NewStr = Pool(128);  // Get space for a 128 byte string
-    //      if (NewStr.IsNull() { ... failure }
-    //
-    K$KStringView
-    operator()(
-        __in ULONG Len
-        )
-    {
-        if (!_Buffer || _Remaining < Len)
-        {
-            return FALSE;
-        }
-        K$KStringView Dest;
-        Dest._Buffer = &_Buffer[_Size - _Remaining];
-        Dest._BufLenInChars = Len;
-        Dest._LenInChars = 0;
-        _Remaining -= Len;
-        return Dest;
-    }
-
-    //  Reset
-    //
-    //  Invalidates the current extent and resets the entire pool. All outstanding KStringViews
-    //  should be considered invalid.
-    //
-    //
-    VOID
-    Reset()
-    {
-        _Remaining = _Size;
-    }
-private:
-
-    K$CHAR* _Buffer;
-    ULONG   _Remaining;
-    ULONG   _Size;
-};
-
-
-//
-//  Simple tokenizer, which yields the substrings separated by a given delimiter.
-//  Future work:  Make quote-aware, multiple delims
-//
-class K$KStringViewTokenizer
-{
-
-public:
-
-    K$KStringViewTokenizer(
-        ) :
-            _DoneParsing(TRUE)
-    {
-    }
-
-    //
-    //  Initialize this tokenizer with the supplied string and delimiter.  Must be called before
-    //  starting tokenization (with calls to NextToken)
-    //
-    VOID
-    Initialize(
-        __in K$KStringView const & String,
-        __in K$CHAR Delimiter = K$STRING(',')
-        )
-    {
-        _String = String;
-        _Delimiter = Delimiter;
-
-        _DoneParsing = FALSE;
-        _StartIndex = 0;
-        _EndIndex = 0;
-    }
-
-    //
-    //  Retrieve the next token from the string initialied with a call to Initialize.  Returns
-    //  TRUE if the out param (Token) is set to a valid token upon return.  If FALSE is returned,
-    //  Token will represent the empty string and should not be considered a valid token.
-    //
-    _Success_(return == TRUE)
-    BOOLEAN
-    NextToken(
-        __out K$KStringView& Token
-        )
-    {
-        K$KStringView empty;
-        Token = empty;
-
-        if (_DoneParsing)
-        {
-            return FALSE;
-        }
-
-        while (_EndIndex < _String.Length() && _String[_EndIndex] != _Delimiter)
-        {
-            _EndIndex++;
-        }
-
-        if (_EndIndex == _String.Length())
-        {
-            _DoneParsing = TRUE;
-        }
-
-        Token = _String.SubString(_StartIndex, _EndIndex - _StartIndex);
-
-        _EndIndex++;  //  Advance past the delimiter
-        _StartIndex = _EndIndex;
-
-        return TRUE;
-    }
-
-private:
-
-    BOOLEAN _DoneParsing;
-    ULONG _StartIndex;
-    ULONG _EndIndex;
-    K$KStringView _String;
-    K$CHAR _Delimiter;
-};
-
-
 // Remove type parameters
 #undef K$KStringView
-#undef K$KStringViewTokenizer
-#undef K$KStringPool
 #undef K$KLocalString
 #undef K$KDynString
 #undef K$KString

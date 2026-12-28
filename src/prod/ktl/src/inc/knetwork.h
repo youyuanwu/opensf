@@ -1522,7 +1522,7 @@ private:
 
     NTSTATUS
     ParseLine(
-        __in  KWString& Line,
+        __in  std::wstring& Line,
         __out KGuid&    Guid,
         __out USHORT&   Port,
         __out KWString& FullUri,

@@ -30,6 +30,7 @@
 
 --*/
 
+#include <format>
 #include <ktl.h>
 
 //** Forward type definitions
@@ -716,7 +717,7 @@ protected:
 private:
     BOOLEAN const                   _IsMutable;
     DomNode*                        _Parent;
-    KArray<DomNode::SPtr>           _Children;
+    std::vector<DomNode::SPtr>      _Children;
     KNodeList<DomElementAttribute>  _Attributes;
     KWeakRef<DomNodeApi>::SPtr      _ApiObj;
     BOOLEAN                         _IsValueDefaulted;
@@ -1176,7 +1177,6 @@ DomNode::DomNode()
     :    NamedDomValue(),
         _IsMutable(FALSE),
         _Parent(nullptr),
-        _Children(GetThisAllocator()),
         _Attributes(DomElementAttribute::GetSiblingListOffset()),
         _IsValueDefaulted(FALSE)
 {
@@ -1187,7 +1187,6 @@ DomNode::DomNode(BOOLEAN IsMutable)
     :   NamedDomValue(),
         _IsMutable(IsMutable),
         _Parent(nullptr),
-        _Children(GetThisAllocator()),
         _Attributes(DomElementAttribute::GetSiblingListOffset()),
         _IsValueDefaulted(FALSE)
 {
@@ -1197,7 +1196,6 @@ DomNode::DomNode(BOOLEAN IsMutable, FQN& Fqn, DomNode::SPtr Parent)
     :   NamedDomValue(Fqn, KVariant()),
         _IsMutable(IsMutable),
         _Parent(Parent.RawPtr()),
-        _Children(GetThisAllocator()),
         _Attributes(DomElementAttribute::GetSiblingListOffset()),
         _IsValueDefaulted(FALSE)
 {
@@ -1225,7 +1223,7 @@ DomNode::DomNode(DomNode&& From, DomNode& Parent)
         }
     }
 
-    for (ULONG ix = 0; ix < _Children.Count(); ix++)
+    for (ULONG ix = 0; ix < _Children.size(); ix++)
     {
         // Override const to update existing children's parent
         #pragma warning(disable:4213)   // C4213: nonstandard extension used : cast on l-value
@@ -1359,7 +1357,7 @@ DomNode::WalkGraph(GraphWalker Walker)
             return status;
         }
 
-        BOOLEAN     hasChildren = csf->_Node._Children.Count() > 0;
+        BOOLEAN     hasChildren = csf->_Node._Children.size() > 0;
         BOOLEAN     hasValue = csf->_Node.NamedDomValue::GetValue().Type() != KVariant::KVariantType::Type_EMPTY;
 
         if (!hasChildren && hasValue)
@@ -1372,7 +1370,7 @@ DomNode::WalkGraph(GraphWalker Walker)
         {
             // Walk children - depth-first
             csf->_ChildIx = 0;
-            while (csf->_ChildIx < csf->_Node._Children.Count())
+            while (csf->_ChildIx < csf->_Node._Children.size())
             {
                 // Create new stack frame for next child
                 tempCsf = csf;
@@ -1463,7 +1461,7 @@ DomNode::ToStream(__in KIOutputStream& Output)
         Walker(BOOLEAN IsOpenElement, DomNode& Node, ULONG GraphDepth)
         {
             NTSTATUS        status = STATUS_SUCCESS;
-            BOOLEAN         hasChildren = Node._Children.Count() > 0;
+            BOOLEAN         hasChildren = Node._Children.size() > 0;
             BOOLEAN         hasValue = Node.NamedDomValue::GetValue().Type() != KVariant::KVariantType::Type_EMPTY;
 
             if (IsOpenElement)
@@ -1874,7 +1872,7 @@ DomNode::GetAllChildren(__out KArray<KIDomNode::SPtr>& Children)
 {
     Children.Clear();
 
-    for (ULONG ix = 0; ix < _Children.Count(); ix++)
+    for (ULONG ix = 0; ix < _Children.size(); ix++)
     {
         KIDomNode::SPtr     childApiObj;
         NTSTATUS            status = _Children[ix]->GetApiObject(childApiObj);
@@ -1898,7 +1896,7 @@ DomNode::GetChildren(__in const KIDomNode::QName& ChildNodeName, __out KArray<KI
 {
     Children.Clear();
 
-    for (ULONG ix = 0; ix < _Children.Count(); ix++)
+    for (ULONG ix = 0; ix < _Children.size(); ix++)
     {
         if (_Children[ix]->NamedDomValue::GetName().IsEqual(ChildNodeName))
         {
@@ -1937,7 +1935,7 @@ DomNode::FindChild(__in const KIDomNode::QName& ChildNodeName, __out DomNode::SP
     {
         ULONG       currentIndex = 0;
 
-        for (ULONG i = 0; i < _Children.Count(); i++)
+        for (ULONG i = 0; i < _Children.size(); i++)
         {
             if (_Children[i]->NamedDomValue::GetName().IsEqual(ChildNodeName))
             {
@@ -1954,7 +1952,7 @@ DomNode::FindChild(__in const KIDomNode::QName& ChildNodeName, __out DomNode::SP
     else if (Index == -1)
     {
         // Finding last named Node
-        for (ULONG i = _Children.Count(); i > 0; i--)
+        for (ULONG i = _Children.size(); i > 0; i--)
         {
             if (_Children[i-1]->NamedDomValue::GetName().IsEqual(ChildNodeName))
             {
@@ -1973,7 +1971,7 @@ DomNode::FindChildCount(__in KIDomNode::QName& ChildNodeName, __out ULONG& Count
 {
     Count = 0;
 
-    for (ULONG i = 0; i < _Children.Count(); i++)
+    for (ULONG i = 0; i < _Children.size(); i++)
     {
         if (_Children[i]->NamedDomValue::GetName().IsEqual(ChildNodeName))
         {
@@ -1990,7 +1988,7 @@ DomNode::FindIndexOfChild(__in DomNode::SPtr Target, __out ULONG& Index)
 {
     LONG count = -1;
 
-    for (ULONG i = 0; i < _Children.Count(); i++)
+    for (ULONG i = 0; i < _Children.size(); i++)
     {
         if (_Children[i]->NamedDomValue::GetName().IsEqual(Target->NamedDomValue::GetName()))
         {
@@ -2010,18 +2008,20 @@ DomNode::FindIndexOfChild(__in DomNode::SPtr Target, __out ULONG& Index)
 
 NTSTATUS
 DomNode::AddChild(__in DomNode& NewChild, __in LONG AtOrBefore)
+try
 {
     if (AtOrBefore != -1)
     {
         ULONG       currentIndex = 0;
 
-        for (ULONG i = 0; i < _Children.Count(); i++)
+        for (ULONG i = 0; i < _Children.size(); i++)
         {
             if (_Children[i]->NamedDomValue::GetName().IsEqual(NewChild.NamedDomValue::GetName()))
             {
                 if (currentIndex == (ULONG)AtOrBefore)
                 {
-                    return _Children.InsertAt(i, DomNode::SPtr(&NewChild));
+                    _Children.emplace(_Children.begin() + i, &NewChild);
+                    return STATUS_SUCCESS;
                 }
 
                 currentIndex++;
@@ -2031,8 +2031,10 @@ DomNode::AddChild(__in DomNode& NewChild, __in LONG AtOrBefore)
     }
 
     // No existing children w/the same name or indexing is not specifed
-    return _Children.Append(&NewChild);
+    _Children.emplace_back(&NewChild);
+    return STATUS_SUCCESS;
 }
+catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
 NTSTATUS
 DomNode::RemoveChild(__in const KIDomNode::QName& ChildNodeName, __in LONG At)
@@ -2041,13 +2043,13 @@ DomNode::RemoveChild(__in const KIDomNode::QName& ChildNodeName, __in LONG At)
     {
         ULONG       currentIndex = 0;
 
-        for (ULONG i = 0; i < _Children.Count(); i++)
+        for (ULONG i = 0; i < _Children.size(); i++)
         {
             if (_Children[i]->NamedDomValue::GetName().IsEqual(ChildNodeName))
             {
                 if ((ULONG)At == currentIndex)
                 {
-                    _Children.Remove(i);
+                    _Children.erase(_Children.begin() + i);
                     return STATUS_SUCCESS;
                 }
 
@@ -2058,11 +2060,11 @@ DomNode::RemoveChild(__in const KIDomNode::QName& ChildNodeName, __in LONG At)
     else if (At == -1)
     {
         // Remove last named Node
-        for (ULONG i = _Children.Count(); i > 0; i--)
+        for (ULONG i = _Children.size(); i > 0; i--)
         {
             if (_Children[i-1]->NamedDomValue::GetName().IsEqual(ChildNodeName))
             {
-                _Children.Remove(i-1);
+                _Children.erase(_Children.begin() + i-1);
                 return STATUS_SUCCESS;
             }
         }
@@ -2303,11 +2305,11 @@ DomNode::DeleteChildren(__in KIDomNode::QName& ChildNodeName)
         return STATUS_NOT_SUPPORTED;
     }
 
-    for (LONG ix = (_Children.Count() - 1); ix >= 0; ix--)
+    for (auto ix = std::ssize(_Children) - 1; ix >= 0; ix--)
     {
         if (_Children[ix]->NamedDomValue::GetName().IsEqual(ChildNodeName))
         {
-            _Children.Remove(ix);
+            _Children.erase(_Children.begin() + ix);
         }
     }
 
@@ -2360,12 +2362,15 @@ DomNode::AddChildDom(__in DomNode& DomToAdd, __in LONG Index)
         }
     };
 
+    // Allocate before transferring ownership from the source DOM.
+    try { _Children.reserve(_Children.size() + 1); }
+    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
     DomNode::SPtr       newChild;
     if (Index != -1)
     {
         ULONG       currentIndex = 0;
 
-        for (ULONG i = 0; i < _Children.Count(); i++)
+        for (ULONG i = 0; i < _Children.size(); i++)
         {
             if (_Children[i]->NamedDomValue::GetName().IsEqual(DomToAdd.NamedDomValue::GetName()))
             {
@@ -2377,7 +2382,8 @@ DomNode::AddChildDom(__in DomNode& DomToAdd, __in LONG Index)
                         return status;
                     }
 
-                    return _Children.InsertAt(i, Ktl::Move(newChild));
+                    _Children.insert(_Children.begin() + i, std::move(newChild));
+                    return STATUS_SUCCESS;
                 }
 
                 currentIndex++;
@@ -2393,7 +2399,8 @@ DomNode::AddChildDom(__in DomNode& DomToAdd, __in LONG Index)
         return status;
     }
 
-    return _Children.Append(Ktl::Move(newChild));
+    _Children.push_back(std::move(newChild));
+    return STATUS_SUCCESS;
 }
 
 NTSTATUS
@@ -3141,8 +3148,8 @@ DomNodeApi::AddChildDom(__in KIMutableDomNode& DomToAdd, __in LONG Index)
 NTSTATUS
 DomNodeApi::GetValue(__in const KDomPath& Path, __out KVariant& Value)
 {
-    KArray<KDomPath::PToken> ParseOutput(GetThisAllocator());
-    NTSTATUS Res = Path.Parse(GetThisAllocator(), ParseOutput);
+    std::vector<KDomPath::PToken> ParseOutput;
+    NTSTATUS Res = Path.Parse(ParseOutput);
     LONG CurrentArrayIndex = 0;
     if (!NT_SUCCESS(Res))
     {
@@ -3153,24 +3160,16 @@ DomNodeApi::GetValue(__in const KDomPath& Path, __out KVariant& Value)
     // name matches the first token in the path.
     DomNode::SPtr CurrentNode = _BackingNode;
     QName Qn;
-    Qn.Name = (LPWSTR) *ParseOutput[0]._Ident;
-    if (ParseOutput[0]._NsPrefix)
-    {
-        Qn.Namespace = (LPWSTR) *ParseOutput[0]._NsPrefix;
-    }
+    Qn = QName(ParseOutput[0]._NsPrefix.c_str(), ParseOutput[0]._Ident.c_str());
     if (!CurrentNode->NamedDomValue::GetName().IsEqual(Qn))
     {
         return STATUS_OBJECT_PATH_INVALID;
     }
 
     // Check the remaining tokens
-    for (ULONG i = 1; i < ParseOutput.Count(); i++)
+    for (ULONG i = 1; i < ParseOutput.size(); i++)
     {
-        Qn.Name = (LPWSTR) *ParseOutput[i]._Ident;
-        if (ParseOutput[i]._NsPrefix)
-        {
-            Qn.Namespace = (LPWSTR) *ParseOutput[i]._NsPrefix;
-        }
+        Qn = QName(ParseOutput[i]._NsPrefix.c_str(), ParseOutput[i]._Ident.c_str());
 
         switch (ParseOutput[i]._IdentType)
         {
@@ -3238,8 +3237,8 @@ DomNodeApi::GetValue(__in const KDomPath& Path, __out KVariant& Value)
 NTSTATUS
 DomNodeApi::GetNode(__in const KDomPath& Path, KIDomNode::SPtr& TargetNode)
 {
-    KArray<KDomPath::PToken> ParseOutput(GetThisAllocator());
-    NTSTATUS Res = Path.Parse(GetThisAllocator(), ParseOutput);
+    std::vector<KDomPath::PToken> ParseOutput;
+    NTSTATUS Res = Path.Parse(ParseOutput);
     LONG CurrentArrayIndex = 0;
 
     if (!NT_SUCCESS(Res))
@@ -3249,23 +3248,15 @@ DomNodeApi::GetNode(__in const KDomPath& Path, KIDomNode::SPtr& TargetNode)
 
     DomNode::SPtr CurrentNode = _BackingNode;
     QName Qn;
-    Qn.Name = (LPWSTR) *ParseOutput[0]._Ident;
-    if (ParseOutput[0]._NsPrefix)
-    {
-        Qn.Namespace = (LPWSTR) *ParseOutput[0]._NsPrefix;
-    }
+    Qn = QName(ParseOutput[0]._NsPrefix.c_str(), ParseOutput[0]._Ident.c_str());
     if (!CurrentNode->NamedDomValue::GetName().IsEqual(Qn))
     {
         return STATUS_OBJECT_PATH_INVALID;
     }
 
-    for (ULONG i = 1; i < ParseOutput.Count(); i++)
+    for (ULONG i = 1; i < ParseOutput.size(); i++)
     {
-        Qn.Name = (LPWSTR) *ParseOutput[i]._Ident;
-        if (ParseOutput[i]._NsPrefix)
-        {
-            Qn.Namespace = (LPWSTR) *ParseOutput[i]._NsPrefix;
-        }
+        Qn = QName(ParseOutput[i]._NsPrefix.c_str(), ParseOutput[i]._Ident.c_str());
 
         switch (ParseOutput[i]._IdentType)
         {
@@ -3333,8 +3324,8 @@ DomNodeApi::GetNode(__in const KDomPath& Path, KIDomNode::SPtr& TargetNode)
 NTSTATUS
 DomNodeApi::GetNodes(__in const KDomPath& Path, __out KArray<KIDomNode::SPtr>& ResultSet)
 {
-    KArray<KDomPath::PToken> ParseOutput(GetThisAllocator());
-    NTSTATUS Res = Path.Parse(GetThisAllocator(), ParseOutput);
+    std::vector<KDomPath::PToken> ParseOutput;
+    NTSTATUS Res = Path.Parse(ParseOutput);
     if (!NT_SUCCESS(Res))
     {
         return Res;
@@ -3342,23 +3333,19 @@ DomNodeApi::GetNodes(__in const KDomPath& Path, __out KArray<KIDomNode::SPtr>& R
 
     DomNode::SPtr CurrentNode = _BackingNode;
     QName Qn;
-    Qn.Name = (LPWSTR) *ParseOutput[0]._Ident;
-    if (ParseOutput[0]._NsPrefix)
-    {
-        Qn.Namespace = (LPWSTR) *ParseOutput[0]._NsPrefix;
-    }
+    Qn = QName(ParseOutput[0]._NsPrefix.c_str(), ParseOutput[0]._Ident.c_str());
     if (!CurrentNode->NamedDomValue::GetName().IsEqual(Qn))
     {
         return STATUS_OBJECT_PATH_INVALID;
     }
 
-    if (ParseOutput.Count() < 2)
+    if (ParseOutput.size() < 2)
     {
         return STATUS_OBJECT_PATH_INVALID;
     }
 
     // Verify the last referenced token is a simple  element name
-    if (ParseOutput[ParseOutput.Count()-1]._IdentType != KDomPath::eElement)
+    if (ParseOutput.back()._IdentType != KDomPath::eElement)
     {
         return STATUS_OBJECT_PATH_INVALID;
     }
@@ -3376,11 +3363,7 @@ DomNodeApi::GetNodes(__in const KDomPath& Path, __out KArray<KIDomNode::SPtr>& R
     DomNode::SPtr Parent = Alias->GetBackingNode()->_Parent;
 
     // Now we just need the last token name in the path
-    Qn.Name = (LPWSTR) *ParseOutput[ParseOutput.Count()-1]._Ident;
-    if (ParseOutput[ParseOutput.Count()-1]._NsPrefix)
-    {
-        Qn.Namespace = (LPWSTR) *ParseOutput[ParseOutput.Count()-1]._NsPrefix;
-    }
+    Qn = QName(ParseOutput.back()._NsPrefix.c_str(), ParseOutput.back()._Ident.c_str());
 
     // Now return the children based on the last token name in the path
     return Parent->GetChildren(Qn, ResultSet);
@@ -3389,8 +3372,8 @@ DomNodeApi::GetNodes(__in const KDomPath& Path, __out KArray<KIDomNode::SPtr>& R
 NTSTATUS
 DomNodeApi::GetCount(__in const KDomPath& Path, __out ULONG& Count)
 {
-    KArray<KDomPath::PToken> ParseOutput(GetThisAllocator());
-    NTSTATUS Res = Path.Parse(GetThisAllocator(), ParseOutput);
+    std::vector<KDomPath::PToken> ParseOutput;
+    NTSTATUS Res = Path.Parse(ParseOutput);
     LONG CurrentArrayIndex = 0;
     if (!NT_SUCCESS(Res))
     {
@@ -3399,24 +3382,16 @@ DomNodeApi::GetCount(__in const KDomPath& Path, __out ULONG& Count)
 
     DomNode::SPtr CurrentNode = _BackingNode;
     QName Qn;
-    Qn.Name = (LPWSTR) *ParseOutput[0]._Ident;
-    if (ParseOutput[0]._NsPrefix)
-    {
-        Qn.Namespace = (LPWSTR) *ParseOutput[0]._NsPrefix;
-    }
+    Qn = QName(ParseOutput[0]._NsPrefix.c_str(), ParseOutput[0]._Ident.c_str());
     if (!CurrentNode->NamedDomValue::GetName().IsEqual(Qn))
     {
         return STATUS_OBJECT_PATH_INVALID;
     }
 
     ULONG i = 1;
-    for ( ; i < ParseOutput.Count(); i++)
+    for ( ; i < ParseOutput.size(); i++)
     {
-        Qn.Name = (LPWSTR) *ParseOutput[i]._Ident;
-        if (ParseOutput[i]._NsPrefix)
-        {
-            Qn.Namespace = (LPWSTR) *ParseOutput[i]._NsPrefix;
-        }
+        Qn = QName(ParseOutput[i]._NsPrefix.c_str(), ParseOutput[i]._Ident.c_str());
 
         switch (ParseOutput[i]._IdentType)
         {
@@ -3503,83 +3478,33 @@ DomNodeApi::GetCount(__in const KDomPath& Path, __out ULONG& Count)
 
 NTSTATUS
 DomNodeApi::GetPath(__out KString::SPtr& PathToThis)
+try
 {
-    NTSTATUS result;
-
-    PathToThis = KString::Create(GetThisAllocator(), 256);
-    if (!PathToThis)
+    std::vector<DomNode::SPtr> nodes;
+    for (DomNode::SPtr node = _BackingNode; node; node = node->_Parent) { nodes.push_back(node); }
+    std::wstring path;
+    for (auto it = nodes.rbegin(); it != nodes.rend(); ++it)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    DomNode::SPtr currentNode = _BackingNode;
-    while (currentNode)
-    {
-        QName currentName = currentNode->GetName();
-        DomNode::SPtr parent = currentNode->_Parent;
-        ULONG ix = 0;
-
-        if (parent)
+        auto& node = *it;
+        auto name = node->GetName();
+        if (it != nodes.rbegin()) { path += L'/'; }
+        if (name.Namespace && *name.Namespace) { path.append(name.Namespace).append(L":"); }
+        path += name.Name;
+        if (node->_Parent)
         {
-            // If here, we test to see if the current element might be
-            // a repeated element in an array.
-            result = parent->FindIndexOfChild(currentNode, ix);
-            if (!NT_SUCCESS(result))
+            ULONG index = 0;
+            if (!NT_SUCCESS(node->_Parent->FindIndexOfChild(node, index))) { return STATUS_INTERNAL_ERROR; }
+            if (index)
             {
-                return STATUS_INTERNAL_ERROR;
-            }
-
-            if (ix > 0)
-            {
-                KLocalString<KStringView::Max64BitNumString + 2> Tmp;
-                if (!Tmp.FromULONG(ix))
-                {
-                    return STATUS_INTERNAL_ERROR;
-                }
-
-                Tmp.PrependChar(L'[');   // Can't fail
-                Tmp.AppendChar(L']');    // Nor this
-
-                if (!PathToThis->Prepend(Tmp))
-                {
-                    return STATUS_INSUFFICIENT_RESOURCES;
-                }
-            }
-        }
-        if (!PathToThis->Prepend(KStringView(currentName.Name)))
-        {
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-        if (!KStringView(currentName.Namespace).IsEmpty())
-        {
-            if (!PathToThis->PrependChar(L':'))
-            {
-                return STATUS_INSUFFICIENT_RESOURCES;
-            }
-            if (!PathToThis->Prepend(KStringView(currentName.Namespace)))
-            {
-                return STATUS_INSUFFICIENT_RESOURCES;
-            }
-        }
-
-        currentNode = currentNode->_Parent;
-        if (currentNode)
-        {
-            if (!PathToThis->PrependChar(L'/'))
-            {
-                return STATUS_INSUFFICIENT_RESOURCES;
+                auto suffix = std::format("[{}]", index);
+                path.append(suffix.begin(), suffix.end());
             }
         }
     }
-
-    if (!PathToThis->SetNullTerminator())
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    return STATUS_SUCCESS;
+    PathToThis = KString::Create(KStringView(path.c_str()), GetThisAllocator(), TRUE);
+    return PathToThis ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
 }
-
+catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
 NTSTATUS
 KIDomNode::ValidateNamespaceAttribute(__in_z LPCWSTR Namespace)

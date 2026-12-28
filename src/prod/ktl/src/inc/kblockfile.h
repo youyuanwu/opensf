@@ -25,6 +25,9 @@ Notes:
 
 --*/
 
+#include <string_view>
+#include <vector>
+
 class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
 
     K_FORCE_SHARED_WITH_INHERITANCE(KBlockFile);
@@ -108,260 +111,74 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
             K_FORCE_SHARED_WITH_INHERITANCE(EndOfFileContext);
         };
 
-        static
-        NTSTATUS
-        Create(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __out KBlockFile::SPtr& File,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
+        static NTSTATUS Create(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-#if defined(K_UseResumable)
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateAsync(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
+        static ktl::Awaitable<NTSTATUS> CreateAsync(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            KBlockFile::SPtr& File,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateAsync(
-            __in LPCWSTR FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );		
-#endif
+        static NTSTATUS Create(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options,
+            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-        static
-        NTSTATUS
-        Create(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __out KBlockFile::SPtr& File,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-        );
+        static ktl::Awaitable<NTSTATUS> CreateAsync(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options,
+            KBlockFile::SPtr& File,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-#if defined(K_UseResumable)
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateAsync(
-           __in KWString& FileName,
-           __in BOOLEAN IsWriteThrough,
-           __in CreateDisposition Disposition,
-           __in CreateOptions Options,
-           __out KBlockFile::SPtr& File,
-           __in_opt KAsyncContextBase* const ParentAsync,
-           __in KAllocator& Allocator,
-           __in ULONG AllocationTag = KTL_TAG_FILE
-        );
+        static NTSTATUS Create(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options, ULONG QueueDepth,
+            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateAsync(
-           __in LPCWSTR FileName,
-           __in BOOLEAN IsWriteThrough,
-           __in CreateDisposition Disposition,
-           __in CreateOptions Options,
-           __out KBlockFile::SPtr& File,
-           __in_opt KAsyncContextBase* const ParentAsync,
-           __in KAllocator& Allocator,
-           __in ULONG AllocationTag = KTL_TAG_FILE
-        );
-		
-#endif
+        static ktl::Awaitable<NTSTATUS> CreateAsync(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options, ULONG QueueDepth,
+            KBlockFile::SPtr& File,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-        static
-        NTSTATUS
-        Create(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __in ULONG QueueDepth,
-            __out KBlockFile::SPtr& File,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-        );
+        static NTSTATUS CreateSparseFile(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-#if defined(K_UseResumable)
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateAsync(
-           __in KWString& FileName,
-           __in BOOLEAN IsWriteThrough,
-           __in CreateDisposition Disposition,
-           __in CreateOptions Options,
-           __in ULONG QueueDepth,
-           __out KBlockFile::SPtr& File,
-           __in_opt KAsyncContextBase* const ParentAsync,
-           __in KAllocator& Allocator,
-           __in ULONG AllocationTag = KTL_TAG_FILE
-        );
+        static ktl::Awaitable<NTSTATUS> CreateSparseFileAsync(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            KBlockFile::SPtr& File,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateAsync(
-           __in LPCWSTR FileName,
-           __in BOOLEAN IsWriteThrough,
-           __in CreateDisposition Disposition,
-           __in CreateOptions Options,
-           __in ULONG QueueDepth,
-           __out KBlockFile::SPtr& File,
-           __in_opt KAsyncContextBase* const ParentAsync,
-           __in KAllocator& Allocator,
-           __in ULONG AllocationTag = KTL_TAG_FILE
-        );		
-#endif
-        
-        static
-        NTSTATUS
-        CreateSparseFile(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __out KBlockFile::SPtr& File,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
+        static NTSTATUS CreateSparseFile(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options,
+            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-#if defined(K_UseResumable)
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateSparseFileAsync(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
+        static ktl::Awaitable<NTSTATUS> CreateSparseFileAsync(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options,
+            KBlockFile::SPtr& File,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateSparseFileAsync(
-            __in LPCWSTR FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
-		
-#endif
+        static NTSTATUS CreateSparseFile(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options, ULONG QueueDepth,
+            KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-        static
-        NTSTATUS
-        CreateSparseFile(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __out KBlockFile::SPtr& File,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
+        static ktl::Awaitable<NTSTATUS> CreateSparseFileAsync(
+            std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+            CreateOptions Options, ULONG QueueDepth,
+            KBlockFile::SPtr& File,
+            KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag = KTL_TAG_FILE);
 
-#if defined(K_UseResumable)
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateSparseFileAsync(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
-
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateSparseFileAsync(
-            __in LPCWSTR FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );		
-#endif
-
-        static
-        NTSTATUS
-        CreateSparseFile(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __in ULONG QueueDepth,
-            __out KBlockFile::SPtr& File,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
-
-#if defined(K_UseResumable)
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateSparseFileAsync(
-            __in KWString& FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __in ULONG QueueDepth,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
-		
-        static
-        ktl::Awaitable<NTSTATUS>
-        CreateSparseFileAsync(
-            __in LPCWSTR FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __in ULONG QueueDepth,
-            __out KBlockFile::SPtr& File,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_FILE
-            );
-#endif
-        
         virtual
         const WCHAR*
         GetFileName(
@@ -630,7 +447,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         QueryAllocations(
             __in ULONGLONG QueryFrom,
             __in ULONGLONG Length,
-            __inout KArray<AllocatedRange>& Results,
+            __inout std::vector<AllocatedRange>& Results,
             __in KAsyncContextBase::CompletionCallback Completion,
             __in_opt KAsyncContextBase* const ParentAsync = NULL,
             __in_opt QueryAllocationsContext* Async = NULL
@@ -642,7 +459,7 @@ class KBlockFile : public KObject<KBlockFile>, public KShared<KBlockFile> {
         QueryAllocationsAsync(
             __in ULONGLONG QueryFrom,
             __in ULONGLONG Length,
-            __inout KArray<AllocatedRange>& Results,
+            __inout std::vector<AllocatedRange>& Results,
             __in_opt KAsyncContextBase* const ParentAsync = NULL,
             __in_opt QueryAllocationsContext* Async = NULL
             ) = 0;

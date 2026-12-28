@@ -34,7 +34,7 @@ RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
     __in RvdLogManagerImp* const LogManager, 
     __in KGuid& DiskId,
     __in RvdLogId& LogId,
-    __in KWString& FullyQualifiedLogName)
+    __in std::wstring&& FullyQualifiedLogName)
     :   _LogManager(LogManager),
         _DiskId(DiskId),
         _LogId(LogId),
@@ -49,12 +49,11 @@ RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
         _DebugDisableAutoCheckpointing(FALSE),
         _DebugDisableTruncateCheckpointing(FALSE),
         _DebugDisableAssertOnLogFull(TRUE),
-        _FullyQualifiedLogName(FullyQualifiedLogName),
+        _FullyQualifiedLogName(std::move(FullyQualifiedLogName)),
         _DebugDisableHighestCompletedLsnUpdates(FALSE),
-        _LogStreamInfoArray(GetThisAllocator(), 0),
         _ShutdownEvent(nullptr)
 {
-    NTSTATUS status = _LogStreamInfoArray.Status();
+    NTSTATUS status = STATUS_SUCCESS;
 
     // Start the incoming stream write queue - orders in records in LSN space
     if (NT_SUCCESS(status))
@@ -150,37 +149,23 @@ RvdLogManagerImp::RvdOnDiskLog::RvdOnDiskLog(
 NTSTATUS
 RvdLogManagerImp::RvdOnDiskLog::CompleteActivation(__in RvdLogConfig& Config)
 {
-    KInvariant(_LogStreamInfoArray.Count() == 0);       // Only allow calling CompleteActivation() once
+    KInvariant(_LogStreamInfoArray.size() == 0);       // Only allow calling CompleteActivation() once
 
     _Config.Set(Config);
     _MaxCheckPointLogRecordSize = RvdLogPhysicalCheckpointRecord::ComputeMaxSizeOnDisk(_Config);
     _FreeLogStreamInfoCount = _Config.GetMaxNumberOfStreams();
 
-    NTSTATUS status = _LogStreamInfoArray.Reserve(_Config.GetMaxNumberOfStreams());
-    if (NT_SUCCESS(status))
+    try { _LogStreamInfoArray.resize(_Config.GetMaxNumberOfStreams()); }
+    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    for (auto& stream : _LogStreamInfoArray)
     {
-        KInvariant(_LogStreamInfoArray.SetCount(_Config.GetMaxNumberOfStreams()));
-        for (ULONG ix = 0; ix < _Config.GetMaxNumberOfStreams(); ix++)
-        {
-            _LogStreamInfoArray[ix].LogStreamId = RvdDiskLogConstants::FreeStreamInfoStreamId();
-        }
-
-        // Start the _StreamWriteQuotaGate - limits the depth of outstanding writes (in terms of bytes) at any moment
-        if (NT_SUCCESS(status))
-        {
-            status = KQuotaGate::Create(KTL_TAG_LOGGER, GetThisAllocator(), _StreamWriteQuotaGate);
-        }
-
-        if (NT_SUCCESS(status))
-        {
-            status = _StreamWriteQuotaGate->Activate(_Config.GetMaxQueuedWriteDepth(), nullptr, nullptr);
-            if (!NT_SUCCESS(status))
-            {
-                _StreamWriteQuotaGate = nullptr;
-            }
-        }
+        stream.LogStreamId = RvdDiskLogConstants::FreeStreamInfoStreamId();
     }
 
+    auto status = KQuotaGate::Create(KTL_TAG_LOGGER, GetThisAllocator(), _StreamWriteQuotaGate);
+    if (!NT_SUCCESS(status)) { return status; }
+    status = _StreamWriteQuotaGate->Activate(_Config.GetMaxQueuedWriteDepth(), nullptr, nullptr);
+    if (!NT_SUCCESS(status)) { _StreamWriteQuotaGate = nullptr; }
     return status;
 }
 
@@ -242,10 +227,13 @@ RvdLogManagerImp::RvdOnDiskLog::~RvdOnDiskLog()
     }
 }
 
-VOID 
-RvdLogManagerImp::RvdOnDiskLog::QueryLogType(__out KWString& LogType)
+NTSTATUS
+RvdLogManagerImp::RvdOnDiskLog::QueryLogType(std::wstring& LogType)
 {
-    LogType = _LogType;
+    auto end = std::find(std::begin(_LogType), std::end(_LogType), L'\0');
+    try { LogType.assign(_LogType, end); }
+    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    return STATUS_SUCCESS;
 }
     
 VOID 
@@ -358,10 +346,10 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeAllocateStreamInfo()
     //
     ULONG       result = MAXULONG;
 
-    KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.Count());
-    _LastUsedLogStreamInfoIx = _LogStreamInfoArray.Count();
+    KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.size());
+    _LastUsedLogStreamInfoIx = _LogStreamInfoArray.size();
 
-    for (ULONG ix = 0; ix < _LogStreamInfoArray.Count(); ix++)
+    for (ULONG ix = 0; ix < _LogStreamInfoArray.size(); ix++)
     {
         if (_LogStreamInfoArray[ix].LogStreamId == RvdDiskLogConstants::FreeStreamInfoStreamId())
         {
@@ -390,18 +378,18 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeAllocateStreamInfo()
 VOID
 RvdLogManagerImp::RvdOnDiskLog::UnsafeDeallocateStreamInfo(__inout RvdLogStreamInformation& EntryToFree)
 {
-    KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.Count());
-    KAssert(_FreeLogStreamInfoCount < _LogStreamInfoArray.Count());
+    KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.size());
+    KAssert(_FreeLogStreamInfoCount < _LogStreamInfoArray.size());
 
     ULONGLONG volatile siIndexToFree = &EntryToFree - &_LogStreamInfoArray[0];
-    KAssert(siIndexToFree < _LogStreamInfoArray.Count());
+    KAssert(siIndexToFree < _LogStreamInfoArray.size());
     KAssert(siIndexToFree <= _LastUsedLogStreamInfoIx);
 
     EntryToFree.LogStreamId = RvdDiskLogConstants::FreeStreamInfoStreamId();
     _FreeLogStreamInfoCount++;
 
     if ((_LastUsedLogStreamInfoIx == siIndexToFree) && 
-        (_FreeLogStreamInfoCount != _LogStreamInfoArray.Count()))
+        (_FreeLogStreamInfoCount != _LogStreamInfoArray.size()))
     {
         // If freeing the highest used entry and not an empty table, recompute _LastUsedLogStreamInfoIx
 #pragma warning(disable:4127)   // C4127: conditional expression is constant
@@ -423,25 +411,25 @@ ULONG
 RvdLogManagerImp::RvdOnDiskLog::SnapSafeCopyOfStreamsTable(__out RvdLogStreamInformation* DestLocation)
 //
 // Parameters:
-//      DestLocation -> RvdLogStreamInformation[_LogStreamInfoArray.Count()]
+//      DestLocation -> RvdLogStreamInformation[_LogStreamInfoArray.size()]
 //
 // Returns: 
 //      Number of entires stored @DestLocation
 //
 {
-    KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.Count());
+    KAssert(_Config.GetMaxNumberOfStreams() == _LogStreamInfoArray.size());
     ULONG       result = 0;
 
     K_LOCK_BLOCK(_ThisLock)
     {
-        result = _LogStreamInfoArray.Count() - _FreeLogStreamInfoCount;
+        result = _LogStreamInfoArray.size() - _FreeLogStreamInfoCount;
         if (result > 0)
         {
             result = _LastUsedLogStreamInfoIx + 1;
             KMemCpySafe(
                 &DestLocation[0], 
-                _LogStreamInfoArray.Count() * sizeof(RvdLogStreamInformation), 
-                &_LogStreamInfoArray[0], 
+                _LogStreamInfoArray.size() * sizeof(RvdLogStreamInformation),
+                _LogStreamInfoArray.data(),
                 result * sizeof(RvdLogStreamInformation));
         }
     }
@@ -639,8 +627,7 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeAllocateLogStreamDescriptor(
                 //
                 // Configure InstrumentedComponent
                 //
-                KStringView prefix(LogContainerText);
-                status = newStream->_InstrumentedComponent->SetComponentName(prefix,
+                status = newStream->_InstrumentedComponent->SetComponentName(LogContainerText,
                                                                              _LogId.Get(),
                                                                              LogStreamId.Get());
                 newStream->_InstrumentedComponent->SetReportFrequency(KInstrumentedComponent::DefaultReportFrequency);
@@ -1300,12 +1287,8 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
     {
         ULONG           numberOfStreams = _Streams.Count();
 
-        status = result->_StreamDescs.Reserve(numberOfStreams);
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-        KInvariant(result->_StreamDescs.SetCount(numberOfStreams));
+        try { result->_StreamDescs = std::vector<LogState::StreamDescriptor>(numberOfStreams); }
+        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
         KMemCpySafe(
             &result->_LogSignature[0], 

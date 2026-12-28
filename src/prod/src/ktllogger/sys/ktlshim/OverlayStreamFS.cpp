@@ -21,22 +21,12 @@ OverlayStreamFreeService::OverlayStreamFreeService(
         _DiskId(DiskId),
         _Path(Path),
         _OnListCount(0),
-        _DedicatedLogContainerType(GetThisAllocator()),
         _LCMBEntryIndex((ULONG)-1),
         _MaxRecordSize(MaxRecordSize),
         _StreamSize(StreamSize),
         _StreamMetadataSize(StreamMetadataSize),
         _SingleAccessEvent(FALSE, TRUE)              // Auto reset, initially signalled
 {
-    NTSTATUS status;
-
-    _DedicatedLogContainerType = L"Winfab Dedicated Logical Log";
-    status = _DedicatedLogContainerType.Status();
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }   
 }
 
 OverlayStreamFreeService::~OverlayStreamFreeService()
@@ -199,7 +189,7 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
             
             Status = DedicatedLCMBInfoAccess::Create(_DedMBInfo,
                                                   _DiskId,
-                                                  _Path.RawPtr(),
+                                                  _Path ? std::optional(_Path->AsView()) : std::nullopt,
                                                   _ContainerId,
                                                   _StreamMetadataSize,
                                                   GetThisAllocator(),
@@ -286,7 +276,7 @@ OverlayStreamFreeService::AsyncInitializeStreamContext::FSMContinue(
 
             if (_Path)
             {
-                _CreateLogContext->StartCreateLog(*_Path,
+                _CreateLogContext->StartCreateLog(_Path->AsView(),
                                                   _ContainerId,
                                                   _OS->_DedicatedLogContainerType,
                                                   _StreamSize + DedicatedContainerSizeFudgeFactor(_StreamSize),
@@ -734,7 +724,7 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
             
             Status = DedicatedLCMBInfoAccess::Create(_DedMBInfo,
                                                      _DiskId,
-                                                     _Path.RawPtr(),
+                                                     _Path ? std::optional(_Path->AsView()) : std::nullopt,
                                                      _ContainerId,
                                                      _StreamMetadataSize,
                                                      GetThisAllocator(),
@@ -800,7 +790,7 @@ OverlayStreamFreeService::AsyncDeleteStreamContext::FSMContinue(
             _State = DeleteDedicatedContainer;
             if (_Path)
             {
-                _DeleteLogContext->StartDeleteLog(*_Path,
+                _DeleteLogContext->StartDeleteLog(_Path->AsView(),
                                                   this,
                                                   completion);
             } else {

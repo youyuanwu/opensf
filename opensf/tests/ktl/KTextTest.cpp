@@ -36,14 +36,14 @@ static void CheckFile(KAllocator& allocator, std::string_view bytes, NTSTATUS ex
     KFinally([&] { unlink(path); });
     KInvariant(write(fd, bytes.data(), bytes.size()) == static_cast<ssize_t>(bytes.size()));
     KInvariant(close(fd) == 0);
-    KWString name(allocator, Utf8To16(std::filesystem::absolute(path).native()).c_str());
+    auto name = Utf8To16(std::filesystem::absolute(path).native());
     KTextFile::SPtr file;
     auto status = KTextFile::OpenSynchronous(name, 80, file, KTL_TAG_TEST, &allocator);
     KInvariant(status == expected);
     if (!NT_SUCCESS(status)) { KInvariant(!file); return; }
-    KWString line(allocator);
-    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line.AsView() == L"A\U0001f30d");
-    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line.AsView() == L"end");
+    std::wstring line;
+    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line == L"A\U0001f30d");
+    KInvariant(NT_SUCCESS(file->ReadLine(line)) && line == L"end");
     KInvariant(file->EndOfFile());
 }
 
@@ -62,15 +62,15 @@ static void CheckFileReads(KAllocator& allocator)
     KTextFile::SPtr file;
     KInvariant(KTextFile::OpenAsynchronous(name, 3, file, KTL_TAG_TEST, &allocator, sync, nullptr) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
-    KWString line(allocator);
-    KInvariant(file->ReadLine(line) == STATUS_SUCCESS && line.AsView() == L"a");
-    KBuffer::SPtr buffer;
+    std::wstring line;
+    KInvariant(file->ReadLine(line) == STATUS_SUCCESS && line == L"a");
+    std::vector<std::byte> buffer;
     KInvariant(file->ReadRawBinary(buffer) == STATUS_SUCCESS && !file->EndOfFile());
-    KInvariant(buffer->QuerySize() == text.size() * sizeof(wchar_t));
-    KInvariant(std::memcmp(buffer->GetBuffer(), text.data(), buffer->QuerySize()) == 0);
+    KInvariant(buffer.size() == text.size() * sizeof(wchar_t));
+    KInvariant(std::memcmp(buffer.data(), text.data(), buffer.size()) == 0);
     KInvariant(file->ReadBinary(buffer) == STATUS_SUCCESS && file->EndOfFile());
-    KInvariant(buffer->QuerySize() == 2 * sizeof(wchar_t));
-    KInvariant(std::memcmp(buffer->GetBuffer(), text.data() + 3, buffer->QuerySize()) == 0);
+    KInvariant(buffer.size() == 2 * sizeof(wchar_t));
+    KInvariant(std::memcmp(buffer.data(), text.data() + 3, buffer.size()) == 0);
     KInvariant(file->ReadBinary(buffer) == STATUS_END_OF_FILE);
 
     KInvariant(KTextFile::OpenSynchronous(name, 2, file, KTL_TAG_TEST, &allocator) == STATUS_SUCCESS);

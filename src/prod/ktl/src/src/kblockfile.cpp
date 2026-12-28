@@ -45,7 +45,7 @@ class KBlockFileStandard : public KBlockFile {
     
     FAILABLE
     KBlockFileStandard(
-        __in KWString& FileName,
+        __in std::wstring&& FileName,
         __in CreateDisposition Disposition,
         __in CreateOptions Options,
         __in BOOLEAN IsWriteThrough,
@@ -61,7 +61,7 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(CreateContext);
 
             CreateContext(
-                __in KWString& FileName,
+                __in std::wstring_view FileName,
                 __in BOOLEAN IsWriteThrough,
                 __in BOOLEAN CreateSparseFile,
                 __in CreateDisposition Disposition,
@@ -88,7 +88,7 @@ class KBlockFileStandard : public KBlockFile {
 
                 NTSTATUS
                 Initialize(
-                    __in KWString& FileName,
+                    __in std::wstring_view FileName,
                     __in BOOLEAN IsWriteThrough,
                     __in BOOLEAN CreateSparseFile,
                     __in CreateDisposition Disposition,
@@ -115,7 +115,7 @@ class KBlockFileStandard : public KBlockFile {
                 friend KBlockFile;
                 friend KBlockFileStandard;
 
-                KWString _FileName;
+                std::wstring _FileName;
                 BOOLEAN _IsWriteThrough;
                 BOOLEAN _CreateSparseFile;
                 CreateDisposition _Disposition;
@@ -456,7 +456,7 @@ class KBlockFileStandard : public KBlockFile {
                     __inout KBlockFileStandard& File,
                     __in ULONGLONG QueryFrom,
                     __in ULONGLONG Length,
-                    __inout KArray<AllocatedRange>& Results
+                    __inout std::vector<AllocatedRange>& Results
                     );
 
             private:
@@ -491,7 +491,7 @@ class KBlockFileStandard : public KBlockFile {
                 KBlockFileStandard::SPtr _File;
                 ULONGLONG _QueryFrom;
                 ULONGLONG _Length;
-                KArray<AllocatedRange>* _Results;
+                std::vector<AllocatedRange>* _Results;
         };
 
         const WCHAR*
@@ -522,7 +522,7 @@ class KBlockFileStandard : public KBlockFile {
         
         static NTSTATUS AllocateCreateContext(
             __out CreateContext*& createContext,
-            __in KWString& FileName,
+            __in std::wstring_view FileName,
             __in BOOLEAN IsWriteThrough,
             __in BOOLEAN IsSparseFile,
             __in KBlockFile::CreateDisposition Disposition,
@@ -791,7 +791,7 @@ class KBlockFileStandard : public KBlockFile {
         QueryAllocations(
             __in ULONGLONG QueryFrom,
             __in ULONGLONG Length,
-            __inout KArray<AllocatedRange>& Results,
+            __inout std::vector<AllocatedRange>& Results,
             __in KAsyncContextBase::CompletionCallback Completion,
             __in_opt KAsyncContextBase* const ParentAsync,
             __in_opt QueryAllocationsContext* Async
@@ -802,7 +802,7 @@ class KBlockFileStandard : public KBlockFile {
         QueryAllocationsAsync(
             __in ULONGLONG QueryFrom,
             __in ULONGLONG Length,
-            __inout KArray<AllocatedRange>& Results,
+            __inout std::vector<AllocatedRange>& Results,
             __in_opt KAsyncContextBase* const ParentAsync,
             __in_opt QueryAllocationsContext* Async
             ) override;
@@ -905,7 +905,6 @@ class KBlockFileStandard : public KBlockFile {
 
         NTSTATUS
         Initialize(
-            __in KWString& FileName,
             __in CreateDisposition Disposition,
             __in CreateOptions Options,
             __in BOOLEAN IsWriteThrough,
@@ -954,7 +953,7 @@ class KBlockFileStandard : public KBlockFile {
         KSpinLock _SpinLock;
         ktl::LinuxBlockFile _Backend;
         ULONG _QueueDepth;
-        KWString _FileName;
+        std::wstring _FileName;
         BOOLEAN _IsWriteThrough;
         BOOLEAN _IsSparseFile;
         BOOLEAN _IsReadOnlyFile;
@@ -987,7 +986,7 @@ KBlockFile::KBlockFile(
 
 NTSTATUS KBlockFileStandard::AllocateCreateContext(
     __out KBlockFileStandard::CreateContext*& createContext,
-    __in KWString& FileName,
+    __in std::wstring_view FileName,
     __in BOOLEAN IsWriteThrough,
     __in BOOLEAN IsSparseFile,
     __in KBlockFile::CreateDisposition Disposition,
@@ -1028,854 +1027,140 @@ NTSTATUS KBlockFileStandard::AllocateCreateContext(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS
-KBlockFile::Create(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __out KBlockFile::SPtr& File,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine creates a new KBlockFile object.
-
-Arguments:
-
-    FileName        - Supplies the full path file name to create/open for this KBlockFile.
-
-    IsWriteThrough  - Supplies whether or not all IO should be write through for this KBlockFile object.
-
-    Disposition     - Supplies the create disposition.
-
-    File            - Returns the KBlockFile object created by this method.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, a parent async to use for synchronizing the completion routine.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+NTSTATUS KBlockFile::Create(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
 {
-    NTSTATUS status;
-
-    status = Create(
-        FileName,
-        IsWriteThrough,
-        Disposition,
-        static_cast<CreateOptions>(0),
-        File,
-        Completion,
-        ParentAsync,
-        Allocator,
-        AllocationTag);
-
-    return status;
+    return Create(FileName, IsWriteThrough, Disposition, CreateOptions{}, DefaultQueueDepth,
+        File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
-NTSTATUS
-KBlockFile::Create(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __out KBlockFile::SPtr& File,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
+ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    KBlockFile::SPtr& File,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    return CreateAsync(FileName, IsWriteThrough, Disposition, CreateOptions{}, DefaultQueueDepth,
+        File, ParentAsync, Allocator, AllocationTag);
+}
+
+NTSTATUS KBlockFile::Create(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options,
+    KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    return Create(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
+        File, Completion, ParentAsync, Allocator, AllocationTag);
+}
+
+ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options,
+    KBlockFile::SPtr& File,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    return CreateAsync(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
+        File, ParentAsync, Allocator, AllocationTag);
+}
+
+NTSTATUS KBlockFile::Create(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, ULONG QueueDepth,
+    KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
 {
     KBlockFileStandard::CreateContext* context;
-
-    NTSTATUS status = KBlockFileStandard::AllocateCreateContext(
-        context,
-        FileName,
-        IsWriteThrough,
-        FALSE,
-        Disposition,
-        Options,
-        KBlockFile::DefaultQueueDepth,
-        File,
-        Allocator,
-        AllocationTag);
-
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
-
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, FALSE,
+        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
+    if (!NT_SUCCESS(status)) { return status; }
     context->Start(ParentAsync, Completion);
     return STATUS_PENDING;
 }
 
-NTSTATUS
-KBlockFile::Create(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in ULONG QueueDepth,                 
-    __out KBlockFile::SPtr& File,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
+ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, ULONG QueueDepth,
+    KBlockFile::SPtr& File,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
 {
     KBlockFileStandard::CreateContext* context;
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, FALSE,
+        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
+    if (!NT_SUCCESS(status)) { co_return status; }
+    KBlockFileStandard::CreateContext::SPtr owner = context;
+    ktl::kasync::InplaceStartAwaiter awaiter(*owner, ParentAsync, nullptr);
+    co_return co_await awaiter;
+}
 
-    NTSTATUS status = KBlockFileStandard::AllocateCreateContext(
-        context,
-        FileName,
-        IsWriteThrough,
-        FALSE,
-        Disposition,
-        Options,
-        QueueDepth,
-        File,
-        Allocator,
-        AllocationTag);
+NTSTATUS KBlockFile::CreateSparseFile(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    return CreateSparseFile(FileName, IsWriteThrough, Disposition, eNoIntermediateBuffering, DefaultQueueDepth,
+        File, Completion, ParentAsync, Allocator, AllocationTag);
+}
 
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
+ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    KBlockFile::SPtr& File,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    return CreateSparseFileAsync(FileName, IsWriteThrough, Disposition, eNoIntermediateBuffering, DefaultQueueDepth,
+        File, ParentAsync, Allocator, AllocationTag);
+}
 
+NTSTATUS KBlockFile::CreateSparseFile(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options,
+    KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    return CreateSparseFile(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
+        File, Completion, ParentAsync, Allocator, AllocationTag);
+}
+
+ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options,
+    KBlockFile::SPtr& File,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    return CreateSparseFileAsync(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
+        File, ParentAsync, Allocator, AllocationTag);
+}
+
+NTSTATUS KBlockFile::CreateSparseFile(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, ULONG QueueDepth,
+    KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+{
+    KBlockFileStandard::CreateContext* context;
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, TRUE,
+        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
+    if (!NT_SUCCESS(status)) { return status; }
     context->Start(ParentAsync, Completion);
     return STATUS_PENDING;
 }
 
-
-#if defined(K_UseResumable)
-Awaitable<NTSTATUS>
-KBlockFile::CreateAsync(
-    __in LPCWSTR FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
-{
-    KWString s(Allocator);
-    s = FileName;
-    if (! NT_SUCCESS(s.Status()))
-    {
-        co_return s.Status();
-    }
-
-    co_return co_await KBlockFile::CreateAsync(s, IsWriteThrough, Disposition, File, ParentAsync, Allocator, AllocationTag);    
-}
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateAsync(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
-{
-    KBlockFileStandard::CreateContext::SPtr context;
-    NTSTATUS status;
-
-    {
-        KBlockFileStandard::CreateContext* tContext = nullptr;
-
-        status = KBlockFileStandard::AllocateCreateContext(
-            tContext,
-            FileName,
-            IsWriteThrough,
-            FALSE,
-            Disposition,
-            static_cast<CreateOptions>(0),
-            KBlockFile::DefaultQueueDepth,          
-            File,
-            Allocator,
-            AllocationTag);
-
-        if (!NT_SUCCESS(status))
-        {
-            co_return status;
-        }
-
-        context = tContext;
-    }
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        Allocator,
-        AllocationTag,
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!NT_SUCCESS(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
-
-    //co_return co_await CreateAsync(
-    //    FileName,
-    //    IsWriteThrough,
-    //    Disposition,
-    //    static_cast<CreateOptions>(0),
-    //    File,
-    //    ParentAsync,
-    //    Allocator,
-    //    AllocationTag);
-}
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateAsync(
-   __in LPCWSTR FileName,
-   __in BOOLEAN IsWriteThrough,
-   __in CreateDisposition Disposition,
-   __in CreateOptions Options,
-   __out KBlockFile::SPtr& File,
-   __in_opt KAsyncContextBase* const ParentAsync,
-   __in KAllocator& Allocator,
-   __in ULONG AllocationTag
-    )
-{
-    KWString s(Allocator);
-    s = FileName;
-    if (! NT_SUCCESS(s.Status()))
-    {
-        co_return s.Status();
-    }
-
-    co_return co_await KBlockFile::CreateAsync(s, IsWriteThrough, Disposition, Options, File, ParentAsync, Allocator, AllocationTag);   
-}
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateAsync(
-   __in KWString& FileName,
-   __in BOOLEAN IsWriteThrough,
-   __in CreateDisposition Disposition,
-   __in CreateOptions Options,
-   __out KBlockFile::SPtr& File,
-   __in_opt KAsyncContextBase* const ParentAsync,
-   __in KAllocator& Allocator,
-   __in ULONG AllocationTag
-   )
-{
-   KBlockFileStandard::CreateContext::SPtr context;
-   NTSTATUS status;
-
-   {
-       // temp variables to work around compiler OOM
-       KWString& fileNameTemp = FileName;
-       BOOLEAN& isWriteThroughTemp = IsWriteThrough;
-       CreateDisposition& dispositionTemp = Disposition;
-       CreateOptions& optionsTemp = Options;
-
-       KBlockFileStandard::CreateContext* tContext = nullptr;
-
-       status = KBlockFileStandard::AllocateCreateContext(
-           tContext,
-           fileNameTemp,
-           isWriteThroughTemp,
-           FALSE,
-           dispositionTemp,
-           optionsTemp,
-           KBlockFile::DefaultQueueDepth,          
-           File,
-           Allocator,
-           AllocationTag);
-
-       if (!NT_SUCCESS(status))
-       {
-           co_return status;
-       }
-
-       context = tContext;
-   }
-
-   ktl::kasync::StartAwaiter::SPtr awaiter;
-
-   status = ktl::kasync::StartAwaiter::Create(
-       Allocator,
-       AllocationTag,
-       *context,
-       awaiter,
-       ParentAsync,
-       nullptr);
-
-   if (!NT_SUCCESS(status))
-   {
-       co_return status;
-   }
-
-   status = co_await *awaiter;
-   co_return status;
-}
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateAsync(
-   __in LPCWSTR FileName,
-   __in BOOLEAN IsWriteThrough,
-   __in CreateDisposition Disposition,
-   __in CreateOptions Options,
-   __in ULONG QueueDepth,
-   __out KBlockFile::SPtr& File,
-   __in_opt KAsyncContextBase* const ParentAsync,
-   __in KAllocator& Allocator,
-   __in ULONG AllocationTag
-    )
-{
-    KWString s(Allocator);
-    s = FileName;
-    if (! NT_SUCCESS(s.Status()))
-    {
-        co_return s.Status();
-    }
-
-    co_return co_await KBlockFile::CreateAsync(s, IsWriteThrough, Disposition, Options, QueueDepth, File, ParentAsync, Allocator, AllocationTag);   
-}
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateAsync(
-   __in KWString& FileName,
-   __in BOOLEAN IsWriteThrough,
-   __in CreateDisposition Disposition,
-   __in CreateOptions Options,
-   __in ULONG QueueDepth,
-   __out KBlockFile::SPtr& File,
-   __in_opt KAsyncContextBase* const ParentAsync,
-   __in KAllocator& Allocator,
-   __in ULONG AllocationTag
-   )
-{
-   KBlockFileStandard::CreateContext::SPtr context;
-   NTSTATUS status;
-
-   {
-       // temp variables to work around compiler OOM
-       KWString& fileNameTemp = FileName;
-       BOOLEAN& isWriteThroughTemp = IsWriteThrough;
-       CreateDisposition& dispositionTemp = Disposition;
-       CreateOptions& optionsTemp = Options;
-
-       KBlockFileStandard::CreateContext* tContext = nullptr;
-
-       status = KBlockFileStandard::AllocateCreateContext(
-           tContext,
-           fileNameTemp,
-           isWriteThroughTemp,
-           FALSE,
-           dispositionTemp,
-           optionsTemp,
-           QueueDepth,          
-           File,
-           Allocator,
-           AllocationTag);
-
-       if (!NT_SUCCESS(status))
-       {
-           co_return status;
-       }
-
-       context = tContext;
-   }
-
-   ktl::kasync::StartAwaiter::SPtr awaiter;
-
-   status = ktl::kasync::StartAwaiter::Create(
-       Allocator,
-       AllocationTag,
-       *context,
-       awaiter,
-       ParentAsync,
-       nullptr);
-
-   if (!NT_SUCCESS(status))
-   {
-       co_return status;
-   }
-
-   status = co_await *awaiter;
-   co_return status;
-}
-
-#endif
-
-NTSTATUS
-KBlockFile::CreateSparseFile(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __out KBlockFile::SPtr& File,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine creates a new KSparseFile object.
-
-Arguments:
-
-    FileName        - Supplies the full path file name to create/open for this KSparseFile.
-
-    IsWriteThrough  - Supplies whether or not all IO should be write through for this KSparseFile object.
-
-    Disposition     - Supplies the create disposition.
-
-    File            - Returns the KSparseFile object created by this method.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, a parent async to use for synchronizing the completion routine.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
-{
-    NTSTATUS status;
-
-    status = CreateSparseFile(FileName,
-                              IsWriteThrough,
-                              Disposition,
-                              eNoIntermediateBuffering,
-                              File,
-                              Completion,
-                              ParentAsync,
-                              Allocator,
-                              AllocationTag);
-    return(status);
-}
-
-#if defined(K_UseResumable)
-Awaitable<NTSTATUS>
-KBlockFile::CreateSparseFileAsync(
-    __in LPCWSTR FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-)
-{
-    KWString s(Allocator);
-    s = FileName;
-    if (! NT_SUCCESS(s.Status()))
-    {
-        co_return s.Status();
-    }
-
-    co_return co_await KBlockFile::CreateSparseFileAsync(s, IsWriteThrough, Disposition, File, ParentAsync, Allocator, AllocationTag);  
-}
-
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateSparseFileAsync(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-)
-{
-    KBlockFileStandard::CreateContext::SPtr context;
-    NTSTATUS status;
-
-    {
-        KBlockFileStandard::CreateContext*  tContext = nullptr;
-        status = KBlockFileStandard::AllocateCreateContext(
-            tContext,
-            FileName,
-            IsWriteThrough,
-            TRUE,
-            Disposition,
-            eNoIntermediateBuffering,
-            KBlockFile::DefaultQueueDepth,
-            File,
-            Allocator,
-            AllocationTag);
-
-        if (!NT_SUCCESS(status))
-        {
-            co_return status;
-        }
-
-        context = tContext;
-    }
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        Allocator,
-        AllocationTag,
-        *context,
-        awaiter,
-        ParentAsync,
-        nullptr);
-
-    if (!NT_SUCCESS(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
-}
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateSparseFileAsync(
-    __in LPCWSTR FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
-{
-    KWString s(Allocator);
-    s = FileName;
-    if (! NT_SUCCESS(s.Status()))
-    {
-        co_return s.Status();
-    }
-
-    co_return co_await KBlockFile::CreateSparseFileAsync(s, IsWriteThrough, Disposition, Options, File, ParentAsync, Allocator, AllocationTag); 
-}
-#endif
-
-
-NTSTATUS
-KBlockFile::CreateSparseFile(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __out KBlockFile::SPtr& File,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine creates a new KSparseFile object.
-
-Arguments:
-
-    FileName        - Supplies the full path file name to create/open for this KSparseFile.
-
-    IsWriteThrough  - Supplies whether or not all IO should be write through for this KSparseFile object.
-
-    Disposition     - Supplies the create disposition.
-
-    Options   - Supplies the options to use when creating the file
-
-    File            - Returns the KSparseFile object created by this method.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, a parent async to use for synchronizing the completion routine.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
+ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
+    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, ULONG QueueDepth,
+    KBlockFile::SPtr& File,
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
 {
     KBlockFileStandard::CreateContext* context;
-
-    NTSTATUS status = KBlockFileStandard::AllocateCreateContext(
-        context,
-        FileName,
-        IsWriteThrough,
-        TRUE,
-        Disposition,
-        Options,
-        KBlockFile::DefaultQueueDepth,
-        File,
-        Allocator,
-        AllocationTag);
-
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    context->Start(ParentAsync, Completion);
-    return STATUS_PENDING;
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, TRUE,
+        Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
+    if (!NT_SUCCESS(status)) { co_return status; }
+    KBlockFileStandard::CreateContext::SPtr owner = context;
+    ktl::kasync::InplaceStartAwaiter awaiter(*owner, ParentAsync, nullptr);
+    co_return co_await awaiter;
 }
 
-#if defined(K_UseResumable)
-Awaitable<NTSTATUS>
-KBlockFile::CreateSparseFileAsync(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-)
-{
-    KBlockFileStandard::CreateContext::SPtr context;
-    NTSTATUS status;
-    
-    // workaround for compiler OOM bug
-    auto& tempFileName = FileName;
-    auto& tempIsWriteThrough = IsWriteThrough;
-    auto& tempDisposition = Disposition;
-    auto& tempOptions = Options;
-    auto& tempFile = File;
-    auto& tempParentAsync = ParentAsync;
-    auto& tempAllocator = Allocator;
-    auto& tempAllocationTag = AllocationTag;
-
-    {
-        KBlockFileStandard::CreateContext*  tContext = nullptr;
-        status = KBlockFileStandard::AllocateCreateContext(
-            tContext,
-            tempFileName,
-            tempIsWriteThrough,
-            TRUE,
-            tempDisposition,
-            tempOptions,
-            KBlockFile::DefaultQueueDepth,
-            tempFile,
-            tempAllocator,
-            tempAllocationTag);
-
-        if (!NT_SUCCESS(status))
-        {
-            co_return status;
-        }
-
-        context = tContext;
-    }
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        tempAllocator,
-        tempAllocationTag,
-        *context,
-        awaiter,
-        tempParentAsync,
-        nullptr);
-
-    if (!NT_SUCCESS(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
-}
-#endif
-
-NTSTATUS
-KBlockFile::CreateSparseFile(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in ULONG QueueDepth,
-    __out KBlockFile::SPtr& File,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-    )
-
-/*++
-
-Routine Description:
-
-    This routine creates a new KSparseFile object.
-
-Arguments:
-
-    FileName        - Supplies the full path file name to create/open for this KSparseFile.
-
-    IsWriteThrough  - Supplies whether or not all IO should be write through for this KSparseFile object.
-
-    Disposition     - Supplies the create disposition.
-
-    Options   - Supplies the options to use when creating the file
-
-    File            - Returns the KSparseFile object created by this method.
-
-    Completion      - Supplies the completion routine.
-
-    ParentAsync     - Supplies, optionally, a parent async to use for synchronizing the completion routine.
-
-Return Value:
-
-    STATUS_PENDING                  - The given completion routine will be called when the request is complete.
-
-    STATUS_INSUFFICIENT_RESOURCES   - Insufficient memory.
-
---*/
-
-{
-    KBlockFileStandard::CreateContext* context;
-
-    NTSTATUS status = KBlockFileStandard::AllocateCreateContext(
-        context,
-        FileName,
-        IsWriteThrough,
-        TRUE,
-        Disposition,
-        Options,
-        QueueDepth,
-        File,
-        Allocator,
-        AllocationTag);
-
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    context->Start(ParentAsync, Completion);
-    return STATUS_PENDING;
-}
-
-#if defined(K_UseResumable)
-Awaitable<NTSTATUS>
-KBlockFile::CreateSparseFileAsync(
-    __in LPCWSTR FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in ULONG QueueDepth,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-)
-{
-    KWString s(Allocator);
-    s = FileName;
-    if (! NT_SUCCESS(s.Status()))
-    {
-        co_return s.Status();
-    }
-
-    co_return co_await KBlockFile::CreateSparseFileAsync(s, IsWriteThrough, Disposition, Options, QueueDepth, File, ParentAsync, Allocator, AllocationTag); 
-}
-
-
-Awaitable<NTSTATUS>
-KBlockFile::CreateSparseFileAsync(
-    __in KWString& FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in ULONG QueueDepth,
-    __out KBlockFile::SPtr& File,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
-)
-{
-    KBlockFileStandard::CreateContext::SPtr context;
-    NTSTATUS status;
-    
-    // workaround for compiler OOM bug
-    auto& tempFileName = FileName;
-    auto& tempIsWriteThrough = IsWriteThrough;
-    auto& tempDisposition = Disposition;
-    auto& tempOptions = Options;
-    auto& tempFile = File;
-    auto& tempParentAsync = ParentAsync;
-    auto& tempAllocator = Allocator;
-    auto& tempAllocationTag = AllocationTag;
-    auto& tempQueueDepth = QueueDepth;
-
-    {
-        KBlockFileStandard::CreateContext*  tContext = nullptr;
-        status = KBlockFileStandard::AllocateCreateContext(
-            tContext,
-            tempFileName,
-            tempIsWriteThrough,
-            TRUE,
-            tempDisposition,
-            tempOptions,
-            tempQueueDepth,
-            tempFile,
-            tempAllocator,
-            tempAllocationTag);
-
-        if (!NT_SUCCESS(status))
-        {
-            co_return status;
-        }
-
-        context = tContext;
-    }
-
-    ktl::kasync::StartAwaiter::SPtr awaiter;
-
-    status = ktl::kasync::StartAwaiter::Create(
-        tempAllocator,
-        tempAllocationTag,
-        *context,
-        awaiter,
-        tempParentAsync,
-        nullptr);
-
-    if (!NT_SUCCESS(status))
-    {
-        co_return status;
-    }
-
-    status = co_await *awaiter;
-    co_return status;
-}
-#endif
-
-
 VOID
 KBlockFile::SetBackgroundQueueLength(
     __in ULONG
@@ -1950,7 +1235,7 @@ KBlockFileStandard::~KBlockFileStandard(
 }
 
 KBlockFileStandard::KBlockFileStandard(
-    __in KWString& FileName,
+    __in std::wstring&& FileName,
     __in CreateDisposition Disposition,
     __in CreateOptions Options,
     __in BOOLEAN IsWriteThrough,
@@ -1958,18 +1243,18 @@ KBlockFileStandard::KBlockFileStandard(
     __in ULONG QueueDepth,
     __in ULONG AllocationTag
     ) : _IoPacketList(FIELD_OFFSET(IoPacket, ListEntry)),
-        _FileName(GetThisAllocator())
-      , _QueueDepth(QueueDepth)
+        _FileName(std::move(FileName)),
+        _QueueDepth(QueueDepth)
 {
     Zero();
-    SetConstructorStatus(Initialize(FileName, Disposition, Options, IsWriteThrough, CreateSparseFile, AllocationTag));
+    SetConstructorStatus(Initialize(Disposition, Options, IsWriteThrough, CreateSparseFile, AllocationTag));
 }
 
 const WCHAR*
 KBlockFileStandard::GetFileName(
     )
 {
-    return _FileName;
+    return _FileName.c_str();
 }
 
 ULONGLONG
@@ -3782,7 +3067,7 @@ NTSTATUS
 KBlockFileStandard::QueryAllocations(
     __in ULONGLONG QueryFrom,
     __in ULONGLONG Length,
-    __inout KArray<AllocatedRange>& Results,
+    __inout std::vector<AllocatedRange>& Results,
     __in KAsyncContextBase::CompletionCallback Completion,
     __in_opt KAsyncContextBase* const ParentAsync,
     __in_opt QueryAllocationsContext* Async
@@ -3853,7 +3138,7 @@ Awaitable<NTSTATUS>
 KBlockFileStandard::QueryAllocationsAsync(
     __in ULONGLONG QueryFrom,
     __in ULONGLONG Length,
-    __inout KArray<AllocatedRange>& Results,
+    __inout std::vector<AllocatedRange>& Results,
     __in_opt KAsyncContextBase* const ParentAsync = NULL,
     __in_opt QueryAllocationsContext* Async = NULL
     )
@@ -4003,7 +3288,6 @@ KBlockFileStandard::Cleanup()
 
 NTSTATUS
 KBlockFileStandard::Initialize(
-    __in KWString& FileName,
     __in CreateDisposition Disposition,
     __in CreateOptions Options,
     __in BOOLEAN IsWriteThrough,
@@ -4019,8 +3303,6 @@ Routine Description:
 
 Arguments:
 
-    FileName        - Supplies the file name.
-
     IsWriteThrough  - Supplies whether or not the file is to be opened as write through.
 
 Return Value:
@@ -4031,8 +3313,6 @@ Return Value:
 
 {
     NTSTATUS status;
-    KStringView fileName((PWCHAR)FileName);
-
 
     if ((_QueueDepth == 0) || (_QueueDepth > KBlockFile::DefaultQueueDepth))
     {
@@ -4048,19 +3328,6 @@ Return Value:
     }
         
     //
-    // Remember the file name.
-    //
-
-    _FileName = FileName;
-
-    status = _FileName.Status();
-
-    if (!NT_SUCCESS(status)) {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
-        return status;
-    }
-
-    //
     // IoPriorityHint defaults to not defined
     //
     _IoPriorityHint = eNotDefined;
@@ -4069,7 +3336,7 @@ Return Value:
     _IsSparseFile = CreateSparseFile;
     _IsReadOnlyFile = (Options & eReadOnly) != 0;
     _PageSize = KNt::GetPageSize();
-    status = _Backend.Open(_FileName.AsView(), Disposition, Options, CreateSparseFile, IsWriteThrough, _FileSize);
+    status = _Backend.Open(_FileName, Disposition, Options, CreateSparseFile, IsWriteThrough, _FileSize);
     if (!NT_SUCCESS(status)) { return status; }
 
     status = GetThisKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
@@ -4084,7 +3351,7 @@ Return Value:
         _IoPacketList.AppendTail(packet);
     }
 
-    _InstrumentedComponent->SetComponentName(fileName);
+    _InstrumentedComponent->SetComponentName(_FileName);
     _InstrumentedComponent->SetReportFrequency(DefaultReportFrequency);
     return STATUS_SUCCESS;
 }
@@ -4824,7 +4091,7 @@ KBlockFileStandard::CreateContext::~CreateContext(
 }
 
 KBlockFileStandard::CreateContext::CreateContext(
-    __in KWString& FileName,
+    __in std::wstring_view FileName,
     __in BOOLEAN IsWriteThrough,
     __in BOOLEAN CreateSparseFile,
     __in CreateDisposition Disposition,
@@ -4832,7 +4099,7 @@ KBlockFileStandard::CreateContext::CreateContext(
     __in ULONG QueueDepth,
     __out KBlockFile::SPtr& File,
     __in ULONG AllocationTag
-    )   :   _FileName(GetThisAllocator())
+    )
 {
     Zero();
     SetConstructorStatus(Initialize(FileName, IsWriteThrough, CreateSparseFile, Disposition, Options, QueueDepth, File, AllocationTag));
@@ -4859,7 +4126,7 @@ KBlockFileStandard::CreateContext::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::CreateContext::Initialize(
-    __in KWString& FileName,
+    __in std::wstring_view FileName,
     __in BOOLEAN IsWriteThrough,
     __in BOOLEAN CreateSparseFile,
     __in CreateDisposition Disposition,
@@ -4869,7 +4136,8 @@ KBlockFileStandard::CreateContext::Initialize(
     __in ULONG AllocationTag
     )
 {
-    _FileName = FileName;
+    try { _FileName.assign(FileName); }
+    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
     _IsWriteThrough = IsWriteThrough;
     _CreateSparseFile = CreateSparseFile;
     _Disposition = Disposition;
@@ -4878,7 +4146,7 @@ KBlockFileStandard::CreateContext::Initialize(
     _QueueDepth = QueueDepth;
     _File = &File;
 
-    return _FileName.Status();
+    return STATUS_SUCCESS;
 }
 
 VOID
@@ -4960,19 +4228,10 @@ Return Value:
     KBlockFileStandard* file;
 
     //
-    // Check to see that the file name was copied successfully.
-    //
-
-    if (!NT_SUCCESS(create->_FileName.Status())) {
-        state->Status = create->_FileName.Status();
-        return;
-    }
-
-    //
     // This is executing in a system worker thread.  Invoke blocking constructor here.
     //
 
-    file = _new(create->_AllocationTag, create->GetThisAllocator()) KBlockFileStandard(create->_FileName,
+    file = _new(create->_AllocationTag, create->GetThisAllocator()) KBlockFileStandard(std::move(create->_FileName),
             create->_Disposition, create->_Options,
             create->_IsWriteThrough, create->_CreateSparseFile, create->_QueueDepth, create->_AllocationTag);
 
@@ -5762,7 +5021,7 @@ KBlockFileStandard::QueryAllocationsStandard::InitializeForQueryAllocations(
     __inout KBlockFileStandard& File,
     __in ULONGLONG QueryFrom,
     __in ULONGLONG Length,
-    __inout KArray<AllocatedRange>& Results
+    __inout std::vector<AllocatedRange>& Results
     )
 {
     _File = &File;

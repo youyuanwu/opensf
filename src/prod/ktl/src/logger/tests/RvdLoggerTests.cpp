@@ -158,7 +158,7 @@ CleanAndPrepLog(WCHAR const DriveLetter, BOOLEAN CreateDir)
 #endif
 
     // Try and enum and delete any existing log files
-    KVolumeNamespace::NameArray files(KtlSystem::GlobalNonPagedAllocator());
+    KVolumeNamespace::NameArray files;
     status = KVolumeNamespace::QueryFiles(rootPath, files, KtlSystem::GlobalNonPagedAllocator(), opDoneCallback);
     if (!K_ASYNC_SUCCESS(status))
     {
@@ -199,10 +199,10 @@ CleanAndPrepLog(WCHAR const DriveLetter, BOOLEAN CreateDir)
         KNt::Sleep(30 * 1000);
 
         // We have a list of files - try and delete them all
-        for (ULONG ix = 0; ix < files.Count(); ix++)
+        for (ULONG ix = 0; ix < files.size(); ix++)
         {
             KWString filePath(rootPath);
-            filePath += files[ix];
+            filePath += files[ix].c_str();
 
             status = KVolumeNamespace::DeleteFileOrDirectory(filePath, KtlSystem::GlobalNonPagedAllocator(), opDoneCallback);
             if (!K_ASYNC_SUCCESS(status))

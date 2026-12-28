@@ -120,7 +120,7 @@ WriteAndCount(
         CharCount = 0;
         while(!File->EndOfFile())
         {
-            KWString Line(KtlSystem::GlobalNonPagedAllocator());
+            std::wstring Line;
 
             LocalStatus = File->ReadLine(Line);
             if (!NT_SUCCESS(LocalStatus))
@@ -129,7 +129,7 @@ WriteAndCount(
                 return(LocalStatus);
             }
 
-            CharCount += Line.Length()/sizeof(WCHAR);
+            CharCount += Line.size();
         }
 
         if (TmpCharCount && TmpCharCount != CharCount)
@@ -388,7 +388,7 @@ KtlTextTest(
             i = CharCount = 0;
             while(!File->EndOfFile())
             {
-                KWString Line(KtlSystem::GlobalNonPagedAllocator());
+                std::wstring Line;
 
                 LocalStatus = File->ReadLine(Line);
                 if (!NT_SUCCESS(LocalStatus))
@@ -398,7 +398,7 @@ KtlTextTest(
                 }
 
                 i++;
-                CharCount += Line.Length()/sizeof(WCHAR);
+                CharCount += Line.size();
             }
 
             KTestPrintf("File has %d lines and %d characters\n", i, CharCount);

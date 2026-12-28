@@ -5,10 +5,14 @@ if (BUILD_SF_NATIVE)
     add_subdirectory(tests/kbufferuser)
     add_subdirectory(tests/kchecksumuser)
     add_subdirectory(tests/knodetableuser)
+    add_subdirectory(tests/kstringview/user)
+    add_subdirectory(tests/kuri/user)
     add_subdirectory(tests/kvolumenamespace)
     add_test(NAME KBuffer COMMAND ${exe_KBufferUserTests})
     add_test(NAME KChecksum COMMAND ${exe_KChecksumUserTests})
     add_test(NAME KNodeTable COMMAND ${exe_KNodeTableUserTests})
+    add_test(NAME KStringView COMMAND ${exe_KStringViewUserTests})
+    add_test(NAME KUri COMMAND ${exe_KUriUserTests})
     add_test(NAME KVolumeNamespaceIntegration COMMAND ${exe_KVolumeNamespaceUserTests})
 
     add_executable(KTimerTest "${OPENSF_TEST_DIR}/ktl/KTimer.Test.cpp" tests/kasyncqueue/KTimerTests.cpp)
@@ -24,10 +28,10 @@ if (BUILD_SF_NATIVE)
     add_test(NAME KThreadPool COMMAND KThreadPoolTest)
 
     # The console tests write the same trace file in the working directory.
-    set_tests_properties(KBuffer KChecksum KNodeTable KTimer KThreadPool KVolumeNamespaceIntegration
+    set_tests_properties(KBuffer KChecksum KNodeTable KStringView KUri KTimer KThreadPool KVolumeNamespaceIntegration
         PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    foreach(test KTimerAwaitable KThreading KCore KText KVolumeNamespace KBlockFile)
+    foreach(test KTimerAwaitable KThreading KCore KText KVolumeNamespace KBlockFile KLogPath)
         add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
         set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
         target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})
@@ -38,8 +42,11 @@ if (BUILD_SF_NATIVE)
     # Exercise the public thread and event names after ktl.h removes private PAL macros.
     target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
     target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser})
+    target_include_directories(KLogPathTest PRIVATE ../logger/inc)
+    target_link_libraries(KLogPathTest PRIVATE ${lib_KtlLoggerUser})
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
         ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests}
+        ${exe_KStringViewUserTests} ${exe_KUriUserTests}
         ${exe_KVolumeNamespaceUserTests} KTimerTest KThreadPoolTest)
     return()
 endif()

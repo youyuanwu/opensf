@@ -2114,7 +2114,7 @@ NTSTATUS MiscTest(
     //
     // First test against sparse file
     //
-    KArray<KBlockFile::AllocatedRange> allocations(KtlSystem::GlobalNonPagedAllocator());
+    std::vector<KBlockFile::AllocatedRange> allocations;
     KIoBuffer::SPtr io128KBuffer;
     KIoBuffer::SPtr ioRead128KBuffer;
     PVOID pp;
@@ -2171,7 +2171,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(blockFile->IsSparseFile() == TRUE, "Verify Sparse File");
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == 0, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2181,7 +2181,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 0, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 0, "AllocationCount");
 
     
     //
@@ -2194,7 +2194,7 @@ NTSTATUS MiscTest(
 
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2204,7 +2204,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 0, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 0, "AllocationCount");
     status = ReadVerifyAllZero(*blockFile, 0, (ULONG)TestSize);
     VERIFY_IS_TRUE(NT_SUCCESS(status), "ReadVerifyAllZero");
 
@@ -2223,7 +2223,7 @@ NTSTATUS MiscTest(
 
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2233,7 +2233,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 1, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 1, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos3, "Offset == filepos3");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
 
@@ -2268,7 +2268,7 @@ NTSTATUS MiscTest(
 
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2278,7 +2278,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 3, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 3, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos1, "Offset == filepos1");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
     VERIFY_IS_TRUE(allocations[1].Offset == filepos2, "Offset == filepos2");
@@ -2303,7 +2303,7 @@ NTSTATUS MiscTest(
     
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2313,7 +2313,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 2, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 2, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos1, "Offset == filepos1");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
     VERIFY_IS_TRUE(allocations[1].Offset == filepos3, "Offset == filepos3");
@@ -2347,7 +2347,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(blockFile->IsSparseFile() == TRUE, "Verify Sparse File");
     VERIFY_IS_TRUE(blockFile->QueryFileSize() == TestSize, "Verify Sparse File Size");
 
-    allocations.Clear();
+    allocations.clear();
     status = blockFile->QueryAllocations(0,
                               blockFile->QueryFileSize(),
                               allocations,
@@ -2357,7 +2357,7 @@ NTSTATUS MiscTest(
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
     status = sync.WaitForCompletion();
     VERIFY_IS_TRUE(NT_SUCCESS(status), "QueryAllocations");
-    VERIFY_IS_TRUE(allocations.Count() == 2, "AllocationCount");
+    VERIFY_IS_TRUE(allocations.size() == 2, "AllocationCount");
     VERIFY_IS_TRUE(allocations[0].Offset == filepos1, "Offset == filepos1");
     VERIFY_IS_TRUE(allocations[0].Length == oneTwentyEightK, "Length == oneTwentyEightK");
     VERIFY_IS_TRUE(allocations[1].Offset == filepos3, "##__LINE__");

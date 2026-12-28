@@ -19,8 +19,6 @@
 // Type and constant type-specfic source parameter defs
 #if defined(K$AnsiStringTarget)
 #define K$KStringView KStringViewA
-#define K$KStringPool KStringPoolA
-#define K$KLocalString KLocalStringA
 #define K$KDynString KDynStringA
 #define K$KString KStringA
 #define K$KBufferString KBufferStringA
@@ -33,8 +31,6 @@
 
 #else
 #define K$KStringView KStringView
-#define K$KStringPool KStringPool
-#define K$KLocalString KLocalString
 #define K$KDynString KDynString
 #define K$KString KString
 #define K$KBufferString KBufferString
@@ -155,9 +151,7 @@ K$KStringView::ToULONGLONG(
     __out ULONGLONG& Destination
     ) const
 {
-    K$KStringView text(*this);
-    text.StripWs(TRUE, TRUE);
-    return ktl::detail::parse_integer(text.AsView(), Destination);
+    return ktl::detail::parse_integer(AsView(), Destination);
 }
 
 
@@ -172,7 +166,7 @@ K$KStringView::FromLONGLONG(
 {
     if (!DoAppend) { Clear(); }
     if (IsNull()) { return FALSE; }
-    auto length = ktl::detail::format_integer(_Buffer + _LenInChars, _BufLenInChars - _LenInChars, Src, 10);
+    auto length = ktl::detail::format_integer(std::span(_Buffer, _BufLenInChars).subspan(_LenInChars), Src, 10);
     _LenInChars += length;
     return length != 0;
 }
@@ -186,9 +180,7 @@ K$KStringView::ToLONGLONG(
     __out LONGLONG& Destination
     ) const
 {
-    K$KStringView text(*this);
-    text.StripWs(TRUE, TRUE);
-    return ktl::detail::parse_integer(text.AsView(), Destination);
+    return ktl::detail::parse_integer(AsView(), Destination);
 }
 
 
@@ -204,7 +196,7 @@ K$KStringView::FromULONGLONG(
 {
     if (!DoAppend) { Clear(); }
     if (IsNull()) { return FALSE; }
-    auto length = ktl::detail::format_integer(_Buffer + _LenInChars, _BufLenInChars - _LenInChars,
+    auto length = ktl::detail::format_integer(std::span(_Buffer, _BufLenInChars).subspan(_LenInChars),
         Src, EncodeAsHex ? 16 : 10, EncodeAsHex);
     _LenInChars += length;
     return length != 0;
@@ -328,391 +320,54 @@ KStringView::CompareNoCaseAnsi(
 
 
 
-//
-//  KStringView::MatchUntil
-//
-BOOLEAN
-K$KStringView::MatchUntil(
-    __in  K$KStringView const & TerminatorSet,
-    __out K$KStringView & ResultString
-    ) const
+BOOLEAN K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStringView& result) const
 {
-    ResultString.Zero();
-    K$KStringView Tmp(*this);
-    Tmp.SetLength(0);
-
-    if (TerminatorSet.IsNull() || IsNull())
-    {
-        return FALSE;
-    }
-
-    for (ULONG Ix = 0; Ix < _LenInChars; Ix++)
-    {
-        K$CHAR c = _Buffer[Ix];
-        ULONG Pos = 0;
-        BOOLEAN Match = TerminatorSet.Find(c, Pos);
-        if (!Match)
-        {
-            Tmp.SetLength(Ix+1);
-        }
-        else
-        {
-            ResultString = Tmp;
-            return TRUE;
-        }
-    }
-
-    if (Tmp.Length() > 0)
-    {
-        ResultString = Tmp;
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-
-//
-//  KStringView::MatchWhile
-//
-BOOLEAN
-K$KStringView::MatchWhile(
-    __in  K$KStringView const & AcceptorSet,
-    __out K$KStringView& ResultString
-    ) const
-{
-    ResultString.Zero();
-    K$KStringView Tmp(*this);
-    Tmp.SetLength(0);
-
-    if (AcceptorSet.IsNull() || IsNull())
-    {
-        return FALSE;
-    }
-
-    for (ULONG Ix = 0; Ix < _LenInChars; Ix++)
-    {
-        K$CHAR c = _Buffer[Ix];
-        ULONG Pos = 0;
-        BOOLEAN Match = AcceptorSet.Find(c, Pos);
-        if (Match)
-        {
-            Tmp.SetLength(Ix+1);
-        }
-        else
-        {
-            ResultString = Tmp;
-            return TRUE;
-        }
-    }
-
-    if (Tmp.Length() > 0)
-    {
-        ResultString = Tmp;
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-
-
-
-
-
-//
-//  FromSystemTimeToIso8601
-//
-BOOLEAN
-K$KStringView::FromSystemTimeToIso8601(
-    __in LONGLONG Time,
-    __in BOOLEAN DoAppend
-)
-{
-    if (IsNull() || ((DoAppend ? (_BufLenInChars - _LenInChars) : _BufLenInChars) < K$KStringView::MaxIso8601DateTime))
-    {
-        // No Room
-        return FALSE;
-    }
-
-    if (!DoAppend)
-    {
-        Clear();
-    }
-
-    K$KLocalString<Max32BitNumString> Tmp;  // Scratch area
-
-    using namespace std::chrono;
-    if (Time < 0) { return FALSE; }
-    auto const utc = ktl::time::epoch + ktl::time::ticks{Time};
-    auto const day = floor<days>(utc);
-    year_month_day const date{day};
-    hh_mm_ss const clock{floor<seconds>(utc) - day};
-
-    // The following conversions and concatenations
-    // cannot fail.
-    //
-    Tmp.FromULONG(static_cast<int>(date.year()));
-    Concat(Tmp);
-    AppendChar('-');
-
-    Tmp.FromULONG(static_cast<unsigned>(date.month()));
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar('-');
-
-    Tmp.FromULONG(static_cast<unsigned>(date.day()));
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar('T');
-
-    Tmp.FromULONG(clock.hours().count());
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar(L':');
-
-    Tmp.FromULONG(clock.minutes().count());
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar(':');
-
-    Tmp.FromULONG(clock.seconds().count());
-    Tmp.Length() == 2 ? 0 : Tmp.PrependChar('0');
-    Concat(Tmp);
-    AppendChar('Z');
-
+    if (delimiters.IsNull() || IsEmpty()) { result.Zero(); return FALSE; }
+    auto text = AsView();
+    auto end = text.find_first_of(delimiters.AsView());
+    result = *this;
+    result.SetLength(static_cast<ULONG>(text.substr(0, end).size()));
     return TRUE;
-
 }
 
-//
-//  KStringView::ToDurationFromTime
-//
-BOOLEAN
-K$KStringView::ToDurationFromTime(
-    __in LONGLONG Timespan
-    )
+BOOLEAN K$KStringView::MatchWhile(const K$KStringView& accepted, K$KStringView& result) const
 {
-    ULONGLONG Hours = 0;
-    ULONGLONG Minutes = 0;
-    ULONGLONG Seconds = 0;
-    ULONGLONG FractionalSeconds = 0;
+    if (accepted.IsNull() || IsEmpty()) { result.Zero(); return FALSE; }
+    auto text = AsView();
+    auto end = text.find_first_not_of(accepted.AsView());
+    result = *this;
+    result.SetLength(static_cast<ULONG>(text.substr(0, end).size()));
+    return TRUE;
+}
 
-    Seconds = Timespan / 10000000;
-    FractionalSeconds = Timespan % 10000000;
+BOOLEAN K$KStringView::FromSystemTimeToIso8601(LONGLONG time, BOOLEAN append)
+try
+{
+    if (IsNull()) { return FALSE; }
+    auto offset = append ? _LenInChars : 0;
+    auto length = format_timestamp(std::span(_Buffer, _BufLenInChars).subspan(offset), time);
+    if (!length) { return FALSE; }
+    _LenInChars = static_cast<ULONG>(offset + length);
+    return TRUE;
+}
+catch (const std::bad_alloc&) { return FALSE; }
 
-    Minutes = Seconds / 60;
-    Seconds = Seconds % 60;
-
-    Hours = Minutes / 60;
-    Minutes = Minutes % 60;
-
-    K$KLocalString<Max32BitNumString> Tmp;
-
-    if (!Concat(K$STRING("PT")))
-    {
-        return FALSE;
-    }
-
-    // Special case a duration of 0
-    //
-    if (Timespan == 0)
-    {
-        if (!AppendChar('0'))
-        {
-            return FALSE;
-        }
-        if (!AppendChar('S'))
-        {
-            return FALSE;
-        }
-        SetNullTerminator();
-        return TRUE;
-    }
-
-    if (Hours)
-    {
-        BOOLEAN Res = Tmp.FromULONGLONG(Hours);
-        if (!Res)
-        {
-            return FALSE;
-        }
-        if (!Concat(Tmp))
-        {
-            return FALSE;
-        }
-        if (!AppendChar('H'))
-        {
-            return FALSE;
-        }
-    }
-
-    if (Minutes)
-    {
-        BOOLEAN Res = Tmp.FromULONGLONG(Minutes);
-        if (!Res)
-        {
-            return FALSE;
-        }
-        if (!Concat(Tmp))
-        {
-            return FALSE;
-        }
-        if (!AppendChar('M'))
-        {
-            return FALSE;
-        }
-    }
-
-    // Seconds
-    //
-    // The main part of seconds may be zero
-    //
-    BOOLEAN Res = Tmp.FromULONGLONG(Seconds);
-    if (!Res)
-    {
-        return FALSE;
-    }
-    if (!Concat(Tmp))
-    {
-        return FALSE;
-    }
-    if (FractionalSeconds)
-    {
-        if (!AppendChar('.'))
-        {
-            return FALSE;
-        }
-        if (!Tmp.FromULONGLONG(FractionalSeconds))
-        {
-            return FALSE;
-        }
-
-        while (Tmp.Length() < 7)
-        {
-            if (!Tmp.PrependChar('0'))
-            {
-                return FALSE;
-            }
-        }
-        if (!Concat(Tmp))
-        {
-            return FALSE;
-        }
-    }
-
-    if (!AppendChar('S'))
-    {
-        return FALSE;
-    }
-
+BOOLEAN K$KStringView::ToDurationFromTime(LONGLONG time)
+try
+{
+    if (IsNull()) { return FALSE; }
+    auto length = format_duration(std::span(_Buffer, _BufLenInChars).subspan(_LenInChars), time);
+    if (!length) { return FALSE; }
+    _LenInChars += static_cast<ULONG>(length);
     SetNullTerminator();
     return TRUE;
 }
+catch (const std::bad_alloc&) { return FALSE; }
 
-
-//
-//  KStringView::FromDurationToTime
-//
-// PT00H00M00.0000000S
-//
-BOOLEAN
-K$KStringView::ToTimeFromDuration(
-    __out LONGLONG& Timespan
-    ) const
+BOOLEAN K$KStringView::ToTimeFromDuration(LONGLONG& time) const
 {
-    BOOLEAN Res;
-    K$KStringView Field(*this);
-
-    // Verify the ISO 8601 markers for durations
-    //
-    if (Field.PeekFirst() != 'P')
-    {
-        return FALSE;
-    }
-    Field.ConsumeChar();
-    if (Field.PeekFirst() != 'T')
-    {
-        return FALSE;
-    }
-    Field.ConsumeChar();
-
-    Timespan = 0;
-    enum { eHours = 1, eMinutes = 2, eSeconds = 4, eSubseconds = 8 };
-    ULONG Allowed = eHours | eMinutes | eSeconds | eSubseconds;
-
-    for (;;)
-    {
-        K$KStringView Match;
-        Res = Field.MatchWhile(K$KStringView(K$STRING("0123456789")), Match);
-        Field.ConsumeChars(Match.Length());
-        WCHAR Suffix = Field.PeekFirst();
-        Field.ConsumeChar();
-
-        if (Suffix == 'H' && (Allowed & eHours))
-        {
-            LONGLONG nHours = 0;
-            if (!Match.ToLONGLONG(nHours))
-            {
-                return FALSE;
-            }
-            Timespan += LONGLONG(36000000000)*nHours;
-            Allowed = eMinutes | eSeconds | eSubseconds;
-            continue;
-        }
-        else if (Suffix == 'M' && (Allowed & eMinutes))
-        {
-            LONGLONG nMinutes = 0;
-            if (!Match.ToLONGLONG(nMinutes))
-            {
-                return FALSE;
-            }
-            Timespan += (600000000L)*nMinutes;
-            Allowed = eSeconds;
-            continue;
-        }
-        else if (Suffix == 'S' && (Allowed & eSeconds))
-        {
-            LONGLONG nSeconds = 0;
-            if (!Match.ToLONGLONG(nSeconds))
-            {
-                return FALSE;
-            }
-            Timespan += (10000000)*nSeconds;
-            break;
-        }
-        else if (Suffix == '.' && (Allowed & eSeconds))
-        {
-            LONGLONG nSeconds = 0;
-            if (!Match.ToLONGLONG(nSeconds))
-            {
-                return FALSE;
-            }
-            Timespan += (10000000L)*nSeconds;
-            Allowed = eSubseconds;
-        }
-        else if (Suffix == 'S' && (Allowed &eSubseconds))
-        {
-            LONGLONG Factor = 1000000L;
-            while (Match.PeekFirst())
-            {
-                ULONG DigitVal = Match.PeekFirst() - 0x30;
-                Timespan += (Factor * DigitVal);
-                Factor /= 10;
-                Match.ConsumeChar();
-            }
-            break;
-        }
-        else
-        {
-            // error
-            return FALSE;
-        }
-    }
-
-    return TRUE;
+    return parse_duration(AsView(), time);
 }
-
 
 BOOLEAN
 K$KStringView::Search(
@@ -809,340 +464,78 @@ K$KStringView::Replace(
 
 
 //
-//  KString constructor
-//
-K$KString::K$KString()
-   : K$KDynString(GetThisAllocator())
+// Shared strings retain KTL ownership; their writable storage belongs to KDynString.
+K$KString::K$KString() : K$KDynString(GetThisAllocator()) {}
+K$KString::~K$KString() = default;
+
+NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, ULONG capacity)
 {
-    _UseShortBuffer = FALSE;
+    result = Create(allocator, capacity);
+    return result ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
 }
 
-K$KString::~K$KString()
+NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
+                          const K$KStringView& source, BOOLEAN terminate)
 {
-}
-
-
-NTSTATUS
-K$KString::Create(
-    __out K$KString::SPtr& String,
-    __in KAllocator& Alloc,
-    __in ULONG BufferLengthInChars
-    )
-{
-    NTSTATUS status = STATUS_SUCCESS;
-    K$KString::SPtr Tmp;
-
-    String = nullptr;
-
-    Tmp = _new(KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$KString;
-
-    if (! Tmp)
+    auto copy = Create(allocator);
+    if (!copy || (!source.IsNull() && !copy->CopyFrom(source, terminate)))
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
-        KTraceOutOfMemory(0, status, NULL, sizeof(K$KString), NULL);
-        return status;
+        result = nullptr;
+        return STATUS_INSUFFICIENT_RESOURCES;
     }
-
-    if (BufferLengthInChars > 0)
-    {
-        Tmp->_Buffer = _new (KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$CHAR[BufferLengthInChars];
-
-        if (! Tmp->_Buffer)
-        {
-            status = STATUS_INSUFFICIENT_RESOURCES;
-            KTraceOutOfMemory(0, status, NULL, BufferLengthInChars, NULL);
-            return status;
-        }
-    }
-
-    Tmp->_LenInChars = 0;
-    Tmp->_BufLenInChars = BufferLengthInChars;
-
-    String = Ktl::Move(Tmp);
+    if (source.IsNull() && terminate) { result = nullptr; return STATUS_UNSUCCESSFUL; }
+    result = std::move(copy);
     return STATUS_SUCCESS;
 }
 
-NTSTATUS
-K$KString::Create(
-    __out K$KString::SPtr& String,
-    __in KAllocator& Alloc,
-    __in K$KStringView const & ToCopy,
-    __in BOOLEAN IncludeNullTerminator
-    )
+NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, K$LPCSTR text, BOOLEAN terminate)
 {
-    NTSTATUS status = STATUS_SUCCESS;
-    K$KString::SPtr Tmp;
-
-    String = nullptr;
-
-    ULONG BufferLength = ToCopy.Length();
-    if (IncludeNullTerminator)
-    {
-        HRESULT hr;
-        hr = ULongAdd(BufferLength, 1, &BufferLength);
-        KInvariant(SUCCEEDED(hr));
-    }
-
-    status = K$KString::Create(Tmp, Alloc, BufferLength);
-    if (! NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    if (BufferLength > 0)
-    {
-        if (! Tmp->CopyFrom(ToCopy, IncludeNullTerminator))
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-    }
-
-    String = Ktl::Move(Tmp);
-    return STATUS_SUCCESS;
+    return Create(result, allocator, K$KStringView(text), terminate);
 }
 
-NTSTATUS
-K$KString::Create(
-    __out K$KString::SPtr& String,
-    __in KAllocator& Alloc,
-    __in K$LPCSTR ToCopy,
-    __in BOOLEAN IncludeNullTerminator
-    )
+K$KString::SPtr K$KString::Create(KAllocator& allocator)
 {
-    return K$KString::Create(String, Alloc, K$KStringView(ToCopy), IncludeNullTerminator);
+    return _new(KTL_TAG_BUFFERED_STRINGVIEW, allocator) K$KString;
 }
 
-//  DEPRECATED
-K$KString::SPtr
-K$KString::Create(
-    __in KAllocator& Alloc
-    )
+K$KString::SPtr K$KString::Create(KAllocator& allocator, ULONG capacity)
 {
-    K$KString::SPtr Tmp = _new(KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$KString;
-    return Tmp;
+    auto result = Create(allocator);
+    if (!result || !result->Resize(capacity)) { return nullptr; }
+    return result;
 }
 
-//  DEPRECATED
-K$KString::SPtr
-K$KString::Create(
-    __in KAllocator& Alloc,
-    __in ULONG BufferSizeInChars
-    )
+K$KString::SPtr K$KString::Clone(BOOLEAN terminate) const
 {
-    K$KString::SPtr Tmp = _new (KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$KString;
-    Tmp->_Buffer =  _new (KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$CHAR[BufferSizeInChars];
-    if (!Tmp->_Buffer)
-    {
-        // Tmp will out of scope and self-delete
-        return nullptr;
-    }
-    Tmp->_LenInChars = 0;
-    Tmp->_BufLenInChars = BufferSizeInChars;
-
-    return Tmp;
-
+    return Create(*this, GetThisAllocator(), terminate);
 }
 
-//  DEPRECATED
-K$KString::SPtr
-K$KString::Clone(
-    __in BOOLEAN IncludeNullTerminator
-    ) const
+K$KString::SPtr K$KString::Create(K$LPCSTR text, KAllocator& allocator, BOOLEAN terminate)
 {
-    if (IsNull())
-    {
-        return nullptr;
-    }
-
-    K$KString::SPtr Tmp = _new(KTL_TAG_BUFFERED_STRINGVIEW, GetThisAllocator()) K$KString;
-    if (!Tmp)
-    {
-        return Tmp;
-    }
-
-    ULONG Adjustment = IncludeNullTerminator ? 1 : 0;
-	
-	HRESULT hr;
-	ULONG result;
-	hr = ULongAdd(_LenInChars, Adjustment, &result);
-	KInvariant(SUCCEEDED(hr));
-	Tmp->_Buffer =  _new (KTL_TAG_BUFFERED_STRINGVIEW, GetThisAllocator()) K$CHAR[result];
-	
-    if (!Tmp->_Buffer)
-    {
-        // Tmp will out of scope and self-delete
-        return nullptr;
-    }
-    Tmp->_BufLenInChars = _LenInChars + Adjustment;
-    Tmp->CopyFrom(*this, IncludeNullTerminator); // Cannot fail
-    return Tmp;
+    if (!text || !*text) { return nullptr; }
+    return Create(K$KStringView(text), allocator, terminate);
 }
 
-//  DEPRECATED
-K$KString::SPtr
-K$KString::Create(
-    __in K$LPCSTR Str,
-    __in KAllocator& Alloc,
-    __in BOOLEAN IncludeNullTerminator
-    )
+K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& allocator, BOOLEAN terminate)
 {
-    if (!Str)
-    {
-        return nullptr;
-    }
-
-    ULONG Len = K$KStringView(Str).Length();
-    if (Len == 0)
-    {
-        return nullptr;
-    }
-
-    K$KString::SPtr Tmp = _new(KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$KString;
-	
-	HRESULT hr;
-	ULONG result;
-	hr = ULongAdd(Len, 1, &result);
-	KInvariant(SUCCEEDED(hr));
-	Tmp->_Buffer =  _new(KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$CHAR[result];
-	
-	if (!Tmp->_Buffer)
-    {
-        return nullptr;
-    }
-    ULONG Adjustment = IncludeNullTerminator ? 1 : 0;
-    Tmp->_BufLenInChars = Len+Adjustment;
-    Tmp->CopyFrom(K$KStringView(Str));
-    if (IncludeNullTerminator)
-    {
-        Tmp->SetNullTerminator();
-    }
-    return Tmp;
+    if (source.IsNull()) { return nullptr; }
+    K$KString::SPtr result;
+    Create(result, allocator, source, terminate);
+    return result;
 }
-
-//  DEPRECATED
-K$KString::SPtr
-K$KString::Create(
-    __in const K$KStringView& Src,
-    __in KAllocator& Alloc,
-    __in BOOLEAN IncludeNullTerminator
-    )
-{
-    if (Src.IsNull())
-    {
-        return nullptr;
-    }
-
-    ULONG Len = Src.Length();
-    if (IncludeNullTerminator)
-    {
-		HRESULT hr;
-		hr = ULongAdd(Len, 1, &Len);
-		KInvariant(SUCCEEDED(hr));
-    }
-
-    K$KString::SPtr Tmp = _new (KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$KString;
-    Tmp->_Buffer =  _new (KTL_TAG_BUFFERED_STRINGVIEW, Alloc) K$CHAR[Len];
-    if (!Tmp->_Buffer)
-    {
-        return nullptr;
-    }
-
-    Tmp->_BufLenInChars = Len;
-    Tmp->CopyFrom(Src);
-    if (IncludeNullTerminator)
-    {
-        Tmp->SetNullTerminator();
-    }
-
-    return Tmp;
-}
-
-
 
 #if !defined(K$AnsiStringTarget)
-
-NTSTATUS
-KString::Create(
-    __out KString::SPtr& String,
-    __in KAllocator& Alloc,
-    __in UNICODE_STRING const & ToCopy,
-    __in BOOLEAN IncludeNullTerminator
-    )
+NTSTATUS KString::Create(KString::SPtr& result, KAllocator& allocator, const UNICODE_STRING& source, BOOLEAN terminate)
 {
-    NTSTATUS status = STATUS_SUCCESS;
-    KString::SPtr Tmp;
-
-    String = nullptr;
-
-    ULONG BufferLengthInChars = ToCopy.Length / 2;
-    if (IncludeNullTerminator)
-    {
-        HRESULT hr;
-        hr = ULongAdd(BufferLengthInChars, 1, &BufferLengthInChars);
-        KInvariant(SUCCEEDED(hr));
-    }
-
-    status = KString::Create(Tmp, Alloc, BufferLengthInChars);
-    if (! NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    if (BufferLengthInChars > 0)
-    {
-        KStringView toCopy(static_cast<PWCHAR>(ToCopy.Buffer), ToCopy.Length / 2, ToCopy.Length / 2);
-        if (! Tmp->CopyFrom(toCopy, IncludeNullTerminator))
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-    }
-
-    String = Ktl::Move(Tmp);
-    return STATUS_SUCCESS;
+    return Create(result, allocator, KStringView(source), terminate);
 }
 
-//  DEPRECATED
-KString::SPtr
-KString::Create(
-    __in UNICODE_STRING& Src,
-    __in KAllocator& Alloc,
-    __in BOOLEAN IncludeNullTerminator
-    )
+KString::SPtr KString::Create(UNICODE_STRING& source, KAllocator& allocator, BOOLEAN terminate)
 {
-   if (Src.Length == 0 || Src.Buffer == 0)
-   {
-       return nullptr;
-   }
-
-   ULONG Len = Src.Length / 2;
-
-   // See if null terminator already present
-
-   PWCHAR NullProbe = PWCHAR(Src.Buffer) + (Src.Length/2);
-   if (*NullProbe && IncludeNullTerminator)
-   {
-		HRESULT hr;
-		hr = ULongAdd(Len, 1, &Len);
-		KInvariant(SUCCEEDED(hr));
-   }
-   KString::SPtr Tmp = _new (KTL_TAG_BUFFERED_STRINGVIEW, Alloc) KString;
-   Tmp->_Buffer =  _new (KTL_TAG_BUFFERED_STRINGVIEW, Alloc) WCHAR[Len];
-   if (!Tmp->_Buffer)
-   {
-        return nullptr;
-   }
-   Tmp->_BufLenInChars = Len;
-   Tmp->CopyFrom(KStringView(PWCHAR(Src.Buffer), Len));
-   if (IncludeNullTerminator)
-   {
-       Tmp->SetNullTerminator();
-   }
-
-   return Tmp;
+    if (!source.Length) { return nullptr; }
+    return Create(KStringView(source), allocator, terminate);
 }
 #endif
-
-
 
 NTSTATUS
 K$KBufferString::MapBackingBuffer(
@@ -1297,8 +690,6 @@ K$KSharedBufferString::Create(
 
 
 #undef K$KStringView 
-#undef K$KStringPool 
-#undef K$KLocalString 
 #undef K$KDynString 
 #undef K$KString 
 #undef K$KBufferString

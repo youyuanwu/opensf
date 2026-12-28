@@ -17,6 +17,7 @@ Author:
 --*/
 
 #pragma once
+#include <vector>
 
 class KTextFile : public KObject<KTextFile>, public KShared<KTextFile>
 {
@@ -58,20 +59,9 @@ public:
         return(_LineNumber);
     }
 
-    NTSTATUS
-    ReadLine(
-        __out KWString& Line
-        );
-
-    NTSTATUS
-    ReadBinary(
-        __out KBuffer::SPtr& Result
-        );
-
-    NTSTATUS
-    ReadRawBinary(
-        __out KBuffer::SPtr& Result
-        );
+    NTSTATUS ReadLine(std::wstring& line);
+    NTSTATUS ReadBinary(std::vector<std::byte>& result);
+    NTSTATUS ReadRawBinary(std::vector<std::byte>& result) const;
 
     static const WCHAR UnicodeBom = 0xFEFF;
 
@@ -79,12 +69,11 @@ private:
 
     class OpenContext;
 
-    KTextFile(std::wstring buffer, ULONG maxLineLength, ULONG allocationTag);
+    KTextFile(std::wstring buffer, ULONG maxLineLength);
     std::wstring _Buffer;
     std::wstring_view _Remaining;
     ULONG _LineNumber = 0;
     ULONG _MaxLength;
-    ULONG _AllocationTag;
 
     static const KTagType TagName;
     static const ULONG MaximumFileSize = 10000000;

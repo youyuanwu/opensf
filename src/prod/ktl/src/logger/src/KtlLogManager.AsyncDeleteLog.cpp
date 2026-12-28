@@ -29,7 +29,7 @@ public:
 	
     VOID
     StartDeleteLog(
-        __in const KStringView& FullyQualifiedLogFilePath,
+        __in std::wstring_view FullyQualifiedLogFilePath,
         __in_opt KAsyncContextBase* const ParentAsyncContext,
         __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
@@ -59,9 +59,8 @@ private:
     RvdLogManagerImp::SPtr                  _LogManager;
 
     // Per operation state:
-    KWString                                _FullyQualifiedLogFilePath;
-    KWString                                _RootPath;
-    KWString                                _RelativePath;
+    std::wstring                            _FilePath;
+    NTSTATUS                                _PathStatus = STATUS_SUCCESS;
     BOOLEAN                                 _DoingDeleteByName;
     KGuid                                   _DiskId;
     RvdLogId                                _LogId;
@@ -94,10 +93,7 @@ RvdLogManagerImp::AsyncDeleteLog::~AsyncDeleteLog()
 }
 
 RvdLogManagerImp::AsyncDeleteLogImp::AsyncDeleteLogImp(RvdLogManagerImp* Owner)
-    :   _LogManager(Owner),
-        _FullyQualifiedLogFilePath(GetThisAllocator()),
-        _RootPath(GetThisAllocator()),
-        _RelativePath(GetThisAllocator())
+    :   _LogManager(Owner)
 {
 }
 
@@ -113,6 +109,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _DoingDeleteByName = FALSE;
+    _FilePath.clear();
 
     _DiskId = DiskId;
     _LogId = LogId;
@@ -123,13 +120,13 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
 
 VOID 
 RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
-    __in const KStringView& FullyQualifiedLogFilePath,
+    __in std::wstring_view FullyQualifiedLogFilePath,
     __in_opt KAsyncContextBase* const ParentAsyncContext, 
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _DoingDeleteByName = TRUE;
 
-    _FullyQualifiedLogFilePath = FullyQualifiedLogFilePath;
+    _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     KAssert(!_OnDiskLog);
 
     Start(ParentAsyncContext, CallbackPtr);
@@ -167,7 +164,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStart()
 
     if (_DoingDeleteByName)
     {
-        status = _FullyQualifiedLogFilePath.Status();
+        status = _PathStatus;
         if (!NT_SUCCESS(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -186,10 +183,8 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStart()
         }
 
         KAsyncContextBase::CompletionCallback completion(this, &RvdLogManagerImp::AsyncDeleteLogImp::ParseFileCompletion);
-        parseAsync->StartParseFilename(_FullyQualifiedLogFilePath,
+        parseAsync->StartParseFilename(_FilePath,
                                        _DiskId,
-                                       _RootPath,
-                                       _RelativePath,
                                        _LogId,
                                        this,
                                        completion);
@@ -231,7 +226,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStartContinue()
     NTSTATUS status;
     RvdOnDiskLog::SPtr logObject;
 
-    status = _LogManager->FindOrCreateLog(FALSE, _DiskId, _LogId, _RelativePath, logObject);
+    status = _LogManager->FindOrCreateLog(FALSE, _DiskId, _LogId, _FilePath, logObject);
     if (!NT_SUCCESS(status))
     {
         DoComplete(status);

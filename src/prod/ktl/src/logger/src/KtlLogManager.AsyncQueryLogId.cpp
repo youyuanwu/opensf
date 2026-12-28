@@ -22,7 +22,7 @@ public:
 
 	VOID
 	StartQueryLogId(
-		__in const KStringView& FullyQualifiedLogFilePath,
+		__in std::wstring_view FullyQualifiedLogFilePath,
 		__out RvdLogId& LogId,
 		__in_opt KAsyncContextBase* const ParentAsyncContext,
 		__in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override ;
@@ -49,9 +49,8 @@ private:
 
 
     // Per operation state:
-    KWString                                _FullyQualifiedLogFilename;
-    KWString                                _RootPath;
-    KWString                                _RelativePath;
+    std::wstring                            _FilePath;
+    NTSTATUS                                _PathStatus = STATUS_SUCCESS;
     KGuid                                   _DiskId;
     RvdLogId*                               _LogId;
 };        
@@ -82,10 +81,7 @@ RvdLogManagerImp::AsyncQueryLogId::~AsyncQueryLogId()
 }
 
 RvdLogManagerImp::AsyncQueryLogIdImp::AsyncQueryLogIdImp(__in RvdLogManagerImp& Owner)
-    :   _LogManager(&Owner),
-        _FullyQualifiedLogFilename(GetThisAllocator()),
-        _RootPath(GetThisAllocator()),
-        _RelativePath(GetThisAllocator())
+    :   _LogManager(&Owner)
 {
 }
 
@@ -96,12 +92,12 @@ RvdLogManagerImp::AsyncQueryLogIdImp::~AsyncQueryLogIdImp()
 //* Open a log file via a FQ path and name
 VOID
 RvdLogManagerImp::AsyncQueryLogIdImp::StartQueryLogId(
-    __in const KStringView& FullyQualifiedLogFilePath,
+    __in std::wstring_view FullyQualifiedLogFilePath,
     __out RvdLogId& LogId,
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _FullyQualifiedLogFilename = FullyQualifiedLogFilePath;
+    _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     _LogId = &LogId;
 
     Start(ParentAsyncContext, CallbackPtr);
@@ -110,8 +106,8 @@ RvdLogManagerImp::AsyncQueryLogIdImp::StartQueryLogId(
 VOID
 RvdLogManagerImp::AsyncQueryLogIdImp::OnReuse()
 {
-    _FullyQualifiedLogFilename = L"";
-    _RelativePath = L"";
+    _FilePath.clear();
+    _PathStatus = STATUS_SUCCESS;
 }
 
 VOID 
@@ -142,7 +138,7 @@ RvdLogManagerImp::AsyncQueryLogIdImp::OnStart()
         return;
     }
 	
-    status = _FullyQualifiedLogFilename.Status();
+    status = _PathStatus;
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -159,10 +155,8 @@ RvdLogManagerImp::AsyncQueryLogIdImp::OnStart()
     }
 
     KAsyncContextBase::CompletionCallback completion(this, &RvdLogManagerImp::AsyncQueryLogIdImp::ParseFileCompletion);
-    parseAsync->StartParseFilename(_FullyQualifiedLogFilename,
+    parseAsync->StartParseFilename(_FilePath,
                                    _DiskId,
-                                   _RootPath,
-                                   _RelativePath,
                                    *_LogId,
                                    this,
                                    completion);

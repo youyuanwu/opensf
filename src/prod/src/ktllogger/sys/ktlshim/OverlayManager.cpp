@@ -1237,7 +1237,7 @@ OverlayManager::AsyncCreateLogOverlay::FSMContinue(
                                                         _Path.RawPtr(),
                                                         _MaxRecordSize,
                                                         _MaxNumberStreams,
-                                                        *_LogType,
+                                                        _LogType.data(),
                                                         _LogSize,
                                                         _Flags);
 
@@ -1340,7 +1340,7 @@ OverlayManager::AsyncCreateLogOverlay::StartCreateLog(
     __in KGuid const& DiskId,
     __in_opt KString const * const Path,
     __in RvdLogId const& LogId,
-    __in KWString& LogType,
+    __in std::wstring_view LogType,
     __in LONGLONG LogSize,
     __in ULONG MaxAllowedStreams,
     __in ULONG MaxRecordSize,
@@ -1353,7 +1353,7 @@ OverlayManager::AsyncCreateLogOverlay::StartCreateLog(
     _DiskId = DiskId;
     _Path = Path;
     _LogId = LogId;
-    _LogType = &LogType;
+    _LogType = ktl::log::log_type(LogType);
     _LogSize = LogSize;
     _LogPtr = &Log;
     _MaxNumberStreams = MaxAllowedStreams == 0 ? _DefaultMaxNumberStreams : MaxAllowedStreams;
@@ -1730,7 +1730,7 @@ OverlayManager::AsyncQueryLogIdOverlay::FSMContinue(
             }
 
             _State = QueryLogId;
-            context->StartQueryLogId(*_Path, *_LogId, this, completion);
+            context->StartQueryLogId(_Path, *_LogId, this, completion);
             
             break;
         }
@@ -1759,6 +1759,7 @@ VOID
 OverlayManager::AsyncQueryLogIdOverlay::OnStart(
     )
 {
+    if (!NT_SUCCESS(_PathStatus)) { Complete(_PathStatus); return; }
     NTSTATUS status = _OM->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
     {
@@ -1773,13 +1774,13 @@ OverlayManager::AsyncQueryLogIdOverlay::OnStart(
 
 VOID
 OverlayManager::AsyncQueryLogIdOverlay::StartQueryLogId(
-    __in const KStringView& FullyQualifiedLogFilePath,
+    __in std::wstring_view FullyQualifiedLogFilePath,
     __out RvdLogId& LogId,
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    _Path = &FullyQualifiedLogFilePath;
+    _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _Path);
     _LogId = &LogId;
 
     Start(ParentAsyncContext, CallbackPtr);
@@ -2991,22 +2992,8 @@ OverlayManager::AsyncConfigureContextOverlay::FSMContinue(
 #if !defined(PLATFORM_UNIX)                     
                         Status = _OM->MapPathToDiskId(*path, diskId);
 #else
-                        // CONSIDER; Doing the below for both windows
-                        // and linux
-                        KWString objectRoot(GetThisAllocator());
-                        KWString rootRelative(GetThisAllocator());
-
-                        Status = objectRoot.Status();
-                        if (NT_SUCCESS(Status))
-                        {
-                            Status = rootRelative.Status();
-                            if (NT_SUCCESS(Status))
-                            {
-                                Status = KVolumeNamespace::SplitAndNormalizeObjectPath(path->AsView(),
-                                                                                       objectRoot,
-                                                                                       rootRelative);
-                            }
-                        }
+                        std::wstring objectRoot, rootRelative;
+                        Status = KVolumeNamespace::SplitAndNormalizeObjectPath(path->AsView(), objectRoot, rootRelative);
 #endif
                         if (! NT_SUCCESS(Status))
                         {

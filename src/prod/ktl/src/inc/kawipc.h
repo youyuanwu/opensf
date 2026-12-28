@@ -342,16 +342,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
             return(o);
         }
 
-        static WCHAR const * const _SharedMemoryNamePrefix;
-        static CHAR const * const _SharedMemoryNamePrefixAnsi;
-        
-    private:
-        static const ULONG _SharedMemoryNameLength = 128;
-        NTSTATUS CreateSectionName(
-            __in SHAREDMEMORYID SharedMemoryId,
-            __out KDynString& Name
-            );
-        
+        static constexpr char _SharedMemoryNamePrefixAnsi[] = "_KtlLogger_Microsoft_";
 
     private:
         SHAREDMEMORYID _Id;

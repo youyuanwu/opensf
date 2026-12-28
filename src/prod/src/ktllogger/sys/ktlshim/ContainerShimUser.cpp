@@ -177,8 +177,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
             return;             
         }
 
-        KStringView prefix(L"UserWrite");
-        status = _LogStream->_InstrumentedComponent->SetComponentName(prefix, _LogStreamId.Get());
+        status = _LogStream->_InstrumentedComponent->SetComponentName(L"UserWrite", _LogStreamId.Get());
         if (! NT_SUCCESS(status))
         {
             _LogStream = nullptr;
@@ -794,8 +793,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
             return;             
         }
 
-        KStringView prefix(L"UserWrite");
-        status = _LogStream->_InstrumentedComponent->SetComponentName(prefix, _LogStreamId.Get());
+        status = _LogStream->_InstrumentedComponent->SetComponentName(L"UserWrite", _LogStreamId.Get());
         if (! NT_SUCCESS(status))
         {
             _LogStream = nullptr;

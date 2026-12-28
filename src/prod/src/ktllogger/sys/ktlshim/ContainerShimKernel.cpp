@@ -225,8 +225,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
                 return;
             }   
 
-            KStringView prefix(L"KernelWrite");
-            Status = _LogStream->_WriteIC->SetComponentName(prefix, _LogStreamId.Get());
+            Status = _LogStream->_WriteIC->SetComponentName(L"KernelWrite", _LogStreamId.Get());
             if (! NT_SUCCESS(Status))
             {               
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
@@ -830,8 +829,7 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::OnStart(
         return;
     }   
 
-    KStringView prefix(L"KernelWrite");
-    status = _LogStream->_WriteIC->SetComponentName(prefix, _LogStreamId.Get());
+    status = _LogStream->_WriteIC->SetComponentName(L"KernelWrite", _LogStreamId.Get());
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);

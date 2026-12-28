@@ -2,12 +2,13 @@
 #include "KtlFile.h"
 #include <cstdio>
 #include <memory>
+#include <span>
 #include <sys/stat.h>
 
 const KTagType KTextFile::TagName = "TextFile";
 
-KTextFile::KTextFile(std::wstring buffer, ULONG maxLineLength, ULONG allocationTag)
-    : _Buffer(std::move(buffer)), _Remaining(_Buffer), _MaxLength(maxLineLength), _AllocationTag(allocationTag)
+KTextFile::KTextFile(std::wstring buffer, ULONG maxLineLength)
+    : _Buffer(std::move(buffer)), _Remaining(_Buffer), _MaxLength(maxLineLength)
 {
     SetTypeTag(TagName);
     if (_Remaining.starts_with(UnicodeBom)) { _Remaining.remove_prefix(1); }
@@ -46,7 +47,7 @@ NTSTATUS KTextFile::OpenSynchronous(std::wstring_view name, ULONG maxLineLength,
         {
             buffer = Utf8To16(std::string_view(reinterpret_cast<const char*>(buffer.data()), bytes));
         }
-        file = _new(allocationTag, *allocator) KTextFile(std::move(buffer), maxLineLength, allocationTag);
+        file = _new(allocationTag, *allocator) KTextFile(std::move(buffer), maxLineLength);
         return file ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
     }
     catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
@@ -97,7 +98,7 @@ NTSTATUS KTextFile::OpenAsynchronous(std::wstring_view name, ULONG maxLineLength
     return op->start(name, completion, parent);
 }
 
-NTSTATUS KTextFile::ReadLine(KWString& line)
+NTSTATUS KTextFile::ReadLine(std::wstring& line)
 {
     if (EndOfFile()) { return STATUS_END_OF_FILE; }
     ++_LineNumber;
@@ -111,25 +112,32 @@ NTSTATUS KTextFile::ReadLine(KWString& line)
     {
         return STATUS_FILE_INVALID;
     }
-    line = window.substr(0, end);
-    if (!NT_SUCCESS(line.Status())) { return line.Status(); }
+    try { line.assign(window.substr(0, end)); }
+    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
     _Remaining.remove_prefix(end == window.npos ? window.size() : end + 2);
     return STATUS_SUCCESS;
 }
 
-NTSTATUS KTextFile::ReadBinary(KBuffer::SPtr& result)
+namespace
+{
+    NTSTATUS copy_bytes(std::wstring_view text, std::vector<std::byte>& result)
+    {
+        auto bytes = std::as_bytes(std::span(text));
+        try { result.assign(bytes.begin(), bytes.end()); }
+        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        return STATUS_SUCCESS;
+    }
+}
+
+NTSTATUS KTextFile::ReadBinary(std::vector<std::byte>& result)
 {
     if (EndOfFile()) { return STATUS_END_OF_FILE; }
-    result = nullptr;
-    auto status = KBuffer::CreateOrCopy(result, _Remaining.data(),
-        static_cast<ULONG>(_Remaining.size() * sizeof(WCHAR)), GetThisAllocator(), _AllocationTag);
+    auto status = copy_bytes(_Remaining, result);
     if (NT_SUCCESS(status)) { _Remaining = {}; }
     return status;
 }
 
-NTSTATUS KTextFile::ReadRawBinary(KBuffer::SPtr& result)
+NTSTATUS KTextFile::ReadRawBinary(std::vector<std::byte>& result) const
 {
-    result = nullptr;
-    return KBuffer::CreateOrCopy(result, _Buffer.data(),
-        static_cast<ULONG>(_Buffer.size() * sizeof(WCHAR)), GetThisAllocator(), _AllocationTag);
+    return copy_bytes(_Buffer, result);
 }

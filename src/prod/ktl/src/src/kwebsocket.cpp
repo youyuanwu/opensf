@@ -1,3 +1,4 @@
+#include <ranges>
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -224,34 +225,23 @@ KWebSocket::SelectSubprotocol(
     __out KStringViewA& SelectedSubprotocol
     )
 {
-    KStringViewA empty("");
-    SelectedSubprotocol = empty;
-
-    if (SupportedSubprotocolsString.Compare(empty) == 0
-        || RequestedSubProtocolsString.Compare(empty) == 0)
+    SelectedSubprotocol = KStringViewA("");
+    auto trim = [](std::string_view token)
     {
-        return;
-    }
-
-    KStringViewTokenizerA supportedTokenizer;
-    KStringViewTokenizerA requestedTokenizer;
-
-    KStringViewA supportedSubprotocol;
-    KStringViewA requestedSubprotocol;
-
-    supportedTokenizer.Initialize(SupportedSubprotocolsString, ',');
-    while (supportedTokenizer.NextToken(supportedSubprotocol))
+        auto space = [](char c) { return c > 0 && c <= ' '; };
+        while (!token.empty() && space(token.front())) { token.remove_prefix(1); }
+        while (!token.empty() && space(token.back())) { token.remove_suffix(1); }
+        return token;
+    };
+    for (auto supported : SupportedSubprotocolsString.AsView() | std::views::split(','))
     {
-        supportedSubprotocol.StripWs(TRUE, TRUE);
-
-        requestedTokenizer.Initialize(RequestedSubProtocolsString, ',');
-        while (requestedTokenizer.NextToken(requestedSubprotocol))
+        auto protocol = trim(std::string_view(supported));
+        for (auto requested : RequestedSubProtocolsString.AsView() | std::views::split(','))
         {
-            requestedSubprotocol.StripWs(TRUE, TRUE);
-
-            if (supportedSubprotocol.Compare(requestedSubprotocol) == 0)
+            if (protocol == trim(std::string_view(requested)))
             {
-                SelectedSubprotocol = supportedSubprotocol;
+                auto size = static_cast<ULONG>(protocol.size());
+                SelectedSubprotocol = KStringViewA(const_cast<char*>(protocol.data()), size, size);
                 return;
             }
         }

@@ -685,7 +685,7 @@ private:
     RvdLogLsn                           _HighestCheckpointLsn;
     ULONG                               _NumberOfStreams;
     RvdLogConfig                        _Config;
-    KArray<RvdLogStreamInformation>     _StreamInfos;
+    std::vector<RvdLogStreamInformation>     _StreamInfos;
     WCHAR                               _CreationDirectory[RvdDiskLogConstants::MaxCreationPathSize];
     WCHAR                               _LogType[RvdLogManager::AsyncCreateLog::MaxLogTypeLength];
 
@@ -693,7 +693,7 @@ private:
     // Sparse file recovery
     //
     DWORD                               _CreationFlags;
-    KArray<KBlockFile::AllocatedRange>  _AllocatedRanges;
+    std::vector<KBlockFile::AllocatedRange>  _AllocatedRanges;
     ULONG                               _AllocatedRangeIndex;
     ULONG                               _ChunckIndexInRange;
     ULONG                               _CurrentChunckIndex;

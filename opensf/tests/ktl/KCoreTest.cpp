@@ -106,6 +106,60 @@ static void CheckStringsAndNumbers(KAllocator& allocator)
     KInvariant(!hex.FromLONGLONG(1, TRUE) && hex.Compare(KStringViewA(":0xFF")) == 0);
 }
 
+static void CheckOwnedText(KAllocator& allocator)
+{
+    KString::SPtr text;
+    KInvariant(NT_SUCCESS(KString::Create(text, allocator, L"0123456789abcdef")));
+    auto suffix = text->RightString(8);
+    KInvariant(text->Concat(suffix) && text->AsView() == L"0123456789abcdef89abcdef");
+    KInvariant(text->Prepend(text->RightString(2)) && text->AsView() == L"ef0123456789abcdef89abcdef");
+    KInvariant(text->CopyFrom(text->RightString(4)) && text->AsView() == L"cdef" && text->IsNullTerminated());
+
+    char bytes[] = {'a', 0, 'b'};
+    KStringA::SPtr narrow;
+    KInvariant(NT_SUCCESS(KStringA::Create(narrow, allocator, KStringViewA(bytes, 3, 3), FALSE)));
+    auto clone = narrow->Clone(TRUE);
+    KInvariant(clone && clone->IsNullTerminated() && clone->AsView() == std::string_view(bytes, 3));
+    KInvariant(narrow->Concat(*narrow) && narrow->Length() == 6 && clone->Length() == 3);
+
+    KLocalString<64> duration;
+    LONGLONG ticks;
+    KInvariant(duration.ToDurationFromTime(37'230'000'001LL) && duration.AsView() == L"PT1H2M3.0000001S");
+    KInvariant(duration.ToTimeFromDuration(ticks) && ticks == 37'230'000'001LL);
+    KLocalStringA<64> maximum;
+    KInvariant(maximum.ToDurationFromTime(INT64_MAX) && maximum.ToTimeFromDuration(ticks) && ticks == INT64_MAX);
+    KInvariant(!KStringViewA("PT922337203685.4775808S").ToTimeFromDuration(ticks));
+    KInvariant(!KStringView(L"PT1S2S").ToTimeFromDuration(ticks));
+    KLocalStringA<6> shortText;
+    KInvariant(shortText.AppendChar('!') && !shortText.ToDurationFromTime(1) && shortText.AsView() == "!");
+}
+
+static void CheckParsedText(KAllocator& allocator)
+{
+    std::wstring input = L"fabric://[::1]:8080/a/b?x=1;y=2#z";
+    KDynUri uri(KStringView(input.data()), allocator);
+    input.clear();
+    KInvariant(uri.IsValid() && uri.GetPort() == 8080 && uri.Get(KUriView::eHost).AsView() == L"::1");
+    KStringView key, value;
+    KInvariant(uri.GetQueryStringParam(1, key, value) && key.AsView() == L"y" && value.AsView() == L"2");
+    KInvariant(NT_SUCCESS(uri.Set(uri.Get(KUriView::ePath))));
+    KInvariant(uri.IsRelative() && uri.GetSegmentCount() == 2 && !uri.GetQueryStringParamCount());
+    KInvariant(uri.GetSegment(1, value) && value.AsView() == L"b");
+    KInvariant(NT_SUCCESS(uri.Set(L"item?x=y&malformed")) && !uri.HasStandardQueryString());
+    KInvariant(!uri.GetQueryStringParamCount() && uri.Get(KUriView::ePath).AsView() == L"item");
+    KInvariant(!KUriView(L"http://host:4294967296").IsValid());
+    KInvariant(!KUriView(L"http://[::1").IsValid());
+
+    std::vector<KDomPath::PToken> tokens;
+    KInvariant(NT_SUCCESS(KDomPath(L"ns:root/item[3]/@id").Parse(tokens)));
+    KInvariant(tokens.size() == 3 && tokens[0]._NsPrefix == L"ns" && tokens[1]._LiteralIndex == 3);
+    KInvariant(tokens[2]._IdentType == KDomPath::eAttribute && tokens[2]._NsPrefix.empty());
+    for (auto bad : {L"a/@id/b", L"a/b[2147483648]", L"a//b", L"a/b/", L"a/::b"})
+    {
+        KInvariant(KDomPath(bad).Parse(tokens) == STATUS_OBJECT_PATH_INVALID);
+    }
+}
+
 static void CheckAllocators(KtlSystem& system)
 {
     auto& paged = system.PagedAllocator();
@@ -202,6 +256,8 @@ int main()
     CheckClocks();
     CheckGuidStrings(system.NonPagedAllocator());
     CheckStringsAndNumbers(system.NonPagedAllocator());
+    CheckOwnedText(system.NonPagedAllocator());
+    CheckParsedText(system.NonPagedAllocator());
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());
     CheckAwaitableRace();

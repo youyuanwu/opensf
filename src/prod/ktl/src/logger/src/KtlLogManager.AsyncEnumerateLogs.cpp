@@ -74,8 +74,7 @@ RvdLogManager::AsyncEnumerateLogs::~AsyncEnumerateLogs()
 }
 
 RvdLogManagerImp::AsyncEnumerateLogsImp::AsyncEnumerateLogsImp(RvdLogManagerImp* Owner)
-    : _LogManager(Owner),
-      _NameArray(GetThisAllocator())
+    : _LogManager(Owner)
 {
 }
 
@@ -90,7 +89,7 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::StartEnumerateLogs(
     _LogIdArray = &LogIdArray;
 
     LogIdArray.Clear();
-    _NameArray.Clear();
+    _NameArray.clear();
 
     Start(ParentAsyncContext, CallbackPtr);
 }
@@ -145,9 +144,8 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::EnumCompletionCallback(
     NTSTATUS status = CompletingSubOp.Status();
     if (NT_SUCCESS(status))
     {
-        for (ULONG ix = 0; ix < _NameArray.Count(); ix++)
+        for (const auto& name : _NameArray)
         {
-            KStringView name(static_cast<UNICODE_STRING&>(_NameArray[ix]));
             KGuid logGuid;
             if (!RvdDiskLogConstants::IsValidLogFileName(name, logGuid))
             {

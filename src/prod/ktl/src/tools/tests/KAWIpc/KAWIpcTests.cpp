@@ -55,7 +55,7 @@ ULONG GetNumberKAWIpcSharedMemorySections()
     {
         while ((dir = readdir(d)) != nullptr)
         {
-            if (memcmp(dir->d_name, KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi, sizeof(KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi)) == 0)
+            if (std::string_view(dir->d_name).starts_with(KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi))
             {
                 count++;
             }

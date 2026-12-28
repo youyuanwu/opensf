@@ -2,25 +2,27 @@
 
 #include <algorithm>
 #include <charconv>
+#include <span>
 #include <string_view>
 #include <type_traits>
 
 namespace ktl::detail
 {
     template<class Char, class Integer>
-    size_t format_integer(Char* output, size_t capacity, Integer value, int base, bool prefix = false)
+    size_t format_integer(std::span<Char> output, Integer value, int base, bool prefix = false)
     {
         char digits[64];
         auto result = std::to_chars(digits, digits + sizeof(digits), value, base);
         size_t length = result.ptr - digits + (prefix ? 2 : 0);
-        if (result.ec != std::errc{} || length > capacity) { return 0; }
+        if (result.ec != std::errc{} || length > output.size()) { return 0; }
 
         if (prefix)
         {
-            *output++ = '0';
-            *output++ = 'x';
+            output[0] = '0';
+            output[1] = 'x';
+            output = output.subspan(2);
         }
-        std::transform(digits, result.ptr, output, [](char c) -> Char
+        std::transform(digits, result.ptr, output.begin(), [](char c) -> Char
         {
             return c >= 'a' && c <= 'f' ? c - 'a' + 'A' : c;
         });
@@ -31,6 +33,9 @@ namespace ktl::detail
     bool parse_integer(std::basic_string_view<Char> text, Integer& value)
     {
         value = 0;
+        auto space = [](Char c) { return c > 0 && c <= ' '; };
+        while (!text.empty() && space(text.front())) { text.remove_prefix(1); }
+        while (!text.empty() && space(text.back())) { text.remove_suffix(1); }
         int base = 10;
         bool negative = false;
         if constexpr (std::is_unsigned_v<Integer>)

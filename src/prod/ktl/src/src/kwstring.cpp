@@ -23,10 +23,18 @@ Revision History:
 --*/
 
 #include "KtlNumber.h"
+#include <opensf/detail/guid_text.h>
 #include <ktl.h>
 
 static WCHAR gs_Null = 0;
 
+static auto guid_text(const GUID& guid)
+{
+    auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(guid);
+    std::array<WCHAR, KStringView::GuidLengthInChars> wide;
+    std::copy(text.begin(), text.end(), wide.begin());
+    return wide;
+}
 
 KWString::~KWString(
     )
@@ -284,9 +292,9 @@ KWString::operator+=(
     __in const GUID& Guid
     )
 {
-    KLocalString<KStringView::MaxGuidString> text;
-    KInvariant(text.FromGUID(Guid));
-    return (*this += text.ToUNICODE_STRING());
+    auto text = guid_text(Guid);
+    if (NT_SUCCESS(Status())) { SetConstructorStatus(Assign(AsView(), std::wstring_view(text))); }
+    return *this;
 }
 
 KWString::operator UNICODE_STRING*(
@@ -366,8 +374,13 @@ Return Value:
 --*/
 
 {
-    auto suffix = KStringView(_String).RightString(KStringView::GuidLengthInChars);
-    return suffix.ToGUID(Guid) ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
+    auto text = AsView();
+    if (text.size() < KStringView::GuidLengthInChars) { return STATUS_INVALID_PARAMETER; }
+    auto suffix = text.substr(text.size() - KStringView::GuidLengthInChars);
+    Guid = {};
+    return suffix.front() == L'{' && suffix.back() == L'}' &&
+        opensf::guid_text::parse(suffix.substr(1, suffix.size() - 2), Guid)
+        ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
 }
 
 VOID
@@ -433,9 +446,8 @@ Return Value:
 --*/
 
 {
-    KLocalString<KStringView::MaxGuidString> text;
-    KInvariant(text.FromGUID(Guid));
-    return Assign(text.AsView());
+    auto text = guid_text(Guid);
+    return Assign(std::wstring_view(text));
 }
 
 NTSTATUS
@@ -469,7 +481,7 @@ Return Value:
     {
         return STATUS_INVALID_PARAMETER;
     }
-    WCHAR digits[64];
-    auto length = ktl::detail::format_integer(digits, std::size(digits), Value, Base);
-    return Assign({digits, length});
+    std::array<WCHAR, 64> digits;
+    auto length = ktl::detail::format_integer(std::span<WCHAR>(digits), Value, Base);
+    return Assign({digits.data(), length});
 }

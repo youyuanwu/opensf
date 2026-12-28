@@ -89,7 +89,7 @@ VOID CreateLogFile(
     RvdLogId logId;
     logId = static_cast<RvdLogId>(LogGuid);
 
-    createLogOp->StartCreateLog(LogFileName,
+    createLogOp->StartCreateLog(LogFileName.AsView(),
                                 logId,
                                 logType,
                                 LogSize,

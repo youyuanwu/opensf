@@ -4707,7 +4707,7 @@ VOID RecoveryPartlyCreatedStreamTestWorker(
     logStreamId = logStreamGuid;
     status = SharedLCMBInfoAccess::Create(sharedLCMBInfo,
                                           diskId,
-                                          nullptr,
+                                          std::nullopt,
                                           rvdLogId,
                                           1024,             // Should match RvdLogOnDiskConfig::_DefaultMaxNumberOfStreams
                                           *g_Allocator,
@@ -12454,7 +12454,7 @@ VOID VerifyCopyFromSharedToBackupTest(
 
     rvdLogId = logContainerGuid;
     coreOpenLog->Reuse();
-    coreOpenLog->StartOpenLog(KStringView(*containerFullPathName),
+    coreOpenLog->StartOpenLog(containerFullPathName->AsView(),
                               coreLog,
                               NULL,
                               sync);
@@ -12859,7 +12859,7 @@ VOID VerifyCopyFromSharedToBackupTest(
 
     rvdLogId = logContainerGuid;
     coreOpenLog->Reuse();
-    coreOpenLog->StartOpenLog(KStringView(*containerFullPathName),
+    coreOpenLog->StartOpenLog(containerFullPathName->AsView(),
                               coreLog,
                               NULL,
                               sync);
@@ -12908,7 +12908,7 @@ VOID VerifyCopyFromSharedToBackupTest(
     //
     rvdLogId = logContainerGuid;
     coreOpenLog->Reuse();
-    coreOpenLog->StartOpenLog(KStringView(*containerFullPathNameBackup),
+    coreOpenLog->StartOpenLog(containerFullPathNameBackup->AsView(),
                               coreLog,
                               NULL,
                               sync);

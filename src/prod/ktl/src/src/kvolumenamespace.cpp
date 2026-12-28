@@ -9,12 +9,12 @@ namespace
     using Names = KVolumeNamespace::NameArray;
     using Completion = KVolumeNamespace::Completion;
 
-    NTSTATUS list(const fs::path& path, fs::file_type type, Names& names, KAllocator& allocator)
+    NTSTATUS list(const fs::path& path, fs::file_type type, Names& names)
     {
         std::error_code error;
         fs::directory_iterator entry(path, error);
         if (error) { return LinuxError::LinuxErrorToNTStatus(error.value()); }
-        names.Clear();
+        names.clear();
         for (; entry != fs::directory_iterator{}; entry.increment(error))
         {
             if (error) { break; }
@@ -23,11 +23,7 @@ namespace
             if (error) { break; }
             if (status.type() != type) { continue; }
 
-            KWString name(allocator);
-            name = Utf8To16(entry->path().filename().native());
-            if (!NT_SUCCESS(name.Status())) { return name.Status(); }
-            auto result = names.Append(std::move(name));
-            if (!NT_SUCCESS(result)) { return result; }
+            names.push_back(Utf8To16(entry->path().filename().native()));
         }
         return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : STATUS_SUCCESS;
     }
@@ -97,9 +93,9 @@ namespace
                 if (fs::remove(path_, error)) { return STATUS_SUCCESS; }
                 return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : STATUS_OBJECT_NAME_NOT_FOUND;
             case Action::Files:
-                return list(path_, fs::file_type::regular, *names_, GetThisAllocator());
+                return list(path_, fs::file_type::regular, *names_);
             case Action::Directories:
-                return list(path_, fs::file_type::directory, *names_, GetThisAllocator());
+                return list(path_, fs::file_type::directory, *names_);
             case Action::Attributes:
                 return attributes(path_, *attributes_);
             case Action::Rename:
@@ -150,61 +146,56 @@ namespace
 }
 
 NTSTATUS KVolumeNamespace::CreateFullyQualifiedName(
-    std::wstring_view directory, std::wstring_view name, KWString& result)
+    std::wstring_view directory, std::wstring_view name, std::wstring& result)
 {
     try
     {
         std::wstring path(directory);
         if (!path.ends_with(L'/')) { path += L'/'; }
         path += name;
-        result = std::wstring_view(path);
-        return result.Status();
+        result = std::move(path);
+        return STATUS_SUCCESS;
     }
     catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 }
 
 NTSTATUS KVolumeNamespace::SplitAndNormalizeObjectPath(
-    std::wstring_view path, KWString& root, KWString& relativePath)
+    std::wstring_view path, std::wstring& root, std::wstring& relativePath)
+try
 {
     auto separator = path.find(L'/');
     if (separator == path.npos)
     {
-        root.Reset();
-        relativePath.Reset();
+        root.clear();
+        relativePath.clear();
         return STATUS_INVALID_PARAMETER;
     }
-    if (separator == 0)
-    {
-        relativePath = path;
-        root.Reset();
-        return relativePath.Status();
-    }
-    KWString prefix(root.GetAllocator());
-    auto status = CreateFullyQualifiedName(L"/", path.substr(0, separator), prefix);
-    if (!NT_SUCCESS(status)) { return status; }
+    std::wstring prefix;
+    if (separator) { prefix.append(L"/").append(path.substr(0, separator)); }
     relativePath = path.substr(separator);
     root = std::move(prefix);
-    return relativePath.Status();
+    return STATUS_SUCCESS;
 }
+catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
 NTSTATUS KVolumeNamespace::SplitObjectPathInPathAndFilename(
-    KAllocator&, std::wstring_view path, KWString& directory, KWString& filename)
+    std::wstring_view path, std::wstring& directory, std::wstring& filename)
+try
 {
     auto separator = path.rfind(L'/');
     if (separator == path.npos)
     {
-        directory.Reset();
-        filename.Reset();
+        directory.clear();
+        filename.clear();
         return STATUS_INVALID_PARAMETER;
     }
     // Either output may own the input view.
-    KWString parent(directory.GetAllocator());
-    parent = path.substr(0, separator + 1);
-    if (!NT_SUCCESS(parent.Status())) { return parent.Status(); }
+    std::wstring parent(path.substr(0, separator + 1));
     filename = path.substr(separator + 1);
     directory = std::move(parent);
-    return filename.Status();
+    return STATUS_SUCCESS;
 }
+catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
 NTSTATUS KVolumeNamespace::CreateDirectory(std::wstring_view path, KAllocator& allocator,
     Completion completion, KAsyncContextBase* parent)

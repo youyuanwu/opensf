@@ -1,0 +1,78 @@
+#include <filesystem>
+#include <KtlPhysicalLog.h>
+
+static void CheckLogPath(KAllocator& allocator)
+{
+    namespace fs = std::filesystem;
+    char temporary[] = "ktl-log-XXXXXX";
+    KInvariant(mkdtemp(temporary));
+    KFinally([&] { fs::remove_all(temporary); });
+    auto file = fs::absolute(temporary) / "log-\xf0\x9f\x8c\x8d";
+    auto path = Utf8To16(file.native());
+    KGuid guid;
+    guid.CreateNew();
+    RvdLogId id(guid);
+    KSynchronizer active, done;
+    RvdLogManager::SPtr manager;
+    KInvariant(NT_SUCCESS(RvdLogManager::Create(KTL_TAG_TEST, allocator, manager)));
+    KInvariant(NT_SUCCESS(manager->Activate(nullptr, active)));
+    RvdLog::SPtr log;
+    auto checkAndClose = [&] {
+        std::wstring type;
+        KInvariant(NT_SUCCESS(log->QueryLogType(type)) && type == L"123456789012345");
+        KAsyncEvent closed;
+        KAsyncEvent::WaitContext::SPtr wait;
+        KInvariant(NT_SUCCESS(closed.CreateWaitContext(KTL_TAG_TEST, allocator, wait)));
+        KInvariant(NT_SUCCESS(log->SetShutdownEvent(&closed)));
+        log.Reset();
+        wait->StartWaitUntilSet(nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
+    };
+
+    {
+        RvdLogManager::AsyncCreateLog::SPtr create;
+        KInvariant(NT_SUCCESS(manager->CreateAsyncCreateLogContext(create)));
+        for (auto invalid : {std::wstring{}, path + std::wstring(512, L'a'), path + std::wstring(1, L'\0')})
+        {
+            create->StartCreateLog(invalid, id, L"type", 32 * 1024 * 1024, 4, 1024 * 1024, log, nullptr, done);
+            KInvariant(done.WaitForCompletion() == STATUS_OBJECT_PATH_INVALID && !log);
+            create->Reuse();
+        }
+        auto source = path + L".unused";
+        std::wstring type = L"12345678901234567890";
+        create->StartCreateLog(std::wstring_view(source).substr(0, path.size()), id, type,
+            32 * 1024 * 1024, 4, 1024 * 1024, RvdLogManager::AsyncCreateLog::FlagSparseFile,
+            log, nullptr, done);
+        source.clear();
+        type.clear();
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && fs::exists(file));
+    }
+    checkAndClose();
+    {
+        RvdLogManager::AsyncQueryLogId::SPtr query;
+        KInvariant(NT_SUCCESS(manager->CreateAsyncQueryLogIdContext(query)));
+        RvdLogId found;
+        query->StartQueryLogId(path, found, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && found.Get() == guid);
+        RvdLogManager::AsyncOpenLog::SPtr open;
+        KInvariant(NT_SUCCESS(manager->CreateAsyncOpenLogContext(open)));
+        open->StartOpenLog(path, log, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
+    }
+    checkAndClose();
+    {
+        RvdLogManager::AsyncDeleteLog::SPtr remove;
+        KInvariant(NT_SUCCESS(manager->CreateAsyncDeleteLogContext(remove)));
+        remove->StartDeleteLog(path, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && !fs::exists(file));
+    }
+    manager->Deactivate();
+    KInvariant(NT_SUCCESS(active.WaitForCompletion()));
+}
+
+int main()
+{
+    if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
+    CheckLogPath(KtlSystem::GlobalNonPagedAllocator());
+    KtlSystem::Shutdown();
+}

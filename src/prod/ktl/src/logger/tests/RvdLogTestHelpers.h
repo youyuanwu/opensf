@@ -403,7 +403,7 @@ public:
     QueryAllocations(
         __in ULONGLONG QueryFrom,
         __in ULONGLONG Length,
-        __inout KArray<KBlockFile::AllocatedRange>& Results,
+        __inout std::vector<KBlockFile::AllocatedRange>& Results,
         __in KAsyncContextBase::CompletionCallback Completion,
         __in_opt KAsyncContextBase* const ParentAsync,
         __in_opt KAsyncContextBase::SPtr Async);

@@ -214,7 +214,7 @@ CheckIfLogExists(
         return status;
     }
 
-    KVolumeNamespace::NameArray logFiles(KtlSystem::GlobalNonPagedAllocator());
+    KVolumeNamespace::NameArray logFiles;
     status = GetLogFilesOnLogDrive(logDriveLetter, logFiles);
     if (!NT_SUCCESS(status))
     {
@@ -223,9 +223,9 @@ CheckIfLogExists(
     }
 
     BOOLEAN logFound = FALSE;
-    for(ULONG i = 0; i < logFiles.Count(); i++)
+    for(ULONG i = 0; i < logFiles.size(); i++)
     {
-        if(logFilename.CompareTo(logFiles[i], TRUE) == 0)
+        if(logFilename.CompareTo(logFiles[i].c_str(), TRUE) == 0)
         {
             logFound = TRUE;
         }
@@ -339,7 +339,9 @@ GetDriveAndPathOfLogFile(
 #else
     DriveGuid = RvdDiskLogConstants::HardCodedVolumeGuid();
 #endif
-    status = RvdDiskLogConstants::BuildFullyQualifiedLogName(DriveGuid, LogId, FullyQualifiedDiskFileName);
+    std::wstring name;
+    status = RvdDiskLogConstants::BuildFullyQualifiedLogName(DriveGuid, LogId, name);
+    if (NT_SUCCESS(status)) { FullyQualifiedDiskFileName = name; status = FullyQualifiedDiskFileName.Status(); }
 
     return status;
 }
@@ -683,7 +685,7 @@ NTSTATUS
 KInjectorBlockDevice::QueryAllocations(
     __in ULONGLONG QueryFrom,
     __in ULONGLONG Length,
-    __inout KArray<KBlockFile::AllocatedRange>& Results,
+    __inout std::vector<KBlockFile::AllocatedRange>& Results,
     __in KAsyncContextBase::CompletionCallback Completion,
     __in_opt KAsyncContextBase* const ParentAsync,
     __in_opt KAsyncContextBase::SPtr Async)

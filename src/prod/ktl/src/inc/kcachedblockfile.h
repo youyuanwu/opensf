@@ -161,7 +161,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
                 KIoBuffer::SPtr* _IoBuffer;
                 ULONG _RefCount;
                 NTSTATUS _Status;
-                KArray<KBlockFile::TransferContext::SPtr> _TransferContextArray;
+                std::vector<KBlockFile::TransferContext::SPtr> _TransferContextArray;
 
         };
 

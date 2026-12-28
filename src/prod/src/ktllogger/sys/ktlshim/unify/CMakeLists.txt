@@ -15,7 +15,6 @@ set( SOURCES
   ../LLRecord.cpp
   ../MBInfoAccess.cpp
   ../globalobj.cpp
-  ../fileio.cpp
   ../FileObjectTable.cpp
   ../OverlayManager.cpp
   ../OverlayContainer.cpp

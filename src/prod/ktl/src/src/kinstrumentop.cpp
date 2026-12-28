@@ -32,6 +32,8 @@
 
 --*/
 
+#include <format>
+#include <opensf/detail/guid_text.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kinstrumentop.h>
@@ -87,136 +89,44 @@ KInstrumentedComponent::~KInstrumentedComponent()
 KInstrumentedComponent::KInstrumentedComponent(
     )
 {
-    NTSTATUS status;
-    
-    KStringView name(L"Unspecified");   
-    status = SetComponentName(name);
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
-    
+    SetConstructorStatus(SetComponentName(L"Unspecified"));
     SetReportFrequency(MAXULONGLONG);
     Reset();
     StartSampling();
 }
 
-NTSTATUS KInstrumentedComponent::SetComponentName(
-    __in KStringView& Component
-    )
+namespace
 {
-    NTSTATUS status;
-    PCHAR componentNameBuffer;
-    ULONG lengthInChar = Component.Length();
-
-    //
-    // Tracing only supports ANSI strings and so we need to create the
-    // component name as ANSI
-    //
-    status = KStringA::Create(_ComponentName, GetThisAllocator(), lengthInChar+1);
-    if (! NT_SUCCESS(status))
+    template<class... Ids>
+    NTSTATUS component_name(std::string& result, std::wstring_view prefix, Ids... ids)
     {
-        return(status);
+        try
+        {
+            auto name = Utf16To8(prefix);
+            for (auto id : std::array<GUID, sizeof...(Ids)>{ids...})
+            {
+                auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
+                std::format_to(std::back_inserter(name), ":{}", std::string_view(text.data(), text.size()));
+            }
+            result = std::move(name);
+            return STATUS_SUCCESS;
+        }
+        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (const std::range_error&) { return STATUS_INVALID_PARAMETER; }
     }
-
-    componentNameBuffer = (PCHAR)(*_ComponentName);
-    Component.CopyToAnsi(componentNameBuffer, lengthInChar);
-    componentNameBuffer[lengthInChar] = 0;
-	
-	return(STATUS_SUCCESS);
-}
-        
-
-NTSTATUS KInstrumentedComponent::SetComponentName(
-    __in KStringView& ComponentPrefix,
-    __in GUID Guid
-    )
-{
-    NTSTATUS status;
-    BOOLEAN b;
-    KStringView separator(L":");
-    ULONG sizeNeeded = ComponentPrefix.Length() + 1 + KStringView::GuidLengthInChars + 1;
-    KString::SPtr local;
-
-    status = KString::Create(local, GetThisAllocator(), sizeNeeded);
-    if (! NT_SUCCESS(status))
-    {
-        return(status);
-    }
-
-    b = local->CopyFrom(ComponentPrefix);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    b = local->Concat(separator);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    b = local->FromGUID(Guid, TRUE);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    status = SetComponentName(*local);
-	return(status);
 }
 
-NTSTATUS KInstrumentedComponent::SetComponentName(
-    __in KStringView& ComponentPrefix,
-    __in GUID Guid1,
-    __in GUID Guid2
-    )
+NTSTATUS KInstrumentedComponent::SetComponentName(std::wstring_view component)
 {
-    NTSTATUS status;
-    BOOLEAN b;
-    KStringView separator(L":");
-    ULONG sizeNeeded = ComponentPrefix.Length() + 2 + (2*KStringView::GuidLengthInChars) + 1;
-    KString::SPtr local;
-
-    status = KString::Create(local, GetThisAllocator(), sizeNeeded);
-    if (! NT_SUCCESS(status))
-    {
-        return(status);
-    }
-
-    b = local->CopyFrom(ComponentPrefix);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    b = local->Concat(separator);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    b = local->FromGUID(Guid1, TRUE);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    b = local->Concat(separator);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    b = local->FromGUID(Guid2, TRUE);
-    if (! b)
-    {
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-    status = SetComponentName(*local);
-	return(status);
+    return component_name(_ComponentName, component);
 }
 
+NTSTATUS KInstrumentedComponent::SetComponentName(std::wstring_view prefix, GUID id)
+{
+    return component_name(_ComponentName, prefix, id);
+}
 
+NTSTATUS KInstrumentedComponent::SetComponentName(std::wstring_view prefix, GUID first, GUID second)
+{
+    return component_name(_ComponentName, prefix, first, second);
+}

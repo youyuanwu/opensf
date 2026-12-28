@@ -30,7 +30,7 @@ namespace ktl
         NTSTATUS GetEndOfFile(LONGLONG& size);
         NTSTATUS SetEndOfFile(LONGLONG size);
         NTSTATUS Trim(ULONGLONG start, ULONGLONG end);
-        NTSTATUS QueryAllocations(ULONGLONG start, ULONGLONG length, KArray<KBlockFile::AllocatedRange>& results);
+        NTSTATUS QueryAllocations(ULONGLONG start, ULONGLONG length, std::vector<KBlockFile::AllocatedRange>& results);
 
     private:
         NTSTATUS RefreshMapping(ULONGLONG size);

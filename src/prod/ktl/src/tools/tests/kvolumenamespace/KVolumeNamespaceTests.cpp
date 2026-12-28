@@ -116,7 +116,7 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = FALSE)
     KInvariant(NT_SUCCESS(toDelete.Status()));
 
     // Recurse for each sub-dir
-    KVolumeNamespace::NameArray namesToDelete(Allocator);
+    KVolumeNamespace::NameArray namesToDelete;
     status = KVolumeNamespace::QueryDirectories(toDelete, namesToDelete, Allocator, compSync);
     KInvariant(OkToFail || NT_SUCCESS(status) || (status == STATUS_OBJECT_NAME_NOT_FOUND));
     status = compSync.WaitForCompletion();
@@ -128,13 +128,13 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = FALSE)
         return;
     }
 
-    for (ULONG ix = 0; ix < namesToDelete.Count(); ix++)
+    for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
         KInvariant(NT_SUCCESS(delPath.Status()));
         delPath += KVolumeNamespace::PathSeparator;
         KInvariant(NT_SUCCESS(delPath.Status()));
-        delPath += namesToDelete[ix];
+        delPath += namesToDelete[ix].c_str();
         KInvariant(NT_SUCCESS(delPath.Status()));
 
         DeleteDir((WCHAR*)delPath, Allocator);
@@ -146,13 +146,13 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = FALSE)
     status = compSync.WaitForCompletion();
     KInvariant(OkToFail || NT_SUCCESS(status));
 
-    for (ULONG ix = 0; ix < namesToDelete.Count(); ix++)
+    for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
         KInvariant(NT_SUCCESS(delPath.Status()));
         delPath += KVolumeNamespace::PathSeparator;
         KInvariant(NT_SUCCESS(delPath.Status()));
-        delPath += namesToDelete[ix];
+        delPath += namesToDelete[ix].c_str();
         KInvariant(NT_SUCCESS(delPath.Status()));
 
         status = KVolumeNamespace::DeleteFileOrDirectory(delPath, Allocator, compSync);
@@ -177,7 +177,7 @@ DeleteDirAsync(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = FALSE)
     KInvariant(NT_SUCCESS(toDelete.Status()));
 
     // Recurse for each sub-dir
-    KVolumeNamespace::NameArray namesToDelete(Allocator);
+    KVolumeNamespace::NameArray namesToDelete;
     status = co_await KVolumeNamespace::QueryDirectoriesAsync((LPCWSTR)toDelete, namesToDelete, Allocator);
     KInvariant(OkToFail || NT_SUCCESS(status) || (status == STATUS_OBJECT_NAME_NOT_FOUND));
 
@@ -187,13 +187,13 @@ DeleteDirAsync(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = FALSE)
         co_return;
     }
 
-    for (ULONG ix = 0; ix < namesToDelete.Count(); ix++)
+    for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
         KInvariant(NT_SUCCESS(delPath.Status()));
         delPath += KVolumeNamespace::PathSeparator;
         KInvariant(NT_SUCCESS(delPath.Status()));
-        delPath += namesToDelete[ix];
+        delPath += namesToDelete[ix].c_str();
         KInvariant(NT_SUCCESS(delPath.Status()));
 
         co_await DeleteDirAsync((WCHAR*)delPath, Allocator);
@@ -203,13 +203,13 @@ DeleteDirAsync(WCHAR* DirPath, KAllocator& Allocator, BOOLEAN OkToFail = FALSE)
     status = co_await KVolumeNamespace::QueryFilesAsync((LPCWSTR)toDelete, namesToDelete, Allocator);
     KInvariant(OkToFail || NT_SUCCESS(status));
 
-    for (ULONG ix = 0; ix < namesToDelete.Count(); ix++)
+    for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
         KInvariant(NT_SUCCESS(delPath.Status()));
         delPath += KVolumeNamespace::PathSeparator;
         KInvariant(NT_SUCCESS(delPath.Status()));
-        delPath += namesToDelete[ix];
+        delPath += namesToDelete[ix].c_str();
         KInvariant(NT_SUCCESS(delPath.Status()));
 
         status = co_await KVolumeNamespace::DeleteFileOrDirectoryAsync(delPath, Allocator);
@@ -305,11 +305,10 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
 
     for (ULONG i = 0; i < testCaseCount; i++)
     {
-        KWString path(KtlSystem::GlobalNonPagedAllocator());    
-        KWString filename(KtlSystem::GlobalNonPagedAllocator());
+        std::wstring path;
+        std::wstring filename;
 
-        status = KVolumeNamespace::SplitObjectPathInPathAndFilename(KtlSystem::GlobalNonPagedAllocator(),
-                                                                    testCase[i].ObjectPath.AsView(),
+        status = KVolumeNamespace::SplitObjectPathInPathAndFilename(testCase[i].ObjectPath.AsView(),
                                                                     path,
                                                                     filename);
         if (status != testCase[i].ExpectedStatus)
@@ -321,23 +320,21 @@ NTSTATUS TestSplitObjectPathInPathAndFilename(
 
         if (NT_SUCCESS(status))
         {
-            KWString expectedPath(KtlSystem::GlobalNonPagedAllocator(), (PWCHAR)(testCase[i].ExpectedPath));
-            if (path != expectedPath)
+            if (path != testCase[i].ExpectedPath.AsView())
             {
                 KTestPrintf("TestSplitObjectPathInPathAndFilename: %s expected path %s, actual path %s\n",
                             Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(),
                             Utf16To8((PWCHAR)testCase[i].ExpectedPath).c_str(),
-                            Utf16To8((PWCHAR)path).c_str());
+                            Utf16To8(path).c_str());
                 KInvariant(FALSE);
             }
 
-            KWString expectedFilename(KtlSystem::GlobalNonPagedAllocator(), (PWCHAR)(testCase[i].ExpectedFilename));
-            if (filename != expectedFilename)
+            if (filename != testCase[i].ExpectedFilename.AsView())
             {
                 KTestPrintf("TestSplitObjectPathInPathAndFilename: %s expected filename %s, actual filename %s\n",
                             Utf16To8((PWCHAR)testCase[i].ObjectPath).c_str(),
                             Utf16To8((PWCHAR)testCase[i].ExpectedFilename).c_str(),
-                            Utf16To8((PWCHAR)filename).c_str());
+                            Utf16To8(filename).c_str());
                 KInvariant(FALSE);
             }
         }
@@ -829,12 +826,12 @@ KVolumeNamespaceTestX(
     KAsyncContextBase::CompletionCallback completion;
     KWString volumeName(KtlSystem::GlobalNonPagedAllocator());
     KWString testDirName(KtlSystem::GlobalNonPagedAllocator());
-    KWString dirName(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring dirName;
     ULONG i;
     KGuid guid;
     KWString guidName(KtlSystem::GlobalNonPagedAllocator());
-    KWString subDirName(KtlSystem::GlobalNonPagedAllocator());
-    KVolumeNamespace::NameArray nameArray(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring subDirName;
+    KVolumeNamespace::NameArray nameArray;
     ULONG j;
     LONG r;
     KBlockFile::SPtr file;
@@ -852,7 +849,7 @@ KVolumeNamespaceTestX(
     //
     {        
         KWString name(KtlSystem::GlobalNonPagedAllocator());
-        KWString actualName(KtlSystem::GlobalNonPagedAllocator());
+        std::wstring actualName;
         KWString dir1(KtlSystem::GlobalNonPagedAllocator());
         KWString expectedName1(KtlSystem::GlobalNonPagedAllocator());
         KWString dir2(KtlSystem::GlobalNonPagedAllocator());
@@ -886,7 +883,7 @@ KVolumeNamespaceTestX(
         goto Finish;
     }
     
-    if (actualName.CompareTo(expectedName1) != 0)
+    if (actualName != expectedName1.AsView())
     {
         KTestPrintf("Compare1 failed %x\n", status);
         goto Finish;
@@ -913,7 +910,7 @@ KVolumeNamespaceTestX(
         goto Finish;
     }
     
-    if (actualName.CompareTo(expectedName2) != 0)
+    if (actualName != expectedName2.AsView())
     {
         KTestPrintf("Compare2 failed %x", status);
         goto Finish;
@@ -980,7 +977,7 @@ KVolumeNamespaceTestX(
     //
     // Rename files tests
     //
-    status = TestRenameFiles(KtlSystem::GlobalNonPagedAllocator(), (WCHAR*)dirName);
+    status = TestRenameFiles(KtlSystem::GlobalNonPagedAllocator(), dirName.data());
     KInvariant(NT_SUCCESS(status));
 
         
@@ -1038,14 +1035,14 @@ KVolumeNamespaceTestX(
             goto Finish;
         }
 
-        for (j = 0; j < nameArray.Count(); j++) {
-            r = nameArray[j].CompareTo(guidName);
+        for (j = 0; j < nameArray.size(); j++) {
+            r = nameArray[j].compare(guidName.AsView());
             if (!r) {
                 break;
             }
         }
 
-        if (j == nameArray.Count()) {
+        if (j == nameArray.size()) {
             KTestPrintf("created directory not found\n", status);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -1102,14 +1099,14 @@ KVolumeNamespaceTestX(
             goto Finish;
         }
 
-        for (j = 0; j < nameArray.Count(); j++) {
-            r = nameArray[j].CompareTo(guidName);
+        for (j = 0; j < nameArray.size(); j++) {
+            r = nameArray[j].compare(guidName.AsView());
             if (!r) {
                 break;
             }
         }
 
-        if (j == nameArray.Count()) {
+        if (j == nameArray.size()) {
             KTestPrintf("created directory not found\n", status);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -1131,7 +1128,7 @@ KVolumeNamespaceTestX(
         goto Finish;
     }
 
-    for (i = 0; i < nameArray.Count(); i++) {
+    for (i = 0; i < nameArray.size(); i++) {
 
         status = KVolumeNamespace::CreateFullyQualifiedName(dirName, nameArray[i], subDirName);
 
@@ -1163,7 +1160,7 @@ KVolumeNamespaceTestX(
         goto Finish;
     }
 
-    for (i = 0; i < nameArray.Count(); i++) {
+    for (i = 0; i < nameArray.size(); i++) {
 
         status = KVolumeNamespace::CreateFullyQualifiedName(dirName, nameArray[i], subDirName);
 
@@ -1297,12 +1294,12 @@ KVolumeNamespaceTestXAsync(
     KAsyncContextBase::CompletionCallback completion;
     KWString volumeName(KtlSystem::GlobalNonPagedAllocator());
     KWString testDirName(KtlSystem::GlobalNonPagedAllocator());
-    KWString dirName(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring dirName;
     ULONG i;
     KGuid guid;
     KWString guidName(KtlSystem::GlobalNonPagedAllocator());
-    KWString subDirName(KtlSystem::GlobalNonPagedAllocator());
-    KVolumeNamespace::NameArray nameArray(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring subDirName;
+    KVolumeNamespace::NameArray nameArray;
     ULONG j;
     LONG r;
     KBlockFile::SPtr file;
@@ -1348,7 +1345,7 @@ KVolumeNamespaceTestXAsync(
     //
     // Rename files tests
     //
-    status = co_await TestRenameFilesAsync(KtlSystem::GlobalNonPagedAllocator(), (WCHAR*)dirName);
+    status = co_await TestRenameFilesAsync(KtlSystem::GlobalNonPagedAllocator(), dirName.data());
     KInvariant(NT_SUCCESS(status));
 
     //
@@ -1397,14 +1394,14 @@ KVolumeNamespaceTestXAsync(
             goto Finish;
         }
 
-        for (j = 0; j < nameArray.Count(); j++) {
-            r = nameArray[j].CompareTo(guidName);
+        for (j = 0; j < nameArray.size(); j++) {
+            r = nameArray[j].compare(guidName.AsView());
             if (!r) {
                 break;
             }
         }
 
-        if (j == nameArray.Count()) {
+        if (j == nameArray.size()) {
             KTestPrintf("created directory not found\n", status);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -1457,14 +1454,14 @@ KVolumeNamespaceTestXAsync(
             goto Finish;
         }
 
-        for (j = 0; j < nameArray.Count(); j++) {
-            r = nameArray[j].CompareTo(guidName);
+        for (j = 0; j < nameArray.size(); j++) {
+            r = nameArray[j].compare(guidName.AsView());
             if (!r) {
                 break;
             }
         }
 
-        if (j == nameArray.Count()) {
+        if (j == nameArray.size()) {
             KTestPrintf("created directory not found\n", status);
             status = STATUS_INVALID_PARAMETER;
             goto Finish;
@@ -1482,7 +1479,7 @@ KVolumeNamespaceTestXAsync(
         goto Finish;
     }
 
-    for (i = 0; i < nameArray.Count(); i++) {
+    for (i = 0; i < nameArray.size(); i++) {
 
         status = KVolumeNamespace::CreateFullyQualifiedName(dirName, nameArray[i], subDirName);
 
@@ -1506,7 +1503,7 @@ KVolumeNamespaceTestXAsync(
         goto Finish;
     }
 
-    for (i = 0; i < nameArray.Count(); i++) {
+    for (i = 0; i < nameArray.size(); i++) {
 
         status = KVolumeNamespace::CreateFullyQualifiedName(dirName, nameArray[i], subDirName);
 
@@ -1522,7 +1519,7 @@ KVolumeNamespaceTestXAsync(
         }
     }
 
-    co_await LongPathnameTestAsync(KtlSystem::GlobalNonPagedAllocator(), dirName);
+    co_await LongPathnameTestAsync(KtlSystem::GlobalNonPagedAllocator(), dirName.data());
     
 
 Finish:

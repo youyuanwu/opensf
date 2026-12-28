@@ -619,7 +619,7 @@ StateMachine:
 
             if (_Path)
             {
-                _OpenDedicatedLog->StartOpenLog(*_Path,
+                _OpenDedicatedLog->StartOpenLog(_Path->AsView(),
                                                 _DedicatedLogContainer,
                                                 this,
                                                 completion);
@@ -6267,9 +6267,10 @@ OverlayStream::AsyncWriteMetadataContextOverlay::FSMContinue(
     {
         case Initial:
         {
+            auto path = _OverlayStream->GetPath();
             Status = DedicatedLCMBInfoAccess::Create(_DedMBInfo,
                                                      _OverlayStream->GetDiskId(),
-                                                     _OverlayStream->GetPath(),
+                                                     path ? std::optional(path->AsView()) : std::nullopt,
                                                      _OverlayStream->GetDedicatedContainerId(),
                                                      _OverlayStream->QueryMaxMetadataLength(),
                                                      GetThisAllocator(),
@@ -6492,9 +6493,10 @@ OverlayStream::AsyncReadMetadataContextOverlay::FSMContinue(
     {
         case Initial:
         {
+            auto path = _OverlayStream->GetPath();
             Status = DedicatedLCMBInfoAccess::Create(_DedMBInfo,
                                                      _OverlayStream->GetDiskId(),
-                                                     _OverlayStream->GetPath(),
+                                                     path ? std::optional(path->AsView()) : std::nullopt,
                                                      _OverlayStream->GetDedicatedContainerId(),
                                                      _OverlayStream->QueryMaxMetadataLength(),
                                                      GetThisAllocator(),
@@ -7705,7 +7707,7 @@ OverlayStream::AsyncCopySharedToBackupContext::FSMContinue(
                 logSize = (logSize + (minLogSize-1)) & ~(minLogSize-1);
 
                 _State = CreateBackupLog;
-                _CreateLog->StartCreateLog((KStringView)*_Path,
+                _CreateLog->StartCreateLog(_Path->AsView(),
                                            (RvdLogId)((_OverlayStream->GetStreamId()).Get()),
                                            _LogType,
                                            logSize,
@@ -7939,21 +7941,11 @@ OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
     ) : 
     _OverlayStream(&OStream),
     _LogManager(&LogManager),
-    _SharedLogStream(&SharedLogStream),
-    _LogType(GetThisAllocator())
+    _SharedLogStream(&SharedLogStream)
 {
     NTSTATUS status;
     RvdLogStream::AsyncReadContext::SPtr sharedRead;
 
-    _LogType =  L"Winfab Backup Logical Log";
-    
-    status = _LogType.Status();
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
-    
     status = _SharedLogStream->CreateAsyncReadContext(sharedRead);
     if (! NT_SUCCESS(status))
     {

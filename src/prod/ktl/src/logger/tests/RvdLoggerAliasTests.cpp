@@ -46,7 +46,7 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator)
     KInvariant(NT_SUCCESS(toDelete.Status()));
 
     // Recurse for each sub-dir
-    KVolumeNamespace::NameArray namesToDelete(Allocator);
+    KVolumeNamespace::NameArray namesToDelete;
     status = KVolumeNamespace::QueryDirectories(toDelete, namesToDelete, Allocator, compSync);
     KInvariant(NT_SUCCESS(status));
     status = compSync.WaitForCompletion();
@@ -56,13 +56,13 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator)
     }
     KInvariant(NT_SUCCESS(status));
 
-    for (ULONG ix = 0; ix < namesToDelete.Count(); ix++)
+    for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
         KInvariant(NT_SUCCESS(delPath.Status()));
         delPath += KVolumeNamespace::PathSeparator;
         KInvariant(NT_SUCCESS(delPath.Status()));
-        delPath += namesToDelete[ix];
+        delPath += namesToDelete[ix].c_str();
         KInvariant(NT_SUCCESS(delPath.Status()));
 
         DeleteDir((WCHAR*)delPath, Allocator);
@@ -74,13 +74,13 @@ DeleteDir(WCHAR* DirPath, KAllocator& Allocator)
     status = compSync.WaitForCompletion();
     KInvariant(NT_SUCCESS(status));
 
-    for (ULONG ix = 0; ix < namesToDelete.Count(); ix++)
+    for (ULONG ix = 0; ix < namesToDelete.size(); ix++)
     {
         KWString        delPath(toDelete);
         KInvariant(NT_SUCCESS(delPath.Status()));
 		delPath += KVolumeNamespace::PathSeparator;
         KInvariant(NT_SUCCESS(delPath.Status()));
-        delPath += namesToDelete[ix];
+        delPath += namesToDelete[ix].c_str();
         KInvariant(NT_SUCCESS(delPath.Status()));
 
         status = KVolumeNamespace::DeleteFileOrDirectory(delPath, Allocator, compSync);
@@ -200,7 +200,7 @@ InternalLoggerAliasTest(__in int argc, __in_ecount(argc) WCHAR* args[])
     KInvariant(NT_SUCCESS(logType.Status()));
 
     createLogOp->StartCreateLog(
-        log1Path,
+        log1Path.AsView(),
         RvdLogId(KGuid(TestLogIdGuid)),
         logType,
         DefaultTestLogFileSize,
@@ -247,7 +247,7 @@ InternalLoggerAliasTest(__in int argc, __in_ecount(argc) WCHAR* args[])
     status = logManager->CreateAsyncOpenLogContext(openLogOp);
     KInvariant(NT_SUCCESS(status));
 
-    openLogOp->StartOpenLog(KStringView((UNICODE_STRING)fullAliasFilePath), log1, nullptr, sync);
+    openLogOp->StartOpenLog(fullAliasFilePath.AsView(), log1, nullptr, sync);
     status = sync.WaitForCompletion();
     KInvariant(NT_SUCCESS(status));
 
@@ -275,7 +275,7 @@ InternalLoggerAliasTest(__in int argc, __in_ecount(argc) WCHAR* args[])
     status = logManager->CreateAsyncDeleteLogContext(deleteOp);
     KInvariant(NT_SUCCESS(status));
 
-    deleteOp->StartDeleteLog(KStringView((UNICODE_STRING)fullAliasFilePath), nullptr, sync);
+    deleteOp->StartDeleteLog(fullAliasFilePath.AsView(), nullptr, sync);
     status = sync.WaitForCompletion();
     KInvariant(NT_SUCCESS(status));
 
@@ -290,7 +290,7 @@ InternalLoggerAliasTest(__in int argc, __in_ecount(argc) WCHAR* args[])
     KInvariant(status == STATUS_OBJECT_NAME_NOT_FOUND);
 
     //* Prove that Open/Create/Delete into the reserved directory fails
-    KWString            fullDedicatedFilePath(allocator);
+    std::wstring fullDedicatedFilePath;
     status = RvdDiskLogConstants::BuildFullyQualifiedLogName(KGuid(driveGuid), RvdLogId(KGuid(TestLogIdGuid)), fullDedicatedFilePath);
     KInvariant(NT_SUCCESS(status));
 
@@ -304,7 +304,7 @@ InternalLoggerAliasTest(__in int argc, __in_ecount(argc) WCHAR* args[])
     KInvariant(NT_SUCCESS(status));
 
     createLogOp->StartCreateLog(
-        KStringView((UNICODE_STRING)fullDedicatedFilePath),
+        fullDedicatedFilePath,
         RvdLogId(KGuid(TestLogIdGuid)),
         logType,
         DefaultTestLogFileSize,
@@ -320,14 +320,14 @@ InternalLoggerAliasTest(__in int argc, __in_ecount(argc) WCHAR* args[])
     status = logManager->CreateAsyncDeleteLogContext(deleteOp);
     KInvariant(NT_SUCCESS(status));
 
-    deleteOp->StartDeleteLog(KStringView((UNICODE_STRING)fullDedicatedFilePath), nullptr, sync);
+    deleteOp->StartDeleteLog(fullDedicatedFilePath, nullptr, sync);
     status = sync.WaitForCompletion();
     KInvariant(status == STATUS_ACCESS_DENIED);
 
     status = logManager->CreateAsyncOpenLogContext(openLogOp);
     KInvariant(NT_SUCCESS(status));
 
-    openLogOp->StartOpenLog(KStringView((UNICODE_STRING)fullDedicatedFilePath), log1, nullptr, sync);
+    openLogOp->StartOpenLog(fullDedicatedFilePath, log1, nullptr, sync);
     status = sync.WaitForCompletion();
     KInvariant(status == STATUS_ACCESS_DENIED);
 	

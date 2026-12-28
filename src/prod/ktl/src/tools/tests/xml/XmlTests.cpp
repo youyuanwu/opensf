@@ -497,7 +497,7 @@ XmlBasicTest(int Argc, WCHAR* Args[])
     {
         KAllocator&     allocator = KtlSystem::GlobalNonPagedAllocator();
         NTSTATUS        status = STATUS_SUCCESS;
-        KBuffer::SPtr   xmlDocBuffer;
+        std::vector<std::byte> xmlDocBuffer;
 
 #if !defined(PLATFORM_UNIX)
         WCHAR           driveStr[]  = L"\\??\\x:";
@@ -531,7 +531,7 @@ XmlBasicTest(int Argc, WCHAR* Args[])
 
         //* Parse xmlDocBuffer into an in-memory DOM. Then display that DOM via DbgPrintf (and into a file in UM).
         {
-            KFatal(xmlDocBuffer.RawPtr() != nullptr);
+            KFatal(!xmlDocBuffer.empty());
 
             TestHook            testHook;
             KXmlParser::SPtr    iut;
@@ -543,7 +543,7 @@ XmlBasicTest(int Argc, WCHAR* Args[])
                 return status;
             }
 
-            status = iut->Parse((WCHAR*)xmlDocBuffer->GetBuffer(), xmlDocBuffer->QuerySize() / sizeof(WCHAR), testHook);
+            status = iut->Parse(reinterpret_cast<WCHAR*>(xmlDocBuffer.data()), xmlDocBuffer.size() / sizeof(WCHAR), testHook);
             if (!NT_SUCCESS(status))
             {
                 KTestPrintf("XmlBasicTest: Parse failed @%u with 0x%08X\n", __LINE__, status);

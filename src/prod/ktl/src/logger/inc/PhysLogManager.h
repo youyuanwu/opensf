@@ -125,7 +125,7 @@ public:
         StartCreateLog(
             __in KGuid const& DiskId,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __out RvdLog::SPtr& Log,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -135,7 +135,7 @@ public:
         StartCreateLog(
             __in KGuid const& DiskId,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -145,9 +145,9 @@ public:
 
         virtual VOID
         StartCreateLog(
-            __in KStringView const& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -159,7 +159,7 @@ public:
         StartCreateLog(
             __in KGuid const& DiskId,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -170,9 +170,9 @@ public:
 
         virtual VOID
         StartCreateLog(
-            __in KStringView const& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __in RvdLogId const& LogId,
-            __in KWString& LogType,
+            __in std::wstring_view LogType,
             __in LONGLONG LogSize,
             __in ULONG MaxAllowedStreams,
             __in ULONG MaxRecordSize,
@@ -241,7 +241,7 @@ public:
         //
         virtual VOID
         StartOpenLog(
-            __in const KStringView& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __out RvdLog::SPtr& Log,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
             __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
@@ -275,7 +275,7 @@ public:
         //
         virtual VOID
         StartQueryLogId(
-            __in const KStringView& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __out RvdLogId& LogId,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
             __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
@@ -331,7 +331,7 @@ public:
         //
         virtual VOID
         StartDeleteLog(
-            __in const KStringView& FullyQualifiedLogFilePath,
+            __in std::wstring_view FullyQualifiedLogFilePath,
             __in_opt KAsyncContextBase* const ParentAsyncContext,
             __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };

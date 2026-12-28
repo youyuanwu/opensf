@@ -16,6 +16,8 @@
 --*/
 
 #pragma once
+#include <string>
+#include <vector>
 
 class KDomPath
 {
@@ -60,32 +62,14 @@ public:
 
     struct PToken
     {
-        KString::SPtr _Ident;
-        KString::SPtr _NsPrefix;
-        ULONG         _IdentType;
-        LONG          _LiteralIndex;
-
-        PToken()
-        {
-            Clear();
-        }
-
-        VOID
-        Clear()
-        {
-            _Ident = 0;
-            _NsPrefix = 0;
-            _IdentType = eNone;
-            _LiteralIndex = -1;
-        }
+        std::wstring _Ident;
+        std::wstring _NsPrefix;
+        ULONG _IdentType = eElement;
+        LONG _LiteralIndex = -1;
     };
 
 
-    NTSTATUS
-    Parse(
-        __in  KAllocator& Alloc,
-        __out KArray<PToken>& Output
-        ) const;
+    NTSTATUS Parse(std::vector<PToken>& output) const;
 
     LPCWSTR _RawPath;
     LONG    _Indices[MaxIndices];

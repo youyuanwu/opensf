@@ -77,9 +77,9 @@ CreateTestFileOnVolume(
 
     KWString volumeName(KtlSystem::GlobalNonPagedAllocator());
     KWString testDirName(KtlSystem::GlobalNonPagedAllocator());
-    KWString dirName(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring dirName;
     KWString testFileName(KtlSystem::GlobalNonPagedAllocator());
-    KWString fullyQualifiedTestFileName(KtlSystem::GlobalNonPagedAllocator());
+    std::wstring fullyQualifiedTestFileName;
 
     KBlockFile::CreateOptions createOptions;
 

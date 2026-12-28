@@ -610,8 +610,7 @@ OverlayLog::OpenServiceFSM(
             
             SetDeferredCloseBehavior();
             
-            KStringView prefix(L"SharedLogWrite");
-            Status = _LogInstrumentedComponent->SetComponentName(prefix, _ContainerId.Get());
+            Status = _LogInstrumentedComponent->SetComponentName(L"SharedLogWrite", _ContainerId.Get());
             if (! NT_SUCCESS(Status))
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
@@ -627,7 +626,7 @@ OverlayLog::OpenServiceFSM(
             _State = OpenBaseContainer;
             if (_Path)
             {
-                _OpenLogContext->StartOpenLog(*_Path,
+                _OpenLogContext->StartOpenLog(_Path->AsView(),
                                               _BaseLogContainer,
                                               this,
                                               completion);
@@ -697,7 +696,7 @@ OverlayLog::OpenServiceFSM(
             //
             Status = SharedLCMBInfoAccess::Create(_LCMBInfo,
                                                   _DiskId,
-                                                  _Path.RawPtr(),
+                                                  _Path ? std::optional(_Path->AsView()) : std::nullopt,
                                                   _ContainerId,
                                                   _BaseLogContainer->QueryMaxAllowedStreams(),
                                                   GetThisAllocator(),

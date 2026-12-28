@@ -653,26 +653,13 @@ _KMemChannelTransfer(
     __in KAllocator& Allocator
     )
 {
-    KArray<KMemRef> Ary(Allocator);
-
-    ULONG NumBlocks = Src.GetBlockCount();
-
-    for (ULONG i = 0; i < NumBlocks; i++)
-    {
-        KMemRef x;
-        Src.GetBlock(i, x);
-        Ary.Append(x);
-    }
-
+    std::vector<KMemRef> blocks;
+    try { blocks.resize(Src.GetBlockCount()); }
+    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    for (ULONG i = 0; i < blocks.size(); ++i) { Src.GetBlock(i, blocks[i]); }
     Src.DetachMemory();
-
     Dest.StartCapture();
-
-    for (ULONG i = 0; i < Ary.Count(); i++)
-    {
-        Dest.Capture(Ary[i]);
-    }
-
+    for (auto& block : blocks) { Dest.Capture(block); }
     Dest.EndCapture();
     Dest.ResetCursor();
     return STATUS_SUCCESS;

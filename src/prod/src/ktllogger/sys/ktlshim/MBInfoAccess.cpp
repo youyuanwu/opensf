@@ -46,7 +46,7 @@ NTSTATUS
 MBInfoAccess::Create(
     __out MBInfoAccess::SPtr& Context,
     __in KGuid DiskId,
-    __in_opt KString const * const Path,
+    std::optional<std::wstring_view> Path,
     __in KtlLogContainerId ContainerId,
     __in ULONG NumberOfBlocks,
     __in ULONG BlockSize,
@@ -105,9 +105,17 @@ MBInfoAccess::Create(
         mbia->_BlockInfo[i].IoBuffer = nullptr;
     }
 
-    mbia->_DiskId = DiskId;
-    mbia->_Path = Path;
-    mbia->_ContainerId = ContainerId;
+    try
+    {
+        if (Path)
+        {
+            status = ktl::log::copy_path(*Path, mbia->_FileName);
+            if (!NT_SUCCESS(status)) { return status; }
+        }
+        else { mbia->_FileName = ktl::log::default_path(ContainerId.GetReference()); }
+        mbia->_FileName += L":MBInfo";
+    }
+    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
     mbia->_NumberOfBlocks = NumberOfBlocks;
     mbia->_BlockSize = BlockSize;
     mbia->_TotalBlockSize = (NumberOfBlocks * BlockSize);
@@ -213,22 +221,11 @@ MBInfoAccess::DoComplete(
                 // If we encounter an error after the file was created
                 // then we want to cleanup up the created file
                 //
-                KWString fileName(GetThisAllocator());
-                
                 _FinalStatus = Status;
                 _OperationState = InitializeDeleteFile;
                 
                 KAsyncContextBase::CompletionCallback completion(this, &MBInfoAccess::MBInfoAccessCompletion);
-                Status = GenerateFileName(fileName);
-                if (! NT_SUCCESS(Status))
-                {
-                    KTraceFailedAsyncRequest(Status, this, _OperationState, 0);
-                    Status = _FinalStatus;
-                    _ObjectState = Closed;
-                    break;
-                }
-
-                Status = KVolumeNamespace::DeleteFileOrDirectory(fileName,
+                Status = KVolumeNamespace::DeleteFileOrDirectory(_FileName,
                                                                  GetThisAllocator(),
                                                                  completion,
                                                                  this);
@@ -302,91 +299,6 @@ MBInfoAccess::MBInfoAccessCompletion(
 }
 
 
-NTSTATUS
-MBInfoAccess::GenerateFileName(
-    __out KWString& FileName
-    )
-{
-    // CONSIDER: Remove use of alternate streams
-    
-    NTSTATUS status;
-    KStringView const fileName1Suffix(L".log:MBInfo");
-    KStringView const fileName2Suffix(L":MBInfo");
-    KGuid logContainerGuid;
-    KString::SPtr guidString;
-    BOOLEAN b;
-
-    if (_Path)
-    {
-        //
-        // Caller specified a filename and so let's use it
-        //
-        FileName = *_Path;
-        FileName += fileName2Suffix;
-    } else {
-        //
-        // Caller us using the default file name as only specified the disk
-        //
-        guidString = KString::Create(GetThisAllocator(),
-                                     GUID_STRING_LENGTH);
-        if (! guidString)
-        {
-            KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
-            return(STATUS_INSUFFICIENT_RESOURCES);
-        }
-        
-#if !defined(PLATFORM_UNIX)
-        //
-        // On windows filename expected to be of the form:
-        //    "\GLOBAL??\Volume{78572cc3-1981-11e2-be6c-806e6f6e6963}\RvdLog\Log{39a26fb9-eaf6-49d8-8432-cf6d9fb9b5e2}.log"
-        //
-        b = guidString->FromGUID(_DiskId);
-        if (! b)
-        {
-            return(STATUS_UNSUCCESSFUL);
-        }
-
-        b = guidString->SetNullTerminator();
-        if (! b)
-        {
-            return(STATUS_UNSUCCESSFUL);
-        }   
-
-        FileName = L"\\GLOBAL??\\Volume";
-        FileName += static_cast<WCHAR*>(*guidString);
-#else
-        FileName = L"";
-#endif
-
-        logContainerGuid = _ContainerId.GetReference();
-
-        b = guidString->FromGUID(logContainerGuid);
-        if (! b)
-        {
-            return(STATUS_UNSUCCESSFUL);
-        }
-
-        b = guidString->SetNullTerminator();
-        if (! b)
-        {
-            return(STATUS_UNSUCCESSFUL);
-        }   
-
-#if !defined(PLATFORM_UNIX)
-        FileName += L"\\RvdLog\\Log";
-#else
-        FileName += L"/RvdLog/Log";
-#endif
-        FileName += static_cast<WCHAR*>(*guidString);
-        FileName += fileName1Suffix;
-    }
-        
-    status = FileName.Status();
-    
-    return(status);
-}
-
-
 VOID
 MBInfoAccess::StartInitializeMetadataBlock(
     __in_opt KArray<KIoBuffer::SPtr>* const InitializationData,
@@ -416,8 +328,6 @@ VOID MBInfoAccess::InitializeMetadataFSM(
             // First step is to create the file we use to store our
             // data
             //
-            KWString fileName(GetThisAllocator());
-            
             _OperationState = InitializeCreateFile;
 
             if ((_File) || (_ObjectState != Closed))
@@ -428,17 +338,9 @@ VOID MBInfoAccess::InitializeMetadataFSM(
                 return;
             }
             
-            Status = GenerateFileName(fileName);
-            if (! NT_SUCCESS(Status))
-            {
-                KTraceFailedAsyncRequest(Status, this, _OperationState, 0);
-                DoComplete(Status);
-                return;             
-            }
-
             _ObjectState = Initializing;
             
-            Status = KBlockFile::Create(fileName,
+            Status = KBlockFile::Create(_FileName,
                                         TRUE,        // IsWriteThrough
                                         KBlockFile::eCreateNew,
                                         KBlockFile::eShareRead,
@@ -449,7 +351,7 @@ VOID MBInfoAccess::InitializeMetadataFSM(
                                         GetThisAllocationTag());
             if (! NT_SUCCESS(Status))
             {
-                KDbgPrintfInformational("Failed to create MBInfo file %ws", (LPCWSTR)fileName);
+                KDbgPrintfInformational("Failed to create MBInfo file %ws", _FileName.c_str());
                 KTraceFailedAsyncRequest(Status, this, _OperationState, 0);
                 DoComplete(Status);
                 return;             
@@ -767,18 +669,8 @@ MBInfoAccess::CleanupMetadataFSM(
             // File already deleted
             //
             _OperationState = CleanupFileRemoved;
-#if PLATFORM_UNIX
-            KWString fileName(GetThisAllocator());
-            Status = GenerateFileName(fileName);
-            if (! NT_SUCCESS(Status))
-            {
-                DoComplete(Status);
-
-                break;
-            }
-            
             Status = KVolumeNamespace::DeleteFileOrDirectory(
-                fileName,
+                _FileName,
                 GetThisAllocator(),
                 completion,
                 this);
@@ -790,9 +682,6 @@ MBInfoAccess::CleanupMetadataFSM(
                 break;
             }
             break;
-#else
-            // Fall through
-#endif
         }
         
         case CleanupFileRemoved:
@@ -842,8 +731,6 @@ VOID MBInfoAccess::OpenMetadataFSM(
             // First step is to create the file we use to store our
             // data
             //
-            KWString fileName(GetThisAllocator());
-
             _OperationState = OpenOpenFile;
 
             if ((_File) || (_ObjectState != Closed))
@@ -856,15 +743,7 @@ VOID MBInfoAccess::OpenMetadataFSM(
 
             _ObjectState = Opening;
             
-            Status = GenerateFileName(fileName);
-            if (! NT_SUCCESS(Status))
-            {
-                KTraceFailedAsyncRequest(Status, this, _OperationState, 0);
-                DoComplete(Status);
-                return;             
-            }
-
-            Status = KBlockFile::Create(fileName,
+            Status = KBlockFile::Create(_FileName,
                                         TRUE,        // IsWriteThrough
                                         KBlockFile::eOpenExisting,
                                         KBlockFile::eShareRead,
@@ -2085,7 +1964,7 @@ NTSTATUS
 SharedLCMBInfoAccess::Create(
     __out SharedLCMBInfoAccess::SPtr& Context,
     __in KGuid DiskId,
-    __in_opt KString const * const Path,                            
+    std::optional<std::wstring_view> Path,
     __in KtlLogContainerId ContainerId,
     __in ULONG MaxNumberStreams,
     __in KAllocator& Allocator,
@@ -3669,7 +3548,7 @@ NTSTATUS
 DedicatedLCMBInfoAccess::Create(
     __out DedicatedLCMBInfoAccess::SPtr& Context,
     __in KGuid DiskId,
-    __in_opt KString const * const Path,
+    std::optional<std::wstring_view> Path,
     __in KtlLogContainerId ContainerId,
     __in ULONG MaxMetadataSize,
     __in KAllocator& Allocator,

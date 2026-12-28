@@ -1307,7 +1307,7 @@ class OverlayStream : public OverlayStreamBase
                 ULONGLONG _CopyVersion;
                 KBuffer::SPtr _CopyMetadataBuffer;
                 KIoBuffer::SPtr _CopyIoBuffer;
-                KWString _LogType;
+                static constexpr std::wstring_view _LogType = L"Winfab Backup Logical Log";
         };
 
         NTSTATUS
@@ -4021,7 +4021,7 @@ class OverlayStreamFreeService : public ServiceWrapper
         //
         LONG _OnListCount;
 
-        KWString _DedicatedLogContainerType;
+        static constexpr std::wstring_view _DedicatedLogContainerType = L"Winfab Dedicated Logical Log";
 
         //
         // This is the maximum number of streams that can be created
@@ -4527,8 +4527,8 @@ class OverlayLog : public OverlayLogBase
     // Interface to the container should match that of the core logger
     //
     public:
-        VOID
-        QueryLogType(__out KWString& LogType) override ;
+        NTSTATUS
+        QueryLogType(std::wstring& LogType) override ;
 
         VOID
         QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId) override ;
@@ -5216,7 +5216,7 @@ class OverlayLogFreeService : public ServiceWrapper
                     __in KtlLogContainerId ContainerId,
                     __in ULONG MaxRecordSize,
                     __in ULONG MaxNumberStreams,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in DWORD Flags,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -5268,11 +5268,11 @@ class OverlayLogFreeService : public ServiceWrapper
                 RvdLogManager::SPtr _BaseLogManager;
                 KGuid _DiskId;
                 KString::CSPtr _Path;
-                KString::SPtr _PathTemp;
+                std::wstring _PathTemp;
                 KtlLogContainerId _ContainerId;
                 ULONG _MaxNumberStreams;
                 ULONG _MaxRecordSize;
-                KWString* _LogType;
+                ktl::log::LogType _LogType;
                 LONGLONG _LogSize;
                 DWORD _Flags;
 
@@ -5437,7 +5437,7 @@ class OverlayLogFreeService : public ServiceWrapper
                                 __in_opt KString const * const Path,
                                 __in ULONG MaxRecordSize,
                                 __in ULONG MaxNumberStreams,
-                                __in KWString& LogType,
+                                __in std::wstring_view LogType,
                                 __in LONGLONG LogSize,
                                 __in DWORD Flags
                                 );
@@ -5447,7 +5447,7 @@ class OverlayLogFreeService : public ServiceWrapper
                 KString::CSPtr _Path;
                 ULONG _MaxRecordSize;
                 ULONG _MaxNumberStreams;
-                KWString* _LogType;
+                ktl::log::LogType _LogType;
                 LONGLONG _LogSize;
                 DWORD _Flags;
         };
@@ -5822,7 +5822,7 @@ class OverlayManager : public OverlayManagerBase
                     __in KGuid const& DiskId,
                     __in_opt KString const * const Path,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -5835,7 +5835,7 @@ class OverlayManager : public OverlayManagerBase
                 StartCreateLog(
                     __in KGuid const& DiskId,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __out RvdLog::SPtr& Log,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
@@ -5860,7 +5860,7 @@ class OverlayManager : public OverlayManagerBase
                 StartCreateLog(
                     __in KGuid const& DiskId,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -5887,9 +5887,9 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartCreateLog(
-                    __in KStringView const& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -5918,7 +5918,7 @@ class OverlayManager : public OverlayManagerBase
                 StartCreateLog(
                     __in KGuid const& DiskId,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -5947,9 +5947,9 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartCreateLog(
-                    __in KStringView const& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __in RvdLogId const& LogId,
-                    __in KWString& LogType,
+                    __in std::wstring_view LogType,
                     __in LONGLONG LogSize,
                     __in ULONG MaxAllowedStreams,
                     __in ULONG MaxRecordSize,
@@ -6026,7 +6026,7 @@ class OverlayManager : public OverlayManagerBase
                 KGuid _DiskId;
                 KString::CSPtr _Path;
                 RvdLogId _LogId;
-                KWString* _LogType;
+                ktl::log::LogType _LogType;
                 LONGLONG _LogSize;
                 ULONG _MaxNumberStreams;
                 ULONG _MaxRecordSize;
@@ -6087,7 +6087,7 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartOpenLog(
-                    __in const KStringView& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __out RvdLog::SPtr& Log,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
                     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override
@@ -6178,7 +6178,7 @@ class OverlayManager : public OverlayManagerBase
 
             VOID
             StartQueryLogId(
-                __in const KStringView& FullyQualifiedLogFilePath,
+                __in std::wstring_view FullyQualifiedLogFilePath,
                 __out RvdLogId& LogId,
                 __in_opt KAsyncContextBase* const ParentAsyncContext,
                 __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override ;
@@ -6224,7 +6224,8 @@ class OverlayManager : public OverlayManagerBase
                 // Parameters to api
                 //
                 RvdLogId* _LogId;
-                const KStringView* _Path;
+                std::wstring _Path;
+                NTSTATUS _PathStatus;
 
                 //
                 // Members needed for functionality
@@ -6335,7 +6336,7 @@ class OverlayManager : public OverlayManagerBase
 
                 VOID
                 StartDeleteLog(
-                    __in const KStringView& FullyQualifiedLogFilePath,
+                    __in std::wstring_view FullyQualifiedLogFilePath,
                     __in_opt KAsyncContextBase* const ParentAsyncContext,
                     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override
                 {

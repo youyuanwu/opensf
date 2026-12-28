@@ -2995,7 +2995,7 @@ KNetHostFile::TryUri(
 //
 NTSTATUS
 KNetHostFile::ParseLine(
-    __in  KWString& Line,
+    __in  std::wstring& Line,
     __out KGuid&    Guid,
     __out USHORT&   Port,
     __out KWString& FullUri,
@@ -3004,8 +3004,8 @@ KNetHostFile::ParseLine(
     __out ULONG&    Flags
     )
 {
-    wchar_t* Current = PWSTR(Line);
-    ULONG    Count = Line.Length()/2; // Count of chars
+    wchar_t* Current = Line.data();
+    ULONG    Count = Line.size();
     NTSTATUS Res;
 
     // Recognize comment or line with all whitespace
@@ -3075,7 +3075,7 @@ KNetHostFile::Parse(
 
     for (;;)
     {
-        KWString Line(*_Allocator);
+        std::wstring Line;
         Result = TxtFile->ReadLine(Line);
         if (Result == STATUS_END_OF_FILE)
         {

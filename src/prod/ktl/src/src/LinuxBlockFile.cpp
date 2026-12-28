@@ -200,20 +200,22 @@ namespace ktl
     }
 
     NTSTATUS LinuxBlockFile::QueryAllocations(ULONGLONG start, ULONGLONG length,
-                                              KArray<KBlockFile::AllocatedRange>& results)
+                                              std::vector<KBlockFile::AllocatedRange>& results)
     {
-        auto initial = results.Count();
+        auto initial = results.size();
         return ForEachExtent(fd_, start, length, [&](const fiemap_extent& extent) -> NTSTATUS {
-            if (results.Count() > initial)
+            if (results.size() > initial)
             {
-                auto& previous = results[results.Count() - 1];
+                auto& previous = results.back();
                 if (previous.Offset + previous.Length == extent.fe_logical)
                 {
                     previous.Length += extent.fe_length;
                     return STATUS_SUCCESS;
                 }
             }
-            return results.Append({extent.fe_logical, extent.fe_length});
+            try { results.push_back({extent.fe_logical, extent.fe_length}); }
+            catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+            return STATUS_SUCCESS;
         });
     }
 

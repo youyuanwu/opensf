@@ -44,7 +44,7 @@ public:
         __in ULONGLONG DeviceSize,
         __in BOOLEAN IsWriteThrough,
         __in BOOLEAN CreateNew,
-        __in const KWString& FullyQualifiedDiskFileName,
+        __in std::wstring_view FullyQualifiedDiskFileName,
         __out KBlockDevice::SPtr& DeviceObject,
         __in KAsyncContextBase::CompletionCallback Completion,
         __in_opt KAsyncContextBase* const ParentAsync,
@@ -257,7 +257,7 @@ public:
     QueryAllocations(
         __in ULONGLONG QueryFrom,
         __in ULONGLONG Length,
-        __inout KArray<KBlockFile::AllocatedRange>& Results,
+        __inout std::vector<KBlockFile::AllocatedRange>& Results,
         __in KAsyncContextBase::CompletionCallback Completion,
         __in_opt KAsyncContextBase* const ParentAsync = nullptr,
         __in_opt KAsyncContextBase::SPtr Async = nullptr

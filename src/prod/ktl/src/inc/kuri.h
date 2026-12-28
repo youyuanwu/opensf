@@ -29,6 +29,9 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+
 // class KUriView
 //
 // This is a non-allocating read-only view of a URI. Its primary purpose is to act as a wrapper for constant LPWSTR
@@ -339,68 +342,10 @@ public:
 
 protected:
 
-    // SegmentRecognized
-    //
-    // This is implemented by derived classes to build the segment array.
-    // In the base class, since we can't allocate, we just ignore these calls from the parser.
-    //
-    // Returning FALSE from this will cause parsing to halt with an error.  This may be needed
-    // if the higher-level semantics determine that the segment value is invalid (even though syntactically correct).
-    //
-    //
-    virtual BOOLEAN
-    SegmentRecognized(
-        __in ULONG SegmentIndex,
-        __in const KStringView& Seg
-        )
-        {
-            UNREFERENCED_PARAMETER(SegmentIndex);
-            UNREFERENCED_PARAMETER(Seg);
-            return TRUE;
-        }
-
-    // QueryParamRecognized
-    //
-    // This is called each time a query string parameter is recognized. If the implementation returns
-    // FALSE, the parser will halt and it will result in an overall parsing error and invalid URI.
-    //
-    // Derived classes will implement this to build a dynamic array of query string parameters.
-    //
-    virtual BOOLEAN
-    QueryStringParamRecognized(
-        __in ULONG ParamIndex,
-        __in const KStringView& ParamName,
-        __in const KStringView& ParamVal
-        )
-    {
-        UNREFERENCED_PARAMETER(ParamIndex);
-        UNREFERENCED_PARAMETER(ParamName);
-        UNREFERENCED_PARAMETER(ParamVal);
-        return TRUE;
-    }
-
-    VOID
-    Initialize(
-        __in const KStringView& Src
-        );
-
-    VOID
-    Clear();
-
-    BOOLEAN
-    ParserCallback(
-        ULONG UriElement,
-        const KStringView& Val,
-        ULONG SegIndex
-        );
-
-    BOOLEAN
-    QueryStrCallback(
-        __in const KStringView& Param,
-        __in const KStringView& Val,
-        __in ULONG ParamNum
-        );
-
+    using Parameters = std::vector<std::pair<std::wstring_view, std::wstring_view>>;
+    void Initialize(const KStringView& source, std::vector<std::wstring_view>* segments = nullptr,
+                    Parameters* parameters = nullptr);
+    void Clear();
 
     // Data members
     //
@@ -428,304 +373,27 @@ class KDynUri : public KUriView, public KObject<KDynUri>
     K_DENY_COPY(KDynUri);
 
 public:
-    //
-    //  Constructor with no associated URI; for use as member in another struct.
-    //
-    KDynUri(
-        __in KAllocator& Allocator
-        )
-        : _Allocator(Allocator), _src_Raw(Allocator), _Segments(Allocator), _QueryStrParams(Allocator)
-        {
-        }
+    explicit KDynUri(KAllocator&) {}
+    KDynUri(KStringView source, KAllocator&);
 
-    // Constructor which takes an external string. Call IsValid() before using the URI to ensure it is valid.
-    //
-    KDynUri(
-        __in const KStringView Src,
-        __in KAllocator& Allocator
-        )
-        :  _Allocator(Allocator), _src_Raw(Allocator), _Segments(Allocator), _QueryStrParams(Allocator)
-        {
-		    HRESULT hr;
-			ULONG result;
-			hr = ULongAdd(Src.Length(), 1, &result);
-			KInvariant(SUCCEEDED(hr));
-            _src_Raw.Resize(result);
-            _src_Raw.CopyFrom(Src);
-            _src_Raw.SetNullTerminator();
-            Initialize(_src_Raw);
-            if (!_StandardQueryString)
-            {
-                _QueryStrParams.Clear();
-            }
-        }
-
-    // Clear
-    //
-    // Clears the URI to an empty state.
-    //
-    VOID
-    Clear()
-    {
-         _QueryStrParams.Clear();
-         _Segments.Clear();
-         _src_Raw.Clear();
-         KUriView::Clear();
-    }
-
-    //  Set
-    //
-    //  Sets the object to a new URI value. This is used when the object is constructd without a URI.
-    //
-    NTSTATUS
-    Set(
-        __in KStringView Src
-        )
-    {
-         Clear();
-         KStringView& RawSrc = Src;
-
- 		 HRESULT hr;
-		 ULONG result;
-		 hr = ULongAdd(RawSrc.Length(), 1, &result);
-		 KInvariant(SUCCEEDED(hr));
-
-		 _src_Raw.Resize(result);
-         _src_Raw.CopyFrom(RawSrc);
-         _src_Raw.SetNullTerminator();
-         Initialize(_src_Raw);
-         if (!_StandardQueryString)
-         {
-             _QueryStrParams.Clear();
-         }
-         if (!IsValid())
-         {
-            return STATUS_OBJECT_PATH_SYNTAX_BAD;
-         }
-         return STATUS_SUCCESS;
-    }
-
-    // IsPrefixFor
-    //
-    // Tests the current URI to see if it is a prefix match for the longer Candidate.
-    //
-    // Returns TRUE if the current URI has a common prefix with the Candidate. For example,
-    //
-    //    *this = foo://a/b/c
-    //    Candidate = fo0://a/b/c/d/e
-    //
-    // ...returns TRUE
-    //
-    // Also returns TRUE if the two URIs are equivalent. FALSE is returned if the Candidate
-    // is shorter or if it doesn't match at all.
-    //
-    // This only includes the scheme, authority, and path, and does not include query string/fragment.
-    //
-    BOOLEAN
-    IsPrefixFor(
-        __in KDynUri& Candidate
-        );
-
-
-    // GetSuffix
-    //
-    // Returns the suffix portion of the Candidate which is longer than *this.
-    // If *this is  foo:/a/b/c and Candidate is foo:/a/b/c/d/e then Suffix will contain
-    // d/e on exit.
-    //
-    // Parameters:
-    //      Candidate               The URI from which to extract the suffix, if any.
-    //      Suffix                  Receives the suffix.
-    //
-    // Return value:
-    //      STATUS_SUCCESS                  If the suffix was retrieved, including a zero-length suffix if the Candidate is
-    //                                      the same as *this.
-    //      STATUS_INSUFFICIENT_RESOURCES   If the Suffix could not be allocated.
-    //      STATUS_UNSUCCESSFUL             The candidate did not have a matching prefix with *this.
-    //      STATUS_INVALID_PARAMETER        If the candidate is invalid
-    //
-    NTSTATUS
-    GetSuffix(
-        __in  KDynUri& Candidate,
-        __out KDynUri& Suffix
-        );
-
-
-    // Clone
-    //
-    // Convenience function for simple clone of entire URI.
-    //
-    NTSTATUS
-    Clone(
-        __out KDynUri& NewCopy
-        );
-
-
-    // GetSegmentCount
-    //
-    // Receives the number of segments in the URI.
-    //
-    ULONG
-    GetSegmentCount()
-    {
-        return _Segments.Count();
-    }
-
-    // GetSegment
-    //
-    // For efficiently returns an internal reference to the specified segment, which is read-only.
-    //
-    // Parameters:
-    //      SegmentIndex        The zero-origin segment value to be retrieved.
-    //      Segment             Receives the segement value, to be treated as read-only.
-    //
-    // Return value:
-    //      TRUE if the segment was valid, FALSE if the specified index is out of range.
-    //
-    _Success_(return == TRUE)
-	BOOLEAN
-    GetSegment(
-        __in  ULONG SegmentIndex,
-        __out KStringView& Segment
-        )
-    {
-        if (SegmentIndex >= _Segments.Count())
-        {
-            return FALSE;
-        }
-        Segment = *_Segments[SegmentIndex];
-        return TRUE;
-    }
-
-    // Receives the number of query string parameters.
-    //
-    // This will return 0 if the query string is non-standard.
-    //
-    ULONG
-    GetQueryStringParamCount()
-    {
-        return _QueryStrParams.Count();
-    }
-
-    // GetQueryStringParam
-    //
-    // For efficiently returns an internal reference to the specified segment, which is read-only.
-    //
-    // Parameters:
-    //      SegmentIndex        The zero-origin parameter to be retrieved.
-    //      ParamName           Receives the the parameter name.
-    //      ParamValue          Receives the parameter value.
-    //
-    // Return value:
-    //      TRUE if the segment was valid, FALSE if the specified index is out of range.
-    //
-	_Success_(return == TRUE)
-	BOOLEAN
-    GetQueryStringParam(
-        __in  ULONG Index,
-        __out KStringView& ParamName,
-        __out KStringView& ParamValue
-        )
-     {
-        if (Index >= _QueryStrParams.Count())
-        {
-            return FALSE;
-        }
-
-        ParamName = _QueryStrParams[Index]->_Param;
-        ParamValue = _QueryStrParams[Index]->_Value;
-        return TRUE;
-     }
+    void Clear();
+    NTSTATUS Set(KStringView source);
+    void Parse(KStringView source) { Set(source); }
+    BOOLEAN IsPrefixFor(KDynUri& candidate);
+    NTSTATUS GetSuffix(KDynUri& candidate, KDynUri& suffix);
+    NTSTATUS Clone(KDynUri& copy) { return copy.Set(_Raw); }
+    ULONG GetSegmentCount() const { return static_cast<ULONG>(_Segments.size()); }
+    BOOLEAN GetSegment(ULONG index, KStringView& segment) const;
+    ULONG GetQueryStringParamCount() const { return static_cast<ULONG>(_QueryStrParams.size()); }
+    BOOLEAN GetQueryStringParam(ULONG index, KStringView& name, KStringView& value) const;
 
 private:
-    //
-    //  SetSegment
-    //
-    //  This is private for now until we determine if partial URI rewriting is needed.
-    //
-    NTSTATUS
-    SetSegment(
-        __in ULONG SegmentIndex,
-        __in const KStringView& NewValue
-        )
-    {
-        if (SegmentIndex > _Segments.Count())
-        {
-            return FALSE;
-        }
-
-        // Clone the string
-        //
-        KString::SPtr NewStr = KString::Create(NewValue, _Allocator);
-        if (!NewStr)
-        {
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-
-        // Append
-        //
-        if (SegmentIndex == _Segments.Count())
-        {
-            return _Segments.Append(NewStr);
-        }
-
-        // Else a rewrite
-        //
-        _Segments[SegmentIndex] = NewStr;  // Wipe previous elemnet
-        return STATUS_SUCCESS;
-    }
-
-
-    virtual BOOLEAN
-    SegmentRecognized(
-        __in ULONG SegmentIndex,
-        __in const KStringView& Seg
-        )
-        {
-            NTSTATUS Res = SetSegment(SegmentIndex, Seg);
-            if (NT_SUCCESS(Res))
-            {
-                return TRUE;
-            }
-            return FALSE;
-        }
-
-
-    virtual BOOLEAN
-    QueryStringParamRecognized(
-        __in ULONG ParamIndex,
-        __in const KStringView& ParamName,
-        __in const KStringView& ParamVal
-        );
-
-    struct QueryStrParam : public KObject<QueryStrParam>, public KShared<QueryStrParam>
-    {
-        typedef KSharedPtr<QueryStrParam> SPtr;
-
-        KDynString _Param;
-        KDynString _Value;
-
-        QueryStrParam(
-            __in KAllocator& Alloc
-            )
-            : _Param(Alloc), _Value(Alloc)
-            {
-            }
-    };
-
-    KAllocator&                   _Allocator;
-    KArray<KString::SPtr>         _Segments;
-    KArray<QueryStrParam::SPtr>   _QueryStrParams;
-
-    KDynString  _src_Raw;        // Mapped to the base class _Raw during construction
+    // All parsed fields borrow slices of this single, stable owner.
+    std::wstring _src_Raw;
+    std::vector<std::wstring_view> _Segments;
+    Parameters _QueryStrParams;
 };
 
-//
-//  class KUri
-//
-//  An KShared version of KDynUri.
-//
-//
 class KUri : public KShared<KUri>, public KObject<KUri>, public KDynUri
 {
     K_FORCE_SHARED_WITH_INHERITANCE(KUri);

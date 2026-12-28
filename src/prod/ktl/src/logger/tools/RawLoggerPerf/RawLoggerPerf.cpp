@@ -392,7 +392,7 @@ NTSTATUS CoreLoggerPerfTest(
 
     NTSTATUS failedStatus = STATUS_SUCCESS;
 
-    KStringView logFilePath(LogFilePath);
+    std::wstring_view logFilePath(LogFilePath);
     KWString testLogType(KtlSystem::GlobalNonPagedAllocator(), L"TestLogType");
 
     //
@@ -618,7 +618,7 @@ done:
     {
         KNt::Sleep(1000);
         deleteLogOp->Reuse();
-        deleteLogOp->StartDeleteLog(KStringView(LogFilePath), nullptr, sync);
+        deleteLogOp->StartDeleteLog(LogFilePath, nullptr, sync);
         status = sync.WaitForCompletion();
         if (NT_SUCCESS(status))
         {

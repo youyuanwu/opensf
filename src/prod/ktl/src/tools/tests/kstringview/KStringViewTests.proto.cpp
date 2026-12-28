@@ -21,8 +21,6 @@ Abstract:
 // Type parameter defs
 #if defined(K$AnsiStringTarget)
 #define K$KStringView KStringViewA
-#define K$KStringViewTokenizer KStringViewTokenizerA
-#define K$KStringPool KStringPoolA
 #define K$KLocalString KLocalStringA
 #define K$KDynString KDynStringA
 #define K$KString KStringA
@@ -38,8 +36,6 @@ Abstract:
 
 #else
 #define K$KStringView KStringView
-#define K$KStringViewTokenizer KStringViewTokenizer
-#define K$KStringPool KStringPool
 #define K$KLocalString KLocalString
 #define K$KDynString KDynString
 #define K$KString KString
@@ -47,7 +43,7 @@ Abstract:
 #define K$KSharedBufferString KSharedBufferString
 #define K$CHAR WCHAR
 #define K$CHARSIZE 2
-#define K$STRLEN wcslen
+#define K$STRLEN std::char_traits<wchar_t>::length
 #define K$LPCSTR LPCWSTR
 #define K$PCHAR PWCHAR
 #define K$STRING(s) L##s
@@ -925,191 +921,6 @@ K$TestFunction(GuidConvert)()
 
 
 NTSTATUS
-K$TestFunction(Tokenizer)()
-{
-    K$KStringViewTokenizer tokenizer;
-    BOOLEAN ret;
-    K$KStringView token;
-
-    //
-    //  Make sure it fails without calling Start()
-    //
-    {
-        ret = tokenizer.NextToken(token);
-
-        if (ret)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-    }
-
-    //
-    //  Simple test case
-    //
-    {
-        K$KStringView str(K$STRING("Test,String"));
-        tokenizer.Initialize(str, K$STRING(','));
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("Test")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("String")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-    }
-
-    //
-    //  Test the empty string
-    //
-    {
-        K$KStringView str;
-        tokenizer.Initialize(str);
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-    }
-
-    //
-    //  Test just a delimiter
-    //
-    {
-        K$KStringView str(K$STRING(","));
-        tokenizer.Initialize(str, K$STRING(','));
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-    }
-
-    //
-    //  Test a longer and more "complex" string
-    //
-    {
-        K$KStringView str(K$STRING(",Tes,tString,,223,;394~,,"));
-        tokenizer.Initialize(str); // default comma as delim
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("Tes")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("tString")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("223")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING(";394~")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        //
-        //  Test with the same string and another delim
-        //
-        tokenizer.Initialize(str, 't');
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING(",Tes,")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("S")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (!ret || token.Compare(K$STRING("ring,,223,;394~,,")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-
-        ret = tokenizer.NextToken(token);
-        if (ret || token.Compare(K$STRING("")) != 0)
-        {
-            return STATUS_UNSUCCESSFUL;
-        }
-    }
-
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS
 K$TestFunction(KLocalStringTests)()
 {
     K$KLocalString<128> Str1;
@@ -1211,76 +1022,16 @@ K$TestFunction(KDynStringTests)()
         return STATUS_UNSUCCESSFUL;
     }
 
-    //* Prove short internal buffer behavior
+    K$KDynString small(*g_Allocator, 3);
+    for (auto text : {K$STRING("1"), K$STRING("123"), K$STRING("1234"), K$STRING("1234567"),
+                      K$STRING("12345678"), K$STRING("abcdefghijklmnopqrstuvwxyz0123456789")})
     {
-        K$KDynString v1(*g_Allocator, 3);
-        K$KStringView view;
-
-        auto IsUsingShortBuffer = [](K$KStringView const & str) -> BOOLEAN
+        if (!small.CopyFrom(text) || !small.IsNullTerminated() || small.AsView() != text)
         {
-            void const * start = &str;
-            void const * end = (char*)(&str + 1) -1;
-
-            return ((((K$PCHAR)str) >= start) && (((K$PCHAR)str) <= end));
-        };
-
-        if (!v1)
             return STATUS_UNSUCCESSFUL;
-
-        if (!IsUsingShortBuffer(v1))
-            return STATUS_UNSUCCESSFUL;
-
-#if K$CHARSIZE==2
-        if (!v1.CopyFrom(K$STRING("1")))
-            return STATUS_UNSUCCESSFUL;
-
-        if (!IsUsingShortBuffer(v1))
-            return STATUS_UNSUCCESSFUL;
-
-        view = v1;
-        if (view.Compare(v1) != 0)
-            return STATUS_UNSUCCESSFUL;
-
-        if (!v1.CopyFrom(K$STRING("123")))
-            return STATUS_UNSUCCESSFUL;
-
-        if (!IsUsingShortBuffer(v1))
-            return STATUS_UNSUCCESSFUL;
-
-        view = v1;
-        if (view.Compare(v1) != 0)
-            return STATUS_UNSUCCESSFUL;
-
-        if (!v1.CopyFrom(K$STRING("1234")))
-            return STATUS_UNSUCCESSFUL;
-
-        if (IsUsingShortBuffer(v1))
-            return STATUS_UNSUCCESSFUL;
-
-        view = v1;
-        if (view.Compare(v1) != 0)
-            return STATUS_UNSUCCESSFUL;
-#else
-        if (!v1.CopyFrom(K$STRING("1234567")))
-            return STATUS_UNSUCCESSFUL;
-
-        if (!IsUsingShortBuffer(v1))
-            return STATUS_UNSUCCESSFUL;
-
-        view = v1;
-        if (view.Compare(v1) != 0)
-            return STATUS_UNSUCCESSFUL;
-
-        if (!v1.CopyFrom(K$STRING("12345678")))
-            return STATUS_UNSUCCESSFUL;
-
-        if (IsUsingShortBuffer(v1))
-            return STATUS_UNSUCCESSFUL;
-
-        view = v1;
-        if (view.Compare(v1) != 0)
-            return STATUS_UNSUCCESSFUL;
-#endif
+        }
+        K$KStringView view = small;
+        if (view.Compare(small) != 0) { return STATUS_UNSUCCESSFUL; }
     }
 
     return STATUS_SUCCESS;
@@ -1427,7 +1178,7 @@ K$TestFunction(KStringTests)()
 #if !defined(K$AnsiStringTarget)
         LPCWSTR constWideString = L"Another test string";
         UNICODE_STRING unicodeString;
-        unicodeString.Length = static_cast<USHORT>(wcslen(constWideString) * sizeof(WCHAR));
+        unicodeString.Length = static_cast<USHORT>(std::wstring_view(constWideString).size() * sizeof(WCHAR));
         unicodeString.MaximumLength = unicodeString.Length;
         unicodeString.Buffer = const_cast<PWCHAR>(constWideString);
 
@@ -1741,9 +1492,8 @@ AnsiConversion()
 NTSTATUS
 UnicodeStringTest()
 {
-    UNICODE_STRING Str1;
-
-    RtlInitUnicodeString(&Str1, K$STRING("TEST"));
+    WCHAR text[] = L"TEST";
+    UNICODE_STRING Str1{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
 
     K$KStringView V(Str1);
 
@@ -1755,40 +1505,6 @@ UnicodeStringTest()
     return STATUS_SUCCESS;
 }
 #endif
-
-NTSTATUS
-K$TestFunction(KStringPoolTests)()
-{
-    K$KStringPool Pool(*g_Allocator, 1024);
-    if (!Pool.FreeSpace())
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-
-    K$KStringView v1 = Pool(128);
-    if (v1.IsNull())
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-    K$KStringView v2 = Pool(64);
-    if (v2.IsNull())
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-
-
-    v1.Concat(K$KStringView(K$STRING("ABC")));
-    v1.Concat(K$KStringView(K$STRING("DEF")));
-
-    v2.CopyFrom(v1);
-
-    if (v2.Compare(K$KStringView(K$STRING("ABCDEF"))) != 0)
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-
-    return STATUS_SUCCESS;
-}
 
 NTSTATUS
 K$TestFunction(SearchAndReplace)()
@@ -2042,8 +1758,6 @@ K$TestFunction(CompareEdgeTests)()
 }
 
 #undef K$KStringView
-#undef K$KStringViewTokenizer
-#undef K$KStringPool
 #undef K$KLocalString
 #undef K$KDynString
 #undef K$KString

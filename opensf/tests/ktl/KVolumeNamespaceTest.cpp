@@ -5,23 +5,23 @@
 namespace fs = std::filesystem;
 using Volume = KVolumeNamespace;
 
-static void CheckPaths(KAllocator& allocator)
+static void CheckPaths()
 {
-    KWString directory(allocator), filename(allocator);
+    std::wstring directory, filename;
     KInvariant(NT_SUCCESS(Volume::CreateFullyQualifiedName(L"/", L"file", filename)));
-    KInvariant(filename.AsView() == L"/file");
+    KInvariant(filename == L"/file");
     KInvariant(NT_SUCCESS(Volume::CreateFullyQualifiedName(L"/dir/", L"name", filename)));
-    KInvariant(filename.AsView() == L"/dir/name");
-    KInvariant(NT_SUCCESS(Volume::SplitObjectPathInPathAndFilename(allocator, filename, directory, filename)));
-    KInvariant(directory.AsView() == L"/dir/" && filename.AsView() == L"name");
-    KInvariant(NT_SUCCESS(Volume::SplitObjectPathInPathAndFilename(allocator, L"/", directory, filename)));
-    KInvariant(directory.AsView() == L"/" && filename.AsView().empty());
-    KInvariant(Volume::SplitObjectPathInPathAndFilename(allocator, std::wstring_view(L"file"), directory, filename)
+    KInvariant(filename == L"/dir/name");
+    KInvariant(NT_SUCCESS(Volume::SplitObjectPathInPathAndFilename(filename, directory, filename)));
+    KInvariant(directory == L"/dir/" && filename == L"name");
+    KInvariant(NT_SUCCESS(Volume::SplitObjectPathInPathAndFilename(L"/", directory, filename)));
+    KInvariant(directory == L"/" && filename.empty());
+    KInvariant(Volume::SplitObjectPathInPathAndFilename(std::wstring_view(L"file"), directory, filename)
         == STATUS_INVALID_PARAMETER);
-    KInvariant(directory.AsView().empty() && filename.AsView().empty());
-    KWString path(allocator, L"/dir/file");
+    KInvariant(directory.empty() && filename.empty());
+    std::wstring path = L"/dir/file";
     KInvariant(NT_SUCCESS(Volume::SplitAndNormalizeObjectPath(path, directory, filename)));
-    KInvariant(directory.AsView().empty() && filename.AsView() == path.AsView());
+    KInvariant(directory.empty() && filename == path);
 }
 
 static void CheckFiles(KAllocator& allocator)
@@ -33,7 +33,7 @@ static void CheckFiles(KAllocator& allocator)
     auto dir = root / "dir";
     auto file = root / "file-\xf0\x9f\x8c\x8d";
     auto other = root / "other";
-    KWString path(allocator, Utf8To16(root.native()).c_str());
+    auto path = Utf8To16(root.native());
     auto child = Utf8To16(dir.native());
     KSynchronizer sync;
     KInvariant(Volume::CreateDirectory(child, allocator, sync) == STATUS_PENDING);
@@ -44,12 +44,12 @@ static void CheckFiles(KAllocator& allocator)
     std::ofstream(file) << "data";
     fs::create_directory_symlink("dir", root / "link");
     fs::create_symlink("missing", root / "dangling");
-    Volume::NameArray names(allocator);
+    Volume::NameArray names;
     KInvariant(Volume::QueryFiles(path, names, allocator, sync) == STATUS_PENDING);
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS);
-    KInvariant(names.Count() == 1 && names[0].AsView() == L"file-\U0001f30d");
+    KInvariant(names.size() == 1 && names[0] == L"file-\U0001f30d");
     KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(path, names, allocator)) == STATUS_SUCCESS);
-    KInvariant(names.Count() == 1 && names[0].AsView() == L"dir");
+    KInvariant(names.size() == 1 && names[0] == L"dir");
     auto source = Utf8To16(file.native()), destination = Utf8To16(other.native());
     FILE_NETWORK_OPEN_INFORMATION info{};
     KInvariant(ktl::SyncAwait(Volume::QueryFullFileAttributesAsync(source, allocator, info)) == STATUS_SUCCESS);
@@ -69,7 +69,7 @@ static void CheckFiles(KAllocator& allocator)
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(Utf8To16(dir.native()), allocator)) == STATUS_SUCCESS);
     KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(Utf8To16(dir.native()), names, allocator))
         == STATUS_OBJECT_NAME_NOT_FOUND);
-    std::wstring invalid(path.AsView());
+    std::wstring invalid(path);
     invalid.append(L"\0suffix", 7);
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(invalid, allocator)) == STATUS_OBJECT_PATH_INVALID);
     KInvariant(Volume::CreateDirectory(L"\xd800", allocator, sync) == STATUS_OBJECT_PATH_INVALID);
@@ -81,7 +81,7 @@ int main()
 {
     if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    CheckPaths(allocator);
+    CheckPaths();
     CheckFiles(allocator);
     KtlSystem::Shutdown();
 }

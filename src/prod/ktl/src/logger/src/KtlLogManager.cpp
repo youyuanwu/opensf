@@ -46,39 +46,19 @@ RvdLogManager::Create(
 
 //** RvdLogManagerImp Implementation
 RvdLogManagerImp::RvdLogManagerImp(__in ULONG MaxNumberOfLogsHint)
-    :   _OnDiskLogObjectArray(GetThisAllocator(), MaxNumberOfLogsHint),
-        _ActivityCount(0),
+    :   _ActivityCount(0),
         _IsActive(FALSE),
         _CallbackArray(100, &K_DefaultHashFunction, GetThisAllocator()),
-        _DiskRecoveryGates(GetThisAllocator()),
         _Lock(1, 1)            // only allow 1 thread at a time
 {
-    NTSTATUS status;
-
-    status = _OnDiskLogObjectArray.Status();
-    if (!NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
-
-    status = _CallbackArray.Status();
-    if (!NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
+    try { _OnDiskLogObjectArray.reserve(MaxNumberOfLogsHint); }
+    catch (const std::bad_alloc&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); return; }
+    SetConstructorStatus(_CallbackArray.Status());
 }
 
 RvdLogManagerImp::~RvdLogManagerImp()
 {
     KInvariant(_ActivityCount == 0);
-
-    // Validate that all gates have been opened if present - guarentees no waitors
-    for (ULONG ix = 0; ix < _DiskRecoveryGates.Count(); ix++)
-    {
-        KInvariant(_DiskRecoveryGates[ix]->_Event.IsSignaled());
-    }
 }
 
 NTSTATUS
@@ -146,7 +126,7 @@ RvdLogManagerImp::FindOrCreateLog(
     __in BOOLEAN const MustCreate,
     __in KGuid& DiskId,
     __in RvdLogId& LogId,
-    __in KWString& OptionalLoggerPath,
+    __in std::wstring_view OptionalLoggerPath,
     __out KSharedPtr<RvdOnDiskLog>& ResultRvdLog)
 //
 //  Common logic for maintaining _OnDiskLogObjectArray for log open, create, and delete Async Contexts
@@ -163,22 +143,12 @@ RvdLogManagerImp::FindOrCreateLog(
     KGuid               diskId;
     RvdLogId            logId;
     RvdOnDiskLog::SPtr  logObject;
-    KWString            fullyQualifiedLogName(GetThisAllocator());
+    std::wstring        fullyQualifiedLogName;
     NTSTATUS            status;
 
-    if (OptionalLoggerPath.Length() == 0)
-    {
-        status = RvdDiskLogConstants::BuildFullyQualifiedLogName(DiskId, LogId, fullyQualifiedLogName);
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-    } else {
-
-        fullyQualifiedLogName = OptionalLoggerPath;
-    }
-
-    status = fullyQualifiedLogName.Status();
+    status = OptionalLoggerPath.empty()
+        ? RvdDiskLogConstants::BuildFullyQualifiedLogName(DiskId, LogId, fullyQualifiedLogName)
+        : ktl::log::copy_path(OptionalLoggerPath, fullyQualifiedLogName);
     if (!NT_SUCCESS(status))
     {
         return status;
@@ -192,7 +162,7 @@ RvdLogManagerImp::FindOrCreateLog(
     {
         // Try to find an existing log object.
         LONG lastFreeElement = -1;
-        for (ULONG index = 0; index < _OnDiskLogObjectArray.Count(); index++)
+        for (ULONG index = 0; index < _OnDiskLogObjectArray.size(); index++)
         {
             if (_OnDiskLogObjectArray[index].WRef)
             {
@@ -233,7 +203,7 @@ RvdLogManagerImp::FindOrCreateLog(
             // BUG, richhas, xxxxx, limit the number of total logs to be <= MaxNumberOfDisksPerNode*MaxNumberOfLogsPerDisk
 
             // Create new log object
-            logObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, fullyQualifiedLogName);
+            logObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, std::move(fullyQualifiedLogName));
             if (!logObject)
             {
                 return STATUS_INSUFFICIENT_RESOURCES;
@@ -262,14 +232,8 @@ RvdLogManagerImp::FindOrCreateLog(
             }
             else
             {
-                KeyedDiskLogWRef item;
-                item.Key = LogId;
-                item.WRef = Ktl::Move(newDiskLogWRef);
-                status1 = _OnDiskLogObjectArray.Append(Ktl::Move(item));
-                if (!NT_SUCCESS(status1))
-                {
-                    return status1;
-                }
+                try { _OnDiskLogObjectArray.push_back({LogId, std::move(newDiskLogWRef)}); }
+                catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
             }
         }
         else if (MustCreate)

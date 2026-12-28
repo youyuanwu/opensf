@@ -1094,7 +1094,6 @@ KCachedBlockFile::ReadContext::ReadContext(
     __in KCachedBlockFile& CachedFile,
     __in ULONG AllocationTag
     )
-    : _TransferContextArray(GetThisAllocator())
 {
     SetConstructorStatus(Initialize(CachedFile, AllocationTag));
 }
@@ -1122,7 +1121,7 @@ KCachedBlockFile::ReadContext::Initialize(
     _RefCount = 0;
     _Status = STATUS_SUCCESS;
 
-    return _TransferContextArray.Status();
+    return STATUS_SUCCESS;
 }
 
 VOID
@@ -1141,7 +1140,7 @@ KCachedBlockFile::ReadContext::InitializeForRead(
     _IoBuffer = &IoBuffer;
     KFatal(!_RefCount);
     _Status = STATUS_SUCCESS;
-    _TransferContextArray.Clear();
+    _TransferContextArray.clear();
 }
 
 VOID
@@ -1165,7 +1164,7 @@ KCachedBlockFile::ReadContext::OnCancel(
 
     _RangeLockContext->Cancel();
 
-    for (i = 0; i < _TransferContextArray.Count(); i++) {
+    for (i = 0; i < _TransferContextArray.size(); i++) {
         _TransferContextArray[i]->Cancel();
     }
 }
@@ -1176,7 +1175,7 @@ KCachedBlockFile::ReadContext::OnReuse(
 {
     _RangeLockContext->Reuse();
     _CachedFile = NULL;
-    _TransferContextArray.Clear();
+    _TransferContextArray.clear();
 }
 
 VOID
@@ -1308,10 +1307,10 @@ Return Value:
             break;
         }
 
-        status = _TransferContextArray.Append(transferContext);
-
-        if (!NT_SUCCESS(status)) {
-            _Status = status;
+        try { _TransferContextArray.push_back(transferContext); }
+        catch (const std::bad_alloc&)
+        {
+            _Status = STATUS_INSUFFICIENT_RESOURCES;
             break;
         }
 

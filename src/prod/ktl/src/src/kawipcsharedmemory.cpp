@@ -23,6 +23,7 @@ Revision History:
 
 --*/
 
+#include <opensf/detail/guid_text.h>
 #include <ktl.h>
 #include <ktrace.h>
 #include <kawipc.h>
@@ -36,9 +37,18 @@ Revision History:
 #include <dirent.h>
 
 
-WCHAR const * const KAWIpcSharedMemory::_SharedMemoryNamePrefix = L"/_KtlLogger_Microsoft_";
-CHAR const * const KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi = "_KtlLogger_Microsoft_";
-
+namespace
+{
+    auto section_name(const GUID& id)
+    {
+        constexpr std::string_view prefix = KAWIpcSharedMemory::_SharedMemoryNamePrefixAnsi;
+        auto guid = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
+        std::array<char, prefix.size() + guid.size() + 2> name{'/'};
+        auto out = std::copy(prefix.begin(), prefix.end(), name.begin() + 1);
+        std::copy(guid.begin(), guid.end(), out);
+        return name;
+    }
+}
 
 KAWIpcSharedMemory::KAWIpcSharedMemory()
 {
@@ -61,14 +71,7 @@ KAWIpcSharedMemory::~KAWIpcSharedMemory()
     
     if (_OwnSection)
     {
-        NTSTATUS status;
-        KDynString name(GetThisAllocator(), _SharedMemoryNameLength);
-        
-        status = CreateSectionName(_Id.Get(), name);
-        if (NT_SUCCESS(status))
-        {
-            shm_unlink(Utf16To8(name).c_str());
-        }
+        shm_unlink(section_name(_Id.Get()).data());
     }
 }
 
@@ -78,7 +81,6 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
 {
     NTSTATUS status;
     KGuid guid;
-    KDynString name(GetThisAllocator(), _SharedMemoryNameLength);
 
     _OwnSection = FALSE;
     _BaseAddress = nullptr;
@@ -86,16 +88,10 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
     
     guid.CreateNew();
     _Id = guid; 
-    status = CreateSectionName(guid, name);
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
-        
+    auto name = section_name(guid);
     _Size = Size;
     int err;
-    _SectionFd = shm_open(Utf16To8(name).c_str(), O_RDWR | O_CREAT | O_EXCL | O_TRUNC, S_IRWXU);
+    _SectionFd = shm_open(name.data(), O_RDWR | O_CREAT | O_EXCL | O_TRUNC, S_IRWXU);
     if (_SectionFd == -1)
     {
         status = LinuxError::LinuxErrorToNTStatus(errno);
@@ -132,29 +128,17 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
     )
 {
     NTSTATUS status;
-    KDynString name(GetThisAllocator(), _SharedMemoryNameLength);
 
     _OwnSection = FALSE;
     
-    status = CreateSectionName(SharedMemoryId.Get(), name);
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
-        
+    auto name = section_name(SharedMemoryId.Get());
     _Size = Size;
     _ClientBaseOffset = ClientBaseOffset;
 
-    _SectionFd = shm_open(Utf16To8(name).c_str(), O_RDWR, 0);
+    _SectionFd = shm_open(name.data(), O_RDWR, 0);
     if (_SectionFd == -1)
     {
         status = LinuxError::LinuxErrorToNTStatus(errno);
-        SetConstructorStatus(status);
-        return;
-    }
-    if (! NT_SUCCESS(status))
-    {
         SetConstructorStatus(status);
         return;
     }
@@ -166,45 +150,7 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
         SetConstructorStatus(status);
         return;
     }
-    if (! NT_SUCCESS(status))
-    {
-        SetConstructorStatus(status);
-        return;
-    }
     
-}
-
-NTSTATUS KAWIpcSharedMemory::CreateSectionName(
-    __in SHAREDMEMORYID SharedMemoryId,
-    __out KDynString& Name
-    )
-{
-
-    NTSTATUS status = STATUS_SUCCESS;
-    KStringView prefix(_SharedMemoryNamePrefix);
-    BOOLEAN b;
-
-    b = Name.Concat(prefix);
-    if (! b)
-    {
-        status = STATUS_UNSUCCESSFUL;
-        return(status);
-    }
-    
-    b = Name.FromGUID(SharedMemoryId.Get(), TRUE);
-    if (! b)
-    {
-        status = STATUS_UNSUCCESSFUL;
-        return(status);
-    }
-
-    b = Name.SetNullTerminator();
-    if (! b)
-    {
-        status = STATUS_UNSUCCESSFUL;
-    }
-    
-    return(status);
 }
 
 NTSTATUS KAWIpcSharedMemory::Create(
@@ -291,7 +237,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcSharedMemory::CleanupFromPreviousCrashes(
         {
             while ((dir = readdir(d)) != nullptr)
             {
-                if (memcmp(dir->d_name, _SharedMemoryNamePrefixAnsi, sizeof(_SharedMemoryNamePrefixAnsi)) == 0)
+                if (std::string_view(dir->d_name).starts_with(_SharedMemoryNamePrefixAnsi))
                 {
                     shm_unlink(dir->d_name);
                 }
