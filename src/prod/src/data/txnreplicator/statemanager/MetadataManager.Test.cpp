@@ -631,12 +631,12 @@ namespace StateManagerTests
             VERIFY_IS_TRUE(result == true);
 
             // Verify
-            KSharedArray<Metadata::CSPtr>::SPtr softDeletedMetadataArray = nullptr;
+            std::vector<Metadata::CSPtr> softDeletedMetadataArray;
             status = metadataManagerSPtr->GetDeletedConstMetadataArray(softDeletedMetadataArray);
             VERIFY_IS_TRUE(NT_SUCCESS(status));
             
             ULONG count = 0;
-            for (Metadata::CSPtr current : *softDeletedMetadataArray)
+            for (auto const& current : softDeletedMetadataArray)
             {
                 VerifyMetadata(current.RawPtr(), metadata.RawPtr());
                 count++;

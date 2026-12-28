@@ -8,6 +8,7 @@
 #include <mutex>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace Data
 {
@@ -104,12 +105,12 @@ namespace Data
 
             NTSTATUS GetInMemoryMetadataArray(
                 __in StateProviderFilterMode::FilterMode filterMode,
-                __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept;
+                __out std::vector<Metadata::CSPtr> & outputArray) const noexcept;
 
             NTSTATUS GetDeletedMetadataArray(
-                __out KSharedArray<Metadata::SPtr>::SPtr & outputArray) const noexcept;
+                __out std::vector<Metadata::SPtr> & outputArray) const noexcept;
             NTSTATUS GetDeletedConstMetadataArray(
-                __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept;
+                __out std::vector<Metadata::CSPtr> & outputArray) const noexcept;
 
             NTSTATUS MarkAllDeletedStateProviders(
                 __in MetadataMode::Enum metadataMode) noexcept;

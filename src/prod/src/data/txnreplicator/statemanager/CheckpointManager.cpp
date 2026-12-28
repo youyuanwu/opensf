@@ -48,10 +48,10 @@ void CheckpointManager::PrepareCheckpoint(
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
     // Add active state providers to the list of state providers to checkpoint.
-    KSharedArray<Metadata::CSPtr>::SPtr activeMetadataArraySPtr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManager.GetInMemoryMetadataArray(
         StateProviderFilterMode::Active,
-        activeMetadataArraySPtr);
+        activeStateProviders);
     Helper::ThrowIfNecessary(
         status,
         TracePartitionId,
@@ -61,9 +61,9 @@ void CheckpointManager::PrepareCheckpoint(
 
     // Clean up snapshot and reserve the size of active state providers.
     prepareCheckpointActiveMetadataSnapshot_.clear();
-    prepareCheckpointActiveMetadataSnapshot_.reserve(static_cast<size_t>(activeMetadataArraySPtr->Count()));
+    prepareCheckpointActiveMetadataSnapshot_.reserve(activeStateProviders.size());
 
-    for (Metadata::CSPtr current : *activeMetadataArraySPtr)
+    for (auto const& current : activeStateProviders)
     {
         Metadata::CSPtr copiedMetadata;
         status = Metadata::Create(
@@ -101,7 +101,7 @@ void CheckpointManager::PrepareCheckpoint(
     // Add soft deleted state providers to the list of state providers to checkpoint.
     // PrepareCheckpoint has to snap deleted state providers because copy uses this snap and copy needs to know
     // deletes stated providers to be able to handle duplicates that can be applied on copy.
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManager.GetDeletedConstMetadataArray(deletedStateProviders);
     Helper::ThrowIfNecessary(
         status,
@@ -112,9 +112,9 @@ void CheckpointManager::PrepareCheckpoint(
 
     // Clean up snapshot and reserve the size of deleted state providers.
     prepareCheckpointDeletedMetadataSnapshot_.clear();
-    prepareCheckpointDeletedMetadataSnapshot_.reserve(static_cast<size_t>(deletedStateProviders->Count()));
+    prepareCheckpointDeletedMetadataSnapshot_.reserve(deletedStateProviders.size());
 
-    for (Metadata::CSPtr current : *deletedStateProviders)
+    for (auto const& current : deletedStateProviders)
     {
         if (current->MetadataMode != MetadataMode::DelayDelete)
         {
@@ -447,10 +447,10 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
     {
         KFinally([&] {checkpointStateLock_.ReleaseExclusive(); });
 
-        KSharedArray<Metadata::CSPtr>::SPtr activeMetadataArrays = nullptr;
+        std::vector<Metadata::CSPtr> activeStateProviders;
         status = metadataManager.GetInMemoryMetadataArray(
             StateProviderFilterMode::FilterMode::Active,
-            activeMetadataArrays);
+            activeStateProviders);
         Helper::ThrowIfNecessary(
             status,
             TracePartitionId,
@@ -458,7 +458,7 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
             L"RecoverCheckpointAsync: GetInMemoryMetadataArray.",
             Helper::CheckpointManager);
 
-        for (Metadata::CSPtr current : *activeMetadataArrays)
+        for (auto const& current : activeStateProviders)
         {
             Metadata::CSPtr copiedMetadata;
             status = Metadata::Create(
@@ -492,7 +492,7 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
                 current->StateProviderId);
         }
 
-        KSharedArray<Metadata::CSPtr>::SPtr softDeletedStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> softDeletedStateProviders;
         status = metadataManager.GetDeletedConstMetadataArray(softDeletedStateProviders);
         Helper::ThrowIfNecessary(
             status,
@@ -501,7 +501,7 @@ Awaitable<KSharedArray<Metadata::SPtr>::SPtr> CheckpointManager::RecoverCheckpoi
             L"RecoverCheckpointAsync: GetDeletedConstMetadataArray.",
             Helper::CheckpointManager);
 
-        for (Metadata::CSPtr current : *softDeletedStateProviders)
+        for (auto const& current : softDeletedStateProviders)
         {
             ASSERT_IFNOT(current->MetadataMode != MetadataMode::Active, "{0}: Metadata mode: {1} is not Active", TraceId, current->MetadataMode);
 

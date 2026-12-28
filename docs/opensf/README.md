@@ -1217,8 +1217,10 @@ written. Keep a deletion record if an older file is outside the merge.
 TStore write sets use the supplied hash and key comparer, not the address
 of a shared key. Sorted enumeration owns a snapshot of the selected keys.
 Recovery keeps a bounded number of stable load slots and drains every
-started read before releasing its metadata. StateManager owns its checkpoint
-snapshots in vectors; dispatchers borrow spans until the operation completes.
+started read before releasing its metadata. StateManager builds provider
+snapshots in local vectors of strong metadata references and publishes them
+only on success. Active and transient snapshots filter on `TransientCreate`,
+not `TransientDelete`. Dispatchers borrow spans until the operation completes.
 Both components verify that every referenced path was found before deleting
 unreferenced files or directories.
 

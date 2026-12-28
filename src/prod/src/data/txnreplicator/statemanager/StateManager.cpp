@@ -3109,18 +3109,18 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
     StateManagerEventSource::Events->OpenSP(TracePartitionId, ReplicaId);
 
 #ifdef DBG
-    KSharedArray<Metadata::CSPtr>::SPtr transientStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> transientStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Transient, transientStateProviders);
     CO_RETURN_ON_FAILURE(status);
     ASSERT_IFNOT(
-        transientStateProviders->Count() == 0,
+        transientStateProviders.empty(),
         "{0}: Number of transient state providers must be 0. First transient SPid: {1}",
         TraceId,
-        (*transientStateProviders)[0]->StateProviderId);
+        transientStateProviders.front()->StateProviderId);
 #endif
 
     // Open all active and deleted state providers.
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3128,8 +3128,8 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
         co_return status;
     }
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
-    status =  metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
+    std::vector<Metadata::CSPtr> deletedStateProviders;
+    status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     if (NT_SUCCESS(status) == false)
     {
         TraceError(L"OpenStateProvidersAsync: GetDeletedMetadataArray.", status);
@@ -3137,8 +3137,8 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
     }
 
     std::array awaitables{
-        apiDispatcher_->OpenAsync(*activeStateProviders, cancellationToken),
-        apiDispatcher_->OpenAsync(*deletedStateProviders, cancellationToken)};
+        apiDispatcher_->OpenAsync(activeStateProviders, cancellationToken),
+        apiDispatcher_->OpenAsync(deletedStateProviders, cancellationToken)};
     co_return co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
 }
 
@@ -3162,7 +3162,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleOnStateProvidersAsync(
 
     KFinally([&] { ReleaseChangeRoleLock(); });
 
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3170,7 +3170,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleOnStateProvidersAsync(
         co_return status;
     }
 
-    status = co_await apiDispatcher_->ChangeRoleAsync(*activeStateProviders, newRole, cancellationToken);
+    status = co_await apiDispatcher_->ChangeRoleAsync(activeStateProviders, newRole, cancellationToken);
     if (NT_SUCCESS(status) == false)
     {
         TraceError(L"ChangeRoleOnStateProvidersAsync: ChangeRoleAsync.", status);
@@ -3199,7 +3199,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
 
     KFinally([&] { ReleaseChangeRoleLock(); });
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3208,7 +3208,7 @@ Awaitable<NTSTATUS> StateManager::ChangeRoleToNoneOnDeletedStateProvidersAsync(
     }
 
     status = co_await apiDispatcher_->ChangeRoleAsync(
-        *deletedStateProviders, 
+        deletedStateProviders,
         FABRIC_REPLICA_ROLE_NONE, 
         cancellationToken);
     if (NT_SUCCESS(status) == false)
@@ -3250,7 +3250,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
     // On !Primary, there is no transient state.
 
     // Stage 1. Get state providers to be closed (Active and deleted)
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3264,14 +3264,14 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
         co_return status;
     }
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     if (NT_SUCCESS(status) == false)
     {
         StateManagerEventSource::Events->Dispatch_CloseAsync(
             TracePartitionId,
             ReplicaId,
-            activeStateProviders->Count(),
+            activeStateProviders.size(),
             -1,
             ElapsedMilliseconds(start),
             status);
@@ -3281,8 +3281,8 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
     // Stage 2: Start closing all deleted providers. (ApiDispatcher ensures close is failure free).
     constexpr auto action = ApiDispatcher::FailureAction::AbortStateProvider;
     std::array awaitables{
-        apiDispatcher_->CloseAsync(*activeStateProviders, action, cancellationToken),
-        apiDispatcher_->CloseAsync(*deletedStateProviders, action, cancellationToken)};
+        apiDispatcher_->CloseAsync(activeStateProviders, action, cancellationToken),
+        apiDispatcher_->CloseAsync(deletedStateProviders, action, cancellationToken)};
 
     // Stage 3: Await all in flight closes.
     status = co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
@@ -3291,8 +3291,8 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
     StateManagerEventSource::Events->Dispatch_CloseAsync(
         TracePartitionId,
         ReplicaId,
-        activeStateProviders->Count(),
-        deletedStateProviders->Count(),
+        activeStateProviders.size(),
+        deletedStateProviders.size(),
         ElapsedMilliseconds(start),
         status);
     co_return status;
@@ -3314,22 +3314,22 @@ void StateManager::AbortStateProviders() noexcept
     // Abort all active and deleted state providers.
     // Stage 1: Abort active state provider.
     {
-        KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> activeStateProviders;
         status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
         ASSERT_IFNOT(NT_SUCCESS(status), "{0}: AbortStateProviders: GetInMemoryMetadataArray failed. Status {1}.", TraceId, status);
 
-        apiDispatcher_->Abort(*activeStateProviders, 0, activeStateProviders->Count());
-        activeCount = activeStateProviders->Count();
+        apiDispatcher_->Abort(activeStateProviders, 0, static_cast<ULONG>(activeStateProviders.size()));
+        activeCount = activeStateProviders.size();
     }
 
     // Stage 2: Abort deleted state providers.
     {
-        KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> deletedStateProviders;
         status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
         ASSERT_IFNOT(NT_SUCCESS(status), "{0}: AbortStateProviders: GetDeletedMetadataArray failed. Status {1}.", TraceId, status);
 
-        apiDispatcher_->Abort(*deletedStateProviders, 0, deletedStateProviders->Count());
-        deletedCount = deletedStateProviders->Count();
+        apiDispatcher_->Abort(deletedStateProviders, 0, static_cast<ULONG>(deletedStateProviders.size()));
+        deletedCount = deletedStateProviders.size();
     }
 
     StateManagerEventSource::Events->Dispatch_Abort(
@@ -3349,7 +3349,7 @@ Awaitable<NTSTATUS> StateManager::RecoverStateProvidersAsync(
         TracePartitionId,
         ReplicaId);
 
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     if (NT_SUCCESS(status) == false)
     {
@@ -3357,7 +3357,7 @@ Awaitable<NTSTATUS> StateManager::RecoverStateProvidersAsync(
         co_return status;
     }
 
-    status = co_await apiDispatcher_->RecoverCheckpointAsync(*activeStateProviders, cancellationToken);
+    status = co_await apiDispatcher_->RecoverCheckpointAsync(activeStateProviders, cancellationToken);
     co_return status;
 }
 
@@ -3377,17 +3377,17 @@ Awaitable<NTSTATUS> StateManager::RemoveStateOnStateProvidersAsync(
     CO_RETURN_ON_FAILURE(status);
 
     // Call Remove State on active and soft deleted state providers.
-    KSharedArray<Metadata::CSPtr>::SPtr activeStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> activeStateProviders;
     status = metadataManagerSPtr_->GetInMemoryMetadataArray(StateProviderFilterMode::Active, activeStateProviders);
     CO_RETURN_ON_FAILURE(status);
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     CO_RETURN_ON_FAILURE(status);
 
     std::array awaitables{
-        apiDispatcher_->RemoveStateAsync(*activeStateProviders, cancellationToken),
-        apiDispatcher_->RemoveStateAsync(*deletedStateProviders, cancellationToken)};
+        apiDispatcher_->RemoveStateAsync(activeStateProviders, cancellationToken),
+        apiDispatcher_->RemoveStateAsync(deletedStateProviders, cancellationToken)};
     co_return co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
 }
 
@@ -3481,7 +3481,7 @@ void StateManager::BeginSetCurrentLocalState()
     metadataManagerSPtr_->MoveStateProvidersToDeletedList();
 
     // Copy all the deleted state providers and saved in the local array, because metadataManager will be re-initialized
-    KSharedArray<Metadata::SPtr>::SPtr copyOfDeletedStateProviders;
+    std::vector<Metadata::SPtr> copyOfDeletedStateProviders;
     status = metadataManagerSPtr_->GetDeletedMetadataArray(copyOfDeletedStateProviders);
     Helper::ThrowIfNecessary(
         status,
@@ -3503,7 +3503,7 @@ void StateManager::BeginSetCurrentLocalState()
         Helper::StateManager);
 
     // Track these state providers for file clean up and avoid recreating them, if they are present in secondary.
-    for (Metadata::SPtr metadata : *copyOfDeletedStateProviders)
+    for (auto const& metadata : copyOfDeletedStateProviders)
     {
         ASSERT_IF(metadata == nullptr, "{0}: BeginSetCurrentLocalState: Metadata cannot be null", TraceId);
         bool isAdded = metadataManagerSPtr_->AddDeleted(metadata->StateProviderId, *metadata);
@@ -5013,7 +5013,7 @@ std::unordered_set<std::wstring> StateManager::GetCurrentStateProviderDirectorie
         referencedDirectories.emplace(GetStateProviderWorkDirectory(stateProviderId)->AsView());
     }
 
-    KSharedArray<Metadata::CSPtr>::SPtr deletedStateProviders = nullptr;
+    std::vector<Metadata::CSPtr> deletedStateProviders;
     auto status = metadataManagerSPtr_->GetDeletedConstMetadataArray(deletedStateProviders);
     Helper::ThrowIfNecessary(
         status,
@@ -5022,7 +5022,7 @@ std::unordered_set<std::wstring> StateManager::GetCurrentStateProviderDirectorie
         L"GetCurrentStateProviderDirectories: GetDeletedConstMetadataArray.",
         Helper::StateManager);
 
-    for (Metadata::CSPtr metadata : *deletedStateProviders)
+    for (auto const& metadata : deletedStateProviders)
     {
         FABRIC_STATE_PROVIDER_ID stateProviderId = metadata->StateProviderId;
         referencedDirectories.emplace(GetStateProviderWorkDirectory(stateProviderId)->AsView());
@@ -5089,12 +5089,12 @@ Awaitable<void> StateManager::CleanUpMetadataAsync(
             static_cast<int>(cleanUpLSN));
 
         // 2. Get all stale state providers.
-        KSharedArray<Metadata::CSPtr>::SPtr staleStateProviders = nullptr;
+        std::vector<Metadata::CSPtr> staleStateProviders;
         status = metadataManagerSPtr_->GetDeletedConstMetadataArray(staleStateProviders);
         THROW_ON_FAILURE(status);
 
         // 3. Mark and delete the persisted state of state providers whose LSN < SafeLSN and close them.
-        for (Metadata::CSPtr metadata : *staleStateProviders)
+        for (auto const& metadata : staleStateProviders)
         {
             bool shouldBeDeleted = false;
 

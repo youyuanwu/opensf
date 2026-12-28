@@ -311,12 +311,12 @@ namespace StateManagerTests
 
             VERIFY_ARE_EQUAL(count, metadataCount / 2);
 
-            KSharedArray<Metadata::CSPtr>::SPtr softDeletedMetadataArray = nullptr;
+            std::vector<Metadata::CSPtr> softDeletedMetadataArray;
             status = recoverMetadataManagerSPtr->GetDeletedConstMetadataArray(softDeletedMetadataArray);
             VERIFY_IS_TRUE(NT_SUCCESS(status));
 
             count = 0;
-            for (Metadata::CSPtr current : *softDeletedMetadataArray)
+            for (auto const& current : softDeletedMetadataArray)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(current->StateProviderId - 1);
                 TestHelper::VerifyMetadata(current.RawPtr(), (*metadataArray)[expectedMetadataIndex].RawPtr());
@@ -526,12 +526,12 @@ namespace StateManagerTests
 
             VERIFY_ARE_EQUAL(count, metadataCount / 2);
 
-            KSharedArray<Metadata::CSPtr>::SPtr softDeletedMetadataArray = nullptr;
+            std::vector<Metadata::CSPtr> softDeletedMetadataArray;
             status = recoverMetadataManagerSPtr->GetDeletedConstMetadataArray(softDeletedMetadataArray);
             VERIFY_IS_TRUE(NT_SUCCESS(status));
 
             count = 0;
-            for (Metadata::CSPtr current : *softDeletedMetadataArray)
+            for (auto const& current : softDeletedMetadataArray)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(current->StateProviderId - 1);
                 TestHelper::VerifyMetadata(current.RawPtr(), (*metadataArray)[expectedMetadataIndex].RawPtr());

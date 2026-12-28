@@ -372,138 +372,74 @@ bool MetadataManager::TryGetDeletedMetadata(
 // 11908632: We could add support for differentiating between TransientCreate and TransientDelete.
 NTSTATUS MetadataManager::GetInMemoryMetadataArray(
     __in StateProviderFilterMode::FilterMode filterMode,
-    __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept
+    __out std::vector<Metadata::CSPtr> & outputArray) const noexcept
 {
-    // Stage 1: Resource allocations.
-    KSharedArray<Metadata::CSPtr>::SPtr result = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::CSPtr>();
-    if (result == nullptr )
+    try
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-    else if (NT_SUCCESS(result->Status()) == false)
-    {
-        return result->Status();
-    }
+        std::vector<Metadata::CSPtr> result;
+        result.reserve(inMemoryStateSPtr_->Count);
 
-    NTSTATUS status = result->Reserve(inMemoryStateSPtr_->Count);
-    if (NT_SUCCESS(status) == false)
-    {
-        return status;
-    }
+        auto enumerator = inMemoryStateSPtr_->GetEnumerator();
+        if (!enumerator) { return STATUS_INSUFFICIENT_RESOURCES; }
+        RETURN_ON_FAILURE(enumerator->Status());
 
-    // Stage 2: Create the enumerable.
-    IEnumerator<KeyValuePair<KUri::CSPtr, Metadata::SPtr>>::SPtr enumerator(inMemoryStateSPtr_->GetEnumerator());
-    if (enumerator == nullptr)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-    else if (NT_SUCCESS(enumerator->Status()) == false)
-    {
-        return enumerator->Status();
-    }
-
-    // Stage 3: Shallow copy.
-    while (enumerator->MoveNext())
-    {
-        // Note: Copy constructor of CSPtr is NOFAIL. 
-        Metadata::CSPtr metadata(enumerator->Current().Value.RawPtr());
-        if ((filterMode == StateProviderFilterMode::Active) && (metadata->TransientCreate))
+        while (enumerator->MoveNext())
         {
-            continue;
-        }
-        else if ((filterMode == StateProviderFilterMode::Transient) && (metadata->TransientCreate == false))
-        {
-            continue;
+            Metadata::CSPtr metadata(enumerator->Current().Value.RawPtr());
+            if ((filterMode == StateProviderFilterMode::Active && metadata->TransientCreate) ||
+                (filterMode == StateProviderFilterMode::Transient && !metadata->TransientCreate))
+            {
+                continue;
+            }
+            result.push_back(std::move(metadata));
         }
 
-        // Since the array is preallocated with the worst case size, the append must not fail.
-        status = result->Append(std::move(metadata));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Adding into preallocated array failed with status: {1}.",
-            TraceId,
-            status);
+        outputArray = std::move(result);
+        return STATUS_SUCCESS;
     }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+}
 
-    // Stage 4: Assign the result only on successful completion.
-    outputArray = result;
-    return STATUS_SUCCESS;
+namespace
+{
+    using DeletedProviders = ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>;
+
+    template<class MetadataPtr>
+    NTSTATUS SnapshotDeletedProviders(
+        DeletedProviders::SPtr const& providers,
+        std::vector<MetadataPtr>& output) noexcept
+    {
+        try
+        {
+            std::vector<MetadataPtr> result;
+            result.reserve(providers->Count);
+
+            Data::IEnumerator<Data::KeyValuePair<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>>::SPtr enumerator;
+            auto status = DeletedProviders::Enumerator::Create(providers, enumerator);
+            RETURN_ON_FAILURE(status);
+
+            while (enumerator->MoveNext())
+            {
+                result.emplace_back(enumerator->Current().Value.RawPtr());
+            }
+
+            output = std::move(result);
+            return STATUS_SUCCESS;
+        }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    }
 }
 
 NTSTATUS MetadataManager::GetDeletedMetadataArray(
-    __out KSharedArray<Metadata::SPtr>::SPtr & outputArray) const noexcept
+    __out std::vector<Metadata::SPtr> & outputArray) const noexcept
 {
-    // Stage 1: Resource allocations.
-    KSharedArray<Metadata::SPtr>::SPtr result = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::SPtr>();
-    if (result == nullptr)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    RETURN_ON_FAILURE(result->Status());
-
-    NTSTATUS status = result->Reserve(deletedStateProvidersSPtr_->Count);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 2: Create the enumerable.
-    IEnumerator<KeyValuePair<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>>::SPtr enumerator = nullptr;
-    status = ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>::Enumerator::Create(deletedStateProvidersSPtr_, enumerator);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 3: Shallow copy.
-    while (enumerator->MoveNext())
-    {
-        // Note: Copy constructor of CSPtr is NOFAIL. 
-        Metadata::SPtr metadata(enumerator->Current().Value);
-
-        status = result->Append(std::move(metadata));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Adding into preallocated array failed with status: {1}.",
-            TraceId,
-            status);
-    }
-
-    outputArray = result;
-    return STATUS_SUCCESS;
+    return SnapshotDeletedProviders(deletedStateProvidersSPtr_, outputArray);
 }
 
 NTSTATUS MetadataManager::GetDeletedConstMetadataArray(
-    __out KSharedArray<Metadata::CSPtr>::SPtr & outputArray) const noexcept
+    __out std::vector<Metadata::CSPtr> & outputArray) const noexcept
 {
-    // Stage 1: Resource allocations.
-    KSharedArray<Metadata::CSPtr>::SPtr result = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::CSPtr>();
-    if (result == nullptr)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    RETURN_ON_FAILURE(result->Status());
-
-    NTSTATUS status = result->Reserve(deletedStateProvidersSPtr_->Count);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 2: Create the enumerable.
-    IEnumerator<KeyValuePair<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>>::SPtr enumerator = nullptr;
-    status = ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr>::Enumerator::Create(deletedStateProvidersSPtr_, enumerator);
-    RETURN_ON_FAILURE(status);
-
-    // Stage 3: Shallow copy.
-    while (enumerator->MoveNext())
-    {
-        // Note: Copy constructor of CSPtr is NOFAIL. 
-        Metadata::CSPtr metadata(enumerator->Current().Value.RawPtr());
-
-        status = result->Append(std::move(metadata));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Adding into preallocated array failed with status: {1}.",
-            TraceId,
-            status);
-    }
-
-    outputArray = result;
-    return STATUS_SUCCESS;
+    return SnapshotDeletedProviders(deletedStateProvidersSPtr_, outputArray);
 }
 
 NTSTATUS MetadataManager::MarkAllDeletedStateProviders(
