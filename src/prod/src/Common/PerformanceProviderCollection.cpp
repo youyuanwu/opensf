@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/PerformanceProvider.h"
 #include "Common/PerformanceProviderCollection.h"
 
 #include <map>
 #include <memory>
 #include "Common/Guid.h"
-#include "Common/PerformanceProvider.h"
 #include "Common/RwLock.h"
 
 using namespace Common;

@@ -21,7 +21,7 @@ namespace Transport
         void Commit(size_t count);
         auto ReceivedByteTotal() const { return receivedByteTotal_; }
 
-        virtual NTSTATUS GetNextMessage(_Out_ MessageUPtr & message, Common::StopwatchTime recvTime) = 0;
+        virtual Serialization::Status GetNextMessage(MessageUPtr & message, Common::StopwatchTime recvTime) = 0;
         virtual void ConsumeCurrentMessage() = 0;
 
     protected:

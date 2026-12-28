@@ -5,12 +5,14 @@
 
 #include <map>
 #include <memory>
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/TraceEventWriter.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.error;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
 
 namespace Naming
@@ -56,7 +58,7 @@ namespace Naming
         if (this != &other)
         {
             name_ = other.name_;
-            previousResolves_ = other.previousResolves_;
+            previousResolves_ = PartitionVersionMap(other.previousResolves_);
             partitionKey_ = other.partitionKey_;
             previousError_ = other.previousError_;
             previousErrorVersion_ = other.previousErrorVersion_;
@@ -93,7 +95,7 @@ namespace Naming
         return make_unique<NameRangeTuple>(name_, partitionKey_); 
     }
 
-    void ServiceLocationNotificationRequestData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceLocationNotificationRequestData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "NotifRequest(" << name_ << ", pk=" << partitionKey_ << ", prev=(";
         for (auto iter = previousResolves_.begin(); iter != previousResolves_.end(); ++iter)

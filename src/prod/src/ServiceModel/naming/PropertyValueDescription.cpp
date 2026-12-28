@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ByteBuffer.h"
-#include "Common/ErrorCode.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming
@@ -45,36 +45,36 @@ namespace Naming
     // The biggest difference between the typed value classes is the way the Value's
     // ByteBuffer is created. Define those functions here for each type.
 
-    ErrorCode BinaryPropertyValueDescription::GetValueBytes(__out ByteBuffer & buffer)
+    ErrorCode BinaryPropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
     {
         buffer = ByteBuffer(value_);
         return ErrorCode::Success();
     }
 
-    ErrorCode Int64PropertyValueDescription::GetValueBytes(__out ByteBuffer & buffer)
+    ErrorCode Int64PropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
     {
-        BYTE const * ptr = reinterpret_cast<BYTE const *>(&value_);
+        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(int64));
         return ErrorCode::Success();
     }
 
-    ErrorCode DoublePropertyValueDescription::GetValueBytes(__out ByteBuffer & buffer)
+    ErrorCode DoublePropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
     {
-        BYTE const * ptr = reinterpret_cast<BYTE const *>(&value_);
+        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(double));
         return ErrorCode::Success();
     }
 
-    ErrorCode StringPropertyValueDescription::GetValueBytes(__out ByteBuffer & buffer)
+    ErrorCode StringPropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
     {
-        BYTE const * ptr = reinterpret_cast<BYTE const *>(value_.data());
+        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(value_.data());
         buffer = ByteBuffer(ptr, ptr + StringUtility::GetDataLength(value_.data()));
         return ErrorCode::Success();
     }
 
-    ErrorCode GuidPropertyValueDescription::GetValueBytes(__out ByteBuffer & buffer)
+    ErrorCode GuidPropertyValueDescription::GetValueBytes(ByteBuffer & buffer)
     {
-        BYTE const * ptr = reinterpret_cast<BYTE const *>(&value_);
+        std::uint8_t const * ptr = reinterpret_cast<std::uint8_t const *>(&value_);
         buffer = ByteBuffer(ptr, ptr + sizeof(Guid));
         return ErrorCode::Success();
     }

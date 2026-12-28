@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ApplicationIsolationPolicyType.h"
 #include <string>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -33,7 +34,7 @@ void ApplicationIsolationPolicyType::WriteToTextWriter(TextWriter & w, Enum cons
     }
 }
 
-ErrorCode ApplicationIsolationPolicyType::FromString(wstring const & value, __out Enum & val)
+ErrorCode ApplicationIsolationPolicyType::FromString(wstring const & value, Enum & val)
 {
     if (value == L"SharedProcess")
     {
@@ -47,6 +48,6 @@ ErrorCode ApplicationIsolationPolicyType::FromString(wstring const & value, __ou
     }
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 }

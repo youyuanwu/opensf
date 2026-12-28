@@ -15,7 +15,7 @@ namespace Client
 
     public:
         RestartDeployedCodePackageResult(
-            __in Management::FaultAnalysisService::RestartDeployedCodePackageStatus && status);
+            Management::FaultAnalysisService::RestartDeployedCodePackageStatus && status);
 
         std::shared_ptr<Management::FaultAnalysisService::DeployedCodePackageResult> const & GetRestartDeployedCodePackageResult() override;
 

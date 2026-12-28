@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/DateTimeInterop.h"
 
 using namespace std;
 using namespace Api;
@@ -428,7 +429,7 @@ protected:
             operationResult.OperationId = body.OperationId.AsGUID();
             operationResult.ErrorCode = body.ErrorCode;
             operationResult.Message = heap.AddString(body.Message);
-            operationResult.TimeStampUtc = body.OperationTimestampUtc.AsFileTime;
+            operationResult.TimeStampUtc = Common::DateTimeInterop::ToFileTime(body.OperationTimestampUtc);
 
             if (body.ErrorCode == ERROR_SUCCESS)
             {
@@ -499,7 +500,7 @@ protected:
             operationResult.ServiceName = heap.AddString(body.ServiceName);
             operationResult.ErrorCode = body.ErrorCode;
             operationResult.Message = heap.AddString(body.Message);
-            operationResult.TimeStampUtc = body.OperationTimestampUtc.AsFileTime;
+            operationResult.TimeStampUtc = Common::DateTimeInterop::ToFileTime(body.OperationTimestampUtc);
             operationResult.Reserved = NULL;
 
             auto operation = this->Service.BeginReportRestoreOperationResult(

@@ -32,10 +32,10 @@ namespace Management
             __declspec(property(get = get_PartitionKey)) std::wstring const& PartitionKey;
             std::wstring const& get_PartitionKey() const { return partitionKey_; }
 
-            Common::ErrorCode FromPublicApi(__in FABRIC_PARTITION_SELECTOR const & partitionSelector);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_PARTITION_SELECTOR &) const;
+            Common::ErrorCode FromPublicApi(FABRIC_PARTITION_SELECTOR const & partitionSelector);
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_PARTITION_SELECTOR &) const;
 
-            void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
             FABRIC_FIELDS_03(serviceName_, partitionSelectorType_, partitionKey_);
 

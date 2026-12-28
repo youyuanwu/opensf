@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationServiceTypes.h"
-#include "Hosting2/ApplicationServiceMap.h"
+#include <map>
+#include "Common/RwLock.h"
 
 import std;
+import opensf.common.error;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Hosting2;
 
 ApplicationServiceMap::ApplicationServiceMap()
@@ -68,7 +69,7 @@ ErrorCode ApplicationServiceMap::AddCallerHoldsLock(
 ErrorCode ApplicationServiceMap::Contains(
     wstring const & parentId,
     wstring const & applicationId,
-    __out bool & contains)
+    bool & contains)
 {
     ApplicationServiceSPtr appService;
     auto error = this->Get(parentId, applicationId, appService);
@@ -91,7 +92,7 @@ ErrorCode ApplicationServiceMap::Contains(
 
 ErrorCode ApplicationServiceMap::ContainsParentId(
     wstring const & parentId,
-    __out bool & contains)
+    bool & contains)
 {
     {
         AcquireReadLock lock(lock_);
@@ -160,7 +161,7 @@ vector<ApplicationServiceSPtr> ApplicationServiceMap::RemoveAllByParentId(wstrin
 ErrorCode ApplicationServiceMap::Get(
     wstring const & parentId,
     wstring const & applicationId,
-    __out ApplicationServiceSPtr & appService)
+    ApplicationServiceSPtr & appService)
 {
     {
         AcquireReadLock lock(lock_);
@@ -188,7 +189,7 @@ ErrorCode ApplicationServiceMap::GetCallerHoldsLock(
     wstring const & parentId,
     wstring const & applicationId,
     map<wstring, map<std::wstring, ApplicationServiceSPtr>> & map,
-    __out ApplicationServiceSPtr & appService)
+    ApplicationServiceSPtr & appService)
 {
     {
         if (isClosed_) { return ErrorCode(ErrorCodeValue::ObjectClosed); }
@@ -335,7 +336,7 @@ map<wstring, map<wstring, ApplicationServiceSPtr>> ApplicationServiceMap::GetAll
     }
 }
 
-void ApplicationServiceMap::GetCount(__out size_t & containersCount, __out size_t & applicationsCount)
+void ApplicationServiceMap::GetCount(size_t & containersCount, size_t & applicationsCount)
 {
     {
         AcquireWriteLock writelock(lock_);

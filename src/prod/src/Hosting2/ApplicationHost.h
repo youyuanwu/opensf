@@ -60,7 +60,7 @@ namespace Hosting2
         void UnregisterRuntimeAsync(std::wstring const & runtimeId);
 
         // Gets a registered FabricRuntime.
-        Common::ErrorCode GetFabricRuntime(std::wstring const & runtimeId, __out FabricRuntimeImplSPtr & runtime);
+        Common::ErrorCode GetFabricRuntime(std::wstring const & runtimeId, FabricRuntimeImplSPtr & runtime);
 
         Common::ErrorCode GetFabricNodeContext(FabricNodeContextSPtr & nodeContext);
 
@@ -98,20 +98,20 @@ namespace Hosting2
 
         Common::ErrorCode EndCreateComFabricRuntime(
             Common::AsyncOperationSPtr const & operation,
-            __out Common::ComPointer<ComFabricRuntime> & comFabricRuntime);
+            Common::ComPointer<ComFabricRuntime> & comFabricRuntime);
 
 #if !defined (PLATFORM_UNIX)
-        Common::ErrorCode CreateBackupRestoreAgent(__out Common::ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent);
+        Common::ErrorCode CreateBackupRestoreAgent(Common::ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent);
 #endif
         Common::ErrorCode GetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            __out CodePackageActivationContextSPtr & codePackageActivationContext);
+            CodePackageActivationContextSPtr & codePackageActivationContext);
 
         Common::ErrorCode GetCodePackageActivator(
-            _Out_ ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
+            ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
 
         Common::ErrorCode GetKtlSystem(
-            __out KtlSystem ** ktlSystem) override;
+            KtlSystem ** ktlSystem) override;
 
         Common::AsyncOperationSPtr BeginGetFactoryAndCreateInstance(
             std::wstring const & runtimeId,
@@ -126,7 +126,7 @@ namespace Hosting2
 
         Common::ErrorCode EndGetFactoryAndCreateInstance(
             Common::AsyncOperationSPtr const & operation,
-            __out Common::ComPointer<IFabricStatelessServiceInstance> & statelessService) override;
+            Common::ComPointer<IFabricStatelessServiceInstance> & statelessService) override;
 
         Common::AsyncOperationSPtr BeginGetFactoryAndCreateReplica(
             std::wstring const & runtimeId,
@@ -141,7 +141,7 @@ namespace Hosting2
 
         Common::ErrorCode EndGetFactoryAndCreateReplica(
             Common::AsyncOperationSPtr const & operation,
-            __out  Common::ComPointer<IFabricStatefulServiceReplica> & statefulService) override;
+            Common::ComPointer<IFabricStatefulServiceReplica> & statefulService) override;
 
         Common::ErrorCode GetHostInformation(
             std::wstring & nodeIdOut,
@@ -150,11 +150,11 @@ namespace Hosting2
             std::wstring & nodeNameOut) override;
 
         Common::ErrorCode GetCodePackageActivationContext(
-            __in std::wstring const & runtimeId,
-            __out Common::ComPointer<IFabricCodePackageActivationContext> & codePackageActivationContext) override;
+            std::wstring const & runtimeId,
+            Common::ComPointer<IFabricCodePackageActivationContext> & codePackageActivationContext) override;
 
         Common::ErrorCode GetCodePackageActivator(
-            _Out_ Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) override;
+            Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator) override;
 
     protected:
          ApplicationHost(
@@ -184,14 +184,14 @@ namespace Hosting2
         virtual Common::ErrorCode OnCreateAndAddFabricRuntime(
             FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,
             Common::ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-            __out FabricRuntimeImplSPtr & fabricRuntime) = 0;
+            FabricRuntimeImplSPtr & fabricRuntime) = 0;
 
         virtual Common::ErrorCode OnGetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            __out CodePackageActivationContextSPtr & codePackageActivationContext) = 0;
+            CodePackageActivationContextSPtr & codePackageActivationContext) = 0;
 
         virtual Common::ErrorCode OnGetCodePackageActivator(
-            _Out_ ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
+            ApplicationHostCodePackageActivatorSPtr & codePackageActivator);
 
         virtual Common::ErrorCode OnUpdateCodePackageContext(
             CodePackageContext const & codeContext) = 0;
@@ -208,9 +208,9 @@ namespace Hosting2
 
         Common::ErrorCode FindCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId, 
-            __out CodePackageActivationId & activationId, 
-            __out CodePackageActivationContextSPtr & activationContext,
-            __out bool & isValid);
+            CodePackageActivationId & activationId,
+            CodePackageActivationContextSPtr & activationContext,
+            bool & isValid);
 
         Common::ErrorCode ValidateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -219,7 +219,7 @@ namespace Hosting2
         Common::ErrorCode RemoveCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
             CodePackageActivationId const & activationId,
-            __out bool & isValid);
+            bool & isValid);
 
         Client::IpcHealthReportingClientSPtr throttledIpcHealthReportingClient_;
         Client::IpcHealthReportingClientSPtr ipcHealthReportingClient_;
@@ -235,7 +235,7 @@ namespace Hosting2
 
         void RegisterIpcMessageHandler();
         void UnregisterIpcMessageHandler();
-        Common::ErrorCode InitializeNodeHostMonitoring(DWORD nodeHostProcessId);
+        Common::ErrorCode InitializeNodeHostMonitoring(uint32 nodeHostProcessId);
         Common::ErrorCode InitializeLeaseMonitoring(HANDLE leaseHandle, int64 initialExpirationInTicks, Common::TimeSpan const leaseDuration);
         void IpcMessageHandler(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
         void ProcessInvalidateLeaseRequest(Transport::Message &, Transport::IpcReceiverContextUPtr & context);

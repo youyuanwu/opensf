@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "Common/TraceEvent.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -31,23 +30,21 @@ HealthReportSendOptions::~HealthReportSendOptions()
 }
 
 ErrorCode HealthReportSendOptions::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_HEALTH_REPORT_SEND_OPTIONS & sendOptions) const
+    ScopedHeap &,
+    FABRIC_HEALTH_REPORT_SEND_OPTIONS & sendOptions) const
 {
-    UNREFERENCED_PARAMETER(heap);
-
-    sendOptions.Immediate = immediate_ ? TRUE : FALSE;
+    sendOptions.Immediate = immediate_;
     return ErrorCode::Success();
 }
 
 ErrorCode HealthReportSendOptions::FromPublicApi(
     FABRIC_HEALTH_REPORT_SEND_OPTIONS const & sendOptions)
 {
-    immediate_ = (sendOptions.Immediate == TRUE) ? true : false;
+    immediate_ = sendOptions.Immediate == 1;
     return ErrorCode::Success();
 }
 
-void HealthReportSendOptions::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void HealthReportSendOptions::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     writer.Write("immediate={0}", immediate_);
 }

@@ -147,6 +147,7 @@ set( LINUX_SOURCES
   ../StateMachine.cpp
   ../Stopwatch.cpp
   ../StopwatchTime.cpp
+  ../Stopwatch.cpp
   ../StringResource.cpp
   ../StringUtility.cpp
   ../SystemHealthReportCode.cpp
@@ -265,6 +266,7 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET SfFormatting PROPERTY CXX_COMPILER_LAUNCHER "")
     # KTL still requires delayed parsing; its modules instantiate the exported operations.
     set(eager_modules
+        "${CMAKE_SOURCE_DIR}/opensf/modules/common/error.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/formatting.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/strings.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/common/xml.cppm"
@@ -348,6 +350,7 @@ if(BUILD_SF_NATIVE)
         ../FileConfigStore.cpp
         ../FileLock.Linux.cpp
         ../FileReaderWriterLock.Linux.cpp
+        ../FileWriter.cpp
         ../Guid.cpp
         ../IpAddressPrefix.cpp
         ../IpUtility.cpp
@@ -389,6 +392,7 @@ if(BUILD_SF_NATIVE)
         ../SubjectName.cpp
         ../SystemHealthReportCode.cpp
         ../TestPortHelper.cpp
+        ../TextWriter.cpp
         ../Threadpool.cpp
         ../Throw.cpp
         ../Thumbprint.cpp
@@ -398,6 +402,7 @@ if(BUILD_SF_NATIVE)
         ../TimerQueue.cpp
         ../TokenHandle.cpp
         ../TraceChannelType.cpp
+        ../TraceConsoleSink.cpp
         ../TraceEvent.cpp
         ../TraceEventContext.cpp
         ../TraceKeywords.cpp
@@ -407,6 +412,7 @@ if(BUILD_SF_NATIVE)
         ../Types.cpp
         ../Uri.Parser.cpp
         ../Uri.cpp
+        ../VariableArgument.cpp
         ../VersionRange.cpp
         ../VersionRangeCollection.cpp
         ../WaitHandle.cpp
@@ -433,7 +439,7 @@ if(BUILD_SF_NATIVE)
         PRIVATE OpenSFWorkerPool opensf::os_module ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
-    target_link_libraries(${lib_Common} ${Ktlfull} ${lib_Pal} minizip z)
+    target_link_libraries(${lib_Common} ${Ktlfull} minizip z)
 endif()
 
 set_target_properties(${lib_Common} PROPERTIES

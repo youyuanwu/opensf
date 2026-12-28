@@ -3,18 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/CodePackageIdentifier.h"
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/GlobalFwd.h"
-#include "ServiceModel/ServicePackageIdentifier.h"
+#include "Common/StringUtility.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -117,7 +114,7 @@ wstring CodePackageIdentifier::ToString() const
     return (ServicePackageId.ToString() + L":" + CodePackageName);
 }
 
-ErrorCode CodePackageIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, __out CodePackageIdentifier & codePackageIdentifier)
+ErrorCode CodePackageIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, CodePackageIdentifier & codePackageIdentifier)
 {
     auto codePackageNameIterator = envMap.find(CodePackageIdentifier::EnvVarName_CodePackageName);
 

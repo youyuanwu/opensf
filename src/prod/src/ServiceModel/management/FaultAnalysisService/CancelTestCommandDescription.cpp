@@ -4,12 +4,12 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;

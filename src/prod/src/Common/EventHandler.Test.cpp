@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
+#include <atomic>
 #include "Common/AssertWF.h"
 #include "Common/EventArgs.h"
 #include "Common/StringLiteral.h"
@@ -56,7 +56,7 @@ namespace Common
         class MyEventListner
         {
         public:
-            static volatile LONG count_;
+            static std::atomic<int> count_;
             static ManualResetEvent completeEvent_;
 
             MyEventListner(){}
@@ -90,8 +90,7 @@ namespace Common
 
             static void AddCount()
             {
-                InterlockedIncrement(&count_);
-                if (count_ >= 3)
+                if (++count_ >= 3)
                 {
                     completeEvent_.Set();
                 }
@@ -99,7 +98,7 @@ namespace Common
         };
     };
 
-    volatile LONG TestEventHandler::MyEventListner::count_;
+    std::atomic<int> TestEventHandler::MyEventListner::count_{0};
     ManualResetEvent TestEventHandler::MyEventListner::completeEvent_;
 
     namespace TestEventHandlerSuite

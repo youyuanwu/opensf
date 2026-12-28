@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.servicemodel.naming;
@@ -30,14 +31,14 @@ namespace Naming
 
     EnumerateSubNamesToken::EnumerateSubNamesToken(
         NamingUri const & lastEnumeratedName,
-        _int64 subnamesVersion)
+        int64 subnamesVersion)
         : lastEnumeratedName_(lastEnumeratedName)
         , subnamesVersion_(subnamesVersion)
         , isValid_(true)
     {
     }
 
-    ErrorCode EnumerateSubNamesToken::Create(std::wstring const & escapedToken, __out EnumerateSubNamesToken & token)
+    ErrorCode EnumerateSubNamesToken::Create(std::wstring const & escapedToken, EnumerateSubNamesToken & token)
     {
         std::wstring unescapedToken;
         auto error = NamingUri::UnescapeString(escapedToken, unescapedToken);
@@ -55,8 +56,8 @@ namespace Naming
                 wformatString(GET_COMMON_RC(Invalid_Continuation_Token), escapedToken));
         }
 
-        _int64 subNamesVersion;
-        bool parseSuccess = StringUtility::TryFromWString<_int64>(tokenElements[1], subNamesVersion);
+        int64 subNamesVersion;
+        bool parseSuccess = StringUtility::TryFromWString<int64>(tokenElements[1], subNamesVersion);
         if (!parseSuccess)
         {
             return ErrorCode(
@@ -77,7 +78,7 @@ namespace Naming
         return ErrorCode::Success();
     }
 
-    ErrorCode EnumerateSubNamesToken::ToEscapedString(__out std::wstring & escapedToken) const
+    ErrorCode EnumerateSubNamesToken::ToEscapedString(std::wstring & escapedToken) const
     {
         std::wstring token;
         token += lastEnumeratedName_.ToString();
@@ -87,7 +88,7 @@ namespace Naming
         return NamingUri::EscapeString(token, escapedToken);
     }
 
-    void EnumerateSubNamesToken::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void EnumerateSubNamesToken::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         if (isValid_)
         {

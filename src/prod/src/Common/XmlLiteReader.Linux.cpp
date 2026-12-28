@@ -5,6 +5,7 @@
 
 #include "Common/XmlLiteReader.Linux.h"
 #include <algorithm>
+#include <cassert>
 #include <cstring>
 #include <locale>
 #include <string>
@@ -17,7 +18,6 @@
 #include <windows.h>
 #include <xmllite.h>
 #include <codecvt>
-#include <pdhmsg.h>
 
 using namespace std;
 using namespace Common;
@@ -68,7 +68,7 @@ ULONG STDMETHODCALLTYPE XmlLiteReader::AddRef(void)
 ULONG STDMETHODCALLTYPE XmlLiteReader::Release(void)
 {
     LONG result = --refCount_;
-    ASSERT(result >= 0);
+    assert(result >= 0);
 
     if (result == 0)
     {

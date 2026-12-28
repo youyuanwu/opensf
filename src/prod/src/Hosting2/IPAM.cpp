@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AsyncOperation.h"
+#include <sstream>
 #include "Common/ComponentRoot.h"
 #include "Common/DateTime.h"
+#include "Common/AsyncOperation.h"
 #include "Common/RootedObject.h"
-#include "Common/TextTraceComponent.h"
 #include "Hosting2/FlatIPConfiguration.h"
 #include "Hosting2/ReservationManager.h"
 #include "Hosting2/IIPAM.h"

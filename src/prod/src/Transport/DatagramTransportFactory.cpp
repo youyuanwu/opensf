@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentRoot.h"
-#include "Common/RootedObject.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/UnreliableTransport.h"
 

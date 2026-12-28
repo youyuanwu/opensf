@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -249,12 +249,12 @@ ErrorCode ContainerEntryPointDescription::FromPublicApi(FABRIC_CONTAINERHOST_ENT
 
     this->ImageName = description.ImageName;
 
-    if (description.Commands != NULL)
+    if (description.Commands != nullptr)
     {
         this->Commands = description.Commands;
     }
 
-    if (description.EntryPoint != NULL)
+    if (description.EntryPoint != nullptr)
     {
         this->EntryPoint = description.EntryPoint;
     }
@@ -262,13 +262,13 @@ ErrorCode ContainerEntryPointDescription::FromPublicApi(FABRIC_CONTAINERHOST_ENT
     return ErrorCode::Success();
 }
 
-void ContainerEntryPointDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CONTAINERHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void ContainerEntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_CONTAINERHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     publicDescription.ImageName = heap.AddString(this->ImageName);
 
     if (this->Commands.empty())
     {
-        publicDescription.Commands = NULL;
+        publicDescription.Commands = nullptr;
     }
     else
     {
@@ -277,7 +277,7 @@ void ContainerEntryPointDescription::ToPublicApi(__in ScopedHeap & heap, __out F
 
     if (this->EntryPoint.empty())
     {
-        publicDescription.EntryPoint = NULL;
+        publicDescription.EntryPoint = nullptr;
     }
     else
     {

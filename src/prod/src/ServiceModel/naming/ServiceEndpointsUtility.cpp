@@ -4,14 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
- 
+
 using namespace std;
 using namespace Common;
 using namespace Reliability;
@@ -23,11 +25,11 @@ StringLiteral const TraceComponent("NamingUtility");
 
 void ServiceEndpointsUtility::SetEndpoints(
     ServiceReplicaSet const & replicaSet,
-    __in ScopedHeap & heap,
-    __out ULONG & countResult,
-    __out FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpointsResult)
+    ScopedHeap & heap,
+    Common::Win32ULong & countResult,
+    FABRIC_RESOLVED_SERVICE_ENDPOINT ** endpointsResult)
 {
-    if (endpointsResult == NULL) 
+    if (endpointsResult == nullptr)
     { 
         wstring msg(L"NULL FABRIC_RESOLVED_SERVICE_ENDPOINT");
 
@@ -42,7 +44,7 @@ void ServiceEndpointsUtility::SetEndpoints(
         ? (replicaSet.SecondaryLocations.size() + (replicaSet.IsPrimaryLocationValid ? 1 : 0))
         : (replicaSet.ReplicaLocations.size());
 
-    countResult = static_cast<ULONG>(endpointsCount);
+    countResult = static_cast<uint32>(endpointsCount);
 
     if (endpointsCount > 0)
     {
@@ -69,15 +71,15 @@ void ServiceEndpointsUtility::SetEndpoints(
     }
     else
     {
-        *endpointsResult = NULL;
+        *endpointsResult = nullptr;
     }
 }
 
 void ServiceEndpointsUtility::SetPartitionInfo(
     ServiceTableEntry const & ste,
     PartitionInfo const & partition,
-    __in ScopedHeap & heap,
-    __out FABRIC_SERVICE_PARTITION_INFORMATION & result)
+    ScopedHeap & heap,
+    FABRIC_SERVICE_PARTITION_INFORMATION & result)
 {
     switch (partition.PartitionScheme)
     {
@@ -121,6 +123,6 @@ void ServiceEndpointsUtility::SetPartitionInfo(
             Assert::TestAssert("{0}", msg);
 
             result.Kind = FABRIC_SERVICE_PARTITION_KIND_INVALID;
-            result.Value = NULL;
+            result.Value = nullptr;
     }
 }

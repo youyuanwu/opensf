@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windef.h>
 #include "Common/AssertWF.h"
 
 import opensf.transport.buffers;
@@ -91,12 +90,12 @@ namespace Transport
 
             if ((cursor_ + cursor_.fragment_size()) <= currentRange_->End)
             {
-                chunk_.len = static_cast<ULONG>(cursor_.fragment_size());
+                chunk_.len = static_cast<decltype(chunk_.len)>(cursor_.fragment_size());
             }
             else
             {
                 // This is the last chunk and it is not filled yet
-                chunk_.len = static_cast<ULONG>(currentRange_->End - cursor_);
+                chunk_.len = static_cast<decltype(chunk_.len)>(currentRange_->End - cursor_);
             }
         }
         else

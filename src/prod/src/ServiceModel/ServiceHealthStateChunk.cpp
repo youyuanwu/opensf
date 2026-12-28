@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -30,7 +30,7 @@ ServiceHealthStateChunk::ServiceHealthStateChunk()
     , Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , serviceName_()
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
     , partitionHealthStateChunks_()
 {
 }
@@ -53,8 +53,8 @@ ServiceHealthStateChunk::~ServiceHealthStateChunk()
 }
 
 ErrorCode ServiceHealthStateChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_SERVICE_HEALTH_STATE_CHUNK & publicServiceHealthStateChunk) const
+    ScopedHeap & heap,
+    FABRIC_SERVICE_HEALTH_STATE_CHUNK & publicServiceHealthStateChunk) const
 {
     publicServiceHealthStateChunk.ServiceName = heap.AddString(serviceName_);
 
@@ -79,7 +79,7 @@ ErrorCode ServiceHealthStateChunk::ToPublicApi(
 ErrorCode ServiceHealthStateChunk::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_CHUNK const & publicServiceHealthStateChunk)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicServiceHealthStateChunk.ServiceName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, serviceName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -96,7 +96,7 @@ ErrorCode ServiceHealthStateChunk::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_CHU
     return ErrorCode::Success();
 }
 
-void ServiceHealthStateChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ServiceHealthStateChunk({0}: {1}, {2} partitions)", serviceName_, healthState_, partitionHealthStateChunks_.Count);
 }

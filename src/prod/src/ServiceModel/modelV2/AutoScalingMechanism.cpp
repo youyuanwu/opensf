@@ -4,11 +4,10 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
-#include <ntstatus.h>
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
 
@@ -39,7 +38,7 @@ bool AutoScalingMechanism::operator == (AutoScalingMechanismSPtr const & other) 
 
 bool AutoScalingMechanism::Equals(AutoScalingMechanismSPtr const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    (void)ignoreDynamicContent;
     if (other == nullptr)
     {
         return false;
@@ -68,12 +67,12 @@ Serialization::IFabricSerializable * AutoScalingMechanism::FabricSerializerActiv
     }
 }
 
-NTSTATUS AutoScalingMechanism::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status AutoScalingMechanism::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 AutoScalingMechanismSPtr AutoScalingMechanism::CreateSPtr(AutoScalingMechanismKind::Enum kind)

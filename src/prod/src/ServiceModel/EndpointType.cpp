@@ -14,7 +14,7 @@ using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-void EndpointType::WriteToTextWriter(__in TextWriter & w, EndpointType::Enum const & val)
+void EndpointType::WriteToTextWriter(TextWriter & w, EndpointType::Enum const & val)
 {
     switch (val)
     {

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
 using namespace std;
@@ -33,21 +33,21 @@ ImageStoreListDescription::ImageStoreListDescription(
 {
 }
 
-Common::ErrorCode ImageStoreListDescription::FromPublicApi(__in FABRIC_IMAGE_STORE_LIST_DESCRIPTION const & listDes)
+Common::ErrorCode ImageStoreListDescription::FromPublicApi(FABRIC_IMAGE_STORE_LIST_DESCRIPTION const & listDes)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(listDes.RemoteLocation, true, remoteLocation_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    auto hr = StringUtility::LpcwstrToWstring(listDes.RemoteLocation, true, remoteLocation_);
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(listDes.ContinuationToken, true, continuationToken_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-    isRecursive_ = (listDes.IsRecursive == TRUE) ? true : false;
+    isRecursive_ = (listDes.IsRecursive == 1);
     return ErrorCodeValue::Success;
 }
 
-void ImageStoreListDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_IMAGE_STORE_LIST_DESCRIPTION & listDes) const
+void ImageStoreListDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_IMAGE_STORE_LIST_DESCRIPTION & listDes) const
 {
     listDes.RemoteLocation = heap.AddString(remoteLocation_);
     listDes.ContinuationToken = heap.AddString(continuationToken_);
-    listDes.IsRecursive = isRecursive_ ? TRUE : FALSE;
+    listDes.IsRecursive = isRecursive_;
 }

@@ -3,17 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
 #include <memory>
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -70,14 +68,14 @@ Common::ErrorCode GetChaosReportDescription::FromPublicApi(
 
     filterSPtr_ = make_shared<ChaosReportFilter>(filter);
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(
+    auto hr = StringUtility::LpcwstrToWstring(
         publicDescription.ContinuationToken,
         true, /*accept nullptr*/
         0, /*IntPtr.Zero from managed translates into "\0", a string of length 0*/
         ParameterValidator::MaxStringSize,
         continuationToken_);
 
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "GetChaosReportDescription::FromPublicApi/Failed to parse ContinuationToken: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -96,7 +94,7 @@ Common::ErrorCode GetChaosReportDescription::FromPublicApi(
                 ParameterValidator::MaxStringSize,
                 clientType_);
 
-            if (FAILED(hr))
+            if (hr < 0)
             {
                 Trace.WriteWarning(TraceComponent, "GetChaosReportDescription::FromPublicApi/Failed to parse ClientType: {0}", hr);
                 return ErrorCode::FromHResult(hr);
@@ -112,8 +110,8 @@ Common::ErrorCode GetChaosReportDescription::FromPublicApi(
 }
 
 void GetChaosReportDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_GET_CHAOS_REPORT_DESCRIPTION & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_GET_CHAOS_REPORT_DESCRIPTION & result) const
 {
     auto publicReportFilterPtr = heap.AddItem<FABRIC_CHAOS_REPORT_FILTER>();
     filterSPtr_->ToPublicApi(heap, *publicReportFilterPtr);

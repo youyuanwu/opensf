@@ -15,7 +15,7 @@ namespace Client
 
     public:
         OrchestrationUpgradeStatusResult(
-            __in std::shared_ptr<Management::UpgradeOrchestrationService::OrchestrationUpgradeProgress> &&progress);
+            std::shared_ptr<Management::UpgradeOrchestrationService::OrchestrationUpgradeProgress> &&progress);
 
         std::shared_ptr<Management::UpgradeOrchestrationService::OrchestrationUpgradeProgress> const & GetProgress();
 

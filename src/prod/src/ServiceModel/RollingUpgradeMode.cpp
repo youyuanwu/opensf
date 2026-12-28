@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/RollingUpgradeMode.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;
@@ -17,7 +17,7 @@ namespace ServiceModel
 {
     namespace RollingUpgradeMode
     {
-        void WriteToTextWriter(__in TextWriter & w, Enum const & val)
+        void WriteToTextWriter(TextWriter & w, Enum const & val)
         {
             switch (val)
             {

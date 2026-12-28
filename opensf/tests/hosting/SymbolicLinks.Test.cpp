@@ -1,8 +1,6 @@
+#include "Common/ComponentImports.h"
 #include <cerrno>
 #include <cstdlib>
-#include <windows.h>
-#include "Common/ErrorCode.h"
-#include "Common/FabricSerialization.h"
 #include "Hosting2/CreateSymbolicLinkRequest.h"
 
 import boost.ut;
@@ -20,7 +18,7 @@ namespace
             char directory[] = "hosting-links-XXXXXX";
             expect(::mkdtemp(directory) != nullptr) << fatal;
             fs::path root(directory);
-            KFinally([&] { fs::remove_all(root); });
+            auto cleanup = Common::OnScopeExit([&] { fs::remove_all(root); });
             fs::create_directory(root / "target");
             fs::create_directory_symlink("target", root / "existing");
             auto prefix = Common::StringUtility::Utf8ToUtf16(directory) + L"\\";
@@ -32,7 +30,7 @@ namespace
             auto link = root / "link \xe4\xb8\xad";
             auto apply = [&] {
                 return Hosting2::CreateSymbolicLinks(
-                    Hosting2::CreateSymbolicLinkRequest(links, SYMBOLIC_LINK_FLAG_DIRECTORY), L"test");
+                    Hosting2::CreateSymbolicLinkRequest(links, opensf::abi::DirectoryLink), L"test");
             };
             expect(apply().IsSuccess()) << fatal;
             expect(fs::equivalent(link, root / "target"));

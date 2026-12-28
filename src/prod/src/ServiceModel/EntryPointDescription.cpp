@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/DllHostIsolationPolicyType.h"
-#include "ServiceModel/EntryPointType.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -211,7 +209,7 @@ ErrorCode EntryPointDescription::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_D
     return ErrorCode::Success();
 }
 
-void EntryPointDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void EntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     publicDescription.Kind = EntryPointType::ToPublicApi(this->EntryPointType);
 
@@ -239,7 +237,7 @@ void EntryPointDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_COD
         }
         break;
     default:
-        publicDescription.Value = NULL;
+        publicDescription.Value = nullptr;
     }
 }
 

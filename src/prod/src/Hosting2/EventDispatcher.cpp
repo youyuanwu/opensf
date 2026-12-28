@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/JobQueue.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
 #include "Hosting2/EventDispatcher.h"
 
 import std;
@@ -55,7 +54,7 @@ StringLiteral const TraceType("EventDispatcher");
 
 EventDispatcher::EventDispatcher(
     Common::ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     enableDisableQueue_(),

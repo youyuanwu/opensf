@@ -4,15 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ServicePlacementPolicyHelper.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PartitionSchemeDescription.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -141,7 +141,7 @@ bool ApplicationServiceTemplateDescription::operator != (ApplicationServiceTempl
     return !(*this == other);
 }
 
-void ApplicationServiceTemplateDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ApplicationServiceTemplateDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ApplicationServiceTemplateDescription { ");
     w.Write("ServiceTypeName = {0}, ", ServiceTypeName);
@@ -463,8 +463,8 @@ void ApplicationServiceTemplateDescription::ParseServicePlacementPolicies(Common
 }
 
 void ApplicationServiceTemplateDescription::PlacementPoliciesToPlacementConstraints(
-    __in const std::vector<ServicePlacementPolicyDescription> & policies,
-    __out std::wstring & placementConstraints)
+    const std::vector<ServicePlacementPolicyDescription> & policies,
+    std::wstring & placementConstraints)
 {
     std::map<FABRIC_PLACEMENT_POLICY_TYPE, vector<ServicePlacementPolicyDescription>> typePolicies;
     for (auto it = policies.begin(); it != policies.end(); it++)
@@ -476,7 +476,7 @@ void ApplicationServiceTemplateDescription::PlacementPoliciesToPlacementConstrai
     {
         if (!Common::ServicePlacementPolicyHelper::IsValidPlacementPolicyType(itMap->first))
         {
-            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<ULONG>(itMap->first));
+            Common::Assert::CodingError("Invalid placement policy type {0}", static_cast<uint32>(itMap->first));
         }
 
         if (!placementConstraints.empty())

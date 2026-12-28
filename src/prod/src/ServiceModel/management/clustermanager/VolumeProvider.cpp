@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/clustermanager/VolumeProvider.h"
-
+import std;
 import opensf.common.formatting;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace Management::ClusterManager;
 
-void VolumeProvider::WriteToTextWriter(__in TextWriter & w, Enum const & val)
+void VolumeProvider::WriteToTextWriter(TextWriter & w, Enum const & val)
 {
     switch (val)
     {

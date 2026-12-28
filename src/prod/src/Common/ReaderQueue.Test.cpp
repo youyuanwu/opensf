@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ReaderQueue.h"
 #include <windows.h>
+#include "Common/ReaderQueue.h"
 #include "Common/AsyncOperation.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"

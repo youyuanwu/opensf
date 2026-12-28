@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.failover;
 
 using namespace std;
@@ -89,11 +90,11 @@ bool ApplicationCapacityDescription::operator != (ApplicationCapacityDescription
     return !(*this == other);
 }
 
-Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(__in const FABRIC_APPLICATION_CAPACITY_DESCRIPTION * nativeDescription)
+Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(const FABRIC_APPLICATION_CAPACITY_DESCRIPTION * nativeDescription)
 {
     minimumNodes_ = nativeDescription->MinimumNodes;
     maximumNodes_ = nativeDescription->MaximumNodes;
-    if (nativeDescription->Metrics != NULL)
+    if (nativeDescription->Metrics != nullptr)
     {
         uint scaleoutMetricCount = nativeDescription->Metrics->Count;
         for (uint i = 0; i < scaleoutMetricCount; i++)
@@ -111,7 +112,7 @@ Common::ErrorCode ApplicationCapacityDescription::FromPublicApi(__in const FABRI
     return ErrorCode::Success();
 }
 
-bool ApplicationCapacityDescription::TryValidate(__out wstring & validationErrorMessage) const
+bool ApplicationCapacityDescription::TryValidate(wstring & validationErrorMessage) const
 {
     ErrorCode error;
     if (minimumNodes_ > maximumNodes_)

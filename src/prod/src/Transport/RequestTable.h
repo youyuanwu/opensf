@@ -5,9 +5,11 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 #include "Common/SynchronizedMap.h"
+#endif
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageId.h"
 

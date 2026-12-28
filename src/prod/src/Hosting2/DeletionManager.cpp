@@ -3,22 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/Timer.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Common/ThreadRandom.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
+#include "Hosting2/HostingSubsystemTypes.h"
 #include "Hosting2/HostContextTypes.h"
-#include "ServiceModel/Query/QueryNames.h"
-#include "ServiceModel/Query/QueryResourceProperties.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "ServiceModel/Parser.h"
-#include "Management/ImageStore/ImageCacheConstants.h"
-#include "Common/ExclusiveFile.h"
-#include "Common/FileWriterLock.h"
-#include "Hosting2/ApplicationQueryClientTypes.h"
-#include "Management/ImageModel/ImageModelUtility.h"
 #include "Hosting2/ApplicationManager.h"
 #include "Hosting2/DeletionManager.h"
 #include "Hosting2/Constants.h"
@@ -48,7 +37,7 @@ class DeletionManager::CleanupAppTypeFoldersAsyncOperation
 
 public:
     CleanupAppTypeFoldersAsyncOperation(
-        __in DeletionManager & owner,
+        DeletionManager & owner,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -588,7 +577,7 @@ private:
         }
     }
 
-    ErrorCode ParsePackageId(wstring const & packageId, __out wstring & serviceManifestName, __out wstring & packageName, __out wstring & packageVersion)
+    ErrorCode ParsePackageId(wstring const & packageId, wstring & serviceManifestName, wstring & packageName, wstring & packageVersion)
     {
         vector<wstring> tokens;
         StringUtility::Split<wstring>(packageId, tokens, L":", true);
@@ -610,7 +599,7 @@ private:
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode ParseManifestId(wstring const & packageId, __out wstring & serviceManifestName, __out wstring & serviceManifestVersion)
+    ErrorCode ParseManifestId(wstring const & packageId, wstring & serviceManifestName, wstring & serviceManifestVersion)
     {
         vector<wstring> tokens;
         StringUtility::Split<wstring>(packageId, tokens, L":", true);
@@ -799,7 +788,7 @@ private:
     }
 
     // Important that we don't add checksums here. They're a special case and need to be put in their own ContentSet.
-    static void GetContent(wstring const & folder, __out ContentSet & contents)
+    static void GetContent(wstring const & folder, ContentSet & contents)
     {
         vector<wstring> serviceManifestFiles = Directory::GetFiles(folder, L"*.xml", true /*fullPath*/, true /*topDirOnly*/);
         for (auto const & serviceManifestFile : serviceManifestFiles)
@@ -845,7 +834,7 @@ private:
         }        
     }
 
-    static void GetChecksumContent(wstring const & folder, __out ContentSet & contents)
+    static void GetChecksumContent(wstring const & folder, ContentSet & contents)
     {
         vector<wstring> checksumFiles = Directory::GetFiles(folder, L"*.checksum", true /*fullPath*/, true /*topDirOnly*/);
         for (auto const & checksumFile : checksumFiles)
@@ -879,7 +868,7 @@ class DeletionManager::CleanupAppInstanceFoldersAsyncOperation
 
 public:
     CleanupAppInstanceFoldersAsyncOperation(
-        __in DeletionManager & owner,
+        DeletionManager & owner,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -1156,7 +1145,7 @@ private:
 
     // Get all the app instance directories in the JBOD directory with symbolic links from the app instance work folder
     // ex: FooJBODDir:\directoryName\NodeId\%AppInstance%_App%App_Type%
-    void GetRootSymbolicLinkDirectories(wstring const& appInstanceId, wstring const& nodeId, Common::FabricNodeConfig const& config, __inout vector<wstring> & appFolders)
+    void GetRootSymbolicLinkDirectories(wstring const& appInstanceId, wstring const& nodeId, Common::FabricNodeConfig const& config, vector<wstring> & appFolders)
     {
         wstring rootDeployedfolder;
         for (auto iter = config.LogicalApplicationDirectories.begin(); iter != config.LogicalApplicationDirectories.end(); ++iter)
@@ -1179,7 +1168,7 @@ class DeletionManager::CleanupAsyncOperation
 
 public:
     CleanupAsyncOperation(
-        __in DeletionManager & owner,
+        DeletionManager & owner,
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent)
@@ -1385,7 +1374,7 @@ private:
 
 DeletionManager::DeletionManager(
     ComponentRoot const & root, 
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
     , cacheCleanupScanTimer_()

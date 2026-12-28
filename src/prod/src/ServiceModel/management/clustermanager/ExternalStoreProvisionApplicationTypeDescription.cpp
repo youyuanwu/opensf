@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
-#include "Common/Path.h"
+#include "Common/Global.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -41,7 +40,7 @@ ExternalStoreProvisionApplicationTypeDescription::~ExternalStoreProvisionApplica
 Common::ErrorCode ExternalStoreProvisionApplicationTypeDescription::FromPublicApi(
     FABRIC_EXTERNAL_STORE_PROVISION_APPLICATION_TYPE_DESCRIPTION const & publicDescription)
 {
-    isAsync_ = (publicDescription.Async == TRUE);
+    isAsync_ = (publicDescription.Async == 1);
 
     TRY_PARSE_PUBLIC_STRING_PER_SIZE_NOT_NULL(publicDescription.ApplicationPackageDownloadUri, applicationPackageDownloadUri_, ParameterValidator::MaxFilePathSize);
     TRY_PARSE_PUBLIC_STRING(publicDescription.ApplicationTypeVersion, appTypeVersion_);

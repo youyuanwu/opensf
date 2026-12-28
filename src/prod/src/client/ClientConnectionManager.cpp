@@ -182,7 +182,7 @@ protected:
             }
             else
             {
-                return ErrorCode::FromNtStatus(reply->GetStatus());
+                return reply->GetStatusError();
             }
         }
         else
@@ -518,7 +518,7 @@ private:
                 }
                 else
                 {
-                    error = ErrorCode::FromNtStatus(reply->GetStatus());
+                    error = reply->GetStatusError();
                 }
             }
         }

@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TraceEventWriter.h"
-#include "Common/ProcessUtility.h"
-#include "Common/ProcessTerminationService.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportConfig.h"
 
@@ -180,7 +178,7 @@ void IpcClient::OnAbort()
    Cleanup();
 }
 
-void IpcClient::SetMaxOutgoingFrameSize(ULONG value)
+void IpcClient::SetMaxOutgoingFrameSize(uint32 value)
 {
     transport_->SetMaxOutgoingFrameSize(value);
 }

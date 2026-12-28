@@ -37,10 +37,10 @@ namespace ServiceModel
         double get_CurrentValue() const { return currentValue_; }
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_LOAD_METRIC_REPORT & publicResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_LOAD_METRIC_REPORT & publicResult) const ;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_LOAD_METRIC_REPORT const& publicResult);
+        Common::ErrorCode FromPublicApi(FABRIC_LOAD_METRIC_REPORT const& publicResult);
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

@@ -3,8 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/File.h"
 #include "Common/ThreadRandom.h"
+#include <cassert>
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
@@ -422,9 +424,9 @@ BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelI
         opensf::os::set_last_error(FileGetLastErrorFromErrno());
         return FALSE;
     }
-    attr_data->ftCreationTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
-    attr_data->ftLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
-    attr_data->ftLastWriteTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+    attr_data->ftCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
+    attr_data->ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
+    attr_data->ftLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
     attr_data->nFileSizeLow = (DWORD) stat_data.st_size;
     attr_data->nFileSizeHigh = (DWORD)(stat_data.st_size >> 32);
     return TRUE;
@@ -694,15 +696,15 @@ BOOL GetFileTime(HANDLE hFile, LPFILETIME lpCreationTime, LPFILETIME lpLastAcces
 
     if (lpCreationTime)
     {
-        *lpCreationTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
+        *lpCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
     }
     if (lpLastWriteTime)
     {
-        *lpLastWriteTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+        *lpLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
     }
     if (lpLastAccessTime)
     {
-        *lpLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
+        *lpLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
     }
     return TRUE;
 }
@@ -852,9 +854,9 @@ namespace Common
                         struct stat stat_data;
                         if (stat(currentPath.c_str(), &stat_data) == 0) {
                             findData.dwFileAttributes = S_ISDIR(stat_data.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
-                            findData.ftCreationTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
-                            findData.ftLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
-                            findData.ftLastWriteTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+                            findData.ftCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
+                            findData.ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
+                            findData.ftLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
                             findData.nFileSizeLow = (DWORD) stat_data.st_size;
                             findData.nFileSizeHigh = (DWORD) (stat_data.st_size >> 32);
                             fileList_.push_back(findData);
@@ -1050,7 +1052,7 @@ namespace Common
                 error);
             return ErrorCode::FromWin32Error(error);
         }
-        lastWriteTime = DateTime(fileAttributes.ftLastWriteTime);
+        lastWriteTime = Common::DateTimeInterop::FromFileTime(fileAttributes.ftLastWriteTime);
         Trace.WriteInfo(
             TraceSource,
             L"File.GetLastWriteTime",
@@ -2058,7 +2060,7 @@ namespace Common
         {
             static auto singleton = make_global<ScpSessionManagerSingleton>();
             static int rc = libssh2_init(0);
-            _ASSERTE(rc == 0);
+            assert(rc == 0);
 
             return singleton.get();
         }

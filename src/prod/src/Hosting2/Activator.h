@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     // activates application and service packages with retries. This is used by
@@ -19,7 +21,7 @@ namespace Hosting2
     public:
         Activator(
             Common::ComponentRoot const & root,
-            __in ApplicationManager & applicationManager);
+            ApplicationManager & applicationManager);
         virtual ~Activator();
 
         Common::AsyncOperationSPtr BeginActivateApplication(
@@ -31,8 +33,8 @@ namespace Hosting2
 
         Common::ErrorCode EndActivateApplication(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatus & activationStatus,
-            __out Application2SPtr & application);
+            OperationStatus & activationStatus,
+            Application2SPtr & application);
 
         void EnsureActivationAsync(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec);
@@ -47,12 +49,12 @@ namespace Hosting2
 
         Common::ErrorCode EndActivateServicePackageInstance(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatus & activationStatus);
+            OperationStatus & activationStatus);
 
         // Note: The continuation token is expected to be the application name
         Common::ErrorCode GetApplicationsQueryResult(
             std::wstring const & filterApplicationName,
-            __out std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
+            std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
             std::wstring const & continuationToken = L"");
 
         Common::ErrorCode GetServiceManifestQueryResult(
@@ -70,7 +72,7 @@ namespace Hosting2
             ServiceModel::ApplicationIdentifier const & applicationId,
             ServiceModel::ApplicationVersion const & applicationVersion,
             std::wstring const & applicationName,
-            ULONG maxFailureCount,
+            uint32 maxFailureCount,
             bool onlyIfUsed,
             bool ensureLatestVersion,
             Common::AsyncCallback const & callback,
@@ -81,7 +83,7 @@ namespace Hosting2
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
             ServiceModel::ServicePackageVersionInstance const & servicePackageVersionInstance,
             std::shared_ptr<ServiceModel::ServicePackageDescription> const & packageDescription,
-            ULONG maxFailureCount,
+            uint32 maxFailureCount,
             bool onlyIfUsed,
             bool ensureLatestVersion,
             Common::AsyncCallback const & callback,

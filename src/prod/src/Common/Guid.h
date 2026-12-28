@@ -6,12 +6,16 @@
 #pragma once
 
 #include <cstring>
-#include <iosfwd>
+#include <string>
 #include <stddef.h>
 #include <vector>
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.win32types;
+#else
 #include <guiddef.h>
 #include <ifdef.h>
 #include <rpcndr.h>
+#endif
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
@@ -42,16 +46,16 @@ namespace Common
         Guid(Guid const & rhs) : guid(rhs.guid) {}
 
         Guid(int data1,
-            ::USHORT data2, 
-            ::USHORT data3, 
-            byte data4_0,
-            byte data4_1,
-            byte data4_2,
-            byte data4_3,
-            byte data4_4,
-            byte data4_5,
-            byte data4_6,
-            byte data4_7
+            uint16 data2,
+            uint16 data3,
+            unsigned char data4_0,
+            unsigned char data4_1,
+            unsigned char data4_2,
+            unsigned char data4_3,
+            unsigned char data4_4,
+            unsigned char data4_5,
+            unsigned char data4_6,
+            unsigned char data4_7
             ) 
         {
             guid.Data1 = data1;
@@ -69,7 +73,7 @@ namespace Common
 
         Guid(std::wstring const & value);
 
-        explicit Guid(std::vector<byte> const & value);
+        explicit Guid(std::vector<unsigned char> const & value);
 
         static Guid& FromKGuid(KGuid& from) {
             return *((Guid*)&from);
@@ -129,15 +133,14 @@ namespace Common
 
         std::string ToStringA() const;
 
-        void ToBytes(std::vector <byte> & bytes) const;
+        void ToBytes(std::vector<unsigned char> & bytes) const;
 
         ::GUID const & AsGUID() const
         {   
             return guid;
         }
 
-        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
-        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
+        friend struct ::FabricSerializationHelper;
 
         int GetHashCode() const;
 

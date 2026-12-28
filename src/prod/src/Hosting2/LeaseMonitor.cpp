@@ -3,20 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AssertWF.h"
-#include "Common/ComponentConfig.h"
+#include <atomic>
 #include "Common/Stopwatch.h"
-#include "Common/Timer.h"
-#include "LeaseAgent/LeaseAgent.h"
-#include "ServiceModel/federation/NodeId.h"
-#include "Transport/IpcTypes.h"
-#include "Federation/FederationConfig.h"
-#include "Hosting2/LeaseMonitor.h"
-#include "Hosting2/LeaseReply.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/RootedObject.h"
 
 import std;
 import opensf.os.error;
 import opensf.common.tracing;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -41,7 +37,7 @@ LeaseMonitor::LeaseMonitor(
     ComponentRoot & root,
     wstring const & traceId,
     Transport::IpcClient & ipcClient,
-    HANDLE leaseHandle,
+    NodeLeaseHandle leaseHandle,
     int64 initialLeaseExpirationInTicks,
     Common::TimeSpan const leaseDuration,
     bool useDirectLease)
@@ -54,7 +50,7 @@ LeaseMonitor::LeaseMonitor(
 {
     leaseDuration; // ignored, because this is from a dynamic config, may change 
     CODING_ERROR_ASSERT(initialLeaseExpirationInTicks >= 0);
-    CODING_ERROR_ASSERT((leaseHandle_ != nullptr) && (leaseHandle_ != INVALID_HANDLE_VALUE));
+    CODING_ERROR_ASSERT(IsValidLeaseHandle(leaseHandle_));
 
     if (useDirectLease_ || disableIpcLeasePolling)
     {
@@ -168,8 +164,8 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
 
     if (storedExpiration < 0) return true; //closed
 
-    LONG ttlInMilliseconds = 0;
-    LONGLONG kernelNow = 0;
+    int32 ttlInMilliseconds = 0;
+    int64 kernelNow = 0;
     if (!LeaseAgent::GetLeasingApplicationExpirationTime(leaseHandle_, &ttlInMilliseconds, &kernelNow))
     {
         auto error = opensf::os::last_error();
@@ -185,7 +181,7 @@ bool LeaseMonitor::IsLeaseExpired_DirectRead()
     WriteNoise(TraceType, traceId_, "lease will be valid for {0}ms", ttlInMilliseconds);
 
     StopwatchTime newExpiration;
-    if (MAXLONG == ttlInMilliseconds)
+    if (numeric_limits<int32>::max() == ttlInMilliseconds)
     {
         auto leaseDuration = FederationConfig::GetConfig().LeaseDuration;
         WriteNoise(TraceType, traceId_, "Lease driver returned MAXLONG TTL, we will use lease timeout {0}", leaseDuration);

@@ -4,18 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/File.h"
-#include "Common/FileWriter.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/EndpointType.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/ProtocolType.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -92,12 +90,12 @@ void EndpointDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 void EndpointDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in std::vector<EndpointDescription> const & endpoints, 
-    __out  FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST & publicEndpoints)
+    Common::ScopedHeap & heap,
+    std::vector<EndpointDescription> const & endpoints,
+    FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST & publicEndpoints)
 {
     auto endpointsCount = endpoints.size();
-    publicEndpoints.Count = static_cast<ULONG>(endpointsCount);
+    publicEndpoints.Count = static_cast<uint32>(endpointsCount);
 
     if (endpointsCount > 0)
     {
@@ -112,11 +110,11 @@ void EndpointDescription::ToPublicApi(
     }
     else
     {
-        publicEndpoints.Items = NULL;
+        publicEndpoints.Items = nullptr;
     }
 }
 
-void EndpointDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_ENDPOINT_RESOURCE_DESCRIPTION & publicDescription) const
+void EndpointDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_ENDPOINT_RESOURCE_DESCRIPTION & publicDescription) const
 {
     auto description = heap.AddItem<FABRIC_ENDPOINT_RESOURCE_DESCRIPTION>();
 
@@ -183,7 +181,7 @@ void EndpointDescription::ReadFromXml(XmlReaderUPtr const & xmlReader)
 
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_Port))
     {
-        this->Port = xmlReader->ReadAttributeValueAs<ULONG>(*SchemaNames::Attribute_Port);
+        this->Port = xmlReader->ReadAttributeValueAs<Common::Win32ULong>(*SchemaNames::Attribute_Port);
         this->ExplicitPortSpecified = true;
     }    
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_UriScheme))
@@ -386,8 +384,8 @@ bool EndpointDescription::ReadFromFile(wstring const& fileName, vector<EndpointD
         endpointDescription.Protocol = ProtocolType::GetProtocolType(endpointDescriptionValues[1]);
         endpointDescription.Type = EndpointType::GetEndpointType(endpointDescriptionValues[2]); 
 
-        ULONG port;
-        ASSERT_IFNOT(StringUtility::TryFromWString<ULONG>(endpointDescriptionValues[3], port), "Could not parse port in EndpointDescription {0}", endpointDescriptionString);
+        Common::Win32ULong port;
+        ASSERT_IFNOT(StringUtility::TryFromWString<Common::Win32ULong>(endpointDescriptionValues[3], port), "Could not parse port in EndpointDescription {0}", endpointDescriptionString);
         
         endpointDescription.Port = port;
         endpointDescription.CertificateRef = endpointDescriptionValues[4];

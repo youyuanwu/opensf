@@ -24,7 +24,7 @@ namespace ServiceModel
         ~ApplicationUpdateDescriptionWrapper() {};
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_APPLICATION_UPDATE_DESCRIPTION const &appUpdateDesc);
+            FABRIC_APPLICATION_UPDATE_DESCRIPTION const &appUpdateDesc);
 
         __declspec(property(get = get_UpdateMinimumNodes)) bool UpdateMinimumNodes;
         __declspec(property(get = get_UpdateMaximumNodes)) bool UpdateMaximumNodes;
@@ -46,7 +46,7 @@ namespace ServiceModel
         uint get_MaximumNodes() const { return maximumNodes_; }
         std::vector<Reliability::ApplicationMetricDescription> const& get_Metrics() const { return metrics_; };
 
-        bool TryValidate(__out std::wstring & validationErrorMessage) const;
+        bool TryValidate(std::wstring & validationErrorMessage) const;
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::ApplicationName, applicationName_)

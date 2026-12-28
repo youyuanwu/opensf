@@ -384,7 +384,7 @@ bool VersionManager::CanVersionBeRemovedCallerHoldsLock(
     __in LONG64 newPreviousLastCommittedLSN,
     __out LONG32 & indexOfEqualOrImmediatelyHigher)
 {
-    indexOfEqualOrImmediatelyHigher = LONG_MIN;
+    indexOfEqualOrImmediatelyHigher = INT32_MIN;
 
     // List maintains _size
     if (versionList_.Count() == 0)

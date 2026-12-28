@@ -55,7 +55,6 @@ src/prod/src/Common/CryptoBitBlob.cpp 1
 src/prod/src/Common/CryptoUtility.Test.cpp 7
 src/prod/src/Common/CryptoUtility.cpp 25
 src/prod/src/Common/DateTime.Test.cpp 1
-src/prod/src/Common/DateTime.cpp 5
 src/prod/src/Common/DesktopHandle.cpp 1
 src/prod/src/Common/Directory.cpp 7
 src/prod/src/Common/Directory.test.cpp 3
@@ -88,7 +87,7 @@ src/prod/src/Common/ProcessHandle.cpp 1
 src/prod/src/Common/SecurityUtility.cpp 2
 src/prod/src/Common/Socket.cpp 6
 src/prod/src/Common/StackTrace.Test.cpp 2
-src/prod/src/Common/Stopwatch.cpp 5
+src/prod/src/Common/Stopwatch.cpp 3
 src/prod/src/Common/StringUtility.cpp 3
 src/prod/src/Common/SubjectName.cpp 2
 src/prod/src/Common/TestPortHelper.cpp 2
@@ -140,7 +139,7 @@ src/prod/src/Hosting2/EnvironmentManager.cpp 16
 src/prod/src/Hosting2/FabricActivationManager.cpp 5
 src/prod/src/Hosting2/FabricActivatorClient.cpp 8
 src/prod/src/Hosting2/FabricRestartManager.cpp 1
-src/prod/src/Hosting2/FabricUpgradeImpl.cpp 10
+src/prod/src/Hosting2/FabricUpgradeImpl.cpp 9
 src/prod/src/Hosting2/FirewallSecurityProvider.cpp 9
 src/prod/src/Hosting2/FlatIPConfiguration.cpp 2
 src/prod/src/Hosting2/HostedService.cpp 1
@@ -152,7 +151,6 @@ src/prod/src/Hosting2/MultiCodePackageApplicationHostProxy.cpp 1
 src/prod/src/Hosting2/ProcessActivationManager.cpp 30
 src/prod/src/Hosting2/SecurityGroup.cpp 4
 src/prod/src/Hosting2/SecurityUser.cpp 1
-src/prod/src/Hosting2/ServiceAccount.cpp 1
 src/prod/src/Hosting2/ServicePackageEnvironmentContext.cpp 2
 src/prod/src/Hosting2/SetupContainerGroupRequest.cpp 4
 src/prod/src/Hosting2/SingleCodePackageApplicationHostProxy.cpp 10
@@ -213,7 +211,6 @@ src/prod/src/Reliability/Failover/ra/Test.Functional.PerformanceTest.cpp 1
 src/prod/src/Reliability/Failover/ra/Test.Functional.Storage.KeyValueStore.cpp 1
 src/prod/src/Reliability/Replication/PublicApi.Test.cpp 2
 src/prod/src/Reliability/Replication/ReplicationTransport.cpp 1
-src/prod/src/ServiceModel/AccessControl/SecurityPrincipal.cpp 1
 src/prod/src/ServiceModel/ApplicationHealthPolicyMap.cpp 1
 src/prod/src/ServiceModel/Constants.cpp 1
 src/prod/src/ServiceModel/NodeIdGenerator.Test.cpp 2
@@ -222,7 +219,6 @@ src/prod/src/ServiceModel/data/txnreplicator/KtlLoggerSharedLogSettings.cpp 2
 src/prod/src/ServiceModel/federation/NodeIdGenerator.cpp 2
 src/prod/src/ServiceModel/hosting2/ContainerDescription.cpp 4
 src/prod/src/ServiceModel/hosting2/ContainerNetworkConfigDescription.cpp 1
-src/prod/src/ServiceModel/management/CentralSecretService/Secret.cpp 3
 src/prod/src/ServiceModel/modelV2/ContainerVolumeRef.cpp 2
 src/prod/src/ServiceModel/modelV2/modelV2.Test.cpp 3
 src/prod/src/ServiceModel/naming/PartitionedServiceDescriptor.cpp 1

@@ -41,7 +41,7 @@ namespace Naming
         return true;
     }
 
-    void BroadcastRequestVector::WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const &) const
+    void BroadcastRequestVector::WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const
     {
         for (auto const & entry : entries_)
         {

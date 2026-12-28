@@ -66,19 +66,9 @@ public: \
         Common::ScopedHeap & heap, \
         _Out_ FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) override; \
     SecurityPrincipalType::Enum Type() const override; \
-    NTSTATUS GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
+    Serialization::Status GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
 private: \
     const static SecurityPrincipalType::Enum type_ = TypeEnum;
-
-#define DEFINE_PRINCIPAL_IDENTIFIER_TYPE(TypeName) \
-    SecurityPrincipalType::Enum TypeName::Type() const { return type_; } \
-    _Use_decl_annotations_ NTSTATUS TypeName::GetTypeInformation( \
-        Serialization::FabricTypeInformation & typeInformation) const \
-    { \
-        typeInformation.buffer = reinterpret_cast<UCHAR const *>(&type_); \
-        typeInformation.length = sizeof(type_); \
-        return STATUS_SUCCESS; \
-    }
 
     class SecurityPrincipalX509 : public SecurityPrincipal
     {

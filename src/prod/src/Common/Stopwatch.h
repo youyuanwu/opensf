@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <ntdef.h>
 #include "Common/IntegerTypes.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
@@ -39,7 +38,7 @@ namespace Common
         static StopwatchTime Now();
         static int64 GetTimestamp();
 
-        static LARGE_INTEGER const Frequency;
+        static int64 const Frequency;
         static double const TickFrequency;
         static int64 const Offset;
 
@@ -53,7 +52,6 @@ namespace Common
         static double ConvertTimestampToTicks(int64 timeStamp);
 
     private:
-        static LARGE_INTEGER InitializeFrequency();
         static double InitializeTickFrequency();
         static int64 InitializeOffset();
 

@@ -17,8 +17,8 @@ namespace Reliability
         public:
             SecondaryReplicatorTraceInfo(SecondaryReplicatorTraceInfo && other);
             SecondaryReplicatorTraceInfo(
-                __in FABRIC_SEQUENCE_NUMBER lowLSN,
-                __in FABRIC_SEQUENCE_NUMBER highLSN);
+                FABRIC_SEQUENCE_NUMBER lowLSN,
+                FABRIC_SEQUENCE_NUMBER highLSN);
 
             __declspec(property(get = get_LowLsn)) LONG64 LowLsn;
             LONG64 get_LowLsn() const { return lowLSN_; }
@@ -28,8 +28,8 @@ namespace Reliability
 
             // Update the element value
             void Update(
-                __in FABRIC_SEQUENCE_NUMBER const & lowLSN,
-                __in FABRIC_SEQUENCE_NUMBER const & highLSN);
+                FABRIC_SEQUENCE_NUMBER const & lowLSN,
+                FABRIC_SEQUENCE_NUMBER const & highLSN);
 
             // Reset the element value
             // Values are reset after batch trace summary is generated

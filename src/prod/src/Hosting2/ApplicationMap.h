@@ -19,12 +19,12 @@ namespace Hosting2
         ~ApplicationMap();
 
         Common::ErrorCode Add(Application2SPtr const & application);
-        Common::ErrorCode Get(ServiceModel::ApplicationIdentifier const & applicationId, __out Application2SPtr & application);
-        Common::ErrorCode Contains(ServiceModel::ApplicationIdentifier const & applicationId, __out bool & contains);
-        Common::ErrorCode Remove(ServiceModel::ApplicationIdentifier const & applicationId, int64 const instanceId, __out Application2SPtr & application);
+        Common::ErrorCode Get(ServiceModel::ApplicationIdentifier const & applicationId, Application2SPtr & application);
+        Common::ErrorCode Contains(ServiceModel::ApplicationIdentifier const & applicationId, bool & contains);
+        Common::ErrorCode Remove(ServiceModel::ApplicationIdentifier const & applicationId, int64 const instanceId, Application2SPtr & application);
         Common::ErrorCode VisitUnderLock(ApplicationMap::Visitor const & visitor);
         // Note: The continuation token is expected to be the application name
-        Common::ErrorCode GetApplications(__out std::vector<Application2SPtr> & applications, std::wstring const & filterApplicationName = L"", std::wstring const & continuationToken = L"");
+        Common::ErrorCode GetApplications(std::vector<Application2SPtr> & applications, std::wstring const & filterApplicationName = L"", std::wstring const & continuationToken = L"");
 
         void Open();
         std::vector<Application2SPtr> Close();

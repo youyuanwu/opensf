@@ -4,9 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
-#include "Common/ErrorCode.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.hosting.ipc;
 

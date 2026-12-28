@@ -1,6 +1,5 @@
 #pragma once
 
-#include <synchapi.h>
 #include "Common/ComUnknownBase.h"
 #include "Common/BatchJobQueue.h"
 #include "Common/Global.h"

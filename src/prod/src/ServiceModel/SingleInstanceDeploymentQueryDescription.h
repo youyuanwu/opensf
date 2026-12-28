@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace ServiceModel
 {
     class SingleInstanceDeploymentQueryDescription : public Serialization::FabricSerializable
@@ -15,18 +17,18 @@ namespace ServiceModel
 
         SingleInstanceDeploymentQueryDescription(std::wstring const & deploymentNameFilter);
 
-        SingleInstanceDeploymentQueryDescription(DWORD const deploymentTypeFilter);
+        SingleInstanceDeploymentQueryDescription(uint32 const deploymentTypeFilter);
 
         SingleInstanceDeploymentQueryDescription(
-            DWORD const deploymentTypeFilter,
+            uint32 const deploymentTypeFilter,
             std::wstring && continuationToken,
             int64 maxResults);
 
         __declspec(property(get=get_DeploymentNameFilter)) std::wstring const & DeploymentNameFilter;
         std::wstring const & get_DeploymentNameFilter() const { return deploymentNameFilter_; }
 
-        __declspec(property(get=get_DeploymentTypeFilter)) DWORD DeploymentTypeFilter;
-        DWORD get_DeploymentTypeFilter() const { return deploymentTypeFilter_; }
+        __declspec(property(get=get_DeploymentTypeFilter)) uint32 DeploymentTypeFilter;
+        uint32 get_DeploymentTypeFilter() const { return deploymentTypeFilter_; }
 
         __declspec(property(get=get_ContinuationToken)) std::wstring const & ContinuationToken;
         std::wstring const & get_ContinuationToken() const { return continuationToken_; }
@@ -36,7 +38,7 @@ namespace ServiceModel
 
     private:
         std::wstring deploymentNameFilter_;
-        DWORD deploymentTypeFilter_;
+        uint32 deploymentTypeFilter_;
         std::wstring continuationToken_;
         int64 maxResults_;
     };

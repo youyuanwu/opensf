@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 #include "cpprest/json.h"
 #include "cpprest/http_listener.h"
@@ -88,7 +89,7 @@ ErrorCode RequestMessageContext::GetRequestHeader(__in wstring const &headerName
         return ErrorCode::Success();
     }
 
-    return ErrorCode::FromNtStatus(STATUS_NOT_FOUND);
+    return Common::NtStatusInterop::ToErrorCode(STATUS_NOT_FOUND);
 }
 
 ErrorCode RequestMessageContext::GetClientToken(__out HANDLE &hToken) const

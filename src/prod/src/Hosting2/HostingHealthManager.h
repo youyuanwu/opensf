@@ -17,7 +17,7 @@ namespace Hosting2
     public:
         HostingHealthManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
         ~HostingHealthManager();
 
         void InitializeHealthReportingComponent(Client::HealthReportingComponentSPtr const & healthClient);

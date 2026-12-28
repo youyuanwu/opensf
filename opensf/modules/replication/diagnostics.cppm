@@ -4,6 +4,7 @@ module;
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
+#include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TraceEvent.h"
 #include "Reliability/Replication/Constants.h"
@@ -15,6 +16,12 @@ module;
 #include "Reliability/Replication/SecondaryReplicatorTraceHandler.h"
 
 export module opensf.replication.diagnostics;
+
+export namespace Common
+{
+    using ::Common::DateTime;
+    using ::Common::Stopwatch;
+}
 
 export namespace Reliability::ReplicationComponent
 {

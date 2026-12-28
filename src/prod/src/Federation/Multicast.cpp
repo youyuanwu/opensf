@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/SiteNodeTypes.h"
-#include "Common/ReaderQueue.h"
 #include "Federation/Multicast.h"
 
 import std;
@@ -86,7 +86,7 @@ AsyncOperationSPtr MulticastReplyContext::BeginReceive(TimeSpan timeout, AsyncCa
     return this->replies_->BeginDequeue(timeout, callback, parent);
 }
 
-ErrorCode MulticastReplyContext::EndReceive(AsyncOperationSPtr const & operation, __out MessageUPtr & reply, __out NodeInstance & requestDestination)
+ErrorCode MulticastReplyContext::EndReceive(AsyncOperationSPtr const & operation, MessageUPtr & reply, NodeInstance & requestDestination)
 {
     auto result = this->replies_->EndDequeue(operation, reply);
     if (!result.IsSuccess())

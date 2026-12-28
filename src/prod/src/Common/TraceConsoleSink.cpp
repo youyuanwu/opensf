@@ -5,10 +5,11 @@
 
 #include "Common/TraceConsoleSink.h"
 
-#include <string>
 #include "Common/Global.h"
 #include "Common/LogLevel.h"
 #include "Common/RwLock.h"
+
+import std;
 
 using namespace std;
 
@@ -51,9 +52,8 @@ namespace Common
 
     void TraceConsoleSink::PrivateWrite(std::wstring const & data)
     {
-        console_.WriteUnicodeBuffer(data.c_str(), data.size());
-        wstring newLine = L"\r\n";
-        console_.WriteUnicodeBuffer(newLine.c_str(), newLine.size());
+        console_.WriteUnicodeBuffer(data);
+        console_.WriteUnicodeBuffer({L"\r\n", 2});
         console_.Flush();
     }
 

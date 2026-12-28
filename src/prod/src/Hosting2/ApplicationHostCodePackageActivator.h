@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class ApplicationHostCodePackageActivator : 
@@ -39,11 +41,11 @@ namespace Hosting2
         virtual void AbortCodePackage(
             std::vector<std::wstring> const & codePackageNames);
 
-        ULONGLONG RegisterCodePackageEventHandler(
+        uint64 RegisterCodePackageEventHandler(
             Common::ComPointer<IFabricCodePackageEventHandler> const & eventHandlerCPtr,
             std::wstring const & sourceId);
 
-        virtual void UnregisterCodePackageEventHandler(ULONGLONG handlerId);
+        virtual void UnregisterCodePackageEventHandler(uint64 handlerId);
 
         void RegisterComCodePackageActivator(
             std::wstring const& sourceId,
@@ -62,7 +64,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndSendRequest(
             Common::AsyncOperationSPtr const & operation,
-            __out ApplicationHostCodePackageOperationReply & reply) = 0;
+            ApplicationHostCodePackageOperationReply & reply) = 0;
 
         virtual CodePackageContext GetCodePackageContext() = 0;
         virtual ApplicationHostContext GetHostContext() = 0;
@@ -77,7 +79,7 @@ namespace Hosting2
 
         bool TryGetComSource(
             std::wstring const & sourceId, 
-            _Out_ Common::ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource);
+            Common::ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource);
 
         void TraceWarning(
             std::wstring && operationName,
@@ -87,7 +89,7 @@ namespace Hosting2
     private:
         Common::RwLock eventHandlersLock_;
         std::vector<std::shared_ptr<EventHandlerInfo>> eventHandlers_;
-        ULONGLONG handlerIdTracker_;
+        uint64 handlerIdTracker_;
         std::map<std::wstring, Common::ReferencePointer<ITentativeApplicationHostCodePackageActivator>> comSourcePointers_;
     };
 }

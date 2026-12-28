@@ -14,12 +14,12 @@ namespace Transport
     public:
         RequestInstanceHeader();
 
-        explicit RequestInstanceHeader(__int64 instance);
+        explicit RequestInstanceHeader(int64 instance);
 
         RequestInstanceHeader(RequestInstanceHeader const & other);
         
-        __declspec(property(get=get_Instance)) __int64 Instance;
-        inline __int64 get_Instance() const { return instance_; }
+        __declspec(property(get=get_Instance)) int64 Instance;
+        inline int64 get_Instance() const { return instance_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const& f) const;
 
@@ -28,6 +28,6 @@ namespace Transport
         FABRIC_FIELDS_01(instance_);
 
     private:
-        __int64 instance_;
+        int64 instance_;
     };
 }

@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -60,7 +59,7 @@ NetworkInformation const & NetworkInformation::operator = (NetworkInformation &&
     return *this;
 }
 
-Common::ErrorCode NetworkInformation::FromPublicApi(__in FABRIC_NETWORK_INFORMATION const &networkInformation)
+Common::ErrorCode NetworkInformation::FromPublicApi(FABRIC_NETWORK_INFORMATION const &networkInformation)
 {    
     if (networkInformation.NetworkType == FABRIC_NETWORK_TYPE_LOCAL)
     {
@@ -96,8 +95,8 @@ Common::ErrorCode NetworkInformation::FromPublicApi(__in FABRIC_NETWORK_INFORMAT
 }
 
 void NetworkInformation::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_NETWORK_INFORMATION & publicNetworkInformation) const
+    ScopedHeap & heap,
+    FABRIC_NETWORK_INFORMATION & publicNetworkInformation) const
 {
     if (networkType_ == FABRIC_NETWORK_TYPE_LOCAL)
     {
@@ -124,7 +123,7 @@ void NetworkInformation::ToPublicApi(
     }
 }
 
-void NetworkInformation::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void NetworkInformation::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("NetworkInformation({0} : {1}, {2}, {3})", networkName_, networkType_, networkAddressPrefix_, networkStatus_);
 }

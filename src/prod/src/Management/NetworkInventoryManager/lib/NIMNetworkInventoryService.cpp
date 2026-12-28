@@ -293,7 +293,7 @@ void NetworkInventoryService::OnNetworkAllocationRequest(
     Management::NetworkInventoryManager::NetworkAllocationRequestMessage requestBody;
     if (!message->GetBody<Management::NetworkInventoryManager::NetworkAllocationRequestMessage>(requestBody))
     {
-        error = ErrorCode::FromNtStatus(message->Status);
+        error = message->GetStatusError();
         WriteWarning(NIMNetworkInventoryProvider, "GetBody<Management::NetworkInventoryManager::NetworkAllocationRequestMessage> failed: Message={0}, ErrorCode={1}",
             message,
             error);
@@ -346,7 +346,7 @@ void NetworkInventoryService::OnNetworkCreateRequest(
     Management::NetworkInventoryManager::CreateNetworkMessageBody requestBody;
     if (!message->GetBody<CreateNetworkMessageBody>(requestBody))
     {
-        error = ErrorCode::FromNtStatus(message->Status);
+        error = message->GetStatusError();
         WriteWarning(NIMNetworkInventoryProvider, "GetBody<Management::NetworkInventoryManager::CreateNetworkMessageBody> failed: Message={0}, ErrorCode={1}",
             message,
             error);
@@ -490,7 +490,7 @@ void NetworkInventoryService::OnNetworkRemoveRequest(
     DeleteNetworkMessageBody requestBody;
     if (!message->GetBody<DeleteNetworkMessageBody>(requestBody))
     {
-        error = ErrorCode::FromNtStatus(message->Status);
+        error = message->GetStatusError();
         WriteWarning(NIMNetworkInventoryProvider, "GetBody<DeleteNetworkMessageBody> failed: Message={0}, ErrorCode={1}",
             message,
             error);
@@ -535,7 +535,7 @@ void NetworkInventoryService::OnNetworkValidateRequest(
     ValidateNetworkMessageBody requestBody;
     if (!message->GetBody<ValidateNetworkMessageBody>(requestBody))
     {
-        error = ErrorCode::FromNtStatus(message->Status);
+        error = message->GetStatusError();
         WriteWarning(NIMNetworkInventoryProvider, "GetBody<ValidateNetworkMessageBody> failed: Message={0}, ErrorCode={1}",
             message,
             error);
@@ -567,7 +567,7 @@ void NetworkInventoryService::OnNetworkNodeRemoveRequest(
     NetworkRemoveRequestMessage requestBody;
     if (!message->GetBody<NetworkRemoveRequestMessage>(requestBody))
     {
-        error = ErrorCode::FromNtStatus(message->Status);
+        error = message->GetStatusError();
         WriteWarning(NIMNetworkInventoryProvider, "GetBody<Management::NetworkInventoryManager::NetworkRemoveRequestMessage> failed: Message={0}, ErrorCode={1}",
             message,
             error);
@@ -606,7 +606,7 @@ void NetworkInventoryService::OnRequestPublishNetworkTablesRequest(
     PublishNetworkTablesMessageRequest requestBody;
     if (!message->GetBody<PublishNetworkTablesMessageRequest>(requestBody))
     {
-        error = ErrorCode::FromNtStatus(message->Status);
+        error = message->GetStatusError();
         WriteWarning(NIMNetworkInventoryProvider, "GetBody<PublishNetworkTablesMessageRequest> failed: Message={0}, ErrorCode={1}",
             message,
             error);
@@ -640,7 +640,7 @@ void NetworkInventoryService::OnNetworkEnumerationRequest(
     Management::NetworkInventoryManager::NetworkEnumerateRequestMessage requestBody;
     if (!message->GetBody<Management::NetworkInventoryManager::NetworkEnumerateRequestMessage>(requestBody))
     {
-        error = ErrorCode::FromNtStatus(message->Status);
+        error = message->GetStatusError();
         WriteWarning(NIMNetworkInventoryProvider, "GetBody<Management::NetworkInventoryManager::NetworkEnumerateRequestMessage> failed: Message={0}, ErrorCode={1}",
             message,
             error);

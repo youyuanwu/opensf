@@ -3,17 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/CodePackageInstanceTypes.h"
-#include "Common/Timer.h"
-#include "Common/SequenceNumber.h"
-#include "Common/Environment.h"
 #include "Hosting2/ServicePackageTypes.h"
 #include "Hosting2/VersionedServicePackage.h"
-#include "Common/SystemHealthReportCode.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
 #include "Hosting2/EventDispatcher.h"
-#include "Reliability/LoadBalancing/PLBConfig.h"
 #include "Hosting2/LocalResourceManager.h"
 #include "Hosting2/Constants.h"
 
@@ -29,8 +25,8 @@ StringLiteral const Trace_LocalResourceManager("LocalResourceManager");
 
 LocalResourceManager::LocalResourceManager(
     Common::ComponentRoot const & root,
-    __in FabricNodeConfigSPtr const & fabricNodeConfig,
-    __in HostingSubsystem & hosting)
+    FabricNodeConfigSPtr const & fabricNodeConfig,
+    HostingSubsystem & hosting)
     : RootedObject(root),
     fabricNodeConfig_(fabricNodeConfig),
     hosting_(hosting),

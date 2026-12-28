@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -69,13 +70,13 @@ PartitionLoadInformationQueryResult const & PartitionLoadInformationQueryResult:
 }
 
 void PartitionLoadInformationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_PARTITION_LOAD_INFORMATION & queryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_PARTITION_LOAD_INFORMATION & queryResult) const
 {
     queryResult.PartitionId = partitionId_.AsGUID();
 
     auto primaryLoadsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
-    primaryLoadsList->Count = static_cast<ULONG>(primaryLoadMetricReports_.size());
+    primaryLoadsList->Count = static_cast<Common::Win32ULong>(primaryLoadMetricReports_.size());
 
     auto primaryLoadsArray = heap.AddArray<FABRIC_LOAD_METRIC_REPORT>(primaryLoadMetricReports_.size());
     int i = 0;
@@ -87,7 +88,7 @@ void PartitionLoadInformationQueryResult::ToPublicApi(
     primaryLoadsList->Items = primaryLoadsArray.GetRawArray();
 
     auto secondaryLoadsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
-    secondaryLoadsList->Count = static_cast<ULONG>(secondaryLoadMetricReports_.size());
+    secondaryLoadsList->Count = static_cast<Common::Win32ULong>(secondaryLoadMetricReports_.size());
 
     auto secondaryLoadsArray = heap.AddArray<FABRIC_LOAD_METRIC_REPORT>(secondaryLoadMetricReports_.size());
     i = 0;
@@ -102,7 +103,7 @@ void PartitionLoadInformationQueryResult::ToPublicApi(
     queryResult.SecondaryLoadMetricReports = secondaryLoadsList.GetRawPointer();
 }
 
-ErrorCode PartitionLoadInformationQueryResult::FromPublicApi(__in FABRIC_PARTITION_LOAD_INFORMATION const& queryResult)
+ErrorCode PartitionLoadInformationQueryResult::FromPublicApi(FABRIC_PARTITION_LOAD_INFORMATION const& queryResult)
 {
     ErrorCode error = ErrorCode::Success();
     partitionId_ = Guid(queryResult.PartitionId);

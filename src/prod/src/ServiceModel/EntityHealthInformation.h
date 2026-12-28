@@ -119,7 +119,7 @@ namespace ServiceModel
         static Serialization::IFabricSerializable * FabricSerializerActivator(
             Serialization::FabricTypeInformation typeInformation);
 
-        virtual NTSTATUS GetTypeInformation(
+        virtual Serialization::Status GetTypeInformation(
             __out Serialization::FabricTypeInformation & typeInformation) const;
 
         static EntityHealthInformation * CreateNew(FABRIC_HEALTH_REPORT_KIND kind);
@@ -146,12 +146,12 @@ namespace ServiceModel
     public:
         static EntityHealthInformation * CreateNew()
         {
-            return new EntityHealthInformation(FABRIC_QUERY_RESULT_ITEM_KIND_INVALID);
+            return new EntityHealthInformation(FABRIC_HEALTH_REPORT_KIND_INVALID);
         }
 
         static EntityHealthInformationSPtr CreateSPtr()
         {
-            return make_shared<EntityHealthInformation>(FABRIC_QUERY_RESULT_ITEM_KIND_INVALID);
+            return std::make_shared<EntityHealthInformation>(FABRIC_HEALTH_REPORT_KIND_INVALID);
         }
     };
 

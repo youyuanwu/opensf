@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
 #include "Common/IntegerTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -24,7 +24,7 @@ ServiceTypeRegistrationSPtr ServiceTypeRegistration::Test_Create(
     std::wstring const & runtimeId,
     std::wstring const & codePackageName,
     int64 servicePackageInstanceId,
-    DWORD pid)
+    Common::Win32ULong pid)
 {
     return make_shared<ServiceTypeRegistration>(
         serviceTypeId,
@@ -44,7 +44,7 @@ ServiceTypeRegistration::ServiceTypeRegistration(
     ServiceModel::ServicePackageActivationContext const & activationContext,
 	wstring const & servicePackagePublicActivationId,
     std::wstring const & hostId,
-    DWORD hostProcessId,
+    Common::Win32ULong hostProcessId,
     std::wstring const & runtimeId,
     std::wstring const & codePackageName,
     int64 servicePackageInstanceId)
@@ -88,7 +88,7 @@ wstring const & ServiceTypeRegistration::get_HostId() const
     return hostId_;
 }
 
-DWORD ServiceTypeRegistration::get_HostProcessId() const 
+Common::Win32ULong ServiceTypeRegistration::get_HostProcessId() const
 { 
     return hostProcessId_;
 }

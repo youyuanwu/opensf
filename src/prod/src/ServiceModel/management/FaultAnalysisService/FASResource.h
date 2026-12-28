@@ -6,7 +6,7 @@
 #pragma once
 
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 
 namespace Management
 {

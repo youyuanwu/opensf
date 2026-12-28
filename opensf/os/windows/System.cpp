@@ -1,12 +1,32 @@
 module;
 
 #include "Utf.h"
+#include <time.h>
 
 module opensf.os.system;
 import std;
 
 namespace opensf::os
 {
+    std::int64_t timestamp() noexcept
+    {
+        LARGE_INTEGER value;
+        if (!::QueryPerformanceCounter(&value)) std::terminate();
+        return value.QuadPart;
+    }
+
+    std::int64_t timestamp_frequency() noexcept
+    {
+        LARGE_INTEGER value;
+        if (!::QueryPerformanceFrequency(&value)) std::terminate();
+        return value.QuadPart;
+    }
+
+    bool calendar_time(std::time_t seconds, bool local, std::tm & result) noexcept
+    {
+        return (local ? ::localtime_s(&result, &seconds) : ::gmtime_s(&result, &seconds)) == 0;
+    }
+
     void secure_erase(std::span<std::byte> buffer) noexcept
     {
         if (!buffer.empty()) ::SecureZeroMemory(buffer.data(), buffer.size());

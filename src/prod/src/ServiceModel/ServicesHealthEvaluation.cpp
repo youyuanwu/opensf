@@ -3,21 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -40,8 +36,8 @@ ServicesHealthEvaluation::ServicesHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::wstring const & serviceTypeName,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    ULONG totalCount,
-    BYTE maxPercentUnhealthyServices)
+    uint32 totalCount,
+    unsigned char maxPercentUnhealthyServices)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_SERVICES, aggregatedHealthState, move(unhealthyEvaluations))
     , serviceTypeName_(serviceTypeName)
     , maxPercentUnhealthyServices_(maxPercentUnhealthyServices)
@@ -54,8 +50,8 @@ ServicesHealthEvaluation::~ServicesHealthEvaluation()
 }
 
 ErrorCode ServicesHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicServicesHealthEvaluation = heap.AddItem<FABRIC_SERVICES_HEALTH_EVALUATION>();
 
@@ -87,7 +83,7 @@ Common::ErrorCode ServicesHealthEvaluation::FromPublicApi(
     auto publicServicesHealthEvaluation = reinterpret_cast<FABRIC_SERVICES_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(publicServicesHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);
@@ -95,7 +91,7 @@ Common::ErrorCode ServicesHealthEvaluation::FromPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(publicServicesHealthEvaluation->ServiceTypeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, serviceTypeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing service type name in FromPublicAPI: {0}", error);

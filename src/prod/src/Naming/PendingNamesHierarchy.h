@@ -41,7 +41,7 @@ namespace Naming
         bool CompleteNameAndTryMoveNext();
 
         // Gets the name of the first child of the current name, if the child is in the list.
-        bool TryGetCurrentChildNameString(__out std::wstring & childNameString) const;
+        bool TryGetCurrentChildNameString(std::wstring & childNameString) const;
 
         // Completes the current name and replaces it with its parent. 
         // A new parent will be computed based on the new current name.

@@ -24,7 +24,7 @@ namespace Hosting2
             Common::PCCertContext certContext,
             std::wstring const & serverThumbprint,
             CodePackageContext const & codeContext,
-            __out ApplicationHostSPtr & applicationHost);
+            ApplicationHostSPtr & applicationHost);
 
         void GetCodePackageContext(CodePackageContext & codeContext);
 
@@ -38,17 +38,17 @@ namespace Hosting2
         virtual Common::ErrorCode OnCreateAndAddFabricRuntime(
             FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,
             Common::ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-            __out FabricRuntimeImplSPtr & fabricRuntime);
+            FabricRuntimeImplSPtr & fabricRuntime);
 
         virtual Common::ErrorCode OnGetCodePackageActivationContext(
             CodePackageContext const & codeContext,
-            __out CodePackageActivationContextSPtr & codePackageActivationContext);
+            CodePackageActivationContextSPtr & codePackageActivationContext);
 
         virtual Common::ErrorCode OnUpdateCodePackageContext(
             CodePackageContext const & codeContext);
 
         virtual Common::ErrorCode OnGetCodePackageActivator(
-            _Out_ ApplicationHostCodePackageActivatorSPtr & codePackageActivator) override;
+            ApplicationHostCodePackageActivatorSPtr & codePackageActivator) override;
 
         virtual Common::ErrorCode OnCodePackageEvent(
             CodePackageEventDescription const & eventDescription) override;

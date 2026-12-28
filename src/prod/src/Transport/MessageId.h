@@ -5,10 +5,14 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 #include <string>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Atomics.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/Guid.h"
+#endif
 
 namespace Common
 {
@@ -36,13 +40,13 @@ namespace Transport
     public:
         MessageId();
         MessageId(MessageId const & rhs);
-        MessageId(Common::Guid const & guid, DWORD index);
+        MessageId(Common::Guid const & guid, uint32 index);
 
         __declspec(property(get=get_Guid)) Common::Guid const & Guid;
-        __declspec(property(get=get_Index)) DWORD Index;
+        __declspec(property(get=get_Index)) uint32 Index;
 
         Common::Guid const & get_Guid() const;
-        DWORD get_Index() const;
+        uint32 get_Index() const;
 
         bool operator == (MessageId const & rhs) const;
         bool operator != (MessageId const rhs) const;

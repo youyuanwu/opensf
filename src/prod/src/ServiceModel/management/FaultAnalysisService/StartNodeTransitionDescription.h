@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -24,22 +26,22 @@ namespace Management
                 Common::Guid const & operationId,
                 std::wstring const & nodeName,
                 uint64 nodeInstanceId,
-                DWORD stopDurationInSeconds);
+                uint32 stopDurationInSeconds);
             
             __declspec(property(get = get_OperationId)) Common::Guid const & OperationId;
             __declspec(property(get = get_NodeTransitionType)) FABRIC_NODE_TRANSITION_TYPE NodeTransitionType;
             __declspec(property(get = get_NodeName)) std::wstring const & NodeName;
             __declspec(property(get = get_NodeInstanceId)) uint64 NodeInstanceId;
-            __declspec(property(get = get_StopDurationInSeconds)) DWORD StopDurationInSeconds;
+            __declspec(property(get = get_StopDurationInSeconds)) uint32 StopDurationInSeconds;
 
             Common::Guid const & get_OperationId() const { return operationId_; }
             FABRIC_NODE_TRANSITION_TYPE  get_NodeTransitionType() const { return nodeTransitionType_; }
             std::wstring const & get_NodeName() const { return nodeName_; }
             uint64 get_NodeInstanceId() const { return instanceId_; }
-            DWORD get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
+            uint32 get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
             
             Common::ErrorCode FromPublicApi(FABRIC_NODE_TRANSITION_DESCRIPTION const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_NODE_TRANSITION_DESCRIPTION &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_TRANSITION_DESCRIPTION &) const;
 
             FABRIC_FIELDS_05(
                 nodeTransitionType_,
@@ -56,7 +58,7 @@ namespace Management
             uint64 instanceId_;
 
             // stop only
-            DWORD stopDurationInSeconds_;
+            uint32 stopDurationInSeconds_;
         };
     }
 }

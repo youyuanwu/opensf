@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -101,8 +102,8 @@ SecondaryReplicatorStatusQueryResult const & SecondaryReplicatorStatusQueryResul
 }
 
 ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT & publicResult) const
 {
     ErrorCode ec;
 
@@ -123,10 +124,10 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
                 secondaryResult->ReplicationQueueStatus = result1.GetRawPointer();
                 secondaryResult->CopyQueueStatus = result2.GetRawPointer();
 
-                secondaryResult->LastReplicationOperationReceivedTimeUtc = this->lastReplicationOperationReceivedTime_.AsFileTime;
-                secondaryResult->LastCopyOperationReceivedTimeUtc = this->lastCopyOperationReceivedTime_.AsFileTime;
-                secondaryResult->LastAcknowledgementSentTimeUtc = this->lastAcknowledgementSentTime_.AsFileTime;
-                secondaryResult->IsInBuild = this->isInBuild_ ? TRUE : FALSE;
+                secondaryResult->LastReplicationOperationReceivedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastReplicationOperationReceivedTime_);
+                secondaryResult->LastCopyOperationReceivedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastCopyOperationReceivedTime_);
+                secondaryResult->LastAcknowledgementSentTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastAcknowledgementSentTime_);
+                secondaryResult->IsInBuild = this->isInBuild_;
 
                 publicResult.Role = this->role_;
                 publicResult.Value = secondaryResult.GetRawPointer();
@@ -142,7 +143,7 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
 }
 
 ErrorCode SecondaryReplicatorStatusQueryResult::FromPublicApi(
-    __in FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
+    FABRIC_REPLICATOR_STATUS_QUERY_RESULT const & publicResult)
 {
     if (publicResult.Value == nullptr)
     {
@@ -184,9 +185,9 @@ ErrorCode SecondaryReplicatorStatusQueryResult::FromPublicApi(
     {
         this->role_ = publicResult.Role;
         this->isInBuild_ = secondaryStatus->IsInBuild ? true : false;
-        this->lastAcknowledgementSentTime_ = DateTime(secondaryStatus->LastAcknowledgementSentTimeUtc);
-        this->lastCopyOperationReceivedTime_ = DateTime(secondaryStatus->LastCopyOperationReceivedTimeUtc);
-        this->lastReplicationOperationReceivedTime_ = DateTime(secondaryStatus->LastReplicationOperationReceivedTimeUtc);
+        this->lastAcknowledgementSentTime_ = Common::DateTimeInterop::FromFileTime(secondaryStatus->LastAcknowledgementSentTimeUtc);
+        this->lastCopyOperationReceivedTime_ = Common::DateTimeInterop::FromFileTime(secondaryStatus->LastCopyOperationReceivedTimeUtc);
+        this->lastReplicationOperationReceivedTime_ = Common::DateTimeInterop::FromFileTime(secondaryStatus->LastReplicationOperationReceivedTimeUtc);
     }
 
     return ec;

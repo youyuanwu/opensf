@@ -7,9 +7,9 @@
 
 #include <map>
 #include "Common/Global.h"
-#include "Common/Guid.h"
 #include "Common/macro.h"
 #include "Common/PerformanceCounterSetDefinition.h"
+#include "Common/Guid.h"
 #include "Common/RwLock.h"
 
 namespace Common

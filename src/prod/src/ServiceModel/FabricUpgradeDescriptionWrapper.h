@@ -18,7 +18,7 @@ namespace ServiceModel
         ~FabricUpgradeDescriptionWrapper() {};
 
         Common::ErrorCode FromPublicApi(FABRIC_UPGRADE_DESCRIPTION const &);
-        void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_UPGRADE_DESCRIPTION &) const;
+        void ToPublicApi(Common::ScopedHeap &, FABRIC_UPGRADE_DESCRIPTION &) const;
 
         __declspec(property(get=get_CodeVersion, put=set_CodeVersion)) std::wstring &CodeVersion;
         __declspec(property(get=get_ConfigVersion, put=set_ConfigVersion)) std::wstring &ConfigVersion;

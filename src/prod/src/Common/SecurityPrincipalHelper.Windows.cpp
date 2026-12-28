@@ -10,6 +10,7 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"
 
 import std;
@@ -29,6 +30,23 @@ string SecurityPrincipalHelper::LookupName(wstring const & name)
 ErrorCode SecurityPrincipalHelper::MissingMembershipError()
 {
     return ErrorCode::FromWin32Error(NERR_UserNotFound);
+}
+
+void SecurityPrincipalHelper::SetupServiceAccount(wstring const & serviceName, wstring const & accountName)
+{
+    wstring simpleName = serviceName;
+    StringUtility::Trim<wstring>(simpleName, L"$");
+    BOOL exists = FALSE;
+    if (::NetIsServiceAccount(nullptr, simpleName.data(), &exists) == NERR_Success && !exists)
+    {
+        auto status = ::NetAddServiceAccount(nullptr, simpleName.data(), nullptr, SERVICE_ACCOUNT_FLAG_LINK_TO_HOST_ONLY);
+        if (status != NERR_Success)
+        {
+            WriteWarning("ServiceAccount",
+                "NetAddServiceAccount failed for account {0} with error {1}. Continue with Logon in case caller does not have permission to import the account",
+                accountName, status);
+        }
+    }
 }
 
 ErrorCode SecurityPrincipalHelper::AddMemberToLocalGroup(wstring const & parentGroup, wstring const & memberToAdd)

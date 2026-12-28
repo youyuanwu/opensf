@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
@@ -79,7 +78,7 @@ wstring HealthEvaluationBase::GetUnhealthyEvaluationDescription(wstring const & 
     return result;
 }
 
-Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_t maxAllowedSize, __inout size_t & currentSize)
+Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_t maxAllowedSize, size_t & currentSize)
 {
     this->SetDescription();
     return this->TryAdd(maxAllowedSize, currentSize);
@@ -89,7 +88,7 @@ Common::ErrorCode HealthEvaluationBase::GenerateDescriptionAndTrimIfNeeded(size_
 // If the total size doesn't respect maxAllowedSize, return error.
 Common::ErrorCode HealthEvaluationBase::TryAdd(
     size_t maxAllowedSize,
-    __inout size_t & currentSize)
+    size_t & currentSize)
 {
     currentSize += EstimateSize();
     if (currentSize >= maxAllowedSize)
@@ -108,24 +107,24 @@ Common::ErrorCode HealthEvaluationBase::TryAdd(
 }
 
 ErrorCode HealthEvaluationBase::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     publicHealthEvaluation.Kind = FABRIC_HEALTH_EVALUATION_KIND_INVALID;
-    publicHealthEvaluation.Value = NULL;
+    publicHealthEvaluation.Value = nullptr;
     return ErrorCode::Success();
 }
 
 ErrorCode HealthEvaluationBase::FromPublicApi(
     FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation)
 {
-    UNREFERENCED_PARAMETER(publicHealthEvaluation);
+    (void)publicHealthEvaluation;
     kind_ = FABRIC_HEALTH_EVALUATION_KIND_INVALID;
     return ErrorCode(ErrorCodeValue::InvalidArgument);
 }
 
-int HealthEvaluationBase::GetUnhealthyPercent(size_t unhealthyCount, ULONG totalCount)
+int HealthEvaluationBase::GetUnhealthyPercent(size_t unhealthyCount, uint32 totalCount)
 {
     if (totalCount == 0)
     {
@@ -251,15 +250,15 @@ HealthEvaluationBaseSPtr HealthEvaluationBase::CreateSPtr(FABRIC_HEALTH_EVALUATI
     }
 }
 
-NTSTATUS HealthEvaluationBase::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status HealthEvaluationBase::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
-void HealthEvaluationBase::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void HealthEvaluationBase::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     writer.WriteLine();
     writer.Write("{0}: {1}: [{2}]", kind_, aggregatedHealthState_, description_);

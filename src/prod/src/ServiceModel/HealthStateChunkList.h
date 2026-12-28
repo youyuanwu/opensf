@@ -17,16 +17,16 @@ namespace ServiceModel
     public:
         HealthStateChunkList();
 
-        explicit HealthStateChunkList(ULONG totalCount);
+        explicit HealthStateChunkList(uint32 totalCount);
         
         HealthStateChunkList(HealthStateChunkList && other) = default;
         HealthStateChunkList & operator = (HealthStateChunkList && other) = default;
 
         virtual ~HealthStateChunkList();
 
-        __declspec(property(get=get_TotalCount,put=set_TotalCount)) ULONG TotalCount;
-        ULONG get_TotalCount() const { return totalCount_; }
-        void set_TotalCount(ULONG value) { totalCount_ = value; }
+        __declspec(property(get=get_TotalCount,put=set_TotalCount)) uint32 TotalCount;
+        uint32 get_TotalCount() const { return totalCount_; }
+        void set_TotalCount(uint32 value) { totalCount_ = value; }
 
         FABRIC_FIELDS_01(totalCount_);
 
@@ -39,7 +39,7 @@ namespace ServiceModel
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        ULONG totalCount_;
+        uint32 totalCount_;
     };
 }
 

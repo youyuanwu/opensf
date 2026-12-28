@@ -11,6 +11,24 @@ import opensf.os.error;
 
 namespace opensf::os
 {
+    std::int64_t timestamp() noexcept
+    {
+        // Lease timestamps use the raw clock's epoch, not steady_clock's.
+        timespec now{};
+        if (::clock_gettime(CLOCK_MONOTONIC_RAW, &now) != 0) std::terminate();
+        return (std::chrono::seconds(now.tv_sec) + std::chrono::nanoseconds(now.tv_nsec)).count();
+    }
+
+    std::int64_t timestamp_frequency() noexcept
+    {
+        return std::chrono::nanoseconds::period::den;
+    }
+
+    bool calendar_time(std::time_t seconds, bool local, std::tm & result) noexcept
+    {
+        return (local ? ::localtime_r(&seconds, &result) : ::gmtime_r(&seconds, &result)) != nullptr;
+    }
+
     void secure_erase(std::span<std::byte> buffer) noexcept
     {
         if (buffer.empty()) return;

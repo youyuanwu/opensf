@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
+#include "Common/Throw.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
 #include "Federation/FederationMessage.h"
-#include "Common/TimeoutHelper.h"
 #include "Federation/JoinLock.h"
 #include "Federation/JoinLockManager.h"
 #include "Federation/JoinManager.h"
@@ -16,7 +17,6 @@
 #include "Federation/LockIdBody.h"
 #include "Federation/FabricCodeVersionHeader.h"
 #include "Federation/JoinThrottleHeader.h"
-#include "Common/Threadpool.h"
 
 import std;
 import opensf.common.tracing;
@@ -444,7 +444,7 @@ void JoinManager::RestartJoining()
     }
 }
 
-void JoinManager::LockGrantHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockGrantHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -511,7 +511,7 @@ void JoinManager::LockGrantHandler(__in Message & message, OneWayReceiverContext
     }
 }
 
-void JoinManager::LockDenyHandler(__in Message & message,  OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockDenyHandler(Message & message,  OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -582,7 +582,7 @@ void JoinManager::LockDenyHandler(__in Message & message,  OneWayReceiverContext
     }
 }
 
-void JoinManager::UnLockGrantHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::UnLockGrantHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -614,7 +614,7 @@ void JoinManager::UnLockGrantHandler(__in Message & message, OneWayReceiverConte
     }
 }
 
-void JoinManager::UnLockDenyHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::UnLockDenyHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -647,7 +647,7 @@ void JoinManager::UnLockDenyHandler(__in Message & message, OneWayReceiverContex
     }
 }
 
-void JoinManager::LockTransferRequestHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockTransferRequestHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -674,7 +674,7 @@ void JoinManager::LockTransferRequestHandler(__in Message & message, OneWayRecei
     site_.Send(FederationMessage::GetLockTransferReply().CreateMessage(body), oneWayReceiverContext.From);
 }
 
-void JoinManager::LockTransferReplyHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::LockTransferReplyHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -738,7 +738,7 @@ void JoinManager::LockTransferReplyHandler(__in Message & message, OneWayReceive
     }
 }
 
-void JoinManager::ResumeJoinHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinManager::ResumeJoinHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 

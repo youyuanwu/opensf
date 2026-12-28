@@ -23,8 +23,9 @@ import opensf.os.diagnostics;
 #if defined(K_UseResumable)
 #if KTL_USER_MODE
 
+#if defined(_MSC_VER)
 #pragma comment(lib, "Dbghelp.lib")
-
+#endif
 
 using namespace ktl;
 

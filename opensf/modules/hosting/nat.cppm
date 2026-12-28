@@ -5,7 +5,7 @@
 
 module;
 
-#include "Common/JsonReaderHelper.h"
+#include "Common/ComponentImports.h"
 
 export module opensf.hosting.nat;
 

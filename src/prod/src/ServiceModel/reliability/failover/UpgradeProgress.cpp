@@ -3,21 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
-#include "ServiceModel/reliability/failover/SafetyCheckKind.h"
-#include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
 using namespace Common;
@@ -131,8 +129,8 @@ void NodeUpgradeProgress::WriteTo(TextWriter & w, FormatOptions const&) const
 }
 
 void NodeUpgradeProgress::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_NODE_UPGRADE_PROGRESS & nodeUpgradeProgress) const
+    ScopedHeap & heap,
+    FABRIC_NODE_UPGRADE_PROGRESS & nodeUpgradeProgress) const
 {
     nodeUpgradeProgress.NodeName = heap.AddString(nodeName_);
 
@@ -160,12 +158,12 @@ void NodeUpgradeProgress::ToPublicApi(
     }
 
     auto upgradeSafetyCheckList = heap.AddItem<FABRIC_UPGRADE_SAFETY_CHECK_LIST>();
-    upgradeSafetyCheckList->Count = static_cast<ULONG>(pendingSafetyCheckArray.GetCount());
+    upgradeSafetyCheckList->Count = static_cast<uint32>(pendingSafetyCheckArray.GetCount());
     upgradeSafetyCheckList->Items = pendingSafetyCheckArray.GetRawArray();
 
     nodeUpgradeProgress.PendingSafetyChecks = upgradeSafetyCheckList.GetRawPointer();
 
-    nodeUpgradeProgress.Reserved = NULL;
+    nodeUpgradeProgress.Reserved = nullptr;
 }
 
 ErrorCode NodeUpgradeProgress::FromPublicApi(
@@ -178,7 +176,7 @@ ErrorCode NodeUpgradeProgress::FromPublicApi(
         nodeUpgradeProgress.NodeName,
         false,
         nodeName_);
-    if (!SUCCEEDED(hr)) 
+    if (hr < 0)
     { 
         return ErrorCode::FromHResult(hr); 
     }
@@ -203,7 +201,7 @@ ErrorCode NodeUpgradeProgress::FromPublicApi(
             wformatString("{0} {1}", GET_FM_RC( Invalid_Node_Upgrade_Phase ), static_cast<int>(nodeUpgradeProgress.UpgradePhase)));
     }
 
-    if (nodeUpgradeProgress.PendingSafetyChecks == NULL)
+    if (nodeUpgradeProgress.PendingSafetyChecks == nullptr)
     {
         return ErrorCodeValue::Success;
     }
@@ -215,14 +213,14 @@ ErrorCode NodeUpgradeProgress::FromPublicApi(
         return ErrorCodeValue::Success;
     }
 
-    if (list->Items == NULL)
+    if (list->Items == nullptr)
     {
         return ErrorCode(
             ErrorCodeValue::ArgumentNull,
             wformatString("{0} {1} ({2})", GET_COM_RC( Null_Items ), list->Count, "PendingSafetyChecks"));
     }
 
-    for (ULONG ix=0; ix<list->Count; ++ix)
+    for (uint32 ix=0; ix<list->Count; ++ix)
     {
         UpgradeSafetyCheckWrapper safetyCheck;
         auto error = safetyCheck.FromPublicApi(list->Items[ix]);
@@ -306,14 +304,14 @@ void UpgradeDomainProgress::WriteTo(TextWriter & w, FormatOptions const&) const
 
 ErrorCode UpgradeDomainProgress::FromString(
     std::wstring const & json, 
-    __out UpgradeDomainProgress & result)
+    UpgradeDomainProgress & result)
 {
     return opensf::deserialize_json(result, json);
 }
 
 void UpgradeDomainProgress::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_UPGRADE_DOMAIN_PROGRESS & upgradeDomainProgress) const
+    ScopedHeap & heap,
+    FABRIC_UPGRADE_DOMAIN_PROGRESS & upgradeDomainProgress) const
 {
     upgradeDomainProgress.UpgradeDomainName = heap.AddString(upgradeDomainName_);
 
@@ -327,12 +325,12 @@ void UpgradeDomainProgress::ToPublicApi(
     }
 
     auto nodeUpgradeProgressList = heap.AddItem<FABRIC_NODE_UPGRADE_PROGRESS_LIST>();
-    nodeUpgradeProgressList->Count = static_cast<ULONG>(nodeUpgradeProgressArray.GetCount());
+    nodeUpgradeProgressList->Count = static_cast<uint32>(nodeUpgradeProgressArray.GetCount());
     nodeUpgradeProgressList->Items = nodeUpgradeProgressArray.GetRawArray();
 
     upgradeDomainProgress.NodeProgressList = nodeUpgradeProgressList.GetRawPointer();
 
-    upgradeDomainProgress.Reserved = NULL;
+    upgradeDomainProgress.Reserved = nullptr;
 }
 
 ErrorCode UpgradeDomainProgress::FromPublicApi(
@@ -344,12 +342,12 @@ ErrorCode UpgradeDomainProgress::FromPublicApi(
         upgradeDomainProgress.UpgradeDomainName,
         false,
         upgradeDomainName_);
-    if (!SUCCEEDED(hr)) 
+    if (hr < 0)
     { 
         return ErrorCode::FromHResult(hr); 
     }
 
-    if (upgradeDomainProgress.NodeProgressList == NULL) 
+    if (upgradeDomainProgress.NodeProgressList == nullptr)
     { 
         return ErrorCodeValue::Success; 
     }
@@ -360,14 +358,14 @@ ErrorCode UpgradeDomainProgress::FromPublicApi(
         return ErrorCodeValue::Success;
     }
 
-    if (list->Items == NULL)
+    if (list->Items == nullptr)
     {
         return ErrorCode(
             ErrorCodeValue::ArgumentNull,
             wformatString("{0} {1}", GET_COM_RC( Null_Items ), list->Count));
     }
 
-    for (ULONG ix=0; ix<list->Count; ++ix)
+    for (uint32 ix=0; ix<list->Count; ++ix)
     {
         NodeUpgradeProgress nodeProgress;
         auto error = nodeProgress.FromPublicApi(list->Items[ix]);

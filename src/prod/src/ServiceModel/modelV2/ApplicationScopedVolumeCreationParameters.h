@@ -32,7 +32,7 @@ namespace ServiceModel
             static Serialization::IFabricSerializable * FabricSerializerActivator(
                 Serialization::FabricTypeInformation typeInformation);
 
-            virtual NTSTATUS GetTypeInformation(
+            virtual Serialization::Status GetTypeInformation(
                 __out Serialization::FabricTypeInformation & typeInformation) const;
 
             static std::shared_ptr<ServiceModel::ModelV2::ApplicationScopedVolumeCreationParameters> CreateSPtr(ApplicationScopedVolumeProvider::Enum provider);

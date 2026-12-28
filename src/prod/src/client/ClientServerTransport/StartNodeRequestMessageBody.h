@@ -16,13 +16,13 @@ namespace Naming
             std::wstring && nodeName,
             uint64 instanceId,
             std::wstring && ipAddressOrFQDN,
-            ULONG clusterConnectionPort);
+            uint32 clusterConnectionPort);
 
         StartNodeRequestMessageBody(
             std::wstring const & nodeName,
             uint64 instanceId,
             std::wstring const & ipAddressOrFQDN,
-            ULONG clusterConnectionPort);
+            uint32 clusterConnectionPort);
 
         StartNodeRequestMessageBody(StartNodeRequestMessageBody && other);
 
@@ -37,8 +37,8 @@ namespace Naming
         __declspec(property(get=get_IpAddressOrFQDN)) std::wstring const & IpAddressOrFQDN;
         std::wstring const & get_IpAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec(property(get=get_ClusterConnectionPort)) ULONG const & ClusterConnectionPort;
-        ULONG const & get_ClusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec(property(get=get_ClusterConnectionPort)) uint32 const & ClusterConnectionPort;
+        uint32 const & get_ClusterConnectionPort() const { return clusterConnectionPort_; }
 
         void WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
         {
@@ -51,7 +51,7 @@ namespace Naming
         std::wstring nodeName_;
         uint64 instanceId_;
         std::wstring ipAddressOrFQDN_;
-        ULONG clusterConnectionPort_;
+        uint32 clusterConnectionPort_;
     };
 }
 

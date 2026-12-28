@@ -105,7 +105,7 @@ function(generate_exports_file tgt inFile outFile)
                               PROPERTIES GENERATED TRUE)
 endfunction()
 
-# configure PAL
+# Linux SDK ABI
 add_definitions(-DPLATFORM_UNIX=1)
 add_definitions(-D__LINUX__=1)
 add_definitions(-DUSE_STL=1)
@@ -119,9 +119,8 @@ add_definitions(-DCORECLR=1)
 add_definitions(-DPIC=1)
 add_definitions(-DBIT64=1)
 add_definitions(-D_WIN64=1)
-add_definitions(-DPAL_STDCPP_COMPAT=1)
 
-# Preprocessor definitions used in ServiceModel.props. These have effect on PAL
+# Preprocessor definitions used in ServiceModel.props.
 add_definitions(-D_STATIC_CPPLIB)
 add_definitions(-D_USE_DECLSPECS_FOR_SAL=1)
 
@@ -224,7 +223,7 @@ if(BUILD_SF_NATIVE)
     set(lib_ResourceManager ResourceManager)
     set(lib_CentralSecretService CentralSecretService)
     include_directories(. src shared shared/serialization/inc
-        src/prebuilt/sdk src/prebuilt/internal src/pal/src
+        src/prebuilt/sdk src/prebuilt/internal "${CMAKE_SOURCE_DIR}/opensf/compat/sdk"
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
         ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
 
@@ -239,9 +238,6 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/Federation/lib)
     add_subdirectory(src/retail/native/FabricUUID)
     add_subdirectory(src/retail/native/InternalFabricUUID)
-    # PAL's C headers tentatively define GUID_NULL in each generated IID file.
-    target_compile_options(objects_FabricUUID PRIVATE -fcommon)
-    target_compile_options(objects_InternalFabricUUID PRIVATE -fcommon)
     add_subdirectory(src/api)
     target_link_libraries(objects_ApiDefinitions PRIVATE ServiceModel)
     target_link_libraries(ApiDefinitions PUBLIC ServiceModel)
@@ -332,8 +328,6 @@ if(BUILD_SF_NATIVE)
     endfunction()
 
     if(BUILD_TESTING)
-        # Reference definitions for check_pal.py only. No native target links Pal.
-        add_subdirectory(src/pal)
         include("${OPENSF_TEST_DIR}/SfTest.cmake")
 
         add_subdirectory(src/Common/test)
@@ -448,8 +442,27 @@ if(BUILD_SF_NATIVE)
         target_link_libraries(${host} PRIVATE SfServiceHost)
     endforeach()
     add_subdirectory(src/retail/native/FabricDnsService)
-    # OpenSF clients use the same PAL headers, definitions and link helpers as retail tools.
+    # OpenSF clients use the same SDK declarations and link helpers as retail tools.
     add_subdirectory("${CMAKE_SOURCE_DIR}/opensf" "${CMAKE_BINARY_DIR}/opensf")
+    opensf_prepare_sdk_imports()
+    set(sf_sources "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    get_property(subdirs DIRECTORY PROPERTY SUBDIRECTORIES)
+    foreach(dir IN LISTS subdirs)
+        cmake_path(IS_PREFIX sf_sources "${dir}" is_sf)
+        if(is_sf)
+            opensf_configure_fabric_targets("${dir}")
+        endif()
+    endforeach()
+    foreach(target IN ITEMS SfServiceHost objects_kcomadapter objects_TestHooks
+            opensf_async_module opensf_client_module opensf_runtime_module sfctl EchoService CounterService)
+        opensf_import_fabric_types(${target})
+    endforeach()
+    if(BUILD_TESTING)
+        foreach(target IN ITEMS SfTestHost SfConfigTestMain SfTraceTestMain)
+            opensf_import_fabric_types(${target})
+        endforeach()
+        opensf_configure_fabric_targets("${OPENSF_TEST_DIR}")
+    endif()
     return()
 endif()
 
@@ -577,8 +590,7 @@ include_directories ("src/prebuilt/internal")
 include_directories ("src/prebuilt/idl/public")
 include_directories ("src/prebuilt/idl/internal")
 
-# for PAL
-include_directories ("src/pal/src")
+include_directories ("${CMAKE_CURRENT_SOURCE_DIR}/../../opensf/compat/sdk")
 
 # for ktlwf 
 include_directories ("shared/ktlwf/ktlwf/inc")

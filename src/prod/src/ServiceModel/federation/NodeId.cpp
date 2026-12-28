@@ -6,10 +6,10 @@
 #include "ServiceModel/federation/NodeId.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
-#include "Common/LargeInteger.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "ServiceModel/NodeIdInterop.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace std;
@@ -41,7 +41,7 @@ namespace Federation
     {
     }
 
-    bool NodeId::TryParse(wstring const& data, __out NodeId & id)
+    bool NodeId::TryParse(wstring const& data, NodeId & id)
     {
         return LargeInteger::TryParse(data, id.idValue_);
     }
@@ -203,14 +203,14 @@ namespace Federation
         return format;
     }
 
-    void NodeId::ToPublicApi(__out FABRIC_NODE_ID & publicNodeId) const
+    void NodeId::ToPublicApi(FABRIC_NODE_ID & publicNodeId) const
     {
-        publicNodeId = idValue_.ToPublicApi();
+        publicNodeId = ServiceModel::NodeIdInterop::ToPublicApi(idValue_);
     }
 
-    ErrorCode NodeId::FromPublicApi(__in FABRIC_NODE_ID const& publicNodeId)
+    ErrorCode NodeId::FromPublicApi(FABRIC_NODE_ID const& publicNodeId)
     {
-        idValue_.FromPublicApi(publicNodeId);
+        idValue_ = ServiceModel::NodeIdInterop::FromPublicApi(publicNodeId);
         return ErrorCode::Success();
     }
 }

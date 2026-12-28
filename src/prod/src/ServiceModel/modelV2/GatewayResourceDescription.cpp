@@ -2,12 +2,20 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "Common/FabricSerializer.h"
 #include <unordered_set>
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.json;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.servicemodel.modelv2;
 
 using std::wstring;
 
@@ -63,7 +71,7 @@ ErrorCode GatewayResourceDescription::TryValidate(wstring const &traceId) const
     return this->Properties.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void GatewayResourceDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void GatewayResourceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",
@@ -73,7 +81,7 @@ void GatewayResourceDescription::WriteTo(__in TextWriter & w, FormatOptions cons
 wstring GatewayResourceDescription::ToString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<GatewayResourceDescription&>(*this), objectString, static_cast<JsonSerializerFlags>(JsonSerializerFlags::DateTimeInIsoFormat | JsonSerializerFlags::EnumInStringFormat));
+    auto error = opensf::serialize_json(const_cast<GatewayResourceDescription&>(*this), objectString, static_cast<JsonSerializerFlags>(JsonSerializerFlags::DateTimeInIsoFormat | JsonSerializerFlags::EnumInStringFormat));
     if (!error.IsSuccess())
     {
         Trace.WriteInfo(TraceSource, "Error serializing GatewayResourcedescription: {0}", error);
@@ -85,7 +93,7 @@ wstring GatewayResourceDescription::ToString() const
 
 ErrorCode GatewayResourceDescription::FromString(
     wstring const & descriptionStr,
-    __out GatewayResourceDescription & description)
+    GatewayResourceDescription & description)
 {
-    return JsonHelper::Deserialize(description, descriptionStr, static_cast<JsonSerializerFlags>(JsonSerializerFlags::DateTimeInIsoFormat | JsonSerializerFlags::EnumInStringFormat));
+    return opensf::deserialize_json(description, descriptionStr, static_cast<JsonSerializerFlags>(JsonSerializerFlags::DateTimeInIsoFormat | JsonSerializerFlags::EnumInStringFormat));
 }

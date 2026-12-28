@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
+#include "Common/PerformanceCounter.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextTypes.h"
@@ -10,8 +12,6 @@
 #include "Transport/LTFrameHeader.h"
 #include "Transport/LTMessageHeader.h"
 #include "Transport/LTSendBuffer.h"
-#include "Common/PerformanceCounterSet.h"
-#include "Common/PerformanceProviderDefinition.h"
 #include "Transport/PerfCounters.h"
 
 import std;
@@ -230,8 +230,8 @@ void LTSendBuffer::DropExpiredMessage(Frame & frame)
         frame.Message()->Action);
 
     totalBufferedBytes_ -= frame.FrameLength();
-    KAssert(totalBufferedBytes_ >= 0);
-    KAssert(!frame.IsInUse());
+    Invariant(totalBufferedBytes_ >= 0);
+    Invariant(!frame.IsInUse());
 
     // message Id will be untracked if needed when the
     // corresponding message is actually consumed from
@@ -309,7 +309,7 @@ void LTSendBuffer::Consume(size_t length)
     {
         if (frame->Message())
         {
-            KAssert(frame->IsInUse());
+            Invariant(frame->IsInUse());
             consumedBytes += frame->FrameLength();
             ++messageSentCount_;
 
@@ -338,7 +338,7 @@ void LTSendBuffer::Consume(size_t length)
     Invariant(consumedBytes == length);
     messageQueue_.truncate_before(frame);
     sendingLength_ = 0;
-    totalBufferedBytes_ -= (ULONG)length;
+    totalBufferedBytes_ -= (uint32)length;
     sentByteTotal_ += length;
     TcpConnection::WriteNoise(
         TraceType, connection_->TraceId(),

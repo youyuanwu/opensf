@@ -5,26 +5,85 @@
 
 module;
 
+#include "Hosting2/DeploymentTypes.h"
 #include "Hosting2/SecurityUserTypes.h"
+#include "Hosting2/BuiltinServiceAccount.h"
+#include "Hosting2/DomainUser.h"
+#include "Hosting2/SecurityGroup.h"
 #if DBG
-#include "Common/ComponentConfig.h"
-#include "Common/Path.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Hosting2/HostingConfig.h"
 #endif
 
 export module opensf.hosting.accounts;
 
+export namespace Common
+{
+    using ::Common::AccessToken;
+    using ::Common::AccessTokenSPtr;
+    using ::Common::AccountHelper;
+    using ::Common::BufferedSid;
+    using ::Common::CryptoUtility;
+    using ::Common::SecureString;
+    using ::Common::SecurityPrincipalHelper;
+    using ::Common::Sid;
+}
+
+export namespace ServiceModel
+{
+    using ::ServiceModel::NTLMAuthenticationPolicyDescription;
+    using ::ServiceModel::SecurityGroupDescription;
+    using ::ServiceModel::SecurityUserDescription;
+}
+
+export namespace ServiceModel::SecurityPrincipalAccountType
+{
+    using ::ServiceModel::SecurityPrincipalAccountType::Enum;
+    using enum ::ServiceModel::SecurityPrincipalAccountType::Enum;
+}
+
 #if DBG
 namespace Hosting2
 {
-    // Keep the delayed config templates in one fragment for LocalUser's debug-only lookup.
+    // LocalUser reads this configuration only in debug builds.
     using ::Hosting2::HostingConfig;
 }
 #endif
 
 export namespace Hosting2
 {
+    using ::Hosting2::BuiltinServiceAccount;
+    using ::Hosting2::DomainUser;
+    using ::Hosting2::SecurityGroup;
+    using ::Hosting2::SecurityUser;
+    using ::Hosting2::SecurityUserSPtr;
+    using SidPointer = ::PSID;
+
+    inline Common::ErrorCode EnsureRequestorPrivilege()
+    {
+        return Common::SecurityUtility::EnsurePrivilege(opensf::abi::DebugPrivilege);
+    }
+
+    inline Common::ErrorCode CreateRequestorToken(Common::Handle const & process, Common::AccessTokenSPtr & token)
+    {
+        return Common::AccessToken::CreateProcessToken(process.Value, opensf::abi::ReadControl | opensf::abi::WriteDac | opensf::abi::TokenDuplicate, token);
+    }
+
+    inline Common::ErrorCode CreateBuiltinSid(
+        ServiceModel::SecurityPrincipalAccountType::Enum accountType, Common::SidSPtr & sid)
+    {
+        auto type = WinNetworkServiceSid;
+        if (accountType == ServiceModel::SecurityPrincipalAccountType::LocalService)
+            type = WinLocalServiceSid;
+        else if (accountType == ServiceModel::SecurityPrincipalAccountType::LocalSystem)
+            type = WinLocalSystemSid;
+        return Common::BufferedSid::CreateSPtr(type, sid);
+    }
+
+    inline Common::ErrorCode CreateLocalSid(Common::SidSPtr & sid)
+    {
+        return Common::BufferedSid::CreateSPtr(WinLocalSid, sid);
+    }
+
     class LocalUser : public ISecurityPrincipal, public SecurityUser
     {
         DENY_COPY(LocalUser)
@@ -69,18 +128,18 @@ export namespace Hosting2
         // Only Unloads an account. No deletion
         virtual void UnloadAccount();
 
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
 
     private:
         static Common::GlobalWString PasswordPrefix;
         static Common::GlobalWString AccountNamePrefix;
-        static DWORD const RandomDigitsInPassword;
+        static uint32 const RandomDigitsInPassword;
         static int const RandomAccountNameLength;
 
         Common::ErrorCode GeneratePasswordForNTLMAuthenticatedUser(
             std::wstring const & accountName,
             ServiceModel::NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
-            __out std::wstring & password);
+            std::wstring & password);
 
         static Common::ErrorCode DeleteUserAccount(
             std::wstring const & accountName,
@@ -110,13 +169,11 @@ export namespace Hosting2
         virtual ~ServiceAccount();
 
         virtual Common::ErrorCode LoadAccount(std::wstring const& accountName);
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
 
     private:
 
-        //Tries to import account in case this is a managed service account
-        //or group managed service account
-        void SetupServiceAccount();
+        static constexpr auto ManagedAccountPassword = opensf::abi::ServiceAccountPassword;
 
         std::wstring domain_;
         std::wstring serviceAccountName_;
@@ -132,7 +189,7 @@ export namespace Hosting2
         virtual ~TokenSecurityAccount();
 
         virtual Common::ErrorCode LoadAccount(std::wstring const& accountName);
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
 
     private:
         Common::AccessTokenSPtr accessToken_;

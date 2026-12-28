@@ -6,7 +6,9 @@
 #pragma once
 
 #include <climits>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "ServiceModel/transport/SecuritySettings.h"
+#endif
 #include "TcpClientServerPointers.h"
 
 struct FABRIC_SERVICE_TRANSPORT_SETTINGS;
@@ -52,12 +54,12 @@ namespace Communication
             }
 
             static Common::ErrorCode FromPublicApi(
-                __in FABRIC_SERVICE_TRANSPORT_SETTINGS const& settings,
-                __out ServiceCommunicationTransportSettingsUPtr & output);
+                FABRIC_SERVICE_TRANSPORT_SETTINGS const& settings,
+                ServiceCommunicationTransportSettingsUPtr & output);
 
             static Common::ErrorCode FromPublicApi(
-                __in FABRIC_TRANSPORT_SETTINGS const& settings,
-                __out ServiceCommunicationTransportSettingsUPtr & output);
+                FABRIC_TRANSPORT_SETTINGS const& settings,
+                ServiceCommunicationTransportSettingsUPtr & output);
 
             bool operator == (ServiceCommunicationTransportSettings const & rhs) const;
             bool operator != (ServiceCommunicationTransportSettings const & rhs) const;
@@ -85,7 +87,7 @@ namespace Communication
 
         private:
             static Common::ErrorCode Validate(
-                __in ServiceCommunicationTransportSettingsUPtr & toBeValidated);
+                ServiceCommunicationTransportSettingsUPtr & toBeValidated);
 
             int maxMessageSize_;
             int maxConcurrentCalls_;

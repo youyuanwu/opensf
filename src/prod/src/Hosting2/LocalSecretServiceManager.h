@@ -23,7 +23,7 @@ namespace Hosting2
     public:
         LocalSecretServiceManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
         virtual ~LocalSecretServiceManager();
 
         __declspec(property(get = get_Hosting)) HostingSubsystem const & Hosting;
@@ -36,11 +36,11 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetSecrets(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::CentralSecretService::SecretsDescription & secretValues);
+            Management::CentralSecretService::SecretsDescription & secretValues);
 
         Common::ErrorCode ParseSecretStoreRef(
             std::vector<std::wstring> const & secretStoreRefs,
-            __out Management::CentralSecretService::GetSecretsDescription & getSecretsDescription);
+            Management::CentralSecretService::GetSecretsDescription & getSecretsDescription);
         
     protected:
         virtual Common::ErrorCode OnOpen();

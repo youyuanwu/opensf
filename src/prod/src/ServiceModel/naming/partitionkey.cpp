@@ -4,13 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming
@@ -28,7 +29,7 @@ namespace Naming
     {
     }
 
-    PartitionKey::PartitionKey(__int64 intKey)
+    PartitionKey::PartitionKey(int64 intKey)
       : keyType_(FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64)
       , intKey_(intKey)
       , stringKey_()
@@ -72,13 +73,13 @@ namespace Naming
         FABRIC_PARTITION_KEY_TYPE keyType,
         const void * partitionKey)
     {
-        if (partitionKey == NULL && keyType != FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_NONE)
+        if (partitionKey == nullptr && keyType != FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_NONE)
         {
             // Notifications for all partitions are not currently supported.
             // In the future, we can consider NULL partition as a request for all partitions.
             // Defect 847196: support notifications for all partitions tracks this.
             isWholeService_ = true;
-            return ErrorCode::FromHResult(E_POINTER);
+            return ErrorCode::FromHResult(Common::HResultValues::ArgumentNull);
         }
         
         switch (keyType)
@@ -91,12 +92,12 @@ namespace Naming
         case FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64:
             {
                 keyType_ = FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64;
-                intKey_ = *(reinterpret_cast<const __int64*>(partitionKey));
+                intKey_ = *(reinterpret_cast<const int64*>(partitionKey));
                 return ErrorCode(ErrorCodeValue::Success);
             }
         case FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_STRING:
             {
-                wstring pk(reinterpret_cast<LPCWSTR>(partitionKey));
+                wstring pk(reinterpret_cast<wchar_t const *>(partitionKey));
                 if (pk.empty())
                 {
                     return ErrorCode(ErrorCodeValue::InvalidArgument);
@@ -111,7 +112,7 @@ namespace Naming
         }
     }
 
-    void PartitionKey::WriteTo(__in TextWriter & w, FormatOptions const &) const
+    void PartitionKey::WriteTo(TextWriter & w, FormatOptions const &) const
     {
         switch(keyType_)
         {

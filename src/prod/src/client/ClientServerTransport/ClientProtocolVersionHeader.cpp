@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/Global.h"
-#include <windows.h>
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.client.protocol;
@@ -12,8 +12,8 @@ import opensf.client.protocol;
 using namespace Common;
 using namespace ClientServerTransport;
 
-const __int64 ClientProtocolVersionHeader::CurrentMajorVersion;
-const __int64 ClientProtocolVersionHeader::CurrentMinorVersion;
+const int64 ClientProtocolVersionHeader::CurrentMajorVersion;
+const int64 ClientProtocolVersionHeader::CurrentMinorVersion;
 
 Global<ClientProtocolVersionHeader> ClientProtocolVersionHeader::CurrentVersionHeader = make_global<ClientProtocolVersionHeader>(ClientProtocolVersionHeader::CurrentMajorVersion, ClientProtocolVersionHeader::CurrentMinorVersion);
 Global<ClientProtocolVersionHeader> ClientProtocolVersionHeader::SingleFileUploadVersionHeader = make_global<ClientProtocolVersionHeader>(1, 1);

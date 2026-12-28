@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -54,12 +56,12 @@ LoadMetricReport & LoadMetricReport::operator=(LoadMetricReport && other)
 }
 
 ErrorCode LoadMetricReport::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_LOAD_METRIC_REPORT & publicResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_LOAD_METRIC_REPORT & publicResult) const
 {
     publicResult.Name = heap.AddString(name_);
-    publicResult.Value = static_cast<ULONG>(value_);
-    publicResult.LastReportedUtc = lastReportedTime_.AsFileTime;
+    publicResult.Value = static_cast<Common::Win32ULong>(value_);
+    publicResult.LastReportedUtc = Common::DateTimeInterop::ToFileTime(lastReportedTime_);
 
     auto publicResultEx1 = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_EX1>();
     publicResultEx1->CurrentValue = currentValue_;
@@ -69,13 +71,13 @@ ErrorCode LoadMetricReport::ToPublicApi(
     return ErrorCode::Success();
 }
 
-Common::ErrorCode LoadMetricReport::FromPublicApi(__in FABRIC_LOAD_METRIC_REPORT const& publicResult)
+Common::ErrorCode LoadMetricReport::FromPublicApi(FABRIC_LOAD_METRIC_REPORT const& publicResult)
 {
     name_ = wstring(publicResult.Name);
-    value_ = static_cast<ULONG>(publicResult.Value);
-    lastReportedTime_ = DateTime(publicResult.LastReportedUtc);
+    value_ = static_cast<Common::Win32ULong>(publicResult.Value);
+    lastReportedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastReportedUtc);
 
-    if (publicResult.Reserved != NULL)
+    if (publicResult.Reserved != nullptr)
     {
         FABRIC_LOAD_METRIC_REPORT_EX1 const & publicResultEx1 =
             *(static_cast<FABRIC_LOAD_METRIC_REPORT_EX1*>(publicResult.Reserved));

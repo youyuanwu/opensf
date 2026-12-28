@@ -48,7 +48,7 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_QUERY_DESCRIPTION const & publicDeployedServicePackageHealthQueryDescription);
 
-        void SetQueryArguments(__in QueryArgumentMap & argMap) const;
+        void SetQueryArguments(QueryArgumentMap & argMap) const;
 
     private:
         Common::NamingUri applicationName_;

@@ -2,12 +2,18 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "Common/FabricSerializer.h"
 #include <unordered_set>
+#include "Common/FormatHandler.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using std::wstring;
 using std::move;
@@ -118,7 +124,7 @@ bool ApplicationDescription::CanUpgrade(ApplicationDescription & other)
     }
 }
 
-void ApplicationDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ApplicationDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

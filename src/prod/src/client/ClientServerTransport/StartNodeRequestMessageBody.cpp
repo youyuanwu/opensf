@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "NamingTcpMessageTypes.h"
 
 import std;
@@ -27,7 +28,7 @@ namespace Naming
         wstring && nodeName,
         uint64 instanceId,
         wstring && ipAddressOrFQDN,
-        ULONG clusterConnectionPort)
+        uint32 clusterConnectionPort)
     : nodeName_(move(nodeName)),
       instanceId_(instanceId),
       ipAddressOrFQDN_(move(ipAddressOrFQDN)),
@@ -39,7 +40,7 @@ namespace Naming
         wstring const & nodeName,
         uint64 instanceId,
         wstring const & ipAddressOrFQDN,
-        ULONG clusterConnectionPort)
+        uint32 clusterConnectionPort)
     : nodeName_(nodeName),
       instanceId_(instanceId),
       ipAddressOrFQDN_(ipAddressOrFQDN),

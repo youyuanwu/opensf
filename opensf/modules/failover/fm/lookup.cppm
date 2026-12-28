@@ -2,10 +2,10 @@ module;
 
 #include "Common/AssertWF.h"
 #include "Common/ComponentRoot.h"
-#include "Common/FormatHandler.h"
 #include "Common/RootedObject.h"
 #include "Common/RwLock.h"
 #include "Common/VersionRangeCollection.h"
+#include "Common/FormatHandler.h"
 #include "Federation/NodeTypes.h"
 #include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
 #include "Reliability/Failover/fm/ChangeNotificationMessageBody.h"

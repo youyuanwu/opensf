@@ -7,7 +7,6 @@
 
 #include <climits>
 #include <vector>
-#include <rpcndr.h>
 
 namespace Common
 {
@@ -50,12 +49,12 @@ namespace Common
         /// <returns> An int [0..maxValue) </returns>
         virtual int Next( int maxValue );
 
-        virtual byte NextByte();
+        virtual unsigned char NextByte();
 
         /// <returns> A double [0..1) </returns>
         virtual double NextDouble();
 
-        virtual void NextBytes( std::vector< byte >& buffer );
+        virtual void NextBytes(std::vector<unsigned char> & buffer);
 
     protected:
 

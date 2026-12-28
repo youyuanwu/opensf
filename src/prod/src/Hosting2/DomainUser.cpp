@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/SecurityUserTypes.h"
-#include "Common/AccountHelper.h"
-#include "Common/CryptoUtility.h"
-#include "Hosting2/DomainUser.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
+import opensf.os.system;
 
 using namespace std;
 using namespace Common;
@@ -75,7 +76,7 @@ DomainUser::~DomainUser()
 {
 }
 
-ErrorCode DomainUser::CreateLogonToken(__out AccessTokenSPtr & userToken)
+ErrorCode DomainUser::CreateLogonToken(AccessTokenSPtr & userToken)
 {
 //LINUXTODO
 #if defined(PLATFORM_UNIX)
@@ -158,7 +159,7 @@ ErrorCode DomainUser::UpdateCachedCredentials()
     }
     auto error = AccessToken::UpdateCachedCredentials(username_, domain_, password);
  
-    SecureZeroMemory((void *) password.c_str(), password.size() * sizeof(wchar_t));
+    opensf::os::secure_erase(std::as_writable_bytes(std::span(password)));
     return error;
 #endif    
 }

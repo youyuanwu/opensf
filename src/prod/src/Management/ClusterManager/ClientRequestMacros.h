@@ -5,8 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
-
 #define BEGIN_DECLARE_CLIENT_ASYNCOPERATION( Operation ) \
 namespace Management \
 { \
@@ -16,7 +14,7 @@ namespace Management \
         { \
         public: \
             Operation##AsyncOperation( \
-                __in ClusterManagerReplica & owner, \
+                ClusterManagerReplica & owner, \
                 Transport::MessageUPtr && request, \
                 Federation::RequestReceiverContextUPtr && requestContext, \
                 Common::TimeSpan const timeout, \

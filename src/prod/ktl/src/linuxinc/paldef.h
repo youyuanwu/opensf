@@ -210,11 +210,9 @@ HANDLE CreateEventW(
         IN BOOL bInitialState,
         IN LPCWSTR lpName);
 BOOL
-PALAPI
 SetEvent(
         IN HANDLE hEvent);
 BOOL
-PALAPI
 ResetEvent(
         IN HANDLE hEvent);
 ULONG EVNTAPI EventRegister(
@@ -234,9 +232,7 @@ ULONG EVNTAPI EventWrite(
         _In_ ULONG UserDataCount,
         _In_reads_opt_(UserDataCount) PEVENT_DATA_DESCRIPTOR UserData
 );
-PALIMPORT
 DWORD
-PALAPI
 WaitForSingleObject(
         IN HANDLE hHandle,
         IN DWORD dwMilliseconds);
@@ -248,24 +244,18 @@ NtQuerySystemInformation(
         _In_ ULONG SystemInformationLength,
         _Out_ PULONG ReturnLength
 );
-PALIMPORT
 BOOL
-PALAPI
 CloseHandle(
         IN OUT HANDLE hObject);
 BOOL HeapDestroy(_In_ HANDLE hHeap);
-PALIMPORT
 LPVOID
-PALAPI
 VirtualAlloc(
         IN LPVOID lpAddress,
         IN SIZE_T dwSize,
         IN DWORD flAllocationType,
         IN DWORD flProtect);
 
-PALIMPORT
 BOOL
-PALAPI
 VirtualFree(
         IN LPVOID lpAddress,
         IN SIZE_T dwSize,
@@ -277,16 +267,12 @@ RtlCompareMemory(
         _In_ const VOID * Source2,
         _In_ SIZE_T Length
 );
-PALIMPORT
 VOID
-PALAPI
 RtlMoveMemory(
         IN PVOID Destination,
         IN CONST VOID *Source,
         IN SIZE_T Length);
-PALIMPORT
 VOID
-PALAPI
 RtlZeroMemory(
         IN PVOID Destination,
         IN SIZE_T Length);
@@ -332,18 +318,12 @@ WINAPI
 ReleaseSRWLockShared(
         IN OUT PSRWLOCK SRWLock
 );
-PALIMPORT
 HANDLE
-PALAPI
 GetProcessHeap(VOID);
-PALIMPORT
 VOID
-PALAPI
 SetLastError(
         IN DWORD dwErrCode);
-PALIMPORT
 DWORD
-PALAPI
 GetCurrentThreadId(
         VOID);
 VOID WINAPI ExitProcess(
@@ -359,16 +339,12 @@ DbgPrintEx (
         _In_ ULONG Level,
         _In_ PCSTR Format,
         ...);
-PALIMPORT
 LPVOID
-PALAPI
 HeapAlloc(
         IN HANDLE hHeap,
         IN DWORD dwFlags,
         IN SIZE_T dwBytes);
-PALIMPORT
 BOOL
-PALAPI
 HeapFree(
         IN HANDLE hHeap,
         IN DWORD dwFlags,
@@ -404,16 +380,12 @@ StringCchCopyA(
 STRSAFEAPI
 StringCbPrintfW(WCHAR* pszDest, size_t cbDest, const WCHAR* pszFormat, ...);
 errno_t memcpy_s(void *dest, size_t destsz, const void *src, size_t count);
-PALIMPORT
 DWORD
-PALAPI
 GetModuleFileNameW(
         IN HMODULE hModule,
         OUT LPWSTR lpFileName,
         IN DWORD nSize);
-PALIMPORT
 HANDLE
-PALAPI
 CreateThread(
         IN LPSECURITY_ATTRIBUTES lpThreadAttributes,
         IN DWORD dwStackSize,
@@ -422,26 +394,22 @@ CreateThread(
         IN DWORD dwCreationFlags,
         OUT LPDWORD lpThreadId);
 
-PALIMPORT VOID PALAPI InitializeThreadpoolEnvironment(PTP_CALLBACK_ENVIRON pcbe);
-PALIMPORT VOID PALAPI DestroyThreadpoolEnvironment(PTP_CALLBACK_ENVIRON pcbe);
-PALIMPORT VOID PALAPI SetThreadpoolCallbackPool(PTP_CALLBACK_ENVIRON pcbe, PTP_POOL ptpp);
-PALIMPORT PTP_POOL PALAPI CreateThreadpool(PVOID reserved);
-PALIMPORT VOID PALAPI CloseThreadpool(PTP_POOL ptpp);
-PALIMPORT BOOL PALAPI SetThreadpoolThreadMinimum(PTP_POOL ptpp, DWORD cthrdMic);
-PALIMPORT VOID PALAPI SetThreadpoolThreadMaximum(PTP_POOL ptpp, DWORD cthrdMost);
-PALIMPORT PTP_WORK PALAPI CreateThreadpoolWork(PTP_WORK_CALLBACK pfnwk, PVOID pv, PTP_CALLBACK_ENVIRON pcbe);
-PALIMPORT VOID PALAPI CloseThreadpoolWork(PTP_WORK pwk);
-PALIMPORT VOID PALAPI SubmitThreadpoolWork(PTP_WORK pwk);
-PALIMPORT VOID PALAPI WaitForThreadpoolWorkCallbacks(PTP_WORK pwk, BOOL fCancelPendingCallbacks);
+VOID InitializeThreadpoolEnvironment(PTP_CALLBACK_ENVIRON pcbe);
+VOID DestroyThreadpoolEnvironment(PTP_CALLBACK_ENVIRON pcbe);
+VOID SetThreadpoolCallbackPool(PTP_CALLBACK_ENVIRON pcbe, PTP_POOL ptpp);
+PTP_POOL CreateThreadpool(PVOID reserved);
+VOID CloseThreadpool(PTP_POOL ptpp);
+BOOL SetThreadpoolThreadMinimum(PTP_POOL ptpp, DWORD cthrdMic);
+VOID SetThreadpoolThreadMaximum(PTP_POOL ptpp, DWORD cthrdMost);
+PTP_WORK CreateThreadpoolWork(PTP_WORK_CALLBACK pfnwk, PVOID pv, PTP_CALLBACK_ENVIRON pcbe);
+VOID CloseThreadpoolWork(PTP_WORK pwk);
+VOID SubmitThreadpoolWork(PTP_WORK pwk);
+VOID WaitForThreadpoolWorkCallbacks(PTP_WORK pwk, BOOL fCancelPendingCallbacks);
 
-PALIMPORT
 DWORD
-PALAPI
 GetLastError(
         VOID);
-PALIMPORT
 VOID
-PALAPI
 DebugBreak(
         VOID);
 

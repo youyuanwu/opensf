@@ -6,7 +6,11 @@
 #pragma once
 
 #include <utility>
+#if __has_include(<IntrusiveLinks.h>)
+#include <IntrusiveLinks.h>
+#else
 #include <wdm.h>
+#endif
 #include "Common/macro.h"
 
 //#define CXL_NEED_NT_LIST 1

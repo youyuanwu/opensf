@@ -6,9 +6,10 @@
 #include "Common/Uri.h"
 #include <stddef.h>
 #include <windows.h>
-#include <winuser.h>
 #if defined(PLATFORM_UNIX)
 #include <unicode/uchar.h>
+#else
+#include <winuser.h>
 #endif
 #include "Common/CommonEventSource.h"
 #include "Common/FabricSerializer.h"

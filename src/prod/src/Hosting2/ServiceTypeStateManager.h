@@ -16,7 +16,7 @@ namespace Hosting2
     public:
         ServiceTypeStateManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
         virtual ~ServiceTypeStateManager();
 
     public:
@@ -25,7 +25,7 @@ namespace Hosting2
         void set_BlocklistingEnabled(bool value);
 
     public:
-        Common::ErrorCode GetState(ServiceTypeInstanceIdentifier const & serviceTypeId, __out ServiceTypeState & state);
+        Common::ErrorCode GetState(ServiceTypeInstanceIdentifier const & serviceTypeId, ServiceTypeState & state);
 
         std::vector<ServiceModel::DeployedServiceTypeQueryResult> GetDeployedServiceTypeQueryResult(
             ServiceModel::ApplicationIdentifier const & applicationId, 
@@ -56,12 +56,12 @@ namespace Hosting2
 
         Common::ErrorCode Test_GetHostAndRuntime(
             ServiceTypeInstanceIdentifier const & serviceTypeIntanceId,
-            __out std::wstring & hostId, 
-            __out std::wstring & runtimeId);
+            std::wstring & hostId,
+            std::wstring & runtimeId);
 
         Common::ErrorCode Test_GetStateIfPresent(
             ServiceTypeInstanceIdentifier const & serviceTypeIntanceId,
-            __out ServiceTypeState & state);
+            ServiceTypeState & state);
 
         void Test_GetServiceTypeEntryInStoredOrder(std::vector<ServiceTypeInstanceIdentifier> & svcTypeEntries);
 
@@ -71,7 +71,7 @@ namespace Hosting2
         typedef std::map<ServiceTypeInstanceIdentifier, EntrySPtr> EntryMap;
 
     private:
-        Common::ErrorCode CreateNewServiceTypeEntry_CallerHoldsLock(ServiceTypeInstanceIdentifier const & serviceTypeId, std::wstring const & applicationName, __out EntrySPtr & entry);
+        Common::ErrorCode CreateNewServiceTypeEntry_CallerHoldsLock(ServiceTypeInstanceIdentifier const & serviceTypeId, std::wstring const & applicationName, EntrySPtr & entry);
         void RegisterSource_CallerHoldsLock(EntrySPtr const & entry, std::wstring const & componentId);
         void UnregisterSource_CallerHoldsLock(EntrySPtr const & entry, std::wstring const & componentId);
         void ReportServiceTypeHealth(
@@ -100,12 +100,12 @@ namespace Hosting2
             bool isRuntimeClosed,
             std::wstring const & runtimeOrHostId,
             uint64 sequenceNumber,
-            _Out_ std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
-            _Out_ std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
-            _Out_ std::vector<ServiceModel::ServiceTypeIdentifier> & serviceTypeIds,
-            _Out_ ServicePackageInstanceIdentifier & servicePackageInstanceId,
-            _Out_ ServiceModel::ServicePackageActivationContext & activationContext,
-            _Out_ std::wstring & servicePackageActivationId);
+            std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
+            std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
+            std::vector<ServiceModel::ServiceTypeIdentifier> & serviceTypeIds,
+            ServicePackageInstanceIdentifier & servicePackageInstanceId,
+            ServiceModel::ServicePackageActivationContext & activationContext,
+            std::wstring & servicePackageActivationId);
 
     private:
         // all process method are performed under the lock
@@ -120,7 +120,7 @@ namespace Hosting2
         void ProcessFinishRegisterSuccess_InProgress_Enabled(EntrySPtr const & entry, FabricRuntimeContext const & runtimeContext);
         void ProcessFinishRegisterFailure_InProgress_Enabled(EntrySPtr const & entry);
 
-        void ProcessApplicationHostOrRuntimeClosed(EntrySPtr const & entry, uint64 sequenceNumber, __out std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList);
+        void ProcessApplicationHostOrRuntimeClosed(EntrySPtr const & entry, uint64 sequenceNumber, std::vector<ServiceTypeInstanceIdentifier> & adhocDisableList);
 
         void ProcessUnregisterFailure(EntrySPtr const & entry);
         void ProcessUnregisterFailure_NotRegistered_DisableScheduled(EntrySPtr const & entry);

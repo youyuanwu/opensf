@@ -4,11 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/CryptoUtility.h"
-#include "Common/ErrorCode.h"
-#include "Common/X509FindType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;

@@ -3,18 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostedServiceTypes.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Environment.h"
-#include "Common/CompletedAsyncOperation.h"
+#include <map>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/DomainUser.h"
-#include "Hosting2/HostedServiceInstance.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/DateTime.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Global.h"
+#include "Common/LogLevel.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
+#include "ServiceModel/SecurityPrincipalAccountType.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
+import opensf.hosting.config;
+import opensf.hosting.process;
 
 using namespace std;
 using namespace Common;
@@ -32,7 +37,7 @@ class HostedService::DeactivateAsyncOperation
 {
 public:
     DeactivateAsyncOperation(        
-        __in HostedService & HostedService,
+        HostedService & HostedService,
         bool gracefulStop,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -178,7 +183,7 @@ class HostedService::UpdateAsyncOperation
 {
 public:
     UpdateAsyncOperation(        
-        __in HostedService & HostedService,
+        HostedService & HostedService,
         wstring const & section,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -192,7 +197,7 @@ public:
     }
 
     UpdateAsyncOperation(        
-        __in HostedService & HostedService,
+        HostedService & HostedService,
         HostedServiceParameters const & params,
         TimeSpan const timeout,
         AsyncCallback const & callback, 
@@ -342,8 +347,7 @@ private:
         {
             EnvironmentMap envMap;
             vector<wchar_t> envBlock = owner_.processDescription_->EnvironmentBlock;
-            LPVOID penvBlock = envBlock.data();
-            Environment::FromEnvironmentBlock(penvBlock, envMap);
+            Environment::FromEnvironmentBlock(envBlock.data(), envMap);
 
             owner_.processDescription_ = make_unique<ProcessDescription>(
                 owner_.processDescription_->ExePath,
@@ -538,7 +542,7 @@ void HostedService::RunStats::UpdateProcessActivationStats(bool success)
     } 
 }
 
-void HostedService::RunStats::UpdateProcessExitStats(DWORD exitCode)
+void HostedService::RunStats::UpdateProcessExitStats(uint32 exitCode)
 {    
     this->LastExitCode = exitCode;
     this->LastExitTime = DateTime::Now();
@@ -566,7 +570,7 @@ void HostedService::RunStats::UpdateProcessExitStats(DWORD exitCode)
     }    
 }
 
-ULONG HostedService::RunStats::GetMaxContinuousFailureCount()
+uint32 HostedService::RunStats::GetMaxContinuousFailureCount()
 {
     if (this->ContinousExitFailureCount > this->CountinousActivationFailureCount)
     {
@@ -578,7 +582,7 @@ ULONG HostedService::RunStats::GetMaxContinuousFailureCount()
     } 
 }
 
-void HostedService::RunStats::WriteTo(__in TextWriter& w, FormatOptions const &) const
+void HostedService::RunStats::WriteTo(TextWriter& w, FormatOptions const &) const
 {   
     w.Write("HostedService::RunStats { ");
     w.Write("LastExitCode = {0}, ", LastExitCode);
@@ -603,7 +607,7 @@ HostedService::HostedService(
     std::wstring const & environment, 
     bool ctrlCSpecified, 
     std::wstring const & serviceNodeName,
-    UINT port,
+    uint32 port,
     wstring const & protocol,
     SecurityUserSPtr const & runAs,
     wstring const & sslCertificateFindValue,
@@ -765,16 +769,16 @@ void HostedService::Create(
     std::wstring const & environment, 
     bool ctrlCSpecified, 
     std::wstring const & serviceNodeName,
-    UINT port,
+    uint32 port,
     wstring const & protocol,
     SecurityUserSPtr const & runAs,
     wstring const & sslCertificateFindValue,
     wstring const & sslCertStoreLocation,
     X509FindType::Enum sslCertificateFindType,
     ServiceModel::ResourceGovernancePolicyDescription const & rgPolicyDescription,
-    __out HostedServiceSPtr & hostedService)
+    HostedServiceSPtr & hostedService)
 {
-    hostedService = HostedServiceSPtr(new HostedService(
+    hostedService = make_shared<HostedService>(
         activatorHolder,
         serviceName,
         exeName,
@@ -789,7 +793,7 @@ void HostedService::Create(
         sslCertificateFindValue,
         sslCertStoreLocation,
         sslCertificateFindType,
-        rgPolicyDescription));
+        rgPolicyDescription);
 }
 
 ProcessDescription const & HostedService::GetProcessDescription()
@@ -808,7 +812,7 @@ TimeSpan HostedService::GetDueTime(RunStats stats, TimeSpan runInterval)
         return TimeSpan::Zero;
     }
 
-    LONG failureCounts = stats.ContinousExitFailureCount + stats.CountinousActivationFailureCount;
+    auto const failureCounts = stats.ContinousExitFailureCount + stats.CountinousActivationFailureCount;
 
     WriteNoise(
         TraceType,
@@ -866,7 +870,7 @@ wstring HostedService::GetServiceNameForCGroupOrJobObject()
 #endif
 }
 
-ULONG HostedService::GetMaxContinuousFailureCount()
+uint32 HostedService::GetMaxContinuousFailureCount()
 {
     {
         AcquireReadLock lock(statsLock_);
@@ -875,12 +879,10 @@ ULONG HostedService::GetMaxContinuousFailureCount()
 }
 
 AsyncOperationSPtr HostedService::BeginActivate(
-    TimeSpan const timeout,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(timeout);
-
     ErrorCode error(ErrorCodeValue::Success);
 
     WriteNoise(
@@ -1055,10 +1057,10 @@ void HostedService::FinishServiceInstanceStartCompleted(AsyncOperationSPtr const
 }
 
 
-bool HostedService::RescheduleServiceActivation(DWORD exitCode)
+bool HostedService::RescheduleServiceActivation(uint32 exitCode)
 {
     WriteTrace(
-        ((exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == STATUS_CONTROL_C_EXIT) ? LogLevel::Info : LogLevel::Warning),
+        ((exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == ControlCExitCode) ? LogLevel::Info : LogLevel::Warning),
         TraceType,
         TraceId,
         "HostedServiceInstance:{0} terminated with exitcode {1}",        
@@ -1122,7 +1124,7 @@ bool HostedService::IsRGPolicyUpdateNeeded(StringMap const & entries)
         itRgEntry = entries.find(Constants::HostedServiceCpuShares);
         if (itRgEntry != entries.end())
         {
-            if (!Config::TryParse<UINT>(rgPolicyUpdateDescription_.CpuShares, itRgEntry->second))
+            if (!Config::TryParse<uint32>(rgPolicyUpdateDescription_.CpuShares, itRgEntry->second))
             {
                 WriteWarning(
                     TraceType,
@@ -1141,7 +1143,7 @@ bool HostedService::IsRGPolicyUpdateNeeded(StringMap const & entries)
         itRgEntry = entries.find(Constants::HostedServiceMemoryInMB);
         if (itRgEntry != entries.end())
         {
-            if (!Config::TryParse<UINT>(rgPolicyUpdateDescription_.MemoryInMB, itRgEntry->second))
+            if (!Config::TryParse<uint32>(rgPolicyUpdateDescription_.MemoryInMB, itRgEntry->second))
             {
                 WriteWarning(
                     TraceType,
@@ -1160,7 +1162,7 @@ bool HostedService::IsRGPolicyUpdateNeeded(StringMap const & entries)
         itRgEntry = entries.find(Constants::HostedServiceMemorySwapInMB);
         if (itRgEntry != entries.end())
         {
-            if (!Config::TryParse<UINT>(rgPolicyUpdateDescription_.MemorySwapInMB, itRgEntry->second))
+            if (!Config::TryParse<uint32>(rgPolicyUpdateDescription_.MemorySwapInMB, itRgEntry->second))
             {
                 WriteWarning(
                     TraceType,

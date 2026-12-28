@@ -3,17 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/naming/PropertyBatchInfoType.h"
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 
+import std;
 import opensf.common.formatting;
+import opensf.servicemodel.naming;
 
 namespace Naming
 {
     namespace PropertyBatchInfoType
     {
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val)
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val)
         {
             switch (val)
             {

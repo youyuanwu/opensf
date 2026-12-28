@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.management;
 
 using namespace Common;
@@ -39,7 +39,7 @@ SecretReference::SecretReference(std::wstring const & name, std::wstring const &
 {
 }
 
-ErrorCode SecretReference::FromPublicApi(__in FABRIC_SECRET_REFERENCE const & reference)
+ErrorCode SecretReference::FromPublicApi(FABRIC_SECRET_REFERENCE const & reference)
 {
     ErrorCode error = StringUtility::LpcwstrToWstring2(reference.Name, false, this->name_);
     if (!error.IsSuccess())
@@ -56,7 +56,7 @@ ErrorCode SecretReference::FromPublicApi(__in FABRIC_SECRET_REFERENCE const & re
     return ErrorCode::Success();
 }
 
-ErrorCode SecretReference::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SECRET_REFERENCE & reference) const
+ErrorCode SecretReference::ToPublicApi(ScopedHeap & heap, FABRIC_SECRET_REFERENCE & reference) const
 {
     reference.Name = heap.AddString(this->name_);
     reference.Version = heap.AddString(this->version_, true);
@@ -109,9 +109,9 @@ ErrorCode SecretReference::Validate(bool strict, bool asResource) const
     return ErrorCode::Success();
 }
 
-void SecretReference::WriteTo(__in TextWriter & writer, FormatOptions const & options) const
+void SecretReference::WriteTo(TextWriter & writer, FormatOptions const & options) const
 {
-    UNREFERENCED_PARAMETER(options);
+    (void)options;
 
     writer.Write("SecretRef:{0}#{1}#", this->Name, this->Version);
 }

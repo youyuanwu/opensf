@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/StopwatchTime.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/ReceiverContext.h"
 
 import std;

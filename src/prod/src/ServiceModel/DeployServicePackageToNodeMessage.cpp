@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/TextWriter.h"
-#include "ServiceModel/ServicePackageSharingType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
+import opensf.servicemodel.manifest;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -62,7 +62,7 @@ DeployServicePackageToNodeMessage const & DeployServicePackageToNodeMessage::ope
     return *this;
 }
 
-ErrorCode DeployServicePackageToNodeMessage::GetSharingPoliciesFromRest(__out wstring & result)
+ErrorCode DeployServicePackageToNodeMessage::GetSharingPoliciesFromRest(wstring & result)
 {
 
     ErrorCode error(ErrorCodeValue::Success);

@@ -18,7 +18,7 @@ namespace Hosting2
     public:
         DeletionManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
         virtual ~DeletionManager();
         
     protected:

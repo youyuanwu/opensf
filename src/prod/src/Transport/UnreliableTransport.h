@@ -65,7 +65,7 @@ namespace Transport
 
         void DisableListenInstanceMessage() override { innerTransport_->DisableListenInstanceMessage(); }
 
-        Common::ErrorCode SetPerTargetSendQueueLimit(ULONG limitInBytes) override;
+        Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) override;
         Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) override;
 
         void SetClaimsRetrievalMetadata(ClaimsRetrievalMetadata &&) override;
@@ -75,8 +75,8 @@ namespace Transport
         void SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
-        void SetMaxIncomingFrameSize(ULONG) override;
-        void SetMaxOutgoingFrameSize(ULONG) override;
+        void SetMaxIncomingFrameSize(uint32) override;
+        void SetMaxOutgoingFrameSize(uint32) override;
 
         Common::TimeSpan ConnectionOpenTimeout() const override;
         void SetConnectionOpenTimeout(Common::TimeSpan timeout) override;

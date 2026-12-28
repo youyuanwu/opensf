@@ -18,7 +18,7 @@ using namespace std;
 
 namespace ServiceModel
 {
-    __int64 const Constants::UninitializedVersion(-1);
+    int64 const Constants::UninitializedVersion(-1);
 
     Common::WStringLiteral const Constants::Name(L"Name");
     Common::WStringLiteral const Constants::DeploymentName(L"DeploymentName");

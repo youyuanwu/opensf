@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationClient.h"
 
@@ -24,7 +25,7 @@ ErrorCode ServiceCommunicationClientFactory::CreateServiceCommunicationClient(
     ServiceCommunicationTransportSettingsUPtr const & setting,
     IServiceCommunicationMessageHandlerPtr const & notificationHandler,
     IServiceConnectionEventHandlerPtr const & connectionEventHandler,
-    __out IServiceCommunicationClientPtr & result,
+    IServiceCommunicationClientPtr & result,
     bool explicitConnect)
 {
     auto clientSptr = make_shared<ServiceCommunicationClient>(setting,

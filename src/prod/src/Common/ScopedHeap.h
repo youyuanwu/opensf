@@ -5,10 +5,9 @@
 
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <vector>
-#include <stddef.h>
-#include <windows.h>
 #include "Common/macro.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ReferencePointer.h"
@@ -22,9 +21,9 @@ namespace Common
 
         struct ScopedHeapEntry
         {
-            byte * heapHead;
-            byte * heapCurrent;
-            size_t sizeRemain;
+            std::byte * heapHead;
+            std::byte * heapCurrent;
+            std::size_t sizeRemain;
         };
 
     public:
@@ -39,20 +38,20 @@ namespace Common
         }   
 
         template<class TItem>
-        ReferenceArray<TItem> AddArray(size_t count)
+        ReferenceArray<TItem> AddArray(std::size_t count)
         {
             ReferenceArray<TItem> a(count, reinterpret_cast<TItem*>(Allocate(count * sizeof(TItem))));
             return a;
         }
 
-        LPCWSTR AddString(std::wstring const & s);
-        LPCWSTR AddString(std::wstring const & s, bool nullIfEmpty);
+        wchar_t const * AddString(std::wstring const & s);
+        wchar_t const * AddString(std::wstring const & s, bool nullIfEmpty);
 
-        LPVOID Allocate(size_t size);
+        void * Allocate(std::size_t size);
 
     private:
         Common::RwLock lock_;
-        static const size_t allocateSizeDefault = 8000;// A size based on our analysis, sync with jefchen, xunlu to change the value
+        static const std::size_t allocateSizeDefault = 8000;// A size based on our analysis, sync with jefchen, xunlu to change the value
         std::vector<ScopedHeapEntry> scopedHeapList_;
     };
 }

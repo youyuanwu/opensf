@@ -4,11 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PartitionSchemeDescription.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
@@ -48,8 +47,8 @@ PartitionDescription::PartitionDescription(PartitionDescription && other)
 PartitionDescription::PartitionDescription(
     PartitionSchemeDescription::Enum partitionScheme,
     int partitionCount,
-    __int64 lowKey,
-    __int64 highKey,
+    int64 lowKey,
+    int64 highKey,
     vector<wstring> const &names)
     : Scheme(partitionScheme)
     , PartitionCount(partitionCount)
@@ -114,7 +113,7 @@ bool PartitionDescription::operator != (PartitionDescription const & other) cons
     return !(*this == other);
 }
 
-void PartitionDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void PartitionDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("PartitionDescription { ");
     w.Write("Scheme = {0}, ", Scheme);
@@ -177,7 +176,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
     }
 
     wstring lowKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_LowKey);
-    if (!StringUtility::TryFromWString<__int64>(
+    if (!StringUtility::TryFromWString<int64>(
         lowKeyValue, 
         this->LowKey))
     {
@@ -185,7 +184,7 @@ void PartitionDescription::ReadUniformInt64PartitionFromXml(XmlReaderUPtr const 
     }
 
     wstring highKeyValue = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_HighKey);
-    if (!StringUtility::TryFromWString<__int64>(
+    if (!StringUtility::TryFromWString<int64>(
         highKeyValue, 
         this->HighKey))
     {
@@ -233,7 +232,7 @@ void PartitionDescription::ReadNamedPartitionFromXml(XmlReaderUPtr const & xmlRe
     // </NamedPartition>
     xmlReader->ReadEndElement();
 
-    this->PartitionCount = (ULONG)this->PartitionNames.size();
+    this->PartitionCount = (uint32)this->PartitionNames.size();
 }
 
 

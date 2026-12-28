@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerialization.h"
-#include "Common/RwLock.h"
-#include "Common/TextWriter.h"
+#include "Common/ComponentImports.h"
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/SerializableActivationFactory.h"
 
@@ -46,16 +44,16 @@ SerializableWithActivation::SerializableWithActivation(SerializableWithActivatio
 {
 }
 
-NTSTATUS SerializableWithActivation::GetTypeInformation(__out FabricTypeInformation & typeInformation) const
+Serialization::Status SerializableWithActivation::GetTypeInformation(FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&typeId_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&typeId_);
 
     int i;
     for (i = 3; i > 0 && typeInformation.buffer[i] == 0; i--);
 
     typeInformation.length = i + 1;
 
-    return STATUS_SUCCESS;
+    return 0;
 }
 
 IFabricSerializable* SerializableWithActivation::FabricSerializerActivator(FabricTypeInformation typeInformation)

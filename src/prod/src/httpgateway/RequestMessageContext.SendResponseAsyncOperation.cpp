@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace Common;
 using namespace HttpGateway;
@@ -30,7 +31,7 @@ void RequestMessageContext::SendResponseAsyncOperation::OnStart(AsyncOperationSP
         NTSTATUS status = messageContext_.kHttpRequest_->SetResponseContent(memRef);
         if (!NT_SUCCESS(status))
         {
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+            TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
             return;
         }
     }
@@ -56,7 +57,7 @@ void RequestMessageContext::SendResponseAsyncOperation::OnResponseCompletion(
     __in KHttpServerRequest::SPtr request,
     __in NTSTATUS status)
 {
-    TryComplete(shared_from_this(), ErrorCode::FromNtStatus(status));
+    TryComplete(shared_from_this(), Common::NtStatusInterop::ToErrorCode(status));
     thisSPtr_ = nullptr;
 }
 

@@ -2,11 +2,10 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/ContainerIsolationMode.h"
-
 import std;
 import opensf.common.formatting;
 import opensf.servicemodel.hosting;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;

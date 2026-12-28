@@ -6,7 +6,6 @@
 #include "Common/Endpoint.h"
 #include <netinet/in.h>
 #include <sys/socket.h>
-#include <ws2ipdef.h>
 #include "Common/StringLiteral.h"
 #include "Common/TestPortHelper.h"
 

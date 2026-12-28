@@ -5,12 +5,13 @@
 
 module;
 
-#include "Hosting2/ApplicationHostProxyTypes.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/EndpointProviderTypes.h"
-#include "Hosting2/GuestServiceTypeHostManager.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/VersionedServicePackage.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
+#include "Hosting2/ApplicationHostType.h"
 
 module opensf.hosting.proxies;
 
@@ -38,8 +39,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            __out CodePackageActivationId & activationId,
-            __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
+            CodePackageActivationId & activationId,
+            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -70,7 +71,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerInfo) override;
+            std::wstring & containerInfo) override;
 
         virtual Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & requestBody,
@@ -86,7 +87,7 @@ namespace Hosting2
         virtual bool HasHostedCodePackages() override;
 
         virtual void OnApplicationHostRegistered() override;
-        virtual void OnApplicationHostTerminated(DWORD exitCode) override;
+        virtual void OnApplicationHostTerminated(Win32ULong exitCode) override;
 
         virtual void OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo) override;
 
@@ -200,7 +201,7 @@ class InProcessApplicationHostProxy::OpenAsyncOperation :
 
 public:
     OpenAsyncOperation(
-        __in InProcessApplicationHostProxy & owner,
+        InProcessApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -306,7 +307,7 @@ class InProcessApplicationHostProxy::CloseAsyncOperation :
 
 public:
     CloseAsyncOperation(
-        __in InProcessApplicationHostProxy & owner,
+        InProcessApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -395,7 +396,7 @@ class InProcessApplicationHostProxy::ApplicationHostCodePackageAsyncOperation :
 {
 public:
     ApplicationHostCodePackageAsyncOperation(
-        __in InProcessApplicationHostProxy & owner,
+        InProcessApplicationHostProxy & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -465,13 +466,11 @@ private:
 };
 
 AsyncOperationSPtr InProcessApplicationHostProxy::BeginActivateCodePackage(
-    CodePackageInstanceSPtr const & codePackage,
-    TimeSpan const timeout,
+    CodePackageInstanceSPtr const &,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(codePackage);
-    UNREFERENCED_PARAMETER(timeout);
     
     if (isCodePackageActive_.load())
     {
@@ -490,8 +489,8 @@ AsyncOperationSPtr InProcessApplicationHostProxy::BeginActivateCodePackage(
 
 ErrorCode InProcessApplicationHostProxy::EndActivateCodePackage(
     Common::AsyncOperationSPtr const & operation,
-    __out CodePackageActivationId & activationId,
-    __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
+    CodePackageActivationId & activationId,
+    CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
 {
     activationId = codePackageActivationId_;
     codePackageRuntimeInformation = codePackageRuntimeInformation_;
@@ -500,16 +499,12 @@ ErrorCode InProcessApplicationHostProxy::EndActivateCodePackage(
 }
 
 AsyncOperationSPtr InProcessApplicationHostProxy::BeginDeactivateCodePackage(
-    CodePackageInstanceIdentifier const & codePackageInstanceId,
-    CodePackageActivationId const & activationId,
-    TimeSpan const timeout,
+    CodePackageInstanceIdentifier const &,
+    CodePackageActivationId const &,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(codePackageInstanceId);
-    UNREFERENCED_PARAMETER(activationId);
-    UNREFERENCED_PARAMETER(timeout);
-
     isCodePackageActive_.store(false);
 
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
@@ -525,16 +520,12 @@ ErrorCode InProcessApplicationHostProxy::EndDeactivateCodePackage(
 }
 
 AsyncOperationSPtr InProcessApplicationHostProxy::BeginUpdateCodePackageContext(
-    CodePackageContext const & codePackageContext,
-    CodePackageActivationId const & codePackageActivationId,
-    TimeSpan const timeout,
+    CodePackageContext const &,
+    CodePackageActivationId const &,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(codePackageContext);
-    UNREFERENCED_PARAMETER(codePackageActivationId);
-    UNREFERENCED_PARAMETER(timeout);
-
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
         ErrorCode::Success(),
         callback,
@@ -548,16 +539,12 @@ ErrorCode InProcessApplicationHostProxy::EndUpdateCodePackageContext(
 }
 
 AsyncOperationSPtr InProcessApplicationHostProxy::BeginGetContainerInfo(
-    wstring const & containerInfoType,
-    wstring const & containerInfoArgs,
-    TimeSpan const timeout,
+    wstring const &,
+    wstring const &,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(containerInfoType);
-    UNREFERENCED_PARAMETER(containerInfoArgs);
-    UNREFERENCED_PARAMETER(timeout);
-
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
         ErrorCode::Success(),
         callback,
@@ -566,7 +553,7 @@ AsyncOperationSPtr InProcessApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode InProcessApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    __out wstring & containerInfo)
+    wstring & containerInfo)
 {
     containerInfo = L"Operation not Supported";
     return CompletedAsyncOperation::End(operation);
@@ -583,12 +570,9 @@ void InProcessApplicationHostProxy::OnApplicationHostRegistered()
 }
 
 void InProcessApplicationHostProxy::OnCodePackageTerminated(
-    CodePackageInstanceIdentifier const & codePackageInstanceId,
-    CodePackageActivationId const & activationId)
+    CodePackageInstanceIdentifier const &,
+    CodePackageActivationId const &)
 {
-    UNREFERENCED_PARAMETER(codePackageInstanceId);
-    UNREFERENCED_PARAMETER(activationId);
-
     // NO-OP
 }
 
@@ -712,7 +696,7 @@ void InProcessApplicationHostProxy::OnAbort()
     this->NotifyCodePackageInstance();
 }
 
-void InProcessApplicationHostProxy::OnApplicationHostTerminated(DWORD exitCode)
+void InProcessApplicationHostProxy::OnApplicationHostTerminated(Win32ULong exitCode)
 {
     this->exitCode_.store(exitCode);
 
@@ -732,10 +716,8 @@ void InProcessApplicationHostProxy::OnApplicationHostTerminated(DWORD exitCode)
         this->State);
 }
 
-void InProcessApplicationHostProxy::OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo)
+void InProcessApplicationHostProxy::OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const &)
 {
-    UNREFERENCED_PARAMETER(healthStatusInfo);
-
     // NO-OP
 }
 
@@ -782,7 +764,7 @@ void InProcessApplicationHostProxy::NotifyCodePackageInstance()
         shouldNotify_ = false;
     }
 
-    auto exitCode = (DWORD)exitCode_.load();
+    auto exitCode = static_cast<uint32>(exitCode_.load());
 
     //
     // InProc FabricTypeHost is implementation detail for guest app and is only

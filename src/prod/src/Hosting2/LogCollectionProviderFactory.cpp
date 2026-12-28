@@ -3,10 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AsyncFabricComponent.h"
-#include "Common/CompletedAsyncOperation.h"
-#include "Common/RootedObject.h"
-#include "Common/TimeSpan.h"
+#include "Common/ComponentImports.h"
 #include "Hosting2/ILogCollectionProvider.h"
 #include "Hosting2/LogCollectionProviderFactory.h"
 
@@ -34,9 +31,9 @@ public:
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
     {
-        UNREFERENCED_PARAMETER(applicationId);
-        UNREFERENCED_PARAMETER(paths);
-        UNREFERENCED_PARAMETER(timeout);
+        (void)applicationId;
+        (void)paths;
+        (void)timeout;
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
             ErrorCode(ErrorCodeValue::Success),
             callback, 
@@ -56,8 +53,8 @@ public:
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
     {
-        UNREFERENCED_PARAMETER(path);
-        UNREFERENCED_PARAMETER(timeout);
+        (void)path;
+        (void)timeout;
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
             ErrorCode(ErrorCodeValue::Success),
             callback, 
@@ -71,7 +68,7 @@ public:
 
     void CleanupLogPaths(wstring const & path)
     {
-        UNREFERENCED_PARAMETER(path);
+        (void)path;
     }
 
     AsyncOperationSPtr OnBeginOpen(
@@ -79,7 +76,7 @@ public:
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
     {
-        UNREFERENCED_PARAMETER(timeout);
+        (void)timeout;
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
             ErrorCode(ErrorCodeValue::Success),
             callback, 
@@ -96,7 +93,7 @@ public:
         AsyncCallback const & callback, 
         AsyncOperationSPtr const & parent)
     {
-        UNREFERENCED_PARAMETER(timeout);
+        (void)timeout;
         return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
             ErrorCode(ErrorCodeValue::Success),
             callback, 
@@ -118,7 +115,7 @@ ErrorCode LogCollectionProviderFactory::CreateLogCollectionProvider(
     ComponentRoot const & root,
     wstring const &,
     wstring const & nodePath,
-    __out unique_ptr<ILogCollectionProvider> & provider)
+    unique_ptr<ILogCollectionProvider> & provider)
 {
     // TODO: create correct provider based on the infrastructure
     provider = make_unique<DummyLogCollectionProvider>(root, nodePath);

@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-
 import std;
 import opensf.common.tracing;
 import opensf.clustermanager.rollout;
@@ -59,7 +57,7 @@ StoreDataServicePackage::StoreDataServicePackage(
 Common::ErrorCode StoreDataServicePackage::ReadServicePackages(
     StoreTransaction const & storeTx, 
     ServiceModelApplicationId const & appId, 
-    __out std::vector<StoreDataServicePackage> & packages)
+    std::vector<StoreDataServicePackage> & packages)
 {
     return storeTx.ReadPrefix(Constants::StoreType_ServicePackage, ApplicationContext::GetKeyPrefix(appId), packages);
 }

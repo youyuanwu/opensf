@@ -5,10 +5,8 @@
 
 module;
 
-#include "Common/ActivityDescription.h"
-#include "Common/FabricVersionInstance.h"
+#include "Hosting2/DeploymentTypes.h"
 #include "Common/TraceEventWriter.h"
-#include "ServiceModel/EntryPointType.h"
 
 module opensf.hosting.events;
 
@@ -16,6 +14,9 @@ import std;
 import opensf.common.tracing;
 
 using Common::ExtendedEventMetadata;
+
+constexpr auto QueryKeywords = static_cast<Common::TraceKeywords::Enum>(
+    Common::TraceKeywords::Default | Common::TraceKeywords::ForQuery);
 
 namespace Hosting2
 {
@@ -195,7 +196,7 @@ namespace Hosting2
             23,
             Warning,
             Common::TraceChannelType::Admin,
-            TRACE_KEYWORDS2(Default, ForQuery),
+            QueryKeywords,
             "HostedService: {1} on node id {0} terminated unexpectedly with code {2} and process name {3}",
             "id",
             "ServiceName",
@@ -285,7 +286,7 @@ namespace Hosting2
             33,
             Warning,
             Common::TraceChannelType::Admin,
-            TRACE_KEYWORDS2(Default, ForQuery),
+            QueryKeywords,
             "ServiceHostProcess: {3} started at {5} with Process Id {4} for ApplicationId {1} terminated unexpectedly with exit code {2} on node id {0}",
             "id",
             "AppId",
@@ -329,7 +330,7 @@ namespace Hosting2
             39,
             Info,
             Common::TraceChannelType::Admin,
-            TRACE_KEYWORDS2(Default, ForQuery),
+            QueryKeywords,
             "Container {1} with isolation {2} for application {3} service {4} code package {5} is active.",
             "id",
             "Name",
@@ -343,7 +344,7 @@ namespace Hosting2
             40,
             Info,
             Common::TraceChannelType::Admin,
-            TRACE_KEYWORDS2(Default, ForQuery),
+            QueryKeywords,
             "Container {1}  with applicationname {2}, servicename {3} and code package {4} deactivated.",
             "id",
             "Name",
@@ -356,7 +357,7 @@ namespace Hosting2
             41,
             Info,
             Common::TraceChannelType::Admin,
-            TRACE_KEYWORDS2(Default, ForQuery),
+            QueryKeywords,
             "Container {1}  with applicationname {2}, servicename {3} and code package {4} terminated.",
             "id",
             "Name",
@@ -409,7 +410,7 @@ namespace Hosting2
             44,
             Info,
             Common::TraceChannelType::Admin,
-            TRACE_KEYWORDS2(Default, ForQuery),
+            QueryKeywords,
             "Processing termination of activated Application Host: HostId={0}, ExitCode={1} ActivityDescription={2}",
             "HostId",
             "ExitCode",

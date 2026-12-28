@@ -3,19 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/RollingUpgradeMode.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/UpgradeType.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -223,7 +220,7 @@ ErrorCode FabricUpgradeDescription::FromWrapper(FabricUpgradeDescriptionWrapper 
     return ErrorCodeValue::Success;
 }
 
-void FabricUpgradeDescription::ToWrapper(__out ServiceModel::FabricUpgradeDescriptionWrapper & wrapper) const
+void FabricUpgradeDescription::ToWrapper(ServiceModel::FabricUpgradeDescriptionWrapper & wrapper) const
 {
     wrapper.CodeVersion = version_.CodeVersion.ToString();
     wrapper.ConfigVersion = version_.ConfigVersion.ToString();
@@ -288,7 +285,7 @@ ErrorCode FabricUpgradeDescription::FromPublicApi(FABRIC_UPGRADE_DESCRIPTION con
     return this->FromWrapper(wrapper);
 }
 
-void FabricUpgradeDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
+void FabricUpgradeDescription::ToPublicApi(ScopedHeap & heap, FABRIC_UPGRADE_DESCRIPTION & publicDescription) const
 {
     FabricUpgradeDescriptionWrapper wrapper;
     this->ToWrapper(wrapper);
@@ -296,7 +293,7 @@ void FabricUpgradeDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_
     wrapper.ToPublicApi(heap, publicDescription);
 }
 
-bool FabricUpgradeDescription::TryValidate(__out wstring & validationErrorMessage) const
+bool FabricUpgradeDescription::TryValidate(wstring & validationErrorMessage) const
 {
     if (applicationHealthPolicies_ && !applicationHealthPolicies_->TryValidate(validationErrorMessage))
     {
@@ -310,7 +307,7 @@ bool FabricUpgradeDescription::TryValidate(__out wstring & validationErrorMessag
 
 bool FabricUpgradeDescription::TryModify(
     FabricUpgradeUpdateDescription const & update,
-    __out wstring & validationErrorMessage)
+    wstring & validationErrorMessage)
 {
     return ModifyUpgradeHelper::TryModifyUpgrade(*this, update, validationErrorMessage);
 }

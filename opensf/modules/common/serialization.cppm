@@ -12,6 +12,15 @@ template NTSTATUS FabricSerializationHelper::Write<Serialization::FabricSerializ
     Serialization::FabricSerializable &);
 template NTSTATUS FabricSerializationHelper::Read<Serialization::FabricSerializable>(
     Serialization::FabricSerializable &);
+template Serialization::Status FabricSerializationHelper::Write(
+    std::unique_ptr<Serialization::FabricSerializable> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<Serialization::FabricSerializable> &, Serialization::FabricActivatorFunction);
+template NTSTATUS FabricSerializationHelper::Write<std::wstring, std::wstring>(
+    std::map<std::wstring, std::wstring> &);
+template NTSTATUS FabricSerializationHelper::Read<std::wstring, std::wstring>(
+    std::map<std::wstring, std::wstring> &);
+template std::map<std::wstring, std::wstring>::~map();
 
 // Clang can select this fragment's delayed map templates for package versions.
 template std::wstring & Common::EnvironmentMap::operator[](std::wstring const &);
@@ -20,10 +29,20 @@ template Common::EnvironmentMap::const_iterator Common::EnvironmentMap::find(std
 export using ::ArrayUtility;
 export using ::FabricSerializableTraits;
 export using ::FabricSerializationHelper;
+export using ::FabricSerializationStatus;
 export using ::FabricSerializationTraits;
 
 export namespace Serialization
 {
+    using ::Serialization::Status;
+    using ::Serialization::Char;
+    using ::Serialization::UChar;
+    using ::Serialization::Int16;
+    using ::Serialization::UInt16;
+    using ::Serialization::Int32;
+    using ::Serialization::UInt32;
+    using ::Serialization::Int64;
+    using ::Serialization::UInt64;
     using ::Serialization::FabricSerializable;
     using ::Serialization::IFabricSerializable;
     using ::Serialization::IFabricSerializableStream;

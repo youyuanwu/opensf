@@ -39,19 +39,19 @@ namespace Hosting2
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             Reliability::ServiceDescription const & serviceDescription, 
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            __out uint64 & sequenceNumber,
-            __out Hosting2::ServiceTypeRegistrationSPtr & registration) = 0;
+            uint64 & sequenceNumber,
+            Hosting2::ServiceTypeRegistrationSPtr & registration) = 0;
 
         virtual Common::ErrorCode GetHostId(
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             std::wstring const & applicationName,
-            __out std::wstring & hostId) = 0;
+            std::wstring & hostId) = 0;
 
         virtual Common::ErrorCode GetHostId(
             ServiceModel::VersionedServiceTypeIdentifier const & versionedServiceTypeId,
             std::wstring const & applicationName,
             ServiceModel::ServicePackageActivationContext const & activationContext,
-            __out std::wstring & hostId) = 0;
+            std::wstring & hostId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDownloadApplication(
             Hosting2::ApplicationDownloadSpecification const & appDownloadSpec,
@@ -63,7 +63,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode AnalyzeApplicationUpgrade(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
-            __out AffectedRuntimesSet & affectedRuntimeIds) = 0;
+            AffectedRuntimesSet & affectedRuntimeIds) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpgradeApplication(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
@@ -87,7 +87,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent) = 0;
 
         virtual Common::ErrorCode EndValidateFabricUpgrade(  
-            __out bool & shouldRestartReplica,
+            bool & shouldRestartReplica,
             Common::AsyncOperationSPtr const & operation) = 0;
 
         virtual Common::AsyncOperationSPtr BeginFabricUpgrade(
@@ -122,7 +122,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndRestartDeployedPackage(
             Common::AsyncOperationSPtr const &operation,
-            __out Transport::MessageUPtr& reply) = 0;
+            Transport::MessageUPtr& reply) = 0;
 
         // The service host specified by this host id should be terminated
         // On termination the AppHostDown notification should be fired

@@ -3,15 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <openssl/ssl.h>
-#include <openssl/err.h>
-#include "Common/Atomics.h"
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/DateTime.h"
-#include "Common/X509PubKey.h"
+#include "Transport/OpenSsl.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/TransportSecurity.Linux.h"
 #include "Transport/TransportFwd.h"
-#include "ServiceModel/transport/SecurityProvider.h"
 #include "Transport/SecurityCredentials.h"
 
 import std;
@@ -122,12 +117,11 @@ SecurityCredentials::SecurityCredentials()
     WriteInfo(TraceType, "ctor: object count = {0}", count);
 }
 
-_Use_decl_annotations_
 ErrorCode SecurityCredentials::AcquireWin(
     wstring const & securityPrincipal,
     SecurityProvider::Enum securityProvider,
     bool outboundOnly,
-    PVOID authenticationData,
+    void * authenticationData,
     vector<SecurityCredentialsSPtr> & credentialsList)
 {
     credentialsList.clear();
@@ -176,9 +170,9 @@ ErrorCode SecurityCredentials::AcquireWin(
 #endif
 }
 
-_Use_decl_annotations_ ErrorCode SecurityCredentials::AcquireSsl(
+ErrorCode SecurityCredentials::AcquireSsl(
     CertContextUPtr const & certContext,
-    ULONG credentialUse,
+    Common::Win32ULong credentialUse,
     SecurityCredentialsSPtr & credentials)
 {
     auto pCertContext = certContext.get();
@@ -309,7 +303,6 @@ _Use_decl_annotations_ ErrorCode SecurityCredentials::AcquireSsl(
     return error;
 }
 
-_Use_decl_annotations_
 ErrorCode SecurityCredentials::AcquireAnonymousSslClient(vector<SecurityCredentialsSPtr> & credentials)
 {
     SecurityCredentialsSPtr cred;
@@ -332,7 +325,7 @@ bool SecurityCredentials::SortedVectorsEqual(vector<SecurityCredentialsSPtr> con
         [](SecurityCredentialsSPtr const& l, SecurityCredentialsSPtr const& r) { return l->X509CertThumbprint() == r->X509CertThumbprint(); });
 }
 
-_Use_decl_annotations_ ErrorCode SecurityCredentials::AcquireSsl(
+ErrorCode SecurityCredentials::AcquireSsl(
     CertContextUPtr const & certContext,
     vector<SecurityCredentialsSPtr> * credentials,
     vector<SecurityCredentialsSPtr> * svrCredentials)
@@ -362,7 +355,7 @@ _Use_decl_annotations_ ErrorCode SecurityCredentials::AcquireSsl(
     return error;
  }
 
-_Use_decl_annotations_ ErrorCode SecurityCredentials::AcquireSsl(
+ErrorCode SecurityCredentials::AcquireSsl(
     X509StoreLocation::Enum certStoreLocation,
     wstring const & certStoreName,
     shared_ptr<X509FindValue> const & findValue,
@@ -518,7 +511,7 @@ ErrorCode SecurityCredentials::LocalTimeStampToDateTime(TimeStamp localTimestamp
         return ErrorCode::FromWin32Error();
     }
 
-    dateTime = DateTime(filetime);
+    dateTime = Common::DateTimeInterop::FromFileTime(filetime);
     return ErrorCode();
 }
 

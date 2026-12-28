@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/CodePackageInstanceTypes.h"
+#include <set>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ServicePackageTypes.h"
-#include "Hosting2/VersionedServicePackage.h"
-#include "Hosting2/RuntimeManagerTypes.h"
-#include "ServiceModel/Parser.h"
-#include "ServiceModel/DeploymentStatus.h"
-#include "ServiceModel/DeployedServiceManifestQueryResult.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
@@ -38,7 +37,7 @@ class ServicePackage2::ActivateAsyncOperation
 
 public:
     ActivateAsyncOperation(
-        __in ServicePackage2 & owner,
+        ServicePackage2 & owner,
         ServicePackageVersionInstance const & packageVersionInstance,
         bool ensureLatestVersion,
         TimeSpan const timeout,
@@ -284,7 +283,7 @@ class ServicePackage2::UpgradeAsyncOperation
 
 public:
     UpgradeAsyncOperation(
-        __in ServicePackage2 & owner,
+        ServicePackage2 & owner,
         ServicePackageDescription const & newPackageDescription,
         ServicePackageVersionInstance newPackageVersionInstance,
         UpgradeType::Enum const upgradeType,
@@ -619,7 +618,7 @@ class ServicePackage2::DeactivateAsyncOperation
 
 public:
     DeactivateAsyncOperation(
-        __in ServicePackage2 & owner,
+        ServicePackage2 & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -991,7 +990,7 @@ void ServicePackage2::OnServiceTypesUnregistered(
     }
 }
 
-ULONG ServicePackage2::GetFailureCount() const
+uint32 ServicePackage2::GetFailureCount() const
 {
     VersionedServicePackageSPtr versionedServicePackage;
     {
@@ -1055,7 +1054,7 @@ ErrorCode ServicePackage2::GetSharedPackageFolders(
 ErrorCode ServicePackage2::AnalyzeApplicationUpgrade(
     ServicePackageVersionInstance const & newPackageVersionInstance,
     UpgradeType::Enum const upgradeType,
-    __out set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if(!error.IsSuccess())
@@ -1126,7 +1125,7 @@ ServicePackageVersionInstance const & ServicePackage2::get_CurrentVersionInstanc
 
 ErrorCode ServicePackage2::LoadServicePackageDescription(
     ServicePackageVersion const & packageVersion,
-    __out ServicePackageDescription & packageDescription)
+    ServicePackageDescription & packageDescription)
 {
     wstring packageFilePath = runLayout_.GetServicePackageFile(
         this->Id.ApplicationId.ToString(), 
@@ -1151,7 +1150,7 @@ ErrorCode ServicePackage2::LoadServicePackageDescription(
 
 ErrorCode ServicePackage2::GetServiceTypes(
     std::wstring const & manifestVersion,
-    __out std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds)
+    std::vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds)
 {
     // The ServiceTypeGroup information is NOT present in ServicePackage,
     // hence getting the ServiceTypeNames that are allowed to register from
@@ -1232,7 +1231,7 @@ void ServicePackage2::NotifyDcaAboutServicePackages()
     }
 }
 
-Common::ErrorCode ServicePackage2::IsCodePackageLockFilePresent(__out bool & isCodePackageLockFilePresent) const
+Common::ErrorCode ServicePackage2::IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent) const
 {
     auto versionedServicePackage = this->GetVersionedServicePackage();
     if(versionedServicePackage)

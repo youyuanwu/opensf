@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <iosfwd>
 #include "Common/macro.h" // IWYU pragma: export
 #include "Common/StringLiteral.h"
@@ -20,6 +21,7 @@ namespace Common
 
     public:
         static __declspec(noreturn) void FailZeroReturn(StringLiteral operation, int result);
+        static __declspec(noreturn) void FailInvalidIndex(std::size_t index, std::size_t count);
 
         static __declspec(noreturn) void CodingError(
             StringLiteral format

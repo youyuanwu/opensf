@@ -438,7 +438,7 @@ private:
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 

@@ -3,13 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "ComDummyservice.h"
-#include "Common/ComCompletedAsyncOperationContext.h"
-#include "Common/HandleBase.h"
-#include "Common/WaitHandle.h"
-#include "Common/TestPortHelper.h"
-#include "Common/SecurityConfig.h"
-#include "Common/CryptoUtility.h"
 #if !defined(PLATFORM_UNIX)
 #include "Transport/TcpTransportUtility.h"
 #endif
@@ -19,10 +15,9 @@
 #include "Transport/Message.h"
 #include "api/wrappers/TcpServiceMessageHeaders.h"
 #include "api/wrappers/ComFabricServiceCommunicationMessage.h"
-#include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"
-#include "api/wrappers/ComFabricServiceCommunicationClientFactory.h"
 
 import boost.ut;
+import opensf.api.communication;
 import opensf.common.tracing;
 import opensf.communication.tcp.protocol;
 
@@ -53,7 +48,7 @@ namespace Communication
         public:
             ComCallbackWaiter() : AutoResetEvent(false) {}
 
-            void STDMETHODCALLTYPE Invoke(__in IFabricAsyncOperationContext *)
+            void STDMETHODCALLTYPE Invoke(/* [in] */ IFabricAsyncOperationContext *) override
             {
                 this->Set();
             }
@@ -74,7 +69,7 @@ namespace Communication
             virtual HRESULT STDMETHODCALLTYPE OnConnected(
                 /* [in] */ LPCWSTR connectionAddress)
             {
-                UNREFERENCED_PARAMETER(connectionAddress);
+                static_cast<void>(connectionAddress);
 
                 connectEvent.Set();
                 return S_OK;
@@ -84,8 +79,8 @@ namespace Communication
                 /* [in] */ LPCWSTR connectionAddress,
                 /* [in] */ HRESULT error)
             {
-                UNREFERENCED_PARAMETER(connectionAddress);
-                UNREFERENCED_PARAMETER(error);
+                static_cast<void>(connectionAddress);
+                static_cast<void>(error);
 
                 disconnectEvent.Set();
                 return S_OK;
@@ -123,7 +118,7 @@ namespace Communication
                 /* [in] */ IFabricAsyncOperationCallback *callback,
                 /* [retval][out] */ IFabricAsyncOperationContext **context)
             {
-                UNREFERENCED_PARAMETER(timeoutMilliseconds);
+                static_cast<void>(timeoutMilliseconds);
 
                 ComPointer<ComCompletedAsyncOperationContext> operation = make_com<ComCompletedAsyncOperationContext>();
                 HRESULT hr = operation->Initialize(ComponentRootSPtr(), callback);
@@ -157,8 +152,8 @@ namespace Communication
                 /* [in] */ IFabricAsyncOperationCallback *callback,
                 /* [retval][out] */ IFabricAsyncOperationContext **context)
             {
-                UNREFERENCED_PARAMETER(clientId);
-                UNREFERENCED_PARAMETER(timeoutMilliseconds);
+                static_cast<void>(clientId);
+                static_cast<void>(timeoutMilliseconds);
 
                 ComPointer<ComCompletedAsyncOperationContext> operation = make_com<ComCompletedAsyncOperationContext>();
                 HRESULT hr = operation->Initialize(ComponentRootSPtr(), callback);
@@ -216,7 +211,7 @@ namespace Communication
             void CheckHRESULT(HRESULT hr, HRESULT expectedHr);
             FABRIC_X509_CREDENTIALS CreateSecurityCredential(LPCWSTR *);
             void CreateServiceCommunicationListener(FABRIC_SERVICE_TRANSPORT_SETTINGS const & settings,
-                __out IServiceCommunicationListenerPtr & result);
+                IServiceCommunicationListenerPtr & result);
             ComPointer<IFabricServiceCommunicationClient2> CreateClient(wstring serverAddress,
                 bool secure,
                 IFabricCommunicationMessageHandler * notificationHandler,
@@ -458,7 +453,7 @@ namespace Communication
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
             wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
-            USHORT port;
+            uint16 port;
             TestPortHelper::GetPorts(1, port);
 
             //Message to be send

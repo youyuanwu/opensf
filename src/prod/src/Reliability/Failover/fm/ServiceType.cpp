@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-
 import std;
 import opensf.common.formatting;
 import opensf.failover.fm.operations;
@@ -137,7 +135,7 @@ bool ServiceType::IsServiceTypeDisabled(NodeId const& nodeId) const
     return false;
 }
 
-bool ServiceType::TryGetCodePackageName(__out wstring & codePackageName) const
+bool ServiceType::TryGetCodePackageName(wstring & codePackageName) const
 {
     if (codePackages_.empty())
     {
@@ -148,7 +146,7 @@ bool ServiceType::TryGetCodePackageName(__out wstring & codePackageName) const
     return true;
 }
 
-bool ServiceType::TryGetServicePackageVersionInstance(__out ServiceModel::ServicePackageVersionInstance & servicePackageVersionInstance) const
+bool ServiceType::TryGetServicePackageVersionInstance(ServiceModel::ServicePackageVersionInstance & servicePackageVersionInstance) const
 {
     if (codePackages_.empty())
     {

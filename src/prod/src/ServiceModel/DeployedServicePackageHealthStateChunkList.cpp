@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -20,8 +19,6 @@ using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(DeployedServicePackageHealthStateChunkList)
 
-StringLiteral const TraceSource("DeployedServicePackageHealthStateChunkList");
-
 DeployedServicePackageHealthStateChunkList::DeployedServicePackageHealthStateChunkList()
     : HealthStateChunkList()
     , items_()
@@ -29,7 +26,7 @@ DeployedServicePackageHealthStateChunkList::DeployedServicePackageHealthStateChu
 }
 
 DeployedServicePackageHealthStateChunkList::DeployedServicePackageHealthStateChunkList(
-    ULONG totalCount,
+    uint32 totalCount,
     std::vector<DeployedServicePackageHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
     , items_(move(items))
@@ -41,8 +38,8 @@ DeployedServicePackageHealthStateChunkList::~DeployedServicePackageHealthStateCh
 }
 
 ErrorCode DeployedServicePackageHealthStateChunkList::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK_LIST & publicDeployedServicePackageHealthStateChunkList) const
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK_LIST & publicDeployedServicePackageHealthStateChunkList) const
 {
     publicDeployedServicePackageHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<DeployedServicePackageHealthStateChunk, FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK, FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK_LIST>(
@@ -56,7 +53,7 @@ ErrorCode DeployedServicePackageHealthStateChunkList::ToPublicApi(
 
 Common::ErrorCode DeployedServicePackageHealthStateChunkList::FromPublicApi(FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK_LIST const * publicDeployedServicePackageHealthStateChunkList)
 {
-    if (publicDeployedServicePackageHealthStateChunkList == NULL)
+    if (publicDeployedServicePackageHealthStateChunkList == nullptr)
     {
         return ErrorCode::Success();
     }

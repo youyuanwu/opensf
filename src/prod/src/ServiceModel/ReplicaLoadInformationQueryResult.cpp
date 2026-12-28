@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -70,14 +71,14 @@ ReplicaLoadInformationQueryResult const & ReplicaLoadInformationQueryResult::ope
 }
 
 void ReplicaLoadInformationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REPLICA_LOAD_INFORMATION & queryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_REPLICA_LOAD_INFORMATION & queryResult) const
 {
     queryResult.PartitionId = partitionId_.AsGUID();
     queryResult.ReplicaOrInstanceId = replicaOrInstanceId_;
 
     auto loadMetricReportsList = heap.AddItem<::FABRIC_LOAD_METRIC_REPORT_LIST>();
-    loadMetricReportsList->Count = static_cast<ULONG>(loadMetricReports_.size());
+    loadMetricReportsList->Count = static_cast<Common::Win32ULong>(loadMetricReports_.size());
 
     auto loadMetricReportsArray = heap.AddArray<FABRIC_LOAD_METRIC_REPORT>(loadMetricReports_.size());
     int i = 0;
@@ -91,7 +92,7 @@ void ReplicaLoadInformationQueryResult::ToPublicApi(
     queryResult.LoadMetricReports = loadMetricReportsList.GetRawPointer();
 }
 
-ErrorCode ReplicaLoadInformationQueryResult::FromPublicApi(__in FABRIC_REPLICA_LOAD_INFORMATION const& queryResult)
+ErrorCode ReplicaLoadInformationQueryResult::FromPublicApi(FABRIC_REPLICA_LOAD_INFORMATION const& queryResult)
 {
     ErrorCode error = ErrorCode::Success();
     partitionId_ = Guid(queryResult.PartitionId);

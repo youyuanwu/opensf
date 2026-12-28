@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/AccessControl/ResourceType.h"
 #include "Common/EnumTraceMacros.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.servicemodel.security;
 
 namespace AccessControl
 {

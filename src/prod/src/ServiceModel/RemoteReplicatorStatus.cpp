@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -77,16 +78,16 @@ RemoteReplicatorStatus & RemoteReplicatorStatus::operator=(RemoteReplicatorStatu
 }
 
 ErrorCode RemoteReplicatorStatus::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REMOTE_REPLICATOR_STATUS & publicResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_REMOTE_REPLICATOR_STATUS & publicResult) const
 {    
 	publicResult.ReplicaId = this->replicaId_;
-    publicResult.LastAcknowledgementProcessedTimeUtc = this->lastAckProcessedTime_.AsFileTime;
+    publicResult.LastAcknowledgementProcessedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastAckProcessedTime_);
     publicResult.LastReceivedReplicationSequenceNumber = this->lastReceivedReplicationSeqNumber_;
     publicResult.LastAppliedReplicationSequenceNumber = this->lastAppliedReplicationSeqNumber_;
     publicResult.LastReceivedCopySequenceNumber = this->lastReceivedCopySeqNumber_;
     publicResult.LastAppliedCopySequenceNumber = this->lastAppliedCopySeqNumber_;
-    publicResult.IsInBuild = this->isInBuild_ ? TRUE : FALSE;
+    publicResult.IsInBuild = this->isInBuild_;
 
     auto ackTimes = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS>();
     publicResult.Reserved = ackTimes.GetRawPointer();
@@ -97,10 +98,10 @@ ErrorCode RemoteReplicatorStatus::ToPublicApi(
 }
 
 ErrorCode RemoteReplicatorStatus::FromPublicApi(
-    __in FABRIC_REMOTE_REPLICATOR_STATUS & publicResult)
+    FABRIC_REMOTE_REPLICATOR_STATUS & publicResult)
 {
     this->isInBuild_ = publicResult.IsInBuild ? true : false;
-    this->lastAckProcessedTime_ = DateTime(publicResult.LastAcknowledgementProcessedTimeUtc);
+    this->lastAckProcessedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastAcknowledgementProcessedTimeUtc);
     this->lastAppliedCopySeqNumber_ = publicResult.LastAppliedCopySequenceNumber;
     this->lastAppliedReplicationSeqNumber_ = publicResult.LastAppliedReplicationSequenceNumber;
     this->lastReceivedCopySeqNumber_ = publicResult.LastReceivedCopySequenceNumber;

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
+#include "ServiceModel/UpgradeTypeEnum.h"
 
 import std;
 import opensf.hosting.subsystem;

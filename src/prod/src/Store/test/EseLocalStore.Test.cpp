@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/DateTimeInterop.h"
 
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
@@ -1419,9 +1420,9 @@ namespace Store
             for (_int64 i = 11; i <= 20; i++)
             {
                 wstring key = keyPrefix + std::to_wstring(i);
-				FILETIME fileTime = lastModifiedOnPrimary.AsFileTime;
+				FILETIME fileTime = Common::DateTimeInterop::ToFileTime(lastModifiedOnPrimary);
                 CODING_ERROR_ASSERT(store->Insert(txn, type, key, value.data(), value.size(), lsn, &fileTime).IsSuccess());
-                keyFileTimeMap.insert(make_pair(key, lastModifiedOnPrimary.AsLargeInteger.QuadPart));
+                keyFileTimeMap.insert(make_pair(key, lastModifiedOnPrimary.Ticks));
             }
 
             CODING_ERROR_ASSERT(txn->Commit().IsSuccess());
@@ -1478,7 +1479,7 @@ namespace Store
                 en->CurrentKey(key);
                 en->CurrentLastModifiedOnPrimaryFILETIME(filetime);
 
-                _int64 filetimeInt64 = static_cast<_int64>(DateTime(filetime).AsLargeInteger.QuadPart);
+                _int64 filetimeInt64 = static_cast<_int64>(Common::DateTimeInterop::FromFileTime(filetime).Ticks);
 
                 Trace.WriteInfo(
                     testTraceType,
@@ -1531,9 +1532,9 @@ namespace Store
             for (_int64 i = 1; i <= 10; i++)
             {
                 wstring key = keyPrefix + std::to_wstring(i);
-				FILETIME fileTime = lastModifiedOnPrimary.AsFileTime;
+				FILETIME fileTime = Common::DateTimeInterop::ToFileTime(lastModifiedOnPrimary);
                 CODING_ERROR_ASSERT(store->Insert(txn, type, key, value.data(), value.size(), lsn, &fileTime).IsSuccess());
-                keyFileTimeMap.insert(make_pair(key, lastModifiedOnPrimary.AsLargeInteger.QuadPart));
+                keyFileTimeMap.insert(make_pair(key, lastModifiedOnPrimary.Ticks));
             }
 
             CODING_ERROR_ASSERT(txn->Commit().IsSuccess());
@@ -1590,7 +1591,7 @@ namespace Store
                 en->CurrentKey(key);
                 en->CurrentLastModifiedOnPrimaryFILETIME(filetime);
 
-                _int64 filetimeInt64 = static_cast<_int64>(DateTime(filetime).AsLargeInteger.QuadPart);
+                _int64 filetimeInt64 = static_cast<_int64>(Common::DateTimeInterop::FromFileTime(filetime).Ticks);
 
                 Trace.WriteInfo(
                     testTraceType,

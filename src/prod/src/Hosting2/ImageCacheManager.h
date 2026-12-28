@@ -15,7 +15,7 @@ namespace Hosting2
     public:
         explicit ImageCacheManager(
             Common::ComponentRoot const & root,
-            __in Management::ImageStore::ImageStoreUPtr & imageStore);
+            Management::ImageStore::ImageStoreUPtr & imageStore);
         virtual ~ImageCacheManager() {}
 
     public:
@@ -39,11 +39,11 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetChecksum(
             Common::AsyncOperationSPtr const &,
-            __out std::wstring & expectedChecksum);
+            std::wstring & expectedChecksum);
 
         Common::ErrorCode GetStoreChecksumValue(
             std::wstring const & remoteObject,
-            _Inout_ std::wstring & checksumValue) const;
+            std::wstring & checksumValue) const;
 
     private:
         class DownloadLinkedAsyncOperation;

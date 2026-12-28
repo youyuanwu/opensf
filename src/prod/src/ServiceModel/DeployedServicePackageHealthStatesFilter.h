@@ -16,15 +16,15 @@ namespace ServiceModel
     public:
         DeployedServicePackageHealthStatesFilter();
 
-        explicit DeployedServicePackageHealthStatesFilter(DWORD healthStateFilter);
+        explicit DeployedServicePackageHealthStatesFilter(HealthStateFilterMask healthStateFilter);
 
         DeployedServicePackageHealthStatesFilter(DeployedServicePackageHealthStatesFilter && other) = default;
         DeployedServicePackageHealthStatesFilter & operator = (DeployedServicePackageHealthStatesFilter && other) = default;
 
         ~DeployedServicePackageHealthStatesFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
@@ -33,7 +33,7 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & str,
-            __out DeployedServicePackageHealthStatesFilter & filter);
+            DeployedServicePackageHealthStatesFilter & filter);
 
         FABRIC_FIELDS_01(healthStateFilter_);
 
@@ -42,7 +42,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
     };
 }
 

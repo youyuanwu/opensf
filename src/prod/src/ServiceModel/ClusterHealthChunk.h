@@ -39,9 +39,9 @@ namespace ServiceModel
         // Used by FabricTest
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_HEALTH_CHUNK const & publicClusterStateChunk);
 
-        Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __inout FABRIC_CLUSTER_HEALTH_CHUNK & publicClusterStateChunk) const;
+        Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CLUSTER_HEALTH_CHUNK & publicClusterStateChunk) const;
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         BEGIN_DYNAMIC_SIZE_ESTIMATION()
             DYNAMIC_SIZE_ESTIMATION_MEMBER(healthState_)

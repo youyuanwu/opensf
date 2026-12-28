@@ -4,14 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -102,7 +102,7 @@ void DescriptionExtension::ReadFromXml(Common::XmlReaderUPtr const & xmlReader)
 
     xmlReader->ReadStartElement();
     XmlNodeType nodeType = xmlReader->MoveToContent();
-    ASSERT_IF(nodeType != ::XmlNodeType_Element, "Unexpected node type under <Extension>");
+    ASSERT_IF(nodeType != XmlNodeType::XmlNodeType_Element, "Unexpected node type under <Extension>");
     this->Value = xmlReader->ReadOuterXml();
     xmlReader->ReadEndElement();
 }
@@ -125,13 +125,13 @@ ErrorCode DescriptionExtension::WriteToXml(XmlWriterUPtr const & xmlWriter)
 	return xmlWriter->WriteEndElement();
 }
 
-void DescriptionExtension::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION & publicDescription) const
+void DescriptionExtension::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);
     publicDescription.Value = heap.AddString(this->Value);
 }
 
-ErrorCode DescriptionExtension::FromPublicApi(__in FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION const & publicDescription)
+ErrorCode DescriptionExtension::FromPublicApi(FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION const & publicDescription)
 {
     this->Name = publicDescription.Name;
     this->Value = publicDescription.Value;

@@ -3,24 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <map>
 #include "Common/AssertWF.h"
-#include "Common/ComponentRoot.h"
-#include "Common/Global.h"
-#include "Common/RootedObject.h"
+#include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
-#include "Common/TextTraceComponent.h"
-#include "ServiceModel/ServicePackageVersionInstance.h"
-#include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
-#include "Hosting2/HostingPointers.h"
-#include "Hosting2/ApplicationHostType.h"
-#include "Hosting2/ApplicationHostContext.h"
-#include "Hosting2/CodePackageContext.h"
-#include "Hosting2/FabricRuntimeContext.h"
-#include "Hosting2/RuntimeRegistration.h"
-#include "Hosting2/RuntimeRegistrationTable.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.hosting.registration;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -97,7 +89,7 @@ ErrorCode RuntimeRegistrationTable::Add(FabricRuntimeContext const & runtimeCont
 
 ErrorCode RuntimeRegistrationTable::Validate(
     wstring const & runtimeId, 
-    __out RuntimeRegistrationSPtr & registration)
+    RuntimeRegistrationSPtr & registration)
 {
      {
         AcquireWriteLock lock(lock_);
@@ -118,7 +110,7 @@ ErrorCode RuntimeRegistrationTable::Validate(
 
 ErrorCode RuntimeRegistrationTable::Find(
     wstring const & runtimeId, 
-    __out RuntimeRegistrationSPtr & registration)
+    RuntimeRegistrationSPtr & registration)
 {
     {
         AcquireReadLock lock(lock_);
@@ -138,7 +130,7 @@ ErrorCode RuntimeRegistrationTable::Find(
 
 ErrorCode RuntimeRegistrationTable::Find(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    __out vector<RuntimeRegistrationSPtr> & registrations)
+    vector<RuntimeRegistrationSPtr> & registrations)
 {
     {
         AcquireReadLock lock(lock_);
@@ -167,7 +159,7 @@ ErrorCode RuntimeRegistrationTable::Find(
 
 ErrorCode RuntimeRegistrationTable::Find(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    __out vector<RuntimeRegistrationSPtr> & registrations)
+    vector<RuntimeRegistrationSPtr> & registrations)
 {
     {
         AcquireReadLock lock(lock_);
@@ -194,7 +186,7 @@ ErrorCode RuntimeRegistrationTable::Find(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, __out RuntimeRegistrationSPtr & registration)
+ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, RuntimeRegistrationSPtr & registration)
 {
     EntrySPtr removed;
     {
@@ -236,7 +228,7 @@ ErrorCode RuntimeRegistrationTable::Remove(wstring const & runtimeId, __out Runt
 
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
     wstring const & hostId, 
-    __out vector<RuntimeRegistrationSPtr> & registrations)
+    vector<RuntimeRegistrationSPtr> & registrations)
 {
     vector<EntrySPtr> removed;
 
@@ -286,7 +278,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromHost(
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
     int64 servicePackageInstanceSeqNum,
-    __out vector<RuntimeRegistrationSPtr> & registrations)
+    vector<RuntimeRegistrationSPtr> & registrations)
 {
      vector<EntrySPtr> removed;
     {
@@ -338,7 +330,7 @@ ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromServicePackage(
 ErrorCode RuntimeRegistrationTable::RemoveRegistrationsFromCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     int64 codePackageInstanceSeqNum,
-    __out vector<RuntimeRegistrationSPtr> & registrations)
+    vector<RuntimeRegistrationSPtr> & registrations)
 {
     vector<EntrySPtr> removed;
     {

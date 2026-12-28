@@ -1,16 +1,28 @@
 module;
 
 #include "ServiceModel/hosting2/HostingTypes.h"
+#include "Common/Environment.h"
+#include "ServiceModel/CodePackageIdentifier.h"
+#include "ServiceModel/VersionedApplicationIdentifier.h"
+#include "ServiceModel/VersionedServicePackageIdentifier.h"
 
 export module opensf.servicemodel.hosting;
 
 // Parse the delayed variadic writer while its argument conversions are visible.
 template void Common::TextWriter::Write<std::wstring const &>(Common::StringLiteral, std::wstring const &);
+template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
+template void Common::TraceNoise(Common::TraceTaskCodes::Enum, Common::StringLiteral,
+    Common::StringLiteral const &, std::wstring const &);
+template std::wstring & Common::EnvironmentMap::operator[](std::wstring const &);
+template Common::EnvironmentMap::const_iterator Common::EnvironmentMap::find(std::wstring const &) const;
+template void Common::StringUtility::Split(
+    std::wstring const &, std::vector<std::wstring> &, std::wstring const &, bool);
 
 export namespace Common
 {
     using ::Common::ActivityDescription;
     using ::Common::DateTime;
+    using ::Common::Environment;
     using ::Common::EnvironmentMap;
 }
 
@@ -18,6 +30,7 @@ export namespace ServiceModel
 {
     using ::ServiceModel::ApplicationIdentifier;
     using ::ServiceModel::ApplicationVersion;
+    using ::ServiceModel::CodePackageIdentifier;
     using ::ServiceModel::ContainerHealthConfigDescription;
     using ::ServiceModel::ContainerLabelDescription;
     using ::ServiceModel::ContainerLogDriverConfigDescription;
@@ -27,11 +40,25 @@ export namespace ServiceModel
     using ::ServiceModel::ResourceGovernancePolicyDescription;
     using ::ServiceModel::RolloutVersion;
     using ::ServiceModel::ServicePackageActivationContext;
+    using ::ServiceModel::ServicePackageIdentifier;
     using ::ServiceModel::ServicePackageResourceGovernanceDescription;
+    using ::ServiceModel::ServicePackageVersion;
     using ::ServiceModel::ServicePackageVersionInstance;
     using ::ServiceModel::ServiceTypeIdentifier;
     using ::ServiceModel::StringList;
+    using ::ServiceModel::VersionedApplicationIdentifier;
+    using ::ServiceModel::VersionedServicePackageIdentifier;
     using ::ServiceModel::VersionedServiceTypeIdentifier;
+}
+
+export namespace ServiceModel::ServicePackageActivationMode
+{
+    using ::ServiceModel::ServicePackageActivationMode::Enum;
+    using enum ::ServiceModel::ServicePackageActivationMode::Enum;
+    using ::ServiceModel::ServicePackageActivationMode::Trace;
+    using ::ServiceModel::ServicePackageActivationMode::WriteToTextWriter;
+    using ::ServiceModel::ServicePackageActivationMode::FromPublicApi;
+    using ::ServiceModel::ServicePackageActivationMode::ToPublicApi;
 }
 
 export namespace Hosting2
@@ -40,6 +67,9 @@ export namespace Hosting2
     using ::Hosting2::ApplicationHostClosedEventArgs;
     using ::Hosting2::CodePackageEventDescription;
     using ::Hosting2::CodePackageEventProperties;
+    using ::Hosting2::CodePackageInstanceIdentifier;
+    using ::Hosting2::ServicePackageInstanceIdentifier;
+    using ::Hosting2::ServiceTypeInstanceIdentifier;
     using ::Hosting2::ContainerActivationArgs;
     using ::Hosting2::ContainerApiExecutionArgs;
     using ::Hosting2::ContainerApiExecutionResponse;

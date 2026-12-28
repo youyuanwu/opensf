@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/RepairManager/RepairTaskHealthCheckState.h"
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.management;
 
 using namespace std;
 using namespace Common;
@@ -67,7 +67,7 @@ namespace Management
                 }
             }
             
-            void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e)
+            void WriteToTextWriter(Common::TextWriter & w, Enum const & e)
             {
                 switch (e)
                 {
@@ -80,7 +80,7 @@ namespace Management
                 default:
                     // we should never hit this line. Not preferring to do an Assert::CodingError
                     // since this is just an enum-to-string dumping method				
-                    w << "RepairTaskHealthCheckState(" << static_cast<ULONG>(e) << ')';
+                    w << "RepairTaskHealthCheckState(" << static_cast<uint32>(e) << ')';
                 }
             }
         }

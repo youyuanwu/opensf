@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/EntryPointType.h"
-
 import std;
 import opensf.common.formatting;
+import opensf.servicemodel.manifest;
 import opensf.servicemodel.resourcemonitor;
 
 using namespace std;

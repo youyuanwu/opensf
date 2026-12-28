@@ -10,6 +10,10 @@
 #include "Common/TextWriter.h"
 #include "Common/RwLock.h"
 
+#if defined(PLATFORM_UNIX)
+typedef struct _CONTEXT CONTEXT;
+#endif
+
 namespace Common
 {
     class FormatOptions;

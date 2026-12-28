@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include <string>
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
@@ -53,10 +52,10 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & servicePackageVersionString, __out ServicePackageVersion & servicePackageVersion);
+        static Common::ErrorCode FromString(std::wstring const & servicePackageVersionString, ServicePackageVersion & servicePackageVersion);
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
-        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, __out ServicePackageVersion & servicePackageVersion);
+        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, ServicePackageVersion & servicePackageVersion);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;

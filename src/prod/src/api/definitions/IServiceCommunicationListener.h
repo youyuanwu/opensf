@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include <sal.h>
 #include "Common/AsyncOperationFwd.h"
 #include "api/definitions/ForwardDeclarations.h"
 
@@ -21,7 +20,7 @@ namespace Api
 
         virtual Common::ErrorCode EndOpen(
             Common::AsyncOperationSPtr const & asyncOperation,
-            __out std::wstring & serviceAddress) = 0;
+            std::wstring & serviceAddress) = 0;
 
         virtual Common::AsyncOperationSPtr BeginClose(
             Common::AsyncCallback const & callback,

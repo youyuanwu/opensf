@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostProxyTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "Hosting2/SingleCodePackageApplicationHostProxy.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/ComponentRoot.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/VariableArgument.h"
+#include "Hosting2/ApplicationHostType.h"
 #include "Hosting2/Constants.h"
 #include "Hosting2/Hosting.Protocol.h"
-#include "Hosting2/UpdateCodePackageContextRequest.h"
-#include "Hosting2/UpdateCodePackageContextReply.h"
-#include <FabricCommon_.h>
-#include "Common/ComProxyConfigStore.h"
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/Environment.h"
-#include "ServiceModel/transport/SecuritySettings.h"
 
 import std;
 import opensf.common.tracing;
@@ -40,7 +39,7 @@ class ApplicationHostProxy::UpdateCodePackageContextAsyncOperation :
 
 public:
     UpdateCodePackageContextAsyncOperation(
-        __in ApplicationHostProxy & owner,
+        ApplicationHostProxy & owner,
         CodePackageContext const & codePackageContext,
         CodePackageActivationId const & codePackageActivationId,
         TimeSpan const timeout,
@@ -125,7 +124,7 @@ private:
         UpdateCodePackageContextReply replyBody;
         if (!reply->GetBody<UpdateCodePackageContextReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -200,12 +199,10 @@ ErrorCode ApplicationHostProxy::EndUpdateCodePackageContext(
 }
 
 AsyncOperationSPtr ApplicationHostProxy::BeginApplicationHostCodePackageOperation(
-    ApplicationHostCodePackageOperationRequest const & request,
+    ApplicationHostCodePackageOperationRequest const &,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(request);
-
     //
     // Supporting ApplicationHostProxy should override this method.
     //
@@ -223,10 +220,8 @@ ErrorCode ApplicationHostProxy::EndApplicationHostCodePackageOperation(
 }
 
 void ApplicationHostProxy::SendDependentCodePackageEvent(
-    CodePackageEventDescription const & eventDescription)
+    CodePackageEventDescription const &)
 {
-    UNREFERENCED_PARAMETER(eventDescription);
-
     //
     // Supporting ApplicationHostProxy should override this method.
     //
@@ -236,7 +231,7 @@ ErrorCode ApplicationHostProxy::Create(
     HostingSubsystemHolder const & hostingHolder,
     ApplicationHostIsolationContext const & isolationContext,
     CodePackageInstanceSPtr const & codePackageInstance,
-    __out ApplicationHostProxySPtr & applicationHostProxy)
+    ApplicationHostProxySPtr & applicationHostProxy)
 {
     ASSERT_IF(
         codePackageInstance->EntryPoint.EntryPointType == EntryPointType::None,
@@ -393,7 +388,7 @@ ErrorCode ApplicationHostProxy::AddHostContextAndRuntimeConnection(EnvironmentMa
     return error;
 }
 
-ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(__inout EnvironmentMap & envMap)
+ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(EnvironmentMap & envMap)
 {
     envMap[Constants::EnvironmentVariable::RuntimeSslConnectionAddress] = Hosting.RuntimeServiceAddressForContainers;
 
@@ -439,7 +434,7 @@ ErrorCode ApplicationHostProxy::AddTlsConnectionInformation(__inout EnvironmentM
 }
 
 ErrorCode ApplicationHostProxy::GetCurrentProcessEnvironmentVariables(
-    __in EnvironmentMap & envMap,
+    EnvironmentMap & envMap,
     wstring const & tempDirectory,
     wstring const & fabricBinFolder)
 {

@@ -3,17 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentConfig.h"
-#include "Common/Global.h"
-#include "Common/Path.h"
-#include "Common/ScopedHeap.h"
-#include "Common/StringUtility.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include <map>
+#include "Common/ComponentConfigMacros.h"
+#include "Common/FormatHandler.h"
 #include "ServiceModel/PublicApiHelper.h"
-#include "Hosting2/HostingConfig.h"
 
-import std;
-import opensf.common.formatting;
+import opensf.hosting.config;
 
 using namespace std;
 using namespace Common;
@@ -23,8 +18,8 @@ using namespace Hosting2;
 DEFINE_SINGLETON_COMPONENT_CONFIG(HostingConfig)
 
 ErrorCode HostingConfig::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_HOSTING_SETTINGS & settings) const
+    ScopedHeap & heap,
+    FABRIC_HOSTING_SETTINGS & settings) const
 {
     map<wstring, wstring> settingsMap;
 

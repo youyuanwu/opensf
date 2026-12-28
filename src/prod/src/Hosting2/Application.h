@@ -59,7 +59,7 @@ namespace Hosting2
 
         VersionedApplicationSPtr GetVersionedApplication() const;
 
-        Common::ErrorCode IsCodePackageLockFilePresent(__out bool & isCodePackageLockFilePresent) const;
+        Common::ErrorCode IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent) const;
 
         void OnServiceTypesUnregistered(
             ServicePackageInstanceIdentifier const servicePackageInstanceId,
@@ -111,7 +111,7 @@ namespace Hosting2
 
         Common::ErrorCode EndActivateServicePackages(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatusMapSPtr & statusMap);
+            OperationStatusMapSPtr & statusMap);
 
         Common::AsyncOperationSPtr BeginDeactivateServicePackageInstances(
             std::vector<ServicePackageInstanceOperation> && packageDeactivations,
@@ -121,7 +121,7 @@ namespace Hosting2
 
         Common::ErrorCode EndDeactivateServicePackages(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatusMapSPtr & statusMap);
+            OperationStatusMapSPtr & statusMap);
 
         Common::AsyncOperationSPtr BeginUpgradeServicePackages(
             std::vector<ServicePackageOperation> && packageUpgrades,
@@ -131,11 +131,11 @@ namespace Hosting2
 
         Common::ErrorCode EndUpgradeServicePackages(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatusMapSPtr & statusMap);
+            OperationStatusMapSPtr & statusMap);
 
         Common::ErrorCode AnalyzeApplicationUpgrade(
             ServiceModel::ApplicationUpgradeSpecification const & appUpgradeSpec,
-            __out CaseInsensitiveStringSet & affectedRuntimeIds);
+            CaseInsensitiveStringSet & affectedRuntimeIds);
 
         void OnServiceTypeRegistrationNotFound(
             uint64 const registrationTableVersion,
@@ -154,7 +154,7 @@ namespace Hosting2
         Common::ErrorCode LoadApplicationPackageDescription(
             ServiceModel::ApplicationIdentifier const & appId,
             ServiceModel::ApplicationVersion const & appVersion,
-            __out ServiceModel::ApplicationPackageDescription & appPackageDescription);
+            ServiceModel::ApplicationPackageDescription & appPackageDescription);
 
         uint64 GetActiveStatesMask() const;
 

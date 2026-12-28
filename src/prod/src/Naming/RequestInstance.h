@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Naming
 {
     class RequestInstance : public Common::TextTraceComponent<Common::TraceTaskCodes::NamingStoreService>
@@ -21,13 +23,13 @@ namespace Naming
 
         void SetTraceId(std::wstring const &);
 
-        __int64 GetNextInstance();
+        int64 GetNextInstance();
 
-        void UpdateToHigherInstance(__int64 higherInstance);
+        void UpdateToHigherInstance(int64 higherInstance);
 
     private:
         std::wstring traceId_;
-        __int64 instance_;
+        int64 instance_;
         Common::RwLock lock_;
     };
 

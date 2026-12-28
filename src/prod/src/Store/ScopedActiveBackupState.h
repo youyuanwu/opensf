@@ -5,29 +5,38 @@
 
 #pragma once
 
+#include <memory>
+#include "Common/Atomics.h"
+#include "Common/macro.h"
+#include "Common/IntegerTypes.h"
+
+namespace Common { class TextWriter; }
+
 namespace Store
 {
     namespace StoreBackupRequester
     {
-        enum Enum : ULONG
+        enum Enum : uint32
         {
             User = 0,
             LogTruncation = 1,
             System = 2
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
         bool IsValid(Enum const & e);
     }
 
     class StoreBackupState
     {
     public:
+        using State = Common::atomic_long::value_type;
+
         StoreBackupState() : backupState_(Inactive)
         {
         }
 
-        bool TryAcquire(LONG desiredBackupState, LONG & backupStateIfNotAcquired)
+        bool TryAcquire(State desiredBackupState, State & backupStateIfNotAcquired)
         {
             backupStateIfNotAcquired = Inactive;
             return backupState_.compare_exchange_weak(backupStateIfNotAcquired, desiredBackupState);
@@ -38,13 +47,13 @@ namespace Store
             backupState_.store(Inactive);
         }
 
-        __declspec(property(get = get_Value)) LONG Value;
-        LONG get_Value() { return backupState_.load(); }
+        __declspec(property(get = get_Value)) State Value;
+        State get_Value() { return backupState_.load(); }
 
-        static const LONG Inactive = 0x01;
-        static const LONG ActiveByUser = 0x02;
-        static const LONG ActiveByLogTruncation = 0x04;
-        static const LONG ActiveBySystem = 0x08;
+        static constexpr State Inactive = 0x01;
+        static constexpr State ActiveByUser = 0x02;
+        static constexpr State ActiveByLogTruncation = 0x04;
+        static constexpr State ActiveBySystem = 0x08;
 
     private:
         Common::atomic_long backupState_;
@@ -58,15 +67,15 @@ namespace Store
         DENY_COPY(ScopedActiveBackupState);
 
     private:
-        ScopedActiveBackupState(__in StoreBackupState & activeBackupState, LONG desiredBackupState);
+        ScopedActiveBackupState(StoreBackupState & activeBackupState, StoreBackupState::State desiredBackupState);
 
     public:
         virtual ~ScopedActiveBackupState();
 
         static bool TryAcquire(
-            __in StoreBackupState & activeBackupState,
-            __in StoreBackupRequester::Enum const & backupRequester,
-            __out ScopedActiveBackupStateSPtr & scopedBackupState);
+            StoreBackupState & activeBackupState,
+            StoreBackupRequester::Enum const & backupRequester,
+            ScopedActiveBackupStateSPtr & scopedBackupState);
 
         __declspec(property(get = get_IsOwnedByUser)) bool IsOwnedByUser;
         bool get_IsOwnedByUser() const { return (this->State == StoreBackupState::ActiveByUser); }
@@ -78,11 +87,11 @@ namespace Store
         bool get_IsOwnedByLogTruncation() const { return (this->State == StoreBackupState::ActiveByLogTruncation); }
 
     private:
-        __declspec(property(get = get_State)) LONG State;
-        LONG get_State() const { return hasAcquired_ ? activeBackupState_.Value : backupStateIfNotAcquired_; }
+        __declspec(property(get = get_State)) StoreBackupState::State State;
+        StoreBackupState::State get_State() const { return hasAcquired_ ? activeBackupState_.Value : backupStateIfNotAcquired_; }
 
         StoreBackupState & activeBackupState_;
         bool hasAcquired_;
-        LONG backupStateIfNotAcquired_;
+        StoreBackupState::State backupStateIfNotAcquired_;
     };
 }

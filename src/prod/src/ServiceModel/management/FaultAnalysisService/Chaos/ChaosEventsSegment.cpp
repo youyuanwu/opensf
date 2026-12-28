@@ -3,16 +3,16 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -53,8 +53,8 @@ ErrorCode ChaosEventsSegment::FromPublicApi(
 }
 
 ErrorCode ChaosEventsSegment::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENTS_SEGMENT & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENTS_SEGMENT & result) const
 {
     result.ContinuationToken = heap.AddString(continuationToken_);
 

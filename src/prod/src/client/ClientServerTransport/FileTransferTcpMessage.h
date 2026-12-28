@@ -29,7 +29,7 @@ namespace ClientServerTransport
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
             : Client::ClientServerRequestMessage(action, actor, Common::ActivityId(operationId)),
-            sequenceNumber_(static_cast<UINT>(-1)),
+            sequenceNumber_(UINT32_MAX),
             isLast_(false)
         {
         }
@@ -40,14 +40,14 @@ namespace ClientServerTransport
             Common::Guid const & operationId,
             Transport::Actor::Enum actor)
             : Client::ClientServerRequestMessage(action, actor, std::move(body), Common::ActivityId(operationId)),
-            sequenceNumber_(static_cast<UINT>(-1)),
+            sequenceNumber_(UINT32_MAX),
             isLast_(false)
         {
         }
 
         FileTransferTcpMessage(
             std::wstring const & action,
-            std::shared_ptr<std::vector<BYTE>> const & buffer,
+            std::shared_ptr<Common::ByteBuffer> const & buffer,
             uint64 const sequenceNumber,
             bool const isLast,
             Common::Guid const & operationId,
@@ -72,7 +72,7 @@ namespace ClientServerTransport
 
                 void * state = nullptr;
 
-                std::shared_ptr<std::vector<BYTE>> buffer = this->buffer_;
+                std::shared_ptr<Common::ByteBuffer> buffer = this->buffer_;
 
                 msg = std::make_unique<Transport::Message>(
                     constBuffers,
@@ -91,7 +91,7 @@ namespace ClientServerTransport
 
         // Requests
         static Client::ClientServerRequestMessageUPtr GetFileContentMessage(
-            std::shared_ptr<std::vector<BYTE>> const & buffer,
+            std::shared_ptr<Common::ByteBuffer> const & buffer,
             uint64 const sequenceNumber,
             bool const isLast,             
             Common::Guid const & operationId, 
@@ -157,7 +157,7 @@ namespace ClientServerTransport
 
         static bool TryGetErrorOnClientOperationFailureAction(
             Transport::Message & message,
-            __out Common::ErrorCode & error)
+            Common::ErrorCode & error)
         {
             Naming::ClientOperationFailureMessageBody body;
             if (message.GetBody(body))
@@ -173,7 +173,7 @@ namespace ClientServerTransport
 
     private:
 
-        std::shared_ptr<std::vector<BYTE>> const buffer_;
+        std::shared_ptr<Common::ByteBuffer> const buffer_;
         uint64 const sequenceNumber_;
         bool const isLast_;
     };

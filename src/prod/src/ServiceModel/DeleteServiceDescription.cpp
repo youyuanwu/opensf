@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -90,7 +89,7 @@ void DeleteServiceDescription::FillEventData(TraceEventContext & context) const
     context.Write<bool>(isForce_);
 }
 
-void DeleteServiceDescription::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeleteServiceDescription::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("DeleteServiceDescription({0}: {1})", serviceName_, isForce_);
 }

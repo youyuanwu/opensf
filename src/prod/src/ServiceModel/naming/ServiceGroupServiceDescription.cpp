@@ -3,13 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <intsafe.h>
+#include <map>
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Throw.h"
+#include "Common/Win32Types.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming
@@ -21,37 +25,37 @@ namespace Naming
     {
     }
 
-    HRESULT ServiceGroupServiceDescription::FromServiceGroupDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
+    Common::Win32Long ServiceGroupServiceDescription::FromServiceGroupDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
-        if (description.Description == NULL)
+        if (description.Description == nullptr)
         {
-            return E_POINTER;
+            return Common::HResultValues::ArgumentNull;
         }
 
         serviceDescription_ = heap_.AddItem<FABRIC_SERVICE_DESCRIPTION>();
 
         // create the description for the service group service
-        HRESULT hr = ProcessServiceDescription(description);
-        if (FAILED(hr)) { return hr; }
+        auto hr = ProcessServiceDescription(description);
+        if (hr < 0) { return hr; }
 
         // process the members and extract loadmetrics and move cost
         hr = ProcessMembers(description);
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
 
         // set the serialized service group description as initialization data on the service description
         hr = UpdateInitializationData();
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
 
         // set the aggregated load metrics
         UpdateLoadMetrics();
         
-        return S_OK;
+        return Common::HResultValues::Success;
     }
 
-    HRESULT ServiceGroupServiceDescription::ProcessServiceDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
+    Common::Win32Long ServiceGroupServiceDescription::ProcessServiceDescription(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
-        ULONG initializationDataSize = 0;
-        byte* initializationData = NULL;
+        uint32 initializationDataSize = 0;
+        byte* initializationData = nullptr;
 
         std::set<NamingUri> serviceInstanceNames;
 
@@ -63,26 +67,26 @@ namespace Naming
             {
                 auto statelessServiceDescription = heap_.AddItem<FABRIC_STATELESS_SERVICE_DESCRIPTION>();
 
-                if (!description.Description->Value) return E_POINTER;
+                if (!description.Description->Value) return Common::HResultValues::ArgumentNull;
                 *statelessServiceDescription.GetRawPointer() =
                     *static_cast<FABRIC_STATELESS_SERVICE_DESCRIPTION const *>(description.Description->Value);
 
                 initializationData = statelessServiceDescription->InitializationData;
                 initializationDataSize = statelessServiceDescription->InitializationDataSize;
 
-                if (NULL == statelessServiceDescription->ServiceTypeName || 
-                    NULL == statelessServiceDescription->ServiceName)
+                if (nullptr == statelessServiceDescription->ServiceTypeName ||
+                    nullptr == statelessServiceDescription->ServiceName)
                 {
-                    return E_POINTER;
+                    return Common::HResultValues::ArgumentNull;
                 }
 
                 if (!NamingUri::TryParse(statelessServiceDescription->ServiceName, "ServiceName", nameServiceGroupUri_).IsSuccess() ||
                     !nameServiceGroupUri_.Fragment.empty())
                 {
-                    return E_INVALIDARG;
+                    return Common::HResultValues::InvalidArgument;
                 }
 
-                serviceGroupDescription_.HasPersistedState = FALSE;
+                serviceGroupDescription_.HasPersistedState = false;
 
                 serviceDescription_->Value = statelessServiceDescription.GetRawPointer();
             }
@@ -92,25 +96,25 @@ namespace Naming
             {
                 auto statefulServiceDescription = heap_.AddItem<FABRIC_STATEFUL_SERVICE_DESCRIPTION>();
 
-                if (!description.Description->Value) return E_POINTER;
+                if (!description.Description->Value) return Common::HResultValues::ArgumentNull;
                 *statefulServiceDescription.GetRawPointer() =
                     *static_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION const *>(description.Description->Value);
 
                 initializationData = statefulServiceDescription->InitializationData;
                 initializationDataSize = statefulServiceDescription->InitializationDataSize;
 
-                if (NULL == statefulServiceDescription->ServiceTypeName || 
-                    NULL == statefulServiceDescription->ServiceName)
+                if (nullptr == statefulServiceDescription->ServiceTypeName ||
+                    nullptr == statefulServiceDescription->ServiceName)
                 {
 
-                    return E_POINTER;
+                    return Common::HResultValues::ArgumentNull;
                 }
 
                 if (!NamingUri::TryParse(statefulServiceDescription->ServiceName, "ServiceName", nameServiceGroupUri_).IsSuccess() ||
                     !nameServiceGroupUri_.Fragment.empty())
                 {
 
-                    return E_INVALIDARG;
+                    return Common::HResultValues::InvalidArgument;
                 }
 
                 serviceGroupDescription_.HasPersistedState = statefulServiceDescription->HasPersistedState;
@@ -120,14 +124,14 @@ namespace Naming
             break;
 
         default: 
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
-        if ((0 == initializationDataSize && NULL != initializationData) ||
-            (0 != initializationDataSize && NULL == initializationData))
+        if ((0 == initializationDataSize && nullptr != initializationData) ||
+            (0 != initializationDataSize && nullptr == initializationData))
         {
 
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
         if (0 != initializationDataSize)
@@ -138,68 +142,68 @@ namespace Naming
                 initializationData + initializationDataSize);
         }
 
-        return S_OK;
+        return Common::HResultValues::Success;
     }
 
-    HRESULT ServiceGroupServiceDescription::ProcessMembers(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
+    Common::Win32Long ServiceGroupServiceDescription::ProcessMembers(FABRIC_SERVICE_GROUP_DESCRIPTION const & description)
     {
-        if ((0 == description.MemberCount && NULL != description.MemberDescriptions) ||
-            (0 != description.MemberCount && NULL == description.MemberDescriptions) ||
+        if ((0 == description.MemberCount && nullptr != description.MemberDescriptions) ||
+            (0 != description.MemberCount && nullptr == description.MemberDescriptions) ||
             (0 == description.MemberCount))
         {
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
         serviceGroupDescription_.ServiceGroupMemberData.resize(description.MemberCount);
 
         for (size_t index = 0; index < serviceGroupDescription_.ServiceGroupMemberData.size(); index++)
         {
-            HRESULT hr = ProcessMemberDescription(description.MemberDescriptions[index], index);
-            if (FAILED(hr)) { return hr; }
+            auto hr = ProcessMemberDescription(description.MemberDescriptions[index], index);
+            if (hr < 0) { return hr; }
         }
 
-        return S_OK;
+        return Common::HResultValues::Success;
     }
 
-    HRESULT ServiceGroupServiceDescription::ProcessMemberDescription(FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & memberDescription, size_t memberIndex)
+    Common::Win32Long ServiceGroupServiceDescription::ProcessMemberDescription(FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & memberDescription, size_t memberIndex)
     {
         NamingUri memberName;
 
         //
         // Check input.
         //
-        if ((0 == memberDescription.InitializationDataSize && NULL != memberDescription.InitializationData) ||
-            (0 != memberDescription.InitializationDataSize && NULL == memberDescription.InitializationData))
+        if ((0 == memberDescription.InitializationDataSize && nullptr != memberDescription.InitializationData) ||
+            (0 != memberDescription.InitializationDataSize && nullptr == memberDescription.InitializationData))
         {
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
-        if ((0 == memberDescription.MetricCount && NULL != memberDescription.Metrics) ||
-            (0 != memberDescription.MetricCount && NULL == memberDescription.Metrics))
+        if ((0 == memberDescription.MetricCount && nullptr != memberDescription.Metrics) ||
+            (0 != memberDescription.MetricCount && nullptr == memberDescription.Metrics))
         {
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
-        if (NULL == memberDescription.ServiceType || NULL == memberDescription.ServiceName)
+        if (nullptr == memberDescription.ServiceType || nullptr == memberDescription.ServiceName)
         {
-            return E_POINTER;
+            return Common::HResultValues::ArgumentNull;
         }
 
         if (!NamingUri::TryParse(memberDescription.ServiceName, "ServiceName", memberName).IsSuccess())
         {
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
         if (!StringUtility::AreEqualCaseInsensitive(memberName.Authority, nameServiceGroupUri_.Authority) ||
             !StringUtility::AreEqualCaseInsensitive(memberName.Path, nameServiceGroupUri_.Path) ||
             memberName.Fragment.empty())
         {
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
         if (serviceInstanceNames_.end() != serviceInstanceNames_.find(memberName))
         {
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
         serviceInstanceNames_.insert(memberName);
@@ -221,21 +225,21 @@ namespace Naming
                 memberDescription.InitializationDataSize);
         }
 
-        HRESULT hr = S_OK;
+        auto hr = Common::HResultValues::Success;
         //
         // Add LoadMetrics
         //
-        for (ULONG metricIndex = 0; metricIndex < memberDescription.MetricCount; ++metricIndex)
+        for (uint32 metricIndex = 0; metricIndex < memberDescription.MetricCount; ++metricIndex)
         {
             // aggregate in group description
             hr = AddLoadMetric(memberDescription.Metrics[metricIndex]);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             // add to member description
             ServiceModel::CServiceGroupMemberLoadMetricDescription metricDescription;
             
             hr = StringUtility::LpcwstrToWstring(memberDescription.Metrics[metricIndex].Name, true /*acceptNull*/, metricDescription.Name);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
                 
             metricDescription.Weight = memberDescription.Metrics[metricIndex].Weight;
             metricDescription.PrimaryDefaultLoad = memberDescription.Metrics[metricIndex].PrimaryDefaultLoad;
@@ -244,18 +248,18 @@ namespace Naming
             serviceGroupDescription_.ServiceGroupMemberData[memberIndex].Metrics.push_back(metricDescription);
         }
 
-        return S_OK;
+        return Common::HResultValues::Success;
     }
 
-    HRESULT ServiceGroupServiceDescription::AddLoadMetric(__in FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric)
+    Common::Win32Long ServiceGroupServiceDescription::AddLoadMetric(FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric)
     {
         wstring name;
-        HRESULT hr = StringUtility::LpcwstrToWstring(loadMetric.Name, false /*acceptNull*/, name);
-        if (FAILED(hr)) { return hr; }
+        auto hr = StringUtility::LpcwstrToWstring(loadMetric.Name, false /*acceptNull*/, name);
+        if (hr < 0) { return hr; }
 
         if (name.empty())
         {
-            return E_INVALIDARG;
+            return Common::HResultValues::InvalidArgument;
         }
 
         auto it = loadMetrics_.find(name);
@@ -264,20 +268,20 @@ namespace Naming
             loadMetrics_[name].PrimaryDefaultLoad = loadMetric.PrimaryDefaultLoad;
             loadMetrics_[name].SecondaryDefaultLoad = loadMetric.SecondaryDefaultLoad;
             loadMetrics_[name].Weight = loadMetric.Weight;
-            loadMetrics_[name].Name = NULL; // populated in UpdateLoadMetrics (no need to copy the string twice)
+            loadMetrics_[name].Name = nullptr; // populated in UpdateLoadMetrics (no need to copy the string twice)
         }
         else
         {
             if (it->second.PrimaryDefaultLoad > ~loadMetric.PrimaryDefaultLoad)
             {
                 // aggregated default load would overflow
-                return E_INVALIDARG;
+                return Common::HResultValues::InvalidArgument;
             }
 
             if (it->second.SecondaryDefaultLoad > ~loadMetric.SecondaryDefaultLoad)
             {
                 // aggregated default load would overflow
-                return E_INVALIDARG;
+                return Common::HResultValues::InvalidArgument;
             }
 
             it->second.PrimaryDefaultLoad += loadMetric.PrimaryDefaultLoad;
@@ -285,20 +289,17 @@ namespace Naming
             it->second.Weight = max(it->second.Weight, loadMetric.Weight);
         }
 
-        return S_OK;
+        return Common::HResultValues::Success;
     }
 
-    HRESULT ServiceGroupServiceDescription::UpdateInitializationData()
+    Common::Win32Long ServiceGroupServiceDescription::UpdateInitializationData()
     {
-        ULONG newInitializationDataSize = 0;
-
         FabricSerializer::Serialize(&serviceGroupDescription_, serializedServiceGroupDescription_);
-        HRESULT hr = ::SizeTToULong(serializedServiceGroupDescription_.size(), &newInitializationDataSize);
-
-        if (FAILED(hr))
+        if (!std::in_range<uint32>(serializedServiceGroupDescription_.size()))
         {
-            return hr;
+            return ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value()).ToHResult();
         }
+        auto newInitializationDataSize = static_cast<uint32>(serializedServiceGroupDescription_.size());
 
         switch (serviceDescription_->Kind)
         {
@@ -319,7 +320,7 @@ namespace Naming
             break;
         }
 
-        return S_OK;
+        return Common::HResultValues::Success;
     }
 
     void ServiceGroupServiceDescription::UpdateLoadMetrics()
@@ -331,7 +332,7 @@ namespace Naming
 
         auto metrics = heap_.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(loadMetrics_.size());
 
-        ULONG index = 0;
+        uint32 index = 0;
         for (auto it = begin(loadMetrics_); it != end(loadMetrics_); ++it, ++index)
         {
             metrics[index].PrimaryDefaultLoad = it->second.PrimaryDefaultLoad;
@@ -348,7 +349,7 @@ namespace Naming
                 FABRIC_STATELESS_SERVICE_DESCRIPTION * statelessServiceDescription = (FABRIC_STATELESS_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 if (statelessServiceDescription->MetricCount == 0)
                 {
-                    statelessServiceDescription->MetricCount = static_cast<ULONG>(loadMetrics_.size());
+                    statelessServiceDescription->MetricCount = static_cast<uint32>(loadMetrics_.size());
                     statelessServiceDescription->Metrics = metrics.GetRawArray();
                 }
             }
@@ -359,7 +360,7 @@ namespace Naming
                 FABRIC_STATEFUL_SERVICE_DESCRIPTION * statefulServiceDescription = (FABRIC_STATEFUL_SERVICE_DESCRIPTION*)serviceDescription_->Value;
                 if (statefulServiceDescription->MetricCount == 0)
                 {
-                    statefulServiceDescription->MetricCount = static_cast<ULONG>(loadMetrics_.size());
+                    statefulServiceDescription->MetricCount = static_cast<uint32>(loadMetrics_.size());
                     statefulServiceDescription->Metrics = metrics.GetRawArray();
                 }
             }

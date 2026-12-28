@@ -165,7 +165,7 @@ ULONG MemoryLog::InternalRead(__in KBuffer & buffer, __in ULONG64 readPosition, 
     if (readPosition + numBytesLeftToRead > tail_)
     {
         ULONG64 bytesToRead64 = tail_ - readPosition;
-        ASSERT_IFNOT(bytesToRead64 < ULONG_MAX, "Cannot read more than ULONG_MAX bytes at once. Requested={0} bytes", bytesToRead64);
+        ASSERT_IFNOT(bytesToRead64 < UINT32_MAX, "Cannot read more than UINT32_MAX bytes at once. Requested={0} bytes", bytesToRead64);
         numBytesLeftToRead = static_cast<ULONG>(bytesToRead64);
     }
 

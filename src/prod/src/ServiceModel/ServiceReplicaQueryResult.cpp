@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -123,8 +123,8 @@ ServiceReplicaQueryResult ServiceReplicaQueryResult::CreateStatefulServiceReplic
 }
 
 void ServiceReplicaQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicServiceReplicaQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicServiceReplicaQueryResult) const
 {
     publicServiceReplicaQueryResult.Kind = serviceResultKind_;
 
@@ -155,7 +155,7 @@ void ServiceReplicaQueryResult::ToPublicApi(
     }    
 }
 
-ErrorCode ServiceReplicaQueryResult::FromPublicApi(__in FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM const& replicaQueryResult)
+ErrorCode ServiceReplicaQueryResult::FromPublicApi(FABRIC_SERVICE_REPLICA_QUERY_RESULT_ITEM const& replicaQueryResult)
 {
     ErrorCode error = ErrorCode::Success();
     serviceResultKind_ = replicaQueryResult.Kind;  

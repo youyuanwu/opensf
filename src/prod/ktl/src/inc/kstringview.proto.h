@@ -3033,7 +3033,7 @@ public:
         __in KBuffer& Buffer,
         __in ULONG StringLengthInChars,
         __in ULONG ByteOffset = 0,
-        __in ULONG MaxStringLengthInChars = ULONG_MAX
+        __in ULONG MaxStringLengthInChars = UINT32_MAX
         );
 
     //

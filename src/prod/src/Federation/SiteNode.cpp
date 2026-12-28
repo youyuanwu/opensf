@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/MulticastTypes.h"
 #include "Federation/BroadcastTypes.h"
 #include "Federation/VoteTypes.h"
@@ -12,10 +13,8 @@
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/GlobalStoreProvider.h"
 #include "Federation/GlobalStore.h"
-#include "Common/TimedAsyncOperation.h"
 #include "Federation/VoterStoreHeader.h"
 #include "Federation/VoterStore.h"
-#include "Common/TimeoutHelper.h"
 #include "Federation/RoutingManager.h"
 #include "Federation/JoinLock.h"
 #include "Federation/JoinLockManager.h"
@@ -37,12 +36,6 @@
 #include "Federation/JoinThrottleHeader.h"
 #include "Federation/PingManager.h"
 #include "Federation/UpdateManager.h"
-#include "Common/Threadpool.h"
-#include "Common/File.h"
-#include "Common/Directory.h"
-#include "Common/Path.h"
-#include "Common/CompletedAsyncOperation.h"
-#include "Common/FileChangeMonitor.h"
 #include "Transport/MessageHeaderTrace.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
@@ -155,7 +148,7 @@ protected:
 
         if (!errorCode.IsSuccess())
         {
-            if (errorCode.ToHResult() == HRESULT_FROM_WIN32(ERROR_RETRY) && this->timeoutHelper_.GetRemainingTime() > config.LeaseDuration)
+            if (errorCode.IsWin32Error(opensf::abi::ErrorRetry) && this->timeoutHelper_.GetRemainingTime() > config.LeaseDuration)
             {
                 WriteWarning(TraceState, this->siteNode_.IdString, "Open SiteNode {0} with error code {1}, retry after {2}s, remaining time {3}s ",
                     this->siteNode_.Instance, errorCode.ReadValue(),
@@ -450,7 +443,7 @@ shared_ptr<AsyncOperation> SiteNode::BeginSendRequest(
     return this->pointToPointManager_->BeginPToPSendRequest(std::move(request), to, true, PToPActor::Direct, timeout, callback, parent);
 }
 
-ErrorCode SiteNode::EndSendRequest(AsyncOperationSPtr const & operation, __out MessageUPtr & message) const
+ErrorCode SiteNode::EndSendRequest(AsyncOperationSPtr const & operation, MessageUPtr & message) const
 {
     return this->pointToPointManager_->EndPToPSendRequest(operation, message);
 }
@@ -519,7 +512,7 @@ AsyncOperationSPtr SiteNode::OnBeginRouteRequest(
     return this->routingManager_->BeginRouteRequest(std::move(request), nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
 }
 
-ErrorCode SiteNode::EndRouteRequest(AsyncOperationSPtr const & operation, __out MessageUPtr & reply) const
+ErrorCode SiteNode::EndRouteRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply) const
 {
     return this->routingManager_->EndRouteRequest(operation, reply);
 }
@@ -564,8 +557,8 @@ AsyncOperationSPtr SiteNode::BeginMulticast(
 
 ErrorCode SiteNode::EndMulticast(
     AsyncOperationSPtr const & operation,
-    __out vector<NodeInstance> & failedTargets,
-    __out std::vector<NodeInstance> & pendingTargets)
+    vector<NodeInstance> & failedTargets,
+    std::vector<NodeInstance> & pendingTargets)
 {
     return this->multicastManagerUPtr_->EndMulticast(operation, failedTargets, pendingTargets);
 }
@@ -718,7 +711,7 @@ void SiteNode::OnRemoteLeasingApplicationFailed(std::wstring const & remoteId)
     Table.SetShutdown(nodeInstance, RingName);
 }
 
-void SiteNode::FederationOneWayMessageHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void SiteNode::FederationOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     wstring const & action = message.Action;
 
@@ -862,7 +855,7 @@ void SiteNode::FederationOneWayMessageHandler(__in Message & message, OneWayRece
     }
 }
 
-void SiteNode::FederationRequestMessageHandler(__in Message & message, RequestReceiverContextUPtr & requestReceiverContext)
+void SiteNode::FederationRequestMessageHandler(Message & message, RequestReceiverContextUPtr & requestReceiverContext)
 {
     auto const & action = message.Action;
     if (action == FederationMessage::GetNeighborhoodQueryRequest().Action)
@@ -911,7 +904,7 @@ void SiteNode::FederationRequestMessageHandler(__in Message & message, RequestRe
     }
 }
 
-void SiteNode::ProcessFederationFaultHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void SiteNode::ProcessFederationFaultHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -937,7 +930,7 @@ void SiteNode::ProcessFederationFaultHandler(__in Message & message, OneWayRecei
     // TODO: handle other Federation faults
 }
 
-void SiteNode::NeighborhoodQueryRequestHandler(__in Message & message, RequestReceiverContext & requestReceiverContext)
+void SiteNode::NeighborhoodQueryRequestHandler(Message & message, RequestReceiverContext & requestReceiverContext)
 {
     FabricCodeVersion version;
     FabricCodeVersionHeader::ReadFromMessage(message, version);
@@ -1171,7 +1164,7 @@ ErrorCode SiteNode::RestartInstance()
     return error;
 }
 
-void SiteNode::DepartOneWayMessageHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void SiteNode::DepartOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     message;
 
@@ -1234,12 +1227,12 @@ void SiteNode::Arbitrate(
     TimeSpan localTTL,
     LeaseAgentInstance const & remote,
     TimeSpan remoteTTL,
-    USHORT remoteVersion,
-    LONGLONG monitorLeaseInstance,
-    LONGLONG subjectLeaseInstance,
-    LONG remoteArbitrationDurationUpperBound)
+    uint16 remoteVersion,
+    int64 monitorLeaseInstance,
+    int64 subjectLeaseInstance,
+    Common::Win32Long remoteArbitrationDurationUpperBound)
 {
-    UNREFERENCED_PARAMETER(localTTL);
+    static_cast<void>(localTTL);
 
     TimeSpan historyNeeded = TimeSpan::FromMilliseconds(remoteArbitrationDurationUpperBound) + FederationConfig::GetConfig().MaxArbitrationTimeout;
     
@@ -1399,7 +1392,7 @@ uint64 SiteNode::RetrieveInstanceID(std::wstring const & dir, Federation::NodeId
         data.clear();        
         if (Common::FabricSerializer::Serialize(&sni, data).IsSuccess())
         {
-            file.TryWrite(reinterpret_cast<char*>(data.data()), static_cast<ULONG>(data.size()));
+            file.TryWrite(reinterpret_cast<char*>(data.data()), static_cast<uint32>(data.size()));
         }
         else
         {

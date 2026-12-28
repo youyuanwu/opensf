@@ -409,7 +409,7 @@ private:
             else
             {
                 WriteWarning(TraceComponent, "{0}: invalid query reply body", this->TraceId);
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 

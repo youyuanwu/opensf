@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -30,7 +30,7 @@ DeployedApplicationHealthStateChunk::DeployedApplicationHealthStateChunk()
     , Serialization::FabricSerializable()
     , Common::ISizeEstimator()
     , nodeName_()
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
     , deployedServicePackageHealthStateChunks_()
 {
 }
@@ -53,8 +53,8 @@ DeployedApplicationHealthStateChunk::~DeployedApplicationHealthStateChunk()
 }
 
 ErrorCode DeployedApplicationHealthStateChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK & publicDeployedApplicationHealthStateChunk) const
+    ScopedHeap & heap,
+    FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK & publicDeployedApplicationHealthStateChunk) const
 {
     publicDeployedApplicationHealthStateChunk.NodeName = heap.AddString(nodeName_);
 
@@ -79,7 +79,7 @@ ErrorCode DeployedApplicationHealthStateChunk::ToPublicApi(
 ErrorCode DeployedApplicationHealthStateChunk::FromPublicApi(FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_CHUNK const & publicDeployedApplicationHealthStateChunk)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationHealthStateChunk.NodeName, true, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -96,7 +96,7 @@ ErrorCode DeployedApplicationHealthStateChunk::FromPublicApi(FABRIC_DEPLOYED_APP
     return ErrorCode::Success();
 }
 
-void DeployedApplicationHealthStateChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedApplicationHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("DeployedApplicationHealthStateChunk({0}: {1}, {2} deployed service packages)", nodeName_, healthState_, deployedServicePackageHealthStateChunks_.Count);
 }

@@ -3,18 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/management/clustermanager/ApplicationPackageCleanupPolicy.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -42,7 +40,7 @@ Common::ErrorCode ImageStoreProvisionApplicationTypeDescription::FromPublicApi(
     // Build path can have up to MaxFilePathSize length
     TRY_PARSE_PUBLIC_STRING_PER_SIZE_NOT_NULL(publicDescription.BuildPath, appTypeBuildPath_, ParameterValidator::MaxFilePathSize);
 
-    isAsync_ = (publicDescription.Async == TRUE);
+    isAsync_ = (publicDescription.Async == 1);
 
     if (publicDescription.Reserved != nullptr)
     {

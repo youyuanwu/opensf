@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentRoot.h"
-#include "Common/Threadpool.h"
-#include "Common/TimedAsyncOperation.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/Message.h"
 #include "Transport/RequestReply.h"
@@ -291,7 +289,7 @@ Common::ErrorCode RequestReply::EndNotification(
 
 bool RequestReply::OnReplyMessage(Transport::Message & reply, ISendTarget::SPtr const & sendTarget)
 {
-    UNREFERENCED_PARAMETER(sendTarget);
+    (void)sendTarget;
 
     return this->requestTable_.OnReplyMessage(reply);
 }

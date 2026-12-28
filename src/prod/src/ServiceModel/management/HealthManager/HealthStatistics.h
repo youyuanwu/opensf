@@ -36,13 +36,13 @@ namespace Management
             void Add(EntityKind::Enum entityKind, FABRIC_HEALTH_STATE healthState);
             
             Common::ErrorCode ToPublicApi(
-                __in Common::ScopedHeap & heap,
-                __out FABRIC_HEALTH_STATISTICS & publicStats) const;
+                Common::ScopedHeap & heap,
+                FABRIC_HEALTH_STATISTICS & publicStats) const;
 
             Common::ErrorCode FromPublicApi(
                 FABRIC_HEALTH_STATISTICS const * publicStats);
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::HealthStateCountList, healthCounts_)

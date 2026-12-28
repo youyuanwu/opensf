@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <iostream>
-#include "Common/FormatHandler.h"
 #include "Common/ConfigEntry.h"
 
 import boost.ut;

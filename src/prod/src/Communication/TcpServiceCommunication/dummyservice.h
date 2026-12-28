@@ -5,10 +5,12 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/ComponentRoot.h"
 #include "Common/HandleBase.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
+#endif
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
 
 namespace Communication

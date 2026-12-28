@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
-#include "SecondaryNotificationMode.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
+
+#include "SecondaryNotificationMode.h"
 
 using namespace std;
 

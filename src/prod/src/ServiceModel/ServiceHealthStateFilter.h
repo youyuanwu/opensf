@@ -17,15 +17,15 @@ namespace ServiceModel
         ServiceHealthStateFilter();
 
         explicit ServiceHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         ServiceHealthStateFilter(ServiceHealthStateFilter && other) = default;
         ServiceHealthStateFilter & operator = (ServiceHealthStateFilter && other) = default;
 
         virtual ~ServiceHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_ServiceNameFilter, put=set_ServiceNameFilter)) std::wstring const & ServiceNameFilter;
         std::wstring const & get_ServiceNameFilter() const { return serviceNameFilter_; }
@@ -37,15 +37,15 @@ namespace ServiceModel
         void AddPartitionHealthStateFilter(PartitionHealthStateFilter && partition) { partitionFilters_.push_back(std::move(partition)); }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout ServiceHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, ServiceHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_FILTER const & publicServiceHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_03(healthStateFilter_, serviceNameFilter_, partitionFilters_);
 
@@ -56,7 +56,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         std::wstring serviceNameFilter_;
         PartitionHealthStateFilterList partitionFilters_;
     };

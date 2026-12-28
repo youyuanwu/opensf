@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace ServiceModel
 {
     class ServiceGroupDescriptionAdaptor : public PartitionedServiceDescWrapper
@@ -21,8 +23,8 @@ namespace ServiceModel
         // ie:
         // serviceGroupDescriptionAdaptor.ToPartitionedServiceDescWrapper();
         // PartitionedServiceDescWrapper &psd = serviceGroupDescriptionAdaptor;
-        HRESULT ToPartitionedServiceDescWrapper();
-        HRESULT FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription);
+        Common::Win32Long ToPartitionedServiceDescWrapper();
+        Common::Win32Long FromPartitionedServiceDescWrapper(CServiceGroupDescription &cServiceGroupDescription);
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY_CHAIN()
@@ -32,6 +34,6 @@ namespace ServiceModel
     private:
         std::vector<ServiceGroupMemberDescriptionAdaptor> serviceGroupMemberDescriptions_;
 
-        HRESULT MemberDescriptionToPartitionedServiceDescWrapper(__in CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index);
+        Common::Win32Long MemberDescriptionToPartitionedServiceDescWrapper(CServiceGroupMemberDescription &cServiceGroupMemberDescription, size_t index);
     };
 }

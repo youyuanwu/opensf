@@ -714,7 +714,7 @@ private:
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -1232,7 +1232,7 @@ public:
         }
         else
         {
-            error_ = ErrorCode::FromNtStatus(request.GetStatus()); 
+            error_ = request.GetStatusError();
         }
     }
 

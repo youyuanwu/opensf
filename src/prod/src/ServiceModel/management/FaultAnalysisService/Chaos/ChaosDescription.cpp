@@ -4,15 +4,13 @@
 //------------------------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosStatus.h"
-#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosScheduleStatus.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -62,8 +60,8 @@ ErrorCode ChaosDescription::FromPublicApi(
 }
 
 ErrorCode ChaosDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_DESCRIPTION & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_DESCRIPTION & result) const
 {
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);

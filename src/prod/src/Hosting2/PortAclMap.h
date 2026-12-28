@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class PortAclMap :
@@ -18,38 +20,38 @@ namespace Hosting2
 
         Common::ErrorCode GetOrAdd(
             std::wstring const & principalSid,
-            UINT port,
+            uint port,
             bool isHttps,
             std::vector<std::wstring> const & prefixes,
-            __out PortAclRefSPtr & portAclRef);
+            PortAclRefSPtr & portAclRef);
 
         Common::ErrorCode Find(
             std::wstring const & principalSid,
-            UINT port,
-            __out PortAclRefSPtr & portAclRef) const;
-        Common::ErrorCode Remove(UINT port);
+            uint port,
+            PortAclRefSPtr & portAclRef) const;
+        Common::ErrorCode Remove(uint port);
 
         Common::ErrorCode GetOrAddCertRef(
-            UINT port,
+            uint port,
             std::wstring const & principalSid,
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
             Common::X509FindType::Enum x509FindType,
-            __out PortCertRefSPtr & portCertRef);
+            PortCertRefSPtr & portCertRef);
 
         Common::ErrorCode GetCertRef(
-            UINT port,
+            uint port,
             std::wstring const & principalSid,
             std::wstring const & x509FindValue,
             std::wstring const & x509StoreName,
             Common::X509FindType::Enum x509FindType,
-            __out PortCertRefSPtr & portCertRef);
+            PortCertRefSPtr & portCertRef);
 
         Common::ErrorCode FindCertRef(
-            UINT port,
-            __out PortCertRefSPtr & portCertRef) const;
+            uint port,
+            PortCertRefSPtr & portCertRef) const;
 
-        Common::ErrorCode RemoveCertRef(UINT port);
+        Common::ErrorCode RemoveCertRef(uint port);
 
         std::vector<PortAclRefSPtr> Close();
         
@@ -64,7 +66,7 @@ namespace Hosting2
 
         bool closed_;
 
-        std::map<UINT, PortAclRefSPtr> map_;
-        std::map < UINT, PortCertRefSPtr> certRefMap_;
+        std::map<uint, PortAclRefSPtr> map_;
+        std::map < uint, PortCertRefSPtr> certRefMap_;
     };
 }

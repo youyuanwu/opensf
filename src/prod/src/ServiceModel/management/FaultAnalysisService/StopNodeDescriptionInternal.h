@@ -28,7 +28,7 @@ namespace Management
             DWORD get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_STOP_NODE_DESCRIPTION_INTERNAL const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_STOP_NODE_DESCRIPTION_INTERNAL &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_STOP_NODE_DESCRIPTION_INTERNAL &) const;
 
             FABRIC_FIELDS_03(
                 nodeName_,

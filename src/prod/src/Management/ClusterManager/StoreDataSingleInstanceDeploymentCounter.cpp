@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/IntegerTypes.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.clustermanager.rollout;
 
@@ -60,8 +59,8 @@ ErrorCode StoreDataSingleInstanceDeploymentCounter::RefreshAndIncreaseCounter(
 
 ErrorCode StoreDataSingleInstanceDeploymentCounter::GetComposeDeploymentTypeNameAndVersion(
     StoreTransaction const &storeTx,
-    __out ServiceModelTypeName &typeName,
-    __out ServiceModelVersion &version)
+    ServiceModelTypeName &typeName,
+    ServiceModelVersion &version)
 {
     ErrorCode error = this->RefreshAndIncreaseCounter(storeTx);
     if (error.IsSuccess())
@@ -79,8 +78,8 @@ ErrorCode StoreDataSingleInstanceDeploymentCounter::GetComposeDeploymentTypeName
 
 ErrorCode StoreDataSingleInstanceDeploymentCounter::GetSingleInstanceDeploymentTypeNameAndVersion(
     StoreTransaction const & storeTx,
-    __out ServiceModelTypeName & typeName,
-    __out ServiceModelVersion & version)
+    ServiceModelTypeName & typeName,
+    ServiceModelVersion & version)
 {
     ErrorCode error = this->RefreshAndIncreaseCounter(storeTx);
     if (error.IsSuccess())

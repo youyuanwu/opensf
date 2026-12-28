@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -14,17 +16,17 @@ namespace Hosting2
     public:
         PortAclRef(
             std::wstring const & principalSid,
-            UINT port,
+            uint port,
             bool isHttps,
             std::vector<std::wstring> const & prefixes);
 
         ~PortAclRef();
 
-        __declspec(property(get=get_Port)) UINT Port;
-        UINT get_Port() const { return port_; }
+        __declspec(property(get=get_Port)) uint Port;
+        uint get_Port() const { return port_; }
 
-        __declspec(property(get = get_CurrentRefCount)) UINT CurrentRefCount;
-        UINT get_CurrentRefCount() const { return refCount_; }
+        __declspec(property(get = get_CurrentRefCount)) uint CurrentRefCount;
+        uint get_CurrentRefCount() const { return refCount_; }
 
         __declspec(property(get = get_IsClosed)) bool IsClosed;
         bool get_IsClosed() const { return closed_; }
@@ -53,8 +55,8 @@ namespace Hosting2
     private:
         std::wstring const principalSid_;
         std::map<std::wstring, std::set<std::wstring>, Common::IsLessCaseInsensitiveComparer<std::wstring>> ownerIds_;
-        UINT port_;
-        UINT refCount_;
+        uint port_;
+        uint refCount_;
         bool isHttps_;
         std::vector<std::wstring> prefixes_;
        

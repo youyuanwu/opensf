@@ -3,15 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/FabricSerialization.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Management/NetworkInventoryManager/common/NIMNetworkAllocationEntry.h"
-#include "Hosting2/UpdateOverlayNetworkRoutesRequest.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.hosting.activation;
 
 using namespace std;
 using namespace Common;

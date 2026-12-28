@@ -7,7 +7,6 @@
 
 #include <atomic>
 #include <cstddef>
-#include <windef.h>
 #include "Common/IntegerTypes.h"
 
 namespace Common
@@ -64,7 +63,7 @@ namespace Common
         };
     }
 
-    // Flags and booleans historically occupy a full PAL LONG, not one byte.
+    // Flags and booleans historically occupy a full LONG, not one byte.
     class atomic_flag
     {
     public:
@@ -72,7 +71,7 @@ namespace Common
         void clear() volatile { value_.store(0); }
 
     private:
-        std::atomic<LONG> value_{0};
+        std::atomic<int32> value_{0};
     };
 
     class atomic_bool
@@ -94,14 +93,14 @@ namespace Common
 
         bool compare_exchange_strong(bool & expected, bool desired) volatile
         {
-            LONG previous = expected;
+            int32 previous = expected;
             if (value_.compare_exchange_strong(previous, desired)) { return true; }
             expected = previous != 0;
             return false;
         }
 
     private:
-        std::atomic<LONG> value_{0};
+        std::atomic<int32> value_{0};
     };
 
     class atomic_address
@@ -122,12 +121,14 @@ namespace Common
         std::atomic<unsigned char *> value_{nullptr};
     };
 
-    class atomic_long : public detail::atomic_integer<LONG>
+    class atomic_long : public detail::atomic_integer<int32>
     {
     public:
         using atomic_integer::atomic_integer;
 
-        bool compare_exchange_weak(LONG & expected, LONG desired)
+        using value_type = int32;
+
+        bool compare_exchange_weak(value_type & expected, value_type desired)
         {
             // Existing callers rely on InterlockedCompareExchange never failing spuriously.
             return value_.compare_exchange_strong(expected, desired);
@@ -153,11 +154,11 @@ namespace Common
         atomic(bool value) : atomic_bool(value) {}
     };
 
-    template<> class atomic<LONG> : public atomic_long
+    template<> class atomic<atomic_long::value_type> : public atomic_long
     {
     public:
         atomic() = default;
-        atomic(LONG value) : atomic_long(value) {}
+        atomic(value_type value) : atomic_long(value) {}
     };
 
     template<> class atomic<void *> : public atomic_address
@@ -183,9 +184,9 @@ namespace Common
         std::atomic<T *> value_{nullptr};
     };
 
-    static_assert(sizeof(atomic_flag) == sizeof(LONG) && alignof(atomic_flag) == alignof(LONG));
-    static_assert(sizeof(atomic_bool) == sizeof(LONG) && alignof(atomic_bool) == alignof(LONG));
-    static_assert(sizeof(atomic_long) == sizeof(LONG) && alignof(atomic_long) == alignof(LONG));
+    static_assert(sizeof(atomic_flag) == sizeof(int32) && alignof(atomic_flag) == alignof(int32));
+    static_assert(sizeof(atomic_bool) == sizeof(int32) && alignof(atomic_bool) == alignof(int32));
+    static_assert(sizeof(atomic_long) == sizeof(int32) && alignof(atomic_long) == alignof(int32));
     static_assert(sizeof(atomic_uint64) == sizeof(uint64) && alignof(atomic_uint64) == alignof(uint64));
     static_assert(sizeof(atomic_address) == sizeof(void *) && alignof(atomic_address) == alignof(void *));
 }

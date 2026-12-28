@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include "Common/DateTimeInterop.h"
 #include <memory>
 
 namespace Store
@@ -68,7 +69,7 @@ namespace Store
             , operationLSN_(0)
             , newKey_()
             , bytes_()
-            , lastModifiedOnPrimaryUtc_(lastModifiedOnPrimaryUtc)
+            , lastModifiedOnPrimaryUtc_(Common::DateTimeInterop::FromFileTime(lastModifiedOnPrimaryUtc))
         {
             ASSERT_IFNOT(operation_ == ReplicationOperationType::Insert, "Invalid ctor used: operation = {0}", operation);
             bytes_.insert(bytes_.end(), value, value + valueSizeInBytes);
@@ -89,7 +90,7 @@ namespace Store
             , operationLSN_(operationLSN)
             , newKey_()
             , bytes_()
-            , lastModifiedOnPrimaryUtc_(lastModifiedOnPrimaryUtc)
+            , lastModifiedOnPrimaryUtc_(Common::DateTimeInterop::FromFileTime(lastModifiedOnPrimaryUtc))
         {
             ASSERT_IFNOT(operation_ == ReplicationOperationType::Copy, "Invalid ctor used: operation = {0}", operation);
             bytes_.insert(bytes_.end(), value, value + valueSizeInBytes);
@@ -128,7 +129,7 @@ namespace Store
             , operationLSN_(0)
             , newKey_(newKey)
             , bytes_()
-            , lastModifiedOnPrimaryUtc_(lastModifiedOnPrimaryUtc)
+            , lastModifiedOnPrimaryUtc_(Common::DateTimeInterop::FromFileTime(lastModifiedOnPrimaryUtc))
         {
             ASSERT_IFNOT(operation_ == ReplicationOperationType::Update, "Invalid ctor used: operation = {0}", operation);
             bytes_.insert(bytes_.end(), value, value + valueSizeInBytes);
@@ -149,7 +150,7 @@ namespace Store
         ::FABRIC_SEQUENCE_NUMBER get_OperationLSN() const { return operationLSN_; }
         std::wstring const & get_NewKey() const { return newKey_; }
         std::vector<byte> const & get_Bytes() const { return bytes_; }
-        FILETIME get_LastModifiedOnPrimaryUtc() const { return lastModifiedOnPrimaryUtc_.AsFileTime; }
+        FILETIME get_LastModifiedOnPrimaryUtc() const { return Common::DateTimeInterop::ToFileTime(lastModifiedOnPrimaryUtc_); }
         size_t get_Size() const
         {
             return sizeof(ReplicationOperationType::Enum) +
@@ -166,7 +167,7 @@ namespace Store
         {
             if (lastModifiedOnPrimaryUtc_.IsValid())
             {
-                return std::make_unique<FILETIME>(lastModifiedOnPrimaryUtc_.AsFileTime);
+                return std::make_unique<FILETIME>(Common::DateTimeInterop::ToFileTime(lastModifiedOnPrimaryUtc_));
             }
 
             return nullptr;

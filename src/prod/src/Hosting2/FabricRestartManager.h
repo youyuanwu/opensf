@@ -54,9 +54,9 @@ namespace Hosting2
         void SendNodeEnableRequest();
 		void RegisterIpcRequestHandler();
 		void UnregisterIpcRequestHandler();
-		void ProcessIpcMessage(__in Transport::Message & message, __in Transport::IpcReceiverContextUPtr & context);
-        void ProcessNodeEnabledNotification(__in Transport::Message & message, __in Transport::IpcReceiverContextUPtr & context);
-        void ProcessNodeDisabledNotification(__in Transport::Message & message, __in Transport::IpcReceiverContextUPtr & context);
+		void ProcessIpcMessage(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        void ProcessNodeEnabledNotification(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
+        void ProcessNodeDisabledNotification(Transport::Message & message, Transport::IpcReceiverContextUPtr & context);
 
         void FinishSendDisableNodeRequestMessage(Common::AsyncOperationSPtr operation, bool expectedCompletedAsynchronously);
         void FinishSendEnableNodeRequestMessage(Common::AsyncOperationSPtr operation, bool expectedCompletedAsynchronously);

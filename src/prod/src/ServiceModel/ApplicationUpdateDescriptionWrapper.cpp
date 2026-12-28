@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -51,18 +52,18 @@ ApplicationUpdateDescriptionWrapper::ApplicationUpdateDescriptionWrapper(
 {
 }
 
-Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(__in FABRIC_APPLICATION_UPDATE_DESCRIPTION const &appDesc)
+Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(FABRIC_APPLICATION_UPDATE_DESCRIPTION const &appDesc)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(appDesc.ApplicationName, false, applicationName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    auto hr = StringUtility::LpcwstrToWstring(appDesc.ApplicationName, false, applicationName_);
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     flags_ = appDesc.Flags;
 
     minimumNodes_ = appDesc.MinimumNodes;
     maximumNodes_ = appDesc.MaximumNodes;
-    removeApplicationCapacity_ = appDesc.RemoveApplicationCapacity == FALSE ? false : true;
+    removeApplicationCapacity_ = appDesc.RemoveApplicationCapacity != 0;
 
-    if (appDesc.Metrics != NULL)
+    if (appDesc.Metrics != nullptr)
     {
             uint scaleoutMetricCount = appDesc.Metrics->Count;
             for (uint i = 0; i < scaleoutMetricCount; i++)
@@ -80,7 +81,7 @@ Common::ErrorCode ApplicationUpdateDescriptionWrapper::FromPublicApi(__in FABRIC
     return ErrorCode::Success();
 }
 
-bool ApplicationUpdateDescriptionWrapper::TryValidate(__out wstring & validationErrorMessage) const
+bool ApplicationUpdateDescriptionWrapper::TryValidate(wstring & validationErrorMessage) const
 {
     if (RemoveApplicationCapacity && (UpdateMinimumNodes || UpdateMaximumNodes || UpdateMetrics))
     {

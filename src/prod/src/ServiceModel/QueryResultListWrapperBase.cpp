@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
-#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace Common;
@@ -31,22 +30,22 @@ Serialization::IFabricSerializable * QueryResultListWrapperBase::FabricSerialize
     return QueryResultHelpers::CreateNew(resultKind);
 }        
 
-NTSTATUS QueryResultListWrapperBase::GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status QueryResultListWrapperBase::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&resultKind_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&resultKind_);
     typeInformation.length = sizeof(resultKind_);   
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
-void QueryResultListWrapperBase::ToPublicApi(__in Common::ScopedHeap & , __out FABRIC_QUERY_RESULT_LIST & queryResultList)
+void QueryResultListWrapperBase::ToPublicApi(Common::ScopedHeap & , FABRIC_QUERY_RESULT_LIST & queryResultList)
 {
     queryResultList.Count = 0;
-    queryResultList.Items = NULL;
+    queryResultList.Items = nullptr;
     queryResultList.Kind = FABRIC_QUERY_RESULT_ITEM_KIND_INVALID;
 }
 
-void QueryResultListWrapperBase::ToPublicApi(__in Common::ScopedHeap & , __out FABRIC_QUERY_RESULT_ITEM & queryResultItem)
+void QueryResultListWrapperBase::ToPublicApi(Common::ScopedHeap & , FABRIC_QUERY_RESULT_ITEM & queryResultItem)
 {
-    queryResultItem.Item = NULL;
+    queryResultItem.Item = nullptr;
     queryResultItem.Kind = FABRIC_QUERY_RESULT_ITEM_KIND_INVALID;
 }

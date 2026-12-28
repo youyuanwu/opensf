@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/SecurityPrincipalAccountType.h"
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/StringResource.h" // IWYU pragma: keep
 #include "Common/macro.h"
-#include "resources/Resources.h" // IWYU pragma: keep
+#include "inc/resourceids.h" // IWYU pragma: keep
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -45,7 +44,7 @@ void SecurityPrincipalAccountType::WriteToTextWriter(TextWriter & w, Enum const 
     }
 }
 
-ErrorCode SecurityPrincipalAccountType::FromString(wstring const & value, __out Enum & val)
+ErrorCode SecurityPrincipalAccountType::FromString(wstring const & value, Enum & val)
 {
     if (value == L"LocalUser")
     {

@@ -23,7 +23,7 @@ namespace Naming
         __declspec (property(get=get_PartitionId)) Common::Guid const & PartitionId;
         Common::Guid const & get_PartitionId() { return partitionId_; }
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
         {
             w << "PartitionTargetHeader( " << partitionId_ << " )";
         }

@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming
@@ -26,7 +27,7 @@ namespace Naming
     {
     }
 
-    ErrorCode ServiceGroupDescriptor::Create(__in PartitionedServiceDescriptor const & serviceDescription, __out ServiceGroupDescriptor & result)
+    ErrorCode ServiceGroupDescriptor::Create(PartitionedServiceDescriptor const & serviceDescription, ServiceGroupDescriptor & result)
     {
         // unpack the CServiceGroupDescription store in the intialization data of the serviceDescription
         std::vector<byte> initData(serviceDescription.Service.InitializationData);
@@ -42,7 +43,7 @@ namespace Naming
         return error;
     }
         
-    void ServiceGroupDescriptor::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_GROUP_DESCRIPTION & serviceGroupDescription) const
+    void ServiceGroupDescriptor::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_DESCRIPTION & serviceGroupDescription) const
     {
         // service description for service group
         auto serviceDescription = heap.AddItem<FABRIC_SERVICE_DESCRIPTION>();
@@ -51,7 +52,7 @@ namespace Naming
         serviceGroupDescription.Description = serviceDescription.GetRawPointer();
 
         // service member descriptions
-        serviceGroupDescription.MemberCount = static_cast<ULONG>(serviceGroupDescription_.ServiceGroupMemberData.size());
+        serviceGroupDescription.MemberCount = static_cast<uint32>(serviceGroupDescription_.ServiceGroupMemberData.size());
         auto members = heap.AddArray<FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION>(serviceGroupDescription_.ServiceGroupMemberData.size()).GetRawArray();
         serviceGroupDescription.MemberDescriptions = members;
 
@@ -62,7 +63,7 @@ namespace Naming
 
             if (serviceGroupDescription_.ServiceGroupMemberData[i].ServiceGroupMemberInitializationData.size() > 0)
             {
-                members[i].InitializationDataSize = static_cast<ULONG>(serviceGroupDescription_.ServiceGroupMemberData[i].ServiceGroupMemberInitializationData.size());
+                members[i].InitializationDataSize = static_cast<uint32>(serviceGroupDescription_.ServiceGroupMemberData[i].ServiceGroupMemberInitializationData.size());
 
                 auto initData = heap.AddArray<byte>(members[i].InitializationDataSize).GetRawArray();
                 members[i].InitializationData = initData;
@@ -81,7 +82,7 @@ namespace Naming
 
             if (serviceGroupDescription_.ServiceGroupMemberData[i].Metrics.size() > 0)
             {
-                members[i].MetricCount = static_cast<ULONG>(serviceGroupDescription_.ServiceGroupMemberData[i].Metrics.size());
+                members[i].MetricCount = static_cast<uint32>(serviceGroupDescription_.ServiceGroupMemberData[i].Metrics.size());
 
                 members[i].Metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(members[i].MetricCount).GetRawArray();
 
@@ -101,10 +102,10 @@ namespace Naming
         }
 
         serviceGroupDescription.MemberDescriptions = members;
-        serviceGroupDescription.MemberCount = static_cast<ULONG>(serviceGroupDescription_.ServiceGroupMemberData.size());
+        serviceGroupDescription.MemberCount = static_cast<uint32>(serviceGroupDescription_.ServiceGroupMemberData.size());
     }
 
-    ErrorCode ServiceGroupDescriptor::GetServiceDescriptorForMember(__in NamingUri const & name, __out PartitionedServiceDescriptor & memberServiceDescription)
+    ErrorCode ServiceGroupDescriptor::GetServiceDescriptorForMember(NamingUri const & name, PartitionedServiceDescriptor & memberServiceDescription)
     {
         for (auto it = begin(serviceGroupDescription_.ServiceGroupMemberData); it != end(serviceGroupDescription_.ServiceGroupMemberData); ++it)
         {

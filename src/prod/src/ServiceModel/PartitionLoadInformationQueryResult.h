@@ -32,10 +32,10 @@ namespace ServiceModel
         std::vector<LoadMetricReport> const & get_SecondaryLoadMetricReports() const { return secondaryLoadMetricReports_; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_PARTITION_LOAD_INFORMATION & ) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_PARTITION_LOAD_INFORMATION & ) const ;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_PARTITION_LOAD_INFORMATION const& );
+        Common::ErrorCode FromPublicApi(FABRIC_PARTITION_LOAD_INFORMATION const& );
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(Constants::PartitionId, partitionId_)

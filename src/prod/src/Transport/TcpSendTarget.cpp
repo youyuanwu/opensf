@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
@@ -739,7 +740,6 @@ IConnectionSPtr TcpSendTarget::ChooseExistingConnectionForSendChl(TransportPrior
     return nullptr;
 }
 
-_Use_decl_annotations_
 ErrorCode TcpSendTarget::GetConnectionForSend(IConnectionSPtr & connection, TransportPriority::Enum priority)
 {
     connection = nullptr;
@@ -801,7 +801,7 @@ ErrorCode TcpSendTarget::GetConnectionForSend(IConnectionSPtr & connection, Tran
     return ErrorCodeValue::Success;
 }
 
-_Use_decl_annotations_ ErrorCode TcpSendTarget::AddConnection_CallerHoldingLock(
+ErrorCode TcpSendTarget::AddConnection_CallerHoldingLock(
     Socket * acceptedSocket,
     TransportPriority::Enum priority,
     TcpConnectionSPtr & connection)
@@ -974,7 +974,7 @@ void TcpSendTarget::UpdateConnectionInstance(
         localAddress_, address_, connection.TraceId());
 }
 
-void TcpSendTarget::SetRecvLimit(ULONG messageSizeLimit)
+void TcpSendTarget::SetRecvLimit(uint32 messageSizeLimit)
 {
     AcquireWriteLock lockInScope(lock_);
 
@@ -984,7 +984,7 @@ void TcpSendTarget::SetRecvLimit(ULONG messageSizeLimit)
     }
 }
 
-void TcpSendTarget::SetSendLimits(ULONG messageSizeLimit, ULONG sendQueueLimit)
+void TcpSendTarget::SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit)
 {
     AcquireWriteLock lockInScope(lock_);
 

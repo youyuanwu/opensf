@@ -9,9 +9,7 @@
 #include <mutex>
 #include <set>
 #include <shared_mutex>
-#include <sal.h>
 #include "Common/macro.h"
-#include "Common/ScopedResourceOwner.h"
 #include "Common/StringLiteral.h"
 
 #ifdef LOCKTRACE
@@ -72,9 +70,6 @@ namespace Common
     {
         DENY_COPY_ASSIGNMENT(RWLockBase)
     public:
-        typedef AcquireSharedTraits<RWLockBase>        AcquireSharedTraitsT;
-        typedef AcquireExclusiveTraits<RWLockBase>     AcquireExclusiveTraitsT;
-
         RWLockBase() = default;
 
         // Copies and moves of the containing object must start with a fresh lock.
@@ -89,17 +84,16 @@ namespace Common
         }
 
 #endif
-        _Acquires_exclusive_lock_(lock_)
-        LOCKAPI AcquireExclusive(); 
-
-        _Releases_exclusive_lock_(lock_)
+        LOCKAPI AcquireExclusive();
         LOCKAPI ReleaseExclusive();
-
-        _Acquires_shared_lock_(lock_)
         LOCKAPI AcquireShared();
-
-        _Releases_shared_lock_(lock_)
         LOCKAPI ReleaseShared();
+
+        // Standard guards must go through the ownership checks and LOCKTRACE overrides.
+        void lock() { AcquireExclusive(); }
+        void unlock() { ReleaseExclusive(); }
+        void lock_shared() { AcquireShared(); }
+        void unlock_shared() { ReleaseShared(); }
 
     protected:
 
@@ -168,70 +162,38 @@ namespace Common
     typedef RWLockBase NonRecursiveRWLock;
     typedef NonRecursiveRWLock NonRecursiveExclusiveLock;
 
-    typedef ScopedResOwner<NonRecursiveRWLock, NonRecursiveRWLock::AcquireSharedTraitsT> AcquireNonRecursiveSharedLock;
-    typedef ScopedResOwner<NonRecursiveRWLock, NonRecursiveRWLock::AcquireExclusiveTraitsT> AcquireNonRecursiveExclusiveLock;
-
     typedef NonRecursiveRWLock RwLock;
     typedef RwLock ExclusiveLock;
 
     class AcquireReadLock
     {
     public:
-        explicit AcquireReadLock(RwLock & rw) : owner_(&rw) {}
+        explicit AcquireReadLock(RwLock & rw) : owner_(rw) {}
     private:
-        AcquireNonRecursiveSharedLock owner_;
+        std::shared_lock<RwLock> owner_;
     };
 
     class AcquireWriteLock
     {
     public:
-        explicit AcquireWriteLock(RwLock & rw) : owner_(&rw) {}
+        explicit AcquireWriteLock(RwLock & rw) : owner_(rw) {}
     private:
-        AcquireNonRecursiveExclusiveLock owner_;
+        std::lock_guard<RwLock> owner_;
     };
 
     typedef AcquireWriteLock AcquireExclusiveLock;
 
-    class Mutex
-    {
-        DENY_COPY(Mutex);
-
-    public:
-
-        Mutex() = default;
-
-        LOCKAPI Acquire()
-        {
-            mutex_.lock();
-        }
-
-        LOCKAPI Release()
-        {
-            mutex_.unlock();
-        }
-
-        std::mutex::native_handle_type GetRawPointer()
-        {
-            return mutex_.native_handle();
-        }
-
-    private:
-        friend class ConditionVariable;
-        std::mutex mutex_;
-    };
-
-#define MUTABLE_MUTEX(lockName, lockVar)   mutable Common::Mutex lockVar
-
-    typedef ScopedResOwner<Mutex> AcquireMutexLock;
+    using Mutex = std::mutex;
+    using AcquireMutexLock = std::unique_lock<Mutex>;
 
     class ConditionVariable
     {
         DENY_COPY(ConditionVariable);
 
     public:
-        ConditionVariable(Mutex & lock) : lock_(lock.mutex_) {}
+        ConditionVariable() = default;
 
-        void Sleep(TimeSpan timeout);
+        void Sleep(AcquireMutexLock & lock, TimeSpan timeout);
 
         void Wake()
         {
@@ -239,7 +201,6 @@ namespace Common
         }
 
     private:
-        std::mutex & lock_;
         std::condition_variable condition_;
     };
 

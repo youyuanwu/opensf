@@ -3,11 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Atomics.h"
-#include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+#include "Common/ComponentImports.h"
 
 import std;
 import opensf.common.tracing;
@@ -21,7 +17,7 @@ Common::atomic_long MessageId::localProcessCounter_(0);
 MessageId::MessageId()
 {
     guid_ = MessageId::localProcessGuid_;
-    index_ = static_cast<DWORD>(++MessageId::localProcessCounter_);
+    index_ = static_cast<uint32>(++MessageId::localProcessCounter_);
 }
 
 MessageId::MessageId(MessageId const & rhs)
@@ -30,14 +26,14 @@ MessageId::MessageId(MessageId const & rhs)
     index_ = rhs.index_;
 }
 
-MessageId::MessageId(Common::Guid const & guid, DWORD index)
+MessageId::MessageId(Common::Guid const & guid, uint32 index)
 {
     guid_ = guid;
     index_ = index;
 }
 
 Common::Guid const & MessageId::get_Guid() const { return guid_; }
-DWORD MessageId::get_Index() const { return index_; }
+uint32 MessageId::get_Index() const { return index_; }
 
 void MessageId::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 { 

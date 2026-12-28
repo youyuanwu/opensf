@@ -21,37 +21,37 @@ namespace Hosting2
 
         Common::ErrorCode Validate(
             std::wstring const & runtimeId, 
-            __out RuntimeRegistrationSPtr & registration);
+            RuntimeRegistrationSPtr & registration);
 
         Common::ErrorCode Find(
             std::wstring const & runtimeId, 
-            __out RuntimeRegistrationSPtr & registration);
+            RuntimeRegistrationSPtr & registration);
 
         Common::ErrorCode Find(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            __out std::vector<RuntimeRegistrationSPtr> & registrations);
+            std::vector<RuntimeRegistrationSPtr> & registrations);
 
         Common::ErrorCode Find(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
-            __out std::vector<RuntimeRegistrationSPtr> & registrations);
+            std::vector<RuntimeRegistrationSPtr> & registrations);
 
         Common::ErrorCode Remove(
             std::wstring const & runtimeId, 
-            __out RuntimeRegistrationSPtr & registration);
+            RuntimeRegistrationSPtr & registration);
 
         Common::ErrorCode RemoveRegistrationsFromHost(
             std::wstring const & hostId, 
-        __out std::vector<RuntimeRegistrationSPtr> & registrations);
+        std::vector<RuntimeRegistrationSPtr> & registrations);
 
         Common::ErrorCode RemoveRegistrationsFromServicePackage(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
             int64 servicePackageInstanceSeqNum,
-            __out std::vector<RuntimeRegistrationSPtr> & registrations);
+            std::vector<RuntimeRegistrationSPtr> & registrations);
 
         Common::ErrorCode RemoveRegistrationsFromCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
             int64 codePackageInstanceSeqNum,
-            __out std::vector<RuntimeRegistrationSPtr> & registrations);
+            std::vector<RuntimeRegistrationSPtr> & registrations);
 
         Common::ErrorCode UpdateRegistrationsFromCodePackage(
             CodePackageContext const & existingContext,

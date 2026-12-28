@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/management/ImageStore/CopyFlag.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
 using namespace std;
@@ -40,17 +39,17 @@ ImageStoreCopyDescription::ImageStoreCopyDescription(
 {
 }
 
-Common::ErrorCode ImageStoreCopyDescription::FromPublicApi(__in FABRIC_IMAGE_STORE_COPY_DESCRIPTION const & copyDes)
+Common::ErrorCode ImageStoreCopyDescription::FromPublicApi(FABRIC_IMAGE_STORE_COPY_DESCRIPTION const & copyDes)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(copyDes.RemoteSource, false, remoteSource_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    auto hr = StringUtility::LpcwstrToWstring(copyDes.RemoteSource, false, remoteSource_);
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(copyDes.RemoteDestination, false, remoteDestination_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     copyFlag_ = CopyFlag::FromPublicApi(copyDes.CopyFlag);
-    checkMarkFile_ = (copyDes.CheckMarkFile == TRUE) ? true : false;
-    if (copyDes.SkipFiles != NULL && copyDes.SkipFiles->Count > 0)
+    checkMarkFile_ = (copyDes.CheckMarkFile == 1);
+    if (copyDes.SkipFiles != nullptr && copyDes.SkipFiles->Count > 0)
     {
         Common::StringCollection skipFilesCollection;
         StringList::FromPublicApi(*copyDes.SkipFiles, skipFilesCollection);
@@ -59,7 +58,7 @@ Common::ErrorCode ImageStoreCopyDescription::FromPublicApi(__in FABRIC_IMAGE_STO
     return ErrorCodeValue::Success;
 }
 
-void ImageStoreCopyDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_IMAGE_STORE_COPY_DESCRIPTION & copyDes) const
+void ImageStoreCopyDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_IMAGE_STORE_COPY_DESCRIPTION & copyDes) const
 {
     copyDes.RemoteSource = heap.AddString(remoteSource_);
     copyDes.RemoteDestination = heap.AddString(remoteDestination_);
@@ -68,6 +67,6 @@ void ImageStoreCopyDescription::ToPublicApi(__in Common::ScopedHeap & heap, __ou
     StringList::ToPublicAPI(heap, skipFiles_, publicSkipFiles);
     copyDes.SkipFiles = publicSkipFiles.GetRawPointer();
 
-    copyDes.CheckMarkFile = checkMarkFile_ ? TRUE : FALSE;
+    copyDes.CheckMarkFile = checkMarkFile_;
     copyDes.CopyFlag = CopyFlag::ToPublicApi(copyFlag_);
 }

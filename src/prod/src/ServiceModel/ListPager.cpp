@@ -4,33 +4,23 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/ActivityId.h"
-#include "Common/CommonConfig.h"
-#include "Common/FabricSerializer.h"
 #include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringResource.h"
-#include "Common/Utility.h"
-#include "ServiceModel/ServiceModelConfig.h"
-#include "resources/Resources.h"
-#include "ServiceModel/QueryResultTypes.h"
-#include "ServiceModel/HealthStateTypes.h"
-#include "ServiceModel/HealthEvaluationTypes.h"
-#include "ServiceModel/ApplicationUnhealthyEvaluation.h"
-#include "ServiceModel/QueryArgumentMap.h"
-#include "ServiceModel/QueryPagingDescription.h"
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "ServiceModel/modelV2/ApplicationDescriptionQueryResult.h"
-#include "ServiceModel/modelV2/ContainerServiceQueryResult.h"
-#include "ServiceModel/modelV2/VolumeQueryResult.h"
-#include "ServiceModel/ReplicaResourceQueryResult.h"
-#include "ServiceModel/ListPager.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.federation;
+import opensf.servicemodel.health;
+import opensf.servicemodel.modelv2;
+import opensf.servicemodel.query;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
-using namespace Serialization;
 using namespace ServiceModel;
 
 StringLiteral const TraceSource("ListPager");
@@ -73,7 +63,7 @@ void ListPager<T>::SetMaxResults(int64 maxResults)
 }
 
 template<class T>
-void ServiceModel::ListPager<T>::OverrideContinuationTokenManual(__in wstring & continuationToken)
+void ServiceModel::ListPager<T>::OverrideContinuationTokenManual(wstring & continuationToken)
 {
     if (pagingStatus_ != nullptr)
     {

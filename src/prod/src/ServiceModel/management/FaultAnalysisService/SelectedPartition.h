@@ -28,8 +28,8 @@ namespace Management
             __declspec(property(get = get_PartitionId)) Common::Guid const& PartitionId;
             Common::Guid const& get_PartitionId() const { return partitionId_; }
 
-            Common::ErrorCode FromPublicApi(__in FABRIC_SELECTED_PARTITION const & selectedPartition);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SELECTED_PARTITION &) const;
+            Common::ErrorCode FromPublicApi(FABRIC_SELECTED_PARTITION const & selectedPartition);
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SELECTED_PARTITION &) const;
 
             FABRIC_FIELDS_02(serviceName_, partitionId_);
 

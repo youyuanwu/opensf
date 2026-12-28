@@ -13,7 +13,7 @@ namespace Hosting2
         ApplicationHostTerminatedEventArgs (
             Common::ActivityDescription const & activityDescription,
             std::wstring const & hostId, 
-            DWORD exitCode)
+            uint32 exitCode)
             : activityDescription_(activityDescription)
             , hostId_(hostId)
             , exitCode_(exitCode)
@@ -26,12 +26,12 @@ namespace Hosting2
         __declspec(property(get=get_HostId)) std::wstring const & HostId;
         inline std::wstring const & get_HostId() const { return hostId_; }
 
-        __declspec(property(get=get_ExitCode)) DWORD ExitCode;
-        inline DWORD get_ExitCode() const { return exitCode_; }
+        __declspec(property(get=get_ExitCode)) uint32 ExitCode;
+        inline uint32 get_ExitCode() const { return exitCode_; }
 
     private:
         Common::ActivityDescription activityDescription_;
         std::wstring hostId_;
-        DWORD exitCode_;
+        uint32 exitCode_;
     };
 }

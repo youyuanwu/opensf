@@ -3,14 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/DeploymentTypes.h"
 #include "Hosting2/FabricActivationTypes.h"
 #include "Hosting2/HostedServiceTypes.h"
-#include "Common/TraceSession.h"
-#include "Common/Service.h"
-#include "Common/ProcessTerminationService.h"
-#include "Common/RealConsole.Linux.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include <inc/resourceids.h>
 #include "Constants.h"
 #include "FabricActivatorService.h"
 

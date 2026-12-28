@@ -980,7 +980,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
                 Trace.EndResolveSystemServiceFailure(
                     traceContext_,
                     reply->ActivityId,
@@ -1268,7 +1268,7 @@ namespace Client
         Reliability::ReportFaultReplyMessageBody body;
         if (!reply->GetBody(body))
         {
-            return ErrorCode::FromNtStatus(reply->GetStatus());
+            return reply->GetStatusError();
         }
 
         error = body.Error;
@@ -1490,7 +1490,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -4189,7 +4189,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         return error;
@@ -4656,7 +4656,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -4993,7 +4993,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         return error;
@@ -5060,7 +5060,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -5133,7 +5133,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -5205,7 +5205,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -5340,7 +5340,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -5833,7 +5833,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -5903,7 +5903,7 @@ namespace Client
             {
                 if (!reply->GetBody<SecretsDescription>(result))
                 {
-                    error = ErrorCode::FromNtStatus(reply->GetStatus());
+                    error = reply->GetStatusError();
                 }
             }
 
@@ -5973,7 +5973,7 @@ namespace Client
             {
                 if (!reply->GetBody<SecretsDescription>(result))
                 {
-                    error = ErrorCode::FromNtStatus(reply->GetStatus());
+                    error = reply->GetStatusError();
                 }
             }
 
@@ -6043,7 +6043,7 @@ namespace Client
             {
                 if (reply->GetBody<SecretReferencesDescription>(result))
                 {
-                    error = ErrorCode::FromNtStatus(reply->GetStatus());
+                    error = reply->GetStatusError();
                 }
             }
 
@@ -6113,7 +6113,7 @@ namespace Client
             {
                 if (reply->GetBody<SecretReferencesDescription>(result))
                 {
-                    error = ErrorCode::FromNtStatus(reply->GetStatus());
+                    error = reply->GetStatusError();
                 }
             }
 
@@ -6171,7 +6171,7 @@ namespace Client
         {
             if (reply->GetBody<ResourceMetadata>(result))
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -6217,7 +6217,7 @@ namespace Client
 
         if (error.IsSuccess())
         {
-            error = ErrorCode::FromNtStatus(reply->GetStatus());
+            error = reply->GetStatusError();
         }
 
         return error;
@@ -7032,7 +7032,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -7086,7 +7086,7 @@ namespace Client
         {
             if (!reply->GetBody(result))
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -7141,7 +7141,7 @@ namespace Client
         {
             if (!reply->GetBody(result))
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -7192,7 +7192,7 @@ namespace Client
         {
             if (!reply->GetBody(result))
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -8262,7 +8262,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -8657,7 +8657,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -8689,7 +8689,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -8756,7 +8756,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -8847,7 +8847,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -8879,7 +8879,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -8959,7 +8959,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -8991,7 +8991,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (IsFASOrUOSReconfiguring(error))
@@ -9485,7 +9485,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -9628,7 +9628,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -9691,7 +9691,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
 
             if (error.IsSuccess())
@@ -9792,7 +9792,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -9906,7 +9906,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -10329,7 +10329,7 @@ namespace Client
             CreateGatewayResourceMessageBody body;
             if (!reply->GetBody<CreateGatewayResourceMessageBody>(body))
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
             else
             {
@@ -10491,7 +10491,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -10548,7 +10548,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -10681,7 +10681,7 @@ namespace Client
 
         if (!reply->GetBody(description))
         {
-            error = ErrorCode::FromNtStatus(reply->GetStatus());
+            error = reply->GetStatusError();
         }
         else
         {
@@ -10974,7 +10974,7 @@ namespace Client
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 
@@ -11649,7 +11649,7 @@ namespace Client
         {
             if (!reply->GetBody(fabricAcl))
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
 

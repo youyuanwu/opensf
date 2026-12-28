@@ -5,11 +5,13 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
 #include "Common/Config.h"
+#include "Common/ComponentConfigMacros.h"
 #include "Common/ConfigEntryBase.h"
 #include "Common/ConfigEntryUpgradePolicy.h"
 #include "Common/ConfigStore.h"
@@ -109,6 +111,7 @@ namespace Common
 // The entry templates call ComponentConfig methods and are used by the macros below.
 #include "Common/ConfigEntry.h"
 #include "Common/ConfigGroup.h"
+#endif
 
 // Clang doesn't concatenate as MSVC does, 
 // so L#property_name becomes L "PropertyName", not L"PropertyName"
@@ -253,16 +256,3 @@ public: \
     static void Test_Reset();   \
 private:    \
     static Common::Global<TConfig> singletonConfig_;
-
-#define DEFINE_SINGLETON_COMPONENT_CONFIG(TConfig)  \
-    Common::Global<TConfig> TConfig::singletonConfig_;  \
-    TConfig & TConfig::GetConfig()  \
-    {   \
-        static std::once_flag once; \
-        std::call_once(once, [] { singletonConfig_ = Common::make_global<TConfig>(); }); \
-        return *singletonConfig_; \
-    }   \
-    void TConfig::Test_Reset()  \
-    {   \
-        singletonConfig_ = Common::make_global<TConfig>();  \
-    }

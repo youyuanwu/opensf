@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LoggerNodeTypes.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/Threadpool.h"
 
@@ -107,7 +108,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         if (! NT_SUCCESS(status))
         {
             WriteError("KtlLoggerNode", "Line: {0}, Status {1}", __LINE__, status);
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+            TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
             return;
         }
 
@@ -123,7 +124,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     status = FileObjectTable::CreateAndRegisterOverlayManager(owner_.GetAllocator(), KTL_TAG_TEST);
     if (!NT_SUCCESS(status))
     {
-        Common::ErrorCode error = Common::ErrorCode::FromNtStatus(status);
+        Common::ErrorCode error = Common::NtStatusInterop::ToErrorCode(status);
 
         TryComplete(thisSPtr, error);
         return;
@@ -142,7 +143,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 
     if (!NT_SUCCESS(status))
     {
-        Common::ErrorCode error = Common::ErrorCode::FromNtStatus(status);
+        Common::ErrorCode error = Common::NtStatusInterop::ToErrorCode(status);
 
         WriteError("KtlLoggerNode", "Line: {0}, Status {1}", __LINE__, status);
         TryComplete(thisSPtr, error);
@@ -201,7 +202,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         HRESULT hr;
         LPCWSTR wstr = sharedLogId.c_str();
         size_t len;
-        hr = StringCchLength(wstr, MAX_PATH, &len);
+        hr = StringCchLengthW(wstr, MAX_PATH, &len);
         if (SUCCEEDED(hr))
         {
             //

@@ -75,7 +75,7 @@ QueryAddressGenerator::QueryAddressGenerator(
 ErrorCode QueryAddressGenerator::GenerateQueryAddress(
     Common::ActivityId const & activityId,
     QueryArgumentMap const & queryArgs,
-    _Out_ wstring & address)
+    wstring & address)
 {
     auto error = ValidateAddressArguments(activityId, queryArgs);
     if (!error.IsSuccess())

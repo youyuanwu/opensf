@@ -2,19 +2,19 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "inc/resourceids.h"
 
 import std;
-import opensf.common.tracing;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.modelv2;
 
 using std::wstring;
@@ -46,7 +46,7 @@ ErrorCode GatewayDestination::FromPublicApi(
 {
     ErrorCode error = ErrorCode::Success();
     auto hr = StringUtility::LpcwstrToWstring(publicRoutingDestination.ApplicationName, true /* acceptNull */, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing GatewayDestination ApplicationName in FromPublicAPI: {0}", error);
@@ -54,7 +54,7 @@ ErrorCode GatewayDestination::FromPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(publicRoutingDestination.ServiceName, true /* acceptNull */, serviceName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing GatewayDestination ServiceName in FromPublicAPI: {0}", error);
@@ -62,7 +62,7 @@ ErrorCode GatewayDestination::FromPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(publicRoutingDestination.EndpointName, true /* acceptNull */, endpointName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing GatewayDestination EndpointName in FromPublicAPI: {0}", error);
@@ -73,8 +73,8 @@ ErrorCode GatewayDestination::FromPublicApi(
 }
 
 void GatewayDestination::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out TRAFFIC_ROUTING_DESTINATION & publicRoutingDestination) const
+    ScopedHeap & heap,
+    TRAFFIC_ROUTING_DESTINATION & publicRoutingDestination) const
 {
     publicRoutingDestination.ApplicationName = heap.AddString(applicationName_);
     publicRoutingDestination.ServiceName = heap.AddString(serviceName_);

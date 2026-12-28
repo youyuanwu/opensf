@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -84,8 +84,8 @@ void ContainerLabelDescription::clear()
 }
 
 ErrorCode ContainerLabelDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_LABEL_DESCRIPTION & fabricLabelDesc) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_LABEL_DESCRIPTION & fabricLabelDesc) const
 {
     fabricLabelDesc.Name = heap.AddString(this->Name);
     fabricLabelDesc.Value = heap.AddString(this->Value);

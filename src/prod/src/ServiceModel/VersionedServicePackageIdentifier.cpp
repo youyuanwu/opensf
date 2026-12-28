@@ -3,12 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/VersionedServicePackageIdentifier.h"
-#include "ServiceModel/ServicePackageIdentifier.h"
-#include "ServiceModel/ServicePackageVersion.h"
-
 import std;
 import opensf.common.formatting;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;

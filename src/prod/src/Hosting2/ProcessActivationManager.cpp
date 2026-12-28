@@ -3,35 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/ApplicationServiceTypes.h"
-#include "Common/StringResource.h"
-#include "Common/Timer.h"
-#include "Common/SequenceNumber.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Environment.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
-#include "Common/TimeoutHelper.h"
 #include "Hosting2/ApplicationPrincipalTypes.h"
 #include "Hosting2/EndpointProviderTypes.h"
-#include "Common/SecurityPrincipalHelper.h"
-#include "Common/SecurityUtility.h"
-#include "Common/CryptoUtility.h"
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/FabricConstants.h"
-#include "Common/CabOperations.h"
-#include "Management/ImageModel/RunLayoutSpecification.h"
-#include "Federation/NodeTypes.h"
-#include "ServiceModel/management/ResourceMonitor/ResourceMeasurementRequest.h"
-#include "ServiceModel/management/ResourceMonitor/ResourceMeasurementResponse.h"
-#include "Management/NetworkInventoryManager/common/NIMCommon.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/FabricHostConfig.h"
 #include "Hosting2/ActivatorRequestor.h"
 #include "Hosting2/BuiltinServiceAccount.h"
 #include "Hosting2/SecurityPrincipalsProvider.h"
 #include "Hosting2/ApplicationServiceMap.h"
-#include "Common/RegistryKey.h"
 #include "Hosting2/ConfigureNodeForDnsService.h"
 #include "Hosting2/CrashDumpConfigurationManager.h"
 #include "Hosting2/FirewallSecurityProvider.h"
@@ -39,10 +20,9 @@
 #include "Hosting2/NodeAvailableImages.h"
 #include "Hosting2/Hosting.Protocol.h"
 #include "Hosting2/ProcessActivationMessages.h"
-#include "resources/Resources.h"
+#include <inc/resourceids.h>
 #include "Hosting2/Constants.h"
 #include <libcgroup.h>
-#include "Common/ResourceHolder.h"
 #include "Hosting2/HttpEndpointSecurityProvider.h"
 #include "Hosting2/IContainerActivator.h"
 #ifdef SF_PROCESS_ONLY_HOSTING
@@ -75,7 +55,7 @@ public:
         ActivityDescription const & activityDescription,
         wstring const & parentId,
         vector<wstring> const & appServiceId,
-        DWORD exitCode,
+        uint32 exitCode,
         bool isRootContainer,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -154,7 +134,7 @@ private:
     ActivityDescription activityDescription_;
     wstring parentId_;
     vector<wstring> appServiceId_;
-    DWORD exitCode_;
+    uint32 exitCode_;
     bool isRootContainer_;
 };
 
@@ -262,8 +242,8 @@ class ProcessActivationManager::NotifyDockerProcessTerminationAsyncOperation :
 public:
     NotifyDockerProcessTerminationAsyncOperation(
         ProcessActivationManager & owner,
-        DWORD exitCode,
-        ULONG continuousFailurecount,
+        uint32 exitCode,
+        uint32 continuousFailurecount,
         TimeSpan const& nextStartTime,
         AsyncCallback const & callback,
         AsyncOperationSPtr parent)
@@ -347,8 +327,8 @@ protected:
 private:
     ProcessActivationManager & owner_;
     atomic_uint64 pendingOperationCount_;
-    DWORD exitCode_;
-    ULONG continuousFailurecount_;
+    uint32 exitCode_;
+    uint32 continuousFailurecount_;
     TimeSpan nextStartTime_;
 };
 
@@ -976,7 +956,7 @@ private:
     wstring const fabricBinFolder_;
     wstring const securityUserId_;
     Transport::IpcReceiverContextUPtr context_;
-    DWORD processId_;
+    uint32 processId_;
     bool isContainerHost_;
     ContainerDescription const containerDescription_;
 };
@@ -1072,7 +1052,7 @@ private:
             return;
         }
         auto error = appService->EndDeactivate(operation);
-        DWORD exitCode = error.IsSuccess() ? ProcessActivator::ProcessDeactivateExitCode : ProcessActivator::ProcessAbortExitCode;
+        uint32 exitCode = error.IsSuccess() ? ProcessActivator::ProcessDeactivateExitCode : ProcessActivator::ProcessAbortExitCode;
 
         owner_.SendApplicationServiceTerminationNotification(parentId_, appServiceId_, exitCode, ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), appService->IsContainerRoot);
         SendDeactivationReplyAndComplete(error, operation->Parent);
@@ -1544,7 +1524,7 @@ private:
     ContainerPodDescription podDescription_;
 #endif
     ProcessActivationManager & owner_;
-    DWORD processId_;
+    uint32 processId_;
     Transport::IpcReceiverContextUPtr context_;
 };
 
@@ -1625,7 +1605,7 @@ protected:
                 nullptr,
                 processDesc,
                 workingDir,
-                [this, thisSPtr](pid_t, Common::ErrorCode const & error, DWORD exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
+                [this, thisSPtr](pid_t, Common::ErrorCode const & error, uint32 exitCode) { this->OnProcessExit(thisSPtr, error, exitCode); },
                 timeoutHelper_.GetRemainingTime(),
                 [this](AsyncOperationSPtr const & operation) { this->FinishActivate(operation, false); },
                 thisSPtr);
@@ -1982,7 +1962,7 @@ private:
         }
     }
 
-    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & waitError, DWORD processExitCode)
+    void OnProcessExit(AsyncOperationSPtr const & thisSPtr, Common::ErrorCode const & waitError, uint32 processExitCode)
     {
         if (!waitError.IsSuccess())
         {
@@ -2634,7 +2614,7 @@ public:
     {
     }
 
-    static ErrorCode GetOverlayNetworkDefinitionAsyncOperation::End(AsyncOperationSPtr const & operation, __out OverlayNetworkDefinitionSPtr & networkDefinition)
+    static ErrorCode GetOverlayNetworkDefinitionAsyncOperation::End(AsyncOperationSPtr const & operation, OverlayNetworkDefinitionSPtr & networkDefinition)
     {
         auto thisPtr = AsyncOperation::End<GetOverlayNetworkDefinitionAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -2689,7 +2669,7 @@ protected:
             Management::NetworkInventoryManager::NetworkAllocationResponseMessage networkAllocationResponse;
             if (!reply->GetBody<Management::NetworkInventoryManager::NetworkAllocationResponseMessage>(networkAllocationResponse))
             {
-                error = ErrorCode::FromNtStatus(reply->Status);
+                error = reply->GetStatusError();
                 WriteWarning(
                     TraceType_ActivationManager,
                     owner_.Root.TraceId,
@@ -2842,7 +2822,7 @@ protected:
             Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage networkRemoveResponse;
             if (!reply->GetBody<Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage>(networkRemoveResponse))
             {
-                error = ErrorCode::FromNtStatus(reply->Status);
+                error = reply->GetStatusError();
                 WriteWarning(
                     TraceType_ActivationManager,
                     owner_.Root.TraceId,
@@ -2954,7 +2934,7 @@ protected:
             Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage publishNetworkTablesResponse;
             if (!reply->GetBody<Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage>(publishNetworkTablesResponse))
             {
-                error = ErrorCode::FromNtStatus(reply->Status);
+                error = reply->GetStatusError();
                 WriteWarning(
                     TraceType_ActivationManager,
                     owner_.Root.TraceId,
@@ -3025,11 +3005,11 @@ ProcessActivationManager::ProcessActivationManager(
     auto containerActivator = make_unique<ContainerActivator>(
         root,
         *this,
-        [this](wstring const & appHostId, wstring const & nodeId, DWORD exitCode)
+        [this](wstring const & appHostId, wstring const & nodeId, uint32 exitCode)
         {
             this->OnContainerTerminated(appHostId, nodeId, exitCode);
         },
-        [this](DWORD exitCode, ULONG continuousFailureCount, TimeSpan const& nextStartTime)
+        [this](uint32 exitCode, uint32 continuousFailureCount, TimeSpan const& nextStartTime)
         {
             this->OnContainerEngineTerminated(exitCode, continuousFailureCount, nextStartTime);
         },
@@ -3101,17 +3081,17 @@ void ProcessActivationManager::OnAbort()
 }
 
 void ProcessActivationManager::OnApplicationServiceTerminated(
-    DWORD processId,
+    uint32 processId,
     DateTime const & startTime,
     ErrorCode const & waitResult,
-    DWORD exitCode,
+    uint32 exitCode,
     wstring const & parentId,
     wstring const & appServiceId,
     wstring const & exePath)
 {
-    UNREFERENCED_PARAMETER(waitResult);
+    (void)waitResult;
 
-    LONG state = this->State.Value;
+    int32 state = this->State.Value;
     if (state > FabricComponentState::Opened)
     {
         WriteNoise(
@@ -3125,7 +3105,7 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
     }
 
     WriteTrace(
-        (exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == ERROR_CONTROL_C_EXIT || exitCode == STATUS_CONTROL_C_EXIT) ? LogLevel::Info : LogLevel::Warning,
+        (exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == opensf::abi::ControlCError || exitCode == opensf::abi::ControlCStatus) ? LogLevel::Info : LogLevel::Warning,
         TraceType_ActivationManager,
         Root.TraceId,
         "Application service {0} with processId {1} for parent process {2} terminated with exit code {3}",
@@ -3134,7 +3114,7 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
         parentId,
         exitCode);
 
-    if (!(exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == ERROR_CONTROL_C_EXIT))
+    if (!(exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == opensf::abi::ControlCError))
     {
         hostingTrace.ProcessUnexpectedTermination(parentId, appServiceId, exitCode, Path::GetFileName(exePath.c_str()), processId, startTime);
     }
@@ -3188,7 +3168,7 @@ void ProcessActivationManager::OnApplicationServiceTerminated(
 void ProcessActivationManager::SendApplicationServiceTerminationNotification(
     wstring const & parentId,
     wstring const & appServiceId,
-    DWORD exitCode,
+    uint32 exitCode,
     ActivityDescription const & activityDescription,
     bool isRootContainer)
 {
@@ -3213,7 +3193,7 @@ void ProcessActivationManager::SendApplicationServiceTerminationNotification(
     ActivityDescription const & activityDescription,
     wstring const & parentId,
     vector<wstring> const & appServiceId,
-    DWORD exitCode,
+    uint32 exitCode,
     bool isRootContainer)
 {
     auto operation = AsyncOperation::CreateAndStart<NotifyServiceTerminationAsyncOperation>(
@@ -3381,7 +3361,7 @@ bool ProcessActivationManager::IsRequestorRegistered(wstring const & requestorId
 }
 
 ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
-    DWORD parentId,
+    uint32 parentId,
     wstring const & nodeId,
     wstring const & callbackAddress,
     uint64 nodeInstanceId)
@@ -3420,7 +3400,7 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
                 parentId);
             requestor = make_shared<ActivatorRequestor>(
                 ProcessActivationManagerHolder(*this, this->Root.CreateComponentRoot()),
-                [this](DWORD parentId, wstring const & nodeId, ErrorCode waitResult, uint64 nodeInstanceId)
+                [this](uint32 parentId, wstring const & nodeId, ErrorCode waitResult, uint64 nodeInstanceId)
                 {
                     this->OnParentProcessTerminated(parentId, nodeId, waitResult, nodeInstanceId);
                 },
@@ -3470,12 +3450,12 @@ ErrorCode ProcessActivationManager::CheckAddParentProcessMonitoring(
 
 
 void ProcessActivationManager::OnParentProcessTerminated(
-    DWORD parentId,
+    uint32 parentId,
     wstring const & nodeId,
     ErrorCode const & waitResult,
     uint64 nodeInstanceId)
 {
-    LONG state = this->State.Value;
+    int32 state = this->State.Value;
     if (state > FabricComponentState::Opened)
     {
         WriteWarning(
@@ -3522,8 +3502,8 @@ void ProcessActivationManager::UnregisterIpcRequestHandler()
 }
 
 void ProcessActivationManager::ProcessIpcMessage(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     wstring const & action = message.Action;
     WriteInfo(TraceType_ActivationManager,
@@ -3675,14 +3655,14 @@ void ProcessActivationManager::ProcessIpcMessage(
 }
 
 void ProcessActivationManager::ProcessActivateProcessRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ActivateProcessRequest request;
 
     if (!message.GetBody<ActivateProcessRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3748,14 +3728,14 @@ void ProcessActivationManager::OnContainerGroupSetupCompleted(AsyncOperationSPtr
 
 #endif
 void ProcessActivationManager::ProcessDeactivateProcessRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     DeactivateProcessRequest request;
 
     if (!message.GetBody<DeactivateProcessRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3808,14 +3788,14 @@ void ProcessActivationManager::OnDeactivateServiceCompleted(AsyncOperationSPtr c
 }
 
 void ProcessActivationManager::ProcessTerminateProcessRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     DeactivateProcessRequest request;
 
     if (!message.GetBody<DeactivateProcessRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3875,14 +3855,14 @@ void ProcessActivationManager::ProcessTerminateProcessRequest(
 }
 
 void ProcessActivationManager::ProcessRegisterClientRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     RegisterFabricActivatorClientRequest request;
 
     if (!message.GetBody<RegisterFabricActivatorClientRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -3904,7 +3884,7 @@ void ProcessActivationManager::ProcessRegisterClientRequest(
 
 void ProcessActivationManager::SendRegisterClientReply(
     ErrorCode const & error,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<RegisterFabricActivatorClientReply> replyBody;
     replyBody = make_unique<RegisterFabricActivatorClientReply>(error);
@@ -3917,8 +3897,8 @@ void ProcessActivationManager::SendRegisterClientReply(
 }
 
 void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     vector<SecurityPrincipalInformationSPtr> principalsInfo;
     ErrorCode error(ErrorCodeValue::Success);
@@ -3928,7 +3908,7 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
 
         if (!message.GetBody<ConfigureSecurityPrincipalRequest>(request))
         {
-            error = ErrorCode::FromNtStatus(message.Status);
+            error = message.GetStatusError();
             WriteWarning(
                 TraceType_ActivationManager,
                 Root.TraceId,
@@ -3958,7 +3938,7 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
         CleanupSecurityPrincipalRequest cleanupRequest;
         if (!message.GetBody<CleanupSecurityPrincipalRequest>(cleanupRequest))
         {
-            error = ErrorCode::FromNtStatus(message.Status);
+            error = message.GetStatusError();
             WriteWarning(
                 TraceType_ActivationManager,
                 Root.TraceId,
@@ -3985,7 +3965,7 @@ void ProcessActivationManager::ProcessConfigureSecurityPrincipalRequest(
 void ProcessActivationManager::SendConfigureSecurityPrincipalReply(
     vector<SecurityPrincipalInformationSPtr> const & principalInformation,
     ErrorCode const & error,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     auto replyBody = make_unique<ConfigureSecurityPrincipalReply>(principalInformation, error);
     MessageUPtr reply = make_unique<Message>(*replyBody);
@@ -3997,8 +3977,8 @@ void ProcessActivationManager::SendConfigureSecurityPrincipalReply(
 }
 
 void ProcessActivationManager::ProcessConfigureResourceACLsRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ErrorCode error(ErrorCodeValue::Success);
     if (message.Action == Hosting2::Protocol::Actions::SetupResourceACLs)
@@ -4006,7 +3986,7 @@ void ProcessActivationManager::ProcessConfigureResourceACLsRequest(
         ConfigureResourceACLsRequest request;
         if (!message.GetBody<ConfigureResourceACLsRequest>(request))
         {
-            error = ErrorCode::FromNtStatus(message.Status);
+            error = message.GetStatusError();
             WriteWarning(
                 TraceType_ActivationManager,
                 Root.TraceId,
@@ -4107,7 +4087,7 @@ ErrorCode ProcessActivationManager::ConfigureCertificateACLs(
 
 void ProcessActivationManager::SendFabricActivatorOperationReply(
     ErrorCode const & error,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<FabricHostOperationReply> replyBody;
     replyBody = make_unique<FabricHostOperationReply>(error, error.Message);
@@ -4122,7 +4102,7 @@ void ProcessActivationManager::SendFabricActivatorOperationReply(
 void ProcessActivationManager::SendCleanupApplicationPrincipalsReply(
     ErrorCode const & error,
     vector<wstring> const & deletedAppIds,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<CleanupApplicationPrincipalsReply> replyBody;
     replyBody = make_unique<CleanupApplicationPrincipalsReply>(error, deletedAppIds);
@@ -4138,7 +4118,7 @@ void ProcessActivationManager::SendConfigureContainerCertificateExportReply(
     ErrorCode const & error,
     map<std::wstring, std::wstring> certificatePaths,
     map<std::wstring, std::wstring> certificatePasswordPaths,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<ConfigureContainerCertificateExportReply> replyBody;
     replyBody = make_unique<ConfigureContainerCertificateExportReply>(error, error.Message, certificatePaths, certificatePasswordPaths);
@@ -4154,7 +4134,7 @@ void ProcessActivationManager::SendConfigureContainerCertificateExportReply(
 void ProcessActivationManager::SendDeleteApplicationFoldersReply(
     ErrorCode const & error,
     vector<wstring> const & deletedAppFolders,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<DeleteApplicationFoldersReply> replyBody;
     replyBody = make_unique<DeleteApplicationFoldersReply>(error, deletedAppFolders);
@@ -4169,7 +4149,7 @@ void ProcessActivationManager::SendDeleteApplicationFoldersReply(
 
 ErrorCode ProcessActivationManager::ConfigureFolderACLs(
     vector<wstring> const & folderNames,
-    DWORD const accessMask,
+    uint32 const accessMask,
     vector<wstring> const & additionalSids,
     TimeoutHelper const & timeoutHelper)
 {
@@ -4201,13 +4181,13 @@ ErrorCode ProcessActivationManager::ConfigureFolderACLs(
 }
 
 void ProcessActivationManager::ProcessRemoveApplicationGroupRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     CleanupSecurityPrincipalRequest cleanupRequest;
     if (!message.GetBody<CleanupSecurityPrincipalRequest>(cleanupRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4267,13 +4247,13 @@ void ProcessActivationManager::ProcessRemoveApplicationGroupRequest(
 
 #if defined(PLATFORM_UNIX)
 void ProcessActivationManager::ProcessDeleteApplicationFolderRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     DeleteFolderRequest deleteRequest;
     if (!message.GetBody<DeleteFolderRequest>(deleteRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4319,13 +4299,13 @@ void ProcessActivationManager::ProcessDeleteApplicationFolderRequest(
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureEndpointSecurityRequest request;
     if (!message.GetBody<ConfigureEndpointSecurityRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4369,7 +4349,7 @@ void ProcessActivationManager::ProcessConfigureEndpointSecurityRequest(
 ErrorCode ProcessActivationManager::ConfigureFirewallPolicy(
     bool removeRule,
     wstring const & servicePackageId,
-    std::vector<LONG> const & ports,
+    std::vector<Common::Win32Long> const & ports,
     uint64 nodeInstanceId)
 {
     ErrorCode error(ErrorCodeValue::Success);
@@ -4484,13 +4464,13 @@ ErrorCode ProcessActivationManager::ConfigureEndpointCertificates(
 
 #endif
 void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPolicyRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureEndpointBindingAndFirewallPolicyRequest request;
     if (!message.GetBody<ConfigureEndpointBindingAndFirewallPolicyRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4554,13 +4534,13 @@ void ProcessActivationManager::ProcessConfigureEndpointCertificatesAndFirewallPo
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessAssignIPAddressesRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     AssignIpAddressesRequest request;
     if (!message.GetBody<AssignIpAddressesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4591,13 +4571,13 @@ void ProcessActivationManager::ProcessAssignIPAddressesRequest(
 }
 
 void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ManageOverlayNetworkResourcesRequest request;
     if (!message.GetBody<ManageOverlayNetworkResourcesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4678,13 +4658,13 @@ void ProcessActivationManager::ProcessManageOverlayNetworkResourcesRequest(
 }
 
 void ProcessActivationManager::ProcessUpdateOverlayNetworkRoutesRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     UpdateOverlayNetworkRoutesRequest request;
     if (!message.GetBody<UpdateOverlayNetworkRoutesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4731,13 +4711,13 @@ void ProcessActivationManager::ProcessUpdateOverlayNetworkRoutesRequest(
 }
 
 void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     GetNetworkDeployedPackagesRequest request;
     if (!message.GetBody<GetNetworkDeployedPackagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4752,7 +4732,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
         request.ServicePackageIds,
         request.CodePackageName,
         request.NetworkName,
-        __out networkReservedCodePackages
+        networkReservedCodePackages
     );
 
     std::map<std::wstring, std::wstring> containerInfoMap;
@@ -4819,13 +4799,13 @@ void ProcessActivationManager::ProcessGetDeployedNetworkCodePackagesRequest(
 }
 
 void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     GetDeployedNetworksRequest request;
     if (!message.GetBody<GetDeployedNetworksRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4852,7 +4832,7 @@ void ProcessActivationManager::ProcessGetDeployedNetworksRequest(
 void ProcessActivationManager::SendDeactivateProcessReply(
     wstring const & appServiceId,
     Common::ErrorCode const & error,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<DeactivateProcessReply> replyBody;
     replyBody = make_unique<DeactivateProcessReply>(appServiceId, error);
@@ -4866,14 +4846,14 @@ void ProcessActivationManager::SendDeactivateProcessReply(
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureContainerCertificateExportRequest request;
 
     if (!message.GetBody<ConfigureContainerCertificateExportRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -4977,7 +4957,7 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
                 }
 
                 vector<wchar_t> buffer(file.size());
-                DWORD bytesRead;
+                uint32 bytesRead;
                 error = file.TryRead2(reinterpret_cast<void*>(buffer.data()), file.size(), bytesRead);
                 if(!error.IsSuccess())
                 {
@@ -5048,13 +5028,13 @@ void ProcessActivationManager::ProcessConfigureContainerCertificateExportRequest
 }
 
 void ProcessActivationManager::ProcessCleanupContainerCertificateExportRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     CleanupContainerCertificateExportRequest request;
     if (!message.GetBody<CleanupContainerCertificateExportRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5114,14 +5094,14 @@ void ProcessActivationManager::ProcessCleanupContainerCertificateExportRequest(
 
 #endif
 void ProcessActivationManager::ProcessUnregisterActivatorClientRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     RegisterFabricActivatorClientRequest request;
 
     if (!message.GetBody<RegisterFabricActivatorClientRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5140,13 +5120,13 @@ void ProcessActivationManager::ProcessUnregisterActivatorClientRequest(
 }
 
 void ProcessActivationManager::ProcessFabricUpgradeRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     FabricUpgradeRequest request;
     if (!message.GetBody<FabricUpgradeRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5192,14 +5172,14 @@ void ProcessActivationManager::FinishFabricUpgradeRequest(AsyncOperationSPtr con
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessSetupContainerGroupRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     SetupContainerGroupRequest request;
 
     if (!message.GetBody<SetupContainerGroupRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5246,13 +5226,13 @@ void ProcessActivationManager::ProcessSetupContainerGroupRequest(
 
 #endif
 void ProcessActivationManager::ProcessCreateSymbolicLinkRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     CreateSymbolicLinkRequest request;
     if (!message.GetBody<CreateSymbolicLinkRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5296,7 +5276,7 @@ ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & reques
         }
 
         auto target = nativePath(entry.value);
-        if (request.Flags & SYMBOLIC_LINK_FLAG_DIRECTORY)
+        if (request.Flags & opensf::abi::DirectoryLink)
             filesystem::create_directory_symlink(target, link, error);
         else
             filesystem::create_symlink(target, link, error);
@@ -5323,13 +5303,13 @@ ErrorCode Hosting2::CreateSymbolicLinks(CreateSymbolicLinkRequest const & reques
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessDownloadContainerImagesMessage(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     DownloadContainerImagesRequest request;
     if (!message.GetBody<DownloadContainerImagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5351,13 +5331,13 @@ void ProcessActivationManager::ProcessDownloadContainerImagesMessage(
 }
 
 void ProcessActivationManager::ProcessDeleteContainerImagesMessage(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     DeleteContainerImagesRequest request;
     if (!message.GetBody<DeleteContainerImagesRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5397,13 +5377,13 @@ void ProcessActivationManager::OnContainerImagesOperationCompleted(AsyncOperatio
 }
 
 void ProcessActivationManager::ProcessGetContainerInfoMessage(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     GetContainerInfoRequest request;
     if (!message.GetBody<GetContainerInfoRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5439,13 +5419,13 @@ void ProcessActivationManager::OnGetContainerInfoOperationCompleted(AsyncOperati
 
 #endif
 void ProcessActivationManager::ProcessGetResourceUsage(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ResourceMeasurementRequest request;
     if (!message.GetBody<ResourceMeasurementRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5484,11 +5464,11 @@ void ProcessActivationManager::OnGetResourceUsageComplete(AsyncOperationSPtr con
 
 #ifndef SF_PROCESS_ONLY_HOSTING
 void ProcessActivationManager::ProcessGetImagesMessage(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     // no need to read message as body is empty
-    UNREFERENCED_PARAMETER(message);
+    (void)message;
 
     auto operation = AsyncOperation::CreateAndStart<GetImagesAsyncOperation>(
         *this,
@@ -5513,13 +5493,13 @@ void ProcessActivationManager::OnGetImagesCompleted(AsyncOperationSPtr const & o
 
 #endif
 void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ConfigreSharedFolderACLRequest request;
     if (!message.GetBody<ConfigreSharedFolderACLRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5530,7 +5510,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
 
     ErrorCode error(ErrorCodeValue::Success);
 
-    vector<pair<SidSPtr, DWORD>> principalPermissions;
+    vector<pair<SidSPtr, uint32>> principalPermissions;
 
     SidSPtr winfabAdmin;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAdministratorsGroupName, winfabAdmin);
@@ -5544,7 +5524,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(winfabAdmin, GENERIC_ALL));
+    principalPermissions.push_back(make_pair(winfabAdmin, opensf::abi::GenericAll));
 
     SidSPtr allowedUsr;
     error = BufferedSid::CreateSPtr(*FabricConstants::WindowsFabricAllowedUsersGroupName, allowedUsr);
@@ -5558,7 +5538,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(allowedUsr, (GENERIC_READ | GENERIC_EXECUTE)));
+    principalPermissions.push_back(make_pair(allowedUsr, (opensf::abi::GenericRead | opensf::abi::GenericExecute)));
 
     SidSPtr system;
     error = BufferedSid::CreateSPtr(WinLocalSystemSid, system);
@@ -5572,7 +5552,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(system, GENERIC_ALL));
+    principalPermissions.push_back(make_pair(system, opensf::abi::GenericAll));
 
     SidSPtr ba;
     error = BufferedSid::CreateSPtr(WinBuiltinAdministratorsSid, ba);
@@ -5586,7 +5566,7 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
         SendFabricActivatorOperationReply(error, context);
         return;
     }
-    principalPermissions.push_back(make_pair(ba, GENERIC_ALL));
+    principalPermissions.push_back(make_pair(ba, opensf::abi::GenericAll));
 
     TimeSpan timeout = TimeSpan::FromTicks(request.TimeoutInTicks);
 
@@ -5615,13 +5595,13 @@ void ProcessActivationManager::ProcessConfigureSharedFolderRequest(
 }
 
 void ProcessActivationManager::ProcessConfigureSMBShareRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureSMBShareRequest request;
     if (!message.GetBody<ConfigureSMBShareRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivationManager,
             Root.TraceId,
@@ -5874,11 +5854,11 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
     for (auto iter = request.Sids.begin(); iter != request.Sids.end(); ++iter)
     {
         string access;
-        if (request.AccessMask & GENERIC_READ)
+        if (request.AccessMask & opensf::abi::GenericRead)
             access += "rx";
-        if (request.AccessMask & GENERIC_WRITE)
+        if (request.AccessMask & opensf::abi::GenericWrite)
             access += "w";
-        if (request.AccessMask & GENERIC_ALL)
+        if (request.AccessMask & opensf::abi::GenericAll)
             access = "rwx";
 
         string modifier(" -m \"");
@@ -5902,16 +5882,15 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
         }
         else
         {
-            PLSID psid = (PLSID)sid->PSid;
-            if (psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_RID)
+            if (sid->GetSubAuthority(0) == opensf::abi::UserDomainId)
             {
-                ULONG id = psid->SubAuthority[1];
+                auto id = sid->GetSubAuthority(1);
                 modifier += "u:" + std::to_string(id) + ":" + access;
                 modifier += ",d:u:" + std::to_string(id) + ":" + access;
             }
-            else if (psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_GROUP_RID)
+            else if (sid->GetSubAuthority(0) == opensf::abi::GroupDomainId)
             {
-                ULONG id = psid->SubAuthority[1];
+                auto id = sid->GetSubAuthority(1);
                 modifier += "g:" + std::to_string(id) + ":" + access;
                 modifier += ",d:g:" + std::to_string(id) + ":" + access;
             }
@@ -5939,13 +5918,12 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
         }
         else if (!sid->IsAnonymous())
         {
-            PLSID psid = (PLSID)sid->PSid;
-            if (psid->SubAuthority[0] == SECURITY_LINUX_DOMAIN_GROUP_RID)
+            if (sid->GetSubAuthority(0) == opensf::abi::GroupDomainId)
             {
-                ULONG id = psid->SubAuthority[1];
+                auto id = sid->GetSubAuthority(1);
                 cmd = string("chown -R :") + std::to_string(id) + " " + dir + " > /dev/null 2>&1";
                 system(cmd.c_str());
-                if (request.AccessMask & GENERIC_ALL) {
+                if (request.AccessMask & opensf::abi::GenericAll) {
                     cmd = string("chmod g+rwx ") + dir + " > /dev/null 2>&1";
                 }
                 else {
@@ -5962,13 +5940,13 @@ void ProcessActivationManager::ProcessConfigureSMBShareRequest(
 }
 
 void ProcessActivationManager::ProcessConfigureNodeForDnsServiceMessage(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ConfigureNodeForDnsServiceRequest request;
     if (!message.GetBody<ConfigureNodeForDnsServiceRequest>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(TraceType_ActivationManager, Root.TraceId, "ProcessConfigureNodeForDnsServiceMessage Invalid message received: {0}, dropping", message);
         return;
     }
@@ -5984,7 +5962,7 @@ void ProcessActivationManager::ProcessConfigureNodeForDnsServiceMessage(
 
 ErrorCode ProcessActivationManager::TerminateAndCleanup(
     wstring const & nodeId,
-    DWORD processId,
+    uint32 processId,
     uint64 nodeInstanceId)
 {
     ActivatorRequestorSPtr activatorRequestor;
@@ -6103,7 +6081,7 @@ void ProcessActivationManager::CleanupPortAclsForNode(wstring const & nodeId)
 void ProcessActivationManager::OnContainerTerminated(
     wstring const & appServiceId,
     std::wstring const & nodeId,
-    DWORD exitCode)
+    uint32 exitCode)
 {
     ApplicationServiceSPtr appService;
     auto err = applicationServiceMap_->Remove(nodeId, appServiceId, appService);
@@ -6200,8 +6178,8 @@ void ProcessActivationManager::OnUnmapAllVolumesCompleted(
 #endif
 
 void ProcessActivationManager::OnContainerEngineTerminated(
-    DWORD exitCode,
-    ULONG continuousFailureCount,
+    uint32 exitCode,
+    uint32 continuousFailureCount,
     TimeSpan const& nextStartTime)
 {
     //Step1: Send a notification for AppService termination to Fabric.exe
@@ -6256,7 +6234,7 @@ void ProcessActivationManager::OnContainerEngineTerminated(
     }
 }
 
-void ProcessActivationManager::SendDockerProcessTerminationNotification(DWORD exitCode, ULONG continuousFailureCount, TimeSpan const& nextStartTime)
+void ProcessActivationManager::SendDockerProcessTerminationNotification(uint32 exitCode, uint32 continuousFailureCount, TimeSpan const& nextStartTime)
 {
     auto operation = AsyncOperation::CreateAndStart<NotifyDockerProcessTerminationAsyncOperation>(
         *this,
@@ -6336,7 +6314,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLCertificateFromDataPackage
     error = SecurityUtility::OverwriteFileAcl(
         sidVector,
         destinationPath,
-        GENERIC_READ | GENERIC_WRITE,
+        opensf::abi::GenericRead | opensf::abi::GenericWrite,
         TimeSpan::MaxValue);
 
     if (!error.IsSuccess())
@@ -6358,7 +6336,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
     wstring const & x509StoreName,
     wstring const & destinationPath,
     vector<wstring> const & machineAccountNamesForACL,
-    __out wstring & privKeyPath)
+    wstring & privKeyPath)
 {
     ErrorCode error(ErrorCodeValue::Success);
     X509FindValue::SPtr findValue;
@@ -6425,7 +6403,7 @@ Common::ErrorCode ProcessActivationManager::CopyAndACLPEMFromStore(
     error = SecurityUtility::OverwriteFileAcl(
         sidVector,
         destinationPath,
-        GENERIC_READ | GENERIC_WRITE,
+        opensf::abi::GenericRead | opensf::abi::GenericWrite,
         TimeSpan::MaxValue);
     if (!error.IsSuccess())
     {
@@ -6515,7 +6493,7 @@ bool ProcessActivationManager::Test_VerifyLimitsEnforced(std::vector<double> & c
     return true;
 }
 
-bool ProcessActivationManager::Test_VerifyPods(__inout std::vector<int> & containerGroupsExpected) const
+bool ProcessActivationManager::Test_VerifyPods(std::vector<int> & containerGroupsExpected) const
 {
     auto & serviceMap = const_cast<ApplicationServiceMap &>(*(applicationServiceMap_.get()));
     auto applicationContainerServices = serviceMap.GetAllServices(true);

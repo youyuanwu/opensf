@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/LinkableAsyncOperation.h"
+#include "Common/Timer.h"
 #include <sal.h>
+#include "Common/LinkableAsyncOperation.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncWaitHandle.h"
@@ -15,7 +16,6 @@
 #include "Common/RwLock.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeoutHelper.h"
-#include "Common/Timer.h"
 #include "Common/TimeSpan.h"
 
 import boost.ut;

@@ -94,9 +94,8 @@ ParallelQuerySpecification::ParallelQuerySpecification(
 }
 
 QueryArgumentMap ParallelQuerySpecification::GetQueryArgumentMap(
-    size_t index,
+    size_t,
     QueryArgumentMap const & baseArg)
 {
-    UNREFERENCED_PARAMETER(index);
     return baseArg;
 }

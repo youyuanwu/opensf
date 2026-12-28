@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <map>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -99,7 +100,7 @@ bool SecurityGroupDescription::operator != (SecurityGroupDescription const & oth
     return !(*this == other);
 }
 
-void SecurityGroupDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void SecurityGroupDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("SecurityGroupDescription { ");
     w.Write("Name = {0}, ", Name);
@@ -330,9 +331,9 @@ void SecurityGroupDescription::clear()
 }
 
 void SecurityGroupDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in map<wstring, wstring> const& sids, 
-    __out FABRIC_SECURITY_GROUP_DESCRIPTION & publicDescription) const
+    Common::ScopedHeap & heap,
+    map<wstring, wstring> const& sids,
+    FABRIC_SECURITY_GROUP_DESCRIPTION & publicDescription) const
 {
     auto iter = sids.find(this->Name);
     ASSERT_IF(iter == sids.end(), "Name {0} not found in sids", this->Name);

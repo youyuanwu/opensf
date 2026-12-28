@@ -3,16 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ParameterValidator.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/naming/NamePropertyOperationType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
- 
+
 namespace Naming
 {
     using namespace std;
@@ -134,7 +135,7 @@ namespace Naming
         }
     }
 
-    void NamePropertyOperation::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void NamePropertyOperation::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         switch(operationType_)
         {

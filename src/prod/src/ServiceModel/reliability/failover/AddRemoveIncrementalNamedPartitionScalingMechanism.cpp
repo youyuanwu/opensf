@@ -3,22 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/SchemaNames.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/reliability/failover/ScalingMechanismKind.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
-
 
 using namespace std;
 using namespace Common;
@@ -75,11 +74,11 @@ void AddRemoveIncrementalNamedPartitionScalingMechanism::WriteTo(TextWriter& wri
 }
 
 void AddRemoveIncrementalNamedPartitionScalingMechanism::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SCALING_MECHANISM & scalingMechanism) const
+    Common::ScopedHeap & heap,
+    FABRIC_SCALING_MECHANISM & scalingMechanism) const
 {
     auto arMechanism = heap.AddItem<FABRIC_SCALING_MECHANISM_ADD_REMOVE_INCREMENTAL_NAMED_PARTITION>();
-    arMechanism->Reserved = NULL;
+    arMechanism->Reserved = nullptr;
     arMechanism->MaximumPartitionCount = maximumPartitionCount_;
     arMechanism->MinimumPartitionCount = minimumPartitionCount_;
     arMechanism->ScaleIncrement = scaleIncrement_;
@@ -104,7 +103,7 @@ Common::ErrorCode AddRemoveIncrementalNamedPartitionScalingMechanism::FromPublic
 
 Common::ErrorCode AddRemoveIncrementalNamedPartitionScalingMechanism::Validate(bool isStateful) const
 {
-    UNREFERENCED_PARAMETER(isStateful);
+    static_cast<void>(isStateful);
     if (minimumPartitionCount_ < 0)
     {
         return ErrorCode(

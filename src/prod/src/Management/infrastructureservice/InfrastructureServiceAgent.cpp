@@ -516,7 +516,7 @@ protected:
         }
         else
         {
-            return ErrorCode::FromNtStatus(reply->GetStatus());
+            return reply->GetStatusError();
         }
     }
 

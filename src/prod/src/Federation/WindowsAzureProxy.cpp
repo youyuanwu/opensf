@@ -3,11 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
-#include "Common/File.h"
-#include "Common/FileConfigStore.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Path.h"
 #include "Federation/WindowsAzureProxy.h"
 
 import std;

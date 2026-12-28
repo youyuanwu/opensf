@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/management/FaultAnalysisService/DataLossMode.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -114,7 +113,7 @@ Common::ErrorCode InvokeDataLossDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void InvokeDataLossDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION & result) const
+void InvokeDataLossDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_PARTITION_DATA_LOSS_DESCRIPTION & result) const
 {
     result.OperationId = operationId_.AsGUID();
 

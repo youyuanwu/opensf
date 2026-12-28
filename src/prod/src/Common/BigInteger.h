@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <windows.h>
+#include "Common/IntegerTypes.h"
 #include "Common/LargeInteger.h"
 
 namespace Common
@@ -15,7 +15,7 @@ namespace Common
     {
     public:
 
-        BigInteger(DWORD * digits, int size);
+        BigInteger(uint32 * digits, int size);
 
         ~BigInteger();
 
@@ -30,7 +30,7 @@ namespace Common
     private:
 
         // digits_[0] contains the lowest bits
-        DWORD * digits_;
+        uint32 * digits_;
 
         // Excluding leading zero-words
         int size_;

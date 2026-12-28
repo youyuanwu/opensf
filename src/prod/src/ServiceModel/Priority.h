@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 
 namespace ServiceModel
@@ -25,7 +24,7 @@ namespace ServiceModel
             LAST_STATE = Critical,
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum val);
+        void WriteToTextWriter(Common::TextWriter & w, Enum val);
                 
         DECLARE_ENUM_STRUCTURED_TRACE(Priority)
     };

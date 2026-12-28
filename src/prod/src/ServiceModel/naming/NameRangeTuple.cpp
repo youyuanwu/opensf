@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 using namespace Common;
@@ -58,7 +58,7 @@ namespace Naming
         }
     }
 
-    void NameRangeTuple::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void NameRangeTuple::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << name_<< L":" << info_;
     }

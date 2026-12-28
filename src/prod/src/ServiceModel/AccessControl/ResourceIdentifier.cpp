@@ -3,21 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
+#include <memory>
 #include "Common/AssertWF.h"
-#include "Common/NamingUri.h"
-#include "Common/EnumJsonSerializer.h"
-#include "Common/FabricSerialization.h"
 #include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/Constants.h"
-#include "ServiceModel/AccessControl/ResourceType.h"
-#include "ServiceModel/AccessControl/ResourceIdentifier.h"
+#include "Common/StringUtility.h"
+#include "ServiceModel/AccessControl/IdentifierType.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.serialization;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.security;
 
 using namespace AccessControl;
 using namespace Common;
@@ -29,21 +28,20 @@ static GlobalWString AccessControlNamespace = Common::make_global<std::wstring>(
 const ResourceType::Enum ResourceIdentifier::type_;
 
 const ResourceType::Enum ResourceIdentifierPathInImageStore::type_;
-DEFINE_RESOURCE_IDENTIFIER_TYPE(ResourceIdentifierPathInImageStore)
+DEFINE_IDENTIFIER_TYPE(ResourceIdentifierPathInImageStore, ResourceType)
 
 const ResourceType::Enum ResourceIdentifierApplicationType::type_;
-DEFINE_RESOURCE_IDENTIFIER_TYPE(ResourceIdentifierApplicationType)
+DEFINE_IDENTIFIER_TYPE(ResourceIdentifierApplicationType, ResourceType)
 
 const ResourceType::Enum ResourceIdentifierApplication::type_;
-DEFINE_RESOURCE_IDENTIFIER_TYPE(ResourceIdentifierApplication)
+DEFINE_IDENTIFIER_TYPE(ResourceIdentifierApplication, ResourceType)
 
 const ResourceType::Enum ResourceIdentifierService::type_;
-DEFINE_RESOURCE_IDENTIFIER_TYPE(ResourceIdentifierService)
+DEFINE_IDENTIFIER_TYPE(ResourceIdentifierService, ResourceType)
 
 const ResourceType::Enum ResourceIdentifierName::type_;
-DEFINE_RESOURCE_IDENTIFIER_TYPE(ResourceIdentifierName)
+DEFINE_IDENTIFIER_TYPE(ResourceIdentifierName, ResourceType)
 
-_Use_decl_annotations_
 ErrorCode ResourceIdentifier::FromPublic(const FABRIC_SECURITY_RESOURCE_IDENTIFIER *resource, SPtr & result)
 {
     if (!resource)
@@ -149,7 +147,6 @@ ResourceIdentifierPathInImageStore::ResourceIdentifierPathInImageStore(wstring c
     fabricUri_ = NamingUri(*PathInImageStoreAclNamespace + path);
 }
 
-_Use_decl_annotations_
 void ResourceIdentifierPathInImageStore::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_PATH_IN_FABRIC_IMAGESTORE;
@@ -170,7 +167,6 @@ ResourceIdentifierApplicationType::ResourceIdentifierApplicationType(wstring con
     fabricUri_ = NamingUri(*ApplicationTypeAclNamespace + applicationType);
 }
 
-_Use_decl_annotations_
 void ResourceIdentifierApplicationType::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_APPLICATION_TYPE;
@@ -190,7 +186,6 @@ ResourceIdentifierApplication::ResourceIdentifierApplication(wstring const & app
     fabricUri_ = NamingUri(*ApplicationAclNamespace + application);
 }
 
-_Use_decl_annotations_
 void ResourceIdentifierApplication::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_APPLICATION;
@@ -210,7 +205,6 @@ ResourceIdentifierService::ResourceIdentifierService(wstring const & service)
     fabricUri_ = NamingUri(*ServiceAclNamespace + service);
 }
 
-_Use_decl_annotations_
 void ResourceIdentifierService::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_SERVICE;
@@ -231,7 +225,6 @@ ResourceIdentifierName::ResourceIdentifierName(wstring const & name)
     }
 }
 
-_Use_decl_annotations_
 void ResourceIdentifierName::ToPublic(ScopedHeap & heap, FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const
 {
     resource.Kind = FABRIC_SECURITY_RESOURCE_IDENTIFIER_KIND_NAME;

@@ -3,17 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/MonitoredUpgradeFailureAction.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -60,7 +61,7 @@ ErrorCode RollingUpgradeMonitoringPolicy::FromPublicApi(FABRIC_ROLLING_UPGRADE_M
     upgradeTimeout_ = FromPublicTimeInSeconds(description.UpgradeTimeoutInSeconds);
     upgradeDomainTimeout_ = FromPublicTimeInSeconds(description.UpgradeDomainTimeoutInSeconds);
 
-    if (description.Reserved != NULL)
+    if (description.Reserved != nullptr)
     {
         auto ex1Ptr = static_cast<FABRIC_ROLLING_UPGRADE_MONITORING_POLICY_EX1*>(description.Reserved);
 
@@ -71,10 +72,10 @@ ErrorCode RollingUpgradeMonitoringPolicy::FromPublicApi(FABRIC_ROLLING_UPGRADE_M
 }
 
 void RollingUpgradeMonitoringPolicy::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_ROLLING_UPGRADE_MONITORING_POLICY & description) const
+    ScopedHeap & heap,
+    FABRIC_ROLLING_UPGRADE_MONITORING_POLICY & description) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    static_cast<void>(heap);
 
     description.FailureAction = MonitoredUpgradeFailureAction::ToPublicApi(failureAction_);
     description.HealthCheckWaitDurationInSeconds = ToPublicTimeInSeconds(healthCheckWaitDuration_);
@@ -122,7 +123,7 @@ void RollingUpgradeMonitoringPolicy::Modify(RollingUpgradeUpdateDescription cons
     }
 }
 
-bool RollingUpgradeMonitoringPolicy::TryValidate(__out std::wstring & validationErrorMessage) const
+bool RollingUpgradeMonitoringPolicy::TryValidate(std::wstring & validationErrorMessage) const
 {
     // Check here instead of FromPublicApi() in order to get an error message in the traces
     if (failureAction_ == MonitoredUpgradeFailureAction::Invalid)
@@ -205,17 +206,17 @@ void RollingUpgradeMonitoringPolicy::WriteTo(TextWriter& w, FormatOptions const 
         upgradeTimeout_);
 }
 
-DWORD RollingUpgradeMonitoringPolicy::ToPublicTimeInSeconds(TimeSpan const & time)
+Common::Win32ULong RollingUpgradeMonitoringPolicy::ToPublicTimeInSeconds(TimeSpan const & time)
 {
     if (time == TimeSpan::MaxValue)
     {
         return FABRIC_INFINITE_DURATION;
     }
 
-    return static_cast<DWORD>(time.TotalSeconds());
+    return static_cast<uint32>(time.TotalSeconds());
 }
 
-TimeSpan RollingUpgradeMonitoringPolicy::FromPublicTimeInSeconds(DWORD time)
+TimeSpan RollingUpgradeMonitoringPolicy::FromPublicTimeInSeconds(Common::Win32ULong time)
 {
     if (time == FABRIC_INFINITE_DURATION)
     {

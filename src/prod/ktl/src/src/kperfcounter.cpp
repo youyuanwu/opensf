@@ -544,9 +544,7 @@ KPerfCounterManager::Create(
 NTSTATUS
 KPerfCounterManager::Initialize()
 {
-    PERF_PROVIDER_CONTEXT ProviderContext;
-
-    ZeroMemory(&ProviderContext, sizeof(PERF_PROVIDER_CONTEXT));
+    PERF_PROVIDER_CONTEXT ProviderContext{};
     ProviderContext.ContextSize = sizeof(PERF_PROVIDER_CONTEXT);
     ProviderContext.ControlCallback = nullptr;
     ProviderContext.MemAllocRoutine = nullptr;

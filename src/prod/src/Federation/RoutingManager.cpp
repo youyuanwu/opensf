@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/MulticastTypes.h"
 #include "Federation/BroadcastTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
 #include "Federation/FederationMessage.h"
-#include "Common/TimeoutHelper.h"
 #include "Federation/RoutingManager.h"
 #include "Federation/RouteAsyncOperation.h"
 
@@ -30,7 +30,7 @@ StringLiteral const TraceFault("Fault");
 StringLiteral const TraceIgnore("Ignore");
 StringLiteral const TraceExpire("Expire");
 
-RoutingManager::RoutingManager(__in SiteNode & siteNode)
+RoutingManager::RoutingManager(SiteNode & siteNode)
     : siteNode_(siteNode)
 {
 }
@@ -40,7 +40,7 @@ RoutingManager::~RoutingManager()
 }
 
 RoutingHeader RoutingManager::GetRoutingHeader(
-    __in Message & message,
+    Message & message,
     NodeInstance const & target,
     wstring const & toRing,
     TimeSpan expiration,
@@ -139,7 +139,7 @@ shared_ptr<AsyncOperation> RoutingManager::BeginRouteRequest(
     return this->InternalBeginRoute(std::move(request), true, nodeId, instance, toRing, useExactRouting, retryTimeout, timeout, callback, parent);
 }
 
-ErrorCode RoutingManager::EndRouteRequest(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+ErrorCode RoutingManager::EndRouteRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)
 {
     auto error = RouteAsyncOperation::End(operation, reply);
 
@@ -178,10 +178,10 @@ void RoutingManager::SendReply(
 }
 
 void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
-    __inout MessageUPtr & message,
+    MessageUPtr & message,
     PartnerNodeSPtr const & from,
     RoutingHeader const & routingHeader,
-    __inout RequestReceiverContextUPtr && requestReceiverContext,
+    RequestReceiverContextUPtr && requestReceiverContext,
     bool sendRoutingAck)
 {
     bool removed = message->Headers.TryRemoveHeader<RoutingHeader>();
@@ -233,7 +233,7 @@ void RoutingManager::DispatchRoutedOneWayAndRequestMessages(
         messageId);
 }
 
-void RoutingManager::PreProcessRoutedMessages(__in Message & message, __inout RequestReceiverContextUPtr & requestReceiverContext)
+void RoutingManager::PreProcessRoutedMessages(Message & message, RequestReceiverContextUPtr & requestReceiverContext)
 {
     ASSERT_IF(message.FaultErrorCodeValue != ErrorCodeValue::Success, "Should be success");
 
@@ -293,7 +293,7 @@ void RoutingManager::ProcessRoutedMessages(RoutingContextUPtr && context)
     RoutingHeader const & routingHeader = context->routingHeader_;
     auto & requestReceiverContext = context->requestReceiverContext_;
     auto & request = context->message_;
-    LONG retryCount = request->RetryCount;
+    Common::Win32Long retryCount = request->RetryCount;
 
     TimeSpan remainingTime = context->timeoutHelper_.GetRemainingTime();
 
@@ -551,7 +551,7 @@ void RoutingManager::OnRouteReply(RoutingContextUPtr && context, bool sendRoutin
 
 // Return true if we can continue to process this message or false if the current node must wait for events that changes the token or neighborhood
 // If returning false the context will moved to a list else it will remain
-bool RoutingManager::TryGetRoutingHop(__in RoutingContextUPtr & context, wstring const & toRing, __out PartnerNodeSPtr & closestNode, __out bool & thisOwnsRoutingToken)
+bool RoutingManager::TryGetRoutingHop(RoutingContextUPtr & context, wstring const & toRing, PartnerNodeSPtr & closestNode, bool & thisOwnsRoutingToken)
 {
     // We need the lock here in case we decide to hold the message, but the events come in before adding to the list.  Taking the lock now will prevent the
     // processing from happening until this has completed.

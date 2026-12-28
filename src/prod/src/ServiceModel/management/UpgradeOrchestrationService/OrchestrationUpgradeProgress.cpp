@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/management/UpgradeOrchestrationService/OrchestrationUpgradeState.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.management;
 
 using namespace Common;
@@ -63,7 +63,7 @@ OrchestrationUpgradeProgress::OrchestrationUpgradeProgress(
 { 
 }
 
-Common::ErrorCode OrchestrationUpgradeProgress::FromPublicApi(__in FABRIC_ORCHESTRATION_UPGRADE_PROGRESS const & publicProgress)
+Common::ErrorCode OrchestrationUpgradeProgress::FromPublicApi(FABRIC_ORCHESTRATION_UPGRADE_PROGRESS const & publicProgress)
 {
 	progressStatus_ = publicProgress.ProgressStatus;
 
@@ -73,21 +73,21 @@ Common::ErrorCode OrchestrationUpgradeProgress::FromPublicApi(__in FABRIC_ORCHES
 		return result;
 	}
 
-	if (publicProgress.Reserved != NULL)
+	if (publicProgress.Reserved != nullptr)
 	{
 		FABRIC_ORCHESTRATION_UPGRADE_PROGRESS_EX1* ex1 = static_cast<FABRIC_ORCHESTRATION_UPGRADE_PROGRESS_EX1*>(publicProgress.Reserved);
-		HRESULT hr = StringUtility::LpcwstrToWstring2(ex1->ConfigVersion, true, configVersion_).ToHResult();
-		if (FAILED(hr))
+		auto hr = StringUtility::LpcwstrToWstring2(ex1->ConfigVersion, true, configVersion_).ToHResult();
+		if (hr < 0)
 		{
 			Trace.WriteError(TraceComponent, "OrchestrationUpgradeProgress::FromPublicApi/Failed to parse ConfigVersion: {0}", hr);
 			return ErrorCode::FromHResult(hr);
 		}
 
-        if (ex1->Reserved != NULL)
+        if (ex1->Reserved != nullptr)
         {
             FABRIC_ORCHESTRATION_UPGRADE_PROGRESS_EX2* ex2 = static_cast<FABRIC_ORCHESTRATION_UPGRADE_PROGRESS_EX2*>(ex1->Reserved);
             hr = StringUtility::LpcwstrToWstring2(ex2->Details, true, details_).ToHResult();
-            if (FAILED(hr))
+            if (hr < 0)
             {
                 Trace.WriteError(TraceComponent, "OrchestrationUpgradeProgress::FromPublicApi/Failed to parse Details: {0}", hr);
                 return ErrorCode::FromHResult(hr);
@@ -98,7 +98,7 @@ Common::ErrorCode OrchestrationUpgradeProgress::FromPublicApi(__in FABRIC_ORCHES
 	return ErrorCodeValue::Success;
 }
 
-void OrchestrationUpgradeProgress::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_ORCHESTRATION_UPGRADE_PROGRESS & progress) const
+void OrchestrationUpgradeProgress::ToPublicApi(Common::ScopedHeap & heap, FABRIC_ORCHESTRATION_UPGRADE_PROGRESS & progress) const
 {
 	progress.UpgradeState = OrchestrationUpgradeState::ToPublicApi(state_);
 	progress.ProgressStatus = progressStatus_;

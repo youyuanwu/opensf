@@ -62,10 +62,9 @@ namespace TStoreTests
 #endif
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
-            WCHAR currentDirectoryPathCharArray[MAX_PATH];
-            GetCurrentDirectory(MAX_PATH, currentDirectoryPathCharArray);
+            auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
-            BOOLEAN concatSuccess = workingDirectorySPtr->Concat(currentDirectoryPathCharArray);
+            BOOLEAN concatSuccess = workingDirectorySPtr->Concat(currentDirectory.c_str());
             CODING_ERROR_ASSERT(concatSuccess == TRUE);
 
             return workingDirectorySPtr;

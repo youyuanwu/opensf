@@ -1,9 +1,14 @@
 module;
 
+#include "Serialization.h"
+
 #include "../common/AsyncCallback.h"
+#include "Common/TraceEvent.h"
 #include "ServiceModel/naming/NamingTypes.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "ServiceModel/ServiceModelEventSource.h"
+#include "ServiceModel/naming/NamePropertyOperationType.h"
+#include "ServiceModel/naming/PartitionKind.h"
+#include "ServiceModel/naming/PropertyBatchInfoType.h"
 
 export module opensf.servicemodel.naming;
 
@@ -13,10 +18,14 @@ template Common::ErrorCode Common::FabricSerializer::EstimateSize(
 template void Common::StringUtility::Split(
     std::wstring const &, std::vector<std::wstring> &, std::wstring const &, bool);
 template void Common::TraceEventContext::Write(uint64 const &);
+template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
+template std::map<Reliability::ConsistencyUnitId, Naming::ServiceLocationVersion>::map(
+    Naming::PartitionVersionMap const &);
 
 export namespace Common
 {
     using ::Common::ActivityId;
+    using ::Common::ByteBuffer;
     using ::Common::CommonConfig;
     using ::Common::DateTime;
     using ::Common::FabricSerializer;
@@ -24,13 +33,16 @@ export namespace Common
     using ::Common::NamingUri;
     using ::Common::TimeSpan;
     using ::Common::Uri;
+    using ::Common::VersionRangeCollection;
     using ::Common::VersionRangeCollectionSPtr;
 }
 
 export namespace ServiceModel
 {
     using ::byte;
+    using ::ServiceModel::ApplicationIdentifier;
     using ::ServiceModel::Constants;
+    using ::ServiceModel::ClientServerMessageBody;
     using ::ServiceModel::CServiceGroupDescription;
     using ::ServiceModel::CServiceGroupMemberDescription;
     using ::ServiceModel::CServiceGroupMemberLoadMetricDescription;
@@ -39,10 +51,10 @@ export namespace ServiceModel
     using ::ServiceModel::ServiceGroupDescriptionAdaptor;
     using ::ServiceModel::ServiceGroupMemberDescriptionAdaptor;
     using ::ServiceModel::ServiceModelConfig;
-    using ::ServiceModel::ServiceModelEventSource;
     using ::ServiceModel::ServicePartitionInformation;
     using ::ServiceModel::ServicePlacementPolicyDescription;
     using ::ServiceModel::ServiceTypeIdentifier;
+    using ::ServiceModel::ServicePackageIdentifier;
     using ::ServiceModel::SystemServiceApplicationNameHelper;
     namespace ServicePackageActivationMode
     {
@@ -50,6 +62,7 @@ export namespace ServiceModel
         using ::ServiceModel::ServicePackageActivationMode::FromPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::ToPublicApi;
         using ::ServiceModel::ServicePackageActivationMode::SharedProcess;
+        using ::ServiceModel::ServicePackageActivationMode::WriteToTextWriter;
     }
 }
 
@@ -159,4 +172,26 @@ export namespace Naming
     using ::Naming::ServiceUpdateDescription;
     using ::Naming::SetAclRequest;
     using ::Naming::StringPropertyValueDescription;
+}
+
+export namespace Naming::NamePropertyOperationType
+{
+    using ::Naming::NamePropertyOperationType::Enum;
+    using enum ::Naming::NamePropertyOperationType::Enum;
+    using ::Naming::NamePropertyOperationType::WriteToTextWriter;
+}
+
+export namespace Naming::PartitionKind
+{
+    using ::Naming::PartitionKind::Enum;
+    using enum ::Naming::PartitionKind::Enum;
+    using ::Naming::PartitionKind::WriteToTextWriter;
+    using ::Naming::PartitionKind::FromPublicApi;
+}
+
+export namespace Naming::PropertyBatchInfoType
+{
+    using ::Naming::PropertyBatchInfoType::Enum;
+    using enum ::Naming::PropertyBatchInfoType::Enum;
+    using ::Naming::PropertyBatchInfoType::WriteToTextWriter;
 }

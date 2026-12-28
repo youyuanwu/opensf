@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -63,7 +63,7 @@ ApplicationLoadMetricInformation const & ApplicationLoadMetricInformation::opera
     return *this;
 }
 
-void ApplicationLoadMetricInformation::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_APPLICATION_LOAD_METRIC_INFORMATION & publicValue) const
+void ApplicationLoadMetricInformation::ToPublicApi(ScopedHeap & heap, FABRIC_APPLICATION_LOAD_METRIC_INFORMATION & publicValue) const
 {
     publicValue.Name = heap.AddString(name_);
     publicValue.ReservationCapacity = reservationCapacity_;
@@ -71,10 +71,10 @@ void ApplicationLoadMetricInformation::ToPublicApi(__in ScopedHeap & heap, __out
     publicValue.ApplicationLoad = applicationLoad_;
 }
 
-Common::ErrorCode ApplicationLoadMetricInformation::FromPublicApi(__in FABRIC_APPLICATION_LOAD_METRIC_INFORMATION const & publicValue)
+Common::ErrorCode ApplicationLoadMetricInformation::FromPublicApi(FABRIC_APPLICATION_LOAD_METRIC_INFORMATION const & publicValue)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicValue.Name, false, name_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ErrorCode::FromHResult(hr);
     }

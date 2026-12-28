@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/FederationMessage.h"
@@ -14,22 +15,11 @@
 #include "Federation/FederationTraceProbeHeader.h"
 #include "Federation/FederationNeighborhoodVersionHeader.h"
 #include "Federation/EdgeProbeMessageBody.h"
-#include "Common/Threadpool.h"
 #include "Federation/Neighborhood.h"
 #include "Federation/TicketGapRequest.h"
 #include "Federation/JoinLock.h"
 #include "Federation/JoinLockManager.h"
-#include "ServiceModel/HealthReportTypes.h"
-#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
-namespace Management::HealthManager
-{
-    class GetSequenceStreamProgressMessageBody;
-    class ReportHealthMessageBody;
-}
-
-#include "client/INotificationClientSettings.h"
-#include "client/FabricClientInternalSettingsHolder.h"
-#include "client/HealthReportingComponent.h"
+import opensf.servicemodel.health;
 
 import std;
 import opensf.common.tracing;
@@ -2190,7 +2180,7 @@ namespace Federation
         return lastPredEdgeProbe_ + config.EdgeProbeInterval;
     }
 
-    void RoutingTable::EdgeProbeOneWayMessageHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+    void RoutingTable::EdgeProbeOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
     {
         NodeId from = oneWayReceiverContext.From->Id;
         oneWayReceiverContext.Accept();
@@ -2263,7 +2253,7 @@ namespace Federation
         site_.Send(move(reply), oneWayReceiverContext.From);
     }
 
-    void RoutingTable::RingAdjustOneWayMessageHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+    void RoutingTable::RingAdjustOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
     {
         NodeId from = oneWayReceiverContext.From->Id;
         oneWayReceiverContext.Accept();
@@ -3521,7 +3511,7 @@ namespace Federation
 
     void RoutingTable::LivenessUpdateMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
     {
-        UNREFERENCED_PARAMETER(message);
+        static_cast<void>(message);
         oneWayReceiverContext.Accept();
     }
 

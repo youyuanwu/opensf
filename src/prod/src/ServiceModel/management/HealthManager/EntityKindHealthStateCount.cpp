@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/management/HealthManager/EntityKind.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace Common;
@@ -82,8 +81,8 @@ EntityKindHealthStateCount & EntityKindHealthStateCount::operator=(EntityKindHea
 }
 
 Common::ErrorCode EntityKindHealthStateCount::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT & publicHealthCount) const
+    Common::ScopedHeap & heap,
+    FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT & publicHealthCount) const
 {
     publicHealthCount.EntityKind = EntityKind::ToPublicApi(entityKind_);
 
@@ -108,7 +107,7 @@ Common::ErrorCode EntityKindHealthStateCount::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void EntityKindHealthStateCount::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void EntityKindHealthStateCount::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("{0}: {1}", entityKind_, healthCount_);
 }

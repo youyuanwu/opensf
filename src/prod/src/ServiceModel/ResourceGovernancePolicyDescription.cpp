@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -235,26 +236,26 @@ bool ResourceGovernancePolicyDescription::ShouldSetupCgroup() const
 }
 
 ErrorCode ResourceGovernancePolicyDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION & fabricResourceGovernancePolicyDesc) const
+    ScopedHeap & heap,
+    FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION & fabricResourceGovernancePolicyDesc) const
 {
     fabricResourceGovernancePolicyDesc.CodePackageRef = heap.AddString(this->CodePackageRef);
-    fabricResourceGovernancePolicyDesc.MemoryInMB = static_cast<ULONG>(this->MemoryInMB);
-    fabricResourceGovernancePolicyDesc.MemorySwapInMB = static_cast<ULONG>(this->MemorySwapInMB);
-    fabricResourceGovernancePolicyDesc.MemoryReservationInMB = static_cast<ULONG>(this->MemoryReservationInMB);
-    fabricResourceGovernancePolicyDesc.CpuShares = static_cast<ULONG>(this->CpuShares);
-    fabricResourceGovernancePolicyDesc.CpuPercent = static_cast<ULONG>(this->CpuPercent);
-    fabricResourceGovernancePolicyDesc.MaximumIOps = static_cast<ULONG>(this->MaximumIOps);
-    fabricResourceGovernancePolicyDesc.MaximumIOBytesps = static_cast<ULONG>(this->MaximumIOBytesps);
-    fabricResourceGovernancePolicyDesc.BlockIOWeight = static_cast<ULONG>(this->BlockIOWeight);
+    fabricResourceGovernancePolicyDesc.MemoryInMB = MemoryInMB;
+    fabricResourceGovernancePolicyDesc.MemorySwapInMB = MemorySwapInMB;
+    fabricResourceGovernancePolicyDesc.MemoryReservationInMB = MemoryReservationInMB;
+    fabricResourceGovernancePolicyDesc.CpuShares = CpuShares;
+    fabricResourceGovernancePolicyDesc.CpuPercent = CpuPercent;
+    fabricResourceGovernancePolicyDesc.MaximumIOps = MaximumIOps;
+    fabricResourceGovernancePolicyDesc.MaximumIOBytesps = MaximumIOBytesps;
+    fabricResourceGovernancePolicyDesc.BlockIOWeight = BlockIOWeight;
     fabricResourceGovernancePolicyDesc.CpusetCpus = heap.AddString(this->CpusetCpus);
-    fabricResourceGovernancePolicyDesc.NanoCpus = static_cast<ULONGLONG>(this->NanoCpus);
-    fabricResourceGovernancePolicyDesc.CpuQuota = static_cast<ULONG>(this->CpuQuota);
+    fabricResourceGovernancePolicyDesc.NanoCpus = NanoCpus;
+    fabricResourceGovernancePolicyDesc.CpuQuota = CpuQuota;
 
     auto fabricResourceGovernancePolicyDescEx1 = heap.AddItem<FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION_EX1>();
-    fabricResourceGovernancePolicyDescEx1->DiskQuotaInMB = static_cast<ULONGLONG>(this->DiskQuotaInMB);
-    fabricResourceGovernancePolicyDescEx1->KernelMemoryInMB = static_cast<ULONGLONG>(this->KernelMemoryInMB);
-    fabricResourceGovernancePolicyDescEx1->ShmSizeInMB = static_cast<ULONGLONG>(this->ShmSizeInMB);
+    fabricResourceGovernancePolicyDescEx1->DiskQuotaInMB = DiskQuotaInMB;
+    fabricResourceGovernancePolicyDescEx1->KernelMemoryInMB = KernelMemoryInMB;
+    fabricResourceGovernancePolicyDescEx1->ShmSizeInMB = ShmSizeInMB;
     fabricResourceGovernancePolicyDescEx1->Reserved = nullptr;
 
     fabricResourceGovernancePolicyDesc.Reserved = fabricResourceGovernancePolicyDescEx1.GetRawPointer();

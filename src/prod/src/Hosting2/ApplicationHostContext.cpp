@@ -6,8 +6,8 @@
 #include "Common/AssertWF.h"
 #include "Common/ContainerEnvironment.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
 #include "Common/FabricSerialization.h"
+#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/Guid.h"
 #include "Hosting2/ApplicationHostType.h"
@@ -136,7 +136,7 @@ void ApplicationHostContext::WriteTo(TextWriter & w, FormatOptions const &) cons
 // processId is not pushed in the environment map and not read from the environment map
 ErrorCode ApplicationHostContext::FromEnvironmentMap(
     EnvironmentMap const & envMap, 
-    __out ApplicationHostContext & hostContext)
+    ApplicationHostContext & hostContext)
 {
     auto hostIdIterator = envMap.find(ApplicationHostContext::EnvVarName_HostId);
     auto hostTypeIterator = envMap.find(ApplicationHostContext::EnvVarName_HostType);

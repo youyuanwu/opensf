@@ -6,7 +6,6 @@
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include <windows.h>
 
 import std;
 import opensf.common.formatting;

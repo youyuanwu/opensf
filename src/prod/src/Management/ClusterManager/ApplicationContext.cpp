@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/ApplicationStatus.h"
 #include <map>
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 #include "RolloutContextType.h"
 #include "RolloutStatus.h"
-#include "ServiceModel/ApplicationStatus.h"
 #include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
 
 import std;

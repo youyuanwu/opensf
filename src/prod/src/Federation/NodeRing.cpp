@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/FederationMessage.h"
 #include "Federation/SendMessageAction.h"
-#include "Common/File.h"
 #include "Federation/WindowsAzureProxy.h"
 #include "Federation/FederationNeighborhoodRangeHeader.h"
 

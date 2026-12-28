@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class ConfigureSecurityPrincipalRequest : public Serialization::FabricSerializable
@@ -16,7 +18,7 @@ namespace Hosting2
         ConfigureSecurityPrincipalRequest(
             std::wstring const & nodeId,
             std::wstring const & applicationId,
-            ULONG applicationPackageCounter, 
+            uint32 applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             int const allowedUserCreationFailureCount,
             bool const configureForNode,
@@ -40,8 +42,8 @@ namespace Hosting2
         __declspec(property(get = get_IsConfiguredForNode)) bool const  IsConfiguredForNode;
         bool const get_IsConfiguredForNode() const { return configureForNode_; }
 
-        __declspec(property(get=get_ApplicationPackageCounter)) ULONG ApplicationPackageCounter;
-        ULONG get_ApplicationPackageCounter() const { return applicationPackageCounter_; }
+        __declspec(property(get=get_ApplicationPackageCounter)) uint32 ApplicationPackageCounter;
+        uint32 get_ApplicationPackageCounter() const { return applicationPackageCounter_; }
 
         __declspec(property(get = get_UpdateExisting)) bool const UpdateExisting;
         bool const get_UpdateExisting() const { return updateExisting_; }
@@ -59,7 +61,7 @@ namespace Hosting2
     private:
         std::wstring nodeId_;
         std::wstring applicationId_;
-        ULONG applicationPackageCounter_;
+        uint32 applicationPackageCounter_;
         ServiceModel::PrincipalsDescription principalsDescription_;
         int allowedUserCreationFailureCount_;
         bool configureForNode_;

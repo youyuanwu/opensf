@@ -6,10 +6,15 @@
 #pragma once
 
 #include "Common/EnumTrace.h"
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/TimeSpan.h"
+#endif
+// Textual consumers need serialization declarations before ErrorCode imports SDK types.
 #include "Common/flags.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
+#include "Common/ErrorCode.h"
+#endif
 #include "Transport/TransportFwd.h"
 #include "Transport/TransportFlags.h"
 #include "Transport/TransportPriority.h"

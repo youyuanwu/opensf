@@ -3,21 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -48,14 +48,14 @@ Common::ErrorCode QueryPagingDescription::FromPublicApi(FABRIC_QUERY_PAGING_DESC
 }
 
 void QueryPagingDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_QUERY_PAGING_DESCRIPTION & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_QUERY_PAGING_DESCRIPTION & result) const
 {
     result.ContinuationToken = heap.AddString(continuationToken_);
     result.MaxResults = (long)maxResults_;
 }
 
-void QueryPagingDescription::SetQueryArguments(__inout QueryArgumentMap & argMap) const
+void QueryPagingDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     if (!continuationToken_.empty())
     {

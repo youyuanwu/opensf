@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostTypes.h"
-#include "Hosting2/ServiceFactoryRegistrationTable.h"
-#include "Hosting2/ServiceFactoryManager.h"
-#include "Common/Threadpool.h"
+#include "Common/AssertWF.h"
+#include "Common/ComponentRoot.h"
+#include "Common/RwLock.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -47,7 +48,7 @@ FabricRuntimeImpl::~FabricRuntimeImpl()
 
 void FabricRuntimeImpl::OnFabricProcessExited()
 {
-    if (fabricExitHandler_.GetRawPointer() != NULL)
+    if (fabricExitHandler_.GetRawPointer() != nullptr)
     {
         auto fabricExitHandler = move(fabricExitHandler_);
         wstring const & traceId = TraceId;
@@ -56,7 +57,7 @@ void FabricRuntimeImpl::OnFabricProcessExited()
             [fabricExitHandler, traceId, runtimeId] () mutable
             {            
                 ASSERT_IF(
-                    fabricExitHandler.GetRawPointer() == NULL,
+                    fabricExitHandler.GetRawPointer() == nullptr,
                     "Exit handler is empty. Double release made");
                 TraceNoise(
                     TraceTaskCodes::Hosting,

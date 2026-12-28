@@ -5,15 +5,13 @@
 
 
 #include <memory>
-#include "Common/ErrorCode.h"
-#include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/management/FaultAnalysisService/FASResource.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -49,15 +47,15 @@ Common::ErrorCode ChaosParameters::FromPublicApi(
     // Managed allows only UInt32.MaxValue number of seconds
     if (publicParameters.TimeToRunInSeconds > 4294967295)
     {
-        return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0}", FASResource::GetResources().ChaosTimeToRunTooBig));
+        return ErrorCode(ErrorCodeValue::InvalidArgument, std::wstring(FASResource::GetResources().ChaosTimeToRunTooBig));
     }
 
     timeToRunInSeconds_ = publicParameters.TimeToRunInSeconds;
-    enableMoveReplicaFaults_ = (publicParameters.EnableMoveReplicaFaults == TRUE) ? true : false;
+    enableMoveReplicaFaults_ = publicParameters.EnableMoveReplicaFaults == 1;
 
     // EventContextMap
     //
-    if (publicParameters.Context != NULL)
+    if (publicParameters.Context != nullptr)
     {
         auto error = eventContextMap_.FromPublicApi(*publicParameters.Context);
         if (!error.IsSuccess())
@@ -69,21 +67,21 @@ Common::ErrorCode ChaosParameters::FromPublicApi(
 
     // Extensions
     //
-    if (publicParameters.Reserved != NULL)
+    if (publicParameters.Reserved != nullptr)
     {
         auto parametersEx1 = reinterpret_cast<FABRIC_CHAOS_PARAMETERS_EX1*>(publicParameters.Reserved);
 
-        if (parametersEx1->ClusterHealthPolicy != NULL)
+        if (parametersEx1->ClusterHealthPolicy != nullptr)
         {
             healthPolicy_ = make_shared<ClusterHealthPolicy>();
             healthPolicy_->FromPublicApi(*const_cast<FABRIC_CLUSTER_HEALTH_POLICY*>(parametersEx1->ClusterHealthPolicy));
         }
 
-        if (parametersEx1->Reserved != NULL)
+        if (parametersEx1->Reserved != nullptr)
         {
             auto parametersEx2 = reinterpret_cast<FABRIC_CHAOS_PARAMETERS_EX2*>(parametersEx1->Reserved);
 
-            if (parametersEx2->ChaosTargetFilter != NULL)
+            if (parametersEx2->ChaosTargetFilter != nullptr)
             {
                 chaosTargetFilter_ = make_shared<ChaosTargetFilter>();
                 chaosTargetFilter_->FromPublicApi(*const_cast<FABRIC_CHAOS_TARGET_FILTER*>(parametersEx2->ChaosTargetFilter));
@@ -95,8 +93,8 @@ Common::ErrorCode ChaosParameters::FromPublicApi(
 }
 
 void ChaosParameters::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_PARAMETERS & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_PARAMETERS & result) const
 {
     result.MaxClusterStabilizationTimeoutInSeconds = maxClusterStabilizationTimeoutInSeconds_;
     result.WaitTimeBetweenIterationsInSeconds = waitTimeBetweenIterationsInSeconds_;
@@ -105,7 +103,7 @@ void ChaosParameters::ToPublicApi(
     result.MaxConcurrentFaults = maxConcurrentFaults_;
     result.TimeToRunInSeconds = timeToRunInSeconds_;
 
-    result.EnableMoveReplicaFaults = enableMoveReplicaFaults_ ? TRUE : FALSE;
+    result.EnableMoveReplicaFaults = enableMoveReplicaFaults_;
 
     auto publicContext = heap.AddItem<FABRIC_EVENT_CONTEXT_MAP>();
     eventContextMap_.ToPublicApi(heap, *publicContext);
@@ -124,7 +122,7 @@ void ChaosParameters::ToPublicApi(
     }
     else
     {
-        parametersEx1->ClusterHealthPolicy = NULL;
+        parametersEx1->ClusterHealthPolicy = nullptr;
     }
 
     auto parametersEx2 = heap.AddItem<FABRIC_CHAOS_PARAMETERS_EX2>();
@@ -137,7 +135,7 @@ void ChaosParameters::ToPublicApi(
     }
     else
     {
-        parametersEx2->ChaosTargetFilter = NULL;
+        parametersEx2->ChaosTargetFilter = nullptr;
     }
 
     parametersEx1->Reserved = parametersEx2.GetRawPointer();

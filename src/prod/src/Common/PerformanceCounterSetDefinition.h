@@ -7,8 +7,8 @@
 
 #include <map>
 #include <string>
-#include "Common/Guid.h"
 #include "Common/PerformanceCounter.h"
+#include "Common/Guid.h"
 #include "Common/PerformanceCounterDefinition.h"
 #include "Common/PerformanceCounterSetInstanceType.h"
 

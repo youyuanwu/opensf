@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricConstants.h"
-#include "Common/FabricNodeConfig.h"
-#include "Common/PaasConfig.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/EventTypes.h"
 #include "Transport/SecurityContextTypes.h"
@@ -24,7 +22,7 @@ using namespace std;
 
 static const StringLiteral TraceType("SecurityUtil");
 
-_Use_decl_annotations_ ErrorCode SecurityUtil::GetX509SvrCredThumbprint(
+ErrorCode SecurityUtil::GetX509SvrCredThumbprint(
     X509StoreLocation::Enum certStoreLocation,
     wstring const & certStoreName,
     shared_ptr<Common::X509FindValue> const & findValue,
@@ -54,7 +52,7 @@ _Use_decl_annotations_ ErrorCode SecurityUtil::GetX509SvrCredThumbprint(
     return error;
 }
 
-_Use_decl_annotations_  ErrorCode SecurityUtil::GetX509SvrCredExpiration(
+ErrorCode SecurityUtil::GetX509SvrCredExpiration(
     X509StoreLocation::Enum certStoreLocation,
     wstring const & certStoreName,
     shared_ptr<Common::X509FindValue> const & findValue,
@@ -78,7 +76,7 @@ _Use_decl_annotations_  ErrorCode SecurityUtil::GetX509SvrCredExpiration(
     return error;
 }
 
-_Use_decl_annotations_  ErrorCode SecurityUtil::GetX509CltCredAttr(
+ErrorCode SecurityUtil::GetX509CltCredAttr(
     X509StoreLocation::Enum certStoreLocation,
     wstring const & certStoreName,
     shared_ptr<Common::X509FindValue> const & findValue,
@@ -105,7 +103,7 @@ _Use_decl_annotations_  ErrorCode SecurityUtil::GetX509CltCredAttr(
     return error;
 }
 
-_Use_decl_annotations_  ErrorCode SecurityUtil::GetX509SvrCredAttr(
+ErrorCode SecurityUtil::GetX509SvrCredAttr(
     Common::X509StoreLocation::Enum certStoreLocation,
     wstring const & certStoreName,
     shared_ptr<Common::X509FindValue> const & findValue,
@@ -132,7 +130,6 @@ _Use_decl_annotations_  ErrorCode SecurityUtil::GetX509SvrCredAttr(
     return error;
 }
 
-_Use_decl_annotations_
 ErrorCode SecurityUtil::AllowDefaultClientsIfNeeded(
     SecuritySettings & serverSecuritySettings,
     FabricNodeConfig const & nodeConfig,
@@ -306,7 +303,7 @@ ErrorCode SecurityUtil::EnableClientRoleIfNeeded(
 
 #ifdef PLATFORM_UNIX
 
-_Use_decl_annotations_  ErrorCode SecurityUtil::GetX509CltCredExpiration(
+ErrorCode SecurityUtil::GetX509CltCredExpiration(
     Common::X509StoreLocation::Enum certStoreLocation,
     wstring const & certStoreName,
     shared_ptr<Common::X509FindValue> const & findValue,

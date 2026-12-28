@@ -3,18 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
-import opensf.common.formatting;
-import opensf.common.serialization;
+import opensf.common.error;
 import opensf.common.json;
+import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
- 
+
 namespace Naming
 {
     using namespace std;
@@ -39,7 +42,7 @@ namespace Naming
         ServiceTableEntry const & locations, 
         PartitionInfo const & partitionData,
         GenerationNumber const & generation,
-        __int64 storeVersion,
+        int64 storeVersion,
         PartitionedServiceDescriptorSPtr const & psd)
       : isServiceGroup_(isServiceGroup)
       , locations_(locations)
@@ -116,8 +119,8 @@ namespace Naming
     {
         return (IsServiceGroup == other.IsServiceGroup) &&
             (PartitionData == other.PartitionData) &&
-            (Locations.ConsistencyUnitId == other.Locations.ConsistencyUnitId) &&
-            (Locations.ServiceName == other.Locations.ServiceName) &&
+            (Locations.get_ConsistencyUnitId() == other.Locations.get_ConsistencyUnitId()) &&
+            (Locations.get_ServiceName() == other.Locations.get_ServiceName()) &&
             (Generation == other.Generation) &&
             (FMVersion == other.FMVersion) &&
             (StoreVersion == other.StoreVersion) &&
@@ -131,7 +134,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionSPtr const & other,
-        __out LONG & compareResult) const
+        Common::Win32Long & compareResult) const
     {
         if (!other)
         {
@@ -143,7 +146,7 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartition const & other,
-        __out LONG & compareResult) const
+        Common::Win32Long & compareResult) const
     {
         if (isServiceGroup_ != other.isServiceGroup_ ||
             partitionData_ != other.partitionData_)
@@ -158,7 +161,7 @@ namespace Naming
             return ErrorCodeValue::InvalidNameUri;
         }
 
-        if (locations_.ConsistencyUnitId != other.locations_.ConsistencyUnitId)
+        if (locations_.get_ConsistencyUnitId() != other.locations_.get_ConsistencyUnitId())
         {
             return ErrorCodeValue::ServiceMetadataMismatch;
         }
@@ -170,9 +173,9 @@ namespace Naming
 
     ErrorCode ResolvedServicePartition::CompareVersion(
         ResolvedServicePartitionMetadata const &metadata,
-        __out LONG & compareResult) const
+        Common::Win32Long & compareResult) const
     {
-        if (locations_.ConsistencyUnitId != ConsistencyUnitId(metadata.PartitionId))
+        if (locations_.get_ConsistencyUnitId() != ConsistencyUnitId(metadata.PartitionId))
         {
             return ErrorCodeValue::ServiceMetadataMismatch;
         }
@@ -184,7 +187,7 @@ namespace Naming
         return ErrorCodeValue::Success;
     }
 
-    LONG ResolvedServicePartition::CompareVersionNoValidation(
+    Common::Win32Long ResolvedServicePartition::CompareVersionNoValidation(
         ResolvedServicePartition const & other) const
     {
         return CompareVersionNoValidation(
@@ -192,9 +195,9 @@ namespace Naming
             other.FMVersion);
     }
 
-    LONG ResolvedServicePartition::CompareVersionNoValidation(
+    Common::Win32Long ResolvedServicePartition::CompareVersionNoValidation(
         GenerationNumber const &otherGeneration,
-        __int64 otherFMVersion) const
+        int64 otherFMVersion) const
     {
         if (this->Generation < otherGeneration)
         {
@@ -221,9 +224,9 @@ namespace Naming
         }
     }
 
-    bool ResolvedServicePartition::TryGetName(__out NamingUri & name) const
+    bool ResolvedServicePartition::TryGetName(NamingUri & name) const
     {
-        return NamingUri::TryParse(locations_.ServiceName, name);
+        return NamingUri::TryParse(locations_.get_ServiceName(), name);
     }
 
     size_t ResolvedServicePartition::GetEndpointCount() const
@@ -231,24 +234,24 @@ namespace Naming
         size_t count = 0;
         if (IsStateful)
         {
-            if (locations_.ServiceReplicaSet.IsPrimaryLocationValid)
+            if (locations_.get_ServiceReplicaSet().get_IsPrimaryLocationValid())
             {
                 ++count;
             }
 
-            count += locations_.ServiceReplicaSet.SecondaryLocations.size();
+            count += locations_.get_ServiceReplicaSet().get_SecondaryLocations().size();
         }
         else
         {
-            count += locations_.ServiceReplicaSet.ReplicaLocations.size();
+            count += locations_.get_ServiceReplicaSet().get_ReplicaLocations().size();
         }
 
         return count;
     }
 
     void ResolvedServicePartition::ToPublicApi(
-        __inout Common::ScopedHeap & heap, 
-        __out FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const
+        Common::ScopedHeap & heap,
+        FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const
     {
         wstring name = L"";
         NamingUri nativeServiceName;
@@ -261,7 +264,7 @@ namespace Naming
         resolvedServicePartition.ServiceName = heap.AddString(name.c_str());
 
         ServiceEndpointsUtility::SetEndpoints(
-            this->Locations.ServiceReplicaSet,
+            this->Locations.get_ServiceReplicaSet(),
             heap,
             resolvedServicePartition.EndpointCount,
             &resolvedServicePartition.Endpoints);
@@ -291,18 +294,18 @@ namespace Naming
             if (this->IsStateful)
             {
                 ServiceEndpointInformationWrapper endpoint;
-                if (this->Locations.ServiceReplicaSet.IsPrimaryLocationValid)
+                if (this->Locations.get_ServiceReplicaSet().get_IsPrimaryLocationValid())
                 {
                     endpoint.Kind = FABRIC_SERVICE_ENDPOINT_ROLE::FABRIC_SERVICE_ROLE_STATEFUL_PRIMARY;
-                    endpoint.Address = this->Locations.ServiceReplicaSet.PrimaryLocation;
+                    endpoint.Address = this->Locations.get_ServiceReplicaSet().get_PrimaryLocation();
                     endpoints.push_back(endpoint);
                 }
 
                 endpoint.Kind = FABRIC_SERVICE_ENDPOINT_ROLE::FABRIC_SERVICE_ROLE_STATEFUL_SECONDARY;
-                for (size_t i = 0; i < this->Locations.ServiceReplicaSet.SecondaryLocations.size(); ++i)
+                for (size_t i = 0; i < this->Locations.get_ServiceReplicaSet().get_SecondaryLocations().size(); ++i)
                 {
                     endpoint.Kind = FABRIC_SERVICE_ENDPOINT_ROLE::FABRIC_SERVICE_ROLE_STATEFUL_SECONDARY;
-                    endpoint.Address = this->Locations.ServiceReplicaSet.SecondaryLocations[i];
+                    endpoint.Address = this->Locations.get_ServiceReplicaSet().get_SecondaryLocations()[i];
                     endpoints.push_back(endpoint);
                 }
             }
@@ -310,9 +313,9 @@ namespace Naming
             {
                 ServiceEndpointInformationWrapper endpoint;
                 endpoint.Kind = FABRIC_SERVICE_ENDPOINT_ROLE::FABRIC_SERVICE_ROLE_STATELESS;
-                for (size_t i = 0; i < this->Locations.ServiceReplicaSet.ReplicaLocations.size(); ++i)
+                for (size_t i = 0; i < this->Locations.get_ServiceReplicaSet().get_ReplicaLocations().size(); ++i)
                 {
-                    endpoint.Address = this->Locations.ServiceReplicaSet.ReplicaLocations[i];
+                    endpoint.Address = this->Locations.get_ServiceReplicaSet().get_ReplicaLocations()[i];
                     endpoints.push_back(endpoint);
                 }
             }
@@ -320,13 +323,13 @@ namespace Naming
 
         ServicePartitionInformation servicePartitionInfo;
         ResolvedServicePartitionMetadata rspMetadata(
-            Locations.ConsistencyUnitId.Guid,
+            Locations.get_ConsistencyUnitId().get_Guid(),
             this->FMVersion,
             storeVersion_,
             generation_);
         wstring version;
         opensf::serialize_json(rspMetadata, version);
-        servicePartitionInfo.FromPartitionInfo(Locations.ConsistencyUnitId.Guid, PartitionData);
+        servicePartitionInfo.FromPartitionInfo(Locations.get_ConsistencyUnitId().get_Guid(), PartitionData);
 
         ResolvedServicePartitionWrapper rsp(
             move(name),
@@ -347,7 +350,7 @@ namespace Naming
 
     void ResolvedServicePartition::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
-        w << "RSP(serviceName='" << locations_.ServiceName << "'";
+        w << "RSP(serviceName='" << locations_.get_ServiceName() << "'";
         w << ", partition='" << partitionData_ << "'";
         w << ", generation='" << generation_ << "', locations='" << locations_ << "'";
         w << ", ServiceGroup=" << isServiceGroup_;
@@ -358,7 +361,7 @@ namespace Naming
     {
         ServiceModelEventSource::Trace->RSPTrace(
             contextSequenceId,
-            locations_.ServiceName,
+            locations_.get_ServiceName(),
             partitionData_.ToString(),
             generation_,
             locations_,

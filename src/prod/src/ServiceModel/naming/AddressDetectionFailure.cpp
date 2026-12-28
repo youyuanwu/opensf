@@ -3,16 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
- 
+
 namespace Naming
 {
     using namespace std;
@@ -34,7 +36,7 @@ namespace Naming
         NamingUri const & name,
         PartitionKey const & partitionData,
         ErrorCodeValue::Enum const error,
-        __int64 storeVersion)
+        int64 storeVersion)
       : name_(name)
       , partitionData_(partitionData)
       , error_(error)
@@ -91,9 +93,9 @@ namespace Naming
 
     bool AddressDetectionFailure::IsObsolete(
         Common::ErrorCodeValue::Enum const oldError, 
-        __int64 oldStoreVersion,
+        int64 oldStoreVersion,
         Common::ErrorCodeValue::Enum const newError, 
-        __int64 newStoreVersion) 
+        int64 newStoreVersion)
     {
         if (oldError == newError)
         {
@@ -117,16 +119,16 @@ namespace Naming
         }
     }
 
-    void AddressDetectionFailure::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void AddressDetectionFailure::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
-        w.Write("ADF(serviceName='{0}',error={1},version={2})", name_.Name, error_, storeVersion_);
+        w.Write("ADF(serviceName='{0}',error={1},version={2})", name_.get_Name(), error_, storeVersion_);
     }
 
     void AddressDetectionFailure::WriteToEtw(uint16 contextSequenceId) const
     {
         ServiceModelEventSource::Trace->ADFTrace(
             contextSequenceId,
-            name_.Name,
+            name_.get_Name(),
             ErrorCode(error_),
             storeVersion_);
     }

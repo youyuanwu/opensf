@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
-
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.storage;
 
 using namespace Common;
@@ -32,7 +31,7 @@ RestoreSettings::RestoreSettings(bool inlineReopen, bool enableLsnCheck)
 
 ErrorCode RestoreSettings::FromPublicApi(FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS const& publicSettings)
 {
-    inlineReopen_ = (publicSettings.InlineReopen == TRUE);
+    inlineReopen_ = (publicSettings.InlineReopen == 1);
 
     if (publicSettings.Reserved == nullptr)
     {
@@ -41,7 +40,7 @@ ErrorCode RestoreSettings::FromPublicApi(FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS
 
     auto castedEx1 = static_cast<FABRIC_KEY_VALUE_STORE_RESTORE_SETTINGS_EX1*>(publicSettings.Reserved);
 
-    enableLsnCheck_ = (castedEx1->EnableLsnCheck == TRUE);
+    enableLsnCheck_ = (castedEx1->EnableLsnCheck == 1);
 
     return ErrorCodeValue::Success;
 }

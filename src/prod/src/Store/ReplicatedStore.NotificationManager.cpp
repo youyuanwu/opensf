@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include <queue>
 #include "ReplicatedStoreTypes.h"
 #include "Common/Global.h"
@@ -78,8 +79,8 @@ public:
             key_,
             static_cast<LONG>(valueSize_),
             lsn_,
-            fileTime_.AsFileTime,
-            fileTimeOnPrimary_.AsFileTime);
+            Common::DateTimeInterop::ToFileTime(fileTime_),
+            Common::DateTimeInterop::ToFileTime(fileTimeOnPrimary_));
         return Api::IKeyValueStoreItemMetadataResultPtr(sPtr.get(), sPtr->CreateComponentRoot());
     }
 
@@ -154,8 +155,8 @@ public:
             this->GetKey(),
             move(value_),
             this->GetOperationLSN(),
-            this->GetLastModifiedUtc().AsFileTime,
-            this->GetLastModifiedOnPrimaryUtc().AsFileTime);
+            Common::DateTimeInterop::ToFileTime(this->GetLastModifiedUtc()),
+            Common::DateTimeInterop::ToFileTime(this->GetLastModifiedOnPrimaryUtc()));
         return Api::IKeyValueStoreItemResultPtr(sPtr.get(), sPtr->CreateComponentRoot());
     }
 
@@ -292,8 +293,8 @@ public:
             lsn,
             move(type),
             move(key),
-            DateTime(fileTime),
-            DateTime(fileTimeOnPrimary),
+            Common::DateTimeInterop::FromFileTime(fileTime),
+            Common::DateTimeInterop::FromFileTime(fileTimeOnPrimary),
             valueSize);
 
         ++currentProgress_;

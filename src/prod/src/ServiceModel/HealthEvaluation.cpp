@@ -4,17 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
@@ -41,7 +41,7 @@ HealthEvaluation::HealthEvaluation(
 {
 }
 
-void HealthEvaluation::GenerateDescription(__in std::vector<HealthEvaluation> & evaluations)
+void HealthEvaluation::GenerateDescription(std::vector<HealthEvaluation> & evaluations)
 {
     for (auto & eval : evaluations)
     {
@@ -63,9 +63,9 @@ wstring HealthEvaluation::GetUnhealthyEvaluationDescription(vector<HealthEvaluat
 }
 
 Common::ErrorCode HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
-    __in std::vector<HealthEvaluation> & evaluations,
+    std::vector<HealthEvaluation> & evaluations,
     size_t maxAllowedSize,
-    __inout size_t & currentSize)
+    size_t & currentSize)
 {
     // Reset the evaluations and add only the ones that fit, trimmed if needed
     vector<HealthEvaluation> temp = move(evaluations);
@@ -100,8 +100,8 @@ Common::ErrorCode HealthEvaluation::GenerateDescriptionAndTrimIfNeeded(
 }
 
 ErrorCode HealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     if (evaluation_)
     {
@@ -137,7 +137,7 @@ wstring HealthEvaluation::ToString() const
     return objectString;
 }
 
-void HealthEvaluation::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void HealthEvaluation::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     writer.Write("{0}", *evaluation_);
 }

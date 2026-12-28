@@ -70,7 +70,7 @@ namespace Management
 
             static RepairTargetDescriptionBaseSPtr CreateSPtr()
             {
-                return make_shared<RepairTargetDescriptionBase>(RepairTargetKind::Invalid);
+                return std::make_shared<RepairTargetDescriptionBase>(RepairTargetKind::Invalid);
             }
         };
 

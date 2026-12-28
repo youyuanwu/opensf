@@ -2,12 +2,12 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -34,7 +34,7 @@ SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescripti
 }
 
 SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescription(
-    DWORD const deploymentTypeFilter)
+    uint32 const deploymentTypeFilter)
     : deploymentNameFilter_()
     , deploymentTypeFilter_(deploymentTypeFilter)
     , continuationToken_()
@@ -43,7 +43,7 @@ SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescripti
 }
 
 SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescription(
-    DWORD const deploymentTypeFilter,
+    uint32 const deploymentTypeFilter,
     wstring && continuationToken,
     int64 maxResults)
     : deploymentNameFilter_()

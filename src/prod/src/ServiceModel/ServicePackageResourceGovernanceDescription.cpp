@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -263,15 +264,15 @@ bool ServicePackageResourceGovernanceDescription::HasRgChange(
 }
 
 ErrorCode ServicePackageResourceGovernanceDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_SERVICE_PACKAGE_RESOURCE_GOVERNANCE_DESCRIPTION & fabricSvcPkgResGovDesc) const
+    ScopedHeap & heap,
+    FABRIC_SERVICE_PACKAGE_RESOURCE_GOVERNANCE_DESCRIPTION & fabricSvcPkgResGovDesc) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     
     fabricSvcPkgResGovDesc.IsGoverned = this->IsGoverned;
-    fabricSvcPkgResGovDesc.MemoryInMB = static_cast<ULONG>(this->MemoryInMB);
+    fabricSvcPkgResGovDesc.MemoryInMB = static_cast<Common::Win32ULong>(this->MemoryInMB);
     fabricSvcPkgResGovDesc.CpuCores = this->cpuCores_;
-    fabricSvcPkgResGovDesc.NotUsed = static_cast<ULONG>(this->notUsed_);
+    fabricSvcPkgResGovDesc.NotUsed = static_cast<Common::Win32ULong>(this->notUsed_);
 
     fabricSvcPkgResGovDesc.Reserved = nullptr;
 

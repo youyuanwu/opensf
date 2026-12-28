@@ -3,22 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServicePackageActivationContext.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/Global.h"
-#include "Common/GlobalFwd.h"
-#include "Common/Guid.h"
-#include "Common/StringLiteral.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -29,17 +27,17 @@ namespace ServiceModel
 {
     namespace ServicePackageActivationMode
     {
-        void WriteToTextWriter(__in TextWriter & w, Enum const & e)
+        void WriteToTextWriter(TextWriter & w, Enum const & e)
         {
             switch (e)
             {
             case ServicePackageActivationMode::SharedProcess: w << "SharedProcess"; return;
             case ServicePackageActivationMode::ExclusiveProcess: w << "ExclusiveProcess"; return;
-            default: w << "ServicePackageActivationMode(" << static_cast<ULONG>(e) << ')'; return;
+            default: w << "ServicePackageActivationMode(" << static_cast<uint32>(e) << ')'; return;
             }
         }
 
-        FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(__in Enum internalLevel)
+        FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(Enum internalLevel)
         {
             switch (internalLevel)
             {
@@ -54,7 +52,7 @@ namespace ServiceModel
             }
         }
 
-        ErrorCode FromPublicApi(__in FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE publicLevel, __out Enum & internalLevel)
+        ErrorCode FromPublicApi(FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE publicLevel, Enum & internalLevel)
         {
             switch (publicLevel)
             {
@@ -145,7 +143,7 @@ namespace ServiceModel
 
     ErrorCode ServicePackageActivationContext::FromString(
         wstring const & activationContextStr, 
-        __out ServicePackageActivationContext & activationContext)
+        ServicePackageActivationContext & activationContext)
     {
         if (activationContextStr.empty())
         {
@@ -178,7 +176,7 @@ namespace ServiceModel
     
     ErrorCode ServicePackageActivationContext::FromEnvironmentMap(
         EnvironmentMap const & envMap, 
-        __out ServicePackageActivationContext & activationContext)
+        ServicePackageActivationContext & activationContext)
     {
         auto activationIdIterator = envMap.find(ServicePackageActivationContext::EnvVarName_ActivationGuid);
         if (activationIdIterator != envMap.end())

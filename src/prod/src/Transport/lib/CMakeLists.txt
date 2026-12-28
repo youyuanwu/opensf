@@ -103,6 +103,9 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET SfTransportModules PROPERTY CXX_COMPILER_LAUNCHER "")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/transport/buffers.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/transport/endpoints.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/transport/headers.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/transport/messages.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/transport/events.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_sources(SfTransportModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
@@ -111,12 +114,11 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/transport/endpoints.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/transport/events.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/transport/messages.cppm")
+    target_link_libraries(SfTransportModules PUBLIC SfComponentModules SfServiceModelModules)
     target_link_libraries(objects_Transport PRIVATE ServiceModel SfTransportModules)
     target_link_libraries(${lib_Transport} PUBLIC ServiceModel SfTransportModules)
     set_property(TARGET objects_Transport PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(../FabricActivityHeader.cpp)
-    set_source_files_properties(../TransportConfig.cpp ../PerfCounters.cpp
-        PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 else()
     target_sources(objects_Transport PRIVATE ../stdafx.cpp)
     add_precompiled_header(objects_Transport ../stdafx.h)

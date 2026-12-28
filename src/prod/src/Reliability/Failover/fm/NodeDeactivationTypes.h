@@ -1,9 +1,9 @@
 #pragma once
 
 #include "Common/DateTime.h"
-#include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
+#include "Common/FormatHandler.h"
 #include "ServiceModel/reliability/failover/NodeDeactivationIntent.h"
 #include "ServiceModel/reliability/failover/NodeDeactivationStatus.h"
 #include "ServiceModel/reliability/failover/NodeUpgradePhase.h"

@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/RollingUpgradeMode.h"
-#include "ServiceModel/UpgradeType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -30,7 +29,7 @@ ApplicationUpgradeDescriptionWrapper::ApplicationUpgradeDescriptionWrapper()
 {
 }
 
-Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(__in FABRIC_APPLICATION_UPGRADE_DESCRIPTION const &publicDesc)
+Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(FABRIC_APPLICATION_UPGRADE_DESCRIPTION const &publicDesc)
 {
     auto error = StringUtility::LpcwstrToWstring2(publicDesc.ApplicationName, false, applicationName_);
     if (!error.IsSuccess()) { return error; }
@@ -39,17 +38,17 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(__in FABRI
     if (!error.IsSuccess()) { return error; }
 
     if ((publicDesc.UpgradeKind != FABRIC_APPLICATION_UPGRADE_KIND_ROLLING) || 
-        (publicDesc.UpgradePolicyDescription == NULL))
+        (publicDesc.UpgradePolicyDescription == nullptr))
     {
         return ErrorCodeValue::InvalidArgument;
     }
 
     upgradeType_ = UpgradeType::Rolling;
 
-    if (publicDesc.ApplicationParameters != NULL)
+    if (publicDesc.ApplicationParameters != nullptr)
     {
         size_t maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
-        for (ULONG i = 0; i < publicDesc.ApplicationParameters->Count; i++)
+        for (uint32 i = 0; i < publicDesc.ApplicationParameters->Count; i++)
         {
             FABRIC_APPLICATION_PARAMETER parameter = publicDesc.ApplicationParameters->Items[i];
             wstring name;
@@ -79,19 +78,19 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(__in FABRI
         case FABRIC_ROLLING_UPGRADE_MODE_MONITORED:
             rollingUpgradeMode_ = RollingUpgradeMode::Monitored;
 
-            if (policyDescription->Reserved != NULL)
+            if (policyDescription->Reserved != nullptr)
             {
                 auto policyDescriptionEx = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1*>(policyDescription->Reserved);
 
-                if (policyDescriptionEx != NULL)
+                if (policyDescriptionEx != nullptr)
                 {
-                    if (policyDescriptionEx->MonitoringPolicy != NULL)
+                    if (policyDescriptionEx->MonitoringPolicy != nullptr)
                     {
                         error = monitoringPolicy_.FromPublicApi(*(policyDescriptionEx->MonitoringPolicy));
                         if (!error.IsSuccess()) { return error; }
                     }
 
-                    if (policyDescriptionEx->HealthPolicy != NULL)
+                    if (policyDescriptionEx->HealthPolicy != nullptr)
                     {
                         healthPolicy_ = make_shared<ApplicationHealthPolicy>();
                         auto healthPolicy = reinterpret_cast<FABRIC_APPLICATION_HEALTH_POLICY*>(policyDescriptionEx->HealthPolicy);
@@ -106,13 +105,13 @@ Common::ErrorCode ApplicationUpgradeDescriptionWrapper::FromPublicApi(__in FABRI
             return ErrorCodeValue::InvalidArgument;
     }
 
-    forceRestart_ = (policyDescription->ForceRestart == TRUE) ? true : false;
+    forceRestart_ = (policyDescription->ForceRestart == 1);
     replicaSetCheckTimeoutInSeconds_ = policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds;
 
     return ErrorCodeValue::Success;
 }
 
-void ApplicationUpgradeDescriptionWrapper::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
+void ApplicationUpgradeDescriptionWrapper::ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
 {
     publicDescription.ApplicationName = heap.AddString(applicationName_);
     publicDescription.TargetApplicationTypeVersion = heap.AddString(targetAppTypeVersion_);
@@ -121,7 +120,7 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(__in Common::ScopedHeap &
     {
         auto parameterCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
         publicDescription.ApplicationParameters = parameterCollection.GetRawPointer();
-        parameterCollection->Count = static_cast<ULONG>(parameterList_.size());
+        parameterCollection->Count = static_cast<uint32>(parameterList_.size());
 
         auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterCollection->Count);
         parameterCollection->Items = &parameters[0];
@@ -135,7 +134,7 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(__in Common::ScopedHeap &
     }
     else
     {
-        publicDescription.ApplicationParameters = NULL;
+        publicDescription.ApplicationParameters = nullptr;
     }
 
     switch (upgradeType_)
@@ -181,7 +180,7 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(__in Common::ScopedHeap &
                 }
                 else
                 {
-                    policyDescriptionEx->HealthPolicy = NULL;
+                    policyDescriptionEx->HealthPolicy = nullptr;
                 }
 
                 policyDescription->Reserved = policyDescriptionEx.GetRawPointer();
@@ -193,7 +192,7 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(__in Common::ScopedHeap &
                 policyDescription->RollingUpgradeMode = FABRIC_ROLLING_UPGRADE_MODE_INVALID;
         }
 
-        policyDescription->ForceRestart = forceRestart_? TRUE : FALSE;
+        policyDescription->ForceRestart = forceRestart_;
 
         policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds = replicaSetCheckTimeoutInSeconds_;
 
@@ -201,6 +200,6 @@ void ApplicationUpgradeDescriptionWrapper::ToPublicApi(__in Common::ScopedHeap &
     }
     else
     {
-        publicDescription.UpgradePolicyDescription = NULL;
+        publicDescription.UpgradePolicyDescription = nullptr;
     }
 }

@@ -3,21 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/macro.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -36,7 +35,7 @@ DeployedApplicationHealthStateFilter::DeployedApplicationHealthStateFilter()
 }
 
 DeployedApplicationHealthStateFilter::DeployedApplicationHealthStateFilter(
-    DWORD healthStateFilter)
+    HealthStateFilterMask healthStateFilter)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
@@ -61,7 +60,7 @@ wstring DeployedApplicationHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode DeployedApplicationHealthStateFilter::FromJsonString(wstring const & str, __inout DeployedApplicationHealthStateFilter & filter)
+ErrorCode DeployedApplicationHealthStateFilter::FromJsonString(wstring const & str, DeployedApplicationHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -85,7 +84,7 @@ ErrorCode DeployedApplicationHealthStateFilter::FromPublicApi(FABRIC_DEPLOYED_AP
     // NodeNameFilter
     {
         auto hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationHealthStateFilter.NodeNameFilter, true, 0, ParameterValidator::MaxStringSize, nodeNameFilter_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}, {2}, {3}.", GET_COMMON_RC(Invalid_LPCWSTR_Length), L"NodeNameFilter", 0, ParameterValidator::MaxStringSize));
             Trace.WriteInfo(TraceSource, "NodeNameFilter::FromPublicApi error: {0}", error);
@@ -107,8 +106,8 @@ ErrorCode DeployedApplicationHealthStateFilter::FromPublicApi(FABRIC_DEPLOYED_AP
 }
 
 Common::ErrorCode DeployedApplicationHealthStateFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

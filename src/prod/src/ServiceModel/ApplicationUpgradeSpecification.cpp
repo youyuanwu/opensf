@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
-#include "ServiceModel/UpgradeType.h"
 
 import std;
 import opensf.common.tracing;

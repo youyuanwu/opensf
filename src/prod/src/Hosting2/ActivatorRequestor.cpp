@@ -3,35 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationPrincipalTypes.h"
-#include "Common/FabricComponent.h"
-#include "Common/RootedObject.h"
-#include "Common/AsyncFabricComponent.h"
-#include "Common/ActivityDescription.h"
+#include "Common/TimeSpan.h"
+#include "Common/ComponentRoot.h"
 #include "Common/FabricConstants.h"
-#include "Common/ProcessUtility.h"
-#include "Common/ProcessWait.h"
-#include "Common/RootedObjectHolderT.h"
-#include "Common/SecurityUtility.h"
-#include "Common/TimeoutHelper.h"
-#include "Transport/IpcTypes.h"
-#include "Common/ComponentConfig.h"
-#include "Common/Path.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Hosting2/HostingConfig.h"
+#include "Common/Global.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
-#include "Hosting2/SecurityIdentityMap.h"
-#include "Hosting2/FabricActivationManager.h"
-#include "Hosting2/ProcessActivationManager.h"
-#include "Hosting2/ActivatorRequestor.h"
 #if defined(PLATFORM_UNIX)
 #include <pwd.h>
-#else
-import opensf.hosting.accounts;
 #endif
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
+import opensf.hosting.config;
+import opensf.hosting.principals;
+import opensf.hosting.process;
 
 using namespace std;
 using namespace Common;
@@ -45,8 +34,8 @@ ActivatorRequestor::ActivatorRequestor(
     ActivatorRequestorType::Enum requestorType,
     std::wstring const & requestorId,
     std::wstring const & callbackAddress,
-    DWORD processId,
-    BOOL obtainToken,
+    uint32 processId,
+    int32 obtainToken,
     uint64 nodeInstanceId)
     : activatorHolder_(activatorHolder)
     , terminationCallback_(terminationCallback)
@@ -66,7 +55,7 @@ ActivatorRequestor::~ActivatorRequestor()
 {
 }
 
-ErrorCode ActivatorRequestor::GetDefaultSecurityUser(__out SecurityUserSPtr & secUser, bool isWinFabAdminGroupMember)
+ErrorCode ActivatorRequestor::GetDefaultSecurityUser(SecurityUserSPtr & secUser, bool isWinFabAdminGroupMember)
 {
     AccessTokenSPtr accessToken;
     if (isWinFabAdminGroupMember)
@@ -120,7 +109,7 @@ ErrorCode ActivatorRequestor::GetDefaultSecurityUser(__out SecurityUserSPtr & se
 }
 
 #if defined(PLATFORM_UNIX)
-ErrorCode ActivatorRequestor::GetDefaultAppSecurityUser(__out SecurityUserSPtr & secUser)
+ErrorCode ActivatorRequestor::GetDefaultAppSecurityUser(SecurityUserSPtr & secUser)
 {
     vector<wstring> runasGroupMembership;
     secUser = SecurityUser::CreateSecurityUser(
@@ -143,16 +132,7 @@ ErrorCode ActivatorRequestor::GetDefaultAppSecurityUser(__out SecurityUserSPtr &
 ErrorCode ActivatorRequestor::OnOpen()
 {
     HandleUPtr appHostProcessHandle;
-    DWORD desiredAccess = SYNCHRONIZE;
-    if(this->obtainToken_)
-    {
-        desiredAccess |= PROCESS_QUERY_INFORMATION;
-    }
-    auto err = ProcessUtility::OpenProcess(
-        desiredAccess, 
-        FALSE, 
-        processId_, 
-        appHostProcessHandle);
+    auto err = OpenProcessForWait(processId_, appHostProcessHandle, obtainToken_ != 0);
     if(!err.IsSuccess())
     {
         WriteWarning(
@@ -177,16 +157,16 @@ ErrorCode ActivatorRequestor::OnOpen()
     ProcessActivationManager & controller  = ActivationManager;
 
     auto root = controller.Root.CreateComponentRoot();
-    DWORD processId = this->processId_;
+    uint32 processId = this->processId_;
     wstring requestorId = this->requestorId_;
     uint64 nodeInstanceId = this->nodeInstanceId_;
 
     auto hostMonitor = ProcessWait::CreateAndStart(
         move(*appHostProcessHandle),
         processId,
-        [root, this, requestorId, nodeInstanceId](pid_t processId, ErrorCode const & waitResult, DWORD)
+        [root, callback = terminationCallback_, requestorId, nodeInstanceId](pid_t processId, ErrorCode const & waitResult, uint32)
         {
-            terminationCallback_(processId, requestorId, waitResult, nodeInstanceId);
+            callback(processId, requestorId, waitResult, nodeInstanceId);
         });
 
     this->accessTokenRestricted_ = move(requestorTokenRestricted);
@@ -221,22 +201,21 @@ void ActivatorRequestor::OnAbort()
 
 ErrorCode ActivatorRequestor::GetRequestorUserToken(
     HandleUPtr const & appHostProcessHandle,
-    __out AccessTokenSPtr & requestorTokenRestricted,
-    __out AccessTokenSPtr & requestorTokenUnrestricted)
+    AccessTokenSPtr & requestorTokenRestricted,
+    AccessTokenSPtr & requestorTokenUnrestricted)
 {
     if(this->obtainToken_)
     {
-        auto err = SecurityUtility::EnsurePrivilege(SE_DEBUG_NAME);
+        auto err = EnsureRequestorPrivilege();
         if(!err.IsSuccess())
         {
-            TraceWarning(
-                TraceTaskCodes::Hosting,
+            WriteWarning(
                 TraceSource,
                 "Ensure privilege check failed. ErrorCode={0}",
                 err);
             return err;
         }
-        err = AccessToken::CreateProcessToken(appHostProcessHandle->Value, READ_CONTROL|WRITE_DAC|TOKEN_DUPLICATE, requestorTokenUnrestricted);
+        err = CreateRequestorToken(*appHostProcessHandle, requestorTokenUnrestricted);
         if(!err.IsSuccess())
         {
             WriteWarning(

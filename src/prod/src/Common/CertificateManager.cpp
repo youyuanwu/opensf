@@ -5,6 +5,7 @@
 
 #include "stdafx.h"
 #include "Common/CertificateManager.h"
+#include "Common/DateTimeInterop.h"
 
 using namespace std;
 
@@ -15,28 +16,24 @@ namespace Common
     CertificateManager::CertificateManager(wstring subName)
         : certContext_(NULL), subjectName_(subName), DNS_(L"")
     {
-        expirationDate_ = 
-            DateTime::Now()
-                .AddWithMaxValueCheck(TimeSpan::FromTicks(TimeSpan::TicksPerYear))
-                .GetSystemTime();
+        expirationDate_ = DateTimeInterop::ToSystemTime(
+            DateTime::Now().AddWithMaxValueCheck(TimeSpan::FromTicks(TimeSpan::TicksPerYear)));
     }
 
     CertificateManager::CertificateManager(wstring subName, wstring DNS)
         : certContext_(NULL), subjectName_(subName), DNS_(DNS)
     {
-        expirationDate_ = 
-            DateTime::Now()
-                .AddWithMaxValueCheck(TimeSpan::FromTicks(TimeSpan::TicksPerYear))
-                .GetSystemTime();
+        expirationDate_ = DateTimeInterop::ToSystemTime(
+            DateTime::Now().AddWithMaxValueCheck(TimeSpan::FromTicks(TimeSpan::TicksPerYear)));
     }
 
     CertificateManager::CertificateManager(wstring subName, DateTime expireDate)
-        : certContext_(NULL), subjectName_(subName), expirationDate_(expireDate.GetSystemTime()), DNS_(L"")
+        : certContext_(NULL), subjectName_(subName), expirationDate_(DateTimeInterop::ToSystemTime(expireDate)), DNS_(L"")
     {}
 
 
     CertificateManager::CertificateManager(wstring subName, wstring DNS, DateTime expireDate)
-        : certContext_(NULL), subjectName_(subName), DNS_(DNS), expirationDate_(expireDate.GetSystemTime())
+        : certContext_(NULL), subjectName_(subName), DNS_(DNS), expirationDate_(DateTimeInterop::ToSystemTime(expireDate))
     {}
 
     CertificateManager::~CertificateManager()
@@ -136,7 +133,7 @@ namespace Common
                 return ErrorCode::FromWin32Error(::GetLastError());
             }
             wstring wstr(reinterpret_cast<wchar_t*>(pfxBlob.pbData), pfxBlob.cbData / sizeof(wchar_t));
-            file.WriteUnicodeBuffer(wstr.c_str(), wstr.size());
+            file.WriteUnicodeBuffer(wstr);
             file.Close();
 
             return ErrorCodeValue::Success;
@@ -506,7 +503,7 @@ namespace Common
             return ErrorCode::FromWin32Error(::GetLastError());
         }
 
-        file.WriteBuffer(reinterpret_cast<char*>(pfxBlob.pbData), pfxBlob.cbData);
+        file.WriteAsciiBuffer({reinterpret_cast<char const *>(pfxBlob.pbData), pfxBlob.cbData});
         file.Close();
 
         return ErrorCodeValue::Success;

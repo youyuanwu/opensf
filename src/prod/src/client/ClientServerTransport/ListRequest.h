@@ -20,13 +20,13 @@ namespace Management
 
             ListRequest(
                 std::wstring const & storeRelativePath,
-                BOOLEAN const & shouldIncludeDetails,
-                BOOLEAN const & isRecursive);
+                unsigned char const & shouldIncludeDetails,
+                unsigned char const & isRecursive);
 
             ListRequest(
                 std::wstring const & storeRelativePath,
-                BOOLEAN const & shouldIncludeDetails,
-                BOOLEAN const & isRecursive,
+                unsigned char const & shouldIncludeDetails,
+                unsigned char const & isRecursive,
                 std::wstring const & continuationToken,
                 bool isPaging);
 
@@ -34,11 +34,11 @@ namespace Management
             inline std::wstring const & get_StoreRelativePath() const { return storeRelativePath_; }
 
            
-            __declspec(property(get = get_ShouldIncludeDetails)) BOOLEAN const & ShouldIncludeDetails;
-            inline BOOLEAN const & get_ShouldIncludeDetails() const { return shouldIncludeDetails_; }
+            __declspec(property(get = get_ShouldIncludeDetails)) unsigned char const & ShouldIncludeDetails;
+            inline unsigned char const & get_ShouldIncludeDetails() const { return shouldIncludeDetails_; }
 
-            __declspec(property(get = get_IsRecursive)) BOOLEAN const & IsRecursive;
-            inline BOOLEAN const & get_IsRecursive() const { return isRecursive_; }
+            __declspec(property(get = get_IsRecursive)) unsigned char const & IsRecursive;
+            inline unsigned char const & get_IsRecursive() const { return isRecursive_; }
 
             __declspec(property(get = get_ContinuationToken)) std::wstring const & ContinuationToken;
             inline std::wstring const & get_ContinuationToken() const { return continuationToken_; }
@@ -50,8 +50,8 @@ namespace Management
 
         private:
             std::wstring storeRelativePath_;
-            BOOLEAN shouldIncludeDetails_;
-            BOOLEAN isRecursive_;
+            unsigned char shouldIncludeDetails_;
+            unsigned char isRecursive_;
             std::wstring continuationToken_;
             bool isPaging_;
         };

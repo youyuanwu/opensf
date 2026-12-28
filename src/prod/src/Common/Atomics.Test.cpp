@@ -5,7 +5,6 @@
 
 #include "Common/Atomics.h"
 #include <limits>
-#include <windows.h>
 #include "Common/IntegerTypes.h"
 
 import boost.ut;
@@ -46,7 +45,7 @@ namespace Common
         expect((p &= ~2u) == 5) << fatal;
         expect((p &= ~2u) == 5) << fatal;
 
-        unsigned __int64 xor2 = p ^= 2; expect(xor2 == 7) << fatal;
+        uint64 xor2 = p ^= 2; expect(xor2 == 7) << fatal;
         xor2 = p ^= 2; expect(xor2 == 5) << fatal;
     }
 
@@ -100,7 +99,7 @@ namespace Common
 
         expect(p.load() == 15) << fatal;
 
-        LONG expected = 15;
+        atomic_long::value_type expected = 15;
 
         expect(p.compare_exchange_weak(expected, 30)) << fatal;
         expect(p.load() == 30) << fatal;

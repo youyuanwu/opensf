@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 #if NTDDI_VERSION >= NTDDI_WIN8 
 
 using namespace std;
@@ -73,7 +74,7 @@ private:
                 openStatus);
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(openStatus));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(openStatus));
         thisSPtr_.reset();
     }
 
@@ -92,7 +93,7 @@ void HttpServerWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.clientRequest_.GetUrl(),
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -105,7 +106,7 @@ void HttpServerWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.clientRequest_.GetUrl(),
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -118,7 +119,7 @@ void HttpServerWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.clientRequest_.GetUrl(),
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -139,7 +140,7 @@ void HttpServerWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             owner_.clientRequest_.GetUrl(),
             status);
 
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -163,7 +164,7 @@ void HttpServerWebSocket::OpenAsyncOperation::OnStart(AsyncOperationSPtr const &
             status);
 
         thisSPtr_.reset();
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 }
@@ -209,7 +210,7 @@ private:
                 closeStatus);
         }
 
-        TryComplete(thisSPtr_, ErrorCode::FromNtStatus(closeStatus));
+        TryComplete(thisSPtr_, Common::NtStatusInterop::ToErrorCode(closeStatus));
         thisSPtr_.reset();
     }
 
@@ -308,7 +309,7 @@ ErrorCode HttpServerWebSocket::SetTimingConstants()
             status,
             requestUri_);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = kWebSocket_->SetTimingConstant(
@@ -323,7 +324,7 @@ ErrorCode HttpServerWebSocket::SetTimingConstants()
             status,
             requestUri_);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = kWebSocket_->SetTimingConstant(
@@ -338,7 +339,7 @@ ErrorCode HttpServerWebSocket::SetTimingConstants()
             status,
             requestUri_);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = kWebSocket_->SetTimingConstant(
@@ -353,7 +354,7 @@ ErrorCode HttpServerWebSocket::SetTimingConstants()
             status,
             requestUri_);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = kWebSocket_->SetTimingConstant(
@@ -368,7 +369,7 @@ ErrorCode HttpServerWebSocket::SetTimingConstants()
             status,
             requestUri_);
 
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return ErrorCodeValue::Success;

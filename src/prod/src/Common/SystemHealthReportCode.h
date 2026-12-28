@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 #include "ServiceModel/federation/Lease.h"
 
@@ -183,7 +182,7 @@ namespace Common
             LAST_STATE = FM_SeedNodeDown
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum e);
 
         DECLARE_ENUM_STRUCTURED_TRACE( SystemHealthReportCode )
     }

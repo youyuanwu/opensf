@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricComponent.h"
+#include "Common/FormatHandler.h"
 #include "Common/Guid.h"
-#include "Common/TextTraceComponent.h"
-#include "Common/Threadpool.h"
-#include "Hosting2/ProcessConsoleRedirector.Linux.h"
+#include "Hosting2/ProcessPointers.h"
 #include <fcntl.h>
 #include <unistd.h>
 
 import std;
-import opensf.common.formatting;
+import opensf.common.error;
+import opensf.hosting.process;
 
 using namespace std;
 using namespace Common;
@@ -27,7 +26,7 @@ ProcessConsoleRedirector::ProcessConsoleRedirector(
     string const & redirectedFileNamePrefix,
     bool isOutFile,
     int maxRetentionCount,
-    LONG maxFileSizeInKb):
+    int32 maxFileSizeInKb):
     MaxFileRetentionCount(maxRetentionCount),
     MaxFileSize(maxFileSizeInKb * 1024),    
     pipeHandle_(pipeHandle),
@@ -87,9 +86,9 @@ ErrorCode ProcessConsoleRedirector::CreateOutputRedirector(
     std::string const & redirectedFileLocation,
     std::string const & redirectedFileNamePrefix,
     int maxRetentionCount,
-    LONG maxFileSizeInKb,
+    int32 maxFileSizeInKb,
     int & stdoutPipeHandle,
-    __out ProcessConsoleRedirectorSPtr & stdoutProcessRedirector)    
+    ProcessConsoleRedirectorSPtr & stdoutProcessRedirector)
 {
     return Create(
         redirectedFileLocation,
@@ -105,9 +104,9 @@ ErrorCode ProcessConsoleRedirector::CreateErrorRedirector(
     std::string const & redirectedFileLocation,
     std::string const & redirectedFileNamePrefix,
     int maxRetentionCount,
-    LONG maxFileSizeInKb,
+    int32 maxFileSizeInKb,
     int & stderrPipeHandle,
-    __out ProcessConsoleRedirectorSPtr & stderrProcessRedirector)
+    ProcessConsoleRedirectorSPtr & stderrProcessRedirector)
     
 {
     return Create(
@@ -125,9 +124,9 @@ ErrorCode ProcessConsoleRedirector::Create(
     std::string const & redirectedFileNamePrefix,
     bool isOutFile, 
     int maxRetentionCount,
-    LONG maxFileSizeInKb,
+    int32 maxFileSizeInKb,
     int & pipeHandle,
-    __out ProcessConsoleRedirectorSPtr & processRedirector)
+    ProcessConsoleRedirectorSPtr & processRedirector)
 {
     processRedirector = make_shared<ProcessConsoleRedirector>(
             pipeHandle,

@@ -3,28 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <intsafe.h>
-#include "Common/ErrorCode.h"
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SequenceNumber.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
-#include "ServiceModel/HMResource.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Throw.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
+using enum FABRIC_HEALTH_STATE;
 
 StringLiteral const TraceSource("HealthInfo");
 
@@ -39,7 +38,7 @@ HealthInformation::HealthInformation()
     , timeToLive_(TimeSpan::MaxValue)
     , state_(FABRIC_HEALTH_STATE_INVALID)
     , description_()
-    , sequenceNumber_(FABRIC_AUTO_SEQUENCE_NUMBER)
+    , sequenceNumber_(opensf::auto_sequence_number)
     , removeWhenExpired_(false)
     , sourceUtcTimestamp_(DateTime::Zero)
 {
@@ -90,8 +89,8 @@ HealthInformation::~HealthInformation()
 }
 
 ErrorCode HealthInformation::ToCommonPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_HEALTH_INFORMATION & healthInformation) const
+    ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION & healthInformation) const
 {
     if (sourceId_.empty())
     {
@@ -105,18 +104,15 @@ ErrorCode HealthInformation::ToCommonPublicApi(
         return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString("{0} Property", HMResource::GetResources().HealthReportInvalidEmptyInput));
     }
 
-    DWORD timeToLiveSeconds = 0;
-    if (timeToLive_ == TimeSpan::MaxValue)
+    uint32 timeToLiveSeconds = opensf::health_report_infinite_ttl;
+    if (timeToLive_ != TimeSpan::MaxValue)
     {
-        timeToLiveSeconds = FABRIC_HEALTH_REPORT_INFINITE_TTL;
-    }
-    else
-    {
-        HRESULT hr = Int64ToDWord(timeToLive_.TotalSeconds(), &timeToLiveSeconds);
-        if (!SUCCEEDED(hr))
+        auto seconds = timeToLive_.TotalSeconds();
+        if (!std::in_range<uint32>(seconds))
         {
-            return ErrorCode::FromHResult(hr);
+            return ErrorCode::FromWin32Error(Common::detail::ArithmeticOverflowError().value());
         }
+        timeToLiveSeconds = static_cast<uint32>(seconds);
     }
 
     healthInformation.Description = heap.AddString(description_);
@@ -125,7 +121,7 @@ ErrorCode HealthInformation::ToCommonPublicApi(
     healthInformation.SequenceNumber = sequenceNumber_;
     healthInformation.State = state_;
     healthInformation.TimeToLiveSeconds = timeToLiveSeconds;
-    healthInformation.RemoveWhenExpired = removeWhenExpired_ ? TRUE : FALSE;
+    healthInformation.RemoveWhenExpired = removeWhenExpired_;
 
     return ErrorCodeValue::Success;
 }
@@ -133,8 +129,8 @@ ErrorCode HealthInformation::ToCommonPublicApi(
 ErrorCode HealthInformation::FromCommonPublicApi(
     FABRIC_HEALTH_INFORMATION const & healthInformation)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(healthInformation.Property, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, property_);
-    if (FAILED(hr)) 
+    auto hr = StringUtility::LpcwstrToWstring(healthInformation.Property, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, property_);
+    if (hr < 0)
     {
         auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}", HMResource::GetResources().HealthReportInvalidProperty, ParameterValidator::MaxStringSize));
         Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", error, error.get_Message());
@@ -150,7 +146,7 @@ ErrorCode HealthInformation::FromCommonPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(healthInformation.SourceId, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, sourceId_);
-    if (FAILED(hr)) 
+    if (hr < 0)
     { 
         error = ErrorCode::FromHResult(hr, wformatString("{0} {1}", HMResource::GetResources().HealthReportInvalidSourceId, ParameterValidator::MaxStringSize));
         Trace.WriteInfo(TraceSource, "HealthInformation::FromCommonPublicApi {0}: {1}", error, error.get_Message());
@@ -161,7 +157,7 @@ ErrorCode HealthInformation::FromCommonPublicApi(
     
     sequenceNumber_ = healthInformation.SequenceNumber;
     
-    if (healthInformation.TimeToLiveSeconds == FABRIC_HEALTH_REPORT_INFINITE_TTL)
+    if (healthInformation.TimeToLiveSeconds == opensf::health_report_infinite_ttl)
     {
         timeToLive_ = TimeSpan::MaxValue;
     }
@@ -170,7 +166,7 @@ ErrorCode HealthInformation::FromCommonPublicApi(
         timeToLive_ = TimeSpan::FromSeconds(healthInformation.TimeToLiveSeconds);
     }
 
-    removeWhenExpired_ = (healthInformation.RemoveWhenExpired == TRUE) ? true : false;
+    removeWhenExpired_ = healthInformation.RemoveWhenExpired == 1;
 
     // TODO: 7953769: we should disallow system reports sent by public users.
     // CUrrently, this can break system components like RA that do not use the src\Api to avoid conversion
@@ -239,7 +235,7 @@ Common::ErrorCode HealthInformation::TryAccept(bool disallowSystemReport)
     }
 
     sourceUtcTimestamp_ = DateTime::Now();
-    if (sequenceNumber_ <= FABRIC_AUTO_SEQUENCE_NUMBER)
+    if (sequenceNumber_ <= opensf::auto_sequence_number)
     {
         sequenceNumber_ = SequenceNumber::GetNext();
     }
@@ -281,7 +277,7 @@ Common::ErrorCode HealthInformation::TryAcceptUserOrSystemReport()
         return error;
     }
 
-    if (sequenceNumber_ <= FABRIC_INVALID_SEQUENCE_NUMBER)
+    if (sequenceNumber_ <= opensf::invalid_sequence_number)
     {
         auto error = ErrorCode(
             ErrorCodeValue::InvalidArgument,
@@ -293,7 +289,7 @@ Common::ErrorCode HealthInformation::TryAcceptUserOrSystemReport()
     return ErrorCode::Success();
 }
 
-void HealthInformation::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void HealthInformation::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "HealthInfo(source={0} property={1} ttl={2} state={3} desc={4} seq={5} removeWhenExpired={6})",

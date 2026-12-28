@@ -22,7 +22,7 @@ namespace ServiceModel
 
         static Serialization::IFabricSerializable * FabricSerializerActivator(Serialization::FabricTypeInformation typeInformation);
 
-        virtual NTSTATUS GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const;        
+        virtual Serialization::Status GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const;
 
         virtual void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_QUERY_RESULT_LIST & queryResultList);
 

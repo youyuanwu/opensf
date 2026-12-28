@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/ServiceTypeIdentifier.h"
-#include "Hosting2/Hosting.RuntimePointers.h"
-#include "Hosting2/ServiceFactoryRegistration.h"
-
 import std;
 import opensf.common.formatting;
+import opensf.hosting.registration;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;

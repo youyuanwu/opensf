@@ -3,17 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ProcessWait.h"
+#include <map>
 #include "Common/RwLock.h"
-#include "Common/Timer.h"
-#include "Hosting2/ApplicationHostType.h"
-#include "Hosting2/ApplicationHostRegistrationStatus.h"
-#include "Common/RootedObject.h"
-#include "Hosting2/HostingPointers.h"
-#include "Hosting2/ApplicationHostRegistration.h"
-#include "Hosting2/ApplicationHostRegistrationTable.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
+import opensf.hosting.registration;
 
 using namespace std;
 using namespace Common;
@@ -49,7 +45,7 @@ ErrorCode ApplicationHostRegistrationTable::Add(ApplicationHostRegistrationSPtr 
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, __out ApplicationHostRegistrationSPtr & registration)
+ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, ApplicationHostRegistrationSPtr & registration)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -68,7 +64,7 @@ ErrorCode ApplicationHostRegistrationTable::Remove(wstring const & hostId, __out
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHostRegistrationTable::Find(wstring const & hostId, __out ApplicationHostRegistrationSPtr & registration)
+ErrorCode ApplicationHostRegistrationTable::Find(wstring const & hostId, ApplicationHostRegistrationSPtr & registration)
 {
      {
         AcquireReadLock lock(lock_);

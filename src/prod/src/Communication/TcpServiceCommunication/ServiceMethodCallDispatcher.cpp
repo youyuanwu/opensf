@@ -4,15 +4,8 @@
 // ------------------------------------------------------------
 
 
+#include "Transport/ComponentImports.h"
 #include "ServiceMethodCallDispatcher.h"
-#include "Common/TimedAsyncOperation.h"
-#include "Common/Threadpool.h"
-#include "Common/ActivityId.h"
-#include "Common/CommonEventSource.h"
-#include "Common/Environment.h"
-#include "Common/JobQueueDequePolicyHelper.h"
-#include "Common/JobQueuePerfCounters.h"
-#include "Common/JobQueue.h"
 #include "ServiceCommunicationListener.h"
 #include "Transport/Message.h"
 #include "Transport/FabricActivityHeader.h"
@@ -38,7 +31,7 @@ class ServiceMethodCallDispatcher::DispatchMessageAsyncOperation
 
 public:
     DispatchMessageAsyncOperation(
-        __in IServiceCommunicationMessageHandler & service,
+        IServiceCommunicationMessageHandler & service,
         MessageUPtr && message,
         ReceiverContextUPtr && receiverContext,
         TimeSpan const & timeout,

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Hosting2
 {
     class IFabricActivatorClient : public Common::AsyncFabricComponent
@@ -22,7 +24,7 @@ namespace Hosting2
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
-        virtual Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, __out DWORD & processId) = 0;
+        virtual Common::ErrorCode EndActivateProcess(Common::AsyncOperationSPtr const &, uint32 & processId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateProcess(
             std::wstring const & appServiceId,
@@ -47,18 +49,18 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginConfigureSecurityPrincipals(
             std::wstring const & applicationId,
-            ULONG applicationPackageCounter,
+            uint32 applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndConfigureSecurityPrincipals(
             Common::AsyncOperationSPtr const &,
-            __out PrincipalsProviderContextUPtr &) = 0;
+            PrincipalsProviderContextUPtr &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginConfigureSecurityPrincipalsForNode(
             std::wstring const & applicationId,
-            ULONG applicationPackageCounter,
+            uint32 applicationPackageCounter,
             ServiceModel::PrincipalsDescription const & principalsDescription,
             int allowedUserCreationFailureCount,
             bool updateExisting,
@@ -67,7 +69,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndConfigureSecurityPrincipalsForNode(
             Common::AsyncOperationSPtr const &,
-            __out PrincipalsProviderContextUPtr &) = 0;
+            PrincipalsProviderContextUPtr &) = 0;
 
         //Application Package operations
         virtual Common::AsyncOperationSPtr BeginCleanupSecurityPrincipals(
@@ -85,7 +87,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndCleanupApplicationSecurityGroup(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<std::wstring> & deletedAppPrincipals) = 0;
+            std::vector<std::wstring> & deletedAppPrincipals) = 0;
 
 #if defined(PLATFORM_UNIX)
         virtual Common::AsyncOperationSPtr BeginDeleteApplicationFolder(
@@ -95,12 +97,12 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndDeleteApplicationFolder(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<std::wstring> & deletedAppFolders) = 0;
+            std::vector<std::wstring> & deletedAppFolders) = 0;
 #endif
 
         virtual Common::AsyncOperationSPtr BeginConfigureSMBShare(
             std::vector<std::wstring> const & sidPrincipals,
-            DWORD accessMask,
+            uint32 accessMask,
             std::wstring const & localFullPath,
             std::wstring const & shareName,
             Common::TimeSpan,
@@ -110,10 +112,10 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginConfigureResourceACLs(
             std::vector<std::wstring> const & sids,
-            DWORD accessMask,
+            uint32 accessMask,
             std::vector<CertificateAccessDescription> const & certificateAccessDescriptions,
             std::vector<std::wstring> const & applicationFolders,
-            ULONG applicationCounter,
+            uint32 applicationCounter,
             std::wstring const & nodeId,
             Common::TimeSpan,
             Common::AsyncCallback const &,
@@ -144,7 +146,7 @@ namespace Hosting2
         //ServicePackageOperations
         virtual Common::AsyncOperationSPtr BeginConfigureEndpointSecurity(
             std::wstring const & principalSid,
-            UINT port,
+            uint port,
             bool isHttps,
             bool cleanupAcls,
             std::wstring const & prefix,
@@ -157,7 +159,7 @@ namespace Hosting2
 
         virtual Common::AsyncOperationSPtr BeginCreateSymbolicLink(
             std::vector<ArrayPair<std::wstring, std::wstring>> const & symbolicLinks,
-            DWORD flags,
+            uint32 flags,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
@@ -192,7 +194,7 @@ namespace Hosting2
             std::vector<Hosting2::EndpointCertificateBinding> const & endpointCertBindings,
             bool cleanupEndpointCert,
             bool cleanupFirewallPolicy,
-            std::vector<LONG> const & firewallPorts,
+            std::vector<Common::Win32Long> const & firewallPorts,
             Common::TimeSpan,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
@@ -208,7 +210,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndAssignIpAddresses(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<std::wstring> & assignedIps) = 0;
+            std::vector<std::wstring> & assignedIps) = 0;
 
         virtual Common::AsyncOperationSPtr BeginManageOverlayNetworkResources(
             std::wstring const & nodeName,
@@ -221,7 +223,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndManageOverlayNetworkResources(
             Common::AsyncOperationSPtr const &,
-            __out std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
+            std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpdateRoutes(
             Management::NetworkInventoryManager::PublishNetworkTablesRequestMessage const & networkTables,
@@ -239,8 +241,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndConfigureContainerCertificateExport(
             Common::AsyncOperationSPtr const &,
-            __out std::map<std::wstring, std::wstring> & certificatePaths,
-            __out std::map<std::wstring, std::wstring> & certificatePasswordPaths) = 0;
+            std::map<std::wstring, std::wstring> & certificatePaths,
+            std::map<std::wstring, std::wstring> & certificatePasswordPaths) = 0;
 
         virtual Common::AsyncOperationSPtr BeginCleanupContainerCertificateExport(
             std::map<std::wstring, std::wstring> const & certificatePaths,
@@ -272,11 +274,11 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndSetupContainerGroup(
             Common::AsyncOperationSPtr const &,
-            __out std::wstring & data) = 0;
+            std::wstring & data) = 0;
 
         virtual Common::ErrorCode ConfigureEndpointSecurity(
             std::wstring const & principalSid,
-            UINT port,
+            uint port,
             bool isHttps,
             bool cleanupAcls,
             std::wstring const & servicePackageId,
@@ -287,7 +289,7 @@ namespace Hosting2
             std::vector<Hosting2::EndpointCertificateBinding> const &,
             bool isCleanup,
             bool cleanupFirewallPolicy,
-            std::vector<LONG> const & firewallPorts) = 0;
+            std::vector<Common::Win32Long> const & firewallPorts) = 0;
 
         virtual Common::ErrorCode CleanupAssignedIPs(
             std::wstring const & servicePackageId) = 0;
@@ -316,7 +318,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const &,
-            __out std::wstring & containerInfo) = 0;
+            std::wstring & containerInfo) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetImages(
             Common::TimeSpan,
@@ -324,7 +326,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetImages(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<std::wstring> & images) = 0;
+            std::vector<std::wstring> & images) = 0;
 
         virtual void AbortApplicationEnvironment(std::wstring const & applicationId) = 0;
 
@@ -361,8 +363,8 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetNetworkDeployedPackages(
             Common::AsyncOperationSPtr const &,
-            __out std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> &,
-            __out std::map<std::wstring, std::map<std::wstring, std::wstring>> &) = 0;
+            std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> &,
+            std::map<std::wstring, std::map<std::wstring, std::wstring>> &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginGetDeployedNetworks(
             ServiceModel::NetworkType::Enum,
@@ -371,6 +373,6 @@ namespace Hosting2
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndGetDeployedNetworks(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<std::wstring> &) = 0;
+            std::vector<std::wstring> &) = 0;
     };
 }

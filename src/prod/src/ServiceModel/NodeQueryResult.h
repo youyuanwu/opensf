@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace ServiceModel
 {
     class NodeQueryResult
@@ -36,7 +38,7 @@ namespace ServiceModel
             uint64 instanceId,
             NodeDeactivationQueryResult && nodeDeactivationInfo,
             unsigned short httpGatewayPort,
-            ULONG clusterConnectionPort = 0,
+            uint32 clusterConnectionPort = 0,
             bool isStopped = false);
 
         NodeQueryResult(
@@ -79,8 +81,8 @@ namespace ServiceModel
         __declspec(property(get=get_IpAddressOrFQDN)) std::wstring const & IPAddressOrFQDN;
         std::wstring const & get_IpAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec(property(get=get_ClusterConnectionPort)) ULONG ClusterConnectionPort;
-        ULONG get_ClusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec(property(get=get_ClusterConnectionPort)) uint32 ClusterConnectionPort;
+        uint32 get_ClusterConnectionPort() const { return clusterConnectionPort_; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return httpGatewayPort_; }
@@ -93,13 +95,13 @@ namespace ServiceModel
         void put_IsStopped(bool isStopped) { isStopped_ = isStopped; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_NODE_QUERY_RESULT_ITEM & publicNodeQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_NODE_QUERY_RESULT_ITEM const& publicNodeQueryResult);
 
         //
         // IPageContinuationToken methods
@@ -182,7 +184,7 @@ namespace ServiceModel
         std::wstring faultDomain_;
         Federation::NodeId nodeId_;
         uint64 instanceId_;
-        ULONG clusterConnectionPort_;
+        uint32 clusterConnectionPort_;
         NodeDeactivationQueryResult nodeDeactivationInfo_;
         bool isStopped_;
         Common::DateTime nodeUpAt_;

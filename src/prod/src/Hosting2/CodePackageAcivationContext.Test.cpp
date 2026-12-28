@@ -3,22 +3,26 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
+#include "Common/ComImports.h"
 #include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/HostingHelper.h"
 #include "Hosting2/ComCodePackageActivationContext.h"
 #include "Hosting2/SecurityUserTypes.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
 #include "Hosting2/EndpointProviderTypes.h"
+#include "Hosting2/PortAclRef.h"
 #include "Hosting2/GuestActivationTypes.h"
 #include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ApplicationHostContainer.h"
+#include "Hosting2/LeaseMonitor.h"
+#include "Hosting2/CodePackageActivatorTypes.h"
+#include "Hosting2/ComApplicationHostCodePackageActivator.h"
+#include "Hosting2/ComProxyStatefulServiceFactory.h"
+#include "Hosting2/ComProxyStatelessServiceFactory.h"
+#include "Hosting2/FabricNodeContextResult.h"
+#include "Hosting2/ComFabricNodeContextResult.h"
 #include "Hosting2/SingleCodePackageApplicationHost.h"
-#include "Common/CryptoUtility.h"
-#include "Common/Directory.h"
-#include "Common/Environment.h"
-#include "Common/FabricNodeConfig.h"
-#include "Common/File.h"
-#include "Common/Path.h"
-#include "Common/SecurityConfig.h"
-#include "Common/X509PubKey.h"
-#include "ServiceModel/transport/SecuritySettings.h"
 
 import boost.ut;
 import opensf.common.tracing;
@@ -65,7 +69,7 @@ protected:
 
     static wstring GetTestFilePath(wstring testFileName);
     static wstring GetUnitTestFolder();
-    ComPointer<ComCodePackageActivationContext> TestGetComActivationContext();
+    ComPointer<ComCodePackageActivationContext> TestGetComActivationContext(wstring const & deploymentRoot = DeploymentRoot);
     ComPointer<ComCodePackageActivationContext> TestGetComActivationContext(FabricNodeContextSPtr & config);
     ComPointer<ComCodePackageActivationContext> TestGetComActivationContextSecurityCredentials();
     static void VerifyComSecurityCredentials(SecuritySettings credentials);
@@ -100,9 +104,13 @@ struct Cases : CodePackageActivationContextTest
     void SecurityUserFactory();
     void GuestServiceEndpoints();
     void SinglePackageActivatorSelection();
+    void NonActivatedHostContextLookup();
+    void CloseHostLeaseMonitor();
+    void PackageDebugEnvironment();
     void GuestServicesOutliveFactories();
     void GuestServiceCompletedOperation();
     void PackagesOutliveActivationContext();
+    void CodePackageChangeNotifications();
     void TestActivationContextErrors();
     void TestActivationRuntimeWorkDirectories();
 };
@@ -718,12 +726,35 @@ void Cases::EndpointReservationLifecycle()
     expect(provider.RemoveEndpoint(first).IsSuccess()) << fatal;
     expect(provider.AddEndpoint(third).IsSuccess()) << fatal;
     expect(third->Port == 8100);
+
+    PortAclRef acl(L"principal", third->Port, true, {L"/"});
+    int changes = 0;
+    HttpPortAclCallback update = [&](wstring, uint port, bool https, vector<wstring> prefixes)
+    {
+        expect(port == 8100u && https && prefixes == vector<wstring>{L"/"});
+        ++changes;
+        return ErrorCode::Success();
+    };
+    expect(acl.ConfigurePortAclsIfNeeded(L"node", L"a", L"acl", update).IsSuccess());
+    expect(acl.ConfigurePortAclsIfNeeded(L"node", L"a", L"acl", update).IsSuccess());
+    expect(acl.ConfigurePortAclsIfNeeded(L"node", L"b", L"acl", update).IsSuccess());
+    expect(changes == 1 && acl.CurrentRefCount == 2u);
+    expect(acl.RemovePortAclsIfNeeded(L"node", L"a", L"acl", update).IsSuccess());
+    expect(changes == 1 && !acl.IsClosed);
+    expect(acl.RemovePortAclsIfNeeded(L"node", L"b", L"acl", update).IsSuccess());
+    expect(changes == 2 && acl.IsClosed);
+
     expect(provider.Close().IsSuccess()) << fatal;
     expect(provider.RemoveEndpoint(third).IsError(ErrorCodeValue::OperationFailed));
 }
 
 void Cases::SecurityUserFactory()
 {
+    ConfigureSecurityPrincipalRequest request(
+        L"node", ApplicationId, 0x80000003u, PrincipalsDescription(), 0, false, false);
+    ApplicationPrincipals principals(move(request));
+    expect(principals.ApplicationGroupName == L"WF-App-2147483651-node");
+
     SecurityUserDescription description;
     description.Name = L"RunAs";
     description.AccountName = L"local";
@@ -745,6 +776,18 @@ void Cases::SecurityUserFactory()
         NTLMAuthenticationPolicyDescription(), SecurityPrincipalAccountType::ManagedServiceAccount);
     expect(managed->AccountName == L"example\\worker$") << fatal;
     expect(!dynamic_pointer_cast<ISecurityPrincipal>(managed));
+
+    description.AccountName = L"worker@example";
+    description.AccountType = SecurityPrincipalAccountType::DomainUser;
+    auto domain = SecurityUser::CreateSecurityUser(ApplicationId, description);
+    expect(domain->AccountName == L"example\\worker") << fatal;
+    expect(domain->PerformInteractiveLogon);
+
+    description.AccountName = L"NetworkService";
+    description.AccountType = SecurityPrincipalAccountType::NetworkService;
+    auto builtin = SecurityUser::CreateSecurityUser(ApplicationId, description);
+    expect(builtin->AccountName == description.AccountName);
+    expect(!dynamic_pointer_cast<ISecurityPrincipal>(builtin));
 }
 
 void Cases::GuestServiceEndpoints()
@@ -785,12 +828,84 @@ void Cases::SinglePackageActivatorSelection()
             ApplicationHostCodePackageActivatorSPtr second;
             expect(host->GetCodePackageActivator(second).IsSuccess()) << fatal;
             expect(second == activator);
+
+            struct Handler : IFabricCodePackageEventHandler, ComUnknownBase
+            {
+                COM_INTERFACE_LIST1(Handler, IID_IFabricCodePackageEventHandler, IFabricCodePackageEventHandler)
+
+                int calls = 0;
+                void STDMETHODCALLTYPE OnCodePackageEvent(
+                    IFabricCodePackageActivator *, FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION const * event) override
+                {
+                    expect(event->EventType == FABRIC_CODE_PACKAGE_EVENT_TYPE_STARTED);
+                    expect(event->SequenceNumber == 0x100000001LL);
+                    ++calls;
+                }
+            };
+            auto source = make_com<ComApplicationHostCodePackageActivator>(activator);
+            auto handler = make_com<Handler>();
+            ULONGLONG handle = 0;
+            expect(source->RegisterCodePackageEventHandler(handler.GetRawPointer(), &handle) == S_OK) << fatal;
+            expect(handle > UINT32_MAX);
+            CodePackageEventDescription event(
+                L"CodeA", false, false, CodePackageEventType::Started, DateTime::Now(), 0x100000001LL, {});
+            activator->NotifyEventHandlers(event);
+            expect(handler->calls == 1);
+            expect(source->UnregisterCodePackageEventHandler(handle) == S_OK) << fatal;
+            activator->NotifyEventHandlers(event);
+            expect(handler->calls == 1);
         }
         else
         {
             expect(error.IsError(ErrorCodeValue::InvalidOperation));
             expect(!activator);
         }
+    }
+}
+
+void Cases::NonActivatedHostContextLookup()
+{
+    ComPointer<IFabricAsyncOperationContext> operation;
+    expect(ApplicationHostContainer::FabricBeginGetActivationContext(
+        IID_IFabricCodePackageActivationContext, opensf::abi::Infinite, nullptr, operation.InitializationAddress()) == S_OK) << fatal;
+    expect(operation->CompletedSynchronously()) << fatal;
+
+    ComPointer<IFabricAsyncOperationContext> queried;
+    expect(operation->QueryInterface(
+        IID_IFabricAsyncOperationContext, queried.VoidInitializationAddress()) == S_OK) << fatal;
+    operation.Release();
+
+    ComPointer<IFabricCodePackageActivationContext> context;
+    expect(ApplicationHostContainer::FabricEndGetActivationContext(
+        queried.GetRawPointer(), context.VoidInitializationAddress()) == FABRIC_E_INVALID_OPERATION);
+    expect(!context);
+}
+
+void Cases::PackageDebugEnvironment()
+{
+    expect(HostingHelper::ParseDebugEnvironment(L"").empty());
+
+    wstring block = L"Mode=Debug";
+    block.push_back(L'\0');
+    block.append(L"Arguments=option=value");
+    auto environment = HostingHelper::ParseDebugEnvironment(block);
+    expect(environment.size() == 2) << fatal;
+    expect(environment.at(L"Mode") == L"Debug");
+    expect(environment.at(L"Arguments") == L"option=value");
+}
+
+void Cases::CloseHostLeaseMonitor()
+{
+    auto root = make_shared<ComponentRoot>();
+    IpcClient client(*root, L"lease-test", L"127.0.0.1:0", false, L"Hosting2.Test");
+    for (bool direct : {false, true})
+    {
+        // A future expiration keeps the direct path on its cached value, without a lease driver.
+        LeaseMonitor monitor(*root, L"lease-test", client, &client, StopwatchTime::MaxValue.Ticks,
+            TimeSpan::FromSeconds(30), direct);
+        expect(!monitor.IsLeaseExpired());
+        monitor.Close();
+        expect(monitor.IsLeaseExpired());
     }
 }
 
@@ -818,13 +933,13 @@ void Cases::GuestServicesOutliveFactories()
     ComPointer<IFabricStatelessServiceInstance> instance;
     ComPointer<IFabricStatefulServiceReplica> replica;
     {
-        auto stateless = CreateStatelessGuestServiceFactory(host);
-        auto stateful = CreateStatefulGuestServiceFactory(host);
-        FABRIC_PARTITION_ID partition = {};
-        expect(stateless->CreateInstance(
-            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 1, instance.InitializationAddress()) == S_OK) << fatal;
-        expect(stateful->CreateReplica(
-            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 2, replica.InitializationAddress()) == S_OK) << fatal;
+        ComProxyStatelessServiceFactory stateless(CreateStatelessGuestServiceFactory(host));
+        ComProxyStatefulServiceFactory stateful(CreateStatefulGuestServiceFactory(host));
+        Guid partition;
+        expect(stateless.CreateInstance(
+            L"Guest", L"fabric:/app/guest", {}, partition, 1, instance).IsSuccess()) << fatal;
+        expect(stateful.CreateReplica(
+            L"Guest", L"fabric:/app/guest", {0x80, 0xff}, partition, 2, replica).IsSuccess()) << fatal;
     }
 
     auto close = [](auto const & service)
@@ -849,6 +964,55 @@ void Cases::GuestServiceCompletedOperation()
     expect(ComCompletedOperationHelper::EndCompletedComOperation(context.GetRawPointer()) == S_OK);
 }
 
+void Cases::CodePackageChangeNotifications()
+{
+    struct Handler : IFabricCodePackageChangeHandler, ComUnknownBase
+    {
+        COM_INTERFACE_LIST1(Handler, IID_IFabricCodePackageChangeHandler, IFabricCodePackageChangeHandler)
+
+        vector<wstring> removed;
+        void STDMETHODCALLTYPE OnPackageRemoved(IFabricCodePackageActivationContext * source, IFabricCodePackage * package) override
+        {
+            expect(wstring(source->get_CodePackageName()) == L"CodeA");
+            removed.emplace_back(package->get_Description()->Name);
+        }
+
+        void STDMETHODCALLTYPE OnPackageAdded(IFabricCodePackageActivationContext *, IFabricCodePackage *) override
+        {
+            expect(false) << "Unexpected package addition after unregistering";
+        }
+
+        void STDMETHODCALLTYPE OnPackageModified(IFabricCodePackageActivationContext *, IFabricCodePackage *, IFabricCodePackage *) override
+        {
+            expect(false) << "Unexpected package modification";
+        }
+    };
+
+    auto root = Path::Combine(Directory::GetCurrentDirectoryW(), Guid::NewGuid().ToString());
+    expect(Directory::Copy(DeploymentRoot, root, false).IsSuccess()) << fatal;
+    auto cleanup = Common::OnScopeExit([&] { expect(Directory::Delete(root, true, true).IsSuccess()); });
+    auto context = TestGetComActivationContext(root);
+    auto handler = make_com<Handler>();
+    LONGLONG handle;
+    expect(context->RegisterCodePackageChangeHandler(handler.GetRawPointer(), &handle) == S_OK) << fatal;
+
+    auto reload = [&](wstring const & app)
+    {
+        auto file = PackageName + L".Package.Current.xml";
+        auto source = Path::Combine(Path::Combine(DeploymentRoot, app), file);
+        auto target = Path::Combine(Path::Combine(root, ApplicationId), file);
+        expect(File::Copy(source, target, true).IsSuccess()) << fatal;
+        context->Test_CodePackageActivationContextObj.OnServicePackageChanged();
+    };
+
+    reload(ApplicationId_App1);
+    expect(handler->removed == vector<wstring>{L"CodeB"});
+    expect(context->UnregisterCodePackageChangeHandler(handle) == S_OK) << fatal;
+    reload(ApplicationId);
+    ComPointer<IFabricCodePackage> restored;
+    expect(context->GetCodePackage(L"CodeB", restored.InitializationAddress()) == S_OK);
+}
+
 void Cases::PackagesOutliveActivationContext()
 {
     ComPointer<IFabricCodePackage> code;
@@ -868,11 +1032,20 @@ void Cases::PackagesOutliveActivationContext()
     expect(policy != nullptr) << fatal;
     expect(wstring(policy->UserName) == L"UserA");
 
-    BOOLEAN encrypted = TRUE;
+    BOOLEAN encrypted = true;
     LPCWSTR value = nullptr;
     expect(config->GetValue(L"SectionA", L"Param1", &encrypted, &value) == S_OK) << fatal;
     expect(!encrypted);
     expect(wstring(value) == L"Override_1000");
+    ComPointer<IFabricConfigurationPackage2> config2;
+    expect(config->QueryInterface(IID_IFabricConfigurationPackage2, config2.VoidInitializationAddress()) == S_OK) << fatal;
+    config.Release();
+    FABRIC_CONFIGURATION_PARAMETER_LIST * matches = nullptr;
+    expect(config2->GetValues(L"sectiona", L"pArAm", &matches) == S_OK) << fatal;
+    expect(matches && matches->Count == 2u) << fatal;
+    expect(wstring(matches->Items[0].Value) == L"Override_1000");
+    expect(config2->GetValues(L"SectionA", L"missing", &matches) == FABRIC_E_CONFIGURATION_PARAMETER_NOT_FOUND);
+    expect(config2->GetValues(L"missing", L"Param", &matches) == FABRIC_E_CONFIGURATION_SECTION_NOT_FOUND);
     expect(wstring(data->get_Description()->Name) == L"DataA");
     expect(wstring(data->get_Description()->Version) == L"1.0");
 }
@@ -985,6 +1158,21 @@ void Cases::TestActivationRuntimeWorkDirectories()
 static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = []
 {
     using boost::ut::operator""_test;
+    "CodePackageActivationContextTestSuite/NodeContextOwnsDirectories"_test = []
+    {
+        auto node = make_com<ComFabricNodeContextResult, IFabricNodeContextResult2>(
+            make_shared<FabricNodeContextResult>(
+                L"1", 0x100000003ULL, L"node", L"type", L"localhost",
+                map<wstring, wstring>{{L"logs", L"/node/logs"}}));
+        expect(node->get_NodeContext()->NodeInstanceId == 0x100000003ULL);
+        expect(wstring(node->get_NodeContext()->NodeName) == L"node");
+        ComPointer<IFabricStringResult> path;
+        expect(node->GetDirectory(L"missing", path.InitializationAddress()) == FABRIC_E_DIRECTORY_NOT_FOUND);
+        expect(!path);
+        expect(node->GetDirectory(L"logs", path.InitializationAddress()) == S_OK) << fatal;
+        node.Release();
+        expect(wstring(path->get_String()) == L"/node/logs");
+    };
 #if defined(PLATFORM_UNIX)
     "CodePackageActivationContextTestSuite/LoadSecurityCredentialsFromActivationContext"_test = [] { Cases().LoadSecurityCredentialsFromActivationContext(); };
 #endif
@@ -997,9 +1185,13 @@ static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = [
     "CodePackageActivationContextTestSuite/SecurityUserFactory"_test = [] { Cases().SecurityUserFactory(); };
     "CodePackageActivationContextTestSuite/GuestServiceEndpoints"_test = [] { Cases().GuestServiceEndpoints(); };
     "CodePackageActivationContextTestSuite/SinglePackageActivatorSelection"_test = [] { Cases().SinglePackageActivatorSelection(); };
+    "CodePackageActivationContextTestSuite/NonActivatedHostContextLookup"_test = [] { Cases().NonActivatedHostContextLookup(); };
+    "CodePackageActivationContextTestSuite/CloseHostLeaseMonitor"_test = [] { Cases().CloseHostLeaseMonitor(); };
+    "CodePackageActivationContextTestSuite/PackageDebugEnvironment"_test = [] { Cases().PackageDebugEnvironment(); };
     "CodePackageActivationContextTestSuite/GuestServicesOutliveFactories"_test = [] { Cases().GuestServicesOutliveFactories(); };
     "CodePackageActivationContextTestSuite/GuestServiceCompletedOperation"_test = [] { Cases().GuestServiceCompletedOperation(); };
     "CodePackageActivationContextTestSuite/PackagesOutliveActivationContext"_test = [] { Cases().PackagesOutliveActivationContext(); };
+    "CodePackageActivationContextTestSuite/CodePackageChangeNotifications"_test = [] { Cases().CodePackageChangeNotifications(); };
     "CodePackageActivationContextTestSuite/TestActivationContextErrors"_test = [] { Cases().TestActivationContextErrors(); };
     "CodePackageActivationContextTestSuite/TestActivationRuntimeWorkDirectories"_test = [] { Cases().TestActivationRuntimeWorkDirectories(); };
 };
@@ -1034,7 +1226,7 @@ wstring CodePackageActivationContextTest::GetTestFilePath(wstring testFileName)
     }
 }
 
-ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::TestGetComActivationContext()
+ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::TestGetComActivationContext(wstring const & deploymentRoot)
 {
     CodePackageActivationContextSPtr activationContextSPtr;
     Client::IpcHealthReportingClientSPtr ipcHealthReportingClientSPtr;
@@ -1059,7 +1251,7 @@ ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::Te
     auto error = CodePackageActivationContext::CreateCodePackageActivationContext(
         codePackageInstanceId,
         ApplicationRolloutVersion,
-        CodePackageActivationContextTest::DeploymentRoot,
+        deploymentRoot,
         ipcHealthReportingClientSPtr,
         fabricNodeContextSPtr,
         false, /*Not container host*/

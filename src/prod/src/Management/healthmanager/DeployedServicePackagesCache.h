@@ -17,7 +17,7 @@ namespace Management
         public:
             DeployedServicePackagesCache(
                 Common::ComponentRoot const & root,
-                __in HealthManagerReplica & healthManagerReplica);
+                HealthManagerReplica & healthManagerReplica);
 
             virtual ~DeployedServicePackagesCache();
 

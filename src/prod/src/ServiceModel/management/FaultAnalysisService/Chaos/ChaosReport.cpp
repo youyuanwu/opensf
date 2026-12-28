@@ -5,17 +5,15 @@
 
 
 #include <memory>
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosStatus.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -64,14 +62,14 @@ ErrorCode ChaosReport::FromPublicApi(
         return error;
     }
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(
+    auto hr = StringUtility::LpcwstrToWstring(
         publicReport.ContinuationToken,
         true, /*accept null*/
         0,
         ParameterValidator::MaxStringSize,
         continuationToken_);
 
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteError(TraceComponent, "ChaosReport::FromPublicApi/Failed to parse ContinuationToken: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -90,8 +88,8 @@ ErrorCode ChaosReport::FromPublicApi(
 }
 
 ErrorCode ChaosReport::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_REPORT & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_REPORT & result) const
 {
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);

@@ -72,7 +72,7 @@ ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(__inout Message
         }
         else
         {
-            return ErrorCode::FromNtStatus(message.GetStatus());
+            return message.GetStatusError();
         }
     }
 
@@ -90,7 +90,7 @@ ErrorCode ServiceDirectMessagingAgentMessage::UnwrapServiceReply(__inout Client:
         }
         else
         {
-            return ErrorCode::FromNtStatus(message.GetStatus());
+            return message.GetStatusError();
         }
     }
 

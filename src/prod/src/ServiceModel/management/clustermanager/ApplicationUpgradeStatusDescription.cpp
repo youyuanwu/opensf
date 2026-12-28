@@ -3,20 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/RollingUpgradeMode.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/management/clustermanager/ApplicationUpgradeState.h"
-#include "ServiceModel/management/clustermanager/UpgradeFailureReason.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -146,9 +144,9 @@ ApplicationUpgradeState::Enum ApplicationUpgradeStatusDescription::GetUpgradeSta
 }
 
 void ApplicationUpgradeStatusDescription::GetUpgradeDomains(
-    __out wstring &inProgressDomain,
-    __out vector<wstring> &pendingDomains, 
-    __out vector<wstring> &completedDomains) const
+    wstring &inProgressDomain,
+    vector<wstring> &pendingDomains,
+    vector<wstring> &completedDomains) const
 {
     inProgressDomain = inProgressUpgradeDomain_;
     pendingDomains = pendingUpgradeDomains_;
@@ -158,8 +156,8 @@ void ApplicationUpgradeStatusDescription::GetUpgradeDomains(
 void ApplicationUpgradeStatusDescription::GetChangedUpgradeDomains(
     wstring const & prevInProgress,
     vector<wstring> const & prevCompleted,
-    __out wstring &changedInProgressDomain,
-    __out vector<wstring> &changedCompletedDomains) const
+    wstring &changedInProgressDomain,
+    vector<wstring> &changedCompletedDomains) const
 {
     UpgradeHelper::GetChangedUpgradeDomains(
         inProgressUpgradeDomain_,
@@ -281,8 +279,8 @@ FABRIC_APPLICATION_UPGRADE_STATE ApplicationUpgradeStatusDescription::ToPublicUp
 }
 
 void ApplicationUpgradeStatusDescription::ToPublicUpgradeDomains(
-    __in ScopedHeap & heap,
-    __out ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    ScopedHeap & heap,
+    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     UpgradeHelper::ToPublicUpgradeDomains(
         heap,
@@ -293,13 +291,13 @@ void ApplicationUpgradeStatusDescription::ToPublicUpgradeDomains(
 }
 
 ErrorCode ApplicationUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
-    __in ScopedHeap & heap,
+    ScopedHeap & heap,
     NamingUri const & prevAppName,
     wstring const & prevAppTypeName,
     wstring const & prevTargetAppTypeVersion,
     wstring const & prevInProgress,
     vector<wstring> const & prevCompleted,
-    __out ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
+    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & result) const
 {
     if (prevAppName != this->GetApplicationName())
     {
@@ -340,14 +338,14 @@ ErrorCode ApplicationUpgradeStatusDescription::ToPublicChangedUpgradeDomains(
     return ErrorCodeValue::Success;
 }
 
-LPCWSTR ApplicationUpgradeStatusDescription::ToPublicNextUpgradeDomain() const
+wchar_t const * ApplicationUpgradeStatusDescription::ToPublicNextUpgradeDomain() const
 {
-    return nextUpgradeDomain_.empty() ? NULL : nextUpgradeDomain_.c_str();
+    return nextUpgradeDomain_.empty() ? nullptr : nextUpgradeDomain_.c_str();
 }
 
 void ApplicationUpgradeStatusDescription::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_APPLICATION_UPGRADE_PROGRESS & progressResult) const
+    ScopedHeap & heap,
+    FABRIC_APPLICATION_UPGRADE_PROGRESS & progressResult) const
 {
     if (upgradeDescription_)
     {
@@ -368,14 +366,14 @@ void ApplicationUpgradeStatusDescription::ToPublicApi(
     this->ToPublicUpgradeDomains(heap, domains);
 
     auto domainListPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION_LIST>();
-    domainListPtr->Count = static_cast<ULONG>(domains.GetCount());
+    domainListPtr->Count = static_cast<uint32>(domains.GetCount());
     domainListPtr->Items = domains.GetRawArray();
 
     progressResult.UpgradeDomains = domainListPtr.GetRawPointer();
 
-    progressResult.UpgradeDurationInSeconds = static_cast<DWORD>(upgradeDuration_.TotalSeconds());
+    progressResult.UpgradeDurationInSeconds = static_cast<uint32>(upgradeDuration_.TotalSeconds());
 
-    progressResult.CurrentUpgradeDomainDurationInSeconds = static_cast<DWORD>(currentUpgradeDomainDuration_.TotalSeconds());
+    progressResult.CurrentUpgradeDomainDurationInSeconds = static_cast<uint32>(currentUpgradeDomainDuration_.TotalSeconds());
 
     auto publicHealthEvaluationsPtr = heap.AddItem<FABRIC_HEALTH_EVALUATION_LIST>();
     auto error = PublicApiHelper::ToPublicApiList<HealthEvaluation, FABRIC_HEALTH_EVALUATION, FABRIC_HEALTH_EVALUATION_LIST>(
@@ -390,7 +388,7 @@ void ApplicationUpgradeStatusDescription::ToPublicApi(
     {
         Trace.WriteError("ApplicationUpgradeStatusDescription", "Unhealthy evaluations to public API failed: error={0}", error);
 
-        progressResult.UnhealthyEvaluations = NULL;
+        progressResult.UnhealthyEvaluations = nullptr;
     }
 
     auto upgradeDomainProgressPtr = heap.AddItem<FABRIC_UPGRADE_DOMAIN_PROGRESS>();
@@ -398,8 +396,8 @@ void ApplicationUpgradeStatusDescription::ToPublicApi(
     progressResult.CurrentUpgradeDomainProgress = upgradeDomainProgressPtr.GetRawPointer();
 
     auto progressResultEx1Ptr = heap.AddItem<FABRIC_APPLICATION_UPGRADE_PROGRESS_EX1>();
-    progressResultEx1Ptr->StartTimestampUtc = commonUpgradeContextData_.StartTime.AsFileTime;
-    progressResultEx1Ptr->FailureTimestampUtc = commonUpgradeContextData_.FailureTime.AsFileTime;
+    progressResultEx1Ptr->StartTimestampUtc = Common::DateTimeInterop::ToFileTime(commonUpgradeContextData_.StartTime);
+    progressResultEx1Ptr->FailureTimestampUtc = Common::DateTimeInterop::ToFileTime(commonUpgradeContextData_.FailureTime);
     progressResultEx1Ptr->FailureReason = UpgradeFailureReason::ToPublicApi(commonUpgradeContextData_.FailureReason);
 
     if (commonUpgradeContextData_.FailureTime != DateTime::Zero)
@@ -410,7 +408,7 @@ void ApplicationUpgradeStatusDescription::ToPublicApi(
     }
 
     auto progressResultEx2Ptr = heap.AddItem<FABRIC_APPLICATION_UPGRADE_PROGRESS_EX2>();
-    progressResultEx2Ptr->UpgradeStatusDetails = commonUpgradeContextData_.UpgradeStatusDetails.empty() ? NULL : heap.AddString(commonUpgradeContextData_.UpgradeStatusDetails);
+    progressResultEx2Ptr->UpgradeStatusDetails = commonUpgradeContextData_.UpgradeStatusDetails.empty() ? nullptr : heap.AddString(commonUpgradeContextData_.UpgradeStatusDetails);
 
     progressResultEx1Ptr->Reserved = progressResultEx2Ptr.GetRawPointer();
     progressResult.Reserved = progressResultEx1Ptr.GetRawPointer();

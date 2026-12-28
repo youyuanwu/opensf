@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationTransportSettings.h"
 #include "ServiceMethodCallDispatcher.h"
-#include "Common/HandleBase.h"
-#include "Common/WaitHandle.h"
-#include "Common/AsyncOperationWaiter.h"
 #include "api/definitions/IServiceCommunicationTransport.h"
 
 import std;
@@ -49,7 +47,7 @@ public:
 
     virtual ~OpenAsyncOperation() {}
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out wstring & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & reply)
     {
         auto casted = AsyncOperation::End<OpenAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -171,7 +169,7 @@ AsyncOperationSPtr ServiceCommunicationListener::BeginOpen(
 
 ErrorCode ServiceCommunicationListener::EndOpen(
     AsyncOperationSPtr const & asyncOperation,
-    __out wstring & serviceAddress)
+    wstring & serviceAddress)
 {
     return OpenAsyncOperation::End(asyncOperation, serviceAddress);
 }

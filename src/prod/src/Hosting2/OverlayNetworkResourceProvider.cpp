@@ -3,14 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/JsonReaderHelper.h"
-#include "Hosting2/OverlayIPAMTypes.h"
-#include "Hosting2/OverlayNetworkDefinition.h"
-#include "Hosting2/OverlayNetworkResourceProvider.h"
+#include <map>
+#include <unordered_set>
+#include "Common/TimeoutHelper.h"
+#include "Common/ComponentRoot.h"
+#include "Common/AsyncOperation.h"
+#include "Common/FormatHandler.h"
+#include "Common/RootedObject.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.hosting.addresses;
+import opensf.hosting.network;
 
 using namespace std;
 using namespace Common;
@@ -694,7 +700,7 @@ namespace Hosting2
 
     OverlayNetworkResourceProvider::OverlayNetworkResourceProvider(
         ComponentRootSPtr const & root,
-        __in OverlayNetworkDefinitionSPtr networkDefinition,
+        OverlayNetworkDefinitionSPtr networkDefinition,
         InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
         GhostChangeCallback const & ghostChangeCallback)
         : RootedObject(*root),
@@ -716,8 +722,8 @@ namespace Hosting2
 
     OverlayNetworkResourceProvider::OverlayNetworkResourceProvider(
         ComponentRootSPtr const & root,
-        __in IOverlayIPAMSPtr ipamClient,
-        __in OverlayNetworkDefinitionSPtr networkDefinition,
+        IOverlayIPAMSPtr ipamClient,
+        OverlayNetworkDefinitionSPtr networkDefinition,
         InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
         GhostChangeCallback const & ghostChangeCallback)
         : RootedObject(*root),
@@ -789,7 +795,7 @@ namespace Hosting2
 
     Common::ErrorCode OverlayNetworkResourceProvider::EndAcquireNetworkResources(
         Common::AsyncOperationSPtr const & operation,
-        __out std::vector<std::wstring> & assignedNetworkResources)
+        std::vector<std::wstring> & assignedNetworkResources)
     {
         return AcquireNetworkResourcesAsyncOperation::End(operation, assignedNetworkResources);
     }
@@ -888,10 +894,10 @@ namespace Hosting2
         {
             for (auto const & ipMacPair : ipMacAddressMap)
             {
-                UINT ip;
+                uint ip;
                 if (IPHelper::TryParse(ipMacPair.first, ip))
                 {
-                    UINT64 mac;
+                    uint64 mac;
                     if (MACHelper::TryParse(ipMacPair.second, mac))
                     {
                         auto nr = make_shared<OverlayNetworkResource>(ip, mac);

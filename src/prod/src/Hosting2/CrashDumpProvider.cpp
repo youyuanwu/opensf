@@ -3,13 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AsyncOperation.h"
-#include "Common/AsyncOperationWaiter.h"
-#include "Common/Path.h"
-#include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TimeoutHelper.h"
-#include "Common/TraceTaskCodes.h"
+#include "Hosting2/NodeServiceTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -37,7 +31,7 @@ class CrashDumpProvider::SetupCrashDumpAsyncOperation
 
 public:
     SetupCrashDumpAsyncOperation(
-        __in CrashDumpProvider & owner,
+        CrashDumpProvider & owner,
         ServicePackageDescription const & servicePackageDescription,
         ServicePackageInstanceEnvironmentContextSPtr const & packageEnvironmentContext,
         TimeSpan const timeout,

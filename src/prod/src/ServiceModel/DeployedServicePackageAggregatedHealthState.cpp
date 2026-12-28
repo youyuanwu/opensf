@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -28,7 +28,7 @@ DeployedServicePackageAggregatedHealthState::DeployedServicePackageAggregatedHea
     , serviceManifestName_()
     , servicePackageActivationId_()
     , nodeName_()
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -51,8 +51,8 @@ DeployedServicePackageAggregatedHealthState::~DeployedServicePackageAggregatedHe
 }
 
 Common::ErrorCode DeployedServicePackageAggregatedHealthState::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE & publicDeployedServicePackageAggregatedHealthState) const 
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE & publicDeployedServicePackageAggregatedHealthState) const
 {
     // Entity information
     publicDeployedServicePackageAggregatedHealthState.ApplicationName = heap.AddString(applicationName_);
@@ -116,7 +116,7 @@ Common::ErrorCode DeployedServicePackageAggregatedHealthState::FromPublicApi(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DeployedServicePackageAggregatedHealthState::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedServicePackageAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write(
         "DeployedServicePackageAggregatedHealthState({0}+{1}+{2}+{3}: {4})",

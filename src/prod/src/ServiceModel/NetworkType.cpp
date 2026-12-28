@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/NetworkType.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/StringUtility.h"
+#include "ServiceModel/NetworkTypeNames.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -64,7 +64,7 @@ std::wstring NetworkType::EnumToString(ServiceModel::NetworkType::Enum val)
     return result;
 }
 
-ErrorCode NetworkType::FromString(wstring const & value, __out Enum & val)
+ErrorCode NetworkType::FromString(wstring const & value, Enum & val)
 {
     vector<wstring> enumValues;
     StringUtility::Split<wstring>(value, enumValues, NetworkType::NetworkSeparator, true);
@@ -97,7 +97,7 @@ ErrorCode NetworkType::FromString(wstring const & value, __out Enum & val)
     }
     else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 }
 

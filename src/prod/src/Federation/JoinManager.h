@@ -63,7 +63,7 @@ namespace Federation
         /// <param name=message""> The message containing the lock request.</param>
         /// <param name="oneWayReceiverContext"> The context of the received one way mesage.</param>
         void LockTransferRequestHandler(
-            __in Transport::Message & message, 
+            Transport::Message & message,
             OneWayReceiverContext & oneWayReceiverContext);
 
         /// <summary> The function handles a one way unlock ack message.</summary>
@@ -71,7 +71,7 @@ namespace Federation
         /// <param name=message""> The message containing the lock request.</param>
         /// <param name="oneWayReceiverContext"> The context of the received one way mesage.</param>
         void UnLockGrantHandler(
-            __in Transport::Message & message, 
+            Transport::Message & message,
             OneWayReceiverContext & oneWayReceiverContext);
 
         /// <summary> The function handles a one way unlock ack message.</summary>
@@ -79,7 +79,7 @@ namespace Federation
         /// <param name=message""> The message containing the lock request.</param>
         /// <param name="oneWayReceiverContext"> The context of the received one way mesage.</param>
         void UnLockDenyHandler(
-            __in Transport::Message & message, 
+            Transport::Message & message,
             OneWayReceiverContext & oneWayReceiverContext);
 
 
@@ -90,7 +90,7 @@ namespace Federation
         /// <param name=message""> The message containing the lock grant.</param>
         /// <param name="oneWayReceiverContext"> The context of the received one way mesage.</param>
         void LockGrantHandler(
-            __in Transport::Message & message,
+            Transport::Message & message,
             OneWayReceiverContext & oneWayReceiverContext);
 
         /// <summary> The function handles a one way lock deny message.
@@ -100,7 +100,7 @@ namespace Federation
         /// <param name=message""> The message containing the lock grant.</param>
         /// <param name="oneWayReceiverContext"> The context of the received one way mesage.</param>
         void LockDenyHandler(
-            __in Transport::Message & message,
+            Transport::Message & message,
             OneWayReceiverContext & oneWayReceiverContext);
 
         /// <summary> The function handles a one way lock response message.
@@ -110,11 +110,11 @@ namespace Federation
         /// <param name=message""> The message containing the lock request.</param>
         /// <param name="oneWayReceiverContext"> The context of the received one way mesage.</param>
         void LockTransferReplyHandler(
-            __in Transport::Message & message,
+            Transport::Message & message,
             OneWayReceiverContext & oneWayReceiverContext);
 
         void ResumeJoinHandler(
-            __in Transport::Message & message,
+            Transport::Message & message,
             OneWayReceiverContext & oneWayReceiverContext);
 
     private:

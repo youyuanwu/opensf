@@ -4,15 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/TraceEvent.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace Common;
@@ -29,7 +29,7 @@ HealthStateCount::HealthStateCount()
 {
 }
 
-HealthStateCount::HealthStateCount(ULONG okCount, ULONG warningCount, ULONG errorCount)
+HealthStateCount::HealthStateCount(uint32 okCount, uint32 warningCount, uint32 errorCount)
     : okCount_(okCount)
     , warningCount_(warningCount)
     , errorCount_(errorCount)
@@ -79,11 +79,9 @@ HealthStateCount & HealthStateCount::operator = (HealthStateCount && other)
 }
 
 void HealthStateCount::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const
+    Common::ScopedHeap &,
+    FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const
 {
-    UNREFERENCED_PARAMETER(heap);
-
     publicHealthCount.OkCount = okCount_;
     publicHealthCount.WarningCount = warningCount_;
     publicHealthCount.ErrorCount = errorCount_;
@@ -100,6 +98,7 @@ Common::ErrorCode HealthStateCount::FromPublicApi(
 
 void HealthStateCount::Add(FABRIC_HEALTH_STATE result)
 {
+    using enum FABRIC_HEALTH_STATE;
     switch (result)
     {
     case FABRIC_HEALTH_STATE_ERROR:
@@ -123,7 +122,7 @@ void HealthStateCount::AppendCount(HealthStateCount const & other)
     errorCount_ += other.ErrorCount;
 }
 
-void HealthStateCount::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthStateCount::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("ok:{0}/w:{1}/e:{2}", okCount_, warningCount_, errorCount_);
 }

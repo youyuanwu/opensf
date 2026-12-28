@@ -40,7 +40,7 @@ namespace Hosting2
             ProcessDescription const & processDescription,
             std::wstring const & fabricBinFolder_,
             SecurityUserSPtr const & runAs = SecurityUserSPtr(),
-            BOOL containerHost = false,
+            int32 containerHost = false,
             ContainerDescription const & containerDescription = ContainerDescription());
         virtual ~ApplicationService();        
 
@@ -66,11 +66,11 @@ namespace Hosting2
         __declspec(property(get = get_ProcessDescription)) ProcessDescription const & ProcessDescriptionObj;
         ProcessDescription const & get_ProcessDescription() const { return processDescription_; }
 
-        __declspec(property(get = get_IsContainerHost)) BOOL IsContainerHost;
-        BOOL get_IsContainerHost() const { return isContainerHost_; }
+        __declspec(property(get = get_IsContainerHost)) int32 IsContainerHost;
+        int32 get_IsContainerHost() const { return isContainerHost_; }
 
-        __declspec(property(get = get_IsContainerRoot)) BOOL IsContainerRoot;
-        BOOL get_IsContainerRoot() const { return (isContainerHost_ && containerDescription_.IsContainerRoot); }
+        __declspec(property(get = get_IsContainerRoot)) int32 IsContainerRoot;
+        int32 get_IsContainerRoot() const { return (isContainerHost_ && containerDescription_.IsContainerRoot); }
 
         __declspec(property(get=get_ProcessActivationManager)) ProcessActivationManager & ActivationManager;
         ProcessActivationManager & get_ProcessActivationManager() { return this->activatorHolder_.RootedObject; }
@@ -82,7 +82,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndActivate(
             Common::AsyncOperationSPtr const & operation,
-            DWORD & processId);
+            uint32 & processId);
 
         Common::AsyncOperationSPtr BeginDeactivate(
             bool isGraceful,
@@ -99,16 +99,16 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation,
             Management::ResourceMonitor::ResourceMeasurement & resourceMeasurement);
 
-        void OnServiceProcessTerminated(DWORD exitCode);
+        void OnServiceProcessTerminated(uint32 exitCode);
 
-        Common::ErrorCode GetProcessId(__out DWORD & processId);
+        Common::ErrorCode GetProcessId(uint32 & processId);
 
-        bool IsApplicationHostProcess(DWORD processId);
+        bool IsApplicationHostProcess(uint32 processId);
         void ResumeProcessIfNeeded();
 
         bool IsSecurityUserLocalSystem();
 
-        void SetTerminatedExternally(BOOL terminatedExternally);
+        void SetTerminatedExternally(int32 terminatedExternally);
 
         bool Test_VerifyLimitsEnforced(std::vector<double> & cpuLimitCP, std::vector<uint64> & memoryLimitCP);
         bool Test_VerifyContainerGroupSettings();
@@ -130,7 +130,7 @@ namespace Hosting2
         SecurityUserSPtr securityUser_;
         std::wstring fabricBinFolder_;
         ContainerDescription containerDescription_;
-        BOOL isContainerHost_;
+        int32 isContainerHost_;
         Common::atomic_bool terminatedExternally_;
         std::wstring containerId_;
         IProcessActivationContextSPtr activationContext_;

@@ -4,6 +4,7 @@ if(BUILD_SF_NATIVE)
     add_executable(FabricHost ../Constants.cpp ../FabricActivatorService.cpp ../Main.cpp)
     set_property(TARGET FabricHost PROPERTY CXX_SCAN_FOR_MODULES ON)
     configure_sf_service_executable(FabricHost FabricHost ${SF_HOSTING_TEST_ARCHIVES})
+    target_link_libraries(FabricHost PRIVATE SfComponentModules)
     return()
 endif()
 

@@ -30,7 +30,7 @@ wstring NetworkContextType::ToString(Enum const & val)
     }
 }
 
-ErrorCode NetworkContextType::FromString(wstring const & str, __out Enum & val)
+ErrorCode NetworkContextType::FromString(wstring const & str, Enum & val)
 {
     if (StringUtility::AreEqualCaseInsensitive(str, L"None"))
     {
@@ -46,7 +46,7 @@ ErrorCode NetworkContextType::FromString(wstring const & str, __out Enum & val)
     } 
 	else
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCodeValue::InvalidArgument;
     }
 
     return ErrorCode(ErrorCodeValue::Success);

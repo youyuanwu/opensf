@@ -6,8 +6,10 @@
 #pragma once
 
 #include "ServiceCommunicationClient.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Stopwatch.h"
 #include "Common/TimeoutHelper.h"
+#endif
 
 namespace Communication
 {
@@ -20,7 +22,7 @@ namespace Communication
 
         public:
             TryConnectAsyncOperation(
-                __in ServiceCommunicationClient  & client,
+                ServiceCommunicationClient  & client,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);

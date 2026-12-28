@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Timer.h"
 #include "Common/LinkableAsyncOperation.h"
 #include "Common/Atomics.h"
 #include "Common/TimedAsyncOperation.h"
-#include "Common/Timer.h"
 #include "ResolverTypes.h"
 #include "ResolverCacheTypes.h"
 #include "BroadcastProcessedEventArgs.h"

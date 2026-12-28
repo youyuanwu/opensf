@@ -3,28 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ActivationContextTypes.h"
-#include "Hosting2/Constants.h"
-#include "Common/ContainerEnvironment.h"
-#include "Common/Environment.h"
-#include "Common/FabricComponent.h"
-#include "Common/FabricSerializer.h"
-#include "Common/IpUtility.h"
-#include "Common/Path.h"
+#include <map>
+#include "Common/TimeSpan.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
 #include "Common/ProcessTerminationService.h"
-#include "Common/RootedObject.h"
-#include "ServiceModel/HealthReportTypes.h"
-#include "ServiceModel/Parser.h"
-#include "Transport/Actor.h"
-#include "Transport/TransportFwd.h"
-#include "client/HealthReportingTransport.h"
-
-namespace Transport { class IpcClient; }
-#include "client/IpcHealthReportingClient.h"
+#include "Common/ReferencePointer.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringUtility.h"
+#include "Hosting2/Constants.h"
+#include "ServiceModel/NetworkTypeNames.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.hosting.packages;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -61,7 +56,7 @@ public:
         }
     }
 
-    ErrorCode Get(wstring const& directoryName, __out wstring & directoryPath)
+    ErrorCode Get(wstring const& directoryName, wstring & directoryPath)
     {
         {
             auto iter = workDirectoriesMap_.find(directoryName);
@@ -203,7 +198,7 @@ ErrorCode CodePackageActivationContext::EnsureData()
     if (this->isContainerHost_)
     {
         wstring networkingMode;
-        bool envVarFound = Environment::GetEnvironmentVariable(Common::ContainerEnvironment::ContainerNetworkingModeEnvironmentVariable, networkingMode, Common::NOTHROW());
+        bool envVarFound = TryGetContainerNetworkingMode(networkingMode);
         ASSERT_IF(!envVarFound, "Networking mode not found for container");
 
         WriteInfo(TraceType, contextId_, "NetworkingMode for container : {0}", networkingMode);
@@ -244,7 +239,7 @@ ErrorCode CodePackageActivationContext::EnsureData()
             ASSERT_IF(ipAddressPerAdapter.size() > 2, "Found more than two adapters in container");
 
             wstring localIp = L"";
-            error = IpUtility::GetFirstNonLoopbackAddress(ipAddressPerAdapter, localIp);
+            error = IpUtility::GetFirstNonLoopbackAddress(move(ipAddressPerAdapter), localIp);
 
             ASSERT_IF(!error.IsSuccess(), "Getting container IP failed - {0}", error);
             ASSERT_IF(localIp.empty(), "By this time we should have an IP.");
@@ -325,10 +320,10 @@ ErrorCode CodePackageActivationContext::EnsureData()
 }
 
 Common::ErrorCode CodePackageActivationContext::ReadData(
-    __inout ApplicationPackageDescription & applicationPackageDescriptionResult,
-    __inout ServicePackageDescription & servicePackageResult,
-    __inout ServiceManifestDescription & serviceManifestResult,
-    __inout ConfigSettingsMap & configSettingsMapResult)
+    ApplicationPackageDescription & applicationPackageDescriptionResult,
+    ServicePackageDescription & servicePackageResult,
+    ServiceManifestDescription & serviceManifestResult,
+    ConfigSettingsMap & configSettingsMapResult)
 {
     wstring applicationPackageFileName = runLayout_.GetApplicationPackageFile(
         applicationId_,
@@ -348,9 +343,9 @@ Common::ErrorCode CodePackageActivationContext::ReadData(
 }
 
 ErrorCode CodePackageActivationContext::ReadData(
-    __inout ServicePackageDescription & servicePackageResult,
-    __inout ServiceManifestDescription & serviceManifestResult,
-    __inout ConfigSettingsMap & configSettingsMapResult)
+    ServicePackageDescription & servicePackageResult,
+    ServiceManifestDescription & serviceManifestResult,
+    ConfigSettingsMap & configSettingsMapResult)
 {
 
     wstring currentServicePackageFileName = runLayout_.GetCurrentServicePackageFile(
@@ -568,7 +563,7 @@ ErrorCode CodePackageActivationContext::GetDataPackage(wstring const& dataPackag
 }
 
 ErrorCode CodePackageActivationContext::GetServiceManifestDescription(
-    __out std::shared_ptr<ServiceModel::ServiceManifestDescription> & serviceManifest)
+    std::shared_ptr<ServiceModel::ServiceManifestDescription> & serviceManifest)
 {
     {
         AcquireReadLock lock(dataLock_);
@@ -617,7 +612,7 @@ Common::ErrorCode CodePackageActivationContext::ReportDeployedServicePackageHeal
 
 Common::ErrorCode CodePackageActivationContext::GetDirectory(
     std::wstring const& logicalDirectoryName,
-    __out std::wstring & directoryPath)
+    std::wstring & directoryPath)
 {
     return workDirectoriesUPtr_->Get(logicalDirectoryName, directoryPath);
 }
@@ -642,11 +637,11 @@ void CodePackageActivationContext::UnregisterITentativeCodePackageActivationCont
     sourcePointers_.erase(iter);
 }
 
-LONGLONG CodePackageActivationContext::RegisterCodePackageChangeHandler(
+int64 CodePackageActivationContext::RegisterCodePackageChangeHandler(
     ComPointer<IFabricCodePackageChangeHandler> const & handlerCPtr,
     wstring const & sourceId)
 {
-    LONGLONG handleId;
+    int64 handleId;
 
     {
         AcquireWriteLock lock(handlersLock_);
@@ -662,18 +657,18 @@ LONGLONG CodePackageActivationContext::RegisterCodePackageChangeHandler(
     return handleId;
 }
 
-void CodePackageActivationContext::UnregisterCodePackageChangeHandler(LONGLONG handlerId)
+void CodePackageActivationContext::UnregisterCodePackageChangeHandler(int64 handlerId)
 {
     AcquireWriteLock lock(handlersLock_);
 
     std::erase_if(codeChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
 }
 
-LONGLONG CodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
+int64 CodePackageActivationContext::RegisterConfigurationPackageChangeHandler(
     ComPointer<IFabricConfigurationPackageChangeHandler> const & handlerCPtr,
     wstring const & sourceId)
 {
-    LONGLONG handleId;
+    int64 handleId;
 
     {
         AcquireWriteLock lock(handlersLock_);
@@ -689,18 +684,18 @@ LONGLONG CodePackageActivationContext::RegisterConfigurationPackageChangeHandler
     return handleId;
 }
 
-void CodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(LONGLONG handlerId)
+void CodePackageActivationContext::UnregisterConfigurationPackageChangeHandler(int64 handlerId)
 {
     AcquireWriteLock lock(handlersLock_);
 
     std::erase_if(configChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
 }
 
-LONGLONG CodePackageActivationContext::RegisterDataPackageChangeHandler(
+int64 CodePackageActivationContext::RegisterDataPackageChangeHandler(
     ComPointer<IFabricDataPackageChangeHandler> const & handlerCPtr,
     wstring const & sourceId)
 {
-    LONGLONG handleId;
+    int64 handleId;
 
     {
         AcquireWriteLock lock(handlersLock_);
@@ -716,11 +711,150 @@ LONGLONG CodePackageActivationContext::RegisterDataPackageChangeHandler(
     return handleId;
 }
 
-void CodePackageActivationContext::UnregisterDataPackageChangeHandler(LONGLONG handlerId)
+void CodePackageActivationContext::UnregisterDataPackageChangeHandler(int64 handlerId)
 {
     AcquireWriteLock lock(handlersLock_);
 
     std::erase_if(dataChangeHandlers_, [handlerId](auto const & handler) { return handler->Id == handlerId; });
+}
+
+namespace Hosting2
+{
+    template <class TPackageInterface>
+    class CodePackageActivationContext::PackageChangeDescription
+    {
+    public:
+        Common::ComPointer<TPackageInterface> OldPackage;
+        Common::ComPointer<TPackageInterface> NewPackage;
+    };
+
+    template <class TPackageInterface, class TDigestedPackageDescription>
+    std::vector<CodePackageActivationContext::PackageChangeDescription<TPackageInterface>> CodePackageActivationContext::ComputePackageChanges(
+        std::vector<TDigestedPackageDescription> const & oldPackages,
+        std::vector<TDigestedPackageDescription> const & newPackages,
+        ConfigSettingsMap const & oldConfigSettings,
+        ConfigSettingsMap const & newConfigSettings,
+        std::wstring const& oldServiceManifestVersion,
+        std::wstring const& newServiceManifestVersion)
+    {
+        std::vector<PackageChangeDescription<TPackageInterface>> changedPackages;
+
+        for (auto iter = oldPackages.begin(); iter != oldPackages.end(); ++iter)
+        {
+            TDigestedPackageDescription const & oldPackage = *iter;
+            auto findIter = std::find_if(newPackages.begin(), newPackages.end(), [&oldPackage](TDigestedPackageDescription const & newPackage)
+            {
+                return Common::StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
+            });
+
+            if (findIter != newPackages.end())
+            {
+                // existing package
+                TDigestedPackageDescription const & newPackage = *findIter;
+
+                if (oldPackage.RolloutVersionValue != newPackage.RolloutVersionValue)
+                {
+                    changedPackages.push_back(PackageChangeDescription<TPackageInterface>(
+                        CreateComPackage<TPackageInterface, TDigestedPackageDescription>(oldPackage, oldServiceManifestVersion, oldConfigSettings),
+                        CreateComPackage<TPackageInterface, TDigestedPackageDescription>(newPackage, newServiceManifestVersion, newConfigSettings)));
+                }
+            }
+            else
+            {
+                // deleted package
+                Common::ComPointer<TPackageInterface> newPackage;
+                changedPackages.push_back(PackageChangeDescription<TPackageInterface>(
+                    CreateComPackage<TPackageInterface, TDigestedPackageDescription>(oldPackage, oldServiceManifestVersion, oldConfigSettings),
+                    std::move(newPackage)));
+            }
+        }
+
+        for (auto iter = newPackages.begin(); iter != newPackages.end(); ++iter)
+        {
+            TDigestedPackageDescription const & newPackage = *iter;
+            auto findIter = std::find_if(oldPackages.begin(), oldPackages.end(), [&newPackage](TDigestedPackageDescription const & oldPackage)
+            {
+                return Common::StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
+            });
+
+            if (findIter == oldPackages.end())
+            {
+                // added package
+                Common::ComPointer<TPackageInterface> oldPackage;
+                changedPackages.push_back(PackageChangeDescription<TPackageInterface>(
+                    std::move(oldPackage),
+                    CreateComPackage<TPackageInterface, TDigestedPackageDescription>(newPackage, newServiceManifestVersion, newConfigSettings)));
+            }
+        }
+
+        return std::move(changedPackages);
+    }
+
+    template <class TPackageInterface, class TDigestedPackageDescription>
+    Common::ComPointer<TPackageInterface> CodePackageActivationContext::CreateComPackage(TDigestedPackageDescription const &, std::wstring const&, ConfigSettingsMap const &)
+    {
+        Common::Assert::CodingError("CreateComPackage(): Unsupported package interface and description combination");
+    }
+
+    template <class TPackageInterface, class THandlerInterface>
+    void CodePackageActivationContext::NotifyChangeHandlers(std::vector<PackageChangeDescription<TPackageInterface>> const & changedPackages)
+    {
+        std::vector<std::shared_ptr<PackageChangeHandler<THandlerInterface>>> handlers = CopyHandlers<THandlerInterface>();
+
+        for (auto iter = handlers.begin(); iter != handlers.end(); ++iter)
+        {
+            Common::ComPointer<THandlerInterface> const & handler = (*iter)->Handler;
+
+            Common::ComPointer<ITentativeCodePackageActivationContext> comSource;
+
+            std::wstring sourceId = (*iter)->SourceId;
+            Common::ReferencePointer<ITentativeCodePackageActivationContext> snap;
+            {
+                Common::AcquireReadLock lock(handlersLock_);
+                auto sourceIter = sourcePointers_.find(sourceId);
+                if (sourceIter != sourcePointers_.end())
+                {
+                    snap = sourceIter->second;
+                    if (snap.GetRawPointer() != NULL && snap->TryAddRef() > 0u)
+                    {
+                        comSource.SetNoAddRef(snap.GetRawPointer());
+                    }
+                }
+            }
+
+            if (comSource)
+            {
+                for (auto iter2 = changedPackages.begin(); iter2 != changedPackages.end(); ++iter2)
+                {
+                    if (iter2->OldPackage.GetRawPointer() == NULL)
+                    {
+                        handler->OnPackageAdded(
+                            snap.GetRawPointer(),
+                            iter2->NewPackage.GetRawPointer());
+                    }
+                    else if (iter2->NewPackage.GetRawPointer() == NULL)
+                    {
+                        handler->OnPackageRemoved(
+                            snap.GetRawPointer(),
+                            iter2->OldPackage.GetRawPointer());
+                    }
+                    else
+                    {
+                        handler->OnPackageModified(
+                            snap.GetRawPointer(),
+                            iter2->OldPackage.GetRawPointer(),
+                            iter2->NewPackage.GetRawPointer());
+                    }
+                }
+            }
+        }
+    }
+
+    template <class THandlerInterface>
+    std::vector<std::shared_ptr<PackageChangeHandler<THandlerInterface>>> CodePackageActivationContext::CopyHandlers()
+    {
+        Common::Assert::CodingError("CopyHandlers(): Unsupported change handler interface");
+    }
 }
 
 void CodePackageActivationContext::OnServicePackageChanged()
@@ -795,7 +929,7 @@ Common::ComPointer<IFabricCodePackage> CodePackageActivationContext::CreateComPa
     std::wstring const& serviceManifestVersion,
     ConfigSettingsMap const & configSettingsMap)
 {
-    UNREFERENCED_PARAMETER(configSettingsMap);
+    static_cast<void>(configSettingsMap);
 
     std::wstring packageFolder;
     packageFolder = runLayout_.GetCodePackageFolder(
@@ -853,7 +987,7 @@ Common::ComPointer<IFabricDataPackage> CodePackageActivationContext::CreateComPa
     std::wstring const& serviceManifestVersion,
     ConfigSettingsMap const & configSettingsMap)
 {
-    UNREFERENCED_PARAMETER(configSettingsMap);
+    static_cast<void>(configSettingsMap);
 
     std::wstring packageFolder;
 

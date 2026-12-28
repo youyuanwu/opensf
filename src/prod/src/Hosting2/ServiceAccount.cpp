@@ -5,13 +5,13 @@
 
 module;
 
-#include "Hosting2/SecurityUserTypes.h"
-#include "Common/AccountHelper.h"
-#include <lmaccess.h>
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
 
 module opensf.hosting.accounts;
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 
 using namespace std;
@@ -36,7 +36,7 @@ ServiceAccount::ServiceAccount(
             accountName_
             );
     }
-    password_ = SERVICE_ACCOUNT_PASSWORD;
+    password_ = ManagedAccountPassword;
 }
 
 ServiceAccount::ServiceAccount(
@@ -58,47 +58,16 @@ ServiceAccount::ServiceAccount(
             accountName_
             );
     }
-    password_ = SERVICE_ACCOUNT_PASSWORD;
+    password_ = ManagedAccountPassword;
 }
 
 ServiceAccount::~ServiceAccount()
 {
 }
 
-void ServiceAccount::SetupServiceAccount()
-{
-#ifdef PLATFORM_UNIX
-    Assert::CodingError("not implemented");
-#else
-    wstring simpleAccountName = serviceAccountName_;
-
-    StringUtility::Trim<wstring>(simpleAccountName, L"$");
-
-    LPWSTR acctName = const_cast<LPWSTR>(simpleAccountName.c_str());
-
-    BOOL accountExists = false;
-
-    NTSTATUS status = ::NetIsServiceAccount(NULL, acctName, &accountExists);
-    if(status == STATUS_SUCCESS)
-    {
-        if(!accountExists)
-        {
-            status = ::NetAddServiceAccount(NULL, acctName, NULL, SERVICE_ACCOUNT_FLAG_LINK_TO_HOST_ONLY);
-            if(status!= STATUS_SUCCESS)
-            {
-                WriteWarning(TraceServiceAccount,
-                    "NetAddServiceAccount failed for account {0} with error {1}. Continue with Logon in case caller does not have permission to import the account",
-                    AccountName,
-                    status);
-            }
-        }
-    }
-#endif
-}
-
 ErrorCode ServiceAccount::LoadAccount(wstring const& accountName)
 {
-    SetupServiceAccount();
+    SecurityPrincipalHelper::SetupServiceAccount(serviceAccountName_, accountName_);
 
     auto error = SecurityUser::LoadAccount(accountName);
     if(!error.IsSuccess())
@@ -111,7 +80,7 @@ ErrorCode ServiceAccount::LoadAccount(wstring const& accountName)
     return error;
 }
 
-ErrorCode ServiceAccount::CreateLogonToken(__out AccessTokenSPtr & userToken)
+ErrorCode ServiceAccount::CreateLogonToken(AccessTokenSPtr & userToken)
 {
     AcquireExclusiveLock grab(userLock_);
     if (!userToken_)

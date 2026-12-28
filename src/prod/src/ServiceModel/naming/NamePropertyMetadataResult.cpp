@@ -3,12 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 using namespace Common;
@@ -41,26 +43,26 @@ namespace Naming
         NamingUri const & name,
         NamePropertyMetadata && metadata,
         DateTime lastModifiedUtc,
-        _int64 sequenceNumber,
+        FABRIC_SEQUENCE_NUMBER sequenceNumber,
         size_t operationIndex)
         : NamePropertyMetadata(move(metadata))
         , lastModifiedUtc_(lastModifiedUtc)
         , sequenceNumber_(sequenceNumber)
-        , operationIndex_(static_cast<ULONG>(operationIndex))
+        , operationIndex_(static_cast<uint32>(operationIndex))
         , name_(name)
     {
     }
 
-    void NamePropertyMetadataResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_NAMED_PROPERTY_METADATA & metadataResult) const
+    void NamePropertyMetadataResult::ToPublicApi(ScopedHeap & heap, FABRIC_NAMED_PROPERTY_METADATA & metadataResult) const
     {
         metadataResult.PropertyName = heap.AddString(this->PropertyName);
         metadataResult.TypeId = this->TypeId;
         metadataResult.ValueSize = this->SizeInBytes;
         metadataResult.SequenceNumber = this->SequenceNumber;
-        metadataResult.LastModifiedUtc = this->LastModifiedUtc.AsFileTime;
+        metadataResult.LastModifiedUtc = Common::DateTimeInterop::ToFileTime(this->LastModifiedUtc);
         metadataResult.Name = heap.AddString(this->Name.ToString());
          
-        // Reserved is set to NULL by default by ScopedHeap
+        // Reserved is set to nullptr by default by ScopedHeap
         if (!this->CustomTypeId.empty())
         {
             auto extended = heap.AddItem<FABRIC_NAMED_PROPERTY_METADATA_EX1>().GetRawPointer();

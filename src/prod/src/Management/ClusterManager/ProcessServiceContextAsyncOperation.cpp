@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.clustermanager.operations;
 
@@ -20,8 +18,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ServiceContextAsyncOperation");
 
 ProcessServiceContextAsyncOperation::ProcessServiceContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ServiceContext & context,
+    RolloutManager & rolloutManager,
+    ServiceContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

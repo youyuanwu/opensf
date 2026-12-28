@@ -190,7 +190,7 @@ KInvariantCalloutType SetKInvariantCallout(
 )
 {
     KInvariantCalloutType previousCallout = (KInvariantCalloutType)InterlockedExchangePointer(
-        (volatile PVOID*)&KInvariantCallout, Callout);
+        (volatile PVOID*)&KInvariantCallout, reinterpret_cast<PVOID>(Callout));
 
     return(previousCallout);
 }

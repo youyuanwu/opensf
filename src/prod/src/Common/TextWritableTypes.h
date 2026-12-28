@@ -102,7 +102,7 @@ namespace Common
                 }
                 __if_not_exists (T::WriteTo)
                 {
-                    UNREFERENCED_PARAMETER(format);
+                    (void)format;
                     WriteToTextWriter(w, *t_);
                 }
             }

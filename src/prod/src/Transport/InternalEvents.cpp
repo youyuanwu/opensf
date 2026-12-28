@@ -5,9 +5,7 @@
 
 module;
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/TimeSpan.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/Actor.h"
 #include "Transport/MessageId.h"
 

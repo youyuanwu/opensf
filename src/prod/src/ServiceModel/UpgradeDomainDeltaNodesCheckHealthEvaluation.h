@@ -18,9 +18,9 @@ namespace ServiceModel
         UpgradeDomainDeltaNodesCheckHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
             std::wstring const & upgradeDomainName,
-            ULONG baselineErrorCount,
-            ULONG baselineTotalCount,
-            ULONG totalCount,
+            uint32 baselineErrorCount,
+            uint32 baselineTotalCount,
+            uint32 totalCount,
             BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes,
             HealthEvaluationList && unhealthyEvaluations);
 
@@ -32,14 +32,14 @@ namespace ServiceModel
         __declspec(property(get = get_UpgradeDomainName)) std::wstring const & UpgradeDomainName;
         std::wstring const & get_UpgradeDomainName() const { return upgradeDomainName_; }
 
-        __declspec(property(get = get_BaselineErrorCount)) ULONG BaselineErrorCount;
-        ULONG get_BaselineErrorCount() const { return baselineErrorCount_; }
+        __declspec(property(get = get_BaselineErrorCount)) uint32 BaselineErrorCount;
+        uint32 get_BaselineErrorCount() const { return baselineErrorCount_; }
 
-        __declspec(property(get = get_BaselineTotalCount)) ULONG BaselineTotalCount;
-        ULONG get_BaselineTotalCount() const { return baselineTotalCount_; }
+        __declspec(property(get = get_BaselineTotalCount)) uint32 BaselineTotalCount;
+        uint32 get_BaselineTotalCount() const { return baselineTotalCount_; }
 
-        __declspec(property(get = get_TotalCount)) ULONG TotalCount;
-        ULONG get_TotalCount() const { return totalCount_; }
+        __declspec(property(get = get_TotalCount)) uint32 TotalCount;
+        uint32 get_TotalCount() const { return totalCount_; }
 
         __declspec(property(get = get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) BYTE MaxPercentUpgradeDomainDeltaUnhealthyNodes;
         BYTE get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
@@ -47,8 +47,8 @@ namespace ServiceModel
         virtual void SetDescription() override;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __inout FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
@@ -73,9 +73,9 @@ namespace ServiceModel
 
     private:
         std::wstring upgradeDomainName_;
-        ULONG baselineErrorCount_;
-        ULONG baselineTotalCount_;
-        ULONG totalCount_;
+        uint32 baselineErrorCount_;
+        uint32 baselineTotalCount_;
+        uint32 totalCount_;
         BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes_;
     };
 

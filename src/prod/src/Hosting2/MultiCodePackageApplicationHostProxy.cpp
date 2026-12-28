@@ -5,16 +5,17 @@
 
 module;
 
-#include "Hosting2/ApplicationHostProxyTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/AsyncWaitHandle.h"
-#include "Common/ProcessUtility.h"
+#include <map>
+#include "Common/TimeoutHelper.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/RootedObject.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
+#include "Hosting2/ApplicationHostType.h"
 #include "Hosting2/Hosting.Protocol.h"
-#include "Hosting2/ActivateCodePackageRequest.h"
-#include "Hosting2/ActivateCodePackageReply.h"
-#include "Hosting2/DeactivateCodePackageRequest.h"
-#include "Hosting2/DeactivateCodePackageReply.h"
-#include "Hosting2/ProcessActivator.Linux.h"
 
 module opensf.hosting.proxies;
 
@@ -54,8 +55,8 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivateCodePackage(
             Common::AsyncOperationSPtr const & operation,
-            __out CodePackageActivationId & activationId,
-            __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
+            CodePackageActivationId & activationId,
+            CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation) override;
 
         virtual Common::AsyncOperationSPtr BeginDeactivateCodePackage(
             CodePackageInstanceIdentifier const & codePackageInstanceId,
@@ -76,12 +77,12 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerInfo) override;
+            std::wstring & containerInfo) override;
 
         virtual bool HasHostedCodePackages() override;
 
         virtual void OnApplicationHostRegistered() override;
-        virtual void OnApplicationHostTerminated(DWORD exitCode) override;
+        virtual void OnApplicationHostTerminated(Win32ULong exitCode) override;
 
         virtual void OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo) override;
 
@@ -107,7 +108,7 @@ namespace Hosting2
         virtual void OnAbort() override;
 
     private:
-        Common::ErrorCode GetProcessDescription(__out ProcessDescriptionUPtr & processDescription);
+        Common::ErrorCode GetProcessDescription(ProcessDescriptionUPtr & processDescription);
         void NotifyTermination(std::vector<std::pair<CodePackageActivationId, CodePackageInstanceSPtr>> const & hostedCodePackages);
 
     private:
@@ -213,7 +214,7 @@ public:
     ErrorCode Remove(
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
-        __out CodePackageInstanceSPtr & codePackageInstance)
+        CodePackageInstanceSPtr & codePackageInstance)
     {
         {
             AcquireWriteLock lock(lock_);
@@ -285,7 +286,7 @@ class MultiCodePackageApplicationHostProxy::OpenAsyncOperation :
 
 public:
     OpenAsyncOperation(
-        __in MultiCodePackageApplicationHostProxy & owner,
+        MultiCodePackageApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -374,7 +375,7 @@ private:
 
     void FinishActivateProcess(AsyncOperationSPtr const & operation)
     {
-        DWORD processId;
+        Win32ULong processId;
         auto error = owner_.Hosting.ApplicationHostManagerObj->FabricActivator->EndActivateProcess(operation, processId);
         WriteTrace(
             error.ToLogLevel(),
@@ -407,18 +408,12 @@ private:
         }
     }
 
-    ErrorCode SetupAppHostMonitor(DWORD processId)
+    ErrorCode SetupAppHostMonitor(Win32ULong processId)
     {
         if (!isContainerHost_)
         {
             HandleUPtr appHostProcessHandle;
-            DWORD desiredAccess = SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION;
-
-            auto err = ProcessUtility::OpenProcess(
-                desiredAccess,
-                FALSE,
-                processId,
-                appHostProcessHandle);
+            auto err = OpenHostProcess(processId, appHostProcessHandle);
             if (!err.IsSuccess())
             {
                 WriteWarning(
@@ -437,7 +432,7 @@ private:
                 auto hostMonitor = ProcessWait::CreateAndStart(
                     Handle(owner_.procHandle_->Value, Handle::DUPLICATE()),
                     processId,
-                    [&hosting, hostId](pid_t, ErrorCode const &, DWORD exitCode)
+                    [&hosting, hostId](pid_t, ErrorCode const &, Win32ULong exitCode)
                 {
                     //LINUXTODO, what happens waitResult indicates wait failed?
                     hosting.ApplicationHostManagerObj->OnApplicationHostTerminated(ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), hostId, exitCode);
@@ -467,7 +462,7 @@ class MultiCodePackageApplicationHostProxy::CloseAsyncOperation :
 
 public:
     CloseAsyncOperation(
-        __in MultiCodePackageApplicationHostProxy & owner,
+        MultiCodePackageApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -584,7 +579,7 @@ class MultiCodePackageApplicationHostProxy::ActivateCodePackageAsyncOperation :
 
 public:
     ActivateCodePackageAsyncOperation(
-        __in MultiCodePackageApplicationHostProxy & owner,
+        MultiCodePackageApplicationHostProxy & owner,
         CodePackageInstanceSPtr const & codePackageInstance,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -728,7 +723,7 @@ protected:
         ActivateCodePackageReply replyBody;
         if (!reply->GetBody<ActivateCodePackageReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -807,7 +802,7 @@ class MultiCodePackageApplicationHostProxy::DeactivateCodePackageAsyncOperation 
 
 public:
     DeactivateCodePackageAsyncOperation(
-        __in MultiCodePackageApplicationHostProxy & owner,
+        MultiCodePackageApplicationHostProxy & owner,
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
         TimeSpan const timeout,
@@ -897,7 +892,7 @@ private:
         DeactivateCodePackageReply replyBody;
         if (!reply->GetBody<DeactivateCodePackageReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType,
                 owner_.TraceId,
@@ -1020,8 +1015,8 @@ AsyncOperationSPtr MultiCodePackageApplicationHostProxy::BeginActivateCodePackag
 
 ErrorCode MultiCodePackageApplicationHostProxy::EndActivateCodePackage(
     AsyncOperationSPtr const & operation,
-    __out CodePackageActivationId & activationId,
-    __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
+    CodePackageActivationId & activationId,
+    CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
 {
     if (codePackageRuntimeInformation_)
     {
@@ -1054,16 +1049,12 @@ ErrorCode MultiCodePackageApplicationHostProxy::EndDeactivateCodePackage(
 }
 
 AsyncOperationSPtr MultiCodePackageApplicationHostProxy::BeginGetContainerInfo(
-    wstring const & containerInfoType,
-    wstring const & containerInfoArgs,
-    TimeSpan const timeout,
+    wstring const &,
+    wstring const &,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(containerInfoType);
-    UNREFERENCED_PARAMETER(containerInfoArgs);
-    UNREFERENCED_PARAMETER(timeout);
-
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
         ErrorCode::Success(),
         callback,
@@ -1072,7 +1063,7 @@ AsyncOperationSPtr MultiCodePackageApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode MultiCodePackageApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    __out wstring & containerInfo)
+    wstring & containerInfo)
 {
     containerInfo = L"Operation not Supported";
     return CompletedAsyncOperation::End(operation);
@@ -1096,7 +1087,7 @@ void MultiCodePackageApplicationHostProxy::OnApplicationHostRegistered()
         error);
 }
 
-void MultiCodePackageApplicationHostProxy::OnApplicationHostTerminated(DWORD exitCode)
+void MultiCodePackageApplicationHostProxy::OnApplicationHostTerminated(Win32ULong exitCode)
 {
     this->exitCode_.store(exitCode);
     this->terminatedExternally_.store(true);
@@ -1117,10 +1108,8 @@ void MultiCodePackageApplicationHostProxy::OnApplicationHostTerminated(DWORD exi
         this->State);
 }
 
-void MultiCodePackageApplicationHostProxy::OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const & healthStatusInfo)
+void MultiCodePackageApplicationHostProxy::OnContainerHealthCheckStatusChanged(ContainerHealthStatusInfo const &)
 {
-    UNREFERENCED_PARAMETER(healthStatusInfo);
-
     // NO-OP
 }
 
@@ -1200,7 +1189,7 @@ void MultiCodePackageApplicationHostProxy::OnAbort()
 }
 
 ErrorCode MultiCodePackageApplicationHostProxy::GetProcessDescription(
-    __out ProcessDescriptionUPtr & processDescription)
+    ProcessDescriptionUPtr & processDescription)
 {
     wstring appDirectory;
     wstring tempDirectory;
@@ -1255,7 +1244,7 @@ void MultiCodePackageApplicationHostProxy::NotifyTermination(
         return;
     }
 
-    DWORD exitCode = (DWORD)exitCode_.load();
+    uint32 exitCode = static_cast<uint32>(exitCode_.load());
     bool terminatedExternally = terminatedExternally_.load();
     for (auto iter = hostedCodePackages.cbegin(); iter != hostedCodePackages.cend(); ++iter)
     {

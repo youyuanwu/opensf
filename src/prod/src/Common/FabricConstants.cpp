@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricConstants.h"
-#include <windows.h>
 #include "Common/Global.h"
 
 import std;
@@ -53,7 +52,7 @@ GlobalWString FabricConstants::DefaultSettingsConfigStoreLocation = make_global<
 GlobalWString FabricConstants::DefaultClientSettingsConfigStoreLocation = make_global<wstring>(L"FabricClientSettings.xml");
 
 // Async File Read Constants
-DWORD FabricConstants::MaxFileSize = 1073741824;
+uint32 FabricConstants::MaxFileSize = 1073741824;
 
 // DnsService related constants
 GlobalWString FabricConstants::FabricDnsServerIPAddressRegKeyName = make_global<wstring>(L"FabricDnsServerIPAddress");

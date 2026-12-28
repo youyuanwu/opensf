@@ -46,7 +46,7 @@ void ResourceMonitoringAgent::ProcessIpcMessage(Message & message, IpcReceiverCo
         Management::ResourceMonitor::HostUpdateRM requestBody;
         if (!message.GetBody<Management::ResourceMonitor::HostUpdateRM>(requestBody))
         {
-            auto error = ErrorCode::FromNtStatus(message.Status);
+            auto error = message.GetStatusError();
             WriteWarning(
                 TraceComponent,
                 this->TraceId,
@@ -185,7 +185,7 @@ void ResourceMonitoringAgent::OnGetResponse(AsyncOperationSPtr const & operation
         Management::ResourceMonitor::ResourceMeasurementResponse requestBody;
         if (!message->GetBody<Management::ResourceMonitor::ResourceMeasurementResponse>(requestBody))
         {
-            error = ErrorCode::FromNtStatus(message->Status);
+            error = message->GetStatusError();
             WriteWarning(
                 TraceComponent,
                 "GetBody<ResourceMeasurementResponse> failed: Message={0}, ErrorCode={1}",

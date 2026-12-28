@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -47,8 +47,8 @@ RemoteReplicatorAcknowledgementStatus & RemoteReplicatorAcknowledgementStatus::o
 }
 
 ErrorCode RemoteReplicatorAcknowledgementStatus::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) const
 {
     auto replicationAckDetails = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL>();
     auto copyAckDetails = heap.AddItem<FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL>();
@@ -63,7 +63,7 @@ ErrorCode RemoteReplicatorAcknowledgementStatus::ToPublicApi(
 }
 
 ErrorCode RemoteReplicatorAcknowledgementStatus::FromPublicApi(
-    __in FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult)
+    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult)
 {
     this->replicationStreamAcknowledgementDetail_.FromPublicApi(*publicResult.ReplicationStreamAcknowledgementDetails);
     this->copyStreamAcknowledgementDetail_.FromPublicApi(*publicResult.CopyStreamAcknowledgementDetails);

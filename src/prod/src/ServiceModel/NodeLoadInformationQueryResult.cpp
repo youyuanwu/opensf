@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -30,12 +31,12 @@ NodeLoadInformationQueryResult::NodeLoadInformationQueryResult(
 }
 
 void NodeLoadInformationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_NODE_LOAD_INFORMATION & publicNodeLoadInformationQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_LOAD_INFORMATION & publicNodeLoadInformationQueryResult) const
 {
     publicNodeLoadInformationQueryResult.NodeName = heap.AddString(nodeName_);
     auto nodeLoadMetricInformationList = heap.AddItem<::FABRIC_NODE_LOAD_METRIC_INFORMATION_LIST>();
-    nodeLoadMetricInformationList->Count = static_cast<ULONG>(nodeLoadMetricInformation_.size());
+    nodeLoadMetricInformationList->Count = static_cast<Common::Win32ULong>(nodeLoadMetricInformation_.size());
     auto nodeLoadMetricInformationArray = heap.AddArray<FABRIC_NODE_LOAD_METRIC_INFORMATION>(nodeLoadMetricInformation_.size());
     int i = 0;
 
@@ -48,13 +49,13 @@ void NodeLoadInformationQueryResult::ToPublicApi(
     nodeLoadMetricInformationList->Items = nodeLoadMetricInformationArray.GetRawArray();
     publicNodeLoadInformationQueryResult.NodeLoadMetricInformation = nodeLoadMetricInformationList.GetRawPointer();
 
-    publicNodeLoadInformationQueryResult.Reserved = NULL;    
+    publicNodeLoadInformationQueryResult.Reserved = nullptr;
 }
 
-ErrorCode NodeLoadInformationQueryResult::FromPublicApi(__in FABRIC_NODE_LOAD_INFORMATION const& publicQueryResult)
+ErrorCode NodeLoadInformationQueryResult::FromPublicApi(FABRIC_NODE_LOAD_INFORMATION const& publicQueryResult)
 {    
     auto hr = StringUtility::LpcwstrToWstring(publicQueryResult.NodeName, false, nodeName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     FABRIC_NODE_LOAD_METRIC_INFORMATION_LIST const & nodeLoadMetricInformationList = *(FABRIC_NODE_LOAD_METRIC_INFORMATION_LIST *) publicQueryResult.NodeLoadMetricInformation;
     nodeLoadMetricInformation_.clear();

@@ -4,32 +4,28 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
-#include "Common/ScopedHeap.h"
-#include "Common/CommonConfig.h"
-#include "Common/ComponentConfig.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "ServiceModel/transport/ComSecurityCredentialsResult.h"
-#include "ServiceModel/reliability/replication/REPointers.h"
-#include "ServiceModel/reliability/replication/REConfigMacros.h"
-#include "ServiceModel/reliability/replication/REConfigBase.h"
-#include "ServiceModel/reliability/replication/REConfigValues.h"
-#include "ServiceModel/reliability/replication/ReplicatorSettings.h"
-#include "ServiceModel/reliability/replication/ComReplicatorSettingsResult.h"
-#include "Common/TraceEventWriter.h"
-
-#include "ServiceModel/Parser.h"
-#include "ServiceModel/EventTypes.h"
+#include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
+#include "Common/StringUtility.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.events;
+import opensf.servicemodel.replication;
+import opensf.servicemodel.security;
+
+namespace ReplicatorSettingsParameterNames
+{
+    std::wstring const ReplicatorEndpoint = L"ReplicatorEndpoint";
+
+    std::wstring const ProtocolScheme = L"TCP";
+    std::wstring const EndpointType = L"Internal";
+}
 
 using namespace std;
 using namespace Common;
@@ -179,13 +175,12 @@ std::wstring ReplicatorSettings::get_ReplicatorPublishAddress() const
 }
 
 ErrorCode ReplicatorSettings::FromSecuritySettings(
-    __in Transport::SecuritySettings const& securitySettings,
-    __out ReplicatorSettingsUPtr & output)
+    Transport::SecuritySettings const& securitySettings,
+    ReplicatorSettingsUPtr & output)
 {
     auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
-    created->securitySettings_ = securitySettings;
-    created->flags_ = FABRIC_REPLICATOR_SECURITY;
+    created->SetSecuritySettings(securitySettings);
     
     return MoveIfValid(
         move(created),
@@ -193,8 +188,8 @@ ErrorCode ReplicatorSettings::FromSecuritySettings(
 }
 
 ErrorCode ReplicatorSettings::FromPublicApi(
-    __in FABRIC_REPLICATOR_SETTINGS const& replicatorSettings,
-    __out ReplicatorSettingsUPtr & output)
+    FABRIC_REPLICATOR_SETTINGS const& replicatorSettings,
+    ReplicatorSettingsUPtr & output)
 {
     auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
@@ -206,7 +201,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     // validate ex1 settings 
     if (IsReplicatorEx1FlagsUsed(replicatorSettings.Flags))
     {
-        if (replicatorSettings.Reserved == NULL)
+        if (replicatorSettings.Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"Reserved Field is NULL with one of the ex1 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -217,7 +212,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     // validate ex2 settings 
     if (IsReplicatorEx2FlagsUsed(replicatorSettings.Flags))
     {
-        if (replicatorSettings.Reserved == NULL)
+        if (replicatorSettings.Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettings Reserved Field is NULL with one of the ex2 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -227,7 +222,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
             ex1Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX1*>(replicatorSettings.Reserved);
         }
 
-        if (ex1Settings->Reserved == NULL)
+        if (ex1Settings->Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettingsEx1 Reserved Field is NULL with one of the ex2 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -238,7 +233,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     // validate ex3 settings
     if (IsReplicatorEx3FlagsUsed(replicatorSettings.Flags))
     {
-        if (replicatorSettings.Reserved == NULL)
+        if (replicatorSettings.Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettings Reserved Field is NULL with one of the ex3 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -248,7 +243,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
             ex1Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX1*>(replicatorSettings.Reserved);
         }
 
-        if (ex1Settings->Reserved == NULL)
+        if (ex1Settings->Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettingsEx1 Reserved Field is NULL with one of the ex3 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -258,7 +253,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
             ex2Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX2*>(ex1Settings->Reserved);
         }
 
-        if (ex2Settings->Reserved == NULL)
+        if (ex2Settings->Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettingsEx2 Reserved Field is NULL with one of the ex3 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -269,7 +264,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     //validate ex4 settings
     if (IsReplicatorEx4FlagsUsed(replicatorSettings.Flags))
     {
-        if (replicatorSettings.Reserved == NULL)
+        if (replicatorSettings.Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettings Reserved Field is NULL with one of the ex4 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -279,7 +274,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
             ex1Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX1*>(replicatorSettings.Reserved);
         }
 
-        if (ex1Settings->Reserved == NULL)
+        if (ex1Settings->Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettingsEx1 Reserved Field is NULL with one of the ex4 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -289,7 +284,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
             ex2Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX2*>(ex1Settings->Reserved);
         }
 
-        if (ex2Settings->Reserved == NULL)
+        if (ex2Settings->Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettingsEx2 Reserved Field is NULL with one of the ex4 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -299,7 +294,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
             ex3Settings = static_cast<FABRIC_REPLICATOR_SETTINGS_EX3*>(ex2Settings->Reserved);
         }
 
-        if (ex3Settings->Reserved == NULL)
+        if (ex3Settings->Reserved == nullptr)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"ReplicatorSettingsEx3 Reserved Field is NULL with one of the ex4 settings flags enabled");
             return ErrorCodeValue::InvalidArgument;
@@ -330,7 +325,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     }
     if (created->flags_ & FABRIC_REPLICATOR_ADDRESS)
     {
-        if (StringUtility::LpcwstrToWstring(replicatorSettings.ReplicatorAddress, false, created->replicatorAddress_) != S_OK)
+        if (StringUtility::LpcwstrToWstring(replicatorSettings.ReplicatorAddress, false, created->replicatorAddress_) != Common::HResultValues::Success)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"Failed to parse ReplicatorAddress config");
             return ErrorCodeValue::InvalidArgument;
@@ -343,7 +338,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     }
     if (created->flags_ & FABRIC_REPLICATOR_REQUIRE_SERVICE_ACK)
     {
-        created->requireServiceAck_ = replicatorSettings.RequireServiceAck ? true : false;
+        created->requireServiceAck_ = replicatorSettings.RequireServiceAck;
     }
     if (created->flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE)
     {
@@ -373,13 +368,13 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     }
     if (created->flags_ & FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS)
     {
-        created->secondaryClearAcknowledgedOperations_ = ex1Settings->SecondaryClearAcknowledgedOperations ? true : false;
+        created->secondaryClearAcknowledgedOperations_ = ex1Settings->SecondaryClearAcknowledgedOperations;
     }
 
     // ex2 settings
     if (created->flags_ & FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK)
     {
-        created->useStreamFaultsAndEndOfStreamOperationAck_ = ex2Settings->UseStreamFaultsAndEndOfStreamOperationAck ? true : false;
+        created->useStreamFaultsAndEndOfStreamOperationAck_ = ex2Settings->UseStreamFaultsAndEndOfStreamOperationAck;
     }
 
     // ex3 settings
@@ -415,7 +410,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     //ex4 settings
     if (created->flags_ & FABRIC_REPLICATOR_LISTEN_ADDRESS)
     {
-        if (StringUtility::LpcwstrToWstring(ex4Settings->ReplicatorListenAddress, false, created->replicatorListenAddress_) != S_OK)
+        if (StringUtility::LpcwstrToWstring(ex4Settings->ReplicatorListenAddress, false, created->replicatorListenAddress_) != Common::HResultValues::Success)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"Failed to parse ReplicatorListenAddress config");
             return ErrorCodeValue::InvalidArgument;
@@ -428,7 +423,7 @@ ErrorCode ReplicatorSettings::FromPublicApi(
     }
     if (created->flags_ & FABRIC_REPLICATOR_PUBLISH_ADDRESS)
     {
-        if (StringUtility::LpcwstrToWstring(ex4Settings->ReplicatorPublishAddress, false, created->replicatorPublishAddress_) != S_OK)
+        if (StringUtility::LpcwstrToWstring(ex4Settings->ReplicatorPublishAddress, false, created->replicatorPublishAddress_) != Common::HResultValues::Success)
         {
             ServiceModelEventSource::Trace->ReplicatorSettingsError(L"Failed to parse ReplicatorPublishAddress config");
             return ErrorCodeValue::InvalidArgument;
@@ -446,12 +441,12 @@ ErrorCode ReplicatorSettings::FromPublicApi(
 }
 
 ErrorCode ReplicatorSettings::FromConfig(
-    __in REConfigBase const& reConfig,
-    __in std::wstring const& replicatorAddress,
-    __in std::wstring const& replicatorListenAddress,
-    __in std::wstring const& replicatorPublishAddress,
-    __in Transport::SecuritySettings const& securitySettings,
-    __out ReplicatorSettingsUPtr & output)
+    REConfigBase const& reConfig,
+    std::wstring const& replicatorAddress,
+    std::wstring const& replicatorListenAddress,
+    std::wstring const& replicatorPublishAddress,
+    Transport::SecuritySettings const& securitySettings,
+    ReplicatorSettingsUPtr & output)
 { 
     auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
 
@@ -474,8 +469,7 @@ ErrorCode ReplicatorSettings::FromConfig(
     if (securitySettings.SecurityProvider() != Transport::SecurityProvider::None)
     {
         // Apply the security settings only if it is not none
-        created->securitySettings_ = securitySettings;
-        created->flags_ |= FABRIC_REPLICATOR_SECURITY;
+        created->SetSecuritySettings(securitySettings);
     }
 
     created->retryInterval_ = config.RetryInterval;
@@ -538,8 +532,8 @@ ErrorCode ReplicatorSettings::FromConfig(
 }
 
 void ReplicatorSettings::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_REPLICATOR_SETTINGS & replicatorSettings) const
+    ScopedHeap & heap,
+    FABRIC_REPLICATOR_SETTINGS & replicatorSettings) const
 {
     ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX1> ex1Settings;
     ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX2> ex2Settings;
@@ -547,17 +541,17 @@ void ReplicatorSettings::ToPublicApi(
     ReferencePointer<FABRIC_REPLICATOR_SETTINGS_EX4> ex4Settings;
     ReferencePointer<FABRIC_SECURITY_CREDENTIALS> securitySettings;
 
-    replicatorSettings.Reserved = NULL;
+    replicatorSettings.Reserved = nullptr;
 
     replicatorSettings.Flags = flags_;
 
     if (flags_ & FABRIC_REPLICATOR_RETRY_INTERVAL)
     {
-        replicatorSettings.RetryIntervalMilliseconds = static_cast<DWORD>(retryInterval_.TotalMilliseconds());
+        replicatorSettings.RetryIntervalMilliseconds = static_cast<uint32>(retryInterval_.TotalMilliseconds());
     }
     if (flags_ & FABRIC_REPLICATOR_BATCH_ACKNOWLEDGEMENT_INTERVAL)
     {
-        replicatorSettings.BatchAcknowledgementIntervalMilliseconds = static_cast<DWORD>(batchAckInterval_.TotalMilliseconds());
+        replicatorSettings.BatchAcknowledgementIntervalMilliseconds = static_cast<uint32>(batchAckInterval_.TotalMilliseconds());
     }
     if (flags_ & FABRIC_REPLICATOR_ADDRESS)
     {
@@ -569,19 +563,19 @@ void ReplicatorSettings::ToPublicApi(
     }
     if (flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE)
     {
-        replicatorSettings.InitialReplicationQueueSize = static_cast<DWORD>(initialReplicationQueueSize_);
+        replicatorSettings.InitialReplicationQueueSize = static_cast<uint32>(initialReplicationQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE)
     {
-        replicatorSettings.MaxReplicationQueueSize = static_cast<DWORD>(maxReplicationQueueSize_);
+        replicatorSettings.MaxReplicationQueueSize = static_cast<uint32>(maxReplicationQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_COPY_QUEUE_INITIAL_SIZE)
     {
-        replicatorSettings.InitialCopyQueueSize = static_cast<DWORD>(initialCopyQueueSize_);
+        replicatorSettings.InitialCopyQueueSize = static_cast<uint32>(initialCopyQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_COPY_QUEUE_MAX_SIZE)
     {
-        replicatorSettings.MaxCopyQueueSize = static_cast<DWORD>(maxCopyQueueSize_);
+        replicatorSettings.MaxCopyQueueSize = static_cast<uint32>(maxCopyQueueSize_);
     }
     if (flags_ & FABRIC_REPLICATOR_SECURITY)
     {
@@ -594,16 +588,16 @@ void ReplicatorSettings::ToPublicApi(
     if (IsReplicatorEx1FlagsUsed(replicatorSettings.Flags))
     {
         ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-        ex1Settings->Reserved = NULL;
+        ex1Settings->Reserved = nullptr;
         replicatorSettings.Reserved = ex1Settings.GetRawPointer();
 
         if (flags_ & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE)
         {
-            ex1Settings->MaxReplicationQueueMemorySize = static_cast<DWORD>(maxReplicationQueueMemorySize_);
+            ex1Settings->MaxReplicationQueueMemorySize = static_cast<uint32>(maxReplicationQueueMemorySize_);
         }
         if (flags_ & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE)
         {
-            ex1Settings->MaxReplicationMessageSize = static_cast<DWORD>(maxReplicationMessageSize_);
+            ex1Settings->MaxReplicationMessageSize = static_cast<uint32>(maxReplicationMessageSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS)
         {
@@ -617,12 +611,12 @@ void ReplicatorSettings::ToPublicApi(
         if (!ex1Settings)
         {
             ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-            ex1Settings->Reserved = NULL;
+            ex1Settings->Reserved = nullptr;
             replicatorSettings.Reserved = ex1Settings.GetRawPointer();
         }
 
         ex2Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-        ex2Settings->Reserved = NULL;
+        ex2Settings->Reserved = nullptr;
         ex1Settings->Reserved = ex2Settings.GetRawPointer();
 
         ex2Settings->UseStreamFaultsAndEndOfStreamOperationAck = useStreamFaultsAndEndOfStreamOperationAck_;
@@ -634,48 +628,48 @@ void ReplicatorSettings::ToPublicApi(
         if (!ex1Settings)
         {
             ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-            ex1Settings->Reserved = NULL;
+            ex1Settings->Reserved = nullptr;
             replicatorSettings.Reserved = ex1Settings.GetRawPointer();
         }
 
         if (!ex2Settings)
         {
             ex2Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-            ex2Settings->Reserved = NULL;
+            ex2Settings->Reserved = nullptr;
             ex1Settings->Reserved = ex2Settings.GetRawPointer();
         }
 
         ex3Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
-        ex3Settings->Reserved = NULL;
+        ex3Settings->Reserved = nullptr;
         ex2Settings->Reserved = ex3Settings.GetRawPointer();
 
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE)
         {
-            ex3Settings->InitialSecondaryReplicationQueueSize = static_cast<DWORD>(initialSecondaryReplicationQueueSize_);
+            ex3Settings->InitialSecondaryReplicationQueueSize = static_cast<uint32>(initialSecondaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE)
         {
-            ex3Settings->MaxSecondaryReplicationQueueSize = static_cast<DWORD>(maxSecondaryReplicationQueueSize_);
+            ex3Settings->MaxSecondaryReplicationQueueSize = static_cast<uint32>(maxSecondaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE)
         {
-            ex3Settings->MaxSecondaryReplicationQueueMemorySize = static_cast<DWORD>(maxSecondaryReplicationQueueMemorySize_);
+            ex3Settings->MaxSecondaryReplicationQueueMemorySize = static_cast<uint32>(maxSecondaryReplicationQueueMemorySize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE)
         {
-            ex3Settings->InitialPrimaryReplicationQueueSize = static_cast<DWORD>(initialPrimaryReplicationQueueSize_);
+            ex3Settings->InitialPrimaryReplicationQueueSize = static_cast<uint32>(initialPrimaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE)
         {
-            ex3Settings->MaxPrimaryReplicationQueueSize = static_cast<DWORD>(maxPrimaryReplicationQueueSize_);
+            ex3Settings->MaxPrimaryReplicationQueueSize = static_cast<uint32>(maxPrimaryReplicationQueueSize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE)
         {
-            ex3Settings->MaxPrimaryReplicationQueueMemorySize = static_cast<DWORD>(maxPrimaryReplicationQueueMemorySize_);
+            ex3Settings->MaxPrimaryReplicationQueueMemorySize = static_cast<uint32>(maxPrimaryReplicationQueueMemorySize_);
         }
         if (flags_ & FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT)
         {
-            ex3Settings->PrimaryWaitForPendingQuorumsTimeoutMilliseconds = static_cast<DWORD>(primaryWaitForPendingQuorumsTimeout_.TotalMilliseconds());
+            ex3Settings->PrimaryWaitForPendingQuorumsTimeoutMilliseconds = static_cast<uint32>(primaryWaitForPendingQuorumsTimeout_.TotalMilliseconds());
         }
     }
 
@@ -685,26 +679,26 @@ void ReplicatorSettings::ToPublicApi(
         if (!ex1Settings)
         {
             ex1Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX1>();
-            ex1Settings->Reserved = NULL;
+            ex1Settings->Reserved = nullptr;
             replicatorSettings.Reserved = ex1Settings.GetRawPointer();
         }
 
         if (!ex2Settings)
         {
             ex2Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX2>();
-            ex2Settings->Reserved = NULL;
+            ex2Settings->Reserved = nullptr;
             ex1Settings->Reserved = ex2Settings.GetRawPointer();
         }
 
         if (!ex3Settings)
         {
             ex3Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX3>();
-            ex3Settings->Reserved = NULL;
+            ex3Settings->Reserved = nullptr;
             ex2Settings->Reserved = ex3Settings.GetRawPointer();
         }
         
         ex4Settings = heap.AddItem<FABRIC_REPLICATOR_SETTINGS_EX4>();
-        ex4Settings->Reserved = NULL;
+        ex4Settings->Reserved = nullptr;
         ex3Settings->Reserved = ex4Settings.GetRawPointer();
 
         if (flags_ & FABRIC_REPLICATOR_LISTEN_ADDRESS)
@@ -719,15 +713,15 @@ void ReplicatorSettings::ToPublicApi(
 }
 
 ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
-    __in IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    __in IFabricConfigurationPackageCPtr configPackageCPtr,
-    __in wstring const & sectionName,
-    __in wstring const & hostName,
-    __in wstring const & publishHostName,
-    __out ReplicatorSettingsUPtr & output)
+    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    IFabricConfigurationPackageCPtr configPackageCPtr,
+    wstring const & sectionName,
+    wstring const & hostName,
+    wstring const & publishHostName,
+    ReplicatorSettingsUPtr & output)
 {
-    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == NULL, "activationContext is null");
-    ASSERT_IF(configPackageCPtr.GetRawPointer() == NULL, "configPackageCPtr is null");
+    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
+    ASSERT_IF(configPackageCPtr.GetRawPointer() == nullptr, "configPackageCPtr is null");
 
     auto created = unique_ptr<ReplicatorSettings>(new ReplicatorSettings());
     bool hasValue = false;
@@ -735,7 +729,7 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     REConfigValues configNames; // Dummy object used mainly for retreiving key names of settings
     
     // Try and look for a setting which says -"ReplicatorAddress".
-    ErrorCode error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.ReplicatorAddressEntry.Key, created->replicatorAddress_, hasValue);
+    ErrorCode error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.ReplicatorAddressEntry.get_Key(), created->replicatorAddress_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue)
     {
@@ -759,7 +753,7 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     }
 
     // Try and look for a setting which says -"ReplicatorListenAddress".
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.ReplicatorListenAddressEntry.Key, created->replicatorListenAddress_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.ReplicatorListenAddressEntry.get_Key(), created->replicatorListenAddress_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue)
     {
@@ -783,7 +777,7 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
     }
 
     // Try and look for a setting which says -"ReplicatorPublishAddress".
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.ReplicatorPublishAddressEntry.Key, created->replicatorPublishAddress_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.ReplicatorPublishAddressEntry.get_Key(), created->replicatorPublishAddress_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue)
     {
@@ -808,109 +802,109 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
 
     // retry interval
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.RetryIntervalEntry.Key, created->retryInterval_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.RetryIntervalEntry.get_Key(), created->retryInterval_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_RETRY_INTERVAL; }
 
     // batch acknowledgement interval
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.BatchAcknowledgementIntervalEntry.Key, created->batchAckInterval_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.BatchAcknowledgementIntervalEntry.get_Key(), created->batchAckInterval_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_BATCH_ACKNOWLEDGEMENT_INTERVAL; }
 
     // require service ack
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.RequireServiceAckEntry.Key, created->requireServiceAck_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.RequireServiceAckEntry.get_Key(), created->requireServiceAck_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_REQUIRE_SERVICE_ACK; }
 
     // initial replication queue size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialReplicationQueueSizeEntry.Key, created->initialReplicationQueueSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialReplicationQueueSizeEntry.get_Key(), created->initialReplicationQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_REPLICATION_QUEUE_INITIAL_SIZE; }
 
     // max replication queue size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxReplicationQueueSizeEntry.Key, created->maxReplicationQueueSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxReplicationQueueSizeEntry.get_Key(), created->maxReplicationQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_SIZE; }
 
     // initial copy queue size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialCopyQueueSizeEntry.Key, created->initialCopyQueueSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialCopyQueueSizeEntry.get_Key(), created->initialCopyQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_COPY_QUEUE_INITIAL_SIZE; }
 
     // max copy queue size
     hasValue = false;
-    error =Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxCopyQueueSizeEntry.Key, created->maxCopyQueueSize_, hasValue);
+    error =Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxCopyQueueSizeEntry.get_Key(), created->maxCopyQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_COPY_QUEUE_MAX_SIZE; }
 
     // max replication queue memory size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxReplicationQueueMemorySizeEntry.Key, created->maxReplicationQueueMemorySize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxReplicationQueueMemorySizeEntry.get_Key(), created->maxReplicationQueueMemorySize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE; }
 
     // secondary clear acknowledged operations
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.SecondaryClearAcknowledgedOperationsEntry.Key, created->secondaryClearAcknowledgedOperations_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.SecondaryClearAcknowledgedOperationsEntry.get_Key(), created->secondaryClearAcknowledgedOperations_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_SECONDARY_CLEAR_ACKNOWLEDGED_OPERATIONS; }
 
     // max replication message size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxReplicationMessageSizeEntry.Key, created->maxReplicationMessageSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxReplicationMessageSizeEntry.get_Key(), created->maxReplicationMessageSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE; }
 
     // Use Stream faults
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.UseStreamFaultsAndEndOfStreamOperationAckEntry.Key, created->useStreamFaultsAndEndOfStreamOperationAck_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.UseStreamFaultsAndEndOfStreamOperationAckEntry.get_Key(), created->useStreamFaultsAndEndOfStreamOperationAck_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK; }
 
     // initial secondary replication queue size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialSecondaryReplicationQueueSizeEntry.Key, created->initialSecondaryReplicationQueueSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialSecondaryReplicationQueueSizeEntry.get_Key(), created->initialSecondaryReplicationQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_INITIAL_SIZE; }
 
     // max secondary replication queue size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxSecondaryReplicationQueueSizeEntry.Key, created->maxSecondaryReplicationQueueSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxSecondaryReplicationQueueSizeEntry.get_Key(), created->maxSecondaryReplicationQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_SIZE; }
 
     // max secondary replication queue memory size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxSecondaryReplicationQueueMemorySizeEntry.Key, created->maxSecondaryReplicationQueueMemorySize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxSecondaryReplicationQueueMemorySizeEntry.get_Key(), created->maxSecondaryReplicationQueueMemorySize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_SECONDARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE; }
 
     // initial primary replication queue size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialPrimaryReplicationQueueSizeEntry.Key, created->initialPrimaryReplicationQueueSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.InitialPrimaryReplicationQueueSizeEntry.get_Key(), created->initialPrimaryReplicationQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE; }
 
     // max primary replication queue size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxPrimaryReplicationQueueSizeEntry.Key, created->maxPrimaryReplicationQueueSize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxPrimaryReplicationQueueSizeEntry.get_Key(), created->maxPrimaryReplicationQueueSize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_SIZE; }
 
     // max primary replication queue memory size
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxPrimaryReplicationQueueMemorySizeEntry.Key, created->maxPrimaryReplicationQueueMemorySize_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.MaxPrimaryReplicationQueueMemorySizeEntry.get_Key(), created->maxPrimaryReplicationQueueMemorySize_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_MAX_MEMORY_SIZE; }
 
     // primary pending quorum timeout 
     hasValue = false;
-    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.PrimaryWaitForPendingQuorumsTimeoutEntry.Key, created->primaryWaitForPendingQuorumsTimeout_, hasValue);
+    error = Parser::ReadSettingsValue(configPackageCPtr, sectionName, configNames.PrimaryWaitForPendingQuorumsTimeoutEntry.get_Key(), created->primaryWaitForPendingQuorumsTimeout_, hasValue);
     if (!error.IsSuccess()) { return error; }
     if (hasValue) { created->flags_ |= FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT; }
 
@@ -920,15 +914,15 @@ ErrorCode ReplicatorSettings::ReadFromConfigurationPackage(
 }
 
 ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
-    __in IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    __in std::wstring & endpointName,
-    __in std::wstring const & hostName,
-    __out wstring & endpointAddress,
-    __out wstring & certificateName)
+    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    std::wstring & endpointName,
+    std::wstring const & hostName,
+    wstring & endpointAddress,
+    wstring & certificateName)
 {
-    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == NULL, "activationContext is null");
+    ASSERT_IF(codePackageActivationContextCPtr.GetRawPointer() == nullptr, "activationContext is null");
 
-    ULONG port = 0;
+    Common::Win32ULong port = 0;
 
     ErrorCode error = GetEndpointResourceFromManifest(codePackageActivationContextCPtr, endpointName, port, certificateName);
     if (!error.IsSuccess()) { return error; }
@@ -942,18 +936,18 @@ ErrorCode ReplicatorSettings::ReadSettingsFromEndpoint(
 }
 
 ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
-    __in IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    __in std::wstring & endpointName,
-    __out ULONG & port,
-    __out std::wstring & certificateName)
+    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    std::wstring & endpointName,
+    Common::Win32ULong & port,
+    std::wstring & certificateName)
 {
-    ASSERT_IF(NULL == codePackageActivationContextCPtr.GetRawPointer(), "activationContext is null");
+    ASSERT_IF(nullptr == codePackageActivationContextCPtr.GetRawPointer(), "activationContext is null");
 
     const FABRIC_ENDPOINT_RESOURCE_DESCRIPTION_LIST * endpoints = codePackageActivationContextCPtr->get_ServiceEndpointResources();
 
-    if (endpoints == NULL || 
+    if (endpoints == nullptr ||
         endpoints->Count == 0 ||
-        endpoints->Items == NULL)
+        endpoints->Items == nullptr)
     {
         ServiceModelEventSource::Trace->ReplicatorSettingsError(L"No Endpoint Resources found in service manifest");
         return ErrorCode(ErrorCodeValue::InvalidConfiguration);
@@ -962,7 +956,7 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
     wstring text;
 
     // find endpoint by name
-    for (ULONG i = 0; i < endpoints->Count; ++i)
+    for (uint32 i = 0; i < endpoints->Count; ++i)
     {
         wstring endpointinfo;
         StringWriter writer(endpointinfo);
@@ -977,12 +971,12 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
             endpoint.Type,
             endpoint.Port));
 
-        ASSERT_IF(endpoint.Name == NULL, "FABRIC_ENDPOINT_RESOURCE_DESCRIPTION with Name == NULL");
+        ASSERT_IF(endpoint.Name == nullptr, "FABRIC_ENDPOINT_RESOURCE_DESCRIPTION with Name == NULL");
 
         if (StringUtility::AreEqualCaseInsensitive(endpointName.c_str(), endpoint.Name))
         {
             // check protocol is TCP
-            if (endpoint.Protocol == NULL ||
+            if (endpoint.Protocol == nullptr ||
                 !StringUtility::AreEqualCaseInsensitive(ReplicatorSettingsParameterNames::ProtocolScheme.c_str(), endpoint.Protocol))
             {
                 ServiceModelEventSource::Trace->ReplicatorSettingsError(L"Invalid Endpoint Protocol. Replication Protocol can only be TCP");
@@ -990,7 +984,7 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
             }
 
             // check type is Internal
-            if (endpoint.Type == NULL ||
+            if (endpoint.Type == nullptr ||
                 !StringUtility::AreEqualCaseInsensitive(ReplicatorSettingsParameterNames::EndpointType.c_str(), endpoint.Type))
             {
                 ServiceModelEventSource::Trace->ReplicatorSettingsError(L"Invalid Endpoint Type. Replication Endpoints can only be of INTERNAL type");
@@ -1000,7 +994,7 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
             // extract the useful values
             port = endpoint.Port;
 
-            if (endpoint.CertificateName != NULL)
+            if (endpoint.CertificateName != nullptr)
             {
                 certificateName = std::move(wstring(endpoint.CertificateName));
             }
@@ -1018,27 +1012,27 @@ ErrorCode ReplicatorSettings::GetEndpointResourceFromManifest(
     return ErrorCode(ErrorCodeValue::InvalidConfiguration); 
 }
 
-HRESULT ReplicatorSettings::FromConfig(
-    __in IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
-    __in wstring const & configurationPackageName,
-    __in wstring const & sectionName,
-    __in wstring const & hostName,
-    __in wstring const & publishHostName,
-    __out IFabricReplicatorSettingsResult ** replicatorSettings)
+Common::Win32Long ReplicatorSettings::FromConfig(
+    IFabricCodePackageActivationContextCPtr codePackageActivationContextCPtr,
+    wstring const & configurationPackageName,
+    wstring const & sectionName,
+    wstring const & hostName,
+    wstring const & publishHostName,
+    IFabricReplicatorSettingsResult ** replicatorSettings)
 {
     // Validate code package activation context is not null
-    if (codePackageActivationContextCPtr.GetRawPointer() == NULL) 
+    if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
     {
         ServiceModelEventSource::Trace->ReplicatorSettingsError(L"CodePackageActivationContext is NULL");
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(Common::HResultValues::ArgumentNull);
     }
     
     ComPointer<IFabricConfigurationPackage> configPackageCPtr;
-    HRESULT hr = codePackageActivationContextCPtr->GetConfigurationPackage(configurationPackageName.c_str(), configPackageCPtr.InitializationAddress());
+    auto hr = codePackageActivationContextCPtr->GetConfigurationPackage(configurationPackageName.c_str(), configPackageCPtr.InitializationAddress());
 
     // Validate the configuration package exists
-    if (hr != S_OK ||
-        configPackageCPtr.GetRawPointer() == NULL)
+    if (hr != Common::HResultValues::Success ||
+        configPackageCPtr.GetRawPointer() == nullptr)
     {
         wstring errorMessage;
         StringWriter messageWriter(errorMessage);
@@ -1057,7 +1051,7 @@ HRESULT ReplicatorSettings::FromConfig(
         publishHostName,
         settings).ToHResult();
 
-    if (hr == S_OK)
+    if (hr == Common::HResultValues::Success)
     {
         ASSERT_IFNOT(settings, "Replicator Settings cannot be null if validation succeeded");
         return ComReplicatorSettingsResult::ReturnReplicatorSettingsResult(move(settings), replicatorSettings);
@@ -1068,7 +1062,7 @@ HRESULT ReplicatorSettings::FromConfig(
     }
 }
 
-bool ReplicatorSettings::IsReplicatorEx1FlagsUsed(DWORD const & flags)
+bool ReplicatorSettings::IsReplicatorEx1FlagsUsed(Common::Win32ULong const & flags)
 {
     return 
         ((flags & FABRIC_REPLICATOR_REPLICATION_QUEUE_MAX_MEMORY_SIZE) != 0 ||
@@ -1076,13 +1070,13 @@ bool ReplicatorSettings::IsReplicatorEx1FlagsUsed(DWORD const & flags)
         (flags & FABRIC_REPLICATOR_REPLICATION_MESSAGE_MAX_SIZE) != 0);
 }
 
-bool ReplicatorSettings::IsReplicatorEx2FlagsUsed(DWORD const & flags)
+bool ReplicatorSettings::IsReplicatorEx2FlagsUsed(Common::Win32ULong const & flags)
 {
     return
         ((flags & FABRIC_REPLICATOR_USE_STREAMFAULTS_AND_ENDOFSTREAM_OPERATIONACK) != 0);
 }
 
-bool ReplicatorSettings::IsReplicatorEx3FlagsUsed(DWORD const & flags)
+bool ReplicatorSettings::IsReplicatorEx3FlagsUsed(Common::Win32ULong const & flags)
 {
     return
         ((flags & FABRIC_REPLICATOR_PRIMARY_REPLICATION_QUEUE_INITIAL_SIZE) != 0 ||
@@ -1094,7 +1088,7 @@ bool ReplicatorSettings::IsReplicatorEx3FlagsUsed(DWORD const & flags)
         (flags & FABRIC_REPLICATOR_PRIMARY_WAIT_FOR_PENDING_QUORUMS_TIMEOUT) != 0);
 }
 
-bool ReplicatorSettings::IsReplicatorEx4FlagsUsed(DWORD const & flags)
+bool ReplicatorSettings::IsReplicatorEx4FlagsUsed(Common::Win32ULong const & flags)
 {
     return
         ((flags & FABRIC_REPLICATOR_LISTEN_ADDRESS) != 0 ||
@@ -1109,8 +1103,8 @@ ReplicatorSettingsUPtr ReplicatorSettings::Clone() const
 }
 
 ErrorCode ReplicatorSettings::MoveIfValid(
-    __in ReplicatorSettingsUPtr && toBeValidated,
-    __out ReplicatorSettingsUPtr & output)
+    ReplicatorSettingsUPtr && toBeValidated,
+    ReplicatorSettingsUPtr & output)
 {
     wstring errorMessage;
     StringWriter messageWriter(errorMessage);

@@ -2,11 +2,18 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "Common/FabricSerializer.h"
+#include <memory>
+#include "Common/FormatHandler.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using std::wstring;
 
@@ -18,8 +25,8 @@ INITIALIZE_SIZE_ESTIMATION(AutoScalingPolicy);
 bool AutoScalingPolicy::operator==(AutoScalingPolicy const & other) const
 {
     if (autoScalingName_ == other.autoScalingName_
-        && autoScalingTrigger_ == other.autoScalingTrigger_
-        && autoScalingMechanism_ == other.autoScalingMechanism_)
+        && autoScalingTrigger_.get() == other.autoScalingTrigger_.get()
+        && autoScalingMechanism_.get() == other.autoScalingMechanism_.get())
     {
         return true;
     }
@@ -31,7 +38,7 @@ bool AutoScalingPolicy::operator==(AutoScalingPolicy const & other) const
 
 Common::ErrorCode AutoScalingPolicy::TryValidate(wstring const &traceId) const
 {
-    if (autoScalingTrigger_ == nullptr || autoScalingMechanism_ == nullptr || autoScalingName_ == L"")
+    if (!autoScalingTrigger_ || !autoScalingMechanism_ || autoScalingName_.empty())
     {
         return ErrorCodeValue::InvalidServiceScalingPolicy;
     }

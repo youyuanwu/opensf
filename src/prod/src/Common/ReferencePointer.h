@@ -5,8 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
-#include <stddef.h>
 #include "Common/AssertWF.h"
 
 namespace Common
@@ -17,13 +15,13 @@ namespace Common
     public:
         typedef TItem ItemType;
 
-        explicit ReferencePointer() throw() : p_(NULL) { }
-        explicit ReferencePointer(__in TItem * item) throw() : p_(item) { }
+        explicit ReferencePointer() throw() : p_(nullptr) { }
+        explicit ReferencePointer(TItem * item) throw() : p_(item) { }
 
         ReferencePointer<TItem> const & operator = (ReferencePointer const & other) throw()
         {
-            ASSERT_IFNOT(p_ == NULL, "Cannot initialize ReferencePointer twice");
-            ASSERT_IFNOT(other.p_ != NULL, "Initializing from a null ReferencePointer");
+            ASSERT_IFNOT(p_ == nullptr, "Cannot initialize ReferencePointer twice");
+            ASSERT_IFNOT(other.p_ != nullptr, "Initializing from a null ReferencePointer");
 
             p_ = other.p_;
             return *this;
@@ -31,8 +29,8 @@ namespace Common
 
         ReferencePointer<TItem> const & operator = (TItem * item) throw()
         {
-            ASSERT_IFNOT(p_ == NULL, "Cannot initialize ReferencePointer twice");
-            ASSERT_IFNOT(item != NULL, "Initializing from a null ReferencePointer");
+            ASSERT_IFNOT(p_ == nullptr, "Cannot initialize ReferencePointer twice");
+            ASSERT_IFNOT(item != nullptr, "Initializing from a null ReferencePointer");
 
             p_ = item;
             return *this;
@@ -43,19 +41,19 @@ namespace Common
 
         TItem * operator -> () const throw()
         {
-            ASSERT_IFNOT(p_ != NULL, "Dereferncing uninitialized ReferencePointer");
+            ASSERT_IFNOT(p_ != nullptr, "Dereferncing uninitialized ReferencePointer");
             return p_;
         }
 
         TItem & operator * () const throw()
         {
-            ASSERT_IFNOT(p_ != NULL, "Dereferncing uninitialized ReferencePointer");
+            ASSERT_IFNOT(p_ != nullptr, "Dereferncing uninitialized ReferencePointer");
             return *p_;
         }
 
         void Reset()
         {
-            p_ = NULL;
+            p_ = nullptr;
         }
 
         TItem * GetRawPointer() { return p_; }
@@ -64,6 +62,6 @@ namespace Common
         TItem * p_;
 
     public: // intellisense ignores all members after a bool operator.
-        OPERATOR_BOOL { return (p_ != NULL); }
+        explicit operator bool() const noexcept { return p_ != nullptr; }
     };
 }

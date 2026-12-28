@@ -3,10 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "Common/FabricSerializer.h"
+
+#include <memory>
+#include "Common/SizeEstimationMacros.h"
 
 import std;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using namespace std;
 using namespace Common;

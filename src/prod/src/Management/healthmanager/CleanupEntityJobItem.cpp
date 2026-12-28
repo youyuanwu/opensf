@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
-
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.healthmanager.entities;
 
 using namespace Common;

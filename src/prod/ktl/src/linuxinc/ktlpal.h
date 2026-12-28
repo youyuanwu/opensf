@@ -17,9 +17,23 @@
 
 #pragma once
 
-#include <PAL.h> // from prod/src/inc/clr
+#include "KtlAbi.h"
+#include "KInterlocked.h"
 
-#define SIZETMult		SizeTMult
+extern "C" {
+ULONG EventUnregister(REGHANDLE);
+DWORD TlsAlloc();
+BOOL TlsFree(DWORD);
+BOOL TlsSetValue(DWORD, LPVOID);
+LPVOID TlsGetValue(DWORD);
+int _wcsicmp(const WCHAR *, const WCHAR *);
+SHORT InterlockedCompareExchange16(volatile SHORT *, SHORT, SHORT);
+LONGLONG InterlockedAdd64(volatile LONGLONG *, LONGLONG);
+CHAR InterlockedExchange8(volatile CHAR *, CHAR);
+void __movsb(PUCHAR, PCUCHAR, SIZE_T);
+void __stosq(PDWORD64, DWORD64, SIZE_T);
+ULONG RtlNtStatusToDosError(NTSTATUS);
+}
 
 /* ---- From WTypes.h, or sspicli.h, sspi.h ----*/
 #define SEC_FAR
@@ -860,20 +874,6 @@ ReadFileScatter(
         __reserved LPDWORD lpReserved,
         __inout    LPOVERLAPPED lpOverlapped
 );
-
-BOOL WINAPI WriteFile(
-  _In_       HANDLE               hFile,
-  _In_       LPVOID               lpBuffer,
-  _In_       DWORD                nNumberOfBytesToWrite,
-  _Out_opt_  LPDWORD              lpNumberBytesWriten,
-  _Inout_    LPOVERLAPPED         lpOverlapped);
-
-BOOL WINAPI ReadFile(
-  _In_       HANDLE               hFile,
-  _In_       LPVOID               lpBuffer,
-  _In_       DWORD                nNumberOfBytesToRead,
-  _Out_opt_  LPDWORD              lpNumberBytesRead,
-  _Inout_    LPOVERLAPPED         lpOverlapped);
 
 BOOL
 WINAPI

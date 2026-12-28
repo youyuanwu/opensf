@@ -1,9 +1,6 @@
 module;
 
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Common/Bique.h"
-#include "Common/IoBuffers.h"
+#include "Common/ComponentImports.h"
 #include "Transport/ByteBique.h"
 #include "Transport/BiqueChunkIterator.h"
 #include "Transport/BiqueRangeStream.h"

@@ -3,21 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
-import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
-
-StringLiteral const TraceComponent("ApplicationNetworkQueryResult");
 
 ApplicationNetworkQueryResult::ApplicationNetworkQueryResult()
     : networkName_()
@@ -44,17 +40,14 @@ ApplicationNetworkQueryResult const & ApplicationNetworkQueryResult::operator = 
     return *this;
 }
 
-Common::ErrorCode ApplicationNetworkQueryResult::FromPublicApi(__in FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM const & applicationNetworkQueryResult)
+Common::ErrorCode ApplicationNetworkQueryResult::FromPublicApi(FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM const & applicationNetworkQueryResult)
 {    
-    auto hr = StringUtility::LpcwstrToWstring(applicationNetworkQueryResult.NetworkName, false, networkName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
-
-    return ErrorCode::Success();
+    return ErrorCode::FromHResult(StringUtility::LpcwstrToWstring(applicationNetworkQueryResult.NetworkName, false, networkName_));
 }
 
 void ApplicationNetworkQueryResult::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM & publicApplicationNetworkQueryResult) const
+    ScopedHeap & heap,
+    FABRIC_APPLICATION_NETWORK_QUERY_RESULT_ITEM & publicApplicationNetworkQueryResult) const
 {
     publicApplicationNetworkQueryResult.NetworkName = heap.AddString(networkName_);
     publicApplicationNetworkQueryResult.Reserved = nullptr;

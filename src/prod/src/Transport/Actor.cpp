@@ -6,13 +6,14 @@
 #include "Transport/Actor.h"
 #include "Common/EnumTraceMacros.h"
 
+import std;
 import opensf.common.tracing;
 
 namespace Transport
 {
     namespace Actor
     {
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & enumValue)
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & enumValue)
         {
             switch (enumValue)
             {

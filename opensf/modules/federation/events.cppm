@@ -5,8 +5,7 @@
 
 module;
 
-#include "Common/DateTime.h"
-#include "Common/TimeSpan.h"
+#include "Common/ComponentImports.h"
 #include "Common/TraceEventWriter.h"
 
 namespace Transport { class MessageId; }

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/DateTimeInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -1223,12 +1224,12 @@ namespace Store
 
     FILETIME EseLocalStore::GetStoreUtcFILETIME()
     {
-        return DateTime::Now().AsFileTime;
+        return Common::DateTimeInterop::ToFileTime(DateTime::Now());
     }
 
     _int64 EseLocalStore::GetStoreUtcInt64()
     {
-        FILETIME nowUtc = DateTime::Now().AsFileTime;
+        FILETIME nowUtc = Common::DateTimeInterop::ToFileTime(DateTime::Now());
 
         return this->FILETIMEToInt64(&nowUtc);
     }

@@ -3,19 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.json;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
-
-StringLiteral const TraceSource("PartitionHealthStatisticsFilter");
 
 PartitionHealthStatisticsFilter::PartitionHealthStatisticsFilter()
     : HealthStatisticsFilter()
@@ -64,7 +60,7 @@ wstring PartitionHealthStatisticsFilter::ToString() const
 
 ErrorCode PartitionHealthStatisticsFilter::FromString(
     wstring const & str,
-    __out PartitionHealthStatisticsFilter & filter)
+    PartitionHealthStatisticsFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

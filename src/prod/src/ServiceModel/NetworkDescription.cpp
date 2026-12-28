@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -25,7 +24,7 @@ NetworkDescription::NetworkDescription(wstring const & networkAddressPrefix)
 {
 }
 
-Common::ErrorCode NetworkDescription::FromPublicApi(__in FABRIC_NETWORK_DESCRIPTION const &networkDescription)
+Common::ErrorCode NetworkDescription::FromPublicApi(FABRIC_NETWORK_DESCRIPTION const &networkDescription)
 {
     if (networkDescription.NetworkType == FABRIC_NETWORK_TYPE_LOCAL)
     {

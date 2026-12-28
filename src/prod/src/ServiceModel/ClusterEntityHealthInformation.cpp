@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -36,9 +36,9 @@ ClusterEntityHealthInformation & ClusterEntityHealthInformation::operator = (Clu
 }
 
 ErrorCode ClusterEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * healthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * healthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto clusterHealthReport = heap.AddItem<FABRIC_CLUSTER_HEALTH_REPORT>();
     clusterHealthReport->HealthInformation = healthInformation;
@@ -50,10 +50,10 @@ ErrorCode ClusterEntityHealthInformation::ToPublicApi(
 
 ErrorCode ClusterEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
-    UNREFERENCED_PARAMETER(attributes);
+    (void)attributes;
 
     kind_ = healthReport.Kind;
 

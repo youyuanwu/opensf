@@ -2,19 +2,19 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "inc/resourceids.h"
 
 import std;
-import opensf.common.tracing;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.modelv2;
 
 using std::wstring;
@@ -41,7 +41,7 @@ ErrorCode TcpConfig::TryValidate(wstring const &traceId) const
     return this->destination_.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void TcpConfig::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void TcpConfig::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",
@@ -52,7 +52,7 @@ ErrorCode TcpConfig::FromPublicApi(FABRIC_GATEWAY_RESOURCE_TCP_CONFIG const & pu
 {
     ErrorCode error = ErrorCode::Success();
     auto hr = StringUtility::LpcwstrToWstring(publicTcpConfig.Name, true /* acceptNull */, name_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing tcp config name in FromPublicAPI: {0}", error);
@@ -65,8 +65,8 @@ ErrorCode TcpConfig::FromPublicApi(FABRIC_GATEWAY_RESOURCE_TCP_CONFIG const & pu
 }
 
 Common::ErrorCode TcpConfig::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_GATEWAY_RESOURCE_TCP_CONFIG & publicTcpConfig) const
+    ScopedHeap & heap,
+    FABRIC_GATEWAY_RESOURCE_TCP_CONFIG & publicTcpConfig) const
 {
     publicTcpConfig.Name = heap.AddString(name_);
     publicTcpConfig.ListenPort = listenPort_;

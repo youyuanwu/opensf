@@ -28,7 +28,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndCreateComFabricRuntime(
             Common::AsyncOperationSPtr const & operation,
-            __out Common::ComPointer<ComFabricRuntime> & comFabricRuntime);
+            Common::ComPointer<ComFabricRuntime> & comFabricRuntime);
 
         Common::AsyncOperationSPtr BeginRegisterCodePackageHost(
             Common::ComPointer<IFabricCodePackageHost> const & codePackageHost,
@@ -44,7 +44,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetComCodePackageActivationContext(
             Common::AsyncOperationSPtr const & operation,
-            __out Common::ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr);
+            Common::ComPointer<ComCodePackageActivationContext> & comCodePackageActivationContextCPtr);
 
         Common::AsyncOperationSPtr BeginGetComCodePackageActivator(
             Common::TimeSpan const timeout,
@@ -52,7 +52,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetComCodePackageActivator(
             Common::AsyncOperationSPtr const & operation,
-            _Out_ Common::ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr);
+            Common::ComPointer<ComApplicationHostCodePackageActivator> & comCodePackageActivatorCPtr);
 
         Common::AsyncOperationSPtr BeginGetFabricNodeContext(
             Common::TimeSpan const timeout,
@@ -60,7 +60,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetFabricNodeContext(
             Common::AsyncOperationSPtr const & operation,
-            __out Common::ComPointer<ComFabricNodeContextResult> & comNodeContextCPtr);
+            Common::ComPointer<ComFabricNodeContextResult> & comNodeContextCPtr);
 
         HRESULT CreateBackupRestoreAgent(
             REFIID riid,
@@ -68,66 +68,66 @@ namespace Hosting2
 
     public:
          static /* [entry] */ HRESULT FabricBeginCreateRuntime(
-        /* [in] */ __RPC__in REFIID riid,
-        /* [in] */ __RPC__in_opt IFabricProcessExitHandler *exitHandler,
+        /* [in] */ REFIID riid,
+        /* [in] */ IFabricProcessExitHandler *exitHandler,
         /* [in] */ DWORD timeoutMilliseconds,
-        /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-        /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context);
+        /* [in] */ IFabricAsyncOperationCallback *callback,
+        /* [retval][out] */ IFabricAsyncOperationContext **context);
 
         static /* [entry] */ HRESULT FabricEndCreateRuntime( 
-        /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-        /* [retval][out] */ __RPC__deref_out_opt void **fabricRuntime);
+        /* [in] */ IFabricAsyncOperationContext *context,
+        /* [retval][out] */ void **fabricRuntime);
 
         static /* [entry] */ HRESULT FabricCreateRuntime( 
-        /* [in] */ __RPC__in REFIID riid,
-        /* [retval][out] */ __RPC__deref_out_opt void **fabricRuntime);
+        /* [in] */ REFIID riid,
+        /* [retval][out] */ void **fabricRuntime);
 
         static /* [entry] */ HRESULT FabricBeginGetActivationContext( 
-        /* [in] */ __RPC__in REFIID riid,
+        /* [in] */ REFIID riid,
         /* [in] */ DWORD timeoutMilliseconds,
-        /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-        /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context);
+        /* [in] */ IFabricAsyncOperationCallback *callback,
+        /* [retval][out] */ IFabricAsyncOperationContext **context);
 
         static /* [entry] */ HRESULT FabricEndGetActivationContext( 
-        /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-        /* [retval][out] */ __RPC__deref_out_opt void **activationContext);
+        /* [in] */ IFabricAsyncOperationContext *context,
+        /* [retval][out] */ void **activationContext);
 
         static /* [entry] */ HRESULT FabricGetActivationContext( 
-        /* [in] */ __RPC__in REFIID riid,
-        /* [retval][out] */ __RPC__deref_out_opt void **activationContext);
+        /* [in] */ REFIID riid,
+        /* [retval][out] */ void **activationContext);
 
         static /* [entry] */ HRESULT FabricRegisterCodePackageHost( 
-        /* [in] */ __RPC__in_opt IUnknown *codePackageHost);
+        /* [in] */ IUnknown *codePackageHost);
 
          static /* [entry] */ HRESULT FabricBeginGetNodeContext( 
         /* [in] */ DWORD timeoutMilliseconds,
-        /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-        /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context);
+        /* [in] */ IFabricAsyncOperationCallback *callback,
+        /* [retval][out] */ IFabricAsyncOperationContext **context);
 
         static /* [entry] */ HRESULT FabricEndGetNodeContext( 
-        /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-        /* [retval][out] */ __RPC__deref_out_opt void ** nodeContext);
+        /* [in] */ IFabricAsyncOperationContext *context,
+        /* [retval][out] */ void ** nodeContext);
 
         static /* [entry] */ HRESULT FabricGetNodeContext( 
-        /* [retval][out] */ __RPC__deref_out_opt void ** nodeContext);
+        /* [retval][out] */ void ** nodeContext);
 
         static /* [entry] */ HRESULT FabricCreateBackupRestoreAgent(
-        /* [in] */ __RPC__in REFIID riid,
-        /* [retval][out] */ __RPC__deref_out_opt void **backupRestoreAgent);
+        /* [in] */ REFIID riid,
+        /* [retval][out] */ void **backupRestoreAgent);
 
         static /* [entry] */ HRESULT FabricBeginGetCodePackageActivator(
-            /* [in] */ __RPC__in REFIID riid,
+            /* [in] */ REFIID riid,
             /* [in] */ DWORD timeoutMilliseconds,
-            /* [in] */ __RPC__in_opt IFabricAsyncOperationCallback *callback,
-            /* [retval][out] */ __RPC__deref_out_opt IFabricAsyncOperationContext **context);
+            /* [in] */ IFabricAsyncOperationCallback *callback,
+            /* [retval][out] */ IFabricAsyncOperationContext **context);
 
         static /* [entry] */ HRESULT FabricEndGetCodePackageActivator(
-            /* [in] */ __RPC__in_opt IFabricAsyncOperationContext *context,
-            /* [retval][out] */ __RPC__deref_out_opt void **activator);
+            /* [in] */ IFabricAsyncOperationContext *context,
+            /* [retval][out] */ void **activator);
 
         static /* [entry] */ HRESULT FabricGetCodePackageActivator(
-            /* [in] */ __RPC__in REFIID riid,
-            /* [retval][out] */ __RPC__deref_out_opt void **activator);
+            /* [in] */ REFIID riid,
+            /* [retval][out] */ void **activator);
 
         void Test_CloseApplicationHost();
 
@@ -145,9 +145,9 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndEnsureApplicationHost(
             Common::AsyncOperationSPtr const & operation,
-            __out ApplicationHostSPtr & host);
+            ApplicationHostSPtr & host);
 
-        Common::ErrorCode GetNodeContext(__out FabricNodeContextResultImplSPtr & result);
+        Common::ErrorCode GetNodeContext(FabricNodeContextResultImplSPtr & result);
         void NodeHostProcessClosedEventHandler(NodeHostProcessClosedEventArgs const & eventArgs);
 
         bool ClearApplicationHost(std::wstring const & hostId);
@@ -155,25 +155,25 @@ namespace Hosting2
         static Common::ErrorCode CreateApplicationHost(
             ApplicationHostContext const & hostContext,
             Common::ComPointer<IFabricCodePackageHost> const & codePackageHost,
-            __out ApplicationHostSPtr & host);
+            ApplicationHostSPtr & host);
 
         static Common::ErrorCode ApplicationHostContainer::GetRuntimeInformationFromEnv(
             Common::EnvironmentMap const & envMap,
             ApplicationHostContext const & hostContext,
-            __out std::wstring & runtimeServiceAddress,
-            __out Common::PCCertContext & certContextPtr,
-            __out std::wstring & thumbprint);
+            std::wstring & runtimeServiceAddress,
+            Common::PCCertContext & certContextPtr,
+            std::wstring & thumbprint);
 
         static Common::ErrorCode GetApplicationHostContext(
-            __out ApplicationHostContext & hostContext);
+            ApplicationHostContext & hostContext);
 
         static Common::ErrorCode GetApplicationHostContext(
             Common::EnvironmentMap const & envMap,
-            __out ApplicationHostContext & hostContext);
+            ApplicationHostContext & hostContext);
 
         static Common::ErrorCode GetCodePackageContext(
             Common::EnvironmentMap const & envMap,
-            __out CodePackageContext & codeContext);
+            CodePackageContext & codeContext);
 
         static Common::ErrorCode StartTraceSessionInsideContainer();
 

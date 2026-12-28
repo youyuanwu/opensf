@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/federation/NodeId.h"
+#include "Federation/ComponentImports.h"
 #include "Common/LargeInteger.Test.Constants.h"
 
 import boost.ut;

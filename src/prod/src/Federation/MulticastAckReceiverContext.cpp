@@ -5,6 +5,7 @@
 
 module;
 
+#include "Federation/ComponentImports.h"
 #include "Federation/MulticastTypes.h"
 
 module opensf.federation.receivers;

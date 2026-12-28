@@ -3,14 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/Parser.h"
 #include "ServiceModel/Serializer.h"
 #include "ServiceModel/HealthFilterTypes.h"
+#include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/EntityHealthTypes.h"
 #include "ServiceModel/QueryResultTypes.h"
+#include "ServiceModel/ReplicatorQueueStatus.h"
 #include "ServiceModel/QueryArgumentMap.h"
+#include "ServiceModel/ClusterHealthQueryDescription.h"
+#include "ServiceModel/NodeHealthQueryDescription.h"
 #include "ServiceModel/QueryPagingDescription.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "ServiceModel/hosting2/ContainerEventDescription.h"
@@ -19,6 +24,7 @@
 #include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
 #include "ServiceModel/management/FileStoreService/StoreFileInfo.h"
 #include "ServiceModel/management/FileStoreService/StoreFolderInfo.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurement.h"
 #include "ServiceModel/management/ResourceMonitor/ResourceMeasurementResponse.h"
 #include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
@@ -1951,10 +1957,18 @@ namespace ServiceModelTests
         void UpgradeProgressJsonToPublicApi();
         void ApplicationHealthPolicyJsonRoundTrip();
         void NestedHealthFiltersPreserveDefaultSelection();
+        void ClusterHealthQueryPreservesPublicFilters();
+        void NodeHealthQueryRequiresName();
         void HealthChunkPreservesTotalCount();
+        void ReplicaHealthStatePublicRoundTrip();
+        void HealthSequenceStreamRoundTrip();
+        void ReplicatorQueueStatusRoundTrip();
         void NodeHealthEvaluationRoundTrip();
         void FaultAnalysisNamedPartitionRoundTrip();
+        void NodeStopTransitionPublicRoundTrip();
+        void ChaosContextPublicRoundTrip();
         void ResourceMeasurementMapRoundTrip();
+        void ResourcePolicyPreservesUnsignedLimits();
         void ContainerHealthEventRoundTrip();
         void ChaosStoppedEventRoundTrip();
         void ServiceManifestSanity();
@@ -2032,6 +2046,7 @@ namespace ServiceModelTests
         stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_OK);
         stats.Add(EntityKind::Service, FABRIC_HEALTH_STATE_WARNING);
         stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_ERROR);
+        stats.Add(EntityKind::Node, HealthStateCount(0x80000000u, 0, 0));
 
         ScopedHeap heap;
         FABRIC_HEALTH_STATISTICS value{};
@@ -2040,7 +2055,7 @@ namespace ServiceModelTests
         expect(restored.FromPublicApi(&value).IsSuccess()) << fatal;
         auto counts = restored.GetHealthCountMap();
         expect(counts.size() == 2u) << fatal;
-        expect(counts.at(EntityKind::Node).OkCount == 1u);
+        expect(counts.at(EntityKind::Node).OkCount == 0x80000001u);
         expect(counts.at(EntityKind::Node).ErrorCount == 1u);
         expect(counts.at(EntityKind::Service).WarningCount == 1u);
     }
@@ -2098,6 +2113,51 @@ namespace ServiceModelTests
         expect(child.ServiceNameFilter == L"fabric:/app/service");
         expect(child.IsRespected(FABRIC_HEALTH_STATE_ERROR));
         expect(!child.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+
+        FABRIC_NODE_HEALTH_STATE_FILTER input{0x80000000u | FABRIC_HEALTH_STATE_FILTER_WARNING, L"node-1", nullptr};
+        NodeHealthStateFilter node;
+        expect(node.FromPublicApi(input).IsSuccess()) << fatal;
+        expect(node.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+        expect(!node.IsRespected(FABRIC_HEALTH_STATE_ERROR));
+        ScopedHeap heap;
+        FABRIC_NODE_HEALTH_STATE_FILTER output{};
+        expect(node.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.HealthStateFilter == input.HealthStateFilter);
+        expect(wstring(output.NodeNameFilter) == L"node-1");
+    }
+
+    void Cases::ClusterHealthQueryPreservesPublicFilters()
+    {
+        FABRIC_HEALTH_EVENTS_FILTER events{
+            FABRIC_HEALTH_STATE_FILTER_WARNING | FABRIC_HEALTH_STATE_FILTER_ERROR, nullptr};
+        FABRIC_CLUSTER_HEALTH_STATISTICS_FILTER stats{false, true, nullptr};
+        FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION_EX1 extension{&stats, nullptr};
+        FABRIC_CLUSTER_HEALTH_QUERY_DESCRIPTION input{};
+        input.EventsFilter = &events;
+        input.Reserved = &extension;
+
+        ClusterHealthQueryDescription query;
+        expect(query.FromPublicApi(input).IsSuccess()) << fatal;
+        expect(query.EventsFilter != nullptr) << fatal;
+        expect(query.StatisticsFilter != nullptr) << fatal;
+        expect(!query.StatisticsFilter->ExcludeHealthStatistics);
+        expect(query.StatisticsFilter->IncludeSystemApplicationHealthStatistics);
+
+        HealthEventsFilter restored;
+        expect(HealthEventsFilter::FromString(query.EventsFilter->ToString(), restored).IsSuccess()) << fatal;
+        expect(!restored.IsRespected(FABRIC_HEALTH_STATE_OK));
+        expect(restored.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+        expect(restored.IsRespected(FABRIC_HEALTH_STATE_ERROR));
+    }
+
+    void Cases::NodeHealthQueryRequiresName()
+    {
+        FABRIC_NODE_HEALTH_QUERY_DESCRIPTION input{};
+        NodeHealthQueryDescription query;
+        expect(query.FromPublicApi(input).IsError(ErrorCodeValue::ArgumentNull));
+        input.NodeName = L"node1";
+        expect(query.FromPublicApi(input).IsSuccess()) << fatal;
+        expect(query.NodeName == L"node1");
     }
 
     void Cases::HealthChunkPreservesTotalCount()
@@ -2113,6 +2173,91 @@ namespace ServiceModelTests
         expect(restored.Count == 1u) << fatal;
         expect(restored.Items.front().NodeName == L"node-1");
         expect(restored.Items.front().HealthState == FABRIC_HEALTH_STATE_WARNING);
+
+        vector<ApplicationHealthStateChunk> apps;
+        apps.emplace_back(L"fabric:/app", L"AppType", FABRIC_HEALTH_STATE_OK,
+            ServiceHealthStateChunkList{}, DeployedApplicationHealthStateChunkList{});
+        ClusterHealthChunk cluster(FABRIC_HEALTH_STATE_WARNING, move(restored),
+            ApplicationHealthStateChunkList(1, move(apps)));
+        ScopedHeap heap;
+        FABRIC_CLUSTER_HEALTH_CHUNK output{};
+        expect(cluster.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.NodeHealthStateChunks != nullptr) << fatal;
+        expect(output.NodeHealthStateChunks->Count == 1u);
+        expect(output.NodeHealthStateChunks->TotalCount == 3u);
+
+        ClusterHealthChunk roundTrip;
+        expect(roundTrip.FromPublicApi(output).IsSuccess()) << fatal;
+        expect(roundTrip.NodeHealthStateChunks.TotalCount == 3u);
+        expect(roundTrip.NodeHealthStateChunks.Count == 1u) << fatal;
+        expect(roundTrip.NodeHealthStateChunks.Items.front().NodeName == L"node-1");
+        expect(roundTrip.ApplicationHealthStateChunks.Count == 1u) << fatal;
+        expect(roundTrip.ApplicationHealthStateChunks.Items.front().ApplicationTypeName == L"AppType");
+    }
+
+    void Cases::ReplicaHealthStatePublicRoundTrip()
+    {
+        auto partition = Guid::NewGuid();
+        constexpr FABRIC_REPLICA_ID id = 0x100000001LL;
+        for (auto kind : {FABRIC_SERVICE_KIND_STATEFUL, FABRIC_SERVICE_KIND_STATELESS})
+        {
+            ReplicaAggregatedHealthState input(kind, partition, id, FABRIC_HEALTH_STATE_ERROR);
+            ScopedHeap heap;
+            FABRIC_REPLICA_HEALTH_STATE output{};
+            expect(input.ToPublicApi(heap, output).IsSuccess()) << fatal;
+            expect(output.Value != nullptr) << fatal;
+            ReplicaAggregatedHealthState restored;
+            expect(restored.FromPublicApi(output).IsSuccess()) << fatal;
+            expect(restored.Kind == kind);
+            expect(restored.PartitionId == partition);
+            expect(restored.ReplicaId == id);
+            expect(restored.AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
+        }
+    }
+
+    void Cases::HealthSequenceStreamRoundTrip()
+    {
+        using Management::HealthManager::SequenceStreamInformation;
+        constexpr FABRIC_INSTANCE_ID instance = 0x100000001LL;
+        SequenceStreamInformation update(FABRIC_HEALTH_REPORT_KIND_NODE, L"source", instance);
+        vector<::byte> buffer;
+        expect(FabricSerializer::Serialize(&update, buffer).IsSuccess()) << fatal;
+        SequenceStreamInformation restored;
+        expect(FabricSerializer::Deserialize(restored, buffer).IsSuccess()) << fatal;
+        expect(restored.IsForInstanceUpdate());
+        expect(restored.Instance == instance);
+        expect(restored.FromLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+        expect(restored.UpToLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+        expect(restored.InvalidateLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+
+        SequenceStreamInformation range(FABRIC_HEALTH_REPORT_KIND_NODE, L"source", instance, 0, 1, 1, 0);
+        expect(!range.IsForInstanceUpdate());
+    }
+
+    void Cases::ReplicatorQueueStatusRoundTrip()
+    {
+        FABRIC_REPLICATOR_QUEUE_STATUS input{};
+        input.QueueUtilizationPercentage = 73;
+        input.QueueMemorySize = 0x100000001LL;
+        input.FirstSequenceNumber = FABRIC_INVALID_SEQUENCE_NUMBER;
+        input.CompletedSequenceNumber = 0x100000002LL;
+        input.CommittedSequenceNumber = 0x100000003LL;
+        input.LastSequenceNumber = 0x100000004LL;
+        ReplicatorQueueStatus queue;
+        expect(queue.FromPublicApi(input).IsSuccess()) << fatal;
+        vector<::byte> bytes;
+        expect(FabricSerializer::Serialize(&queue, bytes).IsSuccess()) << fatal;
+        ReplicatorQueueStatus restored;
+        expect(FabricSerializer::Deserialize(restored, bytes).IsSuccess()) << fatal;
+        ScopedHeap heap;
+        FABRIC_REPLICATOR_QUEUE_STATUS output{};
+        expect(restored.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.QueueUtilizationPercentage == input.QueueUtilizationPercentage);
+        expect(output.QueueMemorySize == input.QueueMemorySize);
+        expect(output.FirstSequenceNumber == input.FirstSequenceNumber);
+        expect(output.CompletedSequenceNumber == input.CompletedSequenceNumber);
+        expect(output.CommittedSequenceNumber == input.CommittedSequenceNumber);
+        expect(output.LastSequenceNumber == input.LastSequenceNumber);
     }
 
     void Cases::NodeHealthEvaluationRoundTrip()
@@ -2131,6 +2276,23 @@ namespace ServiceModelTests
         expect(node->NodeName != nullptr) << fatal;
         expect(wstring(node->NodeName) == L"node-1");
         expect(node->AggregatedHealthState == FABRIC_HEALTH_STATE_ERROR);
+
+        HealthEvaluationList children;
+        children.push_back(move(restored));
+        NodesHealthEvaluation nodes(FABRIC_HEALTH_STATE_ERROR, move(children), 500u, 15);
+        nodes.GenerateDescription();
+        FABRIC_HEALTH_EVALUATION group{};
+        expect(nodes.ToPublicApi(heap, group).IsSuccess()) << fatal;
+        HealthEvaluation roundTrip;
+        expect(roundTrip.FromPublicApi(group).IsSuccess()) << fatal;
+        FABRIC_HEALTH_EVALUATION nested{};
+        expect(roundTrip.ToPublicApi(heap, nested).IsSuccess()) << fatal;
+        expect(nested.Kind == FABRIC_HEALTH_EVALUATION_KIND_NODES && nested.Value != nullptr) << fatal;
+        auto result = static_cast<FABRIC_NODES_HEALTH_EVALUATION const *>(nested.Value);
+        expect(result->TotalCount == 500u && result->MaxPercentUnhealthyNodes == 15);
+        expect(result->UnhealthyEvaluations != nullptr) << fatal;
+        expect(result->UnhealthyEvaluations->Count == 1u && result->UnhealthyEvaluations->Items != nullptr) << fatal;
+        expect(result->UnhealthyEvaluations->Items[0].Kind == FABRIC_HEALTH_EVALUATION_KIND_NODE);
     }
 
     void Cases::FaultAnalysisNamedPartitionRoundTrip()
@@ -2164,6 +2326,74 @@ namespace ServiceModelTests
         expect(output.PartitionSelector->PartitionKey != nullptr) << fatal;
         expect(wstring(output.PartitionSelector->ServiceName) == selector.ServiceName);
         expect(wstring(output.PartitionSelector->PartitionKey) == selector.PartitionKey);
+    }
+
+    void Cases::NodeStopTransitionPublicRoundTrip()
+    {
+        using Management::FaultAnalysisService::StartNodeTransitionDescription;
+        FABRIC_NODE_STOP_DESCRIPTION stop{};
+        stop.OperationId = Guid::NewGuid().AsGUID();
+        stop.NodeInstanceId = 0x100000001ULL;
+        stop.StopDurationInSeconds = 0x80000001u;
+        FABRIC_NODE_TRANSITION_DESCRIPTION input{FABRIC_NODE_TRANSITION_TYPE_STOP, &stop};
+        StartNodeTransitionDescription transition;
+        expect(transition.FromPublicApi(input).IsError(ErrorCodeValue::InvalidNameUri));
+
+        stop.NodeName = L"node-1";
+        expect(transition.FromPublicApi(input).IsSuccess()) << fatal;
+        ScopedHeap heap;
+        FABRIC_NODE_TRANSITION_DESCRIPTION output{};
+        transition.ToPublicApi(heap, output);
+        expect(output.NodeTransitionType == input.NodeTransitionType && output.Value != nullptr) << fatal;
+        auto restored = static_cast<FABRIC_NODE_STOP_DESCRIPTION const *>(output.Value);
+        expect(Guid(restored->OperationId) == Guid(stop.OperationId));
+        expect(restored->NodeName != nullptr) << fatal;
+        expect(wstring(restored->NodeName) == stop.NodeName);
+        expect(restored->NodeInstanceId == stop.NodeInstanceId);
+        expect(restored->StopDurationInSeconds == stop.StopDurationInSeconds);
+    }
+
+    void Cases::ChaosContextPublicRoundTrip()
+    {
+        using Management::FaultAnalysisService::EventContextMap;
+        using Management::FaultAnalysisService::FASResource;
+        FABRIC_EVENT_CONTEXT_MAP_ITEM item{};
+        item.Key = L"run";
+        FABRIC_EVENT_CONTEXT_MAP input{1, &item};
+        EventContextMap context;
+        auto error = context.FromPublicApi(input);
+        expect(error.IsError(ErrorCodeValue::InvalidArgument));
+        expect(error.Message == FASResource::GetResources().ChaosContextNullKeyOrValue);
+
+        item.Value = L"nightly";
+        expect(context.FromPublicApi(input).IsSuccess()) << fatal;
+        ScopedHeap heap;
+        FABRIC_EVENT_CONTEXT_MAP output{};
+        expect(context.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.Count == 1u && output.Items != nullptr) << fatal;
+        expect(output.Items[0].Key != nullptr && output.Items[0].Value != nullptr) << fatal;
+        expect(wstring(output.Items[0].Key) == item.Key);
+        expect(wstring(output.Items[0].Value) == item.Value);
+    }
+
+    void Cases::ResourcePolicyPreservesUnsignedLimits()
+    {
+        ResourceGovernancePolicyDescription policy;
+        policy.MemoryInMB = 0x80000001u;
+        policy.NanoCpus = 0x100000002ULL;
+        policy.DiskQuotaInMB = 0x80000003u;
+        policy.KernelMemoryInMB = 0x80000004u;
+        policy.ShmSizeInMB = 0x80000005u;
+        ScopedHeap heap;
+        FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION output{};
+        expect(policy.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.MemoryInMB == policy.MemoryInMB);
+        expect(output.NanoCpus == policy.NanoCpus);
+        expect(output.Reserved != nullptr) << fatal;
+        auto extension = static_cast<FABRIC_RESOURCE_GOVERNANCE_POLICY_DESCRIPTION_EX1 const *>(output.Reserved);
+        expect(extension->DiskQuotaInMB == policy.DiskQuotaInMB);
+        expect(extension->KernelMemoryInMB == policy.KernelMemoryInMB);
+        expect(extension->ShmSizeInMB == policy.ShmSizeInMB);
     }
 
     void Cases::ResourceMeasurementMapRoundTrip()
@@ -2204,7 +2434,7 @@ namespace ServiceModelTests
     {
         using Management::FaultAnalysisService::ChaosEvent;
         FABRIC_STOPPED_EVENT stopped{};
-        stopped.TimeStampUtc = DateTime::Now().AsFileTime;
+        stopped.TimeStampUtc = Common::DateTimeInterop::ToFileTime(DateTime::Now());
         stopped.Reason = L"schedule finished";
         FABRIC_CHAOS_EVENT input{FABRIC_CHAOS_EVENT_KIND_STOPPED, &stopped};
         ChaosEvent event;
@@ -2222,7 +2452,7 @@ namespace ServiceModelTests
         auto result = static_cast<FABRIC_STOPPED_EVENT const *>(output.Value);
         expect(result->Reason != nullptr) << fatal;
         expect(wstring(result->Reason) == stopped.Reason);
-        expect(DateTime(result->TimeStampUtc) == DateTime(stopped.TimeStampUtc));
+        expect(Common::DateTimeInterop::FromFileTime(result->TimeStampUtc) == Common::DateTimeInterop::FromFileTime(stopped.TimeStampUtc));
     }
 
     void Cases::ServiceManifestSanity()
@@ -2478,10 +2708,18 @@ namespace ServiceModelTests
         "ServiceModelSerializerTestSuite/UpgradeProgressJsonToPublicApi"_test = [] { Cases().UpgradeProgressJsonToPublicApi(); };
         "ServiceModelSerializerTestSuite/ApplicationHealthPolicyJsonRoundTrip"_test = [] { Cases().ApplicationHealthPolicyJsonRoundTrip(); };
         "ServiceModelSerializerTestSuite/NestedHealthFiltersPreserveDefaultSelection"_test = [] { Cases().NestedHealthFiltersPreserveDefaultSelection(); };
+        "ServiceModelSerializerTestSuite/ClusterHealthQueryPreservesPublicFilters"_test = [] { Cases().ClusterHealthQueryPreservesPublicFilters(); };
+        "ServiceModelSerializerTestSuite/NodeHealthQueryRequiresName"_test = [] { Cases().NodeHealthQueryRequiresName(); };
         "ServiceModelSerializerTestSuite/HealthChunkPreservesTotalCount"_test = [] { Cases().HealthChunkPreservesTotalCount(); };
+        "ServiceModelSerializerTestSuite/ReplicaHealthStatePublicRoundTrip"_test = [] { Cases().ReplicaHealthStatePublicRoundTrip(); };
+        "ServiceModelSerializerTestSuite/HealthSequenceStreamRoundTrip"_test = [] { Cases().HealthSequenceStreamRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ReplicatorQueueStatusRoundTrip"_test = [] { Cases().ReplicatorQueueStatusRoundTrip(); };
         "ServiceModelSerializerTestSuite/NodeHealthEvaluationRoundTrip"_test = [] { Cases().NodeHealthEvaluationRoundTrip(); };
         "ServiceModelSerializerTestSuite/FaultAnalysisNamedPartitionRoundTrip"_test = [] { Cases().FaultAnalysisNamedPartitionRoundTrip(); };
+        "ServiceModelSerializerTestSuite/NodeStopTransitionPublicRoundTrip"_test = [] { Cases().NodeStopTransitionPublicRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ChaosContextPublicRoundTrip"_test = [] { Cases().ChaosContextPublicRoundTrip(); };
         "ServiceModelSerializerTestSuite/ResourceMeasurementMapRoundTrip"_test = [] { Cases().ResourceMeasurementMapRoundTrip(); };
+        "ServiceModelSerializerTestSuite/ResourcePolicyPreservesUnsignedLimits"_test = [] { Cases().ResourcePolicyPreservesUnsignedLimits(); };
         "ServiceModelSerializerTestSuite/ContainerHealthEventRoundTrip"_test = [] { Cases().ContainerHealthEventRoundTrip(); };
         "ServiceModelSerializerTestSuite/ChaosStoppedEventRoundTrip"_test = [] { Cases().ChaosStoppedEventRoundTrip(); };
         "ServiceModelSerializerTestSuite/ServiceManifestSanity"_test = [] { Cases().ServiceManifestSanity(); };

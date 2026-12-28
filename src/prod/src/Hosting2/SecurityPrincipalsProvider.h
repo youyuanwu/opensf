@@ -20,7 +20,7 @@ namespace Hosting2
 
         Common::ErrorCode Setup(
             ConfigureSecurityPrincipalRequest && request,
-            __inout std::vector<SecurityPrincipalInformationSPtr> & principalsInformation);
+            std::vector<SecurityPrincipalInformationSPtr> & principalsInformation);
 
         Common::ErrorCode Cleanup(
             std::wstring const & nodeId,
@@ -32,23 +32,23 @@ namespace Hosting2
 
         Common::ErrorCode GetSecurityUser(
             std::wstring const & userId,
-           __out SecurityUserSPtr & secUser);
+           SecurityUserSPtr & secUser);
 
        Common::ErrorCode GetSecurityUser(
             std::wstring const & nodeId,
             std::wstring const & applicationId,
             std::wstring const & name,
-           __out SecurityUserSPtr & secUser);
+           SecurityUserSPtr & secUser);
 
         Common::ErrorCode GetSecurityGroup(
             std::wstring const & groupId,
-            __out SecurityGroupSPtr & secGroup);
+            SecurityGroupSPtr & secGroup);
 
         Common::ErrorCode GetSecurityGroup(
             std::wstring const & nodeId,
             std::wstring const & applicationId,
             std::wstring const & name,
-            __out SecurityGroupSPtr & secGroup);
+            SecurityGroupSPtr & secGroup);
 
     protected:
         // ****************************************************
@@ -60,7 +60,7 @@ namespace Hosting2
 
         Common::ErrorCode AddGetNodeEnvManager(
             std::wstring const & nodeId,
-            __out NodeEnvironmentManagerSPtr & envMgr);
+            NodeEnvironmentManagerSPtr & envMgr);
 
 
     private:

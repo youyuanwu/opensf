@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.federation;
 import opensf.servicemodel.health;
 
@@ -30,7 +29,7 @@ DeployedApplicationEntityHealthInformation::DeployedApplicationEntityHealthInfor
     , applicationName_()
     , nodeId_()
     , nodeName_()
-    , applicationInstanceId_(FABRIC_INVALID_INSTANCE_ID)
+    , applicationInstanceId_(opensf::invalid_instance_id)
 {
 }
 
@@ -62,9 +61,9 @@ std::wstring const & DeployedApplicationEntityHealthInformation::get_EntityId() 
 }
 
 ErrorCode DeployedApplicationEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto deployedApplicationHealthReport = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_HEALTH_REPORT>();
 
@@ -79,22 +78,22 @@ ErrorCode DeployedApplicationEntityHealthInformation::ToPublicApi(
 
 ErrorCode DeployedApplicationEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
     kind_ = healthReport.Kind;
 
     auto deployedApplicationHealthReport = reinterpret_cast<FABRIC_DEPLOYED_APPLICATION_HEALTH_REPORT *>(healthReport.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(deployedApplicationHealthReport->ApplicationName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
     }
 
     hr = StringUtility::LpcwstrToWstring(deployedApplicationHealthReport->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);

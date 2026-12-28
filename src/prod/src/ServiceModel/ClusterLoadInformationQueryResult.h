@@ -37,13 +37,13 @@ namespace ServiceModel
         std::vector<ServiceModel::LoadMetricInformation> & get_LoadMetricInformation() { return loadMetricInformation_; }        
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_CLUSTER_LOAD_INFORMATION & publicNodeQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_CLUSTER_LOAD_INFORMATION & publicNodeQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_CLUSTER_LOAD_INFORMATION const& publicNodeQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_LOAD_INFORMATION const& publicNodeQueryResult);
 
         FABRIC_FIELDS_03(
             lastBalancingStartTimeUtc_,

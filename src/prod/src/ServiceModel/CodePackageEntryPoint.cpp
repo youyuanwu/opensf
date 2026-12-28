@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/EntryPointStatus.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -47,13 +47,13 @@ CodePackageEntryPoint::CodePackageEntryPoint(
 }
 
 void CodePackageEntryPoint::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const
+    Common::ScopedHeap & heap,
+    FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const
 {
     publicCodePackageEntryPoint.EntryPointLocation = heap.AddString(entryPointLocation_);
     publicCodePackageEntryPoint.ProcessId = processId_;
     publicCodePackageEntryPoint.RunAsUserName = heap.AddString(runAsUserName_);
-    publicCodePackageEntryPoint.NextActivationUtc = nextActivationTime_.AsFileTime;
+    publicCodePackageEntryPoint.NextActivationUtc = Common::DateTimeInterop::ToFileTime(nextActivationTime_);
     publicCodePackageEntryPoint.EntryPointStatus = EntryPointStatus::ToPublicApi(entryPointStatus_);
 
     auto publicCodePackageStatistics = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS>();
@@ -84,17 +84,17 @@ wstring CodePackageEntryPoint::ToString() const
         instanceId_);
 }
 
-ErrorCode CodePackageEntryPoint::FromPublicApi(__in FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicDeployedCodePackageQueryResult)
+ErrorCode CodePackageEntryPoint::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicDeployedCodePackageQueryResult)
 {
     entryPointLocation_ = wstring(publicDeployedCodePackageQueryResult.EntryPointLocation);
     processId_ = publicDeployedCodePackageQueryResult.ProcessId;
     runAsUserName_ = wstring(publicDeployedCodePackageQueryResult.RunAsUserName);
-    nextActivationTime_ = DateTime(publicDeployedCodePackageQueryResult.NextActivationUtc);
+    nextActivationTime_ = Common::DateTimeInterop::FromFileTime(publicDeployedCodePackageQueryResult.NextActivationUtc);
 
     auto error = EntryPointStatus::FromPublicApi(publicDeployedCodePackageQueryResult.EntryPointStatus, entryPointStatus_);
     if(!error.IsSuccess()) { return error; }
 
-    if (publicDeployedCodePackageQueryResult.Reserved != NULL)
+    if (publicDeployedCodePackageQueryResult.Reserved != nullptr)
     {
         FABRIC_CODE_PACKAGE_ENTRY_POINT_EX1 * publicCodePackageEntryResultEx1 = (FABRIC_CODE_PACKAGE_ENTRY_POINT_EX1*) publicDeployedCodePackageQueryResult.Reserved;
         instanceId_ = publicCodePackageEntryResultEx1->CodePackageInstanceId;

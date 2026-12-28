@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/FederationMessage.h"
-#include "Common/Threadpool.h"
-#include "Common/TimedAsyncOperation.h"
-#include "Common/CompletedAsyncOperation.h"
-#include "Store/ILocalStore.h"
+#include "Common/DateTimeInterop.h"
 #include "Federation/SharableProxy.h"
-#include "Common/FileChangeMonitor.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 
@@ -58,10 +55,10 @@ void SharableProxy::OnAbort()
     this->store_->Abort();
 }
 
-ErrorCode SharableProxy::OnAcquire(__inout NodeConfig & ownerConfig,
+ErrorCode SharableProxy::OnAcquire(NodeConfig & ownerConfig,
     Common::TimeSpan ttl,
     bool preempt,
-    __out VoteOwnerState & state)
+    VoteOwnerState & state)
 {
     DateTime now;
     ErrorCode error = GetProxyTime(now);
@@ -79,7 +76,7 @@ ErrorCode SharableProxy::OnAcquire(__inout NodeConfig & ownerConfig,
 
     VoteOwnerData ownerData;
     wstring key;
-    _int64 sequenceNumber;
+    int64 sequenceNumber;
     error = GetVoteOwnerData(trans, ownerData, sequenceNumber);
     bool dataFound = !error.IsError(ErrorCodeValue::EnumerationCompleted);
 
@@ -112,7 +109,7 @@ ErrorCode SharableProxy::OnAcquire(__inout NodeConfig & ownerConfig,
     return trans->Commit();
 }
 
-ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & trans, VoteOwnerData &ownerData, _int64 & operationLSN)
+ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & trans, VoteOwnerData &ownerData, int64 & operationLSN)
 {
     ILocalStore::EnumerationSPtr owners;
     ErrorCode error = store_->CreateEnumerationByTypeAndKey(trans, VoteOwnerType, L"", owners);
@@ -139,7 +136,7 @@ ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & t
         return error;
     }
 
-    error = FabricSerializer::Deserialize(ownerData, static_cast<ULONG>(value.size()), value.data());
+    error = FabricSerializer::Deserialize(ownerData, static_cast<uint32>(value.size()), value.data());
     if (error.IsSuccess())
     {
         VoteProxyEventSource::Events->VoteOwnerDataRead(
@@ -155,7 +152,7 @@ ErrorCode SharableProxy::GetVoteOwnerData(ILocalStore::TransactionSPtr const & t
 ErrorCode SharableProxy::SetTicket(bool isGlobalTicket, DateTime expiryTime)
 {
     VoteOwnerData owner;
-    _int64 ownerSequenceNumber;
+    int64 ownerSequenceNumber;
     ILocalStore::TransactionSPtr trans;
     ErrorCode error = store_->CreateTransaction(trans);
 
@@ -202,7 +199,7 @@ ErrorCode SharableProxy::SetTicket(bool isGlobalTicket, DateTime expiryTime)
     return error;
 }
 
-ErrorCode SharableProxy::SetVoteOwnerData(VoteOwnerData const & ownerData, ILocalStore::TransactionSPtr const & trans, _int64 sequenceNumber)
+ErrorCode SharableProxy::SetVoteOwnerData(VoteOwnerData const & ownerData, ILocalStore::TransactionSPtr const & trans, int64 sequenceNumber)
 {
     VoteProxyEventSource::Events->VoteOwnerDataWrite(
         ownerData.Id,
@@ -230,11 +227,7 @@ ErrorCode SharableProxy::SetVoteOwnerData(VoteOwnerData const & ownerData, ILoca
 
 ErrorCode SharableProxy::GetProxyTime(DateTime & timeStamp)
 {
-    FILETIME time = store_->GetStoreUtcFILETIME();
-    ULARGE_INTEGER convert;
-    convert.LowPart = time.dwLowDateTime;
-    convert.HighPart = time.dwHighDateTime;
-    timeStamp = DateTime(convert.QuadPart);
+    timeStamp = DateTimeInterop::FromFileTime(store_->GetStoreUtcFILETIME());
     return timeStamp == DateTime::Zero ? ErrorCodeValue::StoreUnexpectedError : ErrorCodeValue::Success;
 }
 
@@ -255,7 +248,7 @@ AsyncOperationSPtr SharableProxy::BeginArbitrate(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(siteNode);
+    static_cast<void>(siteNode);
 
     return AsyncOperation::CreateAndStart<SharableProxy::AribtrateAsyncOperation>(
         timeout, 
@@ -272,7 +265,7 @@ AsyncOperationSPtr SharableProxy::BeginArbitrate(
 ErrorCode SharableProxy::EndArbitrate(
     AsyncOperationSPtr const & operation,
     SiteNode & /*siteNode*/,
-    __out ArbitrationReplyBody & result)
+    ArbitrationReplyBody & result)
 {
     SharableProxy::AribtrateAsyncOperation *op = AsyncOperation::Get<SharableProxy::AribtrateAsyncOperation>(operation);
     ErrorCode error = op->End(operation);
@@ -384,7 +377,7 @@ ErrorCode SharableProxy::AribtrateAsyncOperation::GetRecords(
             return error;
         }
 
-        error = FabricSerializer::Deserialize(records, static_cast<ULONG>(bytes.size()), bytes.data());
+        error = FabricSerializer::Deserialize(records, static_cast<uint32>(bytes.size()), bytes.data());
 
         if (error.IsSuccess())
         {
@@ -655,11 +648,7 @@ ErrorCode SharableProxy::AribtrateAsyncOperation::PreventDeadlock(ILocalStore::T
 
 ErrorCode SharableProxy::AribtrateAsyncOperation::GetProxyTime(DateTime &timeStamp)
 {
-    FILETIME time = store_->GetStoreUtcFILETIME();
-    ULARGE_INTEGER convert;
-    convert.LowPart = time.dwLowDateTime;
-    convert.HighPart = time.dwHighDateTime;
-    timeStamp = Common::DateTime(convert.QuadPart);
+    timeStamp = DateTimeInterop::FromFileTime(store_->GetStoreUtcFILETIME());
     return timeStamp == DateTime::Zero ? ErrorCodeValue::StoreUnexpectedError : ErrorCodeValue::Success;
 }
 

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.servicemodel.modelv2;
 
 using namespace ServiceModel;
@@ -19,7 +19,7 @@ using namespace Query;
 
 StringLiteral const TraceComponent("VolumeQueryDescription");
 
-void VolumeQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void VolumeQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     if (!volumeNameFilter_.empty())
     {

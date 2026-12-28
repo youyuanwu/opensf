@@ -3,17 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Environment.h"
-#include "Common/CertDirMonitor.Linux.h"
-#include "Common/Directory.h"
+#include "Hosting2/DeploymentTypes.h"
 #include "Hosting2/FabricActivationTypes.h"
 #include "Hosting2/HostedServiceTypes.h"
-#include "Common/TraceSession.h"
-#include "Common/Service.h"
-#include "Common/ProcessTerminationService.h"
-#include "Common/RealConsole.Linux.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include <inc/resourceids.h>
 #include "Constants.h"
 #include "FabricActivatorService.h"
 #if defined(PLATFORM_UNIX)
@@ -204,7 +197,7 @@ void RunAsConsoleApplication(Common::StringCollection const & args, bool activat
 
 void RunAsService(bool activateHidden, bool skipFabricSetup)
 {
-    Directory::SetCurrentDirectory(Common::Environment::GetExecutablePath());
+    Directory::SetCurrentDirectoryW(Common::Environment::GetExecutablePath());
 #if !defined(PLATFORM_UNIX)
     FabricActivatorService service(true, activateHidden, skipFabricSetup);
     ServiceController serviceController(FabricHost::Constants::ServiceName);

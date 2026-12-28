@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/ComposeDeploymentStatus.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -34,8 +33,8 @@ ComposeDeploymentStatusQueryResult::ComposeDeploymentStatusQueryResult(
 }
 
 void ComposeDeploymentStatusQueryResult::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM & publicQueryResult) const
+    ScopedHeap & heap,
+    FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM & publicQueryResult) const
 {
     publicQueryResult.DeploymentName = heap.AddString(deploymentName_);
 
@@ -46,10 +45,10 @@ void ComposeDeploymentStatusQueryResult::ToPublicApi(
     publicQueryResult.StatusDetails = heap.AddString(statusDetails_);
 }
 
-ErrorCode ComposeDeploymentStatusQueryResult::FromPublicApi(__in FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM const & publicComposeQueryResult)
+ErrorCode ComposeDeploymentStatusQueryResult::FromPublicApi(FABRIC_COMPOSE_DEPLOYMENT_STATUS_QUERY_RESULT_ITEM const & publicComposeQueryResult)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicComposeQueryResult.DeploymentName, false, deploymentName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     if (!NamingUri::TryParse(publicComposeQueryResult.ApplicationName, applicationName_))
     {
@@ -59,7 +58,7 @@ ErrorCode ComposeDeploymentStatusQueryResult::FromPublicApi(__in FABRIC_COMPOSE_
     dockerComposeDeploymentStatus_ = ComposeDeploymentStatus::FromPublicApi(publicComposeQueryResult.Status);
 
     hr = StringUtility::LpcwstrToWstring(publicComposeQueryResult.StatusDetails, true, statusDetails_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     return ErrorCode::Success();
 }

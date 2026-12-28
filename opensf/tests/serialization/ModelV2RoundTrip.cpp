@@ -1,6 +1,5 @@
-#include "Common/ErrorCode.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
@@ -14,7 +13,7 @@ namespace ServiceModelTests
         auto error = opensf::deserialize_json(endpoint, json);
         if (!error.IsSuccess()) { return error; }
 
-        std::vector<::byte> buffer;
+        std::vector<unsigned char> buffer;
         error = Common::FabricSerializer::Serialize(&endpoint, buffer);
         if (!error.IsSuccess()) { return error; }
 

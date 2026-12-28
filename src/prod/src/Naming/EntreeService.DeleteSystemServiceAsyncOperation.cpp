@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.naming.gateway;
 
@@ -23,7 +21,7 @@ using namespace Naming;
 StringLiteral const TraceComponent("DeleteSystemService");
 
 EntreeService::DeleteSystemServiceAsyncOperation::DeleteSystemServiceAsyncOperation(
-    __in GatewayProperties & properties,
+    GatewayProperties & properties,
     MessageUPtr && request,
     TimeSpan const timeout,
     AsyncCallback const & callback,
@@ -86,7 +84,7 @@ ErrorCode EntreeService::DeleteSystemServiceAsyncOperation::InitializeServiceNam
     }
     else
     {
-        return ErrorCode::FromNtStatus(this->ReceivedMessage->GetStatus());
+        return this->ReceivedMessage->GetStatusError();
     }
 }
 

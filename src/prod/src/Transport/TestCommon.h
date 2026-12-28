@@ -5,8 +5,10 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/ComponentRoot.h"
 #include "Common/WaitHandle.h"
+#endif
 #include "Transport/DatagramTypes.h"
 #include "Transport/RequestReply.h"
 #include "Transport/DuplexRequestReply.h"
@@ -142,13 +144,13 @@ namespace Transport
             std::wstring const & computer,
             std::wstring const & cmdline,
             std::wstring const & workDir,
-            DWORD flags = 0);
+            uint32 flags = 0);
 
         static void CreateRemoteProcessWithPsExec(
             std::wstring const & computer,
             std::wstring const & cmdline,
             std::wstring const & workDir,
-            DWORD flags = 0);
+            uint32 flags = 0);
 
         static void ReduceTracingInFreBuild();
         static void RecoverTracingInFreBuild();
@@ -177,7 +179,7 @@ namespace Transport
         TestMessageBody(size_t size = 0)
         {
             data_.reserve(size);
-            for (ULONG i = 0; i < size; ++ i)
+            for (uint32 i = 0; i < size; ++ i)
             {
                 data_.push_back((byte)i);
             }
@@ -185,7 +187,7 @@ namespace Transport
 
         bool Verify() const
         {
-            for (ULONG i = 0; i < data_.size(); ++ i)
+            for (uint32 i = 0; i < data_.size(); ++ i)
             {
                 if (data_[i] != (byte)i)
                 {

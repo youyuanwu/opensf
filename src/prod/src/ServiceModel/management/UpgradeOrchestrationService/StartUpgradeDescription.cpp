@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.management;
 
 using namespace Common;
@@ -46,10 +45,10 @@ StartUpgradeDescription::StartUpgradeDescription(
     Common::TimeSpan const &healthCheckStableDuration,
     Common::TimeSpan const &upgradeDomainTimeout,
     Common::TimeSpan const &upgradeTimeout,
-    BYTE &maxPercentUnhealthyApplications,
-    BYTE &maxPercentUnhealthyNodes,
-    BYTE &maxPercentDeltaUnhealthyNodes,
-    BYTE &maxPercentUpgradeDomainDeltaUnhealthyNodes,
+    unsigned char &maxPercentUnhealthyApplications,
+    unsigned char &maxPercentUnhealthyNodes,
+    unsigned char &maxPercentDeltaUnhealthyNodes,
+    unsigned char &maxPercentUpgradeDomainDeltaUnhealthyNodes,
     ApplicationHealthPolicyMap && applicationHealthPolicies)
     : clusterConfig_(clusterConfig)
     , healthCheckRetryTimeout_(healthCheckRetryTimeout)
@@ -138,8 +137,8 @@ void StartUpgradeDescription::WriteTo(TextWriter & w, FormatOptions const &) con
 Common::ErrorCode StartUpgradeDescription::FromPublicApi(
     FABRIC_START_UPGRADE_DESCRIPTION const & publicDescription)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring2(publicDescription.ClusterConfig, false, ParameterValidator::MinStringSize, MaxJsonConfigSize, clusterConfig_).ToHResult();
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring2(publicDescription.ClusterConfig, false, ParameterValidator::MinStringSize, MaxJsonConfigSize, clusterConfig_).ToHResult();
+    if (hr < 0)
     {
         Trace.WriteError(TraceComponent, "StartUpgradeDescription::FromPublicApi/Failed to parse ClusterConfig: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -184,7 +183,7 @@ Common::ErrorCode StartUpgradeDescription::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StartUpgradeDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_START_UPGRADE_DESCRIPTION & result) const
+void StartUpgradeDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_UPGRADE_DESCRIPTION & result) const
 {
     result.ClusterConfig = heap.AddString(clusterConfig_);
     result.HealthCheckWaitDurationInSeconds = ToPublicTimeInSeconds(healthCheckWaitDuration_);
@@ -209,17 +208,17 @@ void StartUpgradeDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out 
     }
 }
 
-DWORD StartUpgradeDescription::ToPublicTimeInSeconds(TimeSpan const & time) const
+Common::Win32ULong StartUpgradeDescription::ToPublicTimeInSeconds(TimeSpan const & time) const
 {
     if (time == TimeSpan::MaxValue)
     {
         return FABRIC_INFINITE_DURATION;
     }
 
-    return static_cast<DWORD>(time.TotalSeconds());
+    return static_cast<Common::Win32ULong>(time.TotalSeconds());
 }
 
-TimeSpan StartUpgradeDescription::FromPublicTimeInSeconds(DWORD time)
+TimeSpan StartUpgradeDescription::FromPublicTimeInSeconds(Common::Win32ULong time)
 {
     if (time == FABRIC_INFINITE_DURATION)
     {

@@ -6,7 +6,7 @@
 #pragma once
 
 #define HEALTH_ENTITY_CACHE_ENTITY_TEMPLATED_METHODS_DEFINITIONS( ENTITY_CACHE, ENTITY_ID, ENTITY, ATTRIB ) \
-    Common::ErrorCode ENTITY_CACHE::LoadEntities(Common::ActivityId const & activityId, __inout std::vector<AttributesStoreDataSPtr> & entities, __inout std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams) const { \
+    Common::ErrorCode ENTITY_CACHE::LoadEntities(Common::ActivityId const & activityId, std::vector<AttributesStoreDataSPtr> & entities, std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams) const { \
         return HealthEntityCacheHelper::LoadEntities<ENTITY_ID, ATTRIB>(this->HealthManagerReplicaObj, activityId, entities, sequenceStreams); \
     } \
     ENTITY * ENTITY_CACHE::GetCastedEntityPtr(HealthEntitySPtr const & entity) { \

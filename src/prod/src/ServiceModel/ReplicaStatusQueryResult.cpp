@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -79,28 +78,28 @@ ReplicaStatusQueryResult * ReplicaStatusQueryResult::CreateNew(FABRIC_SERVICE_RE
     }
 }
 
-NTSTATUS ReplicaStatusQueryResult::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status ReplicaStatusQueryResult::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);   
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 void ReplicaStatusQueryResult::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const
 {
-    UNREFERENCED_PARAMETER(heap);
-    UNREFERENCED_PARAMETER(publicResult);
+    static_cast<void>(heap);
+    static_cast<void>(publicResult);
     publicResult.Kind = kind_;
     publicResult.Value = nullptr;
 }
 
 ErrorCode ReplicaStatusQueryResult::FromPublicApi(
-    __in FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult)
+    FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult)
 {
-    UNREFERENCED_PARAMETER(publicResult);
+    static_cast<void>(publicResult);
     this->kind_ = FABRIC_SERVICE_REPLICA_KIND_INVALID;
     return ErrorCodeValue::Success;
 }

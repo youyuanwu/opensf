@@ -17,7 +17,7 @@ add_library(objects_TokenValidationService OBJECT ${LINUX_SOURCES})
 
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_TokenValidationService PROPERTY CXX_SCAN_FOR_MODULES ON)
-    set_source_files_properties(../Constants.cpp ../TokenValidationServiceConfig.cpp
+    set_source_files_properties(../Constants.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 else()
     add_precompiled_header(objects_TokenValidationService ../stdafx.h)

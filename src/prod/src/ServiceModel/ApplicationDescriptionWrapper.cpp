@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -50,7 +51,7 @@ ApplicationDescriptionWrapper::ApplicationDescriptionWrapper(
 {
 }
 
-Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(__in FABRIC_APPLICATION_DESCRIPTION const &appDesc)
+Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(FABRIC_APPLICATION_DESCRIPTION const &appDesc)
 {
     auto error = StringUtility::LpcwstrToWstring2(appDesc.ApplicationName, false, applicationName_);
     if (!error.IsSuccess()) { return error; }
@@ -61,10 +62,10 @@ Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(__in FABRIC_APPLI
     error = StringUtility::LpcwstrToWstring2(appDesc.ApplicationTypeVersion, false, applicationTypeVersion_);
     if (!error.IsSuccess()) { return error; }
 
-    if(appDesc.ApplicationParameters != NULL)
+    if(appDesc.ApplicationParameters != nullptr)
     {
         size_t maxParamLength = ServiceModelConfig::GetConfig().MaxApplicationParameterLength;
-        for(ULONG i = 0; i < appDesc.ApplicationParameters->Count; i++)
+        for(Common::Win32ULong i = 0; i < appDesc.ApplicationParameters->Count; i++)
         {
             wstring name;
             error = StringUtility::LpcwstrToWstring2(appDesc.ApplicationParameters->Items[i].Name, false, name);
@@ -78,10 +79,10 @@ Common::ErrorCode ApplicationDescriptionWrapper::FromPublicApi(__in FABRIC_APPLI
         }
     }
 
-    if (appDesc.Reserved != NULL)
+    if (appDesc.Reserved != nullptr)
     {
         FABRIC_APPLICATION_DESCRIPTION_EX1 * appDescEx1 = static_cast<FABRIC_APPLICATION_DESCRIPTION_EX1*>(appDesc.Reserved);
-        if (appDescEx1->ApplicationCapacity != NULL)
+        if (appDescEx1->ApplicationCapacity != nullptr)
         {
             applicationCapacity_.FromPublicApi(appDescEx1->ApplicationCapacity);
         }

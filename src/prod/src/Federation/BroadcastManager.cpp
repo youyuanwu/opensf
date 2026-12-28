@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/BroadcastTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
@@ -10,7 +11,6 @@
 #include "Federation/BroadcastRangeHeader.h"
 #include "Federation/BroadcastRelatesToHeader.h"
 #include "Federation/BroadcastStepHeader.h"
-#include "Common/ReaderQueue.h"
 #include "Federation/BroadcastReplyContext.h"
 
 import std;
@@ -78,7 +78,7 @@ void BroadcastManager::OnTimer()
     this->reliableBroadcastContexts_.RemoveExpiredEntries();
 }
 
-BroadcastHeader BroadcastManager::AddBroadcastHeaders(__in Message & message, bool expectsReply, bool expectsAck)
+BroadcastHeader BroadcastManager::AddBroadcastHeaders(Message & message, bool expectsReply, bool expectsAck)
 {
     MessageId id = message.MessageId;
     if (id.IsEmpty())
@@ -182,7 +182,7 @@ void BroadcastManager::InternalBroadcast(MessageUPtr && message, BroadcastHeader
     this->DispatchBroadcastMessage(message, header);
 }
 
-void BroadcastManager::ProcessBroadcastMessage(__in MessageUPtr & message, PartnerNodeSPtr const & hopFrom)
+void BroadcastManager::ProcessBroadcastMessage(MessageUPtr & message, PartnerNodeSPtr const & hopFrom)
 {
     BroadcastRelatesToHeader relatesToHeader;
     if (message->Headers.TryReadFirst(relatesToHeader))
@@ -550,7 +550,7 @@ bool BroadcastManager::BroadcastWithAck(
     return true;
 }
 
-void BroadcastManager::DispatchReplyMessage(__in Message & reply, MessageId const & broadcastId, NodeIdRange const & range)
+void BroadcastManager::DispatchReplyMessage(Message & reply, MessageId const & broadcastId, NodeIdRange const & range)
 {
     BroadcastReplyContextSPtr context;
     if (this->requestTable_.TryGet(broadcastId, context))
@@ -577,7 +577,7 @@ void BroadcastManager::DispatchReplyMessage(__in Message & reply, MessageId cons
     }
 }
 
-void BroadcastManager::OnPToPOneWayMessage(__in MessageUPtr & message, OneWayReceiverContextUPtr & oneWayReceiverContext)
+void BroadcastManager::OnPToPOneWayMessage(MessageUPtr & message, OneWayReceiverContextUPtr & oneWayReceiverContext)
 {
     WriteNoise(
         TraceReceive,
@@ -607,12 +607,12 @@ void BroadcastManager::OnPToPOneWayMessage(__in MessageUPtr & message, OneWayRec
     oneWayReceiverContext->Accept();
 }
 
-void BroadcastManager::OnPToPRequestMessage(__in MessageUPtr &, RequestReceiverContextUPtr &)
+void BroadcastManager::OnPToPRequestMessage(MessageUPtr &, RequestReceiverContextUPtr &)
 {
     Assert::CodingError("We shouldn't be here");
 }
 
-void BroadcastManager::OnRoutedBroadcastMessage(__in MessageUPtr & message, BroadcastHeader && header, RequestReceiverContextUPtr & requestReceiverContext)
+void BroadcastManager::OnRoutedBroadcastMessage(MessageUPtr & message, BroadcastHeader && header, RequestReceiverContextUPtr & requestReceiverContext)
 {
     auto from = requestReceiverContext->From;
 

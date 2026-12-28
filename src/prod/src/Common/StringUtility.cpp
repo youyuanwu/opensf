@@ -15,9 +15,7 @@
 #include "Common/StringLiteral.h"
 #include "Common/TextWriter.h"
 #include "Common/Throw.h"
-#include "Common/Types.h"
 #include "Common/VariableArgument.h"
-#include <pdhmsg.h>
 
 import std;
 import opensf.os.error;
@@ -26,6 +24,15 @@ using namespace std;
 
 namespace Common
 {
+    int StringUtility::CompareCaseInsensitive(wchar_t const * a, wchar_t const * b)
+    {
+#if defined(PLATFORM_UNIX)
+        return wcscasecmp(a, b);
+#else
+        return _wcsicmp(a, b);
+#endif
+    }
+
     std::wstring StringUtility::FormatValue(VariableArgument const & item)
     {
         std::wstring result;
@@ -34,7 +41,7 @@ namespace Common
     }
 
     template <>
-    bool StringUtility::TryFromWString<bool>(std::wstring const & string, __out bool & parsed)
+    bool StringUtility::TryFromWString<bool>(std::wstring const & string, bool & parsed)
     {
         if (AreEqualCaseInsensitive(string, L"true"))
         {
@@ -109,15 +116,17 @@ namespace Common
         }
     }
 
+#ifdef PLATFORM_UNIX
+    using Utf16Unit = char16_t;
+#else
+    using Utf16Unit = unsigned short;
+#endif
+    using Utf16Converter = wstring_convert<codecvt_utf8_utf16<Utf16Unit>, Utf16Unit>;
+
     void StringUtility::Utf16ToUtf8(std::wstring const & utf16String, std::string & utf8String)
     {
-#ifdef PLATFORM_UNIX
-        wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> convertor;
-        utf8String = convertor.to_bytes((const char16_t *)utf16String.c_str());
-#else
-        wstring_convert<codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
-        utf8String = convertor.to_bytes((const unsigned short *)utf16String.c_str());
-#endif
+        Utf16Converter convertor;
+        utf8String = convertor.to_bytes(reinterpret_cast<Utf16Unit const *>(utf16String.c_str()));
     }
 
     string StringUtility::Utf16ToUtf8(std::wstring const & utf16String)
@@ -135,11 +144,7 @@ namespace Common
             return;
         }
 
-#ifdef PLATFORM_UNIX
-        wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> convertor;
-#else
-        wstring_convert<codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
-#endif
+        Utf16Converter convertor;
         utf16String.clear();
         for (auto const & ch : convertor.from_bytes(utf8String))
         {
@@ -162,30 +167,30 @@ namespace Common
         wchar_t const *str = uniString.c_str();
         DWORD size = WideCharToMultiByte(CP_ACP, 0, str, -1, NULL, 0, NULL, NULL);
         system_error_if_not(size, opensf::os::last_error_code(), "Size of UnicodeToAnsi string would have been 0.");
-        cbuffer buffer(size + 2, '\0');
+        std::vector<char> buffer(size + 2, '\0');
         size = ::WideCharToMultiByte(CP_ACP, 0, str, -1, &buffer[0], size + 1, NULL, NULL);
         system_error_if_not(size, opensf::os::last_error_code(), "Size of UnicodeToAnsi string would have been 0.");
         dst = &buffer[0];
 #endif
     }
 
-    HRESULT StringUtility::LpcwstrToWstring(LPCWSTR ptr, bool acceptNull, __inout std::wstring & output)
+    Win32Long StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, std::wstring & output)
     {
         return LpcwstrToWstring2(ptr, acceptNull, output).ToHResult();
     }
 
-    HRESULT StringUtility::LpcwstrToWstring(LPCWSTR ptr, bool acceptNull, size_t minSize, size_t maxSize, __inout std::wstring & output)
+    Win32Long StringUtility::LpcwstrToWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
     {
         return LpcwstrToWstring2(ptr, acceptNull, minSize, maxSize, output).ToHResult();
     }
 
-    ErrorCode StringUtility::LpcwstrToWstring2(LPCWSTR ptr, bool acceptNull, __inout std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, std::wstring & output)
     {
         size_t minSize = acceptNull ? 0 : ParameterValidator::MinStringSize;
         return StringUtility::LpcwstrToWstring2(ptr, acceptNull, minSize, ParameterValidator::MaxStringSize, output);
     }
 
-    ErrorCode StringUtility::LpcwstrToWstring2(LPCWSTR ptr, bool acceptNull, size_t minSize, size_t maxSize, __inout std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToWstring2(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
     {
         if (ptr == nullptr)
         {
@@ -211,7 +216,7 @@ namespace Common
         }
     }
 
-    ErrorCode StringUtility::LpcwstrToTruncatedWstring(LPCWSTR ptr, bool acceptNull, size_t minSize, size_t maxSize, __inout std::wstring & output)
+    ErrorCode StringUtility::LpcwstrToTruncatedWstring(wchar_t const * ptr, bool acceptNull, size_t minSize, size_t maxSize, std::wstring & output)
     {
         if (ptr == nullptr)
         {
@@ -249,7 +254,7 @@ namespace Common
         }
     }
 
-    bool StringUtility::TruncateIfNeeded(__in std::wstring & s, size_t maxSize)
+    bool StringUtility::TruncateIfNeeded(std::wstring & s, size_t maxSize)
     {
         if (s.size() <= maxSize)
         {
@@ -261,7 +266,7 @@ namespace Common
         return true;
     }
     
-    bool StringUtility::TruncateStartIfNeeded(__in std::wstring & s, size_t maxSize)
+    bool StringUtility::TruncateStartIfNeeded(std::wstring & s, size_t maxSize)
     {
         if (s.size() <= maxSize)
         {
@@ -273,7 +278,7 @@ namespace Common
         return true;
     }
 
-    std::wstring StringUtility::LimitNumberOfCharacters(__in const std::wstring &s, wchar_t token, size_t maxSize)
+    std::wstring StringUtility::LimitNumberOfCharacters(const std::wstring &s, wchar_t token, size_t maxSize)
     {
         size_t position = 0;
         size_t numberOfOccurences = 0;
@@ -293,7 +298,7 @@ namespace Common
         return s.substr(0, position);
     }
 
-    void StringUtility::ReplaceEndWithTruncateMarker(__in std::wstring & s)
+    void StringUtility::ReplaceEndWithTruncateMarker(std::wstring & s)
     {
         // Replace last characters with a marker so users know the string was truncated
         static wstring TruncateMarker(L" [Truncated]");
@@ -308,7 +313,7 @@ namespace Common
 #endif
     }
     
-    void StringUtility::ReplaceStartWithTruncateMarker(__in std::wstring & s)
+    void StringUtility::ReplaceStartWithTruncateMarker(std::wstring & s)
     {
         // Replace first characters with a marker so users know the string was truncated
         static wstring TruncateMarker(L" [Truncated]");
@@ -322,18 +327,18 @@ namespace Common
 #endif
     }
 
-    HRESULT StringUtility::LpcwstrToFilePath(LPCWSTR ptr, __out std::wstring & path)
+    Win32Long StringUtility::LpcwstrToFilePath(wchar_t const * ptr, std::wstring & path)
     {
         // Allow empty paths for current directory
         return StringUtility::LpcwstrToWstring2(ptr, true, 0, ParameterValidator::MaxFilePathSize, path).ToHResult();
     }
 
-    HRESULT StringUtility::FromLPCWSTRArray(ULONG count, LPCWSTR * items, __out std::vector<std::wstring> & output)
+    Win32Long StringUtility::FromLPCWSTRArray(Win32ULong count, wchar_t const ** items, std::vector<std::wstring> & output)
     {
         ASSERT_IF(((count > 0) && (items == NULL)), "The items must not be null.");
 
         std::vector<std::wstring> temp;
-        for (ULONG i = 0; i < count; ++i)
+        for (Win32ULong i = 0; i < count; ++i)
         {
             wstring result;
             auto error = StringUtility::LpcwstrToWstring2(items[i], true /*acceptNull*/, 0 /*minStringSize*/, ParameterValidator::MaxStringSize, result);

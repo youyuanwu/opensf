@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/WeightType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -199,7 +199,7 @@ ErrorCode ServiceLoadMetricDescription::WriteToXml(XmlWriterUPtr const & xmlWrit
 	return er = xmlWriter->WriteEndElement();
 }
 
-void ServiceLoadMetricDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION & publicDescription) const
+void ServiceLoadMetricDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION & publicDescription) const
 {
     publicDescription.Name = heap.AddString(this->Name);    
     publicDescription.Weight = WeightType::ToPublicApi(this->Weight);
@@ -207,7 +207,7 @@ void ServiceLoadMetricDescription::ToPublicApi(__in ScopedHeap & heap, __out FAB
     publicDescription.SecondaryDefaultLoad = this->SecondaryDefaultLoad;
 }
 
-Common::ErrorCode ServiceLoadMetricDescription::FromPublicApi(__in FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & publicDescription)
+Common::ErrorCode ServiceLoadMetricDescription::FromPublicApi(FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & publicDescription)
 {
     this->Name = publicDescription.Name;
     this->Weight = WeightType::FromPublicApi(publicDescription.Weight);

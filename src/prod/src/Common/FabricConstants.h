@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include <windows.h>
 #include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -50,6 +50,6 @@ namespace Common
         static Common::GlobalWString FabricDnsServerIPAddressRegKeyName;
         static Common::GlobalWString FabricIsolatedNetworkInterfaceRegKeyName;
 
-        static DWORD MaxFileSize;
+        static uint32 MaxFileSize;
     };
 }

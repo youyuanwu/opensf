@@ -6,6 +6,7 @@
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
+#include "Common/TextWriter.h"
 
 import std;
 import opensf.common.formatting;

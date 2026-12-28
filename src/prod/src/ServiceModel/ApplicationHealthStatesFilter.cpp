@@ -3,26 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.json;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-StringLiteral const TraceSource("ApplicationHealthStatesFilter");
-
 ApplicationHealthStatesFilter::ApplicationHealthStatesFilter()
     : healthStateFilter_(0)
 {
 }
 
-ApplicationHealthStatesFilter::ApplicationHealthStatesFilter(DWORD healthStateFilter)
+ApplicationHealthStatesFilter::ApplicationHealthStatesFilter(HealthStateFilterMask healthStateFilter)
     : healthStateFilter_(healthStateFilter)
 {
 }
@@ -57,7 +53,7 @@ wstring ApplicationHealthStatesFilter::ToString() const
 
 ErrorCode ApplicationHealthStatesFilter::FromString(
     wstring const & str,
-    __out ApplicationHealthStatesFilter & filter)
+    ApplicationHealthStatesFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }

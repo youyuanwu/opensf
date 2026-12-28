@@ -17,15 +17,15 @@ namespace ServiceModel
         ApplicationHealthStateFilter();
 
         explicit ApplicationHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         ApplicationHealthStateFilter(ApplicationHealthStateFilter && other) = default;
         ApplicationHealthStateFilter & operator = (ApplicationHealthStateFilter && other) = default;
 
         virtual ~ApplicationHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_ApplicationNameFilter, put=set_ApplicationNameFilter)) std::wstring const & ApplicationNameFilter;
         std::wstring const & get_ApplicationNameFilter() const { return applicationNameFilter_; }
@@ -47,15 +47,15 @@ namespace ServiceModel
 
         std::wstring ToJsonString() const;
 
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout ApplicationHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, ApplicationHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_STATE_FILTER const & publicApplicationHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_05(healthStateFilter_, applicationNameFilter_, serviceFilters_, deployedApplicationFilters_, applicationTypeNameFilter_);
 
@@ -68,7 +68,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         std::wstring applicationNameFilter_;
         ServiceHealthStateFilterList serviceFilters_;
         DeployedApplicationHealthStateFilterList deployedApplicationFilters_;

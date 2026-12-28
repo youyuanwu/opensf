@@ -1,7 +1,7 @@
 module;
 
-#include "Common/VariableArgument.h"
 #include "Reliability/Failover/ra/Infrastructure.SchedulingTypes.h"
+#include "Common/VariableArgument.h"
 #include "Reliability/Failover/ra/Infrastructure.FilteredVector.h"
 #include "Reliability/Failover/ra/Infrastructure.ExpiringMap.h"
 #include "Reliability/Failover/ra/Infrastructure.LookupTableValue.h"

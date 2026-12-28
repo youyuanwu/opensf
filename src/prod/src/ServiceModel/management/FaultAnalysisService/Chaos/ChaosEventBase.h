@@ -5,6 +5,7 @@
 
 #pragma once
 
+
 namespace Management
 {
     namespace FaultAnalysisService
@@ -35,8 +36,8 @@ namespace Management
             Common::DateTime const & get_TimeStamp() const { return timeStampUtc_; }
 
             virtual Common::ErrorCode ToPublicApi(
-                __in Common::ScopedHeap & heap,
-                __out FABRIC_CHAOS_EVENT & publicChaosEvent) const;
+                Common::ScopedHeap & heap,
+                FABRIC_CHAOS_EVENT & publicChaosEvent) const;
 
             virtual Common::ErrorCode FromPublicApi(
                 FABRIC_CHAOS_EVENT const & publicChaosEvent);
@@ -45,8 +46,8 @@ namespace Management
             static Serialization::IFabricSerializable * FabricSerializerActivator(
                 Serialization::FabricTypeInformation typeInformation);
 
-            virtual NTSTATUS GetTypeInformation(
-                __out Serialization::FabricTypeInformation & typeInformation) const;
+            virtual Serialization::Status GetTypeInformation(
+                Serialization::FabricTypeInformation & typeInformation) const;
 
             static ChaosEventBase * CreateNew(FABRIC_CHAOS_EVENT_KIND kind);
             static std::shared_ptr<ChaosEventBase> CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind);

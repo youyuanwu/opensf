@@ -4,8 +4,6 @@
 
 #include "Common/FabricSerialization.h"
 #include "Common/macro.h"
-#include "ServiceModel/RollingUpgradeMode.h"
-#include "ServiceModel/UpgradeType.h"
 
 import std;
 import opensf.servicemodel.modelv2;

@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -112,8 +112,8 @@ void DriverOptionDescription::clear()
 }
 
 ErrorCode DriverOptionDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_DRIVER_OPTION_DESCRIPTION & fabricDriverOptionDesc) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_DRIVER_OPTION_DESCRIPTION & fabricDriverOptionDesc) const
 {
     fabricDriverOptionDesc.Name = heap.AddString(this->Name);
     fabricDriverOptionDesc.Value = heap.AddString(this->Value);

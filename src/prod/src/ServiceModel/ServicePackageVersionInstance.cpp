@@ -3,20 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServicePackageVersionInstance.h"
-#include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
+#include <map>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
-#include "ServiceModel/ApplicationVersion.h"
-#include "ServiceModel/RolloutVersion.h"
-#include "ServiceModel/ServicePackageVersion.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -142,14 +138,14 @@ wstring ServicePackageVersionInstance::ToString() const
 
 ErrorCode ServicePackageVersionInstance::FromString(
     wstring const & servicePackageVersionInstanceString, 
-    __out ServicePackageVersionInstance & servicePackageVersionInstance)
+    ServicePackageVersionInstance & servicePackageVersionInstance)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(servicePackageVersionInstanceString, tokens, Delimiter);
 
     if (tokens.size() != 3)
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCodeValue::InvalidArgument;
     }
 
     ApplicationVersion applicationVersion;
@@ -163,7 +159,7 @@ ErrorCode ServicePackageVersionInstance::FromString(
     uint64 instanceId;
     if (!StringUtility::TryFromWString<uint64>(tokens[2], instanceId))
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCodeValue::InvalidArgument;
     }
 
     servicePackageVersionInstance = ServicePackageVersionInstance(ServicePackageVersion(applicationVersion, packageVersion), instanceId);
@@ -177,7 +173,7 @@ void ServicePackageVersionInstance::ToEnvironmentMap(EnvironmentMap & envMap) co
 
 ErrorCode ServicePackageVersionInstance::FromEnvironmentMap(
     EnvironmentMap const & envMap, 
-    __out ServicePackageVersionInstance & servicePackageVersionInstance)
+    ServicePackageVersionInstance & servicePackageVersionInstance)
 {
     auto servicePackageVersionInstanceIter = envMap.find(ServicePackageVersionInstance::EnvVarName_ServicePackageVersionInstance);
 

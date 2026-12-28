@@ -2,8 +2,8 @@
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
-#include "Common/FormatHandler.h"
 #include "ServiceModel/reliability/failover/FailoverUnitIdTypes.h"
+#include "Common/FormatHandler.h"
 #include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
 #include "ServiceModel/reliability/failover/Epoch.h"
 #include "Reliability/Failover/common/Constants.h"

@@ -5,9 +5,9 @@
 
 #pragma once
 
-#include "Common/Guid.h"
 #include "Common/Global.h"
 #include "Common/PerformanceCounter.h"
+#include "Common/Guid.h"
 #include "Common/PerformanceCounterSetInstanceType.h"
 #include "Common/PerformanceCounterType.h"
 #include "Common/PerformanceCounterData.h"

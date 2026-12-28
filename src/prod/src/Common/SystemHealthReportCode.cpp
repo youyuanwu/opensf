@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/SystemHealthReportCode.h"
-#include <sal.h>
 #include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
 
@@ -15,7 +14,7 @@ namespace Common
 {
     namespace SystemHealthReportCode
     {
-        void WriteToTextWriter(__in TextWriter & w, Enum e)
+        void WriteToTextWriter(TextWriter & w, Enum e)
         {
             switch (e)
             {

@@ -3,19 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/WeightType.h"
 #include "Common/AssertWF.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
-import opensf.common.strings;
 import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-void WeightType::WriteToTextWriter(__in TextWriter & w, WeightType::Enum const & val)
+void WeightType::WriteToTextWriter(TextWriter & w, WeightType::Enum const & val)
 {
     switch (val)
     {
@@ -60,7 +60,7 @@ WeightType::Enum WeightType::GetWeightType(std::wstring const & val)
     }
 }
 
-FABRIC_SERVICE_LOAD_METRIC_WEIGHT WeightType::ToPublicApi(__in WeightType::Enum const & weight)
+FABRIC_SERVICE_LOAD_METRIC_WEIGHT WeightType::ToPublicApi(WeightType::Enum const & weight)
 {
     switch (weight)
     {

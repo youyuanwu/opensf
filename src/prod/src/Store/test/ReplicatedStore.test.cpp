@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/DateTimeInterop.h"
 
 
 #include <boost/test/unit_test.hpp>
@@ -9432,7 +9433,7 @@ namespace Store
                         metadataPtr->GetKey(),
                         metadataPtr->GetOperationLSN(),
                         vector<byte>(),
-                        metadataPtr->GetLastModifiedOnPrimaryUtc().AsFileTime));
+                        Common::DateTimeInterop::ToFileTime(metadataPtr->GetLastModifiedOnPrimaryUtc())));
                 }
                 
                 if (copyNotificationDelay_ > TimeSpan::Zero)
@@ -9463,14 +9464,14 @@ namespace Store
                         itemPtr->GetKey(),
                         itemPtr->GetOperationLSN(),
                         itemPtr->GetValue(),
-                        itemPtr->GetLastModifiedOnPrimaryUtc().AsFileTime));
+                        Common::DateTimeInterop::ToFileTime(itemPtr->GetLastModifiedOnPrimaryUtc())));
 
                     itemsMetadata.push_back(DataItem(
                         itemPtr->GetType(),
                         itemPtr->GetKey(),
                         itemPtr->GetOperationLSN(),
                         vector<byte>(),
-                        itemPtr->GetLastModifiedOnPrimaryUtc().AsFileTime));
+                        Common::DateTimeInterop::ToFileTime(itemPtr->GetLastModifiedOnPrimaryUtc())));
 
                     if (highestCopyLsn < itemPtr->GetOperationLSN())
                     {
@@ -9544,7 +9545,7 @@ namespace Store
                     itemPtr->GetKey(),
                     itemPtr->GetOperationLSN(),
                     itemPtr->GetValue(),
-                    itemPtr->GetLastModifiedOnPrimaryUtc().AsFileTime));
+                    Common::DateTimeInterop::ToFileTime(itemPtr->GetLastModifiedOnPrimaryUtc())));
             }
 
             Trace.WriteInfo(
@@ -9556,7 +9557,7 @@ namespace Store
                 itemPtr->GetValue().size(),
                 itemPtr->GetOperationLSN(),
                 itemPtr->IsDelete(),
-                itemPtr->GetLastModifiedOnPrimaryUtc().AsLargeInteger.QuadPart);
+                itemPtr->GetLastModifiedOnPrimaryUtc().Ticks);
 
             highestReplLsn = itemPtr->GetOperationLSN();
         }

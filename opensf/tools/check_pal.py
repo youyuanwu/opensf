@@ -6,9 +6,11 @@ import subprocess
 import sys
 
 
+PAL_SYMBOLS = Path(__file__).with_name("pal_symbols.txt")
 REQUIRED_ARCHIVES = {
     "Serialization", "ktlcore", "ktlfull", "Federation", "ServiceModel", "Transport",
-    "Common", "opensf_os_module", "Hosting2", "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
+    "Common", "opensf_os_module", "Hosting2", "SfComponentModules",
+    "LogRecordLib", "LogicalLog", "ReliableCollectionRuntimeImpl",
     "ClusterManager", "StoreService", "EntreeService", "FabricNode", "Failover", "Testability",
     "KtlLoggerShimUDriver", "KtlLoggerShimUnify", "ReliableConcurrentQueue",
     "KComAdapter", "LoggingReplicator", "TStore", "statemanager", "txnreplicator.testcommon",
@@ -27,21 +29,19 @@ REQUIRED_LINKS = {
 }
 
 
-def symbols(option, kinds, *files):
-    output = subprocess.check_output(["nm", "-gP", option, *files], text=True)
+def undefined_symbols(*files):
+    output = subprocess.check_output(["nm", "-gP", "--undefined-only", *files], text=True)
     for line in output.splitlines():
         fields = line.split()
-        if len(fields) >= 2 and fields[1] in kinds:
+        if len(fields) >= 2 and fields[1] == "U":
             yield fields[0]
 
 
 def audit(build, snapshot):
-    lib = build / "lib"
-    # Exclude weak definitions: these include STL instantiations and inline
-    # functions from shared headers. Compare mangled names, not display names.
-    exports = set(symbols("--defined-only", "TDBRSC", lib / "libPal.a"))
+    # Strong global definitions from the retired Linux archive, before demangling.
+    exports = set(PAL_SYMBOLS.read_text().splitlines())
     if not exports:
-        raise ValueError("no PAL symbols found; build the native targets first")
+        raise ValueError(f"empty PAL symbol list: {PAL_SYMBOLS}")
 
     # Use the active build graph, not leftover archives from previous configurations.
     targets = subprocess.check_output(["ninja", "-t", "targets", "all"], cwd=build, text=True)
@@ -49,7 +49,9 @@ def audit(build, snapshot):
     links = set()
     for line in targets.splitlines():
         target, _, rule = line.partition(": ")
-        if target.startswith("lib/lib") and target.endswith(".a") and target != "lib/libPal.a":
+        if Path(target).name == "libPal.a":
+            raise ValueError(f"unexpected PAL build target: {target}")
+        if target.startswith("lib/lib") and target.endswith(".a"):
             archives[Path(target).stem[3:]] = build / target
         if any(kind in rule for kind in ("_EXECUTABLE_LINKER", "_SHARED_LIBRARY_LINKER", "_MODULE_LIBRARY_LINKER")):
             links.add(target)
@@ -61,7 +63,7 @@ def audit(build, snapshot):
     for name, archive in sorted(archives.items()):
         # Inspect individual members even if another member supplies a weak
         # fallback (notably ktlpal.cpp). A successful final link can hide these.
-        refs = exports.intersection(symbols("--undefined-only", "U", archive))
+        refs = exports.intersection(undefined_symbols(archive))
         count += len(refs)
         if snapshot:
             if refs:
@@ -87,7 +89,7 @@ def audit(build, snapshot):
         objects = [build / path for path in paths if path.endswith(".o")]
         if not objects:
             continue
-        refs = exports.intersection(symbols("--undefined-only", "U", *objects))
+        refs = exports.intersection(undefined_symbols(*objects))
         if refs:
             if snapshot:
                 print(target, *sorted(refs))

@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/SecurityUserTypes.h"
-#include "Common/ProcessHandle.h"
-#include "Hosting2/BuiltinServiceAccount.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
 
 using namespace std;
 using namespace Common;
@@ -54,9 +55,8 @@ BuiltinServiceAccount::~BuiltinServiceAccount()
 {
 }
 
-ErrorCode BuiltinServiceAccount::LoadAccount(wstring const& accountName)
+ErrorCode BuiltinServiceAccount::LoadAccount(wstring const &)
 {
-    UNREFERENCED_PARAMETER(accountName);
     if(sid_)
     {
         return ConfigureAccount();
@@ -70,17 +70,7 @@ ErrorCode BuiltinServiceAccount::ConfigureAccount()
     AcquireExclusiveLock grab(userLock_);
     if(!this->configured_)
     {
-        WELL_KNOWN_SID_TYPE sidType = WinNetworkServiceSid;
-
-        if(this->AccountType == SecurityPrincipalAccountType::LocalService)
-        {
-            sidType = WinLocalServiceSid;
-        }
-        else if(this->AccountType == SecurityPrincipalAccountType::LocalSystem)
-        {
-            sidType = WinLocalSystemSid;
-        }
-        error = BufferedSid::CreateSPtr(sidType, sid_);
+        error = CreateBuiltinSid(AccountType, sid_);
 
         if(!error.IsSuccess())
         {
@@ -112,7 +102,7 @@ ErrorCode BuiltinServiceAccount::ConfigureAccount()
     return error;
 }
 
-ErrorCode BuiltinServiceAccount::CreateLogonToken(__out AccessTokenSPtr & userToken)
+ErrorCode BuiltinServiceAccount::CreateLogonToken(AccessTokenSPtr & userToken)
 {
     AcquireExclusiveLock grab(userLock_);
     ErrorCode error;

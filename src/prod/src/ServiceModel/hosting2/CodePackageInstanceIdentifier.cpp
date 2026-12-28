@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
+// Parse COM UUIDs before the identifier header imports serialization.
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/GlobalFwd.h"
-#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+#include "Common/StringUtility.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -121,7 +120,7 @@ wstring CodePackageInstanceIdentifier::ToString() const
 
 ErrorCode CodePackageInstanceIdentifier::FromString(
     wstring const & codePackageInstanceIdStr,
-    __out CodePackageInstanceIdentifier & codePackageInstanceId)
+    CodePackageInstanceIdentifier & codePackageInstanceId)
 {
     if (codePackageInstanceIdStr.empty())
     {
@@ -148,7 +147,7 @@ ErrorCode CodePackageInstanceIdentifier::FromString(
     return error;
 }
 
-ErrorCode CodePackageInstanceIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, __out CodePackageInstanceIdentifier & codePackageInstanceIdentifier)
+ErrorCode CodePackageInstanceIdentifier::FromEnvironmentMap(EnvironmentMap const& envMap, CodePackageInstanceIdentifier & codePackageInstanceIdentifier)
 {
     auto codePackageNameIterator = envMap.find(CodePackageInstanceIdentifier::EnvVarName_CodePackageName);
 

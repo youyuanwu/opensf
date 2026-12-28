@@ -19,7 +19,7 @@ namespace ServiceModel
         ApplicationInstanceDescription const & operator = (ApplicationInstanceDescription const & other);
         ApplicationInstanceDescription const & operator = (ApplicationInstanceDescription && other);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         Common::ErrorCode FromXml(std::wstring const & fileName);
         
         void clear();

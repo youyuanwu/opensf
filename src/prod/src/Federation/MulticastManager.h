@@ -26,8 +26,8 @@ namespace Federation
 
         Common::ErrorCode EndMulticast(
             Common::AsyncOperationSPtr const & operation,
-            __out std::vector<NodeInstance> & failedTargets,
-            __out std::vector<NodeInstance> & pendingTargets);
+            std::vector<NodeInstance> & failedTargets,
+            std::vector<NodeInstance> & pendingTargets);
 
         void Stop();
 

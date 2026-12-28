@@ -15,7 +15,11 @@
 #include "Common/Timer.h"
 #include "Transport/TcpTransportUtility.h"
 #include "Transport/TransportSecurity.h"
+#if defined(PLATFORM_UNIX)
+#include <security.h>
+#else
 #include <schannel.h>
+#endif
 #include "LeaseAgentInstance.h"
 #include "Lease/inc/public/leaselayerinc.h"
 

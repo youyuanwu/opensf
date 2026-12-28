@@ -3,14 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -49,7 +51,7 @@ ErrorCode AttributeList::FromPublicApi(FABRIC_STRING_PAIR_LIST const & attribute
 {
     if (attributeList.Count > 0)
     {
-        for (ULONG i = 0; i < attributeList.Count; i++)
+        for (Common::Win32ULong i = 0; i < attributeList.Count; i++)
         {
             attributes_.insert(pair<wstring, wstring>(attributeList.Items[i].Name, attributeList.Items[i].Value));
         }
@@ -59,10 +61,10 @@ ErrorCode AttributeList::FromPublicApi(FABRIC_STRING_PAIR_LIST const & attribute
 }
 
 Common::ErrorCode AttributeList::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_STRING_PAIR_LIST & attributes) const
+    Common::ScopedHeap & heap,
+    FABRIC_STRING_PAIR_LIST & attributes) const
 {
-    ULONG count = static_cast<ULONG>(attributes_.size());
+    Common::Win32ULong count = static_cast<Common::Win32ULong>(attributes_.size());
     auto nativeAttributes = heap.AddArray<FABRIC_STRING_PAIR>(count);
     size_t i = 0;
     for (auto it = attributes_.begin(); it != attributes_.end(); ++it, ++i)

@@ -371,7 +371,7 @@ namespace Common
                     size_t length = 0;
                     if (pszName != nullptr)
                     {
-                        HRESULT hr = StringCchLength(pszName, ParameterValidator::MaxStringSize, &length);
+                        HRESULT hr = StringCchLengthW(pszName, ParameterValidator::MaxStringSize, &length);
                         if (FAILED(hr)) { return hr; }
                     }
 
@@ -416,7 +416,7 @@ namespace Common
                     size_t length = 0;
                     if (pszName != nullptr)
                     {
-                        HRESULT hr = StringCchLength(pszName, ParameterValidator::MaxStringSize, &length);
+                        HRESULT hr = StringCchLengthW(pszName, ParameterValidator::MaxStringSize, &length);
                         if (FAILED(hr)) { return hr; }
                     }
 
@@ -615,20 +615,7 @@ namespace Common
         // Deserialize UTF-8 encoded character buffer.
         //
         template<typename T>
-        static ErrorCode Deserialize(T &object, __in ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
-        {
-            JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
-            ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-            JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
-
-            HRESULT hr = readerVisitor.Deserialize(object);
-            if (FAILED(hr))
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            return ErrorCode::Success();
-        }
+        static ErrorCode Deserialize(T &object, __in ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
 
         //
         // Deserialize WCHAR buffer
@@ -659,32 +646,7 @@ namespace Common
         static ErrorCode Deserialize(
             std::vector<T> &object,
             __in ByteBufferUPtr const &bytesUPtr,
-            JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
-        {
-            JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
-            ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-            JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
-
-            HRESULT hr = jsonReader->Read();
-            if (FAILED(hr))
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            hr = readerVisitor.StartObject(nullptr);
-            if (FAILED(hr))
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            hr = JsonReaderVisitor::SetArray<T>(&readerVisitor, &object);
-            if (FAILED(hr))
-            {
-                return ErrorCodeValue::SerializationError;
-            }
-
-            return ErrorCodeValue::Success;
-        }
+            JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
 
         // Deserialize vector of objects from json string
         template<typename T>

@@ -4,15 +4,15 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -20,6 +20,7 @@ using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_CHAOS_EVENT_KIND;
 
 StringLiteral const TraceComponent("StoppedEvent");
 
@@ -62,16 +63,16 @@ ErrorCode StoppedEvent::FromPublicApi(
 
     FABRIC_STOPPED_EVENT * publicStoppedEvent = reinterpret_cast<FABRIC_STOPPED_EVENT *>(publicEvent.Value);
 
-    timeStampUtc_ = DateTime(publicStoppedEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicStoppedEvent->TimeStampUtc);
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(
+    auto hr = StringUtility::LpcwstrToWstring(
         publicStoppedEvent->Reason, 
         false, 
         ParameterValidator::MinStringSize, 
         ParameterValidator::MaxStringSize, 
         reason_);
 
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteError(TraceComponent, "StoppedEvent::FromPublicApi/Failed to parse Reason: {0}", hr);
@@ -82,11 +83,11 @@ ErrorCode StoppedEvent::FromPublicApi(
 }
 
 ErrorCode StoppedEvent::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENT & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENT & result) const
 {
     auto publicStoppedEvent = heap.AddItem<FABRIC_STOPPED_EVENT>();
-    publicStoppedEvent->TimeStampUtc = timeStampUtc_.AsFileTime;
+    publicStoppedEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
     publicStoppedEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_STOPPED;

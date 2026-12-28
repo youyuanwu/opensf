@@ -543,7 +543,7 @@ KtlLoggerInitializationContext::StartInitializeKtlLogger(
     _AccelerateFlushLimits = AccelerateFlushLimits;
     _SharedLogSettings = SharedLogSettings;
 
-    hr = StringCchCopy(_NodeWorkDirectory, MAX_PATH, NodeWorkDirectory);
+    hr = StringCchCopyW(_NodeWorkDirectory, MAX_PATH, NodeWorkDirectory);
 
     if (! SUCCEEDED(hr))
     {

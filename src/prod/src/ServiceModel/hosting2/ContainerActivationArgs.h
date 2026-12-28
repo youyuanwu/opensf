@@ -25,8 +25,8 @@ namespace Hosting2
         ContainerActivationArgs(ContainerActivationArgs && other) = default;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_CONTAINER_ACTIVATION_ARGS & fabricActivationArgs) const;
+            Common::ScopedHeap & heap,
+            FABRIC_CONTAINER_ACTIVATION_ARGS & fabricActivationArgs) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

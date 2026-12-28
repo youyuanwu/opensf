@@ -5,12 +5,9 @@
 
 #pragma once
 
-#include <string>
-#include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
+#include <string>
 #include "Common/IntegerTypes.h"
-#include <random>
 
 struct FabricSerializationHelper;
 
@@ -176,11 +173,7 @@ namespace Common
 
         void FillEventData(Common::TraceEventContext & context) const;
 
-        FABRIC_NODE_ID ToPublicApi() const;
-        void FromPublicApi(FABRIC_NODE_ID const& nodeId);
-
-        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
-        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
+        friend struct ::FabricSerializationHelper;
 
         struct Hasher
         {
@@ -210,9 +203,6 @@ namespace Common
 
         // Half the number of bits in the integer.
         static int const NumHalfBits;   
-
-        // A random number generator.
-        static std::mt19937_64 RandomEngine;
 
         // A constant representing the most significant bit
         static uint64 const MostSignificantBit;

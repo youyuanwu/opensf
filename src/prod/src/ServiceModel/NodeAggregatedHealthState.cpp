@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -27,7 +26,7 @@ StringLiteral const TraceSource("NodeAggregatedHealthState");
 NodeAggregatedHealthState::NodeAggregatedHealthState()
     : nodeName_()
     , nodeId_()
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -46,8 +45,8 @@ NodeAggregatedHealthState::~NodeAggregatedHealthState()
 }
 
 Common::ErrorCode NodeAggregatedHealthState::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_NODE_HEALTH_STATE & publicNodeAggregatedHealthState) const 
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_HEALTH_STATE & publicNodeAggregatedHealthState) const
 {
     // Entity information
     
@@ -64,7 +63,7 @@ Common::ErrorCode NodeAggregatedHealthState::FromPublicApi(
 {
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicNodeAggregatedHealthState.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -76,7 +75,7 @@ Common::ErrorCode NodeAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void NodeAggregatedHealthState::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void NodeAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("NodeAggregatedHealthState({0} : {1})", nodeName_, aggregatedHealthState_);
 }

@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include "Common/Global.h"
 
 namespace FabricHost
 {

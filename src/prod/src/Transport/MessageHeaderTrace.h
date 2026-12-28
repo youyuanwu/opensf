@@ -7,8 +7,10 @@
 
 #include <functional>
 #include <unordered_map>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Global.h"
 #include "Common/RwLock.h"
+#endif
 #include "Transport/MessageHeaders.h"
 
 namespace Transport
@@ -47,7 +49,7 @@ namespace Transport
         {
             __if_exists(TMessageHeader::WriteTo)
             {
-                AcquireWriteLock lock(typeMapLock_);
+                Common::AcquireWriteLock lock(typeMapLock_);
 
                 headerTraceFuncMap_.insert(
                     std::pair<MessageHeaderId::Enum, MessageHeaderTraceFunc>(

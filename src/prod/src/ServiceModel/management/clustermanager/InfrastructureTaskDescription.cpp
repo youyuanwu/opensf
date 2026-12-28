@@ -4,17 +4,15 @@
 // ------------------------------------------------------------
 
 #include <algorithm>
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/management/clustermanager/NodeTask.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -103,8 +101,8 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
     srcPartitionId_ = Guid(publicDescription.SourcePartitionId);
 
     wstring id;
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.TaskId, false, id);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.TaskId, false, id);
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     uint64 instance = publicDescription.InstanceId;
 
@@ -113,7 +111,7 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
     vector<NodeTaskDescription> nodeTasks;
     FABRIC_NODE_TASK_DESCRIPTION_LIST * taskList = publicDescription.NodeTasks;
 
-    if (taskList != NULL)
+    if (taskList != nullptr)
     {
         int taskCount = taskList->Count;
         FABRIC_NODE_TASK_DESCRIPTION const * taskDescription = taskList->Items;
@@ -122,7 +120,7 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
         {
             wstring nodeName;
             hr = StringUtility::LpcwstrToWstring(taskDescription->NodeName, false, nodeName);
-            if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+            if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
             nodeTasks.push_back(NodeTaskDescription(move(nodeName), NodeTask::FromPublicApi(taskDescription->TaskType)));
         }
@@ -143,7 +141,7 @@ ErrorCode InfrastructureTaskDescription::FromPublicApi(FABRIC_INFRASTRUCTURE_TAS
     return ErrorCodeValue::Success;
 }
 
-void InfrastructureTaskDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION & result) const
+void InfrastructureTaskDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_INFRASTRUCTURE_TASK_DESCRIPTION & result) const
 {
     result.SourcePartitionId = srcPartitionId_.AsGUID();
 
@@ -151,10 +149,10 @@ void InfrastructureTaskDescription::ToPublicApi(__in Common::ScopedHeap & heap, 
     result.InstanceId = taskInstance_.Instance;
 
     result.NodeTasks = heap.AddItem<FABRIC_NODE_TASK_DESCRIPTION_LIST>().GetRawPointer();
-    result.NodeTasks->Count = static_cast<ULONG>(nodeTasks_.size());
+    result.NodeTasks->Count = static_cast<uint32>(nodeTasks_.size());
     result.NodeTasks->Items = heap.AddArray<FABRIC_NODE_TASK_DESCRIPTION>(result.NodeTasks->Count).GetRawArray();
 
-    for (ULONG ix=0; ix<result.NodeTasks->Count; ++ix)
+    for (uint32 ix=0; ix<result.NodeTasks->Count; ++ix)
     {
         FABRIC_NODE_TASK_DESCRIPTION & taskDescription = const_cast<FABRIC_NODE_TASK_DESCRIPTION &>(result.NodeTasks->Items[ix]);
 

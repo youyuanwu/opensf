@@ -6,7 +6,9 @@
 #pragma once
 
 #include "Federation/VoteProxy.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Store/StoreBase.h"
+#endif
 
 namespace Federation
 {
@@ -77,10 +79,10 @@ namespace Federation
 
         virtual std::wstring const& GetRingName() const { return ringName_; }
 
-        virtual Common::ErrorCode OnAcquire(__inout NodeConfig & ownerConfig,
+        virtual Common::ErrorCode OnAcquire(NodeConfig & ownerConfig,
             Common::TimeSpan ttl,
             bool preempt,
-            __out VoteOwnerState & state);
+            VoteOwnerState & state);
         virtual Common::ErrorCode OnSetGlobalTicket(Common::DateTime globalTicket);
         virtual Common::ErrorCode OnSetSuperTicket(Common::DateTime superTicket);
 
@@ -94,7 +96,7 @@ namespace Federation
         virtual Common::ErrorCode EndArbitrate(
             Common::AsyncOperationSPtr const & operation,
             SiteNode & siteNode,
-            __out ArbitrationReplyBody & result);
+            ArbitrationReplyBody & result);
 
     private:    
         class VoteOwnerData : public Serialization::FabricSerializable
@@ -258,9 +260,9 @@ namespace Federation
         };
 
         Common::ErrorCode GetProxyTime(Common::DateTime & ticket);
-        Common::ErrorCode GetVoteOwnerData(Store::ILocalStore::TransactionSPtr const & trans, VoteOwnerData &owner, _int64 & sequenceNumber);
+        Common::ErrorCode GetVoteOwnerData(Store::ILocalStore::TransactionSPtr const & trans, VoteOwnerData &owner, int64 & sequenceNumber);
         Common::ErrorCode SetTicket(bool isGlobalTicket, Common::DateTime expiryTime);
-        Common::ErrorCode SetVoteOwnerData(VoteOwnerData const & data, Store::ILocalStore::TransactionSPtr const & trans, _int64 sequenceNumber);
+        Common::ErrorCode SetVoteOwnerData(VoteOwnerData const & data, Store::ILocalStore::TransactionSPtr const & trans, int64 sequenceNumber);
 
         std::shared_ptr<Store::ILocalStore> store_;
         std::wstring ringName_;

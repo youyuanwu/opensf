@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityPrincipalHelper.h"
+#include "Common/AssertWF.h"
 #include "Common/LinuxAccounts.h"
 #include <cerrno>
 #include <pwd.h>
@@ -25,6 +26,11 @@ string SecurityPrincipalHelper::LookupName(wstring const & name)
 ErrorCode SecurityPrincipalHelper::MissingMembershipError()
 {
     return ErrorCode::FromWin32Error(ERROR_INVALID_PARAMETER);
+}
+
+void SecurityPrincipalHelper::SetupServiceAccount(wstring const &, wstring const &)
+{
+    Assert::CodingError("not implemented");
 }
 
 namespace

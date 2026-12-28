@@ -5,8 +5,13 @@
 
 #pragma once
 
+#include <memory>
+
 namespace Hosting2
 {
+    class OverlayNetworkResource;
+    using OverlayNetworkResourceSPtr = std::shared_ptr<OverlayNetworkResource>;
+
     // This class supports the following features -
     // 1) An instance of this class represents a single network resource in a pool,
     // including its current reservation state.

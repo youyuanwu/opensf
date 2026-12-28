@@ -3,21 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -51,8 +46,8 @@ DeployedApplicationHealthEvaluation::~DeployedApplicationHealthEvaluation()
 }
 
 ErrorCode DeployedApplicationHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicDeployedApplicationHealthEvaluation = heap.AddItem<FABRIC_DEPLOYED_APPLICATION_HEALTH_EVALUATION>();
 
@@ -82,7 +77,7 @@ Common::ErrorCode DeployedApplicationHealthEvaluation::FromPublicApi(
     auto publicDeployedApplicationHealthEvaluation = reinterpret_cast<FABRIC_DEPLOYED_APPLICATION_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);
@@ -90,7 +85,7 @@ Common::ErrorCode DeployedApplicationHealthEvaluation::FromPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationHealthEvaluation->NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", error);
@@ -98,7 +93,7 @@ Common::ErrorCode DeployedApplicationHealthEvaluation::FromPublicApi(
     }
 
     hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationHealthEvaluation->ApplicationName, true, 0, ParameterValidator::MaxStringSize, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", error);

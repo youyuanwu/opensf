@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/Global.h"
-#include "Constants.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.healthmanager.entities;
 
 using namespace std;
 using namespace Common;
@@ -19,7 +19,7 @@ using namespace Management::HealthManager;
 // -------------------------------
 
 GlobalWString Constants::TokenDelimeter = make_global<wstring>(L"+");
-FABRIC_INSTANCE_ID Constants::UnusedInstanceValue = FABRIC_INVALID_INSTANCE_ID - 1;
+FABRIC_INSTANCE_ID Constants::UnusedInstanceValue = opensf::invalid_instance_id - 1;
 
 // -------------------------------
 // Store Data Keys

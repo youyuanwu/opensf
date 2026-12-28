@@ -59,7 +59,7 @@ namespace Reliability
                 
                 Common::ErrorCode Enumerate(
                     Storage::Api::RowType::Enum type,
-                    __out std::vector<Storage::Api::Row>& rows) override;
+                    std::vector<Storage::Api::Row>& rows) override;
 
                 Common::AsyncOperationSPtr BeginStoreOperation(
                     Storage::Api::OperationType::Enum operationType,

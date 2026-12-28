@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AssertWF.h"
-#include "Common/Atomics.h"
-#include "Common/TextWriter.h"
 #include "ScopedActiveBackupState.h"
+#include "Common/AssertWF.h"
+#include "Common/TextWriter.h"
 
 import std;
 import opensf.common.formatting;
@@ -18,14 +17,14 @@ namespace Store
 {
     namespace StoreBackupRequester
     {
-         void WriteToTextWriter(__in TextWriter & w, Enum const & e)
+        void WriteToTextWriter(TextWriter & w, Enum const & e)
         {
             switch (e)
             {
             case User: w << "User"; return;
             case LogTruncation: w << "LogTruncation"; return;
             case System: w << "System"; return;
-            default: w << "StoreBackupRequester(" << static_cast<ULONG>(e) << ')'; return;
+            default: w << "StoreBackupRequester(" << std::to_underlying(e) << ')'; return;
             }
         }
 
@@ -36,8 +35,8 @@ namespace Store
     }
 
     ScopedActiveBackupState::ScopedActiveBackupState(
-        __in StoreBackupState & activeBackupState, 
-        LONG desiredBackupState)
+        StoreBackupState & activeBackupState,
+        StoreBackupState::State desiredBackupState)
         : activeBackupState_(activeBackupState)
     {
         hasAcquired_ = activeBackupState_.TryAcquire(desiredBackupState, backupStateIfNotAcquired_);
@@ -52,13 +51,13 @@ namespace Store
     }
 
     bool ScopedActiveBackupState::TryAcquire(
-        __in StoreBackupState & activeBackupState,
-        __in StoreBackupRequester::Enum const & backupRequester,
-        __out ScopedActiveBackupStateSPtr & scopedBackupState)
+        StoreBackupState & activeBackupState,
+        StoreBackupRequester::Enum const & backupRequester,
+        ScopedActiveBackupStateSPtr & scopedBackupState)
     {
         ASSERT_IFNOT(StoreBackupRequester::IsValid(backupRequester), "ScopedActiveBackupState::TryAcquire(): Invalid value for backupRequester=[{0}]", backupRequester);
         
-        LONG desiredState = -1;
+        StoreBackupState::State desiredState = -1;
 
         switch (backupRequester)
         {

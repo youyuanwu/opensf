@@ -26,7 +26,7 @@ ULONGLONG SafeCastToULONGLONG(__in LONGLONG l)
 ULONG SafeCastToULONG(__in LONGLONG l)
 {
     KInvariant(l >= 0);
-    KInvariant(l <= ULONG_MAX);
+    KInvariant(l <= UINT32_MAX);
     return static_cast<ULONG>(l);
 }
 

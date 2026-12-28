@@ -3,15 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/ServicePlacementPolicyHelper.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -519,12 +520,12 @@ Common::ErrorCode ServiceTypeDescription::WriteServicePlacementPolicies(Common::
 
 
 void ServiceTypeDescription::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __in vector<ServiceTypeDescription> const & serviceTypes,
-    __out FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes)
+    ScopedHeap & heap,
+    vector<ServiceTypeDescription> const & serviceTypes,
+    FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes)
 {
     auto serviceTypeNamesCount = serviceTypes.size();
-    publicServiceTypes.Count = static_cast<ULONG>(serviceTypeNamesCount);
+    publicServiceTypes.Count = static_cast<uint32>(serviceTypeNamesCount);
 
     if (serviceTypeNamesCount > 0)
     {
@@ -539,14 +540,14 @@ void ServiceTypeDescription::ToPublicApi(
     }
     else
     {
-        publicServiceTypes.Items = NULL;
+        publicServiceTypes.Items = nullptr;
     }
 }
 
-void ServiceTypeDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SERVICE_TYPE_DESCRIPTION & publicDescription) const
+void ServiceTypeDescription::ToPublicApi(ScopedHeap & heap, FABRIC_SERVICE_TYPE_DESCRIPTION & publicDescription) const
 {
     auto loadMetricsList = heap.AddItem<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION_LIST>();
-    ULONG const loadMetricsSize = static_cast<const ULONG>(LoadMetrics.size());
+    uint32 const loadMetricsSize = static_cast<uint32>(LoadMetrics.size());
     auto loadMetrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(loadMetricsSize);
 
     for (size_t i = 0; i < LoadMetrics.size(); i++)
@@ -558,7 +559,7 @@ void ServiceTypeDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SE
     loadMetricsList->Items = loadMetrics.GetRawArray();
 
     auto extensionsList = heap.AddItem<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION_LIST>();
-    ULONG const extensionsListSize = static_cast<const ULONG>(Extensions.size());
+    uint32 const extensionsListSize = static_cast<uint32>(Extensions.size());
     auto extensions = heap.AddArray<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION>(extensionsListSize);
 
     for (size_t i = 0; i < Extensions.size(); i++)
@@ -574,7 +575,7 @@ void ServiceTypeDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SE
     if (policyCount > 0)
     {
         policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
-        policyDescription->PolicyCount = static_cast<ULONG>(policyCount);
+        policyDescription->PolicyCount = static_cast<uint32>(policyCount);
 
         auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
         policyDescription->Policies = policies.GetRawArray();
@@ -630,7 +631,7 @@ void ServiceTypeDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SE
     }
 }
 
-Common::ErrorCode ServiceTypeDescription::FromPublicApi(__in FABRIC_SERVICE_TYPE_DESCRIPTION const & publicDescription)
+Common::ErrorCode ServiceTypeDescription::FromPublicApi(FABRIC_SERVICE_TYPE_DESCRIPTION const & publicDescription)
 {
     ErrorCode error(ErrorCodeValue::Success);
     IsStateful = (publicDescription.Kind == FABRIC_SERVICE_KIND_STATEFUL);
@@ -640,10 +641,10 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(__in FABRIC_SERVICE_TYPE
         auto publicStatefulServiceTypeDescription = reinterpret_cast<FABRIC_STATEFUL_SERVICE_TYPE_DESCRIPTION *>(publicDescription.Value);
         ServiceTypeName = publicStatefulServiceTypeDescription->ServiceTypeName;
         PlacementConstraints = publicStatefulServiceTypeDescription->PlacementConstraints;
-        HasPersistedState = publicStatefulServiceTypeDescription->HasPersistedState ? true : false;
+        HasPersistedState = publicStatefulServiceTypeDescription->HasPersistedState;
 
         this->Extensions = vector<DescriptionExtension>(publicStatefulServiceTypeDescription->Extensions->Count);
-        for (ULONG i = 0; i < publicStatefulServiceTypeDescription->Extensions->Count; ++i)
+        for (uint32 i = 0; i < publicStatefulServiceTypeDescription->Extensions->Count; ++i)
         {
             FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *publicServiceTypeDescriptionExtension =
                 const_cast<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *>(&publicStatefulServiceTypeDescription->Extensions->Items[i]);
@@ -656,7 +657,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(__in FABRIC_SERVICE_TYPE
         }
 
         this->LoadMetrics = vector<ServiceLoadMetricDescription>(publicStatefulServiceTypeDescription->LoadMetrics->Count);
-        for (ULONG i = 0; i < publicStatefulServiceTypeDescription->LoadMetrics->Count; ++i)
+        for (uint32 i = 0; i < publicStatefulServiceTypeDescription->LoadMetrics->Count; ++i)
         {
             FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *publicServiceTypeDescriptionLoadMetric =
                 const_cast<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *>(&publicStatefulServiceTypeDescription->LoadMetrics->Items[i]);
@@ -668,13 +669,13 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(__in FABRIC_SERVICE_TYPE
             }
         }
 
-        if (publicStatefulServiceTypeDescription->Reserved != NULL)
+        if (publicStatefulServiceTypeDescription->Reserved != nullptr)
         {
             auto statefulEx1 = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1*>(publicStatefulServiceTypeDescription->Reserved);
-            if (statefulEx1->PolicyList != NULL)
+            if (statefulEx1->PolicyList != nullptr)
             {
                 auto pList = statefulEx1->PolicyList;
-                for(ULONG i = 0; i < pList->PolicyCount; i++)
+                for(uint32 i = 0; i < pList->PolicyCount; i++)
                 {
                     std::wstring domainName;
                     FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -689,10 +690,10 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(__in FABRIC_SERVICE_TYPE
         auto publicStatelessServiceTypeDescription = reinterpret_cast<FABRIC_STATELESS_SERVICE_TYPE_DESCRIPTION *>(publicDescription.Value);
         this->ServiceTypeName = publicStatelessServiceTypeDescription->ServiceTypeName;
         this->PlacementConstraints = publicStatelessServiceTypeDescription->PlacementConstraints;
-        this->UseImplicitHost = publicStatelessServiceTypeDescription->UseImplicitHost ? true : false;
+        this->UseImplicitHost = publicStatelessServiceTypeDescription->UseImplicitHost;
 
         this->Extensions = vector<DescriptionExtension>(publicStatelessServiceTypeDescription->Extensions->Count);
-        for (ULONG i = 0; i < publicStatelessServiceTypeDescription->Extensions->Count; ++i)
+        for (uint32 i = 0; i < publicStatelessServiceTypeDescription->Extensions->Count; ++i)
         {
             FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *publicServiceTypeDescriptionExtension =
                 const_cast<FABRIC_SERVICE_TYPE_DESCRIPTION_EXTENSION *>(&publicStatelessServiceTypeDescription->Extensions->Items[i]);
@@ -705,7 +706,7 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(__in FABRIC_SERVICE_TYPE
         }
 
         this->LoadMetrics = vector<ServiceLoadMetricDescription>(publicStatelessServiceTypeDescription->LoadMetrics->Count);
-        for (ULONG i = 0; i < publicStatelessServiceTypeDescription->LoadMetrics->Count; ++i)
+        for (uint32 i = 0; i < publicStatelessServiceTypeDescription->LoadMetrics->Count; ++i)
         {
             FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *publicServiceTypeDescriptionLoadMetric =
                 const_cast<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION *>(&publicStatelessServiceTypeDescription->LoadMetrics->Items[i]);
@@ -717,13 +718,13 @@ Common::ErrorCode ServiceTypeDescription::FromPublicApi(__in FABRIC_SERVICE_TYPE
             }
         }
 
-        if (publicStatelessServiceTypeDescription->Reserved != NULL)
+        if (publicStatelessServiceTypeDescription->Reserved != nullptr)
         {
             auto statelessEx1 = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1*>(publicStatelessServiceTypeDescription->Reserved);
-            if (statelessEx1->PolicyList != NULL)
+            if (statelessEx1->PolicyList != nullptr)
             {
                 auto pList = statelessEx1->PolicyList;
-                for(ULONG i = 0; i < pList->PolicyCount; i++)
+                for(uint32 i = 0; i < pList->PolicyCount; i++)
                 {
                     std::wstring domainName;
                     FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];

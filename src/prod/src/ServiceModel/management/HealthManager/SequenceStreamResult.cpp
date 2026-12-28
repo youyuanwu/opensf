@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -14,7 +13,7 @@ using namespace Common;
 using namespace Management::HealthManager;
 
 SequenceStreamResult::SequenceStreamResult()
-    : kind_(FABRIC_HEALTH_REPORT_KIND_INVALID)
+    : kind_(FABRIC_HEALTH_REPORT_KIND::FABRIC_HEALTH_REPORT_KIND_INVALID)
     , sourceId_()
     , instance_(0)
     , upToLsn_(0)
@@ -97,7 +96,7 @@ SequenceStreamResult & SequenceStreamResult::operator = (SequenceStreamResult &&
     return *this;
 }
 
-void SequenceStreamResult::WriteTo(__in Common::TextWriter& writer, FormatOptions const &) const
+void SequenceStreamResult::WriteTo(Common::TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "SSResult({0}+{1}:{2} upto={3})", 

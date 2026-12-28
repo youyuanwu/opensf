@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/DateTime.h"
 #include "Common/ScopedHeap.h"
+#include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.repair.records;
 
@@ -49,22 +52,22 @@ RepairTaskHistory::RepairTaskHistory(RepairTaskHistory && other)
 
 ErrorCode RepairTaskHistory::FromPublicApi(FABRIC_REPAIR_TASK_HISTORY const & publicHistory)
 {
-    createdUtcTimestamp_ = DateTime(publicHistory.CreatedUtcTimestamp);
-    claimedUtcTimestamp_ = DateTime(publicHistory.ClaimedUtcTimestamp);
-    preparingUtcTimestamp_ = DateTime(publicHistory.PreparingUtcTimestamp);
-    approvedUtcTimestamp_ = DateTime(publicHistory.ApprovedUtcTimestamp);
-    executingUtcTimestamp_ = DateTime(publicHistory.ExecutingUtcTimestamp);
-    restoringUtcTimestamp_ = DateTime(publicHistory.RestoringUtcTimestamp);
-    completedUtcTimestamp_ = DateTime(publicHistory.CompletedUtcTimestamp);
+    createdUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(publicHistory.CreatedUtcTimestamp);
+    claimedUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(publicHistory.ClaimedUtcTimestamp);
+    preparingUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(publicHistory.PreparingUtcTimestamp);
+    approvedUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(publicHistory.ApprovedUtcTimestamp);
+    executingUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(publicHistory.ExecutingUtcTimestamp);
+    restoringUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(publicHistory.RestoringUtcTimestamp);
+    completedUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(publicHistory.CompletedUtcTimestamp);
 
     if (publicHistory.Reserved != NULL)
     {
         auto ex1 = static_cast<FABRIC_REPAIR_TASK_HISTORY_EX1*>(publicHistory.Reserved);
 
-        preparingHealthCheckStartUtcTimestamp_ = DateTime(ex1->PreparingHealthCheckStartUtcTimestamp);
-        preparingHealthCheckEndUtcTimestamp_ = DateTime(ex1->PreparingHealthCheckEndUtcTimestamp);
-        restoringHealthCheckStartUtcTimestamp_ = DateTime(ex1->RestoringHealthCheckStartUtcTimestamp);
-        restoringHealthCheckEndUtcTimestamp_ = DateTime(ex1->RestoringHealthCheckEndUtcTimestamp);
+        preparingHealthCheckStartUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(ex1->PreparingHealthCheckStartUtcTimestamp);
+        preparingHealthCheckEndUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(ex1->PreparingHealthCheckEndUtcTimestamp);
+        restoringHealthCheckStartUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(ex1->RestoringHealthCheckStartUtcTimestamp);
+        restoringHealthCheckEndUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(ex1->RestoringHealthCheckEndUtcTimestamp);
     }
 
     return ErrorCode::Success();
@@ -74,19 +77,19 @@ void RepairTaskHistory::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC
 {
     UNREFERENCED_PARAMETER(heap);
 
-    result.CreatedUtcTimestamp = createdUtcTimestamp_.get_AsFileTime();
-    result.ClaimedUtcTimestamp = claimedUtcTimestamp_.get_AsFileTime();
-    result.PreparingUtcTimestamp = preparingUtcTimestamp_.get_AsFileTime();
-    result.ApprovedUtcTimestamp = approvedUtcTimestamp_.get_AsFileTime();
-    result.ExecutingUtcTimestamp = executingUtcTimestamp_.get_AsFileTime();
-    result.RestoringUtcTimestamp = restoringUtcTimestamp_.get_AsFileTime();
-    result.CompletedUtcTimestamp = completedUtcTimestamp_.get_AsFileTime();
+    result.CreatedUtcTimestamp = Common::DateTimeInterop::ToFileTime(createdUtcTimestamp_);
+    result.ClaimedUtcTimestamp = Common::DateTimeInterop::ToFileTime(claimedUtcTimestamp_);
+    result.PreparingUtcTimestamp = Common::DateTimeInterop::ToFileTime(preparingUtcTimestamp_);
+    result.ApprovedUtcTimestamp = Common::DateTimeInterop::ToFileTime(approvedUtcTimestamp_);
+    result.ExecutingUtcTimestamp = Common::DateTimeInterop::ToFileTime(executingUtcTimestamp_);
+    result.RestoringUtcTimestamp = Common::DateTimeInterop::ToFileTime(restoringUtcTimestamp_);
+    result.CompletedUtcTimestamp = Common::DateTimeInterop::ToFileTime(completedUtcTimestamp_);
 
     ReferencePointer<FABRIC_REPAIR_TASK_HISTORY_EX1> ex1 = heap.AddItem<FABRIC_REPAIR_TASK_HISTORY_EX1>();
-    ex1->PreparingHealthCheckStartUtcTimestamp = preparingHealthCheckStartUtcTimestamp_.get_AsFileTime();
-    ex1->PreparingHealthCheckEndUtcTimestamp = preparingHealthCheckEndUtcTimestamp_.get_AsFileTime();
-    ex1->RestoringHealthCheckStartUtcTimestamp = restoringHealthCheckStartUtcTimestamp_.get_AsFileTime();
-    ex1->RestoringHealthCheckEndUtcTimestamp = restoringHealthCheckEndUtcTimestamp_.get_AsFileTime();
+    ex1->PreparingHealthCheckStartUtcTimestamp = Common::DateTimeInterop::ToFileTime(preparingHealthCheckStartUtcTimestamp_);
+    ex1->PreparingHealthCheckEndUtcTimestamp = Common::DateTimeInterop::ToFileTime(preparingHealthCheckEndUtcTimestamp_);
+    ex1->RestoringHealthCheckStartUtcTimestamp = Common::DateTimeInterop::ToFileTime(restoringHealthCheckStartUtcTimestamp_);
+    ex1->RestoringHealthCheckEndUtcTimestamp = Common::DateTimeInterop::ToFileTime(restoringHealthCheckEndUtcTimestamp_);
 
     result.Reserved = ex1.GetRawPointer();    
 }

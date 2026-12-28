@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
 #include "Federation/FederationMessage.h"
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/SerializableActivationFactory.h"
-#include "Common/TimedAsyncOperation.h"
 #include "Federation/VoterStoreHeader.h"
 #include "Federation/VoterStore.h"
-#include "Common/Threadpool.h"
 
 import std;
 import opensf.common.tracing;
@@ -1695,7 +1694,7 @@ AsyncOperationSPtr VoterStore::BeginRead(
     return AsyncOperation::CreateAndStart<VoterStoreReadAsyncOperation>(site_, key, timeout, callback, parent);
 }
 
-ErrorCode VoterStore::EndRead(AsyncOperationSPtr const & operation, __out SerializedVoterStoreEntryUPtr & value, __out int64 & sequence)
+ErrorCode VoterStore::EndRead(AsyncOperationSPtr const & operation, SerializedVoterStoreEntryUPtr & value, int64 & sequence)
 {
     VoterStoreReadAsyncOperation* readOperation = AsyncOperation::End<VoterStoreReadAsyncOperation>(operation);
     value = readOperation->MoveResult();
@@ -1716,7 +1715,7 @@ AsyncOperationSPtr VoterStore::BeginWrite(
     return AsyncOperation::CreateAndStart<VoterStoreWriteAsyncOperation>(site_, key, checkSequence, move(value), isIdempotent, timeout, callback, parent);
 }
 
-ErrorCode VoterStore::EndWrite(AsyncOperationSPtr const & operation, __out SerializedVoterStoreEntryUPtr & value, __out int64 & sequence)
+ErrorCode VoterStore::EndWrite(AsyncOperationSPtr const & operation, SerializedVoterStoreEntryUPtr & value, int64 & sequence)
 {
     VoterStoreWriteAsyncOperation* writeOperation = AsyncOperation::End<VoterStoreWriteAsyncOperation>(operation);
     value = writeOperation->MoveResult();

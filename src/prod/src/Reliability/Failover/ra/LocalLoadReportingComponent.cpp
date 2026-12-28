@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ParameterValidator.h"
 #include "ProxyMessageTypes.h"
+#include "Common/ParameterValidator.h"
 #include "LocalLoadTypes.h"
 
 import std;

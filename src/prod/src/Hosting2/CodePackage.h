@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 
 namespace Hosting2
@@ -59,8 +60,8 @@ namespace Hosting2
 
             ServiceModel::CodePackageEntryPointStatistics stats;
             void UpdateProcessActivationStats(Common::ErrorCode const & error);
-            void UpdateProcessExitStats(DWORD exitCode, bool ignoreReporting);
-            ULONG GetMaxContinuousFailureCount();
+            void UpdateProcessExitStats(uint32 exitCode, bool ignoreReporting);
+            uint32 GetMaxContinuousFailureCount();
             void UpdateDockerHealthCheckStatusStats(ContainerHealthStatusInfo const & healthStatusInfo, int64 instanceId);
             
             Common::ErrorCode Open();
@@ -69,13 +70,13 @@ namespace Hosting2
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const;
 
         private:
-            void OnContinousExitFailureResetTimeout(Common::TimerSPtr const & timer, ULONG exitCount);
+            void OnContinousExitFailureResetTimeout(Common::TimerSPtr const & timer, uint32 exitCount);
 
-            ULONG GetMaxContinuousFailureCount_CallerHoldsLock();
+            uint32 GetMaxContinuousFailureCount_CallerHoldsLock();
             void GetHealth_CallerHoldsLock(
-                __out bool & shouldRaiseEvent, 
-                __out Common::SystemHealthReportCode::Enum & reportCode, 
-                __out FABRIC_SEQUENCE_NUMBER & sequenceNumber);
+                bool & shouldRaiseEvent,
+                Common::SystemHealthReportCode::Enum & reportCode,
+                FABRIC_SEQUENCE_NUMBER & sequenceNumber);
 
         private:
             CodePackage & codePackage_;
@@ -121,7 +122,7 @@ namespace Hosting2
 
         virtual ~CodePackage();
 
-        ULONG GetMaxContinuousFailureCount();
+        uint32 GetMaxContinuousFailureCount();
         void SetDebugParameters(ProcessDebugParameters const & debugParameters);
 
         __declspec(property(get=get_CodePackageContext)) CodePackageContext const & Context;
@@ -221,7 +222,7 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndGetContainerInfo(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerInfo);
+            std::wstring & containerInfo);
 
         Common::AsyncOperationSPtr BeginApplicationHostCodePackageOperation(
             ApplicationHostCodePackageOperationRequest const & request,
@@ -233,10 +234,10 @@ namespace Hosting2
             Common::AsyncOperationSPtr const & operation);
 
         void OnMainEntryPointStarted(Common::ErrorCode error, int64 instanceId);
-        void OnMainEntryPointTerminated(DWORD exitCode, int64 instanceId);
+        void OnMainEntryPointTerminated(uint32 exitCode, int64 instanceId);
 
         void OnSetupEntryPointStarted(Common::ErrorCode error, int64 instanceId);
-        void OnSetupEntryPointTerminated(DWORD exitCode, int64 instanceId);
+        void OnSetupEntryPointTerminated(uint32 exitCode, int64 instanceId);
 
         ServiceModel::DeployedCodePackageQueryResult GetDeployedCodePackageQueryResult();
 
@@ -247,10 +248,10 @@ namespace Hosting2
             int64 targetActivatorCodePackageInstanceId);
 
         void GetMainEntryPointAndCurrentState(
-            _Out_ CodePackageInstanceSPtr & mainEntryPoint,
-            _Out_ uint64 & currentState);
+            CodePackageInstanceSPtr & mainEntryPoint,
+            uint64 & currentState);
 
-        Common::ErrorCode TerminateCodePackageExternally(__out Common::TimeSpan & retryDueTime);
+        Common::ErrorCode TerminateCodePackageExternally(Common::TimeSpan & retryDueTime);
 
         __declspec(property(get = get_VersionServicePackage)) VersionedServicePackage & VersionedServicePackageObj;
         VersionedServicePackage & get_VersionServicePackage() const { return this->versionedServicePackageHolder_.RootedObject; }
@@ -278,7 +279,7 @@ namespace Hosting2
         void FinishMainEntryPointStartCompleted(Common::AsyncOperationSPtr const & operation);
         void RestartTerminatedCodePackageInstance(int64);
         void CleanupTimer();
-        void NotifyMainEntryPointTermination(DWORD exitCode, int64 instanceId);
+        void NotifyMainEntryPointTermination(uint32 exitCode, int64 instanceId);
         void NotifyMainEntryPointDeactivation(CodePackageInstanceSPtr mainEntryPoint);
 
         void GetHostTypeAndIsolationMode(
@@ -296,7 +297,7 @@ namespace Hosting2
 
         Common::ErrorCode GetEntryPoint(
             int64 const instanceIdOfCodePackageInstance, 
-            __out CodePackageInstanceSPtr & entryPoint);
+            CodePackageInstanceSPtr & entryPoint);
 
     private:
         class DeactivateAsyncOperation;

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <vector>
+#include "Common/NtStatusInterop.h"
 #include <FabricTypes.h>
 #include <ntdef.h>
 #include <stddef.h>
@@ -77,7 +78,7 @@ const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
             {
                 if (isExtensionBuffer)
                 {
-                    return Common::ErrorCode::FromNtStatus(Common::K_STATUS_OTHER_SERIALIZATION_ERRORS);
+                    return Common::NtStatusInterop::ToErrorCode(Common::K_STATUS_OTHER_SERIALIZATION_ERRORS);
                 }
 
                 size += buffer.length;
@@ -85,7 +86,7 @@ const NTSTATUS K_STATUS_OTHER_SERIALIZATION_ERRORS = KtlStatusCode(STATUS_SEVERI
 
             if (status != (NTSTATUS)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
             {
-                return Common::ErrorCode::FromNtStatus(status);
+                return Common::NtStatusInterop::ToErrorCode(status);
             }
         }
 

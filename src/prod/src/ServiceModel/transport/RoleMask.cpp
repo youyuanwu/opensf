@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/transport/RoleMask.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/FormatHandler.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.fabrictypes;
+import opensf.servicemodel.security;
 
 using namespace Common;
 using namespace std;
@@ -32,7 +32,7 @@ namespace Transport
             }
         }
 
-        ErrorCode TryParse(std::wstring const & stringInput, _Out_ Enum & roleMask)
+        ErrorCode TryParse(std::wstring const & stringInput, Enum & roleMask)
         {
             roleMask = None;
 
@@ -62,7 +62,7 @@ namespace Transport
             return ErrorCodeValue::InvalidArgument;
         }
 
-        ErrorCode TryParse(FABRIC_CLIENT_ROLE clientRole, _Out_ Enum & roleMask)
+        ErrorCode TryParse(FABRIC_CLIENT_ROLE clientRole, Enum & roleMask)
         {
             roleMask = None;
 

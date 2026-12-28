@@ -23,11 +23,11 @@ namespace ServiceModel
         RemoteReplicatorAcknowledgementStatus & operator=(RemoteReplicatorAcknowledgementStatus && other);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) const ;
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) ;
+            FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_STATUS & publicResult) ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const ;
         std::wstring ToString() const;

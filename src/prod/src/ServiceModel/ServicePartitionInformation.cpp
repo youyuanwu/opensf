@@ -3,15 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -97,8 +97,8 @@ bool ServicePartitionInformation::AreEqualIgnorePartitionId(ServicePartitionInfo
 }
 
 void ServicePartitionInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_SERVICE_PARTITION_INFORMATION & servicePartitionInformation) const
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_PARTITION_INFORMATION & servicePartitionInformation) const
 {
     servicePartitionInformation.Kind = partitionKind_;
 
@@ -127,7 +127,7 @@ void ServicePartitionInformation::ToPublicApi(
     }
 }
 
-ErrorCode ServicePartitionInformation::FromPublicApi(__in FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation)
+ErrorCode ServicePartitionInformation::FromPublicApi(FABRIC_SERVICE_PARTITION_INFORMATION const& servicePartitionInformation)
 {  
     if (servicePartitionInformation.Kind == FABRIC_SERVICE_PARTITION_KIND_SINGLETON)
     {

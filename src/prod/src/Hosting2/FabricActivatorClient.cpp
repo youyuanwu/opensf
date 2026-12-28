@@ -3,21 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/StringResource.h"
-#include "Common/Timer.h"
-#include "Common/SequenceNumber.h"
-#include "Common/Environment.h"
-#include "Common/ProcessTerminationService.h"
-#include "Common/TimeoutHelper.h"
 #include "Hosting2/HostContextTypes.h"
-#include "Common/SystemHealthReportCode.h"
 #include "Hosting2/HostingHealthManager.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "Management/DnsService/config/DnsServiceConfig.h"
-#include "Management/NetworkInventoryManager/common/NIMCommon.h"
 #include "Hosting2/FabricHostConfig.h"
 #include "Hosting2/Hosting.Protocol.h"
 #include "Hosting2/ProcessActivationMessages.h"
@@ -27,12 +17,10 @@
 #include "Hosting2/ConfigureCrashDumpReply.h"
 #include "Hosting2/ApplicationHostTerminatedEventArgs.h"
 #include "Hosting2/ContainerHealthCheckStatusChangedEventArgs.h"
-#include "Common/AsyncOperationWaiter.h"
-#include "Common/Sid.h"
 #include "Hosting2/PrincipalsProviderContext.h"
 #include "Hosting2/NetworkInventoryAgent.h"
 #include "Hosting2/FabricActivatorClient.h"
-#include "resources/Resources.h"
+#include <inc/resourceids.h>
 #include "Hosting2/Constants.h"
 
 import std;
@@ -169,7 +157,7 @@ private:
         RegisterFabricActivatorClientReply replyBody;
         if (!reply->GetBody<RegisterFabricActivatorClientReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -226,7 +214,7 @@ class FabricActivatorClient::CloseAsyncOperation : public AsyncOperation
 {
 public:
     CloseAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -297,7 +285,7 @@ private:
         RegisterFabricActivatorClientReply replyBody;
         if (!reply->GetBody<RegisterFabricActivatorClientReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -333,7 +321,7 @@ class FabricActivatorClient::ActivateProcessAsyncOperation : public AsyncOperati
 {
 public:
     ActivateProcessAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & applicationId,
         wstring const & appServiceId,
         ProcessDescriptionUPtr const & processDescription,
@@ -356,7 +344,7 @@ public:
     {
     }
 
-    static ErrorCode ActivateProcessAsyncOperation::End(AsyncOperationSPtr const & operation, __out DWORD & processId)
+    static ErrorCode ActivateProcessAsyncOperation::End(AsyncOperationSPtr const & operation, uint32 & processId)
     {
         auto thisPtr = AsyncOperation::End<ActivateProcessAsyncOperation>(operation);
 
@@ -413,7 +401,7 @@ private:
         ActivateProcessReply replyBody;
         if (!reply->GetBody<ActivateProcessReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -478,7 +466,7 @@ private:
     wstring const secUser_;
     wstring const applicationId_;
     wstring const appServiceId_;
-    DWORD processId_;
+    uint32 processId_;
     bool isContainerHost_;
 };
 
@@ -486,7 +474,7 @@ class FabricActivatorClient::ConfigureContainerGroupAsyncOperation : public Asyn
 {
 public:
     ConfigureContainerGroupAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & servicePackageId,
         wstring const & partitionId,
         wstring const & servicePackageActivationId,
@@ -525,7 +513,7 @@ public:
     {
     }
 
-    static ErrorCode ConfigureContainerGroupAsyncOperation::End(AsyncOperationSPtr const & operation, __out wstring & containerName)
+    static ErrorCode ConfigureContainerGroupAsyncOperation::End(AsyncOperationSPtr const & operation, wstring & containerName)
     {
         auto thisPtr = AsyncOperation::End<ConfigureContainerGroupAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -609,7 +597,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -708,7 +696,7 @@ class FabricActivatorClient::DeactivateProcessAsyncOperation : public AsyncOpera
 {
 public:
     DeactivateProcessAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & appServiceId,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -772,7 +760,7 @@ private:
         DeactivateProcessReply replyBody;
         if (!reply->GetBody<DeactivateProcessReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -812,7 +800,7 @@ class FabricActivatorClient::ActivateHostedServiceAsyncOperation : public AsyncO
 public:
 
     ActivateHostedServiceAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         HostedServiceParameters const & params,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -918,7 +906,7 @@ class FabricActivatorClient::DeactivateHostedServiceAsyncOperation : public Asyn
 public:
 
     DeactivateHostedServiceAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & serviceName,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1022,7 +1010,7 @@ class FabricActivatorClient::TerminateProcessAsyncOperation : public AsyncOperat
 {
 public:
     TerminateProcessAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & appServiceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1138,9 +1126,9 @@ class FabricActivatorClient::ConfigureSecurityPrincipalsAsyncOperation : public 
 {
 public:
     ConfigureSecurityPrincipalsAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & applicationId,
-        ULONG applicationPackageCounter,
+        uint32 applicationPackageCounter,
         PrincipalsDescription const & principalsDescription,
         int const allowedUserCreationFailureCount,
         bool const configureForNode,
@@ -1162,7 +1150,7 @@ public:
 
     static ErrorCode ConfigureSecurityPrincipalsAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out PrincipalsProviderContextUPtr & principalsContext)
+        PrincipalsProviderContextUPtr & principalsContext)
     {
         auto thisPtr = AsyncOperation::End<ConfigureSecurityPrincipalsAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -1217,7 +1205,7 @@ private:
         ConfigureSecurityPrincipalReply replyBody;
         if (!reply->GetBody<ConfigureSecurityPrincipalReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1261,7 +1249,7 @@ private:
     FabricActivatorClient & owner_;
     PrincipalsDescription const & principalsDescription_;
     wstring const applicationId_;
-    ULONG applicationPackageCounter_;
+    uint32 applicationPackageCounter_;
     PrincipalsProviderContextUPtr principalsContext_;
     int const allowedUserCreationFailureCount_;
     bool const configureForNode_;
@@ -1272,7 +1260,7 @@ class FabricActivatorClient::CleanupSecurityPrincipalsAsyncOperation : public As
 {
 public:
     CleanupSecurityPrincipalsAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & applicationId,
         bool const cleanupForNode,
         TimeSpan const timeout,
@@ -1338,7 +1326,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1381,7 +1369,7 @@ class FabricActivatorClient::CleanupApplicationLocalGroupsAsyncOperation : publi
 {
 public:
     CleanupApplicationLocalGroupsAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         vector<wstring> const & applicationIds,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1394,7 +1382,7 @@ public:
     {
     }
 
-    static ErrorCode CleanupApplicationLocalGroupsAsyncOperation::End(AsyncOperationSPtr const & operation, __out vector<wstring> & deletedAppIds)
+    static ErrorCode CleanupApplicationLocalGroupsAsyncOperation::End(AsyncOperationSPtr const & operation, vector<wstring> & deletedAppIds)
     {
         auto thisPtr = AsyncOperation::End<CleanupApplicationLocalGroupsAsyncOperation>(operation);
         deletedAppIds = move(thisPtr->deletedAppIds_);
@@ -1447,7 +1435,7 @@ private:
         CleanupApplicationPrincipalsReply replyBody;
         if (!reply->GetBody<CleanupApplicationPrincipalsReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1490,7 +1478,7 @@ class FabricActivatorClient::DeleteApplicationFoldersAsyncOperation : public Asy
 {
 public:
     DeleteApplicationFoldersAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         vector<wstring> const & appFolders,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1503,7 +1491,7 @@ public:
     {
     }
 
-    static ErrorCode DeleteApplicationFoldersAsyncOperation::End(AsyncOperationSPtr const & operation, __out vector<wstring> & deletedAppFolders)
+    static ErrorCode DeleteApplicationFoldersAsyncOperation::End(AsyncOperationSPtr const & operation, vector<wstring> & deletedAppFolders)
     {
         auto thisPtr = AsyncOperation::End<DeleteApplicationFoldersAsyncOperation>(operation);
         deletedAppFolders = move(thisPtr->deletedAppFolders_);
@@ -1556,7 +1544,7 @@ private:
         DeleteApplicationFoldersReply replyBody;
         if (!reply->GetBody<DeleteApplicationFoldersReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1599,7 +1587,7 @@ class FabricActivatorClient::ConfigureCrashDumpsAsyncOperation : public AsyncOpe
 {
 public:
     ConfigureCrashDumpsAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         bool enable,
         wstring const & servicePackageId,
         vector<wstring> const & exeNames,
@@ -1667,7 +1655,7 @@ private:
         ConfigureCrashDumpReply replyBody;
         if (!reply->GetBody<ConfigureCrashDumpReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteError(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1709,9 +1697,9 @@ class FabricActivatorClient::ConfigureEndpointSecurityAsyncOperation : public As
 {
 public:
     ConfigureEndpointSecurityAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & principalSid,
-        UINT port,
+        uint port,
         bool isHttps,
         bool cleanupAcls,
         wstring const & prefix,
@@ -1783,7 +1771,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -1836,7 +1824,7 @@ private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     wstring const principalSid_;
-    UINT port_;
+    uint port_;
     bool isHttps_;
     bool cleanupAcls_;
     wstring prefix_;
@@ -1848,12 +1836,12 @@ class FabricActivatorClient::ConfigureEndpointCertificateAndFirewallPolicyAsyncO
 {
 public:
     ConfigureEndpointCertificateAndFirewallPolicyAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & servicePackageId,
         vector<EndpointCertificateBinding> endpointBindings,
         bool cleanup,
         bool cleanupFirewallPolicy,
-        std::vector<LONG> const & firewallPorts,
+        std::vector<Common::Win32Long> const & firewallPorts,
         bool retryOnFailure,
         TimeSpan const & timeSpan,
         AsyncCallback const & callback,
@@ -1933,7 +1921,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2026,7 +2014,7 @@ private:
     vector<EndpointCertificateBinding> bindings_;
     bool cleanup_;
     bool cleanupFirewallPolicy_;
-    vector<LONG> firewallPorts_;
+    vector<Common::Win32Long> firewallPorts_;
     bool retryOnFailure_;
     TimerSPtr timer_;
     int retryCount_;
@@ -2037,7 +2025,7 @@ class FabricActivatorClient::ConfigureContainerCertificateExportAsyncOperation :
 {
 public:
     ConfigureContainerCertificateExportAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         std::map<std::wstring, std::vector<ServiceModel::ContainerCertificateDescription>> const & certificateRef,
         std::wstring workDirectoryPath,
         TimeSpan const & timeSpan,
@@ -2053,7 +2041,7 @@ public:
     {
     }
 
-    static ErrorCode ConfigureContainerCertificateExportAsyncOperation::End(AsyncOperationSPtr const & operation, __out std::map<std::wstring, std::wstring> & certificatePaths, __out std::map<std::wstring, std::wstring> & certificatePasswordPaths)
+    static ErrorCode ConfigureContainerCertificateExportAsyncOperation::End(AsyncOperationSPtr const & operation, std::map<std::wstring, std::wstring> & certificatePaths, std::map<std::wstring, std::wstring> & certificatePasswordPaths)
     {
         auto thisPtr = AsyncOperation::End<ConfigureContainerCertificateExportAsyncOperation>(operation);
         certificatePaths = move(thisPtr->certificatePaths_);
@@ -2110,7 +2098,7 @@ private:
         ConfigureContainerCertificateExportReply replyBody;
         if (!reply->GetBody<ConfigureContainerCertificateExportReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2154,7 +2142,7 @@ class FabricActivatorClient::CleanupContainerCertificateExportAsyncOperation : p
 {
 public:
     CleanupContainerCertificateExportAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         std::map<std::wstring, std::wstring> certificatePaths,
         std::map<std::wstring, std::wstring> certificatePasswordPaths,
         TimeSpan const & timeSpan,
@@ -2223,7 +2211,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2263,9 +2251,9 @@ class FabricActivatorClient::CreateSymbolicLinkAsyncOperation : public AsyncOper
 {
 public:
     CreateSymbolicLinkAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
-        DWORD flags,
+        uint32 flags,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2328,7 +2316,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2362,14 +2350,14 @@ private:
     TimeoutHelper timeoutHelper_;
     FabricActivatorClient & owner_;
     vector<ArrayPair<wstring, wstring>> symbolicLinks_;
-    DWORD flags_;
+    uint32 flags_;
 };
 
 class FabricActivatorClient::ConfigureSharedFolderACLsAsyncOperation : public AsyncOperation
 {
 public:
     ConfigureSharedFolderACLsAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         vector<wstring> const & sharedPaths,
         TimeSpan const & timeout,
         AsyncCallback const & callback,
@@ -2432,7 +2420,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2472,9 +2460,9 @@ class FabricActivatorClient::ConfigureSBMShareAsyncOperation : public AsyncOpera
 {
 public:
     ConfigureSBMShareAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         vector<std::wstring> const & sidPrincipals,
-        DWORD accessMask,
+        uint32 accessMask,
         wstring const & localFullPath,
         wstring const & shareName,
         TimeSpan const & timeout,
@@ -2541,7 +2529,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2578,7 +2566,7 @@ private:
     FabricActivatorClient & owner_;
 
     vector<std::wstring> sidPrincipals_;
-    DWORD accessMask_;
+    uint32 accessMask_;
     wstring localFullPath_;
     wstring shareName_;
 };
@@ -2587,7 +2575,7 @@ class FabricActivatorClient::AssignIpAddressesAsyncOperation : public AsyncOpera
 {
 public:
     AssignIpAddressesAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & servicePackageId,
         vector<wstring> const & codePackageNames,
         bool cleanup,
@@ -2605,7 +2593,7 @@ public:
 
     static ErrorCode AssignIpAddressesAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out vector<wstring> & ipAssignments)
+        vector<wstring> & ipAssignments)
     {
         auto thisPtr = AsyncOperation::End<AssignIpAddressesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -2660,7 +2648,7 @@ private:
         AssignIpAddressesReply replyBody;
         if (!reply->GetBody<AssignIpAddressesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2706,7 +2694,7 @@ class FabricActivatorClient::ManageOverlayNetworkResourcesAsyncOperation : publi
 {
 public:
     ManageOverlayNetworkResourcesAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & nodeName,
         wstring const & nodeIpAddress,
         wstring const & servicePackageId,
@@ -2728,7 +2716,7 @@ public:
 
     static ErrorCode ManageOverlayNetworkResourcesAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out std::map<wstring, std::map<std::wstring, std::wstring>> & assignedOverlayNetworkResources)
+        std::map<wstring, std::map<std::wstring, std::wstring>> & assignedOverlayNetworkResources)
     {
         auto thisPtr = AsyncOperation::End<ManageOverlayNetworkResourcesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -2788,7 +2776,7 @@ private:
         ManageOverlayNetworkResourcesReply replyBody;
         if (!reply->GetBody<ManageOverlayNetworkResourcesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2862,7 +2850,7 @@ class FabricActivatorClient::UpdateOverlayNetworkRoutesAsyncOperation : public A
 {
 public:
     UpdateOverlayNetworkRoutesAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         wstring const & networkName,
         wstring const & nodeIpAddress,
         wstring const & instanceID,
@@ -2937,7 +2925,7 @@ private:
         UpdateOverlayNetworkRoutesReply replyBody;
         if (!reply->GetBody<UpdateOverlayNetworkRoutesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -2987,7 +2975,7 @@ class FabricActivatorClient::GetNetworkDeployedPackagesAsyncOperation : public A
 {
 public:
     GetNetworkDeployedPackagesAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         std::vector<std::wstring> const & servicePackageIds,
         std::wstring const & codePackageName,
         std::wstring const & networkName,
@@ -3010,8 +2998,8 @@ public:
 
     static ErrorCode GetNetworkDeployedPackagesAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> & networkReservedCodePackages,
-        __out std::map<std::wstring, std::map<std::wstring, std::wstring>> & codePackageInstanceIdentifierContainerInfoMap)
+        std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> & networkReservedCodePackages,
+        std::map<std::wstring, std::map<std::wstring, std::wstring>> & codePackageInstanceIdentifierContainerInfoMap)
     {
         auto thisPtr = AsyncOperation::End<GetNetworkDeployedPackagesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -3069,7 +3057,7 @@ private:
         GetNetworkDeployedPackagesReply replyBody;
         if (!reply->GetBody<GetNetworkDeployedPackagesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3177,7 +3165,7 @@ class FabricActivatorClient::GetDeployedNetworksAsyncOperation : public AsyncOpe
 {
 public:
     GetDeployedNetworksAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         NetworkType::Enum networkType,
         TimeSpan const & timeSpan,
         AsyncCallback const & callback,
@@ -3191,7 +3179,7 @@ public:
 
     static ErrorCode GetDeployedNetworksAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out std::vector<std::wstring> & networkNames)
+        std::vector<std::wstring> & networkNames)
     {
         auto thisPtr = AsyncOperation::End<GetDeployedNetworksAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -3248,7 +3236,7 @@ private:
         GetDeployedNetworksReply replyBody;
         if (!reply->GetBody<GetDeployedNetworksReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3290,7 +3278,7 @@ class FabricActivatorClient::FabricUpgradeAsyncOperation : public AsyncOperation
 {
 public:
     FabricUpgradeAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         bool const useFabricInstallerService,
         wstring const & programToRun,
         wstring const & arguments,
@@ -3358,7 +3346,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3402,12 +3390,12 @@ class FabricActivatorClient::ConfigureResourceACLsAsyncOperation : public AsyncO
 {
 public:
     ConfigureResourceACLsAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         vector<wstring> const & sids,
-        DWORD accessMask,
+        uint32 accessMask,
         vector<CertificateAccessDescription> const & certificateAccessDescriptions,
         vector<wstring> const & applicationFolders,
-        ULONG applicationCounter,
+        uint32 applicationCounter,
         wstring const & nodeId,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -3476,7 +3464,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3523,8 +3511,8 @@ private:
     vector<wstring>  sids_;
     vector<CertificateAccessDescription> const & certificateAccessDescription_;
     vector<wstring> const & applicationFolders_;
-    DWORD accessMask_;
-    ULONG applicationCounter_;
+    uint32 accessMask_;
+    uint32 applicationCounter_;
     wstring nodeId_;
 };
 
@@ -3533,7 +3521,7 @@ class FabricActivatorClient::DownloadContainerImagesAsyncOperation : public Asyn
 public:
     DownloadContainerImagesAsyncOperation(
         std::vector<ContainerImageDescription> const & containerImages,
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3598,7 +3586,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3700,7 +3688,7 @@ class FabricActivatorClient::DeleteContainerImagesAsyncOperation : public AsyncO
 public:
     DeleteContainerImagesAsyncOperation(
         std::vector<wstring> const & containerImages,
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3763,7 +3751,7 @@ private:
         FabricHostOperationReply replyBody;
         if (!reply->GetBody<FabricHostOperationReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3816,7 +3804,7 @@ public:
         bool isServicePackageActivationModeExclusive,
         std::wstring const & containerInfoType,
         std::wstring const & containerInfoArgs,
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3830,7 +3818,7 @@ public:
     {
     }
 
-    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, __out wstring & containerInfo)
+    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -3883,7 +3871,7 @@ private:
         GetContainerInfoReply replyBody;
         if (!reply->GetBody<GetContainerInfoReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -3937,7 +3925,7 @@ class FabricActivatorClient::GetImagesAsyncOperation : public AsyncOperation
 {
 public:
     GetImagesAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         TimeSpan timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3948,7 +3936,7 @@ public:
     {
     }
 
-    static ErrorCode GetImagesAsyncOperation::End(AsyncOperationSPtr const & operation, __out std::vector<wstring>& images)
+    static ErrorCode GetImagesAsyncOperation::End(AsyncOperationSPtr const & operation, std::vector<wstring>& images)
     {
         auto thisPtr = AsyncOperation::End<GetImagesAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -3999,7 +3987,7 @@ private:
         GetImagesReply replyBody;
         if (!reply->GetBody<GetImagesReply>(replyBody))
         {
-            error = ErrorCode::FromNtStatus(reply->Status);
+            error = reply->GetStatusError();
             WriteWarning(
                 TraceType_ActivatorClient,
                 owner_.Root.TraceId,
@@ -4042,7 +4030,7 @@ class FabricActivatorClient::ConfigureNodeForDnsServiceAsyncOperation : public A
 {
 public:
     ConfigureNodeForDnsServiceAsyncOperation(
-        __in FabricActivatorClient & owner,
+        FabricActivatorClient & owner,
         bool isDnsServiceEnabled,
         TimeSpan timeout,
         AsyncCallback const & callback,
@@ -4109,7 +4097,7 @@ private:
 
 FabricActivatorClient::FabricActivatorClient(
     ComponentRoot const & root,
-    _In_ HostingSubsystem & hosting,
+    HostingSubsystem & hosting,
     wstring const & nodeId,
     wstring const & fabricBinFolder,
     uint64 nodeInstanceId)
@@ -4127,7 +4115,7 @@ FabricActivatorClient::FabricActivatorClient(
 {
     wstring activatorAddress;
 
-    if (Environment::GetEnvironmentVariable(Constants::FabricActivatorAddressEnvVariable, activatorAddress, NOTHROW()))
+    if (Environment::GetEnvironmentVariableW(Constants::FabricActivatorAddressEnvVariable, activatorAddress, NOTHROW()))
     {
         WriteInfo(TraceType_ActivatorClient,
             root.TraceId,
@@ -4298,7 +4286,7 @@ void FabricActivatorClient::RemoveRootContainerTerminationHandler(HHandler const
     containerRootDiedEvent_.Remove(handler);
 }
 
-void FabricActivatorClient::IpcMessageHandler(__in Message & message, __in IpcReceiverContextUPtr & context)
+void FabricActivatorClient::IpcMessageHandler(Message & message, IpcReceiverContextUPtr & context)
 {
     WriteNoise(TraceType_ActivatorClient, Root.TraceId, "Received message: actor={0}, action={1}", message.Actor, message.Action);
 
@@ -4312,7 +4300,7 @@ void FabricActivatorClient::IpcMessageHandler(__in Message & message, __in IpcRe
     }
 }
 
-void FabricActivatorClient::ProcessIpcMessage(__in Message & message, __in IpcReceiverContextUPtr & context)
+void FabricActivatorClient::ProcessIpcMessage(Message & message, IpcReceiverContextUPtr & context)
 {
     if (message.Action == Hosting2::Protocol::Actions::ServiceTerminatedNotificationRequest)
     {
@@ -4368,7 +4356,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginActivateProcess(
         parent);
 }
 
-ErrorCode FabricActivatorClient::EndActivateProcess(Common::AsyncOperationSPtr const & operation, __out DWORD & processId)
+ErrorCode FabricActivatorClient::EndActivateProcess(Common::AsyncOperationSPtr const & operation, uint32 & processId)
 {
     return ActivateProcessAsyncOperation::End(operation, processId);
 }
@@ -4427,14 +4415,14 @@ ErrorCode FabricActivatorClient::EndDeactivateHostedService(AsyncOperationSPtr c
 }
 
 void FabricActivatorClient::ProcessApplicationServiceTerminatedRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     ServiceTerminatedNotification notification;
 
     if (!message.GetBody<ServiceTerminatedNotification>(notification))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,
@@ -4459,14 +4447,14 @@ void FabricActivatorClient::ProcessApplicationServiceTerminatedRequest(
 }
 
 void FabricActivatorClient::ProcessContainerHealthCheckStatusChangeRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     ContainerHealthCheckStatusChangeNotification notification;
 
     if (!message.GetBody<ContainerHealthCheckStatusChangeNotification>(notification))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
 
         WriteWarning(
             TraceType_ActivatorClient,
@@ -4485,15 +4473,15 @@ void FabricActivatorClient::ProcessContainerHealthCheckStatusChangeRequest(
 }
 
 void FabricActivatorClient::ProcessDockerProcessTerminatedRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     //Report Health on Node saying docker crashed with ttl of default 1 minute.
     DockerProcessTerminatedNotification notification;
 
     if (!message.GetBody<DockerProcessTerminatedNotification>(notification))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
 
         WriteWarning(
             TraceType_ActivatorClient,
@@ -4519,13 +4507,13 @@ void FabricActivatorClient::ProcessDockerProcessTerminatedRequest(
 }
 
 void FabricActivatorClient::ProcessGetOverlayNetworkDefinitionRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     Management::NetworkInventoryManager::NetworkAllocationRequestMessage request;
     if (!message.GetBody<Management::NetworkInventoryManager::NetworkAllocationRequestMessage>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,
@@ -4554,13 +4542,13 @@ void FabricActivatorClient::ProcessGetOverlayNetworkDefinitionRequest(
 }
 
 void FabricActivatorClient::ProcessDeleteOverlayNetworkDefinitionRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     Management::NetworkInventoryManager::NetworkRemoveRequestMessage request;
     if (!message.GetBody<Management::NetworkInventoryManager::NetworkRemoveRequestMessage>(request))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,
@@ -4589,13 +4577,13 @@ void FabricActivatorClient::ProcessDeleteOverlayNetworkDefinitionRequest(
 }
 
 void FabricActivatorClient::ProcessPublishNetworkTablesRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     Management::NetworkInventoryManager::PublishNetworkTablesMessageRequest publishNetworkTablesRequest;
     if (!message.GetBody<Management::NetworkInventoryManager::PublishNetworkTablesMessageRequest>(publishNetworkTablesRequest))
     {
-        auto error = ErrorCode::FromNtStatus(message.Status);
+        auto error = message.GetStatusError();
         WriteWarning(
             TraceType_ActivatorClient,
             Root.TraceId,
@@ -4625,7 +4613,7 @@ void FabricActivatorClient::ProcessPublishNetworkTablesRequest(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipals(
     wstring const & applicationId,
-    ULONG applicationPackageCounter,
+    uint32 applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -4647,14 +4635,14 @@ AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipals(
 
 ErrorCode FabricActivatorClient::EndConfigureSecurityPrincipals(
     Common::AsyncOperationSPtr const & operation,
-    __out PrincipalsProviderContextUPtr & principalsContext)
+    PrincipalsProviderContextUPtr & principalsContext)
 {
     return ConfigureSecurityPrincipalsAsyncOperation::End(operation, principalsContext);
 }
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipalsForNode(
     wstring const & applicationId,
-    ULONG applicationPackageCounter,
+    uint32 applicationPackageCounter,
     PrincipalsDescription const & principalsDescription,
     int allowedUserCreationFailureCount,
     bool updateExisting,
@@ -4680,7 +4668,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginConfigureSecurityPrincipalsForNod
 
 ErrorCode FabricActivatorClient::EndConfigureSecurityPrincipalsForNode(
     Common::AsyncOperationSPtr const & operation,
-    __out PrincipalsProviderContextUPtr & principalsContext)
+    PrincipalsProviderContextUPtr & principalsContext)
 {
     return ConfigureSecurityPrincipalsAsyncOperation::End(operation, principalsContext);
 }
@@ -4725,7 +4713,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginCleanupApplicationSecurityGroup(
 
 ErrorCode FabricActivatorClient::EndCleanupApplicationSecurityGroup(
     Common::AsyncOperationSPtr const & operation,
-    __out vector<wstring> & deletedAppIds)
+    vector<wstring> & deletedAppIds)
 {
     return CleanupApplicationLocalGroupsAsyncOperation::End(operation, deletedAppIds);
 }
@@ -4748,7 +4736,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginDeleteApplicationFolder(
 
 ErrorCode FabricActivatorClient::EndDeleteApplicationFolder(
     Common::AsyncOperationSPtr const & operation,
-    __out vector<wstring> & deletedAppFolders)
+    vector<wstring> & deletedAppFolders)
 {
     return DeleteApplicationFoldersAsyncOperation::End(operation, deletedAppFolders);
 }
@@ -4756,7 +4744,7 @@ ErrorCode FabricActivatorClient::EndDeleteApplicationFolder(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureSMBShare(
     std::vector<std::wstring> const & sidPrincipals,
-    DWORD accessMask,
+    uint32 accessMask,
     std::wstring const & localFullPath,
     std::wstring const & shareName,
     TimeSpan timeout,
@@ -4782,7 +4770,7 @@ ErrorCode FabricActivatorClient::EndConfigureSMBShare(Common::AsyncOperationSPtr
 
 AsyncOperationSPtr FabricActivatorClient::BeginCreateSymbolicLink(
     vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
-    DWORD flags,
+    uint32 flags,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4874,7 +4862,7 @@ ErrorCode FabricActivatorClient::EndFabricUpgrade(
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureEndpointSecurity(
     wstring const & principalSid,
-    UINT port,
+    uint port,
     bool isHttps,
     bool cleanupAcls,
     wstring const & prefix,
@@ -4908,7 +4896,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginConfigureEndpointCertificateAndFi
     std::vector<EndpointCertificateBinding> const & endpointCertBindings,
     bool cleanupEndpointCert,
     bool cleanupFirewallPolicy,
-    std::vector<LONG> const & firewallPorts,
+    std::vector<Common::Win32Long> const & firewallPorts,
     TimeSpan timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -4932,7 +4920,7 @@ ErrorCode FabricActivatorClient::ConfigureEndpointBindingAndFirewallPolicy(
     vector<EndpointCertificateBinding> const & certBindings,
     bool cleanupEndpointCert,
     bool cleanupFirewallPolicy,
-    std::vector<LONG> const & firewallPorts)
+    std::vector<Common::Win32Long> const & firewallPorts)
 {
     AsyncOperationWaiterSPtr operationWaiter = make_shared<AsyncOperationWaiter>();
 
@@ -4970,10 +4958,10 @@ ErrorCode FabricActivatorClient::EndConfigureEndpointCertificateAndFirewallPolic
 
 AsyncOperationSPtr FabricActivatorClient::BeginConfigureResourceACLs(
     vector<wstring> const & sids,
-    DWORD accessMask,
+    uint32 accessMask,
     vector<CertificateAccessDescription> const & certificateAccessDescriptions,
     vector<wstring> const & applicationFolders,
-    ULONG applicationCounter,
+    uint32 applicationCounter,
     wstring const & nodeId,
     TimeSpan timeout,
     AsyncCallback const & callback,
@@ -5065,7 +5053,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginAssignIpAddresses(
 
 ErrorCode FabricActivatorClient::EndAssignIpAddresses(
     AsyncOperationSPtr const & operation,
-    __out vector<wstring> & assignedIps)
+    vector<wstring> & assignedIps)
 {
     return AssignIpAddressesAsyncOperation::End(operation, assignedIps);
 }
@@ -5094,7 +5082,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginManageOverlayNetworkResources(
 
 ErrorCode FabricActivatorClient::EndManageOverlayNetworkResources(
     AsyncOperationSPtr const & operation,
-    __out std::map<wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources)
+    std::map<wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources)
 {
     return ManageOverlayNetworkResourcesAsyncOperation::End(operation, assignedNetworkResources);
 }
@@ -5125,7 +5113,7 @@ Common::ErrorCode FabricActivatorClient::EndUpdateRoutes(Common::AsyncOperationS
 
 ErrorCode FabricActivatorClient::ConfigureEndpointSecurity(
     wstring const & principalSid,
-    UINT port,
+    uint port,
     bool isHttps,
     bool cleanupAcls,
     wstring const & servicePackageId,
@@ -5287,8 +5275,8 @@ AsyncOperationSPtr FabricActivatorClient::BeginConfigureContainerCertificateExpo
 
 ErrorCode FabricActivatorClient::EndConfigureContainerCertificateExport(
     Common::AsyncOperationSPtr const & operation,
-    __out std::map<std::wstring, std::wstring> & certificatePaths,
-    __out std::map<std::wstring, std::wstring> & certificatePasswordPaths)
+    std::map<std::wstring, std::wstring> & certificatePaths,
+    std::map<std::wstring, std::wstring> & certificatePasswordPaths)
 {
     return ConfigureContainerCertificateExportAsyncOperation::End(operation, certificatePaths, certificatePasswordPaths);
 }
@@ -5471,7 +5459,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginGetContainerInfo(
 
 ErrorCode FabricActivatorClient::EndGetContainerInfo(
     Common::AsyncOperationSPtr const & operation,
-    __out wstring & containerInfo)
+    wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -5491,7 +5479,7 @@ AsyncOperationSPtr FabricActivatorClient::BeginGetImages(
 
 ErrorCode FabricActivatorClient::EndGetImages(
     Common::AsyncOperationSPtr const & operation,
-    __out std::vector<wstring> & images)
+    std::vector<wstring> & images)
 {
     return GetImagesAsyncOperation::End(operation, images);
 }
@@ -5541,8 +5529,8 @@ Common::AsyncOperationSPtr FabricActivatorClient::BeginGetNetworkDeployedPackage
 
 Common::ErrorCode FabricActivatorClient::EndGetNetworkDeployedPackages(
     Common::AsyncOperationSPtr const & operation,
-    __out std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> & networkReservedCodePackages,
-    __out std::map<std::wstring, std::map<std::wstring, std::wstring>> & codePackageInstanceIdentifierContainerInfoMap)
+    std::map<std::wstring, std::map<std::wstring, std::vector<std::wstring>>> & networkReservedCodePackages,
+    std::map<std::wstring, std::map<std::wstring, std::wstring>> & codePackageInstanceIdentifierContainerInfoMap)
 {
     return GetNetworkDeployedPackagesAsyncOperation::End(operation, networkReservedCodePackages, codePackageInstanceIdentifierContainerInfoMap);
 }
@@ -5563,7 +5551,7 @@ Common::AsyncOperationSPtr FabricActivatorClient::BeginGetDeployedNetworks(
 
 Common::ErrorCode FabricActivatorClient::EndGetDeployedNetworks(
     Common::AsyncOperationSPtr const & operation,
-    __out std::vector<std::wstring> & networkNames)
+    std::vector<std::wstring> & networkNames)
 {
     return GetDeployedNetworksAsyncOperation::End(operation, networkNames);
 }

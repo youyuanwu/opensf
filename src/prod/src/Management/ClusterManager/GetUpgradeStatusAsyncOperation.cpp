@@ -23,8 +23,8 @@ AsyncOperationSPtr GetUpgradeStatusAsyncOperation::BeginAcceptRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    UNREFERENCED_PARAMETER(clientRequest);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)clientRequest;
+    (void)timeout;
 
     ErrorCode error(ErrorCodeValue::Success);
 

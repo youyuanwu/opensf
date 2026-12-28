@@ -3,21 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/management/FaultAnalysisService/PartitionSelectorType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace std;
 using namespace Common;
 
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_PARTITION_SELECTOR_TYPE;
 
 StringLiteral const TraceComponent("PartitionSelector");
 
@@ -93,7 +93,7 @@ Common::ErrorCode PartitionSelector::FromPublicApi(
     // ServiceName
     {
         auto hr = NamingUri::TryParse(publicPartitionSelector.ServiceName, L"TraceId", serviceName_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             Trace.WriteError(TraceComponent, "PartitionSelector::FromPublicApi/Failed to parse ServiceName: {0}", hr);
             return ErrorCodeValue::InvalidNameUri;
@@ -119,8 +119,8 @@ Common::ErrorCode PartitionSelector::FromPublicApi(
         break;
     }
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicPartitionSelector.PartitionKey, true, partitionKey_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicPartitionSelector.PartitionKey, true, partitionKey_);
+    if (hr < 0)
     {
         Trace.WriteError(TraceComponent, "PartitionSelector::FromPublicApi/Failed to parse PartitionKey: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -129,7 +129,7 @@ Common::ErrorCode PartitionSelector::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void PartitionSelector::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_PARTITION_SELECTOR & result) const
+void PartitionSelector::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_SELECTOR & result) const
 {    
     result.ServiceName = heap.AddString(serviceName_.Name); 
     switch (partitionSelectorType_)
@@ -154,7 +154,7 @@ void PartitionSelector::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_PARTITI
     result.PartitionKey = heap.AddString(partitionKey_);    
 }
 
-void PartitionSelector::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void PartitionSelector::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << "[ " << serviceName_ << ", " << partitionSelectorType_ << ", " << partitionKey_ << " ]";
 }

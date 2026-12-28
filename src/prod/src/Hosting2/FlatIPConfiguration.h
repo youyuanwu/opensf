@@ -7,8 +7,20 @@
 
 #include <functional>
 #include <list>
-#include "Common/ComProxyXmlLiteReader.h"
+#include <memory>
+#include <string>
 #include "Common/IntegerTypes.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
+#include "Common/TextTraceComponent.h"
+#endif
+#include "Common/macro.h"
+
+namespace Common
+{
+    class ErrorCode;
+    class ComProxyXmlLiteReader;
+    using ComProxyXmlLiteReaderUPtr = std::unique_ptr<ComProxyXmlLiteReader>;
+}
 
 namespace Hosting2
 {

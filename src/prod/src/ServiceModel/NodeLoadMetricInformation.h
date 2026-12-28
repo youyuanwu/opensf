@@ -60,8 +60,8 @@ namespace ServiceModel
         double get_BufferedNodeCapacityRemaining() const { return bufferedNodeCapacityRemaining_; }
         void put_BufferedNodeCapacityRemaining(double bufferednodeCapacityRemaining) { bufferedNodeCapacityRemaining_ = bufferednodeCapacityRemaining; }
 
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_NODE_LOAD_METRIC_INFORMATION  &) const;
-        Common::ErrorCode FromPublicApi(__in FABRIC_NODE_LOAD_METRIC_INFORMATION  const &);
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_LOAD_METRIC_INFORMATION  &) const;
+        Common::ErrorCode FromPublicApi(FABRIC_NODE_LOAD_METRIC_INFORMATION  const &);
         
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

@@ -2,7 +2,6 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/ComponentRoot.h"
 
 import std;

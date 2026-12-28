@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <deque>
 #include "Hosting2/FlatIPConfiguration.h"
-#include "Common/JsonReaderWriter.h"
 #include "Common/XmlException.h"
-#include "Common/Config.h"
 
+import std;
 import boost.ut;
-import opensf.common.tracing;
+import opensf.common.json;
 import opensf.hosting.addresses;
 import opensf.hosting.nat;
 
@@ -19,8 +19,6 @@ using boost::ut::fatal;
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-
-const StringLiteral TraceType("FlatIPConfigurationTest");
 
 class FlatIPConfigurationTest
 {
@@ -175,7 +173,7 @@ void Cases::NatNetworkJson()
     NetworkConfig network(L"test", L"nat", true,
         NetworkIPAM({NetworkIPAMConfig(L"10.0.0.0/24", L"10.0.0.1")}));
     wstring json;
-    expect(JsonHelper::Serialize(network, json).IsSuccess()) << fatal;
+    expect(opensf::serialize_json(network, json).IsSuccess()) << fatal;
     expect(json == LR"({"Name":"test","Driver":"nat","CheckDuplicate":true,"Ipam":{"Config":[{"Subnet":"10.0.0.0\/24","Gateway":"10.0.0.1"}]}})") << fatal;
 }
 

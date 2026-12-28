@@ -1,6 +1,6 @@
 module;
 
-#include "Common/Global.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/MessageTypes.h"
 #include "client/ClientServerTransport/ClientProtocolVersionHeader.h"
 #include "client/ClientServerTransport/FileUploadCreateRequestHeader.h"

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace Transport;
 using namespace std;
@@ -39,7 +40,7 @@ void RequestMessageContext::SendResponseAsyncOperation::OnStart(AsyncOperationSP
 
         if (!NT_SUCCESS(status))
         {
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+            TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
             return;
         }
     }

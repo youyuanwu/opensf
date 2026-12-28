@@ -3,16 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/CodePackageActivatorTypes.h"
-#include "Common/AsyncOperationWaiter.h"
-#include "Common/ComponentRoot.h"
+#include <map>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/CodePackageActivationId.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
+#include "Common/ComponentRoot.h"
+#include "Common/AsyncOperation.h"
+#include "Common/DateTime.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/FormatHandler.h"
+#include "Common/ReferencePointer.h"
+#include "Common/RootedObject.h"
+#include "Common/ScopedHeap.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -24,7 +29,7 @@ StringLiteral const TraceType("ApplicationHostCodePackageActivator");
 struct ApplicationHostCodePackageActivator::EventHandlerInfo
 {
     EventHandlerInfo(
-        ULONGLONG hanlderId,
+        uint64 hanlderId,
         ComPointer<IFabricCodePackageEventHandler> const & eventHandler,
         wstring const & sourceComObjectId)
         : HanlderId(hanlderId)
@@ -33,7 +38,7 @@ struct ApplicationHostCodePackageActivator::EventHandlerInfo
     {
     }
 
-    ULONGLONG HanlderId;
+    uint64 HanlderId;
     wstring SourceComObjectId;
     ComPointer<IFabricCodePackageEventHandler> EventHandler;
 };
@@ -44,7 +49,7 @@ class ApplicationHostCodePackageActivator::ActivateAsyncOperation : public Async
 
 public:
     ActivateAsyncOperation(
-        _In_ ApplicationHostCodePackageActivator & owner,
+        ApplicationHostCodePackageActivator & owner,
         vector<wstring> const & codePackageNames,
         EnvironmentMap const & environment,
         TimeSpan const timeout,
@@ -153,7 +158,7 @@ class ApplicationHostCodePackageActivator::DeactivateAsyncOperation : public Asy
 
 public:
     DeactivateAsyncOperation(
-        _In_ ApplicationHostCodePackageActivator & owner,
+        ApplicationHostCodePackageActivator & owner,
         vector<wstring> const & codePackageNames,
         bool isGraceful,
         TimeSpan const timeout,
@@ -356,11 +361,11 @@ void ApplicationHostCodePackageActivator::AbortCodePackage(
     }
 }
 
-ULONGLONG ApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
+uint64 ApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     ComPointer<IFabricCodePackageEventHandler> const & eventHandlerCPtr,
     wstring const & sourceId)
 {
-    ULONGLONG handleId;
+    uint64 handleId;
 
     {
         AcquireWriteLock lock(eventHandlersLock_);
@@ -376,7 +381,7 @@ ULONGLONG ApplicationHostCodePackageActivator::RegisterCodePackageEventHandler(
     return handleId;
 }
 
-void ApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(ULONGLONG handlerId)
+void ApplicationHostCodePackageActivator::UnregisterCodePackageEventHandler(uint64 handlerId)
 {
     AcquireWriteLock lock(eventHandlersLock_);
 
@@ -453,7 +458,7 @@ void ApplicationHostCodePackageActivator::NotifyEventHandlers(
 
 bool ApplicationHostCodePackageActivator::TryGetComSource(
     wstring const & sourceId,
-    _Out_ ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource)
+    ComPointer<ITentativeApplicationHostCodePackageActivator> & comSource)
 {
     ReferencePointer<ITentativeApplicationHostCodePackageActivator> snap;
     {
@@ -462,7 +467,7 @@ bool ApplicationHostCodePackageActivator::TryGetComSource(
         if (sourceIter != comSourcePointers_.end())
         {
             snap = sourceIter->second;
-            if (snap.GetRawPointer() != NULL && snap->TryAddRef() > 0u)
+            if (snap.GetRawPointer() != nullptr && snap->TryAddRef() > 0u)
             {
                 comSource.SetNoAddRef(snap.GetRawPointer());
                 return true;

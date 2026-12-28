@@ -1,5 +1,8 @@
 module;
 
+#include "Serialization.h"
+
+#include <unordered_set>
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"
 #include "Common/NamingUri.h"
@@ -15,8 +18,31 @@ module;
 #include "ServiceModel/modelV2/VolumeQueryDescription.h"
 #include "ServiceModel/modelV2/VolumeQueryResult.h"
 #include "ServiceModel/modelV2/GatewayResourceQueryDescription.h"
+#include "ServiceModel/modelV2/ApplicationScopedVolumeProvider.h"
+#include "ServiceModel/modelV2/DiagnosticsSinkKind.h"
+#include "ServiceModel/modelV2/HttpHeaderMatchType.h"
+#include "ServiceModel/modelV2/HttpPathMatchType.h"
 
 export module opensf.servicemodel.modelv2;
+
+// Query dispatch and paging instantiate these operations for each model family.
+using ApplicationResource = ServiceModel::ModelV2::ApplicationDescriptionQueryResult;
+using ApplicationResourceMap = std::map<std::wstring, ApplicationResource>;
+template std::pair<ApplicationResourceMap::iterator, bool> ApplicationResourceMap::insert(
+    std::pair<std::wstring &&, ApplicationResource &&> &&);
+template ApplicationResourceMap::const_iterator ApplicationResourceMap::find(std::wstring const &) const;
+template Serialization::Status FabricSerializationHelper::Write(std::unique_ptr<ApplicationResource> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<ApplicationResource> &, Serialization::FabricActivatorFunction);
+
+// Parse the validation sets while the libc++ templates are visible.
+template std::unordered_set<std::wstring>::~unordered_set();
+template std::unordered_set<uint>::~unordered_set();
+template std::pair<std::unordered_set<std::wstring>::iterator, bool>
+    std::unordered_set<std::wstring>::insert(std::wstring const &);
+template std::pair<std::unordered_set<uint>::iterator, bool>
+    std::unordered_set<uint>::insert(uint const &);
+template std::unordered_set<std::wstring>::iterator std::unordered_set<std::wstring>::find(std::wstring const &);
 
 export namespace Common
 {
@@ -57,14 +83,23 @@ export namespace ServiceModel::ModelV2
     namespace DiagnosticsSinkKind
     {
         using ::ServiceModel::ModelV2::DiagnosticsSinkKind::Enum;
+        using enum ::ServiceModel::ModelV2::DiagnosticsSinkKind::Enum;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::ToPublicApi;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::FromPublicApi;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::ToString;
+        using ::ServiceModel::ModelV2::DiagnosticsSinkKind::WriteToTextWriter;
     }
     namespace ApplicationScopedVolumeProvider
     {
         using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
+        using enum ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::Enum;
+        using ::ServiceModel::ModelV2::ApplicationScopedVolumeProvider::WriteToTextWriter;
     }
     namespace PathMatchType
     {
         using ::ServiceModel::ModelV2::PathMatchType::Enum;
+        using enum ::ServiceModel::ModelV2::PathMatchType::Enum;
+        using ::ServiceModel::ModelV2::PathMatchType::WriteToTextWriter;
     }
 
     using ::ServiceModel::ModelV2::AddRemoveReplicaScalingMechanism;
@@ -127,4 +162,11 @@ export namespace ServiceModel::ModelV2
     using ::ServiceModel::ModelV2::TcpConfig;
     using ::ServiceModel::ModelV2::VolumeQueryDescription;
     using ::ServiceModel::ModelV2::VolumeQueryResult;
+}
+
+export namespace ServiceModel::ModelV2::HeaderMatchType
+{
+    using ::ServiceModel::ModelV2::HeaderMatchType::Enum;
+    using enum ::ServiceModel::ModelV2::HeaderMatchType::Enum;
+    using ::ServiceModel::ModelV2::HeaderMatchType::WriteToTextWriter;
 }

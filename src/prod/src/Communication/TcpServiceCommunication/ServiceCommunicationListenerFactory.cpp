@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationListenerFactory.h"
-#include "Common/Global.h"
 #include "ServiceCommunicationListener.h"
 #include "ServiceCommunicationTransport.h"
 #include "ServiceCommunicationTransportSettings.h"
@@ -35,7 +35,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
     std::wstring const& path,
     IServiceCommunicationMessageHandlerPtr const & clientRequestHandler,
     IServiceConnectionHandlerPtr const & clientConnectionHandler,
-    __out IServiceCommunicationListenerPtr & listener)
+    IServiceCommunicationListenerPtr & listener)
 {
     IServiceCommunicationTransportSPtr transportSPtr = nullptr;
     ErrorCode error;
@@ -104,7 +104,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
 ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationTransportCallerHoldsLock(
     ServiceCommunicationTransportSettingsUPtr && settings,
     wstring const& address,
-    __out IServiceCommunicationTransportSPtr &transportSPtr)
+    IServiceCommunicationTransportSPtr &transportSPtr)
 {
     ErrorCode error = ServiceCommunicationTransport::Create(move(settings),
                                                             address,
@@ -128,7 +128,7 @@ ErrorCode ServiceCommunicationListenerFactory::CreateServiceCommunicationListene
     IServiceCommunicationMessageHandlerPtr const& clientRequestHandler,
     IServiceConnectionHandlerPtr const& clientConnectionHandler,
     IServiceCommunicationTransportSPtr const& transport,
-    __out IServiceCommunicationListenerPtr & listener)
+    IServiceCommunicationListenerPtr & listener)
 {
     ServiceCommunicationListenerSPtr listenerSPtr = make_shared<ServiceCommunicationListener>(transport);
                                                                                              

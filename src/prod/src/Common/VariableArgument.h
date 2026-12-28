@@ -16,6 +16,10 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.fabrictypes;
+import opensf.win32types;
+#else
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wignored-attributes"
@@ -24,6 +28,7 @@
 #include <xmllite.h>
 #ifdef __clang__
 #pragma clang diagnostic pop
+#endif
 #endif
 #include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
@@ -172,13 +177,13 @@ namespace Common
         VariableArgument(int16 value);
 #ifndef PLATFORM_UNIX
         // Not needed on Linux since they are not considered a distinct type
-        VariableArgument(LONG value);
-        VariableArgument(uint32 value);
+        VariableArgument(long value);
+        VariableArgument(unsigned long value);
 #endif
         VariableArgument(uint64 value);
         VariableArgument(uint16 value);
-        VariableArgument(UCHAR value);
-        VariableArgument(DWORD value);
+        VariableArgument(unsigned char value);
+        VariableArgument(uint32 value);
         VariableArgument(LargeInteger const & value);
         VariableArgument(Guid const & value);
         VariableArgument(float value);
@@ -189,9 +194,9 @@ namespace Common
         VariableArgument(char value);
         VariableArgument(wchar_t value);
         VariableArgument(char const* value);
-        VariableArgument(_In_ char * value);
+        VariableArgument(char * value);
         VariableArgument(wchar_t const* value);
-        VariableArgument(_In_ wchar_t * value);
+        VariableArgument(wchar_t * value);
         VariableArgument(std::string const & value);
         VariableArgument(std::wstring const & value);
         VariableArgument(literal_holder<char> const & value);

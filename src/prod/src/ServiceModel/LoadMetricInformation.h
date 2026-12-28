@@ -116,8 +116,8 @@ namespace ServiceModel
         double get_MinimumNodeLoad() const { return minimumNodeLoad_; }
         void put_MinimumNodeLoad(double value) { minimumNodeLoad_ = value; }
 
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_LOAD_METRIC_INFORMATION  &) const;
-        Common::ErrorCode FromPublicApi(__in FABRIC_LOAD_METRIC_INFORMATION  const &);
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_LOAD_METRIC_INFORMATION  &) const;
+        Common::ErrorCode FromPublicApi(FABRIC_LOAD_METRIC_INFORMATION  const &);
         
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

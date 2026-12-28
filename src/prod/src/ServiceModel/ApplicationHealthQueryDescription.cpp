@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -60,7 +60,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
     }
 
     // HealthPolicy
-    if (publicApplicationHealthQueryDescription.HealthPolicy != NULL)
+    if (publicApplicationHealthQueryDescription.HealthPolicy != nullptr)
     {
         ApplicationHealthPolicy appPolicy;
         auto error = appPolicy.FromPublicApi(*publicApplicationHealthQueryDescription.HealthPolicy);
@@ -74,7 +74,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
     }
 
     // EventsFilter
-    if (publicApplicationHealthQueryDescription.EventsFilter != NULL)
+    if (publicApplicationHealthQueryDescription.EventsFilter != nullptr)
     {
         HealthEventsFilter eventsFilter;
         auto error = eventsFilter.FromPublicApi(*publicApplicationHealthQueryDescription.EventsFilter);
@@ -88,7 +88,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
     }
 
     // ServicesFilter
-    if (publicApplicationHealthQueryDescription.ServicesFilter != NULL)
+    if (publicApplicationHealthQueryDescription.ServicesFilter != nullptr)
     {
         ServiceHealthStatesFilter servicesFilter;
         auto error = servicesFilter.FromPublicApi(*publicApplicationHealthQueryDescription.ServicesFilter);
@@ -102,7 +102,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
     }
 
     // DeployedApplicationsFilter
-    if (publicApplicationHealthQueryDescription.DeployedApplicationsFilter != NULL)
+    if (publicApplicationHealthQueryDescription.DeployedApplicationsFilter != nullptr)
     {
         DeployedApplicationHealthStatesFilter deployedApplicationsFilter;
         auto error = deployedApplicationsFilter.FromPublicApi(*publicApplicationHealthQueryDescription.DeployedApplicationsFilter);
@@ -135,7 +135,7 @@ ErrorCode ApplicationHealthQueryDescription::FromPublicApi(FABRIC_APPLICATION_HE
     return ErrorCode::Success();
 }
 
-void ApplicationHealthQueryDescription::SetQueryArguments(__in QueryArgumentMap & argMap) const
+void ApplicationHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Application::ApplicationName, applicationName_.Name);
 

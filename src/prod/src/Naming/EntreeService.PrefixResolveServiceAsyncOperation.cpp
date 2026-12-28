@@ -152,7 +152,7 @@ namespace Naming
         ServiceCheckReplyBody body;
         if (!reply->GetBody(body))
         {
-            this->TryCompleteAndFailCacheWaiters(thisSPtr, ErrorCode::FromNtStatus(reply->GetStatus()));
+            this->TryCompleteAndFailCacheWaiters(thisSPtr, reply->GetStatusError());
 
             return;
         }

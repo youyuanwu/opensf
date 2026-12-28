@@ -86,7 +86,7 @@ ErrorCode EntreeService::CreateSystemServiceAsyncOperation::InitializeServiceDes
     }
     else
     {
-        return ErrorCode::FromNtStatus(this->ReceivedMessage->GetStatus());
+        return this->ReceivedMessage->GetStatusError();
     }
 }
 

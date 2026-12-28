@@ -29,6 +29,14 @@ namespace opensf::os
         }
     }
 
+    std::expected<bool, std::error_code> token_membership(void * token, std::span<std::uint8_t const> sid)
+    {
+        BOOL member;
+        if (!::CheckTokenMembership(token, const_cast<std::uint8_t *>(sid.data()), &member))
+            return std::unexpected(windows::last_error());
+        return member == TRUE;
+    }
+
     std::expected<user_info, std::error_code> current_user()
     {
         wchar_t buffer[UNLEN + 1];

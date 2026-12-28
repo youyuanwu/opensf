@@ -3,32 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingSubsystemTypes.h"
+#include <map>
+#include "Common/TimeSpan.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
+#include "Common/MoveUPtr.h"
+#include "Common/RootedObject.h"
 #include "Common/SequenceNumber.h"
-#include "Hosting2/HostContextTypes.h"
-#include "Common/SystemHealthReportCode.h"
-#include "Hosting2/HostingHealthManager.h"
-#include "ServiceModel/HealthReportTypes.h"
-#include "client/ClientConfig.h"
-#include "client/HealthReportingTransport.h"
-#include "ServiceModel/HealthAttributeNames.h"
-#include "ServiceModel/HealthReportSendOptions.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
-#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
-#include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
-#include "ServiceModel/management/HealthManager/ReportHealthMessageBody.h"
-#include "client/INotificationClientSettings.h"
-#include "client/FabricClientInternalSettingsHolder.h"
-#include "client/HealthReportingComponent.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.proxies;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-using namespace Management;
 using namespace ServiceModel;
 using namespace Client;
 
@@ -44,7 +36,7 @@ public TextTraceComponent<Common::TraceTaskCodes::Hosting>
 public:
     NodeEntityManager(
         Common::ComponentRoot const & root,
-        __in HostingSubsystem & hosting)
+        HostingSubsystem & hosting)
         : RootedObject(root),
         hosting_(hosting),
         healthClient_(),
@@ -309,7 +301,7 @@ class HostingHealthManager::EntityManagerBase :
 public:
     EntityManagerBase(
         Common::ComponentRoot const & root,
-        __in HostingSubsystem & hosting)
+        HostingSubsystem & hosting)
         : RootedObject(root),
         hosting_(hosting),
         healthClient_(),
@@ -641,7 +633,7 @@ class HostingHealthManager::ApplicationEntityManager : public HostingHealthManag
 public:
     ApplicationEntityManager(
         Common::ComponentRoot const & root,
-        __in HostingSubsystem & hosting)
+        HostingSubsystem & hosting)
         : EntityManagerBase(root, hosting)
     {
     }
@@ -658,7 +650,7 @@ protected:
         wstring const & healthDescription,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {     
-        UNREFERENCED_PARAMETER(applicationId);
+        static_cast<void>(applicationId);
 
         auto entityInfo = EntityHealthInformation::CreateDeployedApplicationEntityHealthInformation(
             applicationName,
@@ -694,7 +686,7 @@ protected:
         wstring const & propertyName,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {
-        UNREFERENCED_PARAMETER(applicationId);
+        static_cast<void>(applicationId);
 
         auto entityInfo = EntityHealthInformation::CreateDeployedApplicationEntityHealthInformation(
             applicationName,
@@ -723,7 +715,7 @@ protected:
         int64 const instanceId,
         FABRIC_SEQUENCE_NUMBER healthSequenceNumber)
     {        
-        UNREFERENCED_PARAMETER(applicationId);
+        static_cast<void>(applicationId);
 
         auto entityInfo = EntityHealthInformation::CreateDeployedApplicationEntityHealthInformation(
             applicationName,
@@ -752,7 +744,7 @@ class HostingHealthManager::ServicePackageInstanceEntityManager
 public:
     ServicePackageInstanceEntityManager(
         Common::ComponentRoot const & root,
-        __in HostingSubsystem & hosting)
+        HostingSubsystem & hosting)
         : EntityManagerBase(root, hosting)
     {
     }
@@ -858,7 +850,7 @@ protected:
 
 HostingHealthManager::HostingHealthManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root),
     applicationEntityManager_(),
     servicePackageEntityManager_(),

@@ -3,17 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.servicemodel.query;
 
@@ -40,7 +38,7 @@ ApplicationTypeQueryDescription::~ApplicationTypeQueryDescription()
 // Convert the passed in value to this object
 ErrorCode ApplicationTypeQueryDescription::FromPublicApi(PAGED_FABRIC_APPLICATION_TYPE_QUERY_DESCRIPTION const & pagedAppTypeQueryDesc)
 {
-    excludeApplicationParameters_ = pagedAppTypeQueryDesc.ExcludeApplicationParameters ? true : false;
+    excludeApplicationParameters_ = pagedAppTypeQueryDesc.ExcludeApplicationParameters;
     TRY_PARSE_PUBLIC_STRING_ALLOW_NULL(pagedAppTypeQueryDesc.ContinuationToken, continuationToken_);
     TRY_PARSE_PUBLIC_STRING_ALLOW_NULL(pagedAppTypeQueryDesc.ApplicationTypeNameFilter, applicationTypeNameFilter_);
     maxResults_ = pagedAppTypeQueryDesc.MaxResults;

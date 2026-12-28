@@ -4,14 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -19,6 +19,7 @@ using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_CHAOS_EVENT_KIND;
 
 StringLiteral const TraceComponent("ExecutingFaultsEvent");
 
@@ -59,19 +60,17 @@ ErrorCode ExecutingFaultsEvent::FromPublicApi(
 {
     FABRIC_EXECUTING_FAULTS_EVENT * publicExecutingFaultsEvent = reinterpret_cast<FABRIC_EXECUTING_FAULTS_EVENT *>(publicEvent.Value);
     
-    timeStampUtc_ = DateTime(publicExecutingFaultsEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicExecutingFaultsEvent->TimeStampUtc);
 
     faults_.clear();
 
-    auto publicFaultList = (FABRIC_STRING_LIST*)publicExecutingFaultsEvent->Faults;
-
-    auto publicFaults = (LPCWSTR*)publicFaultList->Items;
+    auto const * publicFaultList = publicExecutingFaultsEvent->Faults;
 
     for (size_t i = 0; i != publicFaultList->Count; ++i)
     {
         std::wstring fault;
         auto hr = StringUtility::LpcwstrToWstring(
-            (*(publicFaults + i)), 
+            publicFaultList->Items[i],
             false,
             ParameterValidator::MinStringSize,
             ParameterValidator::MaxStringSize,
@@ -79,7 +78,7 @@ ErrorCode ExecutingFaultsEvent::FromPublicApi(
 
         faults_.push_back(fault);
 
-        if (FAILED(hr))
+        if (hr < 0)
         {
             return ErrorCode::FromHResult(hr);
         }
@@ -89,12 +88,12 @@ ErrorCode ExecutingFaultsEvent::FromPublicApi(
 }
 
 ErrorCode ExecutingFaultsEvent::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENT & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENT & result) const
 {
     auto publicExecutingFaultsEvent = heap.AddItem<FABRIC_EXECUTING_FAULTS_EVENT>();
     
-    publicExecutingFaultsEvent->TimeStampUtc = timeStampUtc_.AsFileTime;
+    publicExecutingFaultsEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
 
     // list of faults
     auto faultList = heap.AddItem<FABRIC_STRING_LIST>();

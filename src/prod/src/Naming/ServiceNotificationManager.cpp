@@ -494,7 +494,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
         }
         else
         {
-            error = ErrorCode::FromNtStatus(request->GetStatus());
+            error = request->GetStatusError();
         }
     }
     else if (request->Action == NamingTcpMessage::UnregisterServiceNotificationFilterRequestAction)
@@ -520,7 +520,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
         }
         else
         {
-            error = ErrorCode::FromNtStatus(request->GetStatus());
+            error = request->GetStatusError();
         }
     }
     else if (request->Action == NamingTcpMessage::NotificationClientConnectionRequestAction)
@@ -557,7 +557,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
         }
         else
         {
-            error = ErrorCode::FromNtStatus(request->GetStatus());
+            error = request->GetStatusError();
         }
     }
     else if (request->Action == NamingTcpMessage::NotificationClientSynchronizationRequestAction)
@@ -589,7 +589,7 @@ ErrorCode ServiceNotificationManager::ProcessRequest(
         }
         else
         {
-            error = ErrorCode::FromNtStatus(request->GetStatus());
+            error = request->GetStatusError();
         }
     }
     else if (request->Action == NamingMessage::DisconnectClientAction)

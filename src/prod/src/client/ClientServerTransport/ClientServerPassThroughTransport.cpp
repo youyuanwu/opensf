@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ClientTransportTypes.h"
 #include "NamingTcpMessageTypes.h"
 #include "Naming/ClientIdentityHeader.h"
-#include "Common/Threadpool.h"
 
 import std;
 import opensf.common.tracing;
@@ -83,7 +83,7 @@ public:
         });
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out ClientServerReplyMessageUPtr & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, ClientServerReplyMessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<RequestReplyAsyncOperation>(operation);
         reply = move(casted->reply_);
@@ -123,7 +123,7 @@ public:
         owner_.InvokeHandler(thisSPtr, move(message_));
     }
 
-    static ErrorCode End(AsyncOperationSPtr const &operation, __out ClientServerReplyMessageUPtr & reply)
+    static ErrorCode End(AsyncOperationSPtr const &operation, ClientServerReplyMessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<ProcessNotificationAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -264,8 +264,8 @@ AsyncOperationSPtr ClientServerPassThroughTransport::BeginRequestReply(
     AsyncCallback const &callback,
     AsyncOperationSPtr const &parent)
 {
-    UNREFERENCED_PARAMETER(to);
-    UNREFERENCED_PARAMETER(priority);
+    static_cast<void>(to);
+    static_cast<void>(priority);
 
     request->Headers.Replace(ClientIdentityHeader(L"", *FriendlyName));
     return AsyncOperation::CreateAndStart<RequestReplyAsyncOperation>(
@@ -289,8 +289,8 @@ ErrorCode ClientServerPassThroughTransport::SendOneWay(
     Common::TimeSpan expiration,
     Transport::TransportPriority::Enum priority)
 {
-    UNREFERENCED_PARAMETER(target);
-    UNREFERENCED_PARAMETER(priority);
+    static_cast<void>(target);
+    static_cast<void>(priority);
 
     message->Headers.Replace(ClientIdentityHeader(L"", *FriendlyName));
     // TODO: Expiration could be maxvalue, sanitize it.

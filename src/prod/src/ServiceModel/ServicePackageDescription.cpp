@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <map>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "ServiceModel/NetworkType.h"
-#include "ServiceModel/RolloutVersion.h"
+#include "ServiceModel/NetworkTypeNames.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;

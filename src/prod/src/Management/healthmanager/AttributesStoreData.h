@@ -77,8 +77,8 @@ namespace Management
 
             virtual Common::ErrorCode TryAcceptHealthReport(
                 ServiceModel::HealthReport const & healthReport,
-                __inout bool & skipLsnCheck,
-                __inout bool & replaceAttributesMetadata) const;
+                bool & skipLsnCheck,
+                bool & replaceAttributesMetadata) const;
 
             bool ShouldReplaceAttributes(AttributesStoreData const & other) const;
 

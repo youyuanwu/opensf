@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -25,7 +25,7 @@ StringLiteral const TraceSource("ApplicationAggregatedHealthState");
 
 ApplicationAggregatedHealthState::ApplicationAggregatedHealthState()
     : applicationName_()
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -42,8 +42,8 @@ ApplicationAggregatedHealthState::~ApplicationAggregatedHealthState()
 }
 
 Common::ErrorCode ApplicationAggregatedHealthState::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_APPLICATION_HEALTH_STATE & publicApplicationAggregatedHealthState) const
+    Common::ScopedHeap & heap,
+    FABRIC_APPLICATION_HEALTH_STATE & publicApplicationAggregatedHealthState) const
 {
     // Entity information
     publicApplicationAggregatedHealthState.ApplicationName = heap.AddString(applicationName_);
@@ -59,7 +59,7 @@ Common::ErrorCode ApplicationAggregatedHealthState::FromPublicApi(
 {
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicApplicationAggregatedHealthState.ApplicationName, true /* acceptNull */, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -71,7 +71,7 @@ Common::ErrorCode ApplicationAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ApplicationAggregatedHealthState::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ApplicationAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("ApplicationAggregatedHealthState({0}: {1})", applicationName_, aggregatedHealthState_);
 }

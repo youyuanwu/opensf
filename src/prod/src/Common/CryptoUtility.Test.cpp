@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/CryptoUtility.h"
 #include <cstdio>
 #include <FabricCommon.h>
@@ -1246,7 +1247,7 @@ namespace Common
 
     std::wstring CryptoUtilityTest::GetNewCommonName()
     {
-        SYSTEMTIME st = DateTime::Now().GetSystemTime();
+        SYSTEMTIME st = Common::DateTimeInterop::ToSystemTime(DateTime::Now());
         std::wstring postfix;
         Common::StringWriter(postfix).Write("{0:04d}{1:02d}{2:02d}{3:02d}{4:02d}{5:02d}{6:03d}",
             st.wYear, st.wMonth, st.wDay,

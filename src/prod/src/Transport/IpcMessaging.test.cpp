@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportConfig.h"
 #include "TestCommon.h"
@@ -162,7 +163,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        KFinally([this] { Cleanup(); });
+        auto cleanup = Common::OnScopeExit([this] { Cleanup(); });
 
         // set up IpcServer
         auto& server = root_->server_;
@@ -286,7 +287,7 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        KFinally([this] { Cleanup(); });
+        auto cleanup = Common::OnScopeExit([this] { Cleanup(); });
 
         Endpoint ep;
         auto err = TcpTransportUtility::GetFirstLocalAddress(ep, ResolveOptions::IPv4);
@@ -297,7 +298,7 @@ namespace Transport
         auto& clients = root_->clients_;
 
         std::wstring clientIdArray[] = { L"client0", L"client1" };
-        LONG const numberOfClients = sizeof(clientIdArray) / sizeof(std::wstring);
+        int32 const numberOfClients = sizeof(clientIdArray) / sizeof(std::wstring);
 
         server = OpenServer(addresses[0], addresses[1], false);
         vector<wstring> serverListenAddresses = { server->TransportListenAddress, server->TransportListenAddressTls};
@@ -309,7 +310,7 @@ namespace Transport
             [&](MessageUPtr & message, IpcReceiverContextUPtr & context)
             {
                 bool foundClientId = false;
-                for (LONG i = 0; i < numberOfClients; ++i)
+                for (int32 i = 0; i < numberOfClients; ++i)
                 {
                     if (context->From == clientIdArray[i])
                     {
@@ -440,10 +441,10 @@ namespace Transport
 
     void IpcTestBase::OnewayTest(bool secureMode)
     {
-        KFinally([this] { Cleanup(); });
+        auto cleanup = Common::OnScopeExit([this] { Cleanup(); });
 
         std::wstring clientIdArray[] = {L"client0", L"client1"};
-        LONG const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
+        int32 const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
 
         auto& server = root_->server_;
         auto& clients = root_->clients_;
@@ -461,7 +462,7 @@ namespace Transport
                 Trace.WriteInfo(TraceType, "server received {0} from {1}", msg->TraceId(), context->From);
 
                 bool foundClientId = false;
-                for (LONG i = 0; i < numberOfClients; ++ i)
+                for (int32 i = 0; i < numberOfClients; ++ i)
                 {
                     if (context->From == clientIdArray[i])
                     {
@@ -544,10 +545,10 @@ namespace Transport
 
     void IpcTestBase::ReconnectTest(bool secureMode)
     {
-        KFinally([this] { Cleanup(); });
+        auto cleanup = Common::OnScopeExit([this] { Cleanup(); });
 
         auto saved = TransportConfig::GetConfig().IpcReconnectDelay;
-        KFinally([=] { TransportConfig::GetConfig().IpcReconnectDelay = saved; });
+        auto restore = Common::OnScopeExit([=] { TransportConfig::GetConfig().IpcReconnectDelay = saved; });
 
         std::wstring clientId = L"clientX";
 
@@ -590,7 +591,7 @@ namespace Transport
         Trace.WriteInfo(TraceType, "First disable reconnect timer to test reconnect when IpcClient sends messages");
         TimeSpan savedIpcReconnectDelay = TransportConfig::GetConfig().IpcReconnectDelay;
         TransportConfig::GetConfig().IpcReconnectDelay = TimeSpan::MaxValue;
-        KFinally([=] { TransportConfig::GetConfig().IpcReconnectDelay = savedIpcReconnectDelay; });
+        auto restoreDelay = Common::OnScopeExit([=] { TransportConfig::GetConfig().IpcReconnectDelay = savedIpcReconnectDelay; });
 
         Trace.WriteInfo(TraceType, "IpcClient sending first message");
         client->SendOneWay(CreateClientMessage(serverSideActor_));
@@ -646,10 +647,10 @@ namespace Transport
 
     void IpcTestBase::RequestReplyTest(bool secureMode)
     {
-        KFinally([this] { Cleanup(); });
+        auto cleanup = Common::OnScopeExit([this] { Cleanup(); });
 
         std::wstring clientIdArray[] = {L"client0", L"client1"};
-        LONG const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
+        int32 const numberOfClients = sizeof(clientIdArray)/sizeof(std::wstring);
 
         auto& server = root_->server_;
         auto& clients = root_->clients_;
@@ -665,7 +666,7 @@ namespace Transport
             [&] (MessageUPtr & message, IpcReceiverContextUPtr & context)
             {
                 bool foundClientId = false;
-                for (LONG i = 0; i < numberOfClients; ++ i)
+                for (int32 i = 0; i < numberOfClients; ++ i)
                 {
                     if (context->From == clientIdArray[i])
                     {

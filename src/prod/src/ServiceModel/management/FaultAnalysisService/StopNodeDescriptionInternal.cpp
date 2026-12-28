@@ -3,16 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -48,8 +46,8 @@ Common::ErrorCode StopNodeDescriptionInternal::FromPublicApi(
 {
     Trace.WriteInfo(TraceComponent, "Inside StopNodeDescriptionInternal::FromPublicApi");
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "Failed parsing nodename");
         return ErrorCodeValue::InvalidNameUri;
@@ -64,7 +62,7 @@ Common::ErrorCode StopNodeDescriptionInternal::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StopNodeDescriptionInternal::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_STOP_NODE_DESCRIPTION_INTERNAL & result) const
+void StopNodeDescriptionInternal::ToPublicApi(Common::ScopedHeap & heap, FABRIC_STOP_NODE_DESCRIPTION_INTERNAL & result) const
 {
     Trace.WriteInfo(TraceComponent, "Inside StopNodeDescriptionInternal::FromPublicApi");
 

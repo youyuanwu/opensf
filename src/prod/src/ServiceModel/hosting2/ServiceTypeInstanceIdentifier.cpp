@@ -3,18 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/hosting2/ServiceTypeInstanceIdentifier.h"
-#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/GlobalFwd.h"
-#include "Common/SizeEstimatorHelper.h"
-#include "ServiceModel/ServicePackageActivationContext.h"
-#include "ServiceModel/ServiceTypeIdentifier.h"
-#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringUtility.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;

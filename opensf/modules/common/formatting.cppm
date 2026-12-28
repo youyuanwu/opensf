@@ -40,6 +40,6 @@ export namespace Common
             return;
         }
 
-        writer.WriteBuffer(name.data(), name.size());
+        writer.WriteBuffer(name);
     }
 }

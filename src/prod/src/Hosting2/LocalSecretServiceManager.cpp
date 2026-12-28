@@ -2,8 +2,8 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "Common/AsyncOperation.h"
 #include "Common/TimeoutHelper.h"
+#include "Common/AsyncOperation.h"
 #include "Common/TraceTaskCodes.h"
 
 import std;
@@ -30,7 +30,7 @@ class LocalSecretServiceManager::GetSecretsAsyncOperation :
 
 public:
     GetSecretsAsyncOperation(
-        __in LocalSecretServiceManager & owner,
+        LocalSecretServiceManager & owner,
         Management::CentralSecretService::GetSecretsDescription & getSecretsDescription,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -48,7 +48,7 @@ public:
         WriteNoise(TraceType, owner_.Root.TraceId, "LocalSecretServiceManager::GetSecretsAsyncOperation.destructor");
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out Management::CentralSecretService::SecretsDescription & secretValue)
+    static ErrorCode End(AsyncOperationSPtr const & operation, Management::CentralSecretService::SecretsDescription & secretValue)
     {
         auto thisPtr = AsyncOperation::End<GetSecretsAsyncOperation>(operation);
         secretValue = thisPtr->secretValues_;
@@ -109,7 +109,7 @@ private:
 //
 LocalSecretServiceManager::LocalSecretServiceManager(
     ComponentRoot const & root, 
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
 {
@@ -167,14 +167,14 @@ AsyncOperationSPtr LocalSecretServiceManager::BeginGetSecrets(
 
 ErrorCode LocalSecretServiceManager::EndGetSecrets(
     AsyncOperationSPtr const & operation, 
-    __out Management::CentralSecretService::SecretsDescription & secretValues)
+    Management::CentralSecretService::SecretsDescription & secretValues)
 {
     return GetSecretsAsyncOperation::End(operation, secretValues);
 }
 
 ErrorCode LocalSecretServiceManager::ParseSecretStoreRef(
     std::vector<wstring> const & secretStoreRefs,
-    _Out_ Management::CentralSecretService::GetSecretsDescription & getSecretsDescription)
+    Management::CentralSecretService::GetSecretsDescription & getSecretsDescription)
 {
     ErrorCode error(ErrorCodeValue::Success);
     wstring delimiter = L":";

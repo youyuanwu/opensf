@@ -6,6 +6,7 @@
 #pragma once
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace Common;
 
@@ -615,7 +616,7 @@ namespace ReliableMessaging
 			if (completedReceiveOpStatus != K_STATUS_SHUTDOWN_PENDING)
 			{
 				RMTRACE->CompletedReceiveOpFailed(sessionContext_->TraceId,sessionContext_->SessionId, completedReceiveOpStatus);
-				Complete(Common::ErrorCode::FromNtStatus(completedReceiveOpStatus));
+				Complete(Common::NtStatusInterop::ToErrorCode(completedReceiveOpStatus));
 			}
 			else
 			{

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include <map>
 #include <string>
 #include <sal.h>
@@ -93,6 +94,7 @@ namespace Common
         std::wstring traceId_;
     };
 }
+#endif
 
 #define STATEMACHINE_STATES_01(STATE1)                                                                                      \
 public:                                                                                                                     \
@@ -353,7 +355,7 @@ public:                                                                         
         return TransitionTo(TARGET_STATE, ENTRY_MASK);                                                                      \
     }                                                                                                                       \
                                                                                                                             \
-    Common::ErrorCode TransitionTo##TARGET_STATE(__out uint64 & before)                                                     \
+    Common::ErrorCode TransitionTo##TARGET_STATE(uint64 & before)                                                           \
     {                                                                                                                       \
         return TransitionTo(TARGET_STATE, ENTRY_MASK, before);                                                              \
     }                                                                                                                       \

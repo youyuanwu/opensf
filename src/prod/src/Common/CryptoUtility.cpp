@@ -3,6 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
 #include <cctype>
@@ -889,7 +891,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateExpiration(
 #if defined(PLATFORM_UNIX)
     return LinuxCryptUtil().GetCertificateNotAfterDate((X509*)cert.get(), expiration);
 #else
-    expiration = DateTime(cert->pCertInfo->NotAfter);
+    expiration = DateTimeInterop::FromFileTime(cert->pCertInfo->NotAfter);
     return ErrorCode::Success();
 #endif
 }
@@ -1237,7 +1239,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
 
     if (certContext)
     {
-        DateTime matchExpiration = DateTime(certContext->pCertInfo->NotAfter);
+        DateTime matchExpiration = DateTimeInterop::FromFileTime(certContext->pCertInfo->NotAfter);
         Thumbprint thumbprint;
         error = thumbprint.Initialize(certContext.get());
         if (!error.IsSuccess()) return error;
@@ -1247,7 +1249,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
             TraceType_CryptoUtility,
             "GetCertificate: match found: thumbprint = {0}, expiration = {1}",
             thumbprint,
-            DateTime(certContext->pCertInfo->NotAfter));
+            DateTimeInterop::FromFileTime(certContext->pCertInfo->NotAfter));
 
         CertContextUPtr certContextDup;
         if (findValue == NULL || findValue->Type() != X509FindType::FindByThumbprint)
@@ -1267,7 +1269,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
             PCCertContext contextPtr = certContextDup.release();
             while ((contextPtr = GetCertificateFromStore(certStore.get(), findValue, contextPtr)) != nullptr)
             {
-                DateTime newMatchExpiration = DateTime(contextPtr->pCertInfo->NotAfter);
+                DateTime newMatchExpiration = DateTimeInterop::FromFileTime(contextPtr->pCertInfo->NotAfter);
                 shared_ptr<Thumbprint> newMatchThumbprint = make_shared<Thumbprint>();
                 error = newMatchThumbprint->Initialize(contextPtr);
                 if (!error.IsSuccess())
@@ -1742,7 +1744,7 @@ ErrorCode CryptoUtility::GetCertificateByExtension(
     X509FindSubjectAltName* subjectAltName = dynamic_cast<X509FindSubjectAltName*>(findValue.get());
     if (!subjectAltName)
     {
-        return ErrorCode::FromNtStatus(STATUS_NOT_SUPPORTED);
+        return Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED);
     }
 
     // Enumerate certs in store, looking for the right match.
@@ -2239,7 +2241,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     //signatureAlgorithm.pszObjId = szOID_RSA_SHA512RSA;
 
     DateTime startTimeAsDateTime = DateTime::Now() - TimeSpan::FromMinutes(60 * 24) /* adjust backward by a day for possible timezone issue */;
-    FILETIME startTimeAsFileTime = startTimeAsDateTime.AsFileTime;
+    FILETIME startTimeAsFileTime = Common::DateTimeInterop::ToFileTime(startTimeAsDateTime);
     SYSTEMTIME certStartTime = {};
     if (::FileTimeToSystemTime(&startTimeAsFileTime, &certStartTime) == FALSE)
     {
@@ -2248,7 +2250,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         return error;
     }
 
-    FILETIME expiryAsFileTime = expiration.AsFileTime;
+    FILETIME expiryAsFileTime = Common::DateTimeInterop::ToFileTime(expiration);
     SYSTEMTIME certExpiry = {};
     if (::FileTimeToSystemTime(&expiryAsFileTime, &certExpiry) == FALSE)
     {
@@ -3304,7 +3306,7 @@ ErrorCode CryptoUtility::CreateAndACLPasswordFile(wstring const & passwordFilePa
         return error;
     }
 
-    passwordFile.WriteUnicodeBuffer(password.GetPlaintext().c_str(), password.GetPlaintext().size());
+    passwordFile.WriteUnicodeBuffer(password.GetPlaintext());
     passwordFile.Close();
 
     vector<SidSPtr> sidVector;

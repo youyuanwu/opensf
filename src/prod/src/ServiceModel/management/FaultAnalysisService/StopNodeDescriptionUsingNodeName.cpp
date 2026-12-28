@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -43,8 +42,8 @@ StopNodeDescriptionUsingNodeName::StopNodeDescriptionUsingNodeName(StopNodeDescr
 Common::ErrorCode StopNodeDescriptionUsingNodeName::FromPublicApi(
     FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME const & publicDescription)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "Failed parsing nodename");
         return ErrorCodeValue::InvalidNameUri;
@@ -55,7 +54,7 @@ Common::ErrorCode StopNodeDescriptionUsingNodeName::FromPublicApi(
     return ErrorCodeValue::Success;
 }
 
-void StopNodeDescriptionUsingNodeName::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME & result) const
+void StopNodeDescriptionUsingNodeName::ToPublicApi(Common::ScopedHeap & heap, FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME & result) const
 {
     result.NodeName = heap.AddString(nodeName_);
 

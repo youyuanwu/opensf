@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <cstdint>
 
 namespace ServiceModel
 {
@@ -20,7 +22,7 @@ namespace ServiceModel
         ApplicationHealthPolicy();
         ApplicationHealthPolicy(
             bool considerWarningAsError,
-            BYTE maxPercentUnhealthyDeployedApplications,
+            std::uint8_t maxPercentUnhealthyDeployedApplications,
             ServiceTypeHealthPolicy const & defaultServiceTypeHealthPolicy,
             ServiceTypeHealthPolicyMap const & serviceTypeHealthPolicyMap);
 
@@ -40,19 +42,19 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & applicationHealthPolicyStr, __out ApplicationHealthPolicy & applicationHealthPolicy);
+        static Common::ErrorCode FromString(std::wstring const & applicationHealthPolicyStr, ApplicationHealthPolicy & applicationHealthPolicy);
 
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_POLICY const & publicAppHealthPolicy);
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const;
 
         void ToPublicApiMapItem(
-            __in Common::ScopedHeap & heap,
+            Common::ScopedHeap & heap,
             std::wstring const & applicationName,
-            __out FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const;
+            FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const;
 
-        bool TryValidate(__out std::wstring & validationErrorMessage) const;
+        bool TryValidate(std::wstring & validationErrorMessage) const;
 
         void clear();
 
@@ -75,7 +77,7 @@ namespace ServiceModel
         
     public:
         bool ConsiderWarningAsError;
-        BYTE MaxPercentUnhealthyDeployedApplications;
+        std::uint8_t MaxPercentUnhealthyDeployedApplications;
         ServiceTypeHealthPolicy DefaultServiceTypeHealthPolicy;
         ServiceTypeHealthPolicyMap ServiceTypeHealthPolicies;
     };

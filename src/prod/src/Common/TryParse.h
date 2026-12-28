@@ -6,17 +6,16 @@
 #pragma once
 
 #include <iosfwd>
-#include <sal.h>
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 namespace Common
 {
-    bool TryParseUInt64(std::wstring const & str, __out uint64 & value, uint base = 0 /* will figure out base */);
-    bool TryParseUInt64(std::string const & str, __out uint64 & value, uint base = 0);
+    bool TryParseUInt64(std::wstring const & str, uint64 & value, uint base = 0 /* will figure out base */);
+    bool TryParseUInt64(std::string const & str, uint64 & value, uint base = 0);
 
-    bool TryParseInt64(std::wstring const & str, __out int64 & value, uint base = 0);
-    bool TryParseInt64(std::string const & str, __out int64 & value, uint base = 0);
+    bool TryParseInt64(std::wstring const & str, int64 & value, uint base = 0);
+    bool TryParseInt64(std::string const & str, int64 & value, uint base = 0);
 
     bool TryParseDouble(std::wstring const & str, double& value);
     bool TryParseDouble(std::string const & str, double& value);

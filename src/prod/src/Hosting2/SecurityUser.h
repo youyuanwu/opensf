@@ -98,7 +98,7 @@ namespace Hosting2
             return accountType_;
         }
 
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken) = 0;
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken) = 0;
 
         virtual Common::ErrorCode ConfigureAccount();
 

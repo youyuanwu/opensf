@@ -31,7 +31,7 @@ AsyncOperationSPtr CreateServiceFromTemplateAsyncOperation::BeginAcceptRequest(
             body.ServiceDnsName,
             ServiceModelTypeName(body.ServiceType),
             body.PackageActivationMode,
-            std::move(const_cast<vector<::byte>&>(body.InitializationData)),
+            std::move(const_cast<Common::ByteBuffer &>(body.InitializationData)),
             move(clientRequest),
             timeout,
             callback,

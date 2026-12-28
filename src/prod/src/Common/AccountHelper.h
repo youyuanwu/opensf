@@ -23,6 +23,9 @@ namespace Common
     class AccountHelper
     {
     public:
+        // The managed-service-account marker is a protocol value, not a user credential.
+        static constexpr auto ServiceAccountPassword = L"_SA_{262E99C9-6160-4871-ACEC-4E61736B6F21}";
+
         static Common::ErrorCode GetDomainUserAccountName(std::wstring accountName, __out std::wstring & username, __out std::wstring & domain, __out std::wstring & dlnFormatName);
         static Common::ErrorCode GetServiceAccountName(std::wstring accountName, __out std::wstring & username, __out std::wstring & domain, __out std::wstring & dlnFormatName);
 

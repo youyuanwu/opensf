@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/ContainerIsolationMode.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
@@ -236,7 +234,7 @@ void ContainerPoliciesDescription::ReadFromXml(
     }
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_ContainersRetentionCount))
     {
-        StringUtility::TryFromWString<LONG>(xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ContainersRetentionCount), ContainersRetentionCount);
+        StringUtility::TryFromWString(xmlReader->ReadAttributeValue(*SchemaNames::Attribute_ContainersRetentionCount), ContainersRetentionCount);
     }
     if (xmlReader->HasAttribute(*SchemaNames::Attribute_AutoRemove))
     {

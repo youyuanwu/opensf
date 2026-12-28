@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -27,7 +28,7 @@ void ClientRequest::GetResponseBodyAsyncOperation::StartRead(AsyncOperationSPtr 
 
     if (!NT_SUCCESS(status))
     {
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 
@@ -149,7 +150,7 @@ ErrorCode ClientRequest::GetResponseBodyAsyncOperation::End(AsyncOperationSPtr c
 
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     auto bufferPointer = (BYTE *)body->GetBuffer();

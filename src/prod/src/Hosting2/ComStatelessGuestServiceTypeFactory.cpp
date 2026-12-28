@@ -5,51 +5,19 @@
 
 module;
 
-#include "Hosting2/GuestServiceTypes.h"
-#include "Hosting2/ComGuestServiceInstance.h"
+#include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/Win32Types.h"
 
 module opensf.hosting.guest;
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-
-namespace Hosting2
-{
-    class ComStatelessGuestServiceTypeFactory :
-        public IFabricStatelessServiceFactory,
-        protected Common::ComUnknownBase,
-        Common::TextTraceComponent<Common::TraceTaskCodes::Hosting>
-    {
-        DENY_COPY(ComStatelessGuestServiceTypeFactory)
-
-        COM_INTERFACE_LIST1(
-            ComStatelessGuestServiceTypeFactory,
-            IID_IFabricStatelessServiceFactory,
-            IFabricStatelessServiceFactory)
-
-    public:
-        ComStatelessGuestServiceTypeFactory(IGuestServiceTypeHost & typeHost);
-
-        virtual ~ComStatelessGuestServiceTypeFactory();
-
-        HRESULT STDMETHODCALLTYPE CreateInstance(
-            /* [in] */ LPCWSTR serviceType,
-            /* [in] */ FABRIC_URI serviceName,
-            /* [in] */ ULONG initializationDataLength,
-            /* [size_is][in] */ const ::byte *initializationData,
-            /* [in] */ FABRIC_PARTITION_ID partitionId,
-            /* [in] */ FABRIC_INSTANCE_ID instanceId,
-            /* [retval][out] */ IFabricStatelessServiceInstance **serviceInstance) override;
-
-    private:
-        std::wstring traceId_;
-        IGuestServiceTypeHost & typeHost_;
-    };
-}
 
 static StringLiteral const TraceType("ComStatelessGuestServiceTypeFactory");
 
@@ -67,18 +35,15 @@ ComStatelessGuestServiceTypeFactory::~ComStatelessGuestServiceTypeFactory()
     WriteNoise(TraceType, traceId_, "dtor");
 }
 
-HRESULT ComStatelessGuestServiceTypeFactory::CreateInstance( 
-    /* [in] */ LPCWSTR serviceType,
+Win32Long ComStatelessGuestServiceTypeFactory::CreateInstance(
+    /* [in] */ wchar_t const * serviceType,
     /* [in] */ FABRIC_URI serviceName,
-    /* [in] */ ULONG initializationDataLength,
-    /* [size_is][in] */ const ::byte *initializationData,
+    /* [in] */ Win32ULong,
+    /* [size_is][in] */ uint8_t const *,
     /* [in] */ FABRIC_PARTITION_ID partitionId,
     /* [in] */ FABRIC_INSTANCE_ID instanceId,
     /* [retval][out] */ IFabricStatelessServiceInstance **serviceInstance)
 {
-    UNREFERENCED_PARAMETER(initializationDataLength);
-    UNREFERENCED_PARAMETER(initializationData);
-
     wstring serviceTypeStr(serviceType);
     wstring serviceNameStr(serviceName);
     Guid partitionIdGuid(partitionId);
@@ -102,7 +67,7 @@ HRESULT ComStatelessGuestServiceTypeFactory::CreateInstance(
 
     *serviceInstance = comServiceInstance.DetachNoRelease();
     
-    return S_OK;
+    return HResultValues::Success;
 }
 
 ComPointer<IFabricStatelessServiceFactory> Hosting2::CreateStatelessGuestServiceFactory(IGuestServiceTypeHost & host)

@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/HostIsolationMode.h"
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/ContainerIsolationMode.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -28,7 +28,7 @@ namespace ServiceModel
 			case None: w << "None"; return;
 			case Process: w << "Process"; return;
 			case HyperV: w << "HyperV"; return;
-			default: w << "HostIsolationMode(" << static_cast<ULONG>(val) << ')'; return;
+			default: w << "HostIsolationMode(" << static_cast<uint32>(val) << ')'; return;
 			}
 		}
 
@@ -47,7 +47,7 @@ namespace ServiceModel
 			}
 		}
 
-		ErrorCode FromPublicApi(FABRIC_HOST_ISOLATION_MODE const & publicVal, __out Enum & val)
+		ErrorCode FromPublicApi(FABRIC_HOST_ISOLATION_MODE const & publicVal, Enum & val)
 		{
 			switch (publicVal)
 			{

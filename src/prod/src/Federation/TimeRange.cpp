@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/VariableArgument.h"
 #include "Common/FabricSerialization.h"
 #include "Common/StopwatchTime.h"
 #include "Federation/TimeRange.h"

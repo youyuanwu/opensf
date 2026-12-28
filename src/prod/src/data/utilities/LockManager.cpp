@@ -635,7 +635,7 @@ ktl::Awaitable<void> LockManager::CloseAsync() noexcept
     // Check if there is only one lock owner in the granted list.
     //
     // tood: pass min value.
-    auto isSingleLockOwner = lockHashValue.ResourceControlBlock->IsSingleLockOwnerGranted(LONG_MIN);
+    auto isSingleLockOwner = lockHashValue.ResourceControlBlock->IsSingleLockOwnerGranted(INT32_MIN);
     LockMode::Enum currentGrantedMode = lockHashValueSPtr->ResourceControlBlock->LockModeGranted;
 
     //

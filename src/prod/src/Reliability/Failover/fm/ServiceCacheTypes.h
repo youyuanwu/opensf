@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Common/AsyncOperation.h"
 #include "Common/NamingUri.h"
+#include "Common/AsyncOperation.h"
 #include "Common/RwLock.h"
 #include "Reliability/Failover/common/FailoverConfigTypes.h"
 #include "Reliability/Failover/common/UpgradeTypes.h"

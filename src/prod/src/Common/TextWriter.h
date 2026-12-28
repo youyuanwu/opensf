@@ -10,7 +10,6 @@
 #include <stddef.h>
 #include <string>
 #include <utility>
-#include <sal.h>
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/macro.h"
@@ -32,10 +31,10 @@ namespace Common
         TextWriter()
         {}
 
-        void WriteBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen) { WriteAsciiBuffer(buf, ccLen); }
-        void WriteBuffer(__in_ecount(ccLen) wchar_t const * buf, size_t ccLen) { WriteUnicodeBuffer(buf, ccLen); }
-        void WriteChar(wchar_t ch) { WriteBuffer(&ch, 1); }
-        void WriteChar(char ch) { WriteBuffer(&ch, 1); }
+        void WriteBuffer(std::span<char const> buffer) { WriteAsciiBuffer(buffer); }
+        void WriteBuffer(std::span<wchar_t const> buffer) { WriteUnicodeBuffer(buffer); }
+        void WriteChar(wchar_t ch) { WriteUnicodeBuffer({&ch, 1}); }
+        void WriteChar(char ch) { WriteAsciiBuffer({&ch, 1}); }
         virtual void Flush() = 0;
 
         void WriteNumber(uint64 val, const FormatOptions& format, bool negative);
@@ -66,8 +65,8 @@ namespace Common
         
     protected:
         virtual ~TextWriter() {}
-        virtual void WriteAsciiBuffer(char const * buf, size_t ccLen) = 0;
-        virtual void WriteUnicodeBuffer(wchar_t const * buf, size_t ccLen) = 0;
+        virtual void WriteAsciiBuffer(std::span<char const> buffer) = 0;
+        virtual void WriteUnicodeBuffer(std::span<wchar_t const> buffer) = 0;
     };
 
     class StringWriter : public TextWriter
@@ -76,9 +75,9 @@ namespace Common
 
     public:
         StringWriter(std::wstring& buffer, size_t size = 256);
-        virtual void WriteAsciiBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen);
-        virtual void WriteUnicodeBuffer(__in_ecount(ccLen) wchar_t const * buf, size_t ccLen);
-        virtual void Flush() {}
+        void WriteAsciiBuffer(std::span<char const> buffer) override;
+        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
+        void Flush() override {}
 
     private:
         std::wstring& buffer_;
@@ -90,31 +89,13 @@ namespace Common
 
     public:
         StringWriterA(std::string& buffer, size_t size = 256);
-        virtual void WriteUnicodeBuffer(__in_ecount(ccLen) wchar_t const * buf, size_t ccLen);
-        virtual void WriteAsciiBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen);
-        virtual void Flush() {}
+        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override;
+        void WriteAsciiBuffer(std::span<char const> buffer) override;
+        void Flush() override {}
 
     private:
         std::string& buffer_;
     };
-}
-
-#pragma region ( CommonTraits )
-
-namespace Common
-{
-    namespace detail
-    {
-        template <int N> void safe_ui64toa(uint64 value, char (&str)[N], int radix)
-        {
-            _ui64toa_s(value, str, N, radix);
-        }
-        template <int N> void safe_i64toa(int64 value, char (&str)[N], int radix)
-        {
-            _i64toa_s(value, str, N, radix);
-        }
-    }
 
     TextWriter & operator << (TextWriter & w, VariableArgument const & value);
 }
-#pragma endregion

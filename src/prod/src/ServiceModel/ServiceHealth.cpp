@@ -3,19 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
@@ -53,8 +52,8 @@ ServiceHealth::~ServiceHealth()
 }
 
 Common::ErrorCode ServiceHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_SERVICE_HEALTH & publicServiceHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_HEALTH & publicServiceHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -117,7 +116,7 @@ Common::ErrorCode ServiceHealth::FromPublicApi(
 
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicServiceHealth.ServiceName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, serviceName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing service name in FromPublicAPI: {0}", error);
@@ -145,7 +144,7 @@ Common::ErrorCode ServiceHealth::FromPublicApi(
         return error; 
     }
     
-    if (publicServiceHealth.Reserved != NULL)
+    if (publicServiceHealth.Reserved != nullptr)
     {
         FABRIC_SERVICE_HEALTH_EX1 * ex1 = (FABRIC_SERVICE_HEALTH_EX1*) publicServiceHealth.Reserved;
 
@@ -175,7 +174,7 @@ Common::ErrorCode ServiceHealth::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ServiceHealth::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceHealth::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

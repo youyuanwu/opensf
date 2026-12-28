@@ -7,8 +7,6 @@
 
 #include <cmath>
 #include <iosfwd>
-#include <ntdef.h>
-#include <sal.h>
 #include "Common/IntegerTypes.h"
 
 struct FabricSerializationHelper;
@@ -66,7 +64,7 @@ namespace Common
         TimeSpan SubtractWithMaxAndMinValueCheck (TimeSpan const& rhs) const;
         std::wstring ToString() const;
         std::wstring ToIsoString() const;
-        static bool TryFromIsoString(std::wstring & str, __out TimeSpan &);
+        static bool TryFromIsoString(std::wstring & str, TimeSpan &);
         void WriteTo(TextWriter& w, FormatOptions const &) const;
 
         int get_Milliseconds() const 
@@ -152,8 +150,7 @@ namespace Common
 
         friend class DateTime;
 
-        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
-        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
+        friend struct ::FabricSerializationHelper;
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 

@@ -7,7 +7,9 @@
 // 
 
 #include "string.h"
+#if !defined(PLATFORM_UNIX)
 extern "C" _Check_return_ _CRTIMP int __cdecl _wtoi(_In_z_ const wchar_t *_Str);
+#endif
 
 
 #undef iswspace

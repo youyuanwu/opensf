@@ -16,7 +16,7 @@ namespace ServiceModel
         ApplicationHealthStateChunkList();
 
         ApplicationHealthStateChunkList(
-            ULONG totalCount, 
+            uint32 totalCount,
             std::vector<ApplicationHealthStateChunk> && items);
 
         ApplicationHealthStateChunkList(ApplicationHealthStateChunkList && other) = default;
@@ -35,8 +35,8 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST const * publicApplicationHealthStateChunkList);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST & publicApplicationHealthStateChunkList) const;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_HEALTH_STATE_CHUNK_LIST & publicApplicationHealthStateChunkList) const;
 
         FABRIC_FIELDS_01(items_);
 

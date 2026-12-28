@@ -3,22 +3,39 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
+#include <memory>
+#include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
-#include "Common/FabricNodeConfig.h"
-#include "Common/SecurityConfig.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "ServiceModel/transport/ComSecurityCredentialsResult.h"
-
-#include "ServiceModel/Parser.h"
+#include "Common/StringLiteral.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.replication;
+import opensf.servicemodel.security;
+
+namespace SecuritySettingsNames
+{
+    std::wstring const CredentialType = L"CredentialType";
+
+    std::wstring const AllowedCommonNames = L"AllowedCommonNames";
+    std::wstring const IssuerThumbprints = L"IssuerThumbprints";
+    std::wstring const RemoteCertThumbprints = L"RemoteCertThumbprints";
+    std::wstring const FindType = L"FindType";
+    std::wstring const FindValue = L"FindValue";
+    std::wstring const FindValueSecondary = L"FindValueSecondary";
+    std::wstring const StoreLocation = L"StoreLocation";
+    std::wstring const StoreName = L"StoreName";
+    std::wstring const ProtectionLevel = L"ProtectionLevel";
+
+    // Kerberos transport security settings:
+    std::wstring const ServicePrincipalName = L"ServicePrincipalName"; // Service principal name of all replication listeners for this service group
+    std::wstring const WindowsIdentities = L"WindowsIdentities"; // Used to authorize incoming replication connections for this service group
+
+    std::wstring const ApplicationIssuerStorePrefix = L"ApplicationIssuerStore/";
+}
 
 using namespace std;
 
@@ -41,40 +58,40 @@ ComSecurityCredentialsResult::~ComSecurityCredentialsResult()
 {
 }
 
-const FABRIC_SECURITY_CREDENTIALS * STDMETHODCALLTYPE ComSecurityCredentialsResult::get_SecurityCredentials(void)
+const FABRIC_SECURITY_CREDENTIALS * ComSecurityCredentialsResult::get_SecurityCredentials(void)
 {
     return credentials_.GetRawPointer();
 }
 
 
-HRESULT STDMETHODCALLTYPE ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(
+Common::Win32Long ComSecurityCredentialsResult::ReturnSecurityCredentialsResult(
     SecuritySettings && settings,
     IFabricSecurityCredentialsResult ** value)
 {
     ComPointer<IFabricSecurityCredentialsResult> securityCredentialsResult = make_com<ComSecurityCredentialsResult, IFabricSecurityCredentialsResult>(settings);
     *value = securityCredentialsResult.DetachNoRelease();
-    return ComUtility::OnPublicApiReturn(S_OK);
+    return ComUtility::OnPublicApiReturn(Common::HResultValues::Success);
 }
 
-HRESULT ComSecurityCredentialsResult::FromConfig(
-    __in ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-    __in std::wstring const & configurationPackageName,
-    __in std::wstring const & sectionName,
-    __out IFabricSecurityCredentialsResult ** securityCredentialsResult)
+Common::Win32Long ComSecurityCredentialsResult::FromConfig(
+    ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+    std::wstring const & configurationPackageName,
+    std::wstring const & sectionName,
+    IFabricSecurityCredentialsResult ** securityCredentialsResult)
 {
     // Validate code package activation context is not null
-    if (codePackageActivationContextCPtr.GetRawPointer() == NULL) 
+    if (codePackageActivationContextCPtr.GetRawPointer() == nullptr)
     {
         WriteError(TraceType, "CodePackageActivationContext is NULL");
-        return ComUtility::OnPublicApiReturn(E_POINTER);
+        return ComUtility::OnPublicApiReturn(Common::HResultValues::ArgumentNull);
     }
     
     ComPointer<IFabricConfigurationPackage> configPackageCPtr;
-    HRESULT hr = codePackageActivationContextCPtr->GetConfigurationPackage(configurationPackageName.c_str(), configPackageCPtr.InitializationAddress());
+    auto hr = codePackageActivationContextCPtr->GetConfigurationPackage(configurationPackageName.c_str(), configPackageCPtr.InitializationAddress());
 
     // Validate the configuration package exists
-    if (hr != S_OK ||
-        configPackageCPtr.GetRawPointer() == NULL)
+    if (hr != Common::HResultValues::Success ||
+        configPackageCPtr.GetRawPointer() == nullptr)
     {
         WriteError(TraceType, "Failed to load configuration package - {0}, HRESULT = {1}", configurationPackageName, hr);
         return ComUtility::OnPublicApiReturn(hr);
@@ -114,7 +131,7 @@ HRESULT ComSecurityCredentialsResult::FromConfig(
     hr = configPackageCPtr->QueryInterface(
         IID_IFabricConfigurationPackage2,
         configPackage2CPtr.VoidInitializationAddress());
-    if (hr != S_OK)
+    if (hr != Common::HResultValues::Success)
     {
         WriteError(TraceType, "Failed to load configuration package for IFabricConfigurationPackage2 - {0}, HRESULT = {1}", configurationPackageName, hr);
         return ComUtility::OnPublicApiReturn(hr);
@@ -192,27 +209,27 @@ HRESULT ComSecurityCredentialsResult::FromConfig(
     }
 }
  
-HRESULT ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig(
-    __out IFabricSecurityCredentialsResult ** securityCredentialsResult)
+Common::Win32Long ComSecurityCredentialsResult::ClusterSecuritySettingsFromConfig(
+    IFabricSecurityCredentialsResult ** securityCredentialsResult)
 {
     SecurityConfig & securityConfig = SecurityConfig::GetConfig();  
     FabricNodeConfigSPtr config_ = make_shared<FabricNodeConfig>();
     SecuritySettings clusterSecuritySettings;
     ErrorCode error = SecuritySettings::FromConfiguration(
-        securityConfig.ClusterCredentialType,
+        securityConfig.get_ClusterCredentialType(),
         config_->ClusterX509StoreName,
         wformatString(X509StoreLocation::LocalMachine),
         config_->ClusterX509FindType,
         config_->ClusterX509FindValue,
         config_->ClusterX509FindValueSecondary,
-        securityConfig.ClusterProtectionLevel,
-        securityConfig.ClusterCertThumbprints,
-        securityConfig.ClusterX509Names,
-        securityConfig.ClusterCertificateIssuerStores,
-        securityConfig.ClusterAllowedCommonNames,
-        securityConfig.ClusterCertIssuers,
-        securityConfig.ClusterSpn,
-        securityConfig.ClusterIdentities,
+        securityConfig.get_ClusterProtectionLevel(),
+        securityConfig.get_ClusterCertThumbprints(),
+        securityConfig.get_ClusterX509Names(),
+        securityConfig.get_ClusterCertificateIssuerStores(),
+        securityConfig.get_ClusterAllowedCommonNames(),
+        securityConfig.get_ClusterCertIssuers(),
+        securityConfig.get_ClusterSpn(),
+        securityConfig.get_ClusterIdentities(),
         clusterSecuritySettings);
 
     if (!error.IsSuccess())

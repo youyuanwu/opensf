@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 using namespace std;
@@ -36,7 +36,7 @@ void GatewayDescription::WriteTo(TextWriter & w, FormatOptions const &) const
     w << "]"; 
 }
 
-void GatewayDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_GATEWAY_INFORMATION & result) const
+void GatewayDescription::ToPublicApi(ScopedHeap & heap, FABRIC_GATEWAY_INFORMATION & result) const
 {
     result.NodeAddress = heap.AddString(address_);
     nodeInstance_.Id.ToPublicApi(result.NodeId);

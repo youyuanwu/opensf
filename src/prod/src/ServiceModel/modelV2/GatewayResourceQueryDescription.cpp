@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.modelv2;
 
 using namespace ServiceModel;
@@ -21,7 +21,7 @@ using namespace Query;
 
 StringLiteral const TraceComponent("GatewayResourceQueryDescription");
 
-void GatewayResourceQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void GatewayResourceQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     if (!gatewayNameFilter_.empty())
     {

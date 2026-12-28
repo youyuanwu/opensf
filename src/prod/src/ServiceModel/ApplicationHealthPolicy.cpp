@@ -3,17 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include <map>
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -32,7 +33,7 @@ ApplicationHealthPolicy::ApplicationHealthPolicy()
 
 ApplicationHealthPolicy::ApplicationHealthPolicy(
     bool considerWarningAsError,
-    BYTE maxPercentUnhealthyDeployedApplications,
+    std::uint8_t maxPercentUnhealthyDeployedApplications,
     ServiceTypeHealthPolicy const & defaultServiceTypeHealthPolicy,
     ServiceTypeHealthPolicyMap const & serviceHealthTypePolicies)
     : ConsiderWarningAsError(considerWarningAsError),
@@ -190,20 +191,20 @@ wstring ApplicationHealthPolicy::ToString() const
     return objectString;
 }
 
-ErrorCode ApplicationHealthPolicy::FromString(wstring const & applicationHealthPolicyStr, __out ApplicationHealthPolicy & applicationHealthPolicy)
+ErrorCode ApplicationHealthPolicy::FromString(wstring const & applicationHealthPolicyStr, ApplicationHealthPolicy & applicationHealthPolicy)
 {
     return opensf::deserialize_json(applicationHealthPolicy, applicationHealthPolicyStr);
 }
 
 ErrorCode ApplicationHealthPolicy::FromPublicApi(FABRIC_APPLICATION_HEALTH_POLICY const & publicAppHealthPolicy)
 {
-    if (publicAppHealthPolicy.DefaultServiceTypeHealthPolicy != NULL)
+    if (publicAppHealthPolicy.DefaultServiceTypeHealthPolicy != nullptr)
     {
         auto error = this->DefaultServiceTypeHealthPolicy.FromPublicApi(*publicAppHealthPolicy.DefaultServiceTypeHealthPolicy);
         if (!error.IsSuccess()) { return error; } 
     }
 
-    if (publicAppHealthPolicy.ServiceTypeHealthPolicyMap != NULL)
+    if (publicAppHealthPolicy.ServiceTypeHealthPolicyMap != nullptr)
     {
         auto serviceTypeHealthPolicyMap = publicAppHealthPolicy.ServiceTypeHealthPolicyMap;
 
@@ -236,10 +237,10 @@ ErrorCode ApplicationHealthPolicy::FromPublicApi(FABRIC_APPLICATION_HEALTH_POLIC
 }
 
 void ApplicationHealthPolicy::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const
+    ScopedHeap & heap,
+    FABRIC_APPLICATION_HEALTH_POLICY & publicAppHealthPolicy) const
 {
-    publicAppHealthPolicy.ConsiderWarningAsError = this->ConsiderWarningAsError ? TRUE : FALSE;
+    publicAppHealthPolicy.ConsiderWarningAsError = this->ConsiderWarningAsError;
     publicAppHealthPolicy.MaxPercentUnhealthyDeployedApplications = this->MaxPercentUnhealthyDeployedApplications;
 
     // DefaultServiceHealthPolicy
@@ -250,7 +251,7 @@ void ApplicationHealthPolicy::ToPublicApi(
     // ServiceHealthPolicy Map
     auto publicServiceTypeHealthPolicies = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP>();
     publicAppHealthPolicy.ServiceTypeHealthPolicyMap = publicServiceTypeHealthPolicies.GetRawPointer();
-    publicServiceTypeHealthPolicies->Count = static_cast<ULONG>(this->ServiceTypeHealthPolicies.size());
+    publicServiceTypeHealthPolicies->Count = static_cast<decltype(publicServiceTypeHealthPolicies->Count)>(this->ServiceTypeHealthPolicies.size());
     
     if (publicServiceTypeHealthPolicies->Count > 0)
     {
@@ -265,14 +266,14 @@ void ApplicationHealthPolicy::ToPublicApi(
     }
     else
     {
-        publicServiceTypeHealthPolicies->Items = NULL;
+        publicServiceTypeHealthPolicies->Items = nullptr;
     }
 }
 
 void ApplicationHealthPolicy::ToPublicApiMapItem(
-    __in ScopedHeap & heap,
+    ScopedHeap & heap,
     wstring const & applicationName,
-    __out FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const
+    FABRIC_APPLICATION_HEALTH_POLICY_MAP_ITEM & publicApplicationHealthPolicyItem) const
 {
     auto applicationHealthPolicy = heap.AddItem<FABRIC_APPLICATION_HEALTH_POLICY>();
     this->ToPublicApi(heap, *applicationHealthPolicy);
@@ -280,7 +281,7 @@ void ApplicationHealthPolicy::ToPublicApiMapItem(
     publicApplicationHealthPolicyItem.ApplicationName = heap.AddString(applicationName);
 }
 
-bool ApplicationHealthPolicy::TryValidate(__out wstring & validationErrorMessage) const
+bool ApplicationHealthPolicy::TryValidate(wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyDeployedApplications, Constants::MaxPercentUnhealthyDeployedApplications);
     if (!error.IsSuccess())

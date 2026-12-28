@@ -14,7 +14,7 @@ namespace Client
 
     public:
         ChaosEventsSegmentResult(
-            __in std::shared_ptr<Management::FaultAnalysisService::ChaosEventsSegment> &&chaosEventsSegment);
+            std::shared_ptr<Management::FaultAnalysisService::ChaosEventsSegment> &&chaosEventsSegment);
 
         std::shared_ptr<Management::FaultAnalysisService::ChaosEventsSegment> const & GetChaosEvents();
 

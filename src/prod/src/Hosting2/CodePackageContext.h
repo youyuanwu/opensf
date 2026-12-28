@@ -47,7 +47,7 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
 
-        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, __out CodePackageContext & codePackageContext);
+        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, CodePackageContext & codePackageContext);
 
         FABRIC_FIELDS_05(
             codePackageInstanceId_, 

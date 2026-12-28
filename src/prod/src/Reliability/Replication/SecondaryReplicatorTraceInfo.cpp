@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
-#include "Common/DateTime.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.replication.diagnostics;
 import opensf.replication.events;
 
@@ -23,8 +23,8 @@ SecondaryReplicatorTraceInfo::SecondaryReplicatorTraceInfo(SecondaryReplicatorTr
 }
 
 SecondaryReplicatorTraceInfo::SecondaryReplicatorTraceInfo(
-    __in FABRIC_SEQUENCE_NUMBER lowLSN,
-    __in FABRIC_SEQUENCE_NUMBER highLSN)
+    FABRIC_SEQUENCE_NUMBER lowLSN,
+    FABRIC_SEQUENCE_NUMBER highLSN)
     : lowLSN_(lowLSN)
     , highLSN_(highLSN)
     , receiveTime_(DateTime::Now())
@@ -32,8 +32,8 @@ SecondaryReplicatorTraceInfo::SecondaryReplicatorTraceInfo(
 }
 
 void SecondaryReplicatorTraceInfo::Update(
-    __in FABRIC_SEQUENCE_NUMBER const & lowLSN,
-    __in FABRIC_SEQUENCE_NUMBER const & highLSN)
+    FABRIC_SEQUENCE_NUMBER const & lowLSN,
+    FABRIC_SEQUENCE_NUMBER const & highLSN)
 {
     lowLSN_ = lowLSN;
     highLSN_ = highLSN;
@@ -42,8 +42,8 @@ void SecondaryReplicatorTraceInfo::Update(
 
 void SecondaryReplicatorTraceInfo::Reset()
 {
-    lowLSN_ = -1;
-    highLSN_ = -1;
+    lowLSN_ = opensf::invalid_sequence_number;
+    highLSN_ = opensf::invalid_sequence_number;
     receiveTime_ = DateTime::MaxValue;
 }
 

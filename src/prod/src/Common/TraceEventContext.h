@@ -78,7 +78,10 @@ namespace Common
                 throw std::runtime_error("Too many fields");
             }
 
-            EventDataDescCreate(events_ + eventIndex_, data, static_cast<ULONG>(size));
+            auto & descriptor = events_[eventIndex_];
+            descriptor.Ptr = reinterpret_cast<uintptr_t>(data);
+            descriptor.Size = static_cast<ULONG>(size);
+            descriptor.Reserved = 0;
             eventIndex_++;
         }
 

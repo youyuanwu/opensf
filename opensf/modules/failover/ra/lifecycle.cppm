@@ -2,9 +2,9 @@ module;
 
 #include "Common/AssertWF.h"
 #include "Common/EnumTrace.h"
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Reliability/Failover/ra/AccessStatus.h"
 #include "Reliability/Failover/ra/AccessStatusType.h"
 #include "Reliability/Failover/ra/ReadWriteStatusValue.h"

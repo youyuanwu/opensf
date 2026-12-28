@@ -5,21 +5,33 @@
 
 #include "Common/FileWriter.h"
 
-#include <stddef.h>
-#include <string>
 #include "Common/ErrorCode.h"
 #include "Common/File.h"
+#include "Common/Throw.h"
+
+import std;
 
 using namespace Common;
 
-void FileWriter::WriteAsciiBuffer(__in_ecount(ccLen) char const * buf, size_t ccLen)
+namespace
 {
-    file_.Write(buf, (int)ccLen);
+    void WriteBytes(File & file, std::span<std::byte const> bytes)
+    {
+        if (bytes.empty()) return;
+        coding_error_if_not(std::in_range<int>(bytes.size()), "File write exceeds the byte count limit");
+        file.Write(bytes.data(), static_cast<int>(bytes.size()));
+    }
 }
 
-void FileWriter::WriteUnicodeBuffer(__in_ecount(ccLen) wchar_t const * buf, size_t ccLen)  
-{ 
-    file_.Write(buf, (int)ccLen<<1);
+void FileWriter::WriteAsciiBuffer(std::span<char const> buffer)
+{
+    WriteBytes(file_, std::as_bytes(buffer));
+}
+
+void FileWriter::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
+{
+    static_assert(sizeof(wchar_t) == 2);
+    WriteBytes(file_, std::as_bytes(buffer));
 }
 
 Common::ErrorCode FileWriter::TryOpen(

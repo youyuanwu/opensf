@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/FileWriter.h"
 #include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.xml;
 import opensf.servicemodel.manifest;
@@ -133,7 +132,7 @@ ErrorCode TargetInformationFileDescription::ToXml(wstring const & filePath)
         return error;
     }
 
-    fileWriter.WriteUnicodeBuffer(targetInformationContent.c_str(), targetInformationContent.size());
+    fileWriter.WriteUnicodeBuffer(targetInformationContent);
     fileWriter.Close();
     return ErrorCodeValue::Success;
 }

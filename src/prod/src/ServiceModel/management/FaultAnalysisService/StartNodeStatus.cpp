@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -49,7 +49,7 @@ shared_ptr<NodeResult> const & StartNodeStatus::GetNodeResult()
     return nodeResult_;
 }
 
-Common::ErrorCode StartNodeStatus::FromPublicApi(__in FABRIC_START_NODE_STATUS const & publicResult)
+Common::ErrorCode StartNodeStatus::FromPublicApi(FABRIC_START_NODE_STATUS const & publicResult)
 {
     NodeResult nodeResult;
     auto error = nodeResult.FromPublicApi(*publicResult.NodeResult);
@@ -66,8 +66,8 @@ Common::ErrorCode StartNodeStatus::FromPublicApi(__in FABRIC_START_NODE_STATUS c
 }
 
 void StartNodeStatus::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_START_NODE_STATUS & publicResult) const
+    ScopedHeap & heap,
+    FABRIC_START_NODE_STATUS & publicResult) const
 {
     if (nodeResult_)
     {

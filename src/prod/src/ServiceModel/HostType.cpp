@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/HostType.h"
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/EntryPointType.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
+import opensf.servicemodel.queryresults;
 
 using namespace std;
 using namespace Common;
@@ -28,7 +28,7 @@ namespace ServiceModel
 			case Invalid: w << "Invalid"; return;
 			case ExeHost: w << "ExeHost"; return;
 			case ContainerHost: w << "ContainerHost"; return;
-			default: w << "HostType(" << static_cast<ULONG>(val) << ')'; return;
+			default: w << "HostType(" << static_cast<uint32>(val) << ')'; return;
 			}
 		}
 
@@ -47,7 +47,7 @@ namespace ServiceModel
 			}
 		}
 
-		ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, __out Enum & val)
+		ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, Enum & val)
 		{
 			switch (publicVal)
 			{

@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ServiceInfoUtility.h"
-#include <FabricTypes.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
+#include "Common/ServiceInfoUtility.h"
+#include "Common/Win32Types.h"
 
 import opensf.common.formatting;
 
@@ -31,6 +30,6 @@ FABRIC_PARTITION_ID ServiceInfoUtility::GetPartitionId(
             break;
 
         default:
-            Assert::CodingError("Unknown FABRIC_SERVICE_PARTITION_KIND {0}", (LONG)(servicePartitionInfo->Kind));
+            Assert::CodingError("Unknown FABRIC_SERVICE_PARTITION_KIND {0}", static_cast<Win32Long>(servicePartitionInfo->Kind));
 	}
 }

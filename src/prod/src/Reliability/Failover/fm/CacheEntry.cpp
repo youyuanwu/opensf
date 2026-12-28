@@ -26,7 +26,6 @@ CacheEntry<T>::CacheEntry(shared_ptr<T> && entry)
     : entry_(move(entry)),
       isLocked_(false),
       lockObject_(),
-      wait_(lockObject_),
       waitCount_(0),
       isDeleted_(false)
 {
@@ -35,7 +34,7 @@ CacheEntry<T>::CacheEntry(shared_ptr<T> && entry)
 template <class T>
 shared_ptr<T> CacheEntry<T>::Get()
 {
-    AcquireMutexLock lock(&lockObject_);
+    AcquireMutexLock lock(lockObject_);
 
     return entry_;
 }
@@ -43,7 +42,7 @@ shared_ptr<T> CacheEntry<T>::Get()
 template <class T>
 ErrorCode CacheEntry<T>::Lock(shared_ptr<CacheEntry<T>> const & thisSPtr, LockedCacheEntry<T> & lockedEntry, TimeSpan timeout)
 {
-    AcquireMutexLock lock(&lockObject_);
+    AcquireMutexLock lock(lockObject_);
 
     if (isLocked_)
     {
@@ -57,7 +56,7 @@ ErrorCode CacheEntry<T>::Lock(shared_ptr<CacheEntry<T>> const & thisSPtr, Locked
             }
 
             waitCount_++;
-            wait_.Sleep(waitTime);
+            wait_.Sleep(lock, waitTime);
             waitCount_--;
         } while (isLocked_);
     }
@@ -85,7 +84,7 @@ void CacheEntry<T>::Commit(shared_ptr<T> && entry)
     bool waiting = false;
 
     {
-        AcquireMutexLock lock(&lockObject_);
+        AcquireMutexLock lock(lockObject_);
 
         ASSERT_IFNOT(isLocked_, "Update called on an entry that is not getting updated: {0}", *entry_);
         ASSERT_IFNOT(entry.get() != entry_.get(), "Update called on the same entry: {0}", *entry_);
@@ -118,7 +117,7 @@ void CacheEntry<T>::Unlock()
     bool waiting = false;
 
     {
-        AcquireMutexLock lock(&lockObject_);
+        AcquireMutexLock lock(lockObject_);
 
         ASSERT_IFNOT(isLocked_, "Unlock called on an entry that is not getting updated: {0}", *entry_);
 

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
+#include "Common/PerformanceCounter.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
 #include "Transport/SecurityContextTypes.h"
-#include "Common/PerformanceCounterSet.h"
-#include "Common/PerformanceProviderDefinition.h"
 #include "Transport/PerfCounters.h"
 
 import std;
@@ -29,7 +29,7 @@ SendBuffer::SendBuffer(TcpConnection* connectionPtr)
     , sendBatchLimitInBytes_(TransportConfig::GetConfig().SendBatchSizeLimit)
 {
     preparedBuffers_.reserve(1024 * 4);
-    KAssert(connection_->target_ != nullptr);
+    Invariant(connection_->target_ != nullptr);
     transportPtr_ = ((TcpSendTarget*)connection_->target_.get())->Owner().get();
     if (transportPtr_ != nullptr)
     {
@@ -48,7 +48,7 @@ void SendBuffer::EnableEncryptEnqueue()
     canEnqueueEncrypt_ = true;
 }
 
-void SendBuffer::SetLimit(ULONG limitInBytes)
+void SendBuffer::SetLimit(uint32 limitInBytes)
 {
     limitInBytes_ = limitInBytes ? limitInBytes : std::numeric_limits<decltype(limitInBytes_)>::max();
 }
@@ -102,9 +102,9 @@ SendBuffer::Buffers const & SendBuffer::PreparedBuffers() const
     return preparedBuffers_;
 }
 
-ULONG SendBuffer::BytesPendingForSend() const
+uint32 SendBuffer::BytesPendingForSend() const
 {
-    return (ULONG)totalBufferedBytes_;
+    return (uint32)totalBufferedBytes_;
 }
 
 ErrorCode SendBuffer::TrackMessageIdIfNeeded(MessageId const & messageId)
@@ -140,7 +140,7 @@ void SendBuffer::UntrackMessageIdIfNeeded(MessageId const & messageId)
 
 void SendBuffer::EnqueueMessagesDelayedBySecurityNegotiation(unique_ptr<Message> && claimsMessage)
 {
-    KAssert(messagesDelayedBySecurityNegotiation_.size() == expirationOfDelayedMessages_.size());
+    Invariant(messagesDelayedBySecurityNegotiation_.size() == expirationOfDelayedMessages_.size());
 
     // Although AAD re-uses some of the DSTS "claims" framework, the metadata retrieval is different.
     //

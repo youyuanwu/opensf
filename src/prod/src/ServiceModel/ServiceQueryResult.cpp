@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -94,8 +94,8 @@ ServiceQueryResult ServiceQueryResult::CreateStatefulServiceQueryResult(
 }
 
 void ServiceQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_SERVICE_QUERY_RESULT_ITEM & publicServiceQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_QUERY_RESULT_ITEM & publicServiceQueryResult) const
 {
     publicServiceQueryResult.Kind = serviceKind_;
 
@@ -111,7 +111,7 @@ void ServiceQueryResult::ToPublicApi(
         publicStatelessServiceEx1->ServiceStatus = serviceStatus_;
 
         auto publicStatelessServiceEx2 = heap.AddItem<FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX2>();
-        publicStatelessServiceEx2->IsServiceGroup = isServiceGroup_ ? TRUE : FALSE;
+        publicStatelessServiceEx2->IsServiceGroup = isServiceGroup_;
 
         publicStatelessServiceEx1->Reserved = publicStatelessServiceEx2.GetRawPointer();
         publicStatelessService->Reserved = publicStatelessServiceEx1.GetRawPointer();
@@ -123,14 +123,14 @@ void ServiceQueryResult::ToPublicApi(
         publicStatefulService->ServiceName = heap.AddString(serviceName_.ToString());
         publicStatefulService->ServiceTypeName = heap.AddString(serviceTypeName_);
         publicStatefulService->ServiceManifestVersion = heap.AddString(serviceManifestVersion_);
-        publicStatefulService->HasPersistedState = hasPersistedState_ ? TRUE : FALSE;    
+        publicStatefulService->HasPersistedState = hasPersistedState_;
         publicStatefulService->HealthState = healthState_;
 
         auto publicStatefulServiceEx1 = heap.AddItem<FABRIC_STATEFUL_SERVICE_QUERY_RESULT_ITEM_EX1>();
         publicStatefulServiceEx1->ServiceStatus = serviceStatus_;
 
         auto publicStatelessServiceEx2 = heap.AddItem<FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX2>();
-        publicStatelessServiceEx2->IsServiceGroup = isServiceGroup_ ? TRUE : FALSE;
+        publicStatelessServiceEx2->IsServiceGroup = isServiceGroup_;
 
         publicStatefulServiceEx1->Reserved = publicStatelessServiceEx2.GetRawPointer();
         publicStatefulService->Reserved = publicStatefulServiceEx1.GetRawPointer();
@@ -138,7 +138,7 @@ void ServiceQueryResult::ToPublicApi(
     }
 }
 
-ErrorCode ServiceQueryResult::FromPublicApi(__in FABRIC_SERVICE_QUERY_RESULT_ITEM const& publicServiceQueryResult)
+ErrorCode ServiceQueryResult::FromPublicApi(FABRIC_SERVICE_QUERY_RESULT_ITEM const& publicServiceQueryResult)
 {
     ErrorCode error = ErrorCode(ErrorCodeValue::InvalidArgument);
     serviceKind_ = publicServiceQueryResult.Kind ;
@@ -156,14 +156,14 @@ ErrorCode ServiceQueryResult::FromPublicApi(__in FABRIC_SERVICE_QUERY_RESULT_ITE
         serviceManifestVersion_ = publicStatelessService->ServiceManifestVersion;
         healthState_ = publicStatelessService->HealthState;
 
-        if (publicStatelessService->Reserved != NULL)
+        if (publicStatelessService->Reserved != nullptr)
         {
             FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX1 * publicStatelessServiceEx1 =
                 reinterpret_cast<FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX1 *>(publicStatelessService->Reserved);
 
             serviceStatus_ = publicStatelessServiceEx1->ServiceStatus;
 
-            if (publicStatelessServiceEx1->Reserved != NULL)
+            if (publicStatelessServiceEx1->Reserved != nullptr)
             {
                 FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX2 * publicStatelessServiceEx2 =
                     reinterpret_cast<FABRIC_STATELESS_SERVICE_QUERY_RESULT_ITEM_EX2 *>(publicStatelessServiceEx1->Reserved);
@@ -186,14 +186,14 @@ ErrorCode ServiceQueryResult::FromPublicApi(__in FABRIC_SERVICE_QUERY_RESULT_ITE
         hasPersistedState_ = publicStatefulService->HasPersistedState ? true : false;
         healthState_ = publicStatefulService->HealthState;
 
-        if (publicStatefulService->Reserved != NULL)
+        if (publicStatefulService->Reserved != nullptr)
         {
             FABRIC_STATEFUL_SERVICE_QUERY_RESULT_ITEM_EX1 * publicStatefulServiceEx1 =
                 reinterpret_cast<FABRIC_STATEFUL_SERVICE_QUERY_RESULT_ITEM_EX1 *>(publicStatefulService->Reserved);
 
             serviceStatus_ = publicStatefulServiceEx1->ServiceStatus;
 
-            if (publicStatefulServiceEx1->Reserved != NULL)
+            if (publicStatefulServiceEx1->Reserved != nullptr)
             {
                 FABRIC_STATEFUL_SERVICE_QUERY_RESULT_ITEM_EX2 * publicStatefulServiceEx2 =
                     reinterpret_cast<FABRIC_STATEFUL_SERVICE_QUERY_RESULT_ITEM_EX2 *>(publicStatefulServiceEx1->Reserved);

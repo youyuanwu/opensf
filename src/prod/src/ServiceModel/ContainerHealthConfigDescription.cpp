@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -101,10 +101,10 @@ Common::ErrorCode ContainerHealthConfigDescription::WriteToXml(XmlWriterUPtr con
 }
 
 ErrorCode ContainerHealthConfigDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_HEALTH_CONFIG_DESCRIPTION & fabricHealthConfig) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_HEALTH_CONFIG_DESCRIPTION & fabricHealthConfig) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     
     fabricHealthConfig.IncludeDockerHealthStatusInSystemHealthReport = this->IncludeDockerHealthStatusInSystemHealthReport;
     fabricHealthConfig.RestartContainerOnUnhealthyDockerHealthStatus = this->RestartContainerOnUnhealthyDockerHealthStatus;

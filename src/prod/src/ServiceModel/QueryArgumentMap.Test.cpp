@@ -7,9 +7,12 @@
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
+#include "Common/ScopedHeap.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import boost.ut;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 extern template class boost::ut::reporter_junit<boost::ut::printer>;
@@ -208,6 +211,24 @@ void Cases::WithReplicaId()
 static const boost::ut::suite<"Unit/TestQueryRequestParameterParserUtilitySuite"> tests = []
 {
     using boost::ut::operator""_test;
+    "Unit/TestQueryRequestParameterParserUtilitySuite/NetworkResultUsesHeapOwnedStrings"_test = []
+    {
+        ScopedHeap heap;
+        FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM item{};
+        {
+            DeployedNetworkCodePackageQueryResult source(
+                L"fabric:/app", L"net", L"code", L"1.0", L"manifest", L"activation", L"container", L"10.0.0.1");
+            source.ToPublicApi(heap, item);
+        }
+        DeployedNetworkCodePackageQueryResult restored;
+        expect(restored.FromPublicApi(item).IsSuccess()) << fatal;
+        expect(restored.get_ApplicationName() == L"fabric:/app");
+        expect(restored.get_ContainerId() == L"container");
+        expect(restored.get_ContainerAddress() == L"10.0.0.1");
+        item.ContainerId = nullptr;
+        expect(restored.FromPublicApi(item).IsError(ErrorCodeValue::ArgumentNull));
+    };
+
     "Unit/TestQueryRequestParameterParserUtilitySuite/WithStringValue"_test = [] { Cases().WithStringValue(); };
     "Unit/TestQueryRequestParameterParserUtilitySuite/WithMissingStringValue"_test = [] { Cases().WithMissingStringValue(); };
     "Unit/TestQueryRequestParameterParserUtilitySuite/WithInt64Value"_test = [] { Cases().WithInt64Value(); };

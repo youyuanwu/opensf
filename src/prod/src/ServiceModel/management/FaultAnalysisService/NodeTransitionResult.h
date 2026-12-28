@@ -27,7 +27,7 @@ namespace Management
                    
 
             Common::ErrorCode FromPublicApi(FABRIC_NODE_TRANSITION_RESULT const &);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_NODE_TRANSITION_RESULT & publicResult);
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_NODE_TRANSITION_RESULT & publicResult);
             
             void ToPublicApi();
 

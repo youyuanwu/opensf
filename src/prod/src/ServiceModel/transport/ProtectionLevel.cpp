@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/transport/ProtectionLevel.h"
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.strings;
+import opensf.fabrictypes;
+import opensf.servicemodel.security;
 
 using namespace std;
 using namespace Common;
@@ -20,7 +19,6 @@ namespace Transport
 {
     namespace ProtectionLevel
     {
-        _Use_decl_annotations_
         Common::ErrorCode FromPublic(::FABRIC_PROTECTION_LEVEL publicEnum, Enum & internalEnum)
         {
             switch(publicEnum)
@@ -55,7 +53,6 @@ namespace Transport
             }
         }
 
-        _Use_decl_annotations_
         Common::ErrorCode Parse(wstring const & inputString, Enum & result)
         {
             if (StringUtility::AreEqualCaseInsensitive(inputString, L"None"))

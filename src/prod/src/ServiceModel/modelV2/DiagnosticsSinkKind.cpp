@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/modelV2/DiagnosticsSinkKind.h"
 #include <string>
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
+import std;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.modelv2;
 
 using namespace std;
 using namespace Common;
@@ -48,7 +48,7 @@ namespace ServiceModel
                 }
             }
 
-            Enum FromPublicApi(__in FABRIC_COMPOSE_DEPLOYMENT_STATUS const & publicComposeStatus)
+            Enum FromPublicApi(FABRIC_COMPOSE_DEPLOYMENT_STATUS const & publicComposeStatus)
             {
                 switch(publicComposeStatus)
                 {

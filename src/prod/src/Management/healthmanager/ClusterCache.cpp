@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
 #include "HealthEntityCacheMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.healthmanager.entities;
 
@@ -22,7 +21,7 @@ StringLiteral const TraceComponent("ClusterCache");
 
 ClusterCache::ClusterCache(
     Common::ComponentRoot const & root,
-    __in HealthManagerReplica & healthManagerReplica)
+    HealthManagerReplica & healthManagerReplica)
     : HealthEntityCache(root, healthManagerReplica)
 {
 }
@@ -34,7 +33,7 @@ ClusterCache::~ClusterCache()
 HEALTH_ENTITY_CACHE_ENTITY_TEMPLATED_METHODS_DEFINITIONS(ClusterCache, ClusterHealthId, ClusterEntity, ClusterAttributesStoreData)
 
 Common::ErrorCode ClusterCache::GetClusterHealthPolicy(
-    __inout ServiceModel::ClusterHealthPolicySPtr & healthPolicy) const
+    ServiceModel::ClusterHealthPolicySPtr & healthPolicy) const
 {
     auto cluster = cluster_.lock();
     if (cluster)

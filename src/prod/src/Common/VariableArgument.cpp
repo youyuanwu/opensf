@@ -3,16 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/VariableArgument.h"
 #include <cstring>
 #include <cwchar>
-#include <exception>
-#include <string>
-#include <system_error>
-#include <FabricTypes.h>
-#include <windows.h>
-#include <xmllite.h>
 #include "Common/DateTime.h"
+#include "Common/VariableArgument.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Formatter.h"
@@ -27,6 +21,8 @@
 #include "Common/TextWritableTypes.h"
 #include "Common/TextWriter.h"
 #include "Common/TimeSpan.h"
+
+import std;
 
 using namespace Common;
 using namespace std;
@@ -65,13 +61,13 @@ VariableArgument::VariableArgument(int16 value)
 }
 
 #ifndef PLATFORM_UNIX
-VariableArgument::VariableArgument(LONG value)
+VariableArgument::VariableArgument(long value)
     : type_(TypeSignedNumber)
 {
     value_.valueInt64_ = value;
 }
 
-VariableArgument::VariableArgument(uint32 value)
+VariableArgument::VariableArgument(unsigned long value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
@@ -90,13 +86,13 @@ VariableArgument::VariableArgument(uint16 value)
     value_.valueUInt64_ = value;
 }
 
-VariableArgument::VariableArgument(UCHAR value)
+VariableArgument::VariableArgument(unsigned char value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
 }
 
-VariableArgument::VariableArgument(DWORD value)
+VariableArgument::VariableArgument(uint32 value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
@@ -163,7 +159,6 @@ VariableArgument::VariableArgument(char const* value)
     value_.valueString_.buffer_ = value;
 }
 
-_Use_decl_annotations_
 VariableArgument::VariableArgument(char * value)
     : type_(TypeString)
 {
@@ -178,7 +173,6 @@ VariableArgument::VariableArgument(wchar_t const* value)
     value_.valueWString_.buffer_ = value;
 }
 
-_Use_decl_annotations_
 VariableArgument::VariableArgument(wchar_t * value)
     : type_(TypeWString)
 {
@@ -623,7 +617,7 @@ void VariableArgument::WriteTo(TextWriter& w, FormatOptions const & format) cons
     case TypeBool:
         {
         StringLiteral const & result = (value_.valueBool_ ? TrueString : FalseString);
-        w.WriteBuffer(result.begin(), result.size());
+        w.WriteBuffer(result);
         }
         break;
     case TypeSignedNumber:
@@ -651,16 +645,16 @@ void VariableArgument::WriteTo(TextWriter& w, FormatOptions const & format) cons
         TimeSpan::FromTicks(value_.valueInt64_).WriteTo(w, format);
         break;
     case TypeChar:
-        w.WriteBuffer(&value_.valueChar_, 1);
+        w.WriteChar(value_.valueChar_);
         break;
     case TypeWChar:
-        w.WriteBuffer(&value_.valueWChar_, 1);
+        w.WriteChar(value_.valueWChar_);
         break;
     case TypeString:
-        w.WriteBuffer(value_.valueString_.buffer_, value_.valueString_.size_);
+        w.WriteBuffer({value_.valueString_.buffer_, value_.valueString_.size_});
         break;
     case TypeWString:
-        w.WriteBuffer(value_.valueWString_.buffer_, value_.valueWString_.size_);
+        w.WriteBuffer({value_.valueWString_.buffer_, value_.valueWString_.size_});
         break;
     case TypeStringCollection:
         w.Write(TextWritableCollection<StringCollection>(*value_.valueStringCollection_));

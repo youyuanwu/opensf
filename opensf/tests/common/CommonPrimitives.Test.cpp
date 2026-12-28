@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <winbase.h>
+#include <intsafe.h>
 #include "Common/Bique.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/DateTime.h"
@@ -13,11 +14,13 @@
 #include "Common/SequenceNumber.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
+#include "Common/ThreadpoolWork.h"
 #include "Common/ThreadRandom.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
 #include "../../threadpool/WorkerPool.h"
 
+import std;
 import boost.ut;
 
 int main()
@@ -25,6 +28,24 @@ int main()
     using namespace boost::ut;
     using namespace Common;
     using namespace std::chrono_literals;
+
+    "CheckedLengthsRespectTheSdkWidthOnLP64"_test = []
+    {
+        constexpr auto overflow = HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+        ULONG length = 0;
+        expect(SizeTToULong(UINT32_MAX, &length) == S_OK);
+        expect(eq(length, UINT32_MAX));
+        expect(ULongAdd(length, 1, &length) == overflow);
+        expect(eq(length, UINT32_MAX));
+        expect(ULongMult(65536, 65536, &length) == overflow);
+        expect(eq(length, UINT32_MAX));
+
+        size_t allocation = 0;
+        expect(SizeTAdd(UINT32_MAX, 1, &allocation) == S_OK);
+        expect(SizeTToULong(allocation, &length) == overflow);
+        expect(SizeTAdd(SIZE_MAX, 1, &allocation) == overflow);
+        expect(eq(allocation, SIZE_MAX));
+    };
 
     "BlockedWorkerCanWaitForAQueuedCompletion"_test = []
     {
@@ -210,6 +231,15 @@ int main()
         expect(eq(replay.Next(), 1434747710));
     };
 
+    "SeededByteSequencePreservesReplay"_test = []
+    {
+        Random replay(42);
+        expect(replay.NextByte() == 171);
+        std::vector<unsigned char> bytes(8);
+        replay.NextBytes(bytes);
+        expect(bytes == std::vector<unsigned char>{35, 32, 133, 42, 66, 184, 130, 44});
+    };
+
     "ClockConversionsPreserveFileTimeAndRawLeaseTicks"_test = []
     {
         using namespace std::chrono;
@@ -295,6 +325,8 @@ int main()
 
     "ConcurrentReadersAndExclusiveWriters"_test = []
     {
+        static_assert(!std::is_copy_constructible_v<AcquireReadLock>);
+        static_assert(!std::is_copy_constructible_v<AcquireWriteLock>);
         RwLock lock;
         std::latch readers(2);
         int value = 0;
@@ -315,6 +347,15 @@ int main()
         first.join();
         second.join();
         expect(eq(value, 2000)) << fatal;
+    };
+
+    "LockGuardsReleaseDuringUnwinding"_test = []
+    {
+        RwLock lock;
+        auto fail = [] { throw std::runtime_error("unwind"); };
+        expect(throws<std::runtime_error>([&] { AcquireReadLock read(lock); fail(); }));
+        expect(throws<std::runtime_error>([&] { AcquireWriteLock write(lock); fail(); }));
+        AcquireReadLock read(lock);
     };
 
     "CloseReleasesEveryAutoResetWaiter"_test = []
@@ -348,21 +389,23 @@ int main()
     "ConditionWaitReturnsWithCallerLockHeld"_test = []
     {
         Mutex mutex;
-        ConditionVariable condition(mutex);
+        ConditionVariable condition;
         bool ready = false;
         std::thread worker;
         {
-            AcquireMutexLock guard(&mutex);
-            condition.Sleep(TimeSpan::FromMilliseconds(1));
+            AcquireMutexLock guard(mutex);
+            condition.Sleep(guard, TimeSpan::FromMilliseconds(1));
+            expect(guard.owns_lock()) << fatal;
             worker = std::thread([&]
             {
-                AcquireMutexLock writer(&mutex);
+                AcquireMutexLock writer(mutex);
                 ready = true;
                 condition.Wake();
             });
             while (!ready)
             {
-                condition.Sleep(TimeSpan::MaxValue);
+                condition.Sleep(guard, TimeSpan::MaxValue);
+                expect(guard.owns_lock()) << fatal;
             }
         }
         worker.join();

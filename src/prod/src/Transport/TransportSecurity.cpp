@@ -3,21 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <openssl/ssl.h>
-#include "Common/SecurityDescriptor.h"
-#include "ServiceModel/transport/ServicePrincipalName.h"
-#include "Common/Socket.h"
+#include "Transport/OpenSsl.h"
+#include "Transport/ComponentImports.h"
 #include "Common/Stopwatch.h"
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/DateTime.h"
-#include "Common/X509PubKey.h"
+#include "ServiceModel/transport/ServicePrincipalName.h"
 #include "Transport/TransportSecurity.Linux.h"
 #include "Transport/TransportFwd.h"
-#include "ServiceModel/transport/SecurityProvider.h"
 #include "Transport/SecurityCredentials.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/EventTypes.h"
-#include "Transport/ClaimsTypes.h"
 #include "Transport/MessageHeaders.h"
 #include "Transport/TcpTransportUtility.h"
 #include "Transport/TransportConfig.h"
@@ -34,7 +28,7 @@ static const StringLiteral TraceType("Security");
 static const Common::Global<wstring> HostSpnPrefix = Common::make_global<wstring>(WINDOWS_FABRIC_SPN_PREFIX);
 
 bool TransportSecurity::AssignAdminRoleToLocalUser = true;
-ULONG TransportSecurity::credentialRefreshCount_ = 0;
+Common::Win32ULong TransportSecurity::credentialRefreshCount_ = 0;
 
 TransportSecurity::TransportSecurity(bool isClientOnly)
     : initialized_(false)
@@ -44,7 +38,7 @@ TransportSecurity::TransportSecurity(bool isClientOnly)
     , messageBodyProtectionLevel_(ProtectionLevel::None)
     , authenticationData_(nullptr)
     , sessionExpirationEnabled_(true)
-    , localTokenHandle_(INVALID_HANDLE_VALUE)
+    , localTokenHandle_(opensf::abi::InvalidHandle)
     , runningAsMachineAccount_(false)
     , shouldWaitForAuthStatus_(false)
 {
@@ -60,7 +54,7 @@ TransportSecurity::~TransportSecurity()
 #endif
 }
 
-ULONG TransportSecurity::GetCredentialRefreshCount()
+Common::Win32ULong TransportSecurity::GetCredentialRefreshCount()
 {
     return credentialRefreshCount_;
 }
@@ -163,7 +157,7 @@ ErrorCode TransportSecurity::Set(Transport::SecuritySettings const & securitySet
     return AcquireCredentials_CallerHoldingWLock();
 }
 
-_Use_decl_annotations_ ErrorCode TransportSecurity::AcquireCredentials_CallerHoldingWLock()
+ErrorCode TransportSecurity::AcquireCredentials_CallerHoldingWLock()
 {
     if (this->SecurityProvider == SecurityProvider::None)
     {
@@ -243,17 +237,17 @@ bool TransportSecurity::IsClientOnly() const
     return isClientOnly_;
 }
 
-ULONG TransportSecurity::MaxIncomingFrameSize() const
+Common::Win32ULong TransportSecurity::MaxIncomingFrameSize() const
 {
     return maxIncomingFrameSize_;
 }
 
-ULONG TransportSecurity::MaxOutgoingFrameSize() const
+Common::Win32ULong TransportSecurity::MaxOutgoingFrameSize() const
 {
     return maxOutgoingFrameSize_;
 }
 
-ULONG TransportSecurity::GetInternalMaxFrameSize(ULONG value)
+Common::Win32ULong TransportSecurity::GetInternalMaxFrameSize(Common::Win32ULong value)
 {
     if (value == 0)
     {
@@ -265,16 +259,16 @@ ULONG TransportSecurity::GetInternalMaxFrameSize(ULONG value)
         return value + sizeof(TcpFrameHeader) + MessageHeaders::SizeLimitStatic() + 8*1024 /* body overhead */;
     }
 
-    return value + sizeof(TcpFrameHeader) + MessageHeaders::SizeLimitStatic() + (ULONG)(value * 0.05 /* body overhead */);
+    return value + sizeof(TcpFrameHeader) + MessageHeaders::SizeLimitStatic() + (Common::Win32ULong)(value * 0.05 /* body overhead */);
 }
 
-void TransportSecurity::SetMaxIncomingFrameSize(ULONG value)
+void TransportSecurity::SetMaxIncomingFrameSize(Common::Win32ULong value)
 {
     maxIncomingFrameSize_ = GetInternalMaxFrameSize(value);
     WriteInfo(TraceType, "SetMaxIncomingFrameSize: input = {0}, internal = {1}", value, maxIncomingFrameSize_);
 }
 
-void TransportSecurity::SetMaxOutgoingFrameSize(ULONG value)
+void TransportSecurity::SetMaxOutgoingFrameSize(Common::Win32ULong value)
 {
     maxOutgoingFrameSize_ = GetInternalMaxFrameSize(value);
     WriteInfo(TraceType, "SetMaxOutgoingFrameSize: input = {0}, internal = {1}", value, maxOutgoingFrameSize_);
@@ -444,7 +438,7 @@ TransportSecurity::ClaimsHandler TransportSecurity::ClaimsHandlerFunc() const
     return claimsHandler_;
 }
 
-ULONG TransportSecurity::get_SecurityRequirements() const
+Common::Win32ULong TransportSecurity::get_SecurityRequirements() const
 {
     return securityRequirements_;
 }
@@ -489,7 +483,7 @@ SecurityCredentialsSPtr TransportSecurity::Credentails() const
     return credentials_.front();
 }
 
-_Use_decl_annotations_ void TransportSecurity::GetCredentials(
+void TransportSecurity::GetCredentials(
     vector<SecurityCredentialsSPtr> & credentials,
     vector<SecurityCredentialsSPtr> & svrCredentials)
 {

@@ -1,8 +1,10 @@
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/AsyncFabricComponent.h"
 #include "Common/Event.h"
 #include "ServiceModel/NetworkType.h"
+#endif
 #include "Hosting2/HostingPointers.h"
 #include "Hosting2/ManageOverlayNetworkAction.h"
 

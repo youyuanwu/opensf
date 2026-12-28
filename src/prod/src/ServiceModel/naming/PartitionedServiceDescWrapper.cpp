@@ -3,20 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ByteBuffer.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/PartitionSchemeDescription.h"
+#include "inc/resourceids.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 import opensf.servicemodel.naming;
 
 using namespace std;
@@ -50,21 +51,21 @@ PartitionedServiceDescWrapper::PartitionedServiceDescWrapper(
     ByteBuffer const& initializationData,
     PartitionSchemeDescription::Enum partScheme,
     uint partitionCount,
-    __int64 lowKeyInt64,
-    __int64 highKeyInt64,
+    int64 lowKeyInt64,
+    int64 highKeyInt64,
     vector<wstring> const& partitionNames,
-    LONG instanceCount,
-    LONG targetReplicaSize,
-    LONG minReplicaSize,
+    Common::Win32Long instanceCount,
+    Common::Win32Long targetReplicaSize,
+    Common::Win32Long minReplicaSize,
     bool hasPersistedState,
     wstring const& placementConstraints,
     vector<Reliability::ServiceCorrelationDescription> const& correlations,
     vector<Reliability::ServiceLoadMetricDescription> const& metrics,
     vector<ServicePlacementPolicyDescription> const& placementPolicies,
     FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS flags,
-    DWORD replicaRestartWaitDurationSeconds,
-    DWORD quorumLossWaitDurationSeconds,
-    DWORD standByReplicaKeepDurationSeconds,
+    Common::Win32ULong replicaRestartWaitDurationSeconds,
+    Common::Win32ULong quorumLossWaitDurationSeconds,
+    Common::Win32ULong standByReplicaKeepDurationSeconds,
     FABRIC_MOVE_COST defaultMoveCost,
     ServicePackageActivationMode::Enum const servicePackageActivationMode,
     std::wstring const& serviceDnsName,
@@ -98,7 +99,7 @@ PartitionedServiceDescWrapper::PartitionedServiceDescWrapper(
 }
 
 ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
-    __in FABRIC_SERVICE_DESCRIPTION const & serviceDescription)
+    FABRIC_SERVICE_DESCRIPTION const & serviceDescription)
 {
     ServiceTypeIdentifier typeIdentifier;
     
@@ -108,13 +109,13 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         auto stateful = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION*>(serviceDescription.Value);
 
         auto hr = StringUtility::LpcwstrToWstring(stateful->ServiceName, false /*acceptNull*/, serviceName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         hr = StringUtility::LpcwstrToWstring(stateful->ApplicationName, true /*acceptNull*/, applicationName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         hr = StringUtility::LpcwstrToWstring(stateful->ServiceTypeName, false /*acceptNull*/, serviceTypeName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         ErrorCode error = ServiceTypeIdentifier::FromString(serviceTypeName_, typeIdentifier);
         if (!error.IsSuccess())
@@ -123,16 +124,16 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return error;
         }
 
-        if (stateful->CorrelationCount > 0 && stateful->Correlations == NULL) 
+        if (stateful->CorrelationCount > 0 && stateful->Correlations == nullptr)
         { 
             return TraceNullArgumentAndGetErrorDetails(wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION->Correlations"));
         }
 
-        for(ULONG i = 0; i < stateful->CorrelationCount; i++)
+        for(uint32 i = 0; i < stateful->CorrelationCount; i++)
         {
             wstring correlationServiceName;
             hr = StringUtility::LpcwstrToWstring(stateful->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
-            if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+            if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
             Reliability::ServiceCorrelationDescription correlationDescription(correlationServiceName, stateful->Correlations[i].Scheme);
 
@@ -140,18 +141,18 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         }
 
         hr = StringUtility::LpcwstrToWstring(stateful->PlacementConstraints, true /*acceptNull*/, placementConstraints_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-        if (stateful->MetricCount > 0 && stateful->Metrics == NULL) 
+        if (stateful->MetricCount > 0 && stateful->Metrics == nullptr)
         { 
             return TraceNullArgumentAndGetErrorDetails(wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION->Metrics"));
         }
 
-        for(ULONG i = 0; i < stateful->MetricCount; i++)
+        for(uint32 i = 0; i < stateful->MetricCount; i++)
         {
             wstring metricsName;
             hr = StringUtility::LpcwstrToWstring(stateful->Metrics[i].Name, true /*acceptNull*/, metricsName);
-            if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+            if (hr < 0) { return ErrorCode::FromHResult(hr); }
             metrics_.push_back(Reliability::ServiceLoadMetricDescription(
                 move(metricsName), 
                 stateful->Metrics[i].Weight,
@@ -164,7 +165,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             stateful->InitializationData + stateful->InitializationDataSize);
         targetReplicaSetSize_ = stateful->TargetReplicaSetSize;
         minReplicaSetSize_ = stateful->MinReplicaSetSize;
-        hasPersistedState_ = stateful->HasPersistedState ? true : false;
+        hasPersistedState_ = stateful->HasPersistedState;
         
         error = this->InitializePartitionDescription(stateful->PartitionScheme, stateful->PartitionSchemeDescription, typeIdentifier);
         if (!error.IsSuccess())
@@ -172,23 +173,23 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return error;
         }
 
-        if (stateful->Reserved == NULL)
+        if (stateful->Reserved == nullptr)
         {
             return ErrorCodeValue::Success;
         }
 
         auto statefulEx1 = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1*>(stateful->Reserved);
 
-        if (statefulEx1->PolicyList != NULL)
+        if (statefulEx1->PolicyList != nullptr)
         {
             auto pList = reinterpret_cast<FABRIC_SERVICE_PLACEMENT_POLICY_LIST*>(statefulEx1->PolicyList);
 
-            if (pList->PolicyCount > 0 && pList->Policies == NULL)
+            if (pList->PolicyCount > 0 && pList->Policies == nullptr)
             {
                 return TraceNullArgumentAndGetErrorDetails(wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1->PolicyList->Policies"));
             }
 
-            for (ULONG i = 0; i < pList->PolicyCount; i++)
+            for (uint32 i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -197,7 +198,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             }
         }
 
-        if (statefulEx1->FailoverSettings != NULL)
+        if (statefulEx1->FailoverSettings != nullptr)
         {
             auto failoverSettings = statefulEx1->FailoverSettings;
 
@@ -213,10 +214,10 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
                 quorumLossWaitDurationSeconds_ = failoverSettings->QuorumLossWaitDurationSeconds;
             }
 
-            if (failoverSettings->Reserved != NULL)
+            if (failoverSettings->Reserved != nullptr)
             {
                 auto failoverSettingsEx1 = reinterpret_cast<FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_EX1*>(failoverSettings->Reserved);
-                if (failoverSettingsEx1 == NULL)
+                if (failoverSettingsEx1 == nullptr)
                 {
                     return TraceNullArgumentAndGetErrorDetails(
                         wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1->FailoverSettings->FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_EX1"));
@@ -230,17 +231,17 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             }
         }
         
-        if (statefulEx1->Reserved == NULL)
+        if (statefulEx1->Reserved == nullptr)
         {
             isDefaultMoveCostSpecified_ = false;
             return ErrorCodeValue::Success;
         }
 
         auto statefulEx2 = reinterpret_cast<FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX2*>(statefulEx1->Reserved);
-        isDefaultMoveCostSpecified_ = statefulEx2->IsDefaultMoveCostSpecified == TRUE ? true : false;
+        isDefaultMoveCostSpecified_ = statefulEx2->IsDefaultMoveCostSpecified == 1;
         defaultMoveCost_ = statefulEx2->DefaultMoveCost;
 
-        if (statefulEx2->Reserved == NULL)
+        if (statefulEx2->Reserved == nullptr)
         {
             servicePackageActivationMode_ = ServicePackageActivationMode::SharedProcess;
             return ErrorCodeValue::Success;
@@ -255,11 +256,11 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         }
 
         hr = StringUtility::LpcwstrToWstring(statefulEx3->ServiceDnsName, true /*acceptNull*/, serviceDnsName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         StringUtility::ToLower(serviceDnsName_);
 
-        if (statefulEx3->Reserved == NULL)
+        if (statefulEx3->Reserved == nullptr)
         {
             return ErrorCodeValue::Success;
         }
@@ -273,7 +274,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return TraceAndGetErrorDetails(ErrorCodeValue::InvalidServiceScalingPolicy, wformatString(GET_NS_RC(ScalingPolicy_Scaling_Count), statefulEx4->ScalingPolicyCount));
         }
 
-        for (ULONG i = 0; i < statefulEx4->ScalingPolicyCount; i++)
+        for (uint32 i = 0; i < statefulEx4->ScalingPolicyCount; i++)
         {
             Reliability::ServiceScalingPolicyDescription scalingDescription;
             auto scalingError = scalingDescription.FromPublicApi(statefulEx4->ServiceScalingPolicies[i]);
@@ -292,14 +293,14 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         auto stateless = reinterpret_cast<FABRIC_STATELESS_SERVICE_DESCRIPTION*>(
             serviceDescription.Value);
 
-        HRESULT hr = StringUtility::LpcwstrToWstring(stateless->ServiceName, false /*acceptNull*/, serviceName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        auto hr = StringUtility::LpcwstrToWstring(stateless->ServiceName, false /*acceptNull*/, serviceName_);
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         hr = StringUtility::LpcwstrToWstring(stateless->ApplicationName, true /*acceptNull*/, applicationName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         hr = StringUtility::LpcwstrToWstring(stateless->ServiceTypeName, false /*acceptNull*/, serviceTypeName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         ErrorCode error = ServiceTypeIdentifier::FromString(serviceTypeName_, typeIdentifier);
         if (!error.IsSuccess())
@@ -308,16 +309,16 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return error;
         }
 
-        if (stateless->CorrelationCount > 0 && stateless->Correlations == NULL)
+        if (stateless->CorrelationCount > 0 && stateless->Correlations == nullptr)
         {
             return TraceNullArgumentAndGetErrorDetails(
                 wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATELESS_SERVICE_DESCRIPTION->Correlation"));
         }
-        for (ULONG i = 0; i < stateless->CorrelationCount; i++)
+        for (uint32 i = 0; i < stateless->CorrelationCount; i++)
         {
             wstring correlationServiceName;
             hr = StringUtility::LpcwstrToWstring(stateless->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
-            if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+            if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
             Reliability::ServiceCorrelationDescription correlationDescription(correlationServiceName, stateless->Correlations[i].Scheme);
 
@@ -325,19 +326,19 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         }
 
         hr = StringUtility::LpcwstrToWstring(stateless->PlacementConstraints, true /*acceptNull*/, placementConstraints_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
-        if (stateless->MetricCount > 0 && stateless->Metrics == NULL)
+        if (stateless->MetricCount > 0 && stateless->Metrics == nullptr)
         {
             return TraceNullArgumentAndGetErrorDetails(
                 wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION->Metrics"));
         }
 
-        for (ULONG i = 0; i < stateless->MetricCount; i++)
+        for (uint32 i = 0; i < stateless->MetricCount; i++)
         {
             wstring metricsName;
             hr = StringUtility::LpcwstrToWstring(stateless->Metrics[i].Name, true /*acceptNull*/, metricsName);
-            if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+            if (hr < 0) { return ErrorCode::FromHResult(hr); }
             metrics_.push_back(Reliability::ServiceLoadMetricDescription(
                 move(metricsName),
                 stateless->Metrics[i].Weight,
@@ -356,24 +357,24 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return error;
         }
 
-        if (stateless->Reserved == NULL)
+        if (stateless->Reserved == nullptr)
         {
             return ErrorCodeValue::Success;
         }
 
         auto statelessEx1 = reinterpret_cast<FABRIC_STATELESS_SERVICE_DESCRIPTION_EX1*>(stateless->Reserved);
 
-        if (statelessEx1->PolicyList != NULL)
+        if (statelessEx1->PolicyList != nullptr)
         {
             auto pList = reinterpret_cast<FABRIC_SERVICE_PLACEMENT_POLICY_LIST*>(statelessEx1->PolicyList);
 
-            if (pList->PolicyCount > 0 && pList->Policies == NULL)
+            if (pList->PolicyCount > 0 && pList->Policies == nullptr)
             {
                 return TraceNullArgumentAndGetErrorDetails(
                     wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "FABRIC_STATEFUL_SERVICE_DESCRIPTION_EX1->PolicyList->Policies"));
             }
 
-            for (ULONG i = 0; i < pList->PolicyCount; i++)
+            for (uint32 i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -383,17 +384,17 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
 
         }
 
-        if (statelessEx1->Reserved == NULL)
+        if (statelessEx1->Reserved == nullptr)
         {
             isDefaultMoveCostSpecified_ = false;
             return ErrorCodeValue::Success;
         }
 
         auto statelessEx2 = reinterpret_cast<FABRIC_STATELESS_SERVICE_DESCRIPTION_EX2*>(statelessEx1->Reserved);
-        isDefaultMoveCostSpecified_ = statelessEx2->IsDefaultMoveCostSpecified == TRUE ? true : false;
+        isDefaultMoveCostSpecified_ = statelessEx2->IsDefaultMoveCostSpecified == 1;
         defaultMoveCost_ = statelessEx2->DefaultMoveCost;
 
-        if (statelessEx2->Reserved == NULL)
+        if (statelessEx2->Reserved == nullptr)
         {
             servicePackageActivationMode_ = ServicePackageActivationMode::SharedProcess;
             return ErrorCodeValue::Success;
@@ -408,11 +409,11 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
         }
 
         hr = StringUtility::LpcwstrToWstring(statelessEx3->ServiceDnsName, true /*acceptNull*/, serviceDnsName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         StringUtility::ToLower(serviceDnsName_);
 
-        if (statelessEx3->Reserved == NULL)
+        if (statelessEx3->Reserved == nullptr)
         {
             return ErrorCodeValue::Success;
         }
@@ -426,7 +427,7 @@ ErrorCode PartitionedServiceDescWrapper::FromPublicApi(
             return TraceAndGetErrorDetails(ErrorCodeValue::InvalidServiceScalingPolicy, wformatString(GET_NS_RC(ScalingPolicy_Scaling_Count), statelessEx4->ScalingPolicyCount));
         }
 
-        for (ULONG i = 0; i < statelessEx4->ScalingPolicyCount; i++)
+        for (uint32 i = 0; i < statelessEx4->ScalingPolicyCount; i++)
         {
             Reliability::ServiceScalingPolicyDescription scalingDescription;
             auto scalingError = scalingDescription.FromPublicApi(statelessEx4->ServiceScalingPolicies[i]);
@@ -457,7 +458,7 @@ ErrorCode PartitionedServiceDescWrapper::InitializePartitionDescription(
 
     case FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE:
     {
-        if (partitionDescription == NULL)
+        if (partitionDescription == nullptr)
         {
             Trace.WriteWarning(
                 FabricClientSource,
@@ -479,7 +480,7 @@ ErrorCode PartitionedServiceDescWrapper::InitializePartitionDescription(
 
     case FABRIC_PARTITION_SCHEME_NAMED:
     {
-        if (partitionDescription == NULL)
+        if (partitionDescription == nullptr)
         {
             Trace.WriteWarning(
                 FabricClientSource,
@@ -495,12 +496,12 @@ ErrorCode PartitionedServiceDescWrapper::InitializePartitionDescription(
         partitionDescription_.Scheme = PartitionSchemeDescription::Named;
         partitionDescription_.PartitionCount = d->PartitionCount;
         auto hr = StringUtility::FromLPCWSTRArray(d->PartitionCount, d->Names, partitionDescription_.PartitionNames);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
         break;
     }
 
     default:
-        if (partitionDescription == NULL)
+        if (partitionDescription == nullptr)
         {
             return TraceNullArgumentAndGetErrorDetails(
                 wformatString("{0} {1}", GET_CM_RC(Invalid_Null_Pointer), "PartitionDescription"));
@@ -514,10 +515,10 @@ ErrorCode PartitionedServiceDescWrapper::InitializePartitionDescription(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
+void PartitionedServiceDescWrapper::ToPublicApi(ScopedHeap &heap, FABRIC_SERVICE_DESCRIPTION & serviceDescription) const
 {
-    ULONG const initDataSize = static_cast<const ULONG>(initializationData_.size());
-    auto initData = heap.AddArray<BYTE>(initDataSize);
+    uint32 const initDataSize = static_cast<uint32>(initializationData_.size());
+    auto initData = heap.AddArray<std::uint8_t>(initDataSize);
 
     for (size_t i = 0; i < initDataSize; i++)
     {
@@ -541,7 +542,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
 
 
         size_t correlationCount = correlations_.size();
-        statefulDescription->CorrelationCount = static_cast<ULONG>(correlationCount);
+        statefulDescription->CorrelationCount = static_cast<uint32>(correlationCount);
         if (correlationCount > 0)
         {
             auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
@@ -566,7 +567,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
             partitionDescription->PartitionCount = partitionDescription_.PartitionCount;
             partitionDescription->LowKey = partitionDescription_.LowKey;
             partitionDescription->HighKey = partitionDescription_.HighKey;
-            partitionDescription->Reserved = NULL;
+            partitionDescription->Reserved = nullptr;
             statefulDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
         }
         else if (partitionDescription_.Scheme == PartitionSchemeDescription::Named)
@@ -574,24 +575,24 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
             auto partitionDescription = heap.AddItem<FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION>();
             statefulDescription->PartitionScheme = FABRIC_PARTITION_SCHEME_NAMED;
             partitionDescription->PartitionCount = partitionDescription_.PartitionCount;
-            auto pNames = heap.AddArray<LPCWSTR>(partitionDescription_.PartitionCount);
+            auto pNames = heap.AddArray<wchar_t const *>(partitionDescription_.PartitionCount);
             for (size_t i = 0; i < static_cast<size_t>(partitionDescription_.PartitionCount); ++i)
             {
                 pNames[i] = heap.AddString(partitionDescription_.PartitionNames[i]);
             }
 
             partitionDescription->Names = pNames.GetRawArray();
-            partitionDescription->Reserved = NULL;
+            partitionDescription->Reserved = nullptr;
             statefulDescription->PartitionSchemeDescription = partitionDescription.GetRawPointer();
         }
         else
         {
             statefulDescription->PartitionScheme = FABRIC_PARTITION_SCHEME_SINGLETON;
-            statefulDescription->PartitionSchemeDescription = NULL;
+            statefulDescription->PartitionSchemeDescription = nullptr;
         }
 
         size_t metricCount = metrics_.size();
-        statefulDescription->MetricCount = static_cast<ULONG>(metricCount);
+        statefulDescription->MetricCount = static_cast<uint32>(metricCount);
         if (metricCount > 0)
         {
             auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
@@ -618,7 +619,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
         {
             auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
             statefulDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-            policyDescription->PolicyCount = static_cast<ULONG>(policyCount);
+            policyDescription->PolicyCount = static_cast<uint32>(policyCount);
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
             policyDescription->Policies = policies.GetRawArray();
@@ -662,7 +663,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
         size_t scalingPolicyCount = scalingPolicies_.size();
         if (scalingPolicyCount > 0)
         {
-            statefulDescriptionEx4->ScalingPolicyCount = static_cast<ULONG>(scalingPolicyCount);
+            statefulDescriptionEx4->ScalingPolicyCount = static_cast<uint32>(scalingPolicyCount);
             auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY>(scalingPolicyCount);
             statefulDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
             for (size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)
@@ -689,10 +690,10 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
         statelessDescription->InitializationDataSize = initDataSize;
         statelessDescription->InstanceCount = instanceCount_;
         statelessDescription->PlacementConstraints = heap.AddString(placementConstraints_);
-        statelessDescription->Reserved = NULL;
+        statelessDescription->Reserved = nullptr;
 
         size_t correlationCount = correlations_.size();
-        statelessDescription->CorrelationCount = static_cast<ULONG>(correlationCount);
+        statelessDescription->CorrelationCount = static_cast<uint32>(correlationCount);
         if (correlationCount > 0)
         {
             auto correlations = heap.AddArray<FABRIC_SERVICE_CORRELATION_DESCRIPTION>(correlationCount);
@@ -722,7 +723,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
             statelessDescription->PartitionScheme = FABRIC_PARTITION_SCHEME_NAMED;
             auto partitionDescription = heap.AddItem<FABRIC_NAMED_PARTITION_SCHEME_DESCRIPTION>();
             partitionDescription->PartitionCount = partitionDescription_.PartitionCount;
-            auto pNames = heap.AddArray<LPCWSTR>(partitionDescription_.PartitionCount);
+            auto pNames = heap.AddArray<wchar_t const *>(partitionDescription_.PartitionCount);
             for (size_t i = 0; i < static_cast<size_t>(partitionDescription_.PartitionCount); ++i)
             {
                 pNames[i] = heap.AddString(partitionDescription_.PartitionNames[i]);
@@ -734,11 +735,11 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
         else
         {
             statelessDescription->PartitionScheme = FABRIC_PARTITION_SCHEME_SINGLETON;
-            statelessDescription->PartitionSchemeDescription = NULL;
+            statelessDescription->PartitionSchemeDescription = nullptr;
         }
 
         size_t metricCount = metrics_.size();
-        statelessDescription->MetricCount = static_cast<ULONG>(metricCount);
+        statelessDescription->MetricCount = static_cast<uint32>(metricCount);
         if (metricCount > 0)
         {
             auto metrics = heap.AddArray<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION>(metricCount);
@@ -765,7 +766,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
         {
             auto policyDescription = heap.AddItem<FABRIC_SERVICE_PLACEMENT_POLICY_LIST>();
             statelessDescriptionEx1->PolicyList = policyDescription.GetRawPointer();
-            policyDescription->PolicyCount = static_cast<ULONG>(policyCount);
+            policyDescription->PolicyCount = static_cast<uint32>(policyCount);
 
             auto policies = heap.AddArray<FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION>(policyCount);
             policyDescription->Policies = policies.GetRawArray();
@@ -795,7 +796,7 @@ void PartitionedServiceDescWrapper::ToPublicApi(__in ScopedHeap &heap, __in FABR
         size_t scalingPolicyCount = scalingPolicies_.size();
         if (scalingPolicyCount > 0)
         {
-            statelessDescriptionEx4->ScalingPolicyCount = static_cast<ULONG>(scalingPolicyCount);
+            statelessDescriptionEx4->ScalingPolicyCount = static_cast<uint32>(scalingPolicyCount);
             auto spArray = heap.AddArray<FABRIC_SERVICE_SCALING_POLICY> (scalingPolicyCount);
             statelessDescriptionEx4->ServiceScalingPolicies = spArray.GetRawArray();
             for (size_t spIndex = 0; spIndex < scalingPolicyCount; ++spIndex)
@@ -820,5 +821,5 @@ ErrorCode PartitionedServiceDescWrapper::TraceAndGetErrorDetails(ErrorCodeValue:
 
 ErrorCode PartitionedServiceDescWrapper::TraceNullArgumentAndGetErrorDetails(std::wstring && msg)
 {
-    return TraceAndGetErrorDetails(ErrorCode::FromHResult(E_POINTER).ReadValue(), move(msg));
+    return TraceAndGetErrorDetails(ErrorCode::FromHResult(Common::HResultValues::ArgumentNull).ReadValue(), move(msg));
 }

@@ -3,21 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/BroadcastTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
 #include "Federation/FederationMessage.h"
 #include "Federation/NodeDoesNotMatchFaultBody.h"
-#include "Common/FileChangeMonitor.h"
-#include "Common/TimedAsyncOperation.h"
-#include "Common/TimeoutHelper.h"
 #include "Transport/MulticastDatagramSender.h"
 #include "Transport/RequestAsyncOperation.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
 #include "Federation/RoutingHeader.h"
 #include "Federation/RoutingManager.h"
-#include "Common/Threadpool.h"
 
 import std;
 import opensf.federation.events;
@@ -57,7 +54,7 @@ public:
     wstring RingName;
 };
 
-PointToPointManager::PointToPointManager(__in SiteNode & siteNode)
+PointToPointManager::PointToPointManager(SiteNode & siteNode)
     : siteNode_(siteNode)
     , applicationActorMapClosed_(false)
     , loopbackDispatcher_(wformatString("{0}_loopback", siteNode.Id), siteNode, false /* forceEnqueue */, FederationConfig::GetConfig().LoopbackJobQueueThreadMax)
@@ -107,7 +104,7 @@ void PointToPointManager::Stop()
     this->loopbackDispatcher_.Close();
 }
 
-void PointToPointManager::AddPToPHeaders(__inout Message & message, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor) const
+void PointToPointManager::AddPToPHeaders(Message & message, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor) const
 {
     bool isToRemoteRing = (to->RingName != siteNode_.RingName);
     if (to->Id != siteNode_.Id || isToRemoteRing)
@@ -118,7 +115,7 @@ void PointToPointManager::AddPToPHeaders(__inout Message & message, PartnerNodeS
     message.Headers.Add(PToPHeader(this->siteNode_.Instance, to->Instance, actor, siteNode_.RingName, to->RingName, exactInstance));
 }
 
-void PointToPointManager::RemovePToPHeaders(__inout Message & message)
+void PointToPointManager::RemovePToPHeaders(Message & message)
 {
     message.Headers.TryRemoveHeader<PToPHeader>();
 
@@ -129,9 +126,9 @@ void PointToPointManager::RemovePToPHeaders(__inout Message & message)
 }
 
 bool PointToPointManager::ProcessPToPHeaders(
-    __in Message & message,
-    __out PToPHeader & header,
-    __out PartnerNodeSPtr & source)
+    Message & message,
+    PToPHeader & header,
+    PartnerNodeSPtr & source)
 {
     if (!message.Headers.TryReadFirst(header))
     {
@@ -163,7 +160,7 @@ bool PointToPointManager::ProcessPToPHeaders(
     return true;
 }
 
-bool PointToPointManager::GetFromInstance(__inout Transport::Message & message, NodeInstance & fromInstance)
+bool PointToPointManager::GetFromInstance(Transport::Message & message, NodeInstance & fromInstance)
 {
     PToPHeader header;
     if (!message.Headers.TryReadFirst(header))
@@ -186,7 +183,7 @@ void PointToPointManager::CancelPToPRequest(Transport::MessageId const & message
 }
 
 // Will send a request message again without updating the context table.  RetryHeader will be added.
-void PointToPointManager::RetryPToPSendRequest(MessageUPtr && request, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor, LONG retryNumber)
+void PointToPointManager::RetryPToPSendRequest(MessageUPtr && request, PartnerNodeSPtr const & to, bool exactInstance, PToPActor::Enum actor, Common::Win32Long retryNumber)
 {
     // TODO: we could check to make sure the request is still in the context table before sending
     // TODO: all routing headers should already be added but we could do checks
@@ -401,7 +398,7 @@ shared_ptr<AsyncOperation> PointToPointManager::BeginPToPSendRequest(
     return requestAsyncOperation;
 }
 
-ErrorCode PointToPointManager::EndPToPSendRequest(shared_ptr<AsyncOperation> const & operation, __out MessageUPtr & message) const
+ErrorCode PointToPointManager::EndPToPSendRequest(shared_ptr<AsyncOperation> const & operation, MessageUPtr & message) const
 {
     ErrorCode error = RequestAsyncOperation::End(operation, message);
     if (error.IsError(ErrorCodeValue::P2PNodeDoesNotMatchFault))
@@ -419,9 +416,9 @@ ErrorCode PointToPointManager::EndPToPSendRequest(shared_ptr<AsyncOperation> con
     return error;
 }
 
-void PointToPointManager::ProcessIncomingTransportMessages(__in MessageUPtr & message, ISendTarget::SPtr const & replyTargetSPtr)
+void PointToPointManager::ProcessIncomingTransportMessages(MessageUPtr & message, ISendTarget::SPtr const & replyTargetSPtr)
 {
-    UNREFERENCED_PARAMETER(replyTargetSPtr);
+    static_cast<void>(replyTargetSPtr);
 
     if (!message->IsValid)
     {
@@ -531,7 +528,7 @@ void PointToPointManager::ProcessIncomingTransportMessages(__in MessageUPtr & me
     }
 }
 
-void PointToPointManager::DispatchOneWayAndRequestMessages(__in MessageUPtr & message, PartnerNodeSPtr const & from, NodeInstance const & fromInstance, PToPActor::Enum actor)
+void PointToPointManager::DispatchOneWayAndRequestMessages(MessageUPtr & message, PartnerNodeSPtr const & from, NodeInstance const & fromInstance, PToPActor::Enum actor)
 {
     // Find the handler pair for the p2p actor
     if (actor < 0 || PToPActor::UpperBound <= actor)
@@ -567,7 +564,7 @@ void PointToPointManager::DispatchOneWayAndRequestMessages(__in MessageUPtr & me
     }
 }
 
-void PointToPointManager::ActorDispatchOneWay(__inout MessageUPtr & message, __inout OneWayReceiverContextUPtr & receiverContext)
+void PointToPointManager::ActorDispatchOneWay(MessageUPtr & message, OneWayReceiverContextUPtr & receiverContext)
 {
     MessageHandlerPair handlerPair;
 
@@ -616,7 +613,7 @@ void PointToPointManager::ActorDispatchOneWay(__inout MessageUPtr & message, __i
     }
 }
 
-void PointToPointManager::ActorDispatchRequest(__inout MessageUPtr & message, __inout RequestReceiverContextUPtr & requestReceiverContext)
+void PointToPointManager::ActorDispatchRequest(MessageUPtr & message, RequestReceiverContextUPtr & requestReceiverContext)
 {
     MessageHandlerPair handlerPair;
 

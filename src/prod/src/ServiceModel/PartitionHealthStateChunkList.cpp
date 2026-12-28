@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -20,8 +19,6 @@ using namespace ServiceModel;
 
 INITIALIZE_SIZE_ESTIMATION(PartitionHealthStateChunkList)
 
-StringLiteral const TraceSource("PartitionHealthStateChunkList");
-
 PartitionHealthStateChunkList::PartitionHealthStateChunkList()
     : HealthStateChunkList()
     , items_()
@@ -29,7 +26,7 @@ PartitionHealthStateChunkList::PartitionHealthStateChunkList()
 }
 
 PartitionHealthStateChunkList::PartitionHealthStateChunkList(
-    ULONG totalCount,
+    uint32 totalCount,
     std::vector<PartitionHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
     , items_(move(items))
@@ -41,8 +38,8 @@ PartitionHealthStateChunkList::~PartitionHealthStateChunkList()
 }
 
 ErrorCode PartitionHealthStateChunkList::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST & publicPartitionHealthStateChunkList) const
+    Common::ScopedHeap & heap,
+    FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST & publicPartitionHealthStateChunkList) const
 {
     publicPartitionHealthStateChunkList.TotalCount = this->TotalCount;
     auto error = PublicApiHelper::ToPublicApiList<PartitionHealthStateChunk, FABRIC_PARTITION_HEALTH_STATE_CHUNK, FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST>(
@@ -56,7 +53,7 @@ ErrorCode PartitionHealthStateChunkList::ToPublicApi(
 
 Common::ErrorCode PartitionHealthStateChunkList::FromPublicApi(FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST const * publicPartitionHealthStateChunkList)
 {
-    if (publicPartitionHealthStateChunkList == NULL)
+    if (publicPartitionHealthStateChunkList == nullptr)
     {
         return ErrorCode::Success();
     }

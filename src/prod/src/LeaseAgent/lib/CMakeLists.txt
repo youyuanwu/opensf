@@ -20,7 +20,6 @@ add_library(${lib_LeaseAgent} STATIC $<TARGET_OBJECTS:objects_LeaseAgent>)
 if(BUILD_SF_NATIVE)
     set_property(TARGET objects_LeaseAgent PROPERTY CXX_COMPILER_LAUNCHER "")
     set_property(TARGET objects_LeaseAgent PROPERTY CXX_SCAN_FOR_MODULES ON)
-    set_source_files_properties(../LeaseConfig.cpp PROPERTIES CXX_SCAN_FOR_MODULES OFF)
     target_sources(objects_LeaseAgent PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/lease/events.cppm")

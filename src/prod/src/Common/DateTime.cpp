@@ -5,9 +5,6 @@
 
 #include "Common/DateTime.h"
 
-#include <time.h>
-#include <winbase.h>
-#include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Parse.h"
 #include "Common/Throw.h"
@@ -15,42 +12,34 @@
 
 import std;
 import opensf.common.formatting;
+import opensf.os.system;
 
 namespace Common
 {
     DateTime const DateTime::Zero = DateTime(0);
     DateTime const DateTime::MaxValue = DateTime(std::numeric_limits<int64>::max());
-#if defined(PLATFORM_UNIX)
-    const int64 DateTime::SECS_BETWEEN_1601_AND_1970_EPOCHS = 11644473600LL;
-    const __int64 DateTime::SECS_TO_100NS = 10000000;
-#endif
-
-    DateTime::DateTime(FILETIME filetime)
+    namespace
     {
-        ULARGE_INTEGER ticks;
-        ticks.LowPart = filetime.dwLowDateTime;
-        ticks.HighPart = filetime.dwHighDateTime;
-        ticks_ = ticks.QuadPart;
+        constexpr int64 UnixEpochSeconds = 11644473600LL;
     }
 
-    DateTime::DateTime(LARGE_INTEGER largeIntTime)
+    DateTime DateTime::FromUnixTime(int64 seconds, int64 nanoseconds)
     {
-        ticks_ = largeIntTime.QuadPart;
+        return DateTime((seconds + UnixEpochSeconds) * TimeSpan::TicksPerSecond + nanoseconds / 100);
+    }
+
+    bool DateTime::TryGetCalendarTime(std::tm & result, bool local) const
+    {
+        return opensf::os::calendar_time(ticks_ / TimeSpan::TicksPerSecond - UnixEpochSeconds, local, result);
     }
 
     DateTime DateTime::get_Now()
     {
-#if defined(PLATFORM_UNIX)
         using namespace std::chrono;
         // Keep gettimeofday precision and apply the FILETIME epoch offset in seconds.
         auto const unixTime = floor<microseconds>(system_clock::now().time_since_epoch());
         auto const wholeSeconds = floor<seconds>(unixTime);
-        return DateTime(UnixTimeToFileTime(wholeSeconds.count(), duration_cast<nanoseconds>(unixTime - wholeSeconds).count()));
-#else
-        FILETIME filetime;
-        ::GetSystemTimeAsFileTime(&filetime);
-        return DateTime(filetime);
-#endif
+        return FromUnixTime(wholeSeconds.count(), duration_cast<nanoseconds>(unixTime - wholeSeconds).count());
     }
 
     TimeSpan DateTime::operator- (DateTime const& rhs) const
@@ -73,7 +62,7 @@ namespace Common
         return result;
     }
 
-    bool DateTime::TryParse (std::wstring const & str, __out DateTime & result)
+    bool DateTime::TryParse (std::wstring const & str, DateTime & result)
     {
         // assumes string in the forms
         // 2005/07/06-12:30:08.869, 2016-04-20T10:30:30.999Z
@@ -94,35 +83,20 @@ namespace Common
             return false;
         }
 
-        SYSTEMTIME st;
-
-        st.wYear    = Int16_Parse(str.substr(0,4));
-        st.wMonth   = Int16_Parse(str.substr(5,2));
-        st.wDay     = Int16_Parse(str.substr(8,2));
-        st.wHour    = Int16_Parse(str.substr(11,2));
-        st.wMinute  = Int16_Parse(str.substr(14,2));
-        st.wSecond  = Int16_Parse(str.substr(17,2));
-        st.wMilliseconds = Int16_Parse(str.substr(20,3));
-
-#if defined(PLATFORM_UNIX)
         using namespace std::chrono;
-        year_month_day day{year{st.wYear}, month{st.wMonth}, std::chrono::day{st.wDay}};
-        if (st.wYear < 1900 || !day.ok() || st.wHour >= 24 || st.wMinute >= 60 ||
-            st.wSecond >= 60 || st.wMilliseconds >= 1000)
+        auto part = [&](size_t start, size_t count = 2) { return static_cast<unsigned>(Int16_Parse(str.substr(start, count))); };
+        year_month_day date{year{Int16_Parse(str.substr(0, 4))}, month{part(5)}, day{part(8)}};
+        auto hour = part(11);
+        auto minute = part(14);
+        auto second = part(17);
+        auto millis = part(20, 3);
+        if (date.year() < year{1900} || !date.ok() || hour >= 24 || minute >= 60 ||
+            second >= 60 || millis >= 1000)
         {
             return false;
         }
-        auto instant = sys_days(day) + hours(st.wHour) + minutes(st.wMinute) + seconds(st.wSecond);
-        result = DateTime(UnixTimeToFileTime(instant.time_since_epoch().count(), st.wMilliseconds * 1000000L));
-#else
-        FILETIME ft;
-        if (!SystemTimeToFileTime(&st, &ft))
-        {
-            return false;
-        }
-
-        result = DateTime(ft);
-#endif
+        auto instant = sys_days(date) + hours(hour) + minutes(minute) + seconds(second);
+        result = FromUnixTime(instant.time_since_epoch().count(), millis * 1000000LL);
         return true;
     }
 
@@ -152,43 +126,16 @@ namespace Common
             return;
         }
 
-        ::SYSTEMTIME st;
-#if defined(PLATFORM_UNIX)
-        auto ft = AsFileTime;
-        if (!FileTimeToSystemTime(&ft, &st, fmt.formatString == "local"))
-#else
-        ::FILETIME local;
-        ::FILETIME localUtc = this->AsFileTime;
-
-        if (fmt.formatString == "local")
-        {
-            BOOL success = ::FileTimeToLocalFileTime(&localUtc, &local);
-            if (!success)
-            {
-                //
-                // This might happned when someone converts a date, which is
-                // close Zero time to a local time. Substracting timezone from
-                // Zero time produces ironiose result.
-                //
-                w.Write("00-00-00 00:00:000.000");
-                return;
-            }
-        }
-        else
-        {
-            local = localUtc;
-        }
-
-        if (!FileTimeToSystemTime( &local, &st))
-#endif
+        std::tm st{};
+        if (!TryGetCalendarTime(st, fmt.formatString == "local"))
         {
             w.Write("00-00-00 00:00:000.000");
             return;
         }
 
         w.Write("{0:04d}-{1:02d}-{2:02d} {3:02d}:{4:02d}:{5:02d}.{6:03d}",
-            st.wYear,st.wMonth,st.wDay,
-            st.wHour,st.wMinute,st.wSecond, st.wMilliseconds);
+            st.tm_year + 1900, st.tm_mon + 1, st.tm_mday,
+            st.tm_hour, st.tm_min, st.tm_sec, (ticks_ / TimeSpan::TicksPerMillisecond) % 1000);
     }
 
     std::wstring DateTime::ToIsoString()
@@ -199,48 +146,15 @@ namespace Common
             return L"0001-01-01T00:00:00.000Z";
         }
 
-        ::SYSTEMTIME st;
-        ::FILETIME ft = this->AsFileTime;
-        if (!FileTimeToSystemTime(&ft, &st))
+        std::tm st{};
+        if (!TryGetCalendarTime(st))
         {
             return L"0001-01-01T00:00:00.000Z";
         }
 
         return wformatString("{0:04d}-{1:02d}-{2:02d}T{3:02d}:{4:02d}:{5:02d}.{6:03d}Z",
-            st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
-    }
-
-    FILETIME DateTime::get_AsFileTime() const
-    {
-        ULARGE_INTEGER ticks;
-        ticks.QuadPart = ticks_;
-
-        FILETIME filetime;
-        filetime.dwLowDateTime = ticks.LowPart;
-        filetime.dwHighDateTime = ticks.HighPart;
-
-        return filetime;
-    }
-    
-    SYSTEMTIME DateTime::GetSystemTime() const
-    {
-        FILETIME fileTime = get_AsFileTime();
-        SYSTEMTIME systemTime;
-        BOOL result = FileTimeToSystemTime(&fileTime, &systemTime);
-        if (!result)
-        {
-            ASSERT("FileTimeToSystemTime() failed");
-        }
-        
-        return systemTime;
-    }
-
-    LARGE_INTEGER DateTime::get_AsLargeInteger() const
-    {
-        LARGE_INTEGER largeInteger;
-        largeInteger.QuadPart = ticks_;
-
-        return largeInteger;
+            st.tm_year + 1900, st.tm_mon + 1, st.tm_mday,
+            st.tm_hour, st.tm_min, st.tm_sec, (ticks_ / TimeSpan::TicksPerMillisecond) % 1000);
     }
 
 
@@ -308,36 +222,4 @@ namespace Common
         return TimeSpan(this->ticks_ - rhs.ticks_);
     }
 
-#if defined(PLATFORM_UNIX)
-    FILETIME DateTime::UnixTimeToFileTime (time_t sec, long nsec)
-    {
-        int64 result;
-        FILETIME fileTime;
-        
-        result = ((int64)sec + SECS_BETWEEN_1601_AND_1970_EPOCHS) * SECS_TO_100NS + (nsec / 100);
-        
-        fileTime.dwLowDateTime = (DWORD)result;
-        fileTime.dwHighDateTime = (DWORD)(result >> 32);
-        
-        return fileTime;
-    }
-    
-    BOOL DateTime::FileTimeToSystemTime (CONST FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime, bool local)
-    {
-        auto ticks = DateTime(*lpFileTime).Ticks;
-        time_t unixFileTime = ticks / SECS_TO_100NS - SECS_BETWEEN_1601_AND_1970_EPOCHS;
-        struct tm timeBuf{};
-        auto unixSystemTime = local ? localtime_r(&unixFileTime, &timeBuf) : gmtime_r(&unixFileTime, &timeBuf);
-        if (!unixSystemTime) return FALSE;
-        lpSystemTime->wDay = unixSystemTime->tm_mday;
-        lpSystemTime->wMonth = unixSystemTime->tm_mon + 1;
-        lpSystemTime->wYear = unixSystemTime->tm_year + 1900;
-        lpSystemTime->wSecond = unixSystemTime->tm_sec;
-        lpSystemTime->wMinute = unixSystemTime->tm_min;
-        lpSystemTime->wHour = unixSystemTime->tm_hour;
-        lpSystemTime->wMilliseconds = (ticks / 10000) % 1000;
-        
-        return TRUE;
-    }
-#endif
 } // end namespace Common

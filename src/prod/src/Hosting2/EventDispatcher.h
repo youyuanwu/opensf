@@ -17,7 +17,7 @@ namespace Hosting2
     public:
         EventDispatcher(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
         virtual ~EventDispatcher();
 
     public:

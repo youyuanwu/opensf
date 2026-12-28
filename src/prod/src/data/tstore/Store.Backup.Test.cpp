@@ -50,8 +50,7 @@ namespace TStoreTests
         {
             KString::SPtr backupDirectory;
 
-            WCHAR currentDirectoryPathCharArray[MAX_PATH];
-            GetCurrentDirectory(MAX_PATH, currentDirectoryPathCharArray);
+            auto const currentDirectory = Common::Directory::GetCurrentDirectory();
 
 #if !defined(PLATFORM_UNIX)
             NTSTATUS status = KString::Create(backupDirectory, allocator, L"\\??\\");
@@ -60,7 +59,7 @@ namespace TStoreTests
 #endif
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
-            BOOLEAN concatSuccess = backupDirectory->Concat(currentDirectoryPathCharArray);
+            BOOLEAN concatSuccess = backupDirectory->Concat(currentDirectory.c_str());
             CODING_ERROR_ASSERT(concatSuccess == TRUE);
 
             concatSuccess = backupDirectory->Concat(Common::Path::GetPathSeparatorWstr().c_str());

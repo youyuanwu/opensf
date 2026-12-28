@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
@@ -82,7 +81,7 @@ bool ServiceGroupMemberDescription::operator != (ServiceGroupMemberDescription c
     return !(*this == other);
 }
 
-void ServiceGroupMemberDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ServiceGroupMemberDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ServiceGroupMemberDescription { ");
     w.Write("ServiceTypeName = {0}, ", ServiceTypeName);

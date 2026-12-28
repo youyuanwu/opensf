@@ -80,17 +80,17 @@ namespace Federation
         virtual Common::ErrorCode EndArbitrate(
             Common::AsyncOperationSPtr const & operation,
             SiteNode & siteNode,
-            __out ArbitrationReplyBody & result) = 0;
+            ArbitrationReplyBody & result) = 0;
 
     protected:
         VoteProxy(NodeId voteId, NodeId proxyId, bool isSharable);
 
         virtual std::wstring const& GetRingName() const = 0;
 
-        virtual Common::ErrorCode OnAcquire(__inout NodeConfig & ownerConfig,
+        virtual Common::ErrorCode OnAcquire(NodeConfig & ownerConfig,
             Common::TimeSpan ttl,
             bool preempt,
-            __out VoteOwnerState & state) = 0;
+            VoteOwnerState & state) = 0;
 
         virtual Common::ErrorCode OnSetGlobalTicket(Common::DateTime globalTicket) = 0;
         virtual Common::ErrorCode OnSetSuperTicket(Common::DateTime superTicket) = 0;

@@ -3,13 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ApplicationVersion.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/RolloutVersion.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -96,7 +93,7 @@ wstring ApplicationVersion::ToString() const
     return value_.ToString();
 }
 
-ErrorCode ApplicationVersion::FromString(std::wstring const & applicationVersionString, __out ApplicationVersion & applicationVersion)
+ErrorCode ApplicationVersion::FromString(std::wstring const & applicationVersionString, ApplicationVersion & applicationVersion)
 {
     RolloutVersion value;
     auto error = RolloutVersion::FromString(applicationVersionString, value);

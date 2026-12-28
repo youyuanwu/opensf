@@ -18,61 +18,62 @@ namespace Transport
 
         static bool Supports(SecurityProvider::Enum provider);
 
-        SECURITY_STATUS AuthorizeRemoteEnd() override;
+        Common::Win32Long AuthorizeRemoteEnd() override;
 
-        SECURITY_STATUS EncodeMessage(_Inout_ MessageUPtr & message) override;
-        SECURITY_STATUS EncodeMessage(
+        Common::Win32Long EncodeMessage(MessageUPtr & message) override;
+        Common::Win32Long EncodeMessage(
             TcpFrameHeader const & frameHeader,
             Message & message,
             Common::ByteBuffer2 & encrypted) override;
 
-        SECURITY_STATUS DecodeMessage(_Inout_ MessageUPtr & message) override; 
-        SECURITY_STATUS DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override; 
+        Common::Win32Long DecodeMessage(MessageUPtr & message) override;
+        Common::Win32Long DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) override;
 
         bool AuthenticateRemoteByClaims() const override;
         bool ShouldPerformClaimsRetrieval() const override;
         void CompleteClaimsRetrieval(Common::ErrorCode const &, std::wstring const & claimsToken) override;
         void CompleteClientAuth(Common::ErrorCode const &, SecuritySettings::RoleClaims const & clientClaims, Common::TimeSpan expiration) override;
 
-        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const override;
+        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const override;
 
         static void TraceCertificate(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
             Common::Thumbprint const & issuerCertThumbprint);
 
-        static SECURITY_STATUS VerifyCertificate(
+        static Common::Win32Long VerifyCertificate(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
-            DWORD certChainFlags,
+            Common::Win32ULong certChainFlags,
             bool shouldIgnoreCrlOffline,
             bool remoteAuthenticatedAsPeer,
             Common::ThumbprintSet const & certThumbprintsToMatch,
             Common::SecurityConfig::X509NameMap const & x509NamesToMatch,
             bool traceCert,
-            _Out_opt_ std::wstring * commonNameMatched = nullptr);
+            std::wstring * commonNameMatched = nullptr);
 
-        static SECURITY_STATUS Test_VerifyCertificate(_In_ PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
+        static Common::Win32Long Test_VerifyCertificate(PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
 
 #ifdef PLATFORM_UNIX
         Common::ErrorCode Encrypt(void const* buffer, size_t len);
         Common::ByteBuffer2 EncryptFinal();
 #endif
 
-        SECURITY_STATUS ProcessClaimsMessage(MessageUPtr & message) override;
+        Common::Win32Long ProcessClaimsMessage(MessageUPtr & message) override;
 
     private:
         void OnInitialize() override;
 
-        SECURITY_STATUS OnNegotiateSecurityContext(
-            _In_ MessageUPtr const & inputMessage,
-            _Inout_opt_ PSecBufferDesc pOutput,
-            _Out_ MessageUPtr & outputMessage) override;
+        Common::Win32Long OnNegotiateSecurityContext(
+            MessageUPtr const & inputMessage,
+            PSecBufferDesc pOutput,
+            MessageUPtr & outputMessage) override;
 
-        SECURITY_STATUS OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) override;
+        Common::Win32Long OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) override;
 
-        SECURITY_STATUS CheckClientAuthHeader(_In_ MessageUPtr const & inputMessage);
+        Common::Win32Long CheckClientAuthHeader(MessageUPtr const & inputMessage);
 
+#ifndef PLATFORM_UNIX
         SECURITY_STATUS SspiDecrypt(_Inout_ byte* input, ULONG inputLength, _Inout_ SecBuffer buffers[4]);
         SECURITY_STATUS DecryptMessageHeaders(_Inout_ std::vector<byte> & input, _Out_ ByteBique & output);
         SECURITY_STATUS DecryptMessageBody(_Inout_ MessageUPtr & message);
@@ -129,7 +130,7 @@ namespace Transport
             bool shouldIgnoreCrlOffline,
             bool onlyCrlOfflineEncountered,
             _Out_opt_ std::wstring * nameMatched = nullptr);
-
+#endif
         static MessageUPtr CreateClaimsTokenErrorMessage(Common::ErrorCode const &);
 
         void TryAuthenticateRemoteAsPeer();
@@ -144,7 +145,7 @@ namespace Transport
         int CertVerifyCallback(int, X509_STORE_CTX*);
 
         void AddDataToDecrypt(void const* buffer, size_t len);
-        SECURITY_STATUS Decrypt(void* buffer, _Inout_ int64& len);
+        Common::Win32Long Decrypt(void* buffer, int64& len);
         static constexpr size_t DecryptedPendingMax();
 
         Common::LinuxCryptUtil cryptUtil_;

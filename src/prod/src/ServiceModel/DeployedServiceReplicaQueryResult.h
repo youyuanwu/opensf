@@ -82,21 +82,21 @@ namespace ServiceModel
         ReconfigurationInformation get_ReconfigurationInformation() const { return reconfigurationInformation_; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicDeployedServiceManifestQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicDeployedServiceManifestQueryResult) const ;
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicDeployedStatefulServiceManifestQueryResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_STATEFUL_SERVICE_REPLICA_QUERY_RESULT_ITEM & publicDeployedStatefulServiceManifestQueryResult) const;
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_DEPLOYED_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM & publicDeployedStatelessServiceManifestQueryResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_STATELESS_SERVICE_INSTANCE_QUERY_RESULT_ITEM & publicDeployedStatelessServiceManifestQueryResult) const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_SERVICE_REPLICA_QUERY_RESULT_ITEM const & publicDeployedServiceManifestQueryResult);
 
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY_ENUM(Constants::ServiceKind, serviceResultKind_)

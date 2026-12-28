@@ -38,7 +38,7 @@ namespace Management
             FABRIC_PARTITION_ID const get_PartitionId() const { return partitionId_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_MOVE_SECONDARY_RESULT const &);
-            void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_MOVE_SECONDARY_RESULT &) const;
+            void ToPublicApi(Common::ScopedHeap &, FABRIC_MOVE_SECONDARY_RESULT &) const;
 
             FABRIC_FIELDS_04(
                 currentSecondaryNodeName_,

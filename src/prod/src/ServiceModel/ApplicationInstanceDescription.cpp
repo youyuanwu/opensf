@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
@@ -91,7 +90,7 @@ ApplicationInstanceDescription const & ApplicationInstanceDescription::operator 
     return *this;
 }
 
-void ApplicationInstanceDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ApplicationInstanceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ApplicationInstanceDescription: { ");
     

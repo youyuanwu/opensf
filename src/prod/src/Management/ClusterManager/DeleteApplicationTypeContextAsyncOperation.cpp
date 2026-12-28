@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.clustermanager.operations;
 
@@ -20,8 +18,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("DeleteApplicationTypeContextAsyncOperation");
 
 DeleteApplicationTypeContextAsyncOperation::DeleteApplicationTypeContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ApplicationTypeContext & context,
+    RolloutManager & rolloutManager,
+    ApplicationTypeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
@@ -165,8 +163,8 @@ ErrorCode DeleteApplicationTypeContextAsyncOperation::End(AsyncOperationSPtr con
 
 ErrorCode DeleteApplicationTypeContextAsyncOperation::CheckCleanup_IgnoreCase(
     StoreTransaction const & storeTx,
-    __out bool & shouldCleanup,
-    __out bool & isLastApplicationType)
+    bool & shouldCleanup,
+    bool & isLastApplicationType)
 {
     vector<ApplicationTypeContext> appTypeContexts;
     auto error = storeTx.ReadPrefix<ApplicationTypeContext>(Constants::StoreType_ApplicationTypeContext, L"", appTypeContexts);    

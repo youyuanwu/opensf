@@ -27,7 +27,7 @@ namespace Management
             std::unique_ptr<ChaosParameters> const & get_ChaosParameters() const { return chaosParametersUPtr_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_START_CHAOS_DESCRIPTION const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_START_CHAOS_DESCRIPTION &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_START_CHAOS_DESCRIPTION &) const;
 
             FABRIC_FIELDS_01(
                 chaosParametersUPtr_);

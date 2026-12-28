@@ -2,20 +2,20 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 #include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -51,13 +51,13 @@ Common::ErrorCode NodeQueryDescription::FromPublicApi(FABRIC_NODE_QUERY_DESCRIPT
         }
 
         // Node status filter
-        if (ex1->Reserved != NULL)
+        if (ex1->Reserved != nullptr)
         {
             auto ex2 = reinterpret_cast<FABRIC_NODE_QUERY_DESCRIPTION_EX2*>(ex1->Reserved);
             nodeStatusFilter_ = ex2->NodeStatusFilter;
 
             // Max Results
-            if (ex2->Reserved != NULL)
+            if (ex2->Reserved != nullptr)
             {
                 auto ex3 = reinterpret_cast<FABRIC_NODE_QUERY_DESCRIPTION_EX3*>(ex2->Reserved);
 
@@ -78,7 +78,7 @@ Common::ErrorCode NodeQueryDescription::FromPublicApi(FABRIC_NODE_QUERY_DESCRIPT
     return ErrorCode::Success();
 }
 
-void NodeQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) const
+void NodeQueryDescription::GetQueryArgumentMap(QueryArgumentMap & argMap) const
 {
     if (!nodeNameFilter_.empty())
     {
@@ -87,11 +87,11 @@ void NodeQueryDescription::GetQueryArgumentMap(__out QueryArgumentMap & argMap) 
             nodeNameFilter_);
     }
 
-    if (nodeStatusFilter_ != (DWORD)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT)
+    if (nodeStatusFilter_ != (uint32)FABRIC_QUERY_NODE_STATUS_FILTER_DEFAULT)
     {
         argMap.Insert(
             Query::QueryResourceProperties::Node::NodeStatusFilter,
-            StringUtility::ToWString<DWORD>(nodeStatusFilter_));
+            StringUtility::ToWString<uint32>(nodeStatusFilter_));
     }
 
     if (queryPagingDescription_ != nullptr)

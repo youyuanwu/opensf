@@ -91,7 +91,7 @@ public:
         NotificationClientConnectionRequestBody body;
         if (!request_->GetBody(body))
         {
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(request_->GetStatus()));
+            TryComplete(thisSPtr, request_->GetStatusError());
         }   
         
         //
@@ -170,7 +170,7 @@ public:
         NotificationClientSynchronizationRequestBody body;
         if (!request_->GetBody(body))
         {
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(request_->GetStatus()));
+            TryComplete(thisSPtr, request_->GetStatusError());
         }   
         
         if (owner_.TryGetClientRegistration(target_, body.GetClientId(), clientId_))
@@ -241,7 +241,7 @@ public:
         RegisterServiceNotificationFilterRequestBody body;
         if (!request_->GetBody(body))
         {
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(request_->GetStatus()));
+            TryComplete(thisSPtr, request_->GetStatusError());
         }   
         
         if (owner_.TryGetClientRegistration(target_, body.TakeClientId(), clientId_))
@@ -312,7 +312,7 @@ public:
         UnregisterServiceNotificationFilterRequestBody body;
         if (!request_->GetBody(body))
         {
-            TryComplete(thisSPtr, ErrorCode::FromNtStatus(request_->GetStatus()));
+            TryComplete(thisSPtr, request_->GetStatusError());
             return;
         }
         

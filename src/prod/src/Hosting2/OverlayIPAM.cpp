@@ -3,11 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/OverlayIPAMTypes.h"
-#include "Common/Threadpool.h"
+#include <sstream>
+#include <unordered_set>
+#include "Common/DateTime.h"
+#include "Common/ComponentRoot.h"
+#include "Common/AsyncOperation.h"
+#include "Common/RootedObject.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.network;
 
 using namespace std;
 using namespace Common;
@@ -202,7 +209,7 @@ OverlayIPAM::OverlayIPAM(
     ComponentRootSPtr const & root,
     InternalReplenishNetworkResourcesCallback const & internalReplenishNetworkResourcesCallback,
     GhostChangeCallback const & ghostChangeCallback,
-    __in Common::TimeSpan const & poolRefreshRetryInterval)
+    Common::TimeSpan const & poolRefreshRetryInterval)
     : RootedObject(*root),
       internalReplenishNetworkResourcesCallback_(internalReplenishNetworkResourcesCallback),
       ghostChangeCallback_(ghostChangeCallback),

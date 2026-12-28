@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include "api/definitions/ForwardDeclarations.h"
 #include "api/definitions/InterfacePointers.h"
 
@@ -23,7 +22,7 @@ namespace Api
             std::wstring const& path,
             Api::IServiceCommunicationMessageHandlerPtr const & clientRequestHandler,
             Api::IServiceConnectionHandlerPtr const & clientConnectionHandler,
-            __out Api::IServiceCommunicationListenerPtr & listener) =0;
+            Api::IServiceCommunicationListenerPtr & listener) =0;
 
     };
 }

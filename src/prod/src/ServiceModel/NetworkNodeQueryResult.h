@@ -22,11 +22,11 @@ namespace ServiceModel
 
         ~NetworkNodeQueryResult() = default;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_NETWORK_NODE_QUERY_RESULT_ITEM const & networkNodeQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_NETWORK_NODE_QUERY_RESULT_ITEM const & networkNodeQueryResult);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_NETWORK_NODE_QUERY_RESULT_ITEM & publicNetworkNodeQueryResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_NETWORK_NODE_QUERY_RESULT_ITEM & publicNetworkNodeQueryResult) const;
 
         __declspec(property(get = get_NodeName)) std::wstring const& NodeName;
         std::wstring const& get_NodeName() const { return nodeName_; }

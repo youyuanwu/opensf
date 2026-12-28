@@ -7,8 +7,10 @@
 
 #include <stddef.h>
 #include <string>
-#include "Common/LargeInteger.h"
 #include "Common/FabricSerialization.h"
+#include "Common/LargeInteger.h"
+
+struct FABRIC_NODE_ID;
 
 namespace Common
 {
@@ -71,7 +73,7 @@ namespace Federation
         // Exceptions: (optional)
         //       none (this must be guaranteed)
         //
-        static bool TryParse(const std::wstring& data, __out NodeId & id);
+        static bool TryParse(const std::wstring& data, NodeId & id);
 
         //---------------------------------------------------------------------
         // Function: NodeId::SuccWalk
@@ -234,9 +236,9 @@ namespace Federation
             idValue_.FillEventData(context);
         }
 
-        void ToPublicApi(__out FABRIC_NODE_ID & publicNodeId) const;
+        void ToPublicApi(FABRIC_NODE_ID & publicNodeId) const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_NODE_ID const& publicNodeId);
+        Common::ErrorCode FromPublicApi(FABRIC_NODE_ID const& publicNodeId);
 
         struct Hasher
         {

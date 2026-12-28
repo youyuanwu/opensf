@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/reliability/failover/ConsistencyUnitId.h"
-#include <cstring>
-#include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/FabricSerializer.h" // IWYU pragma: keep
 #include "Common/Global.h"
 #include "Common/Guid.h"
-#include "Common/SizeEstimatorHelper.h"
+#include "Common/IntegerTypes.h"
+#include "Common/SizeEstimationMacros.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.failover;
 
 #define DEFINE_RESERVED_ID_RANGE(name, low, high) Common::Global<ConsistencyUnitId::ReservedIdRange> ConsistencyUnitId::name = Common::make_global<ConsistencyUnitId::ReservedIdRange>(low, high)
 
@@ -34,7 +33,7 @@ namespace Reliability
 
     INITIALIZE_SIZE_ESTIMATION(ConsistencyUnitId)
 
-    const ULONG bitsPerByte = 8;
+    const uint32 bitsPerByte = 8;
 
     Common::Guid ConsistencyUnitId::CreateNonreservedGuid()
     {
@@ -57,34 +56,33 @@ namespace Reliability
         }
     }
 
-    Common::Guid ConsistencyUnitId::ReservedIdRange::CreateReservedGuid(ULONG index) const
+    Common::Guid ConsistencyUnitId::ReservedIdRange::CreateReservedGuid(uint32 index) const
     {
         ASSERT_IF(index > Count, "index cannot be greater than count");
 
-        ::GUID guid;
-        memset(&guid, 0, sizeof(guid));
+        ::GUID guid{};
 
-        ULONG id = low_ + index;
+        uint32 id = low_ + index;
 
         for (size_t i=0; i<sizeof(id); i++)
         {
             auto offset = sizeof(guid.Data4) - (i + 1);
-            guid.Data4[offset] = static_cast<::byte>(id >> (i * bitsPerByte));
+            guid.Data4[offset] = static_cast<std::uint8_t>(id >> (i * bitsPerByte));
         }
 
         return Common::Guid(guid);
     }
 
-    ULONG ConsistencyUnitId::GetReservedId() const
+    uint32 ConsistencyUnitId::GetReservedId() const
     {
         ASSERT_IFNOT(IsReserved(guid_), "IsReserved(guid_)");
-        ULONG id = 0;
+        uint32 id = 0;
         ::GUID const & innerGUID = guid_.AsGUID();
 
         for (size_t i=0; i<sizeof(id); i++)
         {
             auto offset = sizeof(innerGUID.Data4) - (i + 1);
-            id += static_cast<ULONG>(innerGUID.Data4[offset]) << (i * bitsPerByte);
+            id += static_cast<uint32>(innerGUID.Data4[offset]) << (i * bitsPerByte);
         }
 
         return id;

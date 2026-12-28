@@ -17,7 +17,7 @@ namespace Management
         public:
             ServicesCache(
                 Common::ComponentRoot const & root,
-                __in HealthManagerReplica & healthManagerReplica);
+                HealthManagerReplica & healthManagerReplica);
 
             virtual ~ServicesCache();
 

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/DateTimeInterop.h"
 #include <boost/test/unit_test.hpp>
 #include "Common/boost-taef.h"
 
@@ -37,7 +38,7 @@ namespace Common
 		dt.wDay += 1;
 		FILETIME ft;
 		SystemTimeToFileTime(&dt, &ft);
-		DateTime dtExpire(ft);
+		auto dtExpire = Common::DateTimeInterop::FromFileTime(ft);
 		CertificateManager *cf = new CertificateManager(subName,dtExpire);
 		auto error = cf->ImportToStore(store,profile);
 		VERIFY_IS_TRUE(error.IsSuccess());

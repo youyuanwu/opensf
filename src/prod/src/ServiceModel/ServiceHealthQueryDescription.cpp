@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -58,7 +58,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
     }
 
     // HealthPolicy
-    if (publicServiceHealthQueryDescription.HealthPolicy != NULL)
+    if (publicServiceHealthQueryDescription.HealthPolicy != nullptr)
     {
         ApplicationHealthPolicy appPolicy;
         auto error = appPolicy.FromPublicApi(*publicServiceHealthQueryDescription.HealthPolicy);
@@ -72,7 +72,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
     }
 
     // EventsFilter
-    if (publicServiceHealthQueryDescription.EventsFilter != NULL)
+    if (publicServiceHealthQueryDescription.EventsFilter != nullptr)
     {
         HealthEventsFilter eventsFilter;
         auto error = eventsFilter.FromPublicApi(*publicServiceHealthQueryDescription.EventsFilter);
@@ -86,7 +86,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
     }
 
     // PartitionsFilter
-    if (publicServiceHealthQueryDescription.PartitionsFilter != NULL)
+    if (publicServiceHealthQueryDescription.PartitionsFilter != nullptr)
     {
         PartitionHealthStatesFilter partitionsFilter;
         auto error = partitionsFilter.FromPublicApi(*publicServiceHealthQueryDescription.PartitionsFilter);
@@ -119,7 +119,7 @@ ErrorCode ServiceHealthQueryDescription::FromPublicApi(FABRIC_SERVICE_HEALTH_QUE
     return ErrorCode::Success();
 }
 
-void ServiceHealthQueryDescription::SetQueryArguments(__in QueryArgumentMap & argMap) const
+void ServiceHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Service::ServiceName, serviceName_.Name);
 

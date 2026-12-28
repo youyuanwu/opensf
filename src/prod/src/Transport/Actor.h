@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 
 namespace Transport
@@ -136,7 +135,7 @@ namespace Transport
             IpcTestActor2 = 0x10004,
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & enumValue);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & enumValue);
 
         DECLARE_ENUM_STRUCTURED_TRACE( Actor )
     }

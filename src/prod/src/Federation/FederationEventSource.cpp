@@ -5,10 +5,13 @@
 
 module;
 
-#include "Common/TraceEventWriter.h"
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 
 module opensf.federation.events;
+
+static constexpr auto QueryKeywords = static_cast<Common::TraceKeywords::Enum>(
+    Common::TraceKeywords::Default | Common::TraceKeywords::ForQuery);
 
 Federation::SiteNodeEventSource::SiteNodeEventSource() :
         LeaseFailed(Common::TraceTaskCodes::SiteNode, 4, "LeaseFailed", Common::LogLevel::Error, "{0}:{1} OnLeaseFailed", "id", "instanceId"),
@@ -16,7 +19,7 @@ Federation::SiteNodeEventSource::SiteNodeEventSource() :
         NeighborhoodChanged(Common::TraceTaskCodes::SiteNode, 6, "NeighborhoodChanged", Common::LogLevel::Info, "{0} OnNeighborhoodChanged", "id"),
         RoutingTokenChanged(Common::TraceTaskCodes::SiteNode, 7, "RoutingTokenChanged", Common::LogLevel::Info, "{0} OnRoutingTokenChanged", "id"),
         GlobalLeaseQuorumLost(Common::TraceTaskCodes::SiteNode, 8, "GlobalLeaseQuorumLost", Common::LogLevel::Error, "{0}:{1} OnGlobalLeaseQuorumLost", "id", "instanceId"),
-        RestartInstance(Common::TraceTaskCodes::SiteNode, 9, "_Nodes_RestartInstance", Common::LogLevel::Info, Common::TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), "Restarting new instance {1}", "id", "instanceId")
+        RestartInstance(Common::TraceTaskCodes::SiteNode, 9, "_Nodes_RestartInstance", Common::LogLevel::Info, Common::TraceChannelType::Debug, QueryKeywords, "Restarting new instance {1}", "id", "instanceId")
     {
     }
 
@@ -28,8 +31,8 @@ Federation::ArbitrationEventSource::ArbitrationEventSource() :
 Federation::VoteManagerEventSource::VoteManagerEventSource() :
         VoteManager(Common::TraceTaskCodes::VoteManager, 4, "VoteManager", Common::LogLevel::Info, "{1}\r\n{2}\r\n", "contextSequenceId", "tag", "entries"),
         VoteEntry(Common::TraceTaskCodes::VoteManager, 5, "VoteEntry", Common::LogLevel::Info, "{1}@{2}:{3},{4}/{5}\r\n", "contextSequenceId", "nodeId", "siteNodeId", "isAcquired", "time", "ticks"),
-        InvalidLowerTimeRange(Common::TraceTaskCodes::VoteManager, 6, "_incidents_InvalidLowerTimeRange", Common::LogLevel::Warning, Common::TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), "Trying to set lower limit to {1} on {0} with {2}:{3}/{4}", "id", "input", "epoch", "lower", "upper"),
-        InvalidUpperTimeRange(Common::TraceTaskCodes::VoteManager, 7, "_incidents_InvalidUpperTimeRange", Common::LogLevel::Warning, Common::TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), "Trying to set upper limit to {1} on {0} with {2}:{3}/{4}", "id", "input", "epoch", "lower", "upper"),
+        InvalidLowerTimeRange(Common::TraceTaskCodes::VoteManager, 6, "_incidents_InvalidLowerTimeRange", Common::LogLevel::Warning, Common::TraceChannelType::Debug, QueryKeywords, "Trying to set lower limit to {1} on {0} with {2}:{3}/{4}", "id", "input", "epoch", "lower", "upper"),
+        InvalidUpperTimeRange(Common::TraceTaskCodes::VoteManager, 7, "_incidents_InvalidUpperTimeRange", Common::LogLevel::Warning, Common::TraceChannelType::Debug, QueryKeywords, "Trying to set upper limit to {1} on {0} with {2}:{3}/{4}", "id", "input", "epoch", "lower", "upper"),
         UpdateGlobalTickets(Common::TraceTaskCodes::VoteManager, 10, "UpdateGlobalTickets_Tickets", Common::LogLevel::Info, "{0} updated global tickets: {1}, ticks={2}", "siteNodeId", "votemgr", "ticks"),
         TTL(Common::TraceTaskCodes::VoteManager, 11, "VoteManager_TTL", Common::LogLevel::Info, "{0}: globalLeaseExpiration_ updated to {1}, quorumCount_ = {2}, ticket total = {3}", "siteNodeId", "globalLeaseExpiration", "quorumCount", "expirationSize")
     {

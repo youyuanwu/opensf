@@ -5,9 +5,11 @@
 
 #pragma once
 
-#include "Common/StopwatchTime.h"
 #include "Transport/TransportFwd.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
+#include "Common/StopwatchTime.h"
 #include "ServiceModel/transport/SecuritySettings.h"
+#endif
 
 namespace Common
 {
@@ -40,8 +42,8 @@ namespace Transport
         __declspec (property(get=get_SecurityProvider)) SecurityProvider::Enum SecurityProvider;
         SecurityProvider::Enum get_SecurityProvider() const;
 
-        __declspec (property(get=get_SecurityRequirements)) ULONG SecurityRequirements;
-        ULONG get_SecurityRequirements() const;
+        __declspec (property(get=get_SecurityRequirements)) Common::Win32ULong SecurityRequirements;
+        Common::Win32ULong get_SecurityRequirements() const;
 
         __declspec (property(get=get_HeaderSecurity)) ProtectionLevel::Enum MessageHeaderProtectionLevel;
         ProtectionLevel::Enum get_HeaderSecurity() const;
@@ -51,8 +53,8 @@ namespace Transport
 
         SecurityCredentialsSPtr Credentails() const;
         void GetCredentials(
-            _Out_ std::vector<SecurityCredentialsSPtr> & credentials,
-            _Out_ std::vector<SecurityCredentialsSPtr> & svrCredentials);
+            std::vector<SecurityCredentialsSPtr> & credentials,
+            std::vector<SecurityCredentialsSPtr> & svrCredentials);
 
         void RefreshX509CredentialsIfNeeded();
 
@@ -67,10 +69,10 @@ namespace Transport
         bool SessionExpirationEnabled() const;
         void DisableSecureSessionExpiration() { sessionExpirationEnabled_ = false; }
 
-        ULONG MaxIncomingFrameSize() const;
-        ULONG MaxOutgoingFrameSize() const;
-        void SetMaxIncomingFrameSize(ULONG value);
-        void SetMaxOutgoingFrameSize(ULONG value);
+        Common::Win32ULong MaxIncomingFrameSize() const;
+        Common::Win32ULong MaxOutgoingFrameSize() const;
+        void SetMaxIncomingFrameSize(Common::Win32ULong value);
+        void SetMaxOutgoingFrameSize(Common::Win32ULong value);
 
         // Create self-relative security descriptor from owner token and allowed Windows identities.
         // The DACL will contain allowed ACE for the owner SID and each identity in allowedList.
@@ -78,10 +80,10 @@ namespace Transport
             HANDLE ownerToken,
             bool allowOwner,
             SecuritySettings::IdentitySet const & allowedList,
-            DWORD allowedAccess,
-            _Out_ Common::SecurityDescriptorSPtr & securityDescriptor);
+            Common::Win32ULong allowedAccess,
+            Common::SecurityDescriptorSPtr & securityDescriptor);
 
-        static Common::ErrorCode GetMachineAccount(_Out_ std::wstring & machineAccount);
+        static Common::ErrorCode GetMachineAccount(std::wstring & machineAccount);
 
         static Common::ErrorCode RegisterWindowsFabricSpn();
         static Common::ErrorCode UnregisterWindowsFabricSpn();
@@ -101,9 +103,9 @@ namespace Transport
 
         bool IsClientOnly() const;
 
-        static ULONG GetCredentialRefreshCount();
+        static Common::Win32ULong GetCredentialRefreshCount();
 
-        static ULONG Test_GetInternalMaxFrameSize(ULONG value) { return GetInternalMaxFrameSize(value); }
+        static Common::Win32ULong Test_GetInternalMaxFrameSize(Common::Win32ULong value) { return GetInternalMaxFrameSize(value); }
 
     private:
         Common::ErrorCode InitializeLocalWindowsIdentityIfNeeded();
@@ -114,7 +116,7 @@ namespace Transport
         std::wstring GetServerIdentity(std::wstring const & address) const;
         std::wstring GetPeerIdentity(std::wstring const & address) const;
 
-        static ULONG GetInternalMaxFrameSize(ULONG value);
+        static Common::Win32ULong GetInternalMaxFrameSize(Common::Win32ULong value);
 
 #ifndef PLATFORM_UNIX
         static Common::ErrorCode GetDomainNameDns(_Out_ std::wstring & domain);
@@ -134,7 +136,7 @@ namespace Transport
         bool isClientOnly_;
         Transport::SecuritySettings securitySettings_;
 
-        ULONG securityRequirements_;
+        Common::Win32ULong securityRequirements_;
         ProtectionLevel::Enum messageHeaderProtectionLevel_;
         ProtectionLevel::Enum messageBodyProtectionLevel_;
         std::unique_ptr<std::vector<byte>> authenticationData_;
@@ -151,7 +153,7 @@ namespace Transport
         MUTABLE_RWLOCK(TransportSecurity, credentialLock_);
         std::vector<SecurityCredentialsSPtr> credentials_; // SSL/TLS client credentials or Windows dual-purpose credentials
         std::vector<SecurityCredentialsSPtr> svrCredentials_; // SSL/TLS server credentials
-        static ULONG credentialRefreshCount_;
+        static Common::Win32ULong credentialRefreshCount_;
         Common::StopwatchTime lastCertHealthReportTime_ = Common::StopwatchTime::Zero;
         Common::LogLevel::Enum lastCertHealthReportLevel_ = Common::LogLevel::Info;
 
@@ -166,8 +168,8 @@ namespace Transport
         // will only be set true for client-only transport in secure mode
         bool shouldWaitForAuthStatus_;
 
-        ULONG maxIncomingFrameSize_ = 0;
-        ULONG maxOutgoingFrameSize_ = 0;
+        Common::Win32ULong maxIncomingFrameSize_ = 0;
+        Common::Win32ULong maxOutgoingFrameSize_ = 0;
 
         static bool AssignAdminRoleToLocalUser;
     };

@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -35,14 +36,14 @@ ReconfigurationInformation::ReconfigurationInformation(
 }
 
 void ReconfigurationInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_RECONFIGURATION_INFORMATION_QUERY_RESULT & reconfigurationInformationQueryResult) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     reconfigurationInformationQueryResult.PreviousConfigurationRole = previousConfigurationRole_;
     reconfigurationInformationQueryResult.ReconfigurationPhase = reconfigurationPhase_;
     reconfigurationInformationQueryResult.ReconfigurationType = reconfigurationType_;
-    reconfigurationInformationQueryResult.ReconfigurationStartTimeUtc = reconfigurationStartTimeUtc_.AsFileTime;
+    reconfigurationInformationQueryResult.ReconfigurationStartTimeUtc = Common::DateTimeInterop::ToFileTime(reconfigurationStartTimeUtc_);
 }
 
 void ReconfigurationInformation::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

@@ -13,7 +13,7 @@ namespace Hosting2
         ConfigureEndpointSecurityRequest();
         ConfigureEndpointSecurityRequest(
             std::wstring const & principalSid,
-            UINT port,
+            uint port,
             bool isHttps,
             std::wstring const & additionalPrefix,
             std::wstring const & servicePackageId,
@@ -23,8 +23,8 @@ namespace Hosting2
         __declspec(property(get=get_PrincipalSid)) std::wstring const & PrincipalSid;
         std::wstring const & get_PrincipalSid() const { return principalSid_; }
 
-        __declspec(property(get=get_Port)) UINT Port;
-        UINT get_Port() const { return port_; }
+        __declspec(property(get=get_Port)) uint Port;
+        uint get_Port() const { return port_; }
 
         __declspec(property(get=get_IsHttps)) bool IsHttps;
         bool get_IsHttps() const { return isHttps_; }
@@ -48,7 +48,7 @@ namespace Hosting2
 
     private:
         std::wstring principalSid_;
-        UINT port_;
+        uint port_;
         bool isHttps_;
         std::wstring prefix_;
         std::wstring servicePackageId_;

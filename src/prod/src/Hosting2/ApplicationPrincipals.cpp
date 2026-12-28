@@ -3,26 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationPrincipalTypes.h"
-#include "Common/FabricComponent.h"
-#include "Common/RootedObject.h"
-#include "Common/AccountHelper.h"
-#include "ServiceModel/ApplicationIdentifier.h"
-#include "Common/ComponentConfig.h"
-#include "Common/Path.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Hosting2/HostingConfig.h"
-#include "Common/SecurityPrincipalHelper.h"
-#include "Hosting2/PrincipalsProvider.h"
-#include "Hosting2/SecurityGroup.h"
-#include "Hosting2/SecurityPrincipalInformation.h"
+#include <map>
+#include <set>
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringCollection.h"
+#include "Common/StringUtility.h"
+#if !defined(PLATFORM_UNIX)
 #include <lmaccess.h>
 #include <lmapibuf.h>
 #include <lmerr.h>
 #include <winerror.h>
+#endif
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
+import opensf.hosting.principals;
 
 using namespace std;
 using namespace Common;
@@ -55,7 +56,7 @@ ApplicationPrincipals::~ApplicationPrincipals()
 }
 
 ErrorCode ApplicationPrincipals::SetupApplicationPrincipals(
-    __inout vector<SecurityUserDescription> & failedUsers)
+    vector<SecurityUserDescription> & failedUsers)
 {
     WriteInfo(
         TraceApplicationPrincipals,
@@ -363,7 +364,7 @@ Common::ErrorCode ApplicationPrincipals::UpdateApplicationPrincipals(
 }
 
 Common::ErrorCode ApplicationPrincipals::GetSecurityPrincipalInformation(
-    __inout vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     uint64 previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -385,7 +386,7 @@ Common::ErrorCode ApplicationPrincipals::GetSecurityPrincipalInformation(
 }
 
 Common::ErrorCode ApplicationPrincipals::InternalGetSecurityPrincipalInformation(
-    __inout vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     ErrorCode error(ErrorCodeValue::Success);
     for (auto iter = users_.begin(); iter != users_.end(); ++iter)
@@ -539,7 +540,7 @@ ErrorCode ApplicationPrincipals::CreateOrLoadSecurityPrincipal(
     ISecurityPrincipalSPtr const& principal,
     bool isSecurityUser,
     std::wstring const& principalName,
-    ULONG applicationPackageCounter)
+    uint32 applicationPackageCounter)
 {
     if(principal->NTLMAuthenticationPolicy.IsEnabled)
     {
@@ -798,9 +799,9 @@ ErrorCode ApplicationPrincipals::DeleteOrUnloadSecurityPrincipal(ISecurityPrinci
     }
 }
 
+#if !defined(PLATFORM_UNIX)
 void ApplicationPrincipals::CleanupGroups(std::wstring const& nodeId, std::wstring const& appId)
 {
-#if !defined(PLATFORM_UNIX)
     ErrorCode error;
 
     LPLOCALGROUP_INFO_1 pBuff = NULL;
@@ -885,12 +886,10 @@ void ApplicationPrincipals::CleanupGroups(std::wstring const& nodeId, std::wstri
     {
         NetApiBufferFree(pBuff);
     }
-#endif
 }
 
 void ApplicationPrincipals::CleanupUsers(std::wstring const& nodeId, std::wstring const& appId)
 {
-#if !defined(PLATFORM_UNIX)
     ErrorCode error;
 
     PNET_DISPLAY_USER pBuff = NULL;
@@ -979,8 +978,11 @@ void ApplicationPrincipals::CleanupUsers(std::wstring const& nodeId, std::wstrin
 
         // Continue while there is more data.
     } while (status == ERROR_MORE_DATA);
-#endif
 }
+#else
+void ApplicationPrincipals::CleanupGroups(wstring const &, wstring const &) {}
+void ApplicationPrincipals::CleanupUsers(wstring const &, wstring const &) {}
+#endif
 
 void ApplicationPrincipals::CleanupEnvironment(std::wstring const& nodeId, std::wstring const& appId)
 {
@@ -1154,7 +1156,7 @@ bool ApplicationPrincipals::IsPrincipalOwned(
     return false;
 }
 
-ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, __out SecurityUserSPtr & secUser)
+ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, SecurityUserSPtr & secUser)
 {
     uint64 previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -1188,7 +1190,7 @@ ErrorCode ApplicationPrincipals::GetSecurityUser(wstring const & name, __out Sec
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationPrincipals::GetSecurityGroup(wstring const & name, __out SecurityGroupSPtr & secUser)
+ErrorCode ApplicationPrincipals::GetSecurityGroup(wstring const & name, SecurityGroupSPtr & secUser)
 {
     uint64 previousState;
     auto error = this->TransitionToGettingPrincipal(previousState);
@@ -1246,7 +1248,7 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
             error);
     }
 
-    vector<PSID> members;
+    vector<SidPointer> members;
     set<wstring, Common::IsLessCaseInsensitiveComparer<std::wstring>> uniquemembers;
 
     for (auto iter = users_.begin(); iter != users_.end(); ++iter)
@@ -1266,10 +1268,8 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
                 return error;
             }
 
-            auto it = uniquemembers.find(sid);
-            if (it == uniquemembers.end())
+            if (uniquemembers.insert(sid).second)
             {
-                uniquemembers.insert(sid);
                 members.push_back((*iter)->SidObj->PSid);
             }
         }
@@ -1278,7 +1278,7 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
 #if defined(PLATFORM_UNIX)
     // sfuser is always in app groups
     Common::SidSPtr sfuser;
-    error = BufferedSid::CreateSPtr(WinNetworkServiceSid, sfuser);
+    error = CreateBuiltinSid(SecurityPrincipalAccountType::NetworkService, sfuser);
     if (!error.IsSuccess()) return error;
     members.push_back(sfuser->PSid);
 #endif
@@ -1299,11 +1299,11 @@ ErrorCode ApplicationPrincipals::ConfigureApplicationGroupAndMemberShip()
     return error;
 }
 
-wstring ApplicationPrincipals::GetApplicationLocalGroupName(wstring const & nodeId, ULONG applicationCounter)
+wstring ApplicationPrincipals::GetApplicationLocalGroupName(wstring const & nodeId, uint32 applicationCounter)
 {
     return wformatString("{0}{1}-{2}",
         ApplicationPrincipals::GroupNamePrefix,
-        StringUtility::ToWString<ULONG>(applicationCounter),
+        StringUtility::ToWString<uint32>(applicationCounter),
         nodeId);
 }
 

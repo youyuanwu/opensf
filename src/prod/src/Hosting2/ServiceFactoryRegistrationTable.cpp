@@ -3,16 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/ServiceTypeIdentifier.h"
-#include "Hosting2/Hosting.RuntimePointers.h"
+#include <map>
 #include "Common/LinkableAsyncOperation.h"
-#include "Common/RwLock.h"
-#include "Common/Threadpool.h"
-#include "Hosting2/ServiceFactoryRegistration.h"
-#include "Hosting2/ServiceFactoryRegistrationTable.h"
 
 import std;
+import opensf.common.error;
+import opensf.hosting.registration;
+import opensf.servicemodel.deployment;
 
 using namespace std;
 using namespace Common;
@@ -51,7 +48,7 @@ class ServiceFactoryRegistrationTable::EntryValidationLinkedAsyncOperation
 
 public:
     EntryValidationLinkedAsyncOperation(
-        __in ServiceFactoryRegistrationTable & owner,
+        ServiceFactoryRegistrationTable & owner,
         ServiceTypeIdentifier const & serviceTypeId,
         ErrorCode const & errorCode,
         AsyncOperationSPtr const & primary,
@@ -259,8 +256,8 @@ AsyncOperationSPtr ServiceFactoryRegistrationTable::BeginFind(
 
 ErrorCode ServiceFactoryRegistrationTable::EndFind(
     AsyncOperationSPtr const & operation,
-    __out ServiceFactoryRegistrationSPtr & registration,
-    __out ServiceTypeIdentifier & serviceTypeId)
+    ServiceFactoryRegistrationSPtr & registration,
+    ServiceTypeIdentifier & serviceTypeId)
 {
     auto linkableOperation = static_cast<EntryValidationLinkedAsyncOperation*>(operation.get());
     serviceTypeId = linkableOperation->ServiceTypeId;

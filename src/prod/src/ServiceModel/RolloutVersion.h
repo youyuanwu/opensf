@@ -5,10 +5,9 @@
 
 #pragma once
 
-#include <sal.h>
 #include <string>
-#include <windows.h>
 #include "Common/FabricSerialization.h"
+#include "Common/IntegerTypes.h"
 
 namespace Common
 {
@@ -25,18 +24,18 @@ namespace ServiceModel
     {
     public:
         RolloutVersion();
-        RolloutVersion(ULONG major, ULONG minor);
+        RolloutVersion(uint32 major, uint32 minor);
         RolloutVersion(RolloutVersion const & other);
         RolloutVersion(RolloutVersion && other);
         virtual ~RolloutVersion();
 
         static const RolloutVersion Zero;
 
-        __declspec(property(get=get_Major)) ULONG Major;
-        ULONG get_Major() const { return major_; }
+        __declspec(property(get=get_Major)) uint32 Major;
+        uint32 get_Major() const { return major_; }
 
-        __declspec(property(get=get_Minor)) ULONG Minor;
-        ULONG get_Minor() const { return minor_; }
+        __declspec(property(get=get_Minor)) uint32 Minor;
+        uint32 get_Minor() const { return minor_; }
 
         RolloutVersion NextMajor() const;
         RolloutVersion NextMinor() const;
@@ -53,7 +52,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & rolloutVersionString, __out RolloutVersion & rolloutVersion);
+        static Common::ErrorCode FromString(std::wstring const & rolloutVersionString, RolloutVersion & rolloutVersion);
 
         FABRIC_FIELDS_02(major_, minor_);
 
@@ -64,7 +63,7 @@ namespace ServiceModel
         void FillEventData(Common::TraceEventContext & context) const;
 
     private:
-        ULONG major_;
-        ULONG minor_;
+        uint32 major_;
+        uint32 minor_;
     };
 }

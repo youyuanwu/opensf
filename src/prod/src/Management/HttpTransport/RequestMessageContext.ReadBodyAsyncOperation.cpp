@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -27,7 +28,7 @@ void RequestMessageContext::ReadBodyAsyncOperation::StartRead(AsyncOperationSPtr
 
     if (!NT_SUCCESS(status))
     {
-        TryComplete(thisSPtr, ErrorCode::FromNtStatus(status));
+        TryComplete(thisSPtr, Common::NtStatusInterop::ToErrorCode(status));
         return;
     }
 

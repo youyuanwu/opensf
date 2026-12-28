@@ -24,7 +24,6 @@
 #include "Common/StringCollection.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
-#include <windns.h>
 
 import boost.ut;
 import opensf.common.tracing;

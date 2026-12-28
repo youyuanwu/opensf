@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+#include "Common/Win32Types.h"
+
 namespace Federation
 {
     struct NodeId;
@@ -22,9 +25,9 @@ namespace Federation
     private:
         static Common::ErrorCode GenerateHashedNodeId(std::wstring const & string, NodeId & nodeId, std::wstring const & nodeIdGeneratorVersion);
 
-        static Common::ErrorCode GenerateHash(std::wstring const & string, BYTE * hash, DWORD dWHashLen, std::wstring const & nodeIdGeneratorVersion);
-        static Common::ErrorCode GenerateMD5Hash(std::wstring const & string, BYTE * hash, DWORD dWHashLen);
-        static Common::ErrorCode GeneratePearsonHash(std::wstring const & string, BYTE * hash, DWORD dWHashLen);
+        static Common::ErrorCode GenerateHash(std::wstring const & string, uint8_t * hash, uint32 dWHashLen, std::wstring const & nodeIdGeneratorVersion);
+        static Common::ErrorCode GenerateMD5Hash(std::wstring const & string, uint8_t * hash, Common::Win32ULong dWHashLen);
+        static Common::ErrorCode GeneratePearsonHash(std::wstring const & string, uint8_t * hash, uint32 dWHashLen);
         static bool UseV1NodeIdGenerator(std::wstring const & roleName, std::wstring const & rolesForWhichToUseV1generator);
 
         static Common::ErrorCode GenerateV4NodeId(std::wstring const & string, NodeId & nodeId, size_t index);

@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -26,7 +26,7 @@ INITIALIZE_SIZE_ESTIMATION(ApplicationEntityHealthInformation)
 ApplicationEntityHealthInformation::ApplicationEntityHealthInformation()
     : EntityHealthInformation(FABRIC_HEALTH_REPORT_KIND_APPLICATION)
     , applicationName_()
-    , applicationInstanceId_(FABRIC_INVALID_INSTANCE_ID)
+    , applicationInstanceId_(opensf::invalid_instance_id)
 {
 }
 
@@ -40,9 +40,9 @@ ApplicationEntityHealthInformation::ApplicationEntityHealthInformation(
 }
 
 ErrorCode ApplicationEntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto applicationHealthReport = heap.AddItem<FABRIC_APPLICATION_HEALTH_REPORT>();
 
@@ -56,17 +56,17 @@ ErrorCode ApplicationEntityHealthInformation::ToPublicApi(
 
 ErrorCode ApplicationEntityHealthInformation::FromPublicApi(
     FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    HealthInformation & commonHealthInformation,
+    AttributeList & attributes)
 {
-    UNREFERENCED_PARAMETER(attributes);
+    (void)attributes;
 
     kind_ = healthReport.Kind;
 
     auto applicationHealthReport = reinterpret_cast<FABRIC_APPLICATION_HEALTH_REPORT *>(healthReport.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(applicationHealthReport->ApplicationName, false /* acceptNull */, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);

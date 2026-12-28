@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncOperationState.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/Atomics.h"
 
@@ -19,9 +18,13 @@ namespace Common
     // 
     // Returns: true if (*this & mask == expected), false otherwise.
 
-    bool compare_mask_swap(atomic_long & atomicValue, LONG & desired, LONG expected, LONG mask)
+    bool compare_mask_swap(
+        atomic_long & atomicValue,
+        atomic_long::value_type & desired,
+        atomic_long::value_type expected,
+        atomic_long::value_type mask)
     {
-        LONG check = atomicValue.load();
+        auto check = atomicValue.load();
 
         for (;;)
         {
@@ -31,7 +34,7 @@ namespace Common
                 return false;
             }
 
-            LONG update = desired | (check & ~mask);
+            auto const update = desired | (check & ~mask);
 
             if (atomicValue.compare_exchange_weak(check, update))
             {
@@ -47,7 +50,7 @@ namespace Common
 
     AsyncOperationState::~AsyncOperationState()
     {
-        LONG currentState = operationState_.load() & LifecycleMask;
+        State const currentState = operationState_.load() & LifecycleMask;
 
         ASSERT_IF(
             ((currentState != Created) && (currentState != Completed) && (currentState != Ended)),
@@ -57,7 +60,7 @@ namespace Common
 
     void AsyncOperationState::TransitionStarted()
     {
-        LONG desired = Started;
+        State desired = Started;
         ASSERT_IF(
             !compare_mask_swap(operationState_, desired, Created, LifecycleMask),
             "AsyncOperationState::TransitionStarted");
@@ -65,13 +68,13 @@ namespace Common
 
     bool AsyncOperationState::TryTransitionCompleting()
     {
-        LONG desired = Completing;
+        State desired = Completing;
         return compare_mask_swap(operationState_, desired, Started, LifecycleMask);
     }
 
     void AsyncOperationState::TransitionCompleted()
     {
-        LONG desired = Completed;
+        State desired = Completed;
         ASSERT_IF(
             !compare_mask_swap(operationState_, desired, Completing, LifecycleMask),
             "AsyncOperationState::TransitionCompleted");
@@ -79,7 +82,7 @@ namespace Common
 
     bool AsyncOperationState::TryTransitionEnded()
     {
-        LONG desired = Ended;
+        State desired = Ended;
         return compare_mask_swap(operationState_, desired, Completed, LifecycleMask);
     }
 
@@ -90,9 +93,9 @@ namespace Common
             "AsyncOperationState::TransitionEnded");
     }
 
-    LONG AsyncOperationState::ObserveState() const
+    AsyncOperationState::State AsyncOperationState::ObserveState() const
     {
-        LONG desired = Started | ObservedBeforeComplete;
+        State desired = Started | ObservedBeforeComplete;
         if (!compare_mask_swap(operationState_, desired, Started, LifecycleMask))
         {
             ASSERT_IF((desired & Created) != 0, "Cannot observe state before calling Start.");
@@ -107,7 +110,7 @@ namespace Common
 
     bool AsyncOperationState::TryMarkCancelRequested()
     {
-        LONG desired = CancelRequested;
+        State desired = CancelRequested;
         return compare_mask_swap(operationState_, desired, 0, CancelRequested);
     }
 }

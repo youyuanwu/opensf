@@ -17,15 +17,15 @@ namespace ServiceModel
         DeployedApplicationHealthStateFilter();
 
         explicit DeployedApplicationHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         DeployedApplicationHealthStateFilter(DeployedApplicationHealthStateFilter && other) = default;
         DeployedApplicationHealthStateFilter & operator = (DeployedApplicationHealthStateFilter && other) = default;
 
         virtual ~DeployedApplicationHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_NodeNameFilter, put=set_NodeNameFilter)) std::wstring const & NodeNameFilter;
         std::wstring const & get_NodeNameFilter() const { return nodeNameFilter_; }
@@ -37,15 +37,15 @@ namespace ServiceModel
         void AddDeployedServicePackageHealthStateFilter(DeployedServicePackageHealthStateFilter && dsp) { deployedServicePackageFilters_.push_back(std::move(dsp)); }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout DeployedApplicationHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, DeployedApplicationHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER const & publicDeployedApplicationHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_03(healthStateFilter_, nodeNameFilter_, deployedServicePackageFilters_);
 
@@ -56,7 +56,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         std::wstring nodeNameFilter_;
         DeployedServicePackageHealthStateFilterList deployedServicePackageFilters_;
     };

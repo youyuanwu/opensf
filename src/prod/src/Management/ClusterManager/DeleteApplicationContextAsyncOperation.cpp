@@ -312,7 +312,7 @@ void DeleteApplicationContextAsyncOperation::OnDeleteApplicationFromFMComplete(
         }
         else
         {
-            error = ErrorCode::FromNtStatus(reply->GetStatus());
+            error = reply->GetStatusError();
         }
     }
 

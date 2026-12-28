@@ -19,7 +19,6 @@ FailoverUnitCacheEntry::FailoverUnitCacheEntry(FailoverManager& fm, FailoverUnit
     :   fm_(fm),
         failoverUnit_(move(failoverUnit)),
         lock_(),
-        wait_(lock_),
         waitCount_(0),
         isFree_(true),
         isDeleted_(false)
@@ -30,7 +29,7 @@ void FailoverUnitCacheEntry::ProcessTaskAsync(DynamicStateMachineTaskUPtr && tas
 {
     if (task)
     {
-        AcquireMutexLock grab(&lock_);
+        AcquireMutexLock grab(lock_);
 
         pendingTasks_.push_back(move(task));
     }
@@ -49,7 +48,7 @@ bool FailoverUnitCacheEntry::Lock(
     bool executeStateMachine,
     bool & isDeleted)
 {
-    AcquireMutexLock grab(&lock_);
+    AcquireMutexLock grab(lock_);
 
     isDeleted = false;
 
@@ -74,7 +73,7 @@ bool FailoverUnitCacheEntry::Lock(
         }
 
         waitCount_++;
-        wait_.Sleep(waitTime);
+        wait_.Sleep(grab, waitTime);
         waitCount_--;
     } while (!isFree_);
 
@@ -103,7 +102,7 @@ bool FailoverUnitCacheEntry::Release(bool restoreExecutingTask, bool processPend
 {
     bool waiting;
     {
-        AcquireMutexLock grab(&lock_);
+        AcquireMutexLock grab(lock_);
 
         ASSERT_IF(isFree_,
             "lock is free when released: {0}",

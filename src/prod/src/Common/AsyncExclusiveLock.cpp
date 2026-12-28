@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Threadpool.h"
 #include "Common/AsyncExclusiveLock.h"
 #include <list>
 #include <memory>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -14,7 +14,6 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
-#include "Common/Threadpool.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/TimeSpan.h"
 #include "Common/AsyncExclusiveLockEventSource.h"
@@ -29,8 +28,8 @@ namespace Common
     {
     public:
         LockAsyncOperation(
-            __in list<shared_ptr<LockAsyncOperation> > & operationQueue,
-            __in RwLock & operationQueueLock,
+            list<shared_ptr<LockAsyncOperation> > & operationQueue,
+            RwLock & operationQueueLock,
             TimeSpan timeout, 
             AsyncCallback const & callback,
             AsyncOperationSPtr const & root)
@@ -172,9 +171,9 @@ namespace Common
         ++pendingOperationCount_;
     }
 
-    LONG AsyncExclusiveLock::DecrementPendingOperations()
+    atomic_long::value_type AsyncExclusiveLock::DecrementPendingOperations()
     {
-        LONG value = --pendingOperationCount_;
+        auto const value = --pendingOperationCount_;
         ASSERT_IF(value < 0, "Cannot decrement below 0");
         return value;
     }

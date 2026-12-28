@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <windows.h>
 #include "Common/Atomics.h"
 
 namespace Common
@@ -55,20 +54,21 @@ namespace Common
         bool TryMarkCancelRequested();
 
     private:
-        LONG ObserveState() const;
+        using State = atomic_long::value_type;
+        State ObserveState() const;
 
         mutable Common::atomic_long operationState_;
 
-        static const LONG Created                = 0x01;
-        static const LONG Started                = 0x02;
-        static const LONG Completing             = 0x04;
-        static const LONG Completed              = 0x08;
-        static const LONG Ended                  = 0x10;
-        static const LONG ObservedBeforeComplete = 0x20;
-        static const LONG CancelRequested        = 0x40;
-        
-        static const LONG LifecycleMask = Created | Started | Completing | Completed | Ended;
-        static const LONG CompletedMask = Completed | Ended;
-        static const LONG CompletingOrCompletedMask = Completing | Completed | Ended;
+        static constexpr State Created                = 0x01;
+        static constexpr State Started                = 0x02;
+        static constexpr State Completing             = 0x04;
+        static constexpr State Completed              = 0x08;
+        static constexpr State Ended                  = 0x10;
+        static constexpr State ObservedBeforeComplete = 0x20;
+        static constexpr State CancelRequested        = 0x40;
+
+        static constexpr State LifecycleMask = Created | Started | Completing | Completed | Ended;
+        static constexpr State CompletedMask = Completed | Ended;
+        static constexpr State CompletingOrCompletedMask = Completing | Completed | Ended;
     };
 }

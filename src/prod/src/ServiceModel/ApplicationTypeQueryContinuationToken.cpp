@@ -3,8 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-
 import std;
 import opensf.servicemodel.query;
 
@@ -34,7 +32,7 @@ bool ServiceModel::ApplicationTypeQueryContinuationToken::IsValid() const
     return !applicationTypeName_.empty() && !applicationTypeVersion_.empty();
 }
 
-void ServiceModel::ApplicationTypeQueryContinuationToken::TakeContinuationTokenComponents(__out std::wstring & typeName, __out std::wstring & typeVersion)
+void ServiceModel::ApplicationTypeQueryContinuationToken::TakeContinuationTokenComponents(std::wstring & typeName, std::wstring & typeVersion)
 {
     typeName = move(applicationTypeName_);
     typeVersion = move(applicationTypeVersion_);

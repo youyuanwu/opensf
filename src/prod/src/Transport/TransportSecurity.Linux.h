@@ -23,8 +23,6 @@
 
 #pragma once
 
-#define STATUS_ACCESS_DENIED             ((NTSTATUS)0xC0000022L)
-
 #define SECPKG_CRED_INBOUND         0x00000001
 #define SECPKG_CRED_OUTBOUND        0x00000002
 

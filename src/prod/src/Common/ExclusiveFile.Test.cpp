@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/WaitHandle.h"
 #include "Common/ExclusiveFile.h"
 #include "Common/AssertWF.h"
 #include "Common/TimeSpan.h"
-#include "Common/WaitHandle.h"
 
 import std;
 import boost.ut;

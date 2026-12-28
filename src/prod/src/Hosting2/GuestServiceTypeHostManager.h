@@ -17,7 +17,7 @@ namespace Hosting2
     public:
         GuestServiceTypeHostManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting);
+            HostingSubsystem & hosting);
 
         virtual ~GuestServiceTypeHostManager();
 
@@ -49,12 +49,12 @@ namespace Hosting2
             ApplicationHostContext const & appHostContext,
             CodePackageEventDescription eventDescription);
 
-        Common::ErrorCode Test_HasGuestServiceTypeHost(std::wstring const & hostId, __out bool & isPresent);
-        Common::ErrorCode Test_GetTypeHost(std::wstring const & hostId, __out GuestServiceTypeHostSPtr & guestTypeHost);
-        Common::ErrorCode Test_GetTypeHostCount(__out size_t & typeHostCount);
+        Common::ErrorCode Test_HasGuestServiceTypeHost(std::wstring const & hostId, bool & isPresent);
+        Common::ErrorCode Test_GetTypeHost(std::wstring const & hostId, GuestServiceTypeHostSPtr & guestTypeHost);
+        Common::ErrorCode Test_GetTypeHostCount(size_t & typeHostCount);
         Common::ErrorCode Test_GetTypeHost(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-            _Out_ GuestServiceTypeHostSPtr & guestTypeHost);
+            GuestServiceTypeHostSPtr & guestTypeHost);
 
     protected:
         virtual Common::AsyncOperationSPtr OnBeginOpen(

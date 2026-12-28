@@ -3,19 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
+#include "ServiceModel/NetworkTypeEnum.h"
+#include "ServiceModel/NetworkTypeNames.h"
+#include <sys/socket.h>
 #include "Hosting2/HostingSubsystemTypes.h"
-#include "Common/StringResource.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
-#include "Common/TimeoutHelper.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
 #include "Hosting2/EndpointProviderTypes.h"
-#include "Common/SecurityUtility.h"
-#include "Common/IpUtility.h"
 #include "Hosting2/EndpointCertificateBinding.h"
-#include "Common/ContainerEnvironment.h"
 #include "Hosting2/PrincipalsProviderContext.h"
 #include "Hosting2/EtwSessionProvider.h"
 #include "Hosting2/ApplicationEnvironmentContext.h"
@@ -24,7 +20,7 @@
 #include "Hosting2/LogCollectionProviderFactory.h"
 #include "Hosting2/CrashDumpProvider.h"
 #include "Hosting2/EnvironmentManager.h"
-#include "resources/Resources.h"
+#include <inc/resourceids.h>
 #include "Hosting2/Constants.h"
 
 import std;
@@ -50,7 +46,7 @@ class EnvironmentManager::OpenAsyncOperation
 
 public:
     OpenAsyncOperation(
-        __in EnvironmentManager & owner,
+        EnvironmentManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -282,7 +278,7 @@ class EnvironmentManager::CloseAsyncOperation
 
 public:
     CloseAsyncOperation(
-        __in EnvironmentManager & owner,
+        EnvironmentManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -457,7 +453,7 @@ class EnvironmentManager::SetupApplicationAsyncOperation
 
 public:
     SetupApplicationAsyncOperation(
-        __in EnvironmentManager & owner,
+        EnvironmentManager & owner,
         ApplicationIdentifier const & applicationId,
         ApplicationPackageDescription const & appPackageDescription,
         TimeSpan const timeout,
@@ -480,7 +476,7 @@ public:
 
     static ErrorCode SetupApplicationAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out ApplicationEnvironmentContextSPtr & appEnvironmentContext)
+        ApplicationEnvironmentContextSPtr & appEnvironmentContext)
     {
         auto thisPtr = AsyncOperation::End<SetupApplicationAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -998,7 +994,7 @@ class EnvironmentManager::SetupServicePackageInstanceAsyncOperation
 
 public:
     SetupServicePackageInstanceAsyncOperation(
-        __in EnvironmentManager & owner,
+        EnvironmentManager & owner,
         ApplicationEnvironmentContextSPtr const & appEnvironmentContext,
         wstring const & applicationName,
         ServicePackageInstanceIdentifier const & servicePackageInstanceId,
@@ -1036,7 +1032,7 @@ public:
 
     static ErrorCode SetupServicePackageInstanceAsyncOperation::End(
         AsyncOperationSPtr const & operation,
-        __out ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
+        ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
     {
         auto thisPtr = AsyncOperation::End<SetupServicePackageInstanceAsyncOperation>(operation);
 
@@ -2168,7 +2164,7 @@ private:
     ServicePackageInstanceEnvironmentContextSPtr packageInstanceEnvironmentContext;
     bool setupContainerGroup_;
     vector<EndpointDescription> endpoints_;
-    vector<LONG> firewallPortsToOpen_;
+    vector<Common::Win32Long> firewallPortsToOpen_;
     atomic_uint64 endpointsAclCount_;
     ErrorCode lastError_;
     vector<EndpointResourceSPtr> endpointsWithACL_;
@@ -2670,7 +2666,7 @@ private:
         else
         {
             // This is an optimization and needed because the firewall rule API's are slow.
-            packageInstanceEnvironmentContext->FirewallPorts = vector<LONG>();
+            packageInstanceEnvironmentContext->FirewallPorts = vector<Common::Win32Long>();
         }
 
         CleanupContainerCertificates(operation->Parent);
@@ -2781,7 +2777,7 @@ private:
 
 EnvironmentManager::EnvironmentManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root),
     AsyncFabricComponent(),
     hosting_(hosting),
@@ -2884,7 +2880,7 @@ AsyncOperationSPtr EnvironmentManager::BeginSetupApplicationEnvironment(
 
 ErrorCode EnvironmentManager::EndSetupApplicationEnvironment(
     AsyncOperationSPtr const & asyncOperation,
-    __out ApplicationEnvironmentContextSPtr & context)
+    ApplicationEnvironmentContextSPtr & context)
 {
     return SetupApplicationAsyncOperation::End(asyncOperation, context);
 }
@@ -2974,7 +2970,7 @@ AsyncOperationSPtr EnvironmentManager::BeginSetupServicePackageInstanceEnvironme
 
 ErrorCode EnvironmentManager::EndSetupServicePackageInstanceEnvironment(
     AsyncOperationSPtr const & asyncOperation,
-    __out ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
+    ServicePackageInstanceEnvironmentContextSPtr & packageEnvironmentContext)
 {
     return SetupServicePackageInstanceAsyncOperation::End(asyncOperation, packageEnvironmentContext);
 }

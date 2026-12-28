@@ -6,8 +6,8 @@
 #include <functional>
 #include "Common/AssertWF.h"
 #include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "NodeTypes.h"
+#include "Common/VariableArgument.h"
 #include "Node.h"
 #include "ServiceDomainMetric.h"
 #include "ServiceDomainLocalMetric.h"

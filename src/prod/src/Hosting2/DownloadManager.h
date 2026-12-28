@@ -5,8 +5,10 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Management/ImageModel/WinFabRunLayoutSpecification.h"
 #include "Management/ImageModel/WinFabLayoutSpecification.h"
+#endif
 
 namespace Management::ImageStore { class IImageStore; }
 namespace ServiceModel
@@ -51,7 +53,7 @@ namespace Hosting2
     public:
         DownloadManager(
             Common::ComponentRoot const & root,
-            __in HostingSubsystem & hosting,
+            HostingSubsystem & hosting,
             Common::FabricNodeConfigSPtr const &);
         virtual ~DownloadManager();
 
@@ -62,7 +64,7 @@ namespace Hosting2
 
         Common::ErrorCode EndDownloadApplication(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatusMapSPtr & appDownloadStatus);
+            OperationStatusMapSPtr & appDownloadStatus);
 
         Common::AsyncOperationSPtr BeginDownloadApplicationPackage(
             ServiceModel::ApplicationIdentifier const & applicationId,
@@ -76,13 +78,13 @@ namespace Hosting2
             ServiceModel::ApplicationVersion const & applicationVersion,
             ServiceModel::ServicePackageActivationContext const& activationContext,
             std::wstring const & applicationName,
-            ULONG maxFailureCount,
+            uint32 maxFailureCount,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDownloadApplicationPackage(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatus & downloadStatus,
-            __out ServiceModel::ApplicationPackageDescription & applicationPackageDescription);
+            OperationStatus & downloadStatus,
+            ServiceModel::ApplicationPackageDescription & applicationPackageDescription);
 
         Common::AsyncOperationSPtr BeginDownloadServicePackage(
             ServiceModel::ServicePackageIdentifier const & servicePackageId,
@@ -96,13 +98,13 @@ namespace Hosting2
             ServiceModel::ServicePackageVersion const & servicePackageVersion,
             ServiceModel::ServicePackageActivationContext const & activationContext,
             std::wstring const & applicationName,
-            ULONG maxFailureCount,
+            uint32 maxFailureCount,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndDownloadServicePackage(
             Common::AsyncOperationSPtr const & operation,
-            __out OperationStatus & downloadStatus,
-            __out ServiceModel::ServicePackageDescription & servicePackageDescription);
+            OperationStatus & downloadStatus,
+            ServiceModel::ServicePackageDescription & servicePackageDescription);
 
         Common::AsyncOperationSPtr BeginDownloadFabricUpgradePackage(
             Common::FabricVersion const & fabricVersion,
@@ -124,7 +126,7 @@ namespace Hosting2
         // Note: The continuation token is expected to be the application name
         Common::ErrorCode GetApplicationsQueryResult(
             std::wstring const & filterApplicationName,
-            __out std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
+            std::vector<ServiceModel::DeployedApplicationQueryResult> & deployedApplications,
             std::wstring const & continuationToken);
         Common::ErrorCode GetServiceManifestQueryResult(
             std::wstring const & filterApplicationName,

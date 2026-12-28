@@ -229,6 +229,19 @@ namespace ReplicationUnitTest
     static const boost::ut::suite<"TestSecondaryTraceHandlerSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "TestSecondaryTraceHandlerSuite/PreservesFullSequenceRangeAndResetSentinel"_test = []
+        {
+            SecondaryReplicatorTraceHandler handler(2);
+            constexpr FABRIC_SEQUENCE_NUMBER first = 0x100000001LL;
+            handler.AddBatchOperation(first, first + 3);
+            auto messages = handler.GetTraceMessages();
+            expect(messages.size() == 1u) << fatal;
+            expect(messages.front().LowLsn == first);
+            expect(messages.front().HighLsn == first + 3);
+            messages.front().Reset();
+            expect(messages.front().LowLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+            expect(messages.front().HighLsn == FABRIC_INVALID_SEQUENCE_NUMBER);
+        };
         "TestSecondaryTraceHandlerSuite/Populate_LessThanOrEqualTo_MaxConfiguredValue"_test = [] { Cases().Populate_LessThanOrEqualTo_MaxConfiguredValue(); };
         "TestSecondaryTraceHandlerSuite/Populate_Overflow_MaxConfiguredValue"_test = [] { Cases().Populate_Overflow_MaxConfiguredValue(); };
     };

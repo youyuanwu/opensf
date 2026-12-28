@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.serialization;
@@ -34,14 +35,14 @@ namespace Naming
 
     EnumeratePropertiesToken::EnumeratePropertiesToken(
         std::wstring const & lastEnumeratedPropertyName,
-        _int64 propertiesVersion)
+        int64 propertiesVersion)
         : lastEnumeratedPropertyName_(lastEnumeratedPropertyName)
         , propertiesVersion_(propertiesVersion)
         , isValid_(true)
     {
     }
 
-    ErrorCode EnumeratePropertiesToken::Create(std::wstring const & escapedToken, __out EnumeratePropertiesToken & token)
+    ErrorCode EnumeratePropertiesToken::Create(std::wstring const & escapedToken, EnumeratePropertiesToken & token)
     {
         std::wstring unescapedToken;
         auto error = NamingUri::UnescapeString(escapedToken, unescapedToken);
@@ -59,8 +60,8 @@ namespace Naming
                 wformatString(GET_COMMON_RC(Invalid_Continuation_Token), escapedToken));
         }
         
-        _int64 propertiesVersion;
-        bool parseSuccess = StringUtility::TryFromWString<_int64>(tokenElements[1], propertiesVersion);
+        int64 propertiesVersion;
+        bool parseSuccess = StringUtility::TryFromWString<int64>(tokenElements[1], propertiesVersion);
         if (!parseSuccess)
         {
             return ErrorCode(
@@ -73,7 +74,7 @@ namespace Naming
         return ErrorCode::Success();
     }
 
-    ErrorCode EnumeratePropertiesToken::ToEscapedString(__out std::wstring & escapedToken) const
+    ErrorCode EnumeratePropertiesToken::ToEscapedString(std::wstring & escapedToken) const
     {
         std::wstring token;
         token += lastEnumeratedPropertyName_;
@@ -83,7 +84,7 @@ namespace Naming
         return NamingUri::EscapeString(token, escapedToken);
     }
 
-    void EnumeratePropertiesToken::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void EnumeratePropertiesToken::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         if (isValid_)
         {

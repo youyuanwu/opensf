@@ -3,35 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/NodeServiceTypes.h"
+#include "ServiceModel/ContainerInfoType.h"
 #include "Hosting2/ApplicationTypes.h"
 #include "Hosting2/ApplicationHostProxyTypes.h"
 #include "Hosting2/ServicePackageTypes.h"
 #include "Hosting2/VersionedServicePackage.h"
 #include "Hosting2/RuntimeManagerTypes.h"
-#include "ServiceModel/Query/QueryNames.h"
-#include "ServiceModel/Query/QueryResourceProperties.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
-#include "ServiceModel/HostingQueryResults.h"
-#include "ServiceModel/QueryResultWrapperString.h"
-#include "ServiceModel/QueryPagingDescription.h"
-#include "ServiceModel/DeployedApplicationQueryDescription.h"
-#include "ServiceModel/ServicePackageSharingType.h"
-#include "ServiceModel/PackageSharingPolicyQueryObject.h"
-#include "ServiceModel/PackageSharingPolicyList.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "ServiceModel/ContainerInfoType.h"
-#include "ServiceModel/ContainerInfoData.h"
-#include "query/QueryAddressGenerator.h"
-#include "query/QueryAddresses.h"
-
-namespace Query
-{
-    class QuerySpecification;
-    using QuerySpecificationSPtr = std::shared_ptr<QuerySpecification>;
-}
-
-#include "query/QueryMessageHandler.h"
-#include "Common/TimedAsyncOperation.h"
 #include "Hosting2/ILegacyHostingHandler.h"
 #include "Hosting2/VersionedApplication.h"
 #include "Hosting2/ApplicationManager.h"
@@ -56,7 +35,7 @@ class HostingQueryManager::ProcessQueryAsyncOperation : public TimedAsyncOperati
 {
 public:
     ProcessQueryAsyncOperation(
-        __in HostingQueryManager &owner,
+        HostingQueryManager &owner,
         Query::QueryNames::Enum queryName,
         ServiceModel::QueryArgumentMap const & queryArgs,
         Common::ActivityId const & activityId,
@@ -73,7 +52,7 @@ public:
 
     static Common::ErrorCode End(
         Common::AsyncOperationSPtr const & asyncOperation,
-        __out Transport::MessageUPtr &reply)
+        Transport::MessageUPtr &reply)
     {
         auto casted = AsyncOperation::End<ProcessQueryAsyncOperation>(asyncOperation);
         reply = move(casted->reply_);
@@ -141,11 +120,11 @@ private:
             completeAsyncOperation = error.IsSuccess() ? false : true;
             break;
         case QueryNames::RestartDeployedCodePackage:
-            __fallthrough;
+            [[fallthrough]];
         case QueryNames::StopNode:
-            __fallthrough;
+            [[fallthrough]];
         case QueryNames::AddUnreliableTransportBehavior:
-            __fallthrough;
+            [[fallthrough]];
         case QueryNames::RemoveUnreliableTransportBehavior:
         {
             auto operation = BeginTestabilityOperation(thisSPtr,
@@ -620,7 +599,7 @@ private:
             for (auto const & service : network.second)
             {
                 ServicePackageInstanceIdentifier servicePackageInstanceIdentifier;
-                auto spError = ServicePackageInstanceIdentifier::FromString(service.first, __out servicePackageInstanceIdentifier);
+                auto spError = ServicePackageInstanceIdentifier::FromString(service.first, servicePackageInstanceIdentifier);
                 if (!spError.IsSuccess())
                 {
                     continue;
@@ -700,7 +679,7 @@ private:
         NetworkType::Enum networkType;
         if (!networkTypeArgument.empty())
         {
-            NetworkType::FromString(networkTypeArgument, __out networkType);
+            NetworkType::FromString(networkTypeArgument, networkType);
         }
         else
         {
@@ -773,7 +752,7 @@ class HostingQueryManager::RestartDeployedCodePackageAsyncOperation : public Tim
 {
 public:
     RestartDeployedCodePackageAsyncOperation(
-        __in HostingQueryManager &owner,
+        HostingQueryManager &owner,
         int64 codePackageInstanceId,
         wstring const & applicationNameArgument,
         wstring const & serviceManifestNameArgument,
@@ -794,7 +773,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & asyncOperation, __out MessageUPtr& reply)
+    static ErrorCode End(AsyncOperationSPtr const & asyncOperation, MessageUPtr& reply)
     {
         auto casted = AsyncOperation::End<RestartDeployedCodePackageAsyncOperation>(asyncOperation);
         QueryResult result;
@@ -881,7 +860,7 @@ private:
 
 HostingQueryManager::HostingQueryManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
     , queryMessageHandler_(make_unique<QueryMessageHandler>(root, QueryAddresses::HostingAddressSegment))
@@ -905,7 +884,7 @@ ErrorCode HostingQueryManager::OnOpen()
     {
         return this->BeginProcessQuery(queryName, queryArgs, activityId, timeout, callback, parent);
     },
-        [this](Common::AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+        [this](Common::AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         return this->EndProcessQuery(operation, reply);
     });
@@ -924,7 +903,7 @@ Common::AsyncOperationSPtr HostingQueryManager::BeginProcessIncomingQueryMessage
 
 Common::ErrorCode HostingQueryManager::EndProcessIncomingQueryMessage(
     Common::AsyncOperationSPtr const & asyncOperation,
-    _Out_ Transport::MessageUPtr & reply)
+    Transport::MessageUPtr & reply)
 {
     return queryMessageHandler_->EndProcessQueryMessage(asyncOperation, reply);
 }
@@ -949,7 +928,7 @@ Common::AsyncOperationSPtr HostingQueryManager::BeginProcessQuery(
 
 Common::ErrorCode HostingQueryManager::EndProcessQuery(
     Common::AsyncOperationSPtr const & operation,
-    __out Transport::MessageUPtr & reply)
+    Transport::MessageUPtr & reply)
 {
     return ProcessQueryAsyncOperation::End(operation, reply);
 }
@@ -1003,7 +982,7 @@ AsyncOperationSPtr HostingQueryManager::BeginRestartDeployedPackage(
 
 Common::ErrorCode HostingQueryManager::EndRestartDeployedPackage(
     Common::AsyncOperationSPtr const &operation,
-    __out Transport::MessageUPtr& reply)
+    Transport::MessageUPtr& reply)
 {
     return RestartDeployedCodePackageAsyncOperation::End(operation, reply);
 }
@@ -1012,7 +991,7 @@ Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
     wstring const & applicationNameArgument,
     ActivityId const & activityId,
     wstring const & continuationToken,
-    __out map<wstring, DeployedApplicationQueryResult> & deployedApplicationsMap)
+    map<wstring, DeployedApplicationQueryResult> & deployedApplicationsMap)
 {
     QueryResult queryResult;
 
@@ -1105,7 +1084,7 @@ Common::ErrorCode HostingQueryManager::GetAggregatedApplicationsDeployedOnNode(
 ErrorCode HostingQueryManager::GetApplicationListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     wstring applicationNameArgument;
     queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument);
@@ -1123,7 +1102,7 @@ ErrorCode HostingQueryManager::GetApplicationListDeployedOnNode(
 ErrorCode HostingQueryManager::GetApplicationPagedListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     // This gets some arguments that we don't need. However, this is necessary because we need to check somewhere that all given parameters are correct,
     // and we can't do it at query specification level for IncludeHealthState.
@@ -1207,7 +1186,7 @@ ErrorCode HostingQueryManager::GetApplicationPagedListDeployedOnNode(
 ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     wstring applicationNameArgument;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
@@ -1299,7 +1278,7 @@ ErrorCode HostingQueryManager::GetServiceManifestListDeployedOnNode(
 ErrorCode HostingQueryManager::GetServiceTypeListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     wstring applicationNameArgument;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Application::ApplicationName, applicationNameArgument))
@@ -1354,7 +1333,7 @@ ErrorCode HostingQueryManager::GetServiceTypeListDeployedOnNode(
 ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     std::vector<DeployedCodePackageQueryResult> codePackageQueryResult;
     wstring applicationNameArgument;
@@ -1446,7 +1425,7 @@ ErrorCode HostingQueryManager::GetCodePackageListDeployedOnNode(
 ErrorCode HostingQueryManager::GetApplicationEntry(
     wstring const & filterApplicationName,
     ActivityId const & activityId,
-    __out Application2SPtr & applicationEntry)
+    Application2SPtr & applicationEntry)
 {
     vector<Application2SPtr> applications;
     auto error = hosting_.ApplicationManagerObj->GetApplications(applications, filterApplicationName);
@@ -1474,7 +1453,7 @@ ErrorCode HostingQueryManager::GetServicePackages(
     Application2SPtr const & applicationEntry,
     wstring const & filterServiceManifestName,
     ActivityId const & activityId,
-    __out vector<ServicePackage2SPtr> & servicePackages)
+    vector<ServicePackage2SPtr> & servicePackages)
 {
     VersionedApplicationSPtr versionApplication = applicationEntry->GetVersionedApplication();
     if (!versionApplication)
@@ -1563,7 +1542,7 @@ ErrorCode HostingQueryManager::GetCodePackage(
     wstring const & servicePackageActivationId,
     wstring const & codePackageNameArgument,
     ActivityId const activityId,
-    __out CodePackageSPtr & matchingCodePackage)
+    CodePackageSPtr & matchingCodePackage)
 {
     WriteInfo(
         TraceType,

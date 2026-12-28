@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "Common/TextTraceComponent.h"
+#include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/FabricClientSettings.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.management;
 
 using namespace std;
 using namespace Common;
@@ -22,10 +21,10 @@ using namespace ServiceModel;
 StringLiteral const FabricClientSettingsTrace("FabricClientSettings");
 
 const size_t FabricClientSettings::MaxClientFriendlyNameLength = 256;
-const ULONG FabricClientSettings::DefaultPartitionLocationCacheBucketCount = 1024;
-const ULONG FabricClientSettings::DefaultNotificationGatewayConnectionTimeoutInSeconds = 30;
-const ULONG FabricClientSettings::DefaultNotificationCacheUpdateTimeoutInSeconds = 30;
-const ULONG FabricClientSettings::DefaultAuthTokenBufferSize = 4096;
+const uint32 FabricClientSettings::DefaultPartitionLocationCacheBucketCount = 1024;
+const uint32 FabricClientSettings::DefaultNotificationGatewayConnectionTimeoutInSeconds = 30;
+const uint32 FabricClientSettings::DefaultNotificationCacheUpdateTimeoutInSeconds = 30;
+const uint32 FabricClientSettings::DefaultAuthTokenBufferSize = 4096;
 
 FabricClientSettings::FabricClientSettings()
     : clientFriendlyName_()
@@ -45,13 +44,13 @@ FabricClientSettings::FabricClientSettings()
 }
 
 FabricClientSettings::FabricClientSettings(
-    ULONG partitionLocationCacheLimit,
-    ULONG keepAliveIntervalInSeconds,
-    ULONG serviceChangePollIntervalInSeconds,
-    ULONG connectionInitializationTimeoutInSeconds,
-    ULONG healthOperationTimeoutInSeconds,
-    ULONG healthReportSendIntervalInSeconds,
-    ULONG connectionIdleTimeoutInSeconds)
+    uint32 partitionLocationCacheLimit,
+    uint32 keepAliveIntervalInSeconds,
+    uint32 serviceChangePollIntervalInSeconds,
+    uint32 connectionInitializationTimeoutInSeconds,
+    uint32 healthOperationTimeoutInSeconds,
+    uint32 healthReportSendIntervalInSeconds,
+    uint32 connectionIdleTimeoutInSeconds)
     : clientFriendlyName_()
     , partitionLocationCacheLimit_(partitionLocationCacheLimit)
     , serviceChangePollIntervalInSeconds_(serviceChangePollIntervalInSeconds)
@@ -70,18 +69,18 @@ FabricClientSettings::FabricClientSettings(
 
 FabricClientSettings::FabricClientSettings(
     wstring const & clientFriendlyName,
-    ULONG partitionLocationCacheLimit,
-    ULONG keepAliveIntervalInSeconds,
-    ULONG serviceChangePollIntervalInSeconds,
-    ULONG connectionInitializationTimeoutInSeconds,
-    ULONG healthOperationTimeoutInSeconds,
-    ULONG healthReportSendIntervalInSeconds,
-    ULONG healthReportRetrySendIntervalInSeconds,
-    ULONG partitionLocationCacheBucketCount,
-    ULONG notificationGatewayConnectionTimeoutInSeconds,
-    ULONG notificationCacheUpdateTimeoutInSeconds,
-    ULONG authTokenBufferSize,
-    ULONG connectionIdleTimeoutInSeconds)
+    uint32 partitionLocationCacheLimit,
+    uint32 keepAliveIntervalInSeconds,
+    uint32 serviceChangePollIntervalInSeconds,
+    uint32 connectionInitializationTimeoutInSeconds,
+    uint32 healthOperationTimeoutInSeconds,
+    uint32 healthReportSendIntervalInSeconds,
+    uint32 healthReportRetrySendIntervalInSeconds,
+    uint32 partitionLocationCacheBucketCount,
+    uint32 notificationGatewayConnectionTimeoutInSeconds,
+    uint32 notificationCacheUpdateTimeoutInSeconds,
+    uint32 authTokenBufferSize,
+    uint32 connectionIdleTimeoutInSeconds)
     : clientFriendlyName_(clientFriendlyName)
     , partitionLocationCacheLimit_(partitionLocationCacheLimit)
     , serviceChangePollIntervalInSeconds_(serviceChangePollIntervalInSeconds)
@@ -112,7 +111,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
             "PartitionLocationCacheLimit {0} should be greater than 0",
             settings.PartitionLocationCacheLimit);
             
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     if (settings.ServiceChangePollIntervalInSeconds == 0)
@@ -121,7 +120,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
             FabricClientSettingsTrace,
             "ServiceChangePollIntervalInSeconds {0} should be greater than 0",
             settings.ServiceChangePollIntervalInSeconds);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     if (settings.ConnectionInitializationTimeoutInSeconds == 0)
@@ -130,7 +129,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
             FabricClientSettingsTrace,
             "ConnectionInitializationTimeout {0} should be greater than 0",
             settings.ConnectionInitializationTimeoutInSeconds);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     if (settings.HealthOperationTimeoutInSeconds == 0)
@@ -139,7 +138,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
             FabricClientSettingsTrace,
             "HealthOperationTimeoutInSeconds {0} should be greater than 0",
             settings.HealthOperationTimeoutInSeconds);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
     
     if (settings.ConnectionInitializationTimeoutInSeconds >= settings.ServiceChangePollIntervalInSeconds)
@@ -149,7 +148,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
             "ConnectionInitializationTimeout {0} should be less than ServiceChangePollInterval {1}",
             settings.ConnectionInitializationTimeoutInSeconds,
             settings.ServiceChangePollIntervalInSeconds);
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     partitionLocationCacheLimit_ = settings.PartitionLocationCacheLimit;
@@ -159,7 +158,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
     healthOperationTimeoutInSeconds_ = settings.HealthOperationTimeoutInSeconds;
     healthReportSendIntervalInSeconds_ = settings.HealthReportSendIntervalInSeconds;
 
-    if (settings.Reserved != NULL)
+    if (settings.Reserved != nullptr)
     {
         auto ex1 = reinterpret_cast<FABRIC_CLIENT_SETTINGS_EX1*>(settings.Reserved);
 
@@ -169,7 +168,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
             ParameterValidator::MinStringSize,
             MaxClientFriendlyNameLength,
             clientFriendlyName_);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         if (ex1->PartitionLocationCacheBucketCount > 0)
         {
@@ -178,7 +177,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
 
         healthReportRetrySendIntervalInSeconds_ = ex1->HealthReportRetrySendIntervalInSeconds;
 
-        if (ex1->Reserved != NULL)
+        if (ex1->Reserved != nullptr)
         {
             auto ex2 = reinterpret_cast<FABRIC_CLIENT_SETTINGS_EX2*>(ex1->Reserved);
 
@@ -188,7 +187,7 @@ ErrorCode FabricClientSettings::FromPublicApi(
                     FabricClientSettingsTrace,
                     "NotificationGatewayConnectionTimeoutInSeconds {0} should be greater than 0",
                     ex2->NotificationGatewayConnectionTimeoutInSeconds);
-                return ErrorCode::FromHResult(E_INVALIDARG);
+                return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
             }
 
             if (ex2->NotificationCacheUpdateTimeoutInSeconds == 0)
@@ -197,19 +196,19 @@ ErrorCode FabricClientSettings::FromPublicApi(
                     FabricClientSettingsTrace,
                     "NotificationCacheUpdateTimeoutInSeconds {0} should be greater than 0",
                     ex2->NotificationCacheUpdateTimeoutInSeconds);
-                return ErrorCode::FromHResult(E_INVALIDARG);
+                return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
             }
 
             notificationGatewayConnectionTimeoutInSeconds_ = ex2->NotificationGatewayConnectionTimeoutInSeconds;
             notificationCacheUpdateTimeoutInSeconds_ = ex2->NotificationCacheUpdateTimeoutInSeconds;
 
-            if (ex2->Reserved != NULL)
+            if (ex2->Reserved != nullptr)
             {
                 auto ex3 = reinterpret_cast<FABRIC_CLIENT_SETTINGS_EX3*>(ex2->Reserved);
             
                 authTokenBufferSize_ = ex3->AuthTokenBufferSize;
 
-                if (ex3->Reserved != NULL)
+                if (ex3->Reserved != nullptr)
                 {
                     auto ex4 = reinterpret_cast<FABRIC_CLIENT_SETTINGS_EX4*>(ex3->Reserved);
                 
@@ -232,8 +231,8 @@ ErrorCode FabricClientSettings::FromPublicApi(
 }
 
 void FabricClientSettings::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_CLIENT_SETTINGS & settings) const
+    Common::ScopedHeap & heap,
+    FABRIC_CLIENT_SETTINGS & settings) const
 {
     memset(&settings, 0, sizeof(settings));
 

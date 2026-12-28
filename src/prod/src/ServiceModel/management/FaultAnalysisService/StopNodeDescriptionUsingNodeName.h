@@ -25,7 +25,7 @@ namespace Management
             FABRIC_NODE_INSTANCE_ID get_NodeInstanceId() const { return instanceId_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_STOP_NODE_DESCRIPTION_USING_NODE_NAME &) const;
 
             FABRIC_FIELDS_02(
                 nodeName_,

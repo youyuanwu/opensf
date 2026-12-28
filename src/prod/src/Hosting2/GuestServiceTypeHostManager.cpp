@@ -3,18 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/GuestActivationTypes.h"
-#include "Hosting2/ApplicationHostManagerTypes.h"
-#include "Hosting2/GuestServiceTypeInfo.h"
-#include "Hosting2/GuestServiceTypeHost.h"
-#include "Hosting2/GuestServiceTypeHostManager.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Common/CompletedAsyncOperation.h"
-#include "Common/Threadpool.h"
+#include <map>
 #include "Common/TimeoutHelper.h"
+#include "Common/Atomics.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/RootedObject.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.hosts;
+import opensf.hosting.proxies;
 
 using namespace std;
 using namespace Common;
@@ -80,7 +81,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Remove(wstring const & hostId, __out GuestServiceTypeHostSPtr & guestServiceTypeHost)
+    ErrorCode Remove(wstring const & hostId, GuestServiceTypeHostSPtr & guestServiceTypeHost)
     {
         AcquireWriteLock writelock(lock_);
 
@@ -98,7 +99,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Find(wstring const & hostId, __out GuestServiceTypeHostSPtr & guestServiceTypeHost) const
+    ErrorCode Find(wstring const & hostId, GuestServiceTypeHostSPtr & guestServiceTypeHost) const
     {
         AcquireReadLock readlock(lock_);
 
@@ -115,7 +116,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Count(__out size_t & count)
+    ErrorCode Count(size_t & count)
     {
         AcquireReadLock readlock(lock_);
 
@@ -544,7 +545,7 @@ private:
 //
 GuestServiceTypeHostManager::GuestServiceTypeHostManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root)
     , hosting_(hosting)
     , typeHostMap_()
@@ -654,7 +655,7 @@ AsyncOperationSPtr GuestServiceTypeHostManager::OnBeginOpen(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(timeout);
+    static_cast<void>(timeout);
 
     WriteInfo(
         TraceType,
@@ -736,7 +737,7 @@ void GuestServiceTypeHostManager::NotifyAppHostHostManager(std::wstring const & 
 }
 
 ErrorCode GuestServiceTypeHostManager::Test_HasGuestServiceTypeHost(
-    wstring const & hostId, __out bool & isPresent)
+    wstring const & hostId, bool & isPresent)
 {
     GuestServiceTypeHostSPtr typeHost;
     auto error = typeHostMap_->Find(hostId, typeHost);
@@ -753,7 +754,7 @@ ErrorCode GuestServiceTypeHostManager::Test_HasGuestServiceTypeHost(
 
 ErrorCode GuestServiceTypeHostManager::Test_GetTypeHost(
     std::wstring const & hostId, 
-    __out GuestServiceTypeHostSPtr & guestTypeHost)
+    GuestServiceTypeHostSPtr & guestTypeHost)
 {
     GuestServiceTypeHostSPtr typeHost;
     auto error = typeHostMap_->Find(hostId, typeHost);
@@ -766,14 +767,14 @@ ErrorCode GuestServiceTypeHostManager::Test_GetTypeHost(
     return error;
 }
 
-ErrorCode GuestServiceTypeHostManager::Test_GetTypeHostCount(__out size_t & typeHostCount)
+ErrorCode GuestServiceTypeHostManager::Test_GetTypeHostCount(size_t & typeHostCount)
 {
     return typeHostMap_->Count(typeHostCount);
 }
 
 ErrorCode GuestServiceTypeHostManager::Test_GetTypeHost(
     ServicePackageInstanceIdentifier const & servicePackageInstanceId,
-    _Out_ GuestServiceTypeHostSPtr & guestTypeHost)
+    GuestServiceTypeHostSPtr & guestTypeHost)
 {
     auto typeHosts = typeHostMap_->GetServiceTypeHosts();
 

@@ -4,22 +4,23 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/Expression.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "Common/TraceEventWriter.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/ServicePackageActivationContext.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.events;
 import opensf.servicemodel.failover;
+import opensf.servicemodel.naming;
 
 using namespace std;
 using namespace Common;
@@ -350,11 +351,11 @@ TimeSpan ServiceDescription::get_ReplicaRestartWaitDuration() const
     {
         if (type_.IsSystemServiceType())
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().SystemReplicaRestartWaitDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_SystemReplicaRestartWaitDuration();
         }
         else
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().UserReplicaRestartWaitDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_UserReplicaRestartWaitDuration();
         }
     }
 
@@ -365,7 +366,7 @@ TimeSpan ServiceDescription::get_QuorumLossWaitDuration() const
 {
     if (quorumLossWaitDuration_ < TimeSpan::Zero)
     {
-        return ServiceModel::ServiceModelConfig::GetConfig().QuorumLossWaitDuration;
+        return ServiceModel::ServiceModelConfig::GetConfig().get_QuorumLossWaitDuration();
     }
 
     return quorumLossWaitDuration_;
@@ -377,11 +378,11 @@ TimeSpan ServiceDescription::get_StandByReplicaKeepDuration() const
     {
         if (type_.IsSystemServiceType())
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().SystemStandByReplicaKeepDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_SystemStandByReplicaKeepDuration();
         }
         else
         {
-            return ServiceModel::ServiceModelConfig::GetConfig().UserStandByReplicaKeepDuration;
+            return ServiceModel::ServiceModelConfig::GetConfig().get_UserStandByReplicaKeepDuration();
         }
     }
 

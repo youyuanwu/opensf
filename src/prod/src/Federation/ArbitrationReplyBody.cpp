@@ -3,14 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/StopwatchTime.h"
-#include "Common/RwLock.h"
-#include "Common/TimeSpan.h"
-#include "Common/TextTraceComponent.h"
+#include "Federation/ComponentImports.h"
+import opensf.node.services;
 #include "Transport/Message.h"
-#include "ServiceModel/federation/NodeId.h"
 #include "Federation/Types.h"
-#include "LeaseAgent/LeaseAgentInstance.h"
 #include "Federation/ArbitrationType.h"
 #include "Federation/ArbitrationRequestBody.h"
 #include "Federation/ArbitrationTable.h"

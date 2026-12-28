@@ -1,10 +1,10 @@
 #pragma once
 
+#include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerialization.h"
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include <FabricRuntime.h>
 #include <FabricRuntime_.h>
 #include "Common/ComPointer.h"

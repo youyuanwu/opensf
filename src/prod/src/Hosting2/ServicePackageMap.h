@@ -23,38 +23,38 @@ namespace Hosting2
             std::wstring const & servicePackageName, 
             ServiceModel::ServicePackageActivationContext const & activationContext,
             int64 const instanceId, 
-            __out ServicePackage2SPtr & servicePackage);
+            ServicePackage2SPtr & servicePackage);
         
         Common::ErrorCode Find(
             ServicePackageInstanceIdentifier const & servicePackageInstanceId, 
-            __out ServicePackage2SPtr & servicePackage) const;
+            ServicePackage2SPtr & servicePackage) const;
 
         Common::ErrorCode GetInstancesOfServicePackage(
             std::wstring const & servicePackageName, 
-            __out std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
+            std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
 
-        Common::ErrorCode GetAllServicePackageInstances(__out std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
+        Common::ErrorCode GetAllServicePackageInstances(std::vector<ServicePackage2SPtr> & servicePackageInstances) const;
             
         Common::ErrorCode Find(
             std::wstring const & servicePackageName, 
 			std::wstring const & publicActivationId,
-            __out ServicePackage2SPtr & servicePackage) const;
+            ServicePackage2SPtr & servicePackage) const;
 
 		Common::ErrorCode Find(
 			std::wstring const & servicePackageName,
 			ServiceModel::ServicePackageActivationContext const & activationContext,
-			__out ServicePackage2SPtr & servicePackage) const;
+			ServicePackage2SPtr & servicePackage) const;
 
         Common::ErrorCode Find(
             std::wstring const & servicePackageName,
             ServiceModel::ServicePackageVersion const & version,
-            __out ServicePackage2SPtr & servicePackage) const;
+            ServicePackage2SPtr & servicePackage) const;
 
     private:
 		Common::ErrorCode Find_CallerHoldsLock(
 			std::wstring const & servicePackageName,
 			ServiceModel::ServicePackageActivationContext const & activationContext,
-			__out ServicePackage2SPtr & servicePackage) const;
+			ServicePackage2SPtr & servicePackage) const;
 
 		std::wstring GetActivationIdMapKey(
 			std::wstring const & servicePackageName,

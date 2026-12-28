@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/ServicePackageActivationContext.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.naming;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -80,9 +81,9 @@ ErrorCode ServiceGroupFromTemplateDescription::FromPublicApi(FABRIC_SERVICE_GROU
 ErrorCode ServiceGroupFromTemplateDescription::FromPublicApi(
     FABRIC_URI applicationName,
     FABRIC_URI serviceName,
-    LPCWSTR serviceTypeName,
-    ULONG initializationDataSize,
-    BYTE *initializationData)
+    wchar_t const * serviceTypeName,
+    Common::Win32ULong initializationDataSize,
+    std::uint8_t *initializationData)
 {
     return this->FromPublicApiInternal(
         applicationName,
@@ -96,10 +97,10 @@ ErrorCode ServiceGroupFromTemplateDescription::FromPublicApi(
 ErrorCode ServiceGroupFromTemplateDescription::FromPublicApiInternal(
     FABRIC_URI applicationName,
     FABRIC_URI serviceName,
-    LPCWSTR serviceTypeName,
+    wchar_t const * serviceTypeName,
     FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE servicePackageActivationMode,
-    ULONG initializationDataSize,
-    BYTE *initializationData)
+    Common::Win32ULong initializationDataSize,
+    std::uint8_t *initializationData)
 {
     auto error = NamingUri::TryParse(applicationName, "ApplicationName", applicationName_);
     if (!error.IsSuccess())
@@ -116,7 +117,7 @@ ErrorCode ServiceGroupFromTemplateDescription::FromPublicApiInternal(
     }
 
     auto hr = StringUtility::LpcwstrToWstring(serviceTypeName, false, serviceTypeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteError(TraceSource, "Error parsing ServiceTypeName in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -134,7 +135,7 @@ ErrorCode ServiceGroupFromTemplateDescription::FromPublicApiInternal(
     return error;
 }
 
-void ServiceGroupFromTemplateDescription::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceGroupFromTemplateDescription::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write(
         "ServiceGroupFromTemplateDescription(ApplicationName={0}, ServiceName={1}, ServiceTypeName={2}, ServicePackageActivationMode={3})",

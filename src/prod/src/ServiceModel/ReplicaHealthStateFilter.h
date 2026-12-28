@@ -17,30 +17,30 @@ namespace ServiceModel
         ReplicaHealthStateFilter();
 
         explicit ReplicaHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         ReplicaHealthStateFilter(ReplicaHealthStateFilter && other) = default;
         ReplicaHealthStateFilter & operator = (ReplicaHealthStateFilter && other) = default;
 
         virtual ~ReplicaHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_ReplicaOrInstanceIdFilter,put=set_ReplicaOrInstanceIdFilter)) FABRIC_REPLICA_ID ReplicaOrInstanceIdFilter;
         FABRIC_REPLICA_ID get_ReplicaOrInstanceIdFilter() const { return replicaOrInstanceIdFilter_; }
         void set_ReplicaOrInstanceIdFilter(FABRIC_REPLICA_ID value) { replicaOrInstanceIdFilter_ = value; }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout ReplicaHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, ReplicaHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_REPLICA_HEALTH_STATE_FILTER const & publicReplicaHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_02(healthStateFilter_, replicaOrInstanceIdFilter_);
 
@@ -50,7 +50,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         FABRIC_REPLICA_ID replicaOrInstanceIdFilter_;
     };
 

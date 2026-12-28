@@ -7,7 +7,6 @@
 
 #include <string>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/StringLiteral.h"
@@ -27,24 +26,24 @@ namespace Common
         
         // returns error if the string is null or it is not within the specified bounds
         static ErrorCode IsValid(
-            LPCWSTR param, 
+            wchar_t const * param,
             size_t minAllowedLength = MinStringSize, 
             size_t maxAllowedLength = MaxStringSize);
 
         // returns error if the string is null or if it can't be truncated within the specified bounds
         static ErrorCode IsValidTruncated(
-            LPCWSTR param,
+            wchar_t const * param,
             size_t minAllowedLength,
-            __inout size_t & length);
+            size_t & length);
 
-        static ErrorCode ValidatePercentValue(BYTE percentValue, Common::WStringLiteral const & parameterName);
+        static ErrorCode ValidatePercentValue(unsigned char percentValue, Common::WStringLiteral const & parameterName);
 
     private:
         static ErrorCode IsValid(
-            LPCWSTR param,
+            wchar_t const * param,
             size_t minAllowedLength,
             size_t maxAllowedLength,
-            __inout size_t & length);
+            size_t & length);
 
         static ErrorCode TraceAndCreateError(ErrorCodeValue::Enum, std::wstring && errorMessage);
     };

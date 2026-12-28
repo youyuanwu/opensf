@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 #if defined(PLATFORM_UNIX)
 #include "cpprest/json.h"
 #include "cpprest/http_listener.h"
@@ -112,7 +113,7 @@ public:
         auto status = tmp->Initialize();
         if (!NT_SUCCESS(status))
         {
-            return ErrorCode::FromNtStatus(status);
+            return Common::NtStatusInterop::ToErrorCode(status);
         }
 
         request = Ktl::Move(tmp);
@@ -173,7 +174,7 @@ public:
         auto status = tmp->Status();
         if (!NT_SUCCESS(status))
         {
-            return ErrorCode::FromNtStatus(status);
+            return Common::NtStatusInterop::ToErrorCode(status);
         }
 
         httpServer = tmp;
@@ -523,7 +524,7 @@ ErrorCode HttpServerImpl::Initialize()
     }
     else
     {
-        error = ErrorCode::FromNtStatus(KHttpServer::Create(HttpUtil::GetKtlAllocator(), httpServer_, TRUE));
+        error = Common::NtStatusInterop::ToErrorCode(KHttpServer::Create(HttpUtil::GetKtlAllocator(), httpServer_, TRUE));
     }
 
     if (!error.IsSuccess()) { return error; }

@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TimedAsyncOperation.h"
 #include "CacheTypes.h"
+#include "Common/TimedAsyncOperation.h"
 #include "ManagerTypes.h"
 #include "ApplicationTypes.h"
 #include "NetworkServiceTypes.h"

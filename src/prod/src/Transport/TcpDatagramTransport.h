@@ -12,11 +12,7 @@ namespace Transport
     {
         bool operator()(const std::wstring & lhs, const std::wstring &rhs) const
         {
-            // _wcsicmp is chosen over much slower std::lexicographical_compare for address comparison, since
-            // addresses in our system come (mostly) from the same configuration file, so internationalization
-            // is mostly a non-issue, besides, we do not guarantee semantic equivalence in address comparison
-            // anyway, e.g. "127.0.0.1:80" versus "localhost:80".
-            return _wcsicmp(lhs.c_str(), rhs.c_str()) < 0;
+            return Common::StringUtility::CompareCaseInsensitive(lhs, rhs) < 0;
         }
     };
 
@@ -86,8 +82,8 @@ namespace Transport
 
         void DisableSecureSessionExpiration() override;
 
-        ULONG PerTargetSendQueueLimit() const; // limit in bytes
-        Common::ErrorCode SetPerTargetSendQueueLimit(ULONG limitInBytes) override;
+        uint32 PerTargetSendQueueLimit() const; // limit in bytes
+        Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) override;
 
         Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) override;
 
@@ -98,8 +94,8 @@ namespace Transport
         void SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
-        void SetMaxIncomingFrameSize(ULONG value) override;
-        void SetMaxOutgoingFrameSize(ULONG value) override;
+        void SetMaxIncomingFrameSize(uint32 value) override;
+        void SetMaxOutgoingFrameSize(uint32 value) override;
 
         Common::TimeSpan ConnectionOpenTimeout() const override;
         void SetConnectionOpenTimeout(Common::TimeSpan timeout) override;

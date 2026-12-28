@@ -2,16 +2,21 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "Hosting2/GuestActivationTypes.h"
-#include "Hosting2/ComDummyReplicator.h"
-#include "Hosting2/ComGuestServiceReplica.h"
+#include "Common/AssertWF.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/Win32Types.h"
 #include "Hosting2/Constants.h"
-#include "Common/ComStringResult.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.com;
 import opensf.hosting.guest;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -50,26 +55,23 @@ ComGuestServiceReplica::~ComGuestServiceReplica()
 {
 }
 
-HRESULT ComGuestServiceReplica::BeginOpen(
-    /* [in] */ FABRIC_REPLICA_OPEN_MODE openMode,
+Win32Long ComGuestServiceReplica::BeginOpen(
+    /* [in] */ FABRIC_REPLICA_OPEN_MODE,
     /* [in] */ IFabricStatefulServicePartition *partition,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
-    UNREFERENCED_PARAMETER(openMode);
-    UNREFERENCED_PARAMETER(partition);
-
     WriteNoise(TraceType, "BeginOpen {0}", serviceTraceInfo_);
 
     IFabricStatefulServicePartition2 * partition2;
     auto hr = partition->QueryInterface(&partition2);
 
-    ASSERT_IF(FAILED(hr), "Partition must implement IFabricStatefulServicePartition2");
+    ASSERT_IF(hr < 0, "Partition must implement IFabricStatefulServicePartition2");
 
     partition_.SetAndAddRef(partition2);
     FABRIC_SERVICE_PARTITION_INFORMATION const * partitionInfo;
     hr = partition_->GetPartitionInfo(&partitionInfo);
-    ASSERT_IF(FAILED(hr), "Unable to get partition information");
+    ASSERT_IF(hr < 0, "Unable to get partition information");
 
     if (partitionInfo->Kind == FABRIC_SERVICE_PARTITION_KIND_NAMED)
     {
@@ -79,25 +81,21 @@ HRESULT ComGuestServiceReplica::BeginOpen(
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComGuestServiceReplica::EndOpen(
+Win32Long ComGuestServiceReplica::EndOpen(
     /* [in] */ IFabricAsyncOperationContext *context,
     /* [retval][out] */ IFabricReplicator **replicator)
 {
     WriteNoise(TraceType, "EndOpen {0}", serviceTraceInfo_);
 
-    HRESULT hr = ComCompletedOperationHelper::EndCompletedComOperation(context);
-    if (FAILED(hr)) { return ComUtility::OnPublicApiReturn(hr); }
+    Win32Long hr = ComCompletedOperationHelper::EndCompletedComOperation(context);
+    if (hr < 0) { return ComUtility::OnPublicApiReturn(hr); }
 
-    dummyReplicator_ = 
-        make_com<ComDummyReplicator>(
-            serviceName_, 
-            partitionId_, 
-            replicaId_);
+    dummyReplicator_ = CreateGuestReplicator(serviceName_, partitionId_, replicaId_);
 
     return dummyReplicator_->QueryInterface(IID_IFabricReplicator, (void**)(replicator));
 }
 
-HRESULT ComGuestServiceReplica::BeginChangeRole(
+Win32Long ComGuestServiceReplica::BeginChangeRole(
     /* [in] */ FABRIC_REPLICA_ROLE newRole,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
@@ -115,7 +113,7 @@ HRESULT ComGuestServiceReplica::BeginChangeRole(
         return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
     }
 
-    HRESULT hr;
+    Win32Long hr;
     if (newRole == FABRIC_REPLICA_ROLE_PRIMARY)
     {
         isActivationInProgress_ = true;
@@ -167,7 +165,7 @@ HRESULT ComGuestServiceReplica::BeginChangeRole(
     return hr;
 }
 
-HRESULT ComGuestServiceReplica::EndChangeRole(
+Win32Long ComGuestServiceReplica::EndChangeRole(
     /* [in] */ IFabricAsyncOperationContext *context,
     /* [retval][out] */ IFabricStringResult **serviceAddress)
 {
@@ -182,12 +180,12 @@ HRESULT ComGuestServiceReplica::EndChangeRole(
         return ComCompletedOperationHelper::EndCompletedComOperation(context);
     }
 
-    HRESULT hr;
+    Win32Long hr;
     if (isActivationInProgress_)
     {
         isActivationInProgress_ = false;
         hr = typeHost_.ActivationManager->EndActivateCodePackagesAndWaitForEvent(context);
-        if(hr == S_OK)
+        if(hr == HResultValues::Success)
         {
             this->RegisterForEvents();
         }
@@ -202,7 +200,7 @@ HRESULT ComGuestServiceReplica::EndChangeRole(
         hr = ComCompletedOperationHelper::EndCompletedComOperation(context);
     }
 
-    if (FAILED(hr))
+    if (hr < 0)
     { 
         return ComUtility::OnPublicApiReturn(hr); 
     }
@@ -216,7 +214,7 @@ HRESULT ComGuestServiceReplica::EndChangeRole(
     return ComStringResult::ReturnStringResult(endpointsAsJsonStr_, serviceAddress);
 }
 
-HRESULT ComGuestServiceReplica::BeginClose(
+Win32Long ComGuestServiceReplica::BeginClose(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -248,10 +246,10 @@ HRESULT ComGuestServiceReplica::BeginClose(
         context);
 }
 
-HRESULT ComGuestServiceReplica::EndClose(
+Win32Long ComGuestServiceReplica::EndClose(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
-    HRESULT hr;
+    Win32Long hr;
     if (typeHost_.HostContext.IsCodePackageActivatorHost == true &&
         hasReportedFault_.load() == false)
     {

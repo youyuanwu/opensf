@@ -3,8 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/TraceEventWriter.h"
 
 import std;
 import opensf.common.serialization;
@@ -124,7 +125,7 @@ void ServiceTableEntry::EnsureEmpty(int64 version)
     serviceReplicaSet_ = move(empty);
 }
 
-void ServiceTableEntry::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ServiceTableEntry::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w << "ConsistencyUnitId: " << consistencyUnitId_ << ", " << serviceReplicaSet_;
 }

@@ -1,21 +1,30 @@
-"""Check the native module boundaries after a complete linux-dev build."""
+"""Check native module boundaries and PAL header usage after a complete linux-dev build."""
 
 import argparse
+from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
 
+PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal"
+SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
+
+
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
+    "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
-    "objects_Federation", "Federation.Test", "FederationLoopback.Test",
-    "objects_Transport", "Transport.Test", "objects_TcpServiceCommunication",
-    "TcpServiceCommunication.Test", "Hosting2", "Hosting2.Test", "objects_ApiWrappers",
+    "objects_Federation", "SfFederationRanges", "Federation.Test", "FederationLoopback.Test",
+    "objects_Transport", "SfTransportModules", "Transport.Test", "OpenSF.TcpLoopback.Test",
+    "objects_TcpServiceCommunication", "SfTcpProtocol", "TcpServiceCommunication.Test",
+    "Hosting2", "Hosting2.Test", "objects_ApiWrappers", "SfApiModules",
+    "SfComponentModules", "SfHostingGuest", "SfHostingNetwork", "FabricHost",
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_Failover", "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
     "objects_LoadBalancingCommon", "objects_LoadBalancing", "LoadBalancing.Test",
@@ -87,9 +96,22 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS
+SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
+SDK_IMPORTS = {
+    "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
+                           "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h"),
+    "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
+    "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
+}
+NATIVE_VALUES = (
+    "/Common/BigInteger.cpp", "/Common/DateTime.cpp", "/Common/FabricConstants.cpp",
+    "/Common/LargeInteger.cpp", "/Common/Random.cpp", "/Common/SequenceNumber.cpp",
+    "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
+    "/common/NativeValues.Test.cpp",
+)
 
 
-def check_map(build, obj):
+def check_map(build, obj, sdk_imports):
     # Use Clang's actual requirements, including imports from headers and the
     # implicit primary interface dependency of a module implementation unit.
     scan_path = build / (obj + ".ddi")
@@ -104,6 +126,8 @@ def check_map(build, obj):
     for rule in scan["rules"]:
         for requirement in rule.get("requires", []):
             name = requirement["logical-name"]
+            if name in SDK_IMPORTS:
+                sdk_imports[name].add(obj)
             if name not in files or not (build / files[name]).is_file():
                 yield f"{obj}: missing compiled module mapping for {name}"
         for provider in rule.get("provides", []):
@@ -113,7 +137,9 @@ def check_map(build, obj):
                 yield f"{obj}: missing compiled interface for {name}"
 
 
-def check_dependencies(build, objects):
+def check_dependencies(build, objects, pal_counts, native_values, snapshot):
+    pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
+    abi_prefixes = (str(SDK_ABI) + "/", os.path.relpath(SDK_ABI, build) + "/")
     # Bound both Ninja's command line and the dependency listing held in memory.
     names = list(objects)
     for start in range(0, len(names), 64):
@@ -126,9 +152,24 @@ def check_dependencies(build, objects):
             pending.discard(obj)
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
+            target, forbidden = objects[obj]
+            uses_pal = False
+            transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
-                if path.endswith(objects[obj]):
+                if target == "SfComponentModules" and "/Hosting2/" in path:
+                    yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
+                if transport_provider and "/Transport/" in path:
+                    yield f"{obj}: shared interface depends on Transport: {path.strip()}"
+                if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
+                if obj in native_values and path.lstrip().startswith(abi_prefixes):
+                    yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
+                if not uses_pal and path.lstrip().startswith(pal_prefixes):
+                    uses_pal = True
+                    if not snapshot or obj in native_values:
+                        yield f"{obj}: unexpected PAL dependency on {path.strip()}"
+            if uses_pal:
+                pal_counts[target] += 1
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
 
@@ -136,12 +177,17 @@ def check_dependencies(build, objects):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path, default=Path("out/build/linux-dev"))
-    build = parser.parse_args().build_dir
+    parser.add_argument("--snapshot-pal-headers", action="store_true",
+                        help="print nonzero PAL header counts by target instead of rejecting them")
+    args = parser.parse_args()
+    build = args.build_dir
     commands = json.loads((build / "compile_commands.json").read_text())
     objects = {}
     scanned = 0
     errors = []
     seen = set()
+    sdk_imports = {name: set() for name in SDK_IMPORTS}
+    native_values = set()
     for entry in commands:
         # PCHs are forbidden even on new targets and sources without module scans.
         obj = str((Path(entry["directory"]) / entry["output"]).relative_to(entry["directory"]))
@@ -150,26 +196,59 @@ def main():
                 "-include-pch", "-emit-pch", "cmake_pch.")):
             errors.append(f"{obj}: compiler command uses a PCH")
         # Keep each compilation of shared sources, not just one per filename.
-        objects[obj] = FORBIDDEN
+        forbidden = FORBIDDEN
         if "-DOPENSF_IMPORT_SERIALIZATION" in command:
-            objects[obj] += ("/ktl.h", "/Common/FabricSerializationHelper.h")
-        target = re.search(r"CMakeFiles/([^/]+)\.dir/", entry["output"])
-        if target:
-            seen.add(target[1])
-            if target[1] == "objects_TestHooks":
-                objects[obj] += ("/TestHooks/TestHooks.h",)
+            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h", "/linuxinc/kstatus.h")
+        match = re.search(r"CMakeFiles/([^/]+)\.dir/", obj)
+        if not match:
+            errors.append(f"{obj}: cannot identify CMake target")
+            continue
+        target = match[1]
+        seen.add(target)
+        if target == "objects_TestHooks":
+            forbidden += ("/TestHooks/TestHooks.h",)
+        if target == "opensf_win32types_module":
+            forbidden += ("/internal/pal_common.h", "/internal/pal.h", "/internal/palrt.h")
         if ".modmap" in command:
             scanned += 1
-            errors.extend(check_map(build, obj))
+            errors.extend(check_map(build, obj, sdk_imports))
+        source = Path(entry["directory"]) / entry["file"]
+        if source.as_posix().endswith(NATIVE_VALUES):
+            native_values.add(obj)
+            forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",
+                          "/Common/FabricSerializationHelper.h")
+            if source.name == "NativeValues.Test.cpp":
+                forbidden += ("/Common/Win32Types.h",)
+            for name, consumers in sdk_imports.items():
+                if obj in consumers:
+                    errors.append(f"{obj}: native value imports {name}; use a boundary adapter")
+        if not args.snapshot_pal_headers and str(PAL_ROOT) + "/" in command:
+            errors.append(f"{obj}: PAL source or include directory in native compiler command")
+        if target == "opensf_fabrictypes_module":
+            forbidden += ("/prebuilt/internal/FabricTypes_.h",)
+        elif target != "opensf_fabrictypes_internal_module":
+            forbidden += SDK_HEADERS
+            for name, wrappers in SDK_IMPORTS.items():
+                if obj not in sdk_imports[name]:
+                    forbidden += wrappers
+        objects[obj] = (target, forbidden)
 
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")
-    errors.extend(check_dependencies(build, objects))
+    pal_counts = Counter()
+    errors.extend(check_dependencies(build, objects, pal_counts, native_values, args.snapshot_pal_headers))
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1
-    print(f"Checked {len(objects)} native objects for PCHs and umbrella headers, "
+    if args.snapshot_pal_headers:
+        for target, count in sorted(pal_counts.items()):
+            print(target, count)
+        return 0
+    print(f"Checked {len(objects)} native objects for PCHs, umbrella and generated SDK headers, "
           f"and {scanned} module maps.")
+    for name, consumers in sdk_imports.items():
+        print(f"{len(consumers)} objects import {name}.")
+    print(f"{sum(pal_counts.values())} objects in {len(pal_counts)} targets include PAL headers.")
     return 0
 
 

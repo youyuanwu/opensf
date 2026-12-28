@@ -3,21 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -39,10 +35,10 @@ DeltaNodesCheckHealthEvaluation::DeltaNodesCheckHealthEvaluation()
 
 DeltaNodesCheckHealthEvaluation::DeltaNodesCheckHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
-    ULONG baselineErrorCount,
-    ULONG baselineTotalCount,
-    ULONG totalCount,
-    BYTE maxPercentDeltaUnhealthyNodes,
+    uint32 baselineErrorCount,
+    uint32 baselineTotalCount,
+    uint32 totalCount,
+    unsigned char maxPercentDeltaUnhealthyNodes,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_DELTA_NODES_CHECK, aggregatedHealthState, move(unhealthyEvaluations))
     , baselineErrorCount_(baselineErrorCount)
@@ -64,7 +60,7 @@ ErrorCode DeltaNodesCheckHealthEvaluation::FromPublicApi(
     // Description
     {
         auto hr = StringUtility::LpcwstrToWstring(publicDeltaNodesCheckHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr);
             Trace.WriteInfo(TraceSource, "Description::FromPublicApi error: {0}", error);
@@ -92,8 +88,8 @@ ErrorCode DeltaNodesCheckHealthEvaluation::FromPublicApi(
 }
 
 ErrorCode DeltaNodesCheckHealthEvaluation::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicDeltaNodesCheckHealthEvaluation = heap.AddItem<FABRIC_DELTA_NODES_CHECK_HEALTH_EVALUATION>();
 

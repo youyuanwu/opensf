@@ -14,8 +14,8 @@ namespace Management
         {
         public:
             ClearApplicationUpgradeContextAsyncOperation(
-                __in RolloutManager &,
-                __in ApplicationUpgradeContext &,
+                RolloutManager &,
+                ApplicationUpgradeContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

@@ -222,7 +222,7 @@ namespace Naming
             }
             else
             {
-                error = ErrorCode::FromNtStatus(reply->GetStatus());
+                error = reply->GetStatusError();
             }
         }
         else if (this->Store.NeedsReversion(error))

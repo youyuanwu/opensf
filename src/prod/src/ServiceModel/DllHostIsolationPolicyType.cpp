@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/DllHostIsolationPolicyType.h"
 #include <string>
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -40,7 +40,7 @@ wstring CodePackageIsolationPolicyType::ToString(Enum const & val)
     }
 }
 
-ErrorCode CodePackageIsolationPolicyType::FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, __out Enum & val)
+ErrorCode CodePackageIsolationPolicyType::FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, Enum & val)
 {
     switch(publicVal)
     {
@@ -57,7 +57,7 @@ ErrorCode CodePackageIsolationPolicyType::FromPublicApi(FABRIC_DLLHOST_ISOLATION
         val = CodePackageIsolationPolicyType::DedicatedProcess;
         break;
     default:
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -80,7 +80,7 @@ FABRIC_DLLHOST_ISOLATION_POLICY CodePackageIsolationPolicyType::ToPublicApi(Enum
     }
 }
 
-bool CodePackageIsolationPolicyType::TryParseFromString(std::wstring const& string, __out Enum & val)
+bool CodePackageIsolationPolicyType::TryParseFromString(std::wstring const& string, Enum & val)
 {
     val = CodePackageIsolationPolicyType::Invalid;
 

@@ -4,15 +4,13 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/AsyncOperation.h"
-#include "Common/Timer.h"
-#include "Common/TraceTaskCodes.h"
+#include "Common/TimeSpan.h"
+#include "Common/ComponentRoot.h"
+#include "Common/RwLock.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.hosting.subsystem;
-
-#include "Hosting2/ApplicationMap.h"
 
 using namespace std;
 using namespace Common;
@@ -61,7 +59,7 @@ ErrorCode ApplicationMap::Add(Application2SPtr const & application)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationMap::Contains(ApplicationIdentifier const & applicationId, __out bool & contains)
+ErrorCode ApplicationMap::Contains(ApplicationIdentifier const & applicationId, bool & contains)
 {
     Application2SPtr application;
     auto error = this->Get(applicationId, application);
@@ -84,7 +82,7 @@ ErrorCode ApplicationMap::Contains(ApplicationIdentifier const & applicationId, 
 
 ErrorCode ApplicationMap::Get(
     ApplicationIdentifier const & applicationId,
-    __out Application2SPtr & application)
+    Application2SPtr & application)
 {
     {
         AcquireReadLock lock(lock_);
@@ -105,7 +103,7 @@ ErrorCode ApplicationMap::Get(
 ErrorCode ApplicationMap::Remove(
     ApplicationIdentifier const & applicationId,
     int64 const instanceId,
-    __out Application2SPtr & application)
+    Application2SPtr & application)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -167,7 +165,7 @@ ErrorCode ApplicationMap::VisitUnderLock(ApplicationMap::Visitor const & visitor
      return ErrorCode(ErrorCodeValue::Success);
 }
 
-Common::ErrorCode ApplicationMap::GetApplications(__out std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
+Common::ErrorCode ApplicationMap::GetApplications(std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
 {
     {
         AcquireReadLock lock(lock_);
@@ -199,7 +197,7 @@ Common::ErrorCode ApplicationMap::GetApplications(__out std::vector<Application2
 void ApplicationMap::NotifyDcaAboutServicePackages()
 {
     vector<Application2SPtr> applications;
-    auto error = GetApplications(applications);
+    auto error = GetApplications(applications, {}, {});
     if (!error.IsSuccess())
     {
         return;

@@ -93,22 +93,22 @@ namespace Common
         return TraceParseReturnT(retval, traceType, input, targetType, base);
     }
 
-    bool TryParseUInt64(std::wstring const & str, __out uint64 & value, uint base) 
+    bool TryParseUInt64(std::wstring const & str, uint64 & value, uint base)
     {
         return ParseNumber(NumericAscii(str), value, base);
     }
 
-    bool TryParseUInt64(std::string const & str, __out uint64 & value, uint base) 
+    bool TryParseUInt64(std::string const & str, uint64 & value, uint base)
     {
         return ParseNumber(str, value, base);
     }
 
-    bool TryParseInt64(std::wstring const & str, __out int64 & value, uint base) 
+    bool TryParseInt64(std::wstring const & str, int64 & value, uint base)
     {
         return ParseNumber(NumericAscii(str), value, base);
     }
 
-    bool TryParseInt64(std::string const & str, __out int64 & value, uint base) 
+    bool TryParseInt64(std::string const & str, int64 & value, uint base)
     {
         return ParseNumber(str, value, base);
     }

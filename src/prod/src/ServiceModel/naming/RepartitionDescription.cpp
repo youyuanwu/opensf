@@ -4,15 +4,15 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include <ntstatus.h>
 #include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/naming/PartitionKind.h"
 
 import std;
-import opensf.common.tracing;
 import opensf.common.serialization;
+import opensf.common.tracing;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
 
 using namespace Common;
@@ -37,11 +37,11 @@ shared_ptr<RepartitionDescription> RepartitionDescription::CreateSPtr(PartitionK
 
 // FabricSerializable activation
 //
-NTSTATUS RepartitionDescription::GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status RepartitionDescription::GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 Serialization::IFabricSerializable * RepartitionDescription::FabricSerializerActivator(Serialization::FabricTypeInformation typeInformation)
@@ -73,7 +73,7 @@ void RepartitionDescription::OnWriteToEtw(uint16 contextSequenceId) const
     ServiceModel::ServiceModelEventSource::Trace->RepartitionDescription(contextSequenceId, kind_);
 }
 
-void RepartitionDescription::WriteTo(__in Common::TextWriter& w, Common::FormatOptions const&) const
+void RepartitionDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
 {
     TRACE_LEVEL_AND_TESTASSERT(Trace.WriteError, TraceComponent, "WriteTo not implemented by derived RepartitionDescription");
 

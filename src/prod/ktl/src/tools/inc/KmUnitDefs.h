@@ -19,7 +19,7 @@ Environment:
 
 #pragma once
 
-#if KTL_USER_MODE
+#if KTL_USER_MODE && !defined(OPENSF_KTL_ABI)
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>

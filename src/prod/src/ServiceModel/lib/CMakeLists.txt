@@ -751,10 +751,25 @@ add_library(${lib_ServiceModel} STATIC $<TARGET_OBJECTS:objects_servicemodel>)
 if(BUILD_SF_NATIVE)
     target_link_libraries(objects_servicemodel PRIVATE Common)
     add_library(SfServiceModelModules OBJECT)
+    target_link_libraries(SfServiceModelModules PUBLIC opensf::fabrictypes_module)
     set_property(TARGET SfServiceModelModules PROPERTY CXX_COMPILER_LAUNCHER "")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/security.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/naming.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/failover.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/storage.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/management.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/manifest.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/modelv2.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/query.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/upgrades.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/health.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/faultanalysis.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/chaos.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing
+        COMPILE_DEFINITIONS OPENSF_KTL_NO_LEGACY_NETWORK)
     target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/modelv2.cppm"
@@ -773,6 +788,7 @@ if(BUILD_SF_NATIVE)
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/upgrades.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/queryresults.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/replication.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/security.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/resourcemonitor.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/naming.cppm")
     target_link_libraries(objects_servicemodel PRIVATE SfServiceModelModules)
@@ -780,31 +796,18 @@ if(BUILD_SF_NATIVE)
 
     set_property(TARGET objects_servicemodel PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(
-        ../ApplicationPackageDescription.cpp
-        ../ApplicationPackageReference.cpp
-        ../ApplicationVersion.cpp
-        ../CodePackageIdentifier.cpp
-        ../DigestedCertificateDescription.cpp
-        ../DigestedCodePackageDescription.cpp
-        ../DigestedConfigPackageDescription.cpp
-        ../DigestedDataPackageDescription.cpp
-        ../DigestedEnvironmentDescription.cpp
-        ../DigestedServiceTypesDescription.cpp
-        ../RolloutVersion.cpp
-        ../ServicePackageReference.cpp
-        ../ServicePackageVersion.cpp
-        ../ServicePackageVersionInstance.cpp
+        ../ExeEntryPointDescription.cpp
+        ../SingleInstanceApplicationUpgradeDescription.cpp
         ../federation/NodeId.cpp
+        ../federation/NodeIdGenerator.cpp
         ../federation/NodeInstance.cpp
-        ../hosting2/CodePackageInstanceIdentifier.cpp
-        ../reliability/failover/ServiceDescription.cpp)
+        ../reliability/failover/ServiceDescription.cpp
+        ../reliability/failover/ServiceNotificationFilter.cpp
+        ../reliability/failover/ServiceNotificationFilterFlags.cpp)
     set_source_files_properties(
         ../HMResource.cpp
-        ../ServiceModelConfig.cpp
-        ../data/txnreplicator/KvsSystemServiceConfig.cpp
         ../management/FaultAnalysisService/FASResource.cpp
         ../management/ResourceManager/ResourceTypes.cpp
-        ../reliability/failover/VersionedConsistencyUnitId.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES OFF)
 
     target_link_libraries(${lib_ServiceModel} PUBLIC Common)

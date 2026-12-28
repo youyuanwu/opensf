@@ -31,7 +31,7 @@
 #include <kinternal.h>
 
 #if defined(__ELF__)
-// Standalone KTL supplies these operations; prefer the SF PAL when both are linked.
+// Standalone KTL supplies weak definitions for these operations.
 #pragma weak ExitProcess
 #pragma weak Sleep
 #pragma weak GetTickCount
@@ -217,9 +217,7 @@ static string utf16to8(const wchar_t *wstr)
     return conv.to_bytes((const char16_t *) wstr);
 }
 
-PALIMPORT
 HANDLE
-PALAPI
 CreateEventW(
          IN LPSECURITY_ATTRIBUTES lpEventAttributes,
          IN BOOL bManualReset,
@@ -230,9 +228,7 @@ CreateEventW(
     return nullptr;
 }
 
-PALIMPORT
 BOOL
-PALAPI
 SetEvent(
      IN HANDLE hEvent)
 {
@@ -240,7 +236,6 @@ SetEvent(
 }
 
 BOOL
-PALAPI
 ResetEvent(
        IN HANDLE hEvent)
 {
@@ -285,9 +280,7 @@ ULONG EVNTAPI EventWrite(
     return 0;
 }
 
-PALIMPORT
 DWORD
-PALAPI
 WaitForSingleObject(
             IN HANDLE hHandle,
             IN DWORD dwMilliseconds)
@@ -322,7 +315,6 @@ NtQuerySystemInformation(
 
 //------------------------------------------------------------------------------
 
-PALIMPORT 
 BOOL 
 WINAPI 
 CloseHandle(IN OUT HANDLE hObject)
@@ -338,9 +330,7 @@ BOOL HeapDestroy(_In_ HANDLE hHeap)
     return TRUE;
 }
 
-PALIMPORT
 LPVOID
-PALAPI
 VirtualAlloc(
          IN LPVOID lpAddress,
          IN SIZE_T dwSize,
@@ -363,9 +353,7 @@ VirtualAlloc(
     return addr;
 }
 
-PALIMPORT
 BOOL
-PALAPI
 VirtualFree(
         IN LPVOID lpAddress,
         IN SIZE_T dwSize,
@@ -395,9 +383,7 @@ RtlCompareMemory(
     return idx;
 }
 
-PALIMPORT
 VOID
-PALAPI
 RtlMoveMemory(
           IN PVOID Destination,
           IN CONST VOID *Source,
@@ -407,9 +393,7 @@ RtlMoveMemory(
     return;
 }
 
-PALIMPORT
 VOID
-PALAPI
 RtlZeroMemory(
     IN PVOID Destination,
     IN SIZE_T Length)
@@ -477,7 +461,6 @@ TryAcquireSRWLockShared(
     return(result == 0);
 }
 
-// pal missing, defined in PAL.cpp 3525
 WINBASEAPI
 VOID
 WINAPI
@@ -502,15 +485,12 @@ ReleaseSRWLockShared(
 
 #define DUMMY_HEAP  0x01020304
 
-PALIMPORT
 HANDLE
-PALAPI
 GetProcessHeap(VOID)
 {
     return (HANDLE)DUMMY_HEAP;
 }
 
-PALIMPORT
 VOID 
 WINAPI 
 SetLastError(IN DWORD dwErrCode)
@@ -518,10 +498,7 @@ SetLastError(IN DWORD dwErrCode)
     tls_Win32LastError = dwErrCode;
 }
 
-// declared in pal.h, defined in PAL.cpp 5250
-PALIMPORT
 DWORD
-PALAPI
 GetCurrentThreadId(
            VOID)
 {
@@ -566,9 +543,7 @@ DbgPrintEx (
     return 0;
 }
 
-PALIMPORT
 LPVOID
-PALAPI
 HeapAlloc(
       IN HANDLE hHeap,
       IN DWORD dwFlags,
@@ -588,9 +563,7 @@ HeapAlloc(
     return (mem);
 }
 
-PALIMPORT
 BOOL
-PALAPI
 HeapFree(
      IN HANDLE hHeap,
      IN DWORD dwFlags,
@@ -605,9 +578,7 @@ HeapFree(
 
 // -----------------------------------------------------------------------------
 
-PALIMPORT
 VOID
-PALAPI
 Sleep(
       IN DWORD dwMilliseconds)
 {
@@ -679,9 +650,7 @@ errno_t memcpy_s(void *dest, size_t destsz, const void *src, size_t count)
     return 0;
 }
 
-PALIMPORT
 DWORD
-PALAPI
 GetModuleFileNameW(
            IN HMODULE hModule,
            OUT LPWSTR lpFileName,
@@ -751,9 +720,7 @@ static DWORD WINAPI KPalThreadEntry(LPVOID lpThreadParameter)
 
 #define CREATE_THREAD_DETACHED 0x80000000
 
-PALIMPORT
 HANDLE
-PALAPI
 InternalCreateThread(
          IN LPSECURITY_ATTRIBUTES lpThreadAttributes,
          IN DWORD dwStackSize,
@@ -814,9 +781,7 @@ InternalCreateThread(
     return (HANDLE)pthread;
 }
 
-PALIMPORT
 VOID
-PALAPI
 WaitThread(HANDLE hThread)
 {
     ThreadStartupState::SPtr threadHandleState = ResolveHandle<ThreadStartupState>(hThread);
@@ -825,9 +790,7 @@ WaitThread(HANDLE hThread)
 }
 
 //** TODO:  To be merged with current PAL CreateThread imp
-PALIMPORT
 HANDLE
-PALAPI
 CreateThread(
     IN LPSECURITY_ATTRIBUTES lpThreadAttributes,
     IN DWORD dwStackSize,
@@ -1083,17 +1046,13 @@ BOOL WINAPI PostQueuedCompletionStatus(
                                          lpOverlapped);
 }
 
-PALIMPORT
 DWORD
-PALAPI 
 GetLastError(VOID)
 {
     return tls_Win32LastError;
 }
 
-PALIMPORT
 VOID
-PALAPI
 DebugBreak(
        VOID)
 {
@@ -2932,7 +2891,7 @@ KtlStringVPrintfWorkerA(
     // leave the last space for the null terminator
     cchMax = cchDest - 1;
 
-    iRet = _vsnprintf(pszDest, cchMax, pszFormat, argList);
+    iRet = vsnprintf(pszDest, cchMax, pszFormat, argList);
 
     if ((iRet < 0) || (((size_t)iRet) > cchMax))
     {

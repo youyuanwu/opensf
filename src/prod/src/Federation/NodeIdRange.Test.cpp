@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/federation/NodeId.h"
+#include "Federation/ComponentImports.h"
 #include "Federation/NodeIdRange.h"
 
-#include "Common/StringLiteral.h"
 
 import boost.ut;
 import opensf.common.tracing;

@@ -1,5 +1,5 @@
 set ( LINUX_SOURCES
-    ../../../../pal/wc16.c
+    ../../../../../ktl/src/src/wc16.c
     ./lttngreader.cpp
     ./lttngreader_util.cpp
 )

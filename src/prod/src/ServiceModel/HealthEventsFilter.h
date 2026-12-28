@@ -5,12 +5,16 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace ServiceModel
 {
+    using HealthStateFilterMask = uint32;
+
     class HealthStateFilterHelper
     {
     public:
-        static bool StateRespectsFilter(DWORD filter, FABRIC_HEALTH_STATE state, bool returnAllOnDefault = true);
+        static bool StateRespectsFilter(HealthStateFilterMask filter, FABRIC_HEALTH_STATE state, bool returnAllOnDefault = true);
     };
 
     class HealthEventsFilter
@@ -22,15 +26,15 @@ namespace ServiceModel
     public:
         HealthEventsFilter();
 
-        explicit HealthEventsFilter(DWORD healthStateFilter);
+        explicit HealthEventsFilter(HealthStateFilterMask healthStateFilter);
 
         HealthEventsFilter(HealthEventsFilter && other) = default;
         HealthEventsFilter & operator = (HealthEventsFilter && other) = default;
 
         ~HealthEventsFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         bool IsRespected(HealthEvent const & event) const;
         bool IsRespected(FABRIC_HEALTH_STATE eventState) const;
@@ -40,7 +44,7 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & str, 
-            __out HealthEventsFilter & eventsFilter);
+            HealthEventsFilter & eventsFilter);
 
         FABRIC_FIELDS_01(healthStateFilter_);
 
@@ -49,7 +53,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
     };
 }
 

@@ -3,17 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringUtility.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -83,17 +83,17 @@ NodeDeactivationTaskId::~NodeDeactivationTaskId()
 }
 
 ErrorCode NodeDeactivationTaskId::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_NODE_DEACTIVATION_TASK_ID & publicNodeDeactivationTaskId) const
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_DEACTIVATION_TASK_ID & publicNodeDeactivationTaskId) const
 {
     publicNodeDeactivationTaskId.Id = heap.AddString(id_);
     publicNodeDeactivationTaskId.Type = type_;
-    publicNodeDeactivationTaskId.Reserved = NULL;
+    publicNodeDeactivationTaskId.Reserved = nullptr;
 
     return ErrorCode::Success();
 }
 
-Common::ErrorCode NodeDeactivationTaskId::FromPublicApi(__in FABRIC_NODE_DEACTIVATION_TASK_ID const& publicNodeDeactivationTaskId)
+Common::ErrorCode NodeDeactivationTaskId::FromPublicApi(FABRIC_NODE_DEACTIVATION_TASK_ID const& publicNodeDeactivationTaskId)
 {
     id_ = publicNodeDeactivationTaskId.Id;
     type_ = publicNodeDeactivationTaskId.Type;
@@ -152,20 +152,20 @@ NodeDeactivationTask::~NodeDeactivationTask()
 }
 
 ErrorCode NodeDeactivationTask::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_NODE_DEACTIVATION_TASK & publicNodeDeactivationTask) const
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_DEACTIVATION_TASK & publicNodeDeactivationTask) const
 {
     auto publicNodeDeactivationTaskId = heap.AddItem<FABRIC_NODE_DEACTIVATION_TASK_ID>();
     taskId_.ToPublicApi(heap, *publicNodeDeactivationTaskId);
 
     publicNodeDeactivationTask.TaskId = publicNodeDeactivationTaskId.GetRawPointer();
     publicNodeDeactivationTask.Intent = intent_;
-    publicNodeDeactivationTask.Reserved = NULL;
+    publicNodeDeactivationTask.Reserved = nullptr;
 
     return ErrorCode::Success();
 }
 
-Common::ErrorCode NodeDeactivationTask::FromPublicApi(__in FABRIC_NODE_DEACTIVATION_TASK const& publicNodeDeactivationTask)
+Common::ErrorCode NodeDeactivationTask::FromPublicApi(FABRIC_NODE_DEACTIVATION_TASK const& publicNodeDeactivationTask)
 {
     ErrorCode error = taskId_.FromPublicApi(*publicNodeDeactivationTask.TaskId);
     if (error.IsSuccess())
@@ -237,8 +237,8 @@ NodeDeactivationQueryResult::~NodeDeactivationQueryResult()
 }
 
 ErrorCode NodeDeactivationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM & publicNodeDeactivationQueryResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM & publicNodeDeactivationQueryResult) const
 {
     publicNodeDeactivationQueryResult.EffectiveIntent = effectiveIntent_;
     publicNodeDeactivationQueryResult.Status = status_;
@@ -260,13 +260,13 @@ ErrorCode NodeDeactivationQueryResult::ToPublicApi(
     if (!error.IsSuccess()) { return error; }
     ex1->PendingSafetyChecks = publicPendingSafetyCheckList.GetRawPointer();
 
-    ex1->Reserved = NULL;
+    ex1->Reserved = nullptr;
     publicNodeDeactivationQueryResult.Reserved = ex1.GetRawPointer();
 
     return error;
 }
 
-Common::ErrorCode NodeDeactivationQueryResult::FromPublicApi(__in FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM const& publicNodeDeactivationQueryResult)
+Common::ErrorCode NodeDeactivationQueryResult::FromPublicApi(FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM const& publicNodeDeactivationQueryResult)
 {
     effectiveIntent_ = publicNodeDeactivationQueryResult.EffectiveIntent;
     status_ = publicNodeDeactivationQueryResult.Status;

@@ -4,15 +4,15 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ByteBuffer.h"
-#include "Common/ErrorCode.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/naming/NamePropertyOperationType.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
 
 using namespace std;
@@ -184,21 +184,21 @@ namespace Naming
     void NamePropertyOperationBatch::AddCheckExistenceOperation(wstring const & name, bool expected)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::CheckExistence, name);
-        operation.BoolParam = expected;
+        operation.set_BoolParam(expected);
         operations_.push_back(move(operation));
     }
 
-    void NamePropertyOperationBatch::AddCheckSequenceOperation(wstring const & name, _int64 sequenceNumber)
+    void NamePropertyOperationBatch::AddCheckSequenceOperation(wstring const & name, int64 sequenceNumber)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::CheckSequence, name);
-        operation.Int64Param = sequenceNumber;
+        operation.set_Int64Param(sequenceNumber);
         operations_.push_back(move(operation));
     }
 
     void NamePropertyOperationBatch::AddGetPropertyOperation(wstring const & name, bool includeValue)
     {
         auto operation = NamePropertyOperation(NamePropertyOperationType::GetProperty, name);
-        operation.BoolParam = includeValue;
+        operation.set_BoolParam(includeValue);
         operations_.push_back(move(operation));
     }
 
@@ -219,7 +219,7 @@ namespace Naming
     {
         for (auto iter = operations_.cbegin(); iter != operations_.cend(); ++ iter)
         {
-            if (iter->IsWrite)
+            if (iter->get_IsWrite())
             {
                 return false;
             }
@@ -238,7 +238,7 @@ namespace Naming
 
         for (auto iter = operations_.cbegin(); iter != operations_.cend(); ++ iter)
         {
-            if (isSystemApplicationName && iter->IsWrite)
+            if (isSystemApplicationName && iter->get_IsWrite())
             {
                 return false;
             }
@@ -256,11 +256,11 @@ namespace Naming
     {
         ServiceModel::ServiceModelEventSource::Trace->NamePropertyBatch(
             contextSequenceId,
-            namingUri_.Name,
+            namingUri_.get_Name(),
             operations_);
     }
                 
-    void NamePropertyOperationBatch::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void NamePropertyOperationBatch::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "(Name=" << namingUri_;
         if (!operations_.empty())

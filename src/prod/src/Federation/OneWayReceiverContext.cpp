@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ActivityId.h"
-#include "Common/ErrorCode.h"
-#include "ServiceModel/federation/NodeInstance.h"
+#include "Federation/ComponentImports.h"
 #include "Transport/TransportFwd.h"
 #include "Federation/Types.h"
 
@@ -37,7 +35,7 @@ void OneWayReceiverContext::Accept()
 
 void OneWayReceiverContext::Reject(ErrorCode const & error, ActivityId const & activityId)
 {
-    UNREFERENCED_PARAMETER(activityId);
+    static_cast<void>(activityId);
     // TODO: If we reject a one way message we can potentially send some messages back about ring state
     error.ReadValue();
 }

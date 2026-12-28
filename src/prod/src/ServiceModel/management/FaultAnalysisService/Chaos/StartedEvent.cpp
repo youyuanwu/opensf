@@ -4,14 +4,15 @@
 // ------------------------------------------------------------
 
 
+#include "Common/DateTimeInterop.h"
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -19,6 +20,7 @@ using namespace ServiceModel;
 using namespace std;
 
 using namespace Management::FaultAnalysisService;
+using enum FABRIC_CHAOS_EVENT_KIND;
 
 StringLiteral const TraceComponent("StartedEvent");
 
@@ -51,12 +53,12 @@ ErrorCode StartedEvent::FromPublicApi(
 {
     FABRIC_STARTED_EVENT * publicStartedEvent = reinterpret_cast<FABRIC_STARTED_EVENT *>(publicEvent.Value);
 
-    if (publicStartedEvent == NULL)
+    if (publicStartedEvent == nullptr)
     {
         return ErrorCodeValue::ArgumentNull;
     }
 
-    timeStampUtc_ = DateTime(publicStartedEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicStartedEvent->TimeStampUtc);
 
     ChaosParameters chaosParameters;
     auto error = chaosParameters.FromPublicApi(*publicStartedEvent->ChaosParameters);
@@ -73,11 +75,11 @@ ErrorCode StartedEvent::FromPublicApi(
 }
 
 ErrorCode StartedEvent::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENT & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENT & result) const
 {
     auto startedEventResult = heap.AddItem<FABRIC_STARTED_EVENT>();
-    startedEventResult->TimeStampUtc = timeStampUtc_.AsFileTime;
+    startedEventResult->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
 
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);

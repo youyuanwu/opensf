@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.xml;
@@ -83,7 +83,7 @@ void NetworkPoliciesDescription::WriteTo(TextWriter & w, FormatOptions const &) 
 
 }
 
-ErrorCode NetworkPoliciesDescription::FromString(wstring const & networkPoliciesDescriptionStr, __out NetworkPoliciesDescription & networkPoliciesDescription)
+ErrorCode NetworkPoliciesDescription::FromString(wstring const & networkPoliciesDescriptionStr, NetworkPoliciesDescription & networkPoliciesDescription)
 {
     return opensf::deserialize_json(networkPoliciesDescription, networkPoliciesDescriptionStr);
 }

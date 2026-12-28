@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 
 import std;
@@ -78,7 +77,7 @@ namespace Naming
         }
     }
 
-    bool PendingNamesHierarchy::TryGetCurrentChildNameString(__out std::wstring & childName) const
+    bool PendingNamesHierarchy::TryGetCurrentChildNameString(std::wstring & childName) const
     {
         if (tentativeNames_.size() > 1)
         {

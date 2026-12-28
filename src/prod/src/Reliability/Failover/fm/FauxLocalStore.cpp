@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "ReplicatedStoreTypes.h"
 #include "FauxLocalStore.h"
 
@@ -125,7 +126,7 @@ ErrorCode FauxLocalStore::Delete(
 
 FILETIME FauxLocalStore::GetStoreUtcFILETIME()
 {
-    return DateTime::Now().AsFileTime;
+    return Common::DateTimeInterop::ToFileTime(DateTime::Now());
 }
 
 // ------------------------------------------------------------------------

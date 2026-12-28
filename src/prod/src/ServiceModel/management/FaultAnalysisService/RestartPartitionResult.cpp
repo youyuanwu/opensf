@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -52,7 +52,7 @@ ErrorCode RestartPartitionResult::FromPublicApi(FABRIC_PARTITION_RESTART_RESULT 
     return ErrorCodeValue::Success;
 }
 
-void RestartPartitionResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_PARTITION_RESTART_RESULT & publicResult) const
+void RestartPartitionResult::ToPublicApi(ScopedHeap & heap, FABRIC_PARTITION_RESTART_RESULT & publicResult) const
 {
     publicResult.ErrorCode = errorCode_;
 

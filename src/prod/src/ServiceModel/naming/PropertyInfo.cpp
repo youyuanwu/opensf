@@ -4,10 +4,10 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ByteBuffer.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming
@@ -87,7 +87,7 @@ namespace Naming
             }
             case FABRIC_PROPERTY_TYPE_WSTRING:
             {
-                std::wstring value(reinterpret_cast<WCHAR const *>(valueBytes.data()));
+                std::wstring value(reinterpret_cast<wchar_t const *>(valueBytes.data()));
                 propVal = std::make_shared<StringPropertyValueDescription>(std::move(value));
                 break;
             }

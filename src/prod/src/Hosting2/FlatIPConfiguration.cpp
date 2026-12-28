@@ -3,13 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/FlatIPConfiguration.h"
+#include <functional>
+#include <list>
+#include "Common/FormatHandler.h"
+#include "Common/StringUtility.h"
 #include "Common/XmlException.h"
 
 import std;
 import opensf.common.tracing;
-import opensf.common.strings;
 import opensf.hosting.addresses;
+import opensf.hosting.network;
+import opensf.win32types;
 
 using namespace std;
 using namespace Common;
@@ -292,11 +296,8 @@ void FlatIPConfiguration::ProcessIPAddressElement(Common::ComProxyXmlLiteReaderU
 
     ProcessElements(
         proxy,
-        [&](ComProxyXmlLiteReaderUPtr &proxy, const wstring &localName)
+        [](ComProxyXmlLiteReaderUPtr &, const wstring &)
         {
-            UNREFERENCED_PARAMETER(proxy);
-            UNREFERENCED_PARAMETER(localName);
-
             return true;
         });
 }

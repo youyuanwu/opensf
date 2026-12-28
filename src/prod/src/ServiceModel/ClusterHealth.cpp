@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
@@ -52,8 +52,8 @@ ClusterHealth::~ClusterHealth()
 }
 
 Common::ErrorCode ClusterHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_CLUSTER_HEALTH & publicClusterHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_CLUSTER_HEALTH & publicClusterHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -125,7 +125,7 @@ Common::ErrorCode ClusterHealth::FromPublicApi(
     ErrorCode error(ErrorCodeValue::Success);
     aggregatedHealthState_ = publicClusterHealth.AggregatedHealthState;
 
-    if (publicClusterHealth.Reserved != NULL)
+    if (publicClusterHealth.Reserved != nullptr)
     {
         FABRIC_CLUSTER_HEALTH_EX1 * ex1 = (FABRIC_CLUSTER_HEALTH_EX1*) publicClusterHealth.Reserved;
 
@@ -147,7 +147,7 @@ Common::ErrorCode ClusterHealth::FromPublicApi(
             events_);
         if (!error.IsSuccess()) { return error; }
 
-        if (ex1->Reserved != NULL)
+        if (ex1->Reserved != nullptr)
         {
             auto ex2 = (FABRIC_CLUSTER_HEALTH_EX2*)ex1->Reserved;
     
@@ -234,7 +234,7 @@ wstring ClusterHealth::ToString() const
     return objectString;
 }
 
-ErrorCode ClusterHealth::FromString(wstring const & clusterHealthStr, __out ClusterHealth & clusterHealth)
+ErrorCode ClusterHealth::FromString(wstring const & clusterHealthStr, ClusterHealth & clusterHealth)
 {
     return opensf::deserialize_json(clusterHealth, clusterHealthStr);
 }

@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -26,7 +26,7 @@ StringLiteral const TraceSource("DeployedApplicationAggregatedHealthState");
 DeployedApplicationAggregatedHealthState::DeployedApplicationAggregatedHealthState()
     : applicationName_()
     , nodeName_()
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -45,8 +45,8 @@ DeployedApplicationAggregatedHealthState::~DeployedApplicationAggregatedHealthSt
 }
 
 Common::ErrorCode DeployedApplicationAggregatedHealthState::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE & publicDeployedApplicationAggregatedHealthState) const
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE & publicDeployedApplicationAggregatedHealthState) const
 {
     // Entity information
     publicDeployedApplicationAggregatedHealthState.ApplicationName = heap.AddString(applicationName_);
@@ -63,14 +63,14 @@ Common::ErrorCode DeployedApplicationAggregatedHealthState::FromPublicApi(
 {
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationAggregatedHealthState.ApplicationName, false, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
     }
 
     hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationAggregatedHealthState.NodeName, false, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -82,7 +82,7 @@ Common::ErrorCode DeployedApplicationAggregatedHealthState::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void DeployedApplicationAggregatedHealthState::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedApplicationAggregatedHealthState::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("DeployedApplicationAggregatedHealthState({0}+{1}: {2})", applicationName_, nodeName_, aggregatedHealthState_);
 }

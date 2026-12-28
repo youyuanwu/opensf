@@ -3,15 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/DeploymentTypes.h"
 #include <set>
-#include <winerror.h>
-#include "Common/Directory.h"
-#include "Common/FabricComponent.h"
-#include "Common/Path.h"
-#include "Common/RegistryKey.h"
-#include "Common/RootedObject.h"
-#include "Common/StringUtility.h"
-#include "Transport/IpcTypes.h"
 #include "Hosting2/ConfigureCrashDumpRequest.h"
 #include "Hosting2/ConfigureCrashDumpReply.h"
 #include "Hosting2/CrashDumpConfigurationManager.h"
@@ -428,14 +421,14 @@ ErrorCode CrashDumpConfigurationManager::DisableCrashDumpCollection(
 }
 
 void CrashDumpConfigurationManager::ProcessConfigureCrashDumpRequest(
-    __in Transport::Message & message, 
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     ErrorCode error;
     ConfigureCrashDumpRequest request;
     if (!message.GetBody<ConfigureCrashDumpRequest>(request))
     {
-        error = ErrorCode::FromNtStatus(message.Status);
+        error = message.GetStatusError();
         WriteWarning(
             TraceCrashDumpConfigurationManager,
             Root.TraceId,
@@ -480,7 +473,7 @@ void CrashDumpConfigurationManager::ProcessConfigureCrashDumpRequest(
 
 void CrashDumpConfigurationManager::SendConfigureCrashDumpReply(
     ErrorCode const & error,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     auto replyBody = make_unique<ConfigureCrashDumpReply>(error);
     Transport::MessageUPtr reply = make_unique<Transport::Message>(*replyBody);
@@ -527,7 +520,7 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
     RegistryKey key(keyName, true, true);
     if (!key.IsValid)
     {
-        if ((key.Error != ERROR_PATH_NOT_FOUND) && (key.Error != ERROR_FILE_NOT_FOUND))
+        if ((key.Error != opensf::abi::ErrorPathNotFound) && (key.Error != opensf::abi::ErrorFileNotFound))
         {
             WriteWarning(
                 TraceCrashDumpConfigurationManager, 
@@ -540,7 +533,7 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
     wstring exeCrashDumpPath;
     if (!key.GetValue(DumpFolderValueName, exeCrashDumpPath))
     {
-        if ((key.Error != ERROR_PATH_NOT_FOUND) && (key.Error != ERROR_FILE_NOT_FOUND))
+        if ((key.Error != opensf::abi::ErrorPathNotFound) && (key.Error != opensf::abi::ErrorFileNotFound))
         {
             WriteWarning(
                 TraceCrashDumpConfigurationManager, 
@@ -551,10 +544,10 @@ bool CrashDumpConfigurationManager::IsCrashDumpCollectionEnabled(
         }
         return false;
     }
-    DWORD dumpType;
+    uint32 dumpType;
     if (!key.GetValue(DumpTypeValueName, dumpType))
     {
-        if ((key.Error != ERROR_PATH_NOT_FOUND) && (key.Error != ERROR_FILE_NOT_FOUND))
+        if ((key.Error != opensf::abi::ErrorPathNotFound) && (key.Error != opensf::abi::ErrorFileNotFound))
         {
             WriteWarning(
                 TraceCrashDumpConfigurationManager, 

@@ -5,8 +5,10 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/ComUnknownBase.h"
 #include "FabricTransport_.h"
+#endif
 
 
 namespace Communication

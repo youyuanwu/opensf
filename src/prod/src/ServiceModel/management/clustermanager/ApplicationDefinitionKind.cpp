@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/clustermanager/ApplicationDefinitionKind.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace std;
@@ -31,7 +32,7 @@ namespace Management
                 w << "ApplicationDefinitionKind(" << static_cast<int>(e) << ')';
             }
 
-            bool IsMatch(DWORD const publicFilter, Enum const & value)
+            bool IsMatch(Common::Win32ULong const publicFilter, Enum const & value)
             {
                 if (publicFilter == FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT || publicFilter == FABRIC_APPLICATION_DEFINITION_KIND_FILTER_ALL)
                 {

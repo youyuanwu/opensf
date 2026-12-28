@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -25,10 +24,10 @@ ContainerApiExecutionResponse::ContainerApiExecutionResponse()
 }
 
 ContainerApiExecutionResponse::ContainerApiExecutionResponse(
-    USHORT statusCode,
+    unsigned short statusCode,
     wstring const & contentType,
     wstring const & contentEncoding,
-    vector<BYTE> && responseBody)
+    vector<unsigned char> && responseBody)
     : StatusCode(statusCode)
     , ContentType(contentType)
     , ContentEncoding(contentEncoding)
@@ -55,7 +54,7 @@ ErrorCode ContainerApiExecutionResponse::FromPublicApi(
 
     if (apiExecutionResponse.ResponseBodyBufferSize > 0)
     {
-        vector<BYTE> responseBody(
+        vector<unsigned char> responseBody(
             apiExecutionResponse.ResponseBodyBuffer,
             apiExecutionResponse.ResponseBodyBuffer + apiExecutionResponse.ResponseBodyBufferSize);
 

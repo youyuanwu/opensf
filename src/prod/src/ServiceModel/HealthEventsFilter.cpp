@@ -3,26 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.json;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-StringLiteral const TraceSource("HealthEventsFilter");
-
 HealthEventsFilter::HealthEventsFilter()
     : healthStateFilter_(0)
 {
 }
 
-HealthEventsFilter::HealthEventsFilter(DWORD healthStateFilter)
+HealthEventsFilter::HealthEventsFilter(HealthStateFilterMask healthStateFilter)
     : healthStateFilter_(healthStateFilter)
 {
 }
@@ -41,8 +37,11 @@ bool HealthEventsFilter::IsRespected(HealthEvent const & event) const
     return HealthStateFilterHelper::StateRespectsFilter(healthStateFilter_, event.State);
 }
 
-bool HealthStateFilterHelper::StateRespectsFilter(DWORD filter, FABRIC_HEALTH_STATE state, bool returnAllOnDefault)
+bool HealthStateFilterHelper::StateRespectsFilter(HealthStateFilterMask filter, FABRIC_HEALTH_STATE state, bool returnAllOnDefault)
 {
+    using enum FABRIC_HEALTH_STATE;
+    using enum FABRIC_HEALTH_STATE_FILTER;
+
     if (filter == FABRIC_HEALTH_STATE_FILTER_ALL)
     {
         return true;
@@ -99,7 +98,7 @@ wstring HealthEventsFilter::ToString() const
 
 ErrorCode HealthEventsFilter::FromString(
     wstring const & str, 
-    __out HealthEventsFilter & eventsFilter)
+    HealthEventsFilter & eventsFilter)
 {
     return opensf::deserialize_json(eventsFilter, str);
 }

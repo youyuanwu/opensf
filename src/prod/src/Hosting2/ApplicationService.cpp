@@ -3,20 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationServiceTypes.h"
-#include "Common/ProcessWait.h"
-#include "Common/Environment.h"
+#include <map>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/ProcessActivationContext.Linux.h"
-#include "Hosting2/SecurityUserTypes.h"
-#include "Hosting2/Constants.h"
-#include <libcgroup.h>
-#include "Hosting2/IContainerActivator.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/DateTime.h"
+#include "Common/RootedObject.h"
+#include "Common/TraceTaskCodes.h"
+#include "Hosting2/ProcessPointers.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
+import opensf.hosting.config;
 import opensf.hosting.events;
+import opensf.hosting.process;
 
 using namespace std;
 using namespace Common;
@@ -37,7 +39,7 @@ class ApplicationService::MeasureResourceUsageAsyncOperation :
 
 public:
     MeasureResourceUsageAsyncOperation(
-        __in ApplicationService & owner,
+        ApplicationService & owner,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
         : AsyncOperation(callback, parent),
@@ -197,7 +199,7 @@ class ApplicationService::ActivateAsyncOperation :
 
 public:
     ActivateAsyncOperation(
-        __in ApplicationService & owner,
+        ApplicationService & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -213,7 +215,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, DWORD & processId)
+    static ErrorCode End(AsyncOperationSPtr const & operation, uint32 & processId)
     {
         auto thisPtr = AsyncOperation::End<ActivateAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -752,7 +754,7 @@ protected:
         auto root = owner_.ActivationManager.Root.CreateComponentRoot();
 
         return ProcessWait::WaitCallback(
-            [root, &controller, serviceId, parentId, exePath, exeStartTime](DWORD processId, ErrorCode const & waitResult, DWORD processExitCode)
+            [root, &controller, serviceId, parentId, exePath, exeStartTime](pid_t processId, ErrorCode const & waitResult, uint32 processExitCode)
         {
             controller.OnApplicationServiceTerminated(processId, exeStartTime, waitResult, processExitCode, parentId, serviceId, exePath);
         });
@@ -761,7 +763,7 @@ protected:
 private:
     ApplicationService & owner_;
     TimeoutHelper timeoutHelper_;
-    DWORD processId_;
+    uint32 processId_;
     ErrorCode lastError_;
 };
 
@@ -1163,7 +1165,7 @@ ApplicationService::ApplicationService(
     ProcessDescription const & processDescription,
     wstring const & fabricBinFolder,
     SecurityUserSPtr const & runAs,
-    BOOL isContainerHost,
+    int32 isContainerHost,
     ContainerDescription const & containerDescription)
     : ComponentRoot(),
     StateMachine(Inactive),
@@ -1202,8 +1204,6 @@ AsyncOperationSPtr ApplicationService::BeginActivate(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(timeout);
-
     return AsyncOperation::CreateAndStart<ActivateAsyncOperation>(
         *this,
         timeout,
@@ -1213,7 +1213,7 @@ AsyncOperationSPtr ApplicationService::BeginActivate(
 
 ErrorCode ApplicationService::EndActivate(
     AsyncOperationSPtr const & operation,
-    DWORD & processId)
+    uint32 & processId)
 {
     return ActivateAsyncOperation::End(operation, processId);
 }
@@ -1433,7 +1433,7 @@ ProcessActivatorUPtr const & ApplicationService::GetProcessActivator() const
     return this->activatorHolder_.RootedObject.ProcessActivatorObj; 
 }
 
-Common::ErrorCode ApplicationService::GetProcessId(__out DWORD & processId)
+Common::ErrorCode ApplicationService::GetProcessId(uint32 & processId)
 {
     ErrorCode error(ErrorCodeValue::InvalidArgument);
     {
@@ -1447,9 +1447,9 @@ Common::ErrorCode ApplicationService::GetProcessId(__out DWORD & processId)
     return error;
 }
 
-bool ApplicationService::IsApplicationHostProcess(DWORD processId)
+bool ApplicationService::IsApplicationHostProcess(uint32 processId)
 {
-    DWORD procId;
+    uint32 procId;
     auto error = GetProcessId(procId);
     if (!error.IsSuccess())
     {
@@ -1781,7 +1781,7 @@ bool ApplicationService::Test_VerifyContainerGroupSettings()
 }
 
 #endif
-void ApplicationService::SetTerminatedExternally(BOOL terminatedExternally)
+void ApplicationService::SetTerminatedExternally(int32 terminatedExternally)
 {
     terminatedExternally_.store(terminatedExternally);
     WriteInfo(

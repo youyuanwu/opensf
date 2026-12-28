@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "HealthCacheTypes.h"
+#include "Common/IntegerTypes.h"
 #include "ServiceModel/QueryResponseTypes.h"
 
 import std;
@@ -737,8 +738,8 @@ ErrorCode ClusterEntity::EvaluateNodesForClusterUpgrade(
             {
                 if (checkDelta)
                 {
-                    ULONG baselineErrorCount;
-                    ULONG baselineTotalCount;
+                    uint32 baselineErrorCount;
+                    uint32 baselineTotalCount;
                     error = baseline.TryGetUpgradeDomainEntry(it->first, baselineErrorCount, baselineTotalCount);
                     if (!error.IsSuccess())
                     {

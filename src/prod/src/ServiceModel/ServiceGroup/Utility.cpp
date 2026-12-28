@@ -24,7 +24,7 @@ using namespace ServiceGroup;
 bool Utility::ParseServiceGroupAddress(
     std::wstring const & serviceGroupAddress,
     std::wstring const & pattern,
-    __out std::wstring & memberServiceAddress)
+    std::wstring & memberServiceAddress)
 {
     size_t startPos = serviceGroupAddress.find(pattern);
     if (std::wstring::npos == startPos)
@@ -43,7 +43,7 @@ bool Utility::ParseServiceGroupAddress(
 bool Utility::ExtractMemberServiceLocation(
     ResolvedServicePartitionSPtr const & serviceGroupLocation,
     wstring const & serviceName,
-    __out ResolvedServicePartitionSPtr & serviceMemberLocation)
+    ResolvedServicePartitionSPtr & serviceMemberLocation)
 {
     if (!serviceGroupLocation->IsServiceGroup)
     {
@@ -111,7 +111,7 @@ bool Utility::ExtractMemberServiceLocation(
 
 bool Utility::TryConvertToServiceGroupMembers(
     ServiceTableEntry const & ste,
-    __out vector<ServiceTableEntrySPtr> & results)
+    vector<ServiceTableEntrySPtr> & results)
 {
     results.clear();
 
@@ -189,7 +189,7 @@ bool Utility::TryConvertToServiceGroupMembers(
 
 bool Utility::TryExtractServiceGroupMemberAddresses(
     wstring const & serviceGroupAddress,
-    __out map<wstring, wstring> & memberServiceAddresses)
+    map<wstring, wstring> & memberServiceAddresses)
 {
     memberServiceAddresses.clear();
 

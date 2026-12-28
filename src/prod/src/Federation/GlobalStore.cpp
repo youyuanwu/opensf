@@ -3,11 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AssertWF.h"
-#include "Common/VariableArgument.h"
-#include "Common/RwLock.h"
-#include "Common/FabricSerialization.h"
-#include "ServiceModel/federation/NodeInstance.h"
+#include "Federation/ComponentImports.h"
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/GlobalStoreProvider.h"
 #include "Federation/GlobalStore.h"

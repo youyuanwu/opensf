@@ -4,18 +4,19 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/FabricSerialization.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "Common/XmlWriter.h"
-#include "ServiceModel/ExeEntryPointDescription.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/FabricSerialization.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
+
+#include "ServiceModel/ExeEntryPointDescription.h"
 
 using namespace std;
 using namespace Common;
@@ -57,7 +58,7 @@ static wstring ExeHostWorkingFolder::EnumToString(ExeHostWorkingFolder::Enum val
 		Assert::CodingError("Unknown ExeHostWorkingFolder value {0}", (int)val);
 	}
 }
-ErrorCode ExeHostWorkingFolder::FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, __out Enum & val)
+ErrorCode ExeHostWorkingFolder::FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER const & publicVal, Enum & val)
 {
     switch (publicVal)
     {
@@ -71,7 +72,7 @@ ErrorCode ExeHostWorkingFolder::FromPublicApi(FABRIC_EXEHOST_WORKING_FOLDER cons
         val = ExeHostWorkingFolder::CodeBase;
         break;
     default:
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -92,7 +93,7 @@ FABRIC_EXEHOST_WORKING_FOLDER ExeHostWorkingFolder::ToPublicApi(Enum const & val
     }
 }
 
-bool ExeHostWorkingFolder::TryParseFromString(std::wstring const& string, __out Enum & val)
+bool ExeHostWorkingFolder::TryParseFromString(std::wstring const& string, Enum & val)
 {
     val = ExeHostWorkingFolder::Invalid;
 
@@ -280,12 +281,12 @@ void ExeEntryPointDescription::ReadFromXml(
             this->ConsoleRedirectionEnabled = true;
             if (xmlReader->HasAttribute(*SchemaNames::Attribute_FileRetentionCount))
             {
-                this->ConsoleRedirectionFileRetentionCount = xmlReader->ReadAttributeValueAs<ULONG>(*SchemaNames::Attribute_FileRetentionCount);
+                this->ConsoleRedirectionFileRetentionCount = xmlReader->ReadAttributeValueAs<uint32>(*SchemaNames::Attribute_FileRetentionCount);
             }
 
             if (xmlReader->HasAttribute(*SchemaNames::Attribute_FileMaxSizeInKb))
             {
-                this->ConsoleRedirectionFileMaxSizeInKb = xmlReader->ReadAttributeValueAs<ULONG>(*SchemaNames::Attribute_FileMaxSizeInKb);
+                this->ConsoleRedirectionFileMaxSizeInKb = xmlReader->ReadAttributeValueAs<uint32>(*SchemaNames::Attribute_FileMaxSizeInKb);
             }
 
             xmlReader->ReadElement();
@@ -298,7 +299,7 @@ void ExeEntryPointDescription::ReadFromXml(
             *SchemaNames::Element_RunFrequency,
             *SchemaNames::Namespace))
         {                        
-            this->PeriodicIntervalInSeconds = xmlReader->ReadAttributeValueAs<ULONG>(*SchemaNames::Attribute_IntervalInSeconds);                   
+            this->PeriodicIntervalInSeconds = xmlReader->ReadAttributeValueAs<uint32>(*SchemaNames::Attribute_IntervalInSeconds);
             xmlReader->ReadElement();
         }
     }
@@ -397,36 +398,36 @@ ErrorCode ExeEntryPointDescription::FromPublicApi(FABRIC_EXEHOST_ENTRY_POINT_DES
 
     this->Program = description.Program;
 
-    if (description.Arguments != NULL)
+    if (description.Arguments != nullptr)
     {
         this->Arguments = description.Arguments;
     }
 
-    if(description.Reserved != NULL)
+    if(description.Reserved != nullptr)
     {
         FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION_EX1 *descriptionEx1 = (FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION_EX1*) description.Reserved;
         this->PeriodicIntervalInSeconds = descriptionEx1->PeriodicIntervalInSeconds;
-        this->ConsoleRedirectionEnabled = (descriptionEx1->ConsoleRedirectionEnabled == TRUE ? true : false);
+        this->ConsoleRedirectionEnabled = (descriptionEx1->ConsoleRedirectionEnabled == 1);
         this->ConsoleRedirectionFileRetentionCount = descriptionEx1->ConsoleRedirectionFileRetentionCount;
         this->ConsoleRedirectionFileMaxSizeInKb = descriptionEx1->ConsoleRedirectionFileMaxSizeInKb;
 
         if (descriptionEx1->Reserved != nullptr)
         {
             FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION_EX2 *descriptionEx2 = (FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION_EX2*)descriptionEx1->Reserved;
-            this->IsExternalExecutable = descriptionEx2->IsExternalExecutable == TRUE ? true : false;
+            this->IsExternalExecutable = descriptionEx2->IsExternalExecutable == 1;
         }
     }
 
     return ExeHostWorkingFolder::FromPublicApi(description.WorkingFolder, this->WorkingFolder);
 }
 
-void ExeEntryPointDescription::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
+void ExeEntryPointDescription::ToPublicApi(ScopedHeap & heap, FABRIC_EXEHOST_ENTRY_POINT_DESCRIPTION & publicDescription) const
 {
     publicDescription.Program = heap.AddString(this->Program);
 
     if (this->Arguments.empty())
     {
-        publicDescription.Arguments = NULL;
+        publicDescription.Arguments = nullptr;
     }
     else
     {

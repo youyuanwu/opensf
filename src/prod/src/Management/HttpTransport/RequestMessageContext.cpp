@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -285,7 +286,7 @@ ErrorCode RequestMessageContext::TryParseRequest()
 
     KUri::SPtr kUriSPtr;
     NTSTATUS status = kHttpRequest_->GetUrl(kUriSPtr);
-    if (!NT_SUCCESS(status)) { return ErrorCode::FromNtStatus(status); }
+    if (!NT_SUCCESS(status)) { return Common::NtStatusInterop::ToErrorCode(status); }
 
     url_ = LPCWSTR(*kUriSPtr);
 
@@ -304,7 +305,7 @@ ErrorCode RequestMessageContext::TryParseRequest()
         GetThisAllocator(),
         HttpConstants::AllocationTag);
 
-    if (!NT_SUCCESS(status)) { return ErrorCode::FromNtStatus(status); }
+    if (!NT_SUCCESS(status)) { return Common::NtStatusInterop::ToErrorCode(status); }
 
     return ErrorCode::Success();
 }
@@ -375,7 +376,7 @@ ErrorCode RequestMessageContext::GetAllRequestHeaders(__out KString::SPtr &heade
 ErrorCode RequestMessageContext::GetAllRequestHeaders(__out KHashTable<KWString, KString::SPtr> &headers) const
 {
     auto status = kHttpRequest_->GetAllHeaders(headers);
-    return ErrorCode::FromNtStatus(status);
+    return Common::NtStatusInterop::ToErrorCode(status);
 }
 
 KHttpUtils::HttpAuthType RequestMessageContext::GetRequestAuthType() const
@@ -436,7 +437,7 @@ ErrorCode RequestMessageContext::EndGetClientCertificate(
 ErrorCode RequestMessageContext::GetRemoteAddress(__out KString::SPtr &remoteAddress) const
 {
     NTSTATUS status = kHttpRequest_->GetRemoteAddress(remoteAddress);
-    if (!NT_SUCCESS(status)) { return ErrorCode::FromNtStatus(status); }
+    if (!NT_SUCCESS(status)) { return Common::NtStatusInterop::ToErrorCode(status); }
 
     return ErrorCode::Success();
 }
@@ -468,7 +469,7 @@ ErrorCode RequestMessageContext::SetResponseHeader(__in wstring const &headerNam
         status = kHttpRequest_->SetResponseHeader(name, value);
     }
 
-    return ErrorCode::FromNtStatus(status);
+    return Common::NtStatusInterop::ToErrorCode(status);
 }
 
 ErrorCode RequestMessageContext::SetAllResponseHeaders(KString::SPtr const&headers)
@@ -598,7 +599,7 @@ ErrorCode RequestMessageContext::EndSendResponseChunk(
 
 ErrorCode RequestMessageContext::GetHeadersInternal() const
 {
-    auto error = ErrorCode::FromNtStatus(kHttpRequest_->GetAllHeaders(headers_));
+    auto error = Common::NtStatusInterop::ToErrorCode(kHttpRequest_->GetAllHeaders(headers_));
     if (!error.IsSuccess())
     {
         return error;

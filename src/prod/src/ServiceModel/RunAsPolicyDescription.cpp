@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/RunAsPolicyTypeEntryPointType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -85,8 +84,8 @@ void RunAsPolicyDescription::WriteTo(TextWriter & w, FormatOptions const &) cons
 }
 
 void RunAsPolicyDescription::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_RUNAS_POLICY_DESCRIPTION & publicDescription) const
+    ScopedHeap & heap,
+    FABRIC_RUNAS_POLICY_DESCRIPTION & publicDescription) const
 {
     publicDescription.UserName = heap.AddString(this->UserRef, true);
 }

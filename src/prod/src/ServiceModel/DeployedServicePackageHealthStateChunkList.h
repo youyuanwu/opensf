@@ -16,7 +16,7 @@ namespace ServiceModel
         DeployedServicePackageHealthStateChunkList();
 
         DeployedServicePackageHealthStateChunkList(
-            ULONG totalCount, 
+            uint32 totalCount,
             std::vector<DeployedServicePackageHealthStateChunk> && items);
 
         DeployedServicePackageHealthStateChunkList(DeployedServicePackageHealthStateChunkList && other) = default;
@@ -35,8 +35,8 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK_LIST const * publicDeployedServicePackageHealthStateChunkList);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK_LIST & publicDeployedServicePackageHealthStateChunkList) const;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK_LIST & publicDeployedServicePackageHealthStateChunkList) const;
 
         FABRIC_FIELDS_01(items_);
 

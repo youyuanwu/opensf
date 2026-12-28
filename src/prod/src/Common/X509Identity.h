@@ -10,8 +10,8 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-#include "Common/ErrorCode.h"
 #include "Common/Types.h"
+#include "Common/ErrorCode.h"
 
 namespace Common
 {

@@ -11,8 +11,8 @@ namespace Management
     {
         namespace MetadataNames
         {
-            static Common::GlobalWString SecretName = Common::make_global<std::wstring>(L"SecretName");
-            static Common::GlobalWString SecretVersion = Common::make_global<std::wstring>(L"SecretVersion");
+            inline Common::GlobalWString SecretName = Common::make_global<std::wstring>(L"SecretName");
+            inline Common::GlobalWString SecretVersion = Common::make_global<std::wstring>(L"SecretVersion");
         }
 
         class SecretResourceMetadata : public Management::ResourceManager::ResourceMetadata

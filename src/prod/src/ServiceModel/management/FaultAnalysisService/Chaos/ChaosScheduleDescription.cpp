@@ -4,13 +4,13 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -45,8 +45,8 @@ ErrorCode ChaosScheduleDescription::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_SCHEDULE_DESCRIPTION & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_SCHEDULE_DESCRIPTION & result) const
 {
     auto publicChaosSchedulePtr = heap.AddItem<FABRIC_CHAOS_SCHEDULE>();
     scheduleUPtr_->ToPublicApi(heap, *publicChaosSchedulePtr);

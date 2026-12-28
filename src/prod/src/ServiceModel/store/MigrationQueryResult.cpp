@@ -3,23 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/store/MigrationPhase.h"
-#include "ServiceModel/store/MigrationState.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.query;
+import opensf.servicemodel.storage;
 
 using namespace std;
 using namespace Common;
 using namespace Store;
 
 void MigrationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap &,
-    __out FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT & publicResult) const
+    Common::ScopedHeap &,
+    FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT & publicResult) const
 {
     publicResult.CurrentPhase = MigrationPhase::ToPublic(this->CurrentPhase);
     publicResult.State = MigrationState::ToPublic(this->State);
@@ -27,7 +26,7 @@ void MigrationQueryResult::ToPublicApi(
 }
 
 ErrorCode MigrationQueryResult::FromPublicApi(
-    __in FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT const & publicResult)
+    FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT const & publicResult)
 {
     currentPhase_ = MigrationPhase::FromPublic(publicResult.CurrentPhase);
     state_ = MigrationState::FromPublic(publicResult.State);

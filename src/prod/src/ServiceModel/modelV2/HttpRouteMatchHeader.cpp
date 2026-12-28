@@ -2,13 +2,13 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.servicemodel.modelv2;
@@ -30,7 +30,7 @@ ErrorCode HttpRouteMatchHeader::TryValidate(wstring const &traceId) const
     return ErrorCodeValue::Success;
 }
 
-void HttpRouteMatchHeader::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void HttpRouteMatchHeader::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

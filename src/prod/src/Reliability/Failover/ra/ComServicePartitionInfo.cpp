@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/Guid.h"
 #include "ServiceModel/PublicFabricTypes.h"
+#include "Common/Guid.h"
 
 import opensf.failover.ra.proxy;
 

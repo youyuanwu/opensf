@@ -3,14 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include <map>
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -94,12 +96,12 @@ void ServiceGroupTypeMemberDescription::WriteTo(TextWriter & w, FormatOptions co
     w.Write("}");
 }
 
-void ServiceGroupTypeMemberDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION & publicDescription) const
+void ServiceGroupTypeMemberDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION & publicDescription) const
 {
     auto name = heap.AddString(ServiceTypeName);
 
     auto loadMetricsList = heap.AddItem<FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION_LIST>();
-    ULONG const loadMetricsSize = static_cast<const ULONG>(LoadMetrics.size());
+    Common::Win32ULong const loadMetricsSize = static_cast<Common::Win32ULong>(LoadMetrics.size());
 
     loadMetricsList->Count = loadMetricsSize;
 
@@ -115,7 +117,7 @@ void ServiceGroupTypeMemberDescription::ToPublicApi(__in Common::ScopedHeap & he
     }
     else
     {
-        loadMetricsList->Items = NULL;
+        loadMetricsList->Items = nullptr;
     }
 
     publicDescription.ServiceTypeName = name;
@@ -644,12 +646,12 @@ Common::ErrorCode ServiceGroupTypeDescription::WriteServiceGroupMembers(Common::
 
 
 void ServiceGroupTypeDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __in std::vector<ServiceGroupTypeDescription> const & serviceGroupTypes,
-    __out FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST & publicServiceGroupTypes)
+    Common::ScopedHeap & heap,
+    std::vector<ServiceGroupTypeDescription> const & serviceGroupTypes,
+    FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION_LIST & publicServiceGroupTypes)
 {
     auto serviceGroupCount = serviceGroupTypes.size();
-    publicServiceGroupTypes.Count = static_cast<ULONG>(serviceGroupCount);
+    publicServiceGroupTypes.Count = static_cast<Common::Win32ULong>(serviceGroupCount);
 
     if (serviceGroupCount > 0)
     {
@@ -668,14 +670,14 @@ void ServiceGroupTypeDescription::ToPublicApi(
     }
 }
 
-void ServiceGroupTypeDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION & publicDescription) const
+void ServiceGroupTypeDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_TYPE_DESCRIPTION & publicDescription) const
 {
     auto description = heap.AddItem<FABRIC_SERVICE_TYPE_DESCRIPTION>();
 
     Description.ToPublicApi(heap, *description);
 
     auto memberList = heap.AddItem<FABRIC_SERVICE_GROUP_TYPE_MEMBER_DESCRIPTION_LIST>();
-    ULONG const memberListSize = static_cast<const ULONG>(Members.size());
+    Common::Win32ULong const memberListSize = static_cast<Common::Win32ULong>(Members.size());
     memberList->Count = memberListSize;
 
     if (memberListSize > 0)
@@ -690,7 +692,7 @@ void ServiceGroupTypeDescription::ToPublicApi(__in Common::ScopedHeap & heap, __
     }
     else
     {
-        memberList->Items = NULL;
+        memberList->Items = nullptr;
     }
 
     publicDescription.UseImplicitFactory = this->UseImplicitFactory;

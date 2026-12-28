@@ -4,11 +4,12 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.failover;
 
 using namespace Common;
@@ -23,7 +24,7 @@ int64 const Epoch::PrimaryEpochMask = 0xFFFFFFFF;
 
     toReturn.ConfigurationNumber = ConfigurationVersion;
     toReturn.DataLossNumber = DataLossVersion;
-    toReturn.Reserved = NULL;
+    toReturn.Reserved = nullptr;
 
     return toReturn;
 }

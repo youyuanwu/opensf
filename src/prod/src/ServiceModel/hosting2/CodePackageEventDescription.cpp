@@ -3,17 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <map>
 #include "Common/EnumTraceMacros.h"
-#include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -27,7 +28,7 @@ namespace Hosting2
 {
     namespace CodePackageEventType
     {
-        void WriteToTextWriter(__in TextWriter & w, Enum const & e)
+        void WriteToTextWriter(TextWriter & w, Enum const & e)
         {
             switch (e)
             {
@@ -38,11 +39,11 @@ namespace Hosting2
             case Health: w << "Health"; return;
             case Stopped: w << "Stopped"; return;
             case Terminated: w << "Terminated"; return;
-            default: w << "CodePackageEventType(" << static_cast<ULONG>(e) << ')'; return;
+            default: w << "CodePackageEventType(" << static_cast<uint32>(e) << ')'; return;
             }
         }
 
-        FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(__in Enum internalType)
+        FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(Enum internalType)
         {
             switch (internalType)
             {
@@ -72,7 +73,7 @@ namespace Hosting2
             }
         }
 
-        ErrorCode FromPublicApi(__in FABRIC_CODE_PACKAGE_EVENT_TYPE publicType, __out Enum & internalType)
+        ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_EVENT_TYPE publicType, Enum & internalType)
         {
             switch (publicType)
             {
@@ -166,8 +167,8 @@ namespace Hosting2
     }
 
     ErrorCode CodePackageEventDescription::ToPublicApi(
-        __in ScopedHeap & heap,
-        __out FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const
+        ScopedHeap & heap,
+        FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const
     {
         eventDesc.CodePackageName = heap.AddString(this->CodePackageName);
         eventDesc.IsSetupEntryPoint = this->IsSetupEntryPoint;

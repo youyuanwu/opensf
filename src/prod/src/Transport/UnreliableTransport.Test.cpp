@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentConfig.h"
-#include "Common/FileChangeMonitor.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/Message.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"

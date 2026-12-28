@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -31,7 +31,7 @@ DeployedServicePackageHealthStateChunk::DeployedServicePackageHealthStateChunk()
     , Common::ISizeEstimator()
     , serviceManifestName_()
     , servicePackageActivationId_()
-    , healthState_(FABRIC_HEALTH_STATE_INVALID)
+    , healthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
 {
 }
 
@@ -53,8 +53,8 @@ DeployedServicePackageHealthStateChunk::~DeployedServicePackageHealthStateChunk(
 }
 
 ErrorCode DeployedServicePackageHealthStateChunk::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK & publicDeployedServicePackageHealthStateChunk) const
+    ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_CHUNK & publicDeployedServicePackageHealthStateChunk) const
 {
     publicDeployedServicePackageHealthStateChunk.ServiceManifestName = heap.AddString(serviceManifestName_);
 
@@ -97,7 +97,7 @@ ErrorCode DeployedServicePackageHealthStateChunk::FromPublicApi(FABRIC_DEPLOYED_
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DeployedServicePackageHealthStateChunk::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedServicePackageHealthStateChunk::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write("DeployedServicePackageHealthStateChunk({0}[{1}]: {2})", serviceManifestName_, servicePackageActivationId_, healthState_);
 }

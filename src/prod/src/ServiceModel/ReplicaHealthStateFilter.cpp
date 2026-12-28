@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -23,16 +23,16 @@ ReplicaHealthStateFilter::ReplicaHealthStateFilter()
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , healthStateFilter_(0)
-    , replicaOrInstanceIdFilter_(FABRIC_INVALID_REPLICA_ID)
+    , replicaOrInstanceIdFilter_(opensf::invalid_replica_id)
 {
 }
 
 ReplicaHealthStateFilter::ReplicaHealthStateFilter(
-    DWORD healthStateFilter)
+    HealthStateFilterMask healthStateFilter)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
-    , replicaOrInstanceIdFilter_(FABRIC_INVALID_REPLICA_ID)
+    , replicaOrInstanceIdFilter_(opensf::invalid_replica_id)
 {
 }
 
@@ -52,14 +52,14 @@ wstring ReplicaHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode ReplicaHealthStateFilter::FromJsonString(wstring const & str, __inout ReplicaHealthStateFilter & filter)
+ErrorCode ReplicaHealthStateFilter::FromJsonString(wstring const & str, ReplicaHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
 
 bool ReplicaHealthStateFilter::IsRespected(FABRIC_HEALTH_STATE healthState) const
 {
-    bool returnAllOnDefault = (replicaOrInstanceIdFilter_ != FABRIC_INVALID_REPLICA_ID);
+    bool returnAllOnDefault = (replicaOrInstanceIdFilter_ != opensf::invalid_replica_id);
     return HealthStateFilterHelper::StateRespectsFilter(healthStateFilter_, healthState, returnAllOnDefault);
 }
 
@@ -71,10 +71,9 @@ ErrorCode ReplicaHealthStateFilter::FromPublicApi(FABRIC_REPLICA_HEALTH_STATE_FI
 }
 
 Common::ErrorCode ReplicaHealthStateFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const
+    Common::ScopedHeap &,
+    FABRIC_REPLICA_HEALTH_STATE_FILTER & publicFilter) const
 {
-    UNREFERENCED_PARAMETER(heap);
     publicFilter.HealthStateFilter = healthStateFilter_;
     publicFilter.ReplicaOrInstanceIdFilter = replicaOrInstanceIdFilter_;
     return ErrorCode::Success();

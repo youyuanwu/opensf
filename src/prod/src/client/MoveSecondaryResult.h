@@ -15,7 +15,7 @@ namespace Client
 
     public:
         MoveSecondaryResult(
-            __in Management::FaultAnalysisService::MoveSecondaryStatus && status);
+            Management::FaultAnalysisService::MoveSecondaryStatus && status);
 
         std::shared_ptr<Management::FaultAnalysisService::SecondaryMoveResult> const & GetMoveSecondaryResult() override;
 

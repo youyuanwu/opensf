@@ -4,19 +4,20 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ServicePlacementPolicyHelper.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/naming/PartitionKind.h"
+#include "inc/resourceids.h"
 
 import std;
-import opensf.common.tracing;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.events;
 import opensf.servicemodel.naming;
 
 using namespace std;
@@ -104,18 +105,18 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATELESS_SERVICE_PLACEMENT_CONSTRAINTS) != 0)
         {
             updateFlags_ |= Flags::PlacementConstraints;
-            HRESULT hr = StringUtility::LpcwstrToWstring(statelessEx1->PlacementConstraints, true /*acceptNull*/, placementConstraints_);
-            if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+            auto hr = StringUtility::LpcwstrToWstring(statelessEx1->PlacementConstraints, true /*acceptNull*/, placementConstraints_);
+            if (hr < 0) { return ErrorCode::FromHResult(hr); }
         }
   
         if ((flags & FABRIC_STATELESS_SERVICE_CORRELATIONS) != 0)
         {
             updateFlags_ |= Flags::Correlations;
-            for (ULONG i = 0; i < statelessEx1->CorrelationCount; i++)
+            for (uint32 i = 0; i < statelessEx1->CorrelationCount; i++)
             {
                 wstring correlationServiceName;
-                HRESULT hr = StringUtility::LpcwstrToWstring(statelessEx1->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
-                if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+                auto hr = StringUtility::LpcwstrToWstring(statelessEx1->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
+                if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
                 Reliability::ServiceCorrelationDescription correlationDescription(correlationServiceName, statelessEx1->Correlations[i].Scheme);
 
@@ -126,11 +127,11 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATELESS_SERVICE_METRICS) != 0)
         {
             updateFlags_ |= Flags::Metrics;
-            for (ULONG i = 0; i < statelessEx1->MetricCount; i++)
+            for (uint32 i = 0; i < statelessEx1->MetricCount; i++)
             {
                 wstring metricsName;
-                HRESULT hr = StringUtility::LpcwstrToWstring(statelessEx1->Metrics[i].Name, true /*acceptNull*/, metricsName);
-                if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+                auto hr = StringUtility::LpcwstrToWstring(statelessEx1->Metrics[i].Name, true /*acceptNull*/, metricsName);
+                if (hr < 0) { return ErrorCode::FromHResult(hr); }
                 metrics_.push_back(Reliability::ServiceLoadMetricDescription(
                     move(metricsName),
                     statelessEx1->Metrics[i].Weight,
@@ -144,7 +145,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::PlacementPolicyList;
             auto pList = reinterpret_cast<FABRIC_SERVICE_PLACEMENT_POLICY_LIST*>(statelessEx1->PolicyList);
 
-            for (ULONG i = 0; i < pList->PolicyCount; i++)
+            for (uint32 i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -182,7 +183,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             }
             if (statelessEx3->ScalingPolicyCount > 0)
             {
-                for (ULONG i = 0; i < statelessEx3->ScalingPolicyCount; i++)
+                for (uint32 i = 0; i < statelessEx3->ScalingPolicyCount; i++)
                 {
                     Reliability::ServiceScalingPolicyDescription scalingDescription;
                     auto scalingError = scalingDescription.FromPublicApi(statelessEx3->ServiceScalingPolicies[i]);
@@ -271,18 +272,18 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATEFUL_SERVICE_PLACEMENT_CONSTRAINTS) != 0)
         {
             updateFlags_ |= Flags::PlacementConstraints;
-            HRESULT hr = StringUtility::LpcwstrToWstring(statefulEx3->PlacementConstraints, true /*acceptNull*/, placementConstraints_);
-            if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+            auto hr = StringUtility::LpcwstrToWstring(statefulEx3->PlacementConstraints, true /*acceptNull*/, placementConstraints_);
+            if (hr < 0) { return ErrorCode::FromHResult(hr); }
         }
 
         if ((flags & FABRIC_STATEFUL_SERVICE_CORRELATIONS) != 0)
         {
             updateFlags_ |= Flags::Correlations;
-            for (ULONG i = 0; i < statefulEx3->CorrelationCount; i++)
+            for (uint32 i = 0; i < statefulEx3->CorrelationCount; i++)
             {
                 wstring correlationServiceName;
-                HRESULT hr = StringUtility::LpcwstrToWstring(statefulEx3->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
-                if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+                auto hr = StringUtility::LpcwstrToWstring(statefulEx3->Correlations[i].ServiceName, true /*acceptNull*/, correlationServiceName);
+                if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
                 Reliability::ServiceCorrelationDescription correlationDescription(correlationServiceName, statefulEx3->Correlations[i].Scheme);
 
@@ -293,11 +294,11 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
         if ((flags & FABRIC_STATEFUL_SERVICE_METRICS) != 0)
         {
             updateFlags_ |= Flags::Metrics;
-            for (ULONG i = 0; i < statefulEx3->MetricCount; i++)
+            for (uint32 i = 0; i < statefulEx3->MetricCount; i++)
             {
                 wstring metricsName;
-                HRESULT hr = StringUtility::LpcwstrToWstring(statefulEx3->Metrics[i].Name, true /*acceptNull*/, metricsName);
-                if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+                auto hr = StringUtility::LpcwstrToWstring(statefulEx3->Metrics[i].Name, true /*acceptNull*/, metricsName);
+                if (hr < 0) { return ErrorCode::FromHResult(hr); }
                 metrics_.push_back(Reliability::ServiceLoadMetricDescription(
                     move(metricsName),
                     statefulEx3->Metrics[i].Weight,
@@ -311,7 +312,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             updateFlags_ |= Flags::PlacementPolicyList;
             auto pList = reinterpret_cast<FABRIC_SERVICE_PLACEMENT_POLICY_LIST*>(statefulEx3->PolicyList);
 
-            for (ULONG i = 0; i < pList->PolicyCount; i++)
+            for (uint32 i = 0; i < pList->PolicyCount; i++)
             {
                 std::wstring domainName;
                 FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDesc = pList->Policies[i];
@@ -350,7 +351,7 @@ ErrorCode ServiceUpdateDescription::FromPublicApi(FABRIC_SERVICE_UPDATE_DESCRIPT
             }
             if (statefulEx5->ScalingPolicyCount > 0)
             {
-                for (ULONG i = 0; i < statefulEx5->ScalingPolicyCount; i++)
+                for (uint32 i = 0; i < statefulEx5->ScalingPolicyCount; i++)
                 {
                     Reliability::ServiceScalingPolicyDescription scalingDescription;
                     auto scalingError = scalingDescription.FromPublicApi(statefulEx5->ServiceScalingPolicies[i]);
@@ -395,11 +396,11 @@ ErrorCode ServiceUpdateDescription::FromRepartitionDescription(
 
     vector<wstring> toAdd;
     auto hr = StringUtility::FromLPCWSTRArray(casted->NamesToAddCount, casted->NamesToAdd, toAdd);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     vector<wstring> toRemove;
     hr = StringUtility::FromLPCWSTRArray(casted->NamesToRemoveCount, casted->NamesToRemove, toRemove);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     repartitionDescription_ = make_shared<NamedRepartitionDescription>(move(toAdd), move(toRemove));
 
@@ -417,10 +418,10 @@ ErrorCode ServiceUpdateDescription::IsValid() const
 }
 
 ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
-    __inout PartitionedServiceDescriptor & psd,
-    __out bool & isUpdated,
-    __out std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
-    __out std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const
+    PartitionedServiceDescriptor & psd,
+    bool & isUpdated,
+    std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
+    std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const
 {
     auto & serviceDescription = psd.MutableService;
 
@@ -433,7 +434,7 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 
     if (Repartition)
     {
-        switch (Repartition->Kind)
+        switch (Repartition->get_Kind())
         {
         case PartitionKind::Named:
         {
@@ -449,13 +450,13 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
             {
                 isUpdated = true;
 
-                serviceDescription.UpdateVersion = serviceDescription.UpdateVersion + 1;
+                serviceDescription.put_UpdateVersion(serviceDescription.get_UpdateVersion() + 1);
             }
 
             break;
         }
         default:
-            return TraceAndGetInvalidArgumentError(wformatString(GET_NS_RC(Update_Unsupported_Scheme), Repartition->Kind));
+            return TraceAndGetInvalidArgumentError(wformatString(GET_NS_RC(Update_Unsupported_Scheme), Repartition->get_Kind()));
         }
     }
 
@@ -463,8 +464,8 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 }
 
 ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
-    __inout ServiceDescription & serviceDescription,
-    __out bool & isUpdated) const
+    ServiceDescription & serviceDescription,
+    bool & isUpdated) const
 {
     return this->TryUpdateServiceDescription(
         serviceDescription,
@@ -473,61 +474,61 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 }
 
 ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
-    __inout ServiceDescription & serviceDescription,
+    ServiceDescription & serviceDescription,
     bool allowRepartition,
-    __out bool & isUpdated) const
+    bool & isUpdated) const
 {
     isUpdated = false;
 
-    if ((serviceKind_ == FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATELESS && serviceDescription.IsStateful) ||
-        (serviceKind_ == FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATEFUL && !serviceDescription.IsStateful))
+    if ((serviceKind_ == FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATELESS && serviceDescription.get_IsStateful()) ||
+        (serviceKind_ == FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATEFUL && !serviceDescription.get_IsStateful()))
     {
         return TraceAndGetInvalidArgumentError(wformatString("{0} {1}", GET_NS_RC(Invalid_Service_Kind), serviceKind_));
     }
 
     if (UpdateTargetReplicaSetSize)
     {
-        int minReplicaSetSize = (UpdateMinReplicaSetSize ? minReplicaSetSize_ : serviceDescription.MinReplicaSetSize);
+        int minReplicaSetSize = (UpdateMinReplicaSetSize ? minReplicaSetSize_ : serviceDescription.get_MinReplicaSetSize());
 
-        if (targetReplicaSetSize_ < 1 && (targetReplicaSetSize_ != -1 || serviceDescription.IsStateful))
+        if (targetReplicaSetSize_ < 1 && (targetReplicaSetSize_ != -1 || serviceDescription.get_IsStateful()))
         {
             return TraceAndGetInvalidArgumentError(wformatString("{0} {1}", GET_NS_RC(Invalid_Target_Replicas), targetReplicaSetSize_));
         }
-        else if (serviceDescription.IsStateful && minReplicaSetSize > targetReplicaSetSize_)
+        else if (serviceDescription.get_IsStateful() && minReplicaSetSize > targetReplicaSetSize_)
         {
             return TraceAndGetInvalidArgumentError(wformatString("{0} ({1}, {2})", GET_NS_RC(Invalid_Minimum_Target), minReplicaSetSize, targetReplicaSetSize_));
         }
 
-        serviceDescription.TargetReplicaSetSize = targetReplicaSetSize_;
+        serviceDescription.put_TargetReplicaSetSize(targetReplicaSetSize_);
         isUpdated = true;
     }
 
     if (UpdateMinReplicaSetSize)
     {
-        if (minReplicaSetSize_ < 1 || minReplicaSetSize_ > serviceDescription.TargetReplicaSetSize)
+        if (minReplicaSetSize_ < 1 || minReplicaSetSize_ > serviceDescription.get_TargetReplicaSetSize())
         {
-            return TraceAndGetInvalidArgumentError(wformatString("{0} ({1}, {2})", GET_NS_RC(Invalid_Minimum_Target), minReplicaSetSize_, serviceDescription.TargetReplicaSetSize));
+            return TraceAndGetInvalidArgumentError(wformatString("{0} ({1}, {2})", GET_NS_RC(Invalid_Minimum_Target), minReplicaSetSize_, serviceDescription.get_TargetReplicaSetSize()));
         }
 
-        serviceDescription.MinReplicaSetSize = minReplicaSetSize_;
+        serviceDescription.put_MinReplicaSetSize(minReplicaSetSize_);
         isUpdated = true;
     }
 
     if (UpdateReplicaRestartWaitDuration)
     {
-        serviceDescription.ReplicaRestartWaitDuration = ReplicaRestartWaitDuration;
+        serviceDescription.put_ReplicaRestartWaitDuration(ReplicaRestartWaitDuration);
         isUpdated = true;
     }
 
     if (UpdateQuorumLossWaitDuration)
     {
-        serviceDescription.QuorumLossWaitDuration = QuorumLossWaitDuration;
+        serviceDescription.put_QuorumLossWaitDuration(QuorumLossWaitDuration);
         isUpdated = true;
     }
 
     if (UpdateStandByReplicaKeepDuration)
     {
-        serviceDescription.StandByReplicaKeepDuration = StandByReplicaKeepDuration;
+        serviceDescription.put_StandByReplicaKeepDuration(StandByReplicaKeepDuration);
         isUpdated = true;
     }
 
@@ -557,7 +558,7 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 
     if (UpdateDefaultMoveCost)
     {
-        serviceDescription.DefaultMoveCost = defaultMoveCost_;
+        serviceDescription.put_DefaultMoveCost(defaultMoveCost_);
         isUpdated = true;
     }
 
@@ -568,29 +569,29 @@ ErrorCode ServiceUpdateDescription::TryUpdateServiceDescription(
 
     if (InitializationData)
     {
-        serviceDescription.InitializationData = vector<byte>(*InitializationData);
+        serviceDescription.put_InitializationData(vector<byte>(*InitializationData));
         isUpdated = true;
     }
 
     if (UpdateScalingPolicy)
     {
-        serviceDescription.ScalingPolicies = scalingPolicies_;
+        serviceDescription.put_ScalingPolicies(scalingPolicies_);
         isUpdated = true;
     }
 
     if (isUpdated)
     {
-        serviceDescription.UpdateVersion = serviceDescription.UpdateVersion + 1;
+        serviceDescription.put_UpdateVersion(serviceDescription.get_UpdateVersion() + 1);
     }
 
     return ErrorCode::Success();
 }
 
 ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
-    __in Naming::PartitionedServiceDescriptor & targetPsd,
-    __in Naming::PartitionedServiceDescriptor & activePsd,
-    __out shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
-    __out shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult)
+    Naming::PartitionedServiceDescriptor & targetPsd,
+    Naming::PartitionedServiceDescriptor & activePsd,
+    shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
+    shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult)
 {
     auto updateDescription = make_shared<ServiceUpdateDescription>();
     auto rollbackUpdateDescription = make_shared<ServiceUpdateDescription>();
@@ -598,88 +599,88 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
     auto const & target = targetPsd.Service;
     auto const & active = activePsd.Service;
 
-    if (targetPsd.Service.IsStateful)
+    if (targetPsd.Service.get_IsStateful())
     {
-        if (active.MinReplicaSetSize != target.MinReplicaSetSize)
+        if (active.get_MinReplicaSetSize() != target.get_MinReplicaSetSize())
         {
             updateDescription->UpdateMinReplicaSetSize = true;
-            updateDescription->MinReplicaSetSize = target.MinReplicaSetSize;
+            updateDescription->MinReplicaSetSize = target.get_MinReplicaSetSize();
             rollbackUpdateDescription->UpdateMinReplicaSetSize = true;
-            rollbackUpdateDescription->MinReplicaSetSize = active.MinReplicaSetSize;
+            rollbackUpdateDescription->MinReplicaSetSize = active.get_MinReplicaSetSize();
         }
 
-        if (active.ReplicaRestartWaitDuration != target.ReplicaRestartWaitDuration)
+        if (active.get_ReplicaRestartWaitDuration() != target.get_ReplicaRestartWaitDuration())
         {
             updateDescription->UpdateReplicaRestartWaitDuration = true;
-            updateDescription->ReplicaRestartWaitDuration = target.ReplicaRestartWaitDuration;
+            updateDescription->ReplicaRestartWaitDuration = target.get_ReplicaRestartWaitDuration();
             rollbackUpdateDescription->UpdateReplicaRestartWaitDuration = true;
-            rollbackUpdateDescription->ReplicaRestartWaitDuration = active.ReplicaRestartWaitDuration;
+            rollbackUpdateDescription->ReplicaRestartWaitDuration = active.get_ReplicaRestartWaitDuration();
         }
 
-        if (active.QuorumLossWaitDuration != target.QuorumLossWaitDuration)
+        if (active.get_QuorumLossWaitDuration() != target.get_QuorumLossWaitDuration())
         {
             updateDescription->UpdateQuorumLossWaitDuration = true;
-            updateDescription->QuorumLossWaitDuration = target.QuorumLossWaitDuration;
+            updateDescription->QuorumLossWaitDuration = target.get_QuorumLossWaitDuration();
             rollbackUpdateDescription->UpdateQuorumLossWaitDuration = true;
-            rollbackUpdateDescription->QuorumLossWaitDuration = active.QuorumLossWaitDuration;
+            rollbackUpdateDescription->QuorumLossWaitDuration = active.get_QuorumLossWaitDuration();
         }
 
-        if (active.StandByReplicaKeepDuration != target.StandByReplicaKeepDuration)
+        if (active.get_StandByReplicaKeepDuration() != target.get_StandByReplicaKeepDuration())
         {
             updateDescription->UpdateStandByReplicaKeepDuration = true;
-            updateDescription->StandByReplicaKeepDuration = target.StandByReplicaKeepDuration;
+            updateDescription->StandByReplicaKeepDuration = target.get_StandByReplicaKeepDuration();
             rollbackUpdateDescription->UpdateStandByReplicaKeepDuration = true;
-            rollbackUpdateDescription->StandByReplicaKeepDuration = active.StandByReplicaKeepDuration;
+            rollbackUpdateDescription->StandByReplicaKeepDuration = active.get_StandByReplicaKeepDuration();
         }
     }
 
     // Corresponds to min size in stateless
-    if (active.TargetReplicaSetSize != target.TargetReplicaSetSize)
+    if (active.get_TargetReplicaSetSize() != target.get_TargetReplicaSetSize())
     {
         updateDescription->UpdateTargetReplicaSetSize = true;
-        updateDescription->TargetReplicaSetSize = target.TargetReplicaSetSize;
+        updateDescription->TargetReplicaSetSize = target.get_TargetReplicaSetSize();
         rollbackUpdateDescription->UpdateTargetReplicaSetSize = true;
-        rollbackUpdateDescription->TargetReplicaSetSize = active.TargetReplicaSetSize;
+        rollbackUpdateDescription->TargetReplicaSetSize = active.get_TargetReplicaSetSize();
     }
 
-    if (active.Correlations != target.Correlations)
+    if (active.get_Correlations() != target.get_Correlations())
     {
         updateDescription->UpdateCorrelations = true;
-        updateDescription->Correlations = target.Correlations;
+        updateDescription->Correlations = target.get_Correlations();
         rollbackUpdateDescription->UpdateCorrelations = true;
-        rollbackUpdateDescription->Correlations = active.Correlations;
+        rollbackUpdateDescription->Correlations = active.get_Correlations();
     }
 
-    if (active.PlacementConstraints != target.PlacementConstraints)
+    if (active.get_PlacementConstraints() != target.get_PlacementConstraints())
     {
         updateDescription->UpdatePlacementConstraints = true;
-        updateDescription->PlacementConstraints = target.PlacementConstraints;
+        updateDescription->PlacementConstraints = target.get_PlacementConstraints();
         rollbackUpdateDescription->UpdatePlacementConstraints = true;
-        rollbackUpdateDescription->PlacementConstraints = active.PlacementConstraints;
+        rollbackUpdateDescription->PlacementConstraints = active.get_PlacementConstraints();
     }
 
-    if (active.Metrics != target.Metrics)
+    if (active.get_Metrics() != target.get_Metrics())
     {
         updateDescription->UpdateMetrics = true;
-        updateDescription->Metrics = target.Metrics;
+        updateDescription->Metrics = target.get_Metrics();
         rollbackUpdateDescription->UpdateMetrics = true;
-        rollbackUpdateDescription->Metrics = active.Metrics;
+        rollbackUpdateDescription->Metrics = active.get_Metrics();
     }
 
-    if (active.PlacementPolicies != target.PlacementPolicies)
+    if (active.get_PlacementPolicies() != target.get_PlacementPolicies())
     {
         updateDescription->UpdatePlacementPolicies = true;
-        updateDescription->PlacementPolicies = target.PlacementPolicies;
+        updateDescription->PlacementPolicies = target.get_PlacementPolicies();
         rollbackUpdateDescription->UpdatePlacementPolicies = true;
-        rollbackUpdateDescription->PlacementPolicies = active.PlacementPolicies;
+        rollbackUpdateDescription->PlacementPolicies = active.get_PlacementPolicies();
     }
 
-    if (active.DefaultMoveCost != target.DefaultMoveCost)
+    if (active.get_DefaultMoveCost() != target.get_DefaultMoveCost())
     {
         updateDescription->UpdateDefaultMoveCost = true;
-        updateDescription->DefaultMoveCost = static_cast<FABRIC_MOVE_COST>(target.DefaultMoveCost);
+        updateDescription->DefaultMoveCost = static_cast<FABRIC_MOVE_COST>(target.get_DefaultMoveCost());
         rollbackUpdateDescription->UpdateDefaultMoveCost = true;
-        rollbackUpdateDescription->DefaultMoveCost = static_cast<FABRIC_MOVE_COST>(active.DefaultMoveCost);
+        rollbackUpdateDescription->DefaultMoveCost = static_cast<FABRIC_MOVE_COST>(active.get_DefaultMoveCost());
     }
 
     if (activePsd.PartitionScheme == FABRIC_PARTITION_SCHEME_NAMED)
@@ -688,7 +689,7 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
         {
             return ErrorCode(
                 ErrorCodeValue::ApplicationUpgradeValidationError, 
-                wformatString(GET_NS_RC( Invalid_Partition_Names ), targetPsd.Service.Name));
+                wformatString(GET_NS_RC( Invalid_Partition_Names ), targetPsd.Service.get_Name()));
         }
 
         targetPsd.SortNamesForUpgradeDiff();
@@ -734,20 +735,20 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
         {
             return ErrorCode(
                 ErrorCodeValue::ApplicationUpgradeValidationError, 
-                wformatString(GET_NS_RC( Update_Unsupported_AddRemove ), activePsd.Service.Name));
+                wformatString(GET_NS_RC( Update_Unsupported_AddRemove ), activePsd.Service.get_Name()));
         }
 
         updateDescription->Repartition = make_shared<NamedRepartitionDescription>(addedNames, removedNames);
         rollbackUpdateDescription->Repartition = make_shared<NamedRepartitionDescription>(removedNames, addedNames);
     }
 
-    bool shouldUpdateInitData = (active.InitializationData.size() !=  target.InitializationData.size());
+    bool shouldUpdateInitData = (active.get_InitializationData().size() !=  target.get_InitializationData().size());
 
     if (!shouldUpdateInitData)
     {
-        for (auto ix=0; ix<active.InitializationData.size(); ++ix)
+        for (auto ix=0; ix<active.get_InitializationData().size(); ++ix)
         {
-            if (active.InitializationData[ix] != target.InitializationData[ix])
+            if (active.get_InitializationData()[ix] != target.get_InitializationData()[ix])
             {
                 shouldUpdateInitData = true;
                 break;
@@ -757,16 +758,16 @@ ErrorCode ServiceUpdateDescription::TryDiffForUpgrade(
 
     if (shouldUpdateInitData)
     {
-        updateDescription->InitializationData = make_shared<vector<byte>>(target.InitializationData);
-        rollbackUpdateDescription->InitializationData = make_shared<vector<byte>>(active.InitializationData);
+        updateDescription->InitializationData = make_shared<vector<byte>>(target.get_InitializationData());
+        rollbackUpdateDescription->InitializationData = make_shared<vector<byte>>(active.get_InitializationData());
     }
 
-    if (active.ScalingPolicies != target.ScalingPolicies)
+    if (active.get_ScalingPolicies() != target.get_ScalingPolicies())
     {
         updateDescription->UpdateScalingPolicy = true;
-        updateDescription->ScalingPolicies = target.ScalingPolicies;
+        updateDescription->ScalingPolicies = target.get_ScalingPolicies();
         rollbackUpdateDescription->UpdateScalingPolicy = true;
-        rollbackUpdateDescription->ScalingPolicies = active.ScalingPolicies;
+        rollbackUpdateDescription->ScalingPolicies = active.get_ScalingPolicies();
     }
 
     if (updateDescription->UpdateFlags != 0 || updateDescription->Repartition.get() != nullptr)
@@ -797,7 +798,7 @@ void ServiceUpdateDescription::WriteToEtw(uint16 contextSequenceId) const
         initializationData_.get() == nullptr ? -1 : static_cast<int>(initializationData_->size()));
 }
 
-void ServiceUpdateDescription::WriteTo(__in Common::TextWriter& w, Common::FormatOptions const&) const
+void ServiceUpdateDescription::WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const
 {
     w << "flags=" << updateFlags_;
     w << ", target=" << targetReplicaSetSize_;

@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/FormatHandler.h"
 #include "Reliability/Failover/common/ReplicaRole.h"
 #include "Reliability/Failover/common/ReplicaStates.h"

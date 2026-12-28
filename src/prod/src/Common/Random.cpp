@@ -108,9 +108,9 @@ namespace Common
         return( int )( Sample() * maxValue );
     }
 
-    byte Random::NextByte()
+    unsigned char Random::NextByte()
     {
-        return( byte )( Sample() * 256 );
+        return static_cast<unsigned char>(Sample() * 256);
     }
 
     double Random::NextDouble()
@@ -118,11 +118,11 @@ namespace Common
         return Sample();
     }
 
-    void Random::NextBytes( std::vector< byte >& buffer )
+    void Random::NextBytes(std::vector<unsigned char> & buffer)
     {
         for ( size_t i = 0; i < buffer.size(); ++i )
         {
-            buffer[ i ] = byte( Next( Byte_MaxValue ));
+            buffer[i] = static_cast<unsigned char>(Next(Byte_MaxValue));
         }
     }
 

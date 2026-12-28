@@ -6,10 +6,10 @@
 #include "Common/Uri.Parser.h"
 #include <stddef.h>
 #include <windows.h>
-#include <winnls.h>
-#include <winuser.h>
 #if defined(PLATFORM_UNIX)
 #include <unicode/uchar.h>
+#else
+#include <winuser.h>
 #endif
 #include "Common/Uri.h"
 
@@ -779,7 +779,7 @@ namespace Common
 
     bool Uri::Parser::IsSurrogatePair(wchar_t leading, wchar_t trailing)
     {
-        return (IS_SURROGATE_PAIR(leading, trailing) == TRUE);
+        return leading >= 0xd800 && leading <= 0xdbff && trailing >= 0xdc00 && trailing <= 0xdfff;
     }
 
     bool Uri::Parser::IsDiacriticalMark(wchar_t ch)

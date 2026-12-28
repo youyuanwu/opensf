@@ -36,7 +36,9 @@
 #include <locale>
 #include <semaphore.h>
 #include <ktlpal.h>
+#if !defined(OPENSF_KTL_ABI)
 #include "winrt/ntassert.h"
+#endif
 #include <wchar.h>
 #include <new>
 
@@ -279,6 +281,10 @@ protected:
 
 namespace Ktl
 {
+    template <typename T> struct RemoveConst;
+    template <typename T> struct RemoveReference;
+    template <typename T> typename RemoveReference<T>::type&& Move(T&& t);
+
     //
     // Implementation of STL enable_if
     //
@@ -616,7 +622,9 @@ namespace Ktl
 #include <karray.h>
 #include <klookaside.h>
 #include <kchecksum.h>
+#ifndef OPENSF_KTL_NO_LEGACY_NETWORK
 #include <kavltree.h>
+#endif
 #include <knodelist.h>
 #include <kiobuffer.h>
 #include <knodetable.h>
@@ -661,7 +669,9 @@ namespace Ktl
 
 #include <knetworkendpoint.h>
 
+#ifndef OPENSF_KTL_NO_LEGACY_NETWORK
 #include <kserial.h>
+#endif
 #include <knetfaultinjector.h>
 #include <ksocket.h>
 #include <kmessageport.h>

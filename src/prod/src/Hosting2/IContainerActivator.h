@@ -45,7 +45,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndActivate(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerId) = 0;
+            std::wstring & containerId) = 0;
 
         virtual Common::AsyncOperationSPtr BeginQuery(
             Hosting2::ContainerDescription const & containerDescription,
@@ -55,7 +55,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndQuery(
             Common::AsyncOperationSPtr const & operation,
-            __out Hosting2::ContainerInspectResponse & containerInspect) = 0;
+            Hosting2::ContainerInspectResponse & containerInspect) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDeactivate(
             Hosting2::ContainerDescription const & containerDescription,
@@ -84,7 +84,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetLogs(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & containerLogs) = 0;
+            std::wstring & containerLogs) = 0;
 
         virtual Common::AsyncOperationSPtr BeginDownloadImages(
             std::vector<Hosting2::ContainerImageDescription> const & images,
@@ -115,9 +115,9 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndGetStats(
             Common::AsyncOperationSPtr const & operation,
-            __out uint64 & memoryUsage,
-            __out uint64 & totalCpuTime,
-            __out Common::DateTime & timeRead) = 0;
+            uint64 & memoryUsage,
+            uint64 & totalCpuTime,
+            Common::DateTime & timeRead) = 0;
 
         virtual Common::AsyncOperationSPtr BeginInvokeContainerApi(
             ContainerDescription const & containerDescription,
@@ -131,7 +131,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndInvokeContainerApi(
             Common::AsyncOperationSPtr const & operation,
-            __out std::wstring & result) = 0;
+            std::wstring & result) = 0;
 
         virtual void TerminateContainer(
             Hosting2::ContainerDescription const & containerDescription,
@@ -142,7 +142,7 @@ namespace Hosting2
             std::wstring const & nodeId,
             std::wstring const & servicePackageId,
             std::vector<std::wstring> const & codePackageNames,
-            __out std::vector<std::wstring> & assignedIps) = 0;
+            std::vector<std::wstring> & assignedIps) = 0;
 
         virtual void ReleaseIPAddresses(
             std::wstring const & nodeId,
@@ -164,7 +164,7 @@ namespace Hosting2
 
         virtual Common::ErrorCode EndAssignOverlayNetworkResources(
             Common::AsyncOperationSPtr const & operation,
-            __out std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
+            std::map<std::wstring, std::map<std::wstring, std::wstring>> & assignedNetworkResources) = 0;
 
         virtual Common::AsyncOperationSPtr BeginReleaseOverlayNetworkResources(
             std::wstring const & nodeId,
@@ -267,7 +267,7 @@ namespace Hosting2
             std::vector<std::wstring> const & servicePackageIds,
             std::wstring const & codePackageName,
             std::wstring const & networkName,
-            __out std::map<std::wstring, std::vector<std::wstring>> & networkReservedCodePackages) = 0;
+            std::map<std::wstring, std::vector<std::wstring>> & networkReservedCodePackages) = 0;
 
         virtual void GetDeployedNetworkNames(
             ServiceModel::NetworkType::Enum networkType, 
@@ -275,7 +275,7 @@ namespace Hosting2
 
         virtual void RetrieveGatewayIpAddresses(
             ContainerDescription const & containerDescription,
-            __out std::vector<std::wstring> & gatewayIpAddresses) = 0;
+            std::vector<std::wstring> & gatewayIpAddresses) = 0;
 
         virtual Common::ErrorCode RegisterNatIpAddressProvider() = 0;
 

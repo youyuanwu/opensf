@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/transport/RoleMask.h"
+#include "Transport/ComponentImports.h"
 
 import opensf.common.formatting;
 import opensf.transport.headers;

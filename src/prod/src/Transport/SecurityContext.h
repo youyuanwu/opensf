@@ -28,7 +28,7 @@ namespace Transport
             std::wstring const & targetName,
             ListenInstance localListenInstance);
 
-        SECURITY_STATUS NegotiateSecurityContext(MessageUPtr const & input, _Out_ MessageUPtr & output);
+        Common::Win32Long NegotiateSecurityContext(MessageUPtr const & input, MessageUPtr & output);
         bool NegotiationSucceeded() const { return negotiationState_ == SEC_E_OK; }
         bool ShouldCheckVerificationHeaders() const { return NegotiationSucceeded() && shouldCheckVerificationHeaders_; }
 
@@ -38,29 +38,29 @@ namespace Transport
 
         bool ShouldWaitForConnectionAuthStatus() const;
         Common::ErrorCode FaultToReport() const;
-        SECURITY_STATUS ConnectionAuthorizationState() const { return connectionAuthorizationState_; }
-        bool ConnectionAuthorizationPending() const { return connectionAuthorizationState_ == STATUS_PENDING; }
+        Common::Win32Long ConnectionAuthorizationState() const { return connectionAuthorizationState_; }
+        bool ConnectionAuthorizationPending() const;
         bool ConnectionAuthorizationSucceeded() const { return connectionAuthorizationState_ == SEC_E_OK; }
         bool ConnectionAuthorizationFailed() const { return FAILED(connectionAuthorizationState_); }
 
-        virtual SECURITY_STATUS EncodeMessage(_Inout_ MessageUPtr & message) = 0;
-        virtual SECURITY_STATUS EncodeMessage(
+        virtual Common::Win32Long EncodeMessage(MessageUPtr & message) = 0;
+        virtual Common::Win32Long EncodeMessage(
             TcpFrameHeader const & frameHeader,
             Message & message,
             Common::ByteBuffer2 & encrypted) = 0;
 
-        virtual SECURITY_STATUS DecodeMessage(_Inout_ MessageUPtr & message) = 0;
-        virtual SECURITY_STATUS DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) = 0; 
-        virtual SECURITY_STATUS ProcessClaimsMessage(MessageUPtr & message) = 0;
+        virtual Common::Win32Long DecodeMessage(MessageUPtr & message) = 0;
+        virtual Common::Win32Long DecodeMessage(Common::bique<byte> & receiveQueue, Common::bique<byte> & decrypted) = 0;
+        virtual Common::Win32Long ProcessClaimsMessage(MessageUPtr & message) = 0;
 
-        virtual SECURITY_STATUS AuthorizeRemoteEnd() = 0;
+        virtual Common::Win32Long AuthorizeRemoteEnd() = 0;
 
         virtual bool AuthenticateRemoteByClaims() const;
         virtual bool ShouldPerformClaimsRetrieval() const;
         virtual void CompleteClaimsRetrieval(Common::ErrorCode const &, std::wstring const & localClaims) = 0;
         virtual void CompleteClientAuth(Common::ErrorCode const & error, SecuritySettings::RoleClaims const & clientClaims, Common::TimeSpan expiration) = 0;
 
-        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const = 0;
+        virtual bool AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const = 0;
 
         // Input "allowedRoles" is a bitmask, each bit represents a role,
         // return value is true iff one of the roles is enabled for this SecurityContext
@@ -80,10 +80,10 @@ namespace Transport
 
     protected:
         bool NegotiationStarted() const;
-        SECURITY_STATUS QueryAttributes(ULONG ulAttribute, _Out_ void* pBuffer);
+        Common::Win32Long QueryAttributes(Common::Win32ULong ulAttribute, void* pBuffer);
         wchar_t* TargetName() const;
 
-        MessageUPtr CreateSecurityNegoMessage(_In_ PSecBufferDesc pBuffers);
+        MessageUPtr CreateSecurityNegoMessage(PSecBufferDesc pBuffers);
         static void FreeSecurityBuffers(std::vector<Common::const_buffer> const & buffers, void *);
         static void FreeEncryptedBuffer(std::vector<Common::const_buffer> const &, void * state);
         static void FreeByteBuffer(std::vector<Common::const_buffer> const &, void * state);
@@ -99,12 +99,12 @@ namespace Transport
         virtual void OnInitialize() = 0;
         void SetNegotiationStartIfNeeded();
 
-        virtual SECURITY_STATUS OnNegotiateSecurityContext(
-            _In_ MessageUPtr const & inputMessage,
-            _Inout_opt_ PSecBufferDesc pOutput,
-            _Out_ MessageUPtr & outputMessage) = 0;
+        virtual Common::Win32Long OnNegotiateSecurityContext(
+            MessageUPtr const & inputMessage,
+            PSecBufferDesc pOutput,
+            MessageUPtr & outputMessage) = 0;
 
-        virtual SECURITY_STATUS OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) = 0;
+        virtual Common::Win32Long OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const & negotiationInfo) = 0;
 
         void CreateSessionExpirationTimer();
         void ScheduleSessionExpirationIfNeeded();
@@ -135,13 +135,13 @@ namespace Transport
 #endif
 
         std::wstring const targetName_;
-        ULONG securityRequirements_;
+        Common::Win32ULong securityRequirements_;
 
         CtxtHandle hSecurityContext_;
         std::vector<SecurityCredentialsSPtr> credentials_;
-        SECURITY_STATUS negotiationState_;
-        SECURITY_STATUS connectionAuthorizationState_;
-        ULONG fContextAttrs_;
+        Common::Win32Long negotiationState_;
+        Common::Win32Long connectionAuthorizationState_;
+        Common::Win32ULong fContextAttrs_;
 
         RoleMask::Enum roleMask_;
 

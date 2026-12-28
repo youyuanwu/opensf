@@ -18,6 +18,8 @@
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/Guid.h"
+#include "Common/LargeInteger.h"
+#include "Common/SizeEstimatorHelper.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
 #include "KtlSF.Common.h"
@@ -25,87 +27,64 @@
 import std;
 import opensf.common.formatting;
 
+NTSTATUS FabricSerializationHelper::Write(Common::Guid & value) { return Write(value.guid); }
+NTSTATUS FabricSerializationHelper::Read(Common::Guid & value) { return Read(value.guid); }
+NTSTATUS FabricSerializationHelper::Write(Common::ErrorCode & value) { return Write(value.value_); }
+NTSTATUS FabricSerializationHelper::Read(Common::ErrorCode & value) { return Read(value.value_); }
+NTSTATUS FabricSerializationHelper::Write(Common::TimeSpan & value) { return Write(value.ticks_); }
+NTSTATUS FabricSerializationHelper::Read(Common::TimeSpan & value) { return Read(value.ticks_); }
+NTSTATUS FabricSerializationHelper::Write(Common::DateTime & value) { return Write(value.ticks_); }
+NTSTATUS FabricSerializationHelper::Read(Common::DateTime & value) { return Read(value.ticks_); }
+NTSTATUS FabricSerializationHelper::Write(Common::StopwatchTime & value) { return Write(value.ticks_); }
+NTSTATUS FabricSerializationHelper::Read(Common::StopwatchTime & value) { return Read(value.ticks_); }
+
+NTSTATUS FabricSerializationHelper::Write(Common::LargeInteger & value)
+{
+    auto status = Write(value.high_);
+    return NT_ERROR(status) ? status : Write(value.low_);
+}
+
+NTSTATUS FabricSerializationHelper::Read(Common::LargeInteger & value)
+{
+    auto status = Read(value.high_);
+    return NT_ERROR(status) ? status : Read(value.low_);
+}
+
 namespace Common
 {
-    // Keep primitive encodings without requiring the serializer in the value headers.
-    NTSTATUS Guid::FabricSerialize(FabricSerializationHelper * helper)
+    size_t SizeEstimatorHelper::EvaluateDynamicSize(LargeInteger const & value)
     {
-        return helper->Write(guid);
-    }
-
-    NTSTATUS Guid::FabricDeserialize(FabricSerializationHelper * helper)
-    {
-        return helper->Read(guid);
-    }
-
-    NTSTATUS ErrorCode::FabricSerialize(FabricSerializationHelper * helper)
-    {
-        return helper->Write(value_);
-    }
-
-    NTSTATUS ErrorCode::FabricDeserialize(FabricSerializationHelper * helper)
-    {
-        return helper->Read(value_);
-    }
-
-    NTSTATUS TimeSpan::FabricSerialize(FabricSerializationHelper * helper)
-    {
-        return helper->Write(ticks_);
-    }
-
-    NTSTATUS TimeSpan::FabricDeserialize(FabricSerializationHelper * helper)
-    {
-        return helper->Read(ticks_);
-    }
-
-    NTSTATUS DateTime::FabricSerialize(FabricSerializationHelper * helper)
-    {
-        return helper->Write(ticks_);
-    }
-
-    NTSTATUS DateTime::FabricDeserialize(FabricSerializationHelper * helper)
-    {
-        return helper->Read(ticks_);
-    }
-
-    NTSTATUS StopwatchTime::FabricSerialize(FabricSerializationHelper * helper)
-    {
-        return helper->Write(ticks_);
-    }
-
-    NTSTATUS StopwatchTime::FabricDeserialize(FabricSerializationHelper * helper)
-    {
-        return helper->Read(ticks_);
+        return EvaluateDynamicSize(value.Low) + EvaluateDynamicSize(value.High);
     }
 
     ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, std::vector<byte> & bytes)
     {
-        return ErrorCode::FromNtStatus(FabricSerializer::InnerSerialize(serializable, bytes));
+        return Common::NtStatusInterop::ToErrorCode(FabricSerializer::InnerSerialize(serializable, bytes));
     }
 
     ErrorCode FabricSerializer::Serialize(Serialization::IFabricSerializable const * serializable, Serialization::IFabricSerializableStreamUPtr & streamUPtr, ULONG maxGrowBy)
     {
-        return ErrorCode::FromNtStatus(FabricSerializer::InnerSerialize(serializable, streamUPtr, maxGrowBy));
+        return Common::NtStatusInterop::ToErrorCode(FabricSerializer::InnerSerialize(serializable, streamUPtr, maxGrowBy));
     }
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, std::vector<byte> & bytes)
     {
-        return ErrorCode::FromNtStatus(InnerDeserialize(serializable, static_cast<ULONG>(bytes.size()), bytes.data()));
+        return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, static_cast<ULONG>(bytes.size()), bytes.data()));
     }
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, ULONG size, void * buffer)
     {
-        return ErrorCode::FromNtStatus(InnerDeserialize(serializable, size, buffer));
+        return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, size, buffer));
     }
 
     ErrorCode FabricSerializer::Deserialize(Serialization::IFabricSerializable & serializable, ULONG size, std::vector<Serialization::FabricIOBuffer> const & buffers)
     {
-        return ErrorCode::FromNtStatus(InnerDeserialize(serializable, size, buffers)); 
+        return Common::NtStatusInterop::ToErrorCode(InnerDeserialize(serializable, size, buffers));
     }
 
     ErrorCode FabricSerializer::GetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize)
     {
-        return ErrorCode::FromNtStatus(InnerGetOperationBuffersFromSerializableStream(streamUPtr, buffers, totalSize));
+        return Common::NtStatusInterop::ToErrorCode(InnerGetOperationBuffersFromSerializableStream(streamUPtr, buffers, totalSize));
     }
 
     NTSTATUS FabricSerializer::InnerGetOperationBuffersFromSerializableStream(Serialization::IFabricSerializableStreamUPtr const & streamUPtr, std::vector<FABRIC_OPERATION_DATA_BUFFER> & buffers, ULONG & totalSize)
@@ -193,10 +172,10 @@ namespace Common
         NTSTATUS status = KBuffer::Create(0, bytes, GetSFDefaultPagedKAllocator());
         if (NT_ERROR(status))
         {
-            return ErrorCode::FromNtStatus(status);
+            return Common::NtStatusInterop::ToErrorCode(status);
         }
 
-        return ErrorCode::FromNtStatus(Serialize(serializable, *bytes));
+        return Common::NtStatusInterop::ToErrorCode(Serialize(serializable, *bytes));
     }
 
     Serialization::IFabricSerializableStreamUPtr FabricSerializer::CreateSerializableStream()

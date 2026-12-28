@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -39,8 +40,8 @@ DeployedServiceTypeQueryResult::DeployedServiceTypeQueryResult(
 }
 
 void DeployedServiceTypeQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM & publicDeployedServiceTypeQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM & publicDeployedServiceTypeQueryResult) const
 {
     publicDeployedServiceTypeQueryResult.ServiceTypeName = heap.AddString(serviceTypeName_);
     publicDeployedServiceTypeQueryResult.CodePackageName = heap.AddString(codePackageName_);
@@ -67,10 +68,10 @@ std::wstring DeployedServiceTypeQueryResult::ToString() const
         codePackageName_,
         serviceManifestName_,
         servicePackageActivationId_,
-        static_cast<LONG>(registrationStatus_));
+        static_cast<Common::Win32Long>(registrationStatus_));
 }
 
-Common::ErrorCode DeployedServiceTypeQueryResult::FromPublicApi(__in FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult)
+Common::ErrorCode DeployedServiceTypeQueryResult::FromPublicApi(FABRIC_DEPLOYED_SERVICE_TYPE_QUERY_RESULT_ITEM const & publicDeployedServiceTypeQueryResult)
 {
     serviceTypeName_ = wstring(publicDeployedServiceTypeQueryResult.ServiceTypeName);
     codePackageName_ = wstring(publicDeployedServiceTypeQueryResult.CodePackageName);

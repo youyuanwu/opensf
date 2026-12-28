@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
-#include "Common/ParameterValidator.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -66,7 +65,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
 
     // NodeName
     {
-        auto error = StringUtility::LpcwstrToWstring2(publicDeployedServicePackageHealthQueryDescription.NodeName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, nodeName_);
+        auto error = StringUtility::LpcwstrToWstring2(publicDeployedServicePackageHealthQueryDescription.NodeName, false, nodeName_);
         if (!error.IsSuccess())
         {
             Trace.WriteInfo(TraceSource, "NodeName::FromPublicApi error: {0}", error);
@@ -76,7 +75,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
 
     // ServiceManifestName
     {
-        auto error = StringUtility::LpcwstrToWstring2(publicDeployedServicePackageHealthQueryDescription.ServiceManifestName, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, serviceManifestName_);
+        auto error = StringUtility::LpcwstrToWstring2(publicDeployedServicePackageHealthQueryDescription.ServiceManifestName, false, serviceManifestName_);
 		if (!error.IsSuccess())
         {
             Trace.WriteInfo(TraceSource, "ServiceManifestName::FromPublicApi error: {0}", error);
@@ -85,7 +84,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
     }
 
     // HealthPolicy
-    if (publicDeployedServicePackageHealthQueryDescription.HealthPolicy != NULL)
+    if (publicDeployedServicePackageHealthQueryDescription.HealthPolicy != nullptr)
     {
         ApplicationHealthPolicy appPolicy;
         auto error = appPolicy.FromPublicApi(*publicDeployedServicePackageHealthQueryDescription.HealthPolicy);
@@ -99,7 +98,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
     }
 
     // EventsFilter
-    if (publicDeployedServicePackageHealthQueryDescription.EventsFilter != NULL)
+    if (publicDeployedServicePackageHealthQueryDescription.EventsFilter != nullptr)
     {
         HealthEventsFilter eventsFilter;
         auto error = eventsFilter.FromPublicApi(*publicDeployedServicePackageHealthQueryDescription.EventsFilter);
@@ -130,7 +129,7 @@ ErrorCode DeployedServicePackageHealthQueryDescription::FromPublicApi(FABRIC_DEP
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-void DeployedServicePackageHealthQueryDescription::SetQueryArguments(__in QueryArgumentMap & argMap) const
+void DeployedServicePackageHealthQueryDescription::SetQueryArguments(QueryArgumentMap & argMap) const
 {
     argMap.Insert(Query::QueryResourceProperties::Application::ApplicationName, applicationName_.Name);
     argMap.Insert(Query::QueryResourceProperties::Node::Name, nodeName_);

@@ -3,21 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -38,8 +34,8 @@ DeployedApplicationsHealthEvaluation::DeployedApplicationsHealthEvaluation()
 DeployedApplicationsHealthEvaluation::DeployedApplicationsHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    ULONG totalCount,
-    BYTE maxPercentUnhealthyDeployedApplications)
+    uint32 totalCount,
+    unsigned char maxPercentUnhealthyDeployedApplications)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_APPLICATIONS, aggregatedHealthState, move(unhealthyEvaluations))
     , maxPercentUnhealthyDeployedApplications_(maxPercentUnhealthyDeployedApplications)
     , totalCount_(totalCount)
@@ -51,8 +47,8 @@ DeployedApplicationsHealthEvaluation::~DeployedApplicationsHealthEvaluation()
 }
 
 ErrorCode DeployedApplicationsHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicDeployedApplicationsHealthEvaluation = heap.AddItem<FABRIC_DEPLOYED_APPLICATIONS_HEALTH_EVALUATION>();
 
@@ -84,7 +80,7 @@ Common::ErrorCode DeployedApplicationsHealthEvaluation::FromPublicApi(
     auto publicDeployedApplicationsHealthEvaluation = reinterpret_cast<FABRIC_DEPLOYED_APPLICATIONS_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationsHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);

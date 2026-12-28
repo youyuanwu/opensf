@@ -4,15 +4,10 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/FabricSerialization.h"
-#include "Common/TextWriter.h"
-#include "ServiceModel/GrantAccessType.h"
-#include "Hosting2/HostingPointers.h"
-#include "Hosting2/SecurityPrincipalInformation.h"
-#include "Hosting2/EnvironmentResource.h"
 
 import std;
+import opensf.common.error;
+import opensf.hosting.endpoints;
 
 using namespace std;
 using namespace Common;
@@ -40,7 +35,7 @@ void EnvironmentResource::AddSecurityAccessPolicy(
 }
 
 Common::ErrorCode EnvironmentResource::GetDefaultSecurityAccess(
-    __out ResourceAccess & securityAccess) const
+    ResourceAccess & securityAccess) const
 {
     if (resourceAccessEntries_.empty())
     {

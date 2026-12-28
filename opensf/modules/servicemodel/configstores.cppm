@@ -6,12 +6,25 @@
 module;
 
 #include "ServiceModel/PublicFabricTypes.h"
+#include "Common/CommonConfig.h"
+#include "Common/ConfigEventSource.h"
 #include "Common/MonitoredConfigSettingsConfigStore.h"
+#include "Common/Path.h"
+#include "ServiceModel/ServiceModelConfig.h"
 
 export module opensf.servicemodel.configstores;
 
+export namespace Common
+{
+    using ::Common::ConfigEventSource;
+    using ::Common::ConfigSettingsConfigStore;
+    using ::Common::MonitoredConfigSettingsConfigStore;
+    using ::Common::Path;
+}
+
 export namespace ServiceModel
 {
+    using ::ServiceModel::ServiceModelConfig;
     class PackageConfigStore;
     using PackageConfigStoreSPtr = std::shared_ptr<PackageConfigStore>;
 

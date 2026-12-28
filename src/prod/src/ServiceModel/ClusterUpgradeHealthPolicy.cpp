@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -30,8 +30,8 @@ ClusterUpgradeHealthPolicy::ClusterUpgradeHealthPolicy()
 }
 
 ClusterUpgradeHealthPolicy::ClusterUpgradeHealthPolicy(
-    BYTE maxPercentDeltaUnhealthyNodes,
-    BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes)
+    std::uint8_t maxPercentDeltaUnhealthyNodes,
+    std::uint8_t maxPercentUpgradeDomainDeltaUnhealthyNodes)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , maxPercentDeltaUnhealthyNodes_(maxPercentDeltaUnhealthyNodes)
@@ -76,12 +76,12 @@ std::wstring ClusterUpgradeHealthPolicy::ToString() const
 
 ErrorCode ClusterUpgradeHealthPolicy::FromString(
     std::wstring const & clusterHealthPolicyStr, 
-    __inout ClusterUpgradeHealthPolicy & clusterHealthPolicy)
+    ClusterUpgradeHealthPolicy & clusterHealthPolicy)
 {
     return opensf::deserialize_json(clusterHealthPolicy, clusterHealthPolicyStr);
 }
 
-void ClusterUpgradeHealthPolicy::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ClusterUpgradeHealthPolicy::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ClusterUpgradeHealthPolicy = {0}", ToString());
 }
@@ -102,17 +102,16 @@ ErrorCode ClusterUpgradeHealthPolicy::FromPublicApi(FABRIC_CLUSTER_UPGRADE_HEALT
 }
 
 ErrorCode ClusterUpgradeHealthPolicy::ToPublicApi(
-    __in ScopedHeap & heap,
-    __inout FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const
+    ScopedHeap &,
+    FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const
 {
-    UNREFERENCED_PARAMETER(heap);
     publicClusterUpgradeHealthPolicy.MaxPercentDeltaUnhealthyNodes = maxPercentDeltaUnhealthyNodes_;
     publicClusterUpgradeHealthPolicy.MaxPercentUpgradeDomainDeltaUnhealthyNodes = maxPercentUpgradeDomainDeltaUnhealthyNodes_;
 
     return ErrorCode::Success();
 }
 
-bool ClusterUpgradeHealthPolicy::TryValidate(__inout std::wstring & validationErrorMessage) const
+bool ClusterUpgradeHealthPolicy::TryValidate(std::wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentDeltaUnhealthyNodes, Constants::MaxPercentDeltaUnhealthyNodes);
     if (error.IsSuccess())

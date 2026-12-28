@@ -4,9 +4,10 @@
 // ------------------------------------------------------------
 
 #include <functional>
-#include "Common/Guid.h"
+#include <vector>
 #include "Common/macro.h"
 #include "ServiceModel/federation/NodeInstance.h"
+#include "Common/Guid.h"
 #include "Reliability/Failover/common/FailoverUnitFlags.h"
 #include "Reliability/Failover/common/ReplicaFlags.h"
 #include "Reliability/Failover/common/ReplicaStates.h"

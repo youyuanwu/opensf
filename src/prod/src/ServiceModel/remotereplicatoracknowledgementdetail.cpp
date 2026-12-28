@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/IntegerTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -57,10 +58,10 @@ RemoteReplicatorAcknowledgementDetail & RemoteReplicatorAcknowledgementDetail::o
 }
 
 ErrorCode RemoteReplicatorAcknowledgementDetail::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult) const
+    Common::ScopedHeap & heap,
+    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
 
     publicResult.AverageReceiveDurationMilliseconds = this->avgReceiveAckDuration_;
     publicResult.AverageApplyDurationMilliseconds = this->avgApplyAckDuration_;
@@ -71,7 +72,7 @@ ErrorCode RemoteReplicatorAcknowledgementDetail::ToPublicApi(
 }
 
 ErrorCode RemoteReplicatorAcknowledgementDetail::FromPublicApi(
-    __in FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult)
+    FABRIC_REMOTE_REPLICATOR_ACKNOWLEDGEMENT_DETAIL & publicResult)
 {
     this->avgReceiveAckDuration_ = publicResult.AverageReceiveDurationMilliseconds;
     this->avgApplyAckDuration_ = publicResult.AverageApplyDurationMilliseconds;

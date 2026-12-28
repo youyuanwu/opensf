@@ -18,7 +18,7 @@ namespace ServiceModel
         NodesHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
             HealthEvaluationList && unhealthyEvaluations,
-            ULONG totalCount,
+            uint32 totalCount,
             BYTE maxPercentUnhealthyNodes);
 
         NodesHealthEvaluation(NodesHealthEvaluation && other) = default;
@@ -29,14 +29,14 @@ namespace ServiceModel
         __declspec(property(get=get_MaxPercentUnhealthyNodes)) BYTE MaxPercentUnhealthyNodes;
         BYTE get_MaxPercentUnhealthyNodes() const { return maxPercentUnhealthyNodes_; }
         
-        __declspec(property(get=get_TotalCount)) ULONG TotalCount;
-        ULONG get_TotalCount() const { return totalCount_; }
+        __declspec(property(get=get_TotalCount)) uint32 TotalCount;
+        uint32 get_TotalCount() const { return totalCount_; }
 
         virtual void SetDescription() override;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const;
         
         Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
@@ -57,7 +57,7 @@ namespace ServiceModel
             
     private:
         BYTE maxPercentUnhealthyNodes_;
-        ULONG totalCount_;
+        uint32 totalCount_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( NodesHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_NODES )

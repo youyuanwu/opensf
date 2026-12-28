@@ -18,8 +18,8 @@ namespace Hosting2
         ~HostedServiceMap();
 
         Common::ErrorCode Add(HostedServiceSPtr const & hostedService); 
-        Common::ErrorCode Get(std::wstring const &, __out HostedServiceSPtr & hostedService);
-        Common::ErrorCode Contains(std::wstring const &, __out bool & contains);
+        Common::ErrorCode Get(std::wstring const &, HostedServiceSPtr & hostedService);
+        Common::ErrorCode Contains(std::wstring const &, bool & contains);
         Common::ErrorCode Remove(std::wstring const &);
         Common::ErrorCode Perform(HostedServiceMap::Operation const & visitor, std::wstring key);
 

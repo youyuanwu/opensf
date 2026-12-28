@@ -30,7 +30,10 @@ namespace Hosting2
         // 
         // IFabricClientSettingsResult methods
         // 
-        const FABRIC_HOSTING_SETTINGS * STDMETHODCALLTYPE get_Result();
+        const FABRIC_HOSTING_SETTINGS * STDMETHODCALLTYPE get_Result() override
+        {
+            return settings_.GetRawPointer();
+        }
 
     private:
         Common::ScopedHeap heap_;

@@ -933,7 +933,7 @@ void RequestManager::OnProcessRequest(
         UploadRequest uploadRequest;
         if(!request->GetBody<UploadRequest>(uploadRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             return;
         }
 
@@ -960,7 +960,7 @@ void RequestManager::OnProcessRequest(
         CopyRequest copyRequest;
         if (!request->GetBody<CopyRequest>(copyRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             return;
         }
 
@@ -982,7 +982,7 @@ void RequestManager::OnProcessRequest(
         ImageStoreBaseRequest checkExistenceRequest;
         if (!request->GetBody<ImageStoreBaseRequest>(checkExistenceRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             if (!error.IsSuccess())
             {
                 WriteError(
@@ -1013,7 +1013,7 @@ void RequestManager::OnProcessRequest(
         ListRequest listRequest;
         if(!request->GetBody<ListRequest>(listRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             return;
         }
 
@@ -1034,7 +1034,7 @@ void RequestManager::OnProcessRequest(
         ListRequest listRequest;
         if(!request->GetBody<ListRequest>(listRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             return;
         }
 
@@ -1056,7 +1056,7 @@ void RequestManager::OnProcessRequest(
         ImageStoreBaseRequest deleteRequest;
         if(!request->GetBody<ImageStoreBaseRequest>(deleteRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             return;
         }
 
@@ -1078,7 +1078,7 @@ void RequestManager::OnProcessRequest(
         UploadSessionRequest uploadSessionRequest;
         if (!request->GetBody<UploadSessionRequest>(uploadSessionRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             if (!error.IsSuccess())
             {
                 WriteError(
@@ -1123,7 +1123,7 @@ void RequestManager::OnProcessRequest(
         DeleteUploadSessionRequest deleteUploadSessionRequest;
         if (!request->GetBody<DeleteUploadSessionRequest>(deleteUploadSessionRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             if (!error.IsSuccess())
             {
                 WriteError(
@@ -1167,7 +1167,7 @@ void RequestManager::OnProcessRequest(
         CreateUploadSessionRequest createUploadSessionRequest;
         if (!request->GetBody<CreateUploadSessionRequest>(createUploadSessionRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             if (!error.IsSuccess())
             {
                 WriteError(
@@ -1232,7 +1232,7 @@ void RequestManager::OnProcessRequest(
         UploadChunkRequest uploadChunkRequest;
         if (!request->GetBody<UploadChunkRequest>(uploadChunkRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             if (!error.IsSuccess())
             {
                 WriteError(
@@ -1296,7 +1296,7 @@ void RequestManager::OnProcessRequest(
         UploadChunkContentRequest uploadChunkContentRequest;
         if (!request->GetBody<UploadChunkContentRequest>(uploadChunkContentRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             if (!error.IsSuccess())
             {
                 WriteError(
@@ -1341,7 +1341,7 @@ void RequestManager::OnProcessRequest(
         UploadSessionRequest uploadSessionRequest;
         if (!request->GetBody<UploadSessionRequest>(uploadSessionRequest))
         {
-            auto error = ErrorCode::FromNtStatus(request->Status);
+            auto error = request->GetStatusError();
             if (!error.IsSuccess())
             {
                 WriteError(

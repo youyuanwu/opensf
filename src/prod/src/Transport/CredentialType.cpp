@@ -3,11 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/EnumTrace.h"
-#include "Common/ErrorCode.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/transport/SecurityProvider.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/CredentialType.h"
 
 import std;
@@ -30,7 +26,7 @@ namespace Transport
             w << "CredentialType(" << static_cast<int>(e) << ')';
         }
 
-        bool TryParse(std::wstring const & inputString, __out Enum & result)
+        bool TryParse(std::wstring const & inputString, Enum & result)
         {
             const wchar_t * providerPtr = inputString.c_str();
             if (Common::StringUtility::AreEqualCaseInsensitive(providerPtr, L"None"))

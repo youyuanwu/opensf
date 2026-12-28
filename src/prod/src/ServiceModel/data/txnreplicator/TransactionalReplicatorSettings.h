@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace TxnReplicator
 {
     class TransactionalReplicatorSettings;
@@ -42,8 +44,8 @@ namespace TxnReplicator
             __in std::wstring const & sectionName,
             __out IFabricTransactionalReplicatorSettingsResult ** replicatorSettings);
 
-        __declspec(property(get = get_Flags)) DWORD64 Flags;
-        DWORD64 get_Flags() const
+        __declspec(property(get = get_Flags)) uint64 Flags;
+        uint64 get_Flags() const
         {
             return flags_;
         }
@@ -91,9 +93,9 @@ namespace TxnReplicator
 
         static bool IsMultipleOf4(__in int64 value);
 
-        static bool IsTRSettingsEx1FlagsUsed(__in DWORD64 const & flags);
+        static bool IsTRSettingsEx1FlagsUsed(__in uint64 const & flags);
 
-        DWORD64 flags_;
+        uint64 flags_;
 
         DEFINE_TR_PRIVATE_CONFIG_MEMBERS();
     };

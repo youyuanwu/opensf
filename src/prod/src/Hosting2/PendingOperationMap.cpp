@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/StringUtility.h"
 #include <map>
 #include "Common/AsyncOperation.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
-#include "Common/StringUtility.h"
 #include "Hosting2/OperationStatus.h"
 #include "Hosting2/PendingOperationMap.h"
 
@@ -53,9 +53,9 @@ PendingOperationMap::~PendingOperationMap()
 
 ErrorCode PendingOperationMap::Get(
     std::wstring const & operationId,
-    __out uint64 & instanceId,
-    __out Common::AsyncOperationSPtr & operation,
-    __out OperationStatus & status) const
+    uint64 & instanceId,
+    Common::AsyncOperationSPtr & operation,
+    OperationStatus & status) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -79,7 +79,7 @@ ErrorCode PendingOperationMap::Get(
 
 ErrorCode PendingOperationMap::GetStatus(
     wstring const & operationId,
-    __out OperationStatus & status) const
+    OperationStatus & status) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -98,7 +98,7 @@ ErrorCode PendingOperationMap::GetStatus(
     }
 }
 
-ErrorCode PendingOperationMap::GetPendingAsyncOperations(__out vector<AsyncOperationSPtr> & pendingAyncOperations) const
+ErrorCode PendingOperationMap::GetPendingAsyncOperations(vector<AsyncOperationSPtr> & pendingAyncOperations) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -120,7 +120,7 @@ ErrorCode PendingOperationMap::Start(
     wstring const & operationId,
     uint64 instanceId,
     AsyncOperationSPtr const & operation,
-    __out OperationStatus & status)
+    OperationStatus & status)
 {
     return this->Start(operationId, instanceId, operation, nullptr, status);
 }
@@ -130,7 +130,7 @@ ErrorCode PendingOperationMap::Start(
     uint64 instanceId,
     AsyncOperationSPtr const & operation,
     ShouldReplaceCallback const & shouldReplaceCallback,
-    __out OperationStatus & status)
+    OperationStatus & status)
 {
     AsyncOperationSPtr cancelOperation = nullptr;
 

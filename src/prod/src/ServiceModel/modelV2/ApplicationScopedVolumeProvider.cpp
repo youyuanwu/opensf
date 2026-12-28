@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ApplicationScopedVolumeProvider.h"
-
+import std;
 import opensf.common.formatting;
+import opensf.servicemodel.modelv2;
 
 using namespace Common;
 using namespace ServiceModel::ModelV2;
 
-void ApplicationScopedVolumeProvider::WriteToTextWriter(__in TextWriter & w, Enum const & val)
+void ApplicationScopedVolumeProvider::WriteToTextWriter(TextWriter & w, Enum const & val)
 {
     switch (val)
     {

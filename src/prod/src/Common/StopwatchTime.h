@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <ntdef.h>
 #include "Common/IntegerTypes.h"
 
 struct FabricSerializationHelper;
@@ -54,8 +53,7 @@ namespace Common
 
         static DateTime ToDateTime(StopwatchTime value);
 
-        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
-        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
+        friend struct ::FabricSerializationHelper;
 
         static StopwatchTime GetLowerBound(StopwatchTime value, TimeSpan delta);
         static StopwatchTime GetUpperBound(StopwatchTime value, StopwatchTime baseTime);

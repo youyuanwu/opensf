@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TraceEventWriter.h"
+
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;

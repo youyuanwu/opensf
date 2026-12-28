@@ -5,6 +5,7 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include <memory>
 #include <string>
 #include <windows.h>
@@ -13,6 +14,7 @@
 
 namespace Common
 {
+    template<typename T> struct EnumJsonSerializer;
     class JsonReaderVisitor;
     class JsonWriterVisitor;
 
@@ -114,7 +116,7 @@ namespace Common
 
     // Enum Helpers
     template<typename T>
-    static ErrorCode EnumToWString(T &enumVal, __out std::wstring &enumString)
+    inline ErrorCode EnumToWString(T &enumVal, __out std::wstring &enumString)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 
@@ -122,13 +124,14 @@ namespace Common
     }
 
     template<typename T>
-    static ErrorCode WStringToEnum(std::wstring const &enumString, __out T &enumVal)
+    inline ErrorCode WStringToEnum(std::wstring const &enumString, __out T &enumVal)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 
         return IdlOrServiceModelEnum<isIdlEnum, T>::WStringToEnum(enumString, enumVal);
     }
 }
+#endif
 
 //
 // Macros that define the helper method for serializing/deserializing an object 

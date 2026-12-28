@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class HostedServiceParameters : public Serialization::FabricSerializable
@@ -22,7 +24,7 @@ namespace Hosting2
             bool ctrlCSpecified,
             std::wstring const & serviceNodeName,
             std::wstring const & parentServiceName = std::wstring(),
-            UINT port = 0,
+            uint port = 0,
             std::wstring const & protocol = std::wstring(),
             bool runasSpecified = false,
             std::wstring const & runasAccountName = std::wstring(),
@@ -61,8 +63,8 @@ namespace Hosting2
         __declspec(property(get=get_ParentServiceName)) std::wstring const & ParentServiceName;
         std::wstring const & get_ParentServiceName() const { return parentServiceName_; } 
 
-        __declspec(property(get=get_Port)) UINT Port;
-        UINT get_Port() const { return port_; }
+        __declspec(property(get=get_Port)) uint Port;
+        uint get_Port() const { return port_; }
 
         __declspec(property(get = get_CpusetCpus)) std::wstring const & CpusetCpus;
         std::wstring const & get_CpusetCpus() const { return cpusetCpus_; }
@@ -103,7 +105,7 @@ namespace Hosting2
         __declspec(property(get=get_SslCertificateFindType)) Common::X509FindType::Enum SslCertificateFindType;
         Common::X509FindType::Enum get_SslCertificateFindType() const { return sslCertificateFindType_; }
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_22(
             serviceName_,
@@ -139,7 +141,7 @@ namespace Hosting2
         bool ctrlCSpecified_;
         std::wstring serviceNodeName_;
         std::wstring parentServiceName_;
-        UINT port_;
+        uint port_;
         std::wstring protocol_;
         bool runasSpecified_;
         std::wstring runasAccountName_;

@@ -3,21 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServicePackageIdentifier.h"
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/FabricSerializer.h" // IWYU pragma: keep
 #include "Common/Global.h"
-#include "Common/GlobalFwd.h"
-#include "Common/SizeEstimatorHelper.h"
+#include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/ApplicationIdentifier.h"
+#include "Common/StringUtility.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -148,7 +145,7 @@ wstring ServicePackageIdentifier::ToString() const
 
 ErrorCode ServicePackageIdentifier::FromString(
     wstring const & servicePackageIdString,
-    __out ServicePackageIdentifier & servicePackageId)
+    ServicePackageIdentifier & servicePackageId)
 {
     if (servicePackageIdString.empty())
     {
@@ -189,7 +186,7 @@ void ServicePackageIdentifier::ToEnvironmentMap(EnvironmentMap & envMap) const
 
 ErrorCode ServicePackageIdentifier::FromEnvironmentMap(
     EnvironmentMap const & envMap, 
-    __out ServicePackageIdentifier & servicePackageId)
+    ServicePackageIdentifier & servicePackageId)
 {
     ApplicationIdentifier applicationId;
     auto error = ApplicationIdentifier::FromEnvironmentMap(envMap, applicationId);

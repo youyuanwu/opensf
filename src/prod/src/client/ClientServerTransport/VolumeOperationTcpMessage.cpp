@@ -2,6 +2,7 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ClusterMessageTypes.h"
 
 import std;

@@ -1,7 +1,7 @@
 module;
 
-#include "Common/VariableArgument.h"
 #include "Common/ConfigEntry.h"
+#include "Common/VariableArgument.h"
 #include "Common/EnumTrace.h"
 #include "Common/Stopwatch.h"
 #include "Common/Timer.h"

@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -26,13 +26,13 @@ ServiceNameQueryResult::ServiceNameQueryResult(Uri const & serviceName)
 }
 
 void ServiceNameQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_SERVICE_NAME_QUERY_RESULT & publicQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_NAME_QUERY_RESULT & publicQueryResult) const
 {
     publicQueryResult.ServiceName = heap.AddString(serviceName_.ToString());
 }
 
-ErrorCode ServiceNameQueryResult::FromPublicApi(__in FABRIC_SERVICE_NAME_QUERY_RESULT const& publicQueryResult)
+ErrorCode ServiceNameQueryResult::FromPublicApi(FABRIC_SERVICE_NAME_QUERY_RESULT const& publicQueryResult)
 {
     if (!Uri::TryParse(publicQueryResult.ServiceName, serviceName_))
     {

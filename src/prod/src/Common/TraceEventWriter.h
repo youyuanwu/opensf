@@ -5,32 +5,6 @@
 
 #pragma once
 
-#include <memory>
-#include <stddef.h>
-#include <string>
-#include <utility>
-#include "Common/EnumTrace.h"
-#include "Common/EnumTraceMacros.h"
-#include "Common/ExtendedEventMetadata.h"
-#include "Common/Global.h"
-#include "Common/Guid.h"
-#include "Common/IntegerTypes.h"
-#include "Common/LogLevel.h"
-#include "Common/macro.h"
-#include "Common/StringLiteral.h"
-#include "Common/TextWriter.h"
-#include "Common/Trace.h"
-#include "Common/TraceChannelType.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "Common/TraceKeywords.h"
-#include "Common/TraceTaskCodes.h"
-#include "Common/TypeTraits.h"
-#include "Common/VariableArgument.h"
-
-namespace Common
-{
-
 #define DECLARE_STRUCTURED_TRACE(traceName, ...) Common::TraceEventWriter<__VA_ARGS__> traceName;
 
 #define DECLARE_OPERATIONAL_TRACE(traceName, ...) \
@@ -111,6 +85,32 @@ namespace Common
 #define OperationalUpgradeCategory L"Upgrade"
 #define OperationalHealthCategory L"Health"
 
+#ifndef OPENSF_IMPORT_COMPONENTS
+#include <memory>
+#include <stddef.h>
+#include <string>
+#include <utility>
+#include "Common/Trace.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
+#include "Common/ExtendedEventMetadata.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/macro.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
+#include "Common/TraceChannelType.h"
+#include "Common/TraceEvent.h"
+#include "Common/TraceEventContext.h"
+#include "Common/TraceKeywords.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/TypeTraits.h"
+#include "Common/VariableArgument.h"
+
+namespace Common
+{
     template <typename _Arg0 = detail::NilType, typename _Arg1 = detail::NilType, typename _Arg2 = detail::NilType, typename _Arg3 = detail::NilType, typename _Arg4 = detail::NilType, typename _Arg5 = detail::NilType, typename _Arg6 = detail::NilType, typename _Arg7 = detail::NilType, typename _Arg8 = detail::NilType, typename _Arg9 = detail::NilType, typename _Arg10 = detail::NilType, typename _Arg11 = detail::NilType, typename _Arg12 = detail::NilType, typename _Arg13 = detail::NilType>
     class TraceEventWriter
     {
@@ -1293,3 +1293,4 @@ namespace Common
         std::unique_ptr<ExtendedEventMetadata> extendedMetadata_;
     };
 }
+#endif

@@ -3,21 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/HMResource.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -41,8 +36,8 @@ SystemApplicationHealthEvaluation::SystemApplicationHealthEvaluation(
 }
 
 ErrorCode SystemApplicationHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicSystemApplicationHealthEvaluation = heap.AddItem<FABRIC_SYSTEM_APPLICATION_HEALTH_EVALUATION>();
 
@@ -69,7 +64,7 @@ Common::ErrorCode SystemApplicationHealthEvaluation::FromPublicApi(
 
     auto publicSystemApplicationHealthEvaluation = reinterpret_cast<FABRIC_SYSTEM_APPLICATION_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
     auto hr = StringUtility::LpcwstrToWstring(publicSystemApplicationHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);

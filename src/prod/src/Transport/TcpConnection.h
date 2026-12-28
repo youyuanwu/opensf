@@ -30,14 +30,14 @@ namespace Transport
         static Common::ErrorCode Create(
             TcpDatagramTransportSPtr const & transport,
             TcpSendTargetSPtr const & owner,
-            _Inout_ Common::Socket* acceptedSocket,
+            Common::Socket* acceptedSocket,
             IDatagramTransport::MessageHandlerWPtr const & msgHandlerWPtr,
             TransportSecuritySPtr const & transportSecurity,
             std::wstring const & sspiTarget,
             TransportPriority::Enum,
             TransportFlags const &,
             Common::TimeSpan openTimeout,
-            _Out_ TcpConnectionSPtr & tcpConnection);
+            TcpConnectionSPtr & tcpConnection);
 
         TcpConnection(
             TcpSendTargetSPtr const & owner,
@@ -45,7 +45,7 @@ namespace Transport
             TransportPriority::Enum,
             TransportFlags const &,
             Common::TimeSpan openTimeout,
-            _Inout_ Common::Socket* acceptedSocket);
+            Common::Socket* acceptedSocket);
 
         ~TcpConnection() override;
 
@@ -98,9 +98,9 @@ namespace Transport
 
         bool Validate(uint64 instanceLowerBound, Common::StopwatchTime now) override;
 
-        void SetRecvLimit(ULONG messageSizeLimit) override;
-        void SetSendLimits(ULONG messageSizeLimit, ULONG sendQueueLimit) override;
-        ULONG BytesPendingForSend() const override;
+        void SetRecvLimit(uint32 messageSizeLimit) override;
+        void SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit) override;
+        uint32 BytesPendingForSend() const override;
         size_t MessagesPendingForSend() const override;
 
         size_t IncomingFrameSizeLimit() const override { return maxIncomingFrameSizeInBytes_; }
@@ -158,7 +158,7 @@ namespace Transport
         void ScheduleCleanup_CallerHoldingLock();
 
         void SubmitSend();
-        void SendComplete(Common::ErrorCode const & result, ULONG_PTR bytesTransferred);
+        void SendComplete(Common::ErrorCode const & result, size_t bytesTransferred);
         Common::ErrorCode Send(
             MessageUPtr && message,
             Common::TimeSpan expiration,
@@ -167,7 +167,7 @@ namespace Transport
 
         bool CanReceive() const;
         void SubmitReceive();
-        void ReceiveComplete(Common::ErrorCode const & error, ULONG_PTR bytesTransferred);
+        void ReceiveComplete(Common::ErrorCode const & error, size_t bytesTransferred);
         void ProcessReceivedBytes();
 
         void DispatchIncomingMessages(MessageUPtr && message);
@@ -256,8 +256,8 @@ namespace Transport
 
         size_t maxIncomingFrameSizeInBytes_ = TcpFrameHeader::FrameSizeHardLimit();
         size_t maxOutgoingFrameSizeInBytes_ = TcpFrameHeader::FrameSizeHardLimit();
-        const ULONG receiveChunkSize_;
-        ULONG receiveBufferToReserve_ = 0;
+        const uint32 receiveChunkSize_;
+        uint32 receiveBufferToReserve_ = 0;
 
         std::unique_ptr<SendBuffer> sendBuffer_;
         std::unique_ptr<ReceiveBuffer> receiveBuffer_;

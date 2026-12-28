@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "SystemMessageTypes.h"
 
 import std;
@@ -81,7 +82,7 @@ ClientServerRequestMessageUPtr ResourceManagerMessage::CreateDefaultRequestMessa
     unique_ptr<ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
 {
-    UNREFERENCED_PARAMETER(resourceId);
+    static_cast<void>(resourceId);
 
     return make_unique<ResourceManagerMessage>(action, actor, move(body), activityId);
 }
@@ -94,8 +95,8 @@ ClientServerRequestMessageUPtr ResourceManagerMessage::CreateSecretRequestMessag
     unique_ptr<ClientServerMessageBody> && body,
     Common::ActivityId const & activityId)
 {
-    UNREFERENCED_PARAMETER(actor);
-    UNREFERENCED_PARAMETER(resourceId);
+    static_cast<void>(actor);
+    static_cast<void>(resourceId);
 
     return CentralSecretServiceMessage::CreateRequestMessage(action, move(body), activityId);
 }

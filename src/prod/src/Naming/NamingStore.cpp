@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "NamingStoreTypes.h"
 #include "StoreServicePropertyTypes.h"
 
@@ -486,7 +487,7 @@ namespace Naming
         }
 
         result = NamePropertyResult(
-            NamePropertyMetadataResult(namingUri, nameProperty.TakeMetadata(), DateTime(lastModifiedUtc), sequenceNumber, operationIndex),
+            NamePropertyMetadataResult(namingUri, nameProperty.TakeMetadata(), Common::DateTimeInterop::FromFileTime(lastModifiedUtc), sequenceNumber, operationIndex),
             nameProperty.TakeBytes());
 
         return error;
@@ -524,7 +525,7 @@ namespace Naming
         }
 
         result = NamePropertyResult(
-            NamePropertyMetadataResult(namingUri, nameProperty.TakeMetadata(), DateTime(lastModifiedUtc), sequenceNumber, operationIndex),
+            NamePropertyMetadataResult(namingUri, nameProperty.TakeMetadata(), Common::DateTimeInterop::FromFileTime(lastModifiedUtc), sequenceNumber, operationIndex),
             nameProperty.TakeBytes());
         return error;
     }

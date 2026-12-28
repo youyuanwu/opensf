@@ -25,7 +25,7 @@ namespace Naming
         {
         }
 
-        static Common::ErrorCode End(Common::AsyncOperationSPtr const& operation, __out Transport::MessageUPtr &message);
+        static Common::ErrorCode End(Common::AsyncOperationSPtr const& operation, Transport::MessageUPtr &message);
 
     protected:
 

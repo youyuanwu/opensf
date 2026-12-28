@@ -3,18 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include <map>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/RollingUpgradeMode.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/UpgradeType.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace Common;
@@ -115,7 +114,7 @@ Common::ErrorCode ApplicationUpgradeDescription::FromPublicApi(FABRIC_APPLICATIO
     return this->FromWrapper(wrapper);
 }
 
-void ApplicationUpgradeDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
+void ApplicationUpgradeDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_UPGRADE_DESCRIPTION & publicDescription) const
 {
     ApplicationUpgradeDescriptionWrapper wrapper;
     this->ToWrapper(wrapper);
@@ -123,14 +122,14 @@ void ApplicationUpgradeDescription::ToPublicApi(__in Common::ScopedHeap & heap, 
     wrapper.ToPublicApi(heap, publicDescription);
 }
 
-bool ApplicationUpgradeDescription::TryValidate(__out wstring & validationErrorMessage) const
+bool ApplicationUpgradeDescription::TryValidate(wstring & validationErrorMessage) const
 {
     return monitoringPolicy_.TryValidate(validationErrorMessage) && healthPolicy_.TryValidate(validationErrorMessage);
 }
 
 bool ApplicationUpgradeDescription::TryModify(
     ApplicationUpgradeUpdateDescription const & update,
-    __out wstring & validationErrorMessage)
+    wstring & validationErrorMessage)
 {
     return ModifyUpgradeHelper::TryModifyUpgrade(*this, update, validationErrorMessage);
 }
@@ -183,7 +182,7 @@ Common::ErrorCode ApplicationUpgradeDescription::FromWrapper(ServiceModel::Appli
     return ErrorCodeValue::Success;
 }
 
-void ApplicationUpgradeDescription::ToWrapper(__out ApplicationUpgradeDescriptionWrapper &descWrapper) const
+void ApplicationUpgradeDescription::ToWrapper(ApplicationUpgradeDescriptionWrapper &descWrapper) const
 {
     descWrapper.ApplicationName = applicationName_.ToString();
     descWrapper.TargetApplicationTypeVersion = targetApplicationTypeVersion_;
@@ -199,7 +198,7 @@ void ApplicationUpgradeDescription::ToWrapper(__out ApplicationUpgradeDescriptio
             descWrapper.UpgradeKind = UpgradeType::Rolling;
             descWrapper.UpgradeMode = rollingUpgradeMode_;
             descWrapper.ReplicaSetTimeoutInSec = UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(ReplicaSetCheckTimeout);
-            descWrapper.ForceRestart = (upgradeType_ == UpgradeType::Rolling_ForceRestart ? true : false);
+            descWrapper.ForceRestart = (upgradeType_ == UpgradeType::Rolling_ForceRestart);
             break;
 
         default:

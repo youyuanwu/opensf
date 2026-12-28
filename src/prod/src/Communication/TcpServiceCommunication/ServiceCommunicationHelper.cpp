@@ -5,7 +5,7 @@
 
 module;
 
-#include "Common/ErrorCode.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/Message.h"
 
 module opensf.communication.tcp.protocol;
@@ -139,7 +139,7 @@ using namespace Common;
 using namespace Transport;
 using namespace Communication::TcpServiceCommunication;
 
-NTSTATUS Protocol::AddError(MessageHeaders & headers, int value)
+Serialization::Status Protocol::AddError(MessageHeaders & headers, int value)
 {
     return headers.Add(ServiceCommunicationErrorHeader(value));
 }
@@ -152,7 +152,7 @@ bool Protocol::TryReadError(MessageHeaders & headers, ErrorCode & error)
     return true;
 }
 
-NTSTATUS Protocol::AddAsyncOperation(MessageHeaders & headers, bool isAsync)
+Serialization::Status Protocol::AddAsyncOperation(MessageHeaders & headers, bool isAsync)
 {
     return headers.Add(IsAsyncOperationHeader(isAsync));
 }
@@ -163,7 +163,7 @@ bool Protocol::IsAsyncOperation(MessageHeaders & headers)
     return headers.TryReadFirst(header) && header.IsAsyncOperation;
 }
 
-NTSTATUS Protocol::AddClientId(MessageHeaders & headers, wstring const & clientId)
+Serialization::Status Protocol::AddClientId(MessageHeaders & headers, wstring const & clientId)
 {
     return headers.Add(TcpClientIdHeader(clientId));
 }
@@ -176,7 +176,7 @@ bool Protocol::TryReadClientId(MessageHeaders & headers, wstring & clientId)
     return true;
 }
 
-NTSTATUS Protocol::AddServiceLocation(MessageHeaders & headers, wstring const & location)
+Serialization::Status Protocol::AddServiceLocation(MessageHeaders & headers, wstring const & location)
 {
     return headers.Add(ServiceLocationActorHeader(location));
 }
@@ -189,12 +189,12 @@ bool Protocol::TryReadServiceLocation(MessageHeaders & headers, wstring & locati
     return true;
 }
 
-NTSTATUS Protocol::SerializeClientId(Serialization::IFabricSerializableStream & stream, wstring const & clientId)
+Serialization::Status Protocol::SerializeClientId(Serialization::IFabricSerializableStream & stream, wstring const & clientId)
 {
     return MessageHeaders::Serialize(stream, TcpClientIdHeader(clientId));
 }
 
-NTSTATUS Protocol::SerializeServiceLocation(Serialization::IFabricSerializableStream & stream, wstring const & location)
+Serialization::Status Protocol::SerializeServiceLocation(Serialization::IFabricSerializableStream & stream, wstring const & location)
 {
     return MessageHeaders::Serialize(stream, ServiceLocationActorHeader(location));
 }

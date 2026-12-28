@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
+
+#include <cstdint>
 
 namespace ServiceModel
 {
@@ -15,9 +17,9 @@ namespace ServiceModel
     public:
         ServiceTypeHealthPolicy();
         ServiceTypeHealthPolicy(
-            BYTE maxPercentUnhealthyServices,
-            BYTE maxPercentUnhealthyPartitionsPerService,
-            BYTE maxPercentUnhealthyReplicasPerPartition);
+            std::uint8_t maxPercentUnhealthyServices,
+            std::uint8_t maxPercentUnhealthyPartitionsPerService,
+            std::uint8_t maxPercentUnhealthyReplicasPerPartition);
         ServiceTypeHealthPolicy(ServiceTypeHealthPolicy const & other) = default;
         ServiceTypeHealthPolicy & operator = (ServiceTypeHealthPolicy const & other) = default;
         
@@ -30,22 +32,22 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & serviceTypeHealthPolicyStr, __out ServiceTypeHealthPolicy & serviceTypeHealthPolicy);
+        static Common::ErrorCode FromString(std::wstring const & serviceTypeHealthPolicyStr, ServiceTypeHealthPolicy & serviceTypeHealthPolicy);
 
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_TYPE_HEALTH_POLICY const & publicServiceTypeHealthPolicy);
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM const & publicServiceTypeHealthPolicyItem,
-            __out std::wstring & serviceTypeName);
+            std::wstring & serviceTypeName);
         void ToPublicApiMapItem(
-            __in Common::ScopedHeap & heap,
+            Common::ScopedHeap & heap,
             std::wstring const & serviceTypeName,
-            __out FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const;
+            FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const;
 
-        bool TryValidate(__out std::wstring & validationErrorMessage) const;
+        bool TryValidate(std::wstring & validationErrorMessage) const;
 
         void clear();
 
@@ -58,9 +60,9 @@ namespace ServiceModel
         FABRIC_FIELDS_03(MaxPercentUnhealthyServices, MaxPercentUnhealthyPartitionsPerService, MaxPercentUnhealthyReplicasPerPartition);
 
     public:
-        BYTE MaxPercentUnhealthyServices;
-        BYTE MaxPercentUnhealthyPartitionsPerService;
-        BYTE MaxPercentUnhealthyReplicasPerPartition;
+        std::uint8_t MaxPercentUnhealthyServices;
+        std::uint8_t MaxPercentUnhealthyPartitionsPerService;
+        std::uint8_t MaxPercentUnhealthyReplicasPerPartition;
 
     private:
         friend struct ApplicationHealthPolicy;

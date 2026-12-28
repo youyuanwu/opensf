@@ -2,8 +2,7 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+#include "Common/FormatHandler.h"
 
 import std;
 import opensf.common.tracing;
@@ -43,7 +42,7 @@ void DeleteSingleInstanceDeploymentDescription::FillEventData(TraceEventContext 
     context.Write<wstring>(deploymentName_);
 }
 
-void DeleteSingleInstanceDeploymentDescription::WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const &) const
+void DeleteSingleInstanceDeploymentDescription::WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const
 {
     writer.Write("DeleteSingleInstanceDeploymentDescription({0})", deploymentName_);
 }

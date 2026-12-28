@@ -3,18 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServicePackageVersion.h"
-#include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
+#include <map>
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
-#include "ServiceModel/ApplicationVersion.h"
-#include "ServiceModel/RolloutVersion.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.servicemodel.upgrades;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -119,14 +116,14 @@ wstring ServicePackageVersion::ToString() const
     return result;
 }
 
-ErrorCode ServicePackageVersion::FromString(wstring const & servicePackageVersionString, __out ServicePackageVersion & servicePackageVersion)
+ErrorCode ServicePackageVersion::FromString(wstring const & servicePackageVersionString, ServicePackageVersion & servicePackageVersion)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(servicePackageVersionString, tokens, Delimiter);
 
     if (tokens.size() != 2)
     {
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCodeValue::InvalidArgument;
     }
 
     ApplicationVersion applicationVersion;
@@ -146,7 +143,7 @@ void ServicePackageVersion::ToEnvironmentMap(EnvironmentMap & envMap) const
     envMap[ServicePackageVersion::EnvVarName_ServicePackageVersion] = ToString();
 }
 
-ErrorCode ServicePackageVersion::FromEnvironmentMap(EnvironmentMap const & envMap, __out ServicePackageVersion & servicePackageVersion)
+ErrorCode ServicePackageVersion::FromEnvironmentMap(EnvironmentMap const & envMap, ServicePackageVersion & servicePackageVersion)
 {
     auto servicePackageVersionIter = envMap.find(ServicePackageVersion::EnvVarName_ServicePackageVersion);
 

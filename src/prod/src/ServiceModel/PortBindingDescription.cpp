@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
 import opensf.common.xml;
@@ -49,7 +47,7 @@ void PortBindingDescription::ReadFromXml(
         *SchemaNames::Element_PortBinding,
         *SchemaNames::Namespace);
 
-    this->ContainerPort = xmlReader->ReadAttributeValueAs<ULONG>(*SchemaNames::Attribute_ContainerPort);
+    this->ContainerPort = xmlReader->ReadAttributeValueAs<decltype(ContainerPort)>(*SchemaNames::Attribute_ContainerPort);
     this->EndpointResourceRef = xmlReader->ReadAttributeValue(*SchemaNames::Attribute_EndpointRef);
     // Read the rest of the empty element
     xmlReader->ReadElement();

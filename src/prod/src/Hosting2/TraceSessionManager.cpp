@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricComponent.h"
-#include "Common/Timer.h"
-#include "Common/RootedObject.h"
-#include "Common/TextTraceComponent.h"
+#include "Common/TimeSpan.h"
 #include "Common/ComponentRoot.h"
-#include "Hosting2/TraceSessionManager.h"
+#include "Common/RootedObject.h"
+#include "Common/StringLiteral.h"
 #if !defined(PLATFORM_UNIX)
 #include "Common/TraceSession.h"
 #endif
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.config;
 
 using namespace std;
 using namespace Common;

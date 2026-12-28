@@ -76,7 +76,7 @@ ErrorCode ProcessReportRequestAsyncOperation::End(Common::AsyncOperationSPtr con
         }
         else
         {
-            error = ErrorCode::FromNtStatus(reply->GetStatus());
+            error = reply->GetStatusError();
         }
     }
 

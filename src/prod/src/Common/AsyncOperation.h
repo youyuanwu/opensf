@@ -15,7 +15,6 @@
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
 #include "Common/AsyncOperationFwd.h"
-#include "Common/Atomics.h"
 #include "Common/MoveUPtr.h"
 #include "Common/AsyncOperationState.h"
 
@@ -306,7 +305,7 @@ namespace Common
     public:
         OperationContextCallback(AsyncCallback const & callback, TContext && context)
             : callback_(callback),
-              context_(make_unique<OperationContext<TContext>>(std::move(context)))
+              context_(std::make_unique<OperationContext<TContext>>(std::move(context)))
         {
         }
 

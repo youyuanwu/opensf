@@ -16,7 +16,7 @@ namespace ServiceModel
         PartitionHealthStateChunkList();
 
         PartitionHealthStateChunkList(
-            ULONG totalCount, 
+            uint32 totalCount,
             std::vector<PartitionHealthStateChunk> && items);
 
         PartitionHealthStateChunkList(PartitionHealthStateChunkList && other) = default;
@@ -35,8 +35,8 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST const * publicPartitionHealthStateChunkList);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST & publicPartitionHealthStateChunkList) const;
+            Common::ScopedHeap & heap,
+            FABRIC_PARTITION_HEALTH_STATE_CHUNK_LIST & publicPartitionHealthStateChunkList) const;
 
         FABRIC_FIELDS_01(items_);
 

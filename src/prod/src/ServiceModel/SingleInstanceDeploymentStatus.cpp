@@ -2,9 +2,9 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "ServiceModel/SingleInstanceDeploymentStatus.h"
-
+import std;
 import opensf.common.formatting;
+import opensf.servicemodel.queryresults;
 
 namespace ServiceModel
 {

@@ -434,8 +434,9 @@ int main(int argc, __in_ecount( argc ) char** argv)
     }
     else if (ToggleNativeStoreOnDate)
     {
-        auto systemTime = DateTime::Now().GetSystemTime();
-        auto currentDay = systemTime.wDay;
+        std::tm systemTime{};
+        DateTime::Now().TryGetCalendarTime(systemTime);
+        auto currentDay = systemTime.tm_mday;
         enableNativeStack = currentDay % 2 == 0 ? true : false;
     }
 

@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/ProcessActivationContext.Linux.h"
-#include "Common/FabricComponent.h"
-#include "Hosting2/ProcessConsoleRedirector.Linux.h"
+#include "Common/IntegerTypes.h"
+#include "Common/LogLevel.h"
+#include "Common/StringLiteral.h"
+#include "Hosting2/ProcessPointers.h"
 #include <libcgroup.h>
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.hosting.process;
 
 using namespace std;
 using namespace Common;
@@ -19,7 +21,7 @@ using namespace Hosting2;
 
 StringLiteral const Trace_ProcessActivationContext("ProcessActivationContext");
 
-ProcessActivationContext::ProcessActivationContext(DWORD processId, wstring cgroupName):
+ProcessActivationContext::ProcessActivationContext(uint32 processId, wstring cgroupName):
     processMonitor_(nullptr),
     debugprocessMonitor_(nullptr),
     jobHandle_(nullptr),
@@ -38,7 +40,7 @@ ProcessActivationContext::ProcessActivationContext(DWORD processId, wstring cgro
 
 }
 
-void ProcessActivationContext::CreateProcessActivationContext(DWORD processId, wstring cgroupName, ProcessActivationContextSPtr& activationContext)
+void ProcessActivationContext::CreateProcessActivationContext(uint32 processId, wstring cgroupName, ProcessActivationContextSPtr& activationContext)
 {
     activationContext = ProcessActivationContextSPtr(new ProcessActivationContext(processId, cgroupName));
 }
@@ -58,7 +60,7 @@ ProcessActivationContext::~ProcessActivationContext()
 
 }
 
-ErrorCode ProcessActivationContext::TerminateAndCleanup(bool processGracefulExited, UINT uExitCode)
+ErrorCode ProcessActivationContext::TerminateAndCleanup(bool processGracefulExited, uint uExitCode)
 {
     if (processStdoutRedirector_ != nullptr)
     {

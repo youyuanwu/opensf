@@ -36,7 +36,7 @@ namespace KmUser
         HRESULT hr = S_OK;
         PKU_TEST_ID         testId;
 
-        ZeroMemory((PVOID)testIdArray, testIdArraySize);
+        memset(testIdArray, 0, testIdArraySize);
 
         testIdArray->NumberOfTests = ARRAY_SIZE(gs_KuTestCases);
 

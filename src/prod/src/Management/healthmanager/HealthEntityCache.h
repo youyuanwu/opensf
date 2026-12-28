@@ -137,8 +137,8 @@ namespace Management
 
             virtual Common::ErrorCode LoadEntities(
                 Common::ActivityId const & activityId,
-                __inout std::vector<AttributesStoreDataSPtr> & attributes,
-                __inout std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams) const = 0;
+                std::vector<AttributesStoreDataSPtr> & attributes,
+                std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams) const = 0;
 
             static std::vector<HealthEventStoreDataUPtr> GetEntityEvents(std::vector<EntityHealthEventStoreData<TEntityId>> && events);
 
@@ -276,7 +276,7 @@ namespace Management
         virtual HealthEntitySPtr AddNewEntityCallerHoldsLock(AttributesStoreDataSPtr && attributes, HealthEntityState::Enum entityState) override; \
         virtual AttributesStoreDataSPtr CreateAttributes(ENTITY_ID const & entityId, Store::ReplicaActivityId const & replicaActivityId) const override; \
         virtual AttributesStoreDataSPtr CreateAttributes(ENTITY_ID const & entityId, ReportRequestContext const & context) const override; \
-        virtual Common::ErrorCode LoadEntities(Common::ActivityId const & activityId, __inout std::vector<AttributesStoreDataSPtr> & entities, __inout std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams) const override; \
+        virtual Common::ErrorCode LoadEntities(Common::ActivityId const & activityId, std::vector<AttributesStoreDataSPtr> & entities, std::vector<SequenceStreamStoreDataUPtr> & sequenceStreams) const override; \
 
 
     }

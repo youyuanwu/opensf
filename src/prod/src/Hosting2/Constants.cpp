@@ -3,10 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Hosting2/Constants.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/TimeSpan.h"
-#include "Hosting2/Constants.h"
 
 import std;
 
@@ -91,7 +92,7 @@ StringLiteral Constants::FabricUpgrade::ErrorMessageFormat = "{0}, ErrorCode:{1}
 GlobalWString Constants::FabricUpgrade::LinuxPackageInstallerScriptFileName = make_global<wstring>(L"startservicefabricupdater.sh");
 GlobalWString Constants::FabricUpgrade::LinuxUpgradeScriptFileName = make_global<wstring>(L"doupgrade.sh");
 GlobalWString Constants::FabricUpgrade::LinuxUpgradeScriptMetaFileNameFormat = make_global<wstring>(L"meta_doupgrade.v{0}.sh");
-const DWORD Constants::FabricUpgrade::LinuxUpgradeScript_RollbackCutoffVersion = 2;
+const uint32 Constants::FabricUpgrade::LinuxUpgradeScript_RollbackCutoffVersion = 2;
 GlobalWString Constants::FabricUpgrade::LinuxUpgradeMetadataDirectoryName = make_global<wstring>(L"meta");
 GlobalString Constants::FabricUpgrade::MetaPayloadDefaultExtractPath = make_global<string>("/tmp/servicefabric.metapayloadout");
 
@@ -102,8 +103,8 @@ StringLiteral Constants::FabricDeployer::ConfigUpgradeArguments = "/operation:Up
 StringLiteral Constants::FabricDeployer::InstanceIdOnlyUpgradeArguments = "/operation:UpdateInstanceId /targetVersion:{0} /instanceId:{1} /nodeName:{2} /error:{3}";
 StringLiteral Constants::FabricDeployer::ValidateAndAnalyzeArguments = "/operation:Validate /cm:{0} /nodeName:{1} /nodeTypeName:{2} /output:\"{3}\" /error:{4}";
 
-const DWORD Constants::FabricDeployer::ExitCode_RestartRequired = 256;
-const DWORD Constants::FabricDeployer::ExitCode_RestartNotRequired = 512;
+const uint32 Constants::FabricDeployer::ExitCode_RestartRequired = 256;
+const uint32 Constants::FabricDeployer::ExitCode_RestartNotRequired = 512;
 #else
 
 #if !DotNetCoreClrIOT
@@ -116,8 +117,8 @@ StringLiteral Constants::FabricDeployer::ConfigUpgradeArguments = "/operation:Up
 StringLiteral Constants::FabricDeployer::InstanceIdOnlyUpgradeArguments = "/operation:UpdateInstanceId /targetVersion:{0} /instanceId:{1} /nodeName:{2} /error:\"{3}\"";
 StringLiteral Constants::FabricDeployer::ValidateAndAnalyzeArguments = "/operation:Validate /cm:\"{0}\" /nodeName:{1} /nodeTypeName:\"{2}\" /output:\"{3}\" /error:\"{4}\"";
 
-const DWORD Constants::FabricDeployer::ExitCode_RestartRequired = 1;
-const DWORD Constants::FabricDeployer::ExitCode_RestartNotRequired = 2;
+const uint32 Constants::FabricDeployer::ExitCode_RestartRequired = 1;
+const uint32 Constants::FabricDeployer::ExitCode_RestartNotRequired = 2;
 #endif
 
 
@@ -149,9 +150,9 @@ wstring const Constants::ContainerLabels::MrppQueryFilterLabelKeyName = L"Servic
 
 // In filtering engine we add block all filter with weight = 1, all the other filters which enable the port allocation have higher weight
 // This enables a service to open only specific ports.
-const UINT64 Constants::EndpointConfiguration_FilteringEngineBlockAllFilterWeight = 1;
+const uint64 Constants::EndpointConfiguration_FilteringEngineBlockAllFilterWeight = 1;
 // Default enum size for going thru the BFE rules
-const UINT Constants::EndpointConfiguration_FilteringEngineEnumSize = 50;
+const uint32 Constants::EndpointConfiguration_FilteringEngineEnumSize = 50;
 
 const size_t Constants::ApplicationHostTraceIdMaxLength = 1024;
 
@@ -208,7 +209,7 @@ int const Constants::RestartManager::NodePollingIntervalForRepairTaskInSeconds =
 // as it depends on the density of apps being hosted and how long they
 // take to release all the allocations in ktl after all pending IO's
 // that are completed
-ULONG const Constants::Ktl::AbortTimeoutMilliseconds = 600000;
+uint32 const Constants::Ktl::AbortTimeoutMilliseconds = 600000;
 
 wstring const Constants::Log = L"Log";
 

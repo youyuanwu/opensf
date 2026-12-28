@@ -2,8 +2,9 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //----------------------------------------------------------------------------------------------------------------------
 
-#include "Common/JsonReaderHelper.h"
-#include "Hosting2/NodeAvailableImages.h"
+#include "Common/StringLiteral.h"
+
+import opensf.hosting.activation;
 
 using namespace Hosting2;
 

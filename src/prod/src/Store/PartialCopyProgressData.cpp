@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/Global.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.store.config;
 import opensf.store.records;
 

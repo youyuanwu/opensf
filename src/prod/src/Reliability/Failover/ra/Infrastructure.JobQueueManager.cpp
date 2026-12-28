@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ComponentRoot.h"
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
-#include "Common/ComponentRoot.h"
 
 import std;
 import opensf.common.formatting;

@@ -4,12 +4,10 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/ErrorCode.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/naming/PropertyBatchInfoType.h"
 
 import std;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.naming;
 
 namespace Naming

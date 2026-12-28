@@ -4,6 +4,7 @@
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
 #include "Common/ISizeEstimator.h"
+#include "Common/IntegerTypes.h"
 #include "Common/JsonReaderHelper.h"
 #include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"

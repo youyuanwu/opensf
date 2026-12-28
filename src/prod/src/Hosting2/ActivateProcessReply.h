@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
 
@@ -14,13 +16,13 @@ namespace Hosting2
         ActivateProcessReply();
         ActivateProcessReply(
             std::wstring const & appServiceId,
-            DWORD processId,
+            uint32 processId,
             Common::ErrorCode error,
             std::wstring const & errorMessage);
             
 
-        __declspec(property(get=get_ProcessId)) DWORD ProcessId;
-        DWORD get_ProcessId() const { return processId_; }
+        __declspec(property(get=get_ProcessId)) uint32 ProcessId;
+        uint32 get_ProcessId() const { return processId_; }
 
         __declspec(property(get=get_Error)) Common::ErrorCode const & Error;
         Common::ErrorCode const & get_Error() const { return error_; }
@@ -37,7 +39,7 @@ namespace Hosting2
 
     private:
         std::wstring appServiceId_;
-        DWORD processId_;
+        uint32 processId_;
         Common::ErrorCode error_;
         std::wstring errorMessage_;
     };

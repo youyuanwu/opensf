@@ -3,23 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentConfig.h"
-#include "Common/Directory.h"
-#include "Common/Environment.h"
-#include "Common/FabricSerializer.h"
-#include "Common/File.h"
-#include "Common/Path.h"
-#include "Common/WaitHandle.h"
-#include "Common/AsyncOperationWaiter.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
-#include "ServiceModel/ImageTypeDescription.h"
-#include "ServiceModel/ImageOverridesDescription.h"
+#include "Hosting2/NodeServiceTypes.h"
 #include "Hosting2/ProcessActivator.Linux.h"
 #include "Hosting2/ActivateProcessRequest.h"
 #include "Hosting2/ActivateProcessReply.h"
 #include "Hosting2/DeactivateProcessRequest.h"
+#include "Hosting2/EndpointCertificateBinding.h"
+#include "Hosting2/ConfigureEndpointBindingAndFirewallPolicyRequest.h"
+#include "Hosting2/ConfigureEndpointSecurityRequest.h"
+#include "Hosting2/StartRegisterApplicationHostReply.h"
 #include "Hosting2/HostingConfig.h"
+#include "Hosting2/HostedServiceTypes.h"
+#include "Hosting2/ProcessActivationManager.h"
+#include "Hosting2/ActivatorRequestor.h"
 #include "Hosting2/ContainerHelper.h"
 
 #include <poll.h>
@@ -47,10 +43,10 @@ private:
     {
         ManualResetEvent received;
         std::atomic<int> count{0};
-        DWORD code = 0;
+        uint32 code = 0;
         bool success = false;
 
-        void Record(ErrorCode const & error, DWORD exitCode)
+        void Record(ErrorCode const & error, uint32 exitCode)
         {
             if (++count == 1)
             {
@@ -60,7 +56,7 @@ private:
             }
         }
 
-        void Verify(DWORD expectedCode)
+        void Verify(uint32 expectedCode)
         {
             expect(received.WaitOne(TimeSpan::FromSeconds(5))) << fatal;
             expect(count.load() == 1) << fatal;
@@ -142,7 +138,7 @@ void ProcessActivatorTest::OpenFileWithRetry(int retryMaxCount, std::wstring con
     while (++retryCount < retryMaxCount && !fileHandle.TryOpen(fileName, FileMode::Open, FileAccess::Read, FileShare::Read, FileAttributes::None).IsSuccess())
     {
     }
-    expect(fileHandle.GetHandle() != INVALID_HANDLE_VALUE) << fatal;
+    expect(fileHandle.GetHandle() != opensf::abi::InvalidHandle) << fatal;
 }
 
 void ProcessActivatorTest::ActivateTestProcess(
@@ -225,7 +221,7 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
 
     auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [procExited](pid_t, ErrorCode const & error, DWORD exitCode)
+        [procExited](pid_t, ErrorCode const & error, uint32 exitCode)
         {
             procExited->Record(error, exitCode);
         };
@@ -233,11 +229,42 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
     // Activate the test process.
     ActivateTestProcess(pa, processActivationContext, forceTerminateProcess, processExitCallback);
 
+    auto host = make_shared<FabricActivationManager>();
+    ProcessActivationManager manager(*host, *host);
+    auto const pid = processActivationContext->ProcessId;
+    constexpr uint64 instance = 0x100000003ULL;
+    auto notified = make_shared<promise<bool>>();
+    auto result = notified->get_future();
+    ActivatorRequestor requestor(
+        ProcessActivationManagerHolder(manager, host),
+        [notified, pid](uint32 processId, wstring const & id, ErrorCode const & error, uint64 nodeInstance)
+        {
+            notified->set_value(error.IsSuccess() && processId == pid && id == L"requestor" && nodeInstance == instance);
+        },
+        ActivatorRequestorType::ContainerActivatorService, L"requestor", L"", pid, false, instance);
+    auto monitorError = requestor.Open();
+
     // Deactivate the test process.
     DeactivateTestProcess(pa, processActivationContext);
 
     // Verify process exit callback operation.
     procExited->Verify(forceTerminateProcess ? ProcessActivator::ProcessDeactivateExitCode : 0);
+    expect(monitorError.IsSuccess()) << fatal;
+    expect(result.wait_for(chrono::seconds(5)) == future_status::ready) << fatal;
+    expect(result.get());
+    expect(requestor.Close().IsSuccess());
+
+    HostedService::RunStats stats;
+    stats.UpdateProcessActivationStats(true);
+    stats.UpdateProcessExitStats(0x80000001u);
+    expect(stats.LastExitCode == 0x80000001u);
+    expect(stats.GetMaxContinuousFailureCount() == 1u);
+
+    stats.UpdateProcessActivationStats(true);
+    stats.UpdateProcessExitStats(procExited->code);
+    expect(stats.GetMaxContinuousFailureCount() == 0u);
+    expect(stats.ExitFailureCount == 1u);
+    expect(stats.ExitCount == 2u);
 }
 
 void ProcessActivatorTest::GetProcessEnvironment(pid_t pid, Common::EnvironmentMap & envMap)
@@ -275,7 +302,7 @@ void ProcessActivatorTest::ProcessEnvironmentTestHelper(Common::EnvironmentMap c
 
     auto procExited = make_shared<ExitNotification>();
     ProcessWait::WaitCallback const processExitCallback =
-        [procExited](pid_t, ErrorCode const & error, DWORD exitCode)
+        [procExited](pid_t, ErrorCode const & error, uint32 exitCode)
         {
             procExited->Record(error, exitCode);
         };
@@ -307,11 +334,11 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     // Save and clear old value of LD_LIBRARY_PATH before testing
     // in case Hosting2.Test.exe is run with LD_LIBRARY_PATH set.
     std::wstring oldLdLibraryPathValue;
-    bool oldLdLibraryPath = Environment::GetEnvironmentVariable(ldLibraryPathKey, oldLdLibraryPathValue, NOTHROW());
+    bool oldLdLibraryPath = Environment::GetEnvironmentVariableW(ldLibraryPathKey, oldLdLibraryPathValue, NOTHROW());
     if (oldLdLibraryPath)
     {
         // Clear the existing value.
-        expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring())) << fatal;
+        expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, std::wstring())) << fatal;
     }
 
     // 1. Test process activation with empty environment.
@@ -330,7 +357,7 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     expect(emapOutLD2[ldLibraryPathKey].compare(ldLibraryPathValueGuest) == 0) << fatal;
 
     // For tests 3 and 4 set LD_LIBRARY_PATH in the host evnironment (i.e. current process).
-    expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, ldLibraryPathValueHost)) << fatal;
+    expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, ldLibraryPathValueHost)) << fatal;
 
     // 3. Test process activation with LD_LIBRARY_PATH specified in the
     // in the host environment and a non empty guest environment.
@@ -355,12 +382,12 @@ void ProcessActivatorTest::ProcessEnvironmentTest()
     expect(emapOutLD4[ldLibraryPathKey].compare(expectedValue) == 0) << fatal;
 
     // Unset LD_LIBRARY_PATH in the host evnironment (i.e. current process).
-    expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, std::wstring())) << fatal;
+    expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, std::wstring())) << fatal;
 
     // Restore old LD_LIBRARY_PATH value if needed.
     if (oldLdLibraryPath)
     {
-        expect(Environment::SetEnvironmentVariable(ldLibraryPathKey, oldLdLibraryPathValue)) << fatal;
+        expect(Environment::SetEnvironmentVariableW(ldLibraryPathKey, oldLdLibraryPathValue)) << fatal;
     }
 }
 
@@ -377,7 +404,7 @@ struct Cases : ProcessActivatorTest
 
 void Cases::ProcessActivationMessagesRoundTrip()
 {
-    constexpr DWORD processId = 0x80000003u;
+    constexpr uint32 processId = 0x80000003u;
     constexpr int64 timeout = 0x100000009LL;
     ProcessDescription process(
         L"/app/bin", L"--arg", L"/app", EnvironmentMap(), L"log", L"work", L"temp", L"data",
@@ -413,6 +440,47 @@ void Cases::ProcessActivationMessagesRoundTrip()
     expect(deactivation.TimeoutInTicks == timeout);
     expect(deactivation.ParentId == L"parent");
     expect(deactivation.ApplicationServiceId == L"service");
+
+    ConfigureEndpointSecurityRequest endpoint(L"sid", 65535, true, L"prefix", L"package", L"node", false);
+    bytes.clear();
+    expect(FabricSerializer::Serialize(&endpoint, bytes).IsSuccess()) << fatal;
+    ConfigureEndpointSecurityRequest decodedEndpoint;
+    expect(FabricSerializer::Deserialize(decodedEndpoint, bytes).IsSuccess()) << fatal;
+    expect(decodedEndpoint.Port == 65535u);
+    expect(decodedEndpoint.IsHttps && !decodedEndpoint.IsSharedPort);
+
+    vector<Win32Long> ports{80, 443, 65535};
+    ConfigureEndpointBindingAndFirewallPolicyRequest policy(
+        L"node", L"package", {}, false, true, ports, 0x100000001ULL);
+    bytes.clear();
+    expect(FabricSerializer::Serialize(&policy, bytes).IsSuccess()) << fatal;
+    ConfigureEndpointBindingAndFirewallPolicyRequest decodedPolicy;
+    expect(FabricSerializer::Deserialize(decodedPolicy, bytes).IsSuccess()) << fatal;
+    expect(decodedPolicy.FirewallPorts == ports);
+    expect(!decodedPolicy.Cleanup && decodedPolicy.CleanupFirewallPolicy);
+    expect(decodedPolicy.NodeInstanceId == 0x100000001ULL);
+
+    auto log = make_unique<KtlLogManager::SharedLogContainerSettings>();
+    log->LogSize = 0x200000000LL;
+    log->Path[0] = L'/';
+    auto leaseDuration = TimeSpan::FromTicks(timeout);
+    StartRegisterApplicationHostReply registration(
+        L"node", 0x100000001ULL, L"name", processId, L"type", L"localhost", L"client", L"/deploy",
+        &process, TimeSpan::Zero, leaseDuration, ErrorCodeValue::Success, L"/work",
+        {{L"app", L"/data"}}, {}, make_shared<KtlLogger::SharedLogSettings>(move(log)),
+        make_shared<KtlLogger::SharedLogSettings>());
+    bytes.clear();
+    expect(FabricSerializer::Serialize(&registration, bytes).IsSuccess()) << fatal;
+    StartRegisterApplicationHostReply registered;
+    expect(FabricSerializer::Deserialize(registered, bytes).IsSuccess()) << fatal;
+    expect(registered.NodeHostProcessId == processId);
+    expect(registered.NodeInstanceId == 0x100000001ULL);
+    expect(registered.NodeLeaseHandle == &process);
+    expect(registered.NodeLeaseDuration == leaseDuration);
+    expect(registered.LogicalApplicationDirectories.at(L"app") == L"/data");
+    expect(registered.ApplicationSharedLogSettings != nullptr) << fatal;
+    expect(registered.ApplicationSharedLogSettings->Settings.LogSize == 0x200000000LL);
+    expect(registered.ApplicationSharedLogSettings->Settings.Path[0] == L'/');
 }
 
 #ifdef SF_PROCESS_ONLY_HOSTING

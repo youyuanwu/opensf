@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/AssemblyType.h"
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
+import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
+import opensf.servicemodel.manifest;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -19,7 +19,7 @@ void DllHostHostedDllKind::WriteToTextWriter(TextWriter & w, Enum const & val)
     WriteEnum(w, val);
 }
 
-ErrorCode DllHostHostedDllKind::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND const & publicVal, __out Enum & val)
+ErrorCode DllHostHostedDllKind::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND const & publicVal, Enum & val)
 {
     switch (publicVal)
     {
@@ -30,7 +30,7 @@ ErrorCode DllHostHostedDllKind::FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND con
         val = DllHostHostedDllKind::Managed;
         break;
     default:
-        return ErrorCode::FromHResult(E_INVALIDARG);
+        return ErrorCode::FromHResult(Common::HResultValues::InvalidArgument);
     }
 
     return ErrorCode(ErrorCodeValue::Success);
@@ -49,7 +49,7 @@ FABRIC_DLLHOST_HOSTED_DLL_KIND DllHostHostedDllKind::ToPublicApi(Enum const & va
     }
 }
 
-void WriteToTextWriter(__in Common::TextWriter & w, ::FABRIC_DLLHOST_HOSTED_DLL_KIND const & val)
+void WriteToTextWriter(Common::TextWriter & w, ::FABRIC_DLLHOST_HOSTED_DLL_KIND const & val)
 {
     WriteEnum(w, val);
 }

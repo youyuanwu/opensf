@@ -6,8 +6,13 @@
 #pragma once
 
 #include <string>
+#include "Common/Win32Types.h"
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.fabrictypes;
+#else
 #include <FabricTypes.h>
-#include <windows.h>
+#include "Common/HResultValues.h"
+#endif
 
 namespace Common
 {
@@ -15,15 +20,15 @@ namespace Common
     {
     public:
 
-        static HRESULT PolicyDescriptionToPlacementConstraints(
-            __in const FABRIC_PLACEMENT_POLICY_TYPE & policyType, 
-            __in const std::wstring & domainName,
-            __out std::wstring & placementConstraints
+        static Win32Long PolicyDescriptionToPlacementConstraints(
+            const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
+            const std::wstring & domainName,
+            std::wstring & placementConstraints
             );
 
-        static HRESULT PolicyDescriptionToDomainName(
-            __in const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
-            __out std::wstring & domainName
+        static Win32Long PolicyDescriptionToDomainName(
+            const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
+            std::wstring & domainName
             );
 
         static bool IsValidPlacementPolicyType(const FABRIC_PLACEMENT_POLICY_TYPE & policyType);

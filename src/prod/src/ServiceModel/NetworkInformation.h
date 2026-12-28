@@ -26,13 +26,13 @@ namespace ServiceModel
 
         ~NetworkInformation() = default;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_NETWORK_INFORMATION const & networkInformation);
+        Common::ErrorCode FromPublicApi(FABRIC_NETWORK_INFORMATION const & networkInformation);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_NETWORK_INFORMATION & publicNetworkInformation) const;
+            Common::ScopedHeap & heap,
+            FABRIC_NETWORK_INFORMATION & publicNetworkInformation) const;
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         __declspec(property(get = get_NetworkType)) FABRIC_NETWORK_TYPE const &NetworkType;
 

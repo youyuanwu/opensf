@@ -2,15 +2,14 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //-----------------------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include <FabricRuntime.h>
-#include "Common/ComStringResult.h"
+#include "Common/FormatHandler.h"
 #include "Common/Guid.h"
-#include "Common/TextTraceComponent.h"
-#include "Hosting2/ComDummyReplicator.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.com;
 import opensf.hosting.guest;
 
 using namespace std;
@@ -41,7 +40,7 @@ FABRIC_EPOCH ComDummyReplicator::GetCurrentEpoch()
     return currentEpoch_;
 }
 
-HRESULT ComDummyReplicator::BeginOpen(
+Win32Long ComDummyReplicator::BeginOpen(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -50,14 +49,14 @@ HRESULT ComDummyReplicator::BeginOpen(
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComDummyReplicator::EndOpen(
+Win32Long ComDummyReplicator::EndOpen(
     /* [in] */ IFabricAsyncOperationContext *context,
     /* [retval][out] */ IFabricStringResult **replicationAddress)
 {
     WriteNoise(TraceType, traceId_, "EndOpen");
 
     auto hr = ComCompletedOperationHelper::EndCompletedComOperation(context);
-    if (FAILED(hr)) 
+    if (hr < 0)
     { 
         return ComUtility::OnPublicApiReturn(hr); 
     }
@@ -65,21 +64,19 @@ HRESULT ComDummyReplicator::EndOpen(
     return ComStringResult::ReturnStringResult(wstring(), replicationAddress);
 }
 
-HRESULT ComDummyReplicator::BeginChangeRole(
+Win32Long ComDummyReplicator::BeginChangeRole(
     /* [in] */ const FABRIC_EPOCH *epoch,
-    /* [in] */ FABRIC_REPLICA_ROLE role,
+    /* [in] */ FABRIC_REPLICA_ROLE,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
-    UNREFERENCED_PARAMETER(role);
-
     WriteNoise(TraceType, traceId_, "BeginChangeRole");
 
     currentEpoch_ = *epoch;
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComDummyReplicator::EndChangeRole(
+Win32Long ComDummyReplicator::EndChangeRole(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     WriteNoise(TraceType, traceId_, "EndChangeRole");
@@ -88,7 +85,7 @@ HRESULT ComDummyReplicator::EndChangeRole(
     return ComUtility::OnPublicApiReturn(hr);
 }
 
-HRESULT ComDummyReplicator::BeginUpdateEpoch(
+Win32Long ComDummyReplicator::BeginUpdateEpoch(
     /* [in] */ const FABRIC_EPOCH *epoch,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
@@ -99,7 +96,7 @@ HRESULT ComDummyReplicator::BeginUpdateEpoch(
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComDummyReplicator::EndUpdateEpoch(
+Win32Long ComDummyReplicator::EndUpdateEpoch(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     WriteNoise(TraceType, traceId_, "EndUpdateEpoch");
@@ -108,7 +105,7 @@ HRESULT ComDummyReplicator::EndUpdateEpoch(
     return ComUtility::OnPublicApiReturn(hr);
 }
 
-HRESULT ComDummyReplicator::BeginClose(
+Win32Long ComDummyReplicator::BeginClose(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -117,7 +114,7 @@ HRESULT ComDummyReplicator::BeginClose(
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComDummyReplicator::EndClose(
+Win32Long ComDummyReplicator::EndClose(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     WriteNoise(TraceType, traceId_, "EndClose");
@@ -131,27 +128,27 @@ void ComDummyReplicator::Abort(void)
     WriteNoise(TraceType, traceId_, "Aborted");
 }
 
-HRESULT ComDummyReplicator::GetCurrentProgress(
+Win32Long ComDummyReplicator::GetCurrentProgress(
     /* [out] */ FABRIC_SEQUENCE_NUMBER *lastSequenceNumber)
 {
     WriteNoise(TraceType, traceId_, "GetCurrentProgress");
 
     *lastSequenceNumber = 0;
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComDummyReplicator::GetCatchUpCapability(
+Win32Long ComDummyReplicator::GetCatchUpCapability(
     /* [out] */ FABRIC_SEQUENCE_NUMBER *fromSequenceNumber)
 {
     WriteNoise(TraceType, traceId_, "GetCatchUpCapability");
 
     *fromSequenceNumber = 0;
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComDummyReplicator::BeginOnDataLoss(
+Win32Long ComDummyReplicator::BeginOnDataLoss(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -160,48 +157,43 @@ HRESULT ComDummyReplicator::BeginOnDataLoss(
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComDummyReplicator::EndOnDataLoss(
+Win32Long ComDummyReplicator::EndOnDataLoss(
     /* [in] */ IFabricAsyncOperationContext *context,
-    /* [retval][out] */ BOOLEAN *isStateChanged)
+    /* [retval][out] */ uint8_t *isStateChanged)
 {
     WriteNoise(TraceType, traceId_, "EndOnDataLoss");
 
     auto hr = ComCompletedOperationHelper::EndCompletedComOperation(context);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
 
     *isStateChanged = false;
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComDummyReplicator::UpdateCatchUpReplicaSetConfiguration(
-    /* [in] */ const FABRIC_REPLICA_SET_CONFIGURATION *currentConfiguration,
-    /* [in] */ const FABRIC_REPLICA_SET_CONFIGURATION *previousConfiguration)
+Win32Long ComDummyReplicator::UpdateCatchUpReplicaSetConfiguration(
+    /* [in] */ const FABRIC_REPLICA_SET_CONFIGURATION *,
+    /* [in] */ const FABRIC_REPLICA_SET_CONFIGURATION *)
 {
-    UNREFERENCED_PARAMETER(currentConfiguration);
-    UNREFERENCED_PARAMETER(previousConfiguration);
-    
     WriteNoise(TraceType, traceId_, "UpdateCatchUpReplicaSetConfiguration");
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComDummyReplicator::BeginWaitForCatchUpQuorum(
-    /* [in] */ FABRIC_REPLICA_SET_QUORUM_MODE catchUpMode,
+Win32Long ComDummyReplicator::BeginWaitForCatchUpQuorum(
+    /* [in] */ FABRIC_REPLICA_SET_QUORUM_MODE,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
-    UNREFERENCED_PARAMETER(catchUpMode);
-
     WriteNoise(TraceType, traceId_, "BeginWaitForCatchUpQuorum");
 
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComDummyReplicator::EndWaitForCatchUpQuorum(
+Win32Long ComDummyReplicator::EndWaitForCatchUpQuorum(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     WriteNoise(TraceType, traceId_, "EndWaitForCatchUpQuorum");
@@ -210,29 +202,25 @@ HRESULT ComDummyReplicator::EndWaitForCatchUpQuorum(
     return ComUtility::OnPublicApiReturn(hr);
 }
 
-HRESULT ComDummyReplicator::UpdateCurrentReplicaSetConfiguration(
-    /* [in] */ const FABRIC_REPLICA_SET_CONFIGURATION *currentConfiguration)
+Win32Long ComDummyReplicator::UpdateCurrentReplicaSetConfiguration(
+    /* [in] */ const FABRIC_REPLICA_SET_CONFIGURATION *)
 {
-    UNREFERENCED_PARAMETER(currentConfiguration);
-    
     WriteNoise(TraceType, traceId_, "UpdateCurrentReplicaSetConfiguration");
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ComDummyReplicator::BeginBuildReplica(
-    /* [in] */ const FABRIC_REPLICA_INFORMATION *replica,
+Win32Long ComDummyReplicator::BeginBuildReplica(
+    /* [in] */ const FABRIC_REPLICA_INFORMATION *,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
-    UNREFERENCED_PARAMETER(replica);
-
     WriteNoise(TraceType, traceId_, "BeginBuildReplica");
 
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
 
-HRESULT ComDummyReplicator::EndBuildReplica(
+Win32Long ComDummyReplicator::EndBuildReplica(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     WriteNoise(TraceType, traceId_, "EndBuildReplica");
@@ -241,10 +229,10 @@ HRESULT ComDummyReplicator::EndBuildReplica(
     return ComUtility::OnPublicApiReturn(hr);
 }
 
-HRESULT ComDummyReplicator::RemoveReplica(
+Win32Long ComDummyReplicator::RemoveReplica(
     /* [in] */ FABRIC_REPLICA_ID replicaId)
 {
     WriteNoise(TraceType, traceId_, "RemoveReplica: {0}", replicaId);
 
-    return S_OK;
+    return HResultValues::Success;
 }

@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
@@ -135,7 +134,7 @@ bool ServiceReplicaSet::operator != (ServiceReplicaSet const & other) const
     return !(*this == other);
 }
 
-void ServiceReplicaSet::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ServiceReplicaSet::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     if (isStateful_)
     {

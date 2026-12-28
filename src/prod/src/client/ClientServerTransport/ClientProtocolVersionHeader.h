@@ -13,8 +13,8 @@ namespace ClientServerTransport
     {
     public:
 
-        static const __int64 CurrentMajorVersion = 1;
-        static const __int64 CurrentMinorVersion = 2;
+        static const int64 CurrentMajorVersion = 1;
+        static const int64 CurrentMinorVersion = 2;
 
         static Common::Global<ClientProtocolVersionHeader> CurrentVersionHeader;
         static Common::Global<ClientProtocolVersionHeader> SingleFileUploadVersionHeader;
@@ -26,7 +26,7 @@ namespace ClientServerTransport
             , minor_(0)
         { }
 
-        explicit ClientProtocolVersionHeader(__int64 major, __int64 minor) 
+        explicit ClientProtocolVersionHeader(int64 major, int64 minor)
             : major_(major) 
             , minor_(minor)
         { }
@@ -36,11 +36,11 @@ namespace ClientServerTransport
             , minor_(other.minor_) 
         { }
         
-        __declspec(property(get=get_Major)) __int64 Major;
-        inline __int64 get_Major() const { return major_; }
+        __declspec(property(get=get_Major)) int64 Major;
+        inline int64 get_Major() const { return major_; }
 
-        __declspec(property(get=get_Minor)) __int64 Minor;
-        inline __int64 get_Minor() const { return minor_; }
+        __declspec(property(get=get_Minor)) int64 Minor;
+        inline int64 get_Minor() const { return minor_; }
 
 
         bool IsChunkedFileUploadSupported() const
@@ -70,16 +70,16 @@ namespace ClientServerTransport
         //               - Introduced Minor version field
         // 1.2           - Support for file upload based on chunk APIs.
         
-        static const __int64 MinorVersion_PingReplyMessageBodySupport = 1;
-        static const __int64 MinorVersion_ChunkedFileUploadSupport = 2;
+        static const int64 MinorVersion_PingReplyMessageBodySupport = 1;
+        static const int64 MinorVersion_ChunkedFileUploadSupport = 2;
 
-        bool IsMinorAtLeast(__int64 minorMinimum) const
+        bool IsMinorAtLeast(int64 minorMinimum) const
         {
             return (major_ == CurrentMajorVersion && minor_ >= minorMinimum);
         }
 
 
-        __int64 major_;
-        __int64 minor_;
+        int64 major_;
+        int64 minor_;
     };
 }

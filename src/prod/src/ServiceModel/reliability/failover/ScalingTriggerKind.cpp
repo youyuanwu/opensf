@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/reliability/failover/ScalingTriggerKind.h"
-
+import std;
 import opensf.common.formatting;
+import opensf.servicemodel.failover;
 
 using namespace Common;
 using namespace Reliability;
 
-void ScalingTriggerKind::WriteToTextWriter(__in TextWriter & w, Enum const & val)
+void ScalingTriggerKind::WriteToTextWriter(TextWriter & w, Enum const & val)
 {
     switch (val)
     {

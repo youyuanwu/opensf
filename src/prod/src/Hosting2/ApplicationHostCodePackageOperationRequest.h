@@ -5,25 +5,12 @@
 
 #pragma once
 
+#include "Hosting2/ApplicationHostCodePackageOperationType.h"
+
 namespace Hosting2
 {
     namespace ApplicationHostCodePackageOperationType
     {
-        enum Enum : ULONG
-        {
-            Invalid = 0,
-            Activate = 1,
-            Deactivate = 2,
-            Abort = 3,
-            ActivateAll = 4,
-            DeactivateAll = 5,
-            AbortAll = 6,
-            FirstValidEnum = Invalid,
-            LastValidEnum = AbortAll
-        };
-
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
-
         DECLARE_ENUM_STRUCTURED_TRACE(ApplicationHostCodePackageOperationType)
     };
 

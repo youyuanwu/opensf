@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
 #include "RolloutStatus.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.clustermanager.operations;
 
@@ -21,8 +20,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ClearApplicationUpgradeContextAsyncOperation");
 
 ClearApplicationUpgradeContextAsyncOperation::ClearApplicationUpgradeContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ApplicationUpgradeContext & context,
+    RolloutManager & rolloutManager,
+    ApplicationUpgradeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

@@ -13,10 +13,10 @@ namespace Hosting2
         ContainerApiExecutionResponse();
 
         ContainerApiExecutionResponse(
-            USHORT statusCode,
+            unsigned short statusCode,
             std::wstring const & contentType,
             std::wstring const & contentEncoding,
-            std::vector<BYTE> && responseBody);
+            std::vector<unsigned char> && responseBody);
 
         ContainerApiExecutionResponse(ContainerApiExecutionResponse const & other) = default;
         ContainerApiExecutionResponse(ContainerApiExecutionResponse && other) = default;
@@ -31,9 +31,9 @@ namespace Hosting2
         FABRIC_FIELDS_04(StatusCode, ContentType, ContentEncoding, ResponseBody);
 
     public:
-        USHORT StatusCode;
+        unsigned short StatusCode;
         std::wstring ContentType;
         std::wstring ContentEncoding;
-        std::vector<BYTE> ResponseBody;
+        std::vector<unsigned char> ResponseBody;
     };
 }

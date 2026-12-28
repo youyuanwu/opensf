@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Management
 {
     namespace HealthManager
@@ -14,18 +16,18 @@ namespace Management
         {
         public:
             UnhealthyState();
-            UnhealthyState(ULONG errorCount, ULONG totalCount);
+            UnhealthyState(uint32 errorCount, uint32 totalCount);
 
             bool operator == (UnhealthyState const & other) const;
             bool operator != (UnhealthyState const & other) const;
 
             float GetUnhealthyPercent() const;
-            static float GetUnhealthyPercent(ULONG errorCount, ULONG totalCount);
+            static float GetUnhealthyPercent(uint32 errorCount, uint32 totalCount);
 
             FABRIC_FIELDS_02(ErrorCount, TotalCount)
 
-            ULONG ErrorCount;
-            ULONG TotalCount;
+            uint32 ErrorCount;
+            uint32 TotalCount;
         };
 
         class ClusterUpgradeStateSnapshot
@@ -52,12 +54,12 @@ namespace Management
 
             bool IsValid() const;
 
-            void SetGlobalState(ULONG errorCount, ULONG totalCount);
+            void SetGlobalState(uint32 errorCount, uint32 totalCount);
 
             void AddUpgradeDomainEntry(
                 std::wstring const & upgradeDomainName,
-                ULONG errorCount,
-                ULONG totalCount);
+                uint32 errorCount,
+                uint32 totalCount);
 
             bool HasUpgradeDomainEntry(std::wstring const & upgradeDomainName) const;
 
@@ -65,24 +67,24 @@ namespace Management
             // or error otherwise
             Common::ErrorCode TryGetUpgradeDomainEntry(
                 std::wstring const & upgradeDomainName,
-                __inout ULONG & errorCount,
-                __inout ULONG & totalCount) const;
+                uint32 & errorCount,
+                uint32 & totalCount) const;
 
             bool IsGlobalDeltaRespected(
-                ULONG errorCount,
-                ULONG totalCount,
-                BYTE maxPercentDelta) const;
+                uint32 errorCount,
+                uint32 totalCount,
+                unsigned char maxPercentDelta) const;
             
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
                         
             FABRIC_FIELDS_02(globalUnhealthyState_, upgradeDomainUnhealthyStates_)
 
             static bool IsDeltaRespected(
-                ULONG baselineErrorCount,
-                ULONG baselineTotalCount,
-                ULONG errorCount,
-                ULONG totalCount,
-                BYTE maxPercentDelta);
+                uint32 baselineErrorCount,
+                uint32 baselineTotalCount,
+                uint32 errorCount,
+                uint32 totalCount,
+                unsigned char maxPercentDelta);
 
         private:
             UnhealthyState globalUnhealthyState_;

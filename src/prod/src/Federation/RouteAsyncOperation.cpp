@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
-#include "Common/TimeoutHelper.h"
 #include "Federation/RoutingHeader.h"
 #include "Federation/RoutingManager.h"
 #include "Federation/RouteAsyncOperation.h"
@@ -77,7 +77,7 @@ namespace Federation
         }
 
         TimeSpan timeout;
-        LONG retryCount;
+        Common::Win32Long retryCount;
         MessageUPtr request;
         {
             AcquireExclusiveLock lock(this->lock_);

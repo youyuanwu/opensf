@@ -20,20 +20,20 @@ namespace Hosting2
         typedef std::function<bool(Common::AsyncOperationSPtr const & existing, uint64 existingInstanceId, OperationStatus const & existingStatus)> ShouldReplaceCallback;
 
         // start a new operation, if the operation already exists it's status will be returned along with AlreadyExists error
-        Common::ErrorCode Start(std::wstring const & operationId, uint64 instanceId, Common::AsyncOperationSPtr const & operation, __out OperationStatus & status);
+        Common::ErrorCode Start(std::wstring const & operationId, uint64 instanceId, Common::AsyncOperationSPtr const & operation, OperationStatus & status);
 
         // start a new operation, if the operation already exists and shouldReplaceCallback is provided and it returns true, the previous operation is cancelled and replaced
         // with the new operation, otherwise AlreadyExist error is returned along with the status of the existing operation
-        Common::ErrorCode Start(std::wstring const & operationId, uint64 instanceId, Common::AsyncOperationSPtr const & operation, ShouldReplaceCallback const & shouldReplaceCallback, __out OperationStatus & status);
+        Common::ErrorCode Start(std::wstring const & operationId, uint64 instanceId, Common::AsyncOperationSPtr const & operation, ShouldReplaceCallback const & shouldReplaceCallback, OperationStatus & status);
 
         // gets the information about the specified operation
-        Common::ErrorCode Get(std::wstring const & operationId, __out uint64 & instanceId, __out Common::AsyncOperationSPtr & operation, __out OperationStatus & status) const;
+        Common::ErrorCode Get(std::wstring const & operationId, uint64 & instanceId, Common::AsyncOperationSPtr & operation, OperationStatus & status) const;
 
         // gets the status of the existing operation
-        Common::ErrorCode GetStatus(std::wstring const & operationId, __out OperationStatus & status) const;
+        Common::ErrorCode GetStatus(std::wstring const & operationId, OperationStatus & status) const;
 
         // gets all pending operations
-        Common::ErrorCode GetPendingAsyncOperations(__out std::vector<Common::AsyncOperationSPtr> & pendingAyncOperations) const;
+        Common::ErrorCode GetPendingAsyncOperations(std::vector<Common::AsyncOperationSPtr> & pendingAyncOperations) const;
 
         // updates the status of the existing operation that is not completed
         // if the operation is not found found NotFound error is returned

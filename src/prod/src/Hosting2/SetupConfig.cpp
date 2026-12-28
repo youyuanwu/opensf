@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentConfig.h"
-#include "Common/Global.h"
-#include "Hosting2/SetupConfig.h"
+#include "Common/ComponentConfigMacros.h"
+
+import opensf.hosting.config;
 
 using namespace Hosting2;
 

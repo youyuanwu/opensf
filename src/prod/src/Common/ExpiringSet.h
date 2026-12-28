@@ -58,8 +58,8 @@ namespace Common
                 }
             }
 
-            this->insert(make_pair(key, std::move(value)));
-            tail_->Next = make_unique<ExpireEntry>(key, Stopwatch::Now() + ttl_);
+            this->insert(std::make_pair(key, std::move(value)));
+            tail_->Next = std::make_unique<ExpireEntry>(key, Stopwatch::Now() + ttl_);
             tail_ = tail_->Next.get();
 
             return true;

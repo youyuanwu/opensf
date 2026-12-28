@@ -46,9 +46,9 @@ namespace Hosting2
     public:
         NetworkInventoryAgent(
             Common::ComponentRoot const & root,
-            __in Federation::FederationSubsystem & federation,
-            __in Reliability::IReliabilitySubsystem & reliability,
-            __in IHostingSubsystemSPtr hosting);
+            Federation::FederationSubsystem & federation,
+            Reliability::IReliabilitySubsystem & reliability,
+            IHostingSubsystemSPtr hosting);
 
         virtual ~NetworkInventoryAgent();
 
@@ -61,7 +61,7 @@ namespace Hosting2
         // Complete message request and get the NetworkAllocationResponseMessage reply.
         Common::ErrorCode EndSendAllocationRequestMessage(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::NetworkInventoryManager::NetworkAllocationResponseMessage & reply);
+            Management::NetworkInventoryManager::NetworkAllocationResponseMessage & reply);
 
         // Send a NetworkDeallocationRequestMessage to NIM service async.
         Common::AsyncOperationSPtr BeginSendDeallocationRequestMessage(
@@ -72,7 +72,7 @@ namespace Hosting2
         // Complete message request and get the NetworkDellocationResponseMessage reply.
         Common::ErrorCode EndSendDeallocationRequestMessage(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage & reply);
+            Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage & reply);
 
         // Send a PublishNetworkTablesRequestMessage to NIM service async.
         Common::AsyncOperationSPtr BeginSendPublishNetworkTablesRequestMessage(
@@ -83,7 +83,7 @@ namespace Hosting2
         // Complete message request and get the PublishNetworkTablesResponseMessage reply.
         Common::ErrorCode EndSendPublishNetworkTablesRequestMessage(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage & reply);
+            Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage & reply);
 
         // Send a NetworkCreateRequestMessage to NIM service async.
         Common::AsyncOperationSPtr BeginSendCreateRequestMessage(
@@ -94,7 +94,7 @@ namespace Hosting2
         // Complete message request and get the NetworkCreateRequestMessage reply.
         Common::ErrorCode EndSendCreateRequestMessage(
             Common::AsyncOperationSPtr const & operation,
-            __out Reliability::BasicFailoverReplyMessageBody & reply);
+            Reliability::BasicFailoverReplyMessageBody & reply);
 
         // Send a NetworkRemoveRequestMessage to NIM service async.
         Common::AsyncOperationSPtr BeginSendRemoveRequestMessage(
@@ -105,7 +105,7 @@ namespace Hosting2
         // Complete message request and get the NetworkRemoveRequestMessage reply.
         Common::ErrorCode EndSendRemoveRequestMessage(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage & reply);
+            Management::NetworkInventoryManager::NetworkErrorCodeResponseMessage & reply);
 
         // Send a NetworkEnumerateRequestMessage to NIM service async.
         Common::AsyncOperationSPtr BeginSendEnumerateRequestMessage(
@@ -116,7 +116,7 @@ namespace Hosting2
         // Complete message request and get the NetworkErrorCodeResponseMessage reply.
         Common::ErrorCode EndSendEnumerateRequestMessage(
             Common::AsyncOperationSPtr const & operation,
-            __out Management::NetworkInventoryManager::NetworkEnumerateResponseMessage & reply);
+            Management::NetworkInventoryManager::NetworkEnumerateResponseMessage & reply);
 
     protected:
          virtual Common::AsyncOperationSPtr OnBeginOpen(
@@ -138,13 +138,13 @@ namespace Hosting2
         void UnregisterRequestHandler();
 
         void ProcessMessage(
-            __in Transport::MessageUPtr & message,
-            __in Federation::RequestReceiverContextUPtr & context);
+            Transport::MessageUPtr & message,
+            Federation::RequestReceiverContextUPtr & context);
 
         // Message with route information for the network.
         void ProcessNetworkMappingTables(
-            __in Transport::MessageUPtr & message,
-            __in Federation::RequestReceiverContextUPtr & context);
+            Transport::MessageUPtr & message,
+            Federation::RequestReceiverContextUPtr & context);
 
         class OpenAsyncOperation;
         class CloseAsyncOperation;

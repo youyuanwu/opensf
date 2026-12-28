@@ -3,11 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
-#include "ServiceModel/InternalFabricTypes.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -29,7 +28,7 @@ DeleteNetworkDescription::DeleteNetworkDescription(DeleteNetworkDescription cons
 {
 }
 
-Common::ErrorCode DeleteNetworkDescription::FromPublicApi(__in FABRIC_DELETE_NETWORK_DESCRIPTION const & deleteDescription)
+Common::ErrorCode DeleteNetworkDescription::FromPublicApi(FABRIC_DELETE_NETWORK_DESCRIPTION const & deleteDescription)
 {
     auto error = StringUtility::LpcwstrToWstring2(deleteDescription.NetworkName, false, networkName_);
     if (!error.IsSuccess()) { return error; }

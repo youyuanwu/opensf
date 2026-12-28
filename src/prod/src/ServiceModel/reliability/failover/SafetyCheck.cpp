@@ -3,16 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/reliability/failover/SafetyCheckKind.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.failover;
 
 using namespace Common;
@@ -95,8 +93,8 @@ bool SafetyCheckWrapper::Equals(SafetyCheckWrapper const & other, bool ignoreDyn
 }
 
 ErrorCode SafetyCheckWrapper::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_SAFETY_CHECK & safetyCheck) const
+    ScopedHeap & heap,
+    FABRIC_SAFETY_CHECK & safetyCheck) const
 {
     if (safetyCheck_)
     {
@@ -154,17 +152,17 @@ SafetyCheck::SafetyCheck(SafetyCheckKind::Enum kind)
 
 bool SafetyCheck::Equals(SafetyCheck const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(other);
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    static_cast<void>(other);
+    static_cast<void>(ignoreDynamicContent);
     return false;
 }
 
 ErrorCode SafetyCheck::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_SAFETY_CHECK & safetyCheck) const
+    ScopedHeap & heap,
+    FABRIC_SAFETY_CHECK & safetyCheck) const
 {
-    UNREFERENCED_PARAMETER(heap);
-    UNREFERENCED_PARAMETER(safetyCheck);
+    static_cast<void>(heap);
+    static_cast<void>(safetyCheck);
 
     return ErrorCode::Success();
 }
@@ -172,7 +170,7 @@ ErrorCode SafetyCheck::ToPublicApi(
 ErrorCode SafetyCheck::FromPublicApi(
     FABRIC_SAFETY_CHECK const & safetyCheck)
 {
-    UNREFERENCED_PARAMETER(safetyCheck);
+    static_cast<void>(safetyCheck);
     return ErrorCodeValue::NotImplemented;
 }
 
@@ -203,12 +201,12 @@ Serialization::IFabricSerializable * SafetyCheck::FabricSerializerActivator(
     }
 }
 
-NTSTATUS SafetyCheck::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status SafetyCheck::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<std::uint8_t const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 SafetyCheckSPtr SafetyCheck::CreateSPtr(SafetyCheckKind::Enum kind)
@@ -249,18 +247,18 @@ SeedNodeSafetyCheck::SeedNodeSafetyCheck(SafetyCheckKind::Enum kind)
 
 bool SeedNodeSafetyCheck::Equals(SafetyCheck const & other, bool ignoreDynamicContent) const
 {
-    UNREFERENCED_PARAMETER(ignoreDynamicContent);
+    static_cast<void>(ignoreDynamicContent);
     dynamic_cast<SeedNodeSafetyCheck const &>(other);
 
     return true;
 }
 
 ErrorCode SeedNodeSafetyCheck::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_SAFETY_CHECK & safetyCheck) const
+    ScopedHeap & heap,
+    FABRIC_SAFETY_CHECK & safetyCheck) const
 {
     auto seedNodeSafetyCheck = heap.AddItem<FABRIC_SEED_NODE_SAFETY_CHECK>();
-    seedNodeSafetyCheck->Reserved = NULL;
+    seedNodeSafetyCheck->Reserved = nullptr;
 
     safetyCheck.Kind = FABRIC_SEED_NODE_SAFETY_CHECK_KIND_ENSURE_QUORUM;
     safetyCheck.Value = seedNodeSafetyCheck.GetRawPointer();
@@ -271,7 +269,7 @@ ErrorCode SeedNodeSafetyCheck::ToPublicApi(
 ErrorCode SeedNodeSafetyCheck::FromPublicApi(
     FABRIC_SAFETY_CHECK const & safetyCheck)
 {
-    UNREFERENCED_PARAMETER(safetyCheck);
+    static_cast<void>(safetyCheck);
 
     kind_ = Reliability::SafetyCheckKind::EnsureSeedNodeQuorum;
 
@@ -310,12 +308,12 @@ bool PartitionSafetyCheck::Equals(SafetyCheck const & other, bool ignoreDynamicC
 }
 
 ErrorCode PartitionSafetyCheck::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_SAFETY_CHECK & safetyCheck) const
+    ScopedHeap & heap,
+    FABRIC_SAFETY_CHECK & safetyCheck) const
 {
     auto partitionSafetyCheck = heap.AddItem<FABRIC_PARTITION_SAFETY_CHECK>();
     partitionSafetyCheck->PartitionId = partitionId_.AsGUID();
-    partitionSafetyCheck->Reserved = NULL;
+    partitionSafetyCheck->Reserved = nullptr;
 
     switch (kind_)
     {

@@ -50,7 +50,6 @@ target_link_libraries(
   ${lib_ServiceModel}
   ${lib_Common}
   ${Ktlfull}
-  ${lib_Pal}
   ${lib_FabricCommonStatic}
   ${lib_Federation}
   ${lib_Transport}

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class StartRegisterApplicationHostReply : public Serialization::FabricSerializable
@@ -15,7 +17,7 @@ namespace Hosting2
             std::wstring const & nodeId,
             uint64 nodeInstanceId,
             std::wstring const & nodeName,
-            DWORD nodeHostProcessId,
+            uint32 nodeHostProcessId,
             std::wstring const & nodeType,
             std::wstring const & ipAddressOrFQDN,
             std::wstring const & clientConnectionAddress,
@@ -45,8 +47,8 @@ namespace Hosting2
         __declspec(property(get=get_NodeInstanceId)) uint64 NodeInstanceId;
         uint64 get_NodeInstanceId() { return nodeInstanceId_; }
 
-        __declspec(property(get=get_ProcessId)) DWORD NodeHostProcessId;
-        DWORD get_ProcessId() const { return nodeHostProcessId_; }
+        __declspec(property(get=get_ProcessId)) uint32 NodeHostProcessId;
+        uint32 get_ProcessId() const { return nodeHostProcessId_; }
 
         __declspec(property(get=get_LeaseHandle)) HANDLE NodeLeaseHandle;
         HANDLE get_LeaseHandle() const { return reinterpret_cast<HANDLE>(nodeLeaseHandle_); }
@@ -103,7 +105,7 @@ namespace Hosting2
 
     private:
         std::wstring nodeId_;
-        DWORD nodeHostProcessId_;
+        uint32 nodeHostProcessId_;
         uint64 nodeLeaseHandle_;
         uint64 nodeInstanceId_;
         std::wstring nodeName_;

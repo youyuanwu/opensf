@@ -4,8 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include "Common/ComponentConfig.h"
-#include "Common/Stopwatch.h"
+#include "Federation/ComponentImports.h"
 #include "Federation/StateMachineTestInfo.Test.h"
 #include "Federation/FederationConfig.h"
 
@@ -17,7 +16,7 @@ using namespace Common;
 
 namespace Federation
 {
-    bool TestNodeInfo::Create(std::wstring string, __out TestNodeInfo & testNode)
+    bool TestNodeInfo::Create(std::wstring string, TestNodeInfo & testNode)
     {
         StringCollection nodeInfo;
         StringUtility::Split<std::wstring>(string, nodeInfo, L":");
@@ -58,7 +57,7 @@ namespace Federation
         return wformatString("{0}:{1}", nodeId_, phase_);
     }
 
-    bool TestVoteInfo::Create(std::wstring string, __out TestVoteInfo & testVote)
+    bool TestVoteInfo::Create(std::wstring string, TestVoteInfo & testVote)
     {
         StringCollection voteInfo;
         StringUtility::Split<std::wstring>(string, voteInfo, L":");

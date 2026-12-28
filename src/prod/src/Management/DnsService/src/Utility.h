@@ -7,6 +7,7 @@
 
 namespace DNS
 {
+#if !defined(PLATFORM_UNIX)
     struct HandleSPtr
     {
         HANDLE InvalidValue;
@@ -30,6 +31,7 @@ namespace DNS
             Cleanup();
         }
     };
+#endif
 
     void ExecuteCommandLine(
         __in std::string const & cmdline, 

@@ -5,6 +5,13 @@
 
 #pragma once
 
+#include <stddef.h>
+#include "Common/GlobalFwd.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
+
+namespace Common { class TimeSpan; }
+
 namespace Hosting2
 {
     class Constants
@@ -30,8 +37,8 @@ namespace Hosting2
         static Common::GlobalWString DebugThreadIdParameter;
         static Common::GlobalWString DockerTempDirName;
 
-        static UINT64 const EndpointConfiguration_FilteringEngineBlockAllFilterWeight;
-        static UINT const EndpointConfiguration_FilteringEngineEnumSize;
+        static uint64 const EndpointConfiguration_FilteringEngineBlockAllFilterWeight;
+        static uint32 const EndpointConfiguration_FilteringEngineEnumSize;
         static size_t const ApplicationHostTraceIdMaxLength;
         static int64 const DockerNanoCpuMultiplier;
 
@@ -80,8 +87,8 @@ namespace Hosting2
             static Common::StringLiteral ConfigUpgradeArguments;
             static Common::StringLiteral InstanceIdOnlyUpgradeArguments;
             static Common::StringLiteral ValidateAndAnalyzeArguments;
-            static DWORD const ExitCode_RestartRequired;
-            static DWORD const ExitCode_RestartNotRequired;
+            static uint32 const ExitCode_RestartRequired;
+            static uint32 const ExitCode_RestartNotRequired;
         };
 
         class FabricSetup
@@ -114,7 +121,7 @@ namespace Hosting2
             static Common::GlobalWString LinuxPackageInstallerScriptFileName;
             static Common::GlobalWString LinuxUpgradeScriptFileName;
             static Common::GlobalWString LinuxUpgradeScriptMetaFileNameFormat;
-            static DWORD const LinuxUpgradeScript_RollbackCutoffVersion;
+            static uint32 const LinuxUpgradeScript_RollbackCutoffVersion;
             static Common::GlobalWString LinuxUpgradeMetadataDirectoryName;
             static Common::GlobalString MetaPayloadDefaultExtractPath;
 #endif
@@ -214,7 +221,7 @@ namespace Hosting2
         class Ktl
         {
         public:
-            static const ULONG AbortTimeoutMilliseconds;
+            static const uint32 AbortTimeoutMilliseconds;
         };
 
         static Common::GlobalWString HttpContentTypeJson;

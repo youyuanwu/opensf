@@ -3,21 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.formatting;
 import opensf.common.strings;
-import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
-
-StringLiteral const TraceComponent("DeployedNetworkCodePackageQueryResult");
 
 DeployedNetworkCodePackageQueryResult::DeployedNetworkCodePackageQueryResult()
     : applicationName_()
@@ -94,38 +91,38 @@ std::wstring DeployedNetworkCodePackageQueryResult::ToString() const
         containerAddress_);
 }
 
-Common::ErrorCode DeployedNetworkCodePackageQueryResult::FromPublicApi(__in FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM const &deployedNetworkCodePackageQueryResult)
+Common::ErrorCode DeployedNetworkCodePackageQueryResult::FromPublicApi(FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM const &deployedNetworkCodePackageQueryResult)
 {    
     auto hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.ApplicationName, false, applicationName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.NetworkName, false, networkName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.CodePackageName, false, codePackageName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.CodePackageVersion, false, codePackageVersion_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.ServiceManifestName, false, serviceManifestName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.ServicePackageActivationId, false, servicePackageActivationId_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.ContainerAddress, false, containerAddress_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     hr = StringUtility::LpcwstrToWstring(deployedNetworkCodePackageQueryResult.ContainerId, false, containerId_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     return ErrorCode::Success();
 }
 
 void DeployedNetworkCodePackageQueryResult::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedNetworkCodePackageQueryResult) const
+    ScopedHeap & heap,
+    FABRIC_DEPLOYED_NETWORK_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedNetworkCodePackageQueryResult) const
 {
     publicDeployedNetworkCodePackageQueryResult.ApplicationName = heap.AddString(applicationName_);
     publicDeployedNetworkCodePackageQueryResult.NetworkName = heap.AddString(networkName_);

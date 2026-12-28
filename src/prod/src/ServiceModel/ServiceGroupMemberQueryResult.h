@@ -29,8 +29,8 @@ namespace ServiceModel
         Common::Uri const& get_ServiceName() const { return serviceName_; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_ITEM & publicServiceGroupMemberQueryResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_GROUP_MEMBER_QUERY_RESULT_ITEM & publicServiceGroupMemberQueryResult) const;
 
         FABRIC_FIELDS_02(serviceName_, serviceGroupMemberDescriptions_)
 

@@ -391,7 +391,7 @@ protected:
         }
         else
         {
-            error = ErrorCode::FromNtStatus(reply->GetStatus());
+            error = reply->GetStatusError();
         }
 
         return error;

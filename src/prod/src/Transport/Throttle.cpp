@@ -3,24 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricCommon_.h>
-#include "Common/CommonConfig.h"
+#include "Transport/ComponentImports.h"
+#include "Common/PerformanceCounter.h"
 #include "Common/PerfMonitorEventSource.h"
 #include "Common/ProcessInfo.h"
-#include "Common/ProcessUtility.h"
 #include "Common/Stopwatch.h"
-#include "Common/Threadpool.h"
-#include "Common/Timer.h"
 #include "Transport/EventTypes.h"
 #include "Transport/Message.h"
 #include "Transport/TransportConfig.h"
 #include "Transport/Throttle.h"
-#include "Common/PerformanceCounterSet.h"
-#include "Common/PerformanceProviderDefinition.h"
 #include "Transport/PerfCounters.h"
 
 import std;
+import opensf.fabricruntime.contracts;
 import opensf.common.tracing;
 
 #define PERF_COUNTER_OBJECT_PROCESS L"Process"
@@ -137,7 +132,7 @@ void Throttle::EnableInternal()
 
     TransportConfig const & config = TransportConfig::GetConfig();
 
-    threadThrottle_ = static_cast<DWORD>(config.ThreadThrottle);
+    threadThrottle_ = static_cast<Common::Win32ULong>(config.ThreadThrottle);
     throttleTestAssertThreshold_ = config.ThrottleTestAssertThreshold;
     memoryThrottle_ = static_cast<int64>(config.MemoryThrottleInMB) * 1024 * 1024;
     memoryThrottleInterval_ = config.MemoryThrottleInterval;
@@ -147,7 +142,7 @@ void Throttle::EnableInternal()
     shortMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryThrottleInterval.get_Ticks() / sampleInterval.get_Ticks()));
     longMemoryHistory_.Initialize(static_cast<size_t>(config.MemoryStableInterval.get_Ticks() / sampleInterval.get_Ticks()));
 
-    LONG threadTestLimit = static_cast<LONG>(config.ThreadTestLimit);
+    Common::Win32Long threadTestLimit = static_cast<Common::Win32Long>(config.ThreadTestLimit);
     if (threadTestLimit > 0)
     {
         FabricSetThreadTestLimit(threadTestLimit);
@@ -203,7 +198,7 @@ void Throttle::ReloadMonitorTraceRatio()
 void Throttle::ReloadThreadThrottle()
 {
     auto oldValue = threadThrottle_;
-    threadThrottle_ = static_cast<DWORD>(TransportConfig::GetConfig().ThreadThrottle);
+    threadThrottle_ = static_cast<Common::Win32ULong>(TransportConfig::GetConfig().ThreadThrottle);
     WriteInfo(TraceThrottle, "ThreadThrottle updated: {0} -> {1}", oldValue, threadThrottle_);
 }
 
@@ -380,7 +375,7 @@ bool Throttle::IsEnabled()
     return GetThrottle()->throttleEnabled_;
 }
 
-bool Throttle::IsThreadThresholdExceeded(LONG count)
+bool Throttle::IsThreadThresholdExceeded(Common::Win32Long count)
 {
     return (0 < threadThrottle_ && threadThrottle_ <= count);
 }

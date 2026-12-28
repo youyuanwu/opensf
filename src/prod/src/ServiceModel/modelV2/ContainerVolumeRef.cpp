@@ -3,13 +3,13 @@
 //------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.modelv2;
 

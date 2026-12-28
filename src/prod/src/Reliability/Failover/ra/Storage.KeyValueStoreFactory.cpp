@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/TimeSpan.h"
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/EnumTrace.h"
 #include "Common/RwLock.h"
-#include "Common/TimeSpan.h"
 #include "Storage.Api.RowType.h"
 #include "Storage.Api.OperationType.h"
 
@@ -24,7 +24,7 @@ using namespace Storage;
 ErrorCode KeyValueStoreFactory::TryCreate(
     Parameters const & parameters,
     ReconfigurationAgent * ra,
-    __out Storage::Api::IKeyValueStoreSPtr & kvs)
+    Storage::Api::IKeyValueStoreSPtr & kvs)
 {
     Storage::Api::IKeyValueStoreSPtr inner;
     auto error = TryCreateInternal(parameters, ra, inner);
@@ -48,7 +48,7 @@ ErrorCode KeyValueStoreFactory::TryCreate(
 ErrorCode KeyValueStoreFactory::TryCreateInternal(
     Parameters const & parameters,
     ReconfigurationAgent * ra,
-    __out Storage::Api::IKeyValueStoreSPtr & kvs)
+    Storage::Api::IKeyValueStoreSPtr & kvs)
 {
     if (parameters.IsInMemory)
     {

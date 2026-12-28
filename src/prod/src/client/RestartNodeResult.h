@@ -15,7 +15,7 @@ namespace Client
 
     public:
         RestartNodeResult(
-            __in Management::FaultAnalysisService::RestartNodeStatus && nodeStatus);
+            Management::FaultAnalysisService::RestartNodeStatus && nodeStatus);
 
         std::shared_ptr<Management::FaultAnalysisService::NodeResult> const & GetNodeResult();
 

@@ -4,16 +4,16 @@
 //------------------------------------------------------------------------------
 
 #include <memory>
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringUtility.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -58,8 +58,8 @@ ErrorCode ChaosScheduleJob::FromPublicApi(
 }
 
 ErrorCode ChaosScheduleJob::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_SCHEDULE_JOB & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_SCHEDULE_JOB & result) const
 {
     result.ChaosParameters = heap.AddString(chaosParametersReferenceKey_);
 

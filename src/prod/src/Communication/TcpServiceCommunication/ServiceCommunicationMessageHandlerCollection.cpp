@@ -7,6 +7,7 @@
 #include "ServiceMethodCallDispatcher.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 
 using namespace Api;

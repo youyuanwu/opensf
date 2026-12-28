@@ -18,10 +18,10 @@
 #include "ktl.h"
 #include "string.h"
 
-extern "C" _Check_return_ _CRTIMP int __cdecl _wtoi(_In_z_ const wchar_t *_Str);
-
 #if defined(PLATFORM_UNIX)
 #define _wtoi(str) wcstod(str, nullptr);
+#else
+extern "C" _Check_return_ _CRTIMP int __cdecl _wtoi(_In_z_ const wchar_t *_Str);
 #endif
 
 //** KTimer Implementation

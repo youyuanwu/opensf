@@ -1,9 +1,22 @@
 module;
 
+#include "Serialization.h"
+
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/QueryTypes.h"
 
 export module opensf.servicemodel.query;
+
+template void Common::TraceEvent::AddField<std::wstring>(std::string const &);
+template void ServiceModel::ListPager<ServiceModel::NetworkInformation>::SetPagingStatus(
+    ServiceModel::PagingStatusUPtr &&);
+using NetworkMap = std::map<std::wstring, ServiceModel::NetworkInformation>;
+template std::pair<NetworkMap::iterator, bool> NetworkMap::insert(
+    std::pair<std::wstring &&, ServiceModel::NetworkInformation &&> &&);
+template NetworkMap::const_iterator NetworkMap::find(std::wstring const &) const;
+template Serialization::Status FabricSerializationHelper::Write(std::unique_ptr<ServiceModel::NetworkInformation> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<ServiceModel::NetworkInformation> &, Serialization::FabricActivatorFunction);
 
 // Parse the delayed formatting overloads before importers instantiate them.
 template std::wstring Common::detail::wformat_handler::operator()(
@@ -16,6 +29,7 @@ export namespace Store
 
 export namespace Common
 {
+    using ::Common::ActivityId;
     using ::Common::DateTime;
     using ::Common::Guid;
     using ::Common::NamingUri;
@@ -30,6 +44,8 @@ export namespace Federation
 
 export namespace ServiceModel
 {
+    using ::ServiceModel::ListPager;
+    using ::ServiceModel::MergedQueryListPager;
     using ::ServiceModel::QueryResult;
     using ::ServiceModel::QueryResultListWrapper;
     using ::ServiceModel::QueryResultListWrapperBase;
@@ -38,7 +54,7 @@ export namespace ServiceModel
     {
         using ::ServiceModel::QueryResultHelpers::CreateNew;
         using ::ServiceModel::QueryResultHelpers::Enum;
-        using ::ServiceModel::QueryResultHelpers::String;
+        using enum ::ServiceModel::QueryResultHelpers::Enum;
     }
     using ::ServiceModel::ApplicationLoadInformationQueryResult;
     using ::ServiceModel::ApplicationLoadMetricInformation;

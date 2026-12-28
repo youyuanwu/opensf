@@ -42,7 +42,7 @@ namespace Management
 			__declspec(property(get = get_PendingUpgradeType)) std::wstring & PendingUpgradeType;
 			std::wstring const & get_PendingUpgradeType() const { return pendingUpgradeType_; }
 
-			void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE &) const;
+			void ToPublicApi(Common::ScopedHeap & heap, FABRIC_UPGRADE_ORCHESTRATION_SERVICE_STATE &) const;
 
             FABRIC_FIELDS_05(currentCodeVersion_, currentManifestVersion_, targetCodeVersion_, targetManifestVersion_, pendingUpgradeType_);
 

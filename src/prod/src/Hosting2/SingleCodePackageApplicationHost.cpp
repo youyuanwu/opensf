@@ -3,16 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostTypes.h"
-#include "Hosting2/ActivationContextTypes.h"
-#include "Hosting2/CodePackageActivatorTypes.h"
-#include "Hosting2/CodePackageActivationId.h"
-#include "Hosting2/SingleCodePackageApplicationHost.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "Common/AssertWF.h"
+#include "Common/AsyncOperationFwd.h"
+#include "Common/Guid.h"
+#include "Common/RwLock.h"
+#include "Common/TimeSpan.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.activators;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -57,7 +58,7 @@ ErrorCode SingleCodePackageApplicationHost::Create(
     PCCertContext certContext,
     wstring const & serverThumbprint,
     CodePackageContext const & codeContext,
-    __out ApplicationHostSPtr & applicationHost)
+    ApplicationHostSPtr & applicationHost)
 {
     applicationHost = make_shared<SingleCodePackageApplicationHost>(
         hostContext,
@@ -72,9 +73,9 @@ ErrorCode SingleCodePackageApplicationHost::Create(
 ErrorCode SingleCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,    
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    __out FabricRuntimeImplSPtr & fabricRuntime)
+    FabricRuntimeImplSPtr & fabricRuntime)
 {
-    if (fabricExitHandler.GetRawPointer() != NULL)
+    if (fabricExitHandler.GetRawPointer() != nullptr)
     {
         WriteNoise(
             TraceType,
@@ -84,7 +85,7 @@ ErrorCode SingleCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
 
     if (fabricRuntimeContextUPtr)
     {
-        auto error = ErrorCode::FromHResult(E_INVALIDARG);
+        auto error = ErrorCode(ErrorCodeValue::InvalidArgument);
         WriteWarning(
             TraceType,
             TraceId,
@@ -122,7 +123,7 @@ ErrorCode SingleCodePackageApplicationHost::OnCreateAndAddFabricRuntime(
 
 ErrorCode SingleCodePackageApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    __out CodePackageActivationContextSPtr & codePackageActivationContext)
+    CodePackageActivationContextSPtr & codePackageActivationContext)
 {
     {
         AcquireReadLock grab(codeContextLock_);
@@ -154,7 +155,7 @@ ErrorCode SingleCodePackageApplicationHost::OnGetCodePackageActivationContext(
 }
 
 ErrorCode SingleCodePackageApplicationHost::OnGetCodePackageActivator(
-    _Out_ ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
+    ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
 {
     if (this->HostContext.IsCodePackageActivatorHost)
     {

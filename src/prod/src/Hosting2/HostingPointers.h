@@ -10,8 +10,10 @@
 #include <set>
 #include <vector>
 #include "Common/IntegerTypes.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/StringUtility.h"
 #include "Common/X509FindType.h"
+#endif
 #include "Hosting2/ProcessPointers.h"
 
 namespace Common
@@ -235,19 +237,19 @@ namespace Hosting2
     class TraceSessionManager;
     typedef std::unique_ptr<TraceSessionManager> TraceSessionManagerUPtr;
 
-    typedef std::function<void(DWORD exitCode)> ServiceTerminationCallback;
-    typedef std::function < Common::ErrorCode(std::wstring sddl, UINT port, bool isHttps, std::vector<std::wstring> prefixes)> HttpPortAclCallback;
+    typedef std::function<void(uint32 exitCode)> ServiceTerminationCallback;
+    typedef std::function < Common::ErrorCode(std::wstring sddl, uint port, bool isHttps, std::vector<std::wstring> prefixes)> HttpPortAclCallback;
     typedef std::function < Common::ErrorCode(
-        UINT port,
+        uint port,
         std::wstring const & x509FindValue,
         std::wstring const & x509StoreName,
         Common::X509FindType::Enum x509FindType,
         std::wstring const & principalSid)> PortCertificateBindingCallback;
 
-    typedef std::function<void(std::wstring, std::wstring, DWORD)> ContainerTerminationCallback;
-    typedef std::function<void(DWORD, ULONG, Common::TimeSpan)> ContainerEngineTerminationCallback;
+    typedef std::function<void(std::wstring, std::wstring, uint32)> ContainerTerminationCallback;
+    typedef std::function<void(uint32, uint32, Common::TimeSpan)> ContainerEngineTerminationCallback;
 
-    typedef std::function<void(DWORD, std::wstring , Common::ErrorCode, uint64)> FabricHostClientProcessTerminationCallback;
+    typedef std::function<void(uint32, std::wstring, Common::ErrorCode, uint64)> FabricHostClientProcessTerminationCallback;
 
     class ContainerHealthStatusInfo;
     typedef std::function<void(std::wstring, std::vector<ContainerHealthStatusInfo>)> ContainerHealthCheckStatusCallback;

@@ -102,7 +102,7 @@ namespace Common
             FileWriter writer;
             error = writer.TryOpen(fileName);
             VERIFY_IS_TRUE(error.IsSuccess(), wformatString("Unable to open {0}, because {1}", fileName, error).c_str());
-            writer.WriteUnicodeBuffer(fileName.c_str(), fileName.length());
+            writer.WriteUnicodeBuffer(fileName);
             writer.Close();
         }
     };

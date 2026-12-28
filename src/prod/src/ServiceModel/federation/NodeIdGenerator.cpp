@@ -4,18 +4,20 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
 #include "Common/StringUtility.h"
-#include "Common/LargeInteger.h"
 #include "ServiceModel/Constants.h"
+#include "Common/LargeInteger.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/federation/NodeId.h"
 #if !defined(PLATFORM_UNIX)
 #include <wincrypt.h>
 #endif
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.servicemodel.federation;
 
@@ -27,7 +29,7 @@ GlobalWString NodeIdGenerator::NodeIdNamePrefix = make_global<wstring>(L"nodeid:
 GlobalWString NodeIdGenerator::PrefixPearson = make_global<wstring>(L"UTzJ");
 GlobalWString NodeIdGenerator::SuffixPearson = make_global<wstring>(L"X3if");
 
-static const BYTE T[256] =
+static const uint8_t T[256] =
 {
       1,  87,  49,  12, 176, 178, 102, 166, 121, 193,   6,  84, 249, 230,  44, 163,
      14, 197, 213, 181, 161,  85, 218,  80,  64, 239,  24, 226, 236, 142,  38, 200,
@@ -130,15 +132,15 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
         uint64 high;
         if (StringUtility::AreEqualCaseInsensitive(nodeIdGeneratorVersion, L"V3") || (useV2NodeIdGenerator && !useV1NodeIdGenerator))
         {
-            BYTE prefixHash[16];
-            errorCode = GenerateHash(input.substr(0, index), prefixHash, 16 * sizeof(BYTE), nodeIdGeneratorVersion);
+            uint8_t prefixHash[16];
+            errorCode = GenerateHash(input.substr(0, index), prefixHash, sizeof(prefixHash), nodeIdGeneratorVersion);
             if (!errorCode.IsSuccess())
             {
                 return errorCode;
             }
 
             // Map mask to 64 bit.
-            uint64 empty32bitMask = _UI64_MAX >> 16;
+            uint64 empty32bitMask = numeric_limits<uint64>::max() >> 16;
             uint64 mask = static_cast<uint64>(mask8Bit);
             mask = mask << 48;
             uint64 maskPrefix = static_cast<uint64>(prefixHash[0]);
@@ -150,7 +152,7 @@ ErrorCode NodeIdGenerator::GenerateFromString(wstring const & input, NodeId & no
         else
         {
             // Map mask to 64 bit.
-            uint64 empty32bitMask = _UI64_MAX >> 8;
+            uint64 empty32bitMask = numeric_limits<uint64>::max() >> 8;
             uint64 mask = static_cast<uint64>(mask8Bit);
             mask = mask << 56;
 
@@ -183,7 +185,7 @@ bool NodeIdGenerator::UseV1NodeIdGenerator(wstring const & roleName, wstring con
     return false;
 }
 
-ErrorCode NodeIdGenerator::GenerateHash(wstring const & input, BYTE * hash, DWORD dwHashLen, wstring const & nodeIdGeneratorVersion)
+ErrorCode NodeIdGenerator::GenerateHash(wstring const & input, uint8_t * hash, uint32 dwHashLen, wstring const & nodeIdGeneratorVersion)
 {
     if (nodeIdGeneratorVersion.empty())
     {
@@ -199,7 +201,7 @@ ErrorCode NodeIdGenerator::GenerateHash(wstring const & input, BYTE * hash, DWOR
 
 // TODO: Another hash generator has been added based on Pearson algorithm; this one, at some point,
 // needs to be deprecated; because, it uses MD5
-ErrorCode NodeIdGenerator::GenerateMD5Hash(wstring const & input, BYTE * hash, DWORD dwHashLen)
+ErrorCode NodeIdGenerator::GenerateMD5Hash(wstring const & input, uint8_t * hash, Common::Win32ULong dwHashLen)
 {
 #if !defined(PLATFORM_UNIX)
     HCRYPTPROV hCryptProv = NULL;
@@ -236,15 +238,15 @@ ErrorCode NodeIdGenerator::GenerateMD5Hash(wstring const & input, BYTE * hash, D
 
     return error;
 #else
-    UNREFERENCED_PARAMETER(input);
-    UNREFERENCED_PARAMETER(hash);
-    UNREFERENCED_PARAMETER(dwHashLen);
+    static_cast<void>(input);
+    static_cast<void>(hash);
+    static_cast<void>(dwHashLen);
 
     Assert::CodingError("V1/V2 node id generation not supported on Linux");
 #endif 
 }
 
-ErrorCode NodeIdGenerator::GeneratePearsonHash(wstring const & input, BYTE * hash, DWORD dWHashLen)
+ErrorCode NodeIdGenerator::GeneratePearsonHash(wstring const & input, uint8_t * hash, uint32 dWHashLen)
 {
     // Currently only 128-bit hash is supported
     if (dWHashLen != 16)
@@ -254,15 +256,15 @@ ErrorCode NodeIdGenerator::GeneratePearsonHash(wstring const & input, BYTE * has
 
     const wstring paddedInput = *PrefixPearson + input + *SuffixPearson;
     const size_t nBytes = paddedInput.size() * sizeof(wchar_t);
-    const BYTE * const HEAD = (BYTE *)paddedInput.c_str();
+    const auto HEAD = reinterpret_cast<uint8_t const *>(paddedInput.c_str());
 
     int i, j;
-    BYTE hashedBytes[16];
+    uint8_t hashedBytes[16];
 
     for (j = 0; j < 16; ++j)
     {
-        const BYTE * b = HEAD;
-        BYTE h = T[(*b + j) & 0xFF];
+        auto b = HEAD;
+        uint8_t h = T[(*b + j) & 0xFF];
         for (i = 1; i < nBytes; ++i)
         {
             h = T[h ^ *++b];
@@ -293,7 +295,7 @@ ErrorCode NodeIdGenerator::GenerateV4NodeId(wstring const & input, NodeId & node
     }
 
     NodeId roleNameHash;
-    errorCode = GeneratePearsonHash(roleName, (BYTE *)&roleNameHash, sizeof(NodeId));
+    errorCode = GeneratePearsonHash(roleName, reinterpret_cast<uint8_t *>(&roleNameHash), sizeof(NodeId));
     uint64 lo = roleNameHash.IdValue.Low;
     uint64 mask = ~(~static_cast<uint64>(0) << 24);
     uint64 offset = lo & mask;
@@ -307,5 +309,5 @@ ErrorCode NodeIdGenerator::GenerateV4NodeId(wstring const & input, NodeId & node
 
 ErrorCode NodeIdGenerator::GenerateHashedNodeId(wstring const & input, NodeId & nodeId, wstring const & nodeIdGeneratorVersion)
 {
-    return GenerateHash(input, (BYTE *)&nodeId, sizeof(NodeId), nodeIdGeneratorVersion);
+    return GenerateHash(input, reinterpret_cast<uint8_t *>(&nodeId), sizeof(NodeId), nodeIdGeneratorVersion);
 }

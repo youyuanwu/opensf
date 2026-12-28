@@ -29,8 +29,8 @@ namespace ServiceModel
         std::vector<ServiceModel::ServiceGroupTypeMemberDescription> const & get_ServiceGroupMemberTypeDescriptionObj() { return serviceGroupMembers_; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_ITEM & publicServiceGroupMemberTypeQueryResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_GROUP_MEMBER_TYPE_QUERY_RESULT_ITEM & publicServiceGroupMemberTypeQueryResult) const;
 
         FABRIC_FIELDS_03(serviceGroupMembers_, serviceManifestVersion_, serviceManifestName_)
 

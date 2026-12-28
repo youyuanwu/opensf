@@ -5,23 +5,17 @@
 
 #include "Common/TextWriter.h"
 
-#include <algorithm>
-#include <charconv>
-#include <format>
-#include <limits>
-#include <span>
-#include <stddef.h>
-#include <string>
-#include <system_error>
 #include "Common/AssertWF.h"
+#include "Common/StdFormat.h"
 #include "Common/FormatHandler.h"
 #include "Common/Formatter.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
-#include "Common/StdFormat.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringUtility.h"
 #include "Common/VariableArgument.h"
+
+import std;
+import opensf.common.strings;
 
 namespace Common
 {
@@ -37,24 +31,24 @@ namespace Common
         buffer_.reserve(size);
     }
 
-    void StringWriter::WriteAsciiBuffer(char const * buf, size_t ccLen)
+    void StringWriter::WriteAsciiBuffer(std::span<char const> buffer)
     {
-        // LATER: asciify properly
-        for (size_t i = 0; i < ccLen; ++i) buffer_.push_back(buf[i]);
-    }
-    void StringWriter::WriteUnicodeBuffer(wchar_t const * buf, size_t ccLen) 
-    {
-        buffer_.append(buf, ccLen); 
+        for (char ch : buffer) buffer_.push_back(ch);
     }
 
-    void StringWriterA::WriteUnicodeBuffer(wchar_t const * buf, size_t ccLen)
+    void StringWriter::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
     {
-        // LATER: unicodize properly
-        for (size_t i = 0; i < ccLen; ++i) buffer_.push_back((char)buf[i]);
+        if (!buffer.empty()) buffer_.append(buffer.data(), buffer.size());
     }
-    void StringWriterA::WriteAsciiBuffer(char const * buf, size_t ccLen)  
-    { 
-        buffer_.append(buf, ccLen);
+
+    void StringWriterA::WriteUnicodeBuffer(std::span<wchar_t const> buffer)
+    {
+        for (wchar_t ch : buffer) buffer_.push_back(static_cast<char>(ch));
+    }
+
+    void StringWriterA::WriteAsciiBuffer(std::span<char const> buffer)
+    {
+        if (!buffer.empty()) buffer_.append(buffer.data(), buffer.size());
     }
 
     void TextWriter::WriteNumber(uint64 val, const FormatOptions& formatOpt, bool negative)
@@ -96,9 +90,9 @@ namespace Common
             *last++ = '\'';
         }
 
-        WriteAsciiBuffer(first, last - first);
+        WriteAsciiBuffer({first, last});
         // The legacy digit loop consumed the value before selecting the suffix.
-        if (spec == 'r') WriteAsciiBuffer("th", 2);
+        if (spec == 'r') WriteAsciiBuffer({"th", 2});
     }
 
 	void TextWriter::Write(VariableArgument const & arg)
@@ -114,13 +108,13 @@ namespace Common
 
     void TextWriter::WriteLine()
     {
-        WriteBuffer("\r\n", 2);
+        WriteAsciiBuffer({"\r\n", 2});
         Flush();
     }
 
     void TextWriter::WriteString(std::string const & value)
     {
-        WriteBuffer(value.c_str(), value.size());
+        WriteAsciiBuffer(value);
     }
 
     // Restrictions of the formatting:
@@ -136,7 +130,7 @@ namespace Common
         {
             if (*p == '{')
             {
-                WriteBuffer(chunk_beg, p - chunk_beg);
+                WriteAsciiBuffer({chunk_beg, p});
 
                 ++p;
 
@@ -241,7 +235,7 @@ namespace Common
             ++p;
         } // for:
 
-        WriteBuffer(chunk_beg, p - chunk_beg);
+        WriteAsciiBuffer({chunk_beg, p});
     }
 
     TextWriter & operator << (TextWriter & w, VariableArgument const & value) 
@@ -279,13 +273,13 @@ std::wformat_context::iterator std::formatter<opensf::text_argument, wchar_t>::f
     public:
         explicit FormatWriter(std::wformat_context::iterator & out) : out_(out) {}
         void Flush() override {}
-        void WriteAsciiBuffer(char const * buffer, size_t count) override
+        void WriteAsciiBuffer(std::span<char const> buffer) override
         {
-            out_ = std::copy_n(buffer, count, out_);
+            out_ = std::copy(buffer.begin(), buffer.end(), out_);
         }
-        void WriteUnicodeBuffer(wchar_t const * buffer, size_t count) override
+        void WriteUnicodeBuffer(std::span<wchar_t const> buffer) override
         {
-            out_ = std::copy_n(buffer, count, out_);
+            out_ = std::copy(buffer.begin(), buffer.end(), out_);
         }
 
     private:

@@ -4,11 +4,11 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
-#include "Common/ErrorCodeValue.h"
+#include "Common/macro.h"
 #include "Common/RwLock.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.naming.gateway;
 

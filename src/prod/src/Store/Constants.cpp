@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/Global.h"
 #include "Common/StringLiteral.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.store.config;
 
 namespace Store

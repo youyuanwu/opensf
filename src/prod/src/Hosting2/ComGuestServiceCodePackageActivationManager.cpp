@@ -3,16 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/GuestActivationTypes.h"
-#include "Common/ComAsyncOperationContext.h"
-#include "Common/ComComponentRoot.h"
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ComUtility.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Guid.h"
+#include "Common/ScopedHeap.h"
 #include "Common/TimedAsyncOperation.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.com;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -26,21 +29,16 @@ static const GUID CLSID_ActivateCodePackagesComAsyncOperationContext =
 { 0x1fcd4a6, 0xee55, 0x49db,{ 0xae, 0xce, 0x9c, 0x89, 0x63, 0xdd, 0xe0, 0xa7 } };
 
 class ComGuestServiceCodePackageActivationManager::ActivateCodePackagesComAsyncOperationContext
-    : public ComAsyncOperationContext
+    : public HostComAsyncOperationContext<
+        ComGuestServiceCodePackageActivationManager::ActivateCodePackagesComAsyncOperationContext,
+        CLSID_ActivateCodePackagesComAsyncOperationContext>
 {
     DENY_COPY(ActivateCodePackagesComAsyncOperationContext)
 
-        COM_INTERFACE_LIST2(
-            ActivateCodePackagesComAsyncOperationContext,
-            IID_IFabricAsyncOperationContext,
-            IFabricAsyncOperationContext,
-            CLSID_ActivateCodePackagesComAsyncOperationContext,
-            ActivateCodePackagesComAsyncOperationContext)
-
 public:
     explicit ActivateCodePackagesComAsyncOperationContext(
-        _In_ ComGuestServiceCodePackageActivationManager & owner)
-        : ComAsyncOperationContext(),
+        ComGuestServiceCodePackageActivationManager & owner)
+        : HostComAsyncOperationContext(),
         owner_(owner),
         timeout_()
     {
@@ -50,14 +48,14 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        _In_ ComponentRootSPtr const & rootSPtr,
-        _In_ FABRIC_STRING_MAP *environment,
-        _In_ DWORD timeoutMilliseconds,
-        _In_ IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        ComponentRootSPtr const & rootSPtr,
+        FABRIC_STRING_MAP *environment,
+        uint32 timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
 
         if (environment != nullptr)
         {
@@ -76,20 +74,19 @@ public:
 
         timeout_ = owner_.GetTimeout(timeoutMilliseconds);
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static Win32Long End(IFabricAsyncOperationContext * context)
     {
-        if (context == NULL) { return E_POINTER; }
+        if (context == NULL) { return HResultValues::ArgumentNull; }
 
-        ComPointer<ActivateCodePackagesComAsyncOperationContext> thisOperation(
-            context, CLSID_ActivateCodePackagesComAsyncOperationContext);
+        auto thisOperation = ActivateCodePackagesComAsyncOperationContext::FromContext(context);
         return thisOperation->Result;
     }
 
 protected:
-    void OnStart(_In_ AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.BeginActivateCodePackagesAndWaitForEvent(
             move(environment_),
@@ -128,21 +125,16 @@ static const GUID CLSID_DeactivateCodePackagesComAsyncOperationContext =
 { 0x42994658, 0x2d0d, 0x410a,{ 0x95, 0x8c, 0x99, 0xdf, 0x9c, 0x69, 0xdb, 0x8a } };
 
 class ComGuestServiceCodePackageActivationManager::DeactivateCodePackagesComAsyncOperationContext
-    : public ComAsyncOperationContext
+    : public HostComAsyncOperationContext<
+        ComGuestServiceCodePackageActivationManager::DeactivateCodePackagesComAsyncOperationContext,
+        CLSID_DeactivateCodePackagesComAsyncOperationContext>
 {
     DENY_COPY(DeactivateCodePackagesComAsyncOperationContext)
 
-        COM_INTERFACE_LIST2(
-            DeactivateCodePackagesComAsyncOperationContext,
-            IID_IFabricAsyncOperationContext,
-            IFabricAsyncOperationContext,
-            CLSID_DeactivateCodePackagesComAsyncOperationContext,
-            DeactivateCodePackagesComAsyncOperationContext)
-
 public:
     explicit DeactivateCodePackagesComAsyncOperationContext(
-        _In_ ComGuestServiceCodePackageActivationManager & owner)
-        : ComAsyncOperationContext(),
+        ComGuestServiceCodePackageActivationManager & owner)
+        : HostComAsyncOperationContext(),
         owner_(owner),
         timeout_()
     {
@@ -152,30 +144,29 @@ public:
     {
     }
 
-    HRESULT STDMETHODCALLTYPE Initialize(
-        _In_ ComponentRootSPtr const & rootSPtr,
-        _In_ DWORD timeoutMilliseconds,
-        _In_ IFabricAsyncOperationCallback * callback)
+    Win32Long Initialize(
+        ComponentRootSPtr const & rootSPtr,
+        uint32 timeoutMilliseconds,
+        IFabricAsyncOperationCallback * callback)
     {
         auto hr = this->ComAsyncOperationContext::Initialize(rootSPtr, callback);
-        if (FAILED(hr)) { return hr; }
+        if (hr < 0) { return hr; }
 
         timeout_ = owner_.GetTimeout(timeoutMilliseconds);
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
-    static HRESULT End(__in IFabricAsyncOperationContext * context)
+    static Win32Long End(IFabricAsyncOperationContext * context)
     {
-        if (context == NULL) { return E_POINTER; }
+        if (context == NULL) { return HResultValues::ArgumentNull; }
 
-        ComPointer<DeactivateCodePackagesComAsyncOperationContext> thisOperation(
-            context, CLSID_DeactivateCodePackagesComAsyncOperationContext);
+        auto thisOperation = DeactivateCodePackagesComAsyncOperationContext::FromContext(context);
         return thisOperation->Result;
     }
 
 protected:
-    void OnStart(_In_ AsyncOperationSPtr const & proxySPtr)
+    void OnStart(AsyncOperationSPtr const & proxySPtr)
     {
         auto operation = owner_.BeginDeactivateCodePackages(
             timeout_,
@@ -235,9 +226,9 @@ public:
     }
 
 protected:
-    DWORD GetDWORDTimeout() { return static_cast<DWORD>(timeout_.TotalMilliseconds()); }
+    uint32 GetTimeoutMilliseconds() { return static_cast<uint32>(timeout_.TotalMilliseconds()); }
 
-    HRESULT BeginComAsyncOperation(
+    Win32Long BeginComAsyncOperation(
         IFabricAsyncOperationCallback * callback, 
         IFabricAsyncOperationContext ** context)
     {
@@ -262,12 +253,12 @@ protected:
         return owner_.activator_->BeginActivateCodePackage(
             &codePackageNames,
             &environment,
-            this->GetDWORDTimeout(),
+            this->GetTimeoutMilliseconds(),
             callback,
             context);
     }
 
-    HRESULT EndComAsyncOperation(IFabricAsyncOperationContext * context)
+    Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context)
     {
         return owner_.activator_->EndActivateCodePackage(context);
     }
@@ -306,9 +297,9 @@ public:
     }
 
 protected:
-    DWORD GetDWORDTimeout() { return static_cast<DWORD>(timeout_.TotalMilliseconds()); }
+    uint32 GetTimeoutMilliseconds() { return static_cast<uint32>(timeout_.TotalMilliseconds()); }
 
-    HRESULT BeginComAsyncOperation(
+    Win32Long BeginComAsyncOperation(
         IFabricAsyncOperationCallback * callback,
         IFabricAsyncOperationContext ** context)
     {
@@ -318,12 +309,12 @@ protected:
 
         return owner_.activator_->BeginDeactivateCodePackage(
             &codePackageNames,
-            this->GetDWORDTimeout(),
+            this->GetTimeoutMilliseconds(),
             callback,
             context);
     }
 
-    HRESULT EndComAsyncOperation(IFabricAsyncOperationContext * context)
+    Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context)
     {
         return owner_.activator_->EndDeactivateCodePackage(context);
     }
@@ -340,7 +331,7 @@ class ComGuestServiceCodePackageActivationManager::EventWaitAsyncOperation
 
 public:
     EventWaitAsyncOperation(
-        __in ComGuestServiceCodePackageActivationManager & owner,
+        ComGuestServiceCodePackageActivationManager & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -417,7 +408,7 @@ class ComGuestServiceCodePackageActivationManager::ActivateCodePackagesAndWaitFo
 
 public:
     ActivateCodePackagesAndWaitForEventAsyncOperation(
-        __in ComGuestServiceCodePackageActivationManager & owner,
+        ComGuestServiceCodePackageActivationManager & owner,
         EnvironmentMap && environment,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -627,15 +618,15 @@ void ComGuestServiceCodePackageActivationManager::Close()
     }
 }
 
-HRESULT ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesAndWaitForEvent(
+Win32Long ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesAndWaitForEvent(
     /* [in] */ FABRIC_STRING_MAP *environment,
-    /* [in] */ DWORD timeoutMilliseconds,
+    /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
     auto hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr); 
     }
@@ -644,7 +635,7 @@ HRESULT ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesAn
 
     auto operation = make_com<ActivateCodePackagesComAsyncOperationContext>(*this);
     hr = operation->Initialize(root, environment, timeoutMilliseconds, callback);
-    if (FAILED(hr))
+    if (hr < 0)
     { 
         return ComUtility::OnPublicApiReturn(hr); 
     }
@@ -652,20 +643,20 @@ HRESULT ComGuestServiceCodePackageActivationManager::BeginActivateCodePackagesAn
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ComGuestServiceCodePackageActivationManager::EndActivateCodePackagesAndWaitForEvent(
+Win32Long ComGuestServiceCodePackageActivationManager::EndActivateCodePackagesAndWaitForEvent(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(ActivateCodePackagesComAsyncOperationContext::End(context));
 }
 
-HRESULT ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackages(
-    /* [in] */ DWORD timeoutMilliseconds,
+Win32Long ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackages(
+    /* [in] */ uint32 timeoutMilliseconds,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
     ComPointer<IUnknown> rootCPtr;
     auto hr = this->QueryInterface(IID_IUnknown, (void**)rootCPtr.InitializationAddress());
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -674,7 +665,7 @@ HRESULT ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackages
 
     auto operation = make_com<DeactivateCodePackagesComAsyncOperationContext>(*this);
     hr = operation->Initialize(root, timeoutMilliseconds, callback);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
@@ -682,7 +673,7 @@ HRESULT ComGuestServiceCodePackageActivationManager::BeginDeactivateCodePackages
     return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
 }
 
-HRESULT ComGuestServiceCodePackageActivationManager::EndDeactivateCodePackages(
+Win32Long ComGuestServiceCodePackageActivationManager::EndDeactivateCodePackages(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
     return ComUtility::OnPublicApiReturn(DeactivateCodePackagesComAsyncOperationContext::End(context));
@@ -734,7 +725,7 @@ void ComGuestServiceCodePackageActivationManager::AbortCodePackages()
 
 ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceInstance(
     ComPointer<IGuestServiceInstance> const & serviceInstance,
-    _Out_ ULONGLONG & registrationHandle)
+    uint64 & registrationHandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 
@@ -751,7 +742,7 @@ ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceInstance(
 
 ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceReplica(
     ComPointer<IGuestServiceReplica> const & serviceReplica,
-    _Out_ ULONGLONG & registrationHandle)
+    uint64 & registrationHandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 
@@ -767,7 +758,7 @@ ErrorCode ComGuestServiceCodePackageActivationManager::RegisterServiceReplica(
 }
 
 void ComGuestServiceCodePackageActivationManager::UnregisterServiceReplicaOrInstance(
-    ULONGLONG serviceRegistrationhandle)
+    uint64 serviceRegistrationhandle)
 {
     AcquireWriteLock writeLock(serviceRegistrationLock_);
 
@@ -787,7 +778,7 @@ void ComGuestServiceCodePackageActivationManager::OnCodePackageEvent(
     /* [in] */ IFabricCodePackageActivator *source,
     /* [in] */ const FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION *eventDesc)
 {
-    UNREFERENCED_PARAMETER(source);
+    static_cast<void>(source);
 
     CodePackageEventDescription internalEventDesc;
     internalEventDesc.FromPublicApi(*eventDesc);
@@ -814,10 +805,10 @@ bool ComGuestServiceCodePackageActivationManager::IsFailureCountExceeded(
     auto iter = eventDesc.Properties.find(CodePackageEventProperties::FailureCount);
     if (iter != eventDesc.Properties.end())
     {
-        ULONG failureCount;
-        if (StringUtility::TryFromWString<ULONG>(iter->second, failureCount))
+        Win32ULong failureCount;
+        if (StringUtility::TryFromWString<Win32ULong>(iter->second, failureCount))
         {
-            auto failureCountThreshold = (ULONG)HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold;
+            auto failureCountThreshold = (Win32ULong)HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold;
             return (failureCount >= failureCountThreshold);
         }
 
@@ -975,9 +966,9 @@ void ComGuestServiceCodePackageActivationManager::TrackCodePackage(CodePackageEv
 }
 
 TimeSpan ComGuestServiceCodePackageActivationManager::GetTimeout(
-    DWORD timeoutMilliseconds)
+    uint32 timeoutMilliseconds)
 {
-    if (timeoutMilliseconds == INFINITE)
+    if (timeoutMilliseconds == InfiniteComTimeout)
     {
         return TimeSpan::MaxValue;
     }

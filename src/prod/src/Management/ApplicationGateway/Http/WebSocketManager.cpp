@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/NtStatusInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -142,7 +143,7 @@ private:
             // 1. This can be returned if HTTP status code for the handshake is != HTTP_STATUS_SWITCH_PROTOCOLS (upgrade not successful).
             // 2. This is returned when the requested uri is no longer present during websocket connect - translated from
             // HTTP_STATUS_NOT_FOUND. 
-            if (error.IsNtStatus(K_STATUS_WEBSOCKET_STANDARD_VIOLATION))
+            if (Common::NtStatusInterop::Matches(error, K_STATUS_WEBSOCKET_STANDARD_VIOLATION))
             {
                 if (httpResponseCode != 0) // ChannelToService failed due to invalid HTTP status code returned from service
                 {

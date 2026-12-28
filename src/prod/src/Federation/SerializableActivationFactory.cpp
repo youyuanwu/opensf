@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Global.h"
-#include "Common/RwLock.h"
-#include "Common/FabricSerialization.h"
+#include "Common/ComponentImports.h"
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/SerializableActivationFactory.h"
 

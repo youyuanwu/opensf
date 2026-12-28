@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
 
@@ -13,12 +15,12 @@ namespace Hosting2
     public:
         RegisterFabricActivatorClientRequest();
         RegisterFabricActivatorClientRequest(
-            DWORD parentProcessId,
+            uint32 parentProcessId,
             std::wstring const & nodeId,
             uint64 nodeInstanceId = 0);
             
-        __declspec(property(get=get_ProcessId)) DWORD ParentProcessId;
-        DWORD get_ProcessId() const { return parentProcessId_; }
+        __declspec(property(get=get_ProcessId)) uint32 ParentProcessId;
+        uint32 get_ProcessId() const { return parentProcessId_; }
 
         __declspec(property(get=get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
@@ -31,7 +33,7 @@ namespace Hosting2
         FABRIC_FIELDS_03(parentProcessId_, nodeId_, nodeInstanceId_);
 
     private:
-        DWORD parentProcessId_;
+        uint32 parentProcessId_;
         std::wstring nodeId_;
         uint64 nodeInstanceId_;
     };

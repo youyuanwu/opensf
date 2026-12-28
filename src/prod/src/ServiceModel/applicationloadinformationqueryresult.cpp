@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.strings;
+import opensf.fabrictypes;
 import opensf.servicemodel.query;
 
 using namespace std;
@@ -82,8 +83,8 @@ ApplicationLoadInformationQueryResult const & ApplicationLoadInformationQueryRes
 }
 
 void ApplicationLoadInformationQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_APPLICATION_LOAD_INFORMATION & publicApplicationLoadInformationQueryResult) const 
+    Common::ScopedHeap & heap,
+    FABRIC_APPLICATION_LOAD_INFORMATION & publicApplicationLoadInformationQueryResult) const
 {
     publicApplicationLoadInformationQueryResult.Name = heap.AddString(applicationName_);
     publicApplicationLoadInformationQueryResult.MinimumNodes = minimumNodes_;
@@ -91,7 +92,7 @@ void ApplicationLoadInformationQueryResult::ToPublicApi(
     publicApplicationLoadInformationQueryResult.NodeCount = nodeCount_;
 
     auto applicationLoadMetricInformationList = heap.AddItem<::FABRIC_APPLICATION_LOAD_METRIC_INFORMATION_LIST>();
-    applicationLoadMetricInformationList->Count = static_cast<ULONG>(applicationLoadMetricInformation_.size());
+    applicationLoadMetricInformationList->Count = static_cast<Common::Win32ULong>(applicationLoadMetricInformation_.size());
     auto applicationLoadMetricInformationArray = heap.AddArray<FABRIC_APPLICATION_LOAD_METRIC_INFORMATION>(applicationLoadMetricInformation_.size());
     int index = 0;
 
@@ -104,13 +105,13 @@ void ApplicationLoadInformationQueryResult::ToPublicApi(
     applicationLoadMetricInformationList->LoadMetrics = applicationLoadMetricInformationArray.GetRawArray();
     publicApplicationLoadInformationQueryResult.ApplicationLoadMetricInformation = applicationLoadMetricInformationList.GetRawPointer();
 
-    publicApplicationLoadInformationQueryResult.Reserved = NULL;
+    publicApplicationLoadInformationQueryResult.Reserved = nullptr;
 }
 
-ErrorCode ApplicationLoadInformationQueryResult::FromPublicApi(__in FABRIC_APPLICATION_LOAD_INFORMATION const& publicQueryResult)
+ErrorCode ApplicationLoadInformationQueryResult::FromPublicApi(FABRIC_APPLICATION_LOAD_INFORMATION const& publicQueryResult)
 {
     auto hr = StringUtility::LpcwstrToWstring(publicQueryResult.Name, false, applicationName_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     minimumNodes_ = publicQueryResult.MinimumNodes;
     maximumNodes_ = publicQueryResult.MaximumNodes;

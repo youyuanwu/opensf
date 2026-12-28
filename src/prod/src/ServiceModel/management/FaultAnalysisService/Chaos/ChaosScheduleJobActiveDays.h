@@ -42,7 +42,7 @@ namespace Management
             bool const& get_Saturday() const { return saturday_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS const &);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS &) const;
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_SCHEDULE_JOB_ACTIVE_DAYS &) const;
 
             FABRIC_FIELDS_07(
                 sunday_,

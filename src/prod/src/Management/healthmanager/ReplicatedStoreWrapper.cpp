@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "HealthReplicaTypes.h"
+#include "Common/NtStatusInterop.h"
 
 import std;
 import opensf.common.tracing;
@@ -125,13 +126,13 @@ Common::ErrorCode ReplicatedStoreWrapper::Insert(
     NTSTATUS status = KBuffer::Create(0, bytes, Common::GetSFDefaultPagedKAllocator());
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = FabricSerializer::Serialize(&storeData, *bytes);
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     auto error = store_->Insert(
@@ -152,13 +153,13 @@ Common::ErrorCode ReplicatedStoreWrapper::Update(
     NTSTATUS status = KBuffer::Create(0, bytes, Common::GetSFDefaultPagedKAllocator());
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     status = FabricSerializer::Serialize(&storeData, *bytes);
     if (!NT_SUCCESS(status))
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     auto error = store_->Update(

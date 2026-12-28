@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.faultanalysis;
 
 using namespace Common;
@@ -42,29 +42,29 @@ DeployedCodePackageResult::DeployedCodePackageResult(DeployedCodePackageResult &
 
 ErrorCode DeployedCodePackageResult::FromPublicApi(FABRIC_DEPLOYED_CODE_PACKAGE_RESULT const & publicResult)
 {
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicResult.NodeName, true, nodeName_);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(publicResult.NodeName, true, nodeName_);
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "DeployedCodePackageResult::FromPublicApi/Failed to parse NodeName");
         return ErrorCode::FromHResult(hr);
     }
 
     hr = NamingUri::TryParse(publicResult.ApplicationName, L"TraceId", applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "DeployedCodePackageResult::FromPublicApi/Failed to parse ApplicationName");
         return ErrorCodeValue::InvalidNameUri;
     }
 
     hr = StringUtility::LpcwstrToWstring(publicResult.ServiceManifestName, true, serviceManifestName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "DeployedCodePackageResult::FromPublicApi/Failed to parse ServiceManifestName");
         return ErrorCode::FromHResult(hr);
     }
 
     hr = StringUtility::LpcwstrToWstring(publicResult.CodePackageName, true, codePackageName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteWarning(TraceComponent, "DeployedCodePackageResult::FromPublicApi/Failed to parse CodePackageName");
         return ErrorCode::FromHResult(hr);
@@ -75,7 +75,7 @@ ErrorCode DeployedCodePackageResult::FromPublicApi(FABRIC_DEPLOYED_CODE_PACKAGE_
         auto ex1 = (FABRIC_DEPLOYED_CODE_PACKAGE_RESULT_EX1*)publicResult.Reserved;
 
         hr = StringUtility::LpcwstrToWstring(ex1->ServicePackageActivationId, true, servicePackageActivationId_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             Trace.WriteWarning(TraceComponent, "DeployedCodePackageResult::FromPublicApi/Failed to parse ServicePackageActivationId.");
             return ErrorCode::FromHResult(hr);
@@ -87,7 +87,7 @@ ErrorCode DeployedCodePackageResult::FromPublicApi(FABRIC_DEPLOYED_CODE_PACKAGE_
     return ErrorCodeValue::Success;
 }
 
-void DeployedCodePackageResult::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_DEPLOYED_CODE_PACKAGE_RESULT & publicResult) const
+void DeployedCodePackageResult::ToPublicApi(ScopedHeap & heap, FABRIC_DEPLOYED_CODE_PACKAGE_RESULT & publicResult) const
 {
     publicResult.NodeName = heap.AddString(nodeName_);
 

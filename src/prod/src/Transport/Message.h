@@ -8,12 +8,16 @@
 #include <functional>
 #include <map>
 #include <typeinfo>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
+#endif
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageHeaders.h"
 #include "Transport/ConstCharPtrLess.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "ServiceModel/transport/RoleMask.h"
+#endif
 
 namespace AccessControl { class FabricAcl; }
 
@@ -62,7 +66,8 @@ namespace Transport
 
         ~Message() override;
 
-        NTSTATUS GetStatus() const override;
+        Serialization::Status GetStatus() const override;
+        Common::ErrorCode GetStatusError() const;
 
         bool HasReceiveTime() const { return headers_.HasReceiveTime(); }
         Common::StopwatchTime ReceiveTime() const { return headers_.ReceiveTime(); }
@@ -88,7 +93,7 @@ namespace Transport
         __declspec(property(get=get_Actor)) Actor::Enum Actor;
         __declspec(property(get=get_MessageId)) Transport::MessageId const & MessageId;
         __declspec(property(get=get_RelatesTo)) Transport::MessageId const & RelatesTo;
-        __declspec(property(get=get_RetryCount)) LONG const & RetryCount;
+        __declspec(property(get=get_RetryCount)) Common::Win32Long const & RetryCount;
         __declspec(property(get=get_ExpectsReply)) bool ExpectsReply;
         __declspec(property(get=get_Idempotent, put=set_Idempotent)) bool Idempotent;
         __declspec(property(get=get_HighPriority)) bool HighPriority;
@@ -101,7 +106,7 @@ namespace Transport
         Actor::Enum get_Actor() const;
         Transport::MessageId const & get_MessageId() const;
         Transport::MessageId const & get_RelatesTo() const;
-        LONG const & get_RetryCount() const;
+        Common::Win32Long const & get_RetryCount() const;
         bool get_ExpectsReply() const;
         bool get_Idempotent() const { return headers_.Idempotent; }
         void set_Idempotent(bool value) { headers_.Idempotent = value; }
@@ -180,7 +185,7 @@ namespace Transport
         void SetSecurityContext(SecurityContext* context);
         SecurityContext const* SecurityContextPtr() const { return securityContext_.get(); }
         bool IsInRole(RoleMask::Enum roleMask);
-        bool AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const;
+        bool AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
@@ -280,7 +285,7 @@ namespace Transport
             BufferIterator begin();
             BufferIterator end();
             size_t size();
-            void AddBuffer(void const *buffer, ULONG size); 
+            void AddBuffer(void const *buffer, Common::Win32ULong size);
             void UpdateBufferList(BodyBuffers && other);
             void PrepareForSend();
             std::vector<Common::const_buffer> const & GetBuffers() const;
@@ -304,17 +309,17 @@ namespace Transport
     {
         Serialization::IFabricSerializableStream * stream = nullptr;
 
-        NTSTATUS status = Serialization::FabricSerializableStream::Create(&stream);
+        Serialization::Status status = Serialization::FabricSerializableStream::Create(&stream);
 
         Serialization::IFabricSerializableStreamUPtr streamUPtr(stream);
 
         // todo, consider setting failure status on message instead of assert
-        if (NT_ERROR(status) || stream == nullptr)
+        if (FabricSerializationStatus::IsError(status) || stream == nullptr)
         {
             Common::Assert::CodingError("Insufficient resources constructing a stream");
         }
 
-        this->bodyBuffers_ = std::make_shared<BodyBuffers>(Ktl::Move(streamUPtr));
+        this->bodyBuffers_ = std::make_shared<BodyBuffers>(std::move(streamUPtr));
 
         AddBody(t, isBodyComplete);
     }
@@ -326,8 +331,8 @@ namespace Transport
         ASSERT_IF(this->bodyBuffers_->size() != 0, "Body already complete")
 
         Serialization::IFabricSerializable * body = const_cast<T*>(&t);
-        NTSTATUS status = streamUPtr->WriteSerializable(body);
-        if (NT_ERROR(status))
+        Serialization::Status status = streamUPtr->WriteSerializable(body);
+        if (FabricSerializationStatus::IsError(status))
         {
             Common::Assert::CodingError("Writing object to stream failed: {0}", status);
         }

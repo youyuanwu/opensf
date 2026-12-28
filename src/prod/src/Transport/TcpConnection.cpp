@@ -6,9 +6,10 @@
 #include <cerrno>
 #include <netinet/tcp.h>
 #include <sys/epoll.h>
+#include "Transport/ComponentImports.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
-#include "Transport/ClaimsTypes.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
@@ -18,7 +19,6 @@
 #include "Transport/FabricActivityHeader.h"
 #include "Transport/AcceptThrottle.h"
 #include "Common/ProcessInfo.h"
-#include "Common/ProcessUtility.h"
 #include "Transport/Throttle.h"
 
 import std;
@@ -55,7 +55,7 @@ namespace
 
 #pragma endregion ConnectionCleanupThreadpool
 
-_Use_decl_annotations_ ErrorCode TcpConnection::Create(
+ErrorCode TcpConnection::Create(
     TcpDatagramTransportSPtr const & transport,
     TcpSendTargetSPtr const & owner,
     Socket* acceptedSocket,
@@ -106,7 +106,7 @@ _Use_decl_annotations_ ErrorCode TcpConnection::Create(
     return error;
 }
 
-_Use_decl_annotations_ TcpConnection::TcpConnection(
+TcpConnection::TcpConnection(
     TcpSendTargetSPtr const & target, 
     IDatagramTransport::MessageHandler const & msgHandler,
     TransportPriority::Enum priority,
@@ -465,14 +465,14 @@ size_t TcpConnection::ToInternalFrameSizeLimit(uint value)
         (TcpFrameHeader::FrameSizeHardLimit() - 1);
 }
 
-void TcpConnection::SetRecvLimit(ULONG messageSizeLimit)
+void TcpConnection::SetRecvLimit(uint32 messageSizeLimit)
 {
     if (IncomingFrameSizeLimitDisabled()) return;
 
     maxIncomingFrameSizeInBytes_ = ToInternalFrameSizeLimit(messageSizeLimit);
 }
 
-void TcpConnection::SetSendLimits(ULONG messageSizeLimit, ULONG sendQueueLimit)
+void TcpConnection::SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit)
 {
     sendBuffer_->SetLimit(sendQueueLimit);
 
@@ -504,15 +504,15 @@ ISendTarget::SPtr TcpConnection::SetTarget(ISendTarget::SPtr const & target)
 
 ErrorCode TcpConnection::SendOneWay_Dedicated(MessageUPtr && message, TimeSpan expiration)
 {
-    KAssert(message != nullptr);
+    Invariant(message != nullptr);
     ++pendingSend_;
     return SendOneWay(move(message), expiration);
 }
 
 ErrorCode TcpConnection::SendOneWay(MessageUPtr && message, TimeSpan expiration)
 {
-    KAssert(message != nullptr);
-    KFinally([this]
+    Invariant(message != nullptr);
+    auto decrementPending = Common::OnScopeExit([this]
     {
         auto pending = --pendingSend_;
         ASSERT_IF(pending < 0, "pending send = {0}", pending);
@@ -559,9 +559,9 @@ ErrorCode TcpConnection::SendOneWay(MessageUPtr && message, TimeSpan expiration)
     }
 
     auto status = message->Headers.FinalizeIdempotentHeader();
-    if (status != STATUS_SUCCESS)
+    if (status != FabricSerializationStatus::Success)
     {
-        return ErrorCode::FromNtStatus(status);
+        return Common::NtStatusInterop::ToErrorCode(status);
     }
 
     return Send(move(message), expiration, securityContext_ != nullptr);
@@ -572,7 +572,7 @@ bool TcpConnection::Open()
     MessageUPtr negoMessageToSend = nullptr;
     if (securityContext_ && !inbound_)
     {
-        SECURITY_STATUS status = securityContext_->NegotiateSecurityContext(nullptr, negoMessageToSend);
+        Common::Win32Long status = securityContext_->NegotiateSecurityContext(nullptr, negoMessageToSend);
         if (securityContext_->NegotiationSucceeded())
         {
             OnSessionSecured(move(negoMessageToSend), false);
@@ -696,7 +696,6 @@ void TcpConnection::AbortWithRetryableError()
     Abort(ErrorCodeValue::OperationCanceled);
 }
 
-_Use_decl_annotations_
 void TcpConnection::Close_CallerHoldingLock(bool abort, ErrorCode const & fault)
 {
     Fault_CallerHoldingLock(fault);
@@ -817,7 +816,7 @@ void TcpConnection::CheckReceiveMissing_CallerHoldingLock(StopwatchTime now)
         lastReceivedMessages_[1].Id,
         lastReceivedMessages_[1].Actor);
 
-    auto processId = static_cast<DWORD>(ProcessUtility::GetProcessId());
+    auto processId = static_cast<uint32>(ProcessUtility::GetProcessId());
     trace.ReceiveMissingDetected(
         traceId_,
         localAddress_,
@@ -1069,7 +1068,7 @@ ErrorCode TcpConnection::Fault_CallerHoldingLock(ErrorCode const & fault)
     if (fault_.IsSuccess() && !fault.IsSuccess())
     {
         fault_ = fault;
-        if (!fault_.IsWin32Error(WSAECONNABORTED))
+        if (!fault_.IsWin32Error(opensf::abi::ConnectionAborted))
         {
             ++connectionFailureCount_;
         }
@@ -1141,7 +1140,7 @@ void TcpConnection::Connect()
         return;
     }
 
-    if (!error.IsWin32Error(WSAEINVAL))
+    if (!error.IsWin32Error(opensf::abi::SocketInvalidArgument))
     {
         WriteError(
             TraceType, traceId_,
@@ -1352,19 +1351,19 @@ void TcpConnection::ProcessReceivedBytes()
         // return value is true if there are enough bytes for an entire message and
         // succeeded is true if the tcp frames were correct
         MessageUPtr message;
-        NTSTATUS status = receiveBuffer_->GetNextMessage(message, lastReceiveCompleteTime_);
-        if (status == STATUS_PENDING)
+        Serialization::Status status = receiveBuffer_->GetNextMessage(message, lastReceiveCompleteTime_);
+        if (status == opensf::abi::Pending)
         {
             break;
         }
 
-        if(status== STATUS_DATA_ERROR)
+        if(status== opensf::abi::DataError)
         {
             Abort(ErrorCodeValue::MessageTooLarge);
             return;
         }
 
-        if (status != STATUS_SUCCESS)
+        if (status != FabricSerializationStatus::Success)
         {
             AbortWithRetryableError();
             return;
@@ -1504,7 +1503,7 @@ void TcpConnection::CompleteClaimsRetrieval(ErrorCode const & error, std::wstrin
     sendBuffer_->EnqueueMessagesDelayedBySecurityNegotiation(move(claimsMessage));
 }
 
-void TcpConnection::ReceiveComplete(ErrorCode const & error, ULONG_PTR bytesTransferred)
+void TcpConnection::ReceiveComplete(ErrorCode const & error, size_t bytesTransferred)
 {
     lastReceiveCompleteTime_ = Stopwatch::Now();
     receivePending_ = false;
@@ -1513,7 +1512,7 @@ void TcpConnection::ReceiveComplete(ErrorCode const & error, ULONG_PTR bytesTran
     if (!error.IsSuccess())
     {
         TcpConnectionState::Enum state = state_;
-        if (error.IsWin32Error(ERROR_OPERATION_ABORTED) && (state > TcpConnectionState::Connected))
+        if (error.IsWin32Error(opensf::abi::OperationAborted) && (state > TcpConnectionState::Connected))
         {
             WriteInfo(
                 TraceType, traceId_,
@@ -1758,14 +1757,14 @@ ErrorCode TcpConnection::Send(MessageUPtr && message, TimeSpan expiration, bool 
     return errorCode;
 }
 
-void TcpConnection::SendComplete(ErrorCode const & error, ULONG_PTR bytesTransferred)
+void TcpConnection::SendComplete(ErrorCode const & error, size_t bytesTransferred)
 {
     // Upon overlapped IO completion, WSASend either has sent all the bytes successfully, or a failure
     // has occurred. Successful partial send can never occur, no need to handle partial send completion.
     if (!error.IsSuccess())
     {
         TcpConnectionState::Enum state = state_;
-        if (error.IsWin32Error(ERROR_OPERATION_ABORTED) && (state > TcpConnectionState::Connected))
+        if (error.IsWin32Error(opensf::abi::OperationAborted) && (state > TcpConnectionState::Connected))
         {
             WriteInfo(
                 TraceType, traceId_,
@@ -1832,7 +1831,7 @@ bool TcpConnection::IsIncomingFrameSizeWithinLimit(size_t frameSize) const
     return frameSize <= maxIncomingFrameSizeInBytes_;
 }
 
-ULONG TcpConnection::BytesPendingForSend() const
+uint32 TcpConnection::BytesPendingForSend() const
 {
     return sendBuffer_->BytesPendingForSend();
 }
@@ -1996,7 +1995,7 @@ void TcpConnection::OnSessionSecured(MessageUPtr && finalNegoMessage, bool start
         {
             trace.SecurityNegotiationSend(traceId_, finalNegoMessage->TraceId());
             error = sendBuffer_->EnqueueMessage(move(finalNegoMessage), TimeSpan::MaxValue, false);
-            KAssert((finalNegoMessage == nullptr) || !error.IsSuccess());
+            Invariant((finalNegoMessage == nullptr) || !error.IsSuccess());
         }
 
         if (error.IsSuccess())
@@ -2067,7 +2066,7 @@ void TcpConnection::OnNegotiationMessageReceived(MessageUPtr && message)
     trace.SecurityNegotiationDispatch(traceId_, message->TraceId(), message->IsReply(), message->Actor);
 
     unique_ptr<Message> negoMessageToSend;
-    SECURITY_STATUS status = securityContext_->NegotiateSecurityContext(message, negoMessageToSend);
+    Common::Win32Long status = securityContext_->NegotiateSecurityContext(message, negoMessageToSend);
     if (securityContext_->NegotiationSucceeded())
     {
         OnSessionSecured(move(negoMessageToSend), true);
@@ -2115,7 +2114,7 @@ void TcpConnection::OnSecuredMessageReceived(MessageUPtr && message)
 {
 //LINUXTODO remove this conditional compile and always call ProcessClaimsMessage here
 #ifdef PLATFORM_UNIX
-    SECURITY_STATUS status = securityContext_->ProcessClaimsMessage(message);
+    Common::Win32Long status = securityContext_->ProcessClaimsMessage(message);
 #else
     SECURITY_STATUS status =
         securityContext_->FramingProtectionEnabled() ?

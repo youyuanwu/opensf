@@ -20,6 +20,7 @@
 //
 #pragma warning(push,3)
 
+#if !defined(OPENSF_KTL_ABI)
 extern "C" {
 
 #if KTL_USER_MODE
@@ -52,6 +53,7 @@ extern "C" {
 #include <intsafe.h>
 #endif
 }
+#endif
 
 #pragma warning(pop)
 

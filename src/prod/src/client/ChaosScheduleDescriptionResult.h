@@ -14,7 +14,7 @@ namespace Client
 
     public:
         ChaosScheduleDescriptionResult(
-            __in std::shared_ptr<Management::FaultAnalysisService::ChaosScheduleDescription> &&chaosScheduleDescription);
+            std::shared_ptr<Management::FaultAnalysisService::ChaosScheduleDescription> &&chaosScheduleDescription);
 
         std::shared_ptr<Management::FaultAnalysisService::ChaosScheduleDescription> const & GetChaosSchedule();
 

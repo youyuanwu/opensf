@@ -4,16 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.modelv2;
 
 using std::wstring;
@@ -60,7 +60,7 @@ ErrorCode NetworkProperties::TryValidate(wstring const &traceId) const
     return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString(GET_MODELV2_RC(InvalidNetworkType), traceId, GetNetworkTypeString()));
 }
 
-void NetworkProperties::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void NetworkProperties::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("{0} {1}", GetNetworkTypeString(), networkAddressPrefix_);
 }
@@ -111,7 +111,7 @@ ErrorCode NetworkResourceDescription::TryValidate(wstring const &traceId) const
     return this->Properties.TryValidate(GetNextTraceId(traceId, Name));
 }
 
-void NetworkResourceDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void NetworkResourceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0} [{1}]",

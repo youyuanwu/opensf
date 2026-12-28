@@ -34,7 +34,7 @@ namespace Reliability
         private:
             FailoverManager& fm_;
             FailoverUnitUPtr failoverUnit_;
-            MUTABLE_MUTEX(FM.FailoverUnitCacheEntry, lock_);
+            mutable Common::Mutex lock_;
             Common::ConditionVariable wait_;
             std::vector<DynamicStateMachineTaskUPtr> pendingTasks_;
             std::vector<DynamicStateMachineTaskUPtr> executingTasks_; // This is owned by the LockedFailoverUnit, not the entry itself.

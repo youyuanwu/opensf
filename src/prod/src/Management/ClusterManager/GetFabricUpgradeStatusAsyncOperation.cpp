@@ -23,8 +23,8 @@ AsyncOperationSPtr GetFabricUpgradeStatusAsyncOperation::BeginAcceptRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)
 {
-    UNREFERENCED_PARAMETER(clientRequest);
-    UNREFERENCED_PARAMETER(timeout);
+    (void)clientRequest;
+    (void)timeout;
 
     auto thisSPtr = shared_from_this();
 

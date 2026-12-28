@@ -6,11 +6,11 @@
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -20,13 +20,13 @@ using namespace Management::HealthManager;
 INITIALIZE_SIZE_ESTIMATION(SequenceStreamInformation)
 
 SequenceStreamInformation::SequenceStreamInformation()
-    : kind_(FABRIC_HEALTH_REPORT_KIND_INVALID)
+    : kind_(FABRIC_HEALTH_REPORT_KIND::FABRIC_HEALTH_REPORT_KIND_INVALID)
     , sourceId_()
     , instance_(0)
     , fromLsn_(0)
     , upToLsn_(0)
     , reportCount_(0)
-    , invalidateLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
+    , invalidateLsn_(opensf::invalid_sequence_number)
 {
 }
 
@@ -46,7 +46,7 @@ SequenceStreamInformation::SequenceStreamInformation(
     , reportCount_(reportCount)
     , invalidateLsn_(invalidateLsn)
 {
-    ASSERT_IF(fromLsn <= FABRIC_INVALID_SEQUENCE_NUMBER, "SequenceStreamInformation: fromLsn {0} is not valid", fromLsn);
+    ASSERT_IF(fromLsn <= opensf::invalid_sequence_number, "SequenceStreamInformation: fromLsn {0} is not valid", fromLsn);
     ASSERT_IF(fromLsn >= upToLsn, "SequenceStreamInformation: invalid relation between fromLsn {0} and upToLsn {1}", fromLsn, upToLsn);
 }
 
@@ -57,10 +57,10 @@ SequenceStreamInformation::SequenceStreamInformation(
     : kind_(kind)
     , sourceId_(sourceId)
     , instance_(instance)
-    , fromLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
-    , upToLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
+    , fromLsn_(opensf::invalid_sequence_number)
+    , upToLsn_(opensf::invalid_sequence_number)
     , reportCount_(0)
-    , invalidateLsn_(FABRIC_INVALID_SEQUENCE_NUMBER)
+    , invalidateLsn_(opensf::invalid_sequence_number)
 {
 }
 
@@ -124,10 +124,10 @@ SequenceStreamInformation & SequenceStreamInformation::operator = (SequenceStrea
 
 bool SequenceStreamInformation::IsForInstanceUpdate() const
 {
-    return (upToLsn_ == FABRIC_INVALID_SEQUENCE_NUMBER);
+    return (upToLsn_ == opensf::invalid_sequence_number);
 }
 
-void SequenceStreamInformation::WriteTo(__in Common::TextWriter& writer, FormatOptions const &) const
+void SequenceStreamInformation::WriteTo(Common::TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "{0}+{1}:{2} [{3}, {4}): {5} reports, invalidate: {6}", 

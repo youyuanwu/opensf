@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ReplicatorTypes.h"
+#include "Common/NtStatusInterop.h"
 
 import std;
 import opensf.common.tracing;
@@ -287,7 +288,7 @@ Task StateProvider::AsyncUpdateEpochContextImpl::DoWork()
     auto hr = parent_->Test_GetInjectedFault(FaultInjector::FabricTest_EndUpdateEpochTag);
     if (!SUCCEEDED(hr))
     {
-        status = ErrorCode::FromHResult(hr).ToNTStatus();
+        status = Common::NtStatusInterop::FromErrorCode(ErrorCode::FromHResult(hr));
 
         Complete(status);
 

@@ -11,11 +11,11 @@ namespace Transport
     {
     public:
         RetryHeader() : retryCount_(0) { }
-        RetryHeader(LONG retryCount) : retryCount_(retryCount) { }
+        RetryHeader(Common::Win32Long retryCount) : retryCount_(retryCount) { }
 
-        __declspec(property(get=get_RetryCount)) LONG const & RetryCount;
+        __declspec(property(get=get_RetryCount)) Common::Win32Long const & RetryCount;
 
-        LONG const & get_RetryCount() const { return retryCount_; }
+        Common::Win32Long const & get_RetryCount() const { return retryCount_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
         {
@@ -24,6 +24,6 @@ namespace Transport
 
         FABRIC_FIELDS_01(retryCount_);
     private:
-        LONG retryCount_;
+        Common::Win32Long retryCount_;
     };
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class EndpointCertificateBinding : public Serialization::FabricSerializable
@@ -12,7 +14,7 @@ namespace Hosting2
     public:
         EndpointCertificateBinding();
         EndpointCertificateBinding(
-            UINT port,
+            uint port,
             bool explicitPort,
             std::wstring const & principalSid,
             std::wstring const & x509CertFindValue,
@@ -37,7 +39,7 @@ namespace Hosting2
 
     public:
         std::wstring PrincipalSid;
-        UINT Port;
+        uint Port;
         bool IsExplicitPort;
         std::wstring X509FindValue;
         std::wstring X509StoreName;

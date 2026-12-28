@@ -1,10 +1,15 @@
+target_sources(Common.Test PRIVATE common/ErrorCodeModule.Test.cpp common/FormattingTypes.Test.cpp
+    common/NativeValues.Test.cpp)
+target_link_libraries(Common.Test PRIVATE opensf::fabrictypes_module)
+
 # Upstream tests still use the model round-trip helper and the API proxy module.
-target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp)
+target_sources(ServiceModel.Test PRIVATE serialization/ModelV2RoundTrip.cpp serialization/QueryTime.Test.cpp
+    serialization/HealthAdapters.Test.cpp serialization/Secret.Test.cpp serialization/AccessControl.Test.cpp)
 target_sources(FM.Test PRIVATE failover/NetworkAllocationPool.Test.cpp failover/FaultInjector.Test.cpp)
 target_sources(Federation.Test PRIVATE lease/LeaseEndpoint.Test.cpp)
 target_link_libraries(Federation.Test PRIVATE opensf::os_module)
 target_sources(tstore.test PRIVATE ktl/StoreConcurrency.Test.cpp ktl/BufferOperations.Test.cpp)
-target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp)
+target_sources(Hosting2.Test PRIVATE hosting/SymbolicLinks.Test.cpp hosting/OperationStatusMap.Test.cpp)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_sources(Lease.Test PRIVATE lease/LeaseWire.Linux.Test.cpp)
     target_sources(Hosting2.Test PRIVATE hosting/PrincipalQueries.Linux.Test.cpp hosting/LinuxAccounts.Test.cpp)
@@ -25,7 +30,6 @@ function(add_opensf_test name timeout)
 endfunction()
 
 add_opensf_test(Synchronization 30 Threads::Threads)
-target_include_directories(OpenSF.Synchronization.Test PRIVATE ../compat)
 add_opensf_test(Com 60 opensf::com_module FabricUUID)
 add_opensf_test(AsyncCom 60 opensf::async_module FabricUUID)
 add_opensf_test(AsyncContext 30 opensf::async_module)
@@ -57,7 +61,9 @@ foreach(name IN ITEMS OpenSsl TextTraceWriter)
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 endforeach()
 add_sf_test(OpenSF.SerializationFields.Test CUSTOM_MAIN serialization/SerializationFields.Test.cpp
+    serialization/ImportedFields.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/ServiceModel/test/ServiceModel.Test.exe.cfg")
+opensf_import_serialization(serialization/ImportedFields.cpp)
 add_sf_test(OpenSF.ComTransaction.Test CUSTOM_MAIN common/ComTransaction.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/client/test/Client.Test.exe.cfg" RESCAN ${SF_CLIENT_ARCHIVES})
 target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules)
@@ -70,6 +76,7 @@ add_sf_test(OpenSF.ManagementSubsystem.Test CUSTOM_MAIN cluster/ManagementSubsys
 add_sf_test(FederationLoopback.Test CUSTOM_MAIN federation/FederationLoopback.Test.cpp
     "${PROJECT_SOURCE_DIR}/src/Federation/SiteNodeHelper.cpp" CONFIG federation/FederationLoopback.Test.exe.cfg)
 target_link_libraries(FederationLoopback.Test PRIVATE Federation Transport)
+target_compile_options(FederationLoopback.Test PRIVATE -fno-delayed-template-parsing)
 set_tests_properties(FederationLoopback.Test PROPERTIES WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/src/Federation/test")
 
 add_sf_test(FabricGateway.Test CUSTOM_MAIN gateway/FabricGateway.Test.cpp

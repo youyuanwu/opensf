@@ -3,14 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
@@ -48,7 +48,7 @@ HealthEvaluationWithChildrenBase::~HealthEvaluationWithChildrenBase()
 
 Common::ErrorCode HealthEvaluationWithChildrenBase::GenerateDescriptionAndTrimIfNeeded(
     size_t maxAllowedSize,
-    __inout size_t & currentSize)
+    size_t & currentSize)
 {
     // First generate description using all children, which may be needed for statistics
     this->SetDescription();
@@ -95,7 +95,7 @@ wstring HealthEvaluationWithChildrenBase::GetUnhealthyEvaluationDescription(wstr
     return ret;
 }
 
-void HealthEvaluationWithChildrenBase::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void HealthEvaluationWithChildrenBase::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

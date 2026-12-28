@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <icftypes.h>
+#include "Common/ComponentImports.h"
+#if defined(PLATFORM_UNIX)
+#include <netinet/in.h>
 #include <unistd.h>
-#include "Common/ComponentRoot.h"
-#include "Common/FabricComponent.h"
-#include "Common/RootedObject.h"
-#include "Common/SecurityConfig.h"
-#include "Common/StringUtility.h"
+#else
+#include <icftypes.h>
+using namespace Microsoft::WRL;
+#endif
 #include "Hosting2/FirewallSecurityProvider.h"
 
 import std;
@@ -18,18 +19,19 @@ import opensf.common.tracing;
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-#ifndef PLATFORM_UNIX
-using namespace Microsoft::WRL;
-#endif
 
 StringLiteral const TraceFirewallSecurityProvider("FirewallSecurityProvider");
 
 const std::wstring LocalNatPolicyName = L"Local_Nat_As_Open";
 const std::wstring LocalNatPolicyDescription = L"Dev scenario rule for NAT network for emulating Open Network.";
 
-LONG FirewallSecurityProvider::allProfiles_[] = { NET_FW_PROFILE2_DOMAIN, NET_FW_PROFILE2_PRIVATE, NET_FW_PROFILE2_PUBLIC };
-
 #if defined(PLATFORM_UNIX)
+// Preserve the profile bits used in existing firewall rule names.
+constexpr int32 DomainProfile = 1;
+constexpr int32 PrivateProfile = 2;
+constexpr int32 PublicProfile = 4;
+constexpr int32 TcpProtocol = IPPROTO_TCP;
+constexpr int32 UdpProtocol = IPPROTO_UDP;
 const int IPTABLES_LINE_SIZE = 2048;
 static Common::RwLock IptablesOpLock;
 
@@ -53,7 +55,7 @@ static HRESULT AddIptablesEntryBase(const string &iptables, const string &name, 
     {
         string addcmd(" -I ");
         addcmd += (outgoing ? "OUTPUT 1 " : "INPUT 1 ");
-        addcmd += (protocol == NET_FW_IP_PROTOCOL_TCP ? "-p tcp " : "-p udp ");
+        addcmd += (protocol == TcpProtocol ? "-p tcp " : "-p udp ");
         addcmd += "--dport " + std::to_string(port) + " ";
         addcmd += "-j ACCEPT ";
         addcmd += "-m comment --comment " + name + " ";
@@ -153,6 +155,12 @@ HRESULT RemoveIp6tablesEntry(const string & name)
     return RemoveIptablesEntryBase("ip6tables", name);
 }
 
+#else
+constexpr int32 DomainProfile = NET_FW_PROFILE2_DOMAIN;
+constexpr int32 PrivateProfile = NET_FW_PROFILE2_PRIVATE;
+constexpr int32 PublicProfile = NET_FW_PROFILE2_PUBLIC;
+constexpr int32 TcpProtocol = NET_FW_IP_PROTOCOL_TCP;
+constexpr int32 UdpProtocol = NET_FW_IP_PROTOCOL_UDP;
 #endif
 
 FirewallSecurityProvider::FirewallSecurityProvider(
@@ -162,29 +170,31 @@ FirewallSecurityProvider::FirewallSecurityProvider(
     RootedObject(root),
     FabricComponent()
 {
+#if defined(PLATFORM_UNIX)
+    auto const & config = SecurityConfig::GetConfig();
+    if (!config.DisableFirewallRuleForDomainProfile ||
+        !config.DisableFirewallRuleForPublicProfile ||
+        !config.DisableFirewallRuleForPrivateProfile)
+    {
+        profilesEnabled_.push_back(PublicProfile);
+    }
+#else
     if (!SecurityConfig::GetConfig().DisableFirewallRuleForDomainProfile)
     {
-        profilesEnabled_.push_back(NET_FW_PROFILE2_DOMAIN);
+        profilesEnabled_.push_back(DomainProfile);
     }
     if (!SecurityConfig::GetConfig().DisableFirewallRuleForPublicProfile)
     {
-        profilesEnabled_.push_back(NET_FW_PROFILE2_PUBLIC);
+        profilesEnabled_.push_back(PublicProfile);
     }
     if (!SecurityConfig::GetConfig().DisableFirewallRuleForPrivateProfile)
     {
-        profilesEnabled_.push_back(NET_FW_PROFILE2_PRIVATE);
-    }
-
-#if defined(PLATFORM_UNIX)
-    if (profilesEnabled_.size() > 0)
-    {
-        profilesEnabled_.clear();
-        profilesEnabled_.push_back(NET_FW_PROFILE2_PUBLIC);
+        profilesEnabled_.push_back(PrivateProfile);
     }
 #endif
 
-    allprotocols_.push_back(NET_FW_IP_PROTOCOL_TCP);
-    allprotocols_.push_back(NET_FW_IP_PROTOCOL_UDP);
+    allprotocols_.push_back(TcpProtocol);
+    allprotocols_.push_back(UdpProtocol);
 }
 
 FirewallSecurityProvider::~FirewallSecurityProvider()
@@ -211,7 +221,7 @@ void FirewallSecurityProvider::OnAbort()
 
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
     wstring const & policyName,
-    vector<LONG> ports,
+    vector<Common::Win32Long> ports,
     uint64 nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
@@ -235,7 +245,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicy(
 //This method should perform synchronous operations and COM should be initialize before.
 ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
     wstring const & policyName,
-    vector<LONG> ports,
+    vector<Common::Win32Long> ports,
     uint64 nodeInstanceId,
     bool isComInitialized)
 {
@@ -324,7 +334,7 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
 
     ComPtr<INetFwPolicy2> fwPolicy;
     ComPtr<INetFwRules> pFwRules;
-    LONG currentProfilesBitMask = 0;
+    int32 currentProfilesBitMask = 0;
 
     auto error = FirewallSecurityProviderHelper::GetRules(&fwPolicy, &pFwRules);
     if (!error.IsSuccess())
@@ -444,9 +454,9 @@ ErrorCode FirewallSecurityProvider::ConfigurePortFirewallPolicyInternal(
 HRESULT FirewallSecurityProvider::AddRule(
     wstring const & policyName,
     wstring const & ruleDescription,
-    LONG currentProfilesBitMask,
-    LONG protocol,
-    LONG port,
+    int32 currentProfilesBitMask,
+    int32 protocol,
+    int32 port,
     bool outgoing)
 {
     string policyNameA = StringUtility::Utf16ToUtf8(policyName);
@@ -470,9 +480,9 @@ HRESULT FirewallSecurityProvider::AddRule(
     ComPtr<INetFwRules> pFwRules,
     wstring const & policyName,
     wstring const & ruleDescription,
-    LONG currentProfilesBitMask,
-    LONG protocol,
-    LONG port,
+    int32 currentProfilesBitMask,
+    int32 protocol,
+    int32 port,
     bool outgoing)
 {
     HRESULT hr = S_OK;
@@ -492,7 +502,7 @@ HRESULT FirewallSecurityProvider::AddRule(
         pFwRule->put_Description((BSTR)ruleDescription.c_str());
         pFwRule->put_ApplicationName(nullptr);
         pFwRule->put_Protocol(protocol);
-        pFwRule->put_LocalPorts((BSTR)StringUtility::ToWString<UINT>(port).c_str());
+        pFwRule->put_LocalPorts((BSTR)StringUtility::ToWString<uint>(port).c_str());
         if (outgoing)
         {
             pFwRule->put_Direction(NET_FW_RULE_DIR_OUT);
@@ -649,7 +659,7 @@ ErrorCode FirewallSecurityProvider::RemoveLocalNatFirewallRule()
 
 ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
     wstring const & policyName,
-    vector<LONG> const& ports,
+    vector<Common::Win32Long> const& ports,
     uint64 nodeInstanceId)
 {
 #ifdef PLATFORM_UNIX
@@ -673,7 +683,7 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRule(
 //This method should perform synchronous operations and COM should be initialize before.
 ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
     wstring const & policyName,
-    vector<LONG> const& ports,
+    vector<Common::Win32Long> const& ports,
     uint64 nodeInstanceId,
     bool isComInitialized)
 {
@@ -712,7 +722,7 @@ ErrorCode FirewallSecurityProvider::RemoveFirewallRuleInternal(
 }
 
 #if defined(PLATFORM_UNIX)
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, vector<LONG> const& ports, uint64 nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, vector<Common::Win32Long> const& ports, uint64 nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;
@@ -752,7 +762,7 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
     return ErrorCode::FromHResult(last_hr);
 }
 #else
-ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, ComPtr<INetFwRules> pFwRules, vector<LONG> const& ports, uint64 nodeInstanceId)
+ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & policyName, ComPtr<INetFwRules> pFwRules, vector<Common::Win32Long> const& ports, uint64 nodeInstanceId)
 {
     HRESULT hr = S_OK;
     HRESULT last_hr = S_OK;
@@ -803,30 +813,30 @@ ErrorCode FirewallSecurityProvider::CleanupRulesForAllProfiles(wstring const & p
 wstring FirewallSecurityProvider::GetFirewallRuleName(
     wstring const & packageId,
     bool outgoing,
-    LONG profileType,
-    LONG protocol,
-    LONG port,
+    int32 profileType,
+    int32 protocol,
+    int32 port,
     uint64 nodeInstanceId)
 {
     wstring profileName = L"";
 
-    if (profileType == NET_FW_PROFILE2_PRIVATE)
-    {
-        profileName = L"Private";
-    }
-    else if (profileType == NET_FW_PROFILE2_PUBLIC)
+    if (profileType == PublicProfile)
     {
         profileName = L"Public";
     }
-    else if (profileType == NET_FW_PROFILE2_DOMAIN)
+    else if (profileType == PrivateProfile)
+    {
+        profileName = L"Private";
+    }
+    else if (profileType == DomainProfile)
     {
         profileName = L"Domain";
     }
-    if (protocol == NET_FW_IP_PROTOCOL_TCP)
+    if (protocol == TcpProtocol)
     {
         profileName = wformatString("{0}_TCP", profileName);
     }
-    else if (protocol == NET_FW_IP_PROTOCOL_UDP)
+    else if (protocol == UdpProtocol)
     {
         profileName = wformatString("{0}_UDP", profileName);
     }

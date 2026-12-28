@@ -3,22 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
 #include "Common/IntegerTypes.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicFabricTypes.h"
-#include "ServiceModel/HMResource.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 import opensf.servicemodel.events;
 
@@ -52,8 +48,8 @@ EventHealthEvaluation::~EventHealthEvaluation()
 }
 
 ErrorCode EventHealthEvaluation::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_EVALUATION & publicHealthEvaluation) const
 {
     auto publicEventHealthEvaluation = heap.AddItem<FABRIC_EVENT_HEALTH_EVALUATION>();
 
@@ -64,7 +60,7 @@ ErrorCode EventHealthEvaluation::ToPublicApi(
     if (!error.IsSuccess()) { return error; }
     publicEventHealthEvaluation->UnhealthyEvent = publicUnhealthyEvent.GetRawPointer();
 
-    publicEventHealthEvaluation->ConsiderWarningAsError = considerWarningAsError_ ? TRUE : FALSE;
+    publicEventHealthEvaluation->ConsiderWarningAsError = considerWarningAsError_;
 
     publicEventHealthEvaluation->AggregatedHealthState = aggregatedHealthState_;
 
@@ -81,14 +77,14 @@ Common::ErrorCode EventHealthEvaluation::FromPublicApi(
     auto publicEventHealthEvaluation = reinterpret_cast<FABRIC_EVENT_HEALTH_EVALUATION *>(publicHealthEvaluation.Value);
 
     auto hr = StringUtility::LpcwstrToWstring(publicEventHealthEvaluation->Description, false, ParameterValidator::MinStringSize, ParameterValidator::MaxStringSize, description_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing description in FromPublicAPI: {0}", error);
         return error;
     }
 
-    considerWarningAsError_ = (publicEventHealthEvaluation->ConsiderWarningAsError == TRUE);
+    considerWarningAsError_ = (publicEventHealthEvaluation->ConsiderWarningAsError == 1);
 
     aggregatedHealthState_ = publicEventHealthEvaluation->AggregatedHealthState;
 
@@ -136,7 +132,7 @@ void EventHealthEvaluation::SetDescription()
     }
 }
 
-void EventHealthEvaluation::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void EventHealthEvaluation::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     if (unhealthyEvent_.get_State() == FABRIC_HEALTH_STATE_ERROR)
     {

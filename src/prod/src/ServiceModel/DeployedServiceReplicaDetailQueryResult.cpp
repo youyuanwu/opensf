@@ -4,14 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.queryresults;
 
 using namespace std;
@@ -107,8 +108,8 @@ void DeployedServiceReplicaDetailQueryResult::SetDeployedServiceReplicaQueryResu
 }
 
 ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult)
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult)
 {
     publicResult.Kind = kind_;
     publicResult.Value = nullptr;
@@ -120,7 +121,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
         result->PartitionId = partitionId_.AsGUID();
         result->ReplicaId= replicaId_;
         result->CurrentServiceOperation = currentServiceOperation_;
-        result->CurrentServiceOperationStartTimeUtc = currentServiceOperationStartTime_.AsFileTime;
+        result->CurrentServiceOperationStartTimeUtc = Common::DateTimeInterop::ToFileTime(currentServiceOperationStartTime_);
         
         auto list = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_LIST>();
         PublicApiHelper::ToPublicApiList<LoadMetricReport, FABRIC_LOAD_METRIC_REPORT, FABRIC_LOAD_METRIC_REPORT_LIST>(heap, reportedLoad_, *list);
@@ -168,7 +169,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
         result->PartitionId = partitionId_.AsGUID();
         result->InstanceId = instanceId_;
         result->CurrentServiceOperation = currentServiceOperation_;
-        result->CurrentServiceOperationStartTimeUtc = currentServiceOperationStartTime_.AsFileTime;
+        result->CurrentServiceOperationStartTimeUtc = Common::DateTimeInterop::ToFileTime(currentServiceOperationStartTime_);
         
         auto list = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_LIST>();
         PublicApiHelper::ToPublicApiList<LoadMetricReport, FABRIC_LOAD_METRIC_REPORT, FABRIC_LOAD_METRIC_REPORT_LIST>(heap, reportedLoad_, *list);

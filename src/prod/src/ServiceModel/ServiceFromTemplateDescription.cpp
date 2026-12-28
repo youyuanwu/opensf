@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/ServicePackageActivationContext.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.naming;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -98,9 +99,9 @@ ErrorCode ServiceFromTemplateDescription::FromPublicApi(FABRIC_SERVICE_FROM_TEMP
 Common::ErrorCode ServiceFromTemplateDescription::FromPublicApi(
     FABRIC_URI applicationName,
     FABRIC_URI serviceName,
-    LPCWSTR serviceTypeName,
-    ULONG initializationDataSize,
-    BYTE *initializationData)
+    wchar_t const * serviceTypeName,
+    Common::Win32ULong initializationDataSize,
+    std::uint8_t *initializationData)
 {
     return this->FromPublicApiInternal(
         applicationName,
@@ -115,11 +116,11 @@ Common::ErrorCode ServiceFromTemplateDescription::FromPublicApi(
 ErrorCode ServiceFromTemplateDescription::FromPublicApiInternal(
     FABRIC_URI applicationName, 
     FABRIC_URI serviceName,
-	LPCWSTR serviceDnsName,
-    LPCWSTR serviceTypeName,
+	wchar_t const * serviceDnsName,
+    wchar_t const * serviceTypeName,
     FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE servicePackageActivationMode,
-    ULONG initializationDataSize, 
-    BYTE *initializationData)
+    Common::Win32ULong initializationDataSize,
+    std::uint8_t *initializationData)
 {
     auto error = NamingUri::TryParse(applicationName, "ApplicationName", applicationName_);
     if (!error.IsSuccess())
@@ -136,7 +137,7 @@ ErrorCode ServiceFromTemplateDescription::FromPublicApiInternal(
     }
 
     auto hr = StringUtility::LpcwstrToWstring(serviceDnsName, true, serviceDnsName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteError(TraceSource, "Error parsing ServiceDnsName in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -145,7 +146,7 @@ ErrorCode ServiceFromTemplateDescription::FromPublicApiInternal(
     StringUtility::ToLower(serviceDnsName_);
 
     hr = StringUtility::LpcwstrToWstring(serviceTypeName, false, serviceTypeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteError(TraceSource, "Error parsing ServiceTypeName in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -163,7 +164,7 @@ ErrorCode ServiceFromTemplateDescription::FromPublicApiInternal(
     return error;
 }
 
-void ServiceFromTemplateDescription::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ServiceFromTemplateDescription::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     writer.Write(
         "ServiceFromTemplateDescription(ApplicationName={0}, ServiceName={1}, ServiceDnsName={2}, ServiceTypeName={3}, ServicePackageActivationMode={4})",

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/MulticastTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
@@ -117,8 +118,8 @@ AsyncOperationSPtr MulticastManager::BeginMulticast(
 
 ErrorCode MulticastManager::EndMulticast(
     AsyncOperationSPtr const & operation, 
-    __out vector<NodeInstance> & failedTargets,
-    __out std::vector<NodeInstance> & pendingTargets)
+    vector<NodeInstance> & failedTargets,
+    std::vector<NodeInstance> & pendingTargets)
 {
     auto multicastOperation = AsyncOperation::End<MulticastOperation>(operation);
     multicastOperation->MoveResults(failedTargets, pendingTargets);

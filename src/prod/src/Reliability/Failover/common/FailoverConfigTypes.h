@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Common/VariableArgument.h"
 #include "Common/ComponentConfig.h"
+#include "Common/VariableArgument.h"
 #include "ServiceModel/reliability/replication/REPointers.h"
 #include "ServiceModel/reliability/replication/REConfigMacros.h"
 #include "ServiceModel/reliability/replication/REConfigBase.h"

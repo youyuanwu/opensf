@@ -3,6 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
+#include "Common/MoveUPtr.h"
+#include "Common/NtStatusInterop.h"
 #include "Common/Stopwatch.h"
 #include "Transport/MessageTypes.h"
 #include "Transport/TcpTransportTypes.h"
@@ -27,20 +30,20 @@ namespace Transport
     struct ExampleHeader : public MessageHeader<MessageHeaderId::Example>, public Serialization::FabricSerializable
     {
         ExampleHeader() {}
-        ExampleHeader(std::wstring name, std::vector<LONG> samples)
+        ExampleHeader(std::wstring name, std::vector<int32> samples)
             : name_(std::move(name)), samples_(std::move(samples)) {}
-        ExampleHeader(std::wstring name, std::vector<LONG> samples, unsigned int seq)
+        ExampleHeader(std::wstring name, std::vector<int32> samples, unsigned int seq)
             : name_(std::move(name)), samples_(std::move(samples)), seq_(seq) {}
 
         FABRIC_FIELDS_03(name_, samples_, seq_);
 
         std::wstring const & Name() const { return name_; }
-        std::vector<LONG> const & Samples() const { return samples_; }
+        std::vector<int32> const & Samples() const { return samples_; }
         unsigned int Seq() const { return seq_; }
 
     private:
         std::wstring name_;
-        std::vector<LONG> samples_;
+        std::vector<int32> samples_;
         uint seq_;
     };
 
@@ -143,15 +146,15 @@ namespace Transport
     {
         Trace.WriteInfo(TraceType, "Adding message headers ...");
 
-        for (LONG i = 0; i < number; i ++)
+        for (int32 i = 0; i < number; i ++)
         {
             switch (i % 3)
             {
             case 0:
                 {
                     auto name = std::wstring(L"ExampleHeader");
-                    auto samples = std::vector<LONG>();
-                    for (LONG j = 0; j < i * 5; j++) { samples.push_back(i); }
+                    auto samples = std::vector<int32>();
+                    for (int32 j = 0; j < i * 5; j++) { samples.push_back(i); }
                     ExampleHeader header(std::move(name), std::move(samples), i);
                     messageHeaders.Add(header);
                     Trace.WriteInfo(TraceType, "{0}: ExampleHeader added.", i);
@@ -214,15 +217,15 @@ namespace Transport
     {
         Trace.WriteInfo(TraceType, "Adding message headers ...");
 
-        for (LONG i = 0; i < number; i ++)
+        for (int32 i = 0; i < number; i ++)
         {
             switch (i % 3)
             {
             case 0:
                 {
                     auto name = std::wstring(L"ExampleHeader");
-                    auto samples = std::vector<LONG>();
-                    for (LONG j = 0; j < i * 5; j++) { samples.push_back(i); }
+                    auto samples = std::vector<int32>();
+                    for (int32 j = 0; j < i * 5; j++) { samples.push_back(i); }
                     ExampleHeader header(std::move(name), std::move(samples), i);
                     AddHeader(biqueStream, header);
                     Trace.WriteInfo(TraceType, "{0}: ExampleHeader added.", i);
@@ -448,22 +451,22 @@ namespace Transport
 
         wstring testAction = L"SerializeOnce";
         auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-        expect(NT_SUCCESS(status)) << fatal;
+        expect(status >= 0) << fatal;
 
         auto testActor = Actor::GenericTestActor;
         status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-        expect(NT_SUCCESS(status)) << fatal;
+        expect(status >= 0) << fatal;
 
         ExampleHeader2 eh2(Guid::NewGuid().ToString(), Guid::NewGuid().ToString(), 101);
         status = MessageHeaders::Serialize(*sharedStream, eh2);
-        expect(NT_SUCCESS(status)) << fatal;
+        expect(status >= 0) << fatal;
 
         ExampleHeader3 eh3(
             L"12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890",
             L"asdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnmasdfghjklqwertyuiopzxcvbnm",
             202);
         status = MessageHeaders::Serialize(*sharedStream, eh3);
-        expect(NT_SUCCESS(status)) << fatal;
+        expect(status >= 0) << fatal;
 
         // add shared headers to messages
         MessageId relatesTo1;
@@ -530,16 +533,16 @@ namespace Transport
         auto sharedStream = FabricSerializer::CreateSerializableStream();
         {
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh2);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh3);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
         }
 
         // add shared headers to many messages
@@ -637,19 +640,19 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh2);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh3);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = FabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
         }
 
         // add shared headers to many messages
@@ -703,19 +706,19 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh2);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, eh3);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = FabricSerializer::CreateKBufferFromStream(*sharedStream, sharedHeaders);
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
         }
 
         // add shared headers to many messages
@@ -814,10 +817,10 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             ByteBique sharedBuffers;
             MessageHeaders::MakeSharedBuffers(*sharedStream, sharedBuffers);
@@ -874,10 +877,10 @@ namespace Transport
             auto sharedStream = FabricSerializer::CreateSerializableStream();
 
             auto status = MessageHeaders::Serialize(*sharedStream, ActionHeader(testAction));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             status = MessageHeaders::Serialize(*sharedStream, ActorHeader(testActor));
-            expect(NT_SUCCESS(status)) << fatal;
+            expect(status >= 0) << fatal;
 
             ByteBique sharedBuffers;
             MessageHeaders::MakeSharedBuffers(*sharedStream, sharedBuffers);
@@ -944,8 +947,8 @@ namespace Transport
     static void TestSimpleExampleHeader()
     {
         auto name = std::wstring(L"SamplesName");
-        auto samples = std::vector<LONG>();
-        for (LONG i=0; i<10; i++) { samples.push_back(i); }
+        auto samples = std::vector<int32>();
+        for (int32 i=0; i<10; i++) { samples.push_back(i); }
 
         ExampleHeader header(std::move(name), std::move(samples));
         std::vector<::byte> buffer;
@@ -1058,12 +1061,17 @@ namespace Transport
     {
         Message message;
         constexpr int64 instance = 0x100000005LL;
-        constexpr DWORD process = 0x80000007u;
-        expect(message.Headers.Add(RequestInstanceHeader(instance)) == STATUS_SUCCESS) << fatal;
-        expect(message.Headers.Add(IpcHeader(L"worker", process)) == STATUS_SUCCESS) << fatal;
+        constexpr uint32 process = 0x80000007u;
+        MessageId const id(Guid::NewGuid(), 0xffffffffu);
+        expect(message.Headers.Add(RequestInstanceHeader(instance)) == FabricSerializationStatus::Success) << fatal;
+        expect(message.Headers.Add(IpcHeader(L"worker", process)) == FabricSerializationStatus::Success) << fatal;
+        expect(message.Headers.Add(MessageIdHeader(id)) == FabricSerializationStatus::Success) << fatal;
 
         RequestInstanceHeader request;
         IpcHeader ipc;
+        MessageIdHeader identifier;
+        expect(message.Headers.TryReadFirst(identifier)) << fatal;
+        expect(identifier.MessageId == id);
         expect(message.Headers.TryReadFirst(ipc)) << fatal;
         expect(message.Headers.TryReadFirst(request)) << fatal;
         expect(request.Instance == instance);
@@ -1076,8 +1084,8 @@ namespace Transport
         Message message;
         ActivityId const activity(ActivityId(Guid::NewGuid()), 0x100000005ULL);
         auto timeout = TimeSpan::FromSeconds(30);
-        expect(STATUS_SUCCESS == message.Headers.Add(FabricActivityHeader(activity))) << fatal;
-        expect(STATUS_SUCCESS == message.Headers.Add(TimeoutHeader(timeout))) << fatal;
+        expect(FabricSerializationStatus::Success == message.Headers.Add(FabricActivityHeader(activity))) << fatal;
+        expect(FabricSerializationStatus::Success == message.Headers.Add(TimeoutHeader(timeout))) << fatal;
 
         expect(FabricActivityHeader::FromMessage(message).ActivityId == activity) << fatal;
         expect(TimeoutHeader::FromMessage(message).GetRemainingTime() == timeout) << fatal;
@@ -2005,7 +2013,7 @@ namespace Transport
 
     struct  VersionableMessageSample : public Serialization::FabricSerializable
     {
-        ULONG id_;
+        uint32 id_;
         bool isAwesome_;
 
         VersionableMessageSample()
@@ -2098,18 +2106,18 @@ namespace Transport
 
         MessageHeaders mhs;
         auto status =  mhs.Add(MessageIdHeader());
-        expect(status == STATUS_SUCCESS) << fatal;
+        expect(status == FabricSerializationStatus::Success) << fatal;
 
         status = mhs.Add(lh);
         Trace.WriteInfo(TraceType, "add first LargeHeader: {0:x}", (uint)status);
-        expect(status == STATUS_SUCCESS) << fatal;
+        expect(status == FabricSerializationStatus::Success) << fatal;
 
         bool removed = mhs.TryRemoveHeader<MessageIdHeader>(); //remove MessageIdHeader to test auto-compact in Add
         expect(removed) << fatal;
 
         status = mhs.Add(lh);
         Trace.WriteInfo(TraceType, "add second LargeHeader: {0:x}", (uint)status);
-        expect(status == STATUS_BUFFER_OVERFLOW) << fatal;
+        expect(status == opensf::abi::BufferOverflow) << fatal;
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
     }
@@ -2119,7 +2127,7 @@ namespace Transport
         //Need to disable message CRC for this tset, as shared message headers are removed while sending
         auto saved = TransportConfig::GetConfig().MessageErrorCheckingEnabled;
         TransportConfig::GetConfig().MessageErrorCheckingEnabled = false;
-        KFinally([=] { TransportConfig::GetConfig().MessageErrorCheckingEnabled = saved; }); 
+        auto restore = Common::OnScopeExit([=] { TransportConfig::GetConfig().MessageErrorCheckingEnabled = saved; });
 
         auto sender = TcpDatagramTransport::CreateClient();
         auto receiver = TcpDatagramTransport::Create(L"127.0.0.1:0");
@@ -2201,7 +2209,7 @@ namespace Transport
         request->Headers.Add(ActionHeader(testAction));
         for (int i = 0; i < idHeaderPerMessage; ++i)
         {
-            expect(request->Headers.Add(MessageIdHeader()) == STATUS_SUCCESS) << fatal;
+            expect(request->Headers.Add(MessageIdHeader()) == FabricSerializationStatus::Success) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "sender sends {0}", request->TraceId());
@@ -2219,7 +2227,7 @@ namespace Transport
         //Need to disable message CRC for this tset, as shared message headers are removed while sending
         auto saved = TransportConfig::GetConfig().MessageErrorCheckingEnabled;
         TransportConfig::GetConfig().MessageErrorCheckingEnabled = false;
-        KFinally([=] { TransportConfig::GetConfig().MessageErrorCheckingEnabled = saved; }); 
+        auto restore = Common::OnScopeExit([=] { TransportConfig::GetConfig().MessageErrorCheckingEnabled = saved; });
 
         auto sender = TcpDatagramTransport::CreateClient();
         auto receiver = TcpDatagramTransport::Create(L"127.0.0.1:0");
@@ -2313,7 +2321,7 @@ namespace Transport
         request->Headers.Add(ActionHeader(testAction));
         for (int i = 0; i < idHeaderPerMessage; ++i)
         {
-            expect(request->Headers.Add(MessageIdHeader()) == STATUS_SUCCESS) << fatal;
+            expect(request->Headers.Add(MessageIdHeader()) == FabricSerializationStatus::Success) << fatal;
         }
 
         Trace.WriteInfo(TraceType, "sender sends {0}", request->TraceId());
@@ -2329,6 +2337,31 @@ namespace Transport
     static const boost::ut::suite<"MessageTests"> tests = []
     {
         using boost::ut::operator""_test;
+        "MessageTests/StatusErrorPreservesHeaderFaultPrecedence"_test = []
+        {
+            Assert::DisableTestAssertInThisScope disableTestAssert;
+            Message message;
+            expect(message.GetStatusError().IsSuccess());
+            message.Fault(opensf::abi::InvalidParameter);
+            expect(NtStatusInterop::Matches(message.GetStatusError(), opensf::abi::InvalidParameter));
+            message.Headers.Fault(FabricSerializationStatus::InsufficientResources);
+            expect(NtStatusInterop::Matches(message.GetStatusError(), FabricSerializationStatus::InsufficientResources));
+        };
+
+        "MessageTests/SerializedSizeOverflow"_test = []
+        {
+            Assert::DisableTestAssertInThisScope disableTestAssert;
+            // Size accounting only reads the buffer descriptors, not the payload.
+            constexpr auto limit = std::numeric_limits<uint32>::max();
+            vector<const_buffer> buffers{const_buffer(nullptr, limit)};
+            Message message(buffers, [](auto const &, void *) {}, nullptr);
+            expect(message.SerializedSize() == limit);
+            expect(message.IsValid);
+            expect(message.Headers.Add(ExpectsReplyHeader(true)) == FabricSerializationStatus::Success) << fatal;
+            expect(message.SerializedSize() == limit);
+            expect(message.GetStatus() == opensf::abi::BufferOverflow);
+        };
+
         "MessageTests/SerializeOnce_SingleThread"_test = SerializeOnce_SingleThread;
         "MessageTests/SerializeOnce_MultiThread"_test = SerializeOnce_MultiThread;
         "MessageTests/SerializeOnceWithBufferMerging_SingleThread"_test = SerializeOnceWithBufferMerging_SingleThread;

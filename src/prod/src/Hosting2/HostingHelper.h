@@ -5,33 +5,39 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
+#include "Common/EnvironmentMap.h"
+#endif
+
 namespace Hosting2
 {
     class HostingHelper
     {
 
     public:
+        static Common::EnvironmentMap ParseDebugEnvironment(std::wstring block);
+
         static Common::ErrorCode GenerateAllConfigSettings(
             std::wstring const& applicationId,
             std::wstring const& servicePackageName,
             Management::ImageModel::RunLayoutSpecification const& runLayout,
             std::vector<ServiceModel::DigestedConfigPackageDescription> const& digestedConfigPackages,
-            _Out_ std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult);
+            std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult);
 
         static Common::ErrorCode DecryptAndGetSecretStoreRefForConfigSetting(
-            _Inout_ std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult,
-            _Out_ std::vector<std::wstring> & secretStoreRef);
+            std::map<std::wstring, Common::ConfigSettings> & configSettingsMapResult,
+            std::vector<std::wstring> & secretStoreRef);
         static Common::ErrorCode WriteSettingsToFile(std::wstring const& settingName, std::wstring const& settingValue, std::wstring const& fileName);
 
         static Common::AsyncOperationSPtr BeginGetSecretStoreRef(
-            _In_ HostingSubsystem & hosting,
+            HostingSubsystem & hosting,
             std::vector<std::wstring> const & secretStoreRefs,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
         static Common::ErrorCode EndGetSecretStoreRef(
             Common::AsyncOperationSPtr const & operation,
-            _Out_ std::map<std::wstring, std::wstring> & decryptedSecretStoreRef);
+            std::map<std::wstring, std::wstring> & decryptedSecretStoreRef);
 
     private:
         class GetSecretStoreRefValuesAsyncOperation;

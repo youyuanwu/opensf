@@ -5,16 +5,17 @@
 
 #include "Common/ContainerEnvironment.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/NetworkTypeNames.h"
 #include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/NetworkType.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -51,8 +52,8 @@ ContainerNetworkConfigDescription::ContainerNetworkConfigDescription(
 }
 
 ErrorCode ContainerNetworkConfigDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_NETWORK_CONFIG_DESCRIPTION & fabricContainerNetworkConfig) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_NETWORK_CONFIG_DESCRIPTION & fabricContainerNetworkConfig) const
 {
     fabricContainerNetworkConfig.OpenNetworkAssignedIp = heap.AddString(this->OpenNetworkAssignedIp);
 
@@ -131,9 +132,9 @@ void ContainerNetworkConfigDescription::ToEnvironmentMap(Common::EnvironmentMap 
 }
 
 void ContainerNetworkConfigDescription::GetNetworkNames(
-    __in std::vector<std::wstring> & networkTypesToFilter,
-    __out std::vector<std::wstring> & networkNames,
-    __out std::wstring & networkNameList) const
+    std::vector<std::wstring> & networkTypesToFilter,
+    std::vector<std::wstring> & networkNames,
+    std::wstring & networkNameList) const
 {
     if ((NetworkType & NetworkType::Enum::Isolated) == NetworkType::Enum::Isolated)
     {

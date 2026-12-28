@@ -4,17 +4,19 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
 
-TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForInitialUpgrade(DWORD wrapperTimeout)
+TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForInitialUpgrade(Common::Win32ULong wrapperTimeout)
 {
     // Public API struct uses DWORD to express timeout in seconds, which is unsigned.
     //
@@ -24,7 +26,7 @@ TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForInitialUpgrade(DWORD wrapper
     // Managed code will explicitly set the timeout to int.MaxValue, which should also default 
     // to a max-value safety check timeout.
     //
-    return (wrapperTimeout > 0 && wrapperTimeout < numeric_limits<DWORD>::max() 
+    return (wrapperTimeout > 0 && wrapperTimeout < numeric_limits<Common::Win32ULong>::max()
         ? TimeSpan::FromSeconds(wrapperTimeout)
         : TimeSpan::MaxValue);
 }
@@ -33,20 +35,20 @@ TimeSpan UpgradeHelper::GetReplicaSetCheckTimeoutForModify(TimeSpan const timeou
 {
     // Allow setting the replica set check timeout to 0 during modification.
     //
-    return (timeout < TimeSpan::FromSeconds(numeric_limits<DWORD>::max())
+    return (timeout < TimeSpan::FromSeconds(numeric_limits<Common::Win32ULong>::max())
         ? timeout
         : TimeSpan::MaxValue);
 }
 
-DWORD UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(TimeSpan const timeout)
+Common::Win32ULong UpgradeHelper::ToPublicReplicaSetCheckTimeoutInSeconds(TimeSpan const timeout)
 {
     if (timeout == TimeSpan::MaxValue)
     {
-        return numeric_limits<DWORD>::max();
+        return numeric_limits<Common::Win32ULong>::max();
     }
     else
     {
-        return static_cast<DWORD>(timeout.TotalSeconds());
+        return static_cast<uint32>(timeout.TotalSeconds());
     }
 }
 
@@ -55,8 +57,8 @@ void UpgradeHelper::GetChangedUpgradeDomains(
     vector<wstring> const& currentCompleted,
     wstring const& prevInProgress,
     vector<wstring> const& prevCompleted,
-    __out wstring &changedInProgressDomain,
-    __out vector<wstring> &changedCompletedDomains)
+    wstring &changedInProgressDomain,
+    vector<wstring> &changedCompletedDomains)
 {
     changedCompletedDomains.clear();
     changedInProgressDomain.clear();
@@ -100,11 +102,11 @@ void UpgradeHelper::GetChangedUpgradeDomains(
 }
 
 void UpgradeHelper::ToPublicUpgradeDomains(
-    __in ScopedHeap & heap,
+    ScopedHeap & heap,
     wstring const& inProgress,
     vector<wstring> const& pending,
     vector<wstring> const& completed,
-    __out ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
+    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
     size_t inProgressDomainCount = inProgress.empty() ? 0 : 1;
     size_t totalUpgradeDomainCount = inProgressDomainCount + completed.size() + pending.size();
@@ -149,10 +151,10 @@ void UpgradeHelper::ToPublicUpgradeDomains(
 }
 
 void UpgradeHelper::ToPublicChangedUpgradeDomains(
-    __in ScopedHeap & heap,
+    ScopedHeap & heap,
     wstring const& changedInProgressDomain,
     vector<wstring> const& changedCompletedDomains,
-    __out ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
+    ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> & array)
 {
     size_t totalResultCount = changedInProgressDomain.empty() ? 0 : 1;
     totalResultCount = totalResultCount + changedCompletedDomains.size();

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <map>
+#include <vector>
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerialization.h"
 #include "Hosting2/ConfigureContainerCertificateExportReply.h"

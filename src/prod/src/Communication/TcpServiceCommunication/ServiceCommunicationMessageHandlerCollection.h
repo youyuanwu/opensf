@@ -7,12 +7,13 @@
 
 #include <map>
 #include <string>
-#include "Common/ErrorCode.h"
 #include "Common/RootedObject.h"
 #include "Common/RwLock.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 #include "TcpClientServerPointers.h"
+
+namespace Common { class ErrorCode; }
 
 namespace Communication
 {

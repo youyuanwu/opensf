@@ -36,7 +36,7 @@ namespace Management
             std::wstring get_ClientType() const { return clientType_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION const &);
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION &) const;
 
             FABRIC_FIELDS_03(
                 filterSPtr_,

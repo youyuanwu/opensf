@@ -80,6 +80,7 @@ with their component sources and register interfaces in the owning target's
 `CXX_MODULES` file set.
 
 The native build compiles libc++'s `std` interface,
+[opensf.common.error](../../opensf/modules/common/error.cppm),
 [opensf.common.formatting](../../opensf/modules/common/formatting.cppm),
 [opensf.common.strings](../../opensf/modules/common/strings.cppm),
 [opensf.common.tracing](../../opensf/modules/common/tracing.cppm),
@@ -115,6 +116,11 @@ Neither generator is for secrets.
 
 Use `std::chrono::steady_clock` for elapsed time and wait deadlines.
 `DateTime::Now()` converts `system_clock` to SF's 100 ns ticks since 1601.
+Use `DateTime::FromUnixTime` for seconds plus nanoseconds and
+`TryGetCalendarTime` for UTC or local calendar fields. Only SDK and file
+adapters should include `Common/DateTimeInterop.h` for `FILETIME`,
+`LARGE_INTEGER` and `SYSTEMTIME`. Convert SDK node IDs at the ServiceModel
+boundary using `ServiceModel/NodeIdInterop.h`.
 Lease code also compares raw timestamps, so Linux `Stopwatch::GetTimestamp()`
 keeps `CLOCK_MONOTONIC_RAW` nanoseconds and `Stopwatch::Now()` converts them
 to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
@@ -122,7 +128,7 @@ to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
 The formatting module exposes the existing Common writers, formatting
 options, argument conversions, `formatString` and `wformatString`. It includes
 their headers in the global module fragment so importers and header-based
-callers use the same types and symbols. The standard, formatting, strings, XML
+callers use the same types and symbols. The standard, error, formatting, strings, XML
 and tracing interfaces disable delayed template parsing. Targets providing module interfaces
 bypass the compiler launcher so Clang always
 produces the compiled module interface (`.pcm`) alongside each object.
@@ -139,10 +145,35 @@ Use `import opensf.common.strings;` for `Common::StringUtility` without
 parsing its headers. For example, [TraceKeywords.cpp](../../src/prod/src/Common/TraceKeywords.cpp)
 only needs strings and `std`, while [TimeSpan.cpp](../../src/prod/src/Common/TimeSpan.cpp)
 also imports formatting. Keep `Common/StringUtility.h` for its parsing macros.
+The header does not provide COM or SAL declarations. Its wide comparisons
+use the existing short-wchar `_wcsicmp` implementation via `StringUtility.cpp`.
 `StringUtility::ToWString` needs the implicit argument conversions from the
 formatting module or `Common/VariableArgument.h`. Likewise, include
 `Common/Throw.h` for the error macros and import formatting or include
 `Common/FormatHandler.h` when using the formatted (`*_FMT`) versions.
+
+Use `import opensf.common.error;` for `Common::ErrorCode`,
+`Common::FirstErrorTracker`, `Common::ParameterValidator` and
+`Common::ErrorCodeValue` enumerators such as
+`ErrorCodeValue::Timeout`. This exposes the original declarations without
+bringing SDK headers or Windows macros into the implementation. For public
+SDK errors, `import opensf.fabrictypes;` and qualify enumerators such as
+`FABRIC_ERROR_CODE::FABRIC_E_TIMEOUT`. Use `ErrorCode::ToHResult()` for
+public results: internal error values can map to a different public code.
+
+Use `message.GetStatusError()` (or `reply->GetStatusError()`) to propagate
+transport failures. It checks header faults before body faults and returns a
+`Common::ErrorCode`. Only code adapting KTL or a raw NT status should include
+`Common/NtStatusInterop.h`. Use `ToErrorCode`, `FromErrorCode` and `Matches`
+there instead of interpreting NT severity or facility bits in callers.
+
+The native error headers import the SDK directly, without including Windows
+headers. `Common::HResultValues` retains the platform's HRESULT constants
+for error-code declarations. In mixed sources include any required SDK or COM
+headers **before** `Common/ErrorCode.h` or `Common/ErrorCodeValue.h`, including
+when they arrive through `Common/AsyncOperation.h`. Otherwise Clang can parse
+libc++ and SDK definitions a second time after the import. Prefer importing
+`opensf.common.error` after the includes when no header needs the declarations.
 
 Use `import opensf.common.tracing;` for `Trace`, the text writers,
 `TraceProvider`, `TraceEvent` and `TraceEventContext`. It re-exports formatting.
@@ -170,13 +201,22 @@ It defaults to the header implementation. For implementations that do not
 otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
 the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
 This enables scanning and sets `OPENSF_IMPORT_SERIALIZATION` per source.
-The wrapper then imports the helper and stream types and includes only the
-field macros and their prerequisites. `check_modules.py` rejects transitive
-`ktl.h` or `FabricSerializationHelper.h` dependencies on these sources.
+The wrapper imports the helper and stream types and includes the field macros.
+Use `Serialization::Status` for stream overrides. The module keeps the exact
+KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
+`ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
+check and KTL scope-end value so an absent trailing field keeps its default.
+`check_modules.py` rejects transitive `ktl.h`, `FabricSerializationHelper.h`
+and NT/KTL status headers on these sources.
 Keep this opt-in off module providers and unscanned consumers.
 Clang 21 can select a delayed template from the module if its definition
 is not visible yet. Include prerequisites such as `Common/StringUtility.h`
 before the value header in implementations that instantiate those templates.
+The serialization provider instantiates reads and writes for
+`std::map<std::wstring, std::wstring>` while the original array-pair helpers
+are visible. Include `<map>` before importing the module when using that map.
+`OpenSF.SerializationFields.Test` compares the bytes from header-based and
+module-based records, including maps and records with missing trailing fields.
 
 Use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16
@@ -254,8 +294,10 @@ from the repository root. Native CI runs this [check](../../opensf/tools/check_m
 before packaging tests. It rejects PCHs and the listed umbrella headers for
 every native object, including unscanned sources and each compilation of
 shared sources. No target registration is needed for these checks.
+Only the SDK module providers may read the
+generated `FabricTypes.h` and `FabricTypes_.h` directly.
 For scanned objects it also compares Clang's import requirements with
-CMake's module maps. Leave standalone registrations, PAL sources and other
+CMake's module maps. Leave standalone registrations and other
 header-only consumers unscanned when they do not import modules.
 
 Native tests import `boost.ut` for registration and assertions. Import
@@ -265,10 +307,12 @@ When a source is compiled by two targets, enable module scanning in both
 CMake directories, as for [Expression.cpp](../../src/prod/src/Common/Expression.cpp).
 
 The native `ServiceModel` library and `ServiceModel.Test` build without
-PCHs. Module scanning is on for both targets, except for six configuration,
-resource and registration sources in the library that need only headers.
-New implementations should import the relevant domain modules rather than
-include `ServiceModel.h`. The parser, serializer, size estimator and
+PCHs. Module scanning is on for both targets, except for three resource and
+registration sources in the library that need only headers.
+`objects_servicemodel` has a zero PAL-header limit. Import the relevant
+domain modules rather than including `ServiceModel.h` or the compatibility
+SDK wrappers. Keep legacy SDK, COM and KTL declarations in the providers'
+global module fragments. The parser, serializer, size estimator and
 ModelV2 tests use focused model headers with Common imports.
 
 [opensf.servicemodel.configstores](../../opensf/modules/servicemodel/configstores.cppm)
@@ -291,7 +335,8 @@ are private modules of their respective targets. Both targets that compile
 `CommonRuntime.cpp` (FabricCommonStatic and SfTestHost) scan it for imports.
 
 Import [opensf.servicemodel.federation](../../opensf/modules/servicemodel/federation.cppm)
-for `NodeIdGenerator` and its configuration. This interface uses eager
+for `NodeIdGenerator` and its configuration from `opensf.servicemodel.configstores`.
+This declaration-only interface uses eager
 parsing and forward declares `NodeId` through the generator header; use
 `ServiceModel/federation/NodeId.h` or a model import for the value type.
 It does not include the Federation runtime.
@@ -300,9 +345,8 @@ It does not include the Federation runtime.
 the existing field declarations in its global module fragment. Import it
 instead of including individual model headers that depend on the declaration
 order in [ModelV2Types.h](../../src/prod/src/ServiceModel/modelV2/ModelV2Types.h).
-Seven implementations still include that header and import `std` or other
-Common modules: Clang 21 cannot instantiate some delayed `shared_ptr` and
-`unordered_set` operations from the model interface.
+The provider instantiates the duplicate checks' `unordered_set` operations
+before Clang defers parsing their bodies in the importers.
 
 The [Chaos](../../opensf/modules/servicemodel/chaos.cppm) and
 [Naming](../../opensf/modules/servicemodel/naming.cppm) modules use the same pattern.
@@ -310,15 +354,19 @@ Their declarations are shared with header consumers through
 [ChaosTypes.h](../../src/prod/src/ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h)
 and [NamingTypes.h](../../src/prod/src/ServiceModel/naming/NamingTypes.h).
 All production sources in these two ServiceModel directories skip the PCH.
-`PartitionedServiceDescriptor.cpp` still includes `NamingTypes.h` for
-template definitions. Keep direct `Common/TraceEventWriter.h` includes
-where structured events instantiate the writer, and `Common/FormatHandler.h`
+Import `opensf.servicemodel.events` for structured
+event writers, and include `Common/FormatHandler.h`
 where delayed formatting templates require it, including in public string
 parsing macros. `opensf.servicemodel.naming` also exposes `FabricSerializer`
 for size estimation without importing a second copy of the KTL declarations.
 
 For the other fault-analysis requests and results, import
 [opensf.servicemodel.faultanalysis](../../opensf/modules/servicemodel/faultanalysis.cppm).
+Fault Analysis and Chaos adapters import `opensf.fabrictypes` for public SDK
+structures and enums, and use their ServiceModel modules for mode, progress
+and status conversions. `EventContextMap.cpp` keeps `<map>` for Clang's
+delayed template parsing.
+
 The [resource monitor](../../opensf/modules/servicemodel/resourcemonitor.cppm) and
 [hosting](../../opensf/modules/servicemodel/hosting.cppm) modules cover the ServiceModel
 message types, not the hosting runtime. Their implementations also skip the
@@ -331,34 +379,60 @@ only [ResourceMonitorTypes.h](../../src/prod/src/ServiceModel/management/Resourc
 
 Use [opensf.servicemodel.health](../../opensf/modules/servicemodel/health.cppm) for health
 reports, entity health, queries, statistics, filters, chunks and evaluations.
+Health query, filter, aggregate, chunk and evaluation implementations import
+`opensf.fabrictypes` for the public SDK structures and their `EX1` extensions,
+and `opensf.common.error` for results. The health module exposes
+`HMResource` and `PublicApiHelper` and instantiates the node chunk
+list conversions so Clang parses the templates before other lists use them.
+`ServiceModel::HealthStateFilterMask` and health counters use native `uint32`.
+Convert to SDK fields in the public API adapters. Use `opensf::invalid_replica_id`
+for the SDK sentinel without including the generated header for its macro.
+The events module instantiates each health trace writer arity so importers
+do not need `Common/TraceEventWriter.h` with Clang's delayed parsing.
+The health module owns the filter-list JSON and duplicate-check container
+instantiations used by `ClusterHealthChunkQueryDescription`. It also exposes
+`opensf::auto_sequence_number` and `opensf::health_report_infinite_ttl`
+from the SDK. Map `TimeSpan::MaxValue` to the infinite TTL before checking
+that finite durations fit the unsigned 32-bit seconds field.
 The aggregated state array serializers live in
 [HealthStateTypes.h](../../src/prod/src/ServiceModel/HealthStateTypes.h)
 so entity health and query wrappers share the same definitions. Keep derived evaluations
 with their activator specializations in
 [HealthEvaluationTypes.h](../../src/prod/src/ServiceModel/HealthEvaluationTypes.h).
-The JSON filter implementations use `opensf.common.json`. The cluster chunk
-query still includes [HealthFilterTypes.h](../../src/prod/src/ServiceModel/HealthFilterTypes.h)
-directly because Clang defers parsing its filter-list and `unordered_set`
-templates. Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
-for `ServiceModelEventSource` outside Naming. Where Clang sees the same `__declspec(property)`
+The JSON filter implementations use `opensf.common.json`.
+Import [opensf.servicemodel.events](../../opensf/modules/servicemodel/events.cppm)
+for `ServiceModelEventSource`, including in Naming. Where Clang sees the same `__declspec(property)`
 in multiple module fragments, call its declared getter directly.
 
 Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for
-application and service manifests, packages, policies, deployment descriptions,
-schema names, `Parser` and `Serializer`. Import `opensf.common.xml` for the
-reader, writer, owning pointers and `XmlException`. The legacy aggregate and
+application and service manifests, packages, `RolloutVersion`, policies,
+deployment descriptions, schema names, `Parser` and `Serializer`.
+Import `opensf.common.xml` for the
+reader, writer, owning pointers and `XmlException`, and `opensf.common.error`
+for the returned `ErrorCode`. Keep `Common/TextWriter.h` in
+`ContainerNetworkPolicyDescription.cpp` and `NetworkPoliciesDescription.cpp`
+for Clang's delayed writer templates. The legacy aggregate and
 module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)
 and [DeploymentTypes.h](../../src/prod/src/ServiceModel/DeploymentTypes.h).
 Keep the direct entry-point header in `ExeEntryPointDescription.cpp`: its
 working-folder helpers have internal linkage.
+`ServicePackageDescription.cpp` uses [NetworkTypeNames.h](../../src/prod/src/ServiceModel/NetworkTypeNames.h)
+for the network strings without the SDK conversion declarations.
+
+The version implementations import
+[opensf.servicemodel.upgrades](../../opensf/modules/servicemodel/upgrades.cppm)
+for the existing rollout, application and service package version classes.
+They no longer include the serialization field macros, so they do not need
+`opensf_import_serialization`. Keep `<map>` in the package version sources
+for Clang's delayed environment-map templates.
 
 [opensf.servicemodel.failover](../../opensf/modules/servicemodel/failover.cppm) covers
 the failover models, including service descriptions, scaling policies, safety
 checks and upgrade progress, not the Reliability runtime. It shares
 [ServiceDescriptionTypes.h](../../src/prod/src/ServiceModel/reliability/failover/ServiceDescriptionTypes.h)
-with Naming and the event interface. Keep enum headers where a writer is
-found by argument-dependent lookup, even when the enum itself is reachable
-through an imported model.
+with Naming and the event interface. Export each enum's text writer and
+SDK conversions alongside the enum so consumers can resolve them without
+including the legacy enum header.
 
 Use [opensf.servicemodel.query](../../opensf/modules/servicemodel/query.cppm) for query
 arguments, paging, network queries, load metrics and replicator status.
@@ -373,42 +447,53 @@ upgrade base and ModelV2 payload with a direct header for the derived type.
 ImageStore and FileStoreService models. For resource, secret, token and
 orchestration messages use
 [opensf.servicemodel.management](../../opensf/modules/servicemodel/management.cppm).
-`Secret.cpp` and `SecretResourceMetadata.cpp` still use focused declarations
-for delayed regex templates and internal-linkage metadata names respectively.
+`Secret.cpp` clears its value with `opensf.os.system` and validates ASCII
+names without a platform-specific regular expression.
 
 Use [opensf.servicemodel.replication](../../opensf/modules/servicemodel/replication.cppm)
-for the replication settings and their COM results. The query factory imports
-its payload modules before expanding the legacy wrapper registrations.
-`ListPager.cpp` and `ReplicatorSettings.cpp` retain
-[QueryResultTypes.h](../../src/prod/src/ServiceModel/QueryResultTypes.h) and
-[EventTypes.h](../../src/prod/src/ServiceModel/EventTypes.h), respectively,
-because Clang otherwise selects delayed libc++ tree templates. The query
+for the replication settings, configuration package interfaces and COM results.
+[opensf.servicemodel.security](../../opensf/modules/servicemodel/security.cppm)
+provides the ACL, security settings and credential types. The OS identity
+backend owns Windows token membership checks.
+
+The query factory imports its payload modules before expanding the wrapper
+registrations. Clang can select delayed `unique_ptr` serialization and
+ordered-map operations from any of the imported global fragments. Keep
+the representative instantiations in the providers, not in `ListPager.cpp`
+or `QueryResultHelpers.cpp`. The query
 activation round trip runs in `OpenSF.ManagementSubsystem.Test`, which links
 the RepairManager factory required by `QueryResultHelpers::CreateNew`.
 
-The native `Transport` library and `Transport.Test` use target-wide module
-scanning and no PCH. Only `PerfCounters.cpp` and `TransportConfig.cpp`
-skip scanning: both instantiate registration macros. Keep the focused
-connection, buffer and security declarations separate; packet framing does
-not require the socket implementation or the full security context.
+The native `Transport` library, `SfTransportModules`, `Transport.Test` and
+`OpenSF.TcpLoopback.Test` have zero PAL-header limits. Module scanning
+includes the counter and configuration registrations. Use
+`Common/ComponentImports.h` for Common declarations alone and
+`Transport/ComponentImports.h` for the ServiceModel security contracts and
+transport trace macros. The shared Common and ServiceModel security providers
+still compile against platform headers. The module audit rejects reverse
+includes of Transport headers in those two providers.
+Keep the focused connection, buffer and
+security declarations separate; packet framing does not require the socket
+implementation or the full security context.
 
 For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
 [opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
 Use the matching enum header for its values and non-member text writer.
-Keep `<windef.h>` where the implementation spells `DWORD` or `__int64`:
-the PAL's LP64 definition of `__int64` is a macro, not an imported type.
+Use `uint32` for IPC process IDs and `int64` for request instances.
+`Serialization::Status` preserves stream status values. A negative status
+fails a success check, but use `FabricSerializationStatus::IsError` where
+the serializer distinguishes warnings from errors.
 Use [opensf.transport.buffers](../../opensf/modules/transport/buffers.cppm)
 for byte ranges, chunk iterators and streams. It parses the Common Bique
 and byte serialization templates eagerly. The
 [message interface](../../opensf/modules/transport/messages.cppm) exposes
 `Message`, `MessageHeaders` and the header types used with them; import it
-alone rather than also importing the buffer and header interfaces. Re-exporting
-the overlapping delayed templates can crash Clang 21. The implementations
-that instantiate KTL streams, property maps and header trace registrations
-still use focused declarations. Use
-[opensf.transport.events](../../opensf/modules/transport/events.cppm) for
-structured events outside those implementations. Keep explicit `extern`
+alone rather than also importing the buffer and header interfaces. Transport
+interfaces and `opensf.servicemodel.security` parse templates eagerly, so
+consumers can instantiate stream and message templates without KTL headers.
+Use [opensf.transport.events](../../opensf/modules/transport/events.cppm)
+for structured events. Keep explicit `extern`
 on the definitions of namespace-scope `const` globals exposed through
 module using-declarations so that header consumers can still link them.
 
@@ -421,6 +506,13 @@ is exported. IPC and unreliable transport use
 Their constructors are defined in an implementation unit so the interface
 can forward-declare `MessageId` and parse eagerly without KTL.
 
+Use `Transport/OpenSsl.h` for Linux TLS code. It temporarily hides SF's
+`_WIN64` ABI define so OpenSSL selects the system socket headers instead of
+PAL Winsock. Address resolution uses `addrinfo` and UTF-8 on Linux. Keep
+the socket error values returned by Common distinct from POSIX `errno`.
+
+Native `TcpServiceCommunication`, `SfTcpProtocol` and
+`TcpServiceCommunication.Test` have zero PAL-header limits.
 [opensf.communication.tcp.protocol](../../opensf/modules/communication/tcp/protocol.cppm)
 owns the TCP service communication constants and reply helper. The concrete
 service location, client ID, error and async headers are private to
@@ -432,6 +524,9 @@ caller's fallback unchanged, and a missing async flag means one-way delivery.
 
 The COM adapters for both stacks use
 [opensf.api.communication](../../opensf/modules/api/communication.cppm).
+`SfApiModules` exposes the four factories to the tests without including
+their RPC-annotated headers there. Import `opensf.fabricruntime.contracts`
+for SDK transport settings and use `Common/ComImports.h` for COM implementations.
 It owns the request, open and close contexts, six callback proxies and the
 batch disposal operation. The message wrappers keep their existing wire
 headers and COM identities. `FragmentedHeaderAndSharedBodyLifetime` checks
@@ -452,9 +547,13 @@ Capture failures immediately with `opensf::os::last_error()` in shared
 code. Internal registration checks the returned `NTSTATUS` directly:
 `STATUS_PENDING` is successful.
 
-Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
-without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,
-only `IMessageFilter.cpp` and `ReceiverContext.cpp` need no imports.
+Native `Federation`, `SfFederationRanges`, `Federation.Test` and
+`FederationLoopback.Test` have zero PAL-header limits. Both test targets
+scan `SiteNodeHelper.cpp`. Only `IMessageFilter.cpp` skips module scanning
+in the library. `Federation/ComponentImports.h` supplies Transport and
+the failover node types. `SiteNodeTypes.h` imports `opensf.node.services`
+for Lease, Store and health reporting. Parse the library and tests eagerly
+so imported and textual Transport templates share one definition.
 The private [Federation event module](../../opensf/modules/federation/events.cppm)
 owns the site, arbitration, vote, broadcast and point-to-point trace sources.
 Keep the constructors in the implementation unit so the interface can
@@ -472,34 +571,84 @@ its `NodeId` prerequisite when using the table: the node and range wire
 types remain shared with header-based callers. This is separate from
 `opensf.servicemodel.federation`, which provides node ID generation.
 
-Native process-only Hosting is migrating incrementally. Its private
+Native process-only Hosting builds without including PAL headers. This
+includes `Hosting2`, its module providers (`SfHostingGuest` and
+`SfHostingNetwork` included), `Hosting2.Test` and `FabricHost`. The shared
+`SfComponentModules` target still compiles four interfaces against the
+upstream platform headers. It must not include Hosting2 headers:
+
+- [Common components](../../opensf/modules/common/components.cppm) supplies
+  configuration, async operations, process and account APIs, tracing,
+  serialization and typed platform values.
+- [Runtime contracts](../../opensf/modules/fabricruntime/contracts.cppm)
+  exposes SDK interfaces and IIDs. Only COM implementations need
+  `Common/ComImports.h` for the MIDL calling convention and interface lists.
+- [Deployment](../../opensf/modules/servicemodel/deployment.cppm) supplies
+  manifest, layout, query result and transport declarations.
+- [Node services](../../opensf/modules/node/services.cppm) supplies Federation,
+  reliability, management client and KTL log interfaces.
+
+Include `Common/ComponentImports.h`, `Hosting2/DeploymentTypes.h` or
+`Hosting2/NodeServiceTypes.h` before the local declarations that need them.
+They import the upstream definitions and retain the textual macros that
+generate local class members. Other consumers of the same Hosting headers
+can still use their direct prerequisites. The shared interfaces and Hosting
+providers parse templates eagerly; the shared interfaces omit the unused
+KTL legacy network serializer and DDK AVL wrapper.
+
+The private
 [process module](../../opensf/modules/hosting/process.cppm) owns the Linux
 startup worker, queue and fork/exec path. `StartProcess` waits for the
 worker to consume the borrowed arguments; the exit callback remains
-asynchronous. The activator, activation context, console redirector,
-configuration helpers and Linux process tests build without the Hosting
-PCH. The four standalone configuration registrations and the COM hosting
-settings result need no imports.
+asynchronous. The module supplies the wait callback, SID-to-UID conversion
+and Ctrl-C exit status. The Linux activator, startup worker, activation
+context and console redirector use native process IDs and exit codes
+without PAL headers. The private [configuration module](../../opensf/modules/hosting/config.cppm)
+supplies the singleton declarations, hosted-service map and COM settings
+result. Include `Common/ComponentConfigMacros.h` for singleton definitions
+without importing the configuration implementation headers.
 
-The [IPC](../../opensf/modules/hosting/ipc.cppm) and
+The [IPC](../../opensf/modules/hosting/ipc.cppm),
+[activation](../../opensf/modules/hosting/activation.cppm) and
 [registration](../../opensf/modules/hosting/registration.cppm) interfaces
 expose existing wire types to Hosting implementations without changing
-their linkage. The activation managers still use the same declarations
-through headers. Keep map-heavy payloads and the KTL shared-log reply on
-direct prerequisites where delayed template parsing requires them.
-`ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
-and the legacy three-field activation reply (no application service ID).
+their linkage. Import `opensf.common.error` in reply implementations instead
+of including `Common/ErrorCode.h`. The activation managers still use the
+same declarations through headers. The activation module provides the process,
+container, endpoint and overlay-network messages, including the nested map
+serializers. Keep `<map>` visible when moving `ContainerActivationArgs`
+with delayed template parsing.
+`ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout,
+the legacy three-field activation reply (no application service ID), endpoint
+and firewall policy ports, and the registration reply's lease handle,
+directory map and shared-log settings.
+
+The private [COM module](../../opensf/modules/hosting/com.cppm) supplies
+the code-package host and service factory proxies and the node context
+result. The result owns its native node context; a directory lookup returns
+an independent COM string that can outlive the context. The host container,
+runtime registration and package activators share `HostComAsyncOperationContext`.
+It exposes `IUnknown`, `IFabricAsyncOperationContext` and the concrete
+operation's class ID, which `End` uses to recover the operation.
+`NonActivatedHostContextLookup` checks that a queried interface survives
+release of the original pointer and returns the non-activated host error.
 
 The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.
-Their concrete classes, COM interface lists and heaps live in the module
-implementation units. The `Hosting2.Test` sources use imports and direct
-prerequisites instead of runtime umbrellas.
+The provider keeps the concrete classes and COM interface lists private
+and instantiates the three factories. The implementation units populate
+each package's heap from imported manifest types. The native and COM
+activation contexts import the package interfaces and use signed 64-bit
+change handles. Keep the private change comparison and notification templates
+in `CodePackageActivationContext.cpp`, where all three package specializations
+are defined. `CodePackageChangeNotifications` swaps package manifests in a
+private fixture copy to check removal and unregistration. The `Hosting2.Test`
+sources use imports and direct prerequisites instead of runtime umbrellas.
 
 The [guest service module](../../opensf/modules/hosting/guest.cppm) owns
-endpoint JSON generation, completed COM operations, secondary package
-event naming and the two guest service factories. Only their COM interfaces
-leave the factory implementation units. `GuestServicesOutliveFactories`
+completed COM operations, secondary package event naming and the two guest
+service factories. It formats endpoint addresses using the endpoint module's
+JSON wrapper. The factory classes remain private. `GuestServicesOutliveFactories`
 checks that both services can close after the factories are released.
 The guest host must outlive the services, which borrow it.
 `GuestServiceTypeInfo` remains header-defined for package and proxy callers.
@@ -508,46 +657,72 @@ The private [activator module](../../opensf/modules/hosting/activators.cppm)
 creates the in-process and single-package activators behind the existing
 shared base pointer. The in-process path still calls the host manager;
 the single-package path still sends IPC. `SinglePackageActivatorSelection`
-checks the activator-host flag and reuse of the selected activator. Use
+checks the activator-host flag, reuse of the selected activator and
+registration and removal of a 64-bit event handler through COM. Use
 [Hosting.Protocol.h](../../src/prod/src/Hosting2/Hosting.Protocol.h) for
 IPC action names without pulling in the protocol payload umbrella.
 
-The application host, its container, the in-process, single-package,
-multi-package and non-activated hosts, and the COM runtime build without
-the Hosting PCH. The host stores the log manager through its underlying
-`KSharedPtr` so only the implementation needs
+The private [host module](../../opensf/modules/hosting/hosts.cppm) supplies
+the in-process, single-package, multi-package and non-activated hosts,
+guest activation manager and runtime implementation. It exposes the
+code-package and service-registration messages for both sides of the host
+IPC boundary. Its importers do not need the KTL
+and COM headers of `ApplicationHostTypes.h`. Both sides of host and runtime
+registration use [HostRegistrationMessages.h](../../src/prod/src/Hosting2/HostRegistrationMessages.h).
+The provider owns creation and deletion of per-host KTL systems. Shared
+and global systems remain borrowed. The host stores the log manager
+through its underlying `KSharedPtr` so only the node services interface needs
 [LogManagerTypes.h](../../src/prod/src/data/logicallog/LogManagerTypes.h).
-Registration reply serialization uses
+Include `ApplicationHostType.h` where traces format the host type so the
+enum's `WriteToTextWriter` overload is visible. `CloseHostLeaseMonitor`
+checks that closing a monitor overrides a cached future expiration for
+both direct and IPC leases.
+The registration module also supplies the host, runtime and factory tables.
+The node services interface and the header-based registration callers use
 [SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
-on both sides to keep the KTL log ID and fixed-width path serializers visible.
+to keep the KTL log ID and fixed-width path serializers visible.
 
-The [proxy module](../../opensf/modules/hosting/proxies.cppm) owns the
-in-process and multi-package host proxies. The single-package proxy stays
-header-defined because the activation table needs its concrete type for
-resource reporting. The host manager, activation table, proxies, code
-package instance and event dispatcher use direct prerequisites and imports.
+The [proxy module](../../opensf/modules/hosting/proxies.cppm) supplies the
+activation table, host proxies and node-side host, runtime and service-type
+state managers. It exposes registration requests and replies on the
+node side. For non-activated hosts use `OpenProcessForWait` from the process
+module with its wait-only default. The proxy's `OpenHostProcess` requests
+limited query access; `ActivatorRequestor` requests full query access only
+when it needs the client's account. Compile the private in-process and
+multi-package proxy implementations eagerly for their allocation and
+atomic operations. The single-package proxy stays header-defined because
+the activation table needs its concrete type for resource reporting.
+`HostingHealthManager` imports the health client and the message header
+replacement used to forward application host reports to Health Manager.
 The private [Hosting events module](../../opensf/modules/hosting/events.cppm)
 owns the structured trace writers and the single `hostingTrace` registration.
-The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) supplies
-the complete activity and version types so the interface can be parsed
-eagerly without KTL serialization headers.
+The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) imports
+the activity and version types without KTL serialization headers.
 
 The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
 The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three
 nested network configuration types and their JSON fields. Hosting and its
-tests share these interfaces. Only the address module uses eager parsing;
-the JSON visitors still require delayed parsing. The network inventory
+tests share these interfaces. The private
+[network module](../../opensf/modules/hosting/network.cppm) supplies the
+flat IP XML reader, overlay JSON payloads and IPAM timer dependencies.
+The reservation pools use native containers without XML or JSON headers.
+The network inventory
 agent uses the existing Federation and failover interfaces without their
 component umbrellas.
 
 The private [account module](../../opensf/modules/hosting/accounts.cppm)
 owns local, managed service and token accounts. `SecurityUser` and
 `ISecurityPrincipal` keep their shared identities so existing activation
-managers can use the factory results and cross-cast local users. Domain
-and built-in accounts still have concrete callers outside the factory.
-Use `Common/SecurityPrincipalHelper.h` for principal operations. Common
-selects Linux or Windows implementations in CMake. Linux SF account policy
+managers can use the factory results and cross-cast local users. The module
+also supplies the header-defined domain and built-in accounts and adapts
+well-known SID creation. Use `Common/SecurityPrincipalHelper.h` for principal
+operations. Common selects Linux or Windows implementations in CMake.
+Managed service account setup remains Windows-only. The private
+[principals module](../../opensf/modules/hosting/principals.cppm) supplies
+the application and node principal managers. Application group names use
+the unsigned 32-bit package counter from the activation request.
+Linux SF account policy
 lives in `Common/LinuxAccounts.cpp`, including `WF-Int-` shadow users for
 group comments and the File Store primary-group rules. A group without its
 shadow user returns `InvalidState`: reading a comment neither deletes the
@@ -556,13 +731,34 @@ passes arguments directly to the account tools and supplies `chpasswd`
 input over stdin. The Hosting2 tests inject a command runner so they never
 provision or delete system accounts.
 
+The private [endpoint module](../../opensf/modules/hosting/endpoints.cppm)
+provides endpoint reservations, service-package network assignments and port
+ACL and certificate callbacks. Ports and reference counts use `uint`; the
+firewall port list retains `Common::Win32Long` to match the activation IPC
+contract.
+
 Keep `ServiceModel/ServiceModel.h` out of converted
 files. Define trace field registration in the implementation so value
 headers need only declare `TraceEvent` and `TraceEventContext`.
-For generated enum types, include
-`ServiceModel/PublicFabricTypes.h` for `FabricTypes.h` or
-`ServiceModel/InternalFabricTypes.h` for `FabricTypes_.h`. These wrappers
-limit Clang's ignored-attribute suppression to the generated headers.
+In module-enabled implementations, prefer `import opensf.fabrictypes;`
+for the [exported SDK declarations](../../opensf/modules/fabrictypes.cppm).
+For shared headers, use `ServiceModel/PublicFabricTypes.h` or
+`ServiceModel/InternalFabricTypes.h`. On native targets these import the SDK
+modules and retain `<Unknwn.h>` and `<wtypes.h>` for legacy COM, Win32 and
+SAL users. Parse `IUnknown` before the imports so Clang sees its UUID. In the SDK
+providers and non-module builds they include the original MIDL headers.
+
+Generated COM headers use quoted sibling includes. The native build links
+those headers into `opensf/sdk-imports` in the build tree alongside the two
+wrappers under the SDK filenames. This directory comes first for C++ only.
+Enable module scanning even if a source imports the SDK only through a header.
+
+For `ToPublicApi` adapters, include `Common/ScopedHeap.h` and import
+`opensf.fabrictypes` for the SDK result structures. The heap header does
+not supply Windows types, SAL annotations or formatting conversions. Keep
+the heap alive while the caller reads its strings and arrays. `AddString`
+copies the full UTF-16 string and terminator; only `AddString(s, true)`
+returns null for an empty string.
 
 Check one source without rebuilding the library. The `clang-tidy` step is
 optional and uses Ubuntu's `clang-tidy-21` package:
@@ -605,19 +801,26 @@ step does not allocate; output strings and UTF-16 conversion can still allocate.
 Integer conversion uses `std::to_chars` with SF-specific padding, prefixes
 and format syntax (for example `{0,08:x}`).
 
+`TextWriter::WriteBuffer` borrows a `std::span<char const>` or
+`std::span<wchar_t const>` for the duration of the write. Pass strings
+directly, or use a subspan for a slice. A span over a literal includes
+its terminator, so use `writer.WriteBuffer({"ok", 2})` to write just `ok`.
+Embedded nulls are data. File writers write the underlying bytes, including
+two bytes per UTF-16 code unit; the Linux console converts the bounded
+UTF-16 range to UTF-8.
+
 `Common/TryParse.h` declares the non-throwing
 numeric parsers; `Common/Parse.h` also provides the throwing wrappers.
 Use `Common/Global.h` for `Global<T>` and `make_global`, or just
 `Common/GlobalFwd.h` for references and pointers to process-lifetime globals.
 `Global.h` no longer includes the writer definitions. Import formatting or
 include `Common/VariableArgument.h` where a global's value is formatted.
-Include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
+In headers, include `Common/Guid.h` and `Common/ErrorCode.h` directly for those values.
 Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
 checking an error does not require the serialization framework.
 `Common/SizeEstimatorHelper.h` forward-declares `Federation::NodeId` and
 `Common::LargeInteger`. The two-word estimate and high-word-first
-serialization for `LargeInteger` live in `Common/LargeInteger.cpp` so that
-neither header pulls in KTL.
+serialization for `LargeInteger` live in `Common/FabricSerializer.cpp`.
 
 Include `Common/TimeSpan.h`, `Common/DateTime.h` or `Common/StopwatchTime.h`
 directly for the corresponding time value. Their signed 64-bit tick encoding
@@ -686,18 +889,13 @@ cmake --build --preset linux-release --target OpenSF.TextTraceWriter.Test
 
 ### Header diagnostics
 
-Clang 21 can suggest private PAL and glibc headers instead of
-their public interfaces, or flag `windows.h` as unused when PAL supplies its
-declarations indirectly. Keep the public includes. For those sources, add
+Clang 21 can suggest private glibc headers instead of their public
+interfaces. Keep the public includes. For those sources, add
 the following argument to the `clang-tidy-21` command:
 
 ```sh
--config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "bits/types/struct_timeval[.]h"}}'
 ```
-
-If Clang attributes a SAL annotation to a private PAL header, keep the public
-`<sal.h>` include. For the affected source only, replace `rt/sal` above with
-`rt/(sal|no_sal2)` or `rt/(sal|strsafe)` according to the reported provider.
 
 ## Continuous integration
 
@@ -765,16 +963,23 @@ with their own `main()`. The KTL timer test uses the KTL build settings.
 Use `ctest --preset linux-dev -N` to list the test names.
 
 [Common's atomic shims](../../src/prod/src/Common/Atomics.h)
-use `std::atomic` internally but retain SF's `LONG` width and the original
-return values: `+=` and `-=` return the value **before** the operation.
-PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
-for a zero mask. The process exit guard uses `std::atomic_flag`.
+use `std::atomic` internally. Use `Common::atomic_long::value_type` for a
+compare-exchange expected value: it matches `LONG` (`int` on Linux, `long`
+on Windows) without requiring `<windef.h>`. Both are 32-bit. The shims'
+`+=` and `-=` return the value **before** the operation.
+The process exit guard uses `std::atomic_flag`.
 
-Common's [lock wrappers](../../src/prod/src/Common/RwLock.h) own
-`std::shared_mutex`, `std::mutex` and `std::condition_variable` directly.
-Failover Manager and load balancing use the same mutex and condition-variable
-API on all platforms. Waits return with the caller's mutex held; callers must
-recheck their predicate. `TimeSpan::MaxValue` means an indefinite wait.
+Common's [lock guards](../../src/prod/src/Common/RwLock.h) use
+`std::shared_lock` for reads and `std::lock_guard` for writes. Both go
+through `RwLock` so debug ownership checks and lock tracing still run.
+For condition waits, construct `AcquireMutexLock guard(mutex)` and pass
+that same `std::unique_lock` to `condition.Sleep(guard, timeout)`. The
+wait returns with the mutex held; recheck the predicate in a loop.
+`TimeSpan::MaxValue` means an indefinite wait.
+
+Resource registrations that need only `IDS_*` constants should include
+`inc/resourceids.h`, not the `LoadStringResource` declaration in
+`resources/Resources.h`.
 Common's COM, intrusive and Bique buffer reference counts use `std::atomic`.
 The queue keeps its last Bique reference when recycling a buffer. Linux
 threadpool callbacks count active work with a scope guard so an exception
@@ -790,11 +995,8 @@ pointee. Use ordinary objects or smart pointers when destruction is required.
 Resettable configuration and resource singletons use `std::call_once` for initialization.
 Rebuild consumers together after changing these internal class layouts.
 
-`OpenSF.Synchronization.Test` checks Common atomics, bit scans and the
-[portable algorithms](../../opensf/compat) behind the legacy
-`InitOnceExecuteOnce` and `_wtoi` entry points without linking PAL or the
-SF test host. Contending callers retry after a failed or throwing initializer.
-Decimal-prefix parsing remains separate from Common's strict integer parser.
+`OpenSF.Synchronization.Test` checks Common atomics, including compare-exchange
+and pointer arithmetic, without linking the SF test host.
 
 ```sh
 cmake --build --preset linux-dev --target OpenSF.Synchronization.Test
@@ -896,23 +1098,69 @@ After migrating a branch, compare `--snapshot` with
 [platform_checks.txt](../../opensf/tools/platform_checks.txt) and lower only
 the affected counts. This guard is separate from the PAL symbol audit.
 
-## Removing the SF PAL runtime
+### Native SDK and PAL header boundary
+
+The original SF PAL source tree has been removed. After a full build,
+`python3 opensf/tools/check_modules.py` checks the compiler
+commands and Ninja dependencies of every native object, including module
+providers and tests. There are no per-target allowances. The diagnostic
+`--snapshot-pal-headers` output should be empty.
+
+The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
+required by the generated MIDL headers, C interface IDs and existing SDK
+consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
+type identities and layouts. These headers do not provide an OS runtime.
+Keep KTL-specific records and compiler intrinsics at the
+[KTL boundary](../../src/prod/ktl/src/linuxinc/KtlAbi.h).
+
+For internal C++ references, omit redundant `__in`, `__out` and `__inout`
+annotations rather than importing `<sal.h>` or defining replacement macros.
+The Linux `<sal.h>` only describes source annotations. Keep SDK, COM and Windows
+contracts intact, including buffer lengths and lock ownership annotations.
+Use `import std;` in implementations and direct prerequisites in shared headers.
+
+Use fixed-width integers and native value types in business logic. For example,
+IPC process IDs, message indexes and rollout counters use `uint32` from
+`Common/IntegerTypes.h` even when the corresponding SDK field is a `DWORD`. For
+implementations matching SDK declarations, use `Common::Win32Long`
+for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
+[Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve
+the exact C++ types on LP64 and Windows, not just the 32-bit width. For
+`UINT`, use `uint` from `Common/IntegerTypes.h`. Use `UINT32_MAX` and
+`INT32_MAX` for SDK field limits: the standard `ULONG_MAX` and `LONG_MAX`
+describe 64-bit native `long` on Linux.
+
+`Common/Guid.h`, `Common/VariableArgument.h` and `Common/DateTimeInterop.h`
+use [opensf.win32types](../../opensf/modules/win32types.cppm)
+for the original GUID, network ID, XML node and time types. Keep its global
+module fragment limited to declarations: importing runtime helpers here
+can cause redefinitions when mixed consumers later include platform headers.
+`ServiceModel/NodeIdInterop.h` and formatting import `opensf.fabrictypes` directly.
+These headers do not supply Windows macros, SAL or XML reader/writer interfaces.
+In mixed consumers, include required platform headers before SDK imports.
+
+The native value implementations and `NativeValues.Test.cpp` must not include
+PAL or SDK headers or import `opensf.win32types` or either SDK module. `check_modules.py`
+checks both compiler dependencies and direct imports. `FabricSerializationHelper`
+owns the NT status returns for primitive fields; use its `Write` and `Read`
+overloads instead of adding serialization methods to native values.
+
+## Keeping the SF PAL runtime out of the build
 
 After a full `linux-dev` build, run `python3 opensf/tools/check_pal.py`.
 CI rejects direct PAL references in static archives under `lib/` and in
 objects linked directly into executables, tests and shared libraries.
-The check compares undefined references with strong global definitions in
-`libPal.a`. It counts references even when another archive member provides
-a weak fallback. It does not measure header usage.
+The check compares undefined references with the [strong symbol names](../../opensf/tools/pal_symbols.txt)
+from the last Linux `libPal.a` before removal (`c492d3ac`, `nm -gP --defined-only`,
+types `TDBRSC`). It counts references even when another archive member provides
+a weak fallback. The module check above tracks header usage separately.
 
 Archives listed in `REQUIRED_ARCHIVES` in [check_pal.py](../../opensf/tools/check_pal.py)
 must also be present. Common uses the generated `FabricUUID` and
 `InternalFabricUUID` archives for SF interface IDs and `__uuidof` for XmlLite.
 Weak ID definitions are not covered by the strong-symbol check, so CI also
-checks the actual Ninja link inputs. No executable, test or shared library
-may link `libPal.a`. With testing enabled the default build produces `Pal`
-only as a symbol reference for this audit. Configuring with
-`-DBUILD_TESTING=OFF` omits the PAL runtime target entirely.
+checks the actual Ninja link inputs. No configuration may build or link
+`libPal.a`, including builds with testing enabled.
 
 For a focused check of the runtime and service-host boundaries:
 
@@ -923,8 +1171,8 @@ ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 
 `check_pal.py --snapshot` prints unexpected direct references and should be empty.
 Replace PAL calls at their use sites. Do not move Windows API
-wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
-headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
+wrappers into another library. KTL's own `ktlpal.cpp` remains a separate
+Linux backend. Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
@@ -962,7 +1210,7 @@ Linux `Common::Threadpool` and KTL system work use separate process-lifetime
 [stdexec worker pools](../../opensf/threadpool/WorkerPool.cpp). Immediate
 Common posts go directly to the scheduler without allocating a PAL work
 handle. The [work adapter](../../opensf/threadpool/Work.cpp) still supports
-reusable work handles for KTL and explicit PAL callers.
+reusable work handles for KTL and direct work-handle callers.
 KTL retains its own I/O threads, per-thread queues and work-item limits.
 Common still handles delayed posts through SF timers and honors `allowSyncCall`.
 Lease maintenance runs on a dedicated `std::jthread` with an interruptible wait.
@@ -1052,6 +1300,8 @@ import opensf.net;
 | CMake target | Import | API |
 | --- | --- | --- |
 | `opensf::com_module` | `opensf.com` | COM ownership, implementation and HRESULT helpers |
+| `opensf::fabrictypes_module` | `opensf.fabrictypes` | Public `FabricTypes.h` types, enumerators and constants |
+| `opensf::fabrictypes_internal_module` | `opensf.fabrictypes.internal` | `FabricTypes_.h` declarations and the public SDK module |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
 | `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP sockets, buffers, async reads and writes, timers and experimental channels |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
@@ -1063,8 +1313,15 @@ import opensf.net;
 [`opensf.stdexec`](../../opensf/modules/stdexec.cppm) expose the parts of
 standalone Asio and NVIDIA stdexec used by OpenSF, not the full libraries.
 Use these imports **instead of** including the corresponding OpenSF, Asio,
-`stdexec/` or `exec/` headers in the same translation unit. Include generated
-Fabric headers before imports when using their raw types or macros.
+`stdexec/` or `exec/` headers in the same translation unit.
+
+[`opensf.fabrictypes`](../../opensf/modules/fabrictypes.cppm) includes the
+generated SDK header in the global module fragment. At configure time
+[FabricTypes.cmake](../../opensf/cmake/FabricTypes.cmake) generates `using`
+declarations for MIDL types and enumerators, not copies of their definitions.
+Object-like `FABRIC_` macros become `constexpr` values. This preserves the
+types used by header-based callers without importing PAL macros. Use
+`opensf.fabrictypes.internal` only for code that needs the internal SDK.
 See [EchoService](../../opensf/samples/EchoService/main.cpp) for a complete example.
 
 ## Author COM objects in C++20
@@ -1831,6 +2088,14 @@ Native `ClientServerTransport` (41 sources), `Client` (63 sources) and
 [`opensf.client.protocol`](../../opensf/modules/client/protocol.cppm) for
 client version and file-upload headers. Its `*MessageTypes.h` headers group
 the concrete payloads needed by each family of inline message factories.
+`objects_ClientServerTransport`, including its protocol module, has a
+zero PAL-header limit. Include `Transport/ComponentImports.h` before the
+message groups to select their ServiceModel imports. The providers use
+[explicit serialization prerequisites](../../opensf/modules/servicemodel/Serialization.h)
+and eager parsing so clients can instantiate the message templates without
+KTL headers. Keep file listing flags byte-sized and the file transfer
+sentinel at `UINT32_MAX` even though sequence numbers are 64-bit.
+
 The client owns [`opensf.client.config`](../../opensf/modules/client/config.cppm)
 for client settings and constants. Fault, chaos and orchestration results
 import their ServiceModel modules directly.
@@ -1839,8 +2104,8 @@ Use `client/ConnectionTypes.h` for connection settings and transport types,
 `client/CacheTypes.h` for cache entries, and `client/FabricClientTypes.h`
 for the concrete client. Keep `client/client.h`, `client/Client.Internal.h`
 and `ClientServerTransport.external.h` out of migrated sources.
-`SfApiModules` provides `opensf.api.proxies` and `opensf.api.transactions`
-to the API wrappers, `Client.Test` and `OpenSF.ComTransaction.Test`.
+`SfApiModules` provides `opensf.api.proxies`, `opensf.api.transactions`
+and `opensf.api.communication` to the API wrappers and their tests.
 
 The FabricClient DLL uses
 [`opensf.fabricclient.callbacks`](../../opensf/modules/fabricclient/callbacks.cppm)
@@ -2101,31 +2366,62 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 ```
 
 `Hosting2.Test` launches a child process and checks graceful and forced
-shutdown, exit callbacks and environment handling. It also stages the original
+shutdown, exit callbacks and environment handling. A second monitor checks
+that the requestor callback receives the child's PID, requestor name and
+64-bit node instance ID without starting the activation daemon. Both
+shutdown paths reset the hosted service's consecutive exit failures without
+clearing its total failure count. The test also stages the original
 code package fixtures to test activation errors, logical directories, package
 lifetime after releasing the activation context, and X.509 settings via
 `FabricLoadSecurityCredentials`. The network tests cover flat network XML,
 address conversion, NAT JSON and reservation conflicts in memory, without
 enabling container networking. `SecurityUserFactory` exercises both account
 factory overloads without creating OS accounts. `EndpointReservationLifecycle`
-checks port exhaustion and reuse without binding sockets. These tests need no root
+checks port exhaustion, reuse and shared ACL ownership without binding sockets
+or applying system ACLs. These tests need no root
 privileges and do not configure cgroups. The inherited Hosting tests
 requiring the FabricHost activation daemon are not enabled.
 
 The static and shared runtime targets reuse the same entry points and link
 the reliable collection API tables, including the concurrent queue factory.
 The native `Hosting2` library and tests build without a PCH. Module scanning
-is enabled target-wide except for six standalone sources. The module boundary
-check covers those sources too, along with the DNS and ResourceMonitor
+is enabled target-wide. The module boundary
+check covers these sources along with the DNS and ResourceMonitor
 configuration targets. The activator client and process activation manager
 share [process activation messages](../../src/prod/src/Hosting2/ProcessActivationMessages.h)
-directly because importing the IPC module here triggers delayed map template
-instantiation errors. Hosting queries and the ServiceModel query factory
+directly, with the serializers supplied by the shared interfaces.
+Hosting queries and the ServiceModel query factory
 use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
 for deployed resources and cleanup requests.
+
+The FabricHost activation, restart and trace session managers share
+[`opensf.hosting.config`](../../opensf/modules/hosting/config.cppm) with
+`ActivatorRequestor`, `ApplicationService` and the hosted service lifecycle.
+The provider exposes the hosted service and restart IPC messages.
+Process IDs and exit codes use `uint32` across activation callbacks, with
+`pid_t` at the Linux wait boundary. The process module
+keeps the Win32 and NT status values for Ctrl+C distinct.
+`HostedServiceActivationManager` traces both as expected terminations,
+but only zero and explicit
+process deactivation count as successful exits in `HostedService::RunStats`.
+
 [`opensf.hosting.subsystem`](../../opensf/modules/hosting/subsystem.cppm)
-shares the subsystem, activator client and package declarations across
-hosting managers. Certificate and principal request implementations use
+shares the application and service maps, settings helper, activator client
+and package declarations across hosting managers. The application manager
+and the application and service-package state machines import their upgrade
+specifications and deployment query results from the same module. The
+versioned application and service package also use it for Onebox account
+selection, file access masks and well-known SID types. `ParseDebugEnvironment`
+passes the manifest string's character buffer to the environment parser
+with an extra null terminator for the final empty entry. Code packages
+and their instances keep process exit codes and continuous failure counts
+as `uint32` through the termination callbacks and health updates. The
+activator uses the same width for retry limits, including the maximum
+value used after upgrades. The deactivator's usage counts remain signed.
+
+`OperationStatusMap` keeps its trace methods out of line so callers need
+no trace descriptor headers. Its trace copies both unsigned 32-bit failure
+counts into the formatted status string. Certificate and principal request implementations use
 [`opensf.hosting.activation`](../../opensf/modules/hosting/activation.cppm)
 without pulling in the subsystem.
 
@@ -2279,7 +2575,11 @@ Native `objects_replication` scans all 74 sources without a PCH. Import
 `opensf.replication.engine` for the replicator behind the asynchronous COM
 operations, `opensf.replication.diagnostics` for state, replica information,
 statistics and secondary trace records, and `opensf.replication.events` for
-the queue and replicator event writers. The two event source `.cpp` files
+the queue and replicator event writers. Import `opensf.fabrictypes` for
+`FABRIC_EPOCH`, replica roles and information, and sequence and instance IDs.
+`opensf::invalid_sequence_number` is the SDK sentinel (`-1`), distinct from
+Replication's `Constants::InvalidLSN` (`0`) and Failover's `Constants::UnknownLSN`
+(`-2`). The two event source `.cpp` files
 own their registrations. Keep `Common/RetailSerialization.h` in the
 transport boundary for the existing epoch and operation metadata wire types.
 Do not include `Replication.h`, `Replication.Public.h` or `stdafx.h` in
@@ -2288,7 +2588,7 @@ these consumers.
 `Replication.Test` scans all 17 sources without a PCH. Use
 `TestReplicatorTypes.h` for the COM factory and public API fixtures; the queue,
 transport and replica tests use the corresponding production type headers.
-The suite runs all 204 registered Linux cases, covering role changes,
+The suite covers role changes,
 operation queues, copy, replica management, COM settings, health reports and
 TCP messaging on loopback. Allow about three minutes, including a 90-second
 unreachable-replica test. Legacy `Store` tests are not yet included.

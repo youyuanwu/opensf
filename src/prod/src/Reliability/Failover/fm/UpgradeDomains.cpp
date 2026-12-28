@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <set>
-#include "Common/VariableArgument.h"
 
 import std;
 import opensf.common.formatting;
@@ -111,8 +110,8 @@ set<wstring> UpgradeDomains::GetCompletedUpgradeDomains(size_t currentUpgradeDom
 
 void UpgradeDomains::GetProgress(
     size_t upgradeDomainIndex,
-    _Out_ vector<std::wstring> & completedUDs,
-    _Out_ vector<std::wstring> & pendingUDs) const
+    vector<std::wstring> & completedUDs,
+    vector<std::wstring> & pendingUDs) const
 {
     for (size_t i = 0; i < upgradeDomainIndex; i++)
     {

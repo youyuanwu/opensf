@@ -3,23 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationTypes.h"
-#include "Common/File.h"
+#include <set>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/HostingSubsystemTypes.h"
-#include "ServiceModel/Parser.h"
-#include "ServiceModel/DeploymentStatus.h"
-#include "ServiceModel/IPageContinuationToken.h"
-#include "ServiceModel/QueryResultMacroDefinitions.h"
-#include "ServiceModel/ServicePackageUpgradeSpecification.h"
-#include "ServiceModel/ServiceTypeRemovalSpecification.h"
-#include "ServiceModel/ApplicationUpgradeSpecification.h"
-#include "ServiceModel/DeployedApplicationQueryResult.h"
-#include "Hosting2/VersionedApplication.h"
+#include "Common/AsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/DateTime.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
@@ -39,7 +34,7 @@ class Application2::ActivateAsyncOperation
 
 public:
     ActivateAsyncOperation(
-        __in Application2 & owner,
+        Application2 & owner,
         ApplicationVersion const & version,
         bool ensureLatestVersion,
         TimeSpan const timeout,
@@ -267,7 +262,7 @@ class Application2::UpgradeAsyncOperation
 
 public:
     UpgradeAsyncOperation(
-        __in Application2 & owner,
+        Application2 & owner,
         ApplicationVersion const & toVersion,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -572,7 +567,7 @@ class Application2::DeactivateAsyncOperation
 
 public:
     DeactivateAsyncOperation(
-        __in Application2 & owner,
+        Application2 & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -716,7 +711,7 @@ class Application2::ServicePackagesAsyncOperationBase
 
 public:
     ServicePackagesAsyncOperationBase(
-        __in Application2 & owner,
+        Application2 & owner,
         vector<OperationType> && packageInstanceOperations,
         bool isUpgradeOperation,
         TimeSpan const timeout,
@@ -736,7 +731,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out OperationStatusMapSPtr & statusMap)
+    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & statusMap)
     {
         auto thisPtr = AsyncOperation::End<ServicePackagesAsyncOperationBase>(operation);
         statusMap = thisPtr->statusMap_;
@@ -752,7 +747,7 @@ protected:
 
     virtual ErrorCode EndServicePackagesOperation(
         AsyncOperationSPtr const & operation,
-        __out OperationStatusMapSPtr & statusMap) = 0;
+        OperationStatusMapSPtr & statusMap) = 0;
 
 
     void OnStart(AsyncOperationSPtr const & thisSPtr)
@@ -876,7 +871,7 @@ class Application2::ActivateServicePackageInstancesAsyncOperation
 
 public:
     ActivateServicePackageInstancesAsyncOperation(
-        __in Application2 & owner,
+        Application2 & owner,
         vector<ServicePackageInstanceOperation> && packageActivations,
         bool ensureLatestVersion,
         TimeSpan const timeout,
@@ -897,7 +892,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out OperationStatusMapSPtr & statusMap)
+    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & statusMap)
     {
         return ServicePackagesAsyncOperationBase::End(operation, statusMap);
     }
@@ -919,7 +914,7 @@ protected:
 
     virtual ErrorCode EndServicePackagesOperation(
         AsyncOperationSPtr const & operation,
-        __out OperationStatusMapSPtr & statusMap)
+        OperationStatusMapSPtr & statusMap)
     {
         return versionedApplication_->EndActivateServicePackages(operation, statusMap);
     }
@@ -938,7 +933,7 @@ class Application2::UpgradeServicePackagesAsyncOperation
 
 public:
     UpgradeServicePackagesAsyncOperation(
-        __in Application2 & owner,
+        Application2 & owner,
         vector<ServicePackageOperation> && packageUpgrades,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -957,7 +952,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out OperationStatusMapSPtr & statusMap)
+    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & statusMap)
     {
         return ServicePackagesAsyncOperationBase::End(operation, statusMap);
     }
@@ -974,7 +969,7 @@ protected:
 
     virtual ErrorCode EndServicePackagesOperation(
         AsyncOperationSPtr const & operation,
-        __out OperationStatusMapSPtr & statusMap)
+        OperationStatusMapSPtr & statusMap)
     {
         return versionedApplication_->EndUpgradeServicePackages(operation, statusMap);
     }
@@ -990,7 +985,7 @@ class Application2::DeactivateServicePackageInstancesAsyncOperation
 
 public:
     DeactivateServicePackageInstancesAsyncOperation(
-        __in Application2 & owner,
+        Application2 & owner,
         vector<ServicePackageInstanceOperation> && packageDeactivations,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1009,7 +1004,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out OperationStatusMapSPtr & statusMap)
+    static ErrorCode End(AsyncOperationSPtr const & operation, OperationStatusMapSPtr & statusMap)
     {
         return ServicePackagesAsyncOperationBase::End(operation, statusMap);
     }
@@ -1026,7 +1021,7 @@ protected:
 
     virtual ErrorCode EndServicePackagesOperation(
         AsyncOperationSPtr const & operation,
-        __out OperationStatusMapSPtr & statusMap)
+        OperationStatusMapSPtr & statusMap)
     {
         return versionedApplication_->EndDeactivateServicePackages(operation, statusMap);
     }
@@ -1119,7 +1114,7 @@ AsyncOperationSPtr Application2::BeginActivateServicePackageInstances(
 
 ErrorCode Application2::EndActivateServicePackages(
     AsyncOperationSPtr const & operation,
-    __out OperationStatusMapSPtr & statusMap)
+    OperationStatusMapSPtr & statusMap)
 {
     return ActivateServicePackageInstancesAsyncOperation::End(operation, statusMap);
 }
@@ -1140,7 +1135,7 @@ AsyncOperationSPtr Application2::BeginUpgradeServicePackages(
 
 ErrorCode Application2::EndUpgradeServicePackages(
     AsyncOperationSPtr const & operation,
-    __out OperationStatusMapSPtr & statusMap)
+    OperationStatusMapSPtr & statusMap)
 {
     return UpgradeServicePackagesAsyncOperation::End(operation, statusMap);
 }
@@ -1161,7 +1156,7 @@ AsyncOperationSPtr Application2::BeginDeactivateServicePackageInstances(
 
 ErrorCode Application2::EndDeactivateServicePackages(
     AsyncOperationSPtr const & operation,
-    __out OperationStatusMapSPtr & statusMap)
+    OperationStatusMapSPtr & statusMap)
 {
     return DeactivateServicePackageInstancesAsyncOperation::End(operation, statusMap);
 }
@@ -1258,7 +1253,7 @@ HostingSubsystemHolder const & Application2::get_HostingHolder() const
 
 ErrorCode Application2::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    __out set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    set<wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if(!error.IsSuccess())
@@ -1321,7 +1316,7 @@ void Application2::OnServiceTypeRegistrationNotFound(
 ErrorCode Application2::LoadApplicationPackageDescription(
     ApplicationIdentifier const &,
     ApplicationVersion const & appVersion,
-    __out ApplicationPackageDescription & appPackageDescription)
+    ApplicationPackageDescription & appPackageDescription)
 {
     wstring packageFilePath = runLayout_.GetApplicationPackageFile(
         this->Id.ToString(),
@@ -1396,7 +1391,7 @@ DeployedApplicationQueryResult Application2::GetDeployedApplicationQueryResult()
         runLayout_.GetApplicationTempFolder(applicationIdStr));
 }
 
-Common::ErrorCode Application2::IsCodePackageLockFilePresent(__out bool & isCodePackageLockFilePresent) const
+Common::ErrorCode Application2::IsCodePackageLockFilePresent(bool & isCodePackageLockFilePresent) const
 {
     VersionedApplicationSPtr versionedApplication = GetVersionedApplication();
     if(versionedApplication)

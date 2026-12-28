@@ -18,6 +18,41 @@
 #include "Common/FabricSerializationMacros.h"
 
 struct FabricSerializationHelper;
+template <class TKey, class TValue> struct ArrayPair;
+
+namespace Serialization
+{
+    // The stream overrides and primitive overloads require exact KTL type identities.
+    using Status = NTSTATUS;
+    using Char = CHAR;
+    using UChar = UCHAR;
+    using Int16 = SHORT;
+    using UInt16 = USHORT;
+    using Int32 = LONG;
+    using UInt32 = ULONG;
+    using Int64 = LONG64;
+    using UInt64 = ULONG64;
+}
+
+namespace Common
+{
+    class DateTime;
+    class ErrorCode;
+    struct Guid;
+    struct LargeInteger;
+    class StopwatchTime;
+    class TimeSpan;
+}
+
+// Field macros also expand in module consumers, where NT and KTL macros are not visible.
+struct FabricSerializationStatus
+{
+    static constexpr NTSTATUS Success = STATUS_SUCCESS;
+    static constexpr NTSTATUS ScopeEnd = K_STATUS_SCOPE_END;
+    static constexpr NTSTATUS InsufficientResources = STATUS_INSUFFICIENT_RESOURCES;
+
+    static constexpr bool IsError(NTSTATUS status) { return NT_ERROR(status); }
+};
 
 template <class T>
 struct FabricSerializationTraits
@@ -41,21 +76,8 @@ struct EnumSerializer
 template <class T>
 struct EnumSerializer<true, T>
 {
-    static NTSTATUS Serialize(FabricSerializationHelper * helper, T & t)
-    {
-        return helper->Write(static_cast<LONG64>(t));
-    }
-
-    static NTSTATUS Deserialize(FabricSerializationHelper * helper, T & t)
-    {
-        LONG64 temp;
-
-        NTSTATUS _status = helper->Read(temp);
-        CheckReadFieldSuccess(_status);
-        t = static_cast<T>(temp);
-
-        return _status;
-    }
+    static NTSTATUS Serialize(FabricSerializationHelper * helper, T & t);
+    static NTSTATUS Deserialize(FabricSerializationHelper * helper, T & t);
 };
 
 // This specialization is for non-enums and the type must have a definition for serializing
@@ -169,6 +191,19 @@ public:
         : stream_(stream)
     {
     }
+
+    NTSTATUS Write(Common::DateTime & value);
+    NTSTATUS Read(Common::DateTime & value);
+    NTSTATUS Write(Common::ErrorCode & value);
+    NTSTATUS Read(Common::ErrorCode & value);
+    NTSTATUS Write(Common::Guid & value);
+    NTSTATUS Read(Common::Guid & value);
+    NTSTATUS Write(Common::LargeInteger & value);
+    NTSTATUS Read(Common::LargeInteger & value);
+    NTSTATUS Write(Common::StopwatchTime & value);
+    NTSTATUS Read(Common::StopwatchTime & value);
+    NTSTATUS Write(Common::TimeSpan & value);
+    NTSTATUS Read(Common::TimeSpan & value);
 
     NTSTATUS Write(Serialization::IFabricSerializable * object)
     {
@@ -941,6 +976,22 @@ private:
     Serialization::IFabricSerializableStream * stream_;
 };
 
+template <class T>
+NTSTATUS EnumSerializer<true, T>::Serialize(FabricSerializationHelper * helper, T & t)
+{
+    return helper->Write(static_cast<LONG64>(t));
+}
+
+template <class T>
+NTSTATUS EnumSerializer<true, T>::Deserialize(FabricSerializationHelper * helper, T & t)
+{
+    LONG64 temp;
+    NTSTATUS status = helper->Read(temp);
+    CheckReadFieldSuccess(status);
+    t = static_cast<T>(temp);
+    return status;
+}
+
 // Moving ArrayPair down here for using the constructor
 template <class TKey, class TValue>
 struct ArrayPair : public Serialization::FabricSerializable
@@ -959,10 +1010,6 @@ struct FabricSerializationTraits<ArrayPair<TKey, TValue> >
     static const bool IsBlittable = true;
 };
 #endif
-
-// Without this macro, the comma has issues in the template
-#define DEFINE_ARRAY_PAIR(TKey, TValue)  ArrayPair<TKey, TValue>
-#define DEFINE_USER_MAP_UTILITY(TKey, TValue)   DEFINE_USER_ARRAY_UTILITY(DEFINE_ARRAY_PAIR(TKey, TValue));
 
 DEFINE_USER_MAP_UTILITY(std::wstring, std::wstring);
 

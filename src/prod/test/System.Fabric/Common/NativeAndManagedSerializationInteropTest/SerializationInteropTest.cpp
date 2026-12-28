@@ -96,7 +96,7 @@ namespace NativeAndManagedSerializationInteropTest
             return er;
         }
 
-        fw.WriteBuffer((char*)bufferUPtr->data(), bufferUPtr->size());
+        fw.WriteAsciiBuffer({reinterpret_cast<char const *>(bufferUPtr->data()), bufferUPtr->size()});
         fw.Flush();
         fw.Close();
         return ErrorCode::Success();

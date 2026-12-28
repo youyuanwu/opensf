@@ -19,9 +19,9 @@ namespace Hosting2
             std::wstring const & objectId,
             T const & obj);
 
-        Common::ErrorCode Get(std::wstring const &, __out T & obj);
-        Common::ErrorCode Contains(std::wstring const &, __out bool & contains);
-        Common::ErrorCode Remove(std::wstring const &, __out T & obj);
+        Common::ErrorCode Get(std::wstring const &, T & obj);
+        Common::ErrorCode Contains(std::wstring const &, bool & contains);
+        Common::ErrorCode Remove(std::wstring const &, T & obj);
         std::vector<T> GetAll();
 
         std::vector<T> Close();

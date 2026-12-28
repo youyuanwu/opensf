@@ -3,12 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentRoot.h"
-#include "Common/FileChangeMonitor.h"
+#include "Transport/ComponentImports.h"
 #include "Common/MoveUPtr.h"
-#include "Common/RootedObject.h"
-#include "Common/Threadpool.h"
-#include "Common/TraceEventWriter.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/IBufferFactory.h"
 #include "Transport/Message.h"
@@ -150,7 +146,7 @@ ErrorCode UnreliableTransport::SetSecurity(SecuritySettings const & securitySett
     return this->innerTransport_->SetSecurity(securitySetting);
 }
 
-ErrorCode UnreliableTransport::SetPerTargetSendQueueLimit(ULONG limitInBytes)
+ErrorCode UnreliableTransport::SetPerTargetSendQueueLimit(uint32 limitInBytes)
 {
     return innerTransport_->SetPerTargetSendQueueLimit(limitInBytes);
 }
@@ -205,12 +201,12 @@ void UnreliableTransport::AllowThrottleReplyMessage()
     innerTransport_->AllowThrottleReplyMessage();
 }
 
-void UnreliableTransport::SetMaxIncomingFrameSize(ULONG limit)
+void UnreliableTransport::SetMaxIncomingFrameSize(uint32 limit)
 {
     innerTransport_->SetMaxIncomingFrameSize(limit);
 }
 
-void UnreliableTransport::SetMaxOutgoingFrameSize(ULONG limit)
+void UnreliableTransport::SetMaxOutgoingFrameSize(uint32 limit)
 {
     innerTransport_->SetMaxOutgoingFrameSize(limit);
 }

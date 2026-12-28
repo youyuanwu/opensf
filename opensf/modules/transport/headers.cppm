@@ -1,18 +1,6 @@
 module;
 
-#include "Common/EnumJsonSerializer.h"
-#include "Common/EnumTrace.h"
-#include "Common/FabricSerialization.h"
-#include "Common/Global.h"
-#include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
-#include "Common/ScopedHeap.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "ServiceModel/Constants.h"
-#include "ServiceModel/transport/ClaimsRetrievalMetadata.h"
-#include "ServiceModel/transport/RoleMask.h"
-#include "ServiceModel/transport/SecurityProvider.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/MessageHeader.h"
 #include "Transport/Actor.h"
 #include "Transport/ActorHeader.h"
@@ -29,10 +17,6 @@ module;
 #include "Transport/ServerAuthHeader.h"
 
 export module opensf.transport.headers;
-
-// Keep the variadic writer body visible when Clang imports delayed header types.
-template void Common::TextWriter::Write<Transport::MessageId const &>(
-    Common::StringLiteral, Transport::MessageId const &);
 
 export namespace Transport
 {

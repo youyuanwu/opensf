@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/InternalFabricTypes.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.common.serialization;
 import opensf.common.strings;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.storage;
 
 using namespace std;
@@ -93,8 +94,8 @@ void StoreFileInfo::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 void StoreFileInfo::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM & publicImageStoreFileInfo) const
+    Common::ScopedHeap & heap,
+    FABRIC_IMAGE_STORE_FILE_INFO_QUERY_RESULT_ITEM & publicImageStoreFileInfo) const
 {
     publicImageStoreFileInfo.StoreRelativePath = heap.AddString(this->storeRelativePath_);
     publicImageStoreFileInfo.FileVersion = heap.AddString(this->get_StoreFileVersion().ToString());

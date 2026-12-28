@@ -2,12 +2,13 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
-#include "Common/ErrorCode.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
 import opensf.servicemodel.chaos;
 
 using namespace Common;
@@ -35,17 +36,17 @@ ChaosEventsFilter::ChaosEventsFilter(
 Common::ErrorCode ChaosEventsFilter::FromPublicApi(
     FABRIC_CHAOS_EVENTS_SEGMENT_FILTER const & publicFilter)
 {
-    startTimeUtc_ = DateTime(publicFilter.StartTimeUtc);
-    endTimeUtc_ = DateTime(publicFilter.EndTimeUtc);
+    startTimeUtc_ = Common::DateTimeInterop::FromFileTime(publicFilter.StartTimeUtc);
+    endTimeUtc_ = Common::DateTimeInterop::FromFileTime(publicFilter.EndTimeUtc);
 
     return ErrorCodeValue::Success;
 }
 
 void ChaosEventsFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
+    Common::ScopedHeap & heap,
+    FABRIC_CHAOS_EVENTS_SEGMENT_FILTER & result) const
 {
-    UNREFERENCED_PARAMETER(heap);
-    result.StartTimeUtc = startTimeUtc_.AsFileTime;
-    result.EndTimeUtc = endTimeUtc_.AsFileTime;
+    (void)heap;
+    result.StartTimeUtc = Common::DateTimeInterop::ToFileTime(startTimeUtc_);
+    result.EndTimeUtc = Common::DateTimeInterop::ToFileTime(endTimeUtc_);
 }

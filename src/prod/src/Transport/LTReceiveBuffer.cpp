@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextTypes.h"
 #include "Transport/LTFrameHeader.h"
@@ -38,8 +39,7 @@ void LTReceiveBuffer::AssembleMessage(MessageUPtr & message, StopwatchTime recvT
     message = std::make_unique<Message>(std::move(headerRange), std::move(bodyRange), recvTime, bodyBufferToReserve);
 }
 
-_Use_decl_annotations_
-NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
+Serialization::Status LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
 {
     message = nullptr;
 
@@ -59,7 +59,7 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
             {
                 if (!totalBufferUsed)
                 {
-                    return STATUS_PENDING;
+                    return opensf::abi::Pending;
                 }
 
                 // On Linux, partial incoming negotiate messages will be handled by BIO.
@@ -72,7 +72,7 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
 
                 currentFrame_.FrameSize = totalBufferUsed;
                 AssembleMessage(message, recvTime, false);
-                return STATUS_SUCCESS; 
+                return FabricSerializationStatus::Success;
             }
 
             Invariant(securityContext->TransportSecurity().SecurityProvider == SecurityProvider::Ssl);
@@ -81,7 +81,7 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
             {
                 msgBuffers_ = &decrypted_;
                 auto status = securityContext->DecodeMessage(receiveQueue_, decrypted_);
-                if (FAILED(status)) return STATUS_UNSUCCESSFUL;
+                if (FAILED(status)) return opensf::abi::Unsuccessful;
             }
 
             totalBufferUsed = decrypted_.cend() - decrypted_.cbegin();
@@ -95,7 +95,7 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
         {
             if (totalBufferUsed < sizeof(LTFrameHeader))
             {
-                return STATUS_PENDING;
+                return opensf::abi::Pending;
             }
 
             // copy frame header
@@ -108,7 +108,7 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
                 auto destLimit = static_cast<::byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
 
                 Invariant(destLimit >= 0);
-                KMemCpySafe(dest, static_cast<size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
+                Common::CopyBuffer(dest, static_cast<size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
 
                 dest += copyFromCurrentFragment;
                 iter += copyFromCurrentFragment;
@@ -128,7 +128,7 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
         if (totalBufferUsed < static_cast<size_t>(currentFrame_.FrameSize))
         {
             currentFrameMissing_ = currentFrame_.FrameSize - static_cast<uint32>(totalBufferUsed);
-            return STATUS_PENDING; //incomplete message
+            return opensf::abi::Pending; //incomplete message
         }
 
         currentFrameMissing_ = 0;
@@ -136,7 +136,7 @@ NTSTATUS LTReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime re
         // have a message; construct a message around the buffers
         AssembleMessage(message, recvTime);
         //LINUXTODO handle LT_FRAMETYPE_CONNECT within transport
-        return STATUS_SUCCESS;
+        return FabricSerializationStatus::Success;
     }
 }
 
