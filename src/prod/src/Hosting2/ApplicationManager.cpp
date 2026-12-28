@@ -3,30 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationTypes.h"
-#include "Common/File.h"
+#include <map>
+#include <set>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/RuntimeManagerTypes.h"
-#include "Hosting2/OperationStatus.h"
-#include "Hosting2/OperationStatusMap.h"
-#include "Hosting2/PendingOperationMap.h"
-#include "Hosting2/ServicePackageTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "Hosting2/ApplicationMap.h"
-#include "Hosting2/VersionedApplication.h"
-#include "ServiceModel/ServiceTypeRemovalSpecification.h"
-#include "Hosting2/Activator.h"
-#include "Hosting2/Deactivator.h"
-#include "Hosting2/EnvironmentManager.h"
-#include "Hosting2/DownloadManager.h"
-#include "Hosting2/ApplicationHostTerminatedEventArgs.h"
-#include "ServiceModel/Parser.h"
-#include "ServiceModel/ServicePackageUpgradeSpecification.h"
-#include "ServiceModel/ApplicationUpgradeSpecification.h"
-#include "Hosting2/ApplicationManager.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/ResourceHolder.h"
+#include "Common/RootedObject.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
@@ -436,7 +426,7 @@ private:
         auto error = owner_.hosting_.DownloadManagerObj->EndDownloadApplicationPackage(operation, downloadStatus, appPackageDescription);
         if (!error.IsSuccess())
         {
-            if (downloadStatus.FailureCount > (ULONG)HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)
+            if (downloadStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
             {
                 WriteInfo(
                     TraceType,
@@ -482,7 +472,7 @@ private:
         if (!error.IsSuccess())
         {
             if ((!error.IsError(ErrorCodeValue::HostingApplicationVersionMismatch)) &&
-                (activationStatus.FailureCount > (ULONG)HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
+                (activationStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)))
             {
                 WriteInfo(
                     TraceType,
@@ -577,7 +567,7 @@ private:
             *servicePackageDescriptionPtr);
         if (!error.IsSuccess())
         {
-            if (downloadStatus.FailureCount > (ULONG)HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)
+            if (downloadStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
             {
                 WriteInfo(
                     TraceType,
@@ -626,7 +616,7 @@ private:
         if (!error.IsSuccess())
         {
             if ((!error.IsError(ErrorCodeValue::HostingServicePackageVersionMismatch)) &&
-                (activationStatus.FailureCount > (ULONG)HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
+                (activationStatus.FailureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)))
             {
                 WriteInfo(
                     TraceType,
@@ -935,7 +925,7 @@ private:
 //
 ApplicationManager::ApplicationManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     applicationMap_(),
@@ -1073,7 +1063,7 @@ AsyncOperationSPtr ApplicationManager::BeginDownloadApplication(
 
 ErrorCode ApplicationManager::EndDownloadApplication(
     AsyncOperationSPtr const & operation,
-    __out OperationStatusMapSPtr & appDownloadStatus)
+    OperationStatusMapSPtr & appDownloadStatus)
 {
     return hosting_.DownloadManagerObj->EndDownloadApplication(
         operation,
@@ -1290,7 +1280,7 @@ void ApplicationManager::FinishDeactivateApplication(
 
 ErrorCode ApplicationManager::AnalyzeApplicationUpgrade(
     ApplicationUpgradeSpecification const & appUpgradeSpec,
-    __out set<std::wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
+    set<std::wstring, IsLessCaseInsensitiveComparer<wstring>> & affectedRuntimeIds)
 {
     Application2SPtr application;
     auto error = this->applicationMap_->Get(appUpgradeSpec.ApplicationId, application);
@@ -1350,7 +1340,7 @@ ErrorCode ApplicationManager::LoadServicePackageDescription(
     ApplicationIdentifier const & appId,
     wstring const & servicePackageName,
     RolloutVersion const & packageRolloutVersion,
-    __out ServicePackageDescription & packageDescription)
+    ServicePackageDescription & packageDescription)
 {
     wstring packageFilePath = hosting_.RunLayout.GetServicePackageFile(
         appId.ToString(),
@@ -1383,7 +1373,7 @@ ErrorCode ApplicationManager::LoadServicePackageDescription(
     return error;
 }
 
-ErrorCode ApplicationManager::GetApplications(__out std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
+ErrorCode ApplicationManager::GetApplications(std::vector<Application2SPtr> & applications, wstring const & filterApplicationName, wstring const & continuationToken)
 {
     return this->applicationMap_->GetApplications(applications, filterApplicationName, continuationToken);
 }

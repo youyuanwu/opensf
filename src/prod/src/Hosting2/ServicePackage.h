@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class ServicePackage2 : 
@@ -72,7 +74,7 @@ namespace Hosting2
             ServiceModel::UpgradeType::Enum const upgradeType,
             __out CaseInsensitiveStringSet & affectedRuntimeIds);
 
-        ULONG GetFailureCount() const;
+        uint32 GetFailureCount() const;
 
         Common::ErrorCode GetSharedPackageFolders(
             std::wstring const & applicationTypeName,
