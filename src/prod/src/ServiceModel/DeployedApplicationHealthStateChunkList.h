@@ -16,7 +16,7 @@ namespace ServiceModel
         DeployedApplicationHealthStateChunkList();
 
         DeployedApplicationHealthStateChunkList(
-            ULONG totalCount, 
+            uint32 totalCount,
             std::vector<DeployedApplicationHealthStateChunk> && items);
 
         DeployedApplicationHealthStateChunkList(DeployedApplicationHealthStateChunkList && other) = default;

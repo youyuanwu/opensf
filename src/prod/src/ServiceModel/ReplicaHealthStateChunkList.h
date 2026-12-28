@@ -16,7 +16,7 @@ namespace ServiceModel
         ReplicaHealthStateChunkList();
 
         ReplicaHealthStateChunkList(
-            ULONG totalCount, 
+            uint32 totalCount,
             std::vector<ReplicaHealthStateChunk> && items);
 
         ReplicaHealthStateChunkList(ReplicaHealthStateChunkList && other) = default;

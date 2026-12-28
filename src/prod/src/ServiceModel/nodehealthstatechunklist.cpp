@@ -5,7 +5,7 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -26,7 +26,7 @@ NodeHealthStateChunkList::NodeHealthStateChunkList()
 }
 
 NodeHealthStateChunkList::NodeHealthStateChunkList(
-    Common::Win32ULong totalCount,
+    uint32 totalCount,
     std::vector<NodeHealthStateChunk> && items)
     : HealthStateChunkList(totalCount)
     , items_(move(items))

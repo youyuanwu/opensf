@@ -3,17 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -54,8 +53,8 @@ DeployedServicePackageHealth::~DeployedServicePackageHealth()
 }
 
 Common::ErrorCode DeployedServicePackageHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH & publicDeployedServicePackageHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH & publicDeployedServicePackageHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -129,7 +128,7 @@ Common::ErrorCode DeployedServicePackageHealth::FromPublicApi(
     error = PublicApiHelper::FromPublicApiList<HealthEvent, FABRIC_HEALTH_EVENT_LIST>(publicDeployedServicePackageHealth.HealthEvents, events_);
     if (!error.IsSuccess()) { return error; }
 
-    if (publicDeployedServicePackageHealth.Reserved == NULL)
+    if (publicDeployedServicePackageHealth.Reserved == nullptr)
     {
         return ErrorCode::Success();
     }

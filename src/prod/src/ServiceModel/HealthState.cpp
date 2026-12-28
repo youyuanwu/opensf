@@ -2,12 +2,12 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/HealthState.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -16,6 +16,8 @@ namespace ServiceModel
 {
     namespace HealthState
     {
+        using enum FABRIC_HEALTH_STATE;
+
         wstring ToString(Enum const & val)
         {
             wstring healthStatus;
@@ -53,16 +55,16 @@ namespace ServiceModel
             switch (toConvert)
             {
             case Ok:
-                return ::FABRIC_HEALTH_STATE_OK;
+                return FABRIC_HEALTH_STATE_OK;
             case Warning:
-                return ::FABRIC_HEALTH_STATE_WARNING;
+                return FABRIC_HEALTH_STATE_WARNING;
             case Error:
-                return ::FABRIC_HEALTH_STATE_ERROR;
+                return FABRIC_HEALTH_STATE_ERROR;
             case Unknown:
-                return ::FABRIC_HEALTH_STATE_UNKNOWN;
+                return FABRIC_HEALTH_STATE_UNKNOWN;
             case Invalid:
             default:
-                return ::FABRIC_HEALTH_STATE_INVALID;
+                return FABRIC_HEALTH_STATE_INVALID;
             }
         }
 

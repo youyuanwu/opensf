@@ -17,15 +17,15 @@ namespace ServiceModel
         ReplicaHealthStateFilter();
 
         explicit ReplicaHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         ReplicaHealthStateFilter(ReplicaHealthStateFilter && other) = default;
         ReplicaHealthStateFilter & operator = (ReplicaHealthStateFilter && other) = default;
 
         virtual ~ReplicaHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_ReplicaOrInstanceIdFilter,put=set_ReplicaOrInstanceIdFilter)) FABRIC_REPLICA_ID ReplicaOrInstanceIdFilter;
         FABRIC_REPLICA_ID get_ReplicaOrInstanceIdFilter() const { return replicaOrInstanceIdFilter_; }
@@ -50,7 +50,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         FABRIC_REPLICA_ID replicaOrInstanceIdFilter_;
     };
 

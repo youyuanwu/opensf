@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/management/HealthManager/EntityKind.h"
 #include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.health;
 
 namespace Management
 {
@@ -17,7 +17,9 @@ namespace Management
     {
         namespace EntityKind 
         {
-            void WriteToTextWriter(__in Common::TextWriter & w, Enum e)
+            using enum FABRIC_HEALTH_ENTITY_KIND;
+
+            void WriteToTextWriter(Common::TextWriter & w, Enum e)
             {
                 switch(e)
                 {

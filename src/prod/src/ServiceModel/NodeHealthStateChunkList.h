@@ -16,7 +16,7 @@ namespace ServiceModel
         NodeHealthStateChunkList();
 
         NodeHealthStateChunkList(
-            ULONG totalCount, 
+            uint32 totalCount,
             std::vector<NodeHealthStateChunk> && items);
 
         NodeHealthStateChunkList(NodeHealthStateChunkList && other) = default;

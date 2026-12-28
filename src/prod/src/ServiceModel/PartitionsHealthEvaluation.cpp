@@ -6,7 +6,7 @@
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -34,7 +34,7 @@ PartitionsHealthEvaluation::PartitionsHealthEvaluation()
 PartitionsHealthEvaluation::PartitionsHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    Common::Win32ULong totalCount,
+    uint32 totalCount,
     unsigned char maxPercentUnhealthyPartitionsPerService)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_PARTITIONS, aggregatedHealthState, move(unhealthyEvaluations))
     , maxPercentUnhealthyPartitionsPerService_(maxPercentUnhealthyPartitionsPerService)

@@ -17,9 +17,9 @@ namespace ServiceModel
 
         DeltaNodesCheckHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
-            ULONG baselineErrorCount,
-            ULONG baselineTotalCount,
-            ULONG totalCount,
+            uint32 baselineErrorCount,
+            uint32 baselineTotalCount,
+            uint32 totalCount,
             BYTE maxPercentDeltaUnhealthyNodes,
             HealthEvaluationList && unhealthyEvaluations);
 
@@ -28,14 +28,14 @@ namespace ServiceModel
 
         virtual ~DeltaNodesCheckHealthEvaluation();
 
-        __declspec(property(get = get_BaselineErrorCount)) ULONG BaselineErrorCount;
-        ULONG get_BaselineErrorCount() const { return baselineErrorCount_; }
+        __declspec(property(get = get_BaselineErrorCount)) uint32 BaselineErrorCount;
+        uint32 get_BaselineErrorCount() const { return baselineErrorCount_; }
 
-        __declspec(property(get = get_BaselineTotalCount)) ULONG BaselineTotalCount;
-        ULONG get_BaselineTotalCount() const { return baselineTotalCount_; }
+        __declspec(property(get = get_BaselineTotalCount)) uint32 BaselineTotalCount;
+        uint32 get_BaselineTotalCount() const { return baselineTotalCount_; }
 
-        __declspec(property(get = get_TotalCount)) ULONG TotalCount;
-        ULONG get_TotalCount() const { return totalCount_; }
+        __declspec(property(get = get_TotalCount)) uint32 TotalCount;
+        uint32 get_TotalCount() const { return totalCount_; }
 
         __declspec(property(get = get_MaxPercentDeltaUnhealthyNodes)) BYTE MaxPercentDeltaUnhealthyNodes;
         BYTE get_MaxPercentDeltaUnhealthyNodes() const { return maxPercentDeltaUnhealthyNodes_; }
@@ -65,9 +65,9 @@ namespace ServiceModel
             DYNAMIC_SIZE_ESTIMATION_MEMBER(unhealthyEvaluations_)
         END_DYNAMIC_SIZE_ESTIMATION()
     private:
-        ULONG baselineErrorCount_;
-        ULONG baselineTotalCount_;
-        ULONG totalCount_;
+        uint32 baselineErrorCount_;
+        uint32 baselineTotalCount_;
+        uint32 totalCount_;
         BYTE maxPercentDeltaUnhealthyNodes_;
     };
 

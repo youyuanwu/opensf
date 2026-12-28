@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -25,9 +24,9 @@ StringLiteral const TraceSource("ReplicaHealth");
 
 ReplicaHealth::ReplicaHealth()
     : EntityHealthBase()
-    , kind_(FABRIC_SERVICE_KIND_INVALID)
+    , kind_(FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_INVALID)
     , partitionId_(Guid::Empty())
-    , replicaId_(FABRIC_INVALID_REPLICA_ID)
+    , replicaId_(opensf::invalid_replica_id)
 {
 }
 
@@ -50,8 +49,8 @@ ReplicaHealth::~ReplicaHealth()
 }
 
 Common::ErrorCode ReplicaHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_REPLICA_HEALTH & publicReplicaHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_REPLICA_HEALTH & publicReplicaHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -73,7 +72,7 @@ Common::ErrorCode ReplicaHealth::ToPublicApi(
 
     switch (kind_)
     {
-    case FABRIC_SERVICE_KIND_STATEFUL:
+    case FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATEFUL:
         {
             auto replica = heap.AddItem<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH>();
             replica->ReplicaId = replicaId_;
@@ -88,7 +87,7 @@ Common::ErrorCode ReplicaHealth::ToPublicApi(
             publicReplicaHealth.Value = replica.GetRawPointer();
             break;
         }
-    case FABRIC_SERVICE_KIND_STATELESS:
+    case FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATELESS:
         {
             auto instance = heap.AddItem<FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH>();
             instance->InstanceId = replicaId_;
@@ -120,7 +119,7 @@ Common::ErrorCode ReplicaHealth::FromPublicApi(
     
     switch (publicReplicaHealth.Kind)
     {
-    case FABRIC_SERVICE_KIND_STATEFUL:
+    case FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATEFUL:
         {
             auto replica = reinterpret_cast<FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH*>(publicReplicaHealth.Value);
 
@@ -129,7 +128,7 @@ Common::ErrorCode ReplicaHealth::FromPublicApi(
             aggregatedHealthState_ = replica->AggregatedHealthState;
             publicEvents = *replica->HealthEvents;
 
-            if (replica->Reserved != NULL)
+            if (replica->Reserved != nullptr)
             {
                 auto replicaHealthEx1 = (FABRIC_STATEFUL_SERVICE_REPLICA_HEALTH_EX1*) replica->Reserved;
     
@@ -141,7 +140,7 @@ Common::ErrorCode ReplicaHealth::FromPublicApi(
             }
             break;
         }
-    case FABRIC_SERVICE_KIND_STATELESS:
+    case FABRIC_SERVICE_KIND::FABRIC_SERVICE_KIND_STATELESS:
         {
             auto instance = reinterpret_cast<FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH*>(publicReplicaHealth.Value);
 
@@ -150,7 +149,7 @@ Common::ErrorCode ReplicaHealth::FromPublicApi(
             aggregatedHealthState_ = instance->AggregatedHealthState;
             publicEvents = *instance->HealthEvents;
 
-            if (instance->Reserved != NULL)
+            if (instance->Reserved != nullptr)
             {
                 auto instanceHealthEx1 = (FABRIC_STATELESS_SERVICE_INSTANCE_HEALTH_EX1*) instance->Reserved;
     

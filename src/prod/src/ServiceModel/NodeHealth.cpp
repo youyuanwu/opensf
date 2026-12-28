@@ -3,18 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -46,8 +44,8 @@ NodeHealth::~NodeHealth()
 }
 
 Common::ErrorCode NodeHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_NODE_HEALTH & publicNodeHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_HEALTH & publicNodeHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -86,7 +84,7 @@ Common::ErrorCode NodeHealth::FromPublicApi(
 {
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicNodeHealth.NodeName, true, 0, ParameterValidator::MaxStringSize, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -101,7 +99,7 @@ Common::ErrorCode NodeHealth::FromPublicApi(
     error = PublicApiHelper::FromPublicApiList<HealthEvent, FABRIC_HEALTH_EVENT_LIST>(publicNodeHealth.HealthEvents, events_);
     if (!error.IsSuccess()) { return error; }
     
-    if (publicNodeHealth.Reserved != NULL)
+    if (publicNodeHealth.Reserved != nullptr)
     {
         auto nodeHealthEx1 = (FABRIC_NODE_HEALTH_EX1*) publicNodeHealth.Reserved;
     

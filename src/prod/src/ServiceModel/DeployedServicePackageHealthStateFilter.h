@@ -17,15 +17,15 @@ namespace ServiceModel
         DeployedServicePackageHealthStateFilter();
 
         explicit DeployedServicePackageHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         DeployedServicePackageHealthStateFilter(DeployedServicePackageHealthStateFilter && other) = default;
         DeployedServicePackageHealthStateFilter & operator = (DeployedServicePackageHealthStateFilter && other) = default;
 
         virtual ~DeployedServicePackageHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_ServiceManifestNameFilter, put=set_ServiceManifestNameFilter)) std::wstring const & ServiceManifestNameFilter;
         std::wstring const & get_ServiceManifestNameFilter() const { return serviceManifestNameFilter_; }
@@ -35,7 +35,7 @@ namespace ServiceModel
 		std::shared_ptr<std::wstring> const & get_ServicePackageActivationIdFilterSPtr() const { return servicePackageActivationIdFilterSPtr_; }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout DeployedServicePackageHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, DeployedServicePackageHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
@@ -44,8 +44,8 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_FILTER const & publicDeployedServicePackageHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_FILTER & publicFilter) const;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_03(healthStateFilter_, serviceManifestNameFilter_, servicePackageActivationIdFilterSPtr_);
 
@@ -56,7 +56,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         std::wstring serviceManifestNameFilter_;
         std::shared_ptr<std::wstring> servicePackageActivationIdFilterSPtr_;
     };

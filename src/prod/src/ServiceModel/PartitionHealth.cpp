@@ -3,17 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
@@ -51,8 +51,8 @@ PartitionHealth::~PartitionHealth()
 }
 
 Common::ErrorCode PartitionHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_PARTITION_HEALTH & publicPartitionHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_PARTITION_HEALTH & publicPartitionHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -128,7 +128,7 @@ Common::ErrorCode PartitionHealth::FromPublicApi(
         replicasAggregatedHealthStates_);
     if (!error.IsSuccess()) { return error; }
     
-    if (publicPartitionHealth.Reserved != NULL)
+    if (publicPartitionHealth.Reserved != nullptr)
     {
         auto ex1 = (FABRIC_PARTITION_HEALTH_EX1*) publicPartitionHealth.Reserved;
 
@@ -154,7 +154,7 @@ Common::ErrorCode PartitionHealth::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void PartitionHealth::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void PartitionHealth::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

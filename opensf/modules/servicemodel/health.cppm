@@ -2,12 +2,17 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/HealthQueryTypes.h"
+#include "ServiceModel/HealthState.h"
 #include "Common/ParameterValidator.h"
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "ServiceModel/HMResource.h"
 
 export module opensf.servicemodel.health;
+
+// Parse trace field registration before importing the health types with delayed templates.
+template void Common::TraceEvent::AddField<uint64>(std::string const &);
+template void Common::TraceEvent::AddField<bool>(std::string const &);
 
 // Parse both narrow and wide resource formatting paths before exporting the health types.
 template std::wstring Common::detail::wformat_handler::operator()(
@@ -43,7 +48,16 @@ export namespace Federation
 
 export namespace ServiceModel
 {
-    using HealthStateFilterMask = decltype(::FABRIC_HEALTH_EVENTS_FILTER::HealthStateFilter);
+    namespace HealthState
+    {
+        using ::ServiceModel::HealthState::Enum;
+        using enum ::ServiceModel::HealthState::Enum;
+        using ::ServiceModel::HealthState::Trace;
+        using ::ServiceModel::HealthState::ToString;
+        using ::ServiceModel::HealthState::WriteToTextWriter;
+        using ::ServiceModel::HealthState::ConvertToPublicHealthState;
+        using ::ServiceModel::HealthState::ConvertToServiceModelHealthState;
+    }
 
     using ::ServiceModel::ApplicationAggregatedHealthState;
     using ::ServiceModel::ApplicationEntityHealthInformation;
@@ -114,6 +128,7 @@ export namespace ServiceModel
     using ::ServiceModel::HealthReportSendOptionsUPtr;
     using ::ServiceModel::HealthStateChunkList;
     using ::ServiceModel::HealthStateFilterHelper;
+    using ::ServiceModel::HealthStateFilterMask;
     using ::ServiceModel::HealthStatisticsFilter;
     using ::ServiceModel::HMResource;
     using ::ServiceModel::NodeAggregatedHealthState;
@@ -174,6 +189,16 @@ export namespace ServiceModel
 
 export namespace Management::HealthManager
 {
+    namespace EntityKind
+    {
+        using ::Management::HealthManager::EntityKind::Enum;
+        using enum ::Management::HealthManager::EntityKind::Enum;
+        using ::Management::HealthManager::EntityKind::FromPublicApi;
+        using ::Management::HealthManager::EntityKind::ToPublicApi;
+        using ::Management::HealthManager::EntityKind::Trace;
+        using ::Management::HealthManager::EntityKind::WriteToTextWriter;
+    }
+
     using ::Management::HealthManager::ClusterUpgradeStateSnapshot;
     using ::Management::HealthManager::EntityKindHealthStateCount;
     using ::Management::HealthManager::HealthReportResult;

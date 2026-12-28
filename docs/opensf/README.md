@@ -383,9 +383,11 @@ Health query, filter, aggregate, chunk and evaluation implementations import
 and `opensf.common.error` for results. The health module exposes
 `HMResource` and `PublicApiHelper` and instantiates the node chunk
 list conversions so Clang parses the templates before other lists use them.
-`ServiceModel::HealthStateFilterMask` uses the SDK field's
-exact type. Use `opensf::invalid_replica_id` for the SDK sentinel without
-including the generated header for its macro.
+`ServiceModel::HealthStateFilterMask` and health counters use native `uint32`.
+Convert to SDK fields in the public API adapters. Use `opensf::invalid_replica_id`
+for the SDK sentinel without including the generated header for its macro.
+The events module instantiates each health trace writer arity so importers
+do not need `Common/TraceEventWriter.h` with Clang's delayed parsing.
 The aggregated state array serializers live in
 [HealthStateTypes.h](../../src/prod/src/ServiceModel/HealthStateTypes.h)
 so entity health and query wrappers share the same definitions. Keep derived evaluations

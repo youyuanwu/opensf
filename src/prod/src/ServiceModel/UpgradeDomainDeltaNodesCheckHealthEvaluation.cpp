@@ -6,7 +6,7 @@
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -37,9 +37,9 @@ UpgradeDomainDeltaNodesCheckHealthEvaluation::UpgradeDomainDeltaNodesCheckHealth
 UpgradeDomainDeltaNodesCheckHealthEvaluation::UpgradeDomainDeltaNodesCheckHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::wstring const & upgradeDomainName,
-    Common::Win32ULong baselineErrorCount,
-    Common::Win32ULong baselineTotalCount,
-    Common::Win32ULong totalCount,
+    uint32 baselineErrorCount,
+    uint32 baselineTotalCount,
+    uint32 totalCount,
     unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes,
     std::vector<HealthEvaluation> && unhealthyEvaluations)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK, aggregatedHealthState, move(unhealthyEvaluations))

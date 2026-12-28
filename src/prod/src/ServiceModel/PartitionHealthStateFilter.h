@@ -17,15 +17,15 @@ namespace ServiceModel
         PartitionHealthStateFilter();
 
         explicit PartitionHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         PartitionHealthStateFilter(PartitionHealthStateFilter && other) = default;
         PartitionHealthStateFilter & operator = (PartitionHealthStateFilter && other) = default;
 
         virtual ~PartitionHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_PartitionIdFilter, put=set_PartitionIdFilter)) Common::Guid PartitionIdFilter;
         Common::Guid get_PartitionIdFilter() const { return partitionIdFilter_; }
@@ -37,15 +37,15 @@ namespace ServiceModel
         void AddReplicaHealthStateFilter(ReplicaHealthStateFilter && replica) { replicaFilters_.push_back(std::move(replica)); }
         
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout PartitionHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, PartitionHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_PARTITION_HEALTH_STATE_FILTER const & publicPartitionHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_PARTITION_HEALTH_STATE_FILTER & publicFilter) const;
+            Common::ScopedHeap & heap,
+            FABRIC_PARTITION_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_03(healthStateFilter_, partitionIdFilter_, replicaFilters_);
 
@@ -56,7 +56,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         Common::Guid partitionIdFilter_;
         ReplicaHealthStateFilterList replicaFilters_;
     };

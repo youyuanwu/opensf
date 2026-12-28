@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Management
 {
     namespace HealthManager
@@ -16,7 +18,7 @@ namespace Management
         {
         public:
             HealthStateCount();
-            HealthStateCount(ULONG okCount, ULONG warningCount, ULONG errorCount);
+            HealthStateCount(uint32 okCount, uint32 warningCount, uint32 errorCount);
 
             ~HealthStateCount();
 
@@ -26,16 +28,16 @@ namespace Management
             HealthStateCount(HealthStateCount && other);
             HealthStateCount & operator = (HealthStateCount && other);
             
-            __declspec(property(get = get_OkCount)) ULONG OkCount;
-            ULONG get_OkCount() const { return okCount_; }
+            __declspec(property(get = get_OkCount)) uint32 OkCount;
+            uint32 get_OkCount() const { return okCount_; }
 
-            __declspec(property(get = get_WarningCount)) ULONG WarningCount;
-            ULONG get_WarningCount() const { return warningCount_; }
+            __declspec(property(get = get_WarningCount)) uint32 WarningCount;
+            uint32 get_WarningCount() const { return warningCount_; }
 
-            __declspec(property(get = get_ErrorCount)) ULONG ErrorCount;
-            ULONG get_ErrorCount() const { return errorCount_; }
+            __declspec(property(get = get_ErrorCount)) uint32 ErrorCount;
+            uint32 get_ErrorCount() const { return errorCount_; }
 
-            ULONG GetTotal() const { return okCount_ + warningCount_ + errorCount_; }
+            uint32 GetTotal() const { return okCount_ + warningCount_ + errorCount_; }
 
             bool IsEmpty() const { return okCount_ == 0 && warningCount_ == 0 && errorCount_ == 0; }
 
@@ -43,13 +45,13 @@ namespace Management
 
             void Add(FABRIC_HEALTH_STATE healthState);
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
 
             void ToPublicApi(
-                __in Common::ScopedHeap & heap,
-                __out FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const;
+                Common::ScopedHeap & heap,
+                FABRIC_HEALTH_STATE_COUNT & publicHealthCount) const;
 
             Common::ErrorCode FromPublicApi(
                 FABRIC_HEALTH_STATE_COUNT const & publicHealthCount);
@@ -69,9 +71,9 @@ namespace Management
             END_DYNAMIC_SIZE_ESTIMATION()
                 
         protected:
-            ULONG okCount_;
-            ULONG warningCount_;
-            ULONG errorCount_;
+            uint32 okCount_;
+            uint32 warningCount_;
+            uint32 errorCount_;
         };
     }
 }

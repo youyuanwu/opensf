@@ -3,21 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/macro.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -38,7 +37,7 @@ ApplicationHealthStateFilter::ApplicationHealthStateFilter()
 }
 
 ApplicationHealthStateFilter::ApplicationHealthStateFilter(
-    DWORD healthStateFilter)
+    HealthStateFilterMask healthStateFilter)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
@@ -65,7 +64,7 @@ wstring ApplicationHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode ApplicationHealthStateFilter::FromJsonString(wstring const & str, __inout ApplicationHealthStateFilter & filter)
+ErrorCode ApplicationHealthStateFilter::FromJsonString(wstring const & str, ApplicationHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -89,7 +88,7 @@ ErrorCode ApplicationHealthStateFilter::FromPublicApi(FABRIC_APPLICATION_HEALTH_
     // ApplicationNameFilter
     {
         auto hr = StringUtility::LpcwstrToWstring(publicApplicationHealthStateFilter.ApplicationNameFilter, true, 0, CommonConfig::GetConfig().MaxNamingUriLength, applicationNameFilter_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}, {2}, {3}.", GET_COMMON_RC(Invalid_LPCWSTR_Length), L"ApplicationNameFilter", 0, CommonConfig::GetConfig().MaxNamingUriLength));
             Trace.WriteInfo(TraceSource, "ApplicationNameFilter::FromPublicApi error: {0}{1}", error, error.get_Message());
@@ -130,12 +129,12 @@ ErrorCode ApplicationHealthStateFilter::FromPublicApi(FABRIC_APPLICATION_HEALTH_
     }
 
     // ApplicationTypeNameFilter
-    if (publicApplicationHealthStateFilter.Reserved != NULL)
+    if (publicApplicationHealthStateFilter.Reserved != nullptr)
     {
         auto ex1 = static_cast<FABRIC_APPLICATION_HEALTH_STATE_FILTER_EX1*>(publicApplicationHealthStateFilter.Reserved);
 
         auto hr = StringUtility::LpcwstrToWstring(ex1->ApplicationTypeNameFilter, true, 0, ParameterValidator::MaxStringSize, applicationTypeNameFilter_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}, {2}, {3}.", GET_COMMON_RC(Invalid_LPCWSTR_Length), L"ApplicationTypeNameFilter", 0, ParameterValidator::MaxStringSize));
             Trace.WriteInfo(TraceSource, "ApplicationTyoeNameFilter::FromPublicApi error: {0} {1}", error, error.get_Message());
@@ -147,8 +146,8 @@ ErrorCode ApplicationHealthStateFilter::FromPublicApi(FABRIC_APPLICATION_HEALTH_
 }
 
 Common::ErrorCode ApplicationHealthStateFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const
+    Common::ScopedHeap & heap,
+    FABRIC_APPLICATION_HEALTH_STATE_FILTER & publicFilter) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

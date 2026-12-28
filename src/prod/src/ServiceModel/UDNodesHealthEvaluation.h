@@ -19,7 +19,7 @@ namespace ServiceModel
             FABRIC_HEALTH_STATE aggregatedHealthState,
             std::wstring const & upgradeDomainName,
             HealthEvaluationList && unhealthyEvaluations,
-            ULONG totalCount,
+            uint32 totalCount,
             BYTE maxPercentUnhealthyNodes);
 
         UDNodesHealthEvaluation(UDNodesHealthEvaluation && other) = default;
@@ -31,8 +31,8 @@ namespace ServiceModel
          __declspec(property(get=get_UpgradeDomainName)) std::wstring const & UpgradeDomainName;
         std::wstring const & get_UpgradeDomainName() const { return upgradeDomainName_; }
         
-        __declspec(property(get=get_TotalCount)) ULONG TotalCount;
-        ULONG get_TotalCount() const { return totalCount_; }
+        __declspec(property(get=get_TotalCount)) uint32 TotalCount;
+        uint32 get_TotalCount() const { return totalCount_; }
 
         virtual void SetDescription() override;
 
@@ -62,7 +62,7 @@ namespace ServiceModel
     private:
         std::wstring upgradeDomainName_;
         BYTE maxPercentUnhealthyNodes_;
-        ULONG totalCount_;
+        uint32 totalCount_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( UDNodesHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_NODES )

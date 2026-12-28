@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
@@ -55,8 +55,8 @@ DeployedApplicationHealth::~DeployedApplicationHealth()
 }
 
 Common::ErrorCode DeployedApplicationHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_DEPLOYED_APPLICATION_HEALTH & publicDeployedApplicationHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_DEPLOYED_APPLICATION_HEALTH & publicDeployedApplicationHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -120,14 +120,14 @@ Common::ErrorCode DeployedApplicationHealth::FromPublicApi(
 
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationHealth.ApplicationName, false, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
     }
 
     hr = StringUtility::LpcwstrToWstring(publicDeployedApplicationHealth.NodeName, false, nodeName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         Trace.WriteInfo(TraceSource, "Error parsing node name in FromPublicAPI: {0}", hr);
         return ErrorCode::FromHResult(hr);
@@ -144,7 +144,7 @@ Common::ErrorCode DeployedApplicationHealth::FromPublicApi(
     error = PublicApiHelper::FromPublicApiList<DeployedServicePackageAggregatedHealthState, FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH_STATE_LIST>(publicDeployedApplicationHealth.DeployedServicePackageHealthStates, deployedServicePackagesAggregatedHealthStates_);
     if (!error.IsSuccess()) { return error; }
     
-    if (publicDeployedApplicationHealth.Reserved != NULL)
+    if (publicDeployedApplicationHealth.Reserved != nullptr)
     {
         auto ex1 = (FABRIC_DEPLOYED_APPLICATION_HEALTH_EX1*) publicDeployedApplicationHealth.Reserved;
     
@@ -170,7 +170,7 @@ Common::ErrorCode DeployedApplicationHealth::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void DeployedApplicationHealth::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void DeployedApplicationHealth::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

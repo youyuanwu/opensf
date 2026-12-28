@@ -17,30 +17,30 @@ namespace ServiceModel
         NodeHealthStateFilter();
 
         explicit NodeHealthStateFilter(
-            DWORD healthStateFilter);
+            HealthStateFilterMask healthStateFilter);
 
         NodeHealthStateFilter(NodeHealthStateFilter && other) = default;
         NodeHealthStateFilter & operator = (NodeHealthStateFilter && other) = default;
 
         virtual ~NodeHealthStateFilter();
 
-        __declspec(property(get=get_HealthStateFilter)) DWORD HealthStateFilter;
-        DWORD get_HealthStateFilter() const { return healthStateFilter_; }
+        __declspec(property(get=get_HealthStateFilter)) HealthStateFilterMask HealthStateFilter;
+        HealthStateFilterMask get_HealthStateFilter() const { return healthStateFilter_; }
 
         __declspec(property(get=get_NodeNameFilter,put=set_NodeNameFilter)) std::wstring const & NodeNameFilter;
         std::wstring const & get_NodeNameFilter() const { return nodeNameFilter_; }
         void set_NodeNameFilter(std::wstring const & value) { nodeNameFilter_ = value; }
 
         std::wstring ToJsonString() const;
-        static Common::ErrorCode FromJsonString(std::wstring const & str, __inout NodeHealthStateFilter & filter);
+        static Common::ErrorCode FromJsonString(std::wstring const & str, NodeHealthStateFilter & filter);
 
         bool IsRespected(FABRIC_HEALTH_STATE healthState) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_NODE_HEALTH_STATE_FILTER const & publicNodeHealthStateFilter);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const;
+            Common::ScopedHeap & heap,
+            FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const;
 
         FABRIC_FIELDS_02(healthStateFilter_, nodeNameFilter_);
 
@@ -50,7 +50,7 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        DWORD healthStateFilter_;
+        HealthStateFilterMask healthStateFilter_;
         std::wstring nodeNameFilter_;
     };
 

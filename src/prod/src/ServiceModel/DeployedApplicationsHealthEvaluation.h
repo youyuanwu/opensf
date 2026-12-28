@@ -18,7 +18,7 @@ namespace ServiceModel
         DeployedApplicationsHealthEvaluation(
             FABRIC_HEALTH_STATE aggregatedHealthState,
             HealthEvaluationList && unhealthyEvaluations,
-            ULONG totalCount,
+            uint32 totalCount,
             BYTE maxPercentUnhealthyDeployedApplicationsPerService);
 
         DeployedApplicationsHealthEvaluation(DeployedApplicationsHealthEvaluation && other) = default;
@@ -29,8 +29,8 @@ namespace ServiceModel
         __declspec(property(get=get_MaxPercentUnhealthyDeployedApplications)) BYTE MaxPercentUnhealthyDeployedApplications;
         BYTE get_MaxPercentUnhealthyDeployedApplications() const { return maxPercentUnhealthyDeployedApplications_; }
 
-        __declspec(property(get=get_TotalCount)) ULONG TotalCount;
-        ULONG get_TotalCount() const { return totalCount_; }
+        __declspec(property(get=get_TotalCount)) uint32 TotalCount;
+        uint32 get_TotalCount() const { return totalCount_; }
 
         virtual void SetDescription() override;
 
@@ -57,7 +57,7 @@ namespace ServiceModel
 
     private:
         BYTE maxPercentUnhealthyDeployedApplications_;
-        ULONG totalCount_;
+        uint32 totalCount_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( DeployedApplicationsHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_DEPLOYED_APPLICATIONS )

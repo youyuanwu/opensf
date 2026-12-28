@@ -3,18 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
-#include "Common/TraceEventWriter.h"
-#include "resources/Resources.h"
-#include "ServiceModel/HMResource.h"
-#include "ServiceModel/management/HealthManager/EntityKind.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
@@ -31,7 +29,7 @@ INITIALIZE_BASE_DYNAMIC_SIZE_ESTIMATION(EntityHealthBase)
 
 EntityHealthBase::EntityHealthBase()
     : events_()
-    , aggregatedHealthState_(FABRIC_HEALTH_STATE_INVALID)
+    , aggregatedHealthState_(FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_INVALID)
     , unhealthyEvaluations_()
     , healthStats_()
 {
@@ -113,7 +111,7 @@ std::wstring EntityHealthBase::GetStatsString() const
     return description;
 }
 
-void EntityHealthBase::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void EntityHealthBase::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

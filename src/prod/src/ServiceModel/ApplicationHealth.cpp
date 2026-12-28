@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
@@ -55,8 +55,8 @@ ApplicationHealth::~ApplicationHealth()
 }
 
 Common::ErrorCode ApplicationHealth::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __out FABRIC_APPLICATION_HEALTH & publicApplicationHealth) const 
+    Common::ScopedHeap & heap,
+    FABRIC_APPLICATION_HEALTH & publicApplicationHealth) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 
@@ -128,7 +128,7 @@ Common::ErrorCode ApplicationHealth::FromPublicApi(
 
     // Entity information
     auto hr = StringUtility::LpcwstrToWstring(publicApplicationHealth.ApplicationName, true /* acceptNull */, applicationName_);
-    if (FAILED(hr))
+    if (hr < 0)
     {
         error = ErrorCode::FromHResult(hr);
         Trace.WriteInfo(TraceSource, "Error parsing application name in FromPublicAPI: {0}", error);
@@ -150,7 +150,7 @@ Common::ErrorCode ApplicationHealth::FromPublicApi(
     error = PublicApiHelper::FromPublicApiList<DeployedApplicationAggregatedHealthState, FABRIC_DEPLOYED_APPLICATION_HEALTH_STATE_LIST>(publicApplicationHealth.DeployedApplicationHealthStates, deployedApplicationsAggregatedHealthStates_);
     if (!error.IsSuccess()) { return error; }
 
-    if (publicApplicationHealth.Reserved != NULL)
+    if (publicApplicationHealth.Reserved != nullptr)
     {
         auto ex1 = static_cast<FABRIC_APPLICATION_HEALTH_EX1*>(publicApplicationHealth.Reserved);
 
@@ -176,7 +176,7 @@ Common::ErrorCode ApplicationHealth::FromPublicApi(
     return ErrorCode::Success();
 }
 
-void ApplicationHealth::WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const &) const
+void ApplicationHealth::WriteTo(Common::TextWriter& writer, Common::FormatOptions const &) const
 {
     if (unhealthyEvaluations_.empty())
     {

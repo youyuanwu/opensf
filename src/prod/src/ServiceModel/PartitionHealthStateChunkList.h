@@ -16,7 +16,7 @@ namespace ServiceModel
         PartitionHealthStateChunkList();
 
         PartitionHealthStateChunkList(
-            ULONG totalCount, 
+            uint32 totalCount,
             std::vector<PartitionHealthStateChunk> && items);
 
         PartitionHealthStateChunkList(PartitionHealthStateChunkList && other) = default;

@@ -6,7 +6,7 @@
 #include "Common/AssertWF.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.json;
@@ -29,7 +29,7 @@ HealthStateChunkList::HealthStateChunkList()
 {
 }
 
-HealthStateChunkList::HealthStateChunkList(Common::Win32ULong totalCount)
+HealthStateChunkList::HealthStateChunkList(uint32 totalCount)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , totalCount_(totalCount)

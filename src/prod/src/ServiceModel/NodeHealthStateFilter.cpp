@@ -3,20 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
+#include "Common/macro.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -34,7 +34,7 @@ NodeHealthStateFilter::NodeHealthStateFilter()
 }
 
 NodeHealthStateFilter::NodeHealthStateFilter(
-    DWORD healthStateFilter)
+    HealthStateFilterMask healthStateFilter)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
@@ -58,7 +58,7 @@ wstring NodeHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode NodeHealthStateFilter::FromJsonString(wstring const & str, __inout NodeHealthStateFilter & filter)
+ErrorCode NodeHealthStateFilter::FromJsonString(wstring const & str, NodeHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -75,7 +75,7 @@ ErrorCode NodeHealthStateFilter::FromPublicApi(FABRIC_NODE_HEALTH_STATE_FILTER c
     // NodeNameFilter
     {
         auto hr = StringUtility::LpcwstrToWstring(publicNodeHealthStateFilter.NodeNameFilter, true, 0, ParameterValidator::MaxStringSize, nodeNameFilter_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}, {2}, {3}.", GET_COMMON_RC(Invalid_LPCWSTR_Length), L"NodeNameFilter", 0, ParameterValidator::MaxStringSize));
             Trace.WriteInfo(TraceSource, "NodeNameFilter::FromPublicApi error: {0}", error);
@@ -87,8 +87,8 @@ ErrorCode NodeHealthStateFilter::FromPublicApi(FABRIC_NODE_HEALTH_STATE_FILTER c
 }
 
 Common::ErrorCode NodeHealthStateFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const
+    Common::ScopedHeap & heap,
+    FABRIC_NODE_HEALTH_STATE_FILTER & publicFilter) const
 {
     publicFilter.HealthStateFilter = healthStateFilter_;
     publicFilter.NodeNameFilter = heap.AddString(nodeNameFilter_);

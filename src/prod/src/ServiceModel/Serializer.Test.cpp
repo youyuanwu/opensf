@@ -2046,6 +2046,7 @@ namespace ServiceModelTests
         stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_OK);
         stats.Add(EntityKind::Service, FABRIC_HEALTH_STATE_WARNING);
         stats.Add(EntityKind::Node, FABRIC_HEALTH_STATE_ERROR);
+        stats.Add(EntityKind::Node, HealthStateCount(0x80000000u, 0, 0));
 
         ScopedHeap heap;
         FABRIC_HEALTH_STATISTICS value{};
@@ -2054,7 +2055,7 @@ namespace ServiceModelTests
         expect(restored.FromPublicApi(&value).IsSuccess()) << fatal;
         auto counts = restored.GetHealthCountMap();
         expect(counts.size() == 2u) << fatal;
-        expect(counts.at(EntityKind::Node).OkCount == 1u);
+        expect(counts.at(EntityKind::Node).OkCount == 0x80000001u);
         expect(counts.at(EntityKind::Node).ErrorCount == 1u);
         expect(counts.at(EntityKind::Service).WarningCount == 1u);
     }
@@ -2112,6 +2113,17 @@ namespace ServiceModelTests
         expect(child.ServiceNameFilter == L"fabric:/app/service");
         expect(child.IsRespected(FABRIC_HEALTH_STATE_ERROR));
         expect(!child.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+
+        FABRIC_NODE_HEALTH_STATE_FILTER input{0x80000000u | FABRIC_HEALTH_STATE_FILTER_WARNING, L"node-1", nullptr};
+        NodeHealthStateFilter node;
+        expect(node.FromPublicApi(input).IsSuccess()) << fatal;
+        expect(node.IsRespected(FABRIC_HEALTH_STATE_WARNING));
+        expect(!node.IsRespected(FABRIC_HEALTH_STATE_ERROR));
+        ScopedHeap heap;
+        FABRIC_NODE_HEALTH_STATE_FILTER output{};
+        expect(node.ToPublicApi(heap, output).IsSuccess()) << fatal;
+        expect(output.HealthStateFilter == input.HealthStateFilter);
+        expect(wstring(output.NodeNameFilter) == L"node-1");
     }
 
     void Cases::ClusterHealthQueryPreservesPublicFilters()

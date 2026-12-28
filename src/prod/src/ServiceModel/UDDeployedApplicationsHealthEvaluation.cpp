@@ -6,7 +6,7 @@
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -36,7 +36,7 @@ UDDeployedApplicationsHealthEvaluation::UDDeployedApplicationsHealthEvaluation(
     FABRIC_HEALTH_STATE aggregatedHealthState,
     std::wstring const & upgradeDomainName,
     std::vector<HealthEvaluation> && unhealthyEvaluations,
-    Common::Win32ULong totalCount,
+    uint32 totalCount,
     unsigned char maxPercentUnhealthyDeployedApplications)
     : HealthEvaluationWithChildrenBase(FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DEPLOYED_APPLICATIONS, aggregatedHealthState, move(unhealthyEvaluations))
     , upgradeDomainName_(upgradeDomainName)

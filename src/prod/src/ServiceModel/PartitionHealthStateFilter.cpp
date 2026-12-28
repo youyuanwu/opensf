@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -31,7 +30,7 @@ PartitionHealthStateFilter::PartitionHealthStateFilter()
 }
 
 PartitionHealthStateFilter::PartitionHealthStateFilter(
-    DWORD healthStateFilter)
+    HealthStateFilterMask healthStateFilter)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
@@ -56,7 +55,7 @@ wstring PartitionHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode PartitionHealthStateFilter::FromJsonString(wstring const & str, __inout PartitionHealthStateFilter & filter)
+ErrorCode PartitionHealthStateFilter::FromJsonString(wstring const & str, PartitionHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -93,8 +92,8 @@ ErrorCode PartitionHealthStateFilter::FromPublicApi(FABRIC_PARTITION_HEALTH_STAT
 }
 
 Common::ErrorCode PartitionHealthStateFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_PARTITION_HEALTH_STATE_FILTER & publicFilter) const
+    Common::ScopedHeap & heap,
+    FABRIC_PARTITION_HEALTH_STATE_FILTER & publicFilter) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

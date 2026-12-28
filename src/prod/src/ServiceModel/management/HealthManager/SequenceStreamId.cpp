@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TraceEventWriter.h"
-#include "ServiceModel/InternalFabricTypes.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.events;
 import opensf.servicemodel.health;
 
@@ -17,7 +18,7 @@ using namespace ServiceModel;
 using namespace Management::HealthManager;
 
 SequenceStreamId::SequenceStreamId()
-    : kind_(FABRIC_HEALTH_REPORT_KIND_INVALID)
+    : kind_(FABRIC_HEALTH_REPORT_KIND::FABRIC_HEALTH_REPORT_KIND_INVALID)
     , sourceId_()
 {
 }
@@ -95,7 +96,7 @@ bool SequenceStreamId::operator < (SequenceStreamId const & other) const
     }
 }
 
-void SequenceStreamId::WriteTo(__in Common::TextWriter& writer, FormatOptions const &) const
+void SequenceStreamId::WriteTo(Common::TextWriter& writer, FormatOptions const &) const
 {
     writer.Write(
         "{0}+{1}", 

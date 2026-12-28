@@ -3,20 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/PublicApiHelper.h"
+#include "Common/macro.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.json;
 import opensf.common.serialization;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
@@ -35,7 +35,7 @@ ServiceHealthStateFilter::ServiceHealthStateFilter()
 }
 
 ServiceHealthStateFilter::ServiceHealthStateFilter(
-    DWORD healthStateFilter)
+    HealthStateFilterMask healthStateFilter)
     : Common::IFabricJsonSerializable()
     , Serialization::FabricSerializable()
     , healthStateFilter_(healthStateFilter)
@@ -60,7 +60,7 @@ wstring ServiceHealthStateFilter::ToJsonString() const
     return objectString;
 }
 
-ErrorCode ServiceHealthStateFilter::FromJsonString(wstring const & str, __inout ServiceHealthStateFilter & filter)
+ErrorCode ServiceHealthStateFilter::FromJsonString(wstring const & str, ServiceHealthStateFilter & filter)
 {
     return opensf::deserialize_json(filter, str);
 }
@@ -84,7 +84,7 @@ ErrorCode ServiceHealthStateFilter::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_FI
     // ServiceNameFilter
     {
         auto hr = StringUtility::LpcwstrToWstring(publicServiceHealthStateFilter.ServiceNameFilter, true, 0, CommonConfig::GetConfig().MaxNamingUriLength, serviceNameFilter_);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             auto error = ErrorCode::FromHResult(hr, wformatString("{0} {1}, {2}, {3}.", GET_COMMON_RC(Invalid_LPCWSTR_Length), L"ServiceNameFilter", 0, CommonConfig::GetConfig().MaxNamingUriLength));
             Trace.WriteInfo(TraceSource, "ServiceNameFilter::FromPublicApi error: {0}", error);
@@ -118,8 +118,8 @@ ErrorCode ServiceHealthStateFilter::FromPublicApi(FABRIC_SERVICE_HEALTH_STATE_FI
 }
 
 Common::ErrorCode ServiceHealthStateFilter::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const
+    Common::ScopedHeap & heap,
+    FABRIC_SERVICE_HEALTH_STATE_FILTER & publicFilter) const
 {
     ErrorCode error(ErrorCodeValue::Success);
 

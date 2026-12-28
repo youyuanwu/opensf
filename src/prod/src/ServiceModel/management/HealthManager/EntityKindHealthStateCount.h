@@ -39,11 +39,11 @@ namespace Management
 
             void Add(FABRIC_HEALTH_STATE healthState) { return healthCount_.Add(healthState); }
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
             Common::ErrorCode ToPublicApi(
-                __in Common::ScopedHeap & heap,
-                __out FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT & publicHealthCount) const;
+                Common::ScopedHeap & heap,
+                FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT & publicHealthCount) const;
 
             Common::ErrorCode FromPublicApi(
                 FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT const & publicHealthCount);

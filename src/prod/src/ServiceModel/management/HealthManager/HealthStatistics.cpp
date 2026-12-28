@@ -4,15 +4,13 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/management/HealthManager/EntityKind.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace Common;
@@ -74,8 +72,8 @@ HealthStateCountMap HealthStatistics::GetHealthCountMap() const
 }
 
 Common::ErrorCode HealthStatistics::ToPublicApi(
-    __in Common::ScopedHeap & heap,
-    __out FABRIC_HEALTH_STATISTICS & publicStats) const
+    Common::ScopedHeap & heap,
+    FABRIC_HEALTH_STATISTICS & publicStats) const
 {
     return PublicApiHelper::ToPublicApiList<EntityKindHealthStateCount, FABRIC_ENTITY_KIND_HEALTH_STATE_COUNT, FABRIC_HEALTH_STATISTICS>(
         heap,
@@ -133,7 +131,7 @@ void HealthStatistics::Add(EntityKind::Enum entityKind, FABRIC_HEALTH_STATE heal
     }
 }
 
-void HealthStatistics::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthStatistics::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     for (auto const & entry : healthCounts_)
     {
