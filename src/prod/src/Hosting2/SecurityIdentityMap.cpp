@@ -3,9 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostingPointers.h"
-#include "Common/ErrorCode.h"
+#include <map>
+#include <memory>
 #include "Common/RwLock.h"
+#include "Common/StringUtility.h"
+#include "Common/ErrorCode.h"
 #include "Hosting2/SecurityIdentityMap.h"
 
 import std;
@@ -13,33 +15,6 @@ import std;
 using namespace std;
 using namespace Common;
 using namespace Hosting2;
-
-template SecurityIdentityMap<SecurityGroupSPtr>::SecurityIdentityMap();
-template SecurityIdentityMap<SecurityGroupSPtr>::~SecurityIdentityMap<SecurityGroupSPtr>();
-template ErrorCode SecurityIdentityMap<SecurityGroupSPtr>::Add(wstring const & principalId, SecurityGroupSPtr const & principal);
-template ErrorCode SecurityIdentityMap<SecurityGroupSPtr>::Get( wstring const & principalId, __out SecurityGroupSPtr & principal);
-template ErrorCode SecurityIdentityMap<SecurityGroupSPtr>::Contains( wstring const & principalId, __out bool & contains);
-template ErrorCode SecurityIdentityMap<SecurityGroupSPtr>::Remove( wstring const & principalId, __out SecurityGroupSPtr & principal);
-template vector<SecurityGroupSPtr> SecurityIdentityMap<SecurityGroupSPtr>::Close();
-template vector<SecurityGroupSPtr> SecurityIdentityMap<SecurityGroupSPtr>::GetAll();
-
-template SecurityIdentityMap<NodeEnvironmentManagerSPtr>::SecurityIdentityMap();
-template SecurityIdentityMap<NodeEnvironmentManagerSPtr>::~SecurityIdentityMap<NodeEnvironmentManagerSPtr>();
-template ErrorCode SecurityIdentityMap<NodeEnvironmentManagerSPtr>::Add(wstring const & principalId, NodeEnvironmentManagerSPtr const & principal);
-template ErrorCode SecurityIdentityMap<NodeEnvironmentManagerSPtr>::Get( wstring const & principalId, __out NodeEnvironmentManagerSPtr & principal);
-template ErrorCode SecurityIdentityMap<NodeEnvironmentManagerSPtr>::Contains( wstring const & principalId, __out bool & contains);
-template ErrorCode SecurityIdentityMap<NodeEnvironmentManagerSPtr>::Remove( wstring const & principalId, __out NodeEnvironmentManagerSPtr & principal);
-template vector<NodeEnvironmentManagerSPtr> SecurityIdentityMap<NodeEnvironmentManagerSPtr>::Close();
-template vector<NodeEnvironmentManagerSPtr> SecurityIdentityMap<NodeEnvironmentManagerSPtr>::GetAll();
-
-template SecurityIdentityMap<ActivatorRequestorSPtr>::SecurityIdentityMap();
-template SecurityIdentityMap<ActivatorRequestorSPtr>::~SecurityIdentityMap<ActivatorRequestorSPtr>();
-template ErrorCode SecurityIdentityMap<ActivatorRequestorSPtr>::Add(wstring const & principalId, ActivatorRequestorSPtr const & principal);
-template ErrorCode SecurityIdentityMap<ActivatorRequestorSPtr>::Get( wstring const & principalId, __out ActivatorRequestorSPtr & principal);
-template ErrorCode SecurityIdentityMap<ActivatorRequestorSPtr>::Contains( wstring const & principalId, __out bool & contains);
-template ErrorCode SecurityIdentityMap<ActivatorRequestorSPtr>::Remove( wstring const & principalId, __out ActivatorRequestorSPtr & principal);
-template vector<ActivatorRequestorSPtr> SecurityIdentityMap<ActivatorRequestorSPtr>::Close();
-template vector<ActivatorRequestorSPtr> SecurityIdentityMap<ActivatorRequestorSPtr>::GetAll();
 
 template <class T>
 SecurityIdentityMap<T>::SecurityIdentityMap()
@@ -77,7 +52,7 @@ ErrorCode SecurityIdentityMap<T>::Add(
 }
 
 template <class T>
-ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, __out bool & contains)
+ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, bool & contains)
 {
     T principal;
     auto error = this->Get(principalId, principal);
@@ -101,7 +76,7 @@ ErrorCode SecurityIdentityMap<T>::Contains(wstring const & principalId, __out bo
 template <class T>
 ErrorCode SecurityIdentityMap<T>::Get(
     wstring const & principalId, 
-    __out T & principal)
+    T & principal)
 {
     {
         AcquireReadLock lock(lock_);
@@ -121,7 +96,7 @@ ErrorCode SecurityIdentityMap<T>::Get(
 template <class T>
 ErrorCode SecurityIdentityMap<T>::Remove(
     wstring const & principalId,
-    __out T & obj)
+    T & obj)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -177,4 +152,15 @@ vector<T> SecurityIdentityMap<T>::GetAll()
     }
 
     return retval;
+}
+
+namespace Hosting2
+{
+    class SecurityGroup;
+    class NodeEnvironmentManager;
+    class ActivatorRequestor;
+
+    template class SecurityIdentityMap<std::shared_ptr<SecurityGroup>>;
+    template class SecurityIdentityMap<std::shared_ptr<NodeEnvironmentManager>>;
+    template class SecurityIdentityMap<std::shared_ptr<ActivatorRequestor>>;
 }

@@ -336,6 +336,7 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/config.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/network.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/principals.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/subsystem.cppm")
     target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES

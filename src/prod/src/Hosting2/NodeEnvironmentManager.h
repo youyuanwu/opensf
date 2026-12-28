@@ -21,7 +21,7 @@ namespace Hosting2
 
         Common::ErrorCode SetupSecurityPrincipals(
             ConfigureSecurityPrincipalRequest && request,
-            __inout std::vector<SecurityPrincipalInformationSPtr> & principalsInformation);
+            std::vector<SecurityPrincipalInformationSPtr> & principalsInformation);
 
         Common::ErrorCode Cleanup();
         Common::ErrorCode Cleanup(bool removePrincipals);
@@ -30,13 +30,13 @@ namespace Hosting2
         Common::ErrorCode GetSecurityUser(
             std::wstring const & applicationId,
             std::wstring const & name,
-           __out SecurityUserSPtr & secUser);
+           SecurityUserSPtr & secUser);
 
 
         Common::ErrorCode GetSecurityGroup(
             std::wstring const & applicationId,
             std::wstring const & name,
-            __out SecurityGroupSPtr & secGroup);
+            SecurityGroupSPtr & secGroup);
 
 
     private:

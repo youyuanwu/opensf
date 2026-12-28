@@ -3,16 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerialization.h"
-#include "Common/ErrorCode.h"
+#include "Common/AssertWF.h"
 #include "Common/RwLock.h"
-#include "Common/Sid.h"
-#include "Common/TextTraceComponent.h"
-#include "Hosting2/HostingPointers.h"
-#include "Hosting2/SecurityPrincipalInformation.h"
-#include "Hosting2/PrincipalsProviderContext.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
+import opensf.hosting.principals;
 
 using namespace std;
 using namespace Common;
@@ -39,7 +37,7 @@ void PrincipalsProviderContext::AddSecurityPrincipals(vector<SecurityPrincipalIn
     }
 }
 
-ErrorCode PrincipalsProviderContext::TryGetPrincipalId(wstring const & name, __out wstring & userId) const
+ErrorCode PrincipalsProviderContext::TryGetPrincipalId(wstring const & name, wstring & userId) const
 {
     AcquireReadLock lock(lock_);
     for (auto it = securityPrincipalInformation_.begin(); it != securityPrincipalInformation_.end(); ++it)
@@ -84,7 +82,7 @@ ErrorCode PrincipalsProviderContext::InitializeSecurityPrincipalSids()
 
 ErrorCode PrincipalsProviderContext::TryGetPrincipalInfo(
     wstring const & name,
-    __out SecurityPrincipalInformationSPtr & principalInfo)
+    SecurityPrincipalInformationSPtr & principalInfo)
 {
     for (auto it = securityPrincipalInformation_.begin(); it != securityPrincipalInformation_.end(); ++it)
     {

@@ -639,7 +639,11 @@ managers can use the factory results and cross-cast local users. The module
 also supplies the header-defined domain and built-in accounts and adapts
 well-known SID creation. Use `Common/SecurityPrincipalHelper.h` for principal
 operations. Common selects Linux or Windows implementations in CMake.
-Managed service account setup remains Windows-only. Linux SF account policy
+Managed service account setup remains Windows-only. The private
+[principals module](../../opensf/modules/hosting/principals.cppm) supplies
+the application and node principal managers. Application group names use
+the unsigned 32-bit package counter from the activation request.
+Linux SF account policy
 lives in `Common/LinuxAccounts.cpp`, including `WF-Int-` shadow users for
 group comments and the File Store primary-group rules. A group without its
 shadow user returns `InvalidState`: reading a comment neither deletes the

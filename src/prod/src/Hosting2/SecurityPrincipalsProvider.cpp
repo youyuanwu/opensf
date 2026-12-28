@@ -3,19 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationPrincipalTypes.h"
-#include "Common/FabricComponent.h"
+#include "Common/ComponentRoot.h"
 #include "Common/RootedObject.h"
-#include "Common/ComponentConfig.h"
-#include "Common/Path.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Hosting2/HostingConfig.h"
-#include "Hosting2/NodeEnvironmentManager.h"
-#include "Hosting2/SecurityIdentityMap.h"
-#include "Hosting2/SecurityPrincipalsProvider.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.principals;
 
 using namespace std;
 using namespace Common;
@@ -38,7 +34,7 @@ SecurityPrincipalsProvider::~SecurityPrincipalsProvider()
 
 ErrorCode SecurityPrincipalsProvider::AddGetNodeEnvManager(
     wstring const & nodeId,
-    __out NodeEnvironmentManagerSPtr & envMgr)
+    NodeEnvironmentManagerSPtr & envMgr)
 {
     auto error = this->envManagerMap_.Get(nodeId, envMgr);
     if(error.IsSuccess())
@@ -63,7 +59,7 @@ ErrorCode SecurityPrincipalsProvider::AddGetNodeEnvManager(
 
 ErrorCode SecurityPrincipalsProvider::Setup(
     ConfigureSecurityPrincipalRequest && request,
-    __inout vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     if (State.Value != FabricComponentState::Opened)
     {
@@ -169,7 +165,7 @@ ErrorCode SecurityPrincipalsProvider::GetSecurityUser(
     wstring const & nodeId,
     wstring const & applicationId,
     wstring const & name,
-    __out SecurityUserSPtr & secUser)
+    SecurityUserSPtr & secUser)
 {
     NodeEnvironmentManagerSPtr envMgr;
     auto error = this->envManagerMap_.Get(nodeId, envMgr);
@@ -190,7 +186,7 @@ ErrorCode SecurityPrincipalsProvider::GetSecurityGroup(
     wstring const & nodeId,
     wstring const & applicationId,
     wstring const & name,
-    __out SecurityGroupSPtr & secGroup)
+    SecurityGroupSPtr & secGroup)
 {
     NodeEnvironmentManagerSPtr envMgr;
     auto error = this->envManagerMap_.Get(nodeId, envMgr);

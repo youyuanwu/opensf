@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationPrincipalTypes.h"
-#include "Common/FabricComponent.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
 #include "Common/RootedObject.h"
-#include "Common/SecurityPrincipalHelper.h"
-#include "Hosting2/PrincipalsProvider.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.principals;
 
 using namespace std;
 using namespace Common;

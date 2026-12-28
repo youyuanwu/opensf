@@ -29,7 +29,7 @@ namespace Hosting2
         __declspec(property(get=get_DefaultRunAsUserId)) std::wstring const & DefaultRunAsUserId;
         std::wstring const & get_DefaultRunAsUser() const {return this->defaultRunAsUserId_; }
 
-        Common::ErrorCode TryGetUserId(std::wstring const & name, __out std::wstring & userId) const;
+        Common::ErrorCode TryGetUserId(std::wstring const & name, std::wstring & userId) const;
 
         inline void SetPrincipalsProviderContext(PrincipalsProviderContextUPtr && context)
         {

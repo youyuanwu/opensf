@@ -3,13 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationPrincipalTypes.h"
-#include "Common/FabricComponent.h"
+#include <map>
+#include "Common/ComponentRoot.h"
 #include "Common/RootedObject.h"
-#include "Hosting2/NodeEnvironmentManager.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.principals;
 
 using namespace std;
 using namespace Common;
@@ -34,7 +38,7 @@ NodeEnvironmentManager::~NodeEnvironmentManager()
 
 ErrorCode NodeEnvironmentManager::SetupSecurityPrincipals(
     ConfigureSecurityPrincipalRequest && request,
-    __inout vector<SecurityPrincipalInformationSPtr> & principalInformation)
+    vector<SecurityPrincipalInformationSPtr> & principalInformation)
 {
     if (request.HasEmptyGroupsAndUsers())
     {
@@ -231,7 +235,7 @@ ErrorCode NodeEnvironmentManager::Cleanup(wstring const & applicationId, bool co
 ErrorCode NodeEnvironmentManager::GetSecurityUser(
     wstring const & applicationId,
     wstring const & name,
-    __out SecurityUserSPtr & secUser)
+    SecurityUserSPtr & secUser)
 {
     AcquireReadLock lock(lock_);
     auto it = this->applicationPrincipalsMap_.find(applicationId);
@@ -261,7 +265,7 @@ ErrorCode NodeEnvironmentManager::GetSecurityUser(
 ErrorCode NodeEnvironmentManager::GetSecurityGroup(
     wstring const & applicationId,
     wstring const & name,
-    __out SecurityGroupSPtr & secGroup)
+    SecurityGroupSPtr & secGroup)
 {
     AcquireReadLock lock(lock_);
     auto it = this->applicationPrincipalsMap_.find(applicationId);

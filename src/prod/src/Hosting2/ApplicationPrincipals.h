@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class ApplicationPrincipals :
@@ -55,21 +57,21 @@ namespace Hosting2
         // Get current security principal.
         // The state transitions back to previous state at the end of the method.
         Common::ErrorCode GetSecurityPrincipalInformation(
-            __inout std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
+            std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
 
         Common::ErrorCode GetSecurityUser(
             std::wstring const & name,
-            __out SecurityUserSPtr & secUser);
+            SecurityUserSPtr & secUser);
 
         Common::ErrorCode GetSecurityGroup(
             std::wstring const & name,
-            __out SecurityGroupSPtr & secGroup);
+            SecurityGroupSPtr & secGroup);
         // Cleanup of all princiapls belonging to specified NodeId and ApplicationId (if not empty)
         static void CleanupEnvironment(std::wstring const& nodeId = L"", std::wstring const& appId = L"");
 
         Common::ErrorCode CloseApplicationPrincipals(bool removePrincipals);
 
-        static std::wstring GetApplicationLocalGroupName(std::wstring const & nodeId, ULONG applicationCounter);
+        static std::wstring GetApplicationLocalGroupName(std::wstring const & nodeId, uint32 applicationCounter);
 
         static Common::GlobalWString WinFabAplicationGroupCommentPrefix;
         static Common::GlobalWString WinFabAplicationLocalGroupComment;
@@ -81,7 +83,7 @@ namespace Hosting2
     private:
         // Setup of principals specified as part of the description
         Common::ErrorCode SetupApplicationPrincipals(
-            __inout std::vector<ServiceModel::SecurityUserDescription> & failedUsers);
+            std::vector<ServiceModel::SecurityUserDescription> & failedUsers);
 
         // Cleanup of principals created during setup
         void CleanupApplicationPrincipals();
@@ -93,7 +95,7 @@ namespace Hosting2
         // Gets the security principal information without any state checks.
         // State validation must be performed by the caller.
         Common::ErrorCode InternalGetSecurityPrincipalInformation(
-            __inout std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
+            std::vector<SecurityPrincipalInformationSPtr> & principalInformation);
 
         // Checks that transition to targetState was successful.
         // If not, it will log an warning and, if trasitionToFailedOnError is specified, transitions to Failed state.
@@ -103,7 +105,7 @@ namespace Hosting2
             ISecurityPrincipalSPtr const& principal,
             bool isSecurityUser,
             std::wstring const& principalName,
-            ULONG applicationPackageCounter);
+            uint32 applicationPackageCounter);
         Common::ErrorCode DeleteOrUnloadSecurityPrincipal(ISecurityPrincipalSPtr const& principal, bool isSecurityUser);
 
         Common::ErrorCode ConfigureApplicationGroupAndMemberShip();
@@ -128,7 +130,7 @@ namespace Hosting2
         std::wstring const applicationId_;
 
         std::wstring const nodeId_;
-        ULONG applicationPackageCounter_;
+        uint32 applicationPackageCounter_;
 
         std::wstring applicationGroupName_;
 

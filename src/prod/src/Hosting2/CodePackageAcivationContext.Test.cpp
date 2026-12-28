@@ -6,6 +6,7 @@
 #include "Hosting2/ActivationContextTypes.h"
 #include "Hosting2/ComCodePackageActivationContext.h"
 #include "Hosting2/SecurityUserTypes.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
 #include "Hosting2/EndpointProviderTypes.h"
 #include "Hosting2/GuestActivationTypes.h"
 #include "Hosting2/ApplicationHostTypes.h"
@@ -724,6 +725,11 @@ void Cases::EndpointReservationLifecycle()
 
 void Cases::SecurityUserFactory()
 {
+    ConfigureSecurityPrincipalRequest request(
+        L"node", ApplicationId, 0x80000003u, PrincipalsDescription(), 0, false, false);
+    ApplicationPrincipals principals(move(request));
+    expect(principals.ApplicationGroupName == L"WF-App-2147483651-node");
+
     SecurityUserDescription description;
     description.Name = L"RunAs";
     description.AccountName = L"local";
