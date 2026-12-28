@@ -3,17 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-
-#include "Common/FabricSerialization.h"
-#include "Common/ErrorCode.h"
-#include "Common/CommonConfig.h"
-#include "Common/ComponentConfig.h"
-#include "ServiceModel/ServiceModelConfig.h"
-#include "Hosting2/GetContainerInfoReply.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.hosting.activation;
+import opensf.servicemodel.configstores;
 
 using namespace std;
 using namespace Common;

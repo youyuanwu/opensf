@@ -3,11 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/hosting2/HostingTypes.h"
-#include "Hosting2/ActivateProcessRequest.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.hosting.activation;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -28,7 +29,7 @@ ActivateProcessRequest::ActivateProcessRequest()
 }
 
 ActivateProcessRequest::ActivateProcessRequest(
-    DWORD parentProcessId,
+    uint32 parentProcessId,
     wstring const & nodeId,
     wstring const & applicationId,
     wstring const & appServiceId,

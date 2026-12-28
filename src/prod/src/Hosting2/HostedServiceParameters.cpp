@@ -3,16 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerialization.h"
-#include "Common/ErrorCode.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Common/X509FindType.h"
-#include "ServiceModel/SecurityPrincipalAccountType.h"
-#include "Hosting2/HostedServiceParameters.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.hosting.activation;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -54,7 +50,7 @@ HostedServiceParameters::HostedServiceParameters(
     bool ctrlCSpecified,
     wstring const & serviceNodeName,
     wstring const & parentServiceName,
-    UINT port,
+    uint port,
     wstring const & protocol,
     bool runasSpecified,
     wstring const & runasAccountName,
@@ -94,7 +90,7 @@ HostedServiceParameters::HostedServiceParameters(
 {
 }
 
-void HostedServiceParameters::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void HostedServiceParameters::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("ActivateHostedServiceRequest { ");
     w.Write("ServiceName = {0}", serviceName_);

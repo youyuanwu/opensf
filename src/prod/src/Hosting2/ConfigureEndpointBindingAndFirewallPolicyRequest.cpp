@@ -3,16 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerialization.h"
-#include "Common/ErrorCode.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Common/X509FindType.h"
-#include "Hosting2/EndpointCertificateBinding.h"
-#include "Hosting2/ConfigureEndpointBindingAndFirewallPolicyRequest.h"
+#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.hosting.activation;
 
 using namespace std;
 using namespace Common;
@@ -36,7 +31,7 @@ ConfigureEndpointBindingAndFirewallPolicyRequest::ConfigureEndpointBindingAndFir
     vector<EndpointCertificateBinding> const & certBindings,
     bool cleanup,
     bool cleanupFirewallPolicy,
-    vector<LONG> const & firewallPorts,
+    vector<Win32Long> const & firewallPorts,
     uint64 nodeInstanceId)
     : nodeId_(nodeId),
     servicePackageId_(servicePackageId),

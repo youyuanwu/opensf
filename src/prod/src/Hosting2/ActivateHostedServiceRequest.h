@@ -18,7 +18,7 @@ namespace Hosting2
         __declspec(property(get=get_Parameters)) HostedServiceParameters const & Parameters;
         HostedServiceParameters const & get_Parameters() const { return params_; }
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_01(params_);
 

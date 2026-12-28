@@ -559,13 +559,16 @@ configuration helpers and Linux process tests build without the Hosting
 PCH. The four standalone configuration registrations and the COM hosting
 settings result need no imports.
 
-The [IPC](../../opensf/modules/hosting/ipc.cppm) and
+The [IPC](../../opensf/modules/hosting/ipc.cppm),
+[activation](../../opensf/modules/hosting/activation.cppm) and
 [registration](../../opensf/modules/hosting/registration.cppm) interfaces
 expose existing wire types to Hosting implementations without changing
 their linkage. Import `opensf.common.error` in reply implementations instead
 of including `Common/ErrorCode.h`. The activation managers still use the
-same declarations through headers. Keep map-heavy payloads and the KTL shared-log reply on
-direct prerequisites where delayed template parsing requires them.
+same declarations through headers. The activation module provides the process,
+container, endpoint and overlay-network messages, including the nested map
+serializers. Keep `<map>` visible when moving `ContainerActivationArgs`
+with delayed template parsing.
 `ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
 and the legacy three-field activation reply (no application service ID).
 

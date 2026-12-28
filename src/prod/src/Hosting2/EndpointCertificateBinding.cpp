@@ -3,16 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerialization.h"
-#include "Common/ErrorCode.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Common/X509FindType.h"
-#include "Hosting2/EndpointCertificateBinding.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
 import opensf.common.strings;
+import opensf.hosting.activation;
 
 using namespace std;
 using namespace Common;
@@ -30,7 +26,7 @@ EndpointCertificateBinding::EndpointCertificateBinding()
 }
 
 EndpointCertificateBinding::EndpointCertificateBinding(
-    UINT port,
+    uint port,
     bool isExplicitPort, 
     wstring const & principalSid,
     wstring const & x509FindValue,
@@ -126,7 +122,7 @@ bool EndpointCertificateBinding::operator != (EndpointCertificateBinding const &
     return !(*this == other);
 }
 
-void EndpointCertificateBinding::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void EndpointCertificateBinding::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("EndpointCertificateBinding { ");
     w.Write("Port = {0}, ", Port);

@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <map>
-#include "Common/FabricSerialization.h"
-#include "Common/TextWriter.h"
-#include "Hosting2/GetNetworkDeployedPackagesReply.h"
+#include "Common/StringUtility.h"
 
 import std;
 import opensf.common.formatting;
-import opensf.common.strings;
+import opensf.hosting.activation;
 
 using namespace std;
 using namespace Common;

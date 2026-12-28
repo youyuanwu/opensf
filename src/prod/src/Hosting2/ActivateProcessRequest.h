@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
 
@@ -13,7 +15,7 @@ namespace Hosting2
     public:
         ActivateProcessRequest();
         ActivateProcessRequest(
-            DWORD parentProcessId,
+            uint32 parentProcessId,
             std::wstring const & nodeId,
             std::wstring const & applicationId,
             std::wstring const & appServiceId,
@@ -25,8 +27,8 @@ namespace Hosting2
             ContainerDescription const & containerDescription = ContainerDescription());
             
 
-        __declspec(property(get=get_ParentProcessId)) DWORD ParentProcessId;
-        DWORD get_ParentProcessId() const { return parentProcessId_; }
+        __declspec(property(get=get_ParentProcessId)) uint32 ParentProcessId;
+        uint32 get_ParentProcessId() const { return parentProcessId_; }
 
         __declspec(property(get=get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
@@ -72,7 +74,7 @@ namespace Hosting2
             containerDescription_);
 
     private:
-        DWORD parentProcessId_;
+        uint32 parentProcessId_;
         std::wstring nodeId_;
         std::wstring applicationId_;
         std::wstring appServiceId_;

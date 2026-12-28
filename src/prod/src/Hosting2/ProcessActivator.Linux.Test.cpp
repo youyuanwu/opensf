@@ -377,7 +377,7 @@ struct Cases : ProcessActivatorTest
 
 void Cases::ProcessActivationMessagesRoundTrip()
 {
-    constexpr DWORD processId = 0x80000003u;
+    constexpr uint32 processId = 0x80000003u;
     constexpr int64 timeout = 0x100000009LL;
     ProcessDescription process(
         L"/app/bin", L"--arg", L"/app", EnvironmentMap(), L"log", L"work", L"temp", L"data",
