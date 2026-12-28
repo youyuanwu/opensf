@@ -18,10 +18,6 @@
 #undef GetLastError
 #undef DebugBreak
 #undef GetCurrentProcess
-#undef GetCurrentProcessorNumber
-#undef GetProcessAffinityMask
-#undef OpenThread
-#undef SetThreadAffinityMask
 #undef RtlMultiByteToUnicodeSize
 #undef RtlMultiByteToUnicodeN
 #undef UuidCreate

@@ -80,10 +80,6 @@
 #define GetLastError KtlGetLastError
 #define DebugBreak KtlDebugBreak
 #define GetCurrentProcess KtlGetCurrentProcess
-#define GetCurrentProcessorNumber KtlGetCurrentProcessorNumber
-#define GetProcessAffinityMask KtlGetProcessAffinityMask
-#define OpenThread KtlOpenThread
-#define SetThreadAffinityMask KtlSetThreadAffinityMask
 #define ORClearBits KtlORClearBits
 #define ORSetBits KtlORSetBits
 #define RtlMultiByteToUnicodeSize KtlRtlMultiByteToUnicodeSize
@@ -258,30 +254,6 @@ STRSAFEAPI
         _In_ _Printf_format_string_ STRSAFE_LPCSTR pszFormat,
         _In_ va_list argList);
 HANDLE GetCurrentProcess();
-ULONG
-GetCurrentProcessorNumber (
-        VOID
-);
-BOOL
-WINAPI
-GetProcessAffinityMask(
-        HANDLE hProcess,
-        PDWORD_PTR lpProcessAffinityMask,
-        PDWORD_PTR lpSystemAffinityMask
-);
-HANDLE
-WINAPI
-OpenThread(
-        __in DWORD dwDesiredAccess,
-        __in BOOL bInheritHandle,
-        __in DWORD dwThreadId
-);
-DWORD_PTR
-WINAPI
-SetThreadAffinityMask(
-        __in HANDLE hThread,
-        __in DWORD_PTR dwThreadAffinityMask
-);
 VOID
 ORClearBits (
         __in PRTL_BITMAP BitMapHeader,

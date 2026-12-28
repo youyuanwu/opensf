@@ -26,24 +26,16 @@ Revision History:
 #include "WorkerPool.h"
 #include "Common/Global.h"
 #include <array>
+#include <cerrno>
+#include <climits>
+#include <memory>
 #include <ktl.h>
 #include <ktrace.h>
 
 #if defined(PLATFORM_UNIX)
-#define _GNU_SOURCE
 #include <sched.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <sys/wait.h>
 #include <palio.h>
 #include <kinternal.h>
-#include <syscall.h>
-
-#define NULL 0
-
-using namespace std;
-
 #endif  // PLATFORM_UNIX
 
 #pragma region ** KThreadPool common and default implementation
@@ -300,11 +292,7 @@ private:
         __in ULONG MaximumNumberOfThreads,
         __in ULONG AllocationTag);
 
-    static constexpr ULONG ProcessorLimit = 32;
-
-    static
-    NTSTATUS
-    FixProcessor(__in ULONG ProcessorIndex);
+    static constexpr ULONG WorkerLimit = 32;
 
     static
     VOID
@@ -323,8 +311,14 @@ private:
     struct WorkerThreadStartupInfo
     {
         KThreadPoolStandard*    ThreadPool;
-        ULONG                   ProcessorIndex;
         KEvent*                 ReadyEvent;
+#if defined(PLATFORM_UNIX)
+        cpu_set_t const*        Mask;
+        size_t                  MaskSize;
+#else
+        DWORD_PTR               Mask;
+#endif
+        bool                    Pinned = false;
     };
 
     typedef KArray<KThread::SPtr> KWorkerThreadArray;
@@ -369,12 +363,8 @@ Arguments:
 
     AllocationTag           - Supplies the pool tag for the allocation.
 
-    MaximumNumberOfThreads  - Supplies the maximum number of threads that this pool will have.  If 0 is supplied here then
-                                the maximum number of threads will be equal to the number of processors.
-
-    OverflowWorkPool        - Identifies another KThreadPool that will receive work item in the case where all dedicated
-                              threads are detached. This optional parameter must be supplied to enable the detached thread
-                              behaviors.
+    MaximumNumberOfThreads  - Optional additional limit on the number of dedicated workers.
+                              By default, use one per allowed processor, up to 32.
 
 Return Value:
 
@@ -495,19 +485,34 @@ Return Value:
         return _Threads.Status();
     }
 
+    std::array<ULONG, WorkerLimit> processors;
+#if defined(PLATFORM_UNIX)
+    // Linux requires space for the kernel's entire CPU mask, even for a small cpuset.
+    std::unique_ptr<cpu_set_t, decltype([](cpu_set_t* mask) { CPU_FREE(mask); })> mask;
+    ULONG capacity = CPU_SETSIZE;
+    size_t maskSize;
+    for (;;)
+    {
+        mask.reset(CPU_ALLOC(capacity));
+        if (!mask) { return STATUS_INSUFFICIENT_RESOURCES; }
+        maskSize = CPU_ALLOC_SIZE(capacity);
+        if (sched_getaffinity(0, maskSize, mask.get()) == 0) { break; }
+        if (errno != EINVAL || capacity > INT_MAX / 2) { return STATUS_UNSUCCESSFUL; }
+        capacity *= 2;
+    }
+    auto allowed = [&](ULONG cpu) { return CPU_ISSET_S(cpu, maskSize, mask.get()); };
+#else
     DWORD_PTR allowedMask, systemMask;
     if (!GetProcessAffinityMask(GetCurrentProcess(), &allowedMask, &systemMask) || !systemMask)
     {
         return STATUS_UNSUCCESSFUL;
     }
-
-    std::array<ULONG, ProcessorLimit> processors;
-    for (ULONG i = 0; i < ProcessorLimit; ++i)
+    constexpr ULONG capacity = WorkerLimit;
+    auto allowed = [&](ULONG cpu) { return allowedMask & (DWORD_PTR{1} << cpu); };
+#endif
+    for (ULONG i = 0; i < capacity && _NumberOfThreads < WorkerLimit; ++i)
     {
-        if (!(allowedMask & (DWORD_PTR{1} << i)))
-        {
-            continue;
-        }
+        if (!allowed(i)) { continue; }
 
         processors[_NumberOfThreads++] = i;
         if (MaximumNumberOfThreads && _NumberOfThreads == MaximumNumberOfThreads)
@@ -529,7 +534,13 @@ Return Value:
     KAutoResetEvent threadReadySignal;
     for (ULONG i = 0; i < _NumberOfThreads; ++i)
     {
-        WorkerThreadStartupInfo startupInfo{this, processors[i], &threadReadySignal};
+#if defined(PLATFORM_UNIX)
+        CPU_ZERO_S(maskSize, mask.get());
+        CPU_SET_S(processors[i], maskSize, mask.get());
+        WorkerThreadStartupInfo startupInfo{this, &threadReadySignal, mask.get(), maskSize};
+#else
+        WorkerThreadStartupInfo startupInfo{this, &threadReadySignal, DWORD_PTR{1} << processors[i]};
+#endif
         KThread::SPtr thread;
         status = KThread::Create(KThreadPoolStandard::Worker, &startupInfo, thread, GetThisAllocator(), AllocationTag);
         if (!NT_SUCCESS(status))
@@ -537,49 +548,15 @@ Return Value:
             return status;
         }
 
-        // The worker must consume startupInfo before it leaves scope.
+        // The worker must finish using the shared mask before it can be reused.
         KInvariant(threadReadySignal.WaitUntilSet());
+        if (!startupInfo.Pinned) { return STATUS_UNSUCCESSFUL; }
         KInvariant(NT_SUCCESS(_Threads.Append(thread)));
     }
 
     return STATUS_SUCCESS;
 }
 
-NTSTATUS
-KThreadPoolStandard::FixProcessor(__in ULONG ProcessorIndex)
-
-/*++
-
-Routine Description:
-
-    This routine sets the thread to run on the given processor, and only the given processor.
-
-Arguments:
-
-    ProcessorIndex  - Supplies the processor index.
-
-Return Value:
-
-    NTSTATUS
-
---*/
-
-{
-    KInvariant(ProcessorIndex < ProcessorLimit);
-#if !defined(PLATFORM_UNIX)
-    if (!SetThreadAffinityMask(GetCurrentThread(), DWORD_PTR{1} << ProcessorIndex))
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-#else
-    cpu_set_t set;
-    CPU_ZERO(&set);
-    CPU_SET(ProcessorIndex, &set);
-    sched_setaffinity(0, sizeof(set), &set);
-#endif
-    return STATUS_SUCCESS;
-}
- 
 VOID
 KThreadPoolStandard::QueueWorkItem(__inout KThreadPool::WorkItem& WorkItem, __in BOOLEAN UseCurrentThreadQueue)
 
@@ -744,23 +721,22 @@ Return Value:
 --*/
 
 {
-    auto const startup = *static_cast<WorkerThreadStartupInfo*>(Parameter);
+    auto& startup = *static_cast<WorkerThreadStartupInfo*>(Parameter);
     auto threadPool = startup.ThreadPool;
-    NTSTATUS                status = STATUS_SUCCESS;
     KThreadPool::WorkItem*  workItem = nullptr;
     KtlSystemBase* volatile system = (KtlSystemBase*)(&threadPool->GetThisKtlSystem());
 
-    // Set up this thread to run on the processor to which it is assigned.
-    status = FixProcessor(startup.ProcessorIndex);
-    if (!NT_SUCCESS(status))
-    {
-        KInvariant(FALSE);
-        return;
-    }
+#if defined(PLATFORM_UNIX)
+    bool pinned = sched_setaffinity(0, startup.MaskSize, startup.Mask) == 0;
+#else
+    bool pinned = SetThreadAffinityMask(GetCurrentThread(), startup.Mask) != 0;
+#endif
+    startup.Pinned = pinned;
+    startup.ReadyEvent->SetEvent();
+    if (!pinned) { return; }
 
     KPerWorkerThreadState state{threadPool, {}};
     currentWorker = &state;
-    startup.ReadyEvent->SetEvent();
 
     //** Main thread loop.
     for (;;)

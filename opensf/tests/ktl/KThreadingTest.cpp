@@ -1,4 +1,10 @@
 #include <thread>
+#if defined(PLATFORM_UNIX)
+#include <cerrno>
+#include <latch>
+#include <sched.h>
+#include <vector>
+#endif
 #include <ktl.h>
 
 static void CheckLocks()
@@ -70,6 +76,77 @@ static void CheckThreadLifetime()
     KInvariant(completed == 2);
 }
 
+#if defined(PLATFORM_UNIX)
+static void CheckWorkerAffinity()
+{
+    std::vector<cpu_set_t> mask(1);
+    while (sched_getaffinity(0, mask.size() * sizeof(cpu_set_t), mask.data()) != 0)
+    {
+        KInvariant(errno == EINVAL);
+        mask.resize(mask.size() * 2);
+    }
+    auto const bytes = mask.size() * sizeof(cpu_set_t);
+    auto& system = KtlSystem::GetDefaultKtlSystem();
+    auto const available = CPU_COUNT_S(bytes, mask.data());
+    KInvariant(system.DefaultThreadPool().GetThreadCount() == (available < 32 ? available : 32));
+
+    int first = -1, last = -1;
+    for (int cpu = 0; cpu < mask.size() * CPU_SETSIZE; ++cpu)
+    {
+        if (!CPU_ISSET_S(cpu, bytes, mask.data())) { continue; }
+        if (first < 0) { first = cpu; }
+        last = cpu;
+    }
+    KInvariant(first >= 0);
+    CPU_ZERO_S(bytes, mask.data());
+    CPU_SET_S(first, bytes, mask.data());
+    CPU_SET_S(last, bytes, mask.data());
+    KInvariant(sched_setaffinity(0, bytes, mask.data()) == 0);
+
+    struct Probe : KThreadPool::WorkItem
+    {
+        std::vector<cpu_set_t> affinity;
+        std::latch* ready;
+        int cpu = -1;
+
+        void Execute() override
+        {
+            auto const bytes = affinity.size() * sizeof(cpu_set_t);
+            KInvariant(sched_getaffinity(0, bytes, affinity.data()) == 0);
+            KInvariant(CPU_COUNT_S(bytes, affinity.data()) == 1);
+            cpu = sched_getcpu();
+            // Hold this worker until every worker has sampled its own affinity.
+            ready->arrive_and_wait();
+        }
+    };
+
+    auto& allocator = KtlSystem::GlobalNonPagedAllocator();
+    for (ULONG limit : {0u, 1u})
+    {
+        KThreadPool::SPtr pool;
+        KInvariant(NT_SUCCESS(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit)));
+        ULONG count = (limit || first == last) ? 1 : 2;
+        KInvariant(pool->GetThreadCount() == count);
+        std::latch ready(count);
+        Probe probes[2];
+        for (ULONG i = 0; i < count; ++i)
+        {
+            probes[i].affinity.resize(mask.size());
+            probes[i].ready = &ready;
+            pool->QueueWorkItem(probes[i]);
+        }
+        ready.wait();
+        pool->Wait();
+        if (count == 1) { KInvariant(probes[0].cpu == first); }
+        else
+        {
+            KInvariant((probes[0].cpu == first && probes[1].cpu == last) ||
+                       (probes[1].cpu == first && probes[0].cpu == last));
+        }
+    }
+}
+#endif
+
 static ktl::Awaitable<void> CheckContinuation(KtlSystem& system)
 {
     co_await ktl::CorHelper::ThreadPoolThread(system.DefaultThreadPool());
@@ -98,6 +175,10 @@ int main()
     CheckLocks();
     CheckEventsAndPermits();
     CheckThreadLifetime();
+#if defined(PLATFORM_UNIX)
+    // Change only the affinity of a temporary pool creator.
+    std::thread(CheckWorkerAffinity).join();
+#endif
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckLockHandoff(system);
     ktl::SyncAwait(CheckContinuation(system));

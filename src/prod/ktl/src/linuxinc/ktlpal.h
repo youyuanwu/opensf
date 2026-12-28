@@ -960,29 +960,6 @@ CreateIoCompletionPort(
     _In_ DWORD NumberOfConcurrentThreads
     );
 
-HANDLE
-WINAPI
-OpenThread(
-    _In_ DWORD dwDesiredAccess,
-    _In_ BOOL bInheritHandle,
-    _In_ DWORD dwThreadId
-    );
-
-DWORD_PTR
-WINAPI
-SetThreadAffinityMask(
-    _In_ HANDLE hThread,
-    _In_ DWORD_PTR dwThreadAffinityMask
-    );
-
-BOOL
-WINAPI
-GetProcessAffinityMask(
-    _In_  HANDLE hProcess,
-    _Out_ PDWORD_PTR lpProcessAffinityMask,
-    _Out_ PDWORD_PTR lpSystemAffinityMask
-    );
-
 BOOL
 WINAPI
 PostQueuedCompletionStatus(

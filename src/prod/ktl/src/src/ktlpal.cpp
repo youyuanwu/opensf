@@ -561,52 +561,6 @@ HANDLE GetCurrentProcess()
     return (HANDLE)getpid();
 }
 
-ULONG
-GetCurrentProcessorNumber (
-        VOID
-)
-{
-    return sched_getcpu();
-}
-
-BOOL
-WINAPI
-GetProcessAffinityMask(
-        HANDLE hProcess,
-        PDWORD_PTR lpProcessAffinityMask,
-        PDWORD_PTR lpSystemAffinityMask
-)
-{
-    int onlineProcs = sysconf(_SC_NPROCESSORS_ONLN);
-    onlineProcs = __min(onlineProcs, 32);       // Limit to 32 procs max until >32 (including NUMA) is fully considered
-
-    *lpProcessAffinityMask = *lpSystemAffinityMask = ((((DWORD_PTR)1) << onlineProcs) -1);
-    return TRUE;
-}
-
-HANDLE
-WINAPI
-OpenThread(
-        __in DWORD dwDesiredAccess,
-        __in BOOL bInheritHandle,
-        __in DWORD dwThreadId
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-    return 0;
-}
-
-DWORD_PTR
-WINAPI
-SetThreadAffinityMask(
-        __in HANDLE hThread,
-        __in DWORD_PTR dwThreadAffinityMask
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-    return 0;
-}
-
 NTSTATUS
 RtlMultiByteToUnicodeSize(
         OUT PULONG BytesInUnicodeString,

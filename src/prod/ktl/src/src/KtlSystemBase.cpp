@@ -75,10 +75,10 @@ KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit
     }
 
     // Allocate the thread pools for the system
-    KThreadPool::Create(_ThreadPool, *_NonPagedThreadPoolAllocator, KTL_TAG_BASE, ThreadPoolThreadLimit);
-    if (!_ThreadPool)
+    auto status = KThreadPool::Create(_ThreadPool, *_NonPagedThreadPoolAllocator, KTL_TAG_BASE, ThreadPoolThreadLimit);
+    if (!NT_SUCCESS(status))
     {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+        SetConstructorStatus(status);
         return;
     }
 

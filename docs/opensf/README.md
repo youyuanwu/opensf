@@ -1257,6 +1257,11 @@ Win32 work handles. Its system and dedicated I/O workers use `thread_local`
 state for nested work. Detaching a system worker requeues pending local work
 before the caller can block. KXM registration remains tied to thread lifetime.
 
+On Linux, the dedicated KTL pool pins one worker per CPU in the creating
+thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
+The limit counts workers, not CPU IDs. Pool creation fails if the mask cannot
+be read or a worker cannot be pinned.
+
 `KThread` joins its `std::thread` on `Wait()` or destruction. KTL locks use
 `std::mutex` and `std::shared_mutex`; events and bounded semaphores use
 condition variables. The native pool suite exercises nested work, ownership,
