@@ -576,6 +576,11 @@ with delayed template parsing.
 the legacy three-field activation reply (no application service ID) and the
 registration reply's lease handle, directory map and shared-log settings.
 
+The private [COM module](../../opensf/modules/hosting/com.cppm) supplies
+the code-package host and service factory proxies and the node context
+result. The result owns its native node context; a directory lookup returns
+an independent COM string that can outlive the context.
+
 The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.
 Their concrete classes, COM interface lists and heaps live in the module

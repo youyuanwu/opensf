@@ -326,6 +326,7 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_COMPILER_LAUNCHER "")
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activators.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/com.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/events.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/proxies.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/process.cppm"

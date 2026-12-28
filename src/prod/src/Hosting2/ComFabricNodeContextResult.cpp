@@ -3,16 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
-#include <FabricRuntime.h>
-#include "Common/ComStringResult.h"
-#include "Common/ComponentRoot.h"
-#include "Hosting2/Hosting.RuntimePointers.h"
-#include "Hosting2/FabricNodeContextResult.h"
-#include "Hosting2/ComFabricNodeContextResult.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
+import opensf.fabrictypes;
+import opensf.hosting.com;
 
 using namespace std;
 using namespace Common;
@@ -39,20 +36,19 @@ const FABRIC_NODE_CONTEXT * ComFabricNodeContextResult::get_NodeContext( void)
     return nodeContextImplSPtr_->get_NodeContext();
 }
 
-HRESULT STDMETHODCALLTYPE ComFabricNodeContextResult::GetDirectory(
-    /* [in] */ LPCWSTR logicalDirectoryName,
+Win32Long ComFabricNodeContextResult::GetDirectory(
+    /* [in] */ wchar_t const * logicalDirectoryName,
     /* [out, retval] */ IFabricStringResult **directoryPath)
 {
     wstring logicalDirectoryNameStr;
-    HRESULT hr = StringUtility::LpcwstrToWstring(logicalDirectoryName, false /* acceptsNull */, logicalDirectoryNameStr);
-    if (FAILED(hr))
+    auto hr = StringUtility::LpcwstrToWstring(logicalDirectoryName, false /* acceptsNull */, logicalDirectoryNameStr);
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr);
     }
 
-    wstring directoryNameString(logicalDirectoryNameStr);
     wstring result;
-    Common::ErrorCode error = nodeContextImplSPtr_->GetDirectory(directoryNameString, result);
+    auto error = nodeContextImplSPtr_->GetDirectory(logicalDirectoryNameStr, result);
     if (!error.IsSuccess()) { return ComUtility::OnPublicApiReturn(error.ToHResult()); }
     return ComUtility::OnPublicApiReturn(ComStringResult::ReturnStringResult(result, directoryPath));
 }

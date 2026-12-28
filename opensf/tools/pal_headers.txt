@@ -28,7 +28,7 @@ FabricUpgradeOrchestrationService 1
 Federation.Test 11
 FederationLoopback.Test 2
 FileStoreServiceExe 1
-Hosting2 99
+Hosting2 95
 Hosting2.Test 4
 ImageModel.Test 2
 ImageStore.Test 2

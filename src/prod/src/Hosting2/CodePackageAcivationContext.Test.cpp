@@ -11,6 +11,10 @@
 #include "Hosting2/PortAclRef.h"
 #include "Hosting2/GuestActivationTypes.h"
 #include "Hosting2/ApplicationHostTypes.h"
+#include "Hosting2/ComProxyStatefulServiceFactory.h"
+#include "Hosting2/ComProxyStatelessServiceFactory.h"
+#include "Hosting2/FabricNodeContextResult.h"
+#include "Hosting2/ComFabricNodeContextResult.h"
 #include "Hosting2/SingleCodePackageApplicationHost.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"
@@ -855,13 +859,13 @@ void Cases::GuestServicesOutliveFactories()
     ComPointer<IFabricStatelessServiceInstance> instance;
     ComPointer<IFabricStatefulServiceReplica> replica;
     {
-        auto stateless = CreateStatelessGuestServiceFactory(host);
-        auto stateful = CreateStatefulGuestServiceFactory(host);
-        FABRIC_PARTITION_ID partition = {};
-        expect(stateless->CreateInstance(
-            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 1, instance.InitializationAddress()) == S_OK) << fatal;
-        expect(stateful->CreateReplica(
-            L"Guest", L"fabric:/app/guest", 0, nullptr, partition, 2, replica.InitializationAddress()) == S_OK) << fatal;
+        ComProxyStatelessServiceFactory stateless(CreateStatelessGuestServiceFactory(host));
+        ComProxyStatefulServiceFactory stateful(CreateStatefulGuestServiceFactory(host));
+        Guid partition;
+        expect(stateless.CreateInstance(
+            L"Guest", L"fabric:/app/guest", {}, partition, 1, instance).IsSuccess()) << fatal;
+        expect(stateful.CreateReplica(
+            L"Guest", L"fabric:/app/guest", {0x80, 0xff}, partition, 2, replica).IsSuccess()) << fatal;
     }
 
     auto close = [](auto const & service)
@@ -1022,6 +1026,21 @@ void Cases::TestActivationRuntimeWorkDirectories()
 static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = []
 {
     using boost::ut::operator""_test;
+    "CodePackageActivationContextTestSuite/NodeContextOwnsDirectories"_test = []
+    {
+        auto node = make_com<ComFabricNodeContextResult, IFabricNodeContextResult2>(
+            make_shared<FabricNodeContextResult>(
+                L"1", 0x100000003ULL, L"node", L"type", L"localhost",
+                map<wstring, wstring>{{L"logs", L"/node/logs"}}));
+        expect(node->get_NodeContext()->NodeInstanceId == 0x100000003ULL);
+        expect(wstring(node->get_NodeContext()->NodeName) == L"node");
+        ComPointer<IFabricStringResult> path;
+        expect(node->GetDirectory(L"missing", path.InitializationAddress()) == FABRIC_E_DIRECTORY_NOT_FOUND);
+        expect(!path);
+        expect(node->GetDirectory(L"logs", path.InitializationAddress()) == S_OK) << fatal;
+        node.Release();
+        expect(wstring(path->get_String()) == L"/node/logs");
+    };
 #if defined(PLATFORM_UNIX)
     "CodePackageActivationContextTestSuite/LoadSecurityCredentialsFromActivationContext"_test = [] { Cases().LoadSecurityCredentialsFromActivationContext(); };
 #endif

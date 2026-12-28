@@ -3,13 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
+#include <map>
 #include "Common/ComponentRoot.h"
-#include "Common/ErrorCode.h"
 #include "Common/LargeInteger.h"
-#include "Hosting2/FabricNodeContextResult.h"
 
 import std;
+import opensf.common.error;
+import opensf.fabrictypes;
+import opensf.hosting.com;
 
 using namespace std;
 using namespace Common;
@@ -34,7 +35,7 @@ FabricNodeContextResult::FabricNodeContextResult(
     ipAddressOrFQDN_(ipAddressOrFQDN),
     logicalNodeDirectories_(logicalNodeDirectories)
 {
-    nodeContext_.Reserved = NULL;
+    nodeContext_.Reserved = nullptr;
 
     Common::LargeInteger nodeID;
     Common::LargeInteger::TryParse(nodeId_, nodeID);
@@ -53,7 +54,7 @@ FabricNodeContextResult::~FabricNodeContextResult()
 
 Common::ErrorCode FabricNodeContextResult::GetDirectory(
     std::wstring const& logicalDirectoryName,
-    __out std::wstring & directoryPath)
+    std::wstring & directoryPath)
 {
 
     auto iter = logicalNodeDirectories_.find(logicalDirectoryName);

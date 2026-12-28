@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComProxyAsyncOperation.h"
-#include "Common/ErrorCode.h"
-#include "Hosting2/ComProxyCodePackageHost.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.hosting.com;
 
 using namespace std;
 using namespace Common;
@@ -50,7 +47,7 @@ public:
     }
 
 protected:
-     HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
+     Win32Long BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
      {
          return owner_.codePackageHost_->BeginActivate(
              codePackageId_.c_str(),
@@ -60,7 +57,7 @@ protected:
              context);
      }
 
-     HRESULT EndComAsyncOperation(IFabricAsyncOperationContext * context)
+     Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context) override
      {
          return owner_.codePackageHost_->EndActivate(context);
      }
@@ -103,7 +100,7 @@ public:
     }
 
 protected:
-     HRESULT BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context)
+     Win32Long BeginComAsyncOperation(IFabricAsyncOperationCallback * callback, IFabricAsyncOperationContext ** context) override
      {
          return owner_.codePackageHost_->BeginDeactivate(
              codePackageId_.c_str(),
@@ -111,7 +108,7 @@ protected:
              context);
      }
 
-     HRESULT EndComAsyncOperation(IFabricAsyncOperationContext * context)
+     Win32Long EndComAsyncOperation(IFabricAsyncOperationContext * context) override
      {
          return owner_.codePackageHost_->EndDeactivate(context);
      }
