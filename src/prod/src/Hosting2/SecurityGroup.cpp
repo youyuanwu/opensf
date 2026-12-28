@@ -3,13 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/SecurityUserTypes.h"
-#include "ServiceModel/SecurityGroupDescription.h"
-#include "Common/SecurityPrincipalHelper.h"
-#include "Hosting2/SecurityGroup.h"
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
 
 using namespace std;
 using namespace Common;
@@ -245,12 +247,12 @@ void SecurityGroup::UnloadAccount()
     // Do nothing since the account is not actually loaded
 }
 
-PSID const SecurityGroup::TryGetSid() const
+SidPointer const SecurityGroup::TryGetSid() const
 {
     if (sid_)
     {
         return sid_->PSid;
     }
 
-    return NULL;
+    return nullptr;
 }

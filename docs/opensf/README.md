@@ -635,10 +635,11 @@ component umbrellas.
 The private [account module](../../opensf/modules/hosting/accounts.cppm)
 owns local, managed service and token accounts. `SecurityUser` and
 `ISecurityPrincipal` keep their shared identities so existing activation
-managers can use the factory results and cross-cast local users. Domain
-and built-in accounts still have concrete callers outside the factory.
-Use `Common/SecurityPrincipalHelper.h` for principal operations. Common
-selects Linux or Windows implementations in CMake. Linux SF account policy
+managers can use the factory results and cross-cast local users. The module
+also supplies the header-defined domain and built-in accounts and adapts
+well-known SID creation. Use `Common/SecurityPrincipalHelper.h` for principal
+operations. Common selects Linux or Windows implementations in CMake.
+Managed service account setup remains Windows-only. Linux SF account policy
 lives in `Common/LinuxAccounts.cpp`, including `WF-Int-` shadow users for
 group comments and the File Store primary-group rules. A group without its
 shadow user returns `InvalidState`: reading a comment neither deletes the

@@ -151,7 +151,6 @@ src/prod/src/Hosting2/MultiCodePackageApplicationHostProxy.cpp 1
 src/prod/src/Hosting2/ProcessActivationManager.cpp 30
 src/prod/src/Hosting2/SecurityGroup.cpp 4
 src/prod/src/Hosting2/SecurityUser.cpp 1
-src/prod/src/Hosting2/ServiceAccount.cpp 1
 src/prod/src/Hosting2/ServicePackageEnvironmentContext.cpp 2
 src/prod/src/Hosting2/SetupContainerGroupRequest.cpp 4
 src/prod/src/Hosting2/SingleCodePackageApplicationHostProxy.cpp 10

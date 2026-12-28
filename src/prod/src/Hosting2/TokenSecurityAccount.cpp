@@ -5,11 +5,13 @@
 
 module;
 
-#include "Hosting2/SecurityUserTypes.h"
+#include "Common/AssertWF.h"
+#include "Common/StringLiteral.h"
 
 module opensf.hosting.accounts;
 
 import std;
+import opensf.common.error;
 
 using namespace std;
 using namespace Common;
@@ -35,7 +37,7 @@ ErrorCode TokenSecurityAccount::LoadAccount(wstring const& accountName)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode TokenSecurityAccount::CreateLogonToken(__out AccessTokenSPtr & userToken)
+ErrorCode TokenSecurityAccount::CreateLogonToken(AccessTokenSPtr & userToken)
 {
     if(this->accessToken_)
     {

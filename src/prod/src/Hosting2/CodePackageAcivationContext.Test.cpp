@@ -745,6 +745,18 @@ void Cases::SecurityUserFactory()
         NTLMAuthenticationPolicyDescription(), SecurityPrincipalAccountType::ManagedServiceAccount);
     expect(managed->AccountName == L"example\\worker$") << fatal;
     expect(!dynamic_pointer_cast<ISecurityPrincipal>(managed));
+
+    description.AccountName = L"worker@example";
+    description.AccountType = SecurityPrincipalAccountType::DomainUser;
+    auto domain = SecurityUser::CreateSecurityUser(ApplicationId, description);
+    expect(domain->AccountName == L"example\\worker") << fatal;
+    expect(domain->PerformInteractiveLogon);
+
+    description.AccountName = L"NetworkService";
+    description.AccountType = SecurityPrincipalAccountType::NetworkService;
+    auto builtin = SecurityUser::CreateSecurityUser(ApplicationId, description);
+    expect(builtin->AccountName == description.AccountName);
+    expect(!dynamic_pointer_cast<ISecurityPrincipal>(builtin));
 }
 
 void Cases::GuestServiceEndpoints()

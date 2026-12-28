@@ -5,14 +5,17 @@
 
 module;
 
-#include "Hosting2/SecurityUserTypes.h"
-#include "Common/AccountHelper.h"
-#include "Common/CryptoUtility.h"
-#include "Common/SecurityPrincipalHelper.h"
+#include "Common/AssertWF.h"
+#include "Common/Global.h"
+#include "Common/IntegerTypes.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 module opensf.hosting.accounts;
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 
 using namespace std;
@@ -28,7 +31,7 @@ GlobalWString LocalUser::PasswordPrefix = make_global<wstring>(L"ABCD!abcd@#$");
 GlobalWString LocalUser::AccountNamePrefix = make_global<wstring>(L"WF-");
 
 int const LocalUser::RandomAccountNameLength = 15;
-DWORD const LocalUser::RandomDigitsInPassword = 10;
+uint32 const LocalUser::RandomDigitsInPassword = 10;
 
 LocalUser::LocalUser(
     wstring const& applicationId, 
@@ -199,7 +202,7 @@ void LocalUser::UnloadAccount()
     userToken_.reset();
 }
 
-ErrorCode LocalUser::CreateLogonToken(__out AccessTokenSPtr & userToken)
+ErrorCode LocalUser::CreateLogonToken(AccessTokenSPtr & userToken)
 {
 //LINUXTODO
 #if !defined(PLATFORM_UNIX)
@@ -213,13 +216,11 @@ ErrorCode LocalUser::CreateLogonToken(__out AccessTokenSPtr & userToken)
             applicationId_,
             accountName_,
             AccountType);
-        DWORD logonType = this->performInteractiveLogon_ ? LOGON32_LOGON_INTERACTIVE : LOGON32_LOGON_NETWORK_CLEARTEXT;
-        auto error = AccessToken::CreateUserToken(
+        auto error = AccessToken::CreateDomainUserToken(
             accountName_,
             L".",
-            password_,
-            logonType,
-            LOGON32_PROVIDER_DEFAULT,
+            SecureString(password_),
+            performInteractiveLogon_,
             this->loadProfile_,
             this->SidToAdd,
             userToken_);
@@ -258,7 +259,7 @@ ErrorCode LocalUser::CreateLogonToken(__out AccessTokenSPtr & userToken)
 ErrorCode LocalUser::GeneratePasswordForNTLMAuthenticatedUser(
     wstring const & accountName,
     NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
-    __out wstring & password)
+    wstring & password)
 {
     SecureString passwordSecret;
     if(ntlmAuthenticationPolicy.IsPasswordSecretEncrypted)

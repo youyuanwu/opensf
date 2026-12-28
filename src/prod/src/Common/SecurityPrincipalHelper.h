@@ -26,6 +26,7 @@ namespace Common
 
         static Common::ErrorCode CreateUserAccount(std::wstring const & accountName, std::wstring const & password, std::wstring const & comment);
         static Common::ErrorCode CreateGroupAccount(std::wstring const & groupName, std::wstring const & comment);
+        static void SetupServiceAccount(std::wstring const & serviceName, std::wstring const & accountName);
 
         static Common::ErrorCode DeleteUserProfile(std::wstring const & accountName, Common::SidSPtr const& sid = Common::SidSPtr());
         static Common::ErrorCode DeleteUserAccount(std::wstring const & accountName);

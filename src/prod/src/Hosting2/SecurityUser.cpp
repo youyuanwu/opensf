@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/SecurityUserTypes.h"
-#include "Common/AccountHelper.h"
-#include "Common/CryptoUtility.h"
+#include "Common/AssertWF.h"
 #include "Common/FabricConstants.h"
-#include "Common/ProcessHandle.h"
-#include "Common/SecurityPrincipalHelper.h"
-#include "Hosting2/BuiltinServiceAccount.h"
-#include "Hosting2/DomainUser.h"
+#include "Common/Global.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.accounts;
 
@@ -233,7 +232,7 @@ ErrorCode SecurityUser::SetupGroupMembershipForNewUser()
                 "Skip adding account {0} to group {1} since members cannot be added",
                 get_AccountName(),
                 *it);
-            error = BufferedSid::CreateSPtr(WinLocalSid, sidToAdd_);
+            error = CreateLocalSid(sidToAdd_);
             if(!error.IsSuccess())
             {
                 return error;

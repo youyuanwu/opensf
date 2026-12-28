@@ -7,6 +7,16 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "Hosting2/SecurityUserTypes.h"
+#include "Common/AccountHelper.h"
+#include "Common/CryptoUtility.h"
+#include "Common/ProcessHandle.h"
+#include "Common/SecurityPrincipalHelper.h"
+#include "Common/TextTraceWriter.h"
+#include "ServiceModel/SecurityGroupDescription.h"
+#include "Hosting2/BuiltinServiceAccount.h"
+#include "Hosting2/DomainUser.h"
+#include "Hosting2/SecurityGroup.h"
+#include <lmaccess.h>
 #if DBG
 #include "Common/ComponentConfig.h"
 #include "Common/Path.h"
@@ -17,6 +27,38 @@ module;
 export module opensf.hosting.accounts;
 
 template Common::AsyncCallback::function(Common::AsyncCallback const &);
+template Common::AccessTokenSPtr::shared_ptr(Common::AccessTokenSPtr const &) noexcept;
+template Common::AccessTokenSPtr & Common::AccessTokenSPtr::operator=(Common::AccessTokenSPtr const &) noexcept;
+template void Common::TextTraceWriter::operator()(
+    Common::StringLiteral, Common::StringLiteral, std::wstring const &) const;
+template void Common::TextLevelTraceWriter::operator()(
+    Common::LogLevel::Enum, Common::StringLiteral, Common::StringLiteral const &,
+    ServiceModel::SecurityPrincipalAccountType::Enum const &, Common::ErrorCode const &) const;
+
+export namespace Common
+{
+    using ::Common::AccessToken;
+    using ::Common::AccessTokenSPtr;
+    using ::Common::AccountHelper;
+    using ::Common::BufferedSid;
+    using ::Common::CryptoUtility;
+    using ::Common::SecureString;
+    using ::Common::SecurityPrincipalHelper;
+    using ::Common::Sid;
+}
+
+export namespace ServiceModel
+{
+    using ::ServiceModel::NTLMAuthenticationPolicyDescription;
+    using ::ServiceModel::SecurityGroupDescription;
+    using ::ServiceModel::SecurityUserDescription;
+}
+
+export namespace ServiceModel::SecurityPrincipalAccountType
+{
+    using ::ServiceModel::SecurityPrincipalAccountType::Enum;
+    using enum ::ServiceModel::SecurityPrincipalAccountType::Enum;
+}
 
 #if DBG
 namespace Hosting2
@@ -28,7 +70,28 @@ namespace Hosting2
 
 export namespace Hosting2
 {
+    using ::Hosting2::BuiltinServiceAccount;
+    using ::Hosting2::DomainUser;
+    using ::Hosting2::SecurityGroup;
     using ::Hosting2::SecurityUser;
+    using ::Hosting2::SecurityUserSPtr;
+    using SidPointer = ::PSID;
+
+    inline Common::ErrorCode CreateBuiltinSid(
+        ServiceModel::SecurityPrincipalAccountType::Enum accountType, Common::SidSPtr & sid)
+    {
+        auto type = WinNetworkServiceSid;
+        if (accountType == ServiceModel::SecurityPrincipalAccountType::LocalService)
+            type = WinLocalServiceSid;
+        else if (accountType == ServiceModel::SecurityPrincipalAccountType::LocalSystem)
+            type = WinLocalSystemSid;
+        return Common::BufferedSid::CreateSPtr(type, sid);
+    }
+
+    inline Common::ErrorCode CreateLocalSid(Common::SidSPtr & sid)
+    {
+        return Common::BufferedSid::CreateSPtr(WinLocalSid, sid);
+    }
 
     class LocalUser : public ISecurityPrincipal, public SecurityUser
     {
@@ -74,18 +137,18 @@ export namespace Hosting2
         // Only Unloads an account. No deletion
         virtual void UnloadAccount();
 
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
 
     private:
         static Common::GlobalWString PasswordPrefix;
         static Common::GlobalWString AccountNamePrefix;
-        static DWORD const RandomDigitsInPassword;
+        static uint32 const RandomDigitsInPassword;
         static int const RandomAccountNameLength;
 
         Common::ErrorCode GeneratePasswordForNTLMAuthenticatedUser(
             std::wstring const & accountName,
             ServiceModel::NTLMAuthenticationPolicyDescription const & ntlmAuthenticationPolicy,
-            __out std::wstring & password);
+            std::wstring & password);
 
         static Common::ErrorCode DeleteUserAccount(
             std::wstring const & accountName,
@@ -115,13 +178,11 @@ export namespace Hosting2
         virtual ~ServiceAccount();
 
         virtual Common::ErrorCode LoadAccount(std::wstring const& accountName);
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
 
     private:
 
-        //Tries to import account in case this is a managed service account
-        //or group managed service account
-        void SetupServiceAccount();
+        static constexpr auto ManagedAccountPassword = SERVICE_ACCOUNT_PASSWORD;
 
         std::wstring domain_;
         std::wstring serviceAccountName_;
@@ -137,7 +198,7 @@ export namespace Hosting2
         virtual ~TokenSecurityAccount();
 
         virtual Common::ErrorCode LoadAccount(std::wstring const& accountName);
-        virtual Common::ErrorCode CreateLogonToken(__out Common::AccessTokenSPtr & userToken);
+        virtual Common::ErrorCode CreateLogonToken(Common::AccessTokenSPtr & userToken);
 
     private:
         Common::AccessTokenSPtr accessToken_;
