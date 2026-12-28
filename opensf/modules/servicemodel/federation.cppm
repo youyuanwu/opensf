@@ -1,12 +1,12 @@
 module;
 
-#include "Common/CommonConfig.h"
-#include "Common/VariableArgument.h"
-#include "Common/Global.h"
-#include "ServiceModel/ServiceModelConfig.h"
+#include <string>
+#include "Common/GlobalFwd.h"
+namespace Common { class ErrorCode; }
 #include "ServiceModel/federation/NodeIdGenerator.h"
 
 export module opensf.servicemodel.federation;
+import opensf.servicemodel.configstores;
 
 export namespace Federation
 {

@@ -19,6 +19,11 @@ module;
 
 export module opensf.servicemodel.upgrades;
 
+template Serialization::Status FabricSerializationHelper::Write(
+    std::unique_ptr<ServiceModel::ComposeDeploymentUpgradeProgress> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<ServiceModel::ComposeDeploymentUpgradeProgress> &, Serialization::FabricActivatorFunction);
+
 // Parse the delayed templates used by version parsing and environment round trips.
 template void Common::StringUtility::Split(
     std::wstring const &, std::vector<std::wstring> &, std::wstring const &, bool);

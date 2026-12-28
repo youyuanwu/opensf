@@ -2,6 +2,7 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "Common/ConfigSettings.h"
+#include "Common/Config.h"
 #include "Common/CryptoUtility.h"
 #include "Common/FileWriter.h"
 #include "Common/FormatHandler.h"
@@ -56,6 +57,7 @@ template std::vector<ServiceModel::ServicePlacementPolicyDescription> &
 export namespace Common
 {
     using ::Common::CommonConfig;
+    using ::Common::Config;
     using ::Common::ConfigOverrideDescription;
     using ::Common::ConfigSettings;
     using ::Common::File;

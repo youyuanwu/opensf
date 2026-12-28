@@ -3,14 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ScopedHeap.h"
+#include "Common/Win32Types.h"
 
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.replication;
 
 using namespace Common;
@@ -29,17 +25,17 @@ ComReplicatorSettingsResult::~ComReplicatorSettingsResult()
 {
 }
 
-const FABRIC_REPLICATOR_SETTINGS * STDMETHODCALLTYPE ComReplicatorSettingsResult::get_ReplicatorSettings(void)
+const FABRIC_REPLICATOR_SETTINGS * ComReplicatorSettingsResult::get_ReplicatorSettings(void)
 {
     return settings_.GetRawPointer();
 }
 
 
-HRESULT STDMETHODCALLTYPE ComReplicatorSettingsResult::ReturnReplicatorSettingsResult(
+Common::Win32Long ComReplicatorSettingsResult::ReturnReplicatorSettingsResult(
     ReplicatorSettingsUPtr && settings,
     IFabricReplicatorSettingsResult ** value)
 {
     ComPointer<IFabricReplicatorSettingsResult> replicatorSettingResult = make_com<ComReplicatorSettingsResult, IFabricReplicatorSettingsResult>(settings);
     *value = replicatorSettingResult.DetachNoRelease();
-    return ComUtility::OnPublicApiReturn(S_OK);
+    return ComUtility::OnPublicApiReturn(Common::HResultValues::Success);
 }

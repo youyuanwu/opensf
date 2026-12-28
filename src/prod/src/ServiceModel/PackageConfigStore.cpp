@@ -6,13 +6,11 @@
 module;
 
 #include "Common/AssertWF.h"
-#include "Common/ConfigEventSource.h"
-#include "Common/MonitoredConfigSettingsConfigStore.h"
-#include "Common/Path.h"
 
 module opensf.servicemodel.configstores;
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.servicemodel.manifest;
@@ -59,7 +57,7 @@ PackageConfigStoreSPtr PackageConfigStore::Create(
     return store;
 }
 
-ErrorCode PackageConfigStore::LoadConfigSettings(__out ConfigSettings & settings)
+ErrorCode PackageConfigStore::LoadConfigSettings(ConfigSettings & settings)
 {
     ServicePackageDescription packageDescription;
     auto error = ServiceModel::Parser::ParseServicePackage(servicePackageFileName_, packageDescription);

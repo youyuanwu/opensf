@@ -3,19 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include <FabricRuntime.h>
-#include <FabricRuntime_.h>
-#include "Common/ComPointer.h"
-#include "Common/ComUnknownBase.h"
-#include "Common/ComUtility.h"
 #include "Common/ScopedHeap.h"
+#include "Common/Win32Types.h"
 
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.replication;
+
 using namespace Common;
 using namespace TxnReplicator;
 
-ComTransactionalReplicatorSettingsResult::ComTransactionalReplicatorSettingsResult(__in TransactionalReplicatorSettingsUPtr const & value)
+ComTransactionalReplicatorSettingsResult::ComTransactionalReplicatorSettingsResult(TransactionalReplicatorSettingsUPtr const & value)
     : ComUnknownBase()
     , heap_()
     , settings_()
@@ -33,11 +30,11 @@ const TRANSACTIONAL_REPLICATOR_SETTINGS * TxnReplicator::ComTransactionalReplica
     return settings_.GetRawPointer();
 }
 
-HRESULT TxnReplicator::ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(
-    __in TransactionalReplicatorSettingsUPtr && settings,
-    __out IFabricTransactionalReplicatorSettingsResult ** value)
+Common::Win32Long TxnReplicator::ComTransactionalReplicatorSettingsResult::ReturnTransactionalReplicatorSettingsResult(
+    TransactionalReplicatorSettingsUPtr && settings,
+    IFabricTransactionalReplicatorSettingsResult ** value)
 {
     ComPointer<IFabricTransactionalReplicatorSettingsResult> replicatorSettingResult = make_com<ComTransactionalReplicatorSettingsResult, IFabricTransactionalReplicatorSettingsResult>(settings);
     *value = replicatorSettingResult.DetachNoRelease();
-    return ComUtility::OnPublicApiReturn(S_OK);
+    return ComUtility::OnPublicApiReturn(Common::HResultValues::Success);
 }

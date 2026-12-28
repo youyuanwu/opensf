@@ -16,6 +16,9 @@ export module opensf.servicemodel.health;
 template void Common::TraceEvent::AddField<uint64>(std::string const &);
 template void Common::TraceEvent::AddField<bool>(std::string const &);
 template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
+template Serialization::Status FabricSerializationHelper::Write(std::unique_ptr<ServiceModel::NodeHealth> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<ServiceModel::NodeHealth> &, Serialization::FabricActivatorFunction);
 
 // Parse the duplicate-filter checks' container operations before importing libc++.
 template std::unordered_set<std::wstring>::~unordered_set();
@@ -26,6 +29,10 @@ template std::pair<std::unordered_set<FABRIC_REPLICA_ID>::iterator, bool>
     std::unordered_set<FABRIC_REPLICA_ID>::insert(FABRIC_REPLICA_ID &&);
 template std::pair<std::set<Common::Guid>::iterator, bool>
     std::set<Common::Guid>::insert(Common::Guid const &);
+using NodeHealthMap = std::map<Federation::NodeId, FABRIC_HEALTH_STATE>;
+template NodeHealthMap::const_iterator NodeHealthMap::find(Federation::NodeId const &) const;
+template std::pair<NodeHealthMap::iterator, bool> NodeHealthMap::insert(
+    std::pair<Federation::NodeId &&, FABRIC_HEALTH_STATE &&> &&);
 
 template class ServiceModel::HealthStateFilterList<ServiceModel::NodeHealthStateFilter,
     FABRIC_NODE_HEALTH_STATE_FILTER, FABRIC_NODE_HEALTH_STATE_FILTER_LIST>;

@@ -199,9 +199,7 @@ namespace Naming
             __int64 maxPartitionIdInclusive,
             __int64 version = -1);
 
-        PartitionedServiceDescriptor(
-            Reliability::ServiceDescription const & service,
-            __int64 version = -1);
+        explicit PartitionedServiceDescriptor(Reliability::ServiceDescription const & service);
 
         PartitionedServiceDescriptor(
             Reliability::ServiceDescription const & service,

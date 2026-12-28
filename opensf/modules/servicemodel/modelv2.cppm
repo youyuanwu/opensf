@@ -23,6 +23,16 @@ module;
 
 export module opensf.servicemodel.modelv2;
 
+// Query dispatch and paging instantiate these operations for each model family.
+using ApplicationResource = ServiceModel::ModelV2::ApplicationDescriptionQueryResult;
+using ApplicationResourceMap = std::map<std::wstring, ApplicationResource>;
+template std::pair<ApplicationResourceMap::iterator, bool> ApplicationResourceMap::insert(
+    std::pair<std::wstring &&, ApplicationResource &&> &&);
+template ApplicationResourceMap::const_iterator ApplicationResourceMap::find(std::wstring const &) const;
+template Serialization::Status FabricSerializationHelper::Write(std::unique_ptr<ApplicationResource> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<ApplicationResource> &, Serialization::FabricActivatorFunction);
+
 // Parse the validation sets while the libc++ templates are visible.
 template std::unordered_set<std::wstring>::~unordered_set();
 template std::unordered_set<uint>::~unordered_set();

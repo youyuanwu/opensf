@@ -5,6 +5,7 @@ module;
 export module opensf.servicemodel.events;
 
 // Parse each trace writer arity here, before Clang delays its body in importers.
+template void Common::TraceEventWriter<std::wstring>::operator()(std::wstring const &) const;
 template void Common::TraceEventWriter<uint16, std::wstring>::operator()(
     uint16 const &, std::wstring const &) const;
 template void Common::TraceEventWriter<uint16, std::wstring, std::wstring>::operator()(

@@ -13,6 +13,14 @@ module;
 
 export module opensf.servicemodel.queryresults;
 
+using NodeResultMap = std::map<Federation::NodeId, ServiceModel::NodeQueryResult>;
+template std::pair<NodeResultMap::iterator, bool> NodeResultMap::insert(
+    std::pair<Federation::NodeId &&, ServiceModel::NodeQueryResult &&> &&);
+template NodeResultMap::const_iterator NodeResultMap::find(Federation::NodeId const &) const;
+template Serialization::Status FabricSerializationHelper::Write(std::unique_ptr<ServiceModel::NodeQueryResult> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<ServiceModel::NodeQueryResult> &, Serialization::FabricActivatorFunction);
+
 // Parse the delayed formatting overloads before importers instantiate them.
 template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, ServiceModel::ServiceQueryResult const &) const;

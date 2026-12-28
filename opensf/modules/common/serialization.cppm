@@ -12,6 +12,10 @@ template NTSTATUS FabricSerializationHelper::Write<Serialization::FabricSerializ
     Serialization::FabricSerializable &);
 template NTSTATUS FabricSerializationHelper::Read<Serialization::FabricSerializable>(
     Serialization::FabricSerializable &);
+template Serialization::Status FabricSerializationHelper::Write(
+    std::unique_ptr<Serialization::FabricSerializable> &);
+template Serialization::Status FabricSerializationHelper::Read(
+    std::unique_ptr<Serialization::FabricSerializable> &, Serialization::FabricActivatorFunction);
 template NTSTATUS FabricSerializationHelper::Write<std::wstring, std::wstring>(
     std::map<std::wstring, std::wstring> &);
 template NTSTATUS FabricSerializationHelper::Read<std::wstring, std::wstring>(
