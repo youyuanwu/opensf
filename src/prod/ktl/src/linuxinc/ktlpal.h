@@ -81,113 +81,6 @@ typedef PSecPkgInfoA PSecPkgInfo;
 
 #endif
 
-BOOL
-WINAPI
-IsValidSid(
-    _In_ PSID pSid
-    );
-
-DWORD WINAPI GetSidLengthRequired(
-  _In_  UCHAR nSubAuthorityCount
-  );
-
-_Success_(return != FALSE) BOOL
-WINAPI
-LookupAccountSidW(
-    _In_opt_ LPCWSTR lpSystemName,
-    _In_ PSID Sid,
-    _Out_writes_to_opt_(*cchName, *cchName + 1) LPWSTR Name,
-    _Inout_  LPDWORD cchName,
-    _Out_writes_to_opt_(*cchReferencedDomainName, *cchReferencedDomainName + 1) LPWSTR ReferencedDomainName,
-    _Inout_ LPDWORD cchReferencedDomainName,
-    _Out_ PSID_NAME_USE peUse
-    );
-#ifdef UNICODE
-#define LookupAccountSid  LookupAccountSidW
-#else
-#define LookupAccountSid  LookupAccountSidA
-#endif // !UNICODE
-
-BOOL
-WINAPI
-ConvertSidToStringSidA(
-    _In_  PSID     Sid,
-    _Outptr_ LPSTR  *StringSid
-    );
-
-BOOL
-WINAPI
-ConvertSidToStringSidW(
-    _In_ PSID Sid,
-    _Outptr_ LPWSTR * StringSid
-    );
-
-#ifdef UNICODE
-#define ConvertSidToStringSid  ConvertSidToStringSidW
-#else
-#define ConvertSidToStringSid  ConvertSidToStringSidA
-#endif // !UNICODE
-
-BOOL
-WINAPI
-ConvertStringSidToSidA(
-    _In_ LPCSTR   StringSid,
-    _Outptr_ PSID   *Sid
-    );
-
-BOOL
-WINAPI
-ConvertStringSidToSidW(
-    _In_ LPCWSTR StringSid,
-    _Outptr_ PSID * Sid
-    );
-
-#ifdef UNICODE
-#define ConvertStringSidToSid  ConvertStringSidToSidW
-#else
-#define ConvertStringSidToSid  ConvertStringSidToSidA
-#endif // !UNICODE
-
-BOOL WINAPI IsWellKnownSid(
-  _In_  PSID pSid,
-  _In_  WELL_KNOWN_SID_TYPE WellKnownSidType
-  );
-
-PSID_IDENTIFIER_AUTHORITY WINAPI GetSidIdentifierAuthority(
-  _In_  PSID pSid
-  );
-
-PUCHAR WINAPI GetSidSubAuthorityCount(
-  _In_  PSID pSid
-);
-
-PDWORD WINAPI GetSidSubAuthority(
-  _In_  PSID pSid,
-  _In_  DWORD nSubAuthority
-  );
-
-BOOL ConvertSidToStringSid(
-  _In_   PSID Sid,
-  _Out_  LPTSTR *StringSid
-  );
-
-BOOL WINAPI CopySid(
-  _In_   DWORD nDestinationSidLength,
-  _Out_  PSID pDestinationSid,
-  _In_   PSID pSourceSid
-  );
-
-BOOL WINAPI LookupAccountName(
-  _In_opt_   LPCTSTR lpSystemName,
-  _In_       LPCTSTR lpAccountName,
-  _Out_opt_  PSID Sid,
-  _Inout_    LPDWORD cbSid,
-  _Out_opt_  LPTSTR ReferencedDomainName,
-  _Inout_    LPDWORD cchReferencedDomainName,
-  _Out_      PSID_NAME_USE peUse
-  );
-
-
 #define JOB_OBJECT_LIMIT_BREAKAWAY_OK		0x00000800
 #define JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE	0x00002000
 
@@ -589,36 +482,8 @@ typedef struct _FILE_BASIC_INFORMATION {
 
 #define SECURITY_NT_AUTHORITY           {0,0,0,0,0,5}   // ntifs
 
-#define SECURITY_DESCRIPTOR_REVISION     (1)
-#define SECURITY_DESCRIPTOR_REVISION1    (1)
-
 #define SECURITY_BUILTIN_DOMAIN_RID     (0x00000020L)
 #define DOMAIN_ALIAS_RID_ADMINS                         (0x00000220L)
-
-ULONG RtlLengthSid (PSID Sid);
-
-NTSTATUS
-RtlCreateAcl (
-        __in  PACL Acl,
-        __in  ULONG AclLength,
-        __in  ULONG AclRevision
-);
-
-NTSTATUS
-RtlAddAccessAllowedAce (
-        __in  __out PACL Acl,
-        __in  ULONG AceRevision,
-        __in  ACCESS_MASK AccessMask,
-        __in  PSID Sid
-);
-
-NTSTATUS
-RtlSetDaclSecurityDescriptor (
-        __in  PSECURITY_DESCRIPTOR SecurityDescriptor,
-        __in  BOOLEAN DaclPresent,
-        __in  PACL Dacl OPTIONAL,
-        __in  BOOLEAN DaclDefaulted OPTIONAL
-);
 
 typedef struct _FILE_ALLOCATED_RANGE_BUFFER {
 
@@ -633,12 +498,6 @@ typedef struct _FILE_ZERO_DATA_INFORMATION {
     LARGE_INTEGER BeyondFinalZero;
 
 } FILE_ZERO_DATA_INFORMATION, *PFILE_ZERO_DATA_INFORMATION;
-
-NTSTATUS
-RtlCreateSecurityDescriptor (
-        __in  PSECURITY_DESCRIPTOR SecurityDescriptor,
-        __in  ULONG Revision
-);
 
 BOOL
 WINAPI
@@ -658,37 +517,6 @@ ReadFileScatter(
         __in       DWORD nNumberOfBytesToRead,
         __reserved LPDWORD lpReserved,
         __inout    LPOVERLAPPED lpOverlapped
-);
-
-BOOL
-WINAPI
-DuplicateTokenEx(
-        IN HANDLE hExistingToken,
-        IN DWORD dwDesiredAccess,
-        IN LPSECURITY_ATTRIBUTES lpTokenAttributes,
-        IN SECURITY_IMPERSONATION_LEVEL ImpersonationLevel,
-        IN TOKEN_TYPE TokenType,
-        OUT PHANDLE phNewToken);
-
-BOOL
-APIENTRY
-SetThreadToken (
-        __in_opt PHANDLE Thread,
-        __in_opt HANDLE Token
-);
-
-#define SE_MANAGE_VOLUME_PRIVILEGE          (28L)
-#define SE_PRIVILEGE_ENABLED            (0x00000002L)
-
-BOOL
-APIENTRY
-AdjustTokenPrivileges (
-        __in      HANDLE TokenHandle,
-        __in      BOOL DisableAllPrivileges,
-        __in_opt  PTOKEN_PRIVILEGES NewState,
-        __in      DWORD BufferLength,
-        __out_bcount_part_opt(BufferLength, *ReturnLength) PTOKEN_PRIVILEGES PreviousState,
-        __out_opt PDWORD ReturnLength
 );
 
 typedef struct _FILE_ALLOCATION_INFORMATION {
@@ -947,8 +775,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
   _Inout_   PULONG  Context,
   _Out_opt_ PULONG  ReturnLength
 );
-
-HANDLE WINAPI GetCurrentThread(void);
 
 #define LONGLONG_MAX    9223372036854775807i64
 

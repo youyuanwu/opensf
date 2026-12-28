@@ -21,18 +21,14 @@
 //
 #define RtlInitUnicodeString KtlInitUnicodeString
 #define RtlCopyUnicodeString KtlCopyUnicodeString
-#define RtlFreeUnicodeString KtlFreeUnicodeString
 #define RtlCompareUnicodeStrings KtlCompareUnicodeStrings
 #define RtlCompareUnicodeString KtlCompareUnicodeString
 #define RtlAppendUnicodeStringToString KtlAppendUnicodeStringToString
 #define RtlAnsiStringToUnicodeString   KtlAnsiStringToUnicodeString
-#define RtlGUIDFromString KtlGUIDFromString
-#define RtlStringFromGUIDEx  KtlStringFromGUIDEx
 #define RtlExtendedLargeIntegerDivide KtlExtendedLargeIntegerDivide
 #define RtlLargeIntegerToUnicode KtlLargeIntegerToUnicode
 #define RtlLargeIntegerToChar KtlLargeIntegerToChar
 #define RtlInt64ToUnicodeString KtlInt64ToUnicodeString
-#define RtlStringFromGUID KtlStringFromGUID
 
 
 //
@@ -92,17 +88,6 @@
 #define NtOpenSymbolicLinkObject KtlNtOpenSymbolicLinkObject
 #define NtQuerySymbolicLinkObject KtlNtQuerySymbolicLinkObject
 #define NtQueryDirectoryObject KtlNtQueryDirectoryObject
-#define RtlCreateSecurityDescriptor KtlRtlCreateSecurityDescriptor
-#define RtlLengthSid KtlRtlLengthSid
-#define RtlCreateAcl KtlRtlCreateAcl
-#define RtlAddAccessAllowedAce KtlRtlAddAccessAllowedAce
-#define RtlSetDaclSecurityDescriptor KtlRtlSetDaclSecurityDescriptor
-#define GetCurrentThread KtlGetCurrentThread
-#define OpenThreadToken KtlOpenThreadToken
-#define OpenProcessToken KtlOpenProcessToken
-#define DuplicateTokenEx KtlDuplicateTokenEx
-#define SetThreadToken KtlSetThreadToken
-#define AdjustTokenPrivileges KtlAdjustTokenPrivileges
 #define WriteFile KtlWriteFile
 #define ReadFile KtlReadFile
 #define RtlStringCchCatW KtlRtlStringCchCatW
@@ -350,62 +335,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
         _Inout_   PULONG  Context,
         _Out_opt_ PULONG  ReturnLength
 );
-NTSTATUS RtlCreateSecurityDescriptor(
-        _Out_ PSECURITY_DESCRIPTOR SecurityDescriptor,
-        _In_  ULONG                Revision
-);
-ULONG RtlLengthSid(
-        _In_ PSID Sid
-);
-NTSTATUS RtlCreateAcl(
-        _Out_ PACL  Acl,
-        _In_  ULONG AclLength,
-        _In_  ULONG AceRevision
-);
-NTSTATUS RtlAddAccessAllowedAce(
-        _Inout_ PACL        Acl,
-        _In_    ULONG       AceRevision,
-        _In_    ACCESS_MASK AccessMask,
-        _In_    PSID        Sid
-);
-NTSTATUS RtlSetDaclSecurityDescriptor(
-        _Inout_  PSECURITY_DESCRIPTOR SecurityDescriptor,
-        _In_     BOOLEAN              DaclPresent,
-        _In_opt_ PACL                 Dacl,
-        _In_opt_ BOOLEAN              DaclDefaulted
-);
-HANDLE WINAPI GetCurrentThread(void);
-BOOL WINAPI OpenThreadToken(
-        _In_  HANDLE  ThreadHandle,
-        _In_  DWORD   DesiredAccess,
-        _In_  BOOL    OpenAsSelf,
-        _Out_ PHANDLE TokenHandle
-);
-BOOL WINAPI OpenProcessToken(
-        _In_  HANDLE  ProcessHandle,
-        _In_  DWORD   DesiredAccess,
-        _Out_ PHANDLE TokenHandle
-);
-BOOL WINAPI DuplicateTokenEx(
-        _In_     HANDLE                       hExistingToken,
-        _In_     DWORD                        dwDesiredAccess,
-        _In_opt_ LPSECURITY_ATTRIBUTES        lpTokenAttributes,
-        _In_     SECURITY_IMPERSONATION_LEVEL ImpersonationLevel,
-        _In_     TOKEN_TYPE                   TokenType,
-        _Out_    PHANDLE                      phNewToken
-);
-BOOL WINAPI SetThreadToken(
-        _In_opt_ PHANDLE Thread,
-        _In_opt_ HANDLE  Token
-);
-BOOL WINAPI AdjustTokenPrivileges(
-        _In_      HANDLE            TokenHandle,
-        _In_      BOOL              DisableAllPrivileges,
-        _In_opt_  PTOKEN_PRIVILEGES NewState,
-        _In_      DWORD             BufferLength,
-        _Out_opt_ PTOKEN_PRIVILEGES PreviousState,
-        _Out_opt_ PDWORD            ReturnLength
-);
 NTSTATUS
 RtlStringCchCatW(
         __out_ecount(cchDest) STRSAFE_LPWSTR pszDest,
@@ -642,9 +571,6 @@ KtlCopyUnicodeString(
         __inout PUNICODE_STRING DestinationString,
         __in_opt PCUNICODE_STRING SourceString
 );
-VOID
-KtlFreeUnicodeString (
-        _Inout_ PUNICODE_STRING UnicodeString);
 LONG
 KtlCompareUnicodeStrings (
         __in_ecount(String1Length) PCWCH String1,
@@ -663,23 +589,6 @@ NTSTATUS
 KtlAppendUnicodeStringToString (
         __inout PUNICODE_STRING Destination,
         __in PCUNICODE_STRING Source
-);
-NTSTATUS
-KtlGUIDFromString(
-        __in PCUNICODE_STRING GuidString,
-        __out GUID* Guid
-);
-
-NTSTATUS
-KtlStringFromGUIDEx(
-        __in REFGUID Guid,
-        __inout PUNICODE_STRING GuidString,
-        __in BOOLEAN Allocate
-);
-NTSTATUS
-KtlStringFromGUID(
-        __in REFGUID Guid,
-        PUNICODE_STRING GuidString
 );
 NTSTATUS
 KtlLargeIntegerToUnicode (

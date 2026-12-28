@@ -2051,46 +2051,9 @@ LogState::~LogState()
 VOID
 RvdLogUtility::GuidToAcsii(__in const GUID& Guid, __out_bcount(38) UCHAR* ResultArray)
 {
-    struct HexPair
-    {
-        static VOID
-        ToAscii(UCHAR Value, UCHAR* OutputPtr)
-        {
-            static UCHAR        printableChars[] = "0123456789ABCDEF";
-
-            OutputPtr[0] = printableChars[((Value & 0xF0) >> 4)];
-            OutputPtr[1] = printableChars[(Value & 0x0F)];
-        }
-    };
-
-    ResultArray[0] = '{';
-
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 24), &ResultArray[1+0]);
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 16), &ResultArray[1+2]);
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 8), &ResultArray[1+4]);
-    HexPair::ToAscii((UCHAR)(Guid.Data1 >> 0), &ResultArray[1+6]);
-    ResultArray[1+8] = '-';
-
-    HexPair::ToAscii((UCHAR)(Guid.Data2 >> 8), &ResultArray[10+0]);
-    HexPair::ToAscii((UCHAR)(Guid.Data2 >> 0), &ResultArray[10+2]);
-    ResultArray[10+4] = '-';
-
-    HexPair::ToAscii((UCHAR)(Guid.Data3 >> 8), &ResultArray[15+0]);
-    HexPair::ToAscii((UCHAR)(Guid.Data3 >> 0), &ResultArray[15+2]);
-    ResultArray[15+4] = '-';
-
-    HexPair::ToAscii(Guid.Data4[0], &ResultArray[20+0]);
-    HexPair::ToAscii(Guid.Data4[1], &ResultArray[20+2]);
-    ResultArray[20+4] = '-';
-
-    HexPair::ToAscii(Guid.Data4[2], &ResultArray[25+0]);
-    HexPair::ToAscii(Guid.Data4[3], &ResultArray[25+2]);
-    HexPair::ToAscii(Guid.Data4[4], &ResultArray[25+4]);
-    HexPair::ToAscii(Guid.Data4[5], &ResultArray[25+6]);
-    HexPair::ToAscii(Guid.Data4[6], &ResultArray[25+8]);
-    HexPair::ToAscii(Guid.Data4[7], &ResultArray[25+10]);
-
-    ResultArray[25+12] = '}';
+    KStringViewA text(reinterpret_cast<char*>(ResultArray), AsciiGuidLength);
+    KInvariant(text.FromGUID(Guid));
+    text.ToUpper();
 }
 
 RvdLogUtility::AsciiGuid::AsciiGuid()

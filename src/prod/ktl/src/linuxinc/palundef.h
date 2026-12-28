@@ -28,17 +28,6 @@
 #undef NtOpenSymbolicLinkObject
 #undef NtQuerySymbolicLinkObject
 #undef NtQueryDirectoryObject
-#undef RtlCreateSecurityDescriptor
-#undef RtlLengthSid
-#undef RtlCreateAcl
-#undef RtlAddAccessAllowedAce
-#undef RtlSetDaclSecurityDescriptor
-#undef GetCurrentThread
-#undef OpenThreadToken
-#undef OpenProcessToken
-#undef DuplicateTokenEx
-#undef SetThreadToken
-#undef AdjustTokenPrivileges
 #undef WriteFile
 #undef ReadFile
 #undef RtlStringCchCatW

@@ -334,8 +334,9 @@ KWString::operator+=(
     __in const GUID& Guid
     )
 {
-    KWString string(*_Allocator, Guid);
-    return (*this += string);
+    KLocalString<KStringView::MaxGuidString> text;
+    KInvariant(text.FromGUID(Guid));
+    return (*this += text.ToUNICODE_STRING());
 }
 
 KWString::operator UNICODE_STRING*(
@@ -407,20 +408,8 @@ Return Value:
 --*/
 
 {
-    const int GuidLength = 38;
-    UNICODE_STRING suffixString;
-    NTSTATUS status;
-
-    suffixString.Length = GuidLength*sizeof(WCHAR);
-    if (suffixString.Length > _String.Length) {
-        suffixString.Length = _String.Length;
-    }
-    suffixString.Buffer = (WCHAR*) (((UCHAR*) _String.Buffer) + (_String.Length - suffixString.Length));
-    suffixString.MaximumLength = suffixString.Length + sizeof(WCHAR);
-
-    status = RtlGUIDFromString(&suffixString, &Guid);
-
-    return status;
+    auto suffix = KStringView(_String).RightString(KStringView::GuidLengthInChars);
+    return suffix.ToGUID(Guid) ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
 }
 
 VOID
@@ -503,20 +492,9 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
-    UNICODE_STRING guidString;
-
-    status = RtlStringFromGUID(Guid, &guidString);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = InitializeFromUnicodeString(guidString);
-
-    RtlFreeUnicodeString(&guidString);
-
-    return status;
+    KLocalString<KStringView::MaxGuidString> text;
+    KInvariant(text.FromGUID(Guid));
+    return InitializeFromUnicodeString(text.ToUNICODE_STRING());
 }
 
 NTSTATUS

@@ -29,6 +29,32 @@ static void CheckClocks()
     KInvariant(start <= now && now <= utc());
 }
 
+static void CheckGuidStrings(KAllocator& allocator)
+{
+    KGuid guid(0x0123abcd, 0x45ef, 0x6789, 0x80, 0x09, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45);
+    constexpr WCHAR expected[] = L"{0123abcd-45ef-6789-8009-abcdef012345}";
+    KWString text(allocator, guid);
+    KInvariant(NT_SUCCESS(text.Status()));
+    auto& value = static_cast<UNICODE_STRING&>(text);
+    KInvariant(value.Length == sizeof(expected) - sizeof(WCHAR));
+    KInvariant(value.MaximumLength >= sizeof(expected));
+    KInvariant(std::memcmp(value.Buffer, expected, sizeof(expected)) == 0);
+
+    KGuid parsed;
+    KWString name(allocator, L"Log");
+    name += guid;
+    KInvariant(NT_SUCCESS(name.Status()));
+    KInvariant(NT_SUCCESS(name.ExtractGuidSuffix(parsed)) && parsed == guid);
+    name = L"Log{0123ABCD-45ef-6789-8009-AbCdEf012345}";
+    KInvariant(NT_SUCCESS(name.ExtractGuidSuffix(parsed)) && parsed == guid);
+    for (auto invalid : {L"", L"0123abcd-45ef-6789-8009-abcdef012345",
+                         L"{0123abcd-45ef-6789-8009-abcdef01234g}", L"{0123abcd-45ef-6789-8009-abcdef012345}."})
+    {
+        name = invalid;
+        KInvariant(name.ExtractGuidSuffix(parsed) == STATUS_INVALID_PARAMETER);
+    }
+}
+
 static void CheckAllocators(KtlSystem& system)
 {
     auto& paged = system.PagedAllocator();
@@ -123,6 +149,7 @@ int main()
     if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckClocks();
+    CheckGuidStrings(system.NonPagedAllocator());
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());
     CheckAwaitableRace();

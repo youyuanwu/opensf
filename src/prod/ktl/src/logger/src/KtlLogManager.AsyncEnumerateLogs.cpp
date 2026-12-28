@@ -171,58 +171,20 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::EnumCompletionCallback(
     NTSTATUS status = CompletingSubOp.Status();
     if (NT_SUCCESS(status))
     {
-        // BUG, richhas, xxxxx, review with others to find a more direct way if possible of parsing...
-        //                      From Peng: "You could first skip the prefix to the GUID part, call
-        //                                  RtlGUIDFromString() to get the GUID, then construct a valid
-        //                                  log file name based on the log GUID, then compare if the two
-        //                                  name strings match."
-
-        // Walk thru each _NameArray item (unicode filename) and extract those that are
-        // formatted as valid log file names into the the result array, _LogIdArray.
         for (ULONG ix = 0; ix < _NameArray.Count(); ix++)
         {
-            UNICODE_STRING s = _NameArray[ix];
-            if (s.Length == (RvdDiskLogConstants::LogFileNameLength * sizeof(WCHAR)))
+            KStringView name(static_cast<UNICODE_STRING&>(_NameArray[ix]));
+            KGuid logGuid;
+            if (!RvdDiskLogConstants::IsValidLogFileName(name, logGuid))
             {
-                // Overall length of strings match - verify proper prefix
-                UNICODE_STRING t;
-                t.Buffer = (PWCH)(&RvdDiskLogConstants::NamePrefix());
-                t.Length = (s.Length = (RvdDiskLogConstants::NamePrefixSize * sizeof(WCHAR)));
-                t.MaximumLength = t.Length + sizeof(WCHAR);
+                continue;
+            }
 
-                if (RtlCompareUnicodeString(&t, &s, TRUE) == 0)
-                {
-                    // Prefix matches - verify proper extention
-                    PWCH sBuffer = s.Buffer;        // saved buffer base*
-
-                    t.Buffer = (PWCH)(&RvdDiskLogConstants::NameExtension());
-                    s.Buffer += RvdDiskLogConstants::LogFileNameExtensionOffset;
-                    t.Length = (s.Length = RvdDiskLogConstants::NameExtensionSize);
-                    t.MaximumLength = t.Length + sizeof(WCHAR);
-
-                    if (RtlCompareUnicodeString(&t, &s, TRUE) == 0)
-                    {
-                        // extension matches - try and extract a {GUID}
-                        s.Buffer = sBuffer + RvdDiskLogConstants::LogFileNameGuidOffset;
-                        s.Length = (RvdDiskLogConstants::LogFileNameGuidStrLength * sizeof(WCHAR));
-                        s.MaximumLength = s.Length + sizeof(WCHAR);
-                        sBuffer[RvdDiskLogConstants::LogFileNameExtensionOffset] = UNICODE_NULL;
-
-                        GUID logGuid;
-                        if (NT_SUCCESS(RtlGUIDFromString(&s, &logGuid)))
-                        {
-                            // Have a valid {GUID} - try and append into the result set
-                            _LogIdArray->Append(RvdLogId(KGuid(logGuid)));
-                            status = _LogIdArray->Status();
-                            if (!NT_SUCCESS(status))
-                            {
-                                // Either everything or nothing returned
-                                _LogIdArray->Clear();
-                                break;
-                            }
-                        }
-                    }
-                }
+            status = _LogIdArray->Append(RvdLogId(logGuid));
+            if (!NT_SUCCESS(status))
+            {
+                _LogIdArray->Clear();
+                break;
             }
         }
     }

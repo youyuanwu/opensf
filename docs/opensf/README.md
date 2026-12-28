@@ -1200,6 +1200,10 @@ owned counters and `std::atomic_ref` for externally visible integer storage.
 The volatile exchange shims and the pointer broker's 128-bit compare-exchange
 remain at the KTL compatibility boundary.
 
+Use `KStringView::ToGUID` and `FromGUID` for KTL's 38-character braced
+GUIDs. `KWString` writes lowercase UTF-16 and accepts either case when
+parsing a suffix. Logger diagnostics retain uppercase ASCII.
+
 Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
 

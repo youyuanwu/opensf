@@ -2635,22 +2635,6 @@ KDatagramReadOp::~KDatagramReadOp()
 
 
 //
-// KNetHostFile::IsHexDigit
-//
-BOOLEAN
-KNetHostFile::IsHexDigit(WCHAR c)
-{
-    if ( (c >= L'a' && c <= L'f') ||
-         (c >= L'A' && c <= L'F') ||
-         (c >= L'0' && c <= L'9'))
-    {
-        return TRUE;
-    }
-    return FALSE;
-}
-
-
-//
 //  KNetHostFile::IsDigit
 //
 BOOLEAN
@@ -2734,76 +2718,14 @@ KNetHostFile::TryGuid(
     __out   KGuid& Guid
     )
 {
-    KWString GuidStr(*_Allocator);
-    NTSTATUS Res;
-    Res = GuidStr.Reserve(0x2000);
-    if (!NT_SUCCESS(Res))
-    {
-        return Res;
-    }
-
-    if (!Count || *Current != L'{')
+    constexpr ULONG length = KStringView::GuidLengthInChars;
+    if (Count < length || !KStringView(Current, length, length).ToGUID(Guid))
     {
         return STATUS_OBJECT_PATH_SYNTAX_BAD;
     }
-    GuidStr += *Current++;
-    Count--;
-
-    for (ULONG Prefix = 0; Prefix < 8; Prefix++)
-    {
-        if (!Count || !IsHexDigit(*Current))
-        {
-            return STATUS_OBJECT_PATH_SYNTAX_BAD;
-        }
-        GuidStr += *Current++;
-        Count--;
-    }
-
-    if (!Count || *Current != L'-')
-    {
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
-    }
-    GuidStr += *Current++;
-    Count--;
-
-    for (ULONG Inner = 0; Inner < 3; Inner++)
-    {
-        for (ULONG InnerSequence = 0; InnerSequence < 4; InnerSequence++)
-        {
-            if (!Count || !IsHexDigit(*Current))
-            {
-                return STATUS_OBJECT_PATH_SYNTAX_BAD;
-            }
-            GuidStr += *Current++;
-            Count--;
-        }
-
-        if (!Count || *Current != L'-')
-        {
-            return STATUS_OBJECT_PATH_SYNTAX_BAD;
-        }
-        GuidStr += *Current++;
-        Count--;
-    }
-
-    for (ULONG Suffix = 0; Suffix < 12; Suffix++)
-    {
-        if (!Count || !IsHexDigit(*Current))
-        {
-            return STATUS_OBJECT_PATH_SYNTAX_BAD;
-        }
-        GuidStr += *Current++;
-        Count--;
-    }
-
-    if (!Count || *Current != L'}')
-    {
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
-    }
-    GuidStr += *Current++;
-    Count--;
-
-    return RtlGUIDFromString(PUNICODE_STRING(GuidStr), &Guid);
+    Current += length;
+    Count -= length;
+    return STATUS_SUCCESS;
 }
 
 

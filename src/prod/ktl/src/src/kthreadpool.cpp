@@ -235,6 +235,59 @@ Return Value:
 
 
 #pragma region ** Standard KTL ThreadPool implementation - Used by KAsyncContextBase
+namespace
+{
+    class WorkerAffinity
+    {
+    public:
+#if defined(PLATFORM_UNIX)
+        ULONG Capacity = CPU_SETSIZE;
+
+        NTSTATUS Load()
+        {
+            // The kernel requires space for its entire CPU mask, even for a small cpuset.
+            for (;;)
+            {
+                mask.reset(CPU_ALLOC(Capacity));
+                if (!mask) { return STATUS_INSUFFICIENT_RESOURCES; }
+                maskSize = CPU_ALLOC_SIZE(Capacity);
+                if (sched_getaffinity(0, maskSize, mask.get()) == 0) { return STATUS_SUCCESS; }
+                if (errno != EINVAL || Capacity > INT_MAX / 2) { return STATUS_UNSUCCESSFUL; }
+                Capacity *= 2;
+            }
+        }
+
+        bool Allows(ULONG cpu) const { return CPU_ISSET_S(cpu, maskSize, mask.get()); }
+
+        bool Pin(ULONG cpu)
+        {
+            CPU_ZERO_S(maskSize, mask.get());
+            CPU_SET_S(cpu, maskSize, mask.get());
+            return sched_setaffinity(0, maskSize, mask.get()) == 0;
+        }
+
+    private:
+        std::unique_ptr<cpu_set_t, decltype([](cpu_set_t* p) { CPU_FREE(p); })> mask;
+        size_t maskSize = 0;
+#else
+        static constexpr ULONG Capacity = 32;
+
+        NTSTATUS Load()
+        {
+            DWORD_PTR systemMask;
+            return GetProcessAffinityMask(GetCurrentProcess(), &mask, &systemMask) && systemMask
+                ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
+        }
+
+        bool Allows(ULONG cpu) const { return mask & (DWORD_PTR{1} << cpu); }
+        bool Pin(ULONG cpu) { return SetThreadAffinityMask(GetCurrentThread(), DWORD_PTR{1} << cpu) != 0; }
+
+    private:
+        DWORD_PTR mask = 0;
+#endif
+    };
+}
+
 class KThreadPoolStandard : public KThreadPool
 {
     K_FORCE_SHARED(KThreadPoolStandard);
@@ -312,12 +365,8 @@ private:
     {
         KThreadPoolStandard*    ThreadPool;
         KEvent*                 ReadyEvent;
-#if defined(PLATFORM_UNIX)
-        cpu_set_t const*        Mask;
-        size_t                  MaskSize;
-#else
-        DWORD_PTR               Mask;
-#endif
+        WorkerAffinity&         Affinity;
+        ULONG                   Processor;
         bool                    Pinned = false;
     };
 
@@ -485,34 +534,14 @@ Return Value:
         return _Threads.Status();
     }
 
+    WorkerAffinity affinity;
+    auto status = affinity.Load();
+    if (!NT_SUCCESS(status)) { return status; }
+
     std::array<ULONG, WorkerLimit> processors;
-#if defined(PLATFORM_UNIX)
-    // Linux requires space for the kernel's entire CPU mask, even for a small cpuset.
-    std::unique_ptr<cpu_set_t, decltype([](cpu_set_t* mask) { CPU_FREE(mask); })> mask;
-    ULONG capacity = CPU_SETSIZE;
-    size_t maskSize;
-    for (;;)
+    for (ULONG i = 0; i < affinity.Capacity && _NumberOfThreads < WorkerLimit; ++i)
     {
-        mask.reset(CPU_ALLOC(capacity));
-        if (!mask) { return STATUS_INSUFFICIENT_RESOURCES; }
-        maskSize = CPU_ALLOC_SIZE(capacity);
-        if (sched_getaffinity(0, maskSize, mask.get()) == 0) { break; }
-        if (errno != EINVAL || capacity > INT_MAX / 2) { return STATUS_UNSUCCESSFUL; }
-        capacity *= 2;
-    }
-    auto allowed = [&](ULONG cpu) { return CPU_ISSET_S(cpu, maskSize, mask.get()); };
-#else
-    DWORD_PTR allowedMask, systemMask;
-    if (!GetProcessAffinityMask(GetCurrentProcess(), &allowedMask, &systemMask) || !systemMask)
-    {
-        return STATUS_UNSUCCESSFUL;
-    }
-    constexpr ULONG capacity = WorkerLimit;
-    auto allowed = [&](ULONG cpu) { return allowedMask & (DWORD_PTR{1} << cpu); };
-#endif
-    for (ULONG i = 0; i < capacity && _NumberOfThreads < WorkerLimit; ++i)
-    {
-        if (!allowed(i)) { continue; }
+        if (!affinity.Allows(i)) { continue; }
 
         processors[_NumberOfThreads++] = i;
         if (MaximumNumberOfThreads && _NumberOfThreads == MaximumNumberOfThreads)
@@ -522,7 +551,7 @@ Return Value:
     }
 
     if (!_NumberOfThreads) { return STATUS_UNSUCCESSFUL; }
-    auto status = _Threads.Reserve(_NumberOfThreads);
+    status = _Threads.Reserve(_NumberOfThreads);
     if (!NT_SUCCESS(status)) { return status; }
     _CompletionPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, nullptr, 0, _NumberOfThreads);
     if (!_CompletionPort || _CompletionPort == INVALID_HANDLE_VALUE)
@@ -534,13 +563,7 @@ Return Value:
     KAutoResetEvent threadReadySignal;
     for (ULONG i = 0; i < _NumberOfThreads; ++i)
     {
-#if defined(PLATFORM_UNIX)
-        CPU_ZERO_S(maskSize, mask.get());
-        CPU_SET_S(processors[i], maskSize, mask.get());
-        WorkerThreadStartupInfo startupInfo{this, &threadReadySignal, mask.get(), maskSize};
-#else
-        WorkerThreadStartupInfo startupInfo{this, &threadReadySignal, DWORD_PTR{1} << processors[i]};
-#endif
+        WorkerThreadStartupInfo startupInfo{this, &threadReadySignal, affinity, processors[i]};
         KThread::SPtr thread;
         status = KThread::Create(KThreadPoolStandard::Worker, &startupInfo, thread, GetThisAllocator(), AllocationTag);
         if (!NT_SUCCESS(status))
@@ -726,11 +749,7 @@ Return Value:
     KThreadPool::WorkItem*  workItem = nullptr;
     KtlSystemBase* volatile system = (KtlSystemBase*)(&threadPool->GetThisKtlSystem());
 
-#if defined(PLATFORM_UNIX)
-    bool pinned = sched_setaffinity(0, startup.MaskSize, startup.Mask) == 0;
-#else
-    bool pinned = SetThreadAffinityMask(GetCurrentThread(), startup.Mask) != 0;
-#endif
+    bool pinned = startup.Affinity.Pin(startup.Processor);
     startup.Pinned = pinned;
     startup.ReadyEvent->SetEvent();
     if (!pinned) { return; }

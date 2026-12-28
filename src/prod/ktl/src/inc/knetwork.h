@@ -1483,9 +1483,6 @@ public:
 private:
 
     BOOLEAN
-    IsHexDigit(WCHAR c);
-
-    BOOLEAN
     IsDigit(WCHAR c);
 
     BOOLEAN

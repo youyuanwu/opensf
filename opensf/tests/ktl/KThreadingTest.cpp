@@ -1,10 +1,8 @@
-#include <thread>
-#if defined(PLATFORM_UNIX)
 #include <cerrno>
 #include <latch>
 #include <sched.h>
+#include <thread>
 #include <vector>
-#endif
 #include <ktl.h>
 
 static void CheckLocks()
@@ -76,7 +74,6 @@ static void CheckThreadLifetime()
     KInvariant(completed == 2);
 }
 
-#if defined(PLATFORM_UNIX)
 static void CheckWorkerAffinity()
 {
     std::vector<cpu_set_t> mask(1);
@@ -145,7 +142,6 @@ static void CheckWorkerAffinity()
         }
     }
 }
-#endif
 
 static ktl::Awaitable<void> CheckContinuation(KtlSystem& system)
 {
@@ -175,10 +171,8 @@ int main()
     CheckLocks();
     CheckEventsAndPermits();
     CheckThreadLifetime();
-#if defined(PLATFORM_UNIX)
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();
-#endif
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckLockHandoff(system);
     ktl::SyncAwait(CheckContinuation(system));
