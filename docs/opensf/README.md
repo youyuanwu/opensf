@@ -190,9 +190,11 @@ It defaults to the header implementation. For implementations that do not
 otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
 the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
 This enables scanning and sets `OPENSF_IMPORT_SERIALIZATION` per source.
-The wrapper then imports the helper and stream types and includes only the
-field macros and their prerequisites. `check_modules.py` rejects transitive
-`ktl.h` or `FabricSerializationHelper.h` dependencies on these sources.
+The wrapper imports the helper, stream and scalar types and includes the
+field macros. `FabricSerializationStatus` uses the original NT severity
+check and KTL scope-end value so an absent trailing field keeps its default.
+`check_modules.py` rejects transitive `ktl.h`, `FabricSerializationHelper.h`
+and NT/KTL status headers on these sources.
 Keep this opt-in off module providers and unscanned consumers.
 Clang 21 can select a delayed template from the module if its definition
 is not visible yet. Include prerequisites such as `Common/StringUtility.h`

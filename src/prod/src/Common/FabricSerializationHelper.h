@@ -19,6 +19,15 @@
 
 struct FabricSerializationHelper;
 
+// Field macros also expand in module consumers, where NT and KTL macros are not visible.
+struct FabricSerializationStatus
+{
+    static constexpr NTSTATUS ScopeEnd = K_STATUS_SCOPE_END;
+    static constexpr NTSTATUS InsufficientResources = STATUS_INSUFFICIENT_RESOURCES;
+
+    static constexpr bool IsError(NTSTATUS status) { return NT_ERROR(status); }
+};
+
 template <class T>
 struct FabricSerializationTraits
 {

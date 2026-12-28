@@ -5,7 +5,6 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
 #include "Common/ActivityId.h"
 #include "Common/ActivityType.h"
 #include "Common/FabricSerialization.h"

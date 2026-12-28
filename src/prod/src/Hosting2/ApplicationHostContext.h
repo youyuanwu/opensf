@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include "Common/Win32Types.h"
+
 namespace Hosting2
 {
     //
@@ -37,9 +39,9 @@ namespace Hosting2
         __declspec(property(get = get_IsCodePackageActivatorHost)) bool IsCodePackageActivatorHost;
         inline bool get_IsCodePackageActivatorHost() const { return isCodePackageActivatorHost_; };
 
-        __declspec(property(get = get_ProcessId, put = put_ProcessId)) DWORD ProcessId;
-        inline DWORD get_ProcessId() const { return processId_; };
-        inline void put_ProcessId(DWORD value) { processId_ = value; }
+        __declspec(property(get = get_ProcessId, put = put_ProcessId)) Common::Win32ULong ProcessId;
+        inline Common::Win32ULong get_ProcessId() const { return processId_; };
+        inline void put_ProcessId(Common::Win32ULong value) { processId_ = value; }
 
         ApplicationHostContext const & operator = (ApplicationHostContext const & other);
         ApplicationHostContext const & operator = (ApplicationHostContext && other);
@@ -49,7 +51,7 @@ namespace Hosting2
 
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 
-            __out ApplicationHostContext & hostContext);
+            ApplicationHostContext & hostContext);
         
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
 
@@ -60,7 +62,7 @@ namespace Hosting2
     private:
         std::wstring hostId_;
         ApplicationHostType::Enum hostType_;
-        DWORD processId_;
+        Common::Win32ULong processId_;
         bool isContainerHost_;
         bool isCodePackageActivatorHost_;
 

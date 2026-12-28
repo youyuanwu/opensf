@@ -8,6 +8,8 @@
 
 import boost.ut;
 
+std::vector<byte> RoundTripImportedWords(std::vector<byte> & bytes);
+
 namespace
 {
     using boost::ut::expect;
@@ -24,6 +26,12 @@ namespace
         uint64 high;
         uint64 low;
         FABRIC_FIELDS_02(high, low);
+    };
+
+    struct SingleWord : Serialization::FabricSerializable
+    {
+        uint64 high;
+        FABRIC_FIELDS_01(high);
     };
 
     std::vector<byte> Serialize(Serialization::FabricSerializable const & value)
@@ -47,12 +55,24 @@ int main()
 {
     using namespace boost::ut;
 
+    "MissingTrailingFieldPreservesDefault"_test = []
+    {
+        SingleWord original;
+        original.high = 42;
+        auto bytes = Serialize(original);
+        IntegerWords expected;
+        expected.high = original.high;
+        expected.low = 123;
+        expect(RoundTripImportedWords(bytes) == Serialize(expected));
+    };
+
     "LargeIntegerPreservesHighThenLowEncoding"_test = []
     {
         IntegerWords words;
         words.high = 0x1122334455667788ULL;
         words.low = 0x8877665544332211ULL;
         auto bytes = Serialize(words);
+        expect(RoundTripImportedWords(bytes) == bytes);
 
         IntegerRecord record;
         expect(Common::FabricSerializer::Deserialize(record, bytes).IsSuccess()) << fatal;

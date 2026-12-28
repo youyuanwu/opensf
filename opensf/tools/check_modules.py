@@ -180,7 +180,8 @@ def main():
         # Keep each compilation of shared sources, not just one per filename.
         forbidden = FORBIDDEN
         if "-DOPENSF_IMPORT_SERIALIZATION" in command:
-            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h")
+            forbidden += ("/ktl.h", "/Common/FabricSerializationHelper.h",
+                          "/pal/src/ntdef.h", "/pal/src/ntstatus.h", "/linuxinc/kstatus.h")
         match = re.search(r"CMakeFiles/([^/]+)\.dir/", obj)
         if not match:
             errors.append(f"{obj}: cannot identify CMake target")

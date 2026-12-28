@@ -20,7 +20,19 @@ template Common::EnvironmentMap::const_iterator Common::EnvironmentMap::find(std
 export using ::ArrayUtility;
 export using ::FabricSerializableTraits;
 export using ::FabricSerializationHelper;
+export using ::FabricSerializationStatus;
 export using ::FabricSerializationTraits;
+
+// The field and primitive serialization macros name these original SDK types.
+export using ::NTSTATUS;
+export using ::CHAR;
+export using ::UCHAR;
+export using ::SHORT;
+export using ::USHORT;
+export using ::LONG;
+export using ::ULONG;
+export using ::LONG64;
+export using ::ULONG64;
 
 export namespace Serialization
 {

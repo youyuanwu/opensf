@@ -7,7 +7,6 @@
 
 #include <string>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"

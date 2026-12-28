@@ -60,7 +60,9 @@ foreach(name IN ITEMS OpenSsl TextTraceWriter)
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 endforeach()
 add_sf_test(OpenSF.SerializationFields.Test CUSTOM_MAIN serialization/SerializationFields.Test.cpp
+    serialization/ImportedFields.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/ServiceModel/test/ServiceModel.Test.exe.cfg")
+opensf_import_serialization(serialization/ImportedFields.cpp)
 add_sf_test(OpenSF.ComTransaction.Test CUSTOM_MAIN common/ComTransaction.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/client/test/Client.Test.exe.cfg" RESCAN ${SF_CLIENT_ARCHIVES})
 target_link_libraries(OpenSF.ComTransaction.Test PRIVATE SfApiModules)
