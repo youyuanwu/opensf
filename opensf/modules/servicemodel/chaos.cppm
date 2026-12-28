@@ -1,5 +1,7 @@
 module;
 
+#include "Serialization.h"
+
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/management/FaultAnalysisService/Chaos/ChaosTypes.h"
 #include "ServiceModel/management/FaultAnalysisService/FASResource.h"
@@ -23,6 +25,10 @@ export namespace ServiceModel
 
 export namespace Management::FaultAnalysisService
 {
+    using ::Management::FaultAnalysisService::GetChaosEventsMessageBody;
+    using ::Management::FaultAnalysisService::GetChaosReportMessageBody;
+    using ::Management::FaultAnalysisService::StartChaosMessageBody;
+    using ::Management::FaultAnalysisService::StopChaosMessageBody;
     using ::Management::FaultAnalysisService::ChaosDescription;
     using ::Management::FaultAnalysisService::ChaosEvent;
     using ::Management::FaultAnalysisService::ChaosEventBase;

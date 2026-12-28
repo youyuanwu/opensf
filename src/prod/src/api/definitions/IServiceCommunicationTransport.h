@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include <sal.h>
 #include "api/definitions/ICommunicationMessageSender.h"
 
 namespace Api
@@ -18,7 +17,7 @@ namespace Api
 
         virtual Common::ErrorCode RegisterCommunicationListener(
             Communication::TcpServiceCommunication::ServiceMethodCallDispatcherSPtr const & dispatcher,
-            __out std::wstring &endpointAddress)=0;
+            std::wstring &endpointAddress)=0;
             
         virtual  Common::AsyncOperationSPtr BeginUnregisterCommunicationListener(
             std::wstring const & servicePath,

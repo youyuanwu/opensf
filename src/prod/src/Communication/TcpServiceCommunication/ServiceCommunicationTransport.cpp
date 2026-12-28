@@ -3,16 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationTransport.h"
 #include "ServiceCommunicationTransportSettings.h"
 #include "ServiceCommunicationMessageHandlerCollection.h"
 #include "ServiceMethodCallDispatcher.h"
 #include "ClientConnectionStateInfo.h"
 #include "api/definitions/IClientConnection.h"
-#include "Common/ActivityId.h"
-#include "Common/ParallelAsyncOperationBase.h"
-#include "Common/ParallelVectorAsyncOperation.h"
-#include "Common/TimedAsyncOperation.h"
 #include "Transport/DatagramTransportFactory.h"
 #include "Transport/Demuxer.h"
 #include "Transport/FabricActivityHeader.h"
@@ -270,7 +267,7 @@ class  ServiceCommunicationTransport::OnDisconnectAsyncOperation
 
 public:
     OnDisconnectAsyncOperation(
-        __in IServiceConnectionHandlerPtr const & connectHandler,
+        IServiceConnectionHandlerPtr const & connectHandler,
         ClientConnectionStateInfoSPtr const & clientInfo,
         wstring const & serviceLocation,
         wstring const & traceId,
@@ -391,7 +388,7 @@ protected:
     virtual Common::ErrorCode OnEndOperation(
         Common::AsyncOperationSPtr const & operation,
         ClientConnectionStateInfoSPtr const & /* unused */,
-        __out ErrorCode & output)
+        ErrorCode & output)
     {
         output = OnDisconnectAsyncOperation::End(operation);
         return output;
@@ -645,7 +642,7 @@ bool ServiceCommunicationTransport::IsClosed()
 
 ErrorCode ServiceCommunicationTransport::RegisterCommunicationListener(
     ServiceMethodCallDispatcherSPtr  const &  dispatcher,
-    __out std::wstring & endpointAddress)
+    std::wstring & endpointAddress)
 {
     WriteInfo(TraceType, this->traceId_, "Registering Listener {0}", dispatcher->ServiceInfo);
 
@@ -731,7 +728,7 @@ ServiceCommunicationTransport::~ServiceCommunicationTransport()
     WriteInfo(TraceType, this->traceId_, "destructing ServiceCommunicationTransport {0} ", this->listenAddress_);
 }
 
-ErrorCode ServiceCommunicationTransport::GenerateEndpoint(std::wstring const & location, __out std::wstring & endpointAddress)
+ErrorCode ServiceCommunicationTransport::GenerateEndpoint(std::wstring const & location, std::wstring & endpointAddress)
 {
     StringWriter(endpointAddress).Write(this->listenAddress_);
     StringWriter(endpointAddress).Write(Constants::ListenAddressPathDelimiter);

@@ -1,5 +1,7 @@
 module;
 
+#include "Serialization.h"
+
 #include "ServiceModel/StorageTypes.h"
 #include "ServiceModel/ProgressUnitType.h"
 #include "ServiceModel/management/ImageStore/CopyFlag.h"
@@ -43,6 +45,13 @@ export namespace Management::ImageStore
 
 export namespace Management::FileStoreService
 {
+    namespace FileState
+    {
+        using ::Management::FileStoreService::FileState::Enum;
+        using enum ::Management::FileStoreService::FileState::Enum;
+        using ::Management::FileStoreService::FileState::WriteToTextWriter;
+    }
+
     using ::Management::FileStoreService::StoreContentInfo;
     using ::Management::FileStoreService::StoreFileInfo;
     using ::Management::FileStoreService::StoreFileVersion;

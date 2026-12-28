@@ -49,7 +49,7 @@ namespace Transport
         {
             __if_exists(TMessageHeader::WriteTo)
             {
-                AcquireWriteLock lock(typeMapLock_);
+                Common::AcquireWriteLock lock(typeMapLock_);
 
                 headerTraceFuncMap_.insert(
                     std::pair<MessageHeaderId::Enum, MessageHeaderTraceFunc>(

@@ -3,24 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/FederationMessage.h"
-#include "Common/TimedAsyncOperation.h"
 #include "Federation/VoterStoreHeader.h"
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/VoterStore.h"
 #include "Federation/SendMessageAction.h"
-#include "Common/Threadpool.h"
 #include "Common/ThreadRandom.h"
-#include "Common/File.h"
-#include "Common/CompletedAsyncOperation.h"
-#include "ktllogger/KtlLoggerPointers.h"
-#include "Store/StoreType.h"
-#include "Store/StoreFactoryParameters.h"
-#include "Store/ILocalStore.h"
-namespace ServiceModel { class HealthReport; }
-#include "Store/IStoreFactory.h"
 #include "Federation/SeedNodeProxy.h"
 #include "Federation/SharableProxy.h"
 #include "Federation/WindowsAzureProxy.h"
@@ -347,8 +338,8 @@ void VoteManager::OnGlobalLeaseLost()
 void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
 {
     LeaseAgent & leaseAgent = siteNode_.GetLeaseAgent();
-    LONG ttlInMilliseconds;
-    LONGLONG kernelCurrentTime;
+    Common::Win32Long ttlInMilliseconds;
+    int64 kernelCurrentTime;
     if (!leaseAgent.GetLeasingApplicationExpirationTime(&ttlInMilliseconds, &kernelCurrentTime))
     {
         WriteError(TraceGlobalTickets, "{0}: GetLeasingApplicationExpirationTime() failed with {1}", siteNode_.Id, opensf::os::last_error());
@@ -365,7 +356,7 @@ void VoteManager::WriteGlobalLeaseExpirationToLeaseAgentCallerHoldingLock()
         return;
     }
 
-    LONGLONG globalLeaseExpirationToWrite = kernelCurrentTime + globalLeaseTtl.TotalPositiveMilliseconds();
+    int64 globalLeaseExpirationToWrite = kernelCurrentTime + globalLeaseTtl.TotalPositiveMilliseconds();
     WriteNoise(
         TraceTTL,
         "{0}: KernelCurrentTime = {1}, globalLeaseExpirationToWrite = {2}, TTL = {3}",
@@ -437,7 +428,7 @@ bool VoteManager::IsGlobalLeaseAbandoned() const
     return (globalLeaseState_ == GlobalLeaseAbandoned);
 }
 
-void VoteManager::UpdateGlobalTickets(__in Message & message, NodeInstance const & from)
+void VoteManager::UpdateGlobalTickets(Message & message, NodeInstance const & from)
 {
     GlobalLease globalLease;
     if (message.SerializedBodySize() > 0 && message.GetBody(globalLease))
@@ -569,7 +560,7 @@ bool VoteManager::OnMessageReceived(NodeInstance const & from)
     return result;
 }
 
-void VoteManager::VotePingHandler(__in Message &, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::VotePingHandler(Message &, OneWayReceiverContext & oneWayReceiverContext)
 {
     bool newNodeFound;
     {
@@ -589,7 +580,7 @@ void VoteManager::VotePingHandler(__in Message &, OneWayReceiverContext & oneWay
     }
 }
 
-void VoteManager::VotePingReplyHandler(__in Message &, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::VotePingReplyHandler(Message &, OneWayReceiverContext & oneWayReceiverContext)
 {
     {
         AcquireExclusiveLock grab(lock_);
@@ -601,7 +592,7 @@ void VoteManager::VotePingReplyHandler(__in Message &, OneWayReceiverContext & o
     RunStateMachine();
 }
 
-void VoteManager::PrepareTicketsForTransfer(VoteRequest const & request, __out vector<TicketTransfer> & transfers, __in NodeInstance const & destination)
+void VoteManager::PrepareTicketsForTransfer(VoteRequest const & request, vector<TicketTransfer> & transfers, NodeInstance const & destination)
 {
     TimeSpan delta = Stopwatch::Now() - request.RequestTime;
     AcquireExclusiveLock grab(lock_);
@@ -624,7 +615,7 @@ void VoteManager::PrepareTicketsForTransfer(VoteRequest const & request, __out v
     }
 }
 
-void VoteManager::VoteTransferRequestHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::VoteTransferRequestHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -638,7 +629,7 @@ void VoteManager::VoteTransferRequestHandler(__in Message & message, OneWayRecei
     }
 }
 
-void VoteManager::VoteRenewRequestHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::VoteRenewRequestHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
 	oneWayReceiverContext.Accept();
 
@@ -658,7 +649,7 @@ void VoteManager::VoteRenewRequestHandler(__in Message & message, OneWayReceiver
 	}
 }
 
-void VoteManager::AcceptTransferredTickets(vector<TicketTransfer> transfers, __in NodeInstance const & from)
+void VoteManager::AcceptTransferredTickets(vector<TicketTransfer> transfers, NodeInstance const & from)
 {
     AcquireExclusiveLock grab(lock_);
     OnMessageReceived(from);
@@ -678,7 +669,7 @@ void VoteManager::AcceptTransferredTickets(vector<TicketTransfer> transfers, __i
     }
 }
 
-void VoteManager::VoteTransferReplyHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::VoteTransferReplyHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -691,7 +682,7 @@ void VoteManager::VoteTransferReplyHandler(__in Message & message, OneWayReceive
     }
 }
 
-void VoteManager::VoteRenewReplyHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::VoteRenewReplyHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
 	oneWayReceiverContext.Accept();
 
@@ -962,7 +953,7 @@ void VoteManager::OnRoutingTokenChanged()
     RunStateMachine();
 }
 
-void VoteManager::ArbitrateRequestHandler(__in Message & message, RequestReceiverContext & requestReceiverContext)
+void VoteManager::ArbitrateRequestHandler(Message & message, RequestReceiverContext & requestReceiverContext)
 {
     ArbitrationRequestBody request;
     if (message.GetBody(request))
@@ -994,7 +985,7 @@ void VoteManager::ArbitrateRequestHandler(__in Message & message, RequestReceive
     }
 }
 
-void VoteManager::ArbitrateOneWayMessageHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::ArbitrateOneWayMessageHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -1100,7 +1091,7 @@ void VoteManager::Arbitrate(
     }
 }
 
-void VoteManager::TicketGapRequestHandler(__in Message & message, RequestReceiverContext & requestReceiverContext)
+void VoteManager::TicketGapRequestHandler(Message & message, RequestReceiverContext & requestReceiverContext)
 {
     TicketGapRequest request;
     if (!message.GetBody<TicketGapRequest>(request))
@@ -1205,7 +1196,7 @@ bool VoteManager::CheckGapRecovery(NodeIdRange const & range, vector<NodeId> & p
     return false;
 }
 
-void VoteManager::DelayedArbitrateReplyHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void VoteManager::DelayedArbitrateReplyHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 

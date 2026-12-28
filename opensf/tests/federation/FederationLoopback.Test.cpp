@@ -1,4 +1,4 @@
-#include "Common/WaitHandle.h"
+#include "Federation/ComponentImports.h"
 #include "Federation/SiteNodeTypes.h"
 #include "Federation/FederationConfig.h"
 #include "Federation/SiteNodeHelper.h"
@@ -34,7 +34,7 @@ int main()
         auto const port = SiteNodeHelper::GetFederationPort();
         auto const seedId = NodeId::MinNodeId;
         SiteNodeHelper::DeleteTicketFile(seedId);
-        KFinally([&] { SiteNodeHelper::DeleteTicketFile(seedId); });
+        auto deleteTicket = OnScopeExit([&] { SiteNodeHelper::DeleteTicketFile(seedId); });
 
         VoteConfig votes;
         votes.push_back(VoteEntryConfig(seedId, Federation::Constants::SeedNodeVoteType, SiteNodeHelper::BuildAddress(host, port)));
@@ -43,7 +43,7 @@ int main()
         auto seed = SiteNodeHelper::CreateSiteNode(seedId, host, port);
         auto peer = SiteNodeHelper::CreateSiteNode(NodeId(LargeInteger(0, 1)));
         auto const timeout = TimeSpan::FromSeconds(15);
-        KFinally([&] { peer->Abort(); seed->Abort(); });
+        auto abortNodes = OnScopeExit([&] { peer->Abort(); seed->Abort(); });
         for (auto const & node : {seed, peer})
         {
             auto open = WaitForCompletion([&](AsyncCallback const & callback) {
@@ -110,7 +110,7 @@ int main()
         {
             auto replies = seed->BroadcastRequest(makeMessage());
             expect(replies != nullptr) << fatal;
-            KFinally([&] { replies->Close(); });
+            auto closeReplies = OnScopeExit([&] { replies->Close(); });
             std::set<NodeInstance> senders;
             for (;;)
             {

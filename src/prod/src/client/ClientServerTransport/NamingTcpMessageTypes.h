@@ -1,5 +1,15 @@
 #pragma once
 
+#ifdef OPENSF_IMPORT_COMPONENTS
+import opensf.servicemodel.naming;
+import opensf.servicemodel.failover;
+import opensf.servicemodel.manifest;
+import opensf.servicemodel.query;
+import opensf.servicemodel.modelv2;
+#include "Common/SizeEstimationMacros.h"
+#include "ServiceModel/reliability/failover/PartitionId.h"
+#include "Transport/MessageTypes.h"
+#else
 #include "Common/ActivityDescription.h"
 #include "Common/TraceEventContext.h"
 #include "Common/flags.h"
@@ -22,6 +32,7 @@
 #include "ServiceModel/modelV2/ModelType.h"
 #include "ServiceModel/modelV2/ResourceDescription.h"
 #include "ServiceModel/modelV2/NetworkResourceDescription.h"
+#endif
 #include "client/ClientServerTransport/ClientServerRequestMessage.h"
 #include "client/ClientServerTransport/ActivateNodeMessageBody.h"
 #include "client/ClientServerTransport/ClientOperationFailureMessageBody.h"

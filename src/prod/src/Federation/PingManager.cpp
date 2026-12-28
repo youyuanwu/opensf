@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/FederationMessage.h"
@@ -106,7 +107,7 @@ namespace Federation
     }
 
     // todo: check if SiteNode guarantees lifetime safety when calling this method
-    void PingManager::MessageHandler(__in Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext)
+    void PingManager::MessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext)
     {
         oneWayReceiverContext.Accept();
 
@@ -118,8 +119,8 @@ namespace Federation
         auto body = message.GetBodyStream();
         GlobalLease globalLease;
         
-        NTSTATUS status = body->ReadSerializable(&globalLease);
-        if (!NT_SUCCESS(status))
+        auto status = body->ReadSerializable(&globalLease);
+        if (status < 0)
         {
             return;
         }
@@ -130,7 +131,7 @@ namespace Federation
 
         SerializableWithActivationList globalStates;
         status = body->ReadSerializable(&globalStates);
-        if (NT_SUCCESS(status))
+        if (status >= 0)
         {
             siteNode_.GetGlobalStore().ProcessInputState(globalStates, oneWayReceiverContext.From->Instance);
         }

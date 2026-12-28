@@ -19,7 +19,7 @@ namespace Federation
         {
         }
 
-        void MoveResults(__out std::vector<NodeInstance> & failedTargets, __out std::vector<NodeInstance> & pendingTargets)
+        void MoveResults(std::vector<NodeInstance> & failedTargets, std::vector<NodeInstance> & pendingTargets)
         {
             failedTargets = std::move(failedTargets_);
             pendingTargets = std::move(pendingTargets_);
@@ -75,7 +75,7 @@ namespace Federation
         void AddFailedTarget(NodeInstance const & target);
         void AddUnknownTarget(NodeInstance const & target);
 
-        Transport::MessageUPtr FailTarget(NodeInstance const & target, __out std::vector<SubTree> & subTrees);
+        Transport::MessageUPtr FailTarget(NodeInstance const & target, std::vector<SubTree> & subTrees);
 
         Transport::MessageUPtr CreateAckMessage() const;
 

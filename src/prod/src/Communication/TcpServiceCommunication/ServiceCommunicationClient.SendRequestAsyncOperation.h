@@ -6,8 +6,10 @@
 #pragma once
 
 #include "ServiceCommunicationClient.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Stopwatch.h"
 #include "Common/TimeoutHelper.h"
+#endif
 #include "Transport/Message.h"
 #include "Transport/ReceiverContext.h"
 
@@ -22,7 +24,7 @@ namespace Communication
 
         public:
             SendRequestAsyncOperation(
-                __in ServiceCommunicationClient  & client,
+                ServiceCommunicationClient  & client,
                 Transport::MessageUPtr && message,
                 Common::TimeSpan const & timeout,
                 Common::AsyncCallback const & callback,
@@ -30,7 +32,7 @@ namespace Communication
 
             virtual ~SendRequestAsyncOperation() {}
 
-            static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, __out Transport::MessageUPtr & reply);
+            static Common::ErrorCode End(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply);
 
         protected:
 

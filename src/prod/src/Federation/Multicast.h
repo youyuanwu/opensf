@@ -23,8 +23,8 @@ namespace Federation
 
         Common::ErrorCode EndReceive(
             Common::AsyncOperationSPtr const & operation,
-            __out Transport::MessageUPtr & message,
-            __out NodeInstance & requestDestination);
+            Transport::MessageUPtr & message,
+            NodeInstance & requestDestination);
 
         void Close();
 

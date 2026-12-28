@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
-#include "Common/TimeoutHelper.h"
 #include "Federation/FederationMessage.h"
 #include "Federation/FederationConfig.h"
 

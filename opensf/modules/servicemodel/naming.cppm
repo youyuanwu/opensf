@@ -1,8 +1,9 @@
 module;
 
+#include "Serialization.h"
+
 #include "../common/AsyncCallback.h"
 #include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
 #include "ServiceModel/naming/NamingTypes.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "ServiceModel/naming/NamePropertyOperationType.h"
@@ -32,13 +33,16 @@ export namespace Common
     using ::Common::NamingUri;
     using ::Common::TimeSpan;
     using ::Common::Uri;
+    using ::Common::VersionRangeCollection;
     using ::Common::VersionRangeCollectionSPtr;
 }
 
 export namespace ServiceModel
 {
     using ::byte;
+    using ::ServiceModel::ApplicationIdentifier;
     using ::ServiceModel::Constants;
+    using ::ServiceModel::ClientServerMessageBody;
     using ::ServiceModel::CServiceGroupDescription;
     using ::ServiceModel::CServiceGroupMemberDescription;
     using ::ServiceModel::CServiceGroupMemberLoadMetricDescription;
@@ -50,6 +54,7 @@ export namespace ServiceModel
     using ::ServiceModel::ServicePartitionInformation;
     using ::ServiceModel::ServicePlacementPolicyDescription;
     using ::ServiceModel::ServiceTypeIdentifier;
+    using ::ServiceModel::ServicePackageIdentifier;
     using ::ServiceModel::SystemServiceApplicationNameHelper;
     namespace ServicePackageActivationMode
     {

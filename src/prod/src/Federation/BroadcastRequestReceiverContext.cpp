@@ -5,6 +5,7 @@
 
 module;
 
+#include "Federation/ComponentImports.h"
 #include "Federation/PointToPointTypes.h"
 #include "Federation/BroadcastRangeHeader.h"
 #include "Federation/BroadcastRelatesToHeader.h"

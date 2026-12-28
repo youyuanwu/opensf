@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/PointToPointTypes.h"
@@ -89,14 +90,13 @@ void UpdateManager::Stop()
     WriteInfo(TraceUpdate, siteNode_.IdString, "UpdateManager stopped at site {0}, stop timer {1}", siteNode_.Id, needToStop);
 }
 
-_Use_decl_annotations_
 void UpdateManager::ProcessUpdateReply(Message & message)
 {
     auto body = message.GetBodyStream();
     UpdateReplyBody updateReply;
 
-    NTSTATUS status = body->ReadSerializable(&updateReply);
-    if (!NT_SUCCESS(status))
+    auto status = body->ReadSerializable(&updateReply);
+    if (status < 0)
     {
         return;
     }
@@ -107,7 +107,7 @@ void UpdateManager::ProcessUpdateReply(Message & message)
 
     SerializableWithActivationList globalStates;
     status = body->ReadSerializable(&globalStates);
-    if (NT_SUCCESS(status))
+    if (status >= 0)
     {
         NodeInstance from;
         if (PointToPointManager::GetFromInstance(message, from))
@@ -118,14 +118,13 @@ void UpdateManager::ProcessUpdateReply(Message & message)
     }
 }
 
-_Use_decl_annotations_
 void UpdateManager::ProcessUpdateRequestMessage(Message & message, RequestReceiverContext & requestReceiverContext)
 {
     auto body = message.GetBodyStream();
 
     UpdateRequestBody updateRequest;
-    NTSTATUS status = body->ReadSerializable(&updateRequest);
-    if (!NT_SUCCESS(status))
+    auto status = body->ReadSerializable(&updateRequest);
+    if (status < 0)
     {
         requestReceiverContext.InternalReject(message.FaultErrorCodeValue);
         return;
@@ -133,7 +132,7 @@ void UpdateManager::ProcessUpdateRequestMessage(Message & message, RequestReceiv
 
     SerializableWithActivationList globalStates;
     status = body->ReadSerializable(&globalStates);
-    if (NT_SUCCESS(status))
+    if (status >= 0)
     {
         siteNode_.GetGlobalStore().ProcessInputState(globalStates, requestReceiverContext.From->Instance);
     }

@@ -22,7 +22,7 @@ namespace Federation
         {
         }
 
-        bool HandleOneWayMessage(__inout Transport::MessageUPtr & message, __inout OneWayReceiverContextUPtr & context)
+        bool HandleOneWayMessage(Transport::MessageUPtr & message, OneWayReceiverContextUPtr & context)
         {
             if (!oneWay_)
             {
@@ -49,7 +49,7 @@ namespace Federation
             return true;
         }
 
-        bool HandleRequestMessage(__inout Transport::MessageUPtr & message, __inout RequestReceiverContextUPtr & context)
+        bool HandleRequestMessage(Transport::MessageUPtr & message, RequestReceiverContextUPtr & context)
         {
             if (!request_)
             {

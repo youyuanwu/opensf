@@ -1,9 +1,10 @@
 module;
 
+#include "Serialization.h"
+
 #include "Common/ActivityId.h"
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
-#include "Common/TraceEventContext.h"
 #include "Common/flags.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"

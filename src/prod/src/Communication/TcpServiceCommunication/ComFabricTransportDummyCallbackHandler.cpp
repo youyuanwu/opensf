@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ComImports.h"
 #include "ComFabricTransportDummyCallbackHandler.h"
-#include "Common/TimeSpan.h"
 
 using namespace Common;
 using namespace std;
@@ -17,7 +17,7 @@ ComFabricTransportDummyCallbackHandler::ComFabricTransportDummyCallbackHandler()
 HRESULT  ComFabricTransportDummyCallbackHandler::HandleOneWay(
     IFabricTransportMessage *message)
 {
-	UNREFERENCED_PARAMETER(message);
+	static_cast<void>(message);
     
     this->recievedEvent.Set();
     return S_OK;

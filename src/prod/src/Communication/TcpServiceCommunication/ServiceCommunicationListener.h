@@ -5,8 +5,10 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/ComponentRoot.h"
 #include "Common/StateMachine.h"
+#endif
 #include "api/definitions/InterfacePointers.h"
 #include "api/definitions/IServiceCommunicationListener.h"
 #include "TcpClientServerPointers.h"
@@ -53,7 +55,7 @@ namespace Communication
 
             virtual Common::ErrorCode EndOpen(
                 Common::AsyncOperationSPtr const & asyncOperation,
-                __out std::wstring & serviceAddress);
+                std::wstring & serviceAddress);
 
             virtual Common::AsyncOperationSPtr BeginClose(
                 Common::AsyncCallback const & callback,

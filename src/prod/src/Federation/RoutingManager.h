@@ -12,7 +12,7 @@ namespace Federation
         DENY_COPY(RoutingManager);
 
     public:
-        explicit RoutingManager(__in SiteNode & siteNode);
+        explicit RoutingManager(SiteNode & siteNode);
 
         ~RoutingManager();
 
@@ -40,11 +40,11 @@ namespace Federation
                 Common::AsyncCallback const & callback,
                 Common::AsyncOperationSPtr const & parent);
 
-        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, __out Transport::MessageUPtr & reply);
+        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply);
 
         void Stop();
 
-        void PreProcessRoutedMessages(__in Transport::Message & message, __inout RequestReceiverContextUPtr & requestReceiverContext);
+        void PreProcessRoutedMessages(Transport::Message & message, RequestReceiverContextUPtr & requestReceiverContext);
 
         void ProcessRoutedMessageHoldingList();
 
@@ -73,7 +73,7 @@ namespace Federation
         std::set<Transport::MessageId> routedMessageProcessingSet_; // TODO: refactor into a common threadsafe set
 
         RoutingHeader GetRoutingHeader(
-            __in Transport::Message & message,
+            Transport::Message & message,
             NodeInstance const & target,
             std::wstring const & toRing,
             Common::TimeSpan expiration,
@@ -96,15 +96,15 @@ namespace Federation
         void ProcessRoutedMessages(RoutingContextUPtr && context);
 
         void DispatchRoutedOneWayAndRequestMessages(
-            __inout Transport::MessageUPtr & message,
+            Transport::MessageUPtr & message,
             PartnerNodeSPtr const & from,
             RoutingHeader const & routingHeader,
-            __inout RequestReceiverContextUPtr && requestReceiverContext,
+            RequestReceiverContextUPtr && requestReceiverContext,
             bool sendRoutingAck);
 
         bool TryAddMessageIdToProcessingSet(Transport::MessageId const & id);
 
-        bool TryGetRoutingHop(__in RoutingContextUPtr & context, std::wstring const & toRing, PartnerNodeSPtr & closestNode, __out bool & thisOwnsRoutingToken);
+        bool TryGetRoutingHop(RoutingContextUPtr & context, std::wstring const & toRing, PartnerNodeSPtr & closestNode, bool & thisOwnsRoutingToken);
 
         void OnRouteReply(RoutingContextUPtr && context, bool sendRoutingAck, PartnerNodeSPtr const & hopTo, Common::AsyncOperationSPtr const & contextSPtr);
 

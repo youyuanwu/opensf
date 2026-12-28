@@ -1,7 +1,7 @@
 module;
 
 #include <memory>
-#include "Common/ComPointer.h"
+#include "Common/ComImports.h"
 #include "Common/RootedObjectPointer.h"
 
 export module opensf.api.proxies;

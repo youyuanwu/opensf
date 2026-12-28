@@ -168,12 +168,13 @@ if(BUILD_SF_NATIVE)
     target_sources(SfApiModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/api/transactions.cppm"
+            "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
             "${CMAKE_SOURCE_DIR}/opensf/modules/api/proxies.cppm")
     target_compile_options(SfApiModules PRIVATE -fno-delayed-template-parsing)
+    target_link_libraries(SfApiModules PRIVATE SfComponentModules)
     target_link_libraries(objects_ApiWrappers PRIVATE SfApiModules)
     set(eager_modules
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/agents.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/api/communication.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/conversion.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/api/store.cppm")
     target_sources(objects_ApiWrappers PRIVATE FILE_SET CXX_MODULES

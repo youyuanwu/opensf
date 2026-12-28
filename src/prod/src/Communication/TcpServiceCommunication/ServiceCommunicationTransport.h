@@ -5,7 +5,9 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/ComponentRoot.h"
+#endif
 #include "Transport/RequestReply.h"
 #include "Transport/TransportFwd.h"
 #include "api/definitions/InterfacePointers.h"
@@ -30,7 +32,7 @@ namespace Communication
 
             virtual Common::ErrorCode RegisterCommunicationListener(
                 Communication::TcpServiceCommunication::ServiceMethodCallDispatcherSPtr const & dispatcher,
-                __out std::wstring &endpointAddress);
+                std::wstring &endpointAddress);
 
             virtual  Common::AsyncOperationSPtr BeginUnregisterCommunicationListener(
                 std::wstring const & servicePath,
@@ -67,7 +69,7 @@ namespace Communication
                 std::wstring const & address);
             std::wstring GetServiceLocation(std::wstring const & location);
 
-            Common::ErrorCode GenerateEndpoint(std::wstring const & location, __out std::wstring & endpointAddress);
+            Common::ErrorCode GenerateEndpoint(std::wstring const & location, std::wstring & endpointAddress);
            void ProcessRequest(Transport::MessageUPtr &&, Transport::ReceiverContextUPtr &&);
            void OnConnectComplete(Common::AsyncOperationSPtr const & operation,
                                    bool expectedCompletedSynchronously);

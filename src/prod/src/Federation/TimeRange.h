@@ -5,8 +5,10 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
+#endif
 
 namespace Federation
 {

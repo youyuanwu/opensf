@@ -7,6 +7,8 @@
 
 #include "api/wrappers/TransportCallbacks.h"
 
+namespace Common { template<class T, class R> class BatchJobQueue; }
+
 namespace Api
 {
 

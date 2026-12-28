@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
-#include "Common/ActivityId.h"
-#include "Common/LinkableAsyncOperation.h"
-#include "Common/Threadpool.h"
 #include "Transport/Message.h"
 #include "Transport/FabricActivityHeader.h"
 #include "Transport/TimeoutHeader.h"
@@ -31,7 +29,7 @@ class ServiceCommunicationClient::TryConnectAsyncOperation::OnConnectAsyncOperat
 public:
 
     OnConnectAsyncOperation
-    (__in ServiceCommunicationClient& owner,
+    (ServiceCommunicationClient& owner,
         TimeSpan const timeout,
         AsyncOperationSPtr const& primary,
         AsyncCallback const& callback,
@@ -43,7 +41,7 @@ public:
     }
 
     OnConnectAsyncOperation(
-        __in ServiceCommunicationClient& owner,
+        ServiceCommunicationClient& owner,
         TimeSpan const timeout,
         AsyncCallback const& callback,
         AsyncOperationSPtr const& parent)
@@ -192,7 +190,7 @@ private:
 };
 
 ServiceCommunicationClient::TryConnectAsyncOperation::TryConnectAsyncOperation(
-    __in ServiceCommunicationClient& owner,
+    ServiceCommunicationClient& owner,
     TimeSpan const& timeout,
     AsyncCallback const& callback,
     AsyncOperationSPtr const& parent)

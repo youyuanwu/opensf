@@ -24,8 +24,6 @@ FabricTokenValidationService 1
 FabricTransport 1
 FabricTypeHost 5
 FabricUpgradeOrchestrationService 1
-Federation.Test 11
-FederationLoopback.Test 2
 FileStoreServiceExe 1
 ImageModel.Test 2
 ImageStore.Test 2
@@ -63,16 +61,13 @@ SfLoadBalancingModules 2
 SfRAModules 5
 SfServiceHost 1
 SfServiceModelModules 18
-SfTcpProtocol 1
 SfTestHost 2
 SfTraceTestMain 1
-TcpServiceCommunication.Test 7
 Testability.Test 1
 objects_AadWrapperServer 1
-objects_ApiWrappers 162
+objects_ApiWrappers 161
 objects_CentralSecretService 17
 objects_Client 47
-objects_ClientServerTransport 40
 objects_ClusterManager 61
 objects_Common 164
 objects_Common_Threadpool 1
@@ -89,7 +84,6 @@ objects_FailoverCommon 17
 objects_FailoverFM 77
 objects_FailoverRA 139
 objects_FaultAnalysisService 7
-objects_Federation 51
 objects_FileStoreService 37
 objects_HealthManager 56
 objects_ImageModel 13
@@ -122,7 +116,6 @@ objects_ServiceGroup 21
 objects_StoreService 35
 objects_SystemServices 12
 objects_TStore 41
-objects_TcpServiceCommunication 11
 objects_TestHooks 3
 objects_Testability 5
 objects_TokenValidationService 4

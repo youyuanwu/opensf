@@ -1,5 +1,7 @@
 module;
 
+#include "Serialization.h"
+
 #include "Common/Path.h"
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/UpgradeTypes.h"
@@ -103,6 +105,8 @@ export namespace ServiceModel
 
 export namespace Management::ClusterManager
 {
+    using ::Management::ClusterManager::DeleteServiceMessageBody;
+    using ::Management::ClusterManager::ReportUpgradeHealthMessageBody;
     using ::Management::ClusterManager::ApplicationUpgradeDescription;
     using ::Management::ClusterManager::ApplicationUpgradeStatusDescription;
     using ::Management::ClusterManager::ApplicationUpgradeUpdateDescription;

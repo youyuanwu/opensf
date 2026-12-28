@@ -38,8 +38,8 @@ namespace Management
             __declspec(property(get = get_EndPosition)) uint64 EndPosition;
             inline uint64 get_EndPosition() const { return uploadChunkContentDescription_.EndPosition; }
 
-            __declspec(property(get = get_ChunkContent)) std::vector<BYTE> const & ChunkContent;
-            inline std::vector<BYTE> const & get_ChunkContent() const { return chunkContent_; }
+            __declspec(property(get = get_ChunkContent)) Common::ByteBuffer const & ChunkContent;
+            inline Common::ByteBuffer const & get_ChunkContent() const { return chunkContent_; }
 
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -47,7 +47,7 @@ namespace Management
 
         private:
             Management::FileStoreService::UploadChunkContentDescription uploadChunkContentDescription_;
-            std::vector<BYTE> chunkContent_;
+            Common::ByteBuffer chunkContent_;
             Transport::MessageUPtr chunkContentMessage_;
         };
     }

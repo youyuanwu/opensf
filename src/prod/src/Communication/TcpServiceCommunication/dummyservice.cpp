@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "dummyservice.h"
-#include "Common/AsyncOperation.h"
-#include "Common/CompletedAsyncOperation.h"
 #include "Transport/Message.h"
 
 import std;
@@ -22,9 +21,9 @@ Common::AsyncOperationSPtr DummyService::BeginProcessRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-	UNREFERENCED_PARAMETER(clientId);
-	UNREFERENCED_PARAMETER(message);
-	UNREFERENCED_PARAMETER(timeout);
+	static_cast<void>(clientId);
+	static_cast<void>(message);
+	static_cast<void>(timeout);
 
     return AsyncOperation::CreateAndStart<Common::CompletedAsyncOperation>(Common::ErrorCodeValue::Success, callback, parent);
 }
@@ -42,8 +41,8 @@ Common::ErrorCode DummyService::HandleOneWay(
     std::wstring const & clientId,
     Transport::MessageUPtr && message)
 {
-	UNREFERENCED_PARAMETER(clientId);
-	UNREFERENCED_PARAMETER(message);
+	static_cast<void>(clientId);
+	static_cast<void>(message);
 
     notificationHandled_.Set();
     return ErrorCodeValue::Success;

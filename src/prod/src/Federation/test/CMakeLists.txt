@@ -15,6 +15,7 @@ set(FEDERATION_TEST_SOURCES
 
 if(BUILD_SF_NATIVE)
     add_sf_test(Federation.Test ${FEDERATION_TEST_SOURCES})
+    target_compile_options(Federation.Test PRIVATE -fno-delayed-template-parsing)
     target_link_libraries(Federation.Test PRIVATE Federation Transport)
 
     set_tests_properties(Federation.Test PROPERTIES RESOURCE_LOCK FederationTestPorts)

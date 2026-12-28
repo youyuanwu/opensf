@@ -6,9 +6,11 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/ComponentRoot.h"
 #include "Common/StateMachine.h"
 #include "ServiceModel/transport/SecuritySettings.h"
+#endif
 #include "Transport/RequestReply.h"
 #include "Transport/TransportFwd.h"
 #include "api/definitions/InterfacePointers.h"
@@ -127,7 +129,7 @@ namespace Communication
             void OnProcessRequestComplete(
                 Common::AsyncOperationSPtr const & operation,
                 bool expectedCompletedSynchronously);
-            Common::ErrorCode SetServiceLocation(__out std::wstring & transportAddress);
+            Common::ErrorCode SetServiceLocation(std::wstring & transportAddress);
             virtual  Common::ErrorCode  OnOpen();
             virtual  Common::ErrorCode  OnClose();
             virtual  void  OnAbort();

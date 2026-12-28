@@ -93,7 +93,7 @@ namespace Federation
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) const;
 
-        Common::ErrorCode EndSendRequest(Common::AsyncOperationSPtr const & operation, __out Transport::MessageUPtr & reply) const;
+        Common::ErrorCode EndSendRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const;
 
         void Route(
             Transport::MessageUPtr && message,
@@ -105,7 +105,7 @@ namespace Federation
 
         Common::ErrorCode EndRoute(Common::AsyncOperationSPtr const & operation);
 
-        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, __out Transport::MessageUPtr & reply) const;
+        Common::ErrorCode EndRouteRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const;
 
         void Broadcast(Transport::MessageUPtr && message);
 
@@ -125,8 +125,8 @@ namespace Federation
 
         Common::ErrorCode EndMulticast(
             Common::AsyncOperationSPtr const & operation,
-            __out std::vector<NodeInstance> & failedTargets,
-            __out std::vector<NodeInstance> & pendingTargets);
+            std::vector<NodeInstance> & failedTargets,
+            std::vector<NodeInstance> & pendingTargets);
 
         IMultipleReplyContextSPtr MulticastRequest(Transport::MessageUPtr && message, std::vector<NodeInstance> && destinations);
 
@@ -184,10 +184,10 @@ namespace Federation
             Common::TimeSpan localTTL, 
             LeaseWrapper::LeaseAgentInstance const & remote, 
             Common::TimeSpan remoteTTL,
-            USHORT remoteVersion, 
-            LONGLONG monitorLeaseInstance,
-            LONGLONG subjectLeaseInstance,
-            LONG remoteArbitrationDurationUpperBound);
+            uint16 remoteVersion,
+            int64 monitorLeaseInstance,
+            int64 subjectLeaseInstance,
+            Common::Win32Long remoteArbitrationDurationUpperBound);
 
         bool LivenessQuery(FederationPartnerNodeHeader const & target);
 
@@ -283,17 +283,17 @@ namespace Federation
 
         void OpenRoutingTable(PartnerNodeSPtr const siteNode, size_t routingCapacity, int desiredHoodPerSide);
         
-        void FederationOneWayMessageHandler(__in Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void FederationOneWayMessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
         
-        void FederationRequestMessageHandler(__in Transport::Message & message, RequestReceiverContextUPtr & requestReceiverContext);
+        void FederationRequestMessageHandler(Transport::Message & message, RequestReceiverContextUPtr & requestReceiverContext);
 
-        void ProcessFederationFaultHandler(__in Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void ProcessFederationFaultHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
 
-        void DepartOneWayMessageHandler(__in Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
+        void DepartOneWayMessageHandler(Transport::Message & message, OneWayReceiverContext & oneWayReceiverContext);
 
-        void SimpleRequestMessageHandler(__in Transport::Message & message, RequestReceiverContext & requestReceiverContext);
+        void SimpleRequestMessageHandler(Transport::Message & message, RequestReceiverContext & requestReceiverContext);
 
-        void NeighborhoodQueryRequestHandler(__in Transport::Message & message, RequestReceiverContext & requestReceiverContext);
+        void NeighborhoodQueryRequestHandler(Transport::Message & message, RequestReceiverContext & requestReceiverContext);
 
         bool CompleteOpen(Common::ErrorCode error);
         void CompleteOpenAsync(Common::ErrorCode error);

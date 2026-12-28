@@ -4,8 +4,10 @@
 // ------------------------------------------------------------
 
 #pragma once
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/StopwatchTime.h"
 #include "ServiceModel/federation/NodeId.h"
+#endif
 #include "Federation/NodePhase.h"
 
 namespace Federation
@@ -59,7 +61,7 @@ namespace Federation
         {
         }
 
-        static bool Create(std::wstring string, __out TestNodeInfo & testNode);
+        static bool Create(std::wstring string, TestNodeInfo & testNode);
 
         _declspec(property(get=getNodeId)) NodeId Id;
         _declspec(property(get=getPhase)) NodePhase::Enum Phase;
@@ -85,7 +87,7 @@ namespace Federation
         {
         }
 
-        static bool Create(std::wstring string, __out TestVoteInfo & testVote);
+        static bool Create(std::wstring string, TestVoteInfo & testVote);
 
         _declspec(property(get=getId)) NodeId Id;
         _declspec(property(get=getSuperTicket)) Common::StopwatchTime SuperTicket;

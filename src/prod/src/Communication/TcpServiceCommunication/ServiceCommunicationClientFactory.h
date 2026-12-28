@@ -5,7 +5,9 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/ComponentRoot.h"
+#endif
 #include "api/definitions/IServiceCommunicationClientFactory.h"
 #include "TcpClientServerPointers.h"
 
@@ -30,7 +32,7 @@ namespace Communication
                 ServiceCommunicationTransportSettingsUPtr const & setting,
                 Api::IServiceCommunicationMessageHandlerPtr const & notificationHandler,
                 Api::IServiceConnectionEventHandlerPtr const & connectionEventHandler,
-                __out Api::IServiceCommunicationClientPtr & result,
+                Api::IServiceCommunicationClientPtr & result,
                 bool explicitConnect = false);
         };
     }

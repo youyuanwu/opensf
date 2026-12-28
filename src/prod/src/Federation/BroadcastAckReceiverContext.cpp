@@ -5,6 +5,7 @@
 
 module;
 
+#include "Federation/ComponentImports.h"
 #include "Federation/BroadcastTypes.h"
 
 module opensf.federation.receivers;
@@ -62,7 +63,7 @@ void BroadcastAckReceiverContext::Accept()
 
 void BroadcastAckReceiverContext::Reject(ErrorCode const & error, ActivityId const & activityId)
 {
-    UNREFERENCED_PARAMETER(activityId);
+    static_cast<void>(activityId);
     manager_.ProcessBroadcastLocalAck(broadcastId_, error);
 }
 

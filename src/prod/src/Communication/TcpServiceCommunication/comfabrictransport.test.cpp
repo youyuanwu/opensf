@@ -3,29 +3,22 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
+#include "Common/ComImports.h"
 #include "ComFabricTransportDummyHandler.h"
 #include "ComFabricTransportDummyCallbackHandler.h"
-#include "Common/ComCompletedAsyncOperationContext.h"
-#include "Common/TestPortHelper.h"
-#include "Common/SecurityConfig.h"
-#include "Common/CryptoUtility.h"
-#include "Common/Threadpool.h"
-#include "Common/Environment.h"
-#include "Common/BatchJobQueue.h"
 #if !defined(PLATFORM_UNIX)
 #include "Transport/TcpTransportUtility.h"
 #endif
-#include "Common/Config.h"
 #include "ServiceCommunicationListenerFactory.h"
 #include "Transport/Message.h"
 #include "api/definitions/IServiceCommunicationMessageHandler.h"
 #include "api/wrappers/FabricTransportMessageHeader.h"
 #include "api/wrappers/ComFabricTransportMessage.h"
 #include "api/wrappers/ComProxyFabricTransportMessageHandler.h"
-#include "api/wrappers/ComFabricTransportClientFactory.h"
-#include "api/wrappers/ComFabricTransportListenerFactory.h"
 
 import boost.ut;
+import opensf.api.communication;
 import opensf.common.tracing;
 import opensf.communication.tcp.protocol;
 
@@ -77,7 +70,7 @@ namespace Communication
         public:
             ComCallbackWaiter() : AutoResetEvent(false) {}
 
-            void STDMETHODCALLTYPE Invoke(__in IFabricAsyncOperationContext *)
+            void STDMETHODCALLTYPE Invoke(/* [in] */ IFabricAsyncOperationContext *) override
             {
                 this->Set();
             }
@@ -98,7 +91,7 @@ namespace Communication
             virtual HRESULT STDMETHODCALLTYPE OnConnected(
                 /* [in] */ LPCWSTR connectionAddress)
             {
-                UNREFERENCED_PARAMETER(connectionAddress);
+                static_cast<void>(connectionAddress);
 
                 connectEvent.Set();
                 return S_OK;
@@ -108,8 +101,8 @@ namespace Communication
                 /* [in] */ LPCWSTR connectionAddress,
                 /* [in] */ HRESULT error)
             {
-                UNREFERENCED_PARAMETER(connectionAddress);
-                UNREFERENCED_PARAMETER(error);
+                static_cast<void>(connectionAddress);
+                static_cast<void>(error);
 
                 disconnectEvent.Set();
                 return S_OK;
@@ -147,7 +140,7 @@ namespace Communication
                 /* [in] */ IFabricAsyncOperationCallback *callback,
                 /* [retval][out] */ IFabricAsyncOperationContext **context)
             {
-                UNREFERENCED_PARAMETER(timeoutMilliseconds);
+                static_cast<void>(timeoutMilliseconds);
 
                 ComPointer<ComCompletedAsyncOperationContext> operation = make_com<ComCompletedAsyncOperationContext>();
                 HRESULT hr = operation->Initialize(ComponentRootSPtr(), callback);
@@ -185,8 +178,8 @@ namespace Communication
                 /* [in] */ IFabricAsyncOperationCallback *callback,
                 /* [retval][out] */ IFabricAsyncOperationContext **context)
             {
-                UNREFERENCED_PARAMETER(clientId);
-                UNREFERENCED_PARAMETER(timeoutMilliseconds);
+                static_cast<void>(clientId);
+                static_cast<void>(timeoutMilliseconds);
 
                 ComPointer<ComCompletedAsyncOperationContext> operation = make_com<ComCompletedAsyncOperationContext>();
                 HRESULT hr = operation->Initialize(ComponentRootSPtr(), callback);
@@ -244,7 +237,7 @@ namespace Communication
             void CheckHRESULT(HRESULT hr, HRESULT expectedHr);
             FABRIC_X509_CREDENTIALS CreateSecurityCredential(LPCWSTR *);
             void CreateServiceCommunicationListener(FABRIC_TRANSPORT_SETTINGS const & settings,
-                __out IServiceCommunicationListenerPtr & result);
+                IServiceCommunicationListenerPtr & result);
             ComPointer<IFabricTransportClient> CreateClient(wstring serverAddress,
                 bool secure,
                 IFabricTransportCallbackMessageHandler * notificationHandler,
@@ -291,9 +284,9 @@ namespace Communication
 
         void Cases::FragmentedHeaderAndSharedBodyLifetime()
         {
-            BYTE first[] = {1, 2};
-            BYTE second[] = {3, 4, 5, 6};
-            BYTE third[] = {7, 8};
+            unsigned char first[] = {1, 2};
+            unsigned char second[] = {3, 4, 5, 6};
+            unsigned char third[] = {7, 8};
             vector<const_buffer> buffers{{first, sizeof(first)}, {second, sizeof(second)}, {third, sizeof(third)}};
             int released = 0;
             int disposed = 0;
@@ -323,7 +316,7 @@ namespace Communication
             reply->GetHeaderAndBodyBuffer(&header, &count, &body);
             expect(header != nullptr) << fatal;
             expect(header->BufferSize == 4u) << fatal;
-            BYTE expected[] = {1, 2, 3, 4};
+            unsigned char expected[] = {1, 2, 3, 4};
             expect(std::equal(header->Buffer, header->Buffer + 4, expected, expected + 4));
             expect(count == 2u) << fatal;
             expect(body[0].Buffer == second + 2);
@@ -656,7 +649,7 @@ namespace Communication
             Trace.WriteInfo(ComTestSource, "Entering {0}", __FUNCTION__);
 
             wstring pathWithDelimiter = Common::wformatString("{0}{1}{2}{3}", L"3298479847", Constants::ListenAddressPathDelimiter, "454546", Constants::ListenAddressPathDelimiter);
-            USHORT port;
+            uint16 port;
             TestPortHelper::GetPorts(1, port);
 
             //Message to be send

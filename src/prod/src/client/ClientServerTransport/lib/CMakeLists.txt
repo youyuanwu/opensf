@@ -53,6 +53,8 @@ if(BUILD_SF_NATIVE)
     target_sources(objects_ClientServerTransport PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/client/protocol.cppm")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/client/protocol.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     target_link_libraries(objects_ClientServerTransport PRIVATE Transport)
     target_link_libraries(${lib_ClientServerTransport} PUBLIC Transport)
 else()

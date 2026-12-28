@@ -1,9 +1,11 @@
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/StopwatchTime.h"
 #include "Common/TextWriter.h"
 #include "Common/Uri.h"
 #include "ServiceModel/federation/NodeInstance.h"
+#endif
 #include "Transport/ISendTarget.h"
 #include "Federation/FederationPointers.h"
 #include "Federation/Types.h"

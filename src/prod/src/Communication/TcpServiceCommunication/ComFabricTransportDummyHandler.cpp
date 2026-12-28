@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ComImports.h"
 #include "ComFabricTransportDummyHandler.h"
-#include "Common/ComCompletedAsyncOperationContext.h"
-#include "Common/ParameterValidator.h"
 
 import std;
 import opensf.common.strings;
@@ -26,8 +25,8 @@ HRESULT ComFabricTransportDummyHandler::BeginProcessRequest(
     IFabricAsyncOperationCallback * callback,
     IFabricAsyncOperationContext ** context)
 {
-	UNREFERENCED_PARAMETER(message);
-	UNREFERENCED_PARAMETER(timeoutMilliseconds);
+	static_cast<void>(message);
+	static_cast<void>(timeoutMilliseconds);
 
     ComPointer<ComCompletedAsyncOperationContext> operation = make_com<ComCompletedAsyncOperationContext>();
     HRESULT hr = operation->Initialize(ComponentRootSPtr(), callback);
@@ -72,7 +71,7 @@ HRESULT  ComFabricTransportDummyHandler::HandleOneWay(
     LPCWSTR clientId,
     IFabricTransportMessage *message)
 {
-	UNREFERENCED_PARAMETER(message);
+	static_cast<void>(message);
 
     wstring sclientId;
     auto hr = StringUtility::LpcwstrToWstring(

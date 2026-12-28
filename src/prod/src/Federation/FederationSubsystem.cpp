@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/SerializableWithActivation.h"
@@ -185,7 +186,7 @@ AsyncOperationSPtr FederationSubsystem::OnBeginRouteRequest(
         parent);
 }
 
-ErrorCode FederationSubsystem::EndRouteRequest(Common::AsyncOperationSPtr const & operation, __out Transport::MessageUPtr & reply) const
+ErrorCode FederationSubsystem::EndRouteRequest(Common::AsyncOperationSPtr const & operation, Transport::MessageUPtr & reply) const
 {
     return siteNode_->EndRouteRequest(operation, reply);
 }
@@ -213,8 +214,8 @@ AsyncOperationSPtr FederationSubsystem::BeginMulticast(
 
 ErrorCode FederationSubsystem::EndMulticast(
     AsyncOperationSPtr const & operation,
-    __out vector<NodeInstance> & failedTargets,
-    __out std::vector<NodeInstance> & pendingTargets)
+    vector<NodeInstance> & failedTargets,
+    std::vector<NodeInstance> & pendingTargets)
 {
     return siteNode_->EndMulticast(operation, failedTargets, pendingTargets);
 }

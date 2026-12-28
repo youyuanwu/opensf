@@ -3,12 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/VoteTypes.h"
 #include "Federation/FederationMessage.h"
 #include "Federation/FederationConfig.h"
-#include "Common/File.h"
-#include "Common/Path.h"
-#include "Common/CompletedAsyncOperation.h"
 #include "Federation/SeedNodeProxy.h"
 
 import std;
@@ -43,10 +41,10 @@ SeedNodeProxy::~SeedNodeProxy()
     Abort();
 }
 
-ErrorCode SeedNodeProxy::OnAcquire(__inout NodeConfig & ownerConfig,
+ErrorCode SeedNodeProxy::OnAcquire(NodeConfig & ownerConfig,
     Common::TimeSpan,
     bool,
-    __out VoteOwnerState & state)
+    VoteOwnerState & state)
 {
     if (ProxyId != VoteId)
     {
@@ -75,7 +73,7 @@ ErrorCode SeedNodeProxy::OnAcquire(__inout NodeConfig & ownerConfig,
     return error;
 }
 
-ErrorCode SeedNodeProxy::LoadTickets(__out VoteOwnerState & state)
+ErrorCode SeedNodeProxy::LoadTickets(VoteOwnerState & state)
 {
     FederationConfig & config = FederationConfig::GetConfig();
     DateTime now = DateTime::Now();
@@ -254,7 +252,7 @@ AsyncOperationSPtr SeedNodeProxy::BeginArbitrate(
 
 ErrorCode SeedNodeProxy::EndArbitrate(AsyncOperationSPtr const & operation,
     SiteNode & siteNode,
-    __out ArbitrationReplyBody & result)
+    ArbitrationReplyBody & result)
 {
     if (operation->PopOperationContext<bool>())
     {

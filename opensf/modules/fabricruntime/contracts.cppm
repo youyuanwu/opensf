@@ -6,6 +6,8 @@ module;
 #include "FabricRuntime_.h"
 #include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
 #include "FabricContainerActivatorService_.h"
+#include <FabricServiceCommunication_.h>
+#include <FabricTransport_.h>
 
 export module opensf.fabricruntime.contracts;
 
@@ -16,6 +18,49 @@ export using ::LONGLONG;
 export using ::LPCWSTR;
 export using ::ULONG;
 export using ::ULONGLONG;
+
+export using ::FABRIC_MESSAGE_BUFFER;
+export using ::FABRIC_SERVICE_LISTENER_ADDRESS;
+export using ::FABRIC_SERVICE_TRANSPORT_SETTINGS;
+export using ::FABRIC_SERVICE_TRANSPORT_SETTINGS_EX1;
+export using ::FABRIC_TRANSPORT_LISTEN_ADDRESS;
+export using ::FABRIC_TRANSPORT_MESSAGE_BUFFER;
+export using ::FABRIC_TRANSPORT_SETTINGS;
+export using ::IFabricClientConnection;
+export using ::IFabricCommunicationMessageHandler;
+export using ::IFabricServiceCommunicationClient;
+export using ::IFabricServiceCommunicationClient2;
+export using ::IFabricServiceCommunicationListener;
+export using ::IFabricServiceCommunicationMessage;
+export using ::IFabricServiceConnectionEventHandler;
+export using ::IFabricServiceConnectionHandler;
+export using ::IFabricTransportCallbackMessageHandler;
+export using ::IFabricTransportClient;
+export using ::IFabricTransportClientConnection;
+export using ::IFabricTransportClientEventHandler;
+export using ::IFabricTransportConnectionHandler;
+export using ::IFabricTransportListener;
+export using ::IFabricTransportMessage;
+export using ::IFabricTransportMessageDisposer;
+export using ::IFabricTransportMessageHandler;
+export using ::IID_IFabricAsyncOperationCallback;
+export using ::IID_IFabricClientConnection;
+export using ::IID_IFabricCommunicationMessageHandler;
+export using ::IID_IFabricServiceCommunicationClient;
+export using ::IID_IFabricServiceCommunicationClient2;
+export using ::IID_IFabricServiceCommunicationListener;
+export using ::IID_IFabricServiceCommunicationMessage;
+export using ::IID_IFabricServiceConnectionEventHandler;
+export using ::IID_IFabricServiceConnectionHandler;
+export using ::IID_IFabricTransportCallbackMessageHandler;
+export using ::IID_IFabricTransportClient;
+export using ::IID_IFabricTransportClientConnection;
+export using ::IID_IFabricTransportClientEventHandler;
+export using ::IID_IFabricTransportConnectionHandler;
+export using ::IID_IFabricTransportListener;
+export using ::IID_IFabricTransportMessage;
+export using ::IID_IFabricTransportMessageDisposer;
+export using ::IID_IFabricTransportMessageHandler;
 
 export using ::CreateServiceGroupFactoryBuilder;
 export using ::FabricLoadSecurityCredentials;

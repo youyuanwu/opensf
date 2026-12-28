@@ -6,8 +6,10 @@
 #pragma once
 
 #include "Transport/Message.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/AsyncOperation.h"
 #include "ServiceModel/federation/NodeId.h"
+#endif
 
 namespace Naming
 {
@@ -24,7 +26,7 @@ namespace Naming
             Common::AsyncOperationSPtr const & = Common::AsyncOperationSPtr()) = 0;
         virtual Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            __out Transport::MessageUPtr &) = 0;
+            Transport::MessageUPtr &) = 0;
     };
 
     typedef std::shared_ptr<INamingMessageProcessor> INamingMessageProcessorSPtr;

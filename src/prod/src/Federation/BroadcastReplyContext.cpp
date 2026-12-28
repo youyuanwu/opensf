@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/BroadcastTypes.h"
 #include "Federation/PointToPointTypes.h"
-#include "Common/ReaderQueue.h"
 #include "Federation/BroadcastReplyContext.h"
 
 import std;
@@ -65,7 +65,7 @@ Common::AsyncOperationSPtr BroadcastReplyContext::BeginReceive(TimeSpan timeout,
     return this->replies_->BeginDequeue(timeout, callback, parent);
 }
 
-Common::ErrorCode BroadcastReplyContext::EndReceive(AsyncOperationSPtr const & operation, __out MessageUPtr & message, __out NodeInstance & replySender)
+Common::ErrorCode BroadcastReplyContext::EndReceive(AsyncOperationSPtr const & operation, MessageUPtr & message, NodeInstance & replySender)
 {
     ++this->readCount_;
 

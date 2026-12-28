@@ -3,9 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
+import opensf.fabricruntime.contracts;
 #include "ServiceCommunicationTransportSettings.h"
-#include "FabricServiceCommunication_.h"
-#include "FabricTransport_.h"
 
 import std;
 import opensf.common.tracing;
@@ -18,8 +18,8 @@ using  namespace Communication::TcpServiceCommunication;
 static const StringLiteral TraceType("ServiceCommunicationTransportSettings");
 
 ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
-    __in FABRIC_SERVICE_TRANSPORT_SETTINGS const & settings,
-    __out ServiceCommunicationTransportSettingsUPtr & output)
+    FABRIC_SERVICE_TRANSPORT_SETTINGS const & settings,
+    ServiceCommunicationTransportSettingsUPtr & output)
 {
     auto transportSettings = make_unique<ServiceCommunicationTransportSettings>();
 
@@ -36,12 +36,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxMessageSize != 0)
     {
-        transportSettings->maxMessageSize_ = static_cast<DWORD>(settings.MaxMessageSize);
+        transportSettings->maxMessageSize_ = static_cast<uint32>(settings.MaxMessageSize);
     }
 
     if (settings.OperationTimeoutInSeconds != 0)
     {
-        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<DWORD>(settings.OperationTimeoutInSeconds));
+        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.OperationTimeoutInSeconds));
     }
     else
     {
@@ -50,7 +50,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.KeepAliveTimeoutInSeconds != 0)
     {
-        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<DWORD>(settings.KeepAliveTimeoutInSeconds));
+        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.KeepAliveTimeoutInSeconds));
     }
     else
     {
@@ -59,12 +59,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxConcurrentCalls != 0)
     {
-        transportSettings->maxConcurrentCalls_ = static_cast<DWORD>(settings.MaxConcurrentCalls);
+        transportSettings->maxConcurrentCalls_ = static_cast<uint32>(settings.MaxConcurrentCalls);
     }
 
     if (settings.MaxQueueSize != 0)
     {
-        transportSettings->maxQueueSize_ = static_cast<DWORD>(settings.MaxQueueSize);
+        transportSettings->maxQueueSize_ = static_cast<uint32>(settings.MaxQueueSize);
     }
 
     if(settings.Reserved)
@@ -72,7 +72,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
         auto ex1 = reinterpret_cast <FABRIC_SERVICE_TRANSPORT_SETTINGS_EX1* > (settings.Reserved);
        if(ex1->ConnectTimeoutInMilliseconds!=0)
        {
-           transportSettings->connectTimeout_ = TimeSpan::FromMilliseconds(static_cast<DWORD>(ex1->ConnectTimeoutInMilliseconds));
+           transportSettings->connectTimeout_ = TimeSpan::FromMilliseconds(static_cast<uint32>(ex1->ConnectTimeoutInMilliseconds));
        }        
     }
 
@@ -87,8 +87,8 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
 
 ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
-    __in FABRIC_TRANSPORT_SETTINGS const & settings,
-    __out ServiceCommunicationTransportSettingsUPtr & output)
+    FABRIC_TRANSPORT_SETTINGS const & settings,
+    ServiceCommunicationTransportSettingsUPtr & output)
 {
     auto transportSettings = make_unique<ServiceCommunicationTransportSettings>();
 
@@ -105,12 +105,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxMessageSize != 0)
     {
-        transportSettings->maxMessageSize_ = static_cast<DWORD>(settings.MaxMessageSize);
+        transportSettings->maxMessageSize_ = static_cast<uint32>(settings.MaxMessageSize);
     }
 
     if (settings.OperationTimeoutInSeconds != 0)
     {
-        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<DWORD>(settings.OperationTimeoutInSeconds));
+        transportSettings->operationTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.OperationTimeoutInSeconds));
     }
     else
     {
@@ -119,7 +119,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.KeepAliveTimeoutInSeconds != 0)
     {
-        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<DWORD>(settings.KeepAliveTimeoutInSeconds));
+        transportSettings->keepAliveTimeout_ = TimeSpan::FromSeconds(static_cast<uint32>(settings.KeepAliveTimeoutInSeconds));
     }
     else
     {
@@ -128,12 +128,12 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
     if (settings.MaxConcurrentCalls != 0)
     {
-        transportSettings->maxConcurrentCalls_ = static_cast<DWORD>(settings.MaxConcurrentCalls);
+        transportSettings->maxConcurrentCalls_ = static_cast<uint32>(settings.MaxConcurrentCalls);
     }
 
     if (settings.MaxQueueSize != 0)
     {
-        transportSettings->maxQueueSize_ = static_cast<DWORD>(settings.MaxQueueSize);
+        transportSettings->maxQueueSize_ = static_cast<uint32>(settings.MaxQueueSize);
     }
 
     transportSettings->connectTimeout_ = TimeSpan::Zero;
@@ -149,7 +149,7 @@ ErrorCode ServiceCommunicationTransportSettings::FromPublicApi(
 
 
 ErrorCode ServiceCommunicationTransportSettings::Validate(
-    __in ServiceCommunicationTransportSettingsUPtr & toBeValidated)
+    ServiceCommunicationTransportSettingsUPtr & toBeValidated)
 {
     if (toBeValidated->MaxMessageSize <= 0)
     {

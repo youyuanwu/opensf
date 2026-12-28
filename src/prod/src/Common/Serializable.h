@@ -116,7 +116,7 @@ namespace Common
 
     // Enum Helpers
     template<typename T>
-    static ErrorCode EnumToWString(T &enumVal, __out std::wstring &enumString)
+    inline ErrorCode EnumToWString(T &enumVal, __out std::wstring &enumString)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 
@@ -124,7 +124,7 @@ namespace Common
     }
 
     template<typename T>
-    static ErrorCode WStringToEnum(std::wstring const &enumString, __out T &enumVal)
+    inline ErrorCode WStringToEnum(std::wstring const &enumString, __out T &enumVal)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 

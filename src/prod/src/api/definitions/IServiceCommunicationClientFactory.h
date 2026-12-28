@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include "api/definitions/ForwardDeclarations.h"
 #include "api/definitions/InterfacePointers.h"
 
@@ -22,7 +21,7 @@ namespace Api
             Communication::TcpServiceCommunication::ServiceCommunicationTransportSettingsUPtr const & setting,
             IServiceCommunicationMessageHandlerPtr const & notificationHandler,
             IServiceConnectionEventHandlerPtr const & connectionEventHandler,
-            __out IServiceCommunicationClientPtr & result,
+            IServiceCommunicationClientPtr & result,
             bool explicitConnect=false) = 0;
 
     };

@@ -305,7 +305,7 @@ namespace Common
     public:
         OperationContextCallback(AsyncCallback const & callback, TContext && context)
             : callback_(callback),
-              context_(make_unique<OperationContext<TContext>>(std::move(context)))
+              context_(std::make_unique<OperationContext<TContext>>(std::move(context)))
         {
         }
 

@@ -10,6 +10,7 @@ module;
 #include "Common/Path.h"
 #include "Common/RootedObjectHolderT.h"
 #include "Common/JobQueue.h"
+#include "Common/CompletedAsyncOperation.h"
 #include "Federation/SiteNodeTypes.h"
 #include "Federation/SerializableWithActivation.h"
 #include "Federation/GlobalStoreProvider.h"
@@ -17,6 +18,9 @@ module;
 #include "Transport/IpcTypes.h"
 #include "api/definitions/InterfacePointers.h"
 #include "ktllogger/KtlLoggerPointers.h"
+#include "Store/StoreType.h"
+#include "Store/StoreFactoryParameters.h"
+#include "Store/ILocalStore.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/hosting2/HostingTypes.h"
 #include "ServiceModel/ManifestTypes.h"
@@ -45,6 +49,7 @@ namespace Common { template<class T> class ReaderQueue; }
 #include "ktllogger/SharedLogSettingsTypes.h"
 #include "Federation/FederationConfig.h"
 #include "ServiceModel/HealthReportTypes.h"
+#include "Store/IStoreFactory.h"
 #include "client/HealthReportingTransport.h"
 #include "client/IpcHealthReportingClient.h"
 #include "data/logicallog/LogManagerTypes.h"
@@ -96,6 +101,7 @@ namespace Query { class QuerySpecification; using QuerySpecificationSPtr = std::
 #include "Management/RepairManager/ApproveRepairTaskMessageBody.h"
 #include "Management/RepairManager/CancelRepairTaskMessageBody.h"
 #include "Management/RepairManager/DeleteRepairTaskMessageBody.h"
+#include "Management/RepairManager/UpdateRepairTaskMessageBody.h"
 #include "Management/RepairManager/UpdateRepairTaskHealthPolicyMessageBody.h"
 #include "api/definitions/IRepairManagementClient.h"
 
@@ -111,6 +117,7 @@ export namespace Api
 
 export namespace Client
 {
+    using ::Client::HealthReportingComponent;
     using ::Client::ClientConfig;
     using ::Client::HealthReportingComponentSPtr;
     using ::Client::IpcHealthReportingClient;
@@ -155,9 +162,30 @@ export namespace KtlLogger
     using ::KtlLogger::SharedLogSettingsSPtr;
 }
 
+export using ::LEASE_DURATION_TYPE;
+export using ::LEASE_DURATION;
+export using ::LEASE_DURATION_ACROSS_FAULT_DOMAIN;
+export using ::TRANSPORT_LISTEN_ENDPOINT;
+
 export namespace LeaseWrapper
 {
+    using ::LeaseWrapper::ILeasingApplication;
     using ::LeaseWrapper::LeaseAgent;
+    using ::LeaseWrapper::LeaseAgentConfiguration;
+    using ::LeaseWrapper::LeaseAgentInstance;
+}
+
+export namespace Store
+{
+    using ::Store::ILocalStore;
+    using ::Store::IStoreFactory;
+    using ::Store::StoreFactoryParameters;
+
+    namespace StoreType
+    {
+        using ::Store::StoreType::Enum;
+        using enum ::Store::StoreType::Enum;
+    }
 }
 
 export namespace Management::CentralSecretService
@@ -222,7 +250,11 @@ export namespace Management::NetworkInventoryManager
 
 export namespace Management::RepairManager
 {
+    using ::Management::RepairManager::ApproveRepairTaskMessageBody;
     using ::Management::RepairManager::CancelRepairTaskMessageBody;
+    using ::Management::RepairManager::DeleteRepairTaskMessageBody;
+    using ::Management::RepairManager::UpdateRepairTaskMessageBody;
+    using ::Management::RepairManager::UpdateRepairTaskHealthPolicyMessageBody;
     using ::Management::RepairManager::ClusterRepairScopeIdentifier;
     using ::Management::RepairManager::RepairTask;
 }

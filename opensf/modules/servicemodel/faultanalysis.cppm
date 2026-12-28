@@ -1,5 +1,7 @@
 module;
 
+#include "Serialization.h"
+
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/management/FaultAnalysisService/FaultAnalysisTypes.h"
 #include "ServiceModel/management/FaultAnalysisService/DataLossMode.h"
@@ -20,6 +22,15 @@ export namespace Common
 export namespace Management::FaultAnalysisService
 {
     using ::Management::FaultAnalysisService::CancelTestCommandDescription;
+    using ::Management::FaultAnalysisService::CancelTestCommandMessageBody;
+    using ::Management::FaultAnalysisService::GetInvokeDataLossProgressMessageBody;
+    using ::Management::FaultAnalysisService::GetInvokeQuorumLossProgressMessageBody;
+    using ::Management::FaultAnalysisService::GetNodeTransitionProgressMessageBody;
+    using ::Management::FaultAnalysisService::GetRestartPartitionProgressMessageBody;
+    using ::Management::FaultAnalysisService::InvokeDataLossMessageBody;
+    using ::Management::FaultAnalysisService::InvokeQuorumLossMessageBody;
+    using ::Management::FaultAnalysisService::RestartPartitionMessageBody;
+    using ::Management::FaultAnalysisService::StartNodeTransitionMessageBody;
     using ::Management::FaultAnalysisService::DeployedCodePackageResult;
     using ::Management::FaultAnalysisService::InvokeDataLossDescription;
     using ::Management::FaultAnalysisService::InvokeDataLossProgress;

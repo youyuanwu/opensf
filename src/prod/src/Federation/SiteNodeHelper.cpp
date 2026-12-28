@@ -3,11 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/SiteNodeTypes.h"
-#include "Common/Directory.h"
-#include "Common/File.h"
-#include "Common/Path.h"
-#include "Common/TestPortHelper.h"
 #include "Federation/SiteNodeHelper.h"
 
 import std;
@@ -26,7 +23,7 @@ wstring SiteNodeHelper::GetLoopbackAddress()
 
 wstring SiteNodeHelper::GetFederationPort()
 {
-    USHORT basePort = 0;
+    uint16 basePort = 0;
     TestPortHelper::GetPorts(1, basePort);
 
     wstring portString;
@@ -36,7 +33,7 @@ wstring SiteNodeHelper::GetFederationPort()
 
 wstring SiteNodeHelper::GetLeaseAgentPort()
 {
-    USHORT basePort = 0;
+    uint16 basePort = 0;
     TestPortHelper::GetPorts(1, basePort);
 
     wstring portString;

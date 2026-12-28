@@ -185,7 +185,7 @@ namespace Federation
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
   
-        Common::ErrorCode EndRead(Common::AsyncOperationSPtr const & operation, __out SerializedVoterStoreEntryUPtr & value, __out int64 & sequence);
+        Common::ErrorCode EndRead(Common::AsyncOperationSPtr const & operation, SerializedVoterStoreEntryUPtr & value, int64 & sequence);
 
         Common::AsyncOperationSPtr BeginWrite(
             std::wstring const & key,
@@ -196,7 +196,7 @@ namespace Federation
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent);
 
-        Common::ErrorCode EndWrite(Common::AsyncOperationSPtr const & operation, __out SerializedVoterStoreEntryUPtr & value, __out int64 & sequence);
+        Common::ErrorCode EndWrite(Common::AsyncOperationSPtr const & operation, SerializedVoterStoreEntryUPtr & value, int64 & sequence);
 
         void GetConfiguration(ReplicaSetConfiguration & config) const;
 

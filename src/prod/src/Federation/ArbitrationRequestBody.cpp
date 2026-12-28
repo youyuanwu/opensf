@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TimeSpan.h"
-#include "LeaseAgent/LeaseAgentInstance.h"
+#include "Federation/ComponentImports.h"
+import opensf.node.services;
 #include "Federation/ArbitrationType.h"
 #include "Federation/ArbitrationRequestBody.h"
 

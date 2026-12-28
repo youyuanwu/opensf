@@ -37,36 +37,36 @@ namespace SystemServices
             return CreateMessage(IpcFailureAction, body, activityId);
         }
 
-        static void WrapForIpc(__inout Transport::Message &);
+        static void WrapForIpc(Transport::Message &);
 
-        static void WrapForIpc(__inout Transport::Message &, Transport::Actor::Enum const, std::wstring const & action);
+        static void WrapForIpc(Transport::Message &, Transport::Actor::Enum const, std::wstring const & action);
 
-        static Common::ErrorCode UnwrapFromIpc(__inout Transport::Message &);
+        static Common::ErrorCode UnwrapFromIpc(Transport::Message &);
         
-        static void WrapForRoutingAgent(__inout Transport::Message &, ServiceModel::ServiceTypeIdentifier const & typeId);
+        static void WrapForRoutingAgent(Transport::Message &, ServiceModel::ServiceTypeIdentifier const & typeId);
 
-        static void WrapForRoutingAgent(__inout Client::ClientServerRequestMessage &, ServiceModel::ServiceTypeIdentifier const & typeId);
+        static void WrapForRoutingAgent(Client::ClientServerRequestMessage &, ServiceModel::ServiceTypeIdentifier const & typeId);
 
-        static Common::ErrorCode RewrapForRoutingAgentProxy(__inout Transport::Message &, ServiceRoutingAgentHeader const &);
+        static Common::ErrorCode RewrapForRoutingAgentProxy(Transport::Message &, ServiceRoutingAgentHeader const &);
 
-        static void WrapForForwarding(__inout Transport::Message &);
+        static void WrapForForwarding(Transport::Message &);
 
-        static void WrapForForwardingToFileStoreService(__inout Transport::Message &);
+        static void WrapForForwardingToFileStoreService(Transport::Message &);
 
-        static void WrapForForwardingToTokenValidationService(__inout Transport::Message &);
+        static void WrapForForwardingToTokenValidationService(Transport::Message &);
 
-        static void WrapForForwarding(__inout Client::ClientServerRequestMessage &);
+        static void WrapForForwarding(Client::ClientServerRequestMessage &);
 
-        static void WrapForForwardingToFileStoreService(__inout Client::ClientServerRequestMessage &);
+        static void WrapForForwardingToFileStoreService(Client::ClientServerRequestMessage &);
 
-        static void WrapForForwardingToTokenValidationService(__inout Client::ClientServerRequestMessage &);
+        static void WrapForForwardingToTokenValidationService(Client::ClientServerRequestMessage &);
 
-        static Common::ErrorCode ValidateIpcReply(__in Transport::Message & );
+        static Common::ErrorCode ValidateIpcReply(Transport::Message & );
 
         // Sets ServiceRoutingAgentHeader and ForwardMessageHeader, to prepare to route a message to a
         // service via the ServiceRoutingAgent by way of ForwardToServiceOperation.
         static void SetForwardingHeaders(
-            __inout Transport::Message &,
+            Transport::Message &,
             Transport::Actor::Enum const,
             std::wstring const &,
             ServiceModel::ServiceTypeIdentifier const &);
@@ -90,7 +90,7 @@ namespace SystemServices
 
         static Transport::MessageUPtr CreateMessage(std::wstring const & action);
 
-        static void SetRoutingAgentHeaders(__inout Transport::Message &, std::wstring const &);
-        static void SetRoutingAgentHeaders(__inout Client::ClientServerRequestMessage &, std::wstring const &);
+        static void SetRoutingAgentHeaders(Transport::Message &, std::wstring const &);
+        static void SetRoutingAgentHeaders(Client::ClientServerRequestMessage &, std::wstring const &);
     };
 }

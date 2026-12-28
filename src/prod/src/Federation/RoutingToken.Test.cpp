@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/NodeTypes.h"
 #include "Transport/MessageHeader.h"
 #include "Federation/FederationPartnerNodeHeader.h"

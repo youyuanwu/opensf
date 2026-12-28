@@ -3,15 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/RoutingTableTypes.h"
 #include "Federation/FederationMessage.h"
-#include "Common/TimeoutHelper.h"
 #include "Federation/JoinLock.h"
 #include "Federation/JoinLockManager.h"
 #include "Federation/JoinManager.h"
 #include "Federation/LockIdBody.h"
 #include "Federation/JoinThrottleHeader.h"
-#include "Common/Threadpool.h"
 
 import std;
 import opensf.common.tracing;
@@ -34,7 +33,7 @@ JoinLockManager::JoinLockManager(SiteNode & site)
 {
 }
 
-void JoinLockManager::LockRequestHandler(__in Message &, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::LockRequestHandler(Message &, OneWayReceiverContext & oneWayReceiverContext)
 {
     NodeInstance from = oneWayReceiverContext.From->Instance;
     oneWayReceiverContext.Accept();
@@ -86,7 +85,7 @@ void JoinLockManager::LockRequestHandler(__in Message &, OneWayReceiverContext &
     }
 }
 
-void JoinLockManager::LockRenewHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::LockRenewHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -143,7 +142,7 @@ void JoinLockManager::LockRenewHandler(__in Message & message, OneWayReceiverCon
     site_.Send(FederationMessage::GetLockGrant().CreateMessage(lock), oneWayReceiverContext.From);
 }
 
-void JoinLockManager::LockReleaseHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::LockReleaseHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -158,7 +157,7 @@ void JoinLockManager::LockReleaseHandler(__in Message & message, OneWayReceiverC
     ReleaseLock(lockId, oneWayReceiverContext.From->Instance);
 }
 
-void JoinLockManager::UnlockHandler(__in Message & message, OneWayReceiverContext & oneWayReceiverContext)
+void JoinLockManager::UnlockHandler(Message & message, OneWayReceiverContext & oneWayReceiverContext)
 {
     oneWayReceiverContext.Accept();
 
@@ -252,7 +251,7 @@ void JoinLockManager::RefreshCompeting(NodeIdRange const & range)
     }
 }
 
-void JoinLockManager::AddThrottleHeaderIfNeeded(__in Transport::Message & message, NodeId id)
+void JoinLockManager::AddThrottleHeaderIfNeeded(Transport::Message & message, NodeId id)
 {
     FederationConfig const & config = FederationConfig::GetConfig();
     NodeIdRange range = site_.Table.GetHoodRange();

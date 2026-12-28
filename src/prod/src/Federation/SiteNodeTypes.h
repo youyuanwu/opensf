@@ -1,12 +1,16 @@
 #pragma once
 
+#ifdef OPENSF_IMPORT_COMPONENTS
+import opensf.node.services;
+#else
 #include "Common/AsyncFabricComponent.h"
 #include "Common/AsyncOperation.h"
 #include "Common/FabricCodeVersion.h"
-#include "Common/MoveUPtr.h"
-#include "Common/Stopwatch.h"
 #include "Common/Utility.h"
 #include "LeaseAgent/LeaseAgent.h"
+#endif
+#include "Common/MoveUPtr.h"
+#include "Common/Stopwatch.h"
 #include "Store/StorePointers.h"
 #include "client/ClientPointers.h"
 #include "Transport/DatagramTypes.h"

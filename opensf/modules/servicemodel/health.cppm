@@ -1,5 +1,7 @@
 module;
 
+#include "Serialization.h"
+
 #include <set>
 #include <unordered_set>
 #include "../common/AsyncCallback.h"

@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ComponentConfig.h"
-#include "Common/Global.h"
-#include "ServiceModel/federation/NodeId.h"
+#include "Federation/ComponentImports.h"
+#include "Common/ComponentConfigMacros.h"
 #include "Federation/Constants.h"
 #include "Federation/FederationConfig.h"
 

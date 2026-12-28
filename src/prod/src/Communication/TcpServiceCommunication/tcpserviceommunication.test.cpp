@@ -3,13 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationTransport.h"
-#include "Common/CompletedAsyncOperation.h"
-#include "Common/HandleBase.h"
-#include "Common/WaitHandle.h"
-#include "Common/Uri.h"
-#include "Common/TestPortHelper.h"
-#include "Common/CryptoUtility.h"
 
 #include "ServiceCommunicationClientFactory.h"
 #include "ServiceCommunicationListener.h"
@@ -157,7 +152,7 @@ namespace Communication
         protected:
             TcpServiceCommunicationTests()
             {
-                USHORT port;
+                uint16 port;
                 TestPortHelper::GetPorts(1, port);
                 address_ = wformatString("localhost:{0}", port);
             }
@@ -221,11 +216,11 @@ namespace Communication
             expect(!Protocol::IsAsyncOperation(message.Headers));
 
             auto stream = FabricSerializer::CreateSerializableStream();
-            expect(NT_SUCCESS(Protocol::SerializeServiceLocation(*stream, L"service,Connect"))) << fatal;
-            expect(NT_SUCCESS(Protocol::SerializeClientId(*stream, L"worker"))) << fatal;
-            expect(NT_SUCCESS(message.Headers.Add(*stream, false))) << fatal;
-            expect(NT_SUCCESS(Protocol::AddAsyncOperation(message.Headers, true))) << fatal;
-            expect(NT_SUCCESS(Protocol::AddError(message.Headers, ErrorCodeValue::ServiceTooBusy))) << fatal;
+            expect(Protocol::SerializeServiceLocation(*stream, L"service,Connect") >= 0) << fatal;
+            expect(Protocol::SerializeClientId(*stream, L"worker") >= 0) << fatal;
+            expect(message.Headers.Add(*stream, false) >= 0) << fatal;
+            expect(Protocol::AddAsyncOperation(message.Headers, true) >= 0) << fatal;
+            expect(Protocol::AddError(message.Headers, ErrorCodeValue::ServiceTooBusy) >= 0) << fatal;
 
             expect(message.Headers.Contains(MessageHeaderId::ServiceLocationActor)) << fatal;
             expect(message.Headers.Contains(MessageHeaderId::TcpClientIdHeader)) << fatal;

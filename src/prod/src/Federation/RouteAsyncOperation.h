@@ -55,7 +55,7 @@ namespace Federation
         Common::TimeoutHelper timeoutHelper_;
         Transport::MessageUPtr reply_;
         Common::TimerSPtr timer_;
-        LONG retryCount_;
+        Common::Win32Long retryCount_;
         Common::ExclusiveLock lock_;
     };
 }

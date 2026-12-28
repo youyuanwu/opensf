@@ -1,5 +1,7 @@
 module;
 
+#include "Serialization.h"
+
 #include "../common/AsyncCallback.h"
 #include "Common/ConfigSettings.h"
 #include "Common/Config.h"

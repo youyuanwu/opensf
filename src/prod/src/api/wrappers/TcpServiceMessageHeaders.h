@@ -14,7 +14,7 @@ namespace Api
         TcpServiceMessageHeader() {}
 
         TcpServiceMessageHeader(
-            BYTE * bytes, ULONG size)
+            ::byte * bytes, ULONG size)
            :headers_()
         {
             headers_.reserve(size);

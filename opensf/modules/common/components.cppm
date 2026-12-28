@@ -18,6 +18,7 @@ module;
 #include "Common/ActivityDescription.h"
 #include "Common/ResourceHolder.h"
 #include "Common/FileChangeMonitor.h"
+#include "Common/FileConfigStore.h"
 #include "Common/Random.h"
 #include "Common/SystemHealthReportCode.h"
 #include "Common/AsyncWaitHandle.h"
@@ -51,6 +52,10 @@ module;
 #include "Common/ProcessUtility.h"
 #include "Common/ProcessTerminationService.h"
 #include "Common/JobQueue.h"
+#include "Common/LinkableAsyncOperation.h"
+#include "Common/ParallelVectorAsyncOperation.h"
+#include "Common/ParameterValidator.h"
+#include "Common/ReaderQueue.h"
 #include "Common/ComAsyncOperationContext.h"
 #include "Common/ComAsyncOperationWaiter.h"
 #include "Common/ComComponentRoot.h"
@@ -167,6 +172,7 @@ export namespace Common
     using ::Common::CertContexts;
     using ::Common::CertDirMonitor;
     using ::Common::ComAsyncOperationContext;
+    using ::Common::ComAsyncOperationContextCPtr;
     using ::Common::ComAsyncOperationWaiter;
     using ::Common::ComCompletedAsyncOperationContext;
     using ::Common::ComComponentRoot;
@@ -181,6 +187,7 @@ export namespace Common
     using ::Common::ComUnknownBase;
     using ::Common::ComUtility;
     using ::Common::CommonConfig;
+    using ::Common::CommonTimedJobItem;
     using ::Common::CompletedAsyncOperation;
     using ::Common::ComponentConfig;
     using ::Common::ComponentRoot;
@@ -221,6 +228,7 @@ export namespace Common
     using ::Common::ExtendedEventMetadata;
     using ::Common::FabricComponent;
     using ::Common::FabricComponentState;
+    using ::Common::FabricCodeVersion;
     using ::Common::FabricConstants;
     using ::Common::FabricEnvironment;
     using ::Common::FabricNodeConfig;
@@ -232,6 +240,7 @@ export namespace Common
     using ::Common::File;
     using ::Common::FileChangeMonitor2;
     using ::Common::FileChangeMonitor2SPtr;
+    using ::Common::FileConfigStore;
     using ::Common::FileReaderLock;
     using ::Common::FileWriter;
     using ::Common::FileWriterLock;
@@ -250,6 +259,8 @@ export namespace Common
     using ::Common::IPv4AnyAddress;
     using ::Common::IPv6AnyAddress;
     using ::Common::InRange;
+    using ::Common::GreaterThan;
+    using ::Common::OperationContextCallback;
     using ::Common::InstallTestCertInScope;
     using ::Common::Int32_Parse;
     using ::Common::IsLessCaseInsensitiveComparer;
@@ -257,6 +268,8 @@ export namespace Common
     using ::Common::JobHandleUPtr;
     using ::Common::JobItem;
     using ::Common::JobQueue;
+    using ::Common::LinkableAsyncOperation;
+    using ::Common::LinkableAsyncOperationSPtr;
     using ::Common::JsonHelper;
     using ::Common::JsonReaderVisitor;
     using ::Common::JsonSerializerFlags;
@@ -271,6 +284,8 @@ export namespace Common
     using ::Common::OperationContext;
     using ::Common::PCCertContext;
     using ::Common::PaasConfig;
+    using ::Common::ParallelVectorAsyncOperation;
+    using ::Common::ParameterValidator;
     using ::Common::Path;
     using ::Common::PerformanceCounterData;
     using ::Common::PerformanceCounterDefinition;
@@ -286,6 +301,8 @@ export namespace Common
     using ::Common::ProcessWait;
     using ::Common::ProcessWaitSPtr;
     using ::Common::Random;
+    using ::Common::ReaderQueue;
+    using ::Common::ReferenceArray;
     using ::Common::RealConsole;
     using ::Common::ReferencePointer;
     using ::Common::RegistryKey;
@@ -330,6 +347,7 @@ export namespace Common
     using ::Common::TimeoutHelper;
     using ::Common::Timer;
     using ::Common::TimerSPtr;
+    using ::Common::Uri;
     using ::Common::TraceError;
     using ::Common::TraceEvent;
     using ::Common::TraceEventContext;
@@ -412,6 +430,12 @@ export namespace Common::FileShare
 {
     using ::Common::FileShare::Enum;
     using enum ::Common::FileShare::Enum;
+}
+
+export namespace Common::SeekOrigin
+{
+    using ::Common::SeekOrigin::Enum;
+    using enum ::Common::SeekOrigin::Enum;
 }
 
 export namespace Common::IpUtility
@@ -568,6 +592,7 @@ export namespace opensf::abi
     inline constexpr auto ProcessQueryLimitedInformation = PROCESS_QUERY_LIMITED_INFORMATION;
     inline constexpr auto UserIdIndex = SID_SUBAUTH_ARRAY_UID;
     inline constexpr auto ErrorInvalidParameter = ERROR_INVALID_PARAMETER;
+    inline constexpr auto ErrorRetry = ERROR_RETRY;
     inline constexpr auto ErrorFileNotFound = ERROR_FILE_NOT_FOUND;
     inline constexpr auto ErrorPathNotFound = ERROR_PATH_NOT_FOUND;
     inline constexpr auto ErrorInvalidName = ERROR_INVALID_NAME;

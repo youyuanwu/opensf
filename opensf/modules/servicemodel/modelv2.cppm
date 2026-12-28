@@ -1,5 +1,7 @@
 module;
 
+#include "Serialization.h"
+
 #include <unordered_set>
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"

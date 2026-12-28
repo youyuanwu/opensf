@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "FileStoreMessageTypes.h"
 
 import std;
@@ -32,8 +33,8 @@ ListRequest::ListRequest(std::wstring const & storeRelativePath)
 
 ListRequest::ListRequest(
     std::wstring const & storeRelativePath,
-    BOOLEAN const & shouldIncludeDetails,
-    BOOLEAN const & isRecursive)
+    unsigned char const & shouldIncludeDetails,
+    unsigned char const & isRecursive)
     : storeRelativePath_(storeRelativePath)
     , shouldIncludeDetails_(shouldIncludeDetails)
     , isRecursive_(isRecursive)
@@ -44,8 +45,8 @@ ListRequest::ListRequest(
 
 ListRequest::ListRequest(
     wstring const & storeRelativePath,
-    BOOLEAN const & shouldIncludeDetails,
-    BOOLEAN const & isRecursive,
+    unsigned char const & shouldIncludeDetails,
+    unsigned char const & isRecursive,
     wstring const & continuationToken,
     bool isPaging)
     : storeRelativePath_(storeRelativePath)

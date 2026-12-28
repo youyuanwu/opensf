@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
 #include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
 
@@ -19,7 +20,7 @@ using namespace Api;
 static const StringLiteral TraceType("ServiceCommunicationClient.SendRequestAsyncOperation");
 
 ServiceCommunicationClient::SendRequestAsyncOperation::SendRequestAsyncOperation(
-    __in ServiceCommunicationClient& owner,
+    ServiceCommunicationClient& owner,
     MessageUPtr&& message,
     TimeSpan const& timeout,
     AsyncCallback const& callback,
@@ -31,7 +32,7 @@ ServiceCommunicationClient::SendRequestAsyncOperation::SendRequestAsyncOperation
 {
 }
 
-ErrorCode ServiceCommunicationClient::SendRequestAsyncOperation::End(AsyncOperationSPtr const& operation, __out MessageUPtr& reply)
+ErrorCode ServiceCommunicationClient::SendRequestAsyncOperation::End(AsyncOperationSPtr const& operation, MessageUPtr& reply)
 {
     auto casted = AsyncOperation::End<SendRequestAsyncOperation>(operation);
 

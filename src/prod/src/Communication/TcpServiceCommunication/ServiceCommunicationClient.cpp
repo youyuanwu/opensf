@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "ServiceCommunicationClient.h"
 #include "ServiceCommunicationClient.DisconnectAsyncOperation.h"
 #include "ServiceCommunicationClient.SendRequestAsyncOperation.h"
 #include "ServiceCommunicationClient.TryConnectAsyncOperation.h"
 #include "ServiceCommunicationTransportSettings.h"
-#include "Common/ActivityId.h"
-#include "Common/TimedAsyncOperation.h"
 #include "Transport/DatagramTransportFactory.h"
 #include "Transport/Demuxer.h"
 #include "Transport/FabricActivityHeader.h"
@@ -35,7 +34,7 @@ class ServiceCommunicationClient::ProcessRequestAsyncOperation
 
 public:
     ProcessRequestAsyncOperation(
-        __in IServiceCommunicationMessageHandlerPtr const & service,
+        IServiceCommunicationMessageHandlerPtr const & service,
         wstring const & clientId,
         MessageUPtr && message,
         ReceiverContextUPtr && receiverContext,
@@ -58,7 +57,7 @@ public:
     __declspec(property(get = get_Request)) Message & Request;
     Message & get_Request() { return *request_; }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out MessageUPtr & reply, __out ReceiverContextUPtr & receiverContext)
+    static ErrorCode End(AsyncOperationSPtr const & operation, MessageUPtr & reply, ReceiverContextUPtr & receiverContext)
     {
         auto casted = AsyncOperation::End<ProcessRequestAsyncOperation>(operation);
         if (casted->Error.IsSuccess())
@@ -401,18 +400,18 @@ KBuffer::SPtr ServiceCommunicationClient::CreateSharedHeaders()
 {
     auto sharedStream = FabricSerializer::CreateSerializableStream();
     auto status = MessageHeaders::Serialize(*sharedStream, (ActorHeader(Actor::ServiceCommunicationActor)));
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize ServiceCommunicationActor");
+    ASSERT_IFNOT(status >= 0, "Failed to serialize ServiceCommunicationActor");
     status = MessageHeaders::Serialize(*sharedStream, ActionHeader(Constants::FabricServiceCommunicationAction));
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize FabricServiceCommunicationAction");
+    ASSERT_IFNOT(status >= 0, "Failed to serialize FabricServiceCommunicationAction");
     status = Protocol::SerializeServiceLocation(*sharedStream, serviceLocation_);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize ServiceLocationActorHeader");
+    ASSERT_IFNOT(status >= 0, "Failed to serialize ServiceLocationActorHeader");
 
     status = Protocol::SerializeClientId(*sharedStream, this->clientId_);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to serialize TcpClientIdHeader");
+    ASSERT_IFNOT(status >= 0, "Failed to serialize TcpClientIdHeader");
 
     KBuffer::SPtr buffer;
     status = FabricSerializer::CreateKBufferFromStream(*sharedStream, buffer);
-    ASSERT_IFNOT(NT_SUCCESS(status), "Failed to create kbuffer from stream");
+    ASSERT_IFNOT(status >= 0, "Failed to create kbuffer from stream");
 
     return buffer;
 }
@@ -434,7 +433,7 @@ void ServiceCommunicationClient::OnSending(MessageUPtr & message, TimeSpan const
     }
 }
 
-ErrorCode ServiceCommunicationClient::SetServiceLocation(__out wstring & transportAddress)
+ErrorCode ServiceCommunicationClient::SetServiceLocation(wstring & transportAddress)
 {
     auto index = serverAddress_.find(Constants::ListenAddressPathDelimiter);
 

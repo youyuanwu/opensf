@@ -6,14 +6,14 @@
 module;
 
 #include <string>
-#include <ntdef.h>
 #include "Transport/TransportFwd.h"
 
 namespace Common { class ErrorCode; }
-namespace Serialization { __interface IFabricSerializableStream; }
 namespace Transport { class MessageHeaders; }
 
 export module opensf.communication.tcp.protocol;
+
+import opensf.common.components;
 
 export namespace Communication::TcpServiceCommunication
 {
@@ -38,15 +38,15 @@ export namespace Communication::TcpServiceCommunication
 
     namespace Protocol
     {
-        NTSTATUS AddError(Transport::MessageHeaders & headers, int value);
+        Serialization::Status AddError(Transport::MessageHeaders & headers, int value);
         bool TryReadError(Transport::MessageHeaders & headers, Common::ErrorCode & error);
-        NTSTATUS AddAsyncOperation(Transport::MessageHeaders & headers, bool isAsync);
+        Serialization::Status AddAsyncOperation(Transport::MessageHeaders & headers, bool isAsync);
         bool IsAsyncOperation(Transport::MessageHeaders & headers);
-        NTSTATUS AddClientId(Transport::MessageHeaders & headers, std::wstring const & clientId);
+        Serialization::Status AddClientId(Transport::MessageHeaders & headers, std::wstring const & clientId);
         bool TryReadClientId(Transport::MessageHeaders & headers, std::wstring & clientId);
-        NTSTATUS AddServiceLocation(Transport::MessageHeaders & headers, std::wstring const & location);
+        Serialization::Status AddServiceLocation(Transport::MessageHeaders & headers, std::wstring const & location);
         bool TryReadServiceLocation(Transport::MessageHeaders & headers, std::wstring & location);
-        NTSTATUS SerializeClientId(Serialization::IFabricSerializableStream & stream, std::wstring const & clientId);
-        NTSTATUS SerializeServiceLocation(Serialization::IFabricSerializableStream & stream, std::wstring const & location);
+        Serialization::Status SerializeClientId(Serialization::IFabricSerializableStream & stream, std::wstring const & clientId);
+        Serialization::Status SerializeServiceLocation(Serialization::IFabricSerializableStream & stream, std::wstring const & location);
     }
 }

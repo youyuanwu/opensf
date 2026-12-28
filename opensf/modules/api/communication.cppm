@@ -6,11 +6,21 @@ module;
 #include "Common/ComPointer.h"
 #include "api/definitions/InterfacePointers.h"
 #include "api/wrappers/TransportCallbacks.h"
+namespace Common { template<class T, class R> class BatchJobQueue; }
+#include "api/wrappers/ComFabricServiceCommunicationClientFactory.h"
+#include "api/wrappers/ComFabricServiceCommunicationListenerFactory.h"
+#include "api/wrappers/ComFabricTransportClientFactory.h"
+#include "api/wrappers/ComFabricTransportListenerFactory.h"
 
 export module opensf.api.communication;
 
 export namespace Api
 {
+    using ::Api::ComFabricServiceCommunicationClientFactory;
+    using ::Api::ComFabricServiceCommunicationListenerFactory;
+    using ::Api::ComFabricTransportClientFactory;
+    using ::Api::ComFabricTransportListenerFactory;
+
     IServiceCommunicationMessageHandlerPtr CreateMessageHandler(IFabricCommunicationMessageHandler * handler);
     IServiceCommunicationMessageHandlerPtr CreateMessageHandler(IFabricTransportCallbackMessageHandler * handler);
     IServiceConnectionHandlerPtr CreateConnectionHandler(IFabricServiceConnectionHandler * handler);

@@ -5,7 +5,7 @@
 
 module;
 
-#include "ServiceModel/federation/NodeId.h"
+#include "Federation/ComponentImports.h"
 #include "Federation/NodeIdRange.h"
 
 module opensf.federation.ranges;

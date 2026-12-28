@@ -511,6 +511,8 @@ Use `Transport/OpenSsl.h` for Linux TLS code. It temporarily hides SF's
 PAL Winsock. Address resolution uses `addrinfo` and UTF-8 on Linux. Keep
 the socket error values returned by Common distinct from POSIX `errno`.
 
+Native `TcpServiceCommunication`, `SfTcpProtocol` and
+`TcpServiceCommunication.Test` have zero PAL-header limits.
 [opensf.communication.tcp.protocol](../../opensf/modules/communication/tcp/protocol.cppm)
 owns the TCP service communication constants and reply helper. The concrete
 service location, client ID, error and async headers are private to
@@ -522,6 +524,9 @@ caller's fallback unchanged, and a missing async flag means one-way delivery.
 
 The COM adapters for both stacks use
 [opensf.api.communication](../../opensf/modules/api/communication.cppm).
+`SfApiModules` exposes the four factories to the tests without including
+their RPC-annotated headers there. Import `opensf.fabricruntime.contracts`
+for SDK transport settings and use `Common/ComImports.h` for COM implementations.
 It owns the request, open and close contexts, six callback proxies and the
 batch disposal operation. The message wrappers keep their existing wire
 headers and COM identities. `FragmentedHeaderAndSharedBodyLifetime` checks
@@ -542,9 +547,13 @@ Capture failures immediately with `opensf::os::last_error()` in shared
 code. Internal registration checks the returned `NTSTATUS` directly:
 `STATUS_PENDING` is successful.
 
-Native `Federation`, `Federation.Test` and `FederationLoopback.Test` build
-without PCHs. Both test targets scan `SiteNodeHelper.cpp`. In the library,
-only `IMessageFilter.cpp` and `ReceiverContext.cpp` need no imports.
+Native `Federation`, `SfFederationRanges`, `Federation.Test` and
+`FederationLoopback.Test` have zero PAL-header limits. Both test targets
+scan `SiteNodeHelper.cpp`. Only `IMessageFilter.cpp` skips module scanning
+in the library. `Federation/ComponentImports.h` supplies Transport and
+the failover node types. `SiteNodeTypes.h` imports `opensf.node.services`
+for Lease, Store and health reporting. Parse the library and tests eagerly
+so imported and textual Transport templates share one definition.
 The private [Federation event module](../../opensf/modules/federation/events.cppm)
 owns the site, arbitration, vote, broadcast and point-to-point trace sources.
 Keep the constructors in the implementation unit so the interface can
@@ -2086,6 +2095,14 @@ Native `ClientServerTransport` (41 sources), `Client` (63 sources) and
 [`opensf.client.protocol`](../../opensf/modules/client/protocol.cppm) for
 client version and file-upload headers. Its `*MessageTypes.h` headers group
 the concrete payloads needed by each family of inline message factories.
+`objects_ClientServerTransport`, including its protocol module, has a
+zero PAL-header limit. Include `Transport/ComponentImports.h` before the
+message groups to select their ServiceModel imports. The providers use
+[explicit serialization prerequisites](../../opensf/modules/servicemodel/Serialization.h)
+and eager parsing so clients can instantiate the message templates without
+KTL headers. Keep file listing flags byte-sized and the file transfer
+sentinel at `UINT32_MAX` even though sequence numbers are 64-bit.
+
 The client owns [`opensf.client.config`](../../opensf/modules/client/config.cppm)
 for client settings and constants. Fault, chaos and orchestration results
 import their ServiceModel modules directly.
@@ -2094,8 +2111,8 @@ Use `client/ConnectionTypes.h` for connection settings and transport types,
 `client/CacheTypes.h` for cache entries, and `client/FabricClientTypes.h`
 for the concrete client. Keep `client/client.h`, `client/Client.Internal.h`
 and `ClientServerTransport.external.h` out of migrated sources.
-`SfApiModules` provides `opensf.api.proxies` and `opensf.api.transactions`
-to the API wrappers, `Client.Test` and `OpenSF.ComTransaction.Test`.
+`SfApiModules` provides `opensf.api.proxies`, `opensf.api.transactions`
+and `opensf.api.communication` to the API wrappers and their tests.
 
 The FabricClient DLL uses
 [`opensf.fabricclient.callbacks`](../../opensf/modules/fabricclient/callbacks.cppm)

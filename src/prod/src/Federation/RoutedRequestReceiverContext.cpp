@@ -5,8 +5,8 @@
 
 module;
 
+#include "Federation/ComponentImports.h"
 #include "Federation/SiteNodeTypes.h"
-#include "Common/TimeoutHelper.h"
 #include "Federation/RoutingHeader.h"
 #include "Federation/RoutingManager.h"
 

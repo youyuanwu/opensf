@@ -27,6 +27,7 @@ if(BUILD_SF_NATIVE)
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/communication/tcp/protocol.cppm")
     target_compile_options(SfTcpProtocol PRIVATE -fno-delayed-template-parsing)
+    target_link_libraries(SfTcpProtocol PRIVATE SfComponentModules)
     target_link_libraries(objects_TcpServiceCommunication PRIVATE SfTcpProtocol)
     target_link_libraries(${lib_TcpServiceCommunication} PUBLIC SfTcpProtocol)
     set_property(TARGET objects_TcpServiceCommunication PROPERTY CXX_SCAN_FOR_MODULES ON)

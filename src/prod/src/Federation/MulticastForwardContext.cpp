@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Federation/ComponentImports.h"
 #include "Federation/MulticastTypes.h"
 #include "Federation/FederationMessage.h"
 #include "Federation/MulticastAckBody.h"
@@ -135,7 +136,7 @@ void MulticastForwardContext::Complete(NodeInstance const & target)
     }
 }
 
-MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, __out vector<SubTree> & subTrees)
+MessageUPtr MulticastForwardContext::FailTarget(NodeInstance const & target, vector<SubTree> & subTrees)
 {
     for (auto it = pending_.begin(); it != pending_.end(); ++it)
     {
