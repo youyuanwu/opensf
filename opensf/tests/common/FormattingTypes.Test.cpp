@@ -1,5 +1,6 @@
 #include "Common/VariableArgument.h"
 #include "Common/Guid.h"
+#include "Common/ServiceInfoUtility.h"
 
 #if defined(GUID_DEFINED) || defined(__IUnknown_INTERFACE_DEFINED__) || defined(FAILED)
 #error Formatting and GUID headers must not include PAL
@@ -31,7 +32,9 @@ namespace
         "FormattingTypes/PartitionIdPreservesGuidBytes"_test = []
         {
             FABRIC_PARTITION_ID id{0xabcdef01, 0x1234, 0x5678, {0x90, 0xab, 0xcd, 0xef, 1, 2, 3, 4}};
-            Guid guid(id);
+            FABRIC_NAMED_PARTITION_INFORMATION named{id, L"partition", nullptr};
+            FABRIC_SERVICE_PARTITION_INFORMATION partition{FABRIC_SERVICE_PARTITION_KIND_NAMED, &named};
+            Guid guid(ServiceInfoUtility::GetPartitionId(&partition));
             std::vector<unsigned char> bytes;
             guid.ToBytes(bytes);
             expect(Guid(bytes) == guid);

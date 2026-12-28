@@ -4,19 +4,17 @@
 // ------------------------------------------------------------
 
 #include "Common/ServicePlacementPolicyHelper.h"
-#include <string>
-#include <FabricTypes.h>
-#include <windows.h>
 
+import std;
 import opensf.common.strings;
 
 using namespace std;
 using namespace Common;
 
-HRESULT ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
-    __in const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
-    __in const std::wstring & domainName,
-    __out std::wstring & placementConstraints
+Win32Long ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
+    const FABRIC_PLACEMENT_POLICY_TYPE & policyType,
+    const std::wstring & domainName,
+    std::wstring & placementConstraints
     )
 {
     switch (policyType)
@@ -51,37 +49,37 @@ HRESULT ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
            }
 
     default:
-        return E_INVALIDARG;
+        return HResultValues::InvalidArgument;
     }
 
-    return S_OK;
+    return HResultValues::Success;
 }
 
-HRESULT ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(
-    __in const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
-    __out std::wstring & domainName)
+Win32Long ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(
+    const FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & placementPolicyDescription,
+    std::wstring & domainName)
 {
     switch (placementPolicyDescription.Type)
     {
     case FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_INVALID_DOMAIN:
         {
             auto policyDomain = reinterpret_cast<FABRIC_PLACEMENT_POLICY_INVALID_DOMAIN_DESCRIPTION*>(placementPolicyDescription.Value);
-            HRESULT hr = StringUtility::LpcwstrToWstring(policyDomain->InvalidFaultDomain, true, domainName);
-            if (FAILED(hr)) { return hr; }
+            auto hr = StringUtility::LpcwstrToWstring(policyDomain->InvalidFaultDomain, true, domainName);
+            if (hr < 0) { return hr; }
             break;
         }
     case FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN:
         {
             auto policyDomain = reinterpret_cast<FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN_DESCRIPTION*>(placementPolicyDescription.Value);
-            HRESULT hr = StringUtility::LpcwstrToWstring(policyDomain->RequiredFaultDomain, true, domainName);
-            if (FAILED(hr)) { return hr; }
+            auto hr = StringUtility::LpcwstrToWstring(policyDomain->RequiredFaultDomain, true, domainName);
+            if (hr < 0) { return hr; }
             break;
         }
     case FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN:
         {
             auto policyDomain = reinterpret_cast<FABRIC_PLACEMENT_POLICY_PREFERRED_PRIMARY_DOMAIN_DESCRIPTION*>(placementPolicyDescription.Value);
-            HRESULT hr = StringUtility::LpcwstrToWstring(policyDomain->PreferredPrimaryFaultDomain, true, domainName);
-            if (FAILED(hr)) { return hr; }
+            auto hr = StringUtility::LpcwstrToWstring(policyDomain->PreferredPrimaryFaultDomain, true, domainName);
+            if (hr < 0) { return hr; }
             break;
         }
     case FABRIC_PLACEMENT_POLICY_TYPE::FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN_DISTRIBUTION:
@@ -94,10 +92,10 @@ HRESULT ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(
         }
 
     default:
-        return E_INVALIDARG;
+        return HResultValues::InvalidArgument;
     }
 
-    return S_OK;
+    return HResultValues::Success;
 
 }
 

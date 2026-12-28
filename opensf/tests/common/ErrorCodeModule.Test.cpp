@@ -1,6 +1,9 @@
+#include "Common/ServicePlacementPolicyHelper.h"
+
 import std;
 import boost.ut;
 import opensf.common.error;
+import opensf.common.formatting;
 import opensf.fabrictypes;
 
 #if defined(FABRIC_INVALID_SEQUENCE_NUMBER) || defined(FAILED) || defined(__fabrictypes_h__)
@@ -30,6 +33,23 @@ namespace
             ErrorCode error(ErrorCodeValue::HostingServiceTypeAlreadyRegisteredToSameRuntime);
             expect(error.ToHResult() == static_cast<int>(FABRIC_ERROR_CODE::FABRIC_E_SERVICE_TYPE_ALREADY_REGISTERED));
             expect(error.ReadValue() == ErrorCodeValue::HostingServiceTypeAlreadyRegisteredToSameRuntime);
+        };
+
+        "ErrorCodeModule/PlacementPolicyResults"_test = []
+        {
+            FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN_DESCRIPTION required{L"fd:/rack1", nullptr};
+            FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION policy{FABRIC_PLACEMENT_POLICY_REQUIRED_DOMAIN, &required};
+            std::wstring domain;
+            expect(ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(policy, domain) == HResultValues::Success);
+            std::wstring constraints;
+            expect(ServicePlacementPolicyHelper::PolicyDescriptionToPlacementConstraints(
+                policy.Type, domain, constraints) == HResultValues::Success);
+            expect(constraints == L"FaultDomain ^ fd:/rack1");
+
+            policy.Type = FABRIC_PLACEMENT_POLICY_INVALID;
+            auto error = ErrorCode::FromHResult(ServicePlacementPolicyHelper::PolicyDescriptionToDomainName(policy, domain));
+            expect(error.IsError(ErrorCodeValue::InvalidArgument));
+            expect(wformatString("{0}", error) == L"E_INVALIDARG");
         };
 
         "ErrorCodeModule/StringValidationPreservesBounds"_test = []

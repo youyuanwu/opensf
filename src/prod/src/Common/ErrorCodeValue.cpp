@@ -3,11 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
-#include "Common/ErrorCodeValue.h"
-#include <windows.h>
 #include "Common/IntegerTypes.h"
 #include "Common/EnumTraceMacros.h"
+#include "Common/ErrorCodeValue.h"
 
 import std;
 import opensf.common.tracing;
@@ -22,20 +20,14 @@ namespace Common
             {
                 // *** common HRESULTs
 
-                // case Success
-            case S_OK : w << "S_OK"; return;
-                // case NotImplemented
-            case E_NOTIMPL : w << "E_NOTIMPL"; return;
-                //case E_NOINTERFACE : w << "E_NOINTERFACE";
-            case E_POINTER : w << "E_POINTER"; return;
-            case E_ABORT : w << "E_ABORT"; return;
-            case E_FAIL : w << "E_FAIL"; return;
-                //case E_UNEXPECTED : w << "E_UNEXPECTED";
-            case E_ACCESSDENIED : w << "E_ACCESSDENIED"; return;
-                //case E_HANDLE : w << "E_HANDLE";
-            case E_OUTOFMEMORY : w << "E_OUTOFMEMORY"; return;
-                // case REInvalidEpoch: w << "REInvalidEpoch";
-            case E_INVALIDARG : w << "E_INVALIDARG"; return;
+            case Success: w << "S_OK"; return;
+            case NotImplemented: w << "E_NOTIMPL"; return;
+            case ArgumentNull: w << "E_POINTER"; return;
+            case OperationCanceled: w << "E_ABORT"; return;
+            case OperationFailed: w << "E_FAIL"; return;
+            case AccessDenied: w << "E_ACCESSDENIED"; return;
+            case OutOfMemory: w << "E_OUTOFMEMORY"; return;
+            case InvalidArgument: w << "E_INVALIDARG"; return;
 
                 // *** fabric HRESULTs
 
@@ -733,17 +725,14 @@ namespace Common
         BEGIN_ENUM_STRUCTURED_TRACE( ErrorCodeValue )
 
             // common HRESULTs (only those used by Fabric)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, S_OK)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_NOTIMPL)
-            //ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_NOINTERFACE)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_POINTER)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_ABORT)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_FAIL)
-            //ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_UNEXPECTED)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_ACCESSDENIED)
-            //ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_HANDLE)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_OUTOFMEMORY)
-            ADD_CASTED_ENUM_MAP_VALUE( ErrorCodeValue, E_INVALIDARG)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, Success)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, NotImplemented)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, ArgumentNull)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, OperationCanceled)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, OperationFailed)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, AccessDenied)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, OutOfMemory)
+            ADD_ENUM_MAP_VALUE( ErrorCodeValue, InvalidArgument)
 
             // public Fabric HRESULTs
             ADD_CASTED_ENUM_MAP_VALUE_RANGE( ErrorCodeValue, FABRIC_E_FIRST_RESERVED_HRESULT, FABRIC_E_LAST_USED_HRESULT )
