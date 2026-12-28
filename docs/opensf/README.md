@@ -2319,7 +2319,9 @@ ctest --preset linux-dev -R '^Hosting2\.Test$'
 ```
 
 `Hosting2.Test` launches a child process and checks graceful and forced
-shutdown, exit callbacks and environment handling. It also stages the original
+shutdown, exit callbacks and environment handling. Both shutdown paths
+reset the hosted service's consecutive exit failures without clearing its
+total failure count. The test also stages the original
 code package fixtures to test activation errors, logical directories, package
 lifetime after releasing the activation context, and X.509 settings via
 `FabricLoadSecurityCredentials`. The network tests cover flat network XML,
@@ -2342,6 +2344,14 @@ directly because importing the IPC module here triggers delayed map template
 instantiation errors. Hosting queries and the ServiceModel query factory
 use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
 for deployed resources and cleanup requests.
+
+`HostedService`, its instance and the activation manager import
+[`opensf.hosting.config`](../../opensf/modules/hosting/config.cppm), which
+instantiates the hosted service IPC requests and reply. The process module
+keeps the Win32 and NT status values for Ctrl+C distinct. The manager treats
+both as expected terminations for tracing, but only zero and explicit
+process deactivation count as successful exits in `HostedService::RunStats`.
+
 [`opensf.hosting.subsystem`](../../opensf/modules/hosting/subsystem.cppm)
 shares the application and service maps, settings helper, activator client
 and package declarations across hosting managers. The application manager

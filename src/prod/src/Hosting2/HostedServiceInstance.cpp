@@ -3,17 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/HostedServiceTypes.h"
-#include "Common/ProcessWait.h"
-#include "Common/Timer.h"
-#include "Common/CompletedAsyncOperation.h"
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/HostedServiceInstance.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/ComponentRoot.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.accounts;
+import opensf.hosting.config;
 import opensf.hosting.events;
+import opensf.hosting.process;
 
 using namespace std;
 using namespace Common;
@@ -31,7 +31,7 @@ class HostedServiceInstance::ActivateAsyncOperation : public AsyncOperation
 
 public:
     ActivateAsyncOperation(
-        __in HostedServiceInstance & owner,
+        HostedServiceInstance & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -154,7 +154,7 @@ protected:
         if(startedResult.IsSuccess())
         {
             //Get processId before transitioning to started.
-            DWORD processId = owner_.activationContext_->ProcessId;
+            uint32 processId = owner_.activationContext_->ProcessId;
             transitionResult = owner_.TransitionToStarted();
 
             hostingTrace.HostedServiceActivated(owner_.ServiceName, processId);
@@ -186,7 +186,7 @@ protected:
 
         HostedServiceActivationManager & controller  = owner_.ActivationManager;
         return ProcessWait::WaitCallback(
-            [root, &controller, serviceName, serviceId](pid_t, ErrorCode const & waitResult, DWORD exitCode)
+            [root, &controller, serviceName, serviceId](pid_t, ErrorCode const & waitResult, uint32 exitCode)
         {
             controller.OnHostedServiceTerminated(waitResult, exitCode, serviceName, serviceId);
         });
@@ -379,7 +379,7 @@ private:
     TimeoutHelper timeoutHelper_;
     HostedServiceInstance & owner_;
     bool gracefulStop_;
-    DWORD processId_;
+    uint32 processId_;
 };
 
 HostedServiceInstance::HostedServiceInstance(
@@ -468,7 +468,7 @@ void HostedServiceInstance::ScheduleStart()
     TimeSpan dueTime = this->hostedServiceHolder_.RootedObject.GetDueTime(this->GetRunStats(), this->runInterval_);
 
     auto thisSPtr = this->CreateAsyncOperationRoot();
-    runTimer_ = Timer::Create(TimerTagDefault, [this, thisSPtr](Common::TimerSPtr const &) { this->OnScheduledStart(thisSPtr); }, true);	
+    runTimer_ = Timer::Create(__PRETTY_FUNCTION__, [this, thisSPtr](Common::TimerSPtr const &) { this->OnScheduledStart(thisSPtr); }, true);
 
     ErrorCode transitionResult = this->TransitionToScheduled();
 
@@ -544,7 +544,7 @@ void HostedServiceInstance::FinishStartCompleted(AsyncOperationSPtr const & oper
     }  
 }
 
-bool HostedServiceInstance::UpdateRunStats(DWORD exitCode)
+bool HostedServiceInstance::UpdateRunStats(uint32 exitCode)
 {
     if(this->activationContext_)
     {
@@ -558,7 +558,7 @@ bool HostedServiceInstance::UpdateRunStats(DWORD exitCode)
     }
     this->stats_.UpdateProcessExitStats(exitCode);
     auto maxFailureCount = FabricHostConfig::GetConfig().ActivationMaxFailureCount;
-    if(this->stats_.GetMaxContinuousFailureCount() >= (ULONG)maxFailureCount)
+    if(this->stats_.GetMaxContinuousFailureCount() >= static_cast<uint32>(maxFailureCount))
     {
         WriteWarning(
             TraceType_ActivationManager,

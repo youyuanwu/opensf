@@ -22,6 +22,7 @@
 #include "ktllogger/SharedLogSettingsTypes.h"
 #include "Hosting2/StartRegisterApplicationHostReply.h"
 #include "Hosting2/HostingConfig.h"
+#include "Hosting2/HostedServiceTypes.h"
 #include "Hosting2/ContainerHelper.h"
 
 #include <poll.h>
@@ -240,6 +241,18 @@ void ProcessActivatorTest::DeactivateProcessTest(bool forceTerminateProcess)
 
     // Verify process exit callback operation.
     procExited->Verify(forceTerminateProcess ? ProcessActivator::ProcessDeactivateExitCode : 0);
+
+    HostedService::RunStats stats;
+    stats.UpdateProcessActivationStats(true);
+    stats.UpdateProcessExitStats(0x80000001u);
+    expect(stats.LastExitCode == 0x80000001u);
+    expect(stats.GetMaxContinuousFailureCount() == 1u);
+
+    stats.UpdateProcessActivationStats(true);
+    stats.UpdateProcessExitStats(procExited->code);
+    expect(stats.GetMaxContinuousFailureCount() == 0u);
+    expect(stats.ExitFailureCount == 1u);
+    expect(stats.ExitCount == 2u);
 }
 
 void ProcessActivatorTest::GetProcessEnvironment(pid_t pid, Common::EnvironmentMap & envMap)

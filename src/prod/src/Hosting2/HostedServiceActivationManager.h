@@ -37,7 +37,7 @@ namespace Hosting2
 
         void OnHostedServiceTerminated(
             Common::ErrorCode const & waitResult,
-            DWORD exitCode,
+            uint32 exitCode,
             std::wstring const & serviceName,
             std::wstring const & serviceId);
 
@@ -134,7 +134,7 @@ namespace Hosting2
         HttpEndpointSecurityProviderUPtr endpointProvider_;
 
         bool skipFabricSetup_;
-        BOOL isSystem_;
+        int32 isSystem_;
 
         Common::RwLock lock_;
 

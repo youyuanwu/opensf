@@ -3,6 +3,7 @@ module;
 #include <iterator>
 #include <sstream>
 #include <vector>
+#include <winerror.h>
 #include "Common/FabricComponent.h"
 #include "Common/ProcessUtility.h"
 #include "Common/Sid.h"
@@ -46,6 +47,7 @@ export namespace Hosting2
     using ::Hosting2::ProcessConsoleRedirector;
 
     inline constexpr uint32 ControlCExitCode = STATUS_CONTROL_C_EXIT;
+    inline constexpr uint32 ControlCErrorCode = ERROR_CONTROL_C_EXIT;
 
     inline Common::ErrorCode OpenProcessForWait(uint32 processId, Common::HandleUPtr & process)
     {
