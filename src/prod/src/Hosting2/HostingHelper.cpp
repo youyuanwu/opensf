@@ -6,6 +6,7 @@
 #include <map>
 #include "Common/TimeSpan.h"
 #include "Common/AsyncOperation.h"
+#include "Common/EnvironmentMap.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"
@@ -24,6 +25,15 @@ using namespace Management::CentralSecretService;
 using namespace Management::ImageModel;
 
 StringLiteral TraceType_HostingHelper = "HostingHelper";
+
+EnvironmentMap HostingHelper::ParseDebugEnvironment(wstring block)
+{
+    // FromEnvironmentBlock needs an empty entry after the last variable.
+    block.push_back(L'\0');
+    EnvironmentMap environment;
+    Environment::FromEnvironmentBlock(block.data(), environment);
+    return environment;
+}
 
 // ********************************************************************************************************************
 // HostingHelper.GetSecretStoreRefValuesAsyncOperation Implementation

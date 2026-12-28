@@ -49,7 +49,28 @@ module;
 #include "Hosting2/ApplicationServiceTypes.h"
 #include "Hosting2/ApplicationServiceMap.h"
 #include "Hosting2/HostingHelper.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "Hosting2/ServicePackageMap.h"
+#include "Hosting2/ApplicationPrincipalTypes.h"
+#include "Hosting2/EndpointProviderTypes.h"
+#include "Hosting2/PrincipalsProviderContext.h"
+#include "Hosting2/ApplicationEnvironmentContext.h"
+#include "Hosting2/CertificateAccessDescription.h"
+#include "Hosting2/LocalResourceManager.h"
+#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
+#include "Hosting2/DnsServiceEnvironmentManager.h"
+#include "Common/AccountHelper.h"
+#include "Common/Environment.h"
 #include "Common/FileWriter.h"
+#include "Common/SecurityUtility.h"
+#include "Common/AccessToken.h"
+#include "ServiceModel/ServiceModelPointers.h"
+#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
+#include "Management/FileStoreService/Utility.h"
+#include "Management/FileStoreService/Constants.h"
+#include "Management/FileStoreService/FileStoreServiceConfig.h"
+#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "OneboxHostingConfig.h"
 
 export module opensf.hosting.subsystem;
 
@@ -61,10 +82,15 @@ template Hosting2::Application2Holder::RootedObjectHolder(
     Hosting2::Application2 &, Common::ComponentRootSPtr const &);
 template Hosting2::ServicePackage2Holder::RootedObjectHolder(
     Hosting2::ServicePackage2 &, Common::ComponentRootSPtr const &);
+template Hosting2::VersionedServicePackageHolder::RootedObjectHolder(
+    Hosting2::VersionedServicePackage &, Common::ComponentRootSPtr const &);
 template class Common::ResourceHolder<Common::HHandler>;
 using Applications = std::map<ServiceModel::ApplicationIdentifier, Hosting2::Application2SPtr>;
 template Applications::iterator Applications::erase(Applications::const_iterator);
 template Applications::size_type Applications::erase(Applications::key_type const &);
+template Hosting2::CodePackageMap::iterator Hosting2::CodePackageMap::erase(Hosting2::CodePackageMap::iterator);
+template Hosting2::CodePackageMap::map(Hosting2::CodePackageMap const &);
+template Hosting2::CodePackageMap::const_iterator Hosting2::CodePackageMap::find(std::wstring const &) const;
 template void Common::TraceError(Common::TraceTaskCodes::Enum, Common::StringLiteral,
     Common::StringLiteral const &, std::wstring const &, Common::ErrorCode const &);
 template void Common::TraceNoise(Common::TraceTaskCodes::Enum, Common::StringLiteral,
@@ -77,18 +103,38 @@ template std::wstring Common::detail::wformat_handler::operator()(
 
 export namespace Common
 {
+    using ::Common::AccountHelper;
     using ::Common::ActivityId;
+    using ::Common::AsyncAutoResetEvent;
     using ::Common::AsyncFabricComponent;
+    using ::Common::BufferedSid;
+    using ::Common::CommonConfig;
     using ::Common::ComponentRoot;
     using ::Common::ConfigSettings;
+    using ::Common::Environment;
     using ::Common::EventArgs;
     using ::Common::File;
     using ::Common::FileWriter;
     using ::Common::HHandler;
+    using ::Common::Path;
     using ::Common::RootedObject;
+    using ::Common::SidSPtr;
     using ::Common::StateMachine;
+    using ::Common::Threadpool;
     using ::Common::Timer;
     using ::Common::TimerSPtr;
+    namespace SystemHealthReportCode
+    {
+        using ::Common::SystemHealthReportCode::Hosting_ApplicationActivated;
+        using ::Common::SystemHealthReportCode::Hosting_ServicePackageActivated;
+    }
+}
+
+export namespace Management::FileStoreService
+{
+    using ::Management::FileStoreService::Constants;
+    using ::Management::FileStoreService::FileStoreServiceConfig;
+    using ::Management::FileStoreService::Utility;
 }
 
 export namespace Management::CentralSecretService
@@ -117,11 +163,14 @@ export namespace ServiceModel
     using ::ServiceModel::ApplicationPackageDescription;
     using ::ServiceModel::ApplicationUpgradeSpecification;
     using ::ServiceModel::ApplicationVersion;
+    using ::ServiceModel::ContainerPoliciesDescription;
     using ::ServiceModel::DeployedApplicationQueryResult;
     using ::ServiceModel::DeployedServiceManifestQueryResult;
+    using ::ServiceModel::DigestedCodePackageDescription;
     using ::ServiceModel::DigestedConfigPackageDescription;
     using ::ServiceModel::Parser;
     using ::ServiceModel::RolloutVersion;
+    using ::ServiceModel::RunAsPolicyDescription;
     using ::ServiceModel::ServiceModelConfig;
     using ::ServiceModel::ServicePackageActivationContext;
     using ::ServiceModel::ServicePackageDescription;
@@ -129,6 +178,7 @@ export namespace ServiceModel
     using ::ServiceModel::ServicePackageVersion;
     using ::ServiceModel::ServicePackageVersionInstance;
     using ::ServiceModel::ServiceManifestDescription;
+    using ::ServiceModel::SystemServiceApplicationNameHelper;
     using ::ServiceModel::VersionedServiceTypeIdentifier;
     namespace DeploymentStatus
     {
@@ -136,6 +186,14 @@ export namespace ServiceModel
         using enum ::ServiceModel::DeploymentStatus::Enum;
     }
     namespace EntryPointType { using ::ServiceModel::EntryPointType::Exe; }
+    namespace ExeHostWorkingFolder { using ::ServiceModel::ExeHostWorkingFolder::Work; }
+    namespace GrantAccessType { using ::ServiceModel::GrantAccessType::Enum; }
+    namespace ProtocolType
+    {
+        using ::ServiceModel::ProtocolType::Udp;
+        using ::ServiceModel::ProtocolType::Tcp;
+        using ::ServiceModel::ProtocolType::EnumToString;
+    }
     namespace UpgradeType
     {
         using ::ServiceModel::UpgradeType::Enum;
@@ -143,32 +201,65 @@ export namespace ServiceModel
     }
 }
 
+export namespace Hosting2::OperationState
+{
+    using ::Hosting2::OperationState::Completed;
+    using ::Hosting2::OperationState::InProgress;
+}
+
 export namespace Hosting2
 {
+    inline constexpr uint32 GenericAllAccess = GENERIC_ALL;
+    inline constexpr uint32 ShareReadExecuteAccess = GENERIC_READ | GENERIC_EXECUTE;
+    inline constexpr uint32 FileReadAccess = FILE_GENERIC_READ;
+    inline constexpr uint32 FileAllAccess = FILE_ALL_ACCESS;
+    inline constexpr auto AnonymousSidType = WELL_KNOWN_SID_TYPE::WinAnonymousSid;
+    inline constexpr auto EveryoneSidType = WELL_KNOWN_SID_TYPE::WinWorldSid;
+
     using ::Hosting2::Activator;
     using ::Hosting2::Application2;
     using ::Hosting2::Application2Holder;
     using ::Hosting2::Application2SPtr;
     using ::Hosting2::ApplicationDownloadSpecification;
     using ::Hosting2::ApplicationEnvironmentContextSPtr;
+    using ::Hosting2::ApplicationHostCodePackageOperationRequest;
+    using ::Hosting2::ApplicationHostContext;
     using ::Hosting2::ApplicationHostTerminatedEventArgs;
     using ::Hosting2::ApplicationManager;
     using ::Hosting2::ApplicationMap;
+    using ::Hosting2::ApplicationPrincipals;
     using ::Hosting2::ApplicationServiceMap;
     using ::Hosting2::ApplicationServiceSPtr;
+    using ::Hosting2::CaseInsensitiveStringSet;
+    using ::Hosting2::CertificateAccessDescription;
+    using ::Hosting2::CodePackage;
+    using ::Hosting2::CodePackageContext;
+    using ::Hosting2::CodePackageEventDescription;
+    using ::Hosting2::CodePackageMap;
+    using ::Hosting2::CodePackageSPtr;
     using ::Hosting2::ContainerConfigHelper;
     using ::Hosting2::Deactivator;
     using ::Hosting2::EnvironmentManager;
+    using ::Hosting2::EnvironmentManagerUPtr;
+    using ::Hosting2::FabricRuntimeManagerUPtr;
+    using ::Hosting2::GuestServiceTypeInfo;
     using ::Hosting2::HostingConfig;
+    using ::Hosting2::HostingHealthManagerUPtr;
     using ::Hosting2::HostingHelper;
     using ::Hosting2::HostingSubsystem;
     using ::Hosting2::HostingSubsystemHolder;
     using ::Hosting2::IFabricActivatorClientSPtr;
+    using ::Hosting2::LocalResourceManagerUPtr;
     using ::Hosting2::LocalSecretServiceManager;
+    using ::Hosting2::OneboxHostingConfig;
     using ::Hosting2::OperationStatus;
+    using ::Hosting2::OperationStatusMap;
     using ::Hosting2::OperationStatusMapSPtr;
+    using ::Hosting2::ProcessDebugParameters;
+    using ::Hosting2::SecurityPrincipalInformationSPtr;
     using ::Hosting2::ServicePackage2;
     using ::Hosting2::ServicePackage2Holder;
+    using ::Hosting2::ServicePackage2Map;
     using ::Hosting2::ServicePackage2SPtr;
     using ::Hosting2::ServicePackageInstanceContext;
     using ::Hosting2::ServicePackageInstanceIdentifier;
@@ -176,8 +267,10 @@ export namespace Hosting2
     using ::Hosting2::ServicePackageInstanceOperation;
     using ::Hosting2::ServicePackageOperation;
     using ::Hosting2::ServiceTypeInstanceIdentifier;
+    using ::Hosting2::ServiceTypeStateManagerUPtr;
     using ::Hosting2::VersionedApplication;
     using ::Hosting2::VersionedApplicationSPtr;
     using ::Hosting2::VersionedServicePackage;
+    using ::Hosting2::VersionedServicePackageHolder;
     using ::Hosting2::VersionedServicePackageSPtr;
 }

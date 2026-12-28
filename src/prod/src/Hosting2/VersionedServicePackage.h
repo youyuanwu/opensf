@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Common/AsyncWaitHandle.h"
+#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -80,7 +81,7 @@ namespace Hosting2
             ServiceModel::ServicePackageDescription const & toPackageDescription,
             __out CaseInsensitiveStringSet & affectedRuntimeIds);
         
-        ULONG GetFailureCount() const;
+        uint32 GetFailureCount() const;
 
         std::vector<CodePackageSPtr> GetCodePackages(std::wstring const & filterCodePackageName = L"");
 

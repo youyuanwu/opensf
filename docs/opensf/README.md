@@ -2344,9 +2344,12 @@ for deployed resources and cleanup requests.
 shares the application and service maps, settings helper, activator client
 and package declarations across hosting managers. The application manager
 and the application and service-package state machines import their upgrade
-specifications and deployment query results from the same module.
-`OperationStatusMap`
-keeps its trace methods out of line so callers need no trace descriptor
+specifications and deployment query results from the same module. The
+versioned application and service package also use it for Onebox account
+selection, file access masks and well-known SID types. `ParseDebugEnvironment`
+passes the manifest string's character buffer to the environment parser
+with an extra null terminator for the final empty entry.
+`OperationStatusMap` keeps its trace methods out of line so callers need no trace descriptor
 headers. Its trace copies both unsigned 32-bit failure counts into the
 formatted status string. Certificate and principal request implementations use
 [`opensf.hosting.activation`](../../opensf/modules/hosting/activation.cppm)

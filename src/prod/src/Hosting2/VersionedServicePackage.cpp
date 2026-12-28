@@ -3,41 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/CodePackageInstanceTypes.h"
-#include "Common/Timer.h"
-#include "Common/SequenceNumber.h"
-#include "Common/Environment.h"
-#include "Common/File.h"
+#include <map>
+#include <set>
 #include "Common/TimeoutHelper.h"
-#include "Hosting2/ServicePackageTypes.h"
-#include "Hosting2/VersionedServicePackage.h"
-#include "Hosting2/RuntimeManagerTypes.h"
-#include "Common/SystemHealthReportCode.h"
-#include "Hosting2/HostingHealthManager.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/AccountHelper.h"
-#include "Common/CommonConfig.h"
-#include "Common/SecurityUtility.h"
-#include "Common/AccessToken.h"
-#include "ServiceModel/ServiceModelPointers.h"
-#include "ServiceModel/management/FileStoreService/StoreFileVersion.h"
-#include "Management/FileStoreService/Utility.h"
-#include "Management/FileStoreService/Constants.h"
-#include "ServiceModel/ReplicationConfigTypes.h"
-#include "Management/FileStoreService/FileStoreServiceConfig.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
-#include "Hosting2/EndpointProviderTypes.h"
-#include "Hosting2/LocalResourceManager.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/ApplicationManager.h"
-#include "Hosting2/EnvironmentManager.h"
-#include "Hosting2/DnsServiceEnvironmentManager.h"
-#include "Hosting2/PrincipalsProviderContext.h"
-#include "Hosting2/ApplicationEnvironmentContext.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/DateTime.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/Global.h"
+#include "Common/SequenceNumber.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
+#include "ServiceModel/Constants.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.subsystem;
 
 using namespace std;
 using namespace Common;
@@ -158,7 +140,7 @@ private:
 
     public:
         DrainWaitAsyncOperation(
-            _In_ ActivatorCodePackageOperationTracker & owner,
+            ActivatorCodePackageOperationTracker & owner,
             AsyncCallback const & callback,
             AsyncOperationSPtr const & parent)
             : AsyncOperation(callback, parent)
@@ -219,7 +201,7 @@ public:
     {
     }
 
-    bool TryTrack(AsyncOperationSPtr const & operation, _Out_ uint64 & operationId)
+    bool TryTrack(AsyncOperationSPtr const & operation, uint64 & operationId)
     {
         //
         // If there is a drain operation waiting for pending operations
@@ -295,7 +277,7 @@ class VersionedServicePackage::ApplicationHostActivateCodePackageAsyncOperation
 
 public:
     ApplicationHostActivateCodePackageAsyncOperation(
-        _In_ VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         wstring const & codePackageName,
         std::vector<wchar_t> const & envBlock,
         ApplicationHostContext const & appHostContext,
@@ -485,8 +467,10 @@ private:
                 owner_.GetProcessDebugParams(dcpDesc, debugParameters);
 
                 EnvironmentMap envMap;
-                LPVOID penvBlock = envBlock_.data();
-                Environment::FromEnvironmentBlock(penvBlock, envMap);
+                if (!envBlock_.empty())
+                {
+                    Environment::FromEnvironmentBlock(envBlock_.data(), envMap);
+                }
 
                 codePackage_ = make_shared<CodePackage>(
                     owner_.ServicePackageObj.HostingHolder,
@@ -547,7 +531,7 @@ class VersionedServicePackage::ApplicationHostDeactivateCodePackageAsyncOperatio
 
 public:
     ApplicationHostDeactivateCodePackageAsyncOperation(
-        _In_ VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         wstring const & codePackageName,
         ApplicationHostContext const & appHostContext,
         CodePackageContext const & codePackageContext,
@@ -701,7 +685,7 @@ class VersionedServicePackage::ApplicationHostAbortCodePackageAsyncOperation
 
 public:
     ApplicationHostAbortCodePackageAsyncOperation(
-        _In_ VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         wstring const & codePackageName,
         ApplicationHostContext const & appHostContext,
         CodePackageContext const & codePackageContext,
@@ -838,7 +822,7 @@ class VersionedServicePackage::ApplicationHostCodePackagesAsyncOperation
 
 public:
     ApplicationHostCodePackagesAsyncOperation(
-        _In_ VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         int64 requestorInstanceId,
         AsyncCallback const & callback,
@@ -1166,7 +1150,7 @@ class VersionedServicePackage::CodePackagesAsyncOperationBase
 
 public:
     CodePackagesAsyncOperationBase(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         CodePackageMap const & codePackages,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1311,7 +1295,7 @@ class VersionedServicePackage::ActivateCodePackagesAsyncOperation
 
 public:
     ActivateCodePackagesAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         CodePackageMap const & codePackages,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1375,7 +1359,7 @@ class VersionedServicePackage::UpdateCodePackagesAsyncOperation
 
 public:
     UpdateCodePackagesAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         CodePackageMap const & codePackages,
         ServicePackageDescription const & newPackageDescription,
         ServicePackageVersionInstance const & newVersionInstance,
@@ -1469,7 +1453,7 @@ class VersionedServicePackage::DeactivateCodePackagesAsyncOperation
 
 public:
     DeactivateCodePackagesAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         CodePackageMap const & codePackages,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1531,7 +1515,7 @@ class VersionedServicePackage::AbortCodePackagesAsyncOperation
 
 public:
     AbortCodePackagesAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         CodePackageMap const & codePackages,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -1557,7 +1541,7 @@ protected:
         AsyncOperationSPtr const & parent)
     {
 
-        UNREFERENCED_PARAMETER(timeout);
+        static_cast<void>(timeout);
 
         WriteNoise(
             TraceType,
@@ -1596,7 +1580,7 @@ class VersionedServicePackage::ActivatorCodePackageTerminatedAsyncOperation
 
 public:
     ActivatorCodePackageTerminatedAsyncOperation(
-        _In_ VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         int64 terminatedInstanceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1843,7 +1827,7 @@ class VersionedServicePackage::OpenAsyncOperation
 
 public:
     OpenAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -2045,14 +2029,14 @@ private:
                 packageVersionInstance_);
 
             SidSPtr anonymousSid, everyoneSid;
-            auto error = BufferedSid::CreateSPtr(WELL_KNOWN_SID_TYPE::WinAnonymousSid, anonymousSid);
+            auto error = BufferedSid::CreateSPtr(AnonymousSidType, anonymousSid);
             if (!error.IsSuccess())
             {
                 TransitionToFailed(thisSPtr, error);
                 return;
             }
 
-            error = BufferedSid::CreateSPtr(WELL_KNOWN_SID_TYPE::WinWorldSid, everyoneSid);
+            error = BufferedSid::CreateSPtr(EveryoneSidType, everyoneSid);
             if (!error.IsSuccess())
             {
                 TransitionToFailed(thisSPtr, error);
@@ -2092,7 +2076,7 @@ private:
         wstring storeShareName = wformatString("{0}_{1}", Management::FileStoreService::Constants::StoreShareName, owner_.ServicePackageObj.HostingHolder.Value.NodeName);
         auto operation = owner_.ServicePackageObj.HostingHolder.Value.FabricActivatorClientObj->BeginConfigureSMBShare(
             sidStrings,
-            GENERIC_READ | GENERIC_EXECUTE,
+            ShareReadExecuteAccess,
             storeLocalFullPath,
             storeShareName,
             timeoutHelper_.GetRemainingTime(),
@@ -2140,7 +2124,7 @@ private:
         wstring stagingShareName = wformatString("{0}_{1}", Management::FileStoreService::Constants::StagingShareName, owner_.ServicePackageObj.HostingHolder.Value.NodeName);
         auto configureOperation = owner_.ServicePackageObj.HostingHolder.Value.FabricActivatorClientObj->BeginConfigureSMBShare(
             sidStrings,
-            GENERIC_ALL,
+            GenericAllAccess,
             stagingLocalFullPath,
             stagingShareName,
             timeoutHelper_.GetRemainingTime(),
@@ -2296,8 +2280,8 @@ private:
 
     void FinishActivateCodePackages(AsyncOperationSPtr const & operation, ErrorCode const error, CodePackageMap const & completed, CodePackageMap const & failed)
     {
-        UNREFERENCED_PARAMETER(failed);     // in case of failure we abort all of the codePackages_
-        UNREFERENCED_PARAMETER(completed);  // in case of success we move all of the codePackages_ inside the package
+        static_cast<void>(failed);     // in case of failure we abort all of the codePackages_
+        static_cast<void>(completed);  // in case of success we move all of the codePackages_ inside the package
 
         if (!error.IsSuccess())
         {
@@ -2402,7 +2386,7 @@ class VersionedServicePackage::SwitchAsyncOperation
 
 public:
     SwitchAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         ServicePackageVersionInstance const & toVersionInstance,
         ServicePackageDescription const & newPackageDescription,
         TimeSpan const timeout,
@@ -2602,7 +2586,7 @@ private:
         CodePackageMap const & completed, 
         CodePackageMap const & failed)
     {
-        UNREFERENCED_PARAMETER(completed);
+        static_cast<void>(completed);
 
         // abort the failed code packages, the completed ones are already inactive
         if (!error.IsSuccess())
@@ -2790,8 +2774,8 @@ private:
         CodePackageMap const & completed, 
         CodePackageMap const & failed)
     {
-        UNREFERENCED_PARAMETER(completed);
-        UNREFERENCED_PARAMETER(failed);
+        static_cast<void>(completed);
+        static_cast<void>(failed);
 
         if (!error.IsSuccess())
         {
@@ -2921,7 +2905,7 @@ private:
             oldVersionCp->GuestServiceTypes);
     }
 
-    void ValidateSwitchOperation(_Out_ bool & versionUpdateOnly)
+    void ValidateSwitchOperation(bool & versionUpdateOnly)
     {
         versionUpdateOnly = (currentPackageDescription_.ContentChecksum == newPackageDescription_.ContentChecksum);
         
@@ -2992,7 +2976,7 @@ class VersionedServicePackage::CloseAsyncOperation
 
 public:
     CloseAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3086,7 +3070,7 @@ private:
 
     void FinishDeactivateCodePackages(AsyncOperationSPtr const & operation, ErrorCode const error, CodePackageMap const & completed, CodePackageMap const & failed)
     {
-        UNREFERENCED_PARAMETER(completed);
+        static_cast<void>(completed);
 
         if (!error.IsSuccess())
         {
@@ -3320,7 +3304,7 @@ class VersionedServicePackage::TerminateFabricTypeHostAsyncOperation
 
 public:
     TerminateFabricTypeHostAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         int64 instanceId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -3335,7 +3319,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out int64 & instanceId)
+    static ErrorCode End(AsyncOperationSPtr const & operation, int64 & instanceId)
     {
         auto thisPtr = AsyncOperation::End<TerminateFabricTypeHostAsyncOperation>(operation);
         instanceId = move(thisPtr->instanceId_);
@@ -3366,7 +3350,7 @@ private:
         //
         // Trigger failover only if failure threshold is exceeded.
         //
-        auto failureCountThreshold = (ULONG)HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold;
+        auto failureCountThreshold = static_cast<uint32>(HostingConfig::GetConfig().DeployedServiceFailoverContinuousFailureThreshold);
         if (owner_.GetFailureCount() < failureCountThreshold)
         {
             thisSPtr->TryComplete(thisSPtr, ErrorCodeValue::Success);
@@ -3454,7 +3438,7 @@ class VersionedServicePackage::RestartCodePackageInstanceAsyncOperation
 
 public:
     RestartCodePackageInstanceAsyncOperation(
-        __in VersionedServicePackage & owner,
+        VersionedServicePackage & owner,
         wstring const & codePackageName,
         int64 instanceId,
         TimeSpan const timeout,
@@ -3789,10 +3773,10 @@ ServicePackageVersionInstance const VersionedServicePackage::get_CurrentVersionI
     }
 }
 
-ULONG VersionedServicePackage::GetFailureCount() const
+uint32 VersionedServicePackage::GetFailureCount() const
 {
-    ULONG maxFailureCount = 0;
-    ULONG failureCount;
+    uint32 maxFailureCount = 0;
+    uint32 failureCount;
     {
         AcquireReadLock lock(this->Lock);
         for (auto const & kvPair : activeCodePackages_)
@@ -3839,7 +3823,7 @@ vector<CodePackageSPtr> VersionedServicePackage::GetCodePackages(wstring const &
 ErrorCode VersionedServicePackage::AnalyzeApplicationUpgrade(
     ServicePackageVersionInstance const & toVersionInstance,
     ServicePackageDescription const & toPackageDescription,
-    __out CaseInsensitiveStringSet & affectedRuntimeIds)
+    CaseInsensitiveStringSet & affectedRuntimeIds)
 {
     auto error = this->TransitionToAnalyzing();
     if (!error.IsSuccess())
@@ -3969,7 +3953,7 @@ ErrorCode VersionedServicePackage::LoadCodePackages(
     ServicePackageDescription const & packageDescription,
     ServicePackageInstanceEnvironmentContextSPtr const & envContext,
     bool onlyActivatorCodePackage,
-    _Out_ CodePackageMap & codePackages)
+    CodePackageMap & codePackages)
 {
     auto removeServiceFabricRuntimeAccess = packageDescription.SFRuntimeAccessDescription.RemoveServiceFabricRuntimeAccess;
     auto useSFReplicatedStore = packageDescription.SFRuntimeAccessDescription.UseServiceFabricReplicatedStore;
@@ -4097,7 +4081,7 @@ ErrorCode VersionedServicePackage::CreateImplicitTypeHostCodePackage(
     vector<GuestServiceTypeInfo> const & serviceTypes,
     ServicePackageInstanceEnvironmentContextSPtr const & envContext,
     bool useSFReplicatedStore,
-    __out CodePackageSPtr & typeHostCodePackage)
+    CodePackageSPtr & typeHostCodePackage)
 {
     wstring typeHostPath;
 
@@ -4515,7 +4499,7 @@ void VersionedServicePackage::OnServiceTypeRegistrationNotFound(
         registrationTableVersion,
         failureCount);
 
-    if (failureCount > (ULONG)HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold)
+    if (failureCount > static_cast<uint32>(HostingConfig::GetConfig().ServiceTypeDisableFailureThreshold))
     {
         bool disable = false;
         {
@@ -4579,9 +4563,9 @@ map<wstring, wstring> VersionedServicePackage::GetCodePackagePortMappings(
 }
 
 ErrorCode VersionedServicePackage::IsCodePackageLockFilePresent(
-    _Out_ bool & isCodePackageLockFilePresent)
+    bool & isCodePackageLockFilePresent)
 {
-    auto codePackages = this->GetCodePackages();
+    auto codePackages = this->GetCodePackages(L"");
     for (auto iter = codePackages.begin(); iter != codePackages.end(); ++iter)
     {
         isCodePackageLockFilePresent = !(*iter)->DebugParameters.LockFile.empty() && File::Exists((*iter)->DebugParameters.LockFile);
@@ -4614,7 +4598,7 @@ AsyncOperationSPtr VersionedServicePackage::BeginTerminateFabricTypeHostCodePack
 
 ErrorCode VersionedServicePackage::EndTerminateFabricTypeHostCodePackage(
     AsyncOperationSPtr const & operation,
-    __out int64 & instanceId)
+    int64 & instanceId)
 {
     return TerminateFabricTypeHostAsyncOperation::End(operation, instanceId);
 }
@@ -4651,8 +4635,8 @@ void VersionedServicePackage::OnDockerHealthCheckUnhealthy(wstring const & codeP
 }
 
 ErrorCode VersionedServicePackage::TryGetPackageSecurityPrincipalInfo(
-    __in std::wstring const & name,
-    __out SecurityPrincipalInformationSPtr & info)
+    std::wstring const & name,
+    SecurityPrincipalInformationSPtr & info)
 {
     if (this->ServicePackageObj.ApplicationEnvironment->PrincipalsContext != nullptr)
     {
@@ -4757,7 +4741,7 @@ void VersionedServicePackage::InitializeOnDemandActivationInfo()
 
 ErrorCode VersionedServicePackage::GetActivatorCodePackageInstanceId(
     wstring const & codePackageName,
-    _Out_ int64 & instanceId)
+    int64 & instanceId)
 {
     if (!isOnDemandActivationEnabled_ || codePackageName == activatorCodePackageName_)
     {
@@ -4803,7 +4787,7 @@ void VersionedServicePackage::GetUserId(
     wstring const & codePackageName,
     RunAsPolicyDescription const & runAsPolicyDesc,
     bool isSetupRunAsPolicy,
-    _Out_ wstring & userId)
+    wstring & userId)
 {
     if (!runAsPolicyDesc.CodePackageRef.empty())
     {
@@ -4840,8 +4824,8 @@ void VersionedServicePackage::GetUserId(
 }
 
 void VersionedServicePackage::GetCurrentVersionInstanceAndPackageDescription(
-    _Out_ ServicePackageVersionInstance & versionInstance,
-    _Out_ ServicePackageDescription & packageDescription)
+    ServicePackageVersionInstance & versionInstance,
+    ServicePackageDescription & packageDescription)
 {
     AcquireReadLock lock(this->Lock);
 
@@ -4858,12 +4842,9 @@ void VersionedServicePackage::OnActivatorCodePackageInitialized(
 
 void VersionedServicePackage::GetProcessDebugParams(
     DigestedCodePackageDescription const & dcpDesc,
-    _Out_ ProcessDebugParameters & debugParams)
+    ProcessDebugParameters & debugParams)
 {
-    EnvironmentMap envMap;
-    auto envBlock = dcpDesc.DebugParameters.EnvironmentBlock;
-    LPVOID penvBlock = &envBlock;
-    Environment::FromEnvironmentBlock(penvBlock, envMap);
+    auto envMap = HostingHelper::ParseDebugEnvironment(dcpDesc.DebugParameters.EnvironmentBlock);
 
     auto codePackagePath = this->ServicePackageObj.runLayout_.GetCodePackageFolder(
         this->ServicePackageObj.ApplicationEnvironment->ApplicationId.ToString(),

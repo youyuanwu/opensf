@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Hosting2/ActivationContextTypes.h"
+#include "Hosting2/HostingHelper.h"
 #include "Hosting2/ComCodePackageActivationContext.h"
 #include "Hosting2/SecurityUserTypes.h"
 #include "Hosting2/ApplicationPrincipalTypes.h"
@@ -113,6 +114,7 @@ struct Cases : CodePackageActivationContextTest
     void SinglePackageActivatorSelection();
     void NonActivatedHostContextLookup();
     void CloseHostLeaseMonitor();
+    void PackageDebugEnvironment();
     void GuestServicesOutliveFactories();
     void GuestServiceCompletedOperation();
     void PackagesOutliveActivationContext();
@@ -887,6 +889,19 @@ void Cases::NonActivatedHostContextLookup()
     expect(!context);
 }
 
+void Cases::PackageDebugEnvironment()
+{
+    expect(HostingHelper::ParseDebugEnvironment(L"").empty());
+
+    wstring block = L"Mode=Debug";
+    block.push_back(L'\0');
+    block.append(L"Arguments=option=value");
+    auto environment = HostingHelper::ParseDebugEnvironment(block);
+    expect(environment.size() == 2) << fatal;
+    expect(environment.at(L"Mode") == L"Debug");
+    expect(environment.at(L"Arguments") == L"option=value");
+}
+
 void Cases::CloseHostLeaseMonitor()
 {
     auto root = make_shared<ComponentRoot>();
@@ -1180,6 +1195,7 @@ static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = [
     "CodePackageActivationContextTestSuite/SinglePackageActivatorSelection"_test = [] { Cases().SinglePackageActivatorSelection(); };
     "CodePackageActivationContextTestSuite/NonActivatedHostContextLookup"_test = [] { Cases().NonActivatedHostContextLookup(); };
     "CodePackageActivationContextTestSuite/CloseHostLeaseMonitor"_test = [] { Cases().CloseHostLeaseMonitor(); };
+    "CodePackageActivationContextTestSuite/PackageDebugEnvironment"_test = [] { Cases().PackageDebugEnvironment(); };
     "CodePackageActivationContextTestSuite/GuestServicesOutliveFactories"_test = [] { Cases().GuestServicesOutliveFactories(); };
     "CodePackageActivationContextTestSuite/GuestServiceCompletedOperation"_test = [] { Cases().GuestServiceCompletedOperation(); };
     "CodePackageActivationContextTestSuite/PackagesOutliveActivationContext"_test = [] { Cases().PackagesOutliveActivationContext(); };

@@ -5,12 +5,16 @@
 
 #pragma once
 
+#include "Common/EnvironmentMap.h"
+
 namespace Hosting2
 {
     class HostingHelper
     {
 
     public:
+        static Common::EnvironmentMap ParseDebugEnvironment(std::wstring block);
+
         static Common::ErrorCode GenerateAllConfigSettings(
             std::wstring const& applicationId,
             std::wstring const& servicePackageName,

@@ -357,7 +357,8 @@ if(BUILD_SF_NATIVE)
         ../ManageOverlayNetworkResourcesReply.cpp
         ../SecurityPrincipalInformation.cpp)
     target_compile_definitions(${lib_Hosting2} PRIVATE SF_PROCESS_ONLY_HOSTING)
-    set_source_files_properties(../DownloadManager.cpp ../VersionedApplication.cpp ../ProcessActivationManager.cpp
+    set_source_files_properties(../DownloadManager.cpp ../ProcessActivationManager.cpp
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/subsystem.cppm"
         PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/onebox")
     target_link_libraries(${lib_Hosting2} PUBLIC Federation Query ServiceGroup ImageStore
         PRIVATE opensf::os_module SfHostingGuest SfHostingNetwork PkgConfig::CGROUP ResourceMonitorConfig DnsServiceConfig CentralSecretServiceConfig
