@@ -32,16 +32,6 @@ public:
 };
 
 template <POOL_TYPE PoolType>
-KtlSysBaseNonPageAlignedAllocator<PoolType>::KtlSysBaseNonPageAlignedAllocator(KtlSystemBase* const System)
-#if KTL_USER_MODE
-    :   KtlCoreNonPageAlignedAllocator<PoolType>(System->GetHeapHandle(), System)
-#else
-    :   KtlCoreNonPageAlignedAllocator<PoolType>(System)
-#endif
-{
-}
-
-template <POOL_TYPE PoolType>
 KtlSysBaseNonPageAlignedAllocator<PoolType>::~KtlSysBaseNonPageAlignedAllocator()
 {
     if (this->GetKtlSystem().GetStrictAllocationChecks())
@@ -301,6 +291,16 @@ private:
     ObjectTable                     _ObjectTable;
 
 };
+
+template <POOL_TYPE PoolType>
+KtlSysBaseNonPageAlignedAllocator<PoolType>::KtlSysBaseNonPageAlignedAllocator(KtlSystemBase* const System)
+#if KTL_USER_MODE
+    :   KtlCoreNonPageAlignedAllocator<PoolType>(System->GetHeapHandle(), System)
+#else
+    :   KtlCoreNonPageAlignedAllocator<PoolType>(System)
+#endif
+{
+}
 
 //
 // A KtlSystemChildCleanup object is used to deactivate and clean up all resources related to a child KTL system.

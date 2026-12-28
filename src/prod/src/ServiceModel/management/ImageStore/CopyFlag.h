@@ -8,11 +8,7 @@
 #include "Common/Serializable.h"
 #include "Common/macro.h"
 #include "ServiceModel/InternalFabricTypes.h"
-
-namespace Common
-{
-    class TextWriter;
-}
+#include "ServiceModel/management/ImageStore/CopyFlagEnum.h"
 
 namespace Management
 {
@@ -20,15 +16,6 @@ namespace Management
     {
         namespace CopyFlag
         {
-            enum Enum
-            {
-                Invalid = 0,
-                Echo = 1, // (folders) - do not delete extra 
-                Overwrite = 2, // (files and folders) - delete folder or file and do fresh copy
-            };
-
-            void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-
             Enum FromPublicApi(FABRIC_IMAGE_STORE_COPY_FLAG);
             FABRIC_IMAGE_STORE_COPY_FLAG ToPublicApi(Enum const &);
 

@@ -72,7 +72,7 @@ namespace Management
 
             static RepairImpactDescriptionBaseSPtr CreateSPtr()
             {
-                return make_shared<RepairImpactDescriptionBase>(RepairImpactKind::Invalid);
+                return std::make_shared<RepairImpactDescriptionBase>(RepairImpactKind::Invalid);
             }
         };
 

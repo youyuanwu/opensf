@@ -135,7 +135,7 @@ KLookaside<T>::KLookaside(
     __in ULONG MaximumDepth,
     __in ULONG BalanceIntervalInMs
     ) :
-    _LookasideList(GetThisAllocator(), MaximumDepth)
+    _LookasideList(this->GetThisAllocator(), MaximumDepth)
 {
     _AllocateCallback = AllocateCallback;
     _FreeCallback = FreeCallback;

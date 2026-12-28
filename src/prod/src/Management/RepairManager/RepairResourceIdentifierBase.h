@@ -67,12 +67,12 @@ namespace Management
         public:
             static RepairScopeIdentifierBase * CreateNew()
             {
-                return new RepairScopeIdentifierBase(RepairTargetKind::Invalid);
+                return new RepairScopeIdentifierBase(RepairScopeIdentifierKind::Invalid);
             }
 
             static RepairScopeIdentifierBaseSPtr CreateSPtr()
             {
-                return make_shared<RepairScopeIdentifierBase>(RepairTargetKind::Invalid);
+                return std::make_shared<RepairScopeIdentifierBase>(RepairScopeIdentifierKind::Invalid);
             }
         };
 

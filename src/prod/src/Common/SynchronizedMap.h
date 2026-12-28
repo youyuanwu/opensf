@@ -56,7 +56,7 @@ namespace Common
 
     private:
         std::map<TKey, TValue> map_;
-        Common::RwLock mapLock_;
+        mutable Common::RwLock mapLock_;
         bool closed_;
     };
 

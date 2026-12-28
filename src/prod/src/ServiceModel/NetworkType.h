@@ -8,6 +8,7 @@
 #include <sal.h>
 #include <string>
 #include "ServiceModel/InternalFabricTypes.h"
+#include "ServiceModel/NetworkTypeEnum.h"
 #include "ServiceModel/NetworkTypeNames.h"
 
 namespace Common
@@ -20,13 +21,6 @@ namespace ServiceModel
 {
     namespace NetworkType
     {
-        enum Enum
-        {
-            Other = 0, 
-            Open = 1,
-            Isolated = 2
-        };
-
         inline Enum operator|(Enum a, Enum b)
         {
             return static_cast<Enum>(static_cast<int>(a) | static_cast<int>(b));
@@ -37,7 +31,6 @@ namespace ServiceModel
             return static_cast<Enum>(static_cast<int>(a) & static_cast<int>(b));
         }
 
-        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
         std::wstring EnumToString(ServiceModel::NetworkType::Enum val);
         Common::ErrorCode FromString(std::wstring const & value, __out Enum & val);
         FABRIC_CONTAINER_NETWORK_TYPE ToPublicApi(Enum networkType);

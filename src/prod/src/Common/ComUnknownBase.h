@@ -5,6 +5,7 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include <utility>
 #include <stddef.h>
 #include <windows.h>
@@ -201,6 +202,7 @@ namespace Common
     }
 
 }
+#endif
 
 //
 // A set of macros to define the list of interfaces supported by QueryInterface.  Typical usage

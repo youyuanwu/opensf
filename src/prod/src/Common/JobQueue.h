@@ -907,7 +907,7 @@ namespace Common
 
     public:
         DefaultTimedJobItem(TimeSpan const &timeout, std::function<void(R &)> const & callback)
-            : CommonTimedJobItem(timeout)
+            : CommonTimedJobItem<R>(timeout)
             , callback_(callback)
         {
         }

@@ -5,7 +5,7 @@
 
 #pragma once 
 
-#include <sal.h>
+#include "ServiceModel/UpgradeTypeEnum.h"
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -14,18 +14,6 @@ namespace ServiceModel
 {
     namespace UpgradeType
     {
-        enum Enum
-        {
-            Invalid = 0,
-            Rolling = 1,
-            Rolling_ForceRestart = 2,
-            Rolling_NotificationOnly = 3,
-
-            LastValidEnum = Rolling_NotificationOnly
-        };
-
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val);
-
         DECLARE_ENUM_STRUCTURED_TRACE( UpgradeType )
 
         BEGIN_DECLARE_ENUM_JSON_SERIALIZER(Enum)

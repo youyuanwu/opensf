@@ -5,6 +5,7 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include <memory>
 #include <mutex>
 #include <string>
@@ -110,6 +111,7 @@ namespace Common
 // The entry templates call ComponentConfig methods and are used by the macros below.
 #include "Common/ConfigEntry.h"
 #include "Common/ConfigGroup.h"
+#endif
 
 // Clang doesn't concatenate as MSVC does, 
 // so L#property_name becomes L "PropertyName", not L"PropertyName"

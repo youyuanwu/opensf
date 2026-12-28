@@ -5,6 +5,7 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include <memory>
 #include <string>
 #include <windows.h>
@@ -13,6 +14,7 @@
 
 namespace Common
 {
+    template<typename T> struct EnumJsonSerializer;
     class JsonReaderVisitor;
     class JsonWriterVisitor;
 
@@ -129,6 +131,7 @@ namespace Common
         return IdlOrServiceModelEnum<isIdlEnum, T>::WStringToEnum(enumString, enumVal);
     }
 }
+#endif
 
 //
 // Macros that define the helper method for serializing/deserializing an object 

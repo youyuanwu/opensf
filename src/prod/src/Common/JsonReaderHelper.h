@@ -1224,11 +1224,10 @@ namespace Common
         }
 
         template<typename T>
-        HRESULT Deserialize(std::unique_ptr<T>& sharedPtr)
+        HRESULT Deserialize(std::unique_ptr<T>& uniquePtr)
         {
-            *uniquePtr = std::make_unique_for_overwrite<T>();
-            HRESULT hr = Deserialize(*uniquePtr);
-            return hr;
+            uniquePtr = std::make_unique_for_overwrite<T>();
+            return Deserialize(*uniquePtr);
         }
 
         HRESULT Deserialize(IFabricJsonSerializable &object)
@@ -1597,4 +1596,51 @@ namespace Common
         };
 
     };
+
+    template<typename T>
+    ErrorCode JsonHelper::Deserialize(T &object, __in ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags)
+    {
+        JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
+        ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
+        JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
+
+        HRESULT hr = readerVisitor.Deserialize(object);
+        if (FAILED(hr))
+        {
+            return ErrorCodeValue::SerializationError;
+        }
+
+        return ErrorCode::Success();
+    }
+
+    template<typename T>
+    ErrorCode JsonHelper::Deserialize(
+        std::vector<T> &object,
+        __in ByteBufferUPtr const &bytesUPtr,
+        JsonSerializerFlags serializerFlags)
+    {
+        JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
+        ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
+        JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
+
+        HRESULT hr = jsonReader->Read();
+        if (FAILED(hr))
+        {
+            return ErrorCodeValue::SerializationError;
+        }
+
+        hr = readerVisitor.StartObject(nullptr);
+        if (FAILED(hr))
+        {
+            return ErrorCodeValue::SerializationError;
+        }
+
+        hr = JsonReaderVisitor::SetArray<T>(&readerVisitor, &object);
+        if (FAILED(hr))
+        {
+            return ErrorCodeValue::SerializationError;
+        }
+
+        return ErrorCodeValue::Success;
+    }
 }

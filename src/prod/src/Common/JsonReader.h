@@ -113,8 +113,7 @@ namespace Common
         {
             // add an assert because caller does the argument check, and does not expect failure of function.
             //
-            ATLASSERT(ppszBuffer);
-            ATLASSERT(*ppszBuffer);
+            CODING_ERROR_ASSERT(ppszBuffer && *ppszBuffer);
 
             BYTE b1 = **ppszBuffer;
             // Top bit is 0; Unicode Code Point is in the range 0x0000 to 0x007f; single byte character
@@ -189,8 +188,7 @@ namespace Common
             // add an assert because caller does the argument check, and does not expect failure of function.
             //
             //
-            ATLASSERT(ppszBuffer);
-            ATLASSERT(*ppszBuffer);
+            CODING_ERROR_ASSERT(ppszBuffer && *ppszBuffer);
 
             WCHAR wc = *(*ppszBuffer)++;
             return (wc & 0xF800) == 0xD800 ? 0 : wc;

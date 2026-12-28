@@ -103,7 +103,7 @@ namespace ServiceModel
 
             static DiagnosticsSinkBaseSPtr CreateSPtr()
             {
-                return make_shared<DiagnosticsSinkBase>();
+                return std::make_shared<DiagnosticsSinkBase>();
             }
         };
 
