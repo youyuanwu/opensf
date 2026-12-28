@@ -605,7 +605,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(__out IFabricSerial
         }
 
         UCHAR temporaryBuffer[4];
-        KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> temporaryBufferUPtr;
+        std::unique_ptr<UCHAR[]> temporaryBufferUPtr;
         UCHAR* bufferPtr;
         if (typeInfo.length <= sizeof(temporaryBuffer))
         {
@@ -613,14 +613,13 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(__out IFabricSerial
         }
         else
         {
-            #pragma prefast(suppress:6001, "saving raw pointer to a smart pointer");
-            bufferPtr = _new(WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) UCHAR[typeInfo.length];
+            temporaryBufferUPtr.reset(new (std::nothrow) UCHAR[typeInfo.length]);
+            bufferPtr = temporaryBufferUPtr.get();
             if (!bufferPtr)
             {
                 return STATUS_INSUFFICIENT_RESOURCES;
             }
 
-            temporaryBufferUPtr = bufferPtr;
         }
 
         status = this->_stream->ReadBytes(typeInfo.length, bufferPtr);
@@ -1709,21 +1708,20 @@ NTSTATUS FabricSerializableStream::ReadUnknownData()
         return K_STATUS_INVALID_STREAM_FORMAT;
     }
 
-#pragma warning (suppress : 6001) // Assigning to UPtr
-    KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> unknownDataBufferUPtr(_new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) UCHAR[sizeOfUnknownData]);
+    std::unique_ptr<UCHAR[]> unknownDataBufferUPtr(new (std::nothrow) UCHAR[sizeOfUnknownData]);
     if (!unknownDataBufferUPtr)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    status = this->_stream->ReadBytes(sizeOfUnknownData, unknownDataBufferUPtr);
+    status = this->_stream->ReadBytes(sizeOfUnknownData, unknownDataBufferUPtr.get());
 
     if (NT_ERROR(status))
     {
         return status;
     }
 
-    FabricIOBuffer buffer(unknownDataBufferUPtr, sizeOfUnknownData);
+    FabricIOBuffer buffer(unknownDataBufferUPtr.get(), sizeOfUnknownData);
 
     ObjectContext * context;
     status = this->CurrentObjectContext(&context);

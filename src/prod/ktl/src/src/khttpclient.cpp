@@ -3383,7 +3383,7 @@ KHttpClientWebSocket::ReceiveOperationProcessor::FSM()
 
         if (! receiveMoreData)
         {
-            _CurrentOperation.Detach();
+            _CurrentOperation.release();
         }
     }
 
@@ -3429,12 +3429,12 @@ KHttpClientWebSocket::ReceiveOperationProcessor::RequestDequeueCallback(
         return;
     }
 
-    _CurrentOperation = &_RequestDequeueOperation->GetDequeuedItem();
+    _CurrentOperation.reset(&_RequestDequeueOperation->GetDequeuedItem());
 
     if (_ParentWebSocket.GetConnectionStatus() == ConnectionStatus::Error)
     {
         _CurrentOperation->CompleteOperation(STATUS_REQUEST_ABORTED);
-        _CurrentOperation.Detach();
+        _CurrentOperation.release();
         return;
     }
 
@@ -5086,7 +5086,7 @@ KHttpClientWebSocket::CleanupWebSocket(
         Status,
         ULONG_PTR(this),
         static_cast<SHORT>(_ConnectionStatus),
-        ULONG_PTR(_CurrentSendOperation),
+        ULONG_PTR(_CurrentSendOperation.get()),
         _DeferredServiceOpenAsync->IsActive()
         );
 
@@ -5116,13 +5116,13 @@ KHttpClientWebSocket::CleanupWebSocket(
     if (_CurrentSendOperation)
     {
         _CurrentSendOperation->CompleteOperation(Status);
-        _CurrentSendOperation.Detach();
+        _CurrentSendOperation.release();
     }
 
     if (_ReceiveOperationProcessor._CurrentOperation)
     {
         _ReceiveOperationProcessor._CurrentOperation->CompleteOperation(Status);
-        _ReceiveOperationProcessor._CurrentOperation.Detach();
+        _ReceiveOperationProcessor._CurrentOperation.release();
     }
 
     //
@@ -5223,7 +5223,7 @@ KHttpClientWebSocket::SendRequestDequeueCallback(
     {
         KHttpClientSendFragmentOperation& sendFragmentOperation = static_cast<KHttpClientSendFragmentOperation&>(op);
 
-        _CurrentSendOperation = &sendFragmentOperation;
+        _CurrentSendOperation.reset(&sendFragmentOperation);
         KAssert(_CurrentSendOperation);
 
         _SendRequestDequeueOperation->Reuse();  //  Next dequeue will be started by _WebSocketSendOperation's callback
@@ -5255,7 +5255,7 @@ KHttpClientWebSocket::SendRequestDequeueCallback(
     {
         KHttpClientSendMessageOperation& sendMessageOperation = static_cast<KHttpClientSendMessageOperation&>(op);
 
-        _CurrentSendOperation = &sendMessageOperation;
+        _CurrentSendOperation.reset(&sendMessageOperation);
         KAssert(_CurrentSendOperation);
 
         _SendRequestDequeueOperation->Reuse();  //  Next dequeue will be started by _WebSocketSendOperation's callback
@@ -5418,7 +5418,7 @@ KHttpClientWebSocket::WebSocketSendCallback(
         if (_CurrentSendOperation)
         {
             _CurrentSendOperation->CompleteOperation(STATUS_CANCELLED);
-            _CurrentSendOperation.Detach();
+            _CurrentSendOperation.release();
         }
         return;
     }
@@ -5431,7 +5431,7 @@ KHttpClientWebSocket::WebSocketSendCallback(
     }
 
     _CurrentSendOperation->CompleteOperation(STATUS_SUCCESS);
-    _CurrentSendOperation.Detach();
+    _CurrentSendOperation.release();
 
     _WebSocketSendOperation->Reuse();
 

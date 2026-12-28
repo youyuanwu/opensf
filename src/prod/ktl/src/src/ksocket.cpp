@@ -1812,7 +1812,7 @@ KSocket_EnumLocalAddresses(
     _printf("**** ADDRESS ENUM:  Table Size = %u\n", pipTable->NumEntries);
 
     // Allocate InfoRow from the heap so that it will not overflow the stack
-    KUniquePtr<MIB_IF_ROW2> InfoRow = _new(KTL_TAG_NET, *Alloc) MIB_IF_ROW2;
+    KUniquePtr<MIB_IF_ROW2> InfoRow(_new(KTL_TAG_NET, *Alloc) MIB_IF_ROW2);
     if (!InfoRow)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -1820,10 +1820,10 @@ KSocket_EnumLocalAddresses(
 
     for (i = 0; i < pipTable->NumEntries; i++)
     {
-        RtlZeroMemory((PMIB_IF_ROW2)InfoRow, sizeof(*InfoRow));
+        RtlZeroMemory(InfoRow.get(), sizeof(*InfoRow));
         InfoRow->InterfaceIndex = pipTable->Table[i].InterfaceIndex;
      
-        Result = GetIfEntry2((PMIB_IF_ROW2)InfoRow);
+        Result = GetIfEntry2(InfoRow.get());
         if (!NT_SUCCESS(Result))
         {
             return STATUS_INTERNAL_ERROR;

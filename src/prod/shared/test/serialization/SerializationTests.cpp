@@ -471,7 +471,7 @@ NTSTATUS BasicObjectVersioningV2ToV1ToV2Test()
     object1._charArray.Append('s');
 
     object1._basicUnknownNested._char1 = 'y';
-    object1._basicUnknownNestedUPtr = _new (WF_SERIALIZATION_TAG, Common::GetSFDefaultPagedKAllocator()) BasicUnknownNestedObject();
+    object1._basicUnknownNestedUPtr.reset(_new (WF_SERIALIZATION_TAG, Common::GetSFDefaultPagedKAllocator()) BasicUnknownNestedObject());
     object1._basicUnknownNestedUPtr->_char1 = 'r';
 
     BasicObjectV1 object2;
@@ -946,7 +946,7 @@ public:
             }
 
             // Release ownership of buffer
-            context._data.Detach();
+            context._data.release();
         }
 
         return STATUS_SUCCESS;

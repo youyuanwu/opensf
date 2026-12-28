@@ -17,6 +17,7 @@
 #include <ktl.h>
 #include <ktrace.h>
 #include <kinstrumentop.h>
+#include <unordered_map>
 
 #include "../inc/KtlPhysicalLog.h"
 #include "../inc/KtlLogPath.h"
@@ -1983,7 +1984,11 @@ private:
 
     KSemaphore                          _Lock;      // Protects:
         std::vector<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
-        KHashTable<GUID, VerificationCallback>  _CallbackArray;
+        struct StreamTypeHash
+        {
+            size_t operator()(GUID const& id) const { return K_DefaultHashFunction(id); }
+        };
+        std::unordered_map<GUID, VerificationCallback, StreamTypeHash> _callbacks;
 };
 
 BOOLEAN __inline

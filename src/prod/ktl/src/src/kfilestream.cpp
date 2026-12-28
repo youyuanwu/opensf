@@ -113,7 +113,7 @@ KFileStream::BufferState::Create(
         return status;
     }
        
-    readerWriter = output;
+    readerWriter.reset(output);
     return STATUS_SUCCESS;
 }
 

@@ -426,7 +426,7 @@ NTSTATUS TestSequence()
 
     DelayTest();
 
-    KUniquePtr<KNetFaultInjector> Faulter = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) KNetFaultInjector(KtlSystem::GlobalNonPagedAllocator());
+    KUniquePtr<KNetFaultInjector> Faulter(_new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) KNetFaultInjector(KtlSystem::GlobalNonPagedAllocator()));
     if (!Faulter)
     {
         return STATUS_INSUFFICIENT_RESOURCES;

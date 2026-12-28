@@ -2198,7 +2198,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
        }
 
        // Prove GetInnerException()
-       KUniquePtr<Exception, ktl::Exception::HeapDeleter<Exception>> x1(tExp2.GetInnerException<Exception>());
+       std::unique_ptr<Exception> x1(tExp2.GetInnerException<Exception>());
        KInvariant(x1);
 
        // Prove resulting nested exception is correct.
@@ -2216,7 +2216,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
            KInvariant(false);
        }
 
-       KUniquePtr<MyException, ktl::Exception::HeapDeleter<MyException>> x(x1->GetInnerException<MyException>());
+       std::unique_ptr<MyException> x(x1->GetInnerException<MyException>());
        KInvariant(x);
 
        // Prove resulting nested exception is correct.

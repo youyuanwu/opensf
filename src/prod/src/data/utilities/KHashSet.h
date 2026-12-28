@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <unordered_set>
+
 #define HASHSET_TAG 'teSH'
 
 namespace Data
@@ -66,46 +68,23 @@ namespace Data
 
             bool ContainsKey(__in T const & value) const
             {
-                // TODO: #9000025: KHashTable needs to be const correct.
-                T& tmpValue = const_cast<T&>(value);
-
-                BOOLEAN result = hashTable_.ContainsKey(tmpValue);
-
-                return result == TRUE;
+                return values_.contains(value);
             }
 
             bool TryAdd(__in T const & value)
             {
-                bool fakeValue = true;
-                NTSTATUS status = hashTable_.Put(value, fakeValue, false);
-
-                if (NT_SUCCESS(status))
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+                try { return values_.insert(value).second; }
+                catch (std::bad_alloc const&) { return false; }
             }
 
             bool TryRemove(__in T const & value)
             {
-                bool outValue = false;
-                NTSTATUS status = hashTable_.Remove(value, &outValue);
-
-                if (status == STATUS_NOT_FOUND)
-                {
-                    return false;
-                }
-
-                ASSERT_IFNOT(outValue == true, "KHashSet: Failed to remove from table");
-                return true;
+                return values_.erase(value) != 0;
             }
 
             ULONG Count() const
             {
-                return hashTable_.Count();
+                return static_cast<ULONG>(values_.size());
             }
 
             KSharedPtr<IEnumerator<T>> GetEnumerator() const
@@ -119,37 +98,16 @@ namespace Data
 
             bool Equals(KHashSet<T> const & other) const
             {
-                if (Count() != other.Count())
-                {
-                    return false;
-                }
-
-                if (Count() == 0)
-                {
-                    return true;
-                }
-
-                KSharedPtr<IEnumerator<T>> enumerator = nullptr;
-                NTSTATUS status = Enumerator::Create(*this, enumerator);
-                THROW_ON_FAILURE(status);
-
-                while (enumerator->MoveNext())
-                {
-                    if (other.ContainsKey(enumerator->Current()) == false)
-                    {
-                        return false;
-                    }
-                }
-
-                return true;
+                return Count() == other.Count() && std::ranges::all_of(values_, [&](auto const& value) {
+                    return other.ContainsKey(value);
+                });
             }
 
         private:
             class Enumerator;
 
-        private:
-            // #9000025: KHashTable needs to be const correct.
-            mutable KHashTable<T, bool> hashTable_;
+            using Set = std::unordered_set<T, HashFunctionType, EqualityComparisonFunctionType>;
+            Set values_;
 
             FAILABLE KHashSet(
                 __in ULONG size,
@@ -165,11 +123,8 @@ namespace Data
         KHashSet<T>::KHashSet(
             __in ULONG size,
             __in HashFunctionType func)
-            : KObject<KHashSet<T>>()
-            , KShared<KHashSet<T>>()
-            , hashTable_(size, func, this->GetThisAllocator())
+            : KHashSet(size, std::move(func), +[](T const& a, T const& b) -> BOOLEAN { return a == b; })
         {
-            this->SetConstructorStatus(hashTable_.Status());
         }
 
         template<typename T>
@@ -177,11 +132,10 @@ namespace Data
             __in ULONG size,
             __in HashFunctionType func,
             __in EqualityComparisonFunctionType equalityComparisonFunction)
-            : KObject<KHashSet<T>>()
-            , KShared<KHashSet<T>>()
-            , hashTable_(size, func, equalityComparisonFunction, this->GetThisAllocator())
+            : values_(0, func, equalityComparisonFunction)
         {
-            this->SetConstructorStatus(hashTable_.Status());
+            try { values_.reserve(size); }
+            catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
         }
 
         template<typename T>

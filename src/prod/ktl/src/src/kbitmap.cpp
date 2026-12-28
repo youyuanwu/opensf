@@ -1434,7 +1434,7 @@ KAllocationBitmap::Zero(
     )
 {
     _NumberOfFreeListBitmapRuns = 0;
-    _FreeListBitmapRuns = NULL;
+    _FreeListBitmapRuns.reset();
     _FreeBits = 0;
 }
 
@@ -1475,7 +1475,7 @@ KAllocationBitmap::Cleanup(
         _LengthSorted.Remove(*run);
     }
 
-    _deleteArray(_FreeListBitmapRuns);
+    _FreeListBitmapRuns.reset();
 }
 
 NTSTATUS
@@ -1707,7 +1707,7 @@ Return Value:
 
     // BUG: RLH Possible Overflow
     _NumberOfFreeListBitmapRuns = (ULONG) r*2;
-    _FreeListBitmapRuns = _newArray<BitmapRun>(KTL_TAG_BITMAP, GetThisAllocator(), _NumberOfFreeListBitmapRuns);
+    _FreeListBitmapRuns.reset(new (std::nothrow) BitmapRun[_NumberOfFreeListBitmapRuns]);
 
     if (!_FreeListBitmapRuns) {
         return STATUS_INSUFFICIENT_RESOURCES;

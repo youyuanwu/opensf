@@ -48,12 +48,10 @@ RvdLogManager::Create(
 RvdLogManagerImp::RvdLogManagerImp(__in ULONG MaxNumberOfLogsHint)
     :   _ActivityCount(0),
         _IsActive(FALSE),
-        _CallbackArray(100, &K_DefaultHashFunction, GetThisAllocator()),
         _Lock(1, 1)            // only allow 1 thread at a time
 {
     try { _OnDiskLogObjectArray.reserve(MaxNumberOfLogsHint); }
     catch (const std::bad_alloc&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); return; }
-    SetConstructorStatus(_CallbackArray.Status());
 }
 
 RvdLogManagerImp::~RvdLogManagerImp()
@@ -252,36 +250,27 @@ RvdLogManagerImp::RegisterVerificationCallback(
     __in const RvdLogStreamType& LogStreamType,
     __in VerificationCallback Callback)
 {
-    return _CallbackArray.Put(LogStreamType.Get(), Callback);
+    try
+    {
+        auto inserted = _callbacks.insert_or_assign(LogStreamType.Get(), std::move(Callback)).second;
+        return inserted ? STATUS_SUCCESS : STATUS_OBJECT_NAME_EXISTS;
+    }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
 }
 
 //** UnRegisterVerificationCallback
 RvdLogManager::VerificationCallback
 RvdLogManagerImp::UnRegisterVerificationCallback(__in const RvdLogStreamType& LogStreamType)
 {
-    RvdLogManager::VerificationCallback result;
-    NTSTATUS    status = _CallbackArray.Remove(LogStreamType.Get(), &result);
-
-    if (!NT_SUCCESS(status))
-    {
-        result.Reset();
-    }
-
-    return result;
+    auto entry = _callbacks.extract(LogStreamType.Get());
+    return entry ? std::move(entry.mapped()) : VerificationCallback{};
 }
 
 //** QueryVerificationCallback
 RvdLogManager::VerificationCallback
 RvdLogManagerImp::QueryVerificationCallback(__in const RvdLogStreamType& LogStreamType)
 {
-    RvdLogManager::VerificationCallback result;
-    NTSTATUS    status = _CallbackArray.Get(LogStreamType.Get(), result);
-
-    if (!NT_SUCCESS(status))
-    {
-        result.Reset();
-    }
-
-    return result;
+    auto found = _callbacks.find(LogStreamType.Get());
+    return found == _callbacks.end() ? VerificationCallback{} : found->second;
 }
 

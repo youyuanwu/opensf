@@ -67,17 +67,6 @@ namespace ktl
 		static ExceptionDebugInfoProvider* g_InfoProvider;
 
     public:
-        //* Global heap KUniquePtr<> Deleter
-        template <class T>
-        struct HeapDeleter
-        {
-            static void Delete(T * pointer)
-            {
-                ::delete pointer;
-            }
-        };
-
-    public:
         template<typename _NestedT>
         Exception(NTSTATUS Status, _NestedT const& NestedException) noexcept
         {
@@ -151,9 +140,9 @@ namespace ktl
             }
         }
 
-        /// Returns null KUniquePtr if no inner exception OR OOM
+        /// Returns null if no inner exception OR OOM
         template<typename _ExcpT>
-        KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>> GetInnerException() const noexcept
+        std::unique_ptr<_ExcpT> GetInnerException() const noexcept
         {
             if (!_innerExceptionPtr)
             {
@@ -166,7 +155,7 @@ namespace ktl
             }
             catch (_ExcpT& Ex)
             {
-                return KUniquePtr<_ExcpT, HeapDeleter<_ExcpT>>(::new (std::nothrow) _ExcpT(Ex));
+                return std::unique_ptr<_ExcpT>(::new (std::nothrow) _ExcpT(Ex));
             }
             catch (...)
             {

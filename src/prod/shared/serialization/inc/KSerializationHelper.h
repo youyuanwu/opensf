@@ -7,6 +7,8 @@
 
 #include "IFabricSerializableStream.h"
 
+template<class T> struct ArrayUtility;
+
 namespace Serialization
 {
     //template <>
@@ -79,7 +81,7 @@ namespace Serialization
         template <class T>
         NTSTATUS Write(KUniquePtr<T> & object)
         {
-            return this->stream_->WritePointer(&(*object));
+            return this->stream_->WritePointer(object.get());
         }
 
         template <class T>
@@ -94,10 +96,8 @@ namespace Serialization
 
             NTSTATUS status = this->stream_->ReadPointer(&pointer, activator);
 
-            if (NT_SUCCESS(status))
-            {
-                object = KUniquePtr<T>(static_cast<T*>(pointer));
-            }
+            KUniquePtr<T> decoded(static_cast<T*>(pointer));
+            if (status == STATUS_SUCCESS) { object = std::move(decoded); }
 
             return status;
         }
@@ -112,6 +112,7 @@ namespace Serialization
             return this->stream_->ReadSerializable(&object);
         }
 
+#ifndef KTL_CORE_LIB
         NTSTATUS Write(KWString & field)
         { 
             UNICODE_STRING * unicodeField = static_cast<UNICODE_STRING*>(field);
@@ -129,8 +130,7 @@ namespace Serialization
             }
 
             ULONG size = 0;
-            WCHAR * buffer;
-            KUniquePtr<WCHAR> bufferUPtr;
+            std::unique_ptr<WCHAR[]> buffer;
 
             NTSTATUS status = this->stream_->ReadString(nullptr, size);
 
@@ -140,14 +140,12 @@ namespace Serialization
                 status = ULongAdd(size, 1, &allocSize);
                 if (!NT_SUCCESS(status)) return status;
 
-                buffer = _new(WF_SERIALIZATION_TAG, FabricSerializationCommon::GetNonPagedKtlAllocator()) WCHAR[allocSize];
+                buffer.reset(new (std::nothrow) WCHAR[allocSize]);
 
                 if (buffer == nullptr)
                 {
                     return STATUS_INSUFFICIENT_RESOURCES;
                 }
-
-                bufferUPtr = KUniquePtr<WCHAR>(buffer);
             }
             else if (NT_SUCCESS(status))
             {
@@ -158,7 +156,7 @@ namespace Serialization
                 return status;
             }
 
-            status = this->stream_->ReadString(buffer, size);
+            status = this->stream_->ReadString(buffer.get(), size);
 
             if (NT_SUCCESS(status))
             {
@@ -169,7 +167,7 @@ namespace Serialization
                 return status;
             }
 
-            field = KWString(FabricSerializationCommon::GetNonPagedKtlAllocator(), buffer);
+            field = KWString(FabricSerializationCommon::GetNonPagedKtlAllocator(), buffer.get());
 
             if (NT_ERROR(field.Status()))
             {
@@ -179,15 +177,16 @@ namespace Serialization
             return STATUS_SUCCESS;
         }
 
+#endif
+
         template <class T>
         NTSTATUS Write(KArray<KUniquePtr<T>> & field)
         {
-            static_assert(sizeof(T*) == sizeof(KUniquePtr<T>), "Size of T pointer does not equal the size of KUniquePtr<T>, cast isn't safe");
-
-            // TODO: this relies on the above assertion that a KUniquePtr is really just a pointer
-            IFabricSerializable ** pointerArray = reinterpret_cast<IFabricSerializable**>(field.Data());
-
-            return this->stream_->WritePointerArray(pointerArray, field.Count());
+            if (field.IsEmpty()) { return stream_->WritePointerArray(nullptr, 0); }
+            std::unique_ptr<IFabricSerializable*[]> pointers(new (std::nothrow) IFabricSerializable*[field.Count()]);
+            if (!pointers) { return STATUS_INSUFFICIENT_RESOURCES; }
+            for (ULONG i = 0; i < field.Count(); ++i) { pointers[i] = field[i].get(); }
+            return stream_->WritePointerArray(pointers.get(), field.Count());
         }
 
         template <class T>
@@ -198,49 +197,19 @@ namespace Serialization
                 activator = DefaultActivator<T>;
             }
 
-            static_assert(sizeof(T*) == sizeof(KUniquePtr<T>), "Size of T pointer does not equal the size of KUniquePtr<T>, cast isn't safe");
+            ULONG size = 0;
+            auto status = stream_->ReadPointerArray(nullptr, activator, size);
+            if (status == STATUS_SUCCESS) { field.Clear(); }
+            if (status != K_STATUS_BUFFER_TOO_SMALL) { return status; }
 
-            // TODO: this relies on the above assertion that a KUniquePtr is really just a pointer
-            IFabricSerializable ** pointerArray = reinterpret_cast<IFabricSerializable**>(field.Data());
-
-            ULONG size = field.Max();
-            NTSTATUS status = this->stream_->ReadPointerArray(pointerArray, activator, size);
-
-            if (K_STATUS_BUFFER_TOO_SMALL == status)
-            {
-                field = KArray<KUniquePtr<T>>(FabricSerializationCommon::GetNonPagedKtlAllocator(), size, size, 50);  // Create a new array with correct size
-                status = field.Status();
-
-                if (NT_ERROR(status))
-                {
-                    return status;
-                }
-            }
-            else if (NT_SUCCESS(status))
-            {
-                BOOL setCountBool = FALSE;
-                setCountBool = field.SetCount(size);
-                ASSERT(setCountBool == TRUE);
-
-                return STATUS_SUCCESS;
-            }
-            else
-            {
-                return status;
-            }
-
-            size = field.Max();
-
-            // Make sure we are pointing to new buffer
-            pointerArray = reinterpret_cast<IFabricSerializable**>(field.Data());
-
-            status = this->stream_->ReadPointerArray(pointerArray, activator, size);
-
-            if (NT_ERROR(status))
-            {
-                return status;
-            }
-
+            KArray<KUniquePtr<T>> decoded(FabricSerializationCommon::GetNonPagedKtlAllocator(), size, size, 50);
+            if (!NT_SUCCESS(decoded.Status())) { return decoded.Status(); }
+            std::unique_ptr<IFabricSerializable*[]> pointers(new (std::nothrow) IFabricSerializable*[size]{});
+            if (!pointers) { return STATUS_INSUFFICIENT_RESOURCES; }
+            status = stream_->ReadPointerArray(pointers.get(), activator, size);
+            // The stream transfers each activated object even if a later read fails.
+            for (ULONG i = 0; i < decoded.Count(); ++i) { decoded[i].reset(static_cast<T*>(pointers[i])); }
+            if (status == STATUS_SUCCESS) { field = std::move(decoded); }
             return status;
         }
 

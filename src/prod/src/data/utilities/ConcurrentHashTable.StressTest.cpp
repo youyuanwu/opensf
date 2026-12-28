@@ -331,7 +331,7 @@ namespace UtilitiesTests
             const ULONG numKeys = 10'000'000;
             const ULONG numTasks = 50;
 
-            KAutoHashTable<LONG64, bool> keysSet(100, K_DefaultHashFunction, GetAllocator());
+            KHashTable<LONG64, bool> keysSet(100, K_DefaultHashFunction, GetAllocator());
 
             KSharedArray<HashTableOperation>::SPtr writeOperationsSPtr = _new(ALLOC_TAG, GetAllocator()) KSharedArray<HashTableOperation>();
             KSharedArray<HashTableOperation>::SPtr readOperationsSPtr = _new(ALLOC_TAG, GetAllocator()) KSharedArray<HashTableOperation>();
@@ -374,7 +374,7 @@ namespace UtilitiesTests
             const ULONG numTasks = 50;
             const int maxKey = 500; // High contention
 
-            KAutoHashTable<LONG64, bool> keysSet(100, K_DefaultHashFunction, GetAllocator());
+            KHashTable<LONG64, bool> keysSet(100, K_DefaultHashFunction, GetAllocator());
 
             KSharedArray<HashTableOperation>::SPtr operationsSPtr = _new(ALLOC_TAG, GetAllocator()) KSharedArray<HashTableOperation>();
 

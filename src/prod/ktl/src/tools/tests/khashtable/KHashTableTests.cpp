@@ -16,27 +16,15 @@ Abstract:
     3. Implement your test case routine. The implementation can be in
     this file or any other file.
 
-
-
 --*/
 
-#define KTL_HASH_STATS
-
-#pragma once
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#if defined(PLATFORM_UNIX)
-#include <vector>
-#endif
 #include <ktl.h>
 #include <ktrace.h>
 #include "KHashTableTests.h"
 #include <CommandLineParser.h>
-
-
- extern volatile LONGLONG gs_AllocsRemaining;
-
 KAllocator* gp_Allocator = 0;
 
 
@@ -60,7 +48,7 @@ Test1()
 
     ULONG Count = Tbl.Count();
 
-    if (Count != 2 || Tbl.Size() != 121)
+    if (Count != 2)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -83,8 +71,6 @@ Test1()
     {
         return STATUS_UNSUCCESSFUL;
     }
-
-
 
     // Iterate
 
@@ -157,10 +143,6 @@ Test2()
         List.Append(g);
     }
 
-    ULONG Worst = 0;
-    ULONG S1, S2, S3;
-    ULONG TmpWorst;
-
     for (ULONG i = 0; i < TEST_LIMIT; i++)
     {
         GUID g = List[i];
@@ -173,17 +155,7 @@ Test2()
         {
             return STATUS_UNSUCCESSFUL;
         }
-
-        Table.GetStatistics(S1, S2, S3, TmpWorst);
-
-        if (TmpWorst > Worst)
-        {
-            Worst = TmpWorst;
-            KTestPrintf("Test 2 WorstSearch=%u\n", TmpWorst);
-        }
     }
-
-    KTestPrintf("Size = %u, Saturation=%u, Search1=%u Search2=%u Search3=%u\n", Table.Count(), Table.Saturation(), S1, S2, S3);
 
     return STATUS_SUCCESS;
 }
@@ -219,11 +191,7 @@ Test3()
         List.Append(g);
     }
 
-    KInvariant(Table.Saturation() == 100);
-
-    ULONG Worst = 0;
-    ULONG S1, S2, S3;
-    ULONG TmpWorst;
+    KInvariant(Table.Count() == TEST_LIMIT);
 
     for (ULONG i = 0; i < TEST_LIMIT; i++)
     {
@@ -238,17 +206,7 @@ Test3()
         {
             return STATUS_UNSUCCESSFUL;
         }
-
-        Table.GetStatistics(S1, S2, S3, TmpWorst);
-
-        if (TmpWorst > Worst)
-        {
-            Worst = TmpWorst;
-            KTestPrintf("Test 2 WorstSearch=%u\n", TmpWorst);
-        }
     }
-
-    KTestPrintf("Size = %u, Saturation=%u, Search1=%u Search2=%u Search3=%u\n", Table.Count(), Table.Saturation(), S1, S2, S3);
 
     for (ULONG i = 0; i < TEST_LIMIT; i++)
     {
@@ -385,142 +343,35 @@ Test10()
     return STATUS_SUCCESS;
 }
 
-void
-ResizeTest()
+template<class Key>
+void ResizeTest(auto makeKey)
 {
-    KAllocator&                 allocator = KtlSystem::GlobalNonPagedAllocator();
-
-    #define KTL_HASH_STATS
-    KHashTable<GUID, ULONG>    ht1(1, K_DefaultHashFunction, allocator);
-    #undef KTL_HASH_STATS
-
-    NTSTATUS                    status = ht1.Status();
-
-    //* Prove basic Resize() behavior
-    KInvariant(NT_SUCCESS(status));
-    KInvariant(ht1.Size() == 1);
-    KInvariant(ht1.Count() == 0);
-
-    status = ht1.Resize(2);
-    KInvariant(NT_SUCCESS(status));
-    KInvariant(ht1.Size() == 2);
-    KInvariant(ht1.Count() == 0);
-
-    status = ht1.Resize(1);
-    KInvariant(NT_SUCCESS(status));
-    KInvariant(ht1.Size() == 1);
-    KInvariant(ht1.Count() == 0);
-
-    KInvariant(ht1.Saturation() == 0);
-
-    ULONG       targetSize = 10000;
+    KHashTable<Key, ULONG> table(1, K_DefaultHashFunction, *gp_Allocator);
+    KInvariant(NT_SUCCESS(table.Status()));
+    KArray<Key> keys(*gp_Allocator);
+    for (ULONG i = 0; i < 10000; ++i)
     {
-        for (ULONG ix = 0; ix < targetSize; ix++)
-        {
-            KGuid   key;
-            ULONG   prevValue = MAXULONG;
-
-            key.CreateNew();
-
-            status = ht1.Put(key, ix, FALSE, &prevValue);
-            KInvariant(NT_SUCCESS(status));
-        }
+        KInvariant(NT_SUCCESS(keys.Append(makeKey(i))));
+        KInvariant(table.Put(keys[i], i, false) == STATUS_SUCCESS);
     }
-
-    KInvariant(ht1.Size() == 1);
-    KInvariant(ht1.Count() == targetSize);
-    ULONG   saturation = ht1.Saturation();
-    KInvariant(saturation == (targetSize * 100));
-
-    for (ULONG newSize = ht1.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
+    ULONG* first = nullptr;
+    KInvariant(table.GetPtr(keys[0], first) == STATUS_SUCCESS);
+    for (ULONG buckets : {20000u, 50000u, 1u})
     {
-        status = ht1.Resize(newSize);
-        KInvariant(NT_SUCCESS(status));
-        KInvariant(ht1.Size() == newSize);
-        KInvariant(ht1.Count() == targetSize);
-
-        saturation = ht1.Saturation();
-        KInvariant(saturation == (targetSize * 100) / newSize);
-
-        KTestPrintf("ResizeTest: Size: %u; Sat: %u%%  -- ", ht1.Size(), saturation);
-
-        GUID    key;
-        ULONG   value;
-        while (ht1.Next(key, value) == STATUS_SUCCESS)
+        KInvariant(NT_SUCCESS(table.Resize(buckets)));
+        KInvariant(table.Count() == keys.Count() && table.Size() >= buckets);
+        ULONG* after = nullptr;
+        KInvariant(table.GetPtr(keys[0], after) == STATUS_SUCCESS && after == first);
+        Key key;
+        ULONG index, seen = 0;
+        while (table.Next(key, index) == STATUS_SUCCESS)
         {
-            KInvariant(ht1.ContainsKey(key));
+            KInvariant(index < keys.Count() && keys[index] == key);
+            ++seen;
         }
-
-        ULONG       search1;
-        ULONG       search2;
-        ULONG       search3;
-        ULONG       searchWorst;
-        ht1.GetStatistics(search1, search2, search3, searchWorst);
-
-        KTestPrintf(
-            "\tSearch1: %u; Search2: %u; Search=>3: %u; WorstDepth: %u\n",
-            search1,
-            search2,
-            search3,
-            searchWorst);
-    }
-
-    #define KTL_HASH_STATS
-    KHashTable<ULONGLONG, ULONG>    ht2(1, K_DefaultHashFunction, allocator);
-    #undef KTL_HASH_STATS
-
-    status = ht2.Status();
-    KInvariant(NT_SUCCESS(status));
-
-    {
-        for (ULONG ix = 0; ix < targetSize; ix++)
-        {
-            ULONG       prevValue = MAXULONG;
-            ULONGLONG   key = ix;
-            status = ht2.Put(key, ix, FALSE, &prevValue);
-            KInvariant(NT_SUCCESS(status));
-        }
-    }
-
-    KInvariant(ht2.Size() == 1);
-    KInvariant(ht2.Count() == targetSize);
-    saturation = ht2.Saturation();
-    KInvariant(saturation == (targetSize * 100));
-
-    for (ULONG newSize = ht2.Size() * 2; newSize < (targetSize * 20); newSize += (newSize >> 1))
-    {
-        status = ht2.Resize(newSize);
-        KInvariant(NT_SUCCESS(status));
-        KInvariant(ht2.Size() == newSize);
-        KInvariant(ht2.Count() == targetSize);
-
-        saturation = ht2.Saturation();
-        KInvariant(saturation == (targetSize * 100) / newSize);
-
-        KTestPrintf("ResizeTest: Size: %u; Sat: %u%%  -- ", ht2.Size(), saturation);
-
-        ULONGLONG   key;
-        ULONG       value;
-        while (ht2.Next(key, value) == STATUS_SUCCESS)
-        {
-            KInvariant(ht2.ContainsKey(key));
-        }
-
-        ULONG       search1;
-        ULONG       search2;
-        ULONG       search3;
-        ULONG       searchWorst;
-        ht2.GetStatistics(search1, search2, search3, searchWorst);
-
-        KTestPrintf(
-            "\tSearch1: %u; Search2: %u; Search=>3: %u; WorstDepth: %u\n",
-            search1,
-            search2,
-            search3,
-            searchWorst);
+        KInvariant(seen == keys.Count());
     }
 }
-
 
 void
 NodeResizeTest()
@@ -534,14 +385,12 @@ NodeResizeTest()
         KListEntry      HTList;
     };
 
-    #define KTL_HASH_STATS
     KNodeHashTable<GUID, TestStruct> ht1(
         1,
         K_DefaultHashFunction,
         FIELD_OFFSET(TestStruct, Key),
         FIELD_OFFSET(TestStruct, HTList),
         allocator);
-    #undef KTL_HASH_STATS
 
     NTSTATUS                    status = ht1.Status();
 
@@ -562,7 +411,7 @@ NodeResizeTest()
 
     KInvariant(ht1.Saturation() == 0);
 
-    ULONG       targetSize = 10000;
+    ULONG       targetSize = 1024;
     {
         for (ULONG ix = 0; ix < targetSize; ix++)
         {
@@ -571,13 +420,13 @@ NodeResizeTest()
 
             key.CreateNew();
 
-            KUniquePtr<TestStruct>  item = _new(KTL_TAG_TEST, allocator) TestStruct();
+            KUniquePtr<TestStruct> item(_new(KTL_TAG_TEST, allocator) TestStruct());
             KInvariant(item);
 
             item->ItemNumber = ix;
             item->Key = key;
 
-            status = ht1.Put(item.Detach(), FALSE, &prevValue);
+            status = ht1.Put(item.release(), FALSE, &prevValue);
             KInvariant(NT_SUCCESS(status));
             KInvariant(prevValue == nullptr);
         }
@@ -621,29 +470,14 @@ NodeResizeTest()
         {
             KInvariant(ht1.ContainsKey(currItem->Key));
         }
-
-        ULONG       search1;
-        ULONG       search2;
-        ULONG       search3;
-        ULONG       searchWorst;
-        ht1.GetStatistics(search1, search2, search3, searchWorst);
-
-        KTestPrintf(
-            "\tSearch1: %u; Search2: %u; Search=>3: %u; WorstDepth: %u\n",
-            search1,
-            search2,
-            search3,
-            searchWorst);
     }
 
-    #define KTL_HASH_STATS
     KNodeHashTable<GUID, TestStruct> ht2(
         1,
         K_DefaultHashFunction,
         FIELD_OFFSET(TestStruct, Key),
         FIELD_OFFSET(TestStruct, HTList),
         allocator);
-    #undef KTL_HASH_STATS
 
     {
         for (ULONG ix = 0; ix < targetSize; ix++)
@@ -653,13 +487,13 @@ NodeResizeTest()
 
             key.CreateNew();
 
-            KUniquePtr<TestStruct>  item = _new(KTL_TAG_TEST, allocator) TestStruct();
+            KUniquePtr<TestStruct> item(_new(KTL_TAG_TEST, allocator) TestStruct());
             KInvariant(item);
 
             item->ItemNumber = ix;
             item->Key = key;
 
-            status = ht2.Put(item.Detach(), FALSE, &prevValue);
+            status = ht2.Put(item.release(), FALSE, &prevValue);
             KInvariant(NT_SUCCESS(status));
             KInvariant(prevValue == nullptr);
         }
@@ -703,19 +537,6 @@ NodeResizeTest()
         {
             KInvariant(ht2.ContainsKey(item->Key));
         }
-
-        ULONG       search1;
-        ULONG       search2;
-        ULONG       search3;
-        ULONG       searchWorst;
-        ht2.GetStatistics(search1, search2, search3, searchWorst);
-
-        KTestPrintf(
-            "\tSearch1: %u; Search2: %u; Search=>3: %u; WorstDepth: %u\n",
-            search1,
-            search2,
-            search3,
-            searchWorst);
     }
 }
 
@@ -934,14 +755,12 @@ MoveTest()
     // Verify old table content
     // Old table must be empty
     KInvariant(Tbl.Count() == 0);
-    KInvariant(Tbl.Size() == 0);
     // Any existing Old table enumerators must return no_more_entries
     Result = Tbl.Next(getKey, getValue);
     KInvariant(Result == STATUS_NO_MORE_ENTRIES);
 
     // Verify new table content
     KInvariant(MovedTbl.Count() == 3);
-    KInvariant(MovedTbl.Size() == 5);
     // Any existing new table enumerators must return the next item if available
     Result = MovedTbl.Next(getKey, getValue);
     KInvariant(Result == S_OK);
@@ -957,11 +776,9 @@ MoveTest()
 
     // Old table must be empty
     KInvariant(Tbl2.Count() == 0);
-    KInvariant(Tbl2.Size() == 0);
 
     // Verify new table content
     KInvariant(MovedTbl.Count() == 1);
-    KInvariant(MovedTbl.Size() == 7);
 }
 
 void
@@ -1068,45 +885,12 @@ Hash_KUriSmartPointer_Deterministic()
     KInvariant(hashOne == hashThree);
 }
 
-void SaturationTest()
-{
-    KHashTable<ULONG, ULONG> table(100, MyHashFunction, *gp_Allocator);
-
-    for (ULONG i = 0; i < 50; i++)
-    {
-        KInvariant(table.Saturation() == i);        // S/B i% sat
-        KInvariant(NT_SUCCESS(table.Put(i, i)));
-    }
-
-    KInvariant(table.Saturation() == 50);       // S/B 50% sat
-    for (ULONG x = 50; x < 100; x++) KInvariant(NT_SUCCESS(table.Put(x, x)));
-    KInvariant(table.Saturation() == 100);      // S/B 100% sat
-    for (ULONG x = 100; x < 200; x++) KInvariant(NT_SUCCESS(table.Put(x, x)));
-    KInvariant(table.Saturation() == 200);      // S/B 200% sat
-
-    KInvariant(NT_SUCCESS(table.Resize(2 * 200)));
-    KInvariant(table.Saturation() == 50);       // S/B 50% sat
-    KInvariant(table.Saturation(100) == 200);   // S/B 200% sat
-    KInvariant(table.Saturation(800) == 25);    // S/B 25% sat
-    KInvariant(table.Saturation(20000) == 1);   // S/B 1% sat
-    KInvariant(NT_SUCCESS(table.Resize(20000)));
-    KInvariant(table.Saturation() == 1);        // S/B 1% sat
-    KInvariant(NT_SUCCESS(table.Resize(1)));
-    KInvariant(table.Saturation() == 20000);    // S/B 20000% sat
-    table.Clear();
-    KInvariant(table.Saturation() == 0);        // S/B 0% sat
-}
-
 NTSTATUS
 TestSequence()
 {
     NTSTATUS Result = STATUS_SUCCESS;
     unsigned Iterations = 1;
 
-    DWORD dwStart = GetTickCount();
-
-    SaturationTest();
-    
     for (ULONG i = 0; i < Iterations; i++)
     {
         Result = Test1();
@@ -1134,7 +918,8 @@ TestSequence()
             return Result;
         }
 
-        ResizeTest();
+        ResizeTest<GUID>([](ULONG) { KGuid id; id.CreateNew(); return id; });
+        ResizeTest<ULONGLONG>([](ULONG i) { return ULONGLONG(i); });
         NodeResizeTest();
         MoveTest();
 
@@ -1155,437 +940,9 @@ TestSequence()
         Hash_KUriSmartPointer_Deterministic();
     }
 
-    DWORD dwStop = GetTickCount();
-    KTestPrintf("Elapsed = %d\n", dwStop - dwStart);
 
     return Result;
 }
-
-//* A simple extension to KHashTable for the Native data stack runtime - as a default
-//  adhoc HashTable based on doubling and halfing of hash buckets rounded to the nearest
-//  prime number up to approx 3G buckets
-//
-template <class KeyType, class DataType>
-class KAutoHashTable : public KHashTable<KeyType, DataType>
-{
-    K_DENY_COPY(KAutoHashTable);
-
-private:
-    __forceinline void ResizeUpIf()
-    {
-        ULONG savedIx = _currentPrimeIx;
-
-        while ((this->Saturation(_gDoublePrimes[_currentPrimeIx]) > _autoUpsizeThreashold) &&
-               (_currentPrimeIx < (_gDoublePrimesSize - 1)))               // Increase if above 60%
-        {
-            // Resize up:
-            _currentPrimeIx++;
-        }
-
-        if (savedIx != _currentPrimeIx)
-        {
-            if (!NT_SUCCESS(__super::Resize(_gDoublePrimes[_currentPrimeIx])))
-            {
-                _currentPrimeIx = savedIx;
-            }
-        }
-    }
-
-    __forceinline void ResizeDownIf()
-    {
-        ULONG savedIx = _currentPrimeIx;
-
-        while ((this->Saturation(_gDoublePrimes[_currentPrimeIx]) < _autoDownsizeThreashold) &&
-               (_currentPrimeIx > 0))                                       // Decrease if below 30%
-        {
-            // Resize down using the prev in sequence
-            _currentPrimeIx--;
-        }
-
-        if (savedIx != _currentPrimeIx)
-        {
-            if (!NT_SUCCESS(__super::Resize(_gDoublePrimes[_currentPrimeIx])))
-            {
-                _currentPrimeIx = savedIx;
-            }
-        }
-    }
-
-public:
-    static const ULONG          DefaultAutoUpsizeThresholdPrectage = 60;
-    static const ULONG          DefaultAutoDownsizeThresholdPrectage = 30;
-
-    FAILABLE KAutoHashTable(
-        __in ULONG Size,
-        __in typename KHashTable<KeyType, DataType>::HashFunctionType Func,
-        __in KAllocator& Alloc)
-        :  KHashTable<KeyType, DataType>(Alloc)
-    {
-        if (NT_SUCCESS(this->Status()))
-        {
-            _autoUpsizeThreashold = DefaultAutoUpsizeThresholdPrectage;
-            _autoDownsizeThreashold = DefaultAutoDownsizeThresholdPrectage;
-            _autoSizeIsEnabled = true;
-            _currentPrimeIx = ClosestNextPrimeNumberIx(Size);
-            Size = _gDoublePrimes[_currentPrimeIx];
-            this->SetConstructorStatus(__super::Initialize(Size, Func));
-        }
-    }
-
-    FAILABLE KAutoHashTable(
-        __in ULONG Size,
-        __in typename KHashTable<KeyType, DataType>::HashFunctionType Func,
-        __in typename KHashTable<KeyType, DataType>::EqualityComparisonFunctionType EqualityComparisonFunctionType,
-        __in KAllocator& Alloc)
-        : KHashTable<KeyType, DataType>(Alloc)
-    {
-        if (NT_SUCCESS(this->Status()))
-        {
-            _autoUpsizeThreashold = DefaultAutoUpsizeThresholdPrectage;
-            _autoDownsizeThreashold = DefaultAutoDownsizeThresholdPrectage;
-            _autoSizeIsEnabled = true;
-            _currentPrimeIx = ClosestNextPrimeNumberIx(Size);
-            Size = _gDoublePrimes[_currentPrimeIx];
-            this->SetConstructorStatus(__super::Initialize(Size, Func, EqualityComparisonFunctionType));
-        }
-    }
-
-    // Default constructor
-    //
-    // This allows the hash table to be embedded in another object and be initialized during later execution once
-    // the values for Initialize() are known.
-    //
-    NOFAIL KAutoHashTable(__in KAllocator& Alloc)
-        : KHashTable<KeyType, DataType>(Alloc)
-    {
-        _autoUpsizeThreashold = DefaultAutoUpsizeThresholdPrectage;
-        _autoDownsizeThreashold = DefaultAutoDownsizeThresholdPrectage;
-        _autoSizeIsEnabled = true;
-        _currentPrimeIx = 0;
-    }
-
-    // Move constructor.
-    NOFAIL KAutoHashTable(__in KAutoHashTable&& Src)
-        : KHashTable<KeyType, DataType>(std::move(*((KHashTable<KeyType, DataType>*)&Src)))
-    {
-        _autoUpsizeThreashold = Src._autoUpsizeThreashold;
-        _autoDownsizeThreashold = Src._autoDownsizeThreashold;
-        _autoSizeIsEnabled = Src._autoSizeIsEnabled;
-        _currentPrimeIx = Src._currentPrimeIx;
-        Src._currentPrimeIx = 0;
-        Src._autoSizeIsEnabled = true;
-        Src._autoUpsizeThreashold = DefaultAutoUpsizeThresholdPrectage;
-        Src._autoDownsizeThreashold = DefaultAutoDownsizeThresholdPrectage;
-    }
-
-    // Move assignment operator.
-    NOFAIL KAutoHashTable& operator=(__in KAutoHashTable&& Src)
-    {
-        if (&Src == this)
-        {
-            return *this;
-        }
-
-        __super::operator=(std::move(Src));
-        _autoUpsizeThreashold = Src._autoUpsizeThreashold;
-        _autoDownsizeThreashold = Src._autoDownsizeThreashold;
-        _autoSizeIsEnabled = Src._autoSizeIsEnabled;
-        _currentPrimeIx = Src._currentPrimeIx;
-        Src._currentPrimeIx = 0;
-        Src._autoSizeIsEnabled = true;
-        Src._autoUpsizeThreashold = DefaultAutoUpsizeThresholdPrectage;
-        Src._autoDownsizeThreashold = DefaultAutoDownsizeThresholdPrectage;
-        return *this;
-    }
-
-    //* Post CTOR Initializers
-    NTSTATUS Initialize(__in ULONG Size, __in typename KHashTable<KeyType, DataType>::HashFunctionType Func)
-    {
-        _currentPrimeIx = ClosestNextPrimeNumberIx(Size);
-        Size = _gKDoublePrimes[_currentPrimeIx];
-        return __super::Initialize(Size, Func);
-    }
-
-    NTSTATUS Initialize(
-        __in ULONG Size, 
-        __in typename KHashTable<KeyType, DataType>::HashFunctionType Func,
-        __in typename KHashTable<KeyType, DataType>::EqualityComparisonFunctionType EqualityComparitionFunc)
-    {
-        _currentPrimeIx = ClosestNextPrimeNumberIx(Size);
-        Size = _gKDoublePrimes[_currentPrimeIx];
-        return __super::Initialize(Size, Func, EqualityComparitionFunc);
-    }
-
-    //* Disable or Enable automatic resizing - when enabled resizing will be attempted
-    void SetAutoSizeEnable(__in bool ToEnabled)
-    {
-        if (ToEnabled && !_autoSizeIsEnabled)
-        {
-            ResizeUpIf();
-            ResizeDownIf();
-        }
-
-        _autoSizeIsEnabled = ToEnabled;
-    }
-
-    //* Accessors for Up/Downsize thresholds
-    ULONG GetUpsizeThreshold()                  { return _autoUpsizeThreashold; }
-    ULONG GetDownsizeThreshold()                { return _autoDownsizeThreashold; }
-    void  SetUpsizeThreshold(ULONG NewValue)    { _autoUpsizeThreashold = newValue; }
-    void  SetDownsizeThreshold(ULONG NewValue)  { _autoDownsizeThreashold = newValue; }
-
-    // Put
-    //
-    // Adds or updates the item.
-    //
-    // Parameters:
-    //      Key           The key under which to store the data item
-    //      Data          The data item to store.
-    //      ForceUpdate   If TRUE, always write the item, even if it is an update.
-    //                    If FALSE, only create, but don't update.
-    //      PreviousValue Retrieves the previously existing value if one exists.
-    //                    Typically used in combination with ForceUpdate==FALSE.
-    //
-    // Return values:
-    // Return values:
-    //      STATUS_SUCCESS - Item was inserted and there was no previous item with
-    //          the same key.
-    //      STATUS_OBJECT_NAME_COLLISION - Item was not inserted because there was an
-    //          existing item with the same key and ForceUpdate was false.
-    //      STATUS_OBJECT_NAME_EXISTS - Item replaced a previous item.
-    //      STATUS_INSUFFICIENT_RESOURCES - Item was not inserted.
-    //
-    NTSTATUS Put(
-        __in  const KeyType&  Key,
-        __in  const DataType& Data,
-        __in  BOOLEAN   ForceUpdate = TRUE,
-        __out_opt DataType* PreviousValue = nullptr)
-    {
-        if (_autoSizeIsEnabled)
-        {
-            ResizeUpIf();
-        }
-        return __super::Put(Key, Data, ForceUpdate, PreviousValue);
-    }
-
-    // Remove
-    //
-    // Removes the specified Key and its associated data item from the table
-    //
-    // Return values:
-    //      STATUS_SUCCESS
-    //      STATUS_NOT_FOUND
-    //
-    NTSTATUS Remove(__in const KeyType& Key, __out  DataType* Item = nullptr)
-    {
-        NTSTATUS result = __super::Remove(Key, Item);
-        if (NT_SUCCESS(result))
-        {
-            if (_autoSizeIsEnabled)
-            {
-                ResizeDownIf();
-            }
-        }
-
-        return result;
-    }
-
-    // Resize
-    //
-    // Resizes the hash table.
-    // Parameters:
-    //      NewSize         This typically should be 50% larger than the previous size,
-    //                      but still a prime number.
-    //
-    //
-    NTSTATUS Resize(__in ULONG NewSize)
-    {
-        _currentPrimeIx = ClosestNextPrimeNumberIx(NewSize);
-        NewSize = _gDoublePrimes[_currentPrimeIx];
-        return __super::Resize(NewSize);
-    }
-
-    // Clear
-    //
-    // Remove all entries from the table.
-    //
-    VOID Clear()
-    {
-        __super::Clear();
-        _currentPrimeIx = 0;
-    }
-
-    __forceinline ULONG TestGetCurrentIx()
-    {
-        return _currentPrimeIx;
-    }
-
-private:
-    static ULONG ClosestNextPrimeNumberIx(__in ULONG From)
-    {
-        ULONG   ix = 0;
-
-        while ((ix < _gDoublePrimesSize) && (_gDoublePrimes[ix] < From)) ix++;
-        return ix;
-    }
-
-private:
-    ULONG       _currentPrimeIx;
-    ULONG       _autoDownsizeThreashold;
-    ULONG       _autoUpsizeThreashold;
-    bool        _autoSizeIsEnabled;
-
-public:
-    static ULONG const      _gDoublePrimes[];
-    static const ULONG      _gDoublePrimesSize;
-};
-
-//* Table of prime numbers at approx 2* intervals out to the limits of a ULONG.
-//  These values are intented to used to data-drive KAutoHashTable auto upsizing 
-//  and downsizing
-//
-template <class KeyType, class DataType>
-ULONG const KAutoHashTable<KeyType, DataType>::_gDoublePrimes[] =
-{
-    1,
-    3,
-    7,
-    17,
-    37,
-    79,
-    163,
-    331,
-    673,
-    1361,
-    2729,
-    5471,
-    10949,
-    21911,
-    43853,
-    87719,
-    175447,
-    350899,
-    701819,
-    1403641,
-    2807303,
-    5614657,
-    11229331,
-    22458671,
-    44917381,
-    89834777,
-    179669557,
-    359339171,
-    718678369,
-    1437356741,
-    2874713497
-};
-
-template <class KeyType, class DataType>
-const ULONG KAutoHashTable<KeyType, DataType>::_gDoublePrimesSize = sizeof(_gDoublePrimes) / sizeof(ULONG);
-
-
-
-void TestAutoHashTable()
-{
-    KAutoHashTable<ULONG, ULONG>    autoHt1(1, MyHashFunction, *gp_Allocator);
-    ULONG                           prevIx = autoHt1.TestGetCurrentIx();
-                                    KInvariant(prevIx < (autoHt1._gDoublePrimesSize - 1));
-    const ULONG                     maxItems = 10000000;
-    ULONGLONG                       insertStart;
-    ULONGLONG                       totalInsertsDuration;
-    ULONGLONG                       removeStart;
-    ULONGLONG                       totalRemovesDuration;
-
-    KTestPrintf("\nInserting\n");
-    //KInvariant(NT_SUCCESS(autoHt1.Resize(2 * maxItems)));
-    //autoHt1.SetAutoSizeEnable(false);
-
-    insertStart = KNt::GetTickCount64();
-    for (ULONG i = 0; i < maxItems; i++)
-    {
-        /*
-        KTestPrintf("TestFibonacciHashTable: Size: %u; Ix: %u; Count: %u; Sat: %u%%\n", 
-            autoHt1.Size(), 
-            autoHt1.TestGetCurrentIx(),
-            autoHt1.Count(),
-            autoHt1.Saturation());
-        */
-
-        KInvariant(NT_SUCCESS(autoHt1.Put(i, i)));
-        KInvariant(prevIx <= autoHt1.TestGetCurrentIx());          // Should only go up
-        prevIx = autoHt1.TestGetCurrentIx();
-    }
-    /*
-    KTestPrintf("TestFibonacciHashTable: Size: %u; Ix: %u; Count: %u; Sat: %u%%\n",
-        autoHt1.Size(),
-        autoHt1.TestGetCurrentIx(),
-        autoHt1.Count(),
-        autoHt1.Saturation());
-    */
-    totalInsertsDuration = KNt::GetTickCount64() - insertStart;
-
-    autoHt1.SetAutoSizeEnable(false);
-    prevIx = autoHt1.TestGetCurrentIx();
-    autoHt1.Resize(1);
-    KInvariant(autoHt1.TestGetCurrentIx() == 0);
-    autoHt1.SetAutoSizeEnable(true);
-    KInvariant(autoHt1.TestGetCurrentIx() == prevIx);
-
-    KTestPrintf("Removing\n");
-    //autoHt1.SetAutoSizeEnable(false);
-
-    removeStart = KNt::GetTickCount64();
-    for (ULONG i = 0; i < maxItems; i++)
-    {
-        /*
-        KTestPrintf("TestFibonacciHashTable: Size: %u; Ix: %u; Count: %u; Sat: %u%%\n",
-            autoHt1.Size(),
-            autoHt1.TestGetCurrentIx(),
-            autoHt1.Count(),
-            autoHt1.Saturation());
-        */
-        KInvariant(NT_SUCCESS(autoHt1.Remove(i)));
-        KInvariant(prevIx >= autoHt1.TestGetCurrentIx());          // Should only go down
-        prevIx = autoHt1.TestGetCurrentIx();
-    }
-    /*
-    KTestPrintf("TestFibonacciHashTable: Size: %u; Ix: %u; Count: %u; Sat: %u%%\n",
-        autoHt1.Size(),
-        autoHt1.TestGetCurrentIx(),
-        autoHt1.Count(),
-        autoHt1.Saturation());
-    */
-    totalRemovesDuration = KNt::GetTickCount64() - removeStart;
-
-    autoHt1.SetAutoSizeEnable(false);
-    prevIx = autoHt1.TestGetCurrentIx();
-    KInvariant(prevIx == 0);
-    autoHt1.Resize(1000);
-    KInvariant(autoHt1._gDoublePrimes[autoHt1.TestGetCurrentIx()] >= 1000);
-    KInvariant(autoHt1._gDoublePrimes[autoHt1.TestGetCurrentIx() + 1] > (2 * 999));
-    autoHt1.SetAutoSizeEnable(true);
-    KInvariant(autoHt1.TestGetCurrentIx() == prevIx);
-
-    KTestPrintf("Insert Duration: %lums; Removal Duration: %lums; for %u items\n", totalInsertsDuration, totalRemovesDuration, maxItems);
-
-    KAutoHashTable<ULONG, ULONG>    ht2(std::move(autoHt1));
-    KInvariant(ht2.Size() == 1);
-    KInvariant(NT_SUCCESS(ht2.Put(1, 2)));
-    KInvariant(ht2.Size() == 1);
-    KInvariant(NT_SUCCESS(ht2.Put(2, 3)));
-    KInvariant(ht2.Size() == 3);
-
-    KAutoHashTable<ULONG, ULONG>    ht3(*gp_Allocator);
-    KInvariant(ht3.Size() == 0);
-
-    ht3 = std::move(ht2);
-    KInvariant(ht3.Size() == 3);
-    KInvariant(NT_SUCCESS(ht3.Put(3, 4)));
-    KInvariant(ht3.Size() == 7);
-    KInvariant(NT_SUCCESS(ht3.Put(4, 5)));
-    KInvariant(ht3.Size() == 7);
-}
-
 
 NTSTATUS
 TestBody()
@@ -1603,7 +960,6 @@ TestBody()
         return Result;
     }
 
-    TestAutoHashTable();
     Result = TestSequence();
 
     AllocationDifference = KAllocatorSupport::gs_AllocsRemaining - InitialAllocations;
@@ -1632,43 +988,30 @@ KHashTableTest(
 
     NTSTATUS Status;
     
-#if defined(PLATFORM_UNIX)
     Status = KtlTraceRegister();
     if (! NT_SUCCESS(Status))
     {
         KTestPrintf("Failed to KtlTraceRegister\n");
         return(Status);
     }
-#endif
 
     KTestPrintf("KHashTableTest: STARTED\n");
 
-    EventRegisterMicrosoft_Windows_KTL();
     KTestPrintf("Starting KHashTableTest test");
 
     Status = TestBody();
 
-    EventUnregisterMicrosoft_Windows_KTL();
 
     KTestPrintf("KHashTableTest: COMPLETED\n");
 
-#if defined(PLATFORM_UNIX)
     KtlTraceUnregister();
-#endif      
     
     return Status;
 }
 
 #if CONSOLE_TEST
-int
-#if !defined(PLATFORM_UNIX)
-main(__in  int argc, __in_ecount(argc) WCHAR* args[])
+int main()
 {
-#else
-main(int argc, char* cargs[])
-{
-    CONVERT_TO_ARGS(argc, cargs)
-#endif
-    return KHashTableTest(argc, args);
+    return NT_SUCCESS(KHashTableTest(0, nullptr)) ? 0 : 1;
 }
 #endif

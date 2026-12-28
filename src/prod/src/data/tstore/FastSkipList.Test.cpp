@@ -312,7 +312,7 @@ namespace TStoreTests
             const ULONG numKeys = 10'000;
             const ULONG numTasks = 50;
 
-            KAutoHashTable<LONG64, bool> keysSet(100, K_DefaultHashFunction, GetAllocator());
+            KHashTable<LONG64, bool> keysSet(100, K_DefaultHashFunction, GetAllocator());
 
             KSharedArray<SkipListOperation>::SPtr writeOperationsSPtr = _new(ALLOC_TAG, GetAllocator()) KSharedArray<SkipListOperation>();
             KSharedArray<SkipListOperation>::SPtr readOperationsSPtr = _new(ALLOC_TAG, GetAllocator()) KSharedArray<SkipListOperation>();

@@ -469,7 +469,7 @@ namespace KtlSystemChildTest
         KGuid parentGuid;
         parentGuid.CreateNew();
 
-        KUniquePtr<KtlSystemBase> parentSystem = _new(KTL_TAG_TEST, testAllocator) KtlSystemBase(parentGuid);
+        KUniquePtr<KtlSystemBase> parentSystem(_new(KTL_TAG_TEST, testAllocator) KtlSystemBase(parentGuid));
         KAllocator& parentNonPagedAllocator = parentSystem->NonPagedAllocator();
 
         parentSystem->Activate(5000);

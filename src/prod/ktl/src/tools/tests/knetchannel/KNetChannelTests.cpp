@@ -982,10 +982,10 @@ KNetChannelTestInternal(
     ClientTestContext::_CompletionEvent = &testDoneEvent;
 
     KUniquePtr<ClientTestContext, ArrayDeleter<ClientTestContext>> contextArray;
-    contextArray = _newArray<ClientTestContext>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), 32);
+    contextArray.reset(_newArray<ClientTestContext>(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator(), 32));
     for (ULONG i = 0; i < 32; i++)
     {
-        ClientTestContext& context = contextArray[i];
+        ClientTestContext& context = contextArray.get()[i];
         context._Client = client;
         
         status = client->AllocateRequestContext(context._NetChannelContext);

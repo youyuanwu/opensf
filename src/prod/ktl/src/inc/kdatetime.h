@@ -1,308 +1,74 @@
-
-/*++
-
-    (c) 2012 by Microsoft Corp. All Rights Reserved.
-
-    kdatetime.h
-
-    Description:
-      Kernel Tempate Library (KTL)
-
-      ISO 8601 DateTime / Duration
-
-    History:
-      raymcc          6-June-2012         Initial version (no parser).
-
---*/
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 #pragma once
 
+#include <KtlTime.h>
 
 class KDuration
 {
-    friend class KDateTime;
-
 public:
-    KDuration()
-    {
-        _Raw = 0;
-    }
+    constexpr KDuration() = default;
+    constexpr KDuration(LONGLONG ticks) : _duration(ticks) {}
+    constexpr operator LONGLONG() const { return _duration.count(); }
+    constexpr bool IsValid() const { return _duration != ktl::time::ticks::zero(); }
+    constexpr auto operator<=>(KDuration const&) const = default;
+    constexpr KDuration operator+(KDuration other) const { return (_duration + other._duration).count(); }
+    constexpr KDuration& operator+=(KDuration other) { _duration += other._duration; return *this; }
 
-    KDuration(__in LONGLONG Src)                // in terms of 100nsecs
-    {
-        _Raw = Src;
-    }
+    void SetSeconds(LONG seconds) { _duration = std::chrono::seconds(seconds); }
+    void SetMilliseconds(LONG milliseconds) { _duration = std::chrono::milliseconds(milliseconds); }
+    LONGLONG Seconds() const { return std::chrono::duration_cast<std::chrono::seconds>(_duration).count(); }
+    LONGLONG Milliseconds() const { return std::chrono::duration_cast<std::chrono::milliseconds>(_duration).count(); }
 
-    BOOLEAN
-    IsValid() const
+    NTSTATUS ToString(KAllocator& allocator, KString::SPtr& result) const
     {
-        return _Raw == 0 ? FALSE : TRUE;
-    }
-
-    KDuration(
-        __in KDuration const & Src
-        )
-    {
-        _Raw = Src._Raw;
-    }
-
-    KDuration& operator =(KDuration const & Src)
-    {
-        _Raw = Src._Raw;
-        return *this;
-    }
-
-    KDuration& operator =(LONGLONG const & Src)
-    {
-        _Raw = Src;
-        return *this;
-    }
-
-    KDuration operator +(KDuration const & Addend)
-    {
-        return _Raw + Addend._Raw;
-    }
-
-    KDuration& operator +=(KDuration const & Addend)
-    {
-        _Raw += Addend._Raw;
-        return *this;
-    }
-
-    BOOLEAN
-    operator ==( KDuration const & Comparand)
-    {
-        return _Raw == Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator !=(KDuration const & Comparand)
-    {
-        return _Raw != Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator >(KDuration const & Comparand)
-    {
-        return _Raw > Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator >=(KDuration const & Comparand)
-    {
-        return _Raw >= Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator <(KDuration const & Comparand)
-    {
-        return _Raw < Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator <=(KDuration const & Comparand)
-    {
-        return _Raw <= Comparand._Raw;
-    }
-
-
-   ~KDuration()
-    {
-    }
-
-    operator LONGLONG()
-    {
-        return _Raw;                // in terms of 100nsec ticks
-    }
-
-    VOID
-    SetSeconds(__in LONG Seconds)
-    {
-        SetMilliseconds(Seconds * 1000);
-    }
-
-    VOID
-    SetMilliseconds(__in LONG Milliseconds)
-    {
-        _Raw = Milliseconds * 10000;
-    }
-
-    LONGLONG
-    Seconds() const
-    {
-        return Milliseconds() / 1000;
-    }
-
-    LONGLONG
-    Milliseconds() const
-    {
-        return _Raw / 10000;
-    }
-
-    NTSTATUS
-    ToString(__in  KAllocator& Alloc, __out KString::SPtr& Str)
-    {
-        KString::SPtr Tmp = KString::Create(Alloc, KStringView::MaxIso8601Duration);
-        if (!Tmp)
-        {
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-        if (!Tmp->ToDurationFromTime(_Raw))
-        {
-            return STATUS_INTERNAL_ERROR;
-        }
-        Str = Tmp;
+        auto text = KString::Create(allocator, KStringView::MaxIso8601Duration);
+        if (!text) { return STATUS_INSUFFICIENT_RESOURCES; }
+        if (!text->ToDurationFromTime(_duration.count())) { return STATUS_INTERNAL_ERROR; }
+        result = std::move(text);
         return STATUS_SUCCESS;
     }
 
-    BOOLEAN
-    FromString(__in KStringView const & Src)
+    bool FromString(KStringView const& text)
     {
-        return Src.ToTimeFromDuration(_Raw);
+        LONGLONG ticks;
+        if (!text.ToTimeFromDuration(ticks)) { return false; }
+        _duration = ktl::time::ticks(ticks);
+        return true;
     }
 
 private:
-    LONGLONG _Raw;                  // duration in terms of 100nsecs ticks
+    friend class KDateTime;
+    ktl::time::ticks _duration{};
 };
 
-//** DateTime value imp
 class KDateTime
 {
-    friend class KDuration;
 public:
-    KDateTime()
-    {
-        _Raw = 0;
-    }
+    constexpr KDateTime() = default;
+    constexpr KDateTime(LONGLONG ticks) : _value(ktl::time::epoch + ktl::time::ticks(ticks)) {}
+    static KDateTime Now() { return KNt::GetSystemTime(); }
+    constexpr operator LONGLONG() const { return (_value - ktl::time::epoch).count(); }
+    constexpr bool IsValid() const { return _value != ktl::time::epoch; }
+    constexpr auto operator<=>(KDateTime const&) const = default;
+    constexpr KDuration operator-(KDateTime other) const { return (_value - other._value).count(); }
+    constexpr KDateTime operator+(KDuration duration) const { auto result = *this; return result += duration; }
+    constexpr KDateTime& operator+=(KDuration duration) { _value += duration._duration; return *this; }
 
-    KDateTime(__in LONGLONG Src)                // in terms of 100nsec ticks since January 1, 1601 (UTC)
-    {
-        _Raw = Src;
-    }
+    void NormalizeToSeconds() { _value = std::chrono::floor<std::chrono::seconds>(_value); }
+    void NormalizeToMilliseconds() { _value = std::chrono::floor<std::chrono::milliseconds>(_value); }
 
-    static
-    KDateTime
-    Now() 
+    NTSTATUS ToString(KAllocator& allocator, KString::SPtr& result) const
     {
-        return KDateTime(KNt::GetSystemTime());
-    }
-
-    BOOLEAN
-    IsValid() const
-    {
-        return _Raw == 0 ? FALSE : TRUE;
-    }
-
-    VOID
-    NormalizeToSeconds()
-    {
-        // Truncation is ok.
-        _Raw = (_Raw / 10000000) * 10000000;
-    }
-
-    VOID
-    NormalizeToMilliseconds()
-    {
-        // Truncation is ok.
-        _Raw = (_Raw / 10000) * 10000;
-    }
-
-    KDateTime(__in KDateTime const & Src)
-    {
-        _Raw = Src._Raw;
-    }
-
-    KDateTime& operator =(KDateTime const & Src)
-    {
-        _Raw = Src._Raw;
-        return *this;
-    }
-
-    KDateTime& operator =(LONGLONG const & Src)
-    {
-        _Raw = Src;
-        return *this;
-    }
-
-    BOOLEAN
-    operator ==(KDateTime const & Comparand) const
-    {
-        return _Raw == Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator !=(KDateTime const & Comparand)
-    {
-        return _Raw != Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator >(KDateTime const & Comparand)
-    {
-        return _Raw > Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator >=(KDateTime const & Comparand)
-    {
-        return _Raw >= Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator <(KDateTime const & Comparand)
-    {
-        return _Raw < Comparand._Raw;
-    }
-
-    BOOLEAN
-    operator <=(KDateTime const & Comparand)
-    {
-        return _Raw <= Comparand._Raw;
-    }
-
-    KDuration operator -(KDateTime Other)
-    {
-        return KDuration(_Raw - Other._Raw);
-    }
-
-    KDateTime operator +(KDuration Interval)
-    {
-        return KDateTime(_Raw + Interval._Raw);
-    }
-
-    KDateTime& operator +=(KDuration const & Addend)
-    {
-        _Raw += Addend._Raw;
-        return *this;
-    }
-
-   ~KDateTime()
-    {
-    }
-
-    operator LONGLONG()             // in terms of 100nsec ticks since since January 1, 1601 (UTC)
-    {
-        return _Raw;
-    }
-
-    NTSTATUS
-    ToString(__in  KAllocator& Allocator, __out KString::SPtr& Str)
-    {
-        Str = KString::Create(Allocator, KStringView::MaxIso8601DateTime);
-        if (!Str)
-        {
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-        BOOLEAN Res = Str->FromSystemTimeToIso8601(_Raw);
-        if (!Res)
-        {
-            return STATUS_INTERNAL_ERROR;
-        }
-        Str->SetNullTerminator();
+        auto text = KString::Create(allocator, KStringView::MaxIso8601DateTime);
+        if (!text) { return STATUS_INSUFFICIENT_RESOURCES; }
+        if (!text->FromSystemTimeToIso8601(*this)) { return STATUS_INTERNAL_ERROR; }
+        text->SetNullTerminator();
+        result = std::move(text);
         return STATUS_SUCCESS;
     }
 
 private:
-    LONGLONG _Raw;          // 100nsec ticks since since January 1, 1601 (UTC)
+    ktl::time::timestamp _value = ktl::time::epoch;
 };
-

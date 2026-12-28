@@ -97,7 +97,7 @@ AsyncCallInAdapterBase::WaitCompleted()
 
         ASSERT_IFNOT(nullptr == _WaitHandle, "multiple waiters for the same operation");
 
-        _WaitHandle = _new (COMMON_ALLOCATION_TAG, GetThisAllocator()) KEvent();
+        _WaitHandle.reset(_new (COMMON_ALLOCATION_TAG, GetThisAllocator()) KEvent());
         if (!_WaitHandle)
         {
             return E_OUTOFMEMORY;

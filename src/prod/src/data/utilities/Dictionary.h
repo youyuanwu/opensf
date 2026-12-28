@@ -51,9 +51,7 @@ namespace Data
 
          bool ContainsKey(__in TKey const & key) const override
          {
-            BOOLEAN result = hashTable_.ContainsKey(const_cast<TKey&>(key));
-
-            return result == TRUE;
+            return hashTable_.ContainsKey(key);
          }
 
          __declspec(property(get = get_Count)) ULONG Count;
@@ -69,24 +67,12 @@ namespace Data
             NTSTATUS status = hashTable_.Put(key, value, false);
             ASSERT_IFNOT(NT_SUCCESS(status), "Failed to add key");
             THROW_ON_FAILURE(status);
-
-            if (hashTable_.Size() * 3 < hashTable_.Count())
-            {
-               size_ = (size_ * 2) + 1;
-               hashTable_.Resize(size_);
-            }
          }
 
          void AddOrUpdate(__in TKey& key, __in TValue& value)
          {
             NTSTATUS status = hashTable_.Put(key, value, true);
             THROW_ON_FAILURE(status);
-
-            if (hashTable_.Size() * 3 < hashTable_.Count())
-            {
-               size_ = (size_ * 2) + 1;
-               hashTable_.Resize(size_);
-            }
          }
 
          bool TryGetValue(__in TKey const & key, __out TValue& value) const override
@@ -157,8 +143,7 @@ namespace Data
             __in IComparer<TKey> & keyComparer,
             __in KAllocator & allocator);
 
-         ULONG size_;
-         mutable KAutoHashTable<TKey, TValue> hashTable_;
+         KHashTable<TKey, TValue> hashTable_;
          KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
       };
 
@@ -168,8 +153,7 @@ namespace Data
          __in HashFunctionType func,
          __in IComparer<TKey> & keyComparer,
          __in KAllocator & allocator)
-         : size_(size),
-          hashTable_(allocator),
+         : hashTable_(allocator),
           keyComparerSPtr_(&keyComparer)
       {
           typename KHashTable<TKey, TValue>::EqualityComparisonFunctionType equalityFunc;

@@ -323,7 +323,7 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
         KIoBufferElement::SPtr _IoBufferElement;
         KBitmap _Bitmap;
         ULONG _NumberOfFreeListBitmapRuns;
-        BitmapRun* _FreeListBitmapRuns;
+        std::unique_ptr<BitmapRun[]> _FreeListBitmapRuns;
         BitmapRunList _FreeList;
         BitmapRunTable::CompareFunction _StartCompare;
         BitmapRunTable::CompareFunction _LengthCompare;

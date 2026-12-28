@@ -1187,7 +1187,7 @@ for SF consumers outside KTL, including Common and serialization. The optional
 Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
-KTL's [clock conversions](../../src/prod/ktl/src/src/KtlTime.h) use 100 ns
+KTL's [clock conversions](../../src/prod/ktl/src/inc/KtlTime.h) use 100 ns
 ticks. `KNt::GetSystemTime()` counts from 1601 UTC for persisted timestamps.
 `GetPerformanceTime()` uses `steady_clock` for elapsed time, as does the
 millisecond `GetTickCount64()`. Do not compare monotonic and UTC values.
@@ -1208,6 +1208,20 @@ a writable replacement. Boolean arrays use `bool[]` because the wire codec
 requires a `bool*`, not `std::vector<bool>` proxies. TStore merge enumerators
 own their `std::priority_queue`-backed heaps by value; the earliest key and
 then the newest version must come first.
+
+`KHashTable` and `Dictionary` use `std::unordered_map`; `KHashSet` uses
+`std::unordered_set`. Enumeration order is unspecified. Use the caller's
+hash and equality functions together, especially for shared URI keys.
+`KNodeHashTable` still links caller-owned nodes without allocating on insert.
+Its bucket array, like the concurrent table's buckets and locks, has a
+single owner. `KUniquePtr` is a `std::unique_ptr` alias with a KTL deleter
+for `_new` allocations. Use ordinary standard owners for new allocations.
+
+`KVariant` stores typed alternatives, including reference-counted pointers.
+Copies share pointees; `CloneTo` makes a deep copy. The network serializer
+writes the explicit `KVariantType` tag, not the `std::variant` index.
+Callbacks bind typed member functions without casting their representation.
+Deferred jumps own their queued arguments, not the callback target.
 
 Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
 It converts numeric fields with `std::from_chars` and `std::to_chars`, not

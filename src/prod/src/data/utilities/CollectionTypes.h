@@ -2,7 +2,6 @@
 
 #include "BinaryTypes.h"
 #include "KAsyncEventHelper.h"
-#include "KAutoHashTable.h"
 #include "ThreadSafeSPtrCache.h"
 #include "RandomGenerator.h"
 #include "DefaultComparer.h"

@@ -108,7 +108,7 @@ ConstructorTests(
             }
 			
 			//** Prove const override call via KDelegate<>
-			if (totalSize != callback.ConstCall(str1, str2, &str3))
+			if (totalSize != callback(str1, str2, &str3))
 			{
 				KTestPrintf("Constructor Test 1 failed");
 				status = STATUS_UNSUCCESSFUL;

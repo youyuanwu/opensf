@@ -158,36 +158,7 @@ namespace Data
                     ASSERT_IFNOT(value->IsNullTerminated() == TRUE, "BinaryReader: Read value is not null terminated");
                     return;
                 }
-
-                ULONG32 length = ReadStringLength(sizeof(WCHAR));
-                if (length == 0)
-                {
-                    // Return empty string.
-                    status = KString::Create(value, allocator_, L"");
-                    THROW_ON_FAILURE(status);
-                    return;
-                }
-
-                ULONG32 lengthInBytes = length * sizeof(WCHAR);
-
-                WCHAR* buffer = _newArray<WCHAR>(BINARYREADER_TAG, allocator_, length + 1);
-                if (buffer == nullptr)
-                {
-                    memChannel_.Log(STATUS_INSUFFICIENT_RESOURCES);
-                    throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
-                }
-                KFinally([&] {_deleteArray(buffer); });
-
-                // Copy 1: Reading from the memchannel into the buffer.
-                ULONG readBytes = 0;
-                status = memChannel_.Read(lengthInBytes, buffer, &readBytes);
-                THROW_ON_FAILURE(status);
-                ASSERT_IFNOT(readBytes == lengthInBytes, "BinaryReader: Did not read full KString. Read readBytes is {0} and length is {1}", readBytes, lengthInBytes);
-                buffer[length] = L'\0';
-
-                // Copy 2: Converting the buffer with KString.
-                status = KString::Create(value, allocator_, buffer);
-                THROW_ON_FAILURE(status);
+                ReadText<WCHAR, KString>(value);
             }
 
             void Read(__out KUri::SPtr & value)
@@ -205,40 +176,7 @@ namespace Data
 
             void Read(__out KStringA::SPtr & value)
             {
-                NTSTATUS status = STATUS_SUCCESS;
-
-                ULONG32 length = ReadStringLength(sizeof(CHAR));
-                if (length == 0)
-                {
-                    // Return empty string.
-                    KStringA::SPtr output;
-                    status = KStringA::Create(output, allocator_, "");
-                    THROW_ON_FAILURE(status);
-
-                    value = output;
-                    return;
-                }
-
-                CHAR* buffer = _newArray<CHAR>(BINARYREADER_TAG, allocator_, length + 1);
-                if (buffer == nullptr)
-                {
-                    memChannel_.Log(STATUS_INSUFFICIENT_RESOURCES);
-                    throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
-                }
-                KFinally([&] {_deleteArray(buffer); });
-
-                // Copy 1: Reading from the memchannel into the buffer.
-                ULONG readBytes = 0;
-                status = memChannel_.Read(length, buffer, &readBytes);
-                THROW_ON_FAILURE(status);
-                ASSERT_IFNOT(readBytes == length, "BinaryReader: Did not read full KStringA. Read readBytes is {0} and length is {1}", readBytes, length);
-                buffer[length] = '\0';
-
-                KStringA::SPtr output;
-                status = KStringA::Create(output, allocator_, buffer);
-                THROW_ON_FAILURE(status);
-
-                value = output;
+                ReadText<CHAR, KStringA>(value);
             }
 #pragma endregion
 
@@ -261,44 +199,25 @@ namespace Data
             BinaryReader();
             ULONG32 ReadStringLength(ULONG bytesPerCharacter);
 
-            // Adopted from KSerial.h and additionally throws exception on failures due to allocations or reads
-            void Read(__out PUNICODE_STRING unicodeString)
+            template<class Char, class String>
+            void ReadText(typename String::SPtr& value)
             {
-                ULONG32 length = ReadStringLength(sizeof(CHAR));
-
+                auto length = ReadStringLength(sizeof(Char));
+                if (length >= String::MaxLength) { throw ktl::Exception(STATUS_INTEGER_OVERFLOW); }
+                typename String::SPtr result;
+                auto status = String::Create(result, allocator_, length + 1);
+                THROW_ON_FAILURE(status);
+                auto buffer = static_cast<Char*>(*result);
                 if (length)
                 {
-                    if (length >= (std::numeric_limits<USHORT>::max)() / sizeof(WCHAR))
-                        throw ktl::Exception(STATUS_INTEGER_OVERFLOW);
-                    unicodeString->MaximumLength = static_cast<USHORT>((length + 1) * sizeof(WCHAR));
-                    unicodeString->Length = static_cast<USHORT>(length * sizeof(WCHAR));
-
-                    unicodeString->Buffer = _newArray<WCHAR>(BINARYREADER_TAG, allocator_, length + 1);
-                    if (unicodeString->Buffer == nullptr)
-                    {
-                        memChannel_.Log(STATUS_INSUFFICIENT_RESOURCES);
-                        throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES);
-                    }
-
-                    for (ULONG32 index = 0; index < length; index++)
-                    {
-                        char myChar;
-                        NTSTATUS status = memChannel_.Read(sizeof(char), &myChar);
-                        THROW_ON_FAILURE(status);
-
-                        unicodeString->Buffer[index] = myChar;
-                    }
-                    unicodeString->Buffer[length] = L'\0';
+                    status = memChannel_.Read(length * sizeof(Char), buffer);
+                    THROW_ON_FAILURE(status);
                 }
-                else
-                {
-                    unicodeString->Length = 0;
-                    unicodeString->Buffer = nullptr;
-                    unicodeString->MaximumLength = 0;
-                }
+                buffer[length] = 0;
+                result->MeasureThis();
+                value = std::move(result);
             }
 
-            KInChannel in_;
             KMemChannel memChannel_;
             KAllocator & allocator_;
         };

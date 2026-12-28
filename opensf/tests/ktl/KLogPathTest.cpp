@@ -26,7 +26,8 @@ static void CheckLogPath(KAllocator& allocator)
     RvdLogStreamId streamId(guid);
     guid.CreateNew();
     RvdLogStreamType streamType(guid);
-    KInvariant(NT_SUCCESS(manager->RegisterVerificationCallback(streamType, VerifyRecord)));
+    KInvariant(manager->RegisterVerificationCallback(streamType, VerifyRecord) == STATUS_SUCCESS);
+    KInvariant(manager->RegisterVerificationCallback(streamType, VerifyRecord) == STATUS_OBJECT_NAME_EXISTS);
     RvdLog::SPtr log;
     auto checkAndClose = [&] {
         std::wstring type;
@@ -111,6 +112,8 @@ static void CheckLogPath(KAllocator& allocator)
         remove->StartDeleteLog(path, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && !fs::exists(file));
     }
+    KInvariant(manager->UnRegisterVerificationCallback(streamType));
+    KInvariant(!manager->QueryVerificationCallback(streamType));
     manager->Deactivate();
     KInvariant(NT_SUCCESS(active.WaitForCompletion()));
 }

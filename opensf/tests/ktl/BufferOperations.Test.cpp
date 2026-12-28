@@ -72,6 +72,21 @@ namespace
             });
         };
 
+        "BufferOperations/HashSetEnumeratorsAreIndependent"_test = []
+        {
+            WithAllocator([](KAllocator & allocator) {
+                KHashSet<ULONG>::SPtr set;
+                expect(NT_SUCCESS(KHashSet<ULONG>::Create(1, K_DefaultHashFunction, allocator, set))) << fatal;
+                expect(set->TryAdd(1) && set->TryAdd(2) && !set->TryAdd(1)) << fatal;
+                auto a = set->GetEnumerator();
+                auto b = set->GetEnumerator();
+                expect(a->MoveNext() && b->MoveNext() && a->Current() == b->Current());
+                expect(a->MoveNext() && b->MoveNext() && a->Current() == b->Current());
+                expect(!a->MoveNext() && !b->MoveNext());
+                expect(set->TryRemove(1) && !set->TryRemove(1) && set->ContainsKey(2));
+            });
+        };
+
         "BufferOperations/HashBucketsAfterGrowthAndClear"_test = []
         {
             WithAllocator([](KAllocator & allocator) {

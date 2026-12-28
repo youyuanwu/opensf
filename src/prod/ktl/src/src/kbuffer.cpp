@@ -98,12 +98,6 @@ private:
         ) override;
 
 private:
-    VOID
-    ZeroInit();
-
-    VOID
-    Cleanup();
-
     NTSTATUS
     Initialize(
         __in ULONG Size,
@@ -112,9 +106,9 @@ private:
         );
 
 private:
-    ULONG _Size;
-    ULONG _MaxSize;
-    VOID* _Content;
+    ULONG _Size = 0;
+    ULONG _MaxSize = 0;
+    KUniquePtr<UCHAR> _Content;
 };
 
 
@@ -126,34 +120,27 @@ KBuffer::KBuffer()
 {
 }
 
-KBufferStandard::~KBufferStandard()
-{
-    Cleanup();
-}
+KBufferStandard::~KBufferStandard() = default;
 
 KBufferStandard::KBufferStandard(
     __in ULONG Size,
     __in ULONG AllocationTag
     )
 {
-    ZeroInit();
     SetConstructorStatus(Initialize(Size, FALSE, AllocationTag));
 }
 
 KBufferStandard::KBufferStandard(__in KUniquePtr<UCHAR>& AllocationToUse)
+    : _Content(std::move(AllocationToUse))
 {
-    ZeroInit();
-
-    void*       allocationToUse = AllocationToUse.Detach();
-    if (allocationToUse != nullptr)
+    if (_Content)
     {
-        KFatal(&GetThisKtlSystem() == &KAllocatorSupport::GetAllocator(allocationToUse).GetKtlSystem());
-        size_t      allocatedSize = KAllocatorSupport::GetAllocatedSize(allocationToUse);
+        KFatal(&GetThisKtlSystem() == &KAllocatorSupport::GetAllocator(_Content.get()).GetKtlSystem());
+        size_t allocatedSize = KAllocatorSupport::GetAllocatedSize(_Content.get());
 
         KFatal(allocatedSize <= MAXULONG);
         _MaxSize = (ULONG)allocatedSize;
         _Size = _MaxSize;
-        _Content = allocationToUse;
     }
 }
 
@@ -401,13 +388,13 @@ KBufferStandard::SetSize(
 VOID const *
 KBufferStandard::GetBuffer() const
 {
-    return _Content;
+    return _Content.get();
 }
 
 VOID*
 KBufferStandard::GetBuffer()
 {
-    return _Content;
+    return _Content.get();
 }
 
 ULONG
@@ -420,7 +407,7 @@ VOID
 KBufferStandard::Zero()
 {
     if (_Size) {
-        std::memset(_Content, 0, _Size);
+        std::memset(_Content.get(), 0, _Size);
     }
 }
 
@@ -433,7 +420,7 @@ KBufferStandard::Zero(
     KFatal(Offset <= _Size);
     KFatal(_Size - Offset >= Length);
     if (Length) {
-        std::memset((UCHAR*) _Content + Offset, 0, Length);
+        std::memset(_Content.get() + Offset, 0, Length);
     }
 }
 
@@ -451,7 +438,7 @@ KBufferStandard::CopyFrom(
     KInvariant(SourceBuffer.QuerySize() - SourceOffset >= Length);
     if (Length) 
     {
-        KMemCpySafe((UCHAR*)_Content + TargetOffset, Length, (UCHAR*) SourceBuffer.GetBuffer() + SourceOffset, Length);
+        KMemCpySafe(_Content.get() + TargetOffset, Length, (UCHAR*) SourceBuffer.GetBuffer() + SourceOffset, Length);
     }
 }
 
@@ -485,24 +472,7 @@ KBufferStandard::Move(
     KFatal(TargetOffset <= _Size);
     KFatal(_Size - TargetOffset >= Length);
     if (Length) {
-        std::memmove((UCHAR*) _Content + TargetOffset, (UCHAR*) _Content + SourceOffset, Length);
-    }
-}
-
-VOID
-KBufferStandard::ZeroInit()
-{
-    _Size = 0;
-    _MaxSize = 0;
-    _Content = 0;
-}
-
-VOID
-KBufferStandard::Cleanup()
-{
-    if (_Content) {
-        _deleteArray((UCHAR*)_Content);
-        _Content = NULL;
+        std::memmove(_Content.get() + TargetOffset, _Content.get() + SourceOffset, Length);
     }
 }
 
@@ -534,35 +504,18 @@ Return Value:
 --*/
 
 {
-    VOID* newContent;
-
     if (Size <= _MaxSize) {
         _Size = Size;
         return STATUS_SUCCESS;
     }
 
-    if (Size) {
-
-        newContent = _newArray<UCHAR>(AllocationTag, GetThisAllocator(), Size);
-
-        if (!newContent) {
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-
-    } else {
-        newContent = NULL;
-    }
-
-    if (_Size && PreserveOldContents) {
-        KMemCpySafe(newContent, Size, _Content, _Size);
-    }
-
-    if (_Content) {
-        _deleteArray((UCHAR*)_Content);
-    }
-
+    KUniquePtr<UCHAR> newContent(_new(AllocationTag, GetThisAllocator()) UCHAR[Size]);
+    if (!newContent) { return STATUS_INSUFFICIENT_RESOURCES; }
+    auto retained = PreserveOldContents ? _Size : 0;
+    if (retained) { std::copy_n(_Content.get(), retained, newContent.get()); }
+    std::fill_n(newContent.get() + retained, Size - retained, UCHAR{});
     _Size = _MaxSize = Size;
-    _Content = newContent;
+    _Content = std::move(newContent);
 
     return STATUS_SUCCESS;
 }

@@ -28,6 +28,76 @@ static void CheckClocks()
     auto start = utc();
     auto now = KNt::GetSystemTime() - unixEpoch;
     KInvariant(start <= now && now <= utc());
+
+    KDuration interval;
+    interval.SetSeconds(86'400);
+    auto tomorrow = KDateTime(unixEpoch + 1234) + interval;
+    tomorrow.NormalizeToMilliseconds();
+    KInvariant((tomorrow - KDateTime(unixEpoch)).Milliseconds() == 86'400'000);
+    KInvariant(static_cast<LONGLONG>(tomorrow) == unixEpoch + 864'000'000'000LL);
+}
+
+static void CheckVariantStorage(KAllocator& allocator)
+{
+    auto number = KVariant::Create(KStringView(L"18446744073709551615"), KVariant::Type_ULONGLONG, allocator);
+    KInvariant(number.Type() == KVariant::Type_ULONGLONG && static_cast<ULONGLONG>(number) == UINT64_MAX);
+    auto invalid = KVariant::Create(KStringView(L"18446744073709551616"), KVariant::Type_ULONGLONG, allocator);
+    KInvariant(!invalid && invalid.Status() == STATUS_OBJECT_TYPE_MISMATCH);
+
+    WCHAR source[] = {L'a', 0, L'b', 0};
+    auto value = KVariant::Create(KStringView(source, 4, 3), KVariant::Type_KBuffer_SPtr, allocator);
+    KInvariant(value.Type() == KVariant::Type_KBuffer_SPtr);
+    KVariant clone;
+    KInvariant(value.CloneTo(clone, allocator));
+    KBuffer::SPtr original = value;
+    KBuffer::SPtr copy = clone;
+    KInvariant(copy != original && copy->QuerySize() == sizeof(source));
+    KInvariant(std::memcmp(copy->GetBuffer(), source, sizeof(source)) == 0);
+    value = KString::SPtr{};
+    KInvariant(value.CloneTo(clone, allocator) && clone.IsNull() && clone.IsSPtr() && !clone.IsEmpty());
+}
+
+static void CheckHashTable(KAllocator& allocator)
+{
+    auto hash = +[](ULONG const&) -> ULONG { return 1; };
+    auto equal = +[](ULONG const& a, ULONG const& b) -> BOOLEAN { return a % 100 == b % 100; };
+    KHashTable<ULONG, ULONG> table(1, hash, equal, allocator);
+    for (ULONG key = 0; key < 40; ++key) { KInvariant(table.Put(key, key, false) == STATUS_SUCCESS); }
+    ULONG previous = 0;
+    KInvariant(table.Put(103, 99, false, &previous) == STATUS_OBJECT_NAME_COLLISION && previous == 3);
+    KInvariant(table.Put(103, 99, true, &previous) == STATUS_OBJECT_NAME_EXISTS && previous == 3);
+    ULONG* stored = nullptr;
+    KInvariant(table.GetPtr(3, stored) == STATUS_SUCCESS && *stored == 99);
+    KInvariant(NT_SUCCESS(table.Resize(200)) && *stored == 99);
+    ULONG key, value;
+    while (table.Next(key, value) == STATUS_SUCCESS)
+    {
+        KInvariant(table.Remove(key, &previous) == STATUS_SUCCESS && previous == value);
+    }
+    KInvariant(table.Count() == 0 && table.Remove(3) == STATUS_NOT_FOUND);
+}
+
+static void CheckCallbacks(KAllocator& allocator)
+{
+    struct Left { int offset = 100; };
+    struct Right { int offset = 7; int Add(int n) { return offset + n; } };
+    struct Both : Left, Right {} target;
+    KDelegate<int(int)> callback(&target, &Right::Add);
+    KInvariant(callback(4) == 11);
+    callback.Bind(&target, +[](void* context, int n) { return static_cast<Both*>(context)->Left::offset + n; });
+    KInvariant(callback(4) == 104);
+
+    struct Receiver
+    {
+        KEvent done;
+        int sum = 0;
+        void Run(int a, int b, int c, int d) { sum = a + b + c + d; done.SetEvent(); }
+    } receiver;
+    {
+        KDeferredJump<void(int, int, int, int)> jump(receiver, &Receiver::Run, allocator);
+        KInvariant(NT_SUCCESS(jump(1, 2, 3, 4)));
+    }
+    KInvariant(receiver.done.WaitUntilSet(5000) && receiver.sum == 10);
 }
 
 static void CheckGuidStrings(KAllocator& allocator)
@@ -312,6 +382,9 @@ int main()
     if (!NT_SUCCESS(KtlSystem::Initialize())) { return 1; }
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckClocks();
+    CheckVariantStorage(system.NonPagedAllocator());
+    CheckHashTable(system.NonPagedAllocator());
+    CheckCallbacks(system.NonPagedAllocator());
     CheckGuidStrings(system.NonPagedAllocator());
     CheckStringsAndNumbers(system.NonPagedAllocator());
     CheckOwnedText(system.NonPagedAllocator());

@@ -41,16 +41,9 @@ namespace Data
 
             bool MoveNext() override
             {
-                T key;
-                bool value;
-                NTSTATUS status = sourceSPtr_->hashTable_.Next(key, value);
-                if (NT_SUCCESS(status))
-                {
-                    current_ = key;
-                    return true;
-                }
-
-                return false;
+                if (next_ == sourceSPtr_->values_.end()) { return false; }
+                current_ = *next_++;
+                return true;
             }
 
         private: // Constructors
@@ -58,15 +51,15 @@ namespace Data
 
         private:
             const KSharedPtr<const KHashSet<T>> sourceSPtr_;
+            typename Set::const_iterator next_;
             T current_;
         };
 
         template<typename T>
         KHashSet<T>::Enumerator::Enumerator(
             __in KHashSet<T> const & hashSet)
-            : sourceSPtr_(&hashSet)
+            : sourceSPtr_(&hashSet), next_(hashSet.values_.begin())
         {
-            sourceSPtr_->hashTable_.Reset();
         }
 
         template<typename T>
