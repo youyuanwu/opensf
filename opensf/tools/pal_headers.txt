@@ -144,11 +144,11 @@ objects_kcomadapter 6
 objects_knodetableusertests_console 2
 objects_ktlcore 9
 objects_ktlfull 63
-objects_replication 69
+objects_replication 68
 objects_serialization 4
 objects_servicemodel 315
 objects_statemanager 32
-objects_store 67
+objects_store 64
 objects_store_repairpolicy 1
 objects_txnreplicator_common 25
 objects_txnreplicator_testcommon 16

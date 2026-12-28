@@ -3,18 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.store.lifecycle;
 
 using namespace Common;
 
 namespace Store
 {
-    ErrorCode ReplicatedStore::ChangeRoleAsyncOperation::End(AsyncOperationSPtr const & operation, __out ::FABRIC_REPLICA_ROLE & newRole)
+    ErrorCode ReplicatedStore::ChangeRoleAsyncOperation::End(AsyncOperationSPtr const & operation, ::FABRIC_REPLICA_ROLE & newRole)
     {
         auto casted = AsyncOperation::End<ChangeRoleAsyncOperation>(operation);
 
