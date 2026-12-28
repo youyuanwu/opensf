@@ -28,7 +28,7 @@ FabricUpgradeOrchestrationService 1
 Federation.Test 11
 FederationLoopback.Test 2
 FileStoreServiceExe 1
-Hosting2 177
+Hosting2 172
 Hosting2.Test 5
 ImageModel.Test 2
 ImageStore.Test 2
@@ -96,7 +96,7 @@ objects_FailoverCommon 17
 objects_FailoverFM 77
 objects_FailoverRA 139
 objects_FaultAnalysisService 7
-objects_Federation 52
+objects_Federation 51
 objects_FileStoreService 37
 objects_HealthManager 56
 objects_ImageModel 13

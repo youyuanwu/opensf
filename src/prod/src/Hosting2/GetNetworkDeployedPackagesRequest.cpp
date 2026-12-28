@@ -4,8 +4,9 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/FabricSerialization.h"
+#include <vector>
 #include "Common/TextWriter.h"
+#include "Common/FabricSerialization.h"
 #include "Hosting2/GetNetworkDeployedPackagesRequest.h"
 
 import std;

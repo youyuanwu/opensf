@@ -9,6 +9,7 @@
 import boost.ut;
 
 std::vector<byte> RoundTripImportedWords(std::vector<byte> & bytes);
+std::vector<byte> RoundTripImportedMap(std::vector<byte> & bytes);
 
 namespace
 {
@@ -34,6 +35,12 @@ namespace
         FABRIC_FIELDS_01(high);
     };
 
+    struct StringMapRecord : Serialization::FabricSerializable
+    {
+        std::map<std::wstring, std::wstring> entries;
+        FABRIC_FIELDS_01(entries);
+    };
+
     std::vector<byte> Serialize(Serialization::FabricSerializable const & value)
     {
         std::vector<byte> bytes;
@@ -54,6 +61,14 @@ namespace
 int main()
 {
     using namespace boost::ut;
+
+    "ImportedStringMapPreservesHeaderEncoding"_test = []
+    {
+        StringMapRecord record;
+        record.entries = {{L"network", L"\u03a9"}, {L"package", L""}};
+        auto bytes = Serialize(record);
+        expect(RoundTripImportedMap(bytes) == bytes);
+    };
 
     "MissingTrailingFieldPreservesDefault"_test = []
     {

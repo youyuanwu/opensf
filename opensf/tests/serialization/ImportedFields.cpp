@@ -1,3 +1,5 @@
+#include <map>
+#include <string>
 #include <vector>
 #include "Common/IntegerTypes.h"
 #include "Common/FabricSerialization.h"
@@ -17,13 +19,30 @@ namespace
         uint64 low = 123;
         FABRIC_FIELDS_02(high, low);
     };
+
+    struct ImportedMap : Serialization::FabricSerializable
+    {
+        std::map<std::wstring, std::wstring> entries;
+        FABRIC_FIELDS_01(entries);
+    };
+}
+
+template <class Record>
+static std::vector<unsigned char> RoundTripImported(std::vector<unsigned char> & bytes)
+{
+    Record record;
+    std::vector<unsigned char> result;
+    if (!Common::FabricSerializer::Deserialize(record, bytes).IsSuccess()) return {};
+    if (!Common::FabricSerializer::Serialize(&record, result).IsSuccess()) return {};
+    return result;
 }
 
 std::vector<unsigned char> RoundTripImportedWords(std::vector<unsigned char> & bytes)
 {
-    ImportedWords words;
-    std::vector<unsigned char> result;
-    if (!Common::FabricSerializer::Deserialize(words, bytes).IsSuccess()) return {};
-    if (!Common::FabricSerializer::Serialize(&words, result).IsSuccess()) return {};
-    return result;
+    return RoundTripImported<ImportedWords>(bytes);
+}
+
+std::vector<unsigned char> RoundTripImportedMap(std::vector<unsigned char> & bytes)
+{
+    return RoundTripImported<ImportedMap>(bytes);
 }

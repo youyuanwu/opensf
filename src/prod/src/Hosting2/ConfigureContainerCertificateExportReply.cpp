@@ -3,9 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/FabricSerialization.h"
 #include <map>
+#include <vector>
 #include "Common/ErrorCode.h"
+#include "Common/FabricSerialization.h"
 #include "Hosting2/ConfigureContainerCertificateExportReply.h"
 
 import std;

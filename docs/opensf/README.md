@@ -199,6 +199,11 @@ Keep this opt-in off module providers and unscanned consumers.
 Clang 21 can select a delayed template from the module if its definition
 is not visible yet. Include prerequisites such as `Common/StringUtility.h`
 before the value header in implementations that instantiate those templates.
+The serialization provider instantiates reads and writes for
+`std::map<std::wstring, std::wstring>` while the original array-pair helpers
+are visible. Include `<map>` before importing the module when using that map.
+`OpenSF.SerializationFields.Test` compares the bytes from header-based and
+module-based records, including maps and records with missing trailing fields.
 
 Use `import opensf.common.json;` for `opensf::serialize_json` and
 `opensf::deserialize_json` on `IFabricJsonSerializable` objects and UTF-16

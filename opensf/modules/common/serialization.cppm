@@ -12,6 +12,11 @@ template NTSTATUS FabricSerializationHelper::Write<Serialization::FabricSerializ
     Serialization::FabricSerializable &);
 template NTSTATUS FabricSerializationHelper::Read<Serialization::FabricSerializable>(
     Serialization::FabricSerializable &);
+template NTSTATUS FabricSerializationHelper::Write<std::wstring, std::wstring>(
+    std::map<std::wstring, std::wstring> &);
+template NTSTATUS FabricSerializationHelper::Read<std::wstring, std::wstring>(
+    std::map<std::wstring, std::wstring> &);
+template std::map<std::wstring, std::wstring>::~map();
 
 // Clang can select this fragment's delayed map templates for package versions.
 template std::wstring & Common::EnvironmentMap::operator[](std::wstring const &);

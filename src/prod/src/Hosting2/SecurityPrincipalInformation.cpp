@@ -3,10 +3,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/VariableArgument.h"
 #include "Common/FabricSerialization.h"
 #include "Common/ErrorCode.h"
 #include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "Hosting2/SecurityPrincipalInformation.h"
 
 import std;
@@ -103,7 +103,7 @@ bool SecurityPrincipalInformation::operator != (SecurityPrincipalInformation con
     return !(*this == other);
 }
 
-void SecurityPrincipalInformation::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void SecurityPrincipalInformation::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("SecurityPrincipalInformation { ");
     w.Write("Name = {0}, ", name_);
