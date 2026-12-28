@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/Win32Types.h"
@@ -58,7 +59,7 @@ namespace Naming
         metadataResult.TypeId = this->TypeId;
         metadataResult.ValueSize = this->SizeInBytes;
         metadataResult.SequenceNumber = this->SequenceNumber;
-        metadataResult.LastModifiedUtc = this->LastModifiedUtc.AsFileTime;
+        metadataResult.LastModifiedUtc = Common::DateTimeInterop::ToFileTime(this->LastModifiedUtc);
         metadataResult.Name = heap.AddString(this->Name.ToString());
          
         // Reserved is set to nullptr by default by ScopedHeap

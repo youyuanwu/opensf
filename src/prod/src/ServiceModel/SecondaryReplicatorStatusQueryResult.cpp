@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -123,9 +124,9 @@ ErrorCode SecondaryReplicatorStatusQueryResult::ToPublicApi(
                 secondaryResult->ReplicationQueueStatus = result1.GetRawPointer();
                 secondaryResult->CopyQueueStatus = result2.GetRawPointer();
 
-                secondaryResult->LastReplicationOperationReceivedTimeUtc = this->lastReplicationOperationReceivedTime_.AsFileTime;
-                secondaryResult->LastCopyOperationReceivedTimeUtc = this->lastCopyOperationReceivedTime_.AsFileTime;
-                secondaryResult->LastAcknowledgementSentTimeUtc = this->lastAcknowledgementSentTime_.AsFileTime;
+                secondaryResult->LastReplicationOperationReceivedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastReplicationOperationReceivedTime_);
+                secondaryResult->LastCopyOperationReceivedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastCopyOperationReceivedTime_);
+                secondaryResult->LastAcknowledgementSentTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastAcknowledgementSentTime_);
                 secondaryResult->IsInBuild = this->isInBuild_;
 
                 publicResult.Role = this->role_;
@@ -184,9 +185,9 @@ ErrorCode SecondaryReplicatorStatusQueryResult::FromPublicApi(
     {
         this->role_ = publicResult.Role;
         this->isInBuild_ = secondaryStatus->IsInBuild ? true : false;
-        this->lastAcknowledgementSentTime_ = DateTime(secondaryStatus->LastAcknowledgementSentTimeUtc);
-        this->lastCopyOperationReceivedTime_ = DateTime(secondaryStatus->LastCopyOperationReceivedTimeUtc);
-        this->lastReplicationOperationReceivedTime_ = DateTime(secondaryStatus->LastReplicationOperationReceivedTimeUtc);
+        this->lastAcknowledgementSentTime_ = Common::DateTimeInterop::FromFileTime(secondaryStatus->LastAcknowledgementSentTimeUtc);
+        this->lastCopyOperationReceivedTime_ = Common::DateTimeInterop::FromFileTime(secondaryStatus->LastCopyOperationReceivedTimeUtc);
+        this->lastReplicationOperationReceivedTime_ = Common::DateTimeInterop::FromFileTime(secondaryStatus->LastReplicationOperationReceivedTimeUtc);
     }
 
     return ec;

@@ -31,7 +31,7 @@ import opensf.win32types;
 #endif
 #endif
 #include "Common/GlobalFwd.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/ITextWritable.h"
 
@@ -177,13 +177,13 @@ namespace Common
         VariableArgument(int16 value);
 #ifndef PLATFORM_UNIX
         // Not needed on Linux since they are not considered a distinct type
-        VariableArgument(LONG value);
-        VariableArgument(uint32 value);
+        VariableArgument(long value);
+        VariableArgument(unsigned long value);
 #endif
         VariableArgument(uint64 value);
         VariableArgument(uint16 value);
         VariableArgument(unsigned char value);
-        VariableArgument(Win32ULong value);
+        VariableArgument(uint32 value);
         VariableArgument(LargeInteger const & value);
         VariableArgument(Guid const & value);
         VariableArgument(float value);

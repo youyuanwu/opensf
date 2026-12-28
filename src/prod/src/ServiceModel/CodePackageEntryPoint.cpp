@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
@@ -53,7 +54,7 @@ void CodePackageEntryPoint::ToPublicApi(
     publicCodePackageEntryPoint.EntryPointLocation = heap.AddString(entryPointLocation_);
     publicCodePackageEntryPoint.ProcessId = processId_;
     publicCodePackageEntryPoint.RunAsUserName = heap.AddString(runAsUserName_);
-    publicCodePackageEntryPoint.NextActivationUtc = nextActivationTime_.AsFileTime;
+    publicCodePackageEntryPoint.NextActivationUtc = Common::DateTimeInterop::ToFileTime(nextActivationTime_);
     publicCodePackageEntryPoint.EntryPointStatus = EntryPointStatus::ToPublicApi(entryPointStatus_);
 
     auto publicCodePackageStatistics = heap.AddItem<FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS>();
@@ -89,7 +90,7 @@ ErrorCode CodePackageEntryPoint::FromPublicApi(__in FABRIC_CODE_PACKAGE_ENTRY_PO
     entryPointLocation_ = wstring(publicDeployedCodePackageQueryResult.EntryPointLocation);
     processId_ = publicDeployedCodePackageQueryResult.ProcessId;
     runAsUserName_ = wstring(publicDeployedCodePackageQueryResult.RunAsUserName);
-    nextActivationTime_ = DateTime(publicDeployedCodePackageQueryResult.NextActivationUtc);
+    nextActivationTime_ = Common::DateTimeInterop::FromFileTime(publicDeployedCodePackageQueryResult.NextActivationUtc);
 
     auto error = EntryPointStatus::FromPublicApi(publicDeployedCodePackageQueryResult.EntryPointStatus, entryPointStatus_);
     if(!error.IsSuccess()) { return error; }

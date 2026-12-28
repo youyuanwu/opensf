@@ -3,6 +3,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 //------------------------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
@@ -43,7 +44,7 @@ Common::ErrorCode GetChaosEventsDescription::FromPublicApi(
     FABRIC_CHAOS_EVENTS_SEGMENT_DESCRIPTION const & publicDescription)
 {
     if (publicDescription.Filter != nullptr
-        && DateTime(publicDescription.Filter->StartTimeUtc) > DateTime::Zero
+        && Common::DateTimeInterop::FromFileTime(publicDescription.Filter->StartTimeUtc) > DateTime::Zero
         && (publicDescription.PagingDescription != nullptr
         && publicDescription.PagingDescription->ContinuationToken != nullptr))
     {

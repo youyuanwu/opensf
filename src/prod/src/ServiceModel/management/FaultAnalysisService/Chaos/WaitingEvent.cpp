@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -60,7 +61,7 @@ ErrorCode WaitingEvent::FromPublicApi(
 {
     auto publicWaitingEvent = reinterpret_cast<FABRIC_WAITING_EVENT *>(publicEvent.Value);
 
-    timeStampUtc_ = DateTime(publicWaitingEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicWaitingEvent->TimeStampUtc);
 
     auto hr = StringUtility::LpcwstrToWstring(
         publicWaitingEvent->Reason,
@@ -82,7 +83,7 @@ ErrorCode WaitingEvent::ToPublicApi(
     FABRIC_CHAOS_EVENT & result) const
 {
     auto publicWaitingEvent = heap.AddItem<FABRIC_WAITING_EVENT>();
-    publicWaitingEvent->TimeStampUtc = timeStampUtc_.AsFileTime;
+    publicWaitingEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
     publicWaitingEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_WAITING;

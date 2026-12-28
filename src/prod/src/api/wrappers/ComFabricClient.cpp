@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "api/wrappers/FabricClientTypes.h"
 #include "Common/ByteBuffer.h"
 #include "Common/ComAsyncOperationContext.h"
@@ -8303,7 +8304,7 @@ public:
         HRESULT hr = ClientAsyncOperation::Initialize(timeoutMilliSeconds, callback);
         if (FAILED(hr)) { return hr; }
 
-        if (publicGetChaosReportDescription->Filter != nullptr && DateTime(publicGetChaosReportDescription->Filter->StartTimeUtc) > DateTime::Zero
+        if (publicGetChaosReportDescription->Filter != nullptr && Common::DateTimeInterop::FromFileTime(publicGetChaosReportDescription->Filter->StartTimeUtc) > DateTime::Zero
             && publicGetChaosReportDescription->ContinuationToken != nullptr)
         {
             errorMessage = wformatString("{0}", ComFabricClientFASResource::GetResources().GetChaosReportArgumentInvalid);

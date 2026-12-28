@@ -1,4 +1,5 @@
 #include "Common/DateTime.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringUtility.h"
 #include "Common/SizeEstimatorHelper.h"
@@ -6,6 +7,7 @@
 #include "Common/Guid.h"
 #include "Common/LargeInteger.h"
 #include "Common/ServiceInfoUtility.h"
+#include "ServiceModel/NodeIdInterop.h"
 
 #if defined(GUID_DEFINED) || defined(__IUnknown_INTERFACE_DEFINED__) || defined(FAILED)
 #error Common value headers must not include PAL
@@ -46,25 +48,23 @@ namespace
 
         "FormattingTypes/FileTimeRetainsSubMillisecondTicks"_test = []
         {
-            auto time = DateTime::UnixTimeToFileTime(0, 123456789);
-            DateTime value(time);
+            auto value = DateTime::FromUnixTime(0, 123456789);
             expect(value.Ticks == 116444736001234567LL);
-            expect(DateTime(value.AsLargeInteger).Ticks == value.Ticks);
-            expect(DateTime(value.AsFileTime).Ticks == value.Ticks);
-            expect(value.GetSystemTime().wMilliseconds == 123);
+            expect(DateTimeInterop::FromLargeInteger(DateTimeInterop::ToLargeInteger(value)) == value);
+            expect(DateTimeInterop::FromFileTime(DateTimeInterop::ToFileTime(value)) == value);
+            expect(DateTimeInterop::ToSystemTime(value).wMilliseconds == 123);
             FILETIME allBits{0xffffffffu, 0xffffffffu};
-            expect(DateTime(allBits).Ticks == -1);
-            auto split = DateTime(std::numeric_limits<int64>::min()).AsFileTime;
+            expect(DateTimeInterop::FromFileTime(allBits).Ticks == -1);
+            auto split = DateTimeInterop::ToFileTime(DateTime(std::numeric_limits<int64>::min()));
             expect(split.dwHighDateTime == 0x80000000u && split.dwLowDateTime == 0u);
         };
 
         "FormattingTypes/NodeIdRetainsBothWords"_test = []
         {
             FABRIC_NODE_ID id{0x8000000000000001ULL, 0xfedcba9876543210ULL, nullptr};
-            LargeInteger value;
-            value.FromPublicApi(id);
+            auto value = ServiceModel::NodeIdInterop::FromPublicApi(id);
             expect(value.Low == id.Low && value.High == id.High);
-            auto result = value.ToPublicApi();
+            auto result = ServiceModel::NodeIdInterop::ToPublicApi(value);
             expect(result.Low == id.Low && result.High == id.High && result.Reserved == nullptr);
         };
 

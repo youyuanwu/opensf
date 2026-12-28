@@ -19,6 +19,16 @@
 
 struct FabricSerializationHelper;
 
+namespace Common
+{
+    class DateTime;
+    class ErrorCode;
+    struct Guid;
+    struct LargeInteger;
+    class StopwatchTime;
+    class TimeSpan;
+}
+
 // Field macros also expand in module consumers, where NT and KTL macros are not visible.
 struct FabricSerializationStatus
 {
@@ -178,6 +188,19 @@ public:
         : stream_(stream)
     {
     }
+
+    NTSTATUS Write(Common::DateTime & value);
+    NTSTATUS Read(Common::DateTime & value);
+    NTSTATUS Write(Common::ErrorCode & value);
+    NTSTATUS Read(Common::ErrorCode & value);
+    NTSTATUS Write(Common::Guid & value);
+    NTSTATUS Read(Common::Guid & value);
+    NTSTATUS Write(Common::LargeInteger & value);
+    NTSTATUS Read(Common::LargeInteger & value);
+    NTSTATUS Write(Common::StopwatchTime & value);
+    NTSTATUS Read(Common::StopwatchTime & value);
+    NTSTATUS Write(Common::TimeSpan & value);
+    NTSTATUS Read(Common::TimeSpan & value);
 
     NTSTATUS Write(Serialization::IFabricSerializable * object)
     {

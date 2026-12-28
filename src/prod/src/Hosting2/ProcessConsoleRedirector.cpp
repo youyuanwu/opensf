@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/DateTimeInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -491,7 +492,7 @@ ErrorCode ProcessConsoleRedirector::SetRedirectionFile(bool isOpening)
                 max = fileNum;
             }
 
-            DateTime updatedTime(file.second.ftCreationTime);
+            auto updatedTime = Common::DateTimeInterop::FromFileTime(file.second.ftCreationTime);
             if (updatedTime < firstAccessedTime || firstAccessedFile == L"")
             {
                 firstAccessedTime = updatedTime;

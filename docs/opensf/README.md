@@ -116,6 +116,11 @@ Neither generator is for secrets.
 
 Use `std::chrono::steady_clock` for elapsed time and wait deadlines.
 `DateTime::Now()` converts `system_clock` to SF's 100 ns ticks since 1601.
+Use `DateTime::FromUnixTime` for seconds plus nanoseconds and
+`TryGetCalendarTime` for UTC or local calendar fields. Only SDK and file
+adapters should include `Common/DateTimeInterop.h` for `FILETIME`,
+`LARGE_INTEGER` and `SYSTEMTIME`. Convert SDK node IDs at the ServiceModel
+boundary using `ServiceModel/NodeIdInterop.h`.
 Lease code also compares raw timestamps, so Linux `Stopwatch::GetTimestamp()`
 keeps `CLOCK_MONOTONIC_RAW` nanoseconds and `Stopwatch::Now()` converts them
 to 100 ns ticks. Do not mix these timestamps with `steady_clock` values.
@@ -695,8 +700,7 @@ Their serialization methods live in `FabricSerializer.cpp` so using a GUID or
 checking an error does not require the serialization framework.
 `Common/SizeEstimatorHelper.h` forward-declares `Federation::NodeId` and
 `Common::LargeInteger`. The two-word estimate and high-word-first
-serialization for `LargeInteger` live in `Common/LargeInteger.cpp` so that
-neither header pulls in KTL.
+serialization for `LargeInteger` live in `Common/FabricSerializer.cpp`.
 
 Include `Common/TimeSpan.h`, `Common/DateTime.h` or `Common/StopwatchTime.h`
 directly for the corresponding time value. Their signed 64-bit tick encoding
@@ -1009,18 +1013,20 @@ for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 the exact C++ types on LP64 and Windows, not just the 32-bit width. For
 `UINT`, use `uint` from `Common/IntegerTypes.h`.
 
-`Common/Guid.h`, `Common/VariableArgument.h`, `Common/DateTime.h` and
-`Common/Stopwatch.h` use [opensf.win32types](../../opensf/modules/win32types.cppm)
+`Common/Guid.h`, `Common/VariableArgument.h` and `Common/DateTimeInterop.h`
+use [opensf.win32types](../../opensf/modules/win32types.cppm)
 for the original GUID, network ID, XML node and time types. Keep its global
 module fragment limited to declarations: importing PAL runtime helpers here
 can cause redefinitions when mixed consumers later include platform headers.
-`Common/LargeInteger.h` and formatting import `opensf.fabrictypes` directly.
+`ServiceModel/NodeIdInterop.h` and formatting import `opensf.fabrictypes` directly.
 These headers do not supply Windows macros, SAL or XML reader/writer interfaces.
 In mixed consumers, include required platform headers before SDK imports.
 
-`TraceTaskCodes::Enum` uses `uint16`. `TimeSpan` and `StopwatchTime` use `Common::NtStatus`
-for their serialization declarations. Their definitions in `FabricSerializer.cpp`
-still use the SDK's `NTSTATUS`, so the compiler checks that the types match.
+The native value implementations and `NativeValues.Test.cpp` must not include
+PAL headers or import `opensf.win32types` or either SDK module. `check_modules.py`
+checks both compiler dependencies and direct imports. `FabricSerializationHelper`
+owns the NT status returns for primitive fields; use its `Write` and `Read`
+overloads instead of adding serialization methods to native values.
 
 ## Removing the SF PAL runtime
 

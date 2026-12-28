@@ -97,11 +97,16 @@ FORBIDDEN = PCH_FILES + UMBRELLAS
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
-                           "/Common/LargeInteger.h", "/Common/VariableArgument.h"),
+                           "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
-    "opensf.win32types": ("/Common/DateTime.h", "/Common/Guid.h", "/Common/Stopwatch.h",
-                          "/Common/VariableArgument.h"),
+    "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
+NATIVE_VALUES = (
+    "/Common/BigInteger.cpp", "/Common/DateTime.cpp", "/Common/FabricConstants.cpp",
+    "/Common/LargeInteger.cpp", "/Common/Random.cpp", "/Common/SequenceNumber.cpp",
+    "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
+    "/common/NativeValues.Test.cpp",
+)
 
 
 def check_map(build, obj, sdk_imports):
@@ -130,7 +135,7 @@ def check_map(build, obj, sdk_imports):
                 yield f"{obj}: missing compiled interface for {name}"
 
 
-def check_dependencies(build, objects, pal_counts):
+def check_dependencies(build, objects, pal_counts, native_values):
     pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
     # Bound both Ninja's command line and the dependency listing held in memory.
     names = list(objects)
@@ -153,6 +158,8 @@ def check_dependencies(build, objects, pal_counts):
                     uses_pal = True
             if target and uses_pal:
                 pal_counts[target] += 1
+                if obj in native_values:
+                    yield f"{obj}: native value depends on PAL headers"
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
 
@@ -170,6 +177,7 @@ def main():
     errors = []
     seen = set()
     sdk_imports = {name: set() for name in SDK_IMPORTS}
+    native_values = set()
     for entry in commands:
         # PCHs are forbidden even on new targets and sources without module scans.
         obj = str((Path(entry["directory"]) / entry["output"]).relative_to(entry["directory"]))
@@ -197,6 +205,11 @@ def main():
             errors.extend(check_map(build, obj, sdk_imports))
         # PAL's own audit-only sources are not consumers of its headers.
         source = Path(entry["directory"]) / entry["file"]
+        if source.as_posix().endswith(NATIVE_VALUES):
+            native_values.add(obj)
+            for name, consumers in sdk_imports.items():
+                if obj in consumers:
+                    errors.append(f"{obj}: native value imports {name}; use a boundary adapter")
         if source.is_relative_to(PAL_ROOT):
             target = None
         elif target == "opensf_fabrictypes_module":
@@ -211,7 +224,7 @@ def main():
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")
     pal_counts = Counter()
-    errors.extend(check_dependencies(build, objects, pal_counts))
+    errors.extend(check_dependencies(build, objects, pal_counts, native_values))
     if not args.snapshot_pal_headers:
         limits = {}
         for line in PAL_BASELINE.read_text().splitlines():

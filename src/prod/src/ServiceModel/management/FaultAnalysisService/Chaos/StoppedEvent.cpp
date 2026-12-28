@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -62,7 +63,7 @@ ErrorCode StoppedEvent::FromPublicApi(
 
     FABRIC_STOPPED_EVENT * publicStoppedEvent = reinterpret_cast<FABRIC_STOPPED_EVENT *>(publicEvent.Value);
 
-    timeStampUtc_ = DateTime(publicStoppedEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicStoppedEvent->TimeStampUtc);
 
     auto hr = StringUtility::LpcwstrToWstring(
         publicStoppedEvent->Reason, 
@@ -86,7 +87,7 @@ ErrorCode StoppedEvent::ToPublicApi(
     FABRIC_CHAOS_EVENT & result) const
 {
     auto publicStoppedEvent = heap.AddItem<FABRIC_STOPPED_EVENT>();
-    publicStoppedEvent->TimeStampUtc = timeStampUtc_.AsFileTime;
+    publicStoppedEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
     publicStoppedEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_STOPPED;

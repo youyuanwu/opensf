@@ -92,8 +92,7 @@ namespace Common
             LogLevel::Enum errorLevel = LogLevel::Warning,
             LogLevel::Enum successLevel = LogLevel::Noise);
 
-        NtStatus FabricSerialize(FabricSerializationHelper * helper);
-        NtStatus FabricDeserialize(FabricSerializationHelper * helper);
+        friend struct ::FabricSerializationHelper;
 
     private:
         static std::wstring GetThreadErrorMessage(bool clear);

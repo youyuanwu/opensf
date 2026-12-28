@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <openssl/err.h>
+#include "Common/DateTimeInterop.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/Sid.h"
 #include "Transport/DatagramTypes.h"
@@ -1185,7 +1186,7 @@ void SecurityContextSsl::TraceCertificate(
         WStringLiteral(issuer, issuer + issuerNameLen - 1),
         issuerCertThumbprint,
         DateTime(certContext->pCertInfo->NotBefore),
-        DateTime(certContext->pCertInfo->NotAfter));
+        DateTimeInterop::FromFileTime(certContext->pCertInfo->NotAfter));
 }
 
 _Use_decl_annotations_

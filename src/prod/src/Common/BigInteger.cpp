@@ -17,17 +17,17 @@
 using namespace std;
 using namespace Common;
 
-const Win32ULong MAX = 0xFFFFFFFF;
-const Win32ULong SEED = static_cast<Win32ULong>(DateTime::Now().Ticks);
+const uint32 MAX = 0xFFFFFFFF;
+const uint32 SEED = static_cast<uint32>(DateTime::Now().Ticks);
 mt19937 engine(SEED);
-uniform_int_distribution<Win32ULong> highestWordDistribution(1, MAX);
-uniform_int_distribution<Win32ULong> wordDistribution(0, MAX);
-uniform_int_distribution<Win32ULong> lengthDistribution(1, 100);
+uniform_int_distribution<uint32> highestWordDistribution(1, MAX);
+uniform_int_distribution<uint32> wordDistribution(0, MAX);
+uniform_int_distribution<uint32> lengthDistribution(1, 100);
 
-BigInteger::BigInteger(Win32ULong * digits, int size)
+BigInteger::BigInteger(uint32 * digits, int size)
 {
-    digits_ = new Win32ULong[size];
-    memcpy(digits_, digits, size * sizeof(Win32ULong));
+    digits_ = new uint32[size];
+    memcpy(digits_, digits, size * sizeof(uint32));
     size_ = size;
 
     UpdateSize();
@@ -45,9 +45,9 @@ BigInteger & BigInteger::operator *=(BigInteger const & other)
     uint64 temp;
     int i, j;
 
-    Win32ULong * product = new Win32ULong[size_ + other.size_];
+    uint32 * product = new uint32[size_ + other.size_];
 
-    memset(product, 0, size_ * sizeof(Win32ULong));
+    memset(product, 0, size_ * sizeof(uint32));
 
     for (j = 0; j < other.size_; ++j)
     {
@@ -55,7 +55,7 @@ BigInteger & BigInteger::operator *=(BigInteger const & other)
         for (i = 0; i < size_; ++i)
         {
             temp = static_cast<uint64>(digits_[i]) * other.digits_[j] + product[i + j] + carry;
-            product[i + j] = static_cast<Win32ULong>(temp);
+            product[i + j] = static_cast<uint32>(temp);
             carry = temp >> 32;
         }
 
@@ -75,7 +75,7 @@ BigInteger & BigInteger::operator *=(BigInteger const & other)
 BigInteger BigInteger::RandomBigInteger_()
 {
     const int nDigits = lengthDistribution(engine);
-    Win32ULong * digits = new Win32ULong[nDigits];
+    uint32 * digits = new uint32[nDigits];
 
     int i;
     for (i = 0; i < nDigits - 1; ++i)

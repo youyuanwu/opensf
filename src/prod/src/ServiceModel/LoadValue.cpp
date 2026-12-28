@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/DateTimeInterop.h"
 
 using namespace std;
 using namespace Common;
@@ -49,7 +50,7 @@ ErrorCode LoadValue::ToPublicApi(
 {
     publicResult.Name = heap.AddString(name_);
     publicResult.Value = static_cast<ULONG>(value_);
-    publicResult.LastReportedUtc = lastReportedTime_.AsFileTime;
+    publicResult.LastReportedUtc = Common::DateTimeInterop::ToFileTime(lastReportedTime_);
     return ErrorCode::Success();
 }
 
@@ -57,7 +58,7 @@ Common::ErrorCode LoadValue::FromPublicApi(__in FABRIC_LOAD_VALUE const& publicR
 {
     name_ = wstring(publicResult.Name);
     value_ = static_cast<ULONG>(publicResult.Value);
-    lastReportedTime_ = DateTime(publicResult.LastReportedUtc);
+    lastReportedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastReportedUtc);
 
     return ErrorCode::Success();
 }

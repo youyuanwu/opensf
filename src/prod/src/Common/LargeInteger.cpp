@@ -3,37 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntdef.h>
 #include "Common/LargeInteger.h"
 #include <stddef.h>
 #include "Common/IntegerTypes.h"
-#include "Common/SizeEstimatorHelper.h"
 #include "Common/Stopwatch.h"
 #include "Common/StringUtility.h"
 
 import std;
-import opensf.common.serialization;
 import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-
-size_t SizeEstimatorHelper::EvaluateDynamicSize(LargeInteger const & value)
-{
-    return EvaluateDynamicSize(value.Low) + EvaluateDynamicSize(value.High);
-}
-
-NTSTATUS LargeInteger::FabricSerialize(FabricSerializationHelper * helper)
-{
-    auto status = helper->Write(high_);
-    return NT_ERROR(status) ? status : helper->Write(low_);
-}
-
-NTSTATUS LargeInteger::FabricDeserialize(FabricSerializationHelper * helper)
-{
-    auto status = helper->Read(high_);
-    return NT_ERROR(status) ? status : helper->Read(low_);
-}
 
 wchar_t HexTable[] = { L'0', L'1', L'2', L'3', L'4', L'5', L'6', L'7', L'8', L'9', L'a', L'b', L'c', L'd', L'e', L'f' }; 
 
@@ -449,19 +429,4 @@ void LargeInteger::FillEventData(TraceEventContext & context) const
 bool LargeInteger::TryParse(wstring const & from, LargeInteger & value)
 {
     return TryParseLargeInteger(LargeInteger::SizeOfLargeInteger, from, value.high_, value.low_);
-}
-
-FABRIC_NODE_ID LargeInteger::ToPublicApi() const
-{   
-    FABRIC_NODE_ID nodeId;
-    nodeId.High = high_;
-    nodeId.Low = low_;
-    nodeId.Reserved = NULL;
-    return nodeId;
-}
-
-void LargeInteger::FromPublicApi(FABRIC_NODE_ID const& nodeId)
-{   
-    high_ = nodeId.High;
-    low_ = nodeId.Low;
 }

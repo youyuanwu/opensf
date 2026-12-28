@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include <openssl/ssl.h>
 #include <openssl/err.h>
 #include "Common/Atomics.h"
@@ -518,7 +519,7 @@ ErrorCode SecurityCredentials::LocalTimeStampToDateTime(TimeStamp localTimestamp
         return ErrorCode::FromWin32Error();
     }
 
-    dateTime = DateTime(filetime);
+    dateTime = Common::DateTimeInterop::FromFileTime(filetime);
     return ErrorCode();
 }
 

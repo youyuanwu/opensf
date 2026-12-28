@@ -178,22 +178,17 @@ namespace Common
         string filename,
         tm_zip & tmzip)
     {
-        struct tm* filedate;
-        time_t tm_t=0;
-
         DateTime lastWriteTime;
         File::GetLastWriteTime(StringUtility::Utf8ToUtf16(filename), lastWriteTime);
 
-        ::SYSTEMTIME st;
-        ::FILETIME ft = lastWriteTime.AsFileTime;
-        DateTime::FileTimeToSystemTime(&ft, &st);
-        
-        tmzip.tm_sec  = st.wSecond; 
-        tmzip.tm_min  = st.wMinute;
-        tmzip.tm_hour = st.wHour;
-        tmzip.tm_mday = st.wDay;
-        tmzip.tm_mon  = st.wMonth;
-        tmzip.tm_year = st.wYear;
+        std::tm st{};
+        if (!lastWriteTime.TryGetCalendarTime(st)) return;
+        tmzip.tm_sec  = st.tm_sec;
+        tmzip.tm_min  = st.tm_min;
+        tmzip.tm_hour = st.tm_hour;
+        tmzip.tm_mday = st.tm_mday;
+        tmzip.tm_mon  = st.tm_mon + 1;
+        tmzip.tm_year = st.tm_year + 1900;
     }
 
     bool Zip::IsLargeFile(istream& inputStream)

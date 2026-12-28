@@ -16,7 +16,7 @@ import opensf.win32types;
 #include <ifdef.h>
 #include <rpcndr.h>
 #endif
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
 struct FabricSerializationHelper;
@@ -140,8 +140,7 @@ namespace Common
             return guid;
         }
 
-        NtStatus FabricSerialize(FabricSerializationHelper * helper);
-        NtStatus FabricDeserialize(FabricSerializationHelper * helper);
+        friend struct ::FabricSerializationHelper;
 
         int GetHashCode() const;
 

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/FabricSerializer.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/Parser.h"
@@ -2421,7 +2422,7 @@ namespace ServiceModelTests
     {
         using Management::FaultAnalysisService::ChaosEvent;
         FABRIC_STOPPED_EVENT stopped{};
-        stopped.TimeStampUtc = DateTime::Now().AsFileTime;
+        stopped.TimeStampUtc = Common::DateTimeInterop::ToFileTime(DateTime::Now());
         stopped.Reason = L"schedule finished";
         FABRIC_CHAOS_EVENT input{FABRIC_CHAOS_EVENT_KIND_STOPPED, &stopped};
         ChaosEvent event;
@@ -2439,7 +2440,7 @@ namespace ServiceModelTests
         auto result = static_cast<FABRIC_STOPPED_EVENT const *>(output.Value);
         expect(result->Reason != nullptr) << fatal;
         expect(wstring(result->Reason) == stopped.Reason);
-        expect(DateTime(result->TimeStampUtc) == DateTime(stopped.TimeStampUtc));
+        expect(Common::DateTimeInterop::FromFileTime(result->TimeStampUtc) == Common::DateTimeInterop::FromFileTime(stopped.TimeStampUtc));
     }
 
     void Cases::ServiceManifestSanity()

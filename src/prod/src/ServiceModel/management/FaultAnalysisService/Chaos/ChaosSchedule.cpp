@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
@@ -36,8 +37,8 @@ ChaosSchedule::ChaosSchedule()
 ErrorCode ChaosSchedule::FromPublicApi(
     FABRIC_CHAOS_SCHEDULE const & publicSchedule)
 {
-    startDate_ = DateTime(publicSchedule.StartDate);
-    expiryDate_ = DateTime(publicSchedule.ExpiryDate);
+    startDate_ = Common::DateTimeInterop::FromFileTime(publicSchedule.StartDate);
+    expiryDate_ = Common::DateTimeInterop::FromFileTime(publicSchedule.ExpiryDate);
     ErrorCode error = ErrorCodeValue::Success;
     for (size_t i = 0; i < publicSchedule.ChaosParametersMap->Count; ++i)
     {
@@ -90,8 +91,8 @@ ErrorCode ChaosSchedule::ToPublicApi(
     __in Common::ScopedHeap & heap,
     __out FABRIC_CHAOS_SCHEDULE & result) const
 {
-    result.StartDate = startDate_.AsFileTime;
-    result.ExpiryDate = expiryDate_.AsFileTime;
+    result.StartDate = Common::DateTimeInterop::ToFileTime(startDate_);
+    result.ExpiryDate = Common::DateTimeInterop::ToFileTime(expiryDate_);
 
     auto publicChaosParametersMap = heap.AddItem<FABRIC_CHAOS_SCHEDULE_CHAOS_PARAMETERS_MAP>();
     publicChaosParametersMap->Items = 0;

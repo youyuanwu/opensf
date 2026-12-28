@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -42,7 +43,7 @@ void ReconfigurationInformation::ToPublicApi(
     reconfigurationInformationQueryResult.PreviousConfigurationRole = previousConfigurationRole_;
     reconfigurationInformationQueryResult.ReconfigurationPhase = reconfigurationPhase_;
     reconfigurationInformationQueryResult.ReconfigurationType = reconfigurationType_;
-    reconfigurationInformationQueryResult.ReconfigurationStartTimeUtc = reconfigurationStartTimeUtc_.AsFileTime;
+    reconfigurationInformationQueryResult.ReconfigurationStartTimeUtc = Common::DateTimeInterop::ToFileTime(reconfigurationStartTimeUtc_);
 }
 
 void ReconfigurationInformation::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const

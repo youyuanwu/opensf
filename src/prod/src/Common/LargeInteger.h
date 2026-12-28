@@ -7,13 +7,7 @@
 
 #include <stddef.h>
 #include <string>
-#include "Common/Win32Types.h"
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
-import opensf.fabrictypes;
-#else
-#include <FabricTypes.h>
-#include <windows.h>
-#endif
+#include "Common/IntegerTypes.h"
 
 struct FabricSerializationHelper;
 
@@ -179,11 +173,7 @@ namespace Common
 
         void FillEventData(Common::TraceEventContext & context) const;
 
-        FABRIC_NODE_ID ToPublicApi() const;
-        void FromPublicApi(FABRIC_NODE_ID const& nodeId);
-
-        NtStatus FabricSerialize(FabricSerializationHelper * helper);
-        NtStatus FabricDeserialize(FabricSerializationHelper * helper);
+        friend struct ::FabricSerializationHelper;
 
         struct Hasher
         {

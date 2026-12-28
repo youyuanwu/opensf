@@ -6,7 +6,7 @@
 #include "ServiceModel/federation/NodeId.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
-#include "Common/LargeInteger.h"
+#include "ServiceModel/NodeIdInterop.h"
 
 import std;
 import opensf.fabrictypes;
@@ -205,12 +205,12 @@ namespace Federation
 
     void NodeId::ToPublicApi(FABRIC_NODE_ID & publicNodeId) const
     {
-        publicNodeId = idValue_.ToPublicApi();
+        publicNodeId = ServiceModel::NodeIdInterop::ToPublicApi(idValue_);
     }
 
     ErrorCode NodeId::FromPublicApi(FABRIC_NODE_ID const& publicNodeId)
     {
-        idValue_.FromPublicApi(publicNodeId);
+        idValue_ = ServiceModel::NodeIdInterop::FromPublicApi(publicNodeId);
         return ErrorCode::Success();
     }
 }

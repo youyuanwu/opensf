@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -36,10 +37,10 @@ void CodePackageEntryPointStatistics::ToPublicApi(
 {
     
     publicCodePackageEntryPointStatistics.LastExitCode = LastExitCode;
-    publicCodePackageEntryPointStatistics.LastActivationUtc = LastActivationTime.AsFileTime;
-    publicCodePackageEntryPointStatistics.LastExitUtc = LastExitTime.AsFileTime;
-    publicCodePackageEntryPointStatistics.LastSuccessfulActivationUtc = LastSuccessfulActivationTime.AsFileTime;
-    publicCodePackageEntryPointStatistics.LastSuccessfulExitUtc = LastSuccessfulExitTime.AsFileTime;
+    publicCodePackageEntryPointStatistics.LastActivationUtc = Common::DateTimeInterop::ToFileTime(LastActivationTime);
+    publicCodePackageEntryPointStatistics.LastExitUtc = Common::DateTimeInterop::ToFileTime(LastExitTime);
+    publicCodePackageEntryPointStatistics.LastSuccessfulActivationUtc = Common::DateTimeInterop::ToFileTime(LastSuccessfulActivationTime);
+    publicCodePackageEntryPointStatistics.LastSuccessfulExitUtc = Common::DateTimeInterop::ToFileTime(LastSuccessfulExitTime);
     publicCodePackageEntryPointStatistics.ActivationCount = ActivationCount;
     publicCodePackageEntryPointStatistics.ActivationFailureCount = ActivationFailureCount;
     publicCodePackageEntryPointStatistics.ContinuousActivationFailureCount = ContinuousActivationFailureCount;
@@ -71,10 +72,10 @@ wstring CodePackageEntryPointStatistics::ToString() const
 ErrorCode CodePackageEntryPointStatistics::FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_STATISTICS const & publicCodePackageEntryPointStatistics)
 {
     LastExitCode = publicCodePackageEntryPointStatistics.LastExitCode;
-    LastActivationTime = Common::DateTime(publicCodePackageEntryPointStatistics.LastActivationUtc);
-    LastExitTime = Common::DateTime(publicCodePackageEntryPointStatistics.LastExitUtc);
-    LastSuccessfulActivationTime = Common::DateTime(publicCodePackageEntryPointStatistics.LastSuccessfulActivationUtc);
-    LastSuccessfulExitTime = Common::DateTime(publicCodePackageEntryPointStatistics.LastSuccessfulExitUtc);
+    LastActivationTime = Common::DateTimeInterop::FromFileTime(publicCodePackageEntryPointStatistics.LastActivationUtc);
+    LastExitTime = Common::DateTimeInterop::FromFileTime(publicCodePackageEntryPointStatistics.LastExitUtc);
+    LastSuccessfulActivationTime = Common::DateTimeInterop::FromFileTime(publicCodePackageEntryPointStatistics.LastSuccessfulActivationUtc);
+    LastSuccessfulExitTime = Common::DateTimeInterop::FromFileTime(publicCodePackageEntryPointStatistics.LastSuccessfulExitUtc);
     ActivationCount = publicCodePackageEntryPointStatistics.ActivationCount;
     ActivationFailureCount = publicCodePackageEntryPointStatistics.ActivationFailureCount;
     ContinuousActivationFailureCount = publicCodePackageEntryPointStatistics.ContinuousActivationFailureCount;

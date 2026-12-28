@@ -11,6 +11,7 @@
 #include "Common/ComPointer.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/DateTime.h"
+#include "Common/DateTimeInterop.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
 #include "Common/JsonReader.h"
@@ -1493,7 +1494,7 @@ namespace Common
         FILETIME time;
         time.dwHighDateTime = 1234;
         time.dwLowDateTime = 1234;
-        DateTime dateTime(time);
+        auto dateTime = DateTimeInterop::FromFileTime(time);
         HealthEvent healthEvent(
             L"source1",
             L"property1",

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -59,7 +60,7 @@ ErrorCode ExecutingFaultsEvent::FromPublicApi(
 {
     FABRIC_EXECUTING_FAULTS_EVENT * publicExecutingFaultsEvent = reinterpret_cast<FABRIC_EXECUTING_FAULTS_EVENT *>(publicEvent.Value);
     
-    timeStampUtc_ = DateTime(publicExecutingFaultsEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicExecutingFaultsEvent->TimeStampUtc);
 
     faults_.clear();
 
@@ -92,7 +93,7 @@ ErrorCode ExecutingFaultsEvent::ToPublicApi(
 {
     auto publicExecutingFaultsEvent = heap.AddItem<FABRIC_EXECUTING_FAULTS_EVENT>();
     
-    publicExecutingFaultsEvent->TimeStampUtc = timeStampUtc_.AsFileTime;
+    publicExecutingFaultsEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
 
     // list of faults
     auto faultList = heap.AddItem<FABRIC_STRING_LIST>();

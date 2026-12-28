@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 
+#include "Common/DateTimeInterop.h"
 #include <memory>
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
@@ -57,7 +58,7 @@ ErrorCode StartedEvent::FromPublicApi(
         return ErrorCodeValue::ArgumentNull;
     }
 
-    timeStampUtc_ = DateTime(publicStartedEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicStartedEvent->TimeStampUtc);
 
     ChaosParameters chaosParameters;
     auto error = chaosParameters.FromPublicApi(*publicStartedEvent->ChaosParameters);
@@ -78,7 +79,7 @@ ErrorCode StartedEvent::ToPublicApi(
     FABRIC_CHAOS_EVENT & result) const
 {
     auto startedEventResult = heap.AddItem<FABRIC_STARTED_EVENT>();
-    startedEventResult->TimeStampUtc = timeStampUtc_.AsFileTime;
+    startedEventResult->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
 
     auto publicChaosParametersPtr = heap.AddItem<FABRIC_CHAOS_PARAMETERS>();
     chaosParametersUPtr_->ToPublicApi(heap, *publicChaosParametersPtr);

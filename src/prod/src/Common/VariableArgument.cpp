@@ -61,13 +61,13 @@ VariableArgument::VariableArgument(int16 value)
 }
 
 #ifndef PLATFORM_UNIX
-VariableArgument::VariableArgument(LONG value)
+VariableArgument::VariableArgument(long value)
     : type_(TypeSignedNumber)
 {
     value_.valueInt64_ = value;
 }
 
-VariableArgument::VariableArgument(uint32 value)
+VariableArgument::VariableArgument(unsigned long value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;
@@ -92,7 +92,7 @@ VariableArgument::VariableArgument(unsigned char value)
     value_.valueUInt64_ = value;
 }
 
-VariableArgument::VariableArgument(Win32ULong value)
+VariableArgument::VariableArgument(uint32 value)
     : type_(TypeUnsignedNumber)
 {
     value_.valueUInt64_ = value;

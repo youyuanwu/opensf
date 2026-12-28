@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -60,7 +61,7 @@ ErrorCode ValidationFailedEvent::FromPublicApi(
 {
     FABRIC_VALIDATION_FAILED_EVENT * publicValidationFailedEvent = reinterpret_cast<FABRIC_VALIDATION_FAILED_EVENT *>(publicEvent.Value);
 
-    timeStampUtc_ = DateTime(publicValidationFailedEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicValidationFailedEvent->TimeStampUtc);
 
     auto hr = StringUtility::LpcwstrToWstring(
         publicValidationFailedEvent->Reason,
@@ -83,7 +84,7 @@ ErrorCode ValidationFailedEvent::ToPublicApi(
     FABRIC_CHAOS_EVENT & result) const
 {
     auto publicValidationFailedEvent = heap.AddItem<FABRIC_VALIDATION_FAILED_EVENT>();
-    publicValidationFailedEvent->TimeStampUtc = timeStampUtc_.AsFileTime;
+    publicValidationFailedEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
     publicValidationFailedEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_VALIDATION_FAILED;

@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/AssertWF.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
@@ -120,7 +121,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
         result->PartitionId = partitionId_.AsGUID();
         result->ReplicaId= replicaId_;
         result->CurrentServiceOperation = currentServiceOperation_;
-        result->CurrentServiceOperationStartTimeUtc = currentServiceOperationStartTime_.AsFileTime;
+        result->CurrentServiceOperationStartTimeUtc = Common::DateTimeInterop::ToFileTime(currentServiceOperationStartTime_);
         
         auto list = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_LIST>();
         PublicApiHelper::ToPublicApiList<LoadMetricReport, FABRIC_LOAD_METRIC_REPORT, FABRIC_LOAD_METRIC_REPORT_LIST>(heap, reportedLoad_, *list);
@@ -168,7 +169,7 @@ ErrorCode DeployedServiceReplicaDetailQueryResult::ToPublicApi(
         result->PartitionId = partitionId_.AsGUID();
         result->InstanceId = instanceId_;
         result->CurrentServiceOperation = currentServiceOperation_;
-        result->CurrentServiceOperationStartTimeUtc = currentServiceOperationStartTime_.AsFileTime;
+        result->CurrentServiceOperationStartTimeUtc = Common::DateTimeInterop::ToFileTime(currentServiceOperationStartTime_);
         
         auto list = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_LIST>();
         PublicApiHelper::ToPublicApiList<LoadMetricReport, FABRIC_LOAD_METRIC_REPORT, FABRIC_LOAD_METRIC_REPORT_LIST>(heap, reportedLoad_, *list);

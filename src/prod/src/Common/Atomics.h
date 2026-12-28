@@ -8,7 +8,6 @@
 #include <atomic>
 #include <cstddef>
 #include "Common/IntegerTypes.h"
-#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -72,7 +71,7 @@ namespace Common
         void clear() volatile { value_.store(0); }
 
     private:
-        std::atomic<Win32Long> value_{0};
+        std::atomic<int32> value_{0};
     };
 
     class atomic_bool
@@ -94,14 +93,14 @@ namespace Common
 
         bool compare_exchange_strong(bool & expected, bool desired) volatile
         {
-            Win32Long previous = expected;
+            int32 previous = expected;
             if (value_.compare_exchange_strong(previous, desired)) { return true; }
             expected = previous != 0;
             return false;
         }
 
     private:
-        std::atomic<Win32Long> value_{0};
+        std::atomic<int32> value_{0};
     };
 
     class atomic_address
@@ -122,12 +121,12 @@ namespace Common
         std::atomic<unsigned char *> value_{nullptr};
     };
 
-    class atomic_long : public detail::atomic_integer<Win32Long>
+    class atomic_long : public detail::atomic_integer<int32>
     {
     public:
         using atomic_integer::atomic_integer;
 
-        using value_type = Win32Long;
+        using value_type = int32;
 
         bool compare_exchange_weak(value_type & expected, value_type desired)
         {

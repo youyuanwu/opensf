@@ -147,6 +147,7 @@ set( LINUX_SOURCES
   ../StateMachine.cpp
   ../Stopwatch.cpp
   ../StopwatchTime.cpp
+  ../Stopwatch.cpp
   ../StringResource.cpp
   ../StringUtility.cpp
   ../SystemHealthReportCode.cpp

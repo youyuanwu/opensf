@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 
@@ -62,7 +63,7 @@ Common::ErrorCode TestErrorEvent::FromPublicApi(
 
     FABRIC_TEST_ERROR_EVENT * publicTestErrorEvent = reinterpret_cast<FABRIC_TEST_ERROR_EVENT *>(publicEvent.Value);
 
-    timeStampUtc_ = DateTime(publicTestErrorEvent->TimeStampUtc);
+    timeStampUtc_ = Common::DateTimeInterop::FromFileTime(publicTestErrorEvent->TimeStampUtc);
 
     auto hr = StringUtility::LpcwstrToWstring(
         publicTestErrorEvent->Reason,
@@ -85,7 +86,7 @@ ErrorCode TestErrorEvent::ToPublicApi(
     FABRIC_CHAOS_EVENT & result) const
 {
     auto publicTestErrorEvent = heap.AddItem<FABRIC_TEST_ERROR_EVENT>();
-    publicTestErrorEvent->TimeStampUtc = timeStampUtc_.AsFileTime;
+    publicTestErrorEvent->TimeStampUtc = Common::DateTimeInterop::ToFileTime(timeStampUtc_);
     publicTestErrorEvent->Reason = heap.AddString(reason_);
 
     result.Kind = FABRIC_CHAOS_EVENT_KIND_TEST_ERROR;

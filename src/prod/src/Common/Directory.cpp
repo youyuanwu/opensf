@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/Directory.h"
 #include <cstdio>
 #include <cstring>
@@ -912,9 +913,9 @@ namespace Common
                     struct stat stat_data;
                     if(stat(currentPath.c_str(), &stat_data) == 0)
                     {
-                        findData.ftCreationTime   = Common::DateTime::UnixTimeToFileTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec);
-                        findData.ftLastAccessTime = Common::DateTime::UnixTimeToFileTime(stat_data.st_atime, stat_data.st_atim.tv_nsec);
-                        findData.ftLastWriteTime  = Common::DateTime::UnixTimeToFileTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec);
+                        findData.ftCreationTime   = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
+                        findData.ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
+                        findData.ftLastWriteTime  = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
                         findData.nFileSizeLow     = (DWORD) stat_data.st_size;
                         findData.nFileSizeHigh    = (DWORD)(stat_data.st_size >> 32);
 
@@ -1169,7 +1170,7 @@ namespace Common
             return ErrorCode::FromWin32Error(error);
         }
 
-        lastWriteTime = DateTime(fileAttributes.ftLastWriteTime);
+        lastWriteTime = Common::DateTimeInterop::FromFileTime(fileAttributes.ftLastWriteTime);
         Trace.WriteNoise(
             TraceSource,
             L"File.GetLastWriteTime",

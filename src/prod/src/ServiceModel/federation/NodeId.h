@@ -10,6 +10,8 @@
 #include "Common/FabricSerialization.h"
 #include "Common/LargeInteger.h"
 
+struct FABRIC_NODE_ID;
+
 namespace Common
 {
     class ErrorCode;

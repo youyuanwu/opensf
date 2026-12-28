@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
@@ -398,8 +399,8 @@ void ApplicationUpgradeStatusDescription::ToPublicApi(
     progressResult.CurrentUpgradeDomainProgress = upgradeDomainProgressPtr.GetRawPointer();
 
     auto progressResultEx1Ptr = heap.AddItem<FABRIC_APPLICATION_UPGRADE_PROGRESS_EX1>();
-    progressResultEx1Ptr->StartTimestampUtc = commonUpgradeContextData_.StartTime.AsFileTime;
-    progressResultEx1Ptr->FailureTimestampUtc = commonUpgradeContextData_.FailureTime.AsFileTime;
+    progressResultEx1Ptr->StartTimestampUtc = Common::DateTimeInterop::ToFileTime(commonUpgradeContextData_.StartTime);
+    progressResultEx1Ptr->FailureTimestampUtc = Common::DateTimeInterop::ToFileTime(commonUpgradeContextData_.FailureTime);
     progressResultEx1Ptr->FailureReason = UpgradeFailureReason::ToPublicApi(commonUpgradeContextData_.FailureReason);
 
     if (commonUpgradeContextData_.FailureTime != DateTime::Zero)

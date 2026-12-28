@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Win32Types.h"
 
@@ -60,7 +61,7 @@ ErrorCode LoadMetricReport::ToPublicApi(
 {
     publicResult.Name = heap.AddString(name_);
     publicResult.Value = static_cast<Common::Win32ULong>(value_);
-    publicResult.LastReportedUtc = lastReportedTime_.AsFileTime;
+    publicResult.LastReportedUtc = Common::DateTimeInterop::ToFileTime(lastReportedTime_);
 
     auto publicResultEx1 = heap.AddItem<FABRIC_LOAD_METRIC_REPORT_EX1>();
     publicResultEx1->CurrentValue = currentValue_;
@@ -74,7 +75,7 @@ Common::ErrorCode LoadMetricReport::FromPublicApi(FABRIC_LOAD_METRIC_REPORT cons
 {
     name_ = wstring(publicResult.Name);
     value_ = static_cast<Common::Win32ULong>(publicResult.Value);
-    lastReportedTime_ = DateTime(publicResult.LastReportedUtc);
+    lastReportedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastReportedUtc);
 
     if (publicResult.Reserved != nullptr)
     {

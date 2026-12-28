@@ -8,11 +8,6 @@
 #include "Common/IntegerTypes.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
-#if defined(OPENSF_IMPORT_FABRIC_TYPES)
-import opensf.win32types;
-#else
-#include <ntdef.h>
-#endif
 
 namespace Common
 {
@@ -43,7 +38,7 @@ namespace Common
         static StopwatchTime Now();
         static int64 GetTimestamp();
 
-        static LARGE_INTEGER const Frequency;
+        static int64 const Frequency;
         static double const TickFrequency;
         static int64 const Offset;
 
@@ -57,7 +52,6 @@ namespace Common
         static double ConvertTimestampToTicks(int64 timeStamp);
 
     private:
-        static LARGE_INTEGER InitializeFrequency();
         static double InitializeTickFrequency();
         static int64 InitializeOffset();
 

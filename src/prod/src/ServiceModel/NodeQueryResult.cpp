@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/Win32Types.h"
@@ -187,8 +188,8 @@ void NodeQueryResult::ToPublicApi(
     publicNodeQueryResultEx5->NodeDownTimeInSeconds = nodeDownTimeInSeconds_;
 
     auto publicNodeQueryResultEx6 = heap.AddItem<FABRIC_NODE_QUERY_RESULT_ITEM_EX6>();
-    publicNodeQueryResultEx6->NodeUpAt = nodeUpAt_.get_AsFileTime();
-    publicNodeQueryResultEx6->NodeDownAt = nodeDownAt_.get_AsFileTime();
+    publicNodeQueryResultEx6->NodeUpAt = Common::DateTimeInterop::ToFileTime(nodeUpAt_);
+    publicNodeQueryResultEx6->NodeDownAt = Common::DateTimeInterop::ToFileTime(nodeDownAt_);
     publicNodeQueryResultEx6->Reserved = nullptr;
 
     publicNodeQueryResultEx5->Reserved = publicNodeQueryResultEx6.GetRawPointer();
@@ -244,8 +245,8 @@ ErrorCode NodeQueryResult::FromPublicApi(FABRIC_NODE_QUERY_RESULT_ITEM const& pu
                         if(publicNodeQueryResultEx5->Reserved != nullptr)
                         {
                             FABRIC_NODE_QUERY_RESULT_ITEM_EX6 * publicNodeQueryResultEx6 = (FABRIC_NODE_QUERY_RESULT_ITEM_EX6*)publicNodeQueryResultEx5->Reserved;
-                            nodeUpAt_ =  DateTime(publicNodeQueryResultEx6->NodeUpAt);
-                            nodeDownAt_ =  DateTime(publicNodeQueryResultEx6->NodeDownAt);
+                            nodeUpAt_ =  Common::DateTimeInterop::FromFileTime(publicNodeQueryResultEx6->NodeUpAt);
+                            nodeDownAt_ =  Common::DateTimeInterop::FromFileTime(publicNodeQueryResultEx6->NodeDownAt);
                         }
                     }
                 }

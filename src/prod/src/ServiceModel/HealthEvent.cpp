@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
@@ -66,14 +67,14 @@ ErrorCode HealthEvent::ToPublicApi(
     }
 
     healthEventInformation.HealthInformation = commonHealthInformation.GetRawPointer();
-    healthEventInformation.SourceUtcTimestamp = sourceUtcTimestamp_.get_AsFileTime();
-    healthEventInformation.LastModifiedUtcTimestamp = lastModifiedUtcTimestamp_.get_AsFileTime();
+    healthEventInformation.SourceUtcTimestamp = Common::DateTimeInterop::ToFileTime(sourceUtcTimestamp_);
+    healthEventInformation.LastModifiedUtcTimestamp = Common::DateTimeInterop::ToFileTime(lastModifiedUtcTimestamp_);
     healthEventInformation.IsExpired = isExpired_ ? TRUE : FALSE;
 
     auto publicHealthEventEx1 = heap.AddItem<FABRIC_HEALTH_EVENT_EX1>();
-    publicHealthEventEx1->LastOkTransitionAt = lastOkTransitionAt_.get_AsFileTime();
-    publicHealthEventEx1->LastWarningTransitionAt = lastWarningTransitionAt_.get_AsFileTime();
-    publicHealthEventEx1->LastErrorTransitionAt = lastErrorTransitionAt_.get_AsFileTime();
+    publicHealthEventEx1->LastOkTransitionAt = Common::DateTimeInterop::ToFileTime(lastOkTransitionAt_);
+    publicHealthEventEx1->LastWarningTransitionAt = Common::DateTimeInterop::ToFileTime(lastWarningTransitionAt_);
+    publicHealthEventEx1->LastErrorTransitionAt = Common::DateTimeInterop::ToFileTime(lastErrorTransitionAt_);
 
     healthEventInformation.Reserved = publicHealthEventEx1.GetRawPointer();
 
@@ -90,16 +91,16 @@ ErrorCode HealthEvent::FromPublicApi(
     }
 
     // Replace sourceUtcTimestamp with the actual passed in value (initialized in FromCommonPublicApi to Now)
-    sourceUtcTimestamp_ = Common::DateTime(healthEventInformation.SourceUtcTimestamp);
-    lastModifiedUtcTimestamp_ = Common::DateTime(healthEventInformation.LastModifiedUtcTimestamp);
+    sourceUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(healthEventInformation.SourceUtcTimestamp);
+    lastModifiedUtcTimestamp_ = Common::DateTimeInterop::FromFileTime(healthEventInformation.LastModifiedUtcTimestamp);
     isExpired_ = (healthEventInformation.IsExpired == TRUE) ? true : false;
 
     if (healthEventInformation.Reserved != NULL)
     {
         auto publicHealthEventEx1 = reinterpret_cast<FABRIC_HEALTH_EVENT_EX1*>(healthEventInformation.Reserved);
-        lastOkTransitionAt_ = Common::DateTime(publicHealthEventEx1->LastOkTransitionAt);
-        lastWarningTransitionAt_ = Common::DateTime(publicHealthEventEx1->LastWarningTransitionAt);
-        lastErrorTransitionAt_ = Common::DateTime(publicHealthEventEx1->LastErrorTransitionAt);
+        lastOkTransitionAt_ = Common::DateTimeInterop::FromFileTime(publicHealthEventEx1->LastOkTransitionAt);
+        lastWarningTransitionAt_ = Common::DateTimeInterop::FromFileTime(publicHealthEventEx1->LastWarningTransitionAt);
+        lastErrorTransitionAt_ = Common::DateTimeInterop::FromFileTime(publicHealthEventEx1->LastErrorTransitionAt);
     }
 
     return ErrorCode::Success();

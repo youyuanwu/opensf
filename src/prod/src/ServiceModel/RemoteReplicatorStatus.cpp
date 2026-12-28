@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -81,7 +82,7 @@ ErrorCode RemoteReplicatorStatus::ToPublicApi(
     FABRIC_REMOTE_REPLICATOR_STATUS & publicResult) const
 {    
 	publicResult.ReplicaId = this->replicaId_;
-    publicResult.LastAcknowledgementProcessedTimeUtc = this->lastAckProcessedTime_.AsFileTime;
+    publicResult.LastAcknowledgementProcessedTimeUtc = Common::DateTimeInterop::ToFileTime(this->lastAckProcessedTime_);
     publicResult.LastReceivedReplicationSequenceNumber = this->lastReceivedReplicationSeqNumber_;
     publicResult.LastAppliedReplicationSequenceNumber = this->lastAppliedReplicationSeqNumber_;
     publicResult.LastReceivedCopySequenceNumber = this->lastReceivedCopySeqNumber_;
@@ -100,7 +101,7 @@ ErrorCode RemoteReplicatorStatus::FromPublicApi(
     FABRIC_REMOTE_REPLICATOR_STATUS & publicResult)
 {
     this->isInBuild_ = publicResult.IsInBuild ? true : false;
-    this->lastAckProcessedTime_ = DateTime(publicResult.LastAcknowledgementProcessedTimeUtc);
+    this->lastAckProcessedTime_ = Common::DateTimeInterop::FromFileTime(publicResult.LastAcknowledgementProcessedTimeUtc);
     this->lastAppliedCopySeqNumber_ = publicResult.LastAppliedCopySequenceNumber;
     this->lastAppliedReplicationSeqNumber_ = publicResult.LastAppliedReplicationSequenceNumber;
     this->lastReceivedCopySeqNumber_ = publicResult.LastReceivedCopySequenceNumber;

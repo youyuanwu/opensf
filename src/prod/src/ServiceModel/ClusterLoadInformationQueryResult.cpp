@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Win32Types.h"
 
@@ -73,8 +74,8 @@ void ClusterLoadInformationQueryResult::ToPublicApi(
     Common::ScopedHeap & heap,
     FABRIC_CLUSTER_LOAD_INFORMATION & publicClusterLoadInformationQueryResult) const
 {
-    publicClusterLoadInformationQueryResult.LastBalancingStartTimeUtc = lastBalancingStartTimeUtc_.get_AsFileTime();
-    publicClusterLoadInformationQueryResult.LastBalancingEndTimeUtc = lastBalancingEndTimeUtc_.get_AsFileTime();
+    publicClusterLoadInformationQueryResult.LastBalancingStartTimeUtc = Common::DateTimeInterop::ToFileTime(lastBalancingStartTimeUtc_);
+    publicClusterLoadInformationQueryResult.LastBalancingEndTimeUtc = Common::DateTimeInterop::ToFileTime(lastBalancingEndTimeUtc_);
     auto loadMetricInformationList = heap.AddItem<::FABRIC_LOAD_METRIC_INFORMATION_LIST>();
     loadMetricInformationList->Count = static_cast<Common::Win32ULong>(loadMetricInformation_.size());
     auto loadMetricInformationArray = heap.AddArray<FABRIC_LOAD_METRIC_INFORMATION>(loadMetricInformation_.size());
@@ -94,8 +95,8 @@ void ClusterLoadInformationQueryResult::ToPublicApi(
 
 ErrorCode ClusterLoadInformationQueryResult::FromPublicApi(FABRIC_CLUSTER_LOAD_INFORMATION const& publicQueryResult)
 {    
-    lastBalancingStartTimeUtc_ = DateTime(publicQueryResult.LastBalancingStartTimeUtc);
-    lastBalancingEndTimeUtc_ = DateTime(publicQueryResult.LastBalancingStartTimeUtc);
+    lastBalancingStartTimeUtc_ = Common::DateTimeInterop::FromFileTime(publicQueryResult.LastBalancingStartTimeUtc);
+    lastBalancingEndTimeUtc_ = Common::DateTimeInterop::FromFileTime(publicQueryResult.LastBalancingEndTimeUtc);
     FABRIC_LOAD_METRIC_INFORMATION_LIST * loadMetricInformationList = (FABRIC_LOAD_METRIC_INFORMATION_LIST *) publicQueryResult.LoadMetricInformation;
     loadMetricInformation_.clear();
     auto item = (FABRIC_LOAD_METRIC_INFORMATION *)loadMetricInformationList->Items;
