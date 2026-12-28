@@ -91,5 +91,33 @@ namespace
             writable.clear();
             expect(snapshot[0]->DeleteLSN == 42 && snapshot[1]->StateProviderId == 9);
         };
+
+        "MetadataSnapshots/ChildrenStayInInsertionOrderUntilParentRemoval"_test = []
+        {
+            SnapshotFixture fixture;
+            auto first = fixture.Create(L"fabric:/parent/z", 9, MetadataMode::Active);
+            auto second = fixture.Create(L"fabric:/parent/a", 4, MetadataMode::Active);
+            auto nested = fixture.Create(L"fabric:/parent/z/child", 7, MetadataMode::Active);
+            auto& manager = *fixture.manager;
+            manager.AddChild(9, *nested);
+            manager.AddChild(1, *first);
+            manager.AddChild(1, *second);
+
+            KSharedArray<TxnReplicator::IStateProvider2::SPtr>::SPtr providers;
+            expect(manager.GetChildren(1, providers)) << fatal;
+            expect(providers->Count() == 2) << fatal;
+            expect((*providers)[0].RawPtr() == first->StateProvider.RawPtr());
+            expect((*providers)[1].RawPtr() == second->StateProvider.RawPtr());
+
+            std::vector<Metadata::SPtr> children;
+            expect(manager.GetChildrenMetadata(1, children) && children.size() == 2);
+            expect(manager.TryRemoveParent(1, children)) << fatal;
+            expect(!manager.GetChildren(1, providers) && !providers);
+            expect(!manager.TryRemoveParent(1, children));
+            expect(children.size() == 2 && children[0].RawPtr() == first.RawPtr() &&
+                children[1].RawPtr() == second.RawPtr());
+            expect(manager.TryRemoveParent(9, children)) << fatal;
+            expect(children.size() == 1 && children[0].RawPtr() == nested.RawPtr());
+        };
     };
 }

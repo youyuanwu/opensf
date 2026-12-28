@@ -1894,12 +1894,12 @@ namespace StateManagerTests
             // Test
             bool result = metadataManagerSPtr->ContainsKey(*expectedParentName);
             VERIFY_IS_TRUE(result == true);
-            KSharedArray<Metadata::SPtr>::SPtr childrenMetadataArray = nullptr;
+            std::vector<Metadata::SPtr> childrenMetadataArray;
             auto childResult = metadataManagerSPtr->GetChildrenMetadata(metadata->StateProviderId, childrenMetadataArray);
             VERIFY_IS_TRUE(childResult == true);
-            VERIFY_IS_TRUE(childrenMetadataArray->Count() == 1);
+            VERIFY_IS_TRUE(childrenMetadataArray.size() == 1);
 
-            VerifyMetadata((*childrenMetadataArray)[0].RawPtr(), childMetadata.RawPtr());
+            VerifyMetadata(childrenMetadataArray[0].RawPtr(), childMetadata.RawPtr());
         }
     }
 
@@ -1939,14 +1939,14 @@ namespace StateManagerTests
             // Test
             bool result = metadataManagerSPtr->ContainsKey(*expectedParentName);
             VERIFY_IS_TRUE(result == true);
-            KSharedArray<Metadata::SPtr>::SPtr childrenMetadataArray = nullptr;
+            std::vector<Metadata::SPtr> childrenMetadataArray;
             auto childResult = metadataManagerSPtr->GetChildrenMetadata(metadata->StateProviderId, childrenMetadataArray);
             VERIFY_IS_TRUE(childResult == true);
-            VERIFY_IS_TRUE(childrenMetadataArray->Count() == childrenNum);
+            VERIFY_IS_TRUE(childrenMetadataArray.size() == childrenNum);
 
             for (ULONG32 i = 0; i < childrenNum; i++)
             {
-                VerifyMetadata(expectedChildrenArray[i].RawPtr(), (*childrenMetadataArray)[i].RawPtr());
+                VerifyMetadata(expectedChildrenArray[i].RawPtr(), childrenMetadataArray[i].RawPtr());
             }
         }
     }
@@ -1975,12 +1975,12 @@ namespace StateManagerTests
             // Test
             auto result = metadataManagerSPtr->IsEmpty();
             VERIFY_IS_TRUE(result == true);
-            KSharedArray<Metadata::SPtr>::SPtr childrenMetadataArray = nullptr;
+            std::vector<Metadata::SPtr> childrenMetadataArray;
             auto childResult = metadataManagerSPtr->GetChildrenMetadata(stateProviderId, childrenMetadataArray);
             VERIFY_IS_TRUE(childResult == true);
-            VERIFY_IS_TRUE(childrenMetadataArray->Count() == 1);
+            VERIFY_IS_TRUE(childrenMetadataArray.size() == 1);
 
-            VerifyMetadata((*childrenMetadataArray)[0].RawPtr(), childMetadata.RawPtr());
+            VerifyMetadata(childrenMetadataArray[0].RawPtr(), childMetadata.RawPtr());
         }
     }
 
@@ -2113,9 +2113,9 @@ namespace StateManagerTests
             // Test
             auto result = metadataManagerSPtr->IsEmpty();
             VERIFY_IS_TRUE(result == true);
-            KSharedArray<Metadata::SPtr>::SPtr childrenMetadataArray = nullptr;
+            std::vector<Metadata::SPtr> childrenMetadataArray;
             result = metadataManagerSPtr->TryRemoveParent(stateProviderId, childrenMetadataArray);
-            VERIFY_IS_TRUE(childrenMetadataArray == nullptr);
+            VERIFY_IS_TRUE(childrenMetadataArray.empty());
             VERIFY_IS_TRUE(result == false);
         }
     }
@@ -2148,11 +2148,11 @@ namespace StateManagerTests
             // Test
             bool result = metadataManagerSPtr->ContainsKey(*expectedParentName);
             VERIFY_IS_TRUE(result == true);
-            KSharedArray<Metadata::SPtr>::SPtr childrenMetadataArray = nullptr;
+            std::vector<Metadata::SPtr> childrenMetadataArray;
             auto childResult = metadataManagerSPtr->TryRemoveParent(metadata->StateProviderId, childrenMetadataArray);
             VERIFY_IS_TRUE(childResult == true);
-            VERIFY_IS_TRUE(childrenMetadataArray->Count() == 1);
-            VerifyMetadata((*childrenMetadataArray)[0].RawPtr(), childMetadata.RawPtr());
+            VERIFY_IS_TRUE(childrenMetadataArray.size() == 1);
+            VerifyMetadata(childrenMetadataArray[0].RawPtr(), childMetadata.RawPtr());
         }
     }
 
@@ -2192,14 +2192,14 @@ namespace StateManagerTests
             // Test
             bool result = metadataManagerSPtr->ContainsKey(*expectedParentName);
             VERIFY_IS_TRUE(result == true);
-            KSharedArray<Metadata::SPtr>::SPtr childrenMetadataArray = nullptr;
+            std::vector<Metadata::SPtr> childrenMetadataArray;
             auto childResult = metadataManagerSPtr->TryRemoveParent(metadata->StateProviderId, childrenMetadataArray);
             VERIFY_IS_TRUE(childResult == true);
-            VERIFY_IS_TRUE(childrenMetadataArray->Count() == childrenNum);
+            VERIFY_IS_TRUE(childrenMetadataArray.size() == childrenNum);
 
             for (ULONG32 i = 0; i < childrenNum; i++)
             {
-                VerifyMetadata(expectedChildrenArray[i].RawPtr(), (*childrenMetadataArray)[i].RawPtr());
+                VerifyMetadata(expectedChildrenArray[i].RawPtr(), childrenMetadataArray[i].RawPtr());
             }
         }
     }

@@ -1224,6 +1224,11 @@ not `TransientDelete`. Dispatchers borrow spans until the operation completes.
 Both components verify that every referenced path was found before deleting
 unreferenced files or directories.
 
+StateManager tracks children in insertion order per parent. Initialization
+passes `IStateProvider2::Initialize` a shared array of immediate children
+or `nullptr` for a leaf. Once the root is initialized, traversal takes each
+child vector out of the map before visiting descendants in parent-first order.
+
 `KMemChannel` owns growable blocks with `std::unique_ptr<unsigned char[]>`.
 `CaptureBorrowed` appends a filled span without copying. Its owner must keep
 the bytes alive through the last read, including after `TakeBlocks` moves

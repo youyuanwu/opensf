@@ -171,19 +171,19 @@ namespace Data
 
             bool GetChildrenMetadata(
                 __in FABRIC_STATE_PROVIDER_ID parentId,
-                __out KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata);
+                __out std::vector<Metadata::SPtr> & childrenMetadata) const;
 
             bool GetChildren(
                 __in FABRIC_STATE_PROVIDER_ID parentId,
-                __out KSharedArray<TxnReplicator::IStateProvider2::SPtr>::SPtr & childrenMetadata);
+                __out KSharedArray<TxnReplicator::IStateProvider2::SPtr>::SPtr & children) const;
 
             void AddChild(
                 __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
                 __in Metadata & childMetadata);
 
             bool TryRemoveParent(
-                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId, 
-                __inout KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata);
+                __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
+                __out std::vector<Metadata::SPtr> & childrenMetadata);
 
             void ResetTransientState(__in KUri const & stateProviderName);
 
@@ -207,8 +207,7 @@ namespace Data
                 __in Utilities::ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & stateProviderIdMap,
                 __in Utilities::ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & deletedStateProviderIdMap,
                 __in Data::Utilities::ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
-                __in Data::Utilities::ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap,
-                __in Data::Utilities::ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr> & parentChildrenMap) noexcept;
+                __in Data::Utilities::ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept;
 
         private: // Private methods
             NTSTATUS TrackKeyLock(LONG64 transactionId, KUri const& key) noexcept;
@@ -261,8 +260,8 @@ namespace Data
             mutable std::mutex inflightLock_;
             std::unordered_map<LONG64, LockedKeys> inflightTransactions_;
            
-            // In-flight parent state providers to their children's metadata.
-            Utilities::ConcurrentDictionary<FABRIC_STATE_PROVIDER_ID, KSharedArray<Metadata::SPtr>::SPtr>::SPtr const parentToChildrenStateProviderMapSPtr_;
+            mutable std::mutex childrenLock_;
+            std::unordered_map<FABRIC_STATE_PROVIDER_ID, std::vector<Metadata::SPtr>> childrenByParent_;
         };
     }
 }

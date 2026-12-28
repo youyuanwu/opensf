@@ -4761,23 +4761,11 @@ Awaitable<void> StateManager::InitializeStateProvidersAsync(
 std::vector<Metadata::SPtr> StateManager::InitializeStateProvidersInOrder(
     __in Metadata & metadata)
 {
-    NTSTATUS status;
-
-    KSharedArray<IStateProvider2::SPtr>::SPtr childrenSPtr = nullptr;
-    bool isParenStateProvider = metadataManagerSPtr_->GetChildren(metadata.StateProviderId, childrenSPtr);
-    if (isParenStateProvider == false)
-    {
-        KString::CSPtr stateProviderWorkDirectory = CreateStateProviderWorkDirectory(metadata.StateProviderId);
-        status = apiDispatcher_->Initialize(metadata, *transactionalReplicatorWRef_, *stateProviderWorkDirectory, nullptr);
-        THROW_ON_FAILURE(status);
-        // We can not remove it from parentToChildren because it not opened yet.
-    }
-    else
-    {
-        KString::CSPtr stateProviderWorkDirectory = CreateStateProviderWorkDirectory(metadata.StateProviderId);
-        status = apiDispatcher_->Initialize(metadata, *transactionalReplicatorWRef_, *stateProviderWorkDirectory, childrenSPtr.RawPtr());
-        THROW_ON_FAILURE(status);
-    }
+    KSharedArray<IStateProvider2::SPtr>::SPtr children;
+    metadataManagerSPtr_->GetChildren(metadata.StateProviderId, children);
+    auto workDirectory = CreateStateProviderWorkDirectory(metadata.StateProviderId);
+    auto status = apiDispatcher_->Initialize(metadata, *transactionalReplicatorWRef_, *workDirectory, children.RawPtr());
+    THROW_ON_FAILURE(status);
 
     // If this is a child, add it to the parent's children
     if (metadata.ParentId != EmptyStateProviderId)
@@ -4842,16 +4830,15 @@ void StateManager::AddChildrenToList(
 {
     children.emplace_back(&metadata);
 
-    KSharedArray<Metadata::SPtr>::SPtr myChildren = nullptr;
-    bool removeSuccess = metadataManagerSPtr_->TryRemoveParent(metadata.StateProviderId, myChildren);
-    if (removeSuccess == false)
+    std::vector<Metadata::SPtr> myChildren;
+    if (!metadataManagerSPtr_->TryRemoveParent(metadata.StateProviderId, myChildren))
     {
         return;
     }
 
-    for(ULONG32 i = 0; i < myChildren->Count(); i++)
+    for (auto const& child : myChildren)
     {
-        AddChildrenToList(*(*myChildren)[i], children);
+        AddChildrenToList(*child, children);
     }
 }
 

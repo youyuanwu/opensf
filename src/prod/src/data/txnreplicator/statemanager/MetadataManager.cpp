@@ -37,17 +37,12 @@ NTSTATUS MetadataManager::Create(
     status = ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr>::Create(allocator, keyLockSPtr);
     RETURN_ON_FAILURE(status);
 
-    ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr>::SPtr parentToChildrenStateProviderMapSPtr;
-    status = ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr>::Create(allocator, parentToChildrenStateProviderMapSPtr);
-    RETURN_ON_FAILURE(status);
-
     result = _new(METADATA_MANAGER_TAG, allocator) MetadataManager(
         traceType, 
         *activeMapSPtr, 
         *deletedMapSPtr,
         *inMemoryStateSPtr,
-        *keyLockSPtr,
-        *parentToChildrenStateProviderMapSPtr);
+        *keyLockSPtr);
 
     if (result == nullptr)
     {
@@ -1063,92 +1058,82 @@ void MetadataManager::AddChild(
     __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
     __in Metadata & childMetadata)
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
-
-    KSharedArray<Metadata::SPtr>::SPtr currentChildren = nullptr;
-    bool parentExists = parentToChildrenStateProviderMapSPtr_->TryGetValue(parentStateProviderId, currentChildren);
-
-    if (parentExists == false)
+    try
     {
-        currentChildren = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<Metadata::SPtr>();
-        THROW_ON_ALLOCATION_FAILURE(currentChildren);
-        Helper::ThrowIfNecessary(
-            currentChildren->Status(),
-            TracePartitionId,
-            ReplicaId,
-            L"AddChild: Create currentChildren array.",
-            Helper::MetadataManager);
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentStateProviderId);
+        if (parent != childrenByParent_.end())
+        {
+            parent->second.emplace_back(&childMetadata);
+            return;
+        }
 
-        status = currentChildren->Append(&childMetadata);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"AddChild: Append childMetadata to the currentChildren array if parent doesn't exist.",
-            Helper::MetadataManager);
-
-        bool addSuccess = parentToChildrenStateProviderMapSPtr_->TryAdd(parentStateProviderId, currentChildren);
-        ASSERT_IFNOT(addSuccess, "{0}: could not add child.", TraceId);
-        return;
+        // Publish a parent only after its first child is retained.
+        std::vector<Metadata::SPtr> children;
+        children.emplace_back(&childMetadata);
+        childrenByParent_.emplace(parentStateProviderId, std::move(children));
     }
-
-    status = currentChildren->Append(&childMetadata);
-    Helper::ThrowIfNecessary(
-        status,
-        TracePartitionId,
-        ReplicaId,
-        L"AddChild: Append childMetadata to the currentChildren array if parent exists.",
-        Helper::MetadataManager);
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 bool MetadataManager::GetChildrenMetadata(
     __in FABRIC_STATE_PROVIDER_ID parentId,
-    __out KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata)
+    __out std::vector<Metadata::SPtr> & childrenMetadata) const
 {
-    return parentToChildrenStateProviderMapSPtr_->TryGetValue(parentId, childrenMetadata);
+    std::vector<Metadata::SPtr> snapshot;
+    try
+    {
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentId);
+        if (parent == childrenByParent_.end()) { return false; }
+        snapshot = parent->second;
+    }
+    catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
+    childrenMetadata = std::move(snapshot);
+    return true;
 }
 
 bool MetadataManager::GetChildren(
     __in FABRIC_STATE_PROVIDER_ID parentId,
-    __out KSharedArray<IStateProvider2::SPtr>::SPtr & childrenMetadata)
+    __out KSharedArray<IStateProvider2::SPtr>::SPtr & children) const
 {
-    KSharedArray<Metadata::SPtr>::SPtr childrenMetadataSPtr = nullptr;
-    bool hasChildren = GetChildrenMetadata(parentId, childrenMetadataSPtr);
-
-    if (hasChildren == false)
+    // IStateProvider2::Initialize expects nullptr for leaves and a shared array for parents.
+    KSharedArray<IStateProvider2::SPtr>::SPtr providers;
     {
-        childrenMetadata = nullptr;
-        return false;
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentId);
+        if (parent != childrenByParent_.end())
+        {
+            providers = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<IStateProvider2::SPtr>();
+            THROW_ON_ALLOCATION_FAILURE(providers);
+            THROW_ON_FAILURE(providers->Status());
+            auto status = providers->Reserve(static_cast<ULONG>(parent->second.size()));
+            THROW_ON_FAILURE(status);
+            for (auto const& child : parent->second)
+            {
+                status = providers->Append(child->StateProvider);
+                THROW_ON_FAILURE(status);
+            }
+        }
     }
-
-    childrenMetadata = _new(GetThisAllocationTag(), GetThisAllocator()) KSharedArray<IStateProvider2::SPtr>();
-    THROW_ON_ALLOCATION_FAILURE(childrenMetadata);
-    Helper::ThrowIfNecessary(
-        childrenMetadata->Status(),
-        TracePartitionId,
-        ReplicaId,
-        L"GetChildren: Create childrenMetadata array.",
-        Helper::MetadataManager);
-
-    for (ULONG32 i = 0; i < childrenMetadataSPtr->Count(); ++i)
-    {
-        NTSTATUS status = childrenMetadata->Append((*childrenMetadataSPtr)[i]->StateProvider);
-        Helper::ThrowIfNecessary(
-            status,
-            TracePartitionId,
-            ReplicaId,
-            L"GetChildren: Append childrenMetadata to childrenMetadata array.",
-            Helper::MetadataManager);
-    }
-
-    return true;
+    children = std::move(providers);
+    return children != nullptr;
 }
 
 bool MetadataManager::TryRemoveParent(
     __in FABRIC_STATE_PROVIDER_ID parentStateProviderId,
-    __out KSharedArray<Metadata::SPtr>::SPtr & childrenMetadata)
+    __out std::vector<Metadata::SPtr> & childrenMetadata)
 {
-    return parentToChildrenStateProviderMapSPtr_->TryRemove(parentStateProviderId, childrenMetadata);
+    std::vector<Metadata::SPtr> children;
+    {
+        std::lock_guard guard(childrenLock_);
+        auto parent = childrenByParent_.find(parentStateProviderId);
+        if (parent == childrenByParent_.end()) { return false; }
+        children = std::move(parent->second);
+        childrenByParent_.erase(parent);
+    }
+    childrenMetadata = std::move(children);
+    return true;
 }
 
 void MetadataManager::ResetTransientState(__in KUri const & stateProviderName)
@@ -1172,8 +1157,7 @@ MetadataManager::MetadataManager(
     __in ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & stateProviderIdMap,
     __in ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & deletedStateProviderIdMap,
     __in ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
-    __in ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap,
-    __in ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr> & parentChildrenMap) noexcept
+    __in ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap) noexcept
     : KObject()
     , KShared()
     , KWeakRefType()
@@ -1182,7 +1166,6 @@ MetadataManager::MetadataManager(
     , deletedStateProvidersSPtr_(&deletedStateProviderIdMap)
     , inMemoryStateSPtr_(&inMemoryStateMap)
     , keyLocksSPtr_(&keyLockMap)
-    , parentToChildrenStateProviderMapSPtr_(&parentChildrenMap)
 {
 }
 
