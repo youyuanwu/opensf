@@ -5,23 +5,18 @@
 
 #include <set>
 #include <unordered_set>
-#include "Common/CommonConfig.h"
-#include "Common/StringResource.h"
-#include "Common/XmlReader.h"
-#include "Common/XmlWriter.h"
-#include "resources/Resources.h"
-#include "ServiceModel/HealthFilterTypes.h"
-#include "ServiceModel/ServiceTypeHealthPolicy.h"
-#include "ServiceModel/ApplicationHealthPolicy.h"
-#include "ServiceModel/ClusterHealthPolicy.h"
-#include "ServiceModel/ApplicationHealthPolicyMap.h"
-#include "ServiceModel/QueryArgumentMap.h"
-#include "ServiceModel/ClusterHealthChunkQueryDescription.h"
-#include "ServiceModel/HMResource.h"
+#include "Common/Global.h"
+#include "Common/StringLiteral.h"
+#include "Common/TextWriter.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
+import opensf.common.error;
+import opensf.common.json;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
@@ -44,7 +39,7 @@ ClusterHealthChunkQueryDescription::~ClusterHealthChunkQueryDescription()
 ErrorCode ClusterHealthChunkQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALTH_CHUNK_QUERY_DESCRIPTION const & publicClusterHealthChunkQueryDescription)
 {
     // ClusterHealthPolicy
-    if (publicClusterHealthChunkQueryDescription.ClusterHealthPolicy != NULL)
+    if (publicClusterHealthChunkQueryDescription.ClusterHealthPolicy != nullptr)
     {
         ClusterHealthPolicy policy;
         auto error = policy.FromPublicApi(*publicClusterHealthChunkQueryDescription.ClusterHealthPolicy);
@@ -58,7 +53,7 @@ ErrorCode ClusterHealthChunkQueryDescription::FromPublicApi(FABRIC_CLUSTER_HEALT
     }
 
     // ApplicationHealthPolicyMap
-    if (publicClusterHealthChunkQueryDescription.ApplicationHealthPolicyMap != NULL)
+    if (publicClusterHealthChunkQueryDescription.ApplicationHealthPolicyMap != nullptr)
     {
         auto error = applicationHealthPolicies_.FromPublicApi(*publicClusterHealthChunkQueryDescription.ApplicationHealthPolicyMap);
         if (!error.IsSuccess())
@@ -115,7 +110,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateNodeFilters(NodeHe
                 }
 
                 ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
-                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.Message);
+                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
         }
@@ -162,7 +157,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateApplicationFilters
                 }
 
                 ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
-                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.Message);
+                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
 
@@ -221,7 +216,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateServiceFilters(
                 }
 
                 ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
-                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.Message);
+                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
 
@@ -283,7 +278,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidatePartitionFilters(
                 }
 
                 ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
-                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.Message);
+                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
 
@@ -345,7 +340,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateReplicaFilters(
                     writer.Write(" PartitionIdFilter: {0},", partitionIdFilter);
                 }
 
-                if (filter.ReplicaOrInstanceIdFilter == FABRIC_INVALID_REPLICA_ID)
+                if (filter.ReplicaOrInstanceIdFilter == opensf::invalid_replica_id)
                 {
                     writer.Write(" global.");
                 }
@@ -355,7 +350,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateReplicaFilters(
                 }
 
                 ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
-                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.Message);
+                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
         }
@@ -402,7 +397,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateDeployedApplicatio
 
                 ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
 
-                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.Message);
+                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
 
@@ -464,7 +459,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateDeployedServicePac
                 }
 
                 ErrorCode error(ErrorCodeValue::InvalidArgument, move(msg));
-                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.Message);
+                Trace.WriteInfo(TraceSource, "ValidateFilters failed with {0} {1}", error, error.get_Message());
                 return error;
             }
         }
@@ -485,7 +480,7 @@ Common::ErrorCode ClusterHealthChunkQueryDescription::ValidateFilters() const
     return error;
 }
 
-void ClusterHealthChunkQueryDescription::MoveToQueryArguments(__inout QueryArgumentMap & argMap)
+void ClusterHealthChunkQueryDescription::MoveToQueryArguments(QueryArgumentMap & argMap)
 {
     if (healthPolicy_)
     {
@@ -521,7 +516,7 @@ void ClusterHealthChunkQueryDescription::MoveToQueryArguments(__inout QueryArgum
 wstring ClusterHealthChunkQueryDescription::ToJsonString() const
 {
     wstring objectString;
-    auto error = JsonHelper::Serialize(const_cast<ClusterHealthChunkQueryDescription&>(*this), objectString);
+    auto error = opensf::serialize_json(const_cast<ClusterHealthChunkQueryDescription&>(*this), objectString);
     if (!error.IsSuccess())
     {
         return wstring();
@@ -532,7 +527,7 @@ wstring ClusterHealthChunkQueryDescription::ToJsonString() const
 
 ErrorCode ClusterHealthChunkQueryDescription::FromJsonString(
     wstring const & str, 
-    __inout ClusterHealthChunkQueryDescription & queryDescription)
+    ClusterHealthChunkQueryDescription & queryDescription)
 {
-    return JsonHelper::Deserialize(queryDescription, str);
+    return opensf::deserialize_json(queryDescription, str);
 }

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace ServiceModel
 {
     class ClusterUpgradeHealthPolicy
@@ -15,8 +17,8 @@ namespace ServiceModel
         ClusterUpgradeHealthPolicy();
 
         ClusterUpgradeHealthPolicy(
-            BYTE maxPercentDeltaUnhealthyNodes,
-            BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes);
+            std::uint8_t maxPercentDeltaUnhealthyNodes,
+            std::uint8_t maxPercentUpgradeDomainDeltaUnhealthyNodes);
 
         ClusterUpgradeHealthPolicy(ClusterUpgradeHealthPolicy const & other) = default;
         ClusterUpgradeHealthPolicy & operator = (ClusterUpgradeHealthPolicy const & other) = default;
@@ -26,25 +28,25 @@ namespace ServiceModel
 
         virtual ~ClusterUpgradeHealthPolicy();
 
-        __declspec(property(get=get_MaxPercentDeltaUnhealthyNodes)) BYTE MaxPercentDeltaUnhealthyNodes;
-        BYTE get_MaxPercentDeltaUnhealthyNodes() const { return maxPercentDeltaUnhealthyNodes_; }
+        __declspec(property(get=get_MaxPercentDeltaUnhealthyNodes)) std::uint8_t MaxPercentDeltaUnhealthyNodes;
+        std::uint8_t get_MaxPercentDeltaUnhealthyNodes() const { return maxPercentDeltaUnhealthyNodes_; }
 
-        __declspec(property(get=get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) BYTE MaxPercentUpgradeDomainDeltaUnhealthyNodes;
-        BYTE get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
+        __declspec(property(get=get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) std::uint8_t MaxPercentUpgradeDomainDeltaUnhealthyNodes;
+        std::uint8_t get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
 
         bool operator == (ClusterUpgradeHealthPolicy const & other) const;
         bool operator != (ClusterUpgradeHealthPolicy const & other) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & clusterHealthPolicyStr, __inout ClusterUpgradeHealthPolicy & healthPolicy);
+        static Common::ErrorCode FromString(std::wstring const & clusterHealthPolicyStr, ClusterUpgradeHealthPolicy & healthPolicy);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY const & publicClusterUpgradeHealthPolicy);
 
-        Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __inout FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const;
+        Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CLUSTER_UPGRADE_HEALTH_POLICY & publicClusterUpgradeHealthPolicy) const;
 
-        bool TryValidate(__inout std::wstring & validationErrorMessage) const;
+        bool TryValidate(std::wstring & validationErrorMessage) const;
                 
         FABRIC_FIELDS_02(maxPercentDeltaUnhealthyNodes_, maxPercentUpgradeDomainDeltaUnhealthyNodes_);
 
@@ -54,8 +56,8 @@ namespace ServiceModel
         END_JSON_SERIALIZABLE_PROPERTIES()
 
     private:
-        BYTE maxPercentDeltaUnhealthyNodes_;
-        BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes_;
+        std::uint8_t maxPercentDeltaUnhealthyNodes_;
+        std::uint8_t maxPercentUpgradeDomainDeltaUnhealthyNodes_;
     };
 
     typedef std::shared_ptr<ClusterUpgradeHealthPolicy> ClusterUpgradeHealthPolicySPtr;

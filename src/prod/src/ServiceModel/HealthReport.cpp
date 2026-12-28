@@ -4,31 +4,28 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SequenceNumber.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/StringResource.h"
 #include "Common/StringUtility.h"
 #include "Common/SystemHealthReportCode.h"
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-#include "resources/Resources.h"
-#include "ServiceModel/HMResource.h"
 #include "ServiceModel/Priority.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.serialization;
-import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
+using enum FABRIC_HEALTH_REPORT_KIND;
+using enum FABRIC_HEALTH_STATE;
 
 StringLiteral const TraceSource("HealthReport");
 
@@ -1198,8 +1195,8 @@ HealthReport HealthReport::CreateHealthInformationForDelete(
 }
 
 ErrorCode HealthReport::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    ScopedHeap & heap,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
     auto commonHealthInformation = heap.AddItem<FABRIC_HEALTH_INFORMATION>();
     auto error = this->ToCommonPublicApi(heap, *commonHealthInformation);
@@ -1270,7 +1267,7 @@ wstring const& HealthReport::get_EntityPropertyId() const
     return entityPropertyId_;
 }
 
-void HealthReport::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void HealthReport::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     CheckEntityExists();
     writer.Write("HealthReport({0} instance={1} {2} {3} {4} ttl={5} sn={6} {7} removeWhenExpired={8} {9} priority {10})",
@@ -1355,7 +1352,7 @@ HealthReport HealthReport::GenerateReplicaHealthReport(
     FABRIC_REPLICA_ID & replicaId)
 {
     EntityHealthInformationSPtr entityHealthInformation;
-    entityHealthInformation = EntityHealthInformation::CreateStatefulReplicaEntityHealthInformation(partitionId, replicaId, FABRIC_INVALID_REPLICA_ID);
+    entityHealthInformation = EntityHealthInformation::CreateStatefulReplicaEntityHealthInformation(partitionId, replicaId, opensf::invalid_replica_id);
     AttributeList attributes;
     return HealthReport(move(entityHealthInformation),
         move(healthInformation),
@@ -1379,7 +1376,7 @@ HealthReport HealthReport::GenerateApplicationHealthReport(
     wstring const & applicationName)
 {
     EntityHealthInformationSPtr entityHealthInformation;
-    entityHealthInformation = EntityHealthInformation::CreateApplicationEntityHealthInformation(applicationName, FABRIC_INVALID_SEQUENCE_NUMBER);
+    entityHealthInformation = EntityHealthInformation::CreateApplicationEntityHealthInformation(applicationName, opensf::invalid_sequence_number);
     AttributeList attributes;
     return HealthReport(move(entityHealthInformation),
         move(healthInformation),
@@ -1393,7 +1390,7 @@ HealthReport HealthReport::GenerateDeployedApplicationHealthReport(
     wstring const & nodeName)
 {
     EntityHealthInformationSPtr entityHealthInformation;
-    entityHealthInformation = EntityHealthInformation::CreateDeployedApplicationEntityHealthInformation(applicationName, nodeId, nodeName, FABRIC_INVALID_SEQUENCE_NUMBER);
+    entityHealthInformation = EntityHealthInformation::CreateDeployedApplicationEntityHealthInformation(applicationName, nodeId, nodeName, opensf::invalid_sequence_number);
     AttributeList attributes;
     return HealthReport(move(entityHealthInformation),
         move(healthInformation),
@@ -1415,7 +1412,7 @@ HealthReport HealthReport::GenerateDeployedServicePackageHealthReport(
         servicePackageActivationId,
         nodeId,
         nodeName,
-        FABRIC_INVALID_SEQUENCE_NUMBER);
+        opensf::invalid_sequence_number);
 
     AttributeList attributes;
     return HealthReport(move(entityHealthInformation),

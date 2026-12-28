@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
-#include "Common/ParameterValidator.h"
 #include "Common/ScopedHeap.h"
 #include "Common/TextWriter.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.json;
 import opensf.common.xml;
+import opensf.fabrictypes;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -27,9 +26,9 @@ ServiceTypeHealthPolicy::ServiceTypeHealthPolicy()
 }
 
 ServiceTypeHealthPolicy::ServiceTypeHealthPolicy(
-    BYTE maxPercentUnhealthyServices,
-    BYTE maxPercentUnhealthyPartitionsPerService,
-    BYTE maxPercentUnhealthyReplicasPerPartition)
+    std::uint8_t maxPercentUnhealthyServices,
+    std::uint8_t maxPercentUnhealthyPartitionsPerService,
+    std::uint8_t maxPercentUnhealthyReplicasPerPartition)
     : MaxPercentUnhealthyServices(maxPercentUnhealthyServices)
     , MaxPercentUnhealthyPartitionsPerService(maxPercentUnhealthyPartitionsPerService)
     , MaxPercentUnhealthyReplicasPerPartition(maxPercentUnhealthyReplicasPerPartition)
@@ -153,7 +152,7 @@ void ServiceTypeHealthPolicy::clear()
     this->MaxPercentUnhealthyReplicasPerPartition = 0;
 }
 
-ErrorCode ServiceTypeHealthPolicy::FromString(wstring const & serviceTypeHealthPolicyStr, __out ServiceTypeHealthPolicy & serviceTypeHealthPolicy)
+ErrorCode ServiceTypeHealthPolicy::FromString(wstring const & serviceTypeHealthPolicyStr, ServiceTypeHealthPolicy & serviceTypeHealthPolicy)
 {
     return opensf::deserialize_json(serviceTypeHealthPolicy, serviceTypeHealthPolicyStr);
 }
@@ -177,11 +176,9 @@ ErrorCode ServiceTypeHealthPolicy::FromPublicApi(FABRIC_SERVICE_TYPE_HEALTH_POLI
 }
 
 void ServiceTypeHealthPolicy::ToPublicApi(
-    __in ScopedHeap & heap, 
-    __out FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const
+    ScopedHeap &,
+    FABRIC_SERVICE_TYPE_HEALTH_POLICY & publicServiceTypeHealthPolicy) const
 {
-    UNREFERENCED_PARAMETER(heap);
-
     publicServiceTypeHealthPolicy.MaxPercentUnhealthyServices = this->MaxPercentUnhealthyServices;
     publicServiceTypeHealthPolicy.MaxPercentUnhealthyPartitionsPerService = this->MaxPercentUnhealthyPartitionsPerService;
     publicServiceTypeHealthPolicy.MaxPercentUnhealthyReplicasPerPartition = this->MaxPercentUnhealthyReplicasPerPartition;
@@ -189,9 +186,9 @@ void ServiceTypeHealthPolicy::ToPublicApi(
 
 ErrorCode ServiceTypeHealthPolicy::FromPublicApi(
     FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM const & publicServiceTypeHealthPolicyItem,
-    __out wstring & serviceTypeName)
+    wstring & serviceTypeName)
 {
-    if ((publicServiceTypeHealthPolicyItem.ServiceTypeHealthPolicy == NULL) || (publicServiceTypeHealthPolicyItem.ServiceTypeName == NULL))
+    if ((publicServiceTypeHealthPolicyItem.ServiceTypeHealthPolicy == nullptr) || (publicServiceTypeHealthPolicyItem.ServiceTypeName == nullptr))
     {
         return ErrorCode(ErrorCodeValue::ArgumentNull);
     }
@@ -207,9 +204,9 @@ ErrorCode ServiceTypeHealthPolicy::FromPublicApi(
 }
 
 void ServiceTypeHealthPolicy::ToPublicApiMapItem(
-    __in ScopedHeap & heap,
+    ScopedHeap & heap,
     wstring const & serviceTypeName,
-    __out FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const
+    FABRIC_SERVICE_TYPE_HEALTH_POLICY_MAP_ITEM & publicServiceTypeHealthPolicyItem) const
 {
     auto serviceTypeHealthPolicy = heap.AddItem<FABRIC_SERVICE_TYPE_HEALTH_POLICY>();
     this->ToPublicApi(heap, *serviceTypeHealthPolicy);
@@ -217,7 +214,7 @@ void ServiceTypeHealthPolicy::ToPublicApiMapItem(
     publicServiceTypeHealthPolicyItem.ServiceTypeName = heap.AddString(serviceTypeName);
 }
 
-bool ServiceTypeHealthPolicy::TryValidate(__out wstring & validationErrorMessage) const
+bool ServiceTypeHealthPolicy::TryValidate(wstring & validationErrorMessage) const
 {
     auto error = ParameterValidator::ValidatePercentValue(MaxPercentUnhealthyServices, Constants::MaxPercentUnhealthyServices);
     if (error.IsSuccess())

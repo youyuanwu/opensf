@@ -388,6 +388,11 @@ Convert to SDK fields in the public API adapters. Use `opensf::invalid_replica_i
 for the SDK sentinel without including the generated header for its macro.
 The events module instantiates each health trace writer arity so importers
 do not need `Common/TraceEventWriter.h` with Clang's delayed parsing.
+The health module owns the filter-list JSON and duplicate-check container
+instantiations used by `ClusterHealthChunkQueryDescription`. It also exposes
+`opensf::auto_sequence_number` and `opensf::health_report_infinite_ttl`
+from the SDK. Map `TimeSpan::MaxValue` to the infinite TTL before checking
+that finite durations fit the unsigned 32-bit seconds field.
 The aggregated state array serializers live in
 [HealthStateTypes.h](../../src/prod/src/ServiceModel/HealthStateTypes.h)
 so entity health and query wrappers share the same definitions. Keep derived evaluations

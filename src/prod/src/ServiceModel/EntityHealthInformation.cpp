@@ -4,23 +4,21 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/StringResource.h"
-#include "resources/Resources.h"
-#include "ServiceModel/HMResource.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
 import opensf.common.serialization;
+import opensf.fabrictypes;
 import opensf.servicemodel.health;
 
 using namespace std;
 using namespace Common;
 using namespace ServiceModel;
+using enum FABRIC_HEALTH_REPORT_KIND;
 
 GlobalWString EntityHealthInformation::Delimiter = make_global<wstring>(L"+");
 
@@ -119,26 +117,20 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateApplicationEntityHeal
 }
 
 ErrorCode EntityHealthInformation::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-    __out FABRIC_HEALTH_REPORT & healthReport) const
+    Common::ScopedHeap &,
+    FABRIC_HEALTH_INFORMATION *,
+    FABRIC_HEALTH_REPORT & healthReport) const
 {
-    UNREFERENCED_PARAMETER(heap);
-    UNREFERENCED_PARAMETER(commonHealthInformation);
     healthReport.Kind = FABRIC_HEALTH_REPORT_KIND_INVALID;
-    healthReport.Value = NULL;
+    healthReport.Value = nullptr;
     return ErrorCode::Success();
 }
 
 ErrorCode EntityHealthInformation::FromPublicApi(
-    FABRIC_HEALTH_REPORT const & healthReport,
-    __inout HealthInformation & commonHealthInformation,
-    __out AttributeList & attributes)
+    FABRIC_HEALTH_REPORT const &,
+    HealthInformation &,
+    AttributeList &)
 {
-    UNREFERENCED_PARAMETER(healthReport);
-    UNREFERENCED_PARAMETER(commonHealthInformation);
-    UNREFERENCED_PARAMETER(attributes);
-
     kind_ = FABRIC_HEALTH_REPORT_KIND_INVALID;
     return ErrorCode(ErrorCodeValue::InvalidArgument);
 }
@@ -211,17 +203,17 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateSPtr(FABRIC_HEALTH_RE
 }
 
 Serialization::Status EntityHealthInformation::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<Serialization::UChar const *>(&kind_);
     typeInformation.length = sizeof(kind_);   
     return FabricSerializationStatus::Success;
 }
 
-void EntityHealthInformation::WriteTo(__in TextWriter& writer, FormatOptions const &) const
+void EntityHealthInformation::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
     writer.Write("{0}: {1}", kind_, this->EntityId);
-    if (this->EntityInstance != FABRIC_INVALID_INSTANCE_ID)
+    if (this->EntityInstance != opensf::invalid_instance_id)
     {
         writer.Write(": {0}", this->EntityInstance);
     }
@@ -237,7 +229,7 @@ wstring EntityHealthInformation::ToString() const
 Common::ErrorCode EntityHealthInformation::CheckAgainstInstance(
     FABRIC_INSTANCE_ID currentInstance, 
     bool isDeleteReport, 
-    __out bool & cleanPreviousReports) const
+    bool & cleanPreviousReports) const
 {
     if (this->EntityInstance == currentInstance)
     {
