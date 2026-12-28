@@ -3,52 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostProxyTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "Common/Environment.h"
-#include "Common/ProcessUtility.h"
-#include "Common/ProcessWait.h"
-#include "ktllogger/SharedLogSettingsTypes.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/HealthReportTypes.h"
-#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
-#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
-#include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
-#include "ServiceModel/management/HealthManager/ReportHealthMessageBody.h"
-#include "ServiceModel/management/ResourceMonitor/ApplicationHostEvent.h"
-#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistration.h"
-#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistrationResponse.h"
-#include "client/ClientServerTransport/ClientServerRequestMessage.h"
-#include "client/ClientServerTransport/HealthManagerTcpMessage.h"
+#include "Common/TimeoutHelper.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
+#include "Common/ResourceHolder.h"
+#include "Common/RootedObject.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
 #include "Hosting2/Hosting.Protocol.h"
-#include "Hosting2/ApplicationHostActivationTable.h"
-#include "Hosting2/ApplicationHostRegistrationStatus.h"
-#include "Hosting2/ApplicationHostRegistration.h"
-#include "Hosting2/ApplicationHostRegistrationTable.h"
-#include "Hosting2/ApplicationHostTerminatedEventArgs.h"
-#include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
-#include "Hosting2/ContainerHealthCheckStatusChangedEventArgs.h"
-#include "Hosting2/ContainerHelper.h"
-#include "Hosting2/FabricRuntimeManager.h"
-#include "Hosting2/GuestServiceTypeHostManager.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
-#include "Hosting2/CodePackageTerminationNotificationRequest.h"
-#include "Hosting2/GetFabricProcessSidReply.h"
-#include "Hosting2/InvalidLeaseReplyBody.h"
-#include "Hosting2/StartRegisterApplicationHostRequest.h"
-#include "Hosting2/StartRegisterApplicationHostReply.h"
-#include "Hosting2/FinishRegisterApplicationHostRequest.h"
-#include "Hosting2/FinishRegisterApplicationHostReply.h"
-#include "Hosting2/UnregisterApplicationHostRequest.h"
-#include "Hosting2/UnregisterApplicationHostReply.h"
 
 import std;
 import opensf.os.error;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.hosting.process;
+import opensf.hosting.proxies;
 import opensf.os.process;
 
 using namespace std;
@@ -423,7 +395,7 @@ class ApplicationHostManager::ActivateCodePackageAsyncOperation :
 
 public:
     ActivateCodePackageAsyncOperation(
-        __in ApplicationHostManager & owner,
+        ApplicationHostManager & owner,
         CodePackageInstanceSPtr const & codePackageInstance,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -446,8 +418,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        __out CodePackageActivationIdUPtr & activationId, 
-        __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
+        CodePackageActivationIdUPtr & activationId,
+        CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
     {
         auto thisPtr = AsyncOperation::End<ActivateCodePackageAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -648,7 +620,7 @@ class ApplicationHostManager::DeactivateCodePackageAsyncOperation :
 
 public:
     DeactivateCodePackageAsyncOperation(
-        __in ApplicationHostManager & owner,
+        ApplicationHostManager & owner,
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
         TimeSpan const timeout,
@@ -812,7 +784,7 @@ class ApplicationHostManager::GetContainerInfoAsyncOperation :
 
 public:
     GetContainerInfoAsyncOperation(
-        __in ApplicationHostManager & owner,
+        ApplicationHostManager & owner,
         CodePackageInstanceIdentifier const & codePackageInstanceId,
         CodePackageActivationId const & activationId,
         wstring const & containerInfoType,
@@ -836,7 +808,7 @@ public:
         WriteNoise(TraceType, owner_.Root.TraceId, "ApplicationHostManager::GetContainerInfoAsyncOperation.destructor");
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out wstring & containerInfo)
+    static ErrorCode End(AsyncOperationSPtr const & operation, wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -934,7 +906,7 @@ class ApplicationHostManager::UpdateCodePackageContextAsyncOperation :
 
 public:
     UpdateCodePackageContextAsyncOperation(
-        __in ApplicationHostManager & owner,
+        ApplicationHostManager & owner,
         CodePackageContext const & codePackageContext,
         CodePackageActivationId const & codePackageActivationId,
         TimeSpan const timeout,
@@ -1054,7 +1026,7 @@ class ApplicationHostManager::TerminateServiceHostAsyncOperation :
 
 public:
     TerminateServiceHostAsyncOperation(
-        __in ApplicationHostManager & owner,
+        ApplicationHostManager & owner,
         wstring const & hostId,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1168,7 +1140,7 @@ class ApplicationHostManager::ApplicationHostCodePackageAsyncOperation :
 
 public:
     ApplicationHostCodePackageAsyncOperation(
-        _In_ ApplicationHostManager & owner,
+        ApplicationHostManager & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         IpcReceiverContextUPtr && receiverContext,
         AsyncCallback const & callback,
@@ -1313,7 +1285,7 @@ private:
 //
 ApplicationHostManager::ApplicationHostManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting) :
+    HostingSubsystem & hosting) :
 RootedObject(root),
     hosting_(hosting),
     registrationTable_(),
@@ -1335,7 +1307,7 @@ ApplicationHostManager::~ApplicationHostManager()
     WriteNoise(TraceType, Root.TraceId, "ApplicationHostManager.destructor");
 }
 
-ErrorCode ApplicationHostManager::IsRegistered(wstring const & hostId, __out bool & isRegistered)
+ErrorCode ApplicationHostManager::IsRegistered(wstring const & hostId, bool & isRegistered)
 {
     ApplicationHostRegistrationSPtr registration;
     auto error = registrationTable_->Find(hostId, registration);
@@ -1361,8 +1333,8 @@ AsyncOperationSPtr ApplicationHostManager::BeginActivateCodePackage(
 
 ErrorCode ApplicationHostManager::EndActivateCodePackage(
     AsyncOperationSPtr const & operation,
-    __out CodePackageActivationIdUPtr & activationId,
-    __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
+    CodePackageActivationIdUPtr & activationId,
+    CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
 
 {
     return ActivateCodePackageAsyncOperation::End(operation, activationId, codePackageRuntimeInformation);
@@ -1433,7 +1405,7 @@ AsyncOperationSPtr ApplicationHostManager::BeginGetContainerInfo(
 
 ErrorCode ApplicationHostManager::EndGetContainerInfo(
     AsyncOperationSPtr const & operation, 
-    __out wstring & containerInfo)
+    wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1546,7 +1518,7 @@ ErrorCode ApplicationHostManager::EndApplicationHostCodePackageOperation(
     return ApplicationHostCodePackageAsyncOperation::End(operation);
 }
 
-ErrorCode ApplicationHostManager::FindApplicationHost(std::wstring const & codePackageInstanceId, __out ApplicationHostProxySPtr & hostProxy)
+ErrorCode ApplicationHostManager::FindApplicationHost(std::wstring const & codePackageInstanceId, ApplicationHostProxySPtr & hostProxy)
 {
     auto error = this->activationTable_->FindApplicationHostByCodePackageInstanceId(codePackageInstanceId, hostProxy);
 
@@ -1633,8 +1605,8 @@ void ApplicationHostManager::UnregisterIpcRequestHandler()
 }
 
 void ApplicationHostManager::ProcessIpcMessage(
-    __in Message & message, 
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     wstring const & action = message.Action;
     if (action == Hosting2::Protocol::Actions::StartRegisterApplicationHostRequest)
@@ -1687,8 +1659,8 @@ void ApplicationHostManager::ReportHealthReportMessageHandler(Message & message,
 }
 
 void ApplicationHostManager::ProcessApplicationHostCodePackageOperationRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr && context)
+    Message & message,
+    IpcReceiverContextUPtr && context)
 {
     ApplicationHostCodePackageOperationRequest requestBody;
     if (!message.GetBody<ApplicationHostCodePackageOperationRequest>(requestBody))
@@ -1718,7 +1690,7 @@ void ApplicationHostManager::ProcessApplicationHostCodePackageOperationRequest(
 
 void ApplicationHostManager::SendApplicationHostCodePackageOperationReply(
     ErrorCode error,
-    __in IpcReceiverContextUPtr && context)
+    IpcReceiverContextUPtr && context)
 {
     ApplicationHostCodePackageOperationReply replyBody(error);
     auto reply = make_unique<Message>(replyBody);
@@ -1732,10 +1704,10 @@ void ApplicationHostManager::SendApplicationHostCodePackageOperationReply(
 }
 
 void ApplicationHostManager::ProcessGetFabricProcessSidRequest(
-    __in Message & message,
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
-    UNREFERENCED_PARAMETER(message);
+    static_cast<void>(message);
 
     WriteNoise(
         TraceType,
@@ -1759,8 +1731,8 @@ void ApplicationHostManager::ProcessGetFabricProcessSidRequest(
 //
 
 void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
-    __in Message & message, 
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     StartRegisterApplicationHostRequest requestBody;
     if (!message.GetBody<StartRegisterApplicationHostRequest>(requestBody))
@@ -1866,11 +1838,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
     {
         // step 5: establish monitoring with the application host
         HandleUPtr appHostProcessHandle;
-        error = ProcessUtility::OpenProcess(
-            SYNCHRONIZE, 
-            FALSE, 
-            requestBody.ProcessId, 
-            appHostProcessHandle);
+        error = OpenProcessForWait(requestBody.ProcessId, appHostProcessHandle);
         WriteTrace(
             error.ToLogLevel(),
             TraceType,
@@ -1887,7 +1855,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
         auto hostMonitor = ProcessWait::CreateAndStart(
             move(*appHostProcessHandle),
             requestBody.ProcessId,
-            [root, this, hostId](pid_t, ErrorCode const & waitResult, DWORD)
+            [root, this, hostId](pid_t, ErrorCode const & waitResult, uint32)
         {
             this->OnRegisteredApplicationHostTerminated(ActivityDescription(ActivityId(), ActivityType::Enum::ServicePackageEvent), hostId, waitResult);
         });
@@ -1913,7 +1881,7 @@ void ApplicationHostManager::ProcessStartRegisterApplicationHostRequest(
 void ApplicationHostManager::SendStartRegisterApplicationHostReply(
     StartRegisterApplicationHostRequest const & requestBody,
     ErrorCode const errorArg,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     unique_ptr<StartRegisterApplicationHostReply> replyBody;
 
@@ -1937,15 +1905,15 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
         TimeSpan initialLeaseTTL;
 
 #ifdef PLATFORM_UNIX
-        LONG leaseTTL_InMilliseconds = 0;
-        LONGLONG currentTime = 0;
-        if (hosting_.LeaseAgentObj.GetLeasingApplicationExpirationTimeFromIPC(&leaseTTL_InMilliseconds, &currentTime) == FALSE)
+        int32 leaseTTL_InMilliseconds = 0;
+        int64 currentTime = 0;
+        if (!hosting_.LeaseAgentObj.GetLeasingApplicationExpirationTimeFromIPC(&leaseTTL_InMilliseconds, &currentTime))
         {
             auto err = opensf::os::last_error();
             WriteWarning(TraceType, "SendStartRegisterApplicationHostReply: GetLeasingApplicationExpirationTimeFromIPC failed: 0x{0:x}", err);
         }
 
-        if (MAXLONG == leaseTTL_InMilliseconds)
+        if (numeric_limits<int32>::max() == leaseTTL_InMilliseconds)
         {
             initialLeaseTTL = hosting_.LeaseAgentObj.LeaseDuration();
             WriteInfo(TraceType, Root.TraceId, "SendStartRegisterApplicationHostReply: initialLeaseTTL: {0}, GetLeasingApplicationExpirationTimeFromIPC returned MAXLONG TTL, LeaseDuration is used", initialLeaseTTL);
@@ -1988,7 +1956,7 @@ void ApplicationHostManager::SendStartRegisterApplicationHostReply(
             hosting_.FabricNodeConfigObj.IPAddressOrFQDN,
             hosting_.ClientConnectionAddress,
             deploymentFolder,
-            HANDLE(),
+            nullptr,
             TimeSpan(),
             TimeSpan::Zero,
             error,
@@ -2055,8 +2023,8 @@ void ApplicationHostManager::OnApplicationHostRegistrationTimedout(
 //
 
 void ApplicationHostManager::ProcessFinishRegisterApplicationHostRequest(
-    __in Message & message, 
-    __in IpcReceiverContextUPtr & context)
+    Message & message,
+    IpcReceiverContextUPtr & context)
 {
     FinishRegisterApplicationHostRequest requestBody;
     if (!message.GetBody<FinishRegisterApplicationHostRequest>(requestBody))
@@ -2102,7 +2070,7 @@ void ApplicationHostManager::ProcessFinishRegisterApplicationHostRequest(
 void ApplicationHostManager::SendFinishRegisterApplicationHostReply(
     FinishRegisterApplicationHostRequest const & requestBody,
     ErrorCode const error,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     FinishRegisterApplicationHostReply replyBody(error);
     MessageUPtr reply = make_unique<Message>(replyBody);
@@ -2120,8 +2088,8 @@ void ApplicationHostManager::SendFinishRegisterApplicationHostReply(
 #pragma region ApplicationHost Unregistration Processing
 
 void ApplicationHostManager::ProcessUnregisterApplicationHostRequest(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     UnregisterApplicationHostRequest requestBody;
     if (!message.GetBody<UnregisterApplicationHostRequest>(requestBody))
@@ -2168,7 +2136,7 @@ void ApplicationHostManager::ProcessUnregisterApplicationHostRequest(
 void ApplicationHostManager::SendUnregisterApplicationHostReply(
     UnregisterApplicationHostRequest const & requestBody,
     ErrorCode const error,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     UnregisterApplicationHostReply replyBody(error);
     MessageUPtr reply = make_unique<Message>(replyBody);
@@ -2186,8 +2154,8 @@ void ApplicationHostManager::SendUnregisterApplicationHostReply(
 #pragma region CodePackageTerminationNotification processing
 
 void ApplicationHostManager::ProcessCodePackageTerminationNotification(
-    __in Transport::Message & message,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::Message & message,
+    Transport::IpcReceiverContextUPtr & context)
 {
     CodePackageTerminationNotificationRequest requestBody;
     if (!message.GetBody<CodePackageTerminationNotificationRequest>(requestBody))
@@ -2246,7 +2214,7 @@ void ApplicationHostManager::ProcessCodePackageTerminationNotification(
 
 void ApplicationHostManager::SendCodePackageTerminationNotificationReply(
     CodePackageTerminationNotificationRequest const & requestBody,
-    __in Transport::IpcReceiverContextUPtr & context)
+    Transport::IpcReceiverContextUPtr & context)
 {
     MessageUPtr reply = make_unique<Message>();
     context->Reply(move(reply));
@@ -2287,7 +2255,7 @@ void Hosting2::ApplicationHostManager::SendRegisterResourceMonitorServiceReply(T
 {
     //return back the address where the RM can talk to FabricHost
     wstring activatorAddress;
-    Environment::GetEnvironmentVariable(Constants::FabricActivatorAddressEnvVariable, activatorAddress, NOTHROW());
+    ReadActivatorAddress(Constants::FabricActivatorAddressEnvVariable, activatorAddress);
 
     Management::ResourceMonitor::ResourceMonitorServiceRegistrationResponse response(activatorAddress);
     MessageUPtr reply = make_unique<Message>(response);
@@ -2352,7 +2320,7 @@ void ApplicationHostManager::OnRegisteredApplicationHostTerminated(
 {
     waitResult; // todo, check waitResult
 
-    LONG state = this->State.Value;
+    auto state = this->State.Value;
     if (state > FabricComponentState::Opened)
     {
         WriteNoise(
@@ -2389,9 +2357,9 @@ void ApplicationHostManager::OnActivatedApplicationHostTerminated(
 void ApplicationHostManager::OnApplicationHostTerminated(
     ActivityDescription const & activityDescription,
     wstring const & hostId,
-    DWORD exitCode)
+    uint32 exitCode)
 {
-    LONG state = this->State.Value;
+    auto state = this->State.Value;
     if (state > FabricComponentState::Opened)
     {
         WriteNoise(
@@ -2404,7 +2372,7 @@ void ApplicationHostManager::OnApplicationHostTerminated(
     }
 
     WriteTrace(
-        (exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == STATUS_CONTROL_C_EXIT) ? LogLevel::Info : LogLevel::Warning,
+        (exitCode == 0 || exitCode == ProcessActivator::ProcessDeactivateExitCode || exitCode == ControlCExitCode) ? LogLevel::Info : LogLevel::Warning,
         TraceType,
         Root.TraceId,
         "Processing termination of activated Application Host: HostId={0}, ExitCode={1} ActivityDescription={2}",

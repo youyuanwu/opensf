@@ -3,19 +3,23 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/RuntimeManagerTypes.h"
-#include "Common/Timer.h"
+#include <map>
+#include <set>
+#include "Common/DateTime.h"
+#include "Common/AssertWF.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
 #include "Common/SequenceNumber.h"
-#include "Common/SystemHealthReportCode.h"
-#include "Hosting2/HostingHealthManager.h"
-#include "ServiceModel/DeployedServiceTypeQueryResult.h"
-#include "Hosting2/ApplicationManager.h"
-#include "Hosting2/EventDispatcher.h"
-#include "Hosting2/FabricRuntimeContext.h"
-#include "Hosting2/ServiceTypeRegistrationHelper.h"
+#include "Common/StringUtility.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.proxies;
 
 using namespace std;
 using namespace Common;
@@ -100,7 +104,7 @@ public:
 
 ServiceTypeStateManager::ServiceTypeStateManager(
     ComponentRoot const & root,
-    __in HostingSubsystem & hosting)
+    HostingSubsystem & hosting)
     : RootedObject(root),
     hosting_(hosting),
     sequenceNumber_(0),
@@ -117,7 +121,7 @@ ServiceTypeStateManager::~ServiceTypeStateManager()
 
 ErrorCode ServiceTypeStateManager::Test_GetStateIfPresent(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId,
-    __out ServiceTypeState & state)
+    ServiceTypeState & state)
 {
     EntrySPtr entry;
     {
@@ -137,7 +141,7 @@ ErrorCode ServiceTypeStateManager::Test_GetStateIfPresent(
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ServiceTypeStateManager::GetState(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, __out ServiceTypeState & state)
+ErrorCode ServiceTypeStateManager::GetState(ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, ServiceTypeState & state)
 {            
     {
         AcquireWriteLock lock(lock_);
@@ -168,7 +172,7 @@ ErrorCode ServiceTypeStateManager::GetState(ServiceTypeInstanceIdentifier const 
 ErrorCode ServiceTypeStateManager::CreateNewServiceTypeEntry_CallerHoldsLock(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId, 
     wstring const & applicationName, 
-    __out EntrySPtr & entry)
+    EntrySPtr & entry)
 {    
     WriteNoise(                
         TraceType,
@@ -401,8 +405,8 @@ void ServiceTypeStateManager::Test_GetServiceTypeEntryInStoredOrder(vector<Servi
 
 ErrorCode ServiceTypeStateManager::Test_GetHostAndRuntime(
     ServiceTypeInstanceIdentifier const & serviceTypeInstanceId,
-    __out std::wstring & hostId, 
-    __out std::wstring & runtimeId)
+    std::wstring & hostId,
+    std::wstring & runtimeId)
 {
     ServiceTypeState state;
     auto error = GetState(serviceTypeInstanceId, state);
@@ -536,7 +540,7 @@ ErrorCode ServiceTypeStateManager::ProcessStartRegister(EntrySPtr const & entry,
             break;
         }
     default:
-        Assert::CodingError("Invalid state for entry {0}", entry);
+        Assert::CodingError("Invalid state for entry {0}", *entry);
     }
 
     WriteNoise(
@@ -936,12 +940,12 @@ void ServiceTypeStateManager::ProcessServiceTypeUnregistered_CallerHoldsLock(
     bool isRuntimeClosed,
     wstring const & runtimeOrHostId,
     uint64 sequenceNumber,
-    _Out_ vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
-    _Out_ vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
-    _Out_ vector<ServiceTypeIdentifier> & serviceTypeIds,
-    _Out_ ServicePackageInstanceIdentifier & servicePackageInstanceId,
-    _Out_ ServicePackageActivationContext & activationContext,
-    _Out_ wstring & servicePackageActivationId)
+    vector<ServiceTypeInstanceIdentifier> & adhocDisableList,
+    vector<ServiceTypeInstanceIdentifier> & serviceTypeInstanceIds,
+    vector<ServiceTypeIdentifier> & serviceTypeIds,
+    ServicePackageInstanceIdentifier & servicePackageInstanceId,
+    ServicePackageActivationContext & activationContext,
+    wstring & servicePackageActivationId)
 {
     for (auto const & kvPair : map_)
     {
@@ -1082,7 +1086,7 @@ void ServiceTypeStateManager::OnApplicationHostClosed(
 void ServiceTypeStateManager::ProcessApplicationHostOrRuntimeClosed(
     EntrySPtr const & entry, 
     uint64 sequenceNumber, 
-    __out vector<ServiceTypeInstanceIdentifier> & adhocDisableList)
+    vector<ServiceTypeInstanceIdentifier> & adhocDisableList)
 {
     WriteNoise(
         TraceType,
@@ -1380,7 +1384,7 @@ void ServiceTypeStateManager::CreateAndStartDisableTimer(EntrySPtr const & entry
     auto sequenceNumber = entry->State.LastSequenceNumber;
     auto serviceTypeInstanceId = entry->ServiceTypeInstanceId;
 
-    entry->DisableTimer = Timer::Create(TimerTagDefault, [root, this, serviceTypeInstanceId, sequenceNumber](TimerSPtr const & timer)
+    entry->DisableTimer = Timer::Create(__PRETTY_FUNCTION__, [root, this, serviceTypeInstanceId, sequenceNumber](TimerSPtr const & timer)
     { 
         timer->Cancel(); 
         this->OnDisableTimerCallback(serviceTypeInstanceId, sequenceNumber);
@@ -1397,7 +1401,7 @@ void ServiceTypeStateManager::CreateAndStartRecoveryTimerIfNeeded(EntrySPtr cons
         auto sequenceNumber = entry->State.LastSequenceNumber;
         auto serviceTypeInstanceId = entry->ServiceTypeInstanceId;
 
-        entry->DisabledRecoveryTimer = Timer::Create(TimerTagDefault, [root, this, serviceTypeInstanceId, sequenceNumber](TimerSPtr const & timer)
+        entry->DisabledRecoveryTimer = Timer::Create(__PRETTY_FUNCTION__, [root, this, serviceTypeInstanceId, sequenceNumber](TimerSPtr const & timer)
         { 
             timer->Cancel(); 
             this->OnRecoveryTimerCallback(serviceTypeInstanceId, sequenceNumber);

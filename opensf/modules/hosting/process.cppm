@@ -4,6 +4,7 @@ module;
 #include <sstream>
 #include <vector>
 #include "Common/FabricComponent.h"
+#include "Common/ProcessUtility.h"
 #include "Common/Sid.h"
 #include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
@@ -24,6 +25,8 @@ template void Common::TextLevelTraceWriter::operator()(
 
 export namespace Common
 {
+    using ::Common::Handle;
+    using ::Common::HandleUPtr;
     using ::Common::ProcessWait;
     using ::Common::ProcessWaitSPtr;
     using ::Common::Threadpool;
@@ -43,6 +46,11 @@ export namespace Hosting2
     using ::Hosting2::ProcessConsoleRedirector;
 
     inline constexpr uint32 ControlCExitCode = STATUS_CONTROL_C_EXIT;
+
+    inline Common::ErrorCode OpenProcessForWait(uint32 processId, Common::HandleUPtr & process)
+    {
+        return Common::ProcessUtility::OpenProcess(SYNCHRONIZE, FALSE, processId, process);
+    }
 
     inline uid_t UserIdFromSid(Common::Sid const & sid)
     {

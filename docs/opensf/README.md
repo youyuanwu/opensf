@@ -630,7 +630,10 @@ Its global fragment and the header-based registration callers use
 to keep the KTL log ID and fixed-width path serializers visible.
 
 The [proxy module](../../opensf/modules/hosting/proxies.cppm) supplies the
-activation table, host proxies and their IPC serializers. Keep delayed
+activation table, host proxies and node-side host, runtime and service-type
+state managers. It instantiates registration requests and replies on the
+node side. For non-activated hosts use `OpenProcessForWait` from the process
+module: the proxy's `OpenHostProcess` also requests query access. Keep delayed
 parsing on the provider for KTL, but compile the private in-process and
 multi-package proxy implementations eagerly for their allocation and
 atomic operations. The single-package proxy stays header-defined because

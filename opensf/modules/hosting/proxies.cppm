@@ -38,6 +38,48 @@ module;
 #include "ServiceModel/management/ResourceMonitor/ApplicationHostEvent.h"
 #include "ServiceModel/management/ResourceMonitor/HostUpdateRM.h"
 #include "Hosting2/ApplicationHostActivationTable.h"
+#include "Hosting2/RuntimeManagerTypes.h"
+#include "Hosting2/ApplicationManager.h"
+#include "Hosting2/ApplicationHostRegistrationStatus.h"
+#include "Hosting2/ApplicationHostRegistration.h"
+#include "Hosting2/ApplicationHostRegistrationTable.h"
+#include "Hosting2/ApplicationHostTerminatedEventArgs.h"
+#include "Hosting2/ContainerHealthCheckStatusChangedEventArgs.h"
+#include "Hosting2/FabricRuntimeContext.h"
+#include "Hosting2/RuntimeRegistrationTable.h"
+#include "Hosting2/RuntimeRegistration.h"
+#include "Hosting2/ServiceTypeRegistrationHelper.h"
+#include "Hosting2/HostingHealthManager.h"
+#include "Hosting2/EventDispatcher.h"
+#include "ServiceModel/DeployedServiceTypeQueryResult.h"
+#include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
+#include "ktllogger/SharedLogSettingsTypes.h"
+#include "ServiceModel/ClientServerMessageBody.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamId.h"
+#include "ServiceModel/management/HealthManager/SequenceStreamInformation.h"
+#include "ServiceModel/management/HealthManager/GetSequenceStreamProgressMessageBody.h"
+#include "ServiceModel/management/HealthManager/ReportHealthMessageBody.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistration.h"
+#include "ServiceModel/management/ResourceMonitor/ResourceMonitorServiceRegistrationResponse.h"
+#include "client/ClientServerTransport/ClientServerRequestMessage.h"
+#include "client/ClientServerTransport/HealthManagerTcpMessage.h"
+#include "Hosting2/ApplicationHostCodePackageOperationReply.h"
+#include "Hosting2/CodePackageTerminationNotificationRequest.h"
+#include "Hosting2/GetFabricProcessSidReply.h"
+#include "Hosting2/InvalidLeaseReplyBody.h"
+#include "Hosting2/StartRegisterApplicationHostRequest.h"
+#include "Hosting2/StartRegisterApplicationHostReply.h"
+#include "Hosting2/FinishRegisterApplicationHostRequest.h"
+#include "Hosting2/FinishRegisterApplicationHostReply.h"
+#include "Hosting2/UnregisterApplicationHostRequest.h"
+#include "Hosting2/UnregisterApplicationHostReply.h"
+#include "Hosting2/RegisterFabricRuntimeRequest.h"
+#include "Hosting2/RegisterFabricRuntimeReply.h"
+#include "Hosting2/RegisterServiceTypeRequest.h"
+#include "Hosting2/RegisterServiceTypeReply.h"
+#include "Hosting2/UnregisterFabricRuntimeRequest.h"
+#include "Hosting2/UnregisterFabricRuntimeReply.h"
 
 export module opensf.hosting.proxies;
 
@@ -46,6 +88,9 @@ template std::weak_ptr<Common::ComponentRoot> & std::weak_ptr<Common::ComponentR
 template std::weak_ptr<Common::AsyncOperation> & std::weak_ptr<Common::AsyncOperation>::operator=(
     Common::AsyncOperationSPtr const &) noexcept;
 template Hosting2::HostingSubsystemHolder::RootedObjectHolder(Hosting2::HostingSubsystemHolder const &);
+template Hosting2::HostingSubsystemHolder::RootedObjectHolder(
+    Hosting2::HostingSubsystem &, Common::ComponentRootSPtr const &);
+template class Common::ResourceHolder<Common::HHandler>;
 template Hosting2::HostProxyMap::iterator Hosting2::HostProxyMap::erase(Hosting2::HostProxyMap::iterator);
 using SettingsMap = std::map<std::wstring, std::wstring>;
 template SettingsMap::const_iterator SettingsMap::find(std::wstring const &) const;
@@ -68,9 +113,31 @@ template bool Transport::Message::GetBody(Hosting2::ActivateCodePackageReply &);
 template bool Transport::Message::GetBody(Hosting2::DeactivateCodePackageReply &);
 template bool Transport::Message::GetBody(Hosting2::UpdateCodePackageContextReply &);
 template bool Transport::Message::GetBody(Hosting2::CodePackageEventNotificationReply &);
+template bool Transport::Message::GetBody(Hosting2::ApplicationHostCodePackageOperationRequest &);
+template bool Transport::Message::GetBody(Hosting2::CodePackageTerminationNotificationRequest &);
+template bool Transport::Message::GetBody(Hosting2::InvalidateLeaseReplyBody &);
+template bool Transport::Message::GetBody(Hosting2::StartRegisterApplicationHostRequest &);
+template bool Transport::Message::GetBody(Hosting2::FinishRegisterApplicationHostRequest &);
+template bool Transport::Message::GetBody(Hosting2::UnregisterApplicationHostRequest &);
+template bool Transport::Message::GetBody(Hosting2::RegisterFabricRuntimeRequest &);
+template bool Transport::Message::GetBody(Hosting2::UnregisterFabricRuntimeRequest &);
+template bool Transport::Message::GetBody(Hosting2::RegisterServiceTypeRequest &);
+template bool Transport::Message::GetBody(Management::ResourceMonitor::ResourceMonitorServiceRegistration &);
+template Transport::Message::Message(Hosting2::ApplicationHostCodePackageOperationReply const &, bool);
+template Transport::Message::Message(Hosting2::GetFabricProcessSidReply const &, bool);
+template Transport::Message::Message(Hosting2::StartRegisterApplicationHostReply const &, bool);
+template Transport::Message::Message(Hosting2::FinishRegisterApplicationHostReply const &, bool);
+template Transport::Message::Message(Hosting2::UnregisterApplicationHostReply const &, bool);
+template Transport::Message::Message(Hosting2::RegisterFabricRuntimeReply const &, bool);
+template Transport::Message::Message(Hosting2::UnregisterFabricRuntimeReply const &, bool);
+template Transport::Message::Message(Hosting2::RegisterServiceTypeReply const &, bool);
+template Transport::Message::Message(Management::ResourceMonitor::ResourceMonitorServiceRegistrationResponse const &, bool);
 
 export namespace Common
 {
+    using ::Common::ActivityDescription;
+    using ::Common::ActivityId;
+    namespace ActivityType { using ::Common::ActivityType::Enum; }
     using ::Common::AsyncFabricComponent;
     using ::Common::AsyncManualResetEvent;
     using ::Common::ByteBuffer;
@@ -81,27 +148,34 @@ export namespace Common
     using ::Common::Directory;
     using ::Common::Environment;
     using ::Common::EnvironmentVariable;
+    using ::Common::EventArgs;
     using ::Common::FabricEnvironment;
     using ::Common::FabricComponentState;
     using ::Common::File;
+    using ::Common::HHandler;
     using ::Common::LinuxCryptUtil;
     using ::Common::NamingUri;
     using ::Common::Path;
     using ::Common::SecureString;
     using ::Common::Timer;
     using ::Common::TimerSPtr;
+    namespace SystemHealthReportCode
+    {
+        using ::Common::SystemHealthReportCode::Enum;
+        using ::Common::SystemHealthReportCode::Hosting_ServiceTypeDisabled;
+        using ::Common::SystemHealthReportCode::Hosting_ServiceTypeRegistered;
+        using ::Common::SystemHealthReportCode::Hosting_ServiceTypeRegistrationTimeout;
+        using ::Common::SystemHealthReportCode::Hosting_ServiceTypeUnregistered;
+    }
     namespace IpUtility { using ::Common::IpUtility::GetAdapterAddressOnTheSameNetwork; }
 }
 
 namespace Common
 {
-    using ::Common::ActivityDescription;
-    using ::Common::ActivityId;
     using ::Common::Handle;
     using ::Common::HandleUPtr;
     using ::Common::ProcessWait;
     using ::Common::ProcessWaitSPtr;
-    namespace ActivityType { using ::Common::ActivityType::Enum; }
 
     inline ErrorCode OpenHostProcess(DWORD processId, HandleUPtr & handle)
     {
@@ -113,11 +187,14 @@ export namespace Transport
 {
     using ::Transport::ActionHeader;
     using ::Transport::ActorHeader;
+    using ::Transport::IpcReceiverContextUPtr;
     using ::Transport::Message;
     using ::Transport::MessageUPtr;
     namespace Actor
     {
         using ::Transport::Actor::ApplicationHost;
+        using ::Transport::Actor::ApplicationHostManager;
+        using ::Transport::Actor::FabricRuntimeManager;
         using ::Transport::Actor::ResourceMonitor;
     }
 }
@@ -126,6 +203,18 @@ export namespace Management::ResourceMonitor
 {
     using ::Management::ResourceMonitor::ApplicationHostEvent;
     using ::Management::ResourceMonitor::HostUpdateRM;
+    using ::Management::ResourceMonitor::ResourceMonitorServiceRegistration;
+    using ::Management::ResourceMonitor::ResourceMonitorServiceRegistrationResponse;
+}
+
+export namespace ClientServerTransport
+{
+    using ::ClientServerTransport::HealthManagerTcpMessage;
+}
+
+export namespace Reliability
+{
+    using ::Reliability::ServiceDescription;
 }
 
 export namespace ResourceMonitor
@@ -145,6 +234,16 @@ export namespace DNS
 
 export namespace ServiceModel
 {
+    using ::ServiceModel::ApplicationIdentifier;
+    using ::ServiceModel::DeployedServiceTypeQueryResult;
+    using ::ServiceModel::ServicePackageActivationContext;
+    using ::ServiceModel::ServicePackageVersionInstance;
+    using ::ServiceModel::ServiceTypeIdentifier;
+    using ::ServiceModel::VersionedServiceTypeIdentifier;
+    namespace CodePackageIsolationPolicyType
+    {
+        using ::ServiceModel::CodePackageIsolationPolicyType::DedicatedProcess;
+    }
     using ::ServiceModel::ContainerLabelDescription;
     using ::ServiceModel::ContainerLogDriverConfigDescription;
     using ::ServiceModel::ContainerVolumeDescription;
@@ -184,8 +283,61 @@ export namespace Hosting2::ApplicationHostType
     using enum ::Hosting2::ApplicationHostType::Enum;
 }
 
+export namespace Hosting2::ApplicationHostRegistrationStatus
+{
+    using ::Hosting2::ApplicationHostRegistrationStatus::Completed;
+}
+
+export namespace Hosting2::ServiceTypeStatus
+{
+    using ::Hosting2::ServiceTypeStatus::Enum;
+    using enum ::Hosting2::ServiceTypeStatus::Enum;
+    using ::Hosting2::ServiceTypeStatus::IsDisabled;
+    using ::Hosting2::ServiceTypeStatus::IsRegistered;
+    using ::Hosting2::ServiceTypeStatus::ToPublicRegistrationStatus;
+}
+
 export namespace Hosting2
 {
+    using ::Hosting2::ApplicationHostClosedEventArgs;
+    using ::Hosting2::ApplicationHostCodePackageOperationReply;
+    using ::Hosting2::ApplicationHostManager;
+    using ::Hosting2::ApplicationHostRegistration;
+    using ::Hosting2::ApplicationHostRegistrationSPtr;
+    using ::Hosting2::ApplicationHostRegistrationTable;
+    using ::Hosting2::ApplicationHostTerminatedEventArgs;
+    using ::Hosting2::CaseInsensitiveStringSet;
+    using ::Hosting2::CodePackageActivationIdUPtr;
+    using ::Hosting2::CodePackageTerminationNotificationRequest;
+    using ::Hosting2::ContainerHealthCheckStatusChangedEventArgs;
+    using ::Hosting2::CreateServiceTypeRegistration;
+    using ::Hosting2::FabricRuntimeContext;
+    using ::Hosting2::FabricRuntimeManager;
+    using ::Hosting2::FinishRegisterApplicationHostReply;
+    using ::Hosting2::FinishRegisterApplicationHostRequest;
+    using ::Hosting2::GetFabricProcessSidReply;
+    using ::Hosting2::IFabricActivatorClientSPtr;
+    using ::Hosting2::InvalidateLeaseReplyBody;
+    using ::Hosting2::RegisterFabricRuntimeReply;
+    using ::Hosting2::RegisterFabricRuntimeRequest;
+    using ::Hosting2::RegisterServiceTypeReply;
+    using ::Hosting2::RegisterServiceTypeRequest;
+    using ::Hosting2::RuntimeClosedEventArgs;
+    using ::Hosting2::RuntimeRegistration;
+    using ::Hosting2::RuntimeRegistrationSPtr;
+    using ::Hosting2::RuntimeRegistrationTable;
+    using ::Hosting2::ServiceTypeInstanceIdentifier;
+    using ::Hosting2::ServiceTypeRegistrationEventArgs;
+    using ::Hosting2::ServiceTypeRegistrationSPtr;
+    using ::Hosting2::ServiceTypeState;
+    using ::Hosting2::ServiceTypeStateManager;
+    using ::Hosting2::ServiceTypeStatusEventArgs;
+    using ::Hosting2::StartRegisterApplicationHostReply;
+    using ::Hosting2::StartRegisterApplicationHostRequest;
+    using ::Hosting2::UnregisterApplicationHostReply;
+    using ::Hosting2::UnregisterApplicationHostRequest;
+    using ::Hosting2::UnregisterFabricRuntimeReply;
+    using ::Hosting2::UnregisterFabricRuntimeRequest;
     using ::Hosting2::ActivateCodePackageReply;
     using ::Hosting2::ActivateCodePackageRequest;
     using ::Hosting2::ApplicationHostActivationTable;
@@ -229,6 +381,11 @@ export namespace Hosting2
     using ::Hosting2::SingleCodePackageApplicationHostProxy;
     using ::Hosting2::UpdateCodePackageContextReply;
     using ::Hosting2::UpdateCodePackageContextRequest;
+
+    inline void ReadActivatorAddress(std::wstring const & variable, std::wstring & address)
+    {
+        Common::Environment::GetEnvironmentVariable(variable, address, Common::NOTHROW());
+    }
 
     inline Common::ErrorCode ReadProcessDebugParameters(
         ProcessDebugParametersJson & parameters, Common::ByteBufferUPtr const & json)
