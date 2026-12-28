@@ -3,15 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostProxyTypes.h"
-#include "Hosting2/SingleCodePackageApplicationHostProxy.h"
-#include "Management/ResourceMonitor/config/ResourceMonitorServiceConfig.h"
-#include "ServiceModel/management/ResourceMonitor/ApplicationHostEvent.h"
-#include "ServiceModel/management/ResourceMonitor/HostUpdateRM.h"
-#include "Hosting2/ApplicationHostActivationTable.h"
+#include <map>
+#include "Common/TimeSpan.h"
+#include "Common/ComponentRoot.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Global.h"
+#include "Common/RootedObject.h"
+#include "Common/StringUtility.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.proxies;
 
 using namespace std;
 using namespace Common;
@@ -79,7 +81,7 @@ ErrorCode ApplicationHostActivationTable::Add(
 
 ErrorCode ApplicationHostActivationTable::Remove(
     wstring const & hostId, 
-    __out ApplicationHostProxySPtr & hostProxy)
+    ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -113,7 +115,7 @@ ErrorCode ApplicationHostActivationTable::Remove(
 
 ErrorCode ApplicationHostActivationTable::FindApplicationHostByCodePackageInstanceId(
     wstring const & codePackageInstanceId,
-    __out ApplicationHostProxySPtr & hostProxy)
+    ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireReadLock lock(lock_);
@@ -133,7 +135,7 @@ ErrorCode ApplicationHostActivationTable::FindApplicationHostByCodePackageInstan
 
 ErrorCode ApplicationHostActivationTable::Find(
     wstring const & hostId,
-    __out ApplicationHostProxySPtr & hostProxy)
+    ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireReadLock lock(lock_);
@@ -153,7 +155,7 @@ ErrorCode ApplicationHostActivationTable::Find(
 
 ErrorCode ApplicationHostActivationTable::Find(
     ApplicationHostIsolationContext const & isolationContext,
-    __out ApplicationHostProxySPtr & hostProxy)
+    ApplicationHostProxySPtr & hostProxy)
 {
     {
         AcquireReadLock lock(lock_);

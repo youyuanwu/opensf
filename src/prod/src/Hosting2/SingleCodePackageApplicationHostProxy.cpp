@@ -3,37 +3,27 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostProxyTypes.h"
-#include "Hosting2/FabricActivatorClientTypes.h"
-#include "Hosting2/SingleCodePackageApplicationHostProxy.h"
-#include <FabricCommon_.h>
-#include "Common/ComProxyConfigStore.h"
-#include "Common/ConfigSettings.h"
-#include "Common/Directory.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/File.h"
-#include "Common/IpUtility.h"
+#include <map>
+#include "Common/TimeoutHelper.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/CompletedAsyncOperation.h"
+#include "Common/DateTime.h"
+#include "Common/EnvironmentMap.h"
+#include "Common/FormatHandler.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
 #include "Common/StringResource.h"
-#include "Common/TraceEventWriter.h"
-#include "resources/Resources.h"
-#include "Management/DnsService/config/DnsServiceConfig.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
-#include "Hosting2/CodePackageEventNotificationRequest.h"
-#include "Hosting2/CodePackageEventNotificationReply.h"
+#include "Common/TraceTaskCodes.h"
+#include "Common/Win32Types.h"
+#include "inc/resourceids.h"
 #include "Hosting2/Constants.h"
-#include "Hosting2/ContainerHealthCheckStatusChangeNotification.h"
-#include "Hosting2/ContainerHelper.h"
-#include "Hosting2/ContainerLogDriverConfig.h"
-#include "Hosting2/EndpointProviderTypes.h"
 #include "Hosting2/Hosting.Protocol.h"
-#include "Hosting2/HostingHelper.h"
-#include "Hosting2/LocalResourceManager.h"
-#include "Hosting2/ProcessActivator.Linux.h"
-#include "Hosting2/VersionedServicePackage.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.hosting.events;
+import opensf.hosting.proxies;
 import opensf.transport.endpoints;
 
 using namespace std;
@@ -54,7 +44,7 @@ class SingleCodePackageApplicationHostProxy::GetProcessAndContainerDescriptionAs
 {
 public:
     GetProcessAndContainerDescriptionAsyncOperation(
-        _In_ SingleCodePackageApplicationHostProxy & owner,
+        SingleCodePackageApplicationHostProxy & owner,
         bool isContainerHost,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -72,8 +62,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        _Out_ ProcessDescriptionUPtr & processDescriptionUPtr,
-        _Out_ ContainerDescriptionUPtr & containerDescriptionUPtr)
+        ProcessDescriptionUPtr & processDescriptionUPtr,
+        ContainerDescriptionUPtr & containerDescriptionUPtr)
     {
         auto thisPtr = AsyncOperation::End<GetProcessAndContainerDescriptionAsyncOperation>(operation);
         if (thisPtr->Error.IsSuccess())
@@ -175,8 +165,8 @@ private:
 
     ErrorCode ProcessCodePackageEnvironmentVariableValues(
         map<wstring, wstring> const& decryptedSecretStoreRef,
-        _Out_ map<wstring, wstring> & encryptedSettings,
-        _Inout_ EnvironmentMap & envVars)
+        map<wstring, wstring> & encryptedSettings,
+        EnvironmentMap & envVars)
     {
         for (auto const& envItr : owner_.codePackageInstance_->EnvVariablesDescription.EnvironmentVariables)
         {
@@ -450,14 +440,14 @@ private:
                     int fileSize = static_cast<int>(debugParametersFile.size());
                     ByteBufferUPtr json = make_unique<ByteBuffer>();
                     json->resize(fileSize);
-                    DWORD bytesRead;
+                    Win32ULong bytesRead;
                     error = debugParametersFile.TryRead2(reinterpret_cast<void*>((*json).data()), fileSize, bytesRead);
                     debugParametersFile.Close();
                     json->resize(bytesRead);
                     if (error.IsSuccess())
                     {
                         ProcessDebugParametersJson p;
-                        error = JsonHelper::Deserialize(p, json);
+                        error = ReadProcessDebugParameters(p, json);
                         if (error.IsSuccess())
                         {
                             debugParameters.set_Arguments(p.Arguments);
@@ -582,7 +572,7 @@ private:
                 //If retentioncount is negative, we keep retaining all failed containers
                 if (containerPolicies.ContainersRetentionCount > 0)
                 {
-                    if (owner_.codePackageInstance_->ContinuousFailureCount >= (ULONG)containerPolicies.ContainersRetentionCount)
+                    if (owner_.codePackageInstance_->ContinuousFailureCount >= static_cast<uint32>(containerPolicies.ContainersRetentionCount))
                     {
                         autoRemove = true;
                     }
@@ -692,8 +682,8 @@ private:
     }
 
     ErrorCode GetLogConfigAndLogLabel(
-        _Out_ LogConfigDescription & logConfig,
-        _Out_ std::vector<ContainerLabelDescription> & newLabels)
+        LogConfigDescription & logConfig,
+        std::vector<ContainerLabelDescription> & newLabels)
     {
         auto containerPolicies = owner_.ContainerPolicies;
         LogConfigDescription tempLogConfig;
@@ -727,7 +717,7 @@ private:
 
     ErrorCode GetLogConfigDescription(
         LogConfigDescription const & appLogConfig,
-        _Out_ LogConfigDescription & logConfig)
+        LogConfigDescription & logConfig)
     {
         // logConfig will be populated with appLogConfig if log driver is specified in appLogConfig, otherwise it will be populated from ContainerLogDriverConfig
         if (!appLogConfig.Driver.empty())
@@ -742,7 +732,7 @@ private:
 
             ServiceModel::ContainerLogDriverConfigDescription logDriverOpts;
 
-            auto error = JsonHelper::Deserialize(logDriverOpts, Hosting2::ContainerLogDriverConfig::GetConfig().Config);
+            auto error = ReadContainerLogOptions(logDriverOpts, Hosting2::ContainerLogDriverConfig::GetConfig().Config);
 
             if (!error.IsSuccess())
             {
@@ -782,7 +772,7 @@ private:
 
     ErrorCode ProcessRepositoryCredentials(
         map<wstring, wstring> const& decryptedSecretStoreRef,
-        _Inout_ RepositoryCredentialsDescription & repositoryCredential)
+        RepositoryCredentialsDescription & repositoryCredential)
     {
         if (StringUtility::AreEqualCaseInsensitive(repositoryCredential.Type, Constants::SecretsStoreRef))
         {
@@ -801,7 +791,7 @@ private:
 
     ErrorCode  ProcessVolumeDriverSecurityOptions(
         map<wstring, wstring> const& decryptedSecretStoreRef,
-        _Inout_ std::vector<ContainerVolumeDescription>& volumeDescriptions)
+        std::vector<ContainerVolumeDescription>& volumeDescriptions)
     {
         // for each volume description
         //  for each volume driver option
@@ -919,7 +909,7 @@ class SingleCodePackageApplicationHostProxy::OpenAsyncOperation :
 
 public:
     OpenAsyncOperation(
-        __in SingleCodePackageApplicationHostProxy & owner,
+        SingleCodePackageApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1058,7 +1048,7 @@ private:
 
     void FinishActivateProcess(AsyncOperationSPtr const & operation)
     {
-        DWORD processId;
+        Win32ULong processId;
         auto error = owner_.Hosting.ApplicationHostManagerObj->FabricActivator->EndActivateProcess(operation, processId);
         WriteTrace(
             error.ToLogLevel(),
@@ -1097,7 +1087,7 @@ class SingleCodePackageApplicationHostProxy::CloseAsyncOperation :
 
 public:
     CloseAsyncOperation(
-        __in SingleCodePackageApplicationHostProxy & owner,
+        SingleCodePackageApplicationHostProxy & owner,
         TimeSpan const timeout,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1201,7 +1191,7 @@ class SingleCodePackageApplicationHostProxy::ApplicationHostCodePackageOperation
 {
 public:
     ApplicationHostCodePackageOperation(
-        __in SingleCodePackageApplicationHostProxy & owner,
+        SingleCodePackageApplicationHostProxy & owner,
         ApplicationHostCodePackageOperationRequest const & request,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1281,7 +1271,7 @@ class SingleCodePackageApplicationHostProxy::SendDependentCodePackageEventAsyncO
 
 public:
     SendDependentCodePackageEventAsyncOperation(
-        __in SingleCodePackageApplicationHostProxy & owner,
+        SingleCodePackageApplicationHostProxy & owner,
         CodePackageEventDescription const & eventDescription,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -1453,7 +1443,7 @@ class SingleCodePackageApplicationHostProxy::GetContainerInfoAsyncOperation : pu
 {
 public:
     GetContainerInfoAsyncOperation(
-        __in SingleCodePackageApplicationHostProxy & owner,
+        SingleCodePackageApplicationHostProxy & owner,
         wstring const & containerInfoType,
         wstring const & containerInfoArgs,
         TimeSpan timeout,
@@ -1467,7 +1457,7 @@ public:
     {
     }
 
-    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, __out wstring & containerInfo)
+    static ErrorCode GetContainerInfoAsyncOperation::End(AsyncOperationSPtr const & operation, wstring & containerInfo)
     {
         auto thisPtr = AsyncOperation::End<GetContainerInfoAsyncOperation>(operation);
         containerInfo = thisPtr->containerInfo_;
@@ -1532,14 +1522,11 @@ SingleCodePackageApplicationHostProxy::~SingleCodePackageApplicationHostProxy()
 }
 
 AsyncOperationSPtr SingleCodePackageApplicationHostProxy::BeginActivateCodePackage(
-    CodePackageInstanceSPtr const & codePackage,
-    TimeSpan const timeout,
+    CodePackageInstanceSPtr const &,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(codePackage);
-    UNREFERENCED_PARAMETER(timeout);
-
     if (isCodePackageActive_.load())
     {
         Assert::CodingError(
@@ -1557,8 +1544,8 @@ AsyncOperationSPtr SingleCodePackageApplicationHostProxy::BeginActivateCodePacka
 
 ErrorCode SingleCodePackageApplicationHostProxy::EndActivateCodePackage(
     Common::AsyncOperationSPtr const & operation,
-    __out CodePackageActivationId & activationId,
-    __out CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
+    CodePackageActivationId & activationId,
+    CodePackageRuntimeInformationSPtr & codePackageRuntimeInformation)
 {
     activationId = codePackageActivationId_;
     codePackageRuntimeInformation = codePackageRuntimeInformation_;
@@ -1567,16 +1554,12 @@ ErrorCode SingleCodePackageApplicationHostProxy::EndActivateCodePackage(
 }
 
 AsyncOperationSPtr SingleCodePackageApplicationHostProxy::BeginDeactivateCodePackage(
-    CodePackageInstanceIdentifier const & codePackageInstanceId,
-    CodePackageActivationId const & activationId,
-    TimeSpan const timeout,
+    CodePackageInstanceIdentifier const &,
+    CodePackageActivationId const &,
+    TimeSpan const,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(codePackageInstanceId);
-    UNREFERENCED_PARAMETER(activationId);
-    UNREFERENCED_PARAMETER(timeout);
-
     isCodePackageActive_.store(false);
 
     return AsyncOperation::CreateAndStart<CompletedAsyncOperation>(
@@ -1588,8 +1571,6 @@ AsyncOperationSPtr SingleCodePackageApplicationHostProxy::BeginDeactivateCodePac
 ErrorCode SingleCodePackageApplicationHostProxy::EndDeactivateCodePackage(
     AsyncOperationSPtr const & operation)
 {
-    UNREFERENCED_PARAMETER(operation);
-
     return CompletedAsyncOperation::End(operation);
 }
 
@@ -1611,7 +1592,7 @@ AsyncOperationSPtr SingleCodePackageApplicationHostProxy::BeginGetContainerInfo(
 
 ErrorCode SingleCodePackageApplicationHostProxy::EndGetContainerInfo(
     AsyncOperationSPtr const & operation,
-    __out wstring & containerInfo)
+    wstring & containerInfo)
 {
     return GetContainerInfoAsyncOperation::End(operation, containerInfo);
 }
@@ -1657,7 +1638,7 @@ void SingleCodePackageApplicationHostProxy::OnApplicationHostRegistered()
     // NO-OP
 }
 
-void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(DWORD exitCode)
+void SingleCodePackageApplicationHostProxy::OnApplicationHostTerminated(Win32ULong exitCode)
 {
     this->exitCode_.store(exitCode);
 
@@ -1698,7 +1679,7 @@ void SingleCodePackageApplicationHostProxy::EmitDiagnosticTrace()
         return;
     }
 
-    auto exitCode = (DWORD)exitCode_.load();
+    auto exitCode = static_cast<uint32>(exitCode_.load());
     auto unexpectedTermination = terminatedExternally_.load();
 
     if (this->Context.IsContainerHost)
@@ -1721,7 +1702,7 @@ void SingleCodePackageApplicationHostProxy::EmitDiagnosticTrace()
     }
     else
     {
-        DWORD processId = 0;
+        uint32 processId = 0;
         if (codePackageRuntimeInformation_ != nullptr)
         {
             processId = codePackageRuntimeInformation_->ProcessId;
@@ -1769,12 +1750,9 @@ void SingleCodePackageApplicationHostProxy::OnContainerHealthCheckStatusChanged(
 }
 
 void SingleCodePackageApplicationHostProxy::OnCodePackageTerminated(
-    CodePackageInstanceIdentifier const & codePackageInstanceId,
-    CodePackageActivationId const & activationId)
+    CodePackageInstanceIdentifier const &,
+    CodePackageActivationId const &)
 {
-    UNREFERENCED_PARAMETER(codePackageInstanceId);
-    UNREFERENCED_PARAMETER(activationId);
-
     // NO-OP
 }
 
@@ -1842,8 +1820,8 @@ void SingleCodePackageApplicationHostProxy::OnAbort()
 }
 
 Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerNetworkConfigDescription(
-    __out ContainerNetworkConfigDescription & networkConfig,
-    __out wstring & assignedIpAddresses)
+    ContainerNetworkConfigDescription & networkConfig,
+    wstring & assignedIpAddresses)
 {
     auto error = ErrorCode::Success();
 
@@ -1893,9 +1871,9 @@ Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerNetworkConf
 }
 
 ErrorCode SingleCodePackageApplicationHostProxy::GetAssignedNetworkResources(
-    __out wstring & openNetworkAssignedIpAddress,
-    __out map<wstring, wstring> & overlayNetworkResources,
-    __out wstring & assignedIpAddresses)
+    wstring & openNetworkAssignedIpAddress,
+    map<wstring, wstring> & overlayNetworkResources,
+    wstring & assignedIpAddresses)
 {
     auto error = this->codePackageInstance_->EnvContext->GetNetworkResourceAssignedToCodePackage(
         this->codePackageInstance_->Name, 
@@ -1931,7 +1909,7 @@ ErrorCode SingleCodePackageApplicationHostProxy::GetAssignedNetworkResources(
 
 Common::ErrorCode SingleCodePackageApplicationHostProxy::GetContainerDnsServerConfiguration(
     ContainerNetworkConfigDescription const & networkConfig,
-    __out vector<wstring> & dnsServers)
+    vector<wstring> & dnsServers)
 {
     auto error = ErrorCode::Success();
 
@@ -2119,7 +2097,7 @@ void SingleCodePackageApplicationHostProxy::NotifyTermination()
         shouldNotify_ = false;
     }
 
-    auto exitCode = (DWORD)exitCode_.load();
+    auto exitCode = static_cast<uint32>(exitCode_.load());
 
     codePackageInstance_->OnEntryPointTerminated(
         codePackageActivationId_, 

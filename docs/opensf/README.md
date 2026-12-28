@@ -620,11 +620,12 @@ Its global fragment and the header-based registration callers use
 [SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
 to keep the KTL log ID and fixed-width path serializers visible.
 
-The [proxy module](../../opensf/modules/hosting/proxies.cppm) owns the
-in-process and multi-package host proxies. The single-package proxy stays
-header-defined because the activation table needs its concrete type for
-resource reporting. The host manager, activation table, proxies, code
-package instance and event dispatcher use direct prerequisites and imports.
+The [proxy module](../../opensf/modules/hosting/proxies.cppm) supplies the
+activation table, host proxies and their IPC serializers. Keep delayed
+parsing on the provider for KTL, but compile the private in-process and
+multi-package proxy implementations eagerly for their allocation and
+atomic operations. The single-package proxy stays header-defined because
+the activation table needs its concrete type for resource reporting.
 The private [Hosting events module](../../opensf/modules/hosting/events.cppm)
 owns the structured trace writers and the single `hostingTrace` registration.
 The [implementation](../../src/prod/src/Hosting2/HostingTraces.cpp) supplies

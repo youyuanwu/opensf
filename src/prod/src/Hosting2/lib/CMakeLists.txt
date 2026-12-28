@@ -328,7 +328,6 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activators.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/com.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/events.cppm"
-        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/proxies.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/process.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/packages.cppm")
     set(delayed_modules
@@ -340,11 +339,15 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/network.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/principals.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/proxies.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/registration.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/subsystem.cppm")
     target_sources(${lib_Hosting2} PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules" FILES ${eager_modules} ${delayed_modules})
-    set_source_files_properties(${eager_modules} PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    # Parse the private proxy classes' allocation and atomic operations in their own units.
+    set_source_files_properties(${eager_modules}
+        ../InProcessApplicationHostProxy.cpp ../MultiCodePackageApplicationHostProxy.cpp
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(
         ../ApplicationHostContext.cpp
