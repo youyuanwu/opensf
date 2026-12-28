@@ -4,10 +4,13 @@
 // ------------------------------------------------------------
 
 #include <deque>
+#include <functional>
+#include <map>
+#include <sstream>
 #include <unordered_set>
-#include "Common/RwLock.h"
-#include "Hosting2/HostingPointers.h"
 #include "Common/FormatHandler.h"
+#include "Common/RwLock.h"
+#include "Common/StringUtility.h"
 #include "Hosting2/OverlayNetworkResource.h"
 #include "Hosting2/OverlayNetworkReservationManager.h"
 

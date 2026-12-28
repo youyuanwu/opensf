@@ -3,15 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/JsonReaderHelper.h"
-#include "Common/TextTraceComponent.h"
-#include "Hosting2/HostingPointers.h"
-#include "Hosting2/OverlayNetworkDefinition.h"
-#include "Hosting2/OverlayNetworkRoute.h"
-#include "Hosting2/OverlayNetworkRoutingInformation.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringLiteral.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.network;
 
 using namespace Hosting2;
 using namespace Common;

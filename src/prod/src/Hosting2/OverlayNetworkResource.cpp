@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Hosting2/HostingPointers.h"
 #include "Common/FormatHandler.h"
+#include "Common/StringUtility.h"
 #include "Hosting2/OverlayNetworkResource.h"
 
 import std;

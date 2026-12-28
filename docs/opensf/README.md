@@ -620,8 +620,12 @@ The [address module](../../opensf/modules/hosting/addresses.cppm) owns the
 IPv4, CIDR and MAC helpers used by the flat and overlay address pools.
 The [NAT module](../../opensf/modules/hosting/nat.cppm) owns the three
 nested network configuration types and their JSON fields. Hosting and its
-tests share these interfaces. Only the address module uses eager parsing;
-the JSON visitors still require delayed parsing. The network inventory
+tests share these interfaces. The private
+[network module](../../opensf/modules/hosting/network.cppm) supplies the
+flat IP XML reader, overlay JSON payloads and IPAM timer dependencies.
+The reservation pools use native containers without XML or JSON headers.
+Only the address module uses eager parsing; the JSON visitors still
+require delayed parsing. The network inventory
 agent uses the existing Federation and failover interfaces without their
 component umbrellas.
 
