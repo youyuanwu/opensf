@@ -5,7 +5,7 @@
 
 #pragma once 
 
-#include <algorithm>
+#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -119,20 +119,20 @@ namespace Hosting2
         // Service package change notification
         // ***********************************
 
-        LONGLONG RegisterCodePackageChangeHandler(
+        int64 RegisterCodePackageChangeHandler(
             Common::ComPointer<IFabricCodePackageChangeHandler> const &,
             std::wstring const & sourceId);
-        void UnregisterCodePackageChangeHandler(LONGLONG);
+        void UnregisterCodePackageChangeHandler(int64);
 
-        LONGLONG RegisterConfigurationPackageChangeHandler(
+        int64 RegisterConfigurationPackageChangeHandler(
             Common::ComPointer<IFabricConfigurationPackageChangeHandler> const &,
             std::wstring const & sourceId);
-        void UnregisterConfigurationPackageChangeHandler(LONGLONG);
+        void UnregisterConfigurationPackageChangeHandler(int64);
 
-        LONGLONG RegisterDataPackageChangeHandler(
+        int64 RegisterDataPackageChangeHandler(
             Common::ComPointer<IFabricDataPackageChangeHandler> const &,
             std::wstring const & sourceId);
-        void UnregisterDataPackageChangeHandler(LONGLONG);
+        void UnregisterDataPackageChangeHandler(int64);
 
     private:
 
@@ -147,20 +147,7 @@ namespace Hosting2
         Common::ErrorCode EnsureData();
 
         template <class TPackageInterface>
-        class PackageChangeDescription
-        {
-        public:
-            PackageChangeDescription(
-                Common::ComPointer<TPackageInterface> && oldPackage,
-                Common::ComPointer<TPackageInterface> && newPackage)
-                : OldPackage(move(oldPackage))
-                , NewPackage(move(newPackage))
-            {
-            }
-
-            Common::ComPointer<TPackageInterface> OldPackage;
-            Common::ComPointer<TPackageInterface> NewPackage;
-        };
+        class PackageChangeDescription;
 
         Common::ErrorCode ReadData(
             __inout ServiceModel::ServicePackageDescription &,
@@ -225,7 +212,7 @@ namespace Hosting2
         std::vector<std::shared_ptr<PackageChangeHandler<IFabricConfigurationPackageChangeHandler>>> configChangeHandlers_;
         std::vector<std::shared_ptr<PackageChangeHandler<IFabricDataPackageChangeHandler>>> dataChangeHandlers_;
         std::map<std::wstring, Common::ReferencePointer<ITentativeCodePackageActivationContext>> sourcePointers_;
-        LONGLONG nextHandlerId_;
+        int64 nextHandlerId_;
 
         // This data does not change for a notification only upgrade
         Management::ImageModel::RunLayoutSpecification runLayout_;
@@ -260,134 +247,4 @@ namespace Hosting2
         std::unique_ptr<WorkDirectories> workDirectoriesUPtr_;
 
     }; // end class CodePackageActivationContext
-
-    // templated functions
-
-    template <class TPackageInterface, class TDigestedPackageDescription>
-    std::vector<CodePackageActivationContext::PackageChangeDescription<TPackageInterface>> CodePackageActivationContext::ComputePackageChanges(
-        std::vector<TDigestedPackageDescription> const & oldPackages,
-        std::vector<TDigestedPackageDescription> const & newPackages,
-        ConfigSettingsMap const & oldConfigSettings,
-        ConfigSettingsMap const & newConfigSettings,
-        std::wstring const& oldServiceManifestVersion,
-        std::wstring const& newServiceManifestVersion)
-    {
-        std::vector<PackageChangeDescription<TPackageInterface>> changedPackages;
-
-        for (auto iter = oldPackages.begin(); iter != oldPackages.end(); ++iter)
-        {
-            TDigestedPackageDescription const & oldPackage = *iter;
-            auto findIter = std::find_if(newPackages.begin(), newPackages.end(), [&oldPackage](TDigestedPackageDescription const & newPackage)
-            {
-                return Common::StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
-            });
-
-            if (findIter != newPackages.end())
-            {
-                // existing package
-                TDigestedPackageDescription const & newPackage = *findIter;
-
-                if (oldPackage.RolloutVersionValue != newPackage.RolloutVersionValue)
-                {
-                    changedPackages.push_back(PackageChangeDescription<TPackageInterface>(
-                        CreateComPackage<TPackageInterface, TDigestedPackageDescription>(oldPackage, oldServiceManifestVersion, oldConfigSettings),
-                        CreateComPackage<TPackageInterface, TDigestedPackageDescription>(newPackage, newServiceManifestVersion, newConfigSettings)));
-                }
-            }
-            else
-            {
-                // deleted package                
-                Common::ComPointer<TPackageInterface> newPackage;
-                changedPackages.push_back(PackageChangeDescription<TPackageInterface>(
-                    CreateComPackage<TPackageInterface, TDigestedPackageDescription>(oldPackage, oldServiceManifestVersion, oldConfigSettings),
-                    std::move(newPackage)));
-            }
-        }
-
-        for (auto iter = newPackages.begin(); iter != newPackages.end(); ++iter)
-        {
-            TDigestedPackageDescription const & newPackage = *iter;
-            auto findIter = std::find_if(oldPackages.begin(), oldPackages.end(), [&newPackage](TDigestedPackageDescription const & oldPackage)
-            {
-                return Common::StringUtility::AreEqualCaseInsensitive(oldPackage.Name, newPackage.Name);
-            });
-
-            if (findIter == oldPackages.end())
-            {
-                // added package
-                Common::ComPointer<TPackageInterface> oldPackage;
-                changedPackages.push_back(PackageChangeDescription<TPackageInterface>(
-                    std::move(oldPackage),
-                    CreateComPackage<TPackageInterface, TDigestedPackageDescription>(newPackage, newServiceManifestVersion, newConfigSettings)));
-            }
-        }
-
-        return std::move(changedPackages);
-    }
-
-    template <class TPackageInterface, class TDigestedPackageDescription>
-    Common::ComPointer<TPackageInterface> CodePackageActivationContext::CreateComPackage(TDigestedPackageDescription const &, std::wstring const&, ConfigSettingsMap const &)
-    {
-        Common::Assert::CodingError("CreateComPackage(): Unsupported package interface and description combination");
-    }
-
-    template <class TPackageInterface, class THandlerInterface>
-    void CodePackageActivationContext::NotifyChangeHandlers(std::vector<PackageChangeDescription<TPackageInterface>> const & changedPackages)
-    {
-        std::vector<std::shared_ptr<PackageChangeHandler<THandlerInterface>>> handlers = CopyHandlers<THandlerInterface>();
-
-        for (auto iter = handlers.begin(); iter != handlers.end(); ++iter)
-        {
-            Common::ComPointer<THandlerInterface> const & handler = (*iter)->Handler;
-
-            Common::ComPointer<ITentativeCodePackageActivationContext> comSource;
-
-            std::wstring sourceId = (*iter)->SourceId;
-            Common::ReferencePointer<ITentativeCodePackageActivationContext> snap;
-            {
-                Common::AcquireReadLock lock(handlersLock_);
-                auto sourceIter = sourcePointers_.find(sourceId);
-                if (sourceIter != sourcePointers_.end())
-                {
-                    snap = sourceIter->second;
-                    if (snap.GetRawPointer() != NULL && snap->TryAddRef() > 0u)
-                    {
-                        comSource.SetNoAddRef(snap.GetRawPointer());
-                    }
-                }
-            }
-
-            if (comSource)
-            {
-                for (auto iter2 = changedPackages.begin(); iter2 != changedPackages.end(); ++iter2)
-                {
-                    if (iter2->OldPackage.GetRawPointer() == NULL)
-                    {
-                        handler->OnPackageAdded(
-                            snap.GetRawPointer(),
-                            iter2->NewPackage.GetRawPointer());
-                    }
-                    else if (iter2->NewPackage.GetRawPointer() == NULL)
-                    {
-                        handler->OnPackageRemoved(
-                            snap.GetRawPointer(),
-                            iter2->OldPackage.GetRawPointer());
-                    }
-                    else
-                    {
-                        handler->OnPackageModified(
-                            snap.GetRawPointer(),
-                            iter2->OldPackage.GetRawPointer(),
-                            iter2->NewPackage.GetRawPointer());
-                    }
-                }
-            }
-        }
-    }
-
-    template <class THandlerInterface>
-    std::vector<std::shared_ptr<PackageChangeHandler<THandlerInterface>>> CodePackageActivationContext::CopyHandlers()
-    {
-        Common::Assert::CodingError("CopyHandlers(): Unsupported change handler interface");
-    }
 }

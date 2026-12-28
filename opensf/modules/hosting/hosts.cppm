@@ -33,9 +33,15 @@ module;
 #include "Common/Threadpool.h"
 #include "Common/TraceSession.h"
 #include "Common/Environment.h"
+#include "Common/ContainerEnvironment.h"
 #include "Common/CryptoUtility.h"
 #include "Common/FabricNodeConfig.h"
+#include "Common/IpUtility.h"
+#include "ServiceModel/HealthReportTypes.h"
+#include "ServiceModel/Parser.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "client/HealthReportingTransport.h"
+#include "client/IpcHealthReportingClient.h"
 
 export module opensf.hosting.hosts;
 
@@ -56,6 +62,12 @@ template Common::Global<Hosting2::ApplicationHostContainer> Common::make_global<
 template Common::ComPointer<IFabricAsyncOperationContext>::ComPointer(IUnknown *, REFIID) noexcept;
 using RuntimePointer = Common::ComPointer<Hosting2::ComFabricRuntime>;
 template RuntimePointer const & RuntimePointer::operator=(RuntimePointer const &) noexcept;
+template class Hosting2::PackageChangeHandler<IFabricCodePackageChangeHandler>;
+template class Hosting2::PackageChangeHandler<IFabricConfigurationPackageChangeHandler>;
+template class Hosting2::PackageChangeHandler<IFabricDataPackageChangeHandler>;
+using PackageSettings = Hosting2::CodePackageActivationContext::ConfigSettingsMap;
+template void PackageSettings::swap(PackageSettings &);
+template PackageSettings::const_iterator PackageSettings::find(std::wstring const &) const;
 template Common::RootedObjectHolder<Hosting2::MultiCodePackageApplicationHost>::RootedObjectHolder(
     Hosting2::MultiCodePackageApplicationHost &, Common::ComponentRootSPtr const &);
 template Common::ComPointer<IFabricRuntime>::ComPointer(
@@ -109,15 +121,30 @@ export namespace Common
     using ::Common::AsyncOperationWaiter;
     using ::Common::CertContextUPtr;
     using ::Common::ComPointer;
+    using ::Common::ConfigSettings;
     using ::Common::CryptoUtility;
     using ::Common::Environment;
     using ::Common::FabricComponentState;
     using ::Common::FabricNodeConfig;
     using ::Common::FabricNodeConfigSPtr;
+    using ::Common::IPPrefix;
+    using ::Common::LargeInteger;
+    namespace IpUtility
+    {
+        using ::Common::IpUtility::GetFirstNonLoopbackAddress;
+        using ::Common::IpUtility::GetIpAddressesPerAdapter;
+    }
+    using ::Common::Path;
     using ::Common::PCCertContext;
     using ::Common::RootedObjectHolder;
+    using ::Common::StringCollection;
     using ::Common::Threadpool;
     using ::Common::TraceSession;
+}
+
+export namespace Client
+{
+    using ::Client::IpcHealthReportingClientSPtr;
 }
 
 export namespace Transport
@@ -136,7 +163,26 @@ export namespace Transport
 
 export namespace ServiceModel
 {
+    using ::ServiceModel::ApplicationIdentifier;
+    using ::ServiceModel::ApplicationPackageDescription;
+    using ::ServiceModel::CodePackageDescription;
+    using ::ServiceModel::ConfigPackageDescription;
+    using ::ServiceModel::DataPackageDescription;
+    using ::ServiceModel::DigestedCodePackageDescription;
+    using ::ServiceModel::DigestedConfigPackageDescription;
+    using ::ServiceModel::DigestedDataPackageDescription;
     using ::ServiceModel::EndpointDescription;
+    using ::ServiceModel::HealthInformation;
+    using ::ServiceModel::HealthReport;
+    using ::ServiceModel::HealthReportSendOptions;
+    using ::ServiceModel::HealthReportSendOptionsUPtr;
+    using ::ServiceModel::Parser;
+    using ::ServiceModel::PrincipalsDescription;
+    using ::ServiceModel::RolloutVersion;
+    using ::ServiceModel::ServiceGroupTypeDescription;
+    using ::ServiceModel::ServiceManifestDescription;
+    using ::ServiceModel::ServicePackageDescription;
+    using ::ServiceModel::ServiceTypeDescription;
     using ::ServiceModel::ServiceTypeIdentifier;
     using ::ServiceModel::StringList;
     using ::ServiceModel::SystemServiceApplicationNameHelper;
@@ -209,9 +255,11 @@ export namespace Hosting2
     using ::Hosting2::InProcessApplicationHost;
     using ::Hosting2::InProcessApplicationHostSPtr;
     using ::Hosting2::ITentativeApplicationHostCodePackageActivator;
+    using ::Hosting2::ITentativeCodePackageActivationContext;
     using ::Hosting2::MultiCodePackageApplicationHost;
     using ::Hosting2::NodeHostProcessClosedEventArgs;
     using ::Hosting2::NonActivatedApplicationHost;
+    using ::Hosting2::PackageChangeHandler;
     using ::Hosting2::RegisterServiceTypeReply;
     using ::Hosting2::RegisterServiceTypeRequest;
     using ::Hosting2::ServiceFactoryManager;
@@ -221,6 +269,12 @@ export namespace Hosting2
     using ::Hosting2::ServicePackageInstanceIdentifier;
     using ::Hosting2::ServiceTypeInstanceIdentifier;
     using ::Hosting2::SingleCodePackageApplicationHost;
+
+    inline bool TryGetContainerNetworkingMode(std::wstring & mode)
+    {
+        return Common::Environment::GetEnvironmentVariable(
+            Common::ContainerEnvironment::ContainerNetworkingModeEnvironmentVariable, mode, Common::NOTHROW());
+    }
 
     inline Common::ComPointer<ComGuestServiceCodePackageActivationManager> CreateGuestActivationManager(
         GuestServiceTypeHost & host)

@@ -75,7 +75,7 @@ protected:
 
     static wstring GetTestFilePath(wstring testFileName);
     static wstring GetUnitTestFolder();
-    ComPointer<ComCodePackageActivationContext> TestGetComActivationContext();
+    ComPointer<ComCodePackageActivationContext> TestGetComActivationContext(wstring const & deploymentRoot = DeploymentRoot);
     ComPointer<ComCodePackageActivationContext> TestGetComActivationContext(FabricNodeContextSPtr & config);
     ComPointer<ComCodePackageActivationContext> TestGetComActivationContextSecurityCredentials();
     static void VerifyComSecurityCredentials(SecuritySettings credentials);
@@ -114,6 +114,7 @@ struct Cases : CodePackageActivationContextTest
     void GuestServicesOutliveFactories();
     void GuestServiceCompletedOperation();
     void PackagesOutliveActivationContext();
+    void CodePackageChangeNotifications();
     void TestActivationContextErrors();
     void TestActivationRuntimeWorkDirectories();
 };
@@ -939,6 +940,55 @@ void Cases::GuestServiceCompletedOperation()
     expect(ComCompletedOperationHelper::EndCompletedComOperation(context.GetRawPointer()) == S_OK);
 }
 
+void Cases::CodePackageChangeNotifications()
+{
+    struct Handler : IFabricCodePackageChangeHandler, ComUnknownBase
+    {
+        COM_INTERFACE_LIST1(Handler, IID_IFabricCodePackageChangeHandler, IFabricCodePackageChangeHandler)
+
+        vector<wstring> removed;
+        void STDMETHODCALLTYPE OnPackageRemoved(IFabricCodePackageActivationContext * source, IFabricCodePackage * package) override
+        {
+            expect(wstring(source->get_CodePackageName()) == L"CodeA");
+            removed.emplace_back(package->get_Description()->Name);
+        }
+
+        void STDMETHODCALLTYPE OnPackageAdded(IFabricCodePackageActivationContext *, IFabricCodePackage *) override
+        {
+            expect(false) << "Unexpected package addition after unregistering";
+        }
+
+        void STDMETHODCALLTYPE OnPackageModified(IFabricCodePackageActivationContext *, IFabricCodePackage *, IFabricCodePackage *) override
+        {
+            expect(false) << "Unexpected package modification";
+        }
+    };
+
+    auto root = Path::Combine(Directory::GetCurrentDirectoryW(), Guid::NewGuid().ToString());
+    expect(Directory::Copy(DeploymentRoot, root, false).IsSuccess()) << fatal;
+    KFinally([&] { expect(Directory::Delete(root, true, true).IsSuccess()); });
+    auto context = TestGetComActivationContext(root);
+    auto handler = make_com<Handler>();
+    LONGLONG handle;
+    expect(context->RegisterCodePackageChangeHandler(handler.GetRawPointer(), &handle) == S_OK) << fatal;
+
+    auto reload = [&](wstring const & app)
+    {
+        auto file = PackageName + L".Package.Current.xml";
+        auto source = Path::Combine(Path::Combine(DeploymentRoot, app), file);
+        auto target = Path::Combine(Path::Combine(root, ApplicationId), file);
+        expect(File::Copy(source, target, true).IsSuccess()) << fatal;
+        context->Test_CodePackageActivationContextObj.OnServicePackageChanged();
+    };
+
+    reload(ApplicationId_App1);
+    expect(handler->removed == vector<wstring>{L"CodeB"});
+    expect(context->UnregisterCodePackageChangeHandler(handle) == S_OK) << fatal;
+    reload(ApplicationId);
+    ComPointer<IFabricCodePackage> restored;
+    expect(context->GetCodePackage(L"CodeB", restored.InitializationAddress()) == S_OK);
+}
+
 void Cases::PackagesOutliveActivationContext()
 {
     ComPointer<IFabricCodePackage> code;
@@ -1115,6 +1165,7 @@ static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = [
     "CodePackageActivationContextTestSuite/GuestServicesOutliveFactories"_test = [] { Cases().GuestServicesOutliveFactories(); };
     "CodePackageActivationContextTestSuite/GuestServiceCompletedOperation"_test = [] { Cases().GuestServiceCompletedOperation(); };
     "CodePackageActivationContextTestSuite/PackagesOutliveActivationContext"_test = [] { Cases().PackagesOutliveActivationContext(); };
+    "CodePackageActivationContextTestSuite/CodePackageChangeNotifications"_test = [] { Cases().CodePackageChangeNotifications(); };
     "CodePackageActivationContextTestSuite/TestActivationContextErrors"_test = [] { Cases().TestActivationContextErrors(); };
     "CodePackageActivationContextTestSuite/TestActivationRuntimeWorkDirectories"_test = [] { Cases().TestActivationRuntimeWorkDirectories(); };
 };
@@ -1149,7 +1200,7 @@ wstring CodePackageActivationContextTest::GetTestFilePath(wstring testFileName)
     }
 }
 
-ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::TestGetComActivationContext()
+ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::TestGetComActivationContext(wstring const & deploymentRoot)
 {
     CodePackageActivationContextSPtr activationContextSPtr;
     Client::IpcHealthReportingClientSPtr ipcHealthReportingClientSPtr;
@@ -1174,7 +1225,7 @@ ComPointer<ComCodePackageActivationContext> CodePackageActivationContextTest::Te
     auto error = CodePackageActivationContext::CreateCodePackageActivationContext(
         codePackageInstanceId,
         ApplicationRolloutVersion,
-        CodePackageActivationContextTest::DeploymentRoot,
+        deploymentRoot,
         ipcHealthReportingClientSPtr,
         fabricNodeContextSPtr,
         false, /*Not container host*/

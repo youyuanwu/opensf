@@ -15,13 +15,27 @@ namespace ServiceModel
 
 export module opensf.hosting.packages;
 
-using ::IFabricStringResult;
+export using ::IFabricCodePackage;
+export using ::IFabricCodePackageChangeHandler;
+export using ::IFabricConfigurationPackage;
+export using ::IFabricConfigurationPackageChangeHandler;
+export using ::IFabricDataPackage;
+export using ::IFabricDataPackageChangeHandler;
+export using ::IFabricStringListResult;
+export using ::IFabricStringResult;
+export using ::IID_IFabricCodePackage;
+export using ::IID_IFabricConfigurationPackage;
+export using ::IID_IFabricDataPackage;
 
-namespace Common
+export namespace Common
 {
-    using ::Common::ComSecureStringResult;
+    using ::Common::ComPointer;
+    using ::Common::ComStringCollectionResult;
+    using ::Common::ComStringResult;
     using ::Common::ComUtility;
 }
+
+namespace Common { using ::Common::ComSecureStringResult; }
 
 namespace Hosting2
 {

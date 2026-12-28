@@ -590,9 +590,13 @@ The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.
 The provider keeps the concrete classes and COM interface lists private
 and instantiates the three factories. The implementation units populate
-each package's heap from imported manifest types. The `Hosting2.Test`
-sources use imports and direct
-prerequisites instead of runtime umbrellas.
+each package's heap from imported manifest types. The native and COM
+activation contexts import the package interfaces and use signed 64-bit
+change handles. Keep the private change comparison and notification templates
+in `CodePackageActivationContext.cpp`, where all three package specializations
+are defined. `CodePackageChangeNotifications` swaps package manifests in a
+private fixture copy to check removal and unregistration. The `Hosting2.Test`
+sources use imports and direct prerequisites instead of runtime umbrellas.
 
 The [guest service module](../../opensf/modules/hosting/guest.cppm) owns
 completed COM operations, secondary package event naming and the two guest

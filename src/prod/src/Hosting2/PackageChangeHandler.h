@@ -5,6 +5,8 @@
 
 #pragma once 
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     template <class THandlerInterface>
@@ -12,7 +14,7 @@ namespace Hosting2
     {
         public:
             PackageChangeHandler(
-                LONGLONG id, 
+                int64 id,
                 Common::ComPointer<THandlerInterface> const & handler,
                 std::wstring const & sourceId)
                 : id_(id)
@@ -21,8 +23,8 @@ namespace Hosting2
             {
             }
 
-            __declspec(property(get=get_HandleId)) LONGLONG Id;
-            LONGLONG get_HandleId() { return id_; }
+            __declspec(property(get=get_HandleId)) int64 Id;
+            int64 get_HandleId() { return id_; }
 
             __declspec(property(get=get_Handler)) Common::ComPointer<THandlerInterface> const & Handler;
             Common::ComPointer<THandlerInterface> const & get_Handler() { return handler_; }
@@ -31,7 +33,7 @@ namespace Hosting2
             std::wstring const& get_SourceId() { return sourceId_; }
 
         private:
-            LONGLONG id_;
+            int64 id_;
             Common::ComPointer<THandlerInterface> handler_;
             std::wstring sourceId_;
     };
