@@ -3,23 +3,21 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ApplicationIdentifier.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/FabricSerializer.h" // IWYU pragma: keep
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
-#include "Common/SizeEstimatorHelper.h"
+#include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
+#include "Common/StringUtility.h"
 #include "Common/TraceTaskCodes.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -42,7 +40,7 @@ ApplicationIdentifier::ApplicationIdentifier()
 
 ApplicationIdentifier::ApplicationIdentifier(
     wstring const & applicationTypeName, 
-    ULONG applicationNumber)
+    uint32 applicationNumber)
     : applicationTypeName_(applicationTypeName),
     applicationNumber_(applicationNumber)
 {
@@ -155,7 +153,7 @@ wstring ApplicationIdentifier::ToString() const
     }
 }
 
-ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, __out ApplicationIdentifier & applicationId)
+ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, ApplicationIdentifier & applicationId)
 {
     if (applicationIdStr.empty())
     {
@@ -175,8 +173,8 @@ ErrorCode ApplicationIdentifier::FromString(wstring const & applicationIdStr, __
 
         wstring applicationTypeName = applicationIdStr.substr(0, pos - Delimiter->length() + 1);
         wstring applicationNumberStr = applicationIdStr.substr(pos + 1);
-        ULONG appNumber;
-        if (!StringUtility::TryFromWString<ULONG>(applicationNumberStr, appNumber))
+        uint32 appNumber;
+        if (!StringUtility::TryFromWString<uint32>(applicationNumberStr, appNumber))
         {
             TraceNoise(
                 TraceTaskCodes::ServiceModel,
@@ -196,7 +194,7 @@ void ApplicationIdentifier::ToEnvironmentMap(EnvironmentMap & envMap) const
     envMap[ApplicationIdentifier::EnvVarName_ApplicationId] = this->ToString();
 }
 
-ErrorCode ApplicationIdentifier::FromEnvironmentMap(EnvironmentMap const & envMap, __out ApplicationIdentifier & applicationId)
+ErrorCode ApplicationIdentifier::FromEnvironmentMap(EnvironmentMap const & envMap, ApplicationIdentifier & applicationId)
 {
     auto appIdIterator = envMap.find(ApplicationIdentifier::EnvVarName_ApplicationId);
     if(appIdIterator == envMap.end())

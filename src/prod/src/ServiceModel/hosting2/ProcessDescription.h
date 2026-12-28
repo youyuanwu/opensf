@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class ProcessDescription : public Serialization::FabricSerializable
@@ -26,8 +28,8 @@ namespace Hosting2
             bool allowChildProcessDetach,
             bool notAttachedToJob,
             std::wstring const & redirectedConsoleFileNamePrefix = L"",
-            LONG consoleRedirectionFileRetentionCount = 0,
-            LONG consoleRedirectionFileMaxSizeInKb = 0,
+            int32 consoleRedirectionFileRetentionCount = 0,
+            int32 consoleRedirectionFileMaxSizeInKb = 0,
             ProcessDebugParameters const & debugParameters = ProcessDebugParameters(),
             ServiceModel::ResourceGovernancePolicyDescription const & resourceGovernance = ServiceModel::ResourceGovernancePolicyDescription(),
             ServiceModel::ServicePackageResourceGovernanceDescription const & spResourceGovernance = ServiceModel::ServicePackageResourceGovernanceDescription(),
@@ -78,8 +80,8 @@ namespace Hosting2
         __declspec(property(get=get_consoleRedirectionFileRetentionCount)) int const ConsoleRedirectionFileRetentionCount;
         inline int const get_consoleRedirectionFileRetentionCount() const { return consoleRedirectionFileRetentionCount_; }
 
-        __declspec(property(get=get_consoleRedirectionFileMaxSizeInKb)) LONG const ConsoleRedirectionFileMaxSizeInKb;
-        inline const LONG get_consoleRedirectionFileMaxSizeInKb() const { return consoleRedirectionFileMaxSizeInKb_; }
+        __declspec(property(get=get_consoleRedirectionFileMaxSizeInKb)) int32 const ConsoleRedirectionFileMaxSizeInKb;
+        inline const int32 get_consoleRedirectionFileMaxSizeInKb() const { return consoleRedirectionFileMaxSizeInKb_; }
         
         __declspec(property(get=get_ShowNoWindow)) bool const & ShowNoWindow;
         inline bool const & get_ShowNoWindow() const { return showNoWindow_; };
@@ -115,8 +117,8 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const;
+            Common::ScopedHeap & heap,
+            FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const;
 
         FABRIC_FIELDS_21(exePath_, arguments_, startInDirectory_, appDirectory_, tempDirectory_, workDirectory_, logDirectory_,
             redirectConsole_, redirectedConsoleFileNamePrefix_,    consoleRedirectionFileRetentionCount_, consoleRedirectionFileMaxSizeInKb_,
@@ -134,8 +136,8 @@ namespace Hosting2
         std::wstring logDirectory_;
         bool redirectConsole_;
         std::wstring redirectedConsoleFileNamePrefix_;
-        LONG consoleRedirectionFileRetentionCount_;
-        LONG consoleRedirectionFileMaxSizeInKb_;
+        int32 consoleRedirectionFileRetentionCount_;
+        int32 consoleRedirectionFileMaxSizeInKb_;
         bool showNoWindow_;
         bool allowChildProcessDetach_;
         bool notAttachedToJob_;

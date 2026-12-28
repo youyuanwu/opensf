@@ -57,6 +57,12 @@ export namespace Management::ResourceManager
 
 export namespace Management::CentralSecretService
 {
+    namespace MetadataNames
+    {
+        using ::Management::CentralSecretService::MetadataNames::SecretName;
+        using ::Management::CentralSecretService::MetadataNames::SecretVersion;
+    }
+
     using ::Management::CentralSecretService::GetSecretsDescription;
     using ::Management::CentralSecretService::Secret;
     using ::Management::CentralSecretService::SecretReference;

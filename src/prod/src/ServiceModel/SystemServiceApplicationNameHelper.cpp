@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/NamingUri.h"
-#include "ServiceModel/ServiceTypeIdentifier.h"
-#include "ServiceModel/SystemServiceApplicationNameHelper.h"
+#include "Common/StringUtility.h"
 
 import std;
 import opensf.common.formatting;
-import opensf.common.strings;
+import opensf.servicemodel.naming;
 
 using namespace std;
 using namespace Common;
@@ -116,7 +115,7 @@ DEFINE_SYSTEM_SERVICE_NAMES( LocalSecretService, LSS)
 DEFINE_SYSTEM_SERVICE_NAMES( EventStoreService, ES)
 DEFINE_SYSTEM_SERVICE_NAMES( GatewayResourceManager, GRM)
 
-bool SystemServiceApplicationNameHelper::TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, __out wstring & applicationName)
+bool SystemServiceApplicationNameHelper::TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, wstring & applicationName)
 {
     if (serviceTypeId.IsSystemServiceType())
     {

@@ -3,14 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
+#include "Common/FormatHandler.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"
-#include "ServiceModel/StringList.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -18,16 +20,16 @@ using namespace ServiceModel;
 
 
 void StringList::ToPublicAPI(
-    __in Common::ScopedHeap & heap, 
-    __in Common::StringCollection const& stringCollection, 
-    __out Common::ReferencePointer<FABRIC_STRING_LIST> & referencePointer)
+    Common::ScopedHeap & heap,
+    Common::StringCollection const& stringCollection,
+    Common::ReferencePointer<FABRIC_STRING_LIST> & referencePointer)
 {
     auto count = stringCollection.size();
-    referencePointer->Count = static_cast<ULONG>(count);
+    referencePointer->Count = static_cast<uint32>(count);
 
     if (count > 0)
     {
-        auto items = heap.AddArray<LPCWSTR>(count);
+        auto items = heap.AddArray<wchar_t const *>(count);
 
         for (size_t i = 0; i < items.GetCount(); ++i)
         {
@@ -38,13 +40,13 @@ void StringList::ToPublicAPI(
     }
     else
     {
-        referencePointer->Items = NULL;
+        referencePointer->Items = nullptr;
     }
 }
 
-Common::ErrorCode StringList::FromPublicApi(__in FABRIC_STRING_LIST const &publicStringList, __out Common::StringCollection & stringCollection)
+Common::ErrorCode StringList::FromPublicApi(FABRIC_STRING_LIST const &publicStringList, Common::StringCollection & stringCollection)
 {
-    for (ULONG i = 0; i < publicStringList.Count; ++i)
+    for (uint32 i = 0; i < publicStringList.Count; ++i)
     {
         stringCollection.push_back(wstring(publicStringList.Items[i]));
     }
@@ -53,7 +55,7 @@ Common::ErrorCode StringList::FromPublicApi(__in FABRIC_STRING_LIST const &publi
 }
 
 void StringList::WriteTo(
-    __in Common::TextWriter & w, 
+    Common::TextWriter & w,
     std::wstring const & stringCollectionDescription,
     Common::StringCollection const & v)
 {

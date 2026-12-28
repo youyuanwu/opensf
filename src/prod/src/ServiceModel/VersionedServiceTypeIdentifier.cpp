@@ -3,12 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/VersionedServiceTypeIdentifier.h"
-#include "ServiceModel/ServicePackageVersionInstance.h"
-#include "ServiceModel/ServiceTypeIdentifier.h"
-
 import std;
 import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;

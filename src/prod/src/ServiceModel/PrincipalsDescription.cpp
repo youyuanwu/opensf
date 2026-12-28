@@ -4,16 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
-#include "Common/File.h"
-#include "Common/FileWriter.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
 import opensf.common.xml;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.manifest;
 
 using namespace std;
@@ -91,7 +90,7 @@ bool PrincipalsDescription::operator != (PrincipalsDescription const & other) co
     return !(*this == other);
 }
 
-void PrincipalsDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void PrincipalsDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write("PrincipalsDescription { ");
 
@@ -282,14 +281,14 @@ void PrincipalsDescription::clear()
 }
 
 void PrincipalsDescription::ToPublicApi(
-    __in Common::ScopedHeap & heap, 
-    __in map<wstring, wstring> const& sids,
-    __out FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION & publicDescription) const
+    Common::ScopedHeap & heap,
+    map<wstring, wstring> const& sids,
+    FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION & publicDescription) const
 {
     {
         auto securityUserDescriptionList = heap.AddItem<FABRIC_SECURITY_USER_DESCRIPTION_LIST>();
         auto userCount = this->Users.size();
-        securityUserDescriptionList->Count = static_cast<ULONG>(userCount);
+        securityUserDescriptionList->Count = static_cast<uint32>(userCount);
 
         if (userCount > 0)
         {
@@ -304,7 +303,7 @@ void PrincipalsDescription::ToPublicApi(
         }
         else
         {
-            securityUserDescriptionList->Items = NULL;
+            securityUserDescriptionList->Items = nullptr;
         }
 
         publicDescription.Users = securityUserDescriptionList.GetRawPointer();
@@ -313,7 +312,7 @@ void PrincipalsDescription::ToPublicApi(
     {
         auto securityGroupDescriptionList = heap.AddItem<FABRIC_SECURITY_GROUP_DESCRIPTION_LIST>();
         auto groupCount = this->Groups.size();
-        securityGroupDescriptionList->Count = static_cast<ULONG>(groupCount);
+        securityGroupDescriptionList->Count = static_cast<uint32>(groupCount);
 
         if (groupCount > 0)
         {
@@ -328,7 +327,7 @@ void PrincipalsDescription::ToPublicApi(
         }
         else
         {
-            securityGroupDescriptionList->Items = NULL;
+            securityGroupDescriptionList->Items = nullptr;
         }
 
         publicDescription.Groups = securityGroupDescriptionList.GetRawPointer();

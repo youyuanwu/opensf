@@ -4,15 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/Environment.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
+#include "Common/IntegerTypes.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -59,8 +59,8 @@ ProcessDescription::ProcessDescription(
     bool allowChildProcessDetach, 
     bool notAttachedToJob,
     std::wstring const & redirectedConsoleFileNamePrefix,
-    LONG consoleRedirectionFileRetentionCount,
-    LONG consoleRedirectionFileMaxSizeInKb,
+    int32 consoleRedirectionFileRetentionCount,
+    int32 consoleRedirectionFileMaxSizeInKb,
     ProcessDebugParameters const & debugParameters,
     ResourceGovernancePolicyDescription const & resourceGovernancePolicy,
     ServicePackageResourceGovernanceDescription const & spResourceGovernance,
@@ -180,8 +180,8 @@ void ProcessDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 ErrorCode ProcessDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const
+    ScopedHeap & heap,
+    FABRIC_PROCESS_DESCRIPTION & fabricProcessDesc) const
 {
     fabricProcessDesc.ExePath = heap.AddString(this->ExePath);
     fabricProcessDesc.Arguments = heap.AddString(this->Arguments);

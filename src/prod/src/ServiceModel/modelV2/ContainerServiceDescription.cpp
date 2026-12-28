@@ -3,12 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "Common/FabricSerializer.h"
 #include <unordered_set>
+#include "Common/FormatHandler.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using std::wstring;
 using std::move;
@@ -159,7 +165,7 @@ bool ContainerServiceDescription::CanUpgrade(ContainerServiceDescription const &
     }
 }
 
-void ContainerServiceDescription::WriteTo(__in TextWriter & w, FormatOptions const &) const
+void ContainerServiceDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     w.Write(
         "{0}",

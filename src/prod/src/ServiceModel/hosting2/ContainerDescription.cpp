@@ -4,16 +4,16 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/PublicApiHelper.h"
-#include "ServiceModel/ContainerIsolationMode.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;
@@ -160,8 +160,8 @@ void ContainerDescription::WriteTo(TextWriter & w, FormatOptions const &) const
 }
 
 ErrorCode ContainerDescription::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_CONTAINER_DESCRIPTION & fabricContainerDescription) const
+    ScopedHeap & heap,
+    FABRIC_CONTAINER_DESCRIPTION & fabricContainerDescription) const
 {
     fabricContainerDescription.ApplicationName = heap.AddString(this->ApplicationName);
     fabricContainerDescription.ServiceName = heap.AddString(this->ServiceName);

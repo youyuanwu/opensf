@@ -17,6 +17,7 @@ module;
 #include "ServiceModel/reliability/failover/ServiceNotificationFilterFlags.h"
 #include "ServiceModel/reliability/failover/ServiceNotificationFilter.h"
 #include "ServiceModel/reliability/failover/FailoverUnitId.h"
+#include "ServiceModel/reliability/failover/VersionedConsistencyUnitId.h"
 #include "ServiceModel/reliability/failover/NodeUpgradePhase.h"
 #include "ServiceModel/reliability/failover/UpgradeSafetyCheckKind.h"
 #include "ServiceModel/reliability/failover/UpgradeSafetyCheck.h"
@@ -77,6 +78,7 @@ export namespace Reliability
     using ::Reliability::AverageServiceLoadScalingTrigger;
     using ::Reliability::ConsistencyUnitDescription;
     using ::Reliability::ConsistencyUnitId;
+    using ::Reliability::VersionedConsistencyUnitId;
     using ::Reliability::Epoch;
     using ::Reliability::FailoverUnitId;
     using ::Reliability::GenerationNumber;

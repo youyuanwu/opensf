@@ -2,11 +2,18 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "Common/FabricSerializer.h"
+#include <memory>
+#include "Common/FormatHandler.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringResource.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using std::wstring;
 
@@ -22,18 +29,12 @@ bool ApplicationScopedVolume::operator==(ApplicationScopedVolume const & other) 
         return false;
     }
 
-    if ((creationParameters_ == nullptr) != (other.creationParameters_ == nullptr))
+    if (!creationParameters_ || !other.creationParameters_)
     {
-        return false;
+        return !creationParameters_ && !other.creationParameters_;
     }
 
-    if ((creationParameters_ != nullptr) &&
-        !(*creationParameters_ == *(other.creationParameters_)))
-    {
-        return false;
-    }
-
-    return true;
+    return *creationParameters_ == *other.creationParameters_;
 }
 
 bool ApplicationScopedVolume::operator!=(ApplicationScopedVolume const & other) const
@@ -49,7 +50,7 @@ ErrorCode ApplicationScopedVolume::TryValidate(wstring const &traceId) const
         return error;
     }
 
-    if (creationParameters_ == nullptr)
+    if (!creationParameters_)
     {
         return ErrorCode(ErrorCodeValue::InvalidArgument, wformatString(GET_MODELV2_RC(VolumeCreationParametersNotSpecified), GetNextTraceId(traceId, name_)));
     }

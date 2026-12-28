@@ -5,9 +5,10 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 #include <cstddef>
 #include <string>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/FabricSerialization.h"
 #include "Common/GlobalFwd.h"
@@ -42,26 +43,26 @@ namespace Reliability
             // non-zero.
             //
         public:
-            ReservedIdRange(ULONG low, ULONG high)
+            ReservedIdRange(uint32 low, uint32 high)
                 : low_(low), 
                 high_(high)
             {
                 ASSERT_IF(low > high, "Low cannot be greater than high {0} {1}", low, high);
             }
 
-            __declspec(property(get = get_Count)) ULONG Count;
-            ULONG get_Count() const { return high_ - low_ + 1; }             
+            __declspec(property(get = get_Count)) uint32 Count;
+            uint32 get_Count() const { return high_ - low_ + 1; }
 
-            bool IsInRange(ULONG id) const
+            bool IsInRange(uint32 id) const
             {
                 return id >= low_ && id <= high_;
             }
 
-            Common::Guid CreateReservedGuid(ULONG index) const;
+            Common::Guid CreateReservedGuid(uint32 index) const;
     
         private:
-            ULONG low_;
-            ULONG high_;
+            uint32 low_;
+            uint32 high_;
         };
         
         static Common::Global<ReservedIdRange> FMIdRange;
@@ -117,7 +118,7 @@ namespace Reliability
 
         static bool IsReserved(Common::Guid guid);
         static Common::Guid CreateNonreservedGuid();
-        static ConsistencyUnitId CreateReserved(ReservedIdRange const & range, ULONG index)
+        static ConsistencyUnitId CreateReserved(ReservedIdRange const & range, uint32 index)
         {
             return ConsistencyUnitId(range.CreateReservedGuid(index));
         }
@@ -127,7 +128,7 @@ namespace Reliability
             return CreateReserved(range, 0);
         }
         
-        ULONG GetReservedId() const;
+        uint32 GetReservedId() const;
 
         bool IsRepairManager() const
         {
@@ -231,7 +232,7 @@ namespace Reliability
                 return false;
             }
 
-            ULONG id = GetReservedId();
+            uint32 id = GetReservedId();
             return range.IsInRange(id);
         }
 

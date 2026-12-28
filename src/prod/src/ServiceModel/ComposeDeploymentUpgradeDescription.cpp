@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/ErrorCode.h"
-#include "Common/File.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/RollingUpgradeMode.h"
-#include "ServiceModel/UpgradeType.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.strings;
 import opensf.common.tracing;
+import opensf.fabrictypes.internal;
+import opensf.servicemodel.manifest;
 import opensf.servicemodel.upgrades;
 
 using namespace std;
@@ -141,19 +140,19 @@ ErrorCode ComposeDeploymentUpgradeDescription::FromPublicApi(FABRIC_COMPOSE_DEPL
         case FABRIC_ROLLING_UPGRADE_MODE_MONITORED:
             rollingUpgradeMode_ = RollingUpgradeMode::Monitored;
 
-            if (policyDescription->Reserved != NULL)
+            if (policyDescription->Reserved != nullptr)
             {
                 auto policyDescriptionEx = reinterpret_cast<FABRIC_ROLLING_UPGRADE_POLICY_DESCRIPTION_EX1*>(policyDescription->Reserved);
 
-                if (policyDescriptionEx != NULL)
+                if (policyDescriptionEx != nullptr)
                 {
-                    if (policyDescriptionEx->MonitoringPolicy != NULL)
+                    if (policyDescriptionEx->MonitoringPolicy != nullptr)
                     {
                         error = monitoringPolicy_.FromPublicApi(*(policyDescriptionEx->MonitoringPolicy));
                         if (!error.IsSuccess()) { return error; }
                     }
 
-                    if (policyDescriptionEx->HealthPolicy != NULL)
+                    if (policyDescriptionEx->HealthPolicy != nullptr)
                     {
                         auto healthPolicy = reinterpret_cast<FABRIC_APPLICATION_HEALTH_POLICY*>(policyDescriptionEx->HealthPolicy);
                         error = healthPolicy_.FromPublicApi(*healthPolicy);
@@ -168,7 +167,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::FromPublicApi(FABRIC_COMPOSE_DEPL
             return ErrorCodeValue::InvalidArgument;
     }
 
-    forceRestart_ = (policyDescription->ForceRestart == TRUE) ? true : false;
+    forceRestart_ = (policyDescription->ForceRestart == true);
     replicaSetCheckTimeout_ = TimeSpan::FromSeconds(policyDescription->UpgradeReplicaSetCheckTimeoutInSeconds);
 
     return ErrorCodeValue::Success;
@@ -186,7 +185,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::Validate()
     return ErrorCodeValue::Success;
 }
 
-ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &filePath, __out ByteBuffer &fileContents)
+ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &filePath, ByteBuffer &fileContents)
 {
     File composeFile;
     auto error = composeFile.TryOpen(
@@ -200,7 +199,7 @@ ErrorCode ComposeDeploymentUpgradeDescription::GetFileContents(wstring const &fi
 
     size_t fileSize = composeFile.size();
 
-    DWORD bytesRead;
+    Common::Win32ULong bytesRead;
     int size = static_cast<int>(fileSize);
     ByteBuffer temp(size);
     error = composeFile.TryRead2(temp.data(), size, bytesRead);

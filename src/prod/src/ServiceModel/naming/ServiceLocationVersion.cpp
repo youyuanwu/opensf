@@ -3,14 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/naming/ServiceLocationVersion.h"
-#include <windows.h>
-#include "Common/FabricSerializer.h" // IWYU pragma: keep
 #include "Common/IntegerTypes.h"
-#include "Common/SizeEstimatorHelper.h"
+#include "Common/SizeEstimationMacros.h"
 
 import std;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.servicemodel.naming;
 
  
 namespace Naming
@@ -48,7 +47,7 @@ namespace Naming
         }
     }
 
-    void ServiceLocationVersion::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void ServiceLocationVersion::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         w << "ServiceLocationVersion(generation=" << generationNumber_
             << ",fmVer=" << fmVersion_
@@ -59,8 +58,8 @@ namespace Naming
     std::string ServiceLocationVersion::AddField(Common::TraceEvent & traceEvent, std::string const & name)
     {
         traceEvent.AddField<int64>(name + ".generation");
-        traceEvent.AddField<__int64>(name + ".fmVer");
-        traceEvent.AddField<__int64>(name + ".psdVer");
+        traceEvent.AddField<int64>(name + ".fmVer");
+        traceEvent.AddField<int64>(name + ".psdVer");
             
         return "ServiceLocationVersion(generation={0}, fmVer={1}, psdVer={2})";
     }
@@ -68,8 +67,8 @@ namespace Naming
     void ServiceLocationVersion::FillEventData(Common::TraceEventContext & context) const
     {
         context.Write<int64>(generationNumber_.Value);
-        context.Write<__int64>(fmVersion_);
-        context.Write<__int64>(storeVersion_);
+        context.Write<int64>(fmVersion_);
+        context.Write<int64>(storeVersion_);
     }
 
     std::wstring ServiceLocationVersion::ToString() const

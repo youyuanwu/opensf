@@ -2,6 +2,8 @@ module;
 
 #include "../common/AsyncCallback.h"
 #include "Common/ConfigSettings.h"
+#include "Common/CryptoUtility.h"
+#include "Common/FileWriter.h"
 #include "Common/FormatHandler.h"
 #include "Common/StringCollection.h"
 #include "ServiceModel/ManifestTypes.h"
@@ -56,10 +58,45 @@ export namespace Common
     using ::Common::CommonConfig;
     using ::Common::ConfigOverrideDescription;
     using ::Common::ConfigSettings;
+    using ::Common::File;
+    using ::Common::FileWriter;
     using ::Common::NamingUri;
     using ::Common::StringCollection;
     using ::Common::TimeSpan;
     using ::Common::Uri;
+    using ::Common::X509Default;
+}
+
+export namespace Common::FileMode
+{
+    using ::Common::FileMode::Open;
+}
+
+export namespace Common::FileAccess
+{
+    using ::Common::FileAccess::Read;
+}
+
+export namespace Common::FileShare
+{
+    using ::Common::FileShare::Read;
+}
+
+export namespace Common::FileAttributes
+{
+    using ::Common::FileAttributes::SequentialScan;
+}
+
+export namespace Common::X509FindType
+{
+    using ::Common::X509FindType::FindByThumbprint;
+    using ::Common::X509FindType::Parse;
+    using ::Common::X509FindType::EnumToString;
+}
+
+export namespace Common::X509StoreLocation
+{
+    using ::Common::X509StoreLocation::Parse;
 }
 
 export namespace Reliability

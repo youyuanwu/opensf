@@ -3,16 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Environment.h"
 #include "Common/EnvironmentMap.h"
-#include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/PublicApiHelper.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.fabrictypes.internal;
 import opensf.servicemodel.hosting;
 
 using namespace std;
@@ -170,8 +169,8 @@ void ProcessDebugParameters::WriteTo(TextWriter & w, FormatOptions const &) cons
 }
 
 ErrorCode ProcessDebugParameters::ToPublicApi(
-    __in ScopedHeap & heap,
-    __out FABRIC_PROCESS_DEBUG_PARAMETERS & debugParameters) const
+    ScopedHeap & heap,
+    FABRIC_PROCESS_DEBUG_PARAMETERS & debugParameters) const
 {
     debugParameters.ExePath = heap.AddString(this->ExePath);
     debugParameters.Arguments = heap.AddString(this->Arguments);

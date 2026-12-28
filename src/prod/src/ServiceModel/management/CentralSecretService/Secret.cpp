@@ -3,27 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <regex>
-#if defined(PLATFORM_UNIX)
-#include <string.h>
-#endif
-#include <windows.h>
-#include <winbase.h>
-#include "Common/EnumJsonSerializer.h"
-#include "Common/ErrorCode.h"
 #include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
-#include "ServiceModel/ClientServerMessageBody.h"
-#include "ServiceModel/Constants.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "ServiceModel/management/CentralSecretService/ServiceModelConstants.h"
-#include "ServiceModel/management/CentralSecretService/Secret.h"
+#include "Common/StringUtility.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
-import opensf.common.strings;
+import opensf.fabrictypes.internal;
+import opensf.os.system;
+import opensf.servicemodel.management;
 
 using namespace Common;
 using namespace ServiceModel;
@@ -71,14 +61,10 @@ Secret::Secret(std::wstring const & name,
 
 Secret::~Secret()
 {
-#if defined(PLATFORM_UNIX)
-    ::explicit_bzero(value_.data(), value_.size() * sizeof(wchar_t));
-#else
-    SecureZeroMemory((void *)this->value_.c_str(), this->value_.size() * sizeof(wchar_t));
-#endif
+    opensf::os::secure_erase(std::as_writable_bytes(std::span(value_)));
 }
 
-ErrorCode Secret::FromPublicApi(__in FABRIC_SECRET const & secret)
+ErrorCode Secret::FromPublicApi(FABRIC_SECRET const & secret)
 {
     ErrorCode error = StringUtility::LpcwstrToWstring2(secret.Name, false, this->name_);
     if (!error.IsSuccess())
@@ -113,7 +99,7 @@ ErrorCode Secret::FromPublicApi(__in FABRIC_SECRET const & secret)
     return ErrorCode::Success();
 }
 
-ErrorCode Secret::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_SECRET & secret) const
+ErrorCode Secret::ToPublicApi(ScopedHeap & heap, FABRIC_SECRET & secret) const
 {
     secret.Name = heap.AddString(this->name_);
     secret.Version = heap.AddString(this->version_);
@@ -256,9 +242,9 @@ Common::ErrorCode Secret::ValidateAsVersionedSecretValue(Secret const & secret)
     return ErrorCode::Success();
 }
 
-void Secret::WriteTo(__in TextWriter & writer, FormatOptions const & options) const
+void Secret::WriteTo(TextWriter & writer, FormatOptions const & options) const
 {
-    UNREFERENCED_PARAMETER(options);
+    static_cast<void>(options);
 
     writer.Write("Secret:{0}#{1}#", this->Name, this->Version);
 }
@@ -268,13 +254,8 @@ wstring Secret::ToResourceName() const
     return wformatString(ServiceModelConstants::SecretResourceNameFormat, this->Name, this->Version);
 }
 
-#ifdef PLATFORM_UNIX
-static wregex const NameRegex(L"^[a-zA-Z0-9\-\_]+$");
-#else
-static wregex const NameRegex(L"^[a-zA-Z0-9\\-\\_]+$");
-#endif
-
 bool Secret::ValidateCharacters(wstring const & secretName)
 {
-    return std::regex_match(secretName, NameRegex);
+    return !secretName.empty() &&
+        secretName.find_first_not_of(L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") == wstring::npos;
 }

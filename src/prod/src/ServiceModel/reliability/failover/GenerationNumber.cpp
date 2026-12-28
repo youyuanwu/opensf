@@ -4,12 +4,11 @@
 // ------------------------------------------------------------
 
 
-#include "ServiceModel/reliability/failover/GenerationNumber.h"
 #include "Common/IntegerTypes.h"
-#include "ServiceModel/federation/NodeId.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.servicemodel.failover;
 
 using namespace Reliability;
 using namespace Federation;
@@ -83,7 +82,7 @@ void GenerationNumber::WriteTo(Common::TextWriter & w, Common::FormatOptions con
 std::string GenerationNumber::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
     std::string format = "{0}:{1}";
-    size_t index = 0;
+    std::size_t index = 0;
 
     traceEvent.AddEventField<int64>(format, name + ".generation", index);
     traceEvent.AddEventField<Federation::NodeId>(format, name + ".owner", index);

@@ -3,19 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/ServiceTypeIdentifier.h"
-#include "Common/ErrorCode.h"
-#include "Common/ErrorCodeValue.h"
-#include "Common/FabricSerializer.h" // IWYU pragma: keep
 #include "Common/Global.h"
-#include "Common/GlobalFwd.h"
-#include "Common/SizeEstimatorHelper.h"
-#include "ServiceModel/ApplicationIdentifier.h"
-#include "ServiceModel/ServicePackageIdentifier.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringUtility.h"
 
 import std;
-import opensf.common.strings;
+import opensf.common.error;
+import opensf.common.serialization;
 import opensf.common.tracing;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -141,7 +137,7 @@ wstring ServiceTypeIdentifier::ToString() const
 
 ErrorCode ServiceTypeIdentifier::FromString(
     wstring const & qualifiedServiceTypeName, 
-    __out ServiceTypeIdentifier & serviceTypeIdentifier)
+    ServiceTypeIdentifier & serviceTypeIdentifier)
 {
     auto pos = qualifiedServiceTypeName.find_last_of(*ServiceTypeIdentifier::Delimiter);
     if (pos == wstring::npos)

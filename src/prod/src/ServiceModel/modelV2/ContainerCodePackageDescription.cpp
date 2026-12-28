@@ -2,14 +2,21 @@
 // Copyright (c) Microsoft Corporation.  All rights reserved.
 //------------------------------------------------------------
 
-#include "ServiceModel/modelV2/ModelV2Types.h"
-#include "Common/FabricSerializer.h"
-#include "Common/StringCollection.h"
+#include <memory>
 #include <unordered_set>
+#include "Common/FormatHandler.h"
+#include "Common/SizeEstimationMacros.h"
+#include "Common/StringCollection.h"
+#include "Common/StringResource.h"
+#include "Common/StringUtility.h"
+#include "ServiceModel/ServiceModelMacros.h"
+#include "inc/resourceids.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
-import opensf.common.strings;
+import opensf.common.serialization;
+import opensf.servicemodel.modelv2;
 
 using std::wstring;
 
@@ -62,7 +69,7 @@ bool ContainerCodePackageDescription::CanUpgrade(ContainerCodePackageDescription
         && volumes_ == other.volumes_
         && endpoints_ == other.endpoints_
         && environmentVariables_ == other.environmentVariables_
-        && diagnostics_ == other.diagnostics_)
+        && diagnostics_.get() == other.diagnostics_.get())
     {
         return true;
     }

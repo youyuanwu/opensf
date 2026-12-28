@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#pragma once 
+#pragma once
 
-#include <sal.h>
+#include "Common/IntegerTypes.h"
+
 #include <string>
-#include <windows.h>
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
 #include "Common/GlobalFwd.h"
@@ -30,15 +30,15 @@ namespace ServiceModel
         static Common::Global<ApplicationIdentifier> FabricSystemAppId;
 
         ApplicationIdentifier();
-        ApplicationIdentifier(std::wstring const & applicationTypeName, ULONG applicationNumber);
+        ApplicationIdentifier(std::wstring const & applicationTypeName, uint32 applicationNumber);
         ApplicationIdentifier(ApplicationIdentifier const & other);
         ApplicationIdentifier(ApplicationIdentifier && other);
 
         __declspec(property(get=get_ApplicationTypeName)) std::wstring const & ApplicationTypeName;
         inline std::wstring const & get_ApplicationTypeName() const { return applicationTypeName_; };
 
-        __declspec(property(get=get_ApplicationNumber)) ULONG ApplicationNumber;
-        inline ULONG get_ApplicationNumber() const { return applicationNumber_; };
+        __declspec(property(get=get_ApplicationNumber)) uint32 ApplicationNumber;
+        inline uint32 get_ApplicationNumber() const { return applicationNumber_; };
 
         bool IsEmpty() const;
         bool IsAdhoc() const;
@@ -56,10 +56,10 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static Common::ErrorCode FromString(std::wstring const & applicationIdString, __out ApplicationIdentifier & applicationId);
+        static Common::ErrorCode FromString(std::wstring const & applicationIdString, ApplicationIdentifier & applicationId);
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
-        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const& envMap, __out ApplicationIdentifier & applicationId);
+        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const& envMap, ApplicationIdentifier & applicationId);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
@@ -73,7 +73,7 @@ namespace ServiceModel
 
     private:
         std::wstring applicationTypeName_;
-        ULONG applicationNumber_;
+        uint32 applicationNumber_;
         static Common::GlobalWString Delimiter;
         static Common::GlobalWString EnvVarName_ApplicationId;
     };

@@ -1,5 +1,6 @@
 module;
 
+#include <unordered_set>
 #include "../common/AsyncCallback.h"
 #include "ServiceModel/modelV2/ModelV2Types.h"
 #include "Common/NamingUri.h"
@@ -21,6 +22,15 @@ module;
 #include "ServiceModel/modelV2/HttpPathMatchType.h"
 
 export module opensf.servicemodel.modelv2;
+
+// Parse the validation sets while the libc++ templates are visible.
+template std::unordered_set<std::wstring>::~unordered_set();
+template std::unordered_set<uint>::~unordered_set();
+template std::pair<std::unordered_set<std::wstring>::iterator, bool>
+    std::unordered_set<std::wstring>::insert(std::wstring const &);
+template std::pair<std::unordered_set<uint>::iterator, bool>
+    std::unordered_set<uint>::insert(uint const &);
+template std::unordered_set<std::wstring>::iterator std::unordered_set<std::wstring>::find(std::wstring const &);
 
 export namespace Common
 {

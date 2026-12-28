@@ -221,7 +221,6 @@ src/prod/src/ServiceModel/data/txnreplicator/KtlLoggerSharedLogSettings.cpp 2
 src/prod/src/ServiceModel/federation/NodeIdGenerator.cpp 2
 src/prod/src/ServiceModel/hosting2/ContainerDescription.cpp 4
 src/prod/src/ServiceModel/hosting2/ContainerNetworkConfigDescription.cpp 1
-src/prod/src/ServiceModel/management/CentralSecretService/Secret.cpp 3
 src/prod/src/ServiceModel/modelV2/ContainerVolumeRef.cpp 2
 src/prod/src/ServiceModel/modelV2/modelV2.Test.cpp 3
 src/prod/src/ServiceModel/naming/PartitionedServiceDescriptor.cpp 1

@@ -8,7 +8,6 @@
 #include <cstddef>
 #include <string>
 #include <vector>
-#include <windows.h>
 #include "Common/GlobalFwd.h"
 #include "Common/IntegerTypes.h"
 #include "Common/PlatformString.h"
@@ -51,7 +50,7 @@ public: \
         //
         // Naming Service
         //
-        static __int64 const UninitializedVersion;
+        static int64 const UninitializedVersion;
 
         //
         // JSON serialization - Field Names
