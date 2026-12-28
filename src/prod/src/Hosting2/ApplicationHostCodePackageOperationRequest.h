@@ -5,11 +5,13 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     namespace ApplicationHostCodePackageOperationType
     {
-        enum Enum : ULONG
+        enum Enum : uint32
         {
             Invalid = 0,
             Activate = 1,
@@ -22,7 +24,7 @@ namespace Hosting2
             LastValidEnum = AbortAll
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
         DECLARE_ENUM_STRUCTURED_TRACE(ApplicationHostCodePackageOperationType)
     };

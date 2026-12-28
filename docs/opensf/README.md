@@ -569,8 +569,9 @@ same declarations through headers. The activation module provides the process,
 container, endpoint and overlay-network messages, including the nested map
 serializers. Keep `<map>` visible when moving `ContainerActivationArgs`
 with delayed template parsing.
-`ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout
-and the legacy three-field activation reply (no application service ID).
+`ProcessActivationMessagesRoundTrip` checks the process ID, 64-bit timeout,
+the legacy three-field activation reply (no application service ID) and the
+registration reply's lease handle, directory map and shared-log settings.
 
 The private [package module](../../opensf/modules/hosting/packages.cppm)
 returns the existing code, configuration and data package COM interfaces.
@@ -599,7 +600,8 @@ multi-package and non-activated hosts, and the COM runtime build without
 the Hosting PCH. The host stores the log manager through its underlying
 `KSharedPtr` so only the implementation needs
 [LogManagerTypes.h](../../src/prod/src/data/logicallog/LogManagerTypes.h).
-Registration reply serialization uses
+The registration module also supplies the host, runtime and factory tables.
+Its global fragment and the header-based registration callers use
 [SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)
 on both sides to keep the KTL log ID and fixed-width path serializers visible.
 

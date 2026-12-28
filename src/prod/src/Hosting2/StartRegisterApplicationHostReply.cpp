@@ -3,11 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ktllogger/SharedLogSettingsTypes.h"
-#include "Hosting2/StartRegisterApplicationHostReply.h"
+#include <map>
+#include "Common/TimeSpan.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
+import opensf.hosting.registration;
 
 using namespace std;
 using namespace Common;
@@ -37,12 +39,12 @@ StartRegisterApplicationHostReply::StartRegisterApplicationHostReply(
     wstring const & nodeId,
     uint64 nodeInstanceId,
     wstring const & nodeName,
-    DWORD nodeHostProcessId,
+    uint32 nodeHostProcessId,
     wstring const & nodeType,
     wstring const & ipAddressOrFQDN,
     std::wstring const & clientConnectionAddress,
     std::wstring const & deploymentDirectory,
-    HANDLE nodeLeaseHandle,
+    Hosting2::NodeLeaseHandle nodeLeaseHandle,
     TimeSpan initialLeaseTTL,
     TimeSpan const & nodeLeaseDuration,
     ErrorCode const & errorCode,

@@ -3,17 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
-#include "Common/ErrorCode.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/Global.h"
 #include "Common/IntegerTypes.h"
-#include "ServiceModel/ServicePackageVersionInstance.h"
-#include "Hosting2/CodePackageContext.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.formatting;
-import opensf.common.strings;
+import opensf.hosting.registration;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -131,7 +129,7 @@ void CodePackageContext::WriteTo(TextWriter & w, FormatOptions const &) const
     w.Write("}");
 }
 
-ErrorCode CodePackageContext::FromEnvironmentMap(EnvironmentMap const & envMap, __out CodePackageContext & codePackageContext)
+ErrorCode CodePackageContext::FromEnvironmentMap(EnvironmentMap const & envMap, CodePackageContext & codePackageContext)
 {
     auto servicePackageInstanceSeqNumIter = envMap.find(CodePackageContext::EnvVarName_ServicePackageInstanceSeqNum);
     auto codePackageInstanceSeqNumIter = envMap.find(CodePackageContext::EnvVarName_CodePackageInstanceSeqNum);
@@ -164,11 +162,11 @@ ErrorCode CodePackageContext::FromEnvironmentMap(EnvironmentMap const & envMap, 
         int64 servicePackageInstanceSeqNum = 0;
         if (!StringUtility::TryFromWString<int64>(codePackageInstanceSeqNumIter->second, codePackageInstanceSeqNum))
         {
-            return ErrorCode::FromHResult(E_INVALIDARG);
+            return ErrorCodeValue::InvalidArgument;
         }
         if (!StringUtility::TryFromWString<int64>(servicePackageInstanceSeqNumIter->second, servicePackageInstanceSeqNum))
         {
-            return ErrorCode::FromHResult(E_INVALIDARG);
+            return ErrorCodeValue::InvalidArgument;
         }
         else
         {

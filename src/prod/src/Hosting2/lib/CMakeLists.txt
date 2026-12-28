@@ -342,7 +342,6 @@ if(BUILD_SF_NATIVE)
     set_property(TARGET ${lib_Hosting2} PROPERTY CXX_SCAN_FOR_MODULES ON)
     opensf_import_serialization(
         ../ApplicationHostContext.cpp
-        ../ApplicationHostIsolationContext.cpp
         ../CleanupContainerCertificateExportRequest.cpp
         ../ConfigureContainerCertificateExportReply.cpp
         ../GetNetworkDeployedPackagesRequest.cpp

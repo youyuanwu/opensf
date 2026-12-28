@@ -3,15 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/ProcessWait.h"
 #include "Common/RwLock.h"
-#include "Common/Timer.h"
-#include "Hosting2/ApplicationHostType.h"
-#include "Hosting2/ApplicationHostRegistrationStatus.h"
-#include "Hosting2/ApplicationHostRegistration.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.registration;
 
 using namespace std;
 using namespace Common;

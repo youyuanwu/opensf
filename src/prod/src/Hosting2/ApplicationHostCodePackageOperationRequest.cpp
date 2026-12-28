@@ -3,25 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/EnumTrace.h"
 #include "Common/EnumTraceMacros.h"
-#include "Common/TraceEventContext.h"
-#include "Common/Environment.h"
-#include "Common/ErrorCode.h"
-#include "Common/FabricSerialization.h"
-#include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
-#include "Common/EnvironmentMap.h"
-#include "Common/Global.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
-#include "Hosting2/ApplicationHostType.h"
-#include "Hosting2/ApplicationHostContext.h"
-#include "Hosting2/CodePackageActivationId.h"
-#include "Hosting2/CodePackageContext.h"
-#include "Hosting2/ApplicationHostCodePackageOperationRequest.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.tracing;
+import opensf.hosting.registration;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -31,7 +18,7 @@ namespace Hosting2
 {
     namespace ApplicationHostCodePackageOperationType
     {
-        void WriteToTextWriter(__in TextWriter & w, Enum const & e)
+        void WriteToTextWriter(TextWriter & w, Enum const & e)
         {
             switch (e)
             {
@@ -42,7 +29,7 @@ namespace Hosting2
             case ActivateAll: w << "ActivateAll"; return;
             case DeactivateAll: w << "DeactivateAll"; return;
             case AbortAll: w << "AbortAll"; return;
-            default: w << "ApplicationHostCodePackageOperationType(" << static_cast<ULONG>(e) << ')'; return;
+            default: w << "ApplicationHostCodePackageOperationType(" << static_cast<uint32>(e) << ')'; return;
             }
         }
 

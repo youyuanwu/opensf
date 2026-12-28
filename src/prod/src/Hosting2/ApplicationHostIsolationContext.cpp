@@ -4,14 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
 #include "Common/Global.h"
-#include "ServiceModel/DllHostIsolationPolicyType.h"
-#include "ServiceModel/hosting2/CodePackageInstanceIdentifier.h"
-#include "Hosting2/ApplicationHostIsolationContext.h"
+#include "Common/IntegerTypes.h"
+#include "Common/StringUtility.h"
 
 import std;
-import opensf.common.strings;
 import opensf.common.formatting;
+import opensf.hosting.registration;
+import opensf.servicemodel.hosting;
+import opensf.servicemodel.manifest;
 
 using namespace std;
 using namespace Common;

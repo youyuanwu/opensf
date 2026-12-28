@@ -3,14 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/PublicFabricTypes.h"
 #include "Common/IntegerTypes.h"
-#include "Common/TextWriter.h"
-#include "Hosting2/ServiceTypeStatus.h"
-#include "Hosting2/ServiceTypeState.h"
 
 import std;
 import opensf.common.formatting;
+import opensf.hosting.registration;
 
 using namespace std;
 using namespace Common;

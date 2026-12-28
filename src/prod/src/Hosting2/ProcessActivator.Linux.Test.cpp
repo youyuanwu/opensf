@@ -19,6 +19,8 @@
 #include "Hosting2/ActivateProcessRequest.h"
 #include "Hosting2/ActivateProcessReply.h"
 #include "Hosting2/DeactivateProcessRequest.h"
+#include "ktllogger/SharedLogSettingsTypes.h"
+#include "Hosting2/StartRegisterApplicationHostReply.h"
 #include "Hosting2/HostingConfig.h"
 #include "Hosting2/ContainerHelper.h"
 
@@ -413,6 +415,28 @@ void Cases::ProcessActivationMessagesRoundTrip()
     expect(deactivation.TimeoutInTicks == timeout);
     expect(deactivation.ParentId == L"parent");
     expect(deactivation.ApplicationServiceId == L"service");
+
+    auto log = make_unique<KtlLogManager::SharedLogContainerSettings>();
+    log->LogSize = 0x200000000LL;
+    log->Path[0] = L'/';
+    auto leaseDuration = TimeSpan::FromTicks(timeout);
+    StartRegisterApplicationHostReply registration(
+        L"node", 0x100000001ULL, L"name", processId, L"type", L"localhost", L"client", L"/deploy",
+        &process, TimeSpan::Zero, leaseDuration, ErrorCodeValue::Success, L"/work",
+        {{L"app", L"/data"}}, {}, make_shared<KtlLogger::SharedLogSettings>(move(log)),
+        make_shared<KtlLogger::SharedLogSettings>());
+    bytes.clear();
+    expect(FabricSerializer::Serialize(&registration, bytes).IsSuccess()) << fatal;
+    StartRegisterApplicationHostReply registered;
+    expect(FabricSerializer::Deserialize(registered, bytes).IsSuccess()) << fatal;
+    expect(registered.NodeHostProcessId == processId);
+    expect(registered.NodeInstanceId == 0x100000001ULL);
+    expect(registered.NodeLeaseHandle == &process);
+    expect(registered.NodeLeaseDuration == leaseDuration);
+    expect(registered.LogicalApplicationDirectories.at(L"app") == L"/data");
+    expect(registered.ApplicationSharedLogSettings != nullptr) << fatal;
+    expect(registered.ApplicationSharedLogSettings->Settings.LogSize == 0x200000000LL);
+    expect(registered.ApplicationSharedLogSettings->Settings.Path[0] == L'/');
 }
 
 #ifdef SF_PROCESS_ONLY_HOSTING
