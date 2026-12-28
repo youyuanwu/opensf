@@ -360,15 +360,9 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsyncSafe(
         copyStage_ = CopyStage::Enum::CopyScanToStartingLsn;
         bw_.Position = 0;
         bw_.Write(sourceStartingLsn_);
-        KArray<KBuffer::CSPtr> buffers(GetThisAllocator());
-        KBuffer::CSPtr buf = bw_.GetBuffer(0).RawPtr();
-        status = buffers.Append(buf);
-
-        CO_RETURN_ON_FAILURE(status);
-
-        data = OperationData::Create(buffers, GetThisAllocator());
-        OperationData::SPtr dataCast = const_cast<OperationData *>(data.RawPtr());
-        dataCast->Append(*copyStageBuffers_->CopyFalseProgressOperation);
+        auto frame = OperationData::Create(GetThisAllocator());
+        frame->Append(*bw_.GetBuffer(0));
+        frame->Append(*copyStageBuffers_->CopyFalseProgressOperation);
         
         EventSource::Events->CopyStreamGetNextFalseProgress(
             TracePartitionId,
@@ -377,8 +371,8 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsyncSafe(
             sourceStartingLsn_,
             targetStartingLsn_);
 
-        result = OperationData::CSPtr(dataCast.RawPtr());
-        co_return status;
+        result = frame.RawPtr();
+        co_return STATUS_SUCCESS;
     }
 
     LogRecord::SPtr record;
@@ -520,13 +514,9 @@ OperationData::CSPtr CopyStream::GetCopyMetadata(__in CopyStage::Enum copyStageT
     bw.Write(static_cast<int>(copyStageToWrite));
     bw.Write(replicaId_);
 
-    KArray<KBuffer::CSPtr> buffers(GetThisAllocator());
-    THROW_ON_CONSTRUCTOR_FAILURE(buffers);
-    KBuffer::SPtr buffer = bw.GetBuffer(0);
-    NTSTATUS status = buffers.Append(buffer.RawPtr());
-    THROW_ON_FAILURE(status);
-    
-    OperationData::CSPtr result = OperationData::Create(buffers, GetThisAllocator());
+    auto frame = OperationData::Create(GetThisAllocator());
+    frame->Append(*bw.GetBuffer(0));
+    OperationData::CSPtr result = frame.RawPtr();
     
     EventSource::Events->CopyStreamMetadata(
         TracePartitionId,
@@ -563,20 +553,10 @@ OperationData::CSPtr CopyStream::GetCopyStateMetadata()
         expectedSize,
         bw.Position);
 
-    KArray<KBuffer::CSPtr> buffers(GetThisAllocator());
-    THROW_ON_CONSTRUCTOR_FAILURE(buffers);
-
-    KBuffer::SPtr buffer = bw.GetBuffer(0);
-    NTSTATUS status = buffers.Append(buffer.RawPtr());
-    THROW_ON_FAILURE(status);
-
-    status = buffers.Append(copyStageBuffers_->CopyProgressVectorOperation.RawPtr());
-
-    THROW_ON_FAILURE(status);
-
-    OperationData::CSPtr result = OperationData::Create(
-        buffers,
-        GetThisAllocator());
+    auto frame = OperationData::Create(GetThisAllocator());
+    frame->Append(*bw.GetBuffer(0));
+    frame->Append(*copyStageBuffers_->CopyProgressVectorOperation);
+    OperationData::CSPtr result = frame.RawPtr();
 
     EventSource::Events->CopyStreamStateMetadata(
         TracePartitionId,

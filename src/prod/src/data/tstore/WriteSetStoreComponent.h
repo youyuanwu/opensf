@@ -37,6 +37,8 @@ namespace Data::TStore
         }
 
         bool ContainsKey(TKey const& key) const { return items_.contains(key); }
+        auto begin() const { return items_.begin(); }
+        auto end() const { return items_.end(); }
 
         typename Item::SPtr Read(TKey const& key) const
         {

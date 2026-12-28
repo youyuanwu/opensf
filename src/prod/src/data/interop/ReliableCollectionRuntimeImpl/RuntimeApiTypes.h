@@ -8,8 +8,6 @@
 
 #ifdef FEATURE_DICTIONARY_NOTIFICATION_BATCHING
 #include "../../tstore/Diagnostics.h"
-#include "../../utilities/Dictionary.h"
-#include "../../utilities/DictionaryEnumerator.h"
 #include "../../tstore/ConcurrentDictionary2.h"
 #endif
 #include "../../utilities/StatusConverter.h"

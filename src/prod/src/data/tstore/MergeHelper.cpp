@@ -11,32 +11,12 @@ import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-ULONG MyHashFunction(ULONG32& Val)
-{
-    return ~Val;
-}
-
 MergeHelper::MergeHelper()
-    : fileTypeToMergeList_(nullptr),
-    mergePolicy_(MergePolicy::All)
+    : mergePolicy_(MergePolicy::All)
 {
     NTSTATUS status = FileCountMergeConfiguration::Create(this->GetThisAllocator(), fileCountMergeConfigurationSPtr_);
     Diagnostics::Validate(status);
     
-    ULONG32Comparer::SPtr comparerSPtr;
-    status = ULONG32Comparer::Create(this->GetThisAllocator(), comparerSPtr);
-    Diagnostics::Validate(status);
-
-    IComparer<ULONG32>::SPtr keyComparerSPtr = static_cast<IComparer<ULONG32> *>(comparerSPtr.RawPtr());
-    ASSERT_IFNOT(keyComparerSPtr != nullptr, "file id comparer should not be null");
-
-    status = Dictionary<ULONG32, KSharedArray<ULONG32>::SPtr>::Create(
-        32, 
-        ULONG32Comparer::HashFunction, 
-        *keyComparerSPtr, 
-        GetThisAllocator(), fileTypeToMergeList_);
-    Diagnostics::Validate(status);
-
     mergeFilesCountThreshold_ = DefaultMergeFilesCountThreshold;
     percentageOfInvalidEntriesPerFile_ = DefaultPercentageOfInvalidEntriesPerFile;
     percentageOfDeletedEntriesPerFile_ = DefaultPercentageOfDeletedEntriesPerFile;
@@ -218,8 +198,7 @@ ktl::Awaitable<bool> MergeHelper::ShouldMergeDueToFileCountPolicy(
         co_return false;
     }
 
-    // Following code assumes that there is one ShouldMerge call at a time.
-    AssertIfMapIsNotClean();
+    std::array<std::vector<ULONG32>, FileCountMergeConfiguration::FileTypeCount> groups;
 
     auto enumeratorSPtr = mergeTable.Table->GetEnumerator();
     while(enumeratorSPtr->MoveNext())
@@ -231,31 +210,20 @@ ktl::Awaitable<bool> MergeHelper::ShouldMergeDueToFileCountPolicy(
         ULONG64 fileSize = co_await fileMetadataSPtr->GetFileSizeAsync();
 
         ULONG32 fileType = fileCountMergeConfigurationSPtr_->GetFileType(fileSize);
-        bool listExists = fileTypeToMergeList_->ContainsKey(fileType);
-        if (listExists == false)
+        KInvariant(fileType < groups.size());
+        auto& fileIds = groups[fileType];
+        try { fileIds.push_back(fileId); }
+        catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
+        if (fileIds.size() == fileCountMergeConfigurationSPtr_->FileCountMergeThreshold)
         {
-            KSharedArray<ULONG32>::SPtr list = _new(MERGEHELPER_TAG, GetThisAllocator()) KSharedArray<ULONG32>();
-            ASSERT_IFNOT(list != nullptr, "list should not be null");
-            fileTypeToMergeList_->Add(fileType, list);
-        }
-
-        KSharedArray<ULONG32>::SPtr fileIds = nullptr;
-        bool result = fileTypeToMergeList_->TryGetValue(fileType, fileIds);
-        ASSERT_IFNOT(result, "Didn't find file type");
-        auto status = fileIds->Append(fileId);
-        ASSERT_IFNOT(NT_SUCCESS(status), "Unable to append file id to merge list");
-
-        if (fileIds->Count() == fileCountMergeConfigurationSPtr_->FileCountMergeThreshold)
-        {
-            bool isRemoved = fileTypeToMergeList_->Remove(fileType);
-            ASSERT_IFNOT(isRemoved, "Should have been removed");
-            CleanMap();
-            filesToBeMerged = fileIds;
+            filesToBeMerged = _new(MERGEHELPER_TAG, GetThisAllocator()) KSharedArray<ULONG32>();
+            THROW_ON_ALLOCATION_FAILURE(filesToBeMerged);
+            Diagnostics::Validate(filesToBeMerged->Reserve(static_cast<ULONG>(fileIds.size())));
+            for (auto id : fileIds) { Diagnostics::Validate(filesToBeMerged->Append(id)); }
             co_return true;
         }
     }
 
-    CleanMap();
     co_return false;
 }
 
@@ -287,28 +255,4 @@ bool MergeHelper::IsMergePolicyEnabled(__in MergePolicy mergePolicy)
 {
     ULONG32 tmpMergePolicy = static_cast<ULONG32>(mergePolicy);
     return (static_cast<ULONG32>(CurrentMergePolicy) & tmpMergePolicy) == tmpMergePolicy;
-}
-
-void MergeHelper::CleanMap()
-{
-    auto enumeratorSPtr = fileTypeToMergeList_->GetEnumerator();
-
-    while (enumeratorSPtr->MoveNext())
-    {
-        auto currentItem = enumeratorSPtr->Current();
-        auto list = currentItem.Value;
-        list->Clear();
-    }
-}
-
-void MergeHelper::AssertIfMapIsNotClean()
-{
-    auto enumeratorSPtr = fileTypeToMergeList_->GetEnumerator();
-
-    while (enumeratorSPtr->MoveNext())
-    {
-        auto currentItem = enumeratorSPtr->Current();
-        auto list = currentItem.Value;
-        ASSERT_IFNOT(list->Count() == 0, "List should be empty");
-    }
 }

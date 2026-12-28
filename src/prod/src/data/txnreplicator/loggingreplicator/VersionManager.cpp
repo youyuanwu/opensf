@@ -13,26 +13,6 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-inline ULONG Hash(__in EnumerationCompletionResult::SPtr const & enumerationCompletionResult)
-{
-    return enumerationCompletionResult->GetHashCode();
-}
-
-inline BOOLEAN Equals(__in EnumerationCompletionResult::SPtr const & one, __in EnumerationCompletionResult::SPtr const & two)
-{
-    if (one == nullptr && two == nullptr)
-    {
-        return TRUE;
-    }
-
-    if ((one == nullptr && two != nullptr) || (one != nullptr && two == nullptr))
-    {
-        return FALSE;
-    }
-
-    return *one == *two;
-}
-
 VersionManager::VersionManager()
     : IInternalVersionManager()
     , KObject()
@@ -154,8 +134,8 @@ NTSTATUS VersionManager::TryRemoveVersion(
 
     ASSERT_IFNOT(nextCommitLSN > commitLSN, "Next Commit LSN {0} > Commit LSN {1}", nextCommitLSN, commitLSN);
 
-    KHashSet<LONG64>::SPtr versionsKeepingItemAlive = nullptr;
-    KHashSet<EnumerationCompletionResult::SPtr>::SPtr enumerationCompletionResultSet = nullptr;
+    TryRemoveVersionResult::Versions versionsKeepingItemAlive;
+    TryRemoveVersionResult::Notifications notifications;
 
     versionListLock_.AcquireShared();
     {
@@ -167,13 +147,15 @@ NTSTATUS VersionManager::TryRemoveVersion(
             return TryRemoveVersionResult::Create(true, GetThisAllocator(), result);
         }
 
-        status = KHashSet<LONG64>::Create(DefaultHashSetSize, K_DefaultHashFunction, GetThisAllocator(), versionsKeepingItemAlive);
-        RETURN_ON_FAILURE(status);
+        constexpr size_t defaultHashSetSize = 997;
+        try { versionsKeepingItemAlive.reserve(defaultHashSetSize); }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
         auto last = versions_.upper_bound(nextCommitLSN);
         for (auto it = first; it != last; ++it)
         {
             LONG64 visibility = it->first;
-            versionsKeepingItemAlive->TryAdd(visibility);
+            try { versionsKeepingItemAlive.insert(visibility); }
+            catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
             NotificationKey::SPtr notificationKeySPtr;
             status = NotificationKey::Create(stateProviderId, visibility, GetThisAllocator(), notificationKeySPtr);
 
@@ -185,15 +167,10 @@ NTSTATUS VersionManager::TryRemoveVersion(
                 continue;
             }
 
-            if (enumerationCompletionResultSet == nullptr)
+            if (notifications.empty())
             {
-                status = KHashSet<EnumerationCompletionResult::SPtr>::Create(
-                    DefaultHashSetSize,
-                    Hash,
-                    Equals,
-                    GetThisAllocator(), enumerationCompletionResultSet);
-
-                RETURN_ON_FAILURE(status);
+                try { notifications.reserve(defaultHashSetSize); }
+                catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
             }
 
             auto const& acs = it->second.removed;
@@ -201,17 +178,17 @@ NTSTATUS VersionManager::TryRemoveVersion(
 
             EnumerationCompletionResult::SPtr enumerationCompletionResult = nullptr;
             status = EnumerationCompletionResult::Create(visibility, *acs, GetThisAllocator(), enumerationCompletionResult);
-
             RETURN_ON_FAILURE(status);
 
-            enumerationCompletionResultSet->TryAdd(enumerationCompletionResult);
+            try { notifications.insert(std::move(enumerationCompletionResult)); }
+            catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
         }
     }
 
     status = TryRemoveVersionResult::Create(
         false,
-        versionsKeepingItemAlive.RawPtr(),
-        enumerationCompletionResultSet.RawPtr(),
+        std::move(versionsKeepingItemAlive),
+        std::move(notifications),
         GetThisAllocator(),
         result);
 

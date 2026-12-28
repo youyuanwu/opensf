@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <unordered_map>
+
 namespace Data
 {
    namespace Utilities
@@ -19,15 +21,10 @@ namespace Data
                __in KAllocator& allocator,
                __out LockHashTable::SPtr& result);
 
-         __declspec(property(get = get_LockEntries, put = set_LockEntries)) Dictionary<ULONG64, LockHashValue::SPtr>::SPtr  LockEntries;
-         Dictionary<ULONG64, LockHashValue::SPtr>::SPtr  get_LockEntries() const
+         LockHashValue::SPtr Find(ULONG64 key) const
          {
-            return lockEntriesSPtr_;
-         }
-
-         void set_LockEntries(__in Dictionary<ULONG64, LockHashValue::SPtr>& value)
-         {
-            lockEntriesSPtr_ = &value;
+            auto found = entries_.find(key);
+            return found == entries_.end() ? nullptr : found->second;
          }
 
          __declspec(property(get = get_EmptyLocksCount)) LONG64 EmptyLocksCount;
@@ -46,7 +43,8 @@ namespace Data
          void DecrementEmptyLocksCount();
 
       private:
-         Dictionary<ULONG64, LockHashValue::SPtr>::SPtr lockEntriesSPtr_;
+         friend class LockManager;
+         std::unordered_map<ULONG64, LockHashValue::SPtr> entries_;
          KReaderWriterSpinLock lockHashTableLock_;
 
          LONG64 emptyLocksCount_ = 0;

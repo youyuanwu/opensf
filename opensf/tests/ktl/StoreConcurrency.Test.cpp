@@ -21,10 +21,55 @@ namespace
         expect(list->TryUpdate(1, 20, 10, compare));
         ULONG value = 0;
         expect(list->TryGetValue(1, value) && value == 20);
+        expect(list->TryAdd(3, 30) && list->TryAdd(2, 25));
+        expect(list->TryRemove(2, value) && value == 25);
+        expect(!list->ContainsKey(2) && list->FindNode(2)->Key == 3);
+        expect(list->TryAdd(2, 26) && list->TryGetValue(2, value) && value == 26);
     }
 
     const suite<"StoreConcurrency"> tests = []
     {
+        "StoreConcurrency/UpdateLocksAreDirectionalAndRecomputeOnRelease"_test = []
+        {
+            using namespace Data::Utilities;
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            LockManager::SPtr manager;
+            expect(NT_SUCCESS(LockManager::Create(system->NonPagedAllocator(), manager))) << fatal;
+            ktl::SyncAwait(manager->OpenAsync());
+            auto acquire = [&](LONG64 owner, LockMode::Enum mode) {
+                return ktl::SyncAwait(manager->AcquireLockAsync(owner, 7, mode, Common::TimeSpan::Zero));
+            };
+            auto shared = acquire(1, LockMode::Shared);
+            auto update = acquire(2, LockMode::Update);
+            expect(shared->GetStatus() == LockStatus::Granted && update->GetStatus() == LockStatus::Granted) << fatal;
+            expect(acquire(3, LockMode::Shared)->GetStatus() == LockStatus::Timeout);
+            expect(manager->ReleaseLock(*update) == UnlockStatus::Success);
+            auto second = acquire(3, LockMode::Shared);
+            expect(second->GetStatus() == LockStatus::Granted) << fatal;
+            expect(acquire(4, LockMode::Exclusive)->GetStatus() == LockStatus::Timeout);
+            expect(manager->ReleaseLock(*second) == UnlockStatus::Success);
+            expect(manager->ReleaseLock(*shared) == UnlockStatus::Success);
+            auto exclusive = acquire(4, LockMode::Exclusive);
+            expect(exclusive->GetStatus() == LockStatus::Granted) << fatal;
+            auto timeout = Common::TimeSpan::FromSeconds(5);
+            auto firstReader = manager->AcquireLockAsync(5, 7, LockMode::Shared, timeout);
+            auto secondReader = manager->AcquireLockAsync(6, 7, LockMode::Shared, timeout);
+            auto writer = manager->AcquireLockAsync(7, 7, LockMode::Exclusive, timeout);
+            expect(manager->ReleaseLock(*exclusive) == UnlockStatus::Success);
+            auto a = ktl::SyncAwait(firstReader);
+            auto b = ktl::SyncAwait(secondReader);
+            expect(a->GetStatus() == LockStatus::Granted && b->GetStatus() == LockStatus::Granted);
+            expect(manager->ReleaseLock(*a) == UnlockStatus::Success);
+            expect(!writer.IsComplete());
+            expect(manager->ReleaseLock(*b) == UnlockStatus::Success);
+            auto last = ktl::SyncAwait(writer);
+            expect(last->GetStatus() == LockStatus::Granted);
+            expect(manager->ReleaseLock(*last) == UnlockStatus::Success);
+            ktl::SyncAwait(manager->CloseAsync());
+        };
+
         "StoreConcurrency/WriteSetUsesValueEqualityAndSnapshotsSortedKeys"_test = []
         {
             KtlSystem* system = nullptr;
@@ -86,11 +131,22 @@ namespace
                 expect(NT_SUCCESS(ktl::SyncAwait(replicator->RegisterAsync(observed)))) << fatal;
                 expect(observed == version);
             }
+            TxnReplicator::TryRemoveVersionResult::SPtr first, repeated;
+            expect(NT_SUCCESS(replicator->TryRemoveVersion(1, 10, 30, first))) << fatal;
+            expect(NT_SUCCESS(replicator->TryRemoveVersion(1, 10, 30, repeated))) << fatal;
+            expect(first->EnumerationSet.size() == 2 && first->EnumerationSet.contains(10) && first->EnumerationSet.contains(20));
+            expect(first->EnumerationCompletionNotifications.size() == 2) << fatal;
+            expect(repeated->EnumerationSet == first->EnumerationSet && repeated->EnumerationCompletionNotifications.empty());
             auto pending = replicator->TryRemoveCheckpointAsync(10, 30);
             expect(!pending.IsComplete());
             expect(NT_SUCCESS(replicator->UnRegister(20)));
             expect(NT_SUCCESS(replicator->UnRegister(10)));
             expect(!pending.IsComplete());
+            for (auto const& notification : first->EnumerationCompletionNotifications)
+            {
+                expect(first->EnumerationSet.contains(notification->VisibilitySequenceNumber));
+                expect(notification->IsNotificationCompleted == (notification->VisibilitySequenceNumber == 20));
+            }
             expect(NT_SUCCESS(replicator->UnRegister(10)));
             expect(NT_SUCCESS(ktl::SyncAwait(pending)));
             expect(NT_SUCCESS(ktl::SyncAwait(replicator->TryRemoveCheckpointAsync(10, 40))));

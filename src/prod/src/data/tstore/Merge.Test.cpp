@@ -93,7 +93,6 @@ namespace TStoreTests
         ConcurrentDictionary<KString::SPtr, bool>::SPtr CreateStringHashSet()
         {
             ConcurrentDictionary<KString::SPtr, bool>::SPtr hashSetSPtr = nullptr;
-            //auto status = Dictionary<KString::SPtr, bool>::Create(32, K_DefaultHashFunction, *Store->KeyComparerSPtr, GetAllocator(), hashSetSPtr);
             auto status = ConcurrentDictionary<KString::SPtr, bool>::Create(Store->KeyComparerSPtr, GetAllocator(), hashSetSPtr);
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
             return hashSetSPtr;

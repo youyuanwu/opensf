@@ -474,12 +474,9 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordBlockAsync(
     binaryWriter.Position = 0;
     binaryWriter.Write(blockSize);
     KBuffer::SPtr blockSizeBuffer = binaryWriter.GetBuffer(0, sizeof(ULONG32));
-    KArray<KBuffer::CSPtr> buffers(GetThisAllocator());
-    NTSTATUS status = buffers.Append(blockSizeBuffer.RawPtr());
-    THROW_ON_FAILURE(status);
-
-    OperationData::CSPtr operationData = OperationData::Create(buffers, GetThisAllocator());
-    status = operationDataArray.InsertAt(0, operationData);
+    auto operationData = OperationData::Create(GetThisAllocator());
+    operationData->Append(*blockSizeBuffer);
+    NTSTATUS status = operationDataArray.InsertAt(0, operationData.RawPtr());
     THROW_ON_FAILURE(status);
 
     for (OperationData::CSPtr opData : operationDataArray)

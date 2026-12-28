@@ -1484,7 +1484,7 @@ Awaitable<OperationContext::CSPtr> TestStateProvider::ApplyAsync(
 
     try
     {
-        KBuffer::CSPtr & buffer = (*dataPtr)[0];
+        auto const& buffer = (*dataPtr)[0];
         BinaryReader reader(*buffer, GetThisAllocator());
         reader.Read(currentValue_, UTF16);
     }

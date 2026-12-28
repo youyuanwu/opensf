@@ -14,7 +14,6 @@ set( LINUX_SOURCES
   ../LockHashTable.cpp
   ../LockHashValue.cpp
   ../LockManager.cpp
-  ../LockModeComparer.cpp
   ../LockResourceControlBlock.cpp
   ../LongComparer.cpp
   ../MemoryStream.cpp

@@ -23,16 +23,5 @@ namespace Data
          };
       }
 
-      /// <summary>
-      /// Represents lock compatibility values.
-      /// </summary>
-      namespace LockCompatibility
-      {
-         enum Enum : ULONG32
-         {
-            Conflict = 0,
-            NoConflict = 1,
-         };
-      }
    }
 }

@@ -8,19 +8,6 @@
 
 using namespace LoggingReplicatorTests;
 
-ULONG VersionManagerTestBase::HashFunction(
-    __in const TxnReplicator::EnumerationCompletionResult::SPtr & Key)
-{
-    return Key->GetHashCode();
-}
-
-BOOLEAN VersionManagerTestBase::Equals(
-    __in TxnReplicator::EnumerationCompletionResult::SPtr const & one,
-    __in TxnReplicator::EnumerationCompletionResult::SPtr const & two)
-{
-    return *one == *two ? TRUE : FALSE;
-}
-
 LONG64 VersionManagerTestBase::get_BeforeUnRegisterFlag() const
 {
     return beforeUnRegisterFlag_;
@@ -38,35 +25,9 @@ TxnReplicator::TryRemoveVersionResult::SPtr VersionManagerTestBase::CreateExpect
 {
     NTSTATUS status;
 
-    Data::Utilities::KHashSet<LONG64>::SPtr enumerationSet = nullptr;
-
-    if (set.size() > 0)
+    TxnReplicator::TryRemoveVersionResult::Notifications notifications;
+    if (!tasks.empty())
     {
-        status = Data::Utilities::KHashSet<LONG64>::Create(
-            static_cast<ULONG>(set.size()),
-            K_DefaultHashFunction,
-            allocator,
-            enumerationSet);
-        ASSERT_IFNOT(NT_SUCCESS(status), "Failed to allocate KHashSet for enumerationSet");
-
-        for (auto item : set)
-        {
-            enumerationSet->TryAdd(item);
-        }
-    }
-
-    Data::Utilities::KHashSet<TxnReplicator::EnumerationCompletionResult::SPtr>::SPtr notificationSet = nullptr;
-
-    if (tasks.size() > 0)
-    {
-        status = Data::Utilities::KHashSet<TxnReplicator::EnumerationCompletionResult::SPtr>::Create(
-            static_cast<ULONG>(set.size()),
-            HashFunction,
-            Equals,
-            allocator,
-            notificationSet);
-        ASSERT_IFNOT(NT_SUCCESS(status), "Failed to allocate KHashSet for notificationSet");
-
         for (auto item : tasks)
         {
             ktl::AwaitableCompletionSource<LONG64>::SPtr acs = nullptr;
@@ -78,12 +39,13 @@ TxnReplicator::TryRemoveVersionResult::SPtr VersionManagerTestBase::CreateExpect
             status = TxnReplicator::EnumerationCompletionResult::Create(item, *acs, GetAllocator(), enumerationCompletionResultSPtr);
             ASSERT_IFNOT(NT_SUCCESS(status), "Failed to allocate EnumerationCompletionResult");
 
-            notificationSet->TryAdd(enumerationCompletionResultSPtr);
+            notifications.insert(std::move(enumerationCompletionResultSPtr));
         }
     }
 
     TxnReplicator::TryRemoveVersionResult::SPtr result = nullptr;
-    TxnReplicator::TryRemoveVersionResult::Create(false, enumerationSet.RawPtr(), notificationSet.RawPtr(), allocator, result);
+    TxnReplicator::TryRemoveVersionResult::Versions versions(set.begin(), set.end());
+    TxnReplicator::TryRemoveVersionResult::Create(false, std::move(versions), std::move(notifications), allocator, result);
     return result;
 }
 
@@ -147,49 +109,10 @@ void VersionManagerTestBase::VerifyTryRemoveResult(
         inputResult == expectedResult,
         "VerifyTryRemoveResult failed");
 
-    if (inputResult.EnumerationCompletionNotifications == nullptr)
+    for (auto const& current : inputResult.EnumerationCompletionNotifications)
     {
-        return;
+        ASSERT_IFNOT(!current->IsNotificationCompleted, "Notification should not have completed {0}", current->VisibilitySequenceNumber);
     }
-
-    ASSERT_IFNOT(
-        inputResult.EnumerationCompletionNotifications->Count() == expectedResult.EnumerationCompletionNotifications->Count(),
-        "Input {0} == Expected {1}",
-        inputResult.EnumerationCompletionNotifications->Count(),
-        expectedResult.EnumerationCompletionNotifications->Count());
-
-    Data::IEnumerator<TxnReplicator::EnumerationCompletionResult::SPtr>::SPtr enumerator = inputResult.EnumerationCompletionNotifications->GetEnumerator();
-    while (enumerator->MoveNext())
-    {
-        TxnReplicator::EnumerationCompletionResult::SPtr currentItem = enumerator->Current();
-        bool containsVisibilityLSN = ContainsNotification(*expectedResult.EnumerationCompletionNotifications, currentItem->VisibilitySequenceNumber);
-        ASSERT_IFNOT(
-            containsVisibilityLSN, 
-            "Does not contain {0}", 
-             currentItem->VisibilitySequenceNumber);
-        ASSERT_IFNOT(
-            enumerator->Current()->IsNotificationCompleted == false, 
-            "Notification should not have completed {0}",
-            currentItem->VisibilitySequenceNumber);        
-    }
-}
-
-bool VersionManagerTestBase::ContainsNotification(
-    __in Data::Utilities::KHashSet<TxnReplicator::EnumerationCompletionResult::SPtr> const & set,
-    __in LONG64 enumeration)
-{
-    Data::IEnumerator<TxnReplicator::EnumerationCompletionResult::SPtr>::SPtr enumerator = set.GetEnumerator();
-
-    while (enumerator->MoveNext())
-    {
-        TxnReplicator::EnumerationCompletionResult::SPtr currentItem = enumerator->Current();
-        if (currentItem->VisibilitySequenceNumber == enumeration)
-        {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 void VersionManagerTestBase::VerifyState(

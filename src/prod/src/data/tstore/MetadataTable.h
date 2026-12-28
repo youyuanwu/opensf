@@ -60,7 +60,7 @@ namespace Data
                 return tableSPtr_;
             }
 
-            void set_Table(Dictionary<ULONG32, FileMetadata::SPtr>& value)
+            void set_Table(IDictionary<ULONG32, FileMetadata::SPtr>& value)
             {
                tableSPtr_ = &value;
             }

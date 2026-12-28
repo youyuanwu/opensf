@@ -319,19 +319,14 @@ namespace Data
             {
                 KSharedPtr<WriteSetStoreComponent<LONG64, TValue>> component = storeTransaction.GetComponent(this->GetFunc());
 
-                NTSTATUS status;
-                auto enumerator = component->GetEnumerator();
-                while (enumerator->MoveNext())
+                for (auto const& [key, versionedItem] : *component)
                 {
-                    auto kv = enumerator->Current();
-                    auto key = kv.Key;
-                    auto versionedItem = kv.Value.LatestValue;
                     if (versionedItem->GetRecordKind() == RecordKind::DeletedVersion && 
                         versionedItem->GetVersionSequenceNumber() == 0)
                     {
                         // Dequeue that haven't yet been applied (otherwise it would have a valid version sequence number)
                         // Abort the dequeue by enqueuing the ID
-                        status = queue_->Enqueue(key);
+                        NTSTATUS status = queue_->Enqueue(key);
                         if (!NT_SUCCESS(status))
                         {
                             throw ktl::Exception(status);

@@ -24,43 +24,20 @@ NTSTATUS ComProxyOperationData::Create(
         return STATUS_ACCESS_VIOLATION;
     }
 
-    NTSTATUS status = STATUS_SUCCESS;
-    KArray<KBuffer::CSPtr> bufferArray(allocator);
-
-    if (!NT_SUCCESS(bufferArray.Status()))
+    try
     {
-        return bufferArray.Status();
-    }
-
-    for (ULONG i = 0; i < count; i++)
-    {
-        auto const & source = buffers[i];
-        if (source.BufferSize && !source.Buffer) return STATUS_ACCESS_VIOLATION;
-
-        KBuffer::SPtr buffer;
-        status = KBuffer::Create(
-            source.BufferSize,
-            buffer,
-            allocator,
-            OPERATIONDATA_TAG);
-
-        if (!NT_SUCCESS(status))
+        auto data = OperationData::Create(allocator);
+        for (auto const& source : std::span(buffers, count))
         {
-            return status;
+            if (source.BufferSize && !source.Buffer) { return STATUS_ACCESS_VIOLATION; }
+            KBuffer::SPtr buffer;
+            auto status = KBuffer::Create(source.BufferSize, buffer, allocator, OPERATIONDATA_TAG);
+            if (!NT_SUCCESS(status)) { return status; }
+            if (source.BufferSize) { std::memcpy(buffer->GetBuffer(), source.Buffer, source.BufferSize); }
+            data->Append(*buffer);
         }
-
-        if (source.BufferSize)
-            std::memcpy(buffer->GetBuffer(), source.Buffer, source.BufferSize);
-
-        status = bufferArray.Append(buffer.RawPtr());
-
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
+        result = data.RawPtr();
+        return STATUS_SUCCESS;
     }
-
-    result = OperationData::Create(bufferArray, allocator);
-
-    return status;
+    catch (Exception const& error) { return error.GetStatus(); }
 }

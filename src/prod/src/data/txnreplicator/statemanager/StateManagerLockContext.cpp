@@ -142,8 +142,7 @@ NTSTATUS StateManagerLockContext::ReleaseLock(__in LONG64 transactionId) noexcep
             // InvalidTransactionId is used for lock-only (transaction free) operations.
             if (transactionId != Constants::InvalidTransactionId)
             {
-                KHashSet<KUri::CSPtr>::SPtr keyLockCollection = nullptr;
-                metadataManagerSPtr->TryRemoveInflightTransaction(transactionId, keyLockCollection);
+                metadataManagerSPtr->TryRemoveInflightTransaction(transactionId);
             }
         }
     }
@@ -161,8 +160,7 @@ NTSTATUS StateManagerLockContext::ReleaseLock(__in LONG64 transactionId) noexcep
         // InvalidTransactionId is used for lock-only (transaction free) operations.
         if (transactionId != Constants::InvalidTransactionId)
         {
-            KHashSet<KUri::CSPtr>::SPtr keyLockCollection = nullptr;
-            metadataManagerSPtr->TryRemoveInflightTransaction(transactionId, keyLockCollection);
+            metadataManagerSPtr->TryRemoveInflightTransaction(transactionId);
         }
     }
 

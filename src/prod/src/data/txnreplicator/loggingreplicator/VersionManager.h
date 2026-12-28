@@ -65,7 +65,6 @@ namespace Data
                 __in NotificationKey & key);
 
         private: // Private variables
-            const ULONG DefaultHashSetSize = 997;
             Versions versions_;
             KReaderWriterSpinLock versionListLock_;
             Utilities::ThreadSafeSPtrCache<TxnReplicator::CompletionTask> lastDispatchingBarrier_;

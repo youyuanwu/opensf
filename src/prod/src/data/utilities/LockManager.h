@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <array>
+#include <atomic>
+
 namespace Data
 {
     namespace Utilities
@@ -71,26 +74,6 @@ namespace Data
             void Open();
             void Close();
 
-            static void Add(
-                __in Dictionary<LockMode::Enum, LockMode::Enum>& dictionary,
-                __in LockMode::Enum key,
-                __in LockMode::Enum value);
-
-            static void Add(
-                __in Dictionary<LockMode::Enum, LockCompatibility::Enum>& dictionary,
-                __in LockMode::Enum key,
-                __in LockCompatibility::Enum value);
-
-            static void Add(
-                __in Dictionary<LockMode::Enum, KSharedPtr<Dictionary<LockMode::Enum, LockCompatibility::Enum>>>& dictionary,
-                __in LockMode::Enum key,
-                __in KSharedPtr<Dictionary<LockMode::Enum, LockCompatibility::Enum>> value);
-
-            static void Add(
-                __in Dictionary<LockMode::Enum, KSharedPtr<Dictionary<LockMode::Enum, LockMode::Enum>>>& dictionary,
-                __in LockMode::Enum key,
-                __in KSharedPtr<Dictionary<LockMode::Enum, LockMode::Enum>> value);
-
             bool IsCompatible(
                 __in LockMode::Enum modeRequested,
                 __in LockMode::Enum modeGranted);
@@ -111,10 +94,6 @@ namespace Data
                 __in LockResourceControlBlock & lockResourceControlBlock,
                 __in LockControlBlock & releasedLock);
 
-            NTSTATUS LoadCompatibilityMatrix();
-
-            NTSTATUS LoadConversionMatrix();
-
             LONG32 GetIndex(
                 __in KSharedArray<KSharedPtr<LockControlBlock>> const & array, 
                 __in LockControlBlock const & item);
@@ -123,22 +102,15 @@ namespace Data
                 __in KSharedArray<KSharedPtr<LockControlBlock>> const & array, 
                 __in LockControlBlock const & item);
 
-            // todo: Make it a multiple of processor count.
-            ULONG32 lockHashTableCount_ = 12;
+            static constexpr ULONG32 lockHashTableCount_ = 12;
             ReaderWriterAsyncLock::SPtr tableLockSPtr_;
-            KArray<LONG64> lockReleasedCleanupInProgress_;
-            KArray<LockHashTable::SPtr> lockHashTables_;
-            bool status_;
-            KSharedPtr<IComparer<LockMode::Enum>> lockModeComparerSPtr_;
-
+            std::array<std::atomic<bool>, lockHashTableCount_> lockReleasedCleanupInProgress_{};
+            std::array<LockHashTable::SPtr, lockHashTableCount_> lockHashTables_;
+            bool status_ = false;
             //
             // Minimum numbers of entries in the hash table whose locks can be cleared.
             //
-            ULONG32 clearLocksThreshold_ = 128;
-
-            Dictionary<LockMode::Enum, KSharedPtr<Dictionary<LockMode::Enum, LockCompatibility::Enum>>>::SPtr lockCompatibilityTableSPtr_;
-
-            Dictionary<LockMode::Enum, KSharedPtr<Dictionary<LockMode::Enum, LockMode::Enum>>>::SPtr lockConversionTableSPtr_;
+            static constexpr ULONG32 clearLocksThreshold_ = 128;
         };
     }
 }

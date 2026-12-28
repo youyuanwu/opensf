@@ -14,31 +14,8 @@ using namespace Data::Utilities;
 
 ULONG32 NULL_OPERATION_DATA_COUNT = MAXULONG;
 
-OperationData::OperationData()
-    : KObject()
-    , KShared()
-    , buffers_(GetThisAllocator())
-{
-    if (!NT_SUCCESS(buffers_.Status()))
-    {
-        throw Exception(buffers_.Status());
-    }
-}
-
-OperationData::OperationData(__in KArray<KBuffer::CSPtr> const & buffers)
-    : KObject()
-    , KShared()
-    , buffers_(buffers)
-{
-    if (!NT_SUCCESS(buffers_.Status()))
-    {
-        throw Exception(buffers_.Status());
-    }
-}
-
-OperationData::~OperationData()
-{
-}
+OperationData::OperationData() = default;
+OperationData::~OperationData() = default;
 
 OperationData::SPtr OperationData::Create(__in KAllocator & allocator)
 {
@@ -53,17 +30,14 @@ OperationData::SPtr OperationData::Create(__in KAllocator & allocator)
 }
 
 OperationData::CSPtr OperationData::Create(
-    __in KArray<KBuffer::CSPtr> const & buffers,
+    std::span<KBuffer::CSPtr const> buffers,
     __in KAllocator & allocator)
 {
-    OperationData const * pointer = _new(OPERATIONDATA_TAG, allocator) OperationData(buffers);
-
-    if (!pointer)
-    {
-        throw Exception(STATUS_INSUFFICIENT_RESOURCES);
-    }
-
-    return OperationData::CSPtr(pointer);;
+    KInvariant(buffers.size() < NULL_OPERATION_DATA_COUNT);
+    auto result = Create(allocator);
+    try { result->buffers_.assign_range(buffers); }
+    catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
+    return result.RawPtr();
 }
 
 OperationData::CSPtr OperationData::Create(
@@ -84,17 +58,11 @@ OperationData::CSPtr OperationData::Create(
     __in KAllocator& allocator)
 {
     ASSERT_IFNOT(
-        startingIndex + count <= operationData.BufferCount, 
+        startingIndex <= operationData.BufferCount && count <= operationData.BufferCount - startingIndex,
         "Starting index: {0} + count: {1} should be <= operation data buffer count: {2}",
         startingIndex, count, operationData.BufferCount);
 
-    auto result = Create(allocator);
-    for (ULONG32 i = startingIndex; i < startingIndex + count; i++)
-    {
-        result->Append(*operationData[i]);
-    }
-
-    return result.RawPtr();
+    return Create(std::span(operationData.buffers_).subspan(startingIndex, count), allocator);
 }
 
 KBuffer::CSPtr OperationData::IncrementIndexAndGetBuffer(
@@ -161,27 +129,12 @@ OperationData::CSPtr OperationData::DeSerialize(
         return nullptr;
     }
 
-    KArray<KBuffer::CSPtr> items(allocator);
-    if (!NT_SUCCESS(items.Status()))
-    {
-        throw Exception(items.Status());
-    }
-
-    NTSTATUS status;
+    auto result = Create(allocator);
     for (ULONG i = 0; i < bufferCount; i++)
     {
-        KBuffer::CSPtr lBuffer = DeSerializeBytes(inputData, index, allocator);
-        status = items.Append(lBuffer);
-
-        if (!NT_SUCCESS(status))
-        {
-            throw Exception(status);
-        }
+        result->Append(*DeSerializeBytes(inputData, index, allocator));
     }
-
-    OperationData::CSPtr constOperationData = OperationData::Create(items, allocator);
-
-    return constOperationData;
+    return result.RawPtr();
 }
 
 OperationData::CSPtr OperationData::DeSerialize(
@@ -197,28 +150,12 @@ OperationData::CSPtr OperationData::DeSerialize(
         return nullptr;
     }
 
-    KArray<KBuffer::CSPtr> items(allocator);
-    if (!NT_SUCCESS(items.Status()))
-    {
-        throw Exception(items.Status());
-    }
-
-    NTSTATUS status;
-
+    auto result = Create(allocator);
     for (ULONG i = 0; i < bufferCount; i++)
     {
-        KBuffer::CSPtr buffer = DeSerializeBytes(binaryReader, allocator);
-        status = items.Append(buffer);
-
-        if (!NT_SUCCESS(status))
-        {
-            throw Exception(status);
-        }
+        result->Append(*DeSerializeBytes(binaryReader, allocator));
     }
-
-    OperationData::CSPtr constOperationData = OperationData::Create(items, allocator);
-
-    return constOperationData;
+    return result.RawPtr();
 }
 
 KBuffer::CSPtr OperationData::DeSerializeBytes(
@@ -295,58 +232,44 @@ void OperationData::Append(__in KBuffer const & buffer)
 {
     ASSERT_IFNOT(BufferCount + 1 < MAXULONG, "Invalid buffer count: {0}", BufferCount);
 
-    KBuffer::CSPtr sharedBuffer(&buffer); 
-    NTSTATUS status = buffers_.Append(sharedBuffer);
-
-    if (!NT_SUCCESS(status))
-    {
-        throw Exception(status);
-    }
+    try { buffers_.emplace_back(&buffer); }
+    catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 void OperationData::Append(__in OperationData const & operationData)
 {
     ASSERT_IFNOT(
-        BufferCount + operationData.BufferCount < MAXULONG, 
+        operationData.BufferCount < MAXULONG - BufferCount,
         "Invalid total buffer count: {0}", 
         BufferCount + operationData.BufferCount);
 
-    INT intBufferCount = static_cast<INT>(operationData.BufferCount);
-    NTSTATUS status = STATUS_SUCCESS;
-
-    for (INT index = 0; index < intBufferCount; index++)
+    auto const count = operationData.BufferCount;
+    try
     {
-        status = buffers_.Append(operationData[index]);
-        if (!NT_SUCCESS(status))
-        {
-            throw Exception(status);
-        }
+        // Keep geometric growth for batches. Re-index the original prefix on self-append.
+        for (ULONG32 i = 0; i < count; ++i) { buffers_.push_back(operationData[i]); }
     }
+    catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 void OperationData::InsertAt0(__in KBuffer const & buffer)
 {
     ASSERT_IFNOT(BufferCount + 1 < MAXULONG, "Invalid buffer count: {0}", BufferCount);
 
-    KBuffer::CSPtr sharedBuffer(&buffer); 
-    NTSTATUS status = buffers_.InsertAt(0, sharedBuffer);
-
-    if (!NT_SUCCESS(status))
-    {
-        throw Exception(status);
-    }
+    try { buffers_.emplace(buffers_.begin(), &buffer); }
+    catch (std::bad_alloc const&) { throw Exception(STATUS_INSUFFICIENT_RESOURCES); }
 }
 
 bool OperationData::Test_Equals(__in OperationData const & other) const
 {
-    if(buffers_.Count() != other.buffers_.Count())
+    if (buffers_.size() != other.buffers_.size())
     {
         return false;
     }
 
     ULONG bufferSize;
 
-    for(ULONG i = 0; i < buffers_.Count(); i++)
+    for (ULONG i = 0; i < buffers_.size(); i++)
     {
         bufferSize = buffers_[i]->QuerySize();
         if(bufferSize != other.buffers_[i]->QuerySize())

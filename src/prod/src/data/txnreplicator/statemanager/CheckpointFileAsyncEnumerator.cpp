@@ -387,7 +387,6 @@ NTSTATUS CheckpointFileAsyncEnumerator::DeSerialize(
     __in KAllocator & allocator,
     __out Data::Utilities::OperationData::CSPtr & result) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
     result = nullptr;
 
     LONG32 size = 0;
@@ -397,48 +396,21 @@ NTSTATUS CheckpointFileAsyncEnumerator::DeSerialize(
         return STATUS_SUCCESS;
     }
 
-    KArray<KBuffer::CSPtr> items(allocator);
-    RETURN_ON_FAILURE(items.Status());
-
-    // If the size == 0, we return a empty operation data for both managed and native case.
-    // If the size > 0, it is managed code, the size indicates the buffer size, and then we 
-    //      return the operation data based on the single buffer we read from stream.
-    // If the size < 0, it is native code, the size indicates the buffer count, then we read
-    //      the corresponding buffers and create operation data.
-    if (size > 0)
+    // Managed records carry a single byte length, native records a complemented buffer count.
+    auto items = OperationData::Create(allocator);
+    auto count = size < 0 ? ~size : (size > 0 ? 1 : 0);
+    for (LONG32 i = 0; i < count; ++i)
     {
+        ULONG32 bufferSize = static_cast<ULONG32>(size);
+        if (size < 0) { binaryReader.Read(bufferSize); }
         KBuffer::SPtr buffer = nullptr;
-        status = KBuffer::Create(
-            size,
-            buffer,
-            allocator,
-            Checkpoint_FILE_ASYNC_ENUMERATOR_TAG);
+        auto status = KBuffer::Create(bufferSize, buffer, allocator, Checkpoint_FILE_ASYNC_ENUMERATOR_TAG);
         RETURN_ON_FAILURE(status);
-        binaryReader.Read(size, buffer);
-        status = items.Append(buffer.RawPtr());
-        RETURN_ON_FAILURE(status);
+        binaryReader.Read(bufferSize, buffer);
+        try { items->Append(*buffer); }
+        catch (ktl::Exception const& error) { return error.GetStatus(); }
     }
-    else if (size < 0)
-    {
-        size = ~size;
-        for (LONG32 i = 0; i < size; i++)
-        {
-            ULONG32 bufferSize;
-            binaryReader.Read(bufferSize);
-            KBuffer::SPtr buffer = nullptr;
-            status = KBuffer::Create(
-                bufferSize,
-                buffer,
-                allocator,
-                Checkpoint_FILE_ASYNC_ENUMERATOR_TAG);
-            RETURN_ON_FAILURE(status);
-            binaryReader.Read(bufferSize, buffer);
-            status = items.Append(buffer.RawPtr());
-            RETURN_ON_FAILURE(status);
-        }
-    }
-    
-    result = OperationData::Create(items, allocator);
+    result = items.RawPtr();
     return STATUS_SUCCESS;
 }
 

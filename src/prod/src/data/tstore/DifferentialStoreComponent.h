@@ -175,14 +175,8 @@ namespace Data
 
                   if (!removeVersionResult->CanBeRemoved)
                   {
-                     auto set = removeVersionResult->EnumerationSet;
-                     auto enumerator = set->GetEnumerator();
-
-                     STORE_ASSERT(enumerator != nullptr, "enumerator != nullptr");
-                     while (enumerator->MoveNext())
+                     for (auto snapshotVisibilityLsn : removeVersionResult->EnumerationSet)
                      {
-                        LONG64 snapshotVisibilityLsn = enumerator->Current();
-
                         KSharedPtr<SnapshotComponent<TKey, TValue>> snapshotComponentSPtr = snapshotContainerSPtr_->Read(snapshotVisibilityLsn);
                         if (snapshotComponentSPtr == nullptr)
                         {
@@ -203,17 +197,10 @@ namespace Data
                      }
 
                      // Wait on notifications and remove the entry from the container.
-                     if (removeVersionResult->EnumerationCompletionNotifications != nullptr)
+                     for (auto const& enumerationResult : removeVersionResult->EnumerationCompletionNotifications)
                      {
-                        auto lEnumerator = removeVersionResult->EnumerationCompletionNotifications->GetEnumerator();
-
-                        while (lEnumerator->MoveNext())
-                        {
-                           auto enumerationResult = lEnumerator->Current();
-                           STORE_ASSERT(enumerationResult != nullptr, "(enumerationResult != nullptr");
-                           ktl::Task task = RemoveFromContainer(*enumerationResult);
-                           STORE_ASSERT(task.IsTaskStarted(), "Remove from snapshot container task should have started");
-                        }
+                        ktl::Task task = RemoveFromContainer(*enumerationResult);
+                        STORE_ASSERT(task.IsTaskStarted(), "Remove from snapshot container task should have started");
                      }
                   }
 

@@ -1233,9 +1233,9 @@ The transaction version manager keeps one ordered entry per visibility
 sequence number. Duplicate readers share a completion source; the last
 unregister signals it after releasing the version lock.
 
-`KHashTable` and `Dictionary` use `std::unordered_map`; `KHashSet` uses
-`std::unordered_set`. Enumeration order is unspecified. Use the caller's
-hash and equality functions together, especially for shared URI keys.
+`KHashTable` uses `std::unordered_map`. Data-layer maps and sets use
+standard containers directly. Enumeration order is unspecified. Use the
+caller's hash and equality functions together, especially for shared URI keys.
 `KNodeHashTable` still links caller-owned nodes without allocating on insert.
 Its bucket array, like the concurrent table's buckets and locks, has a
 single owner. `KUniquePtr` is a `std::unique_ptr` alias with a KTL deleter
@@ -2865,7 +2865,17 @@ Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`
 for the callback and provider implementations, without the integration test
 replica. The module guard checks these targets and both test executables.
 
-The two skip lists use recursive node locks: an update predicate can read
+`OperationData` owns a vector of shared buffer references. Creating it from
+a span or slice copies the references, not the payload. The replication
+format still writes a 32-bit count (`MAXULONG` for null), followed by a
+32-bit length per buffer. A zero-length segment has no payload buffer.
+
+Lock compatibility and conversion are compile-time tables indexed by
+granted mode first, requested mode second. Compatibility is directional:
+an update can follow a shared grant, but not the reverse.
+The two skip lists own fixed-height links and return search results by
+value. Concurrent searches retain strong references to the nodes they
+observe. Both lists use recursive node locks: an update predicate can read
 the same node, and several levels can have the same predecessor. TStore
 uses `std::atomic` for memory estimates. KTL no longer provides a Windows
 registry wrapper or publishes Windows performance counters. The logger keeps

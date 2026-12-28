@@ -7,7 +7,6 @@
 #include <SfStatus.h>
 #include "api/definitions/IDataLossHandler.h"
 #include "data/utilities/IStatefulPartition.h"
-#include "data/utilities/KHashSet.h"
 
 namespace TxnReplicator
 {

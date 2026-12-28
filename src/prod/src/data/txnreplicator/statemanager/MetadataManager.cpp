@@ -37,10 +37,6 @@ NTSTATUS MetadataManager::Create(
     status = ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr>::Create(allocator, keyLockSPtr);
     RETURN_ON_FAILURE(status);
 
-    ConcurrentDictionary<LONG64, KHashSet<KUri::CSPtr>::SPtr>::SPtr inflightTransactionMapSPtr;
-    status = ConcurrentDictionary<LONG64, KHashSet<KUri::CSPtr>::SPtr>::Create(allocator, inflightTransactionMapSPtr);
-    RETURN_ON_FAILURE(status);
-
     ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr>::SPtr parentToChildrenStateProviderMapSPtr;
     status = ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr>::Create(allocator, parentToChildrenStateProviderMapSPtr);
     RETURN_ON_FAILURE(status);
@@ -51,7 +47,6 @@ NTSTATUS MetadataManager::Create(
         *deletedMapSPtr,
         *inMemoryStateSPtr,
         *keyLockSPtr,
-        *inflightTransactionMapSPtr,
         *parentToChildrenStateProviderMapSPtr);
 
     if (result == nullptr)
@@ -67,16 +62,37 @@ NTSTATUS MetadataManager::Create(
     return STATUS_SUCCESS;
 }
 
-bool MetadataManager::TryRemoveInflightTransaction(
-    __in LONG64 transactionId,
-    __out KHashSet<KUri::CSPtr>::SPtr lockSet) noexcept
+NTSTATUS MetadataManager::TrackKeyLock(LONG64 transactionId, KUri const& key) noexcept
 {
-    return inflightTransactionsSPtr_->TryRemove(transactionId, lockSet);
+    std::lock_guard guard(inflightLock_);
+    auto found = inflightTransactions_.find(transactionId);
+    if (found == inflightTransactions_.end())
+    {
+        try
+        {
+            LockedKeys keys;
+            keys.reserve(Constants::NumberOfBuckets);
+            found = inflightTransactions_.emplace(transactionId, std::move(keys)).first;
+        }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    }
+
+    // As with the old TryAdd, recording a key is best-effort once the transaction exists.
+    try { found->second.emplace(&key); }
+    catch (std::bad_alloc const&) { return STATUS_SUCCESS; }
+    return STATUS_SUCCESS;
+}
+
+bool MetadataManager::TryRemoveInflightTransaction(LONG64 transactionId) noexcept
+{
+    std::lock_guard guard(inflightLock_);
+    return inflightTransactions_.erase(transactionId) != 0;
 }
 
 ULONG32 MetadataManager::GetInflightTransactionCount() const noexcept
 {
-    return inflightTransactionsSPtr_->Count;
+    std::lock_guard guard(inflightLock_);
+    return static_cast<ULONG32>(inflightTransactions_.size());
 }
 
 Awaitable<void> MetadataManager::AcquireLockAndAddAsync(
@@ -638,41 +654,7 @@ __checkReturn Awaitable<NTSTATUS> MetadataManager::LockForReadAsync(
         // try to acquire lock.
     }
 
-    KHashSet<KUri::CSPtr>::SPtr keyLocks = nullptr;
-
-    // Use the while loop to check the key and add for now to avoid the race condition
-    bool lockSetExists = false;
-    while (!lockSetExists)
-    {
-        lockSetExists = inflightTransactionsSPtr_->TryGetValue(transaction.TransactionId, keyLocks);
-        if (lockSetExists == false)
-        {
-            status = KHashSet<KUri::CSPtr>::Create(Constants::NumberOfBuckets, K_DefaultHashFunction, Comparer::Equals, GetThisAllocator(), keyLocks);
-            if (NT_SUCCESS(status) == false)
-            {
-                TRACE_ERRORS(
-                    status,
-                    TracePartitionId,
-                    ReplicaId,
-                    Helper::MetadataManager,
-                    "LockForReadAsync: Create KHashSet. SPName: {0}, SPId: {1}, TxnId: {2}.",
-                    ToStringLiteral(key),
-                    stateProviderId,
-                    transaction.TransactionId);
-                co_return status;
-            }
-
-            bool isAdded = inflightTransactionsSPtr_->TryAdd(transaction.TransactionId, keyLocks);
-            if (isAdded)
-            {
-                break;
-            }
-        }
-    }
-
-    keyLocks->TryAdd(&key);
-
-    co_return STATUS_SUCCESS;
+    co_return TrackKeyLock(transaction.TransactionId, key);
 }
 
 __checkReturn ktl::Awaitable<NTSTATUS> MetadataManager::LockForWriteAsync(
@@ -788,40 +770,7 @@ __checkReturn ktl::Awaitable<NTSTATUS> MetadataManager::LockForWriteAsync(
         // If the status code is SF_STATUS_OBJECT_DISPOSED, just Ignore and continue to create another lock context.
     }
 
-    KHashSet<KUri::CSPtr>::SPtr keyLocks = nullptr;
-
-    bool lockSetExists = false;
-    while (!lockSetExists)
-    {
-        lockSetExists = inflightTransactionsSPtr_->TryGetValue(transaction.TransactionId, keyLocks);
-        if (lockSetExists == false)
-        {
-            status = KHashSet<KUri::CSPtr>::Create(Constants::NumberOfBuckets, K_DefaultHashFunction, Comparer::Equals, GetThisAllocator(), keyLocks);
-            if (!NT_SUCCESS(status))
-            {
-                TRACE_ERRORS(
-                    status,
-                    TracePartitionId,
-                    ReplicaId,
-                    Helper::MetadataManager,
-                    "LockForWriteAsync: Create KHashSet. SPName: {0}, SPId: {1}, TxnId: {2}.",
-                    ToStringLiteral(key),
-                    stateProviderId,
-                    transaction.TransactionId);
-                co_return status;
-            }
-
-            bool isAdded = inflightTransactionsSPtr_->TryAdd(transaction.TransactionId, keyLocks);
-            if (isAdded)
-            {
-                break;
-            }
-        }
-    }
-
-    keyLocks->TryAdd(&key);
-
-    co_return STATUS_SUCCESS;
+    co_return TrackKeyLock(transaction.TransactionId, key);
 }
 
 void MetadataManager::MoveStateProvidersToDeletedList()
@@ -1119,20 +1068,9 @@ bool MetadataManager::DoesTransactionContainKeyLock(
         return false;
     }
 
-    KHashSet<KUri::CSPtr>::SPtr keySetSPtr = nullptr;
-    bool transactionExists = inflightTransactionsSPtr_->TryGetValue(transactionId, keySetSPtr);
-    if (transactionExists == false)
-    {
-        return false;
-    }
-
-    ASSERT_IFNOT(
-        keySetSPtr != nullptr,
-        "{0}: Locked state providers for this transaction cannot be nullptr. TxnID: {1}",
-        TraceId,
-        transactionId);
-
-    return keySetSPtr->ContainsKey(&key);
+    std::lock_guard guard(inflightLock_);
+    auto found = inflightTransactions_.find(transactionId);
+    return found != inflightTransactions_.end() && found->second.contains(&key);
 }
 
 // Requirement: Caller must keep lockContext alive for the duration of the call.
@@ -1146,8 +1084,7 @@ NTSTATUS MetadataManager::RemoveLock(
         {
             if (transactionId != Constants::InvalidTransactionId)
             {
-                KHashSet<KUri::CSPtr>::SPtr keyLockCollection;
-                inflightTransactionsSPtr_->TryRemove(transactionId, keyLockCollection);
+                TryRemoveInflightTransaction(transactionId);
             }
 
             StateManagerLockContext::SPtr deletedLockContext = nullptr;
@@ -1300,7 +1237,6 @@ MetadataManager::MetadataManager(
     __in ConcurrentSkipList<FABRIC_STATE_PROVIDER_ID, Metadata::SPtr> & deletedStateProviderIdMap,
     __in ConcurrentDictionary<KUri::CSPtr, Metadata::SPtr> & inMemoryStateMap,
     __in ConcurrentDictionary<KUri::CSPtr, StateManagerLockContext::SPtr> & keyLockMap,
-    __in ConcurrentDictionary<LONG64, KHashSet<KUri::CSPtr>::SPtr> & inflightTransactionMap,
     __in ConcurrentDictionary<LONG64, KSharedArray<Metadata::SPtr>::SPtr> & parentChildrenMap) noexcept
     : KObject()
     , KShared()
@@ -1310,7 +1246,6 @@ MetadataManager::MetadataManager(
     , deletedStateProvidersSPtr_(&deletedStateProviderIdMap)
     , inMemoryStateSPtr_(&inMemoryStateMap)
     , keyLocksSPtr_(&keyLockMap)
-    , inflightTransactionsSPtr_(&inflightTransactionMap)
     , parentToChildrenStateProviderMapSPtr_(&parentChildrenMap)
 {
 }

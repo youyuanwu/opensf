@@ -73,7 +73,6 @@ namespace TStoreTests
             secondaryStoresSPtr_ = _new(STORETESTBASE_TAG, GetAllocator()) KSharedArray<KSharedPtr<Data::TStore::Store<TKey, TValue>>>();
             secondariesReplicatorSPtr_ = _new(STORETESTBASE_TAG, GetAllocator()) KSharedArray<MockTransactionalReplicator::SPtr>();
 
-            //Dictionary<KSharedPtr<Data::TStore::Store<TKey, TValue>>, KSharedPtr<MockTransactionalReplicator>>::Create(storeReplicatorMappingSPtr_, GetAllocator());
 
             hashFunction_ = hashFunc;
             KUriView name(L"fabric:/Store");
@@ -1179,7 +1178,6 @@ namespace TStoreTests
         KSharedPtr<Data::TStore::Store<TKey, TValue>> storeSPtr_ = nullptr;
         KSharedPtr<KSharedArray<KSharedPtr<Data::TStore::Store<TKey, TValue>>>> secondaryStoresSPtr_ = nullptr;
         KSharedPtr<KSharedArray<KSharedPtr<Data::TStore::Store<TKey, TValue>>>> storesSPtr_ = nullptr;
-        KSharedPtr<Dictionary<KSharedPtr<Data::TStore::Store<TKey, TValue>>, KSharedPtr<MockTransactionalReplicator>>> storeReplicatorMappingSPtr_ = nullptr;
         KtlSystem* ktlSystem_;
         bool ktlInitialized_ = false;
         LONG64 transactionId_ = 0;

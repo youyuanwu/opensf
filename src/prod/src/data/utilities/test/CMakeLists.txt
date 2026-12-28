@@ -13,7 +13,6 @@ add_executable(${exe_data_utilities_test}
   ../CRC64.cpp
   ../CRC64.Test.cpp
   ../FileFormat.Test.cpp
-  ../KHashSet.Test.cpp
   ../KPath.Test.cpp
   ../LockManager.Test.cpp
   ../PartitionedReplicaTraceComponent.Test.cpp
