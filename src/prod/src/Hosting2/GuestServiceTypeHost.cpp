@@ -3,13 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/InProcessHostTypes.h"
-#include "Hosting2/ComFabricRuntime.h"
 #include "Common/TimeoutHelper.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Guid.h"
+#include "Common/TraceTaskCodes.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.hosting.guest;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -131,7 +134,7 @@ private:
 
         if (owner_.applicationhost_->HostContext.IsCodePackageActivatorHost)
         {
-            owner_.activationManager_ = make_com<ComGuestServiceCodePackageActivationManager>(owner_);
+            owner_.activationManager_ = CreateGuestActivationManager(owner_);
             error = owner_.activationManager_->Open();
             if (!error.IsSuccess())
             {
@@ -205,7 +208,7 @@ private:
 
         for (auto const & guestType : owner_.serviceTypesToHost_)
         {
-            auto hr = S_OK;
+            auto hr = HResultValues::Success;
             
             if (guestType.IsStateful)
             {
@@ -467,7 +470,7 @@ void GuestServiceTypeHost::ProcessCodePackageEvent(CodePackageEventDescription e
 }
 
 ErrorCode GuestServiceTypeHost::GetCodePackageActivator(
-    _Out_ Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator)
+    Common::ComPointer<IFabricCodePackageActivator> & codePackageActivator)
 {
     return applicationhost_->GetCodePackageActivator(codePackageActivator);
 }

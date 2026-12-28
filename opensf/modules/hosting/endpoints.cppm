@@ -67,4 +67,21 @@ export namespace Hosting2
     using ::Hosting2::SecurityPrincipalInformationSPtr;
     using ::Hosting2::ServicePackageInstanceEnvironmentContext;
     using ::Hosting2::ServicePackageInstanceIdentifier;
+
+    class GuestEndpoints : public Common::IFabricJsonSerializable
+    {
+    public:
+        void Insert(std::wstring const & name, std::wstring const & address)
+        {
+            endpoints_.emplace(name, address);
+        }
+
+        BEGIN_JSON_SERIALIZABLE_PROPERTIES()
+            SERIALIZABLE_PROPERTY_SIMPLE_MAP(GuestEndpoints::EndpointsParameter, endpoints_)
+        END_JSON_SERIALIZABLE_PROPERTIES()
+
+    private:
+        std::map<std::wstring, std::wstring> endpoints_;
+        inline static Common::WStringLiteral const EndpointsParameter{L"Endpoints"};
+    };
 }

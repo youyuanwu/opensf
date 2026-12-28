@@ -3,11 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/InProcessHostTypes.h"
+#include "Common/AssertWF.h"
+#include "Common/Guid.h"
+#include "Common/RwLock.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
 import opensf.hosting.activators;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -51,7 +56,7 @@ ErrorCode InProcessApplicationHost::Create(
     wstring const & runtimeServiceAddress,
     ApplicationHostContext const & hostContext,
     CodePackageContext const & codePackageContext,
-    __out InProcessApplicationHostSPtr & applicationHost)
+    InProcessApplicationHostSPtr & applicationHost)
 {
 
     applicationHost = make_shared<InProcessApplicationHost>(
@@ -73,9 +78,9 @@ void InProcessApplicationHost::GetCodePackageContext(
 ErrorCode InProcessApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    __out FabricRuntimeImplSPtr & fabricRuntime)
+    FabricRuntimeImplSPtr & fabricRuntime)
 {
-    if (fabricExitHandler.GetRawPointer() != NULL)
+    if (fabricExitHandler.GetRawPointer() != nullptr)
     {
         WriteNoise(
             TraceType,
@@ -85,7 +90,7 @@ ErrorCode InProcessApplicationHost::OnCreateAndAddFabricRuntime(
 
     if (fabricRuntimeContextUPtr)
     {
-        auto error = ErrorCode::FromHResult(E_INVALIDARG);
+        auto error = ErrorCode(ErrorCodeValue::InvalidArgument);
         WriteWarning(
             TraceType,
             TraceId,
@@ -124,9 +129,8 @@ ErrorCode InProcessApplicationHost::OnCreateAndAddFabricRuntime(
 
 ErrorCode InProcessApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    __out CodePackageActivationContextSPtr & codePackageActivationContext)
+    CodePackageActivationContextSPtr &)
 {
-    UNREFERENCED_PARAMETER(codePackageActivationContext);
 
     Assert::CodingError(
         "InProcessApplicationHost::OnGetCodePackageActivationContext should never be called. CodePackage {0}",
@@ -134,7 +138,7 @@ ErrorCode InProcessApplicationHost::OnGetCodePackageActivationContext(
 }
 
 ErrorCode InProcessApplicationHost::OnGetCodePackageActivator(
-    _Out_ ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
+    ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
 {
     if (this->HostContext.IsCodePackageActivatorHost)
     {

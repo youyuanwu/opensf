@@ -336,6 +336,7 @@ if(BUILD_SF_NATIVE)
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/activation.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/config.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/endpoints.cppm"
+        "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/hosts.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/ipc.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/network.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/hosting/principals.cppm"

@@ -590,9 +590,9 @@ sources use imports and direct
 prerequisites instead of runtime umbrellas.
 
 The [guest service module](../../opensf/modules/hosting/guest.cppm) owns
-endpoint JSON generation, completed COM operations, secondary package
-event naming and the two guest service factories. Only their COM interfaces
-leave the factory implementation units. `GuestServicesOutliveFactories`
+completed COM operations, secondary package event naming and the two guest
+service factories. It formats endpoint addresses using the endpoint module's
+JSON wrapper. The factory classes remain private. `GuestServicesOutliveFactories`
 checks that both services can close after the factories are released.
 The guest host must outlive the services, which borrow it.
 `GuestServiceTypeInfo` remains header-defined for package and proxy callers.
@@ -605,9 +605,11 @@ checks the activator-host flag and reuse of the selected activator. Use
 [Hosting.Protocol.h](../../src/prod/src/Hosting2/Hosting.Protocol.h) for
 IPC action names without pulling in the protocol payload umbrella.
 
-The application host, its container, the in-process, single-package,
-multi-package and non-activated hosts, and the COM runtime build without
-the Hosting PCH. The host stores the log manager through its underlying
+The private [host module](../../opensf/modules/hosting/hosts.cppm) supplies
+the in-process, single-package and non-activated hosts, guest activation
+manager and runtime implementation. Its importers do not need the KTL
+and COM headers of `ApplicationHostTypes.h`. The host stores the log
+manager through its underlying
 `KSharedPtr` so only the implementation needs
 [LogManagerTypes.h](../../src/prod/src/data/logicallog/LogManagerTypes.h).
 The registration module also supplies the host, runtime and factory tables.

@@ -3,11 +3,14 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostTypes.h"
-#include "Hosting2/NonActivatedApplicationHost.h"
+#include "Common/AssertWF.h"
+#include "Common/Guid.h"
+#include "Common/StringLiteral.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -45,7 +48,7 @@ NonActivatedApplicationHost::~NonActivatedApplicationHost()
 ErrorCode NonActivatedApplicationHost::Create(
     KtlSystem * ktlSystem,
     wstring const & runtimeServiceAddress,
-    __out ApplicationHostSPtr & applicationHost)
+    ApplicationHostSPtr & applicationHost)
 {
     wstring hostId = Guid::NewGuid().ToString();
     WriteNoise(
@@ -61,7 +64,7 @@ ErrorCode NonActivatedApplicationHost::Create2(
     KtlSystem * ktlSystem,
     wstring const & runtimeServiceAddress,
     wstring const & hostId,
-    __out ApplicationHostSPtr & applicationHost)
+    ApplicationHostSPtr & applicationHost)
 {
     WriteNoise(
         TraceType,
@@ -75,11 +78,11 @@ ErrorCode NonActivatedApplicationHost::Create2(
 ErrorCode NonActivatedApplicationHost::OnCreateAndAddFabricRuntime(
     FabricRuntimeContextUPtr const & fabricRuntimeContextUPtr,    
     ComPointer<IFabricProcessExitHandler> const & fabricExitHandler,
-    __out FabricRuntimeImplSPtr & fabricRuntime)
+    FabricRuntimeImplSPtr & fabricRuntime)
 {
     if (fabricRuntimeContextUPtr)
     {
-        auto error = ErrorCode::FromHResult(E_INVALIDARG);
+        auto error = ErrorCode(ErrorCodeValue::InvalidArgument);
         WriteWarning(
             TraceType,
             TraceId,
@@ -111,7 +114,7 @@ ErrorCode NonActivatedApplicationHost::OnCreateAndAddFabricRuntime(
 
 Common::ErrorCode NonActivatedApplicationHost::OnGetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    __out CodePackageActivationContextSPtr &)
+    CodePackageActivationContextSPtr &)
 {
     Assert::CodingError(
         "NonActivatedApplicationHost::OnGetCodePackageActivationContext should never be called. CodePackage {0}",

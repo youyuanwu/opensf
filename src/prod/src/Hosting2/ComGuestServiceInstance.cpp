@@ -3,13 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/GuestActivationTypes.h"
-#include "Hosting2/ComGuestServiceInstance.h"
-#include "Common/ComStringResult.h"
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/Guid.h"
+#include "Common/Win32Types.h"
 
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.fabrictypes;
+import opensf.hosting.com;
 import opensf.hosting.guest;
+import opensf.hosting.hosts;
 
 using namespace std;
 using namespace Common;
@@ -43,7 +48,7 @@ ComGuestServiceInstance::~ComGuestServiceInstance()
 {
 }
 
-HRESULT ComGuestServiceInstance::BeginOpen(
+Win32Long ComGuestServiceInstance::BeginOpen(
     /* [in] */ IFabricStatelessServicePartition *partition,
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
@@ -53,7 +58,7 @@ HRESULT ComGuestServiceInstance::BeginOpen(
     IFabricStatelessServicePartition2 * partition2;
     auto hr = partition->QueryInterface(&partition2);
 
-    ASSERT_IF(FAILED(hr), "Partition must implement IFabricStatelessServicePartition2");
+    ASSERT_IF(hr < 0, "Partition must implement IFabricStatelessServicePartition2");
 
     partition_.SetAndAddRef(partition2);
 
@@ -69,17 +74,17 @@ HRESULT ComGuestServiceInstance::BeginOpen(
     return ComCompletedOperationHelper::BeginCompletedComOperation(callback, context);
 }
         
-HRESULT ComGuestServiceInstance::EndOpen( 
+Win32Long ComGuestServiceInstance::EndOpen(
     /* [in] */ IFabricAsyncOperationContext *context,
     /* [retval][out] */ IFabricStringResult **serviceAddress)
 {
     *serviceAddress = nullptr;
 
-    HRESULT hr;
+    Win32Long hr;
     if (typeHost_.HostContext.IsCodePackageActivatorHost == true)
     {
         hr = typeHost_.ActivationManager->EndActivateCodePackagesAndWaitForEvent(context);
-        if (hr == S_OK)
+        if (hr == HResultValues::Success)
         {
             this->RegisterForEvents();
         }
@@ -97,7 +102,7 @@ HRESULT ComGuestServiceInstance::EndOpen(
         serviceTraceInfo_,
         error);
 
-    if (FAILED(hr)) 
+    if (hr < 0)
     {
         return ComUtility::OnPublicApiReturn(hr); 
     }
@@ -111,7 +116,7 @@ HRESULT ComGuestServiceInstance::EndOpen(
     return ComStringResult::ReturnStringResult(endpointsAsJsonStr_, serviceAddress);
 }
 
-HRESULT ComGuestServiceInstance::BeginClose( 
+Win32Long ComGuestServiceInstance::BeginClose(
     /* [in] */ IFabricAsyncOperationCallback *callback,
     /* [retval][out] */ IFabricAsyncOperationContext **context)
 {
@@ -143,10 +148,10 @@ HRESULT ComGuestServiceInstance::BeginClose(
         context);
 }
 
-HRESULT ComGuestServiceInstance::EndClose( 
+Win32Long ComGuestServiceInstance::EndClose(
     /* [in] */ IFabricAsyncOperationContext *context)
 {
-    HRESULT hr;
+    Win32Long hr;
     if (typeHost_.HostContext.IsCodePackageActivatorHost == true &&
         hasReportedFault_.load() == false)
     {

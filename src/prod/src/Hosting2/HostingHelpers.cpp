@@ -4,17 +4,18 @@
 
 module;
 
-#include "Common/ComCompletedAsyncOperationContext.h"
-#include "Common/ComUtility.h"
-#include "Common/JsonReaderWriter.h"
-#include "Common/TextTraceComponent.h"
-#include "ServiceModel/ManifestTypes.h"
-#include "ServiceModel/hosting2/ServicePackageInstanceIdentifier.h"
+#include "Common/AssertWF.h"
+#include "Common/FormatHandler.h"
+#include "Common/StringLiteral.h"
 
 module opensf.hosting.guest;
 
 import std;
+import opensf.common.error;
+import opensf.common.json;
 import opensf.common.tracing;
+import opensf.hosting.endpoints;
+import opensf.servicemodel.hosting;
 
 using namespace std;
 using namespace Common;
@@ -23,40 +24,17 @@ using namespace Hosting2;
 
 StringLiteral const TraceType("EndpointsHelper");
 
-class EndpointsHelper::EndpointsJsonWrapper : public IFabricJsonSerializable
-{
-public:
-    EndpointsJsonWrapper() : endpoints_()
-    {
-    }
-
-    void Insert(wstring const & endpointName, wstring const & listenerAddress)
-    {
-        endpoints_.insert(make_pair(endpointName, listenerAddress));
-    }
-
-    BEGIN_JSON_SERIALIZABLE_PROPERTIES()
-        SERIALIZABLE_PROPERTY_SIMPLE_MAP(EndpointsJsonWrapper::EndpointsParameter, endpoints_)
-    END_JSON_SERIALIZABLE_PROPERTIES()
-    
-private:
-    map<wstring, wstring> endpoints_;
-    static WStringLiteral const EndpointsParameter;
-};
-
-WStringLiteral const EndpointsHelper::EndpointsJsonWrapper::EndpointsParameter(L"Endpoints");
-
 ErrorCode EndpointsHelper::ConvertToJsonString(
     wstring const & serviceInfo,
     vector<EndpointDescription> const & endpointDescriptions,
-    __out wstring & endpointsJsonString)
+    wstring & endpointsJsonString)
 {
     if (endpointDescriptions.size() == 0)
     {
         return ErrorCodeValue::Success;
     }
 
-    EndpointsJsonWrapper endpointsJsonWrapper;
+    GuestEndpoints endpointsJsonWrapper;
 
     for (auto const & endpoint : endpointDescriptions)
     {
@@ -93,7 +71,7 @@ ErrorCode EndpointsHelper::ConvertToJsonString(
         endpointsJsonWrapper.Insert(endpoint.Name, listenerAddress);
     }
 
-    auto error = JsonHelper::Serialize(endpointsJsonWrapper, endpointsJsonString);
+    auto error = opensf::serialize_json(endpointsJsonWrapper, endpointsJsonString);
 
     WriteInfo(
         TraceType,
@@ -102,27 +80,6 @@ ErrorCode EndpointsHelper::ConvertToJsonString(
         endpointsJsonString);
 
     return error;
-}
-
-HRESULT ComCompletedOperationHelper::BeginCompletedComOperation(
-    IFabricAsyncOperationCallback *callback,
-    IFabricAsyncOperationContext **context)
-{
-    auto operation = make_com<ComCompletedAsyncOperationContext>();
-    auto hr = operation->Initialize(S_OK, ComponentRootSPtr(), callback);
-
-    if (FAILED(hr))
-    {
-        return ComUtility::OnPublicApiReturn(hr);
-    }
-
-    return ComUtility::OnPublicApiReturn(ComAsyncOperationContext::StartAndDetach(move(operation), context));
-}
-
-HRESULT ComCompletedOperationHelper::EndCompletedComOperation(
-    IFabricAsyncOperationContext *context)
-{
-    return ComCompletedAsyncOperationContext::End(context);
 }
 
 wstring HelperUtilities::GetSecondaryCodePackageEventName(ServicePackageInstanceIdentifier const & servicePackageId, bool forPrimary, bool completionEventName)
