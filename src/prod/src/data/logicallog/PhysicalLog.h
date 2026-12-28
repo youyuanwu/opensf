@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <unordered_map>
+#include <unordered_set>
+
 namespace Data
 {
     namespace Log
@@ -49,10 +52,10 @@ namespace Data
 
             // Test Support
             __declspec(property(get = get_HandlesCount)) LONG HandlesCount;
-            LONG get_HandlesCount() { return handles_.Count(); }
+            LONG get_HandlesCount() { return static_cast<LONG>(handles_.size()); }
 
             __declspec(property(get = get_LogsCount)) LONG LogsCount;
-            LONG get_LogsCount() { return logicalLogs_.Count(); }
+            LONG get_LogsCount() { return static_cast<LONG>(logicalLogs_.size()); }
 
             //__declspec(property(get = get_IsFunctional)) BOOLEAN IsFunctional;
             //BOOLEAN get_IsFunctional() { return underlyingContainer_->IsFunctional(); }
@@ -119,8 +122,8 @@ namespace Data
             KGuid const id_;
             KString::CSPtr path_;
             KtlLogContainer::SPtr const underlyingContainer_;
-            KHashTable<KGuid, LogicalLogInfo> logicalLogs_;
-            KHashTable<LONGLONG, KWeakRef<PhysicalLogHandle>::SPtr> handles_;
+            std::unordered_map<KGuid, LogicalLogInfo, LogIdHash> logicalLogs_;
+            std::unordered_set<LONGLONG> handles_;
         };
     }
 }

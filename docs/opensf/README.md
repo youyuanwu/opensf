@@ -1200,14 +1200,24 @@ owned counters and `std::atomic_ref` for externally visible integer storage.
 The volatile exchange shims and the pointer broker's 128-bit compare-exchange
 remain at the KTL compatibility boundary.
 
-Use standard containers directly for new code. `KArray` remains for callers
-that require allocator-aware elements, fixed capacities or status returns.
-Its vector holds `Max()` live slots: serialization writes into `Data()` before
+Use standard containers directly for new code. `KArray` remains for fixed
+capacities, status returns and existing interface contracts. It uses ordinary
+`std::vector` storage and default-constructed elements; legacy constructor
+arguments no longer select an allocator. Its vector holds `Max()` live
+slots: serialization writes into `Data()` before
 committing `Count()` with `SetCount()`. A reserved but unresized vector is not
 a writable replacement. Boolean arrays use `bool[]` because the wire codec
 requires a `bool*`, not `std::vector<bool>` proxies. TStore merge enumerators
 own their `std::priority_queue`-backed heaps by value; the earliest key and
 then the newest version must come first.
+
+TStore write sets use the supplied hash and key comparer, not the address
+of a shared key. Sorted enumeration owns a snapshot of the selected keys.
+Recovery keeps a bounded number of stable load slots and drains every
+started read before releasing its metadata. StateManager owns its checkpoint
+snapshots in vectors; dispatchers borrow spans until the operation completes.
+Both components verify that every referenced path was found before deleting
+unreferenced files or directories.
 
 `KMemChannel` owns growable blocks with `std::unique_ptr<unsigned char[]>`.
 `CaptureBorrowed` appends a filled span without copying. Its owner must keep
@@ -1254,7 +1264,9 @@ and durations use `std::format_to` on bounded ASCII storage.
 for writable storage. The writable extent can be larger than the logical
 text; borrow the latter with `AsView()`. `KWString` remains for code that
 adopts KTL buffers or exposes mutable, byte-counted `UNICODE_STRING`
-descriptors. Its `AsView()` also counts characters, including embedded nulls.
+descriptors. It owns ordinary buffers with `delete[]`; `Acquire` takes
+ownership of a KTL array and retains its `_deleteArray` deleter across moves.
+Its `AsView()` also counts characters, including embedded nulls.
 
 KTL's [UTF converters](../../src/prod/ktl/src/src/KtlUtf.cpp) use ICU on
 16-bit code units. The string-view overloads preserve embedded nulls and

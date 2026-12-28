@@ -164,57 +164,19 @@ LogManager::EndClose(__in AsyncOperationSPtr const & asyncOperation)
     return CloseLogManagerFabricAsyncOperation::End(asyncOperation);
 }
 
-// todo: move to someplace common
-inline ULONG LongHashnFn(__in LONG const & Key)
-{
-    return K_DefaultHashFunction(static_cast<LONGLONG>(Key));
-}
-
-inline ULONG KGuidHashFn(__in KGuid const & Key)
-{
-    return K_DefaultHashFunction(Key);
-}
-
 FAILABLE
 LogManager::LogManager()
     : KAsyncServiceBase()
     , Common::TextTraceComponent<Common::TraceTaskCodes::LogicalLog>()
     , lock_(FALSE, TRUE)
-    , handles_(13, &LongHashnFn, GetThisAllocator()) // todo: figure out what size should be
-    , logs_(13, &KGuidHashFn, GetThisAllocator()) // todo: figure out what size should be
     , nextHandleId_(0)
 {
-    NTSTATUS status;
-    
-    status = handles_.Status();
-    if (!NT_SUCCESS(status))
-    {
-        WriteError(
-            TraceComponent,
-            "constructor - handles constructed with error status. Status: {0}",
-            status);
-
-        SetConstructorStatus(status);
-        return;
-    }
-
-    status = logs_.Status();
-    if (!NT_SUCCESS(status))
-    {
-        WriteError(
-            TraceComponent,
-            "constructor - logs constructed with error status. Status: {0}",
-            status);
-
-        SetConstructorStatus(status);
-        return;
-    }
 }
 
 LogManager::~LogManager()
 {
-    KInvariant(logs_.Count() == 0);
-    KInvariant(handles_.Count() == 0);
+    KInvariant(logs_.empty());
+    KInvariant(handles_.empty());
     KInvariant(ktlLogManager_ == nullptr);
 }
 
@@ -548,9 +510,10 @@ Awaitable<NTSTATUS> LogManager::GetHandle(
             goto HandleError;
         }
         
-        status = handles_.Put(nextHandleId_, newHandle->GetWeakRef());
-        if (!NT_SUCCESS(status))
+        try { KInvariant(handles_.insert(nextHandleId_).second); }
+        catch (std::bad_alloc const&)
         {
+            status = STATUS_INSUFFICIENT_RESOURCES;
             WriteError(
                 TraceComponent,
                 "{0} - GetHandle - Failed to insert handle into list. Status: {1}",
@@ -588,7 +551,6 @@ Awaitable<NTSTATUS> LogManager::GetHandle(
                 }
             }
 
-            handles_.Remove(nextHandleId_);
             newHandle->Dispose();
             newHandle = nullptr;
         }
@@ -630,15 +592,9 @@ Awaitable<NTSTATUS> LogManager::OnCloseHandle(
         AsyncLockBlock(lock_)
 
         LogManagerHandle& toCloseHandle = static_cast<LogManagerHandle&>(toClose);
-        KWeakRef<LogManagerHandle>::SPtr weakRef;
+        KInvariant(handles_.erase(toCloseHandle.Id) == 1);
 
-        status = handles_.Get(toCloseHandle.Id, weakRef);
-        KInvariant(NT_SUCCESS(status));
-
-        status = handles_.Remove(toCloseHandle.Id);
-        KInvariant(NT_SUCCESS(status));
-
-        if ((handles_.Count() == 0) && (logs_.Count() == 0))
+        if (handles_.empty() && logs_.empty())
         {
             KtlLogManager::SPtr mgr = std::move(ktlLogManager_);
             KAssert(ktlLogManager_ == nullptr);
@@ -689,8 +645,7 @@ Awaitable<NTSTATUS> LogManager::OnCreateAndOpenPhysicalLogAsync(
         IPhysicalLogHandle::SPtr result = nullptr;
         PhysicalLog::SPtr subjectLog;
 
-        status = logs_.Get(physicalLogId, subjectLog);
-        if (status == STATUS_NOT_FOUND)
+        if (!logs_.contains(physicalLogId))
         {
             // P.Log has not been opened or created - attempt to create it
             KtlLogContainer::SPtr underlyingContainer;
@@ -792,7 +747,8 @@ Awaitable<NTSTATUS> LogManager::OnCreateAndOpenPhysicalLogAsync(
                 co_return status;
             }
 
-            status = logs_.Put(physicalLogId, subjectLog);
+            try { KInvariant(logs_.emplace(physicalLogId, subjectLog).second); }
+            catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
             if (!NT_SUCCESS(status))
             {
                 // #2 - Release the activity representing the PhysicalLog acquired in OnCreateAndOpenPhysicalLogAsync.
@@ -871,8 +827,7 @@ Awaitable<NTSTATUS> LogManager::OnCreateAndOpenPhysicalLogAsync(
                         status2);
                 }
 
-                status2 = logs_.Remove(physicalLogId);
-                KInvariant(NT_SUCCESS(status2));  // put succeeded
+                KInvariant(logs_.erase(physicalLogId) == 1);
 
                 status2 = co_await underlyingContainer->CloseAsync(nullptr);
                 if (!NT_SUCCESS(status2))
@@ -917,7 +872,6 @@ Awaitable<NTSTATUS> LogManager::OnCreateAndOpenPhysicalLogAsync(
         // #2 - Release the activity representing the PhysicalLog acquired in OnCreateAndOpenPhysicalLogAsync.
         ReleaseServiceActivity();
 
-        KAssert(NT_SUCCESS(status));
         co_return STATUS_OBJECT_NAME_COLLISION;
     }
 }
@@ -946,8 +900,7 @@ Awaitable<NTSTATUS> LogManager::OnOpenPhysicalLogAsync(
         IPhysicalLogHandle::SPtr result = nullptr;
         PhysicalLog::SPtr subjectLog;
 
-        status = logs_.Get(physicalLogId, subjectLog);
-        if (status == STATUS_NOT_FOUND)
+        if (auto found = logs_.find(physicalLogId); found == logs_.end())
         {
             // P.Log has not been opened yet- attempt to open its underpinnings
 
@@ -1042,7 +995,8 @@ Awaitable<NTSTATUS> LogManager::OnOpenPhysicalLogAsync(
                 co_return status;
             }
 
-            status = logs_.Put(physicalLogId, subjectLog);
+            try { KInvariant(logs_.emplace(physicalLogId, subjectLog).second); }
+            catch (std::bad_alloc const&) { status = STATUS_INSUFFICIENT_RESOURCES; }
             if (!NT_SUCCESS(status))
             {
                 // #3 - Release the activity representing the PhysicalLog acquired in OnOpenPhysicalLogAsync.
@@ -1112,8 +1066,7 @@ Awaitable<NTSTATUS> LogManager::OnOpenPhysicalLogAsync(
 
                 NTSTATUS status2;
 
-                status2 = logs_.Remove(physicalLogId);
-                KInvariant(NT_SUCCESS(status2));
+                KInvariant(logs_.erase(physicalLogId) == 1);
 
                 status2 = co_await subjectLog->CloseAsync(cancellationToken);
                 if (!NT_SUCCESS(status2))
@@ -1167,6 +1120,7 @@ Awaitable<NTSTATUS> LogManager::OnOpenPhysicalLogAsync(
             ReleaseServiceActivity();  // An activity was previously acquired for this physicallog, so release the activity we acquired here.
 
             // Already open - just alias with another handle
+            subjectLog = found->second;
             status = co_await subjectLog->GetHandle(prId, cancellationToken, result);
             if (!NT_SUCCESS(status))
             {
@@ -1231,7 +1185,7 @@ ktl::Awaitable<NTSTATUS> LogManager::DeleteLogicalLogAndMaybeDeletePhysicalLog(
             co_return status;
         }
 
-        KArray<KtlLogStreamId> ids(GetThisAllocator());
+        KArray<KtlLogStreamId> ids;
         status = ids.Status();
         if (!NT_SUCCESS(status))
         {
@@ -1380,10 +1334,9 @@ Awaitable<NTSTATUS> LogManager::OnPhysicalLogHandleClose(
         AsyncLockBlock(lock_)
 
         PhysicalLogHandle& handleToClose = static_cast<PhysicalLogHandle&>(toClose);
-        PhysicalLog::SPtr handleOwner = nullptr;
-
-        status = logs_.Get(handleToClose.OwnerId, handleOwner);
-        KInvariant(NT_SUCCESS(status));
+        auto found = logs_.find(handleToClose.OwnerId);
+        KInvariant(found != logs_.end());
+        auto handleOwner = found->second;
         KInvariant(&handleToClose.Owner == handleOwner.RawPtr());
 
         status = co_await handleOwner->OnCloseHandle(prId, handleToClose, cancellationToken, lastHandleClosed);
@@ -1400,10 +1353,10 @@ Awaitable<NTSTATUS> LogManager::OnPhysicalLogHandleClose(
         if (lastHandleClosed)
         {
             // last reference on the PhysicalLog removed - it is closed, remove from this logs_ index
-            status = logs_.Remove(handleToClose.OwnerId);
-            KInvariant(NT_SUCCESS(status));
+            logs_.erase(found);
+            status = STATUS_SUCCESS;
 
-            if ((handles_.Count() == 0) && (logs_.Count() == 0))
+            if (handles_.empty() && logs_.empty())
             {
                 KtlLogManager::SPtr mgr = std::move(ktlLogManager_);
                 KAssert(ktlLogManager_ == nullptr);
@@ -1444,10 +1397,9 @@ Awaitable<NTSTATUS> LogManager::OnLogicalLogClose(
         AsyncLockBlock(lock_)
         
         LogicalLog& logToClose = static_cast<LogicalLog&>(toClose);
-        PhysicalLog::SPtr handleOwner = nullptr;
-
-        status = logs_.Get(logToClose.OwnerId, handleOwner);
-        KInvariant(NT_SUCCESS(status));
+        auto found = logs_.find(logToClose.OwnerId);
+        KInvariant(found != logs_.end());
+        auto handleOwner = found->second;
 
         status = co_await handleOwner->OnCloseLogicalLog(prId, logToClose, cancellationToken, lastHandleClosed);
         if (!NT_SUCCESS(status))
@@ -1463,10 +1415,10 @@ Awaitable<NTSTATUS> LogManager::OnLogicalLogClose(
         if (lastHandleClosed)
         {
             // last handle or logical log closed on the PhysicalLog, removed from this index
-            status = logs_.Remove(logToClose.OwnerId);
-            KInvariant(NT_SUCCESS(status));
+            logs_.erase(found);
+            status = STATUS_SUCCESS;
 
-            if ((handles_.Count() == 0) && (logs_.Count() == 0))
+            if (handles_.empty() && logs_.empty())
             {
                 KtlLogManager::SPtr mgr = std::move(ktlLogManager_);
                 KAssert(ktlLogManager_ == nullptr);

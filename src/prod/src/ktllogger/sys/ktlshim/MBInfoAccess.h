@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <optional>
+#include <vector>
 
 //
 // This class provides access the to the metadata block information
@@ -156,28 +157,11 @@ class MBInfoAccess : public KAsyncContextBase
         //
         typedef enum { NotKnown, CopyA, CopyB } CopyTypeEnum;
         
-        class BlockInfo : public KObject<BlockInfo>
+        struct BlockInfo
         {
-            KAllocator_Required();
-
-            public:
-                BlockInfo(
-                    __in KAllocator& Allocator
-                );
-
-                ~BlockInfo();
-
-                BlockInfo&
-                BlockInfo::operator=(
-                    __in const MBInfoAccess::BlockInfo& Source
-                    );
-                
-            public:             
-                ULONGLONG LatestGenerationNumber;
-                CopyTypeEnum LatestCopy;
-                KIoBuffer::SPtr IoBuffer;
-
-                KAllocator* const   _Allocator;             
+            ULONGLONG LatestGenerationNumber = 0;
+            CopyTypeEnum LatestCopy = NotKnown;
+            KIoBuffer::SPtr IoBuffer;
         };
 
         //
@@ -314,7 +298,7 @@ class MBInfoAccess : public KAsyncContextBase
         ULONG _NumberOfBlocks;
         ULONG _BlockSize;
         ULONG _TotalBlockSize;
-        KArray<BlockInfo> _BlockInfo;
+        std::vector<BlockInfo> _BlockInfo;
         
         NTSTATUS _LastError;    // If object is InError ObjectState then this is the error that caused it
         

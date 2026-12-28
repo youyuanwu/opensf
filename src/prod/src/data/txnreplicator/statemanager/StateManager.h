@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+
 namespace Data
 {
     namespace StateManager
@@ -330,11 +334,21 @@ namespace Data
                 __in Common::TimeSpan const & timeout,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
+            struct UriHash
+            {
+                size_t operator()(KUri::CSPtr const& uri) const { return K_DefaultHashFunction(uri); }
+            };
+            struct UriEqual
+            {
+                bool operator()(KUri::CSPtr const& a, KUri::CSPtr const& b) const { return a->Compare(*b); }
+            };
+            using Children = std::unordered_map<KUri::CSPtr, StateProviderInfoInternal, UriHash, UriEqual>;
+
             // Calls on a State Provider
             // Port Note: Not static so that we do not need to pass the trace type.
             NTSTATUS GetChildren(
                 __in TxnReplicator::IStateProvider2 & root,
-                __inout KHashTable<KUri::CSPtr, StateProviderInfoInternal> & children) noexcept;
+                __inout Children & children) noexcept;
             
             ktl::Awaitable<TxnReplicator::OperationContext::CSPtr> ApplyAsync(
                 __in FABRIC_SEQUENCE_NUMBER sequenceNumber,
@@ -346,7 +360,7 @@ namespace Data
 
             void AddChildrenToList(
                 __in Metadata & metadata, 
-                __inout KSharedArray<Metadata::SPtr>::SPtr & children);
+                __inout std::vector<Metadata::SPtr>& children);
         
         private: // Helper functions
             NTSTATUS Copy(
@@ -420,8 +434,7 @@ namespace Data
                 __in FABRIC_STATE_PROVIDER_ID stateProviderId,
                 __out std::wstring & path) noexcept;
 
-            Utilities::KHashSet<KString::CSPtr>::SPtr GetCurrentStateProviderDirectories();
-            KArray<KString::CSPtr> GetDirectoriesInWorkDirectory();
+            std::unordered_set<std::wstring> GetCurrentStateProviderDirectories();
 
             FABRIC_STATE_PROVIDER_ID CreateStateProviderId() noexcept;
 
@@ -432,10 +445,6 @@ namespace Data
 
             void RemoveUnreferencedStateProviders();
 
-            bool Contains(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId);
-
             ktl::Awaitable<void> CloseOpenedStateProviderOnFailureAsync(
                 __in Metadata & metadata) noexcept;
 
@@ -445,7 +454,7 @@ namespace Data
                 __in bool shouldMetadataBeAdded);
 
         private: // Single State Provider Dispatcher.
-            KSharedArray<Metadata::SPtr>::SPtr InitializeStateProvidersInOrder(__in Metadata & metadata);
+            std::vector<Metadata::SPtr> InitializeStateProvidersInOrder(__in Metadata & metadata);
 
         private: // Multiple State Provider Dispatcher
             // Calls on the state Providers.
@@ -625,7 +634,7 @@ namespace Data
             // Note: There is a bug in the managed code that it uses IStateProvider2 
             // which is not equatable and may not implement hash function.
             // So instead, we use state provider id here.
-            KArray<Metadata::CSPtr> copyProgressArray_;
+            std::vector<Metadata::CSPtr> copyProgressArray_;
 
             Utilities::ThreadSafeSPtrCache<TxnReplicator::IStateManagerChangeHandler> changeHandlerCache_;
 

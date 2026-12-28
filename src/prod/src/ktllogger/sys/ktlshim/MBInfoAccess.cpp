@@ -9,28 +9,8 @@
 
 #include "KtlLogShimKernel.h"
 
-MBInfoAccess::BlockInfo::BlockInfo(
-    __in KAllocator& Allocator
-) : _Allocator(&Allocator)
-{
-}
-
-MBInfoAccess::BlockInfo::~BlockInfo()
-{
-}                        
-
-MBInfoAccess::BlockInfo&
-MBInfoAccess::BlockInfo::operator=(
-    __in const MBInfoAccess::BlockInfo& Source
-    )
-{
-    SetConstructorStatus(Source.Status());
-    return *this;
-}
-
 MBInfoAccess::MBInfoAccess(
 ) :
-   _BlockInfo(GetThisAllocator()),
    _ExclAccessEvent(FALSE,         // set as AutoReset (not manual reset)
                     FALSE)         // InitialState is not signalled
 {
@@ -83,30 +63,9 @@ MBInfoAccess::Create(
         return(mbia->Status());
     }
 
-    //
-    // Allocate space for BlockInfo array
-    //
-    status = mbia->_BlockInfo.Reserve(NumberOfBlocks);
-    if (! NT_SUCCESS(status))
-    {
-        return(status);
-    }
-
-    if (! mbia->_BlockInfo.SetCount(NumberOfBlocks))
-    {
-        KTraceOutOfMemory( 0, STATUS_INSUFFICIENT_RESOURCES, 0, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
-    }
-
-    for (ULONG i = 0; i < NumberOfBlocks; i++)
-    {
-        mbia->_BlockInfo[i].LatestGenerationNumber = 0;
-        mbia->_BlockInfo[i].LatestCopy = NotKnown;
-        mbia->_BlockInfo[i].IoBuffer = nullptr;
-    }
-
     try
     {
+        mbia->_BlockInfo.resize(NumberOfBlocks);
         if (Path)
         {
             status = ktl::log::copy_path(*Path, mbia->_FileName);

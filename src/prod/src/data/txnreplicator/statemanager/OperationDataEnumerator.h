@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Data
 {
     namespace StateManager
@@ -26,7 +28,7 @@ namespace Data
             NTSTATUS Add(__in KBuffer const & buffer);
 
         private:
-            KArray<KBuffer::CSPtr> bufferCollection_;
+            std::vector<KBuffer::CSPtr> bufferCollection_;
 
             LONG32 currentIndex_ = -1;
 

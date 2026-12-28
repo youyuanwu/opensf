@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <span>
+
 namespace Data
 {
     namespace StateManager
@@ -55,7 +57,7 @@ namespace Data
 
             static OperationDataEnumerator::SPtr GetCopyData(
                 __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in KArray<SerializableMetadata::CSPtr> const & stateArray,
+                std::span<SerializableMetadata::CSPtr const> stateArray,
                 __in FABRIC_REPLICA_ID targetReplicaId,
                 __in SerializationMode::Enum serailizationMode,
                 __in KAllocator & allocator);

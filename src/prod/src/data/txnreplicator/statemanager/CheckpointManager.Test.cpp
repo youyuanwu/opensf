@@ -142,16 +142,16 @@ namespace StateManagerTests
                 expectedDeletedMetadataCount = metadataCount - expectedActiveMetadataCount;
             }
 
-            KArray<Metadata::CSPtr> activeResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::Active);
-            VERIFY_ARE_EQUAL(activeResult.Count(), expectedActiveMetadataCount);
+            auto activeResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::Active);
+            VERIFY_ARE_EQUAL(activeResult.size(), expectedActiveMetadataCount);
             for (ULONG i = 0; i < expectedActiveMetadataCount; i++)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(activeResult[i]->StateProviderId - 1);
                 TestHelper::VerifyMetadata(activeResult[i].RawPtr(), (*metadataArray)[expectedMetadataIndex].RawPtr());
             }
 
-            KArray<Metadata::CSPtr> deletedResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::DelayDelete);
-            VERIFY_ARE_EQUAL(deletedResult.Count(), expectedDeletedMetadataCount);
+            auto deletedResult = checkpointManagerSPtr->GetPreparedActiveOrDeletedList(MetadataMode::DelayDelete);
+            VERIFY_ARE_EQUAL(deletedResult.size(), expectedDeletedMetadataCount);
             for (ULONG i = 0; i < expectedDeletedMetadataCount; i++)
             {
                 ULONG expectedMetadataIndex = static_cast<ULONG>(deletedResult[i]->StateProviderId - 1);

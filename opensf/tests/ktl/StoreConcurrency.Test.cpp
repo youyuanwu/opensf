@@ -25,6 +25,48 @@ namespace
 
     const suite<"StoreConcurrency"> tests = []
     {
+        "StoreConcurrency/WriteSetUsesValueEqualityAndSnapshotsSortedKeys"_test = []
+        {
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            auto& allocator = system->NonPagedAllocator();
+            Data::Utilities::KStringComparer::SPtr comparer;
+            expect(NT_SUCCESS(Data::Utilities::KStringComparer::Create(allocator, comparer))) << fatal;
+            using WriteSet = Data::TStore::WriteSetStoreComponent<KString::SPtr, int>;
+            WriteSet::SPtr writes;
+            auto hash = +[](KString::SPtr const&) -> ULONG { return 1; };
+            expect(NT_SUCCESS(WriteSet::Create(hash, *comparer, allocator, writes))) << fatal;
+            auto key = [&](LPCWSTR text) {
+                KString::SPtr result;
+                expect(NT_SUCCESS(KString::Create(result, allocator, text))) << fatal;
+                return result;
+            };
+            auto add = [&](LPCWSTR text, LONG64 version, int value, bool idempotent = true) {
+                using Item = Data::TStore::InsertedVersionedItem<int>;
+                Item::SPtr item;
+                expect(NT_SUCCESS(Item::Create(allocator, item))) << fatal;
+                item->InitializeOnApply(version, value);
+                writes->Add(idempotent, key(text), *item);
+            };
+            add(L"d", 3, 4);
+            add(L"b", 3, 2);
+            add(L"a", 3, 1);
+            add(L"b", 2, 99);
+            add(L"b", 3, 99);
+            expect(writes->Read(key(L"b"))->GetValue() == 2);
+            add(L"b", 4, 42);
+            expect(writes->Read(key(L"b"))->GetValue() == 42);
+            add(L"b", 1, 8, false);
+            expect(writes->Read(key(L"b"))->GetValue() == 8);
+            auto keys = writes->GetSortedKeyEnumerable(true, key(L"b"), true, key(L"d"));
+            add(L"c", 4, 3);
+            writes.Reset();
+            expect(keys->MoveNext() && keys->Current()->AsView() == L"b");
+            expect(keys->MoveNext() && keys->Current()->AsView() == L"d");
+            expect(!keys->MoveNext());
+        };
+
         "StoreConcurrency/CheckpointWaitsForLastReaderOfEachVersion"_test = []
         {
             KtlSystem * system = nullptr;

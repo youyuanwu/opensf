@@ -233,7 +233,7 @@ static void CheckParsedText(KAllocator& allocator)
 
 static void CheckArrayStorage(KAllocator& allocator)
 {
-    KArray<std::string> words(allocator, 1);
+    KArray<std::string> words(1);
     KInvariant(NT_SUCCESS(words.Append("first")));
     KInvariant(NT_SUCCESS(words.Append(words[0])));
     words[1] = "second";
@@ -245,21 +245,42 @@ static void CheckArrayStorage(KAllocator& allocator)
     KInvariant(words.RemoveRange(1, MAXULONG) && words.Count() == 1);
     KInvariant(words.SetCount(3) && words[1].empty() && words[2].empty());
 
-    KArray<bool> flags(allocator, 2, 0);
+    KArray<bool> flags(2, 0);
     bool* decoded = flags.Data();
     decoded[0] = true;
     decoded[1] = false;
     KInvariant(flags.SetCount(2) && flags[0] && !flags[1]);
     KInvariant(flags.Append(true) == STATUS_INSUFFICIENT_RESOURCES && flags.Count() == 2);
 
-    KArray<KWString> names(allocator, 1, 1, 100);
+    auto before = allocator.GetAllocsRemaining();
+    KArray<KWString> names(1, 1, 100);
     names[0] = L"fabric:/a";
     KInvariant(NT_SUCCESS(names.Append(names[0])));
     auto copy = names;
     names.Clear();
     KInvariant(copy.Count() == 2 && copy[0].AsView() == L"fabric:/a" && copy[1].AsView() == L"fabric:/a");
 
-    KArray<std::unique_ptr<int>> owners(allocator, 0);
+    KArray<KArray<KWString>> nested;
+    KInvariant(NT_SUCCESS(nested.Append(copy)));
+    copy.Clear();
+    KInvariant(nested[0][0].AsView() == L"fabric:/a");
+    KInvariant(allocator.GetAllocsRemaining() == before);
+
+    auto adopted = _newArray<WCHAR>(KTL_TAG_TEST, allocator, 4);
+    KInvariant(adopted != nullptr);
+    std::memcpy(adopted, L"abc", 4 * sizeof(WCHAR));
+    UNICODE_STRING descriptor{};
+    descriptor.Buffer = adopted;
+    descriptor.Length = 3 * sizeof(WCHAR);
+    descriptor.MaximumLength = 4 * sizeof(WCHAR);
+    KWString value;
+    value.Acquire(descriptor);
+    KInvariant(NT_SUCCESS(names.Append(std::move(value))));
+    KInvariant(names[0].Buffer() == adopted && value.AsView().empty());
+    names[0] += L"d";
+    KInvariant(names[0].AsView() == L"abcd" && allocator.GetAllocsRemaining() == before);
+
+    KArray<std::unique_ptr<int>> owners(0);
     KInvariant(NT_SUCCESS(owners.Append(std::make_unique<int>(7))));
     KInvariant(NT_SUCCESS(owners.Append(std::move(owners[0]))));
     KInvariant(!owners[0] && *owners[1] == 7);

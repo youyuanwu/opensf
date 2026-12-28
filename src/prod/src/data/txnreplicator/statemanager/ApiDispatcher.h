@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <span>
+
 namespace Data
 {
     namespace StateManager
@@ -85,52 +87,52 @@ namespace Data
 
         public: // Multiple: Life cycle operations
             ktl::Awaitable<NTSTATUS> OpenAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<NTSTATUS> ChangeRoleAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in FABRIC_REPLICA_ROLE role,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<NTSTATUS> CloseAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in FailureAction failureAction,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
             void Abort(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in ULONG startingIndex,
                 __in ULONG count) noexcept;
 
             ktl::Awaitable<NTSTATUS> EndSettingCurrentStateAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
         public: // Multiple: Checkpoint operations
             NTSTATUS PrepareCheckpoint(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept;
 
             ktl::Awaitable<NTSTATUS> PerformCheckpointAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<NTSTATUS> CompleteCheckpointAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<NTSTATUS> RecoverCheckpointAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<NTSTATUS> RestoreCheckpointAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
-                __in KArray<KString::CSPtr> const & backupDirectoryArray,
+                std::span<Metadata::CSPtr const> metadataArray,
+                std::span<KString::CSPtr const> backupDirectoryArray,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
             ktl::Awaitable<NTSTATUS> RemoveStateAsync(
-                __in KArray<Metadata::CSPtr> const & metadataArray,
+                std::span<Metadata::CSPtr const> metadataArray,
                 __in ktl::CancellationToken const & cancellationToken) noexcept;
 
         public: // Remove State Provider operations.

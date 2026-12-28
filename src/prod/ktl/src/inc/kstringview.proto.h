@@ -2318,9 +2318,8 @@ private:
 class K$KDynString : public K$KStringView
 {
     K_DENY_COPY(K$KDynString);
-    KAllocator_Required();
-
 public:
+    K$KDynString() = default;
     explicit K$KDynString(KAllocator&) {}
     K$KDynString(KAllocator&, ULONG count) { Resize(count); }
 

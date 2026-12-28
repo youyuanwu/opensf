@@ -87,7 +87,7 @@ namespace Data
         template<typename T>
         ShareableArray<T>::ShareableArray(
             __in ULONG ReserveSize, 
-            __in ULONG GrowByPercent) : KArray<T>(this->GetThisAllocator(), ReserveSize, GrowByPercent)
+            __in ULONG GrowByPercent) : KArray<T>(ReserveSize, GrowByPercent)
         {
         }
 
@@ -95,7 +95,7 @@ namespace Data
         ShareableArray<T>::ShareableArray(
             __in ULONG InitialSize, 
             __in ULONG ItemCount,
-            __in ULONG GrowByPercent) : KArray<T>(this->GetThisAllocator(), InitialSize, ItemCount, GrowByPercent)
+            __in ULONG GrowByPercent) : KArray<T>(InitialSize, ItemCount, GrowByPercent)
         {
         }
 

@@ -16,15 +16,12 @@
 --*/
 #pragma once
 
+#include <memory>
 #include <string_view>
 
 class KWString : public KObject<KWString> {
-    KAllocator_Required();         // Enable nested KArrays
-
     public:
-
-        ~KWString(
-            );
+        KWString() { Zero(); }
 
         NOFAIL
         KWString(
@@ -37,9 +34,7 @@ class KWString : public KObject<KWString> {
             );
 
         FAILABLE
-        KWString(
-            __in const KWString&& Source
-            );
+        KWString(KWString&& source) noexcept;
 
         FAILABLE
         KWString(
@@ -74,9 +69,7 @@ class KWString : public KObject<KWString> {
 
         NOFAIL
         KWString&
-        operator=(
-            __in const KWString&& Source
-            );
+        operator=(KWString&& source) noexcept;
 
         FAILABLE
         KWString&
@@ -251,6 +244,7 @@ class KWString : public KObject<KWString> {
         {
             Cleanup();
             _String = Src;
+            _storage = Storage(Src.Buffer, _deleteArray<WCHAR>);
         }
 
         // Reserves a buffer of arbitrary size.
@@ -263,13 +257,6 @@ class KWString : public KObject<KWString> {
         Reserve(
             __in USHORT BufferSizeInBytes
             );
-
-        // Retreive the KAllocator used by a KWString instance
-        KAllocator&
-        GetAllocator()
-        {
-            return *_Allocator;
-        }
 
         // Null out an instance of a KWString
         VOID
@@ -307,7 +294,9 @@ class KWString : public KObject<KWString> {
             __in ULONG Base
             );
 
-        UNICODE_STRING      _String;
-        KAllocator*   _Allocator;
+        using Storage = std::unique_ptr<WCHAR[], void (*)(WCHAR*)>;
+        static void Free(WCHAR* data) { delete[] data; }
+        UNICODE_STRING _String;
+        Storage _storage{nullptr, Free};
 };
 

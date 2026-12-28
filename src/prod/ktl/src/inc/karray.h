@@ -10,48 +10,13 @@
 
 namespace ktl::detail
 {
-    template<class T>
-    struct ArrayAllocator
-    {
-        using value_type = T;
-        using propagate_on_container_move_assignment = std::true_type;
-
-        KAllocator* owner;
-
-        explicit ArrayAllocator(KAllocator& allocator) noexcept : owner(&allocator) {}
-        template<class U>
-        ArrayAllocator(ArrayAllocator<U> const& other) noexcept : owner(other.owner) {}
-
-        T* allocate(size_t count)
-        {
-            static_assert(alignof(T) <= 16);
-            if (count > SIZE_MAX / sizeof(T)) { throw std::bad_array_new_length(); }
-            auto data = KAllocatorSupport::Allocate(owner, count * sizeof(T), KTL_TAG_ARRAY);
-            if (!data) { throw std::bad_alloc(); }
-            return static_cast<T*>(data);
-        }
-
-        void deallocate(T* data, size_t) noexcept { KAllocatorSupport::Free(data); }
-
-        void construct(T* slot)
-        {
-            if constexpr (KAllocatorRequired<T>::value) { std::construct_at(slot, *owner); }
-            else { std::construct_at(slot); }
-        }
-
-        bool operator==(ArrayAllocator const&) const = default;
-    };
-
-    template<class T>
-    using ArraySlots = std::vector<T, ArrayAllocator<T>>;
-
     // Fabric's bool array codec needs a real bool*, not vector<bool> proxies.
     struct BoolSlots
     {
         std::unique_ptr<bool[]> values;
         ULONG count = 0;
 
-        BoolSlots(size_t size, ArrayAllocator<bool>)
+        explicit BoolSlots(size_t size = 0)
             : values(size ? std::make_unique<bool[]>(size) : nullptr),
               count(static_cast<ULONG>(size))
         {
@@ -67,35 +32,39 @@ namespace ktl::detail
 template<class T>
 class KArray : public KObject<KArray<T>>
 {
-    KAllocator_Required();
-    using Slots = std::conditional_t<std::is_same_v<T, bool>, ktl::detail::BoolSlots, ktl::detail::ArraySlots<T>>;
-    using Allocator = ktl::detail::ArrayAllocator<T>;
+    using Slots = std::conditional_t<std::is_same_v<T, bool>, ktl::detail::BoolSlots, std::vector<T>>;
 
 public:
-    explicit KArray(KAllocator& allocator, ULONG capacity = 16, ULONG growth = 100)
-        : KArray(allocator, capacity, 0, growth) {}
+    explicit KArray(ULONG capacity = 16, ULONG growth = 100)
+        : KArray(capacity, 0, growth) {}
 
-    KArray(KAllocator& allocator, ULONG capacity, ULONG count, ULONG growth)
-        : _allocator(allocator), _slots(0, _allocator), _growth(growth)
+    explicit KArray(KAllocator&, ULONG capacity = 16, ULONG growth = 100)
+        : KArray(capacity, growth) {}
+
+    KArray(KAllocator&, ULONG capacity, ULONG count, ULONG growth)
+        : KArray(capacity, count, growth) {}
+
+    KArray(ULONG capacity, ULONG count, ULONG growth)
+        : _growth(growth)
     {
         KInvariant(count <= capacity);
         try
         {
             // Fixed-size skip-list arrays contain locks and cannot relocate elements.
-            _slots = Slots(capacity, _allocator);
+            _slots = Slots(capacity);
             _count = count;
         }
         catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
     }
 
     KArray(KArray const& other)
-        : KArray(*other._allocator.owner, other.Max(), other.Count(), other._growth)
+        : KArray(other.Max(), other.Count(), other._growth)
     {
         if (NT_SUCCESS(this->Status())) { std::copy_n(other.Data(), _count, Data()); }
     }
 
     KArray(KArray&& other) noexcept
-        : _allocator(other._allocator), _slots(std::move(other._slots)),
+        : _slots(std::move(other._slots)),
           _count(std::exchange(other._count, 0)), _growth(other._growth)
     {
         this->SetConstructorStatus(other.Status());
@@ -105,9 +74,7 @@ public:
     {
         if (this != &other)
         {
-            KArray copy(*_allocator.owner, other.Max(), other.Count(), other._growth);
-            if (NT_SUCCESS(copy.Status())) { std::copy_n(other.Data(), other.Count(), copy.Data()); }
-            *this = std::move(copy);
+            *this = KArray(other);
         }
         return *this;
     }
@@ -116,7 +83,6 @@ public:
     {
         if (this != &other)
         {
-            _allocator = other._allocator;
             _slots = std::move(other._slots);
             _count = std::exchange(other._count, 0);
             _growth = other._growth;
@@ -161,7 +127,7 @@ public:
         if (capacity <= Max()) { return STATUS_SUCCESS; }
         try
         {
-            Slots next(capacity, _allocator);
+            Slots next(capacity);
             std::move(begin(), end(), next.data());
             _slots = std::move(next);
             return STATUS_SUCCESS;
@@ -199,7 +165,7 @@ public:
         {
             auto slot = Data() + --_count;
             std::destroy_at(slot);
-            _allocator.construct(slot);
+            std::construct_at(slot);
         }
         _count = count;
         return TRUE;
@@ -220,7 +186,7 @@ private:
 
             try
             {
-                Slots next(_count + increment, _allocator);
+                Slots next(_count + increment);
                 // The argument may refer to an element of the current allocation.
                 next.data()[_count] = std::forward<U>(value);
                 std::move(begin(), end(), next.data());
@@ -237,7 +203,6 @@ private:
         return STATUS_SUCCESS;
     }
 
-    Allocator _allocator;
     mutable Slots _slots;
     ULONG _count = 0;
     ULONG _growth;

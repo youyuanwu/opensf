@@ -325,28 +325,21 @@ Awaitable<NTSTATUS> ApiDispatcher::EndSettingCurrentStateAsync(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    SharedException::CSPtr sharedException = nullptr;
-
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
         // Assumption: Below code assumes that if the exception is not a ktl::exception, the process will go down.
-        status = awaitableArray.Append(OpenAsync(*metadata, cancellationToken));
-
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(OpenAsync(*metadata, cancellationToken));
     }
 
     // Even if one of the sync paths of OpenAsync failed, we need to ensure that all existing Awaitables are co_awaited.
@@ -355,15 +348,15 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
     if (NT_SUCCESS(status) == false)
     {
         ASSERT_IFNOT(
-            awaitableArray.Count() <= metadataArray.Count(),
+            awaitableArray.size() <= metadataArray.size(),
             "{0}: AwaitableArray count {1} <= metadataArray count {2}",
             TraceId,
-            awaitableArray.Count(),
-            metadataArray.Count());
+            awaitableArray.size(),
+            metadataArray.size());
 
         // Clean opened state providers.
         // #11908301: As an additional feature we can close the opened state providers.
-        for (ULONG index = 0; index < awaitableArray.Count(); index++)
+        for (ULONG index = 0; index < awaitableArray.size(); index++)
         {
             NTSTATUS awaitableStatus = co_await awaitableArray[index];
             if (NT_SUCCESS(awaitableStatus))
@@ -377,7 +370,7 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::ChangeRoleAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in FABRIC_REPLICA_ROLE role,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
@@ -385,20 +378,14 @@ Awaitable<NTSTATUS> ApiDispatcher::ChangeRoleAsync(
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    SharedException::CSPtr sharedException = nullptr;
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
         // Assumption: Below code assumes that if the exception is not a ktl::exception, the process will go down.
-        status = awaitableArray.Append(ChangeRoleAsync(*metadata, role, cancellationToken));
-
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(ChangeRoleAsync(*metadata, role, cancellationToken));
     }
 
     // Even if one of the sync paths of OpenAsync failed, we need to ensure that all existing Awaitables are co_awaited.
@@ -408,7 +395,7 @@ Awaitable<NTSTATUS> ApiDispatcher::ChangeRoleAsync(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in FailureAction failureAction,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
@@ -424,18 +411,13 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
         TraceId,
         static_cast<int>(failureAction));
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
-        Awaitable<NTSTATUS> closeAwaitable = CloseAsync(*metadata, failureAction, cancellationToken);
-        status = awaitableArray.Append(std::move(closeAwaitable));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(CloseAsync(*metadata, failureAction, cancellationToken));
     }
 
     // Even if one of the sync paths of CloseAsync failed, we need to ensure that all existing awaitables are co_awaited.
@@ -447,23 +429,11 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
         TraceId,
         status);
 
-#ifdef DBG
-    for (ULONG index = 0; index < awaitableArray.Count(); index++)
-    {
-        NTSTATUS awaitableStatus = co_await awaitableArray[index];
-        ASSERT_IFNOT(
-            NT_SUCCESS(awaitableStatus),
-            "{0} ApiDispatcher::CloseAsync failed even though FailureAction is AbortStateProvider. Status: {1}",
-            TraceId,
-            status);
-    }
-#endif
-
     co_return status;
 }
 
 void ApiDispatcher::Abort(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in ULONG startingIndex,
     __in ULONG count) noexcept
 {
@@ -499,25 +469,21 @@ void ApiDispatcher::Abort(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::EndSettingCurrentStateAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
         // Assumption: Below code assumes that if the exception is not a ktl::exception, the process will go down.
-        status = awaitableArray.Append(EndSettingCurrentStateAsync(*metadata, cancellationToken));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(EndSettingCurrentStateAsync(*metadata, cancellationToken));
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of Awaitables execute asynchronously.
@@ -526,7 +492,7 @@ Awaitable<NTSTATUS> ApiDispatcher::EndSettingCurrentStateAsync(
 }
 
 NTSTATUS ApiDispatcher::PrepareCheckpoint(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
     KShared$ApiEntry();
@@ -547,25 +513,20 @@ NTSTATUS ApiDispatcher::PrepareCheckpoint(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::PerformCheckpointAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
-        Awaitable<NTSTATUS> performCheckpointAwaitable = PerformCheckpointAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(std::move(performCheckpointAwaitable));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(PerformCheckpointAsync(*metadata, cancellationToken));
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
@@ -574,25 +535,20 @@ Awaitable<NTSTATUS> ApiDispatcher::PerformCheckpointAsync(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::CompleteCheckpointAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
-        Awaitable<NTSTATUS> completeAwaitable = CompleteCheckpointAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(std::move(completeAwaitable));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(CompleteCheckpointAsync(*metadata, cancellationToken));
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
@@ -601,25 +557,20 @@ Awaitable<NTSTATUS> ApiDispatcher::CompleteCheckpointAsync(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::RecoverCheckpointAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
-        Awaitable<NTSTATUS> recoverAwaitable = RecoverCheckpointAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(std::move(recoverAwaitable));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(RecoverCheckpointAsync(*metadata, cancellationToken));
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
@@ -628,8 +579,8 @@ Awaitable<NTSTATUS> ApiDispatcher::RecoverCheckpointAsync(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
-    __in KArray<KString::CSPtr> const & backupDirectoryArray,
+    std::span<Metadata::CSPtr const> metadataArray,
+    std::span<KString::CSPtr const> backupDirectoryArray,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
@@ -637,24 +588,19 @@ Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
     ASSERT_IFNOT(
-        metadataArray.Count() == backupDirectoryArray.Count(),
+        metadataArray.size() == backupDirectoryArray.size(),
         "{0}: Input array counts do not match. Metadata Count: {1} Directory Count: {2}", 
         TraceId, 
-        metadataArray.Count(),
-        backupDirectoryArray.Count());
+        metadataArray.size(),
+        backupDirectoryArray.size());
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (ULONG i = 0; i < metadataArray.Count(); i++)
+    for (ULONG i = 0; i < metadataArray.size(); i++)
     {
-        Awaitable<NTSTATUS> recoverAwaitable = RestoreCheckpointAsync(*metadataArray[i], *backupDirectoryArray[i], cancellationToken);
-        status = awaitableArray.Append(std::move(recoverAwaitable));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(RestoreCheckpointAsync(*metadataArray[i], *backupDirectoryArray[i], cancellationToken));
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of Awaitables execute asynchronously.
@@ -663,25 +609,20 @@ Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
 }
 
 Awaitable<NTSTATUS> ApiDispatcher::RemoveStateAsync(
-    __in KArray<Metadata::CSPtr> const & metadataArray,
+    std::span<Metadata::CSPtr const> metadataArray,
     __in ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
     NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-    KArray<Awaitable<NTSTATUS>> awaitableArray(GetThisAllocator(), metadataArray.Count());
-    ASSERT_IFNOT(NT_SUCCESS(awaitableArray.Status()), "{0}: Failed to create KArray. Status: {1}", TraceId, status);
+    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    try { awaitableArray.reserve(metadataArray.size()); }
+    catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (Metadata::CSPtr metadata : metadataArray)
+    for (auto const& metadata : metadataArray)
     {
-        Awaitable<NTSTATUS> recoverAwaitable = RemoveStateAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(std::move(recoverAwaitable));
-        ASSERT_IFNOT(
-            NT_SUCCESS(status),
-            "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
-            TraceId,
-            status);
+        awaitableArray.push_back(RemoveStateAsync(*metadata, cancellationToken));
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.

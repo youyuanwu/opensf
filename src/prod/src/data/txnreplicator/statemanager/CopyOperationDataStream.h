@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <span>
+
 namespace Data
 {
     namespace StateManager
@@ -23,7 +25,7 @@ namespace Data
         public:
             static NTSTATUS Create(
                 __in Utilities::PartitionedReplicaId const & traceType,
-                __in KArray<SerializableMetadata::CSPtr> const & state,
+                std::span<SerializableMetadata::CSPtr const> state,
                 __in FABRIC_REPLICA_ID targetReplicaId,
                 __in SerializationMode::Enum serailizationMode,
                 __in KAllocator & allocator,
@@ -40,7 +42,7 @@ namespace Data
         private:
             CopyOperationDataStream(
                 __in Utilities::PartitionedReplicaId const & traceType,
-                __in KArray<SerializableMetadata::CSPtr> const & state,
+                std::span<SerializableMetadata::CSPtr const> state,
                 __in FABRIC_REPLICA_ID targetReplicaId,
                 __in SerializationMode::Enum serailizationMode);
 

@@ -159,7 +159,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
 // Gets the copy data from the in-memory state provider metadata array.
 OperationDataEnumerator::SPtr CheckpointFile::GetCopyData(
     __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in KArray<SerializableMetadata::CSPtr> const & stateArray,
+    std::span<SerializableMetadata::CSPtr const> stateArray,
     __in FABRIC_REPLICA_ID targetReplicaId,
     __in SerializationMode::Enum serailizationMode,
     __in KAllocator & allocator)

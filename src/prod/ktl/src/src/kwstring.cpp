@@ -36,29 +36,13 @@ static auto guid_text(const GUID& guid)
     return wide;
 }
 
-KWString::~KWString(
-    )
-{
-    Cleanup();
-}
-
-//
-//
-//
-KWString::KWString(
-    __in KAllocator& Allocator
-    )
-    :   _Allocator(&Allocator)
-{
-    Zero();
-}
+KWString::KWString(KAllocator&) : KWString() {}
 
 KWString::KWString(
     __in const KWString& Source
     )
-    :   _Allocator(Source._Allocator)
+    : KWString()
 {
-    Zero();
     if (NT_SUCCESS(Source.Status())) {
         SetConstructorStatus(Assign(Source.AsView()));
     } else {
@@ -66,57 +50,48 @@ KWString::KWString(
     }
 }
 
-KWString::KWString(__in const KWString&& Source)
-    :   _Allocator(nullptr)
+KWString::KWString(KWString&& source) noexcept
+    : _String(source._String), _storage(std::move(source._storage))
 {
-    Zero();
-    _Allocator = Source._Allocator;
-
-    SetConstructorStatus(Source.Status());                      // Move Status
-    ((KWString&)Source).SetConstructorStatus(STATUS_SUCCESS);
-
-    _String = Source._String;                                   // Move string
-    ((KWString&)Source).Zero();
+    SetStatus(source.Status());
+    source.SetStatus(STATUS_SUCCESS);
+    source.Zero();
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in const UNICODE_STRING& Source
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    Zero();
     SetConstructorStatus(Assign(View(Source)));
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in_z const WCHAR* Source
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    Zero();
     SetConstructorStatus(Assign(Source ? Source : L""));
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in const GUID& Guid
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    Zero();
     SetConstructorStatus(InitializeFromGuid(Guid));
 }
 
 KWString::KWString(
-    __in KAllocator& Allocator,
+    __in KAllocator&,
     __in ULONGLONG Value,
     __in ULONG Base
     )
-    :   _Allocator(&Allocator)
+    : KWString()
 {
-    Zero();
     SetConstructorStatus(InitializeFromULONGLONG(Value, Base));
 }
 
@@ -135,20 +110,16 @@ KWString::operator=(
 
 
 KWString&
-KWString::operator=(
-    __in const KWString&& Source
-    )
+KWString::operator=(KWString&& source) noexcept
 {
-    Cleanup();      // Deallocate this.<state>
-
-    _Allocator = Source._Allocator;    // Copy Allocator
-
-    SetConstructorStatus(Source.Status());                      // Move Status
-    ((KWString&)Source).SetConstructorStatus(STATUS_SUCCESS);
-
-    _String = Source._String;                                   // Move string
-    ((KWString&)Source).Zero();
-
+    if (this != &source)
+    {
+        _storage = std::move(source._storage);
+        _String = source._String;
+        SetStatus(source.Status());
+        source.SetStatus(STATUS_SUCCESS);
+        source.Zero();
+    }
     return *this;
 }
 
@@ -236,12 +207,13 @@ KWString::Reserve(
     __in USHORT MaxBytes
     )
 {
-    Cleanup();
-    _String.Buffer = PWSTR(_newArray<UCHAR>(KTL_TAG_WSTRING, *_Allocator, MaxBytes));
-    if (!_String.Buffer)
+    Storage buffer(new (std::nothrow) WCHAR[(MaxBytes + sizeof(WCHAR) - 1) / sizeof(WCHAR)]{}, Free);
+    if (!buffer)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
+    _storage = std::move(buffer);
+    _String.Buffer = _storage.get();
     _String.Length = 0;
     _String.MaximumLength = MaxBytes;
     return STATUS_SUCCESS;
@@ -396,9 +368,7 @@ VOID
 KWString::Cleanup(
     )
 {
-    if (_String.Buffer && _String.Buffer != &gs_Null) {
-        _deleteArray(_String.Buffer);
-    }
+    _storage.reset();
     Zero();
 }
 
@@ -410,14 +380,14 @@ NTSTATUS KWString::Assign(std::wstring_view first, std::wstring_view second)
         return STATUS_INTEGER_OVERFLOW;
     }
     auto length = first.size() + second.size();
-    auto buffer = _newArray<WCHAR>(KTL_TAG_WSTRING, *_Allocator, length + 1);
+    Storage buffer(new (std::nothrow) WCHAR[length + 1], Free);
     if (!buffer) { return STATUS_INSUFFICIENT_RESOURCES; }
 
     // Either view can refer to the buffer we are replacing.
-    auto end = std::copy(first.begin(), first.end(), buffer);
+    auto end = std::copy(first.begin(), first.end(), buffer.get());
     *std::copy(second.begin(), second.end(), end) = L'\0';
-    Cleanup();
-    _String.Buffer = buffer;
+    _storage = std::move(buffer);
+    _String.Buffer = _storage.get();
     _String.Length = static_cast<USHORT>(length * sizeof(WCHAR));
     _String.MaximumLength = _String.Length + sizeof(WCHAR);
 

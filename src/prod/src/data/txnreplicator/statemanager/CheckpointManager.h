@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Data
 {
     namespace StateManager
@@ -70,10 +72,10 @@ namespace Data
                 __in ktl::CancellationToken const & cancellationToken);
 
         public: // Read APIs.
-            KArray<Metadata::CSPtr> GetPreparedActiveOrDeletedList(
+            std::vector<Metadata::CSPtr> GetPreparedActiveOrDeletedList(
                 __in MetadataMode::Enum filterMode);
 
-            KArray<Metadata::CSPtr> GetCopyOrCheckpointActiveList();
+            std::vector<Metadata::CSPtr> GetCopyOrCheckpointActiveList();
 
         public:
             void Clean();
@@ -84,7 +86,7 @@ namespace Data
                 __in CheckpointFileAsyncEnumerator & enumerator);
 
             KString::CSPtr GetCheckpointFilePath(__in KStringView const & fileName);
-            KSharedArray<Metadata::CSPtr>::SPtr GetOrderedMetadataArray();
+            std::vector<Metadata::CSPtr> GetOrderedMetadataArray();
 
             // Summary: Moves files in managed path into native path.
             __checkReturn NTSTATUS MoveManagedFileIfNecessary(

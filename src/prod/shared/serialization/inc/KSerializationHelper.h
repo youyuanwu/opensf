@@ -122,12 +122,7 @@ namespace Serialization
 
         NTSTATUS Read(KWString & field)
         {
-            field = KWString(FabricSerializationCommon::GetNonPagedKtlAllocator());
-
-            if (NT_ERROR(field.Status()))
-            {
-                return field.Status();
-            }
+            field = KWString();
 
             ULONG size = 0;
             std::unique_ptr<WCHAR[]> buffer;
@@ -167,7 +162,7 @@ namespace Serialization
                 return status;
             }
 
-            field = KWString(FabricSerializationCommon::GetNonPagedKtlAllocator(), buffer.get());
+            field = std::wstring_view(buffer.get(), size);
 
             if (NT_ERROR(field.Status()))
             {
@@ -202,7 +197,7 @@ namespace Serialization
             if (status == STATUS_SUCCESS) { field.Clear(); }
             if (status != K_STATUS_BUFFER_TOO_SMALL) { return status; }
 
-            KArray<KUniquePtr<T>> decoded(FabricSerializationCommon::GetNonPagedKtlAllocator(), size, size, 50);
+            KArray<KUniquePtr<T>> decoded(size, size, 50);
             if (!NT_SUCCESS(decoded.Status())) { return decoded.Status(); }
             std::unique_ptr<IFabricSerializable*[]> pointers(new (std::nothrow) IFabricSerializable*[size]{});
             if (!pointers) { return STATUS_INSUFFICIENT_RESOURCES; }
@@ -227,7 +222,7 @@ namespace Serialization
 
             if (K_STATUS_BUFFER_TOO_SMALL == status)
             {
-                field = KArray<T>(FabricSerializationCommon::GetNonPagedKtlAllocator(), size, size, 50);  // Create a new array with correct size
+                field = KArray<T>(size, size, 50);
                 status = field.Status();
 
                 if (NT_ERROR(status))

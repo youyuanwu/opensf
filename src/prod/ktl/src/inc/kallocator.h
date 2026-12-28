@@ -41,51 +41,6 @@ protected:
     friend class KAllocatorSupport;
 };
 
-//  All non-KShared types that require use of a KAllocator SHOULD be decorated with the
-//  KAllocator_Required() macro call.
-//
-//  The use of this macro indicates that a KAllocator is needed by the implementation to
-//  allocate memory. Further it indicates a pattern where the ctor form T(KAllocator&)
-//  must be implemented.
-//
-//  Example:
-//      struct MyStruct
-//      {
-//          ...
-//          KWString        Str1;
-//          ...
-//          MyStruct(KAllocator& Allocator)
-//              :   Str1(Allocator)
-//          {}
-//
-//          ...
-//          KAllocator_Required();
-//      };
-//
-//  This would allow:
-//      KArray<MyStruct>    myStructArray(Allocator);
-//
-//
-#define KAllocator_Required() \
-    public: \
-        const static BOOLEAN KAllocatorRequired = TRUE; \
-    private:
-
-//
-// Traits that can be used to check if type T is decorated with the KAllocator_Required() or not
-//
-template <class T, class = int>
-struct KAllocatorRequired
-{
-	static constexpr bool value = false;
-};
-
-template <class T>
-struct KAllocatorRequired<T, decltype((void)T::KAllocatorRequired, 0)>
-{
-	static constexpr bool value = true;
-};
-
 //
 // Custom allocation support. The allocator information is embedded in the memory
 // so that the memory can be released using the correct allocator.

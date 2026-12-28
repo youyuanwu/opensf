@@ -2524,7 +2524,7 @@ namespace KArrayBasicUnitTests
         KTestPrintf("KArray unit tests (WCHAR)\n");
         Execute<WCHAR>(ktlSystem, 1, 2, 0, WCHAR_MAX, WCHAR());                                         // Simple type
         KTestPrintf("KArray unit tests (KWString)\n");
-        Execute<KWString>(ktlSystem, kWStringA, kWStringB, kWStringC, kWStringD, KWString(allocator));  // KAllocatorRequired
+        Execute<KWString>(ktlSystem, kWStringA, kWStringB, kWStringC, kWStringD, KWString());
         KTestPrintf("KArray unit tests (KString::SPtr)\n");
         Execute<KString::SPtr>(ktlSystem, kStringA, kStringB, kStringC, kStringD, KString::SPtr());     // SPtr
 

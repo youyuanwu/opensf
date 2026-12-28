@@ -1297,7 +1297,7 @@ KSharedPtr<TShared> KSPtrBroker<TShared>::Get(__in_opt LONG AllocBlkSize)
 // Further, KSharedType<T> has no inheritance relationship with
 // KSharedType<TypeDerivedFromT>.
 //
-template <class T, class KAllocatorNOTRequired = void>
+template <class T>
 class KSharedType : public KShared<KSharedType<T>>, public T
 {
 public:
@@ -1310,50 +1310,10 @@ public:
     // is encouraged to immediately wrap a KSharedType<T>* in
     // a KSharedPtr<> object. Use of raw pointers is highly discouraged.
     //
-    // Base classes that require initialization with a KAllocator are
-    // automatically supported as long as the KAllocator_Required() attribute
-    // pattern is followed (see KArray as an example and KAllocator.h for explaination).
-    //
     // Example:
     //  KSharedType<Foo>::SPtr sptr(new KSharedType<Foo>);
     //
     KSharedType() {}
-
-private:
-    friend KShared<KSharedType<T>>;
-    friend VOID ::_delete<KSharedType<T>>(KSharedType<T>*);
-    //
-    // Hide destructor of this class.
-    // A KSharedType<T> object cannot be constructed on the stack,
-    // or an embedded object in another object.
-    //
-    // A KSharedType<T>* raw pointer cannot be deleted using
-    // the delete operator either.
-    //
-    ~KSharedType() {}
-};
-
-template <class T>
-class KSharedType<T, std::enable_if_t<KAllocatorRequired<T>::value>> : public KShared<KSharedType<T>>, public T
-{
-public:
-    typedef KSharedPtr<KSharedType<T>> SPtr;
-    typedef KSharedPtr<KSharedType<T> const> CSPtr;
-
-    //
-    // The constructor is public so that a KSharedType<T> object
-    // can be created using the _new operator. Client of this class
-    // is encouraged to immediately wrap a KSharedType<T>* in
-    // a KSharedPtr<> object. Use of raw pointers is highly discouraged.
-    //
-    // Base classes that require initialization with a KAllocator are
-    // automatically supported as long as the KAllocator_Required() attribute
-    // pattern is followed (see KArray as an example and KAllocator.h for explaination).
-    //
-    // Example:
-    //  KSharedType<Foo>::SPtr sptr(new KSharedType<Foo>);
-    //
-    KSharedType()   :   T(this->GetThisAllocator()) {}
 
 private:
     friend KShared<KSharedType<T>>;
