@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -21,7 +21,7 @@ CreateSymbolicLinkRequest::CreateSymbolicLinkRequest()
 
 CreateSymbolicLinkRequest::CreateSymbolicLinkRequest(
     vector<ArrayPair<wstring, wstring>> const & symbolicLinks,
-    Common::Win32ULong flags)
+    uint32 flags)
     : symbolicLinks_(symbolicLinks),
     flags_(flags)
 {

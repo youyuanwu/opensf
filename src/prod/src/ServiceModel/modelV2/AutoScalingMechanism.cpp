@@ -5,7 +5,6 @@
 
 #include <memory>
 #include "Common/SizeEstimationMacros.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -68,12 +67,12 @@ Serialization::IFabricSerializable * AutoScalingMechanism::FabricSerializerActiv
     }
 }
 
-Common::NtStatus AutoScalingMechanism::GetTypeInformation(
+Serialization::Status AutoScalingMechanism::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return 0;
+    return FabricSerializationStatus::Success;
 }
 
 AutoScalingMechanismSPtr AutoScalingMechanism::CreateSPtr(AutoScalingMechanismKind::Enum kind)

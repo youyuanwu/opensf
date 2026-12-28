@@ -28,19 +28,17 @@ export using ::FabricSerializationHelper;
 export using ::FabricSerializationStatus;
 export using ::FabricSerializationTraits;
 
-// The field and primitive serialization macros name these original SDK types.
-export using ::NTSTATUS;
-export using ::CHAR;
-export using ::UCHAR;
-export using ::SHORT;
-export using ::USHORT;
-export using ::LONG;
-export using ::ULONG;
-export using ::LONG64;
-export using ::ULONG64;
-
 export namespace Serialization
 {
+    using ::Serialization::Status;
+    using ::Serialization::Char;
+    using ::Serialization::UChar;
+    using ::Serialization::Int16;
+    using ::Serialization::UInt16;
+    using ::Serialization::Int32;
+    using ::Serialization::UInt32;
+    using ::Serialization::Int64;
+    using ::Serialization::UInt64;
     using ::Serialization::FabricSerializable;
     using ::Serialization::IFabricSerializable;
     using ::Serialization::IFabricSerializableStream;

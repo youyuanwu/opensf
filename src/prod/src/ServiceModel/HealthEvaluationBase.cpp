@@ -8,7 +8,6 @@
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
 #include "Common/TraceEventWriter.h"
 
 import std;
@@ -125,7 +124,7 @@ ErrorCode HealthEvaluationBase::FromPublicApi(
     return ErrorCode(ErrorCodeValue::InvalidArgument);
 }
 
-int HealthEvaluationBase::GetUnhealthyPercent(size_t unhealthyCount, Common::Win32ULong totalCount)
+int HealthEvaluationBase::GetUnhealthyPercent(size_t unhealthyCount, uint32 totalCount)
 {
     if (totalCount == 0)
     {
@@ -251,12 +250,12 @@ HealthEvaluationBaseSPtr HealthEvaluationBase::CreateSPtr(FABRIC_HEALTH_EVALUATI
     }
 }
 
-Common::NtStatus HealthEvaluationBase::GetTypeInformation(
+Serialization::Status HealthEvaluationBase::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return 0;
+    return FabricSerializationStatus::Success;
 }
 
 void HealthEvaluationBase::WriteTo(TextWriter& writer, FormatOptions const &) const

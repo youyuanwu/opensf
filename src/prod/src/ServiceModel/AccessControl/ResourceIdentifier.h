@@ -43,18 +43,18 @@ public: \
         Common::ScopedHeap & heap, \
         _Out_ FABRIC_SECURITY_RESOURCE_IDENTIFIER & resource) const override; \
     ResourceType::Enum Type() const override; \
-    NTSTATUS GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
+    Serialization::Status GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
 private: \
     const static ResourceType::Enum type_ = TypeEnum;
 
 #define DEFINE_RESOURCE_IDENTIFIER_TYPE(TypeName) \
     ResourceType::Enum TypeName::Type() const { return type_; } \
-    _Use_decl_annotations_ NTSTATUS TypeName::GetTypeInformation( \
+    _Use_decl_annotations_ Serialization::Status TypeName::GetTypeInformation( \
         Serialization::FabricTypeInformation & typeInformation) const \
     { \
         typeInformation.buffer = reinterpret_cast<UCHAR const *>(&type_); \
         typeInformation.length = sizeof(type_); \
-        return STATUS_SUCCESS; \
+        return FabricSerializationStatus::Success; \
     }
 
     class ResourceIdentifierPathInImageStore : public ResourceIdentifier

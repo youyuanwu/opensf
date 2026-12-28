@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace ServiceModel
 {
     class HealthEvaluationBase;
@@ -60,13 +62,13 @@ namespace ServiceModel
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_EVALUATION const & publicHealthEvaluation);
 
-        static int GetUnhealthyPercent(size_t unhealthyCount, ULONG totalCount);
+        static int GetUnhealthyPercent(size_t unhealthyCount, uint32 totalCount);
 
         // Needed for serialization activation feature
         static Serialization::IFabricSerializable * FabricSerializerActivator(
             Serialization::FabricTypeInformation typeInformation);
 
-        virtual NTSTATUS GetTypeInformation(
+        virtual Serialization::Status GetTypeInformation(
             Serialization::FabricTypeInformation & typeInformation) const;
 
         static HealthEvaluationBase * CreateNew(FABRIC_HEALTH_EVALUATION_KIND kind);

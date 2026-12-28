@@ -5,7 +5,6 @@
 #include "Common/AssertWF.h"
 #include "Common/SizeEstimationMacros.h"
 #include "Common/StringResource.h"
-#include "Common/Win32Types.h"
 #include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
 #include "ServiceModel/management/clustermanager/VolumeProvider.h"
@@ -51,12 +50,12 @@ Serialization::IFabricSerializable * VolumeDescription::FabricSerializerActivato
     }
 }
 
-Common::NtStatus VolumeDescription::GetTypeInformation(
+Serialization::Status VolumeDescription::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&provider_);
     typeInformation.length = sizeof(provider_);
-    return 0;
+    return FabricSerializationStatus::Success;
 }
 
 VolumeDescriptionSPtr VolumeDescription::CreateSPtr(VolumeProvider::Enum provider)

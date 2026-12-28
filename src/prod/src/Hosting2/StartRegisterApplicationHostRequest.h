@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class StartRegisterApplicationHostRequest : public Serialization::FabricSerializable
@@ -14,7 +16,7 @@ namespace Hosting2
         StartRegisterApplicationHostRequest(
             std::wstring const & applicationHostId,
             ApplicationHostType::Enum applicationHostType,
-            DWORD applicationHostProcessId,
+            uint32 applicationHostProcessId,
             bool isContainerHost,
             bool isCodePackageActivatorHost,
             Common::TimeSpan timeout);
@@ -25,8 +27,8 @@ namespace Hosting2
         __declspec(property(get = get_hostType)) ApplicationHostType::Enum Type;
         ApplicationHostType::Enum get_hostType() const { return type_; }
 
-        __declspec(property(get = get_ProcessId)) DWORD ProcessId;
-        DWORD get_ProcessId() const { return processId_; }
+        __declspec(property(get = get_ProcessId)) uint32 ProcessId;
+        uint32 get_ProcessId() const { return processId_; }
 
         __declspec(property(get = get_IsContainerHost)) bool IsContainerHost;
         bool get_IsContainerHost() const { return isContainerHost_; }
@@ -44,7 +46,7 @@ namespace Hosting2
     private:
         std::wstring id_;
         ApplicationHostType::Enum type_;
-        DWORD processId_;
+        uint32 processId_;
         bool isContainerHost_;
         bool isCodePackageActivatorHost_;
         Common::TimeSpan timeout_;

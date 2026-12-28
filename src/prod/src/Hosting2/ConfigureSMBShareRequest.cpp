@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.formatting;
@@ -25,7 +24,7 @@ ConfigureSMBShareRequest::ConfigureSMBShareRequest()
 
 ConfigureSMBShareRequest::ConfigureSMBShareRequest(
     std::vector<std::wstring> const & sids,
-    Common::Win32ULong accessMask,
+    uint32 accessMask,
     std::wstring const & localFullPath,
     std::wstring const & shareName,
     int64 timeoutTicks)

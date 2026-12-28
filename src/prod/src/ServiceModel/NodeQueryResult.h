@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 namespace ServiceModel
 {
@@ -38,7 +38,7 @@ namespace ServiceModel
             uint64 instanceId,
             NodeDeactivationQueryResult && nodeDeactivationInfo,
             unsigned short httpGatewayPort,
-            Common::Win32ULong clusterConnectionPort = 0,
+            uint32 clusterConnectionPort = 0,
             bool isStopped = false);
 
         NodeQueryResult(
@@ -81,8 +81,8 @@ namespace ServiceModel
         __declspec(property(get=get_IpAddressOrFQDN)) std::wstring const & IPAddressOrFQDN;
         std::wstring const & get_IpAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec(property(get=get_ClusterConnectionPort)) Common::Win32ULong ClusterConnectionPort;
-        Common::Win32ULong get_ClusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec(property(get=get_ClusterConnectionPort)) uint32 ClusterConnectionPort;
+        uint32 get_ClusterConnectionPort() const { return clusterConnectionPort_; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return httpGatewayPort_; }
@@ -184,7 +184,7 @@ namespace ServiceModel
         std::wstring faultDomain_;
         Federation::NodeId nodeId_;
         uint64 instanceId_;
-        Common::Win32ULong clusterConnectionPort_;
+        uint32 clusterConnectionPort_;
         NodeDeactivationQueryResult nodeDeactivationInfo_;
         bool isStopped_;
         Common::DateTime nodeUpAt_;

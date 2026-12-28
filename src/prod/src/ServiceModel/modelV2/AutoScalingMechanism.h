@@ -35,7 +35,7 @@ namespace ServiceModel
             static Serialization::IFabricSerializable * FabricSerializerActivator(
                 Serialization::FabricTypeInformation typeInformation);
 
-            virtual NTSTATUS GetTypeInformation(
+            virtual Serialization::Status GetTypeInformation(
                 __out Serialization::FabricTypeInformation & typeInformation) const;
 
             DEFAULT_MOVE_ASSIGNMENT(AutoScalingMechanism)

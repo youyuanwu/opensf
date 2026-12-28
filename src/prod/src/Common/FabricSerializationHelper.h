@@ -19,6 +19,20 @@
 
 struct FabricSerializationHelper;
 
+namespace Serialization
+{
+    // The stream overrides and primitive overloads require exact KTL type identities.
+    using Status = NTSTATUS;
+    using Char = CHAR;
+    using UChar = UCHAR;
+    using Int16 = SHORT;
+    using UInt16 = USHORT;
+    using Int32 = LONG;
+    using UInt32 = ULONG;
+    using Int64 = LONG64;
+    using UInt64 = ULONG64;
+}
+
 namespace Common
 {
     class DateTime;
@@ -32,6 +46,7 @@ namespace Common
 // Field macros also expand in module consumers, where NT and KTL macros are not visible.
 struct FabricSerializationStatus
 {
+    static constexpr NTSTATUS Success = STATUS_SUCCESS;
     static constexpr NTSTATUS ScopeEnd = K_STATUS_SCOPE_END;
     static constexpr NTSTATUS InsufficientResources = STATUS_INSUFFICIENT_RESOURCES;
 

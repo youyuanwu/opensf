@@ -6,7 +6,7 @@
 #include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -63,7 +63,7 @@ NodeQueryResult::NodeQueryResult(
     uint64 instanceId,
     NodeDeactivationQueryResult && nodeDeactivationInfo,
     unsigned short httpGatewayPort,
-    Common::Win32ULong clusterConnectionPort,
+    uint32 clusterConnectionPort,
     bool isStopped)
     : nodeName_(nodeName)
     , ipAddressOrFQDN_(ipAddressOrFQDN)

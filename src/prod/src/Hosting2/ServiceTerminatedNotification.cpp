@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -26,7 +26,7 @@ ServiceTerminatedNotification::ServiceTerminatedNotification(
     Common::ActivityDescription const & activityDescription,
     wstring const & parentId,
     vector<wstring> const & appServiceIds,
-    Common::Win32ULong exitCode,
+    uint32 exitCode,
     bool isContainerGroup)
     : activityDescription_(activityDescription),
     parentId_(parentId), 

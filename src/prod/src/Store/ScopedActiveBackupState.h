@@ -8,7 +8,7 @@
 #include <memory>
 #include "Common/Atomics.h"
 #include "Common/macro.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 namespace Common { class TextWriter; }
 
@@ -16,7 +16,7 @@ namespace Store
 {
     namespace StoreBackupRequester
     {
-        enum Enum : Common::Win32ULong
+        enum Enum : uint32
         {
             User = 0,
             LogTruncation = 1,

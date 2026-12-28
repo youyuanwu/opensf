@@ -1,6 +1,7 @@
 module;
 
 #include "Utf.h"
+#include <time.h>
 
 module opensf.os.system;
 import std;

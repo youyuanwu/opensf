@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.hosting.activation;
@@ -24,7 +24,7 @@ CertificateAccessDescription::CertificateAccessDescription()
 CertificateAccessDescription::CertificateAccessDescription(
     SecretsCertificateDescription const & certificate,
     vector<wstring> const & userSids,
-    Common::Win32ULong accessMask) : certificate_(certificate),
+    uint32 accessMask) : certificate_(certificate),
     userSids_(userSids),
     accessMask_(accessMask)
 {

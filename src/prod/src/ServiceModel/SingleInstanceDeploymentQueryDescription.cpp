@@ -3,7 +3,7 @@
 //------------------------------------------------------------
 
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -34,7 +34,7 @@ SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescripti
 }
 
 SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescription(
-    Common::Win32ULong const deploymentTypeFilter)
+    uint32 const deploymentTypeFilter)
     : deploymentNameFilter_()
     , deploymentTypeFilter_(deploymentTypeFilter)
     , continuationToken_()
@@ -43,7 +43,7 @@ SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescripti
 }
 
 SingleInstanceDeploymentQueryDescription::SingleInstanceDeploymentQueryDescription(
-    Common::Win32ULong const deploymentTypeFilter,
+    uint32 const deploymentTypeFilter,
     wstring && continuationToken,
     int64 maxResults)
     : deploymentNameFilter_()

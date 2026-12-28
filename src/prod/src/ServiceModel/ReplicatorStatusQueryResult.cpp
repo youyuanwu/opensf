@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
@@ -85,12 +84,12 @@ ReplicatorStatusQueryResult * ReplicatorStatusQueryResult::CreateNew(FABRIC_REPL
     }
 }
 
-NTSTATUS ReplicatorStatusQueryResult::GetTypeInformation(
+Serialization::Status ReplicatorStatusQueryResult::GetTypeInformation(
     __out Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<UCHAR const *>(&role_);
     typeInformation.length = sizeof(role_);   
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 ErrorCode ReplicatorStatusQueryResult::ToPublicApi(

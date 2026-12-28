@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 namespace Hosting2
 {
@@ -39,10 +39,10 @@ namespace Hosting2
 
         OperationState::Enum State;
         // FailureCount leads to disable of Service type once it is more than the ServiceTypeDisableFailureThreshold.
-        Common::Win32ULong FailureCount;
+        uint32 FailureCount;
         std::wstring Id;
         // InternalFailureCount is not treated as real failure for a max of MaxRetryOnInternalError. After which it is a real failure(FailureCount) and will lead to disable of the service type.
-        Common::Win32ULong InternalFailureCount;
+        uint32 InternalFailureCount;
 
     private:
         Common::ErrorCode lastError_;

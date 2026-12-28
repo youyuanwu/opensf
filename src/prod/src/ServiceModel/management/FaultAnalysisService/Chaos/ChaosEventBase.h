@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include "Common/Win32Types.h"
 
 namespace Management
 {
@@ -47,7 +46,7 @@ namespace Management
             static Serialization::IFabricSerializable * FabricSerializerActivator(
                 Serialization::FabricTypeInformation typeInformation);
 
-            virtual Common::NtStatus GetTypeInformation(
+            virtual Serialization::Status GetTypeInformation(
                 Serialization::FabricTypeInformation & typeInformation) const;
 
             static ChaosEventBase * CreateNew(FABRIC_CHAOS_EVENT_KIND kind);

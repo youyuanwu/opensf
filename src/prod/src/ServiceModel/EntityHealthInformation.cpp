@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
 #include "Common/AssertWF.h"
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
@@ -211,12 +210,12 @@ EntityHealthInformationSPtr EntityHealthInformation::CreateSPtr(FABRIC_HEALTH_RE
     }
 }
 
-NTSTATUS EntityHealthInformation::GetTypeInformation(
+Serialization::Status EntityHealthInformation::GetTypeInformation(
     __out Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
     typeInformation.length = sizeof(kind_);   
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 void EntityHealthInformation::WriteTo(__in TextWriter& writer, FormatOptions const &) const

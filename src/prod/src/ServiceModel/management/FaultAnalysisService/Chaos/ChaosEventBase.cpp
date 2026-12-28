@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include "Common/Win32Types.h"
 #include "Common/ScopedHeap.h"
 
 import std;
@@ -135,10 +134,10 @@ ChaosEventBaseSPtr ChaosEventBase::CreateSPtr(FABRIC_CHAOS_EVENT_KIND kind)
     }
 }
 
-Common::NtStatus ChaosEventBase::GetTypeInformation(
+Serialization::Status ChaosEventBase::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return 0;
+    return FabricSerializationStatus::Success;
 }

@@ -6,7 +6,7 @@
 #include "Common/DateTimeInterop.h"
 #include "Common/ScopedHeap.h"
 #include "Common/SizeEstimationMacros.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.serialization;
@@ -48,7 +48,7 @@ namespace Naming
         : NamePropertyMetadata(move(metadata))
         , lastModifiedUtc_(lastModifiedUtc)
         , sequenceNumber_(sequenceNumber)
-        , operationIndex_(static_cast<Common::Win32ULong>(operationIndex))
+        , operationIndex_(static_cast<uint32>(operationIndex))
         , name_(name)
     {
     }

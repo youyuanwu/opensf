@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/IntegerTypes.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -27,8 +26,8 @@ RolloutVersion::RolloutVersion()
 }
 
 RolloutVersion::RolloutVersion(
-    Win32ULong major,
-    Win32ULong minor)
+    uint32 major,
+    uint32 minor)
     : major_(major)
     , minor_(minor)
 {
@@ -146,7 +145,7 @@ ErrorCode RolloutVersion::FromString(std::wstring const & rolloutVersionString, 
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(rolloutVersionString, tokens, L".");
 
-    Win32ULong majorVersion, minorVersion;
+    uint32 majorVersion, minorVersion;
     if (tokens.size() == 2 &&
         StringUtility::TryFromWString(tokens[0], majorVersion) &&
         StringUtility::TryFromWString(tokens[1], minorVersion))

@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -20,7 +20,7 @@ RegisterContainerActivatorServiceRequest::RegisterContainerActivatorServiceReque
 }
 
 RegisterContainerActivatorServiceRequest::RegisterContainerActivatorServiceRequest(
-    Common::Win32ULong processId,
+    uint32 processId,
     wstring const & listenAddress)
     : processId_(processId)
     , listenAddress_(listenAddress)

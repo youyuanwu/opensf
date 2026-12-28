@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
@@ -47,12 +46,12 @@ void ScalingTrigger::WriteTo(TextWriter & w, FormatOptions const&) const
     w.Write("{0}", kind_);
 }
 
-NTSTATUS ScalingTrigger::GetTypeInformation(
+Serialization::Status ScalingTrigger::GetTypeInformation(
     __out Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 HRESULT Reliability::ScalingTrigger::CheckScalingTrigger(std::shared_ptr<ScalingTrigger>* scalingTriggerSPtr)

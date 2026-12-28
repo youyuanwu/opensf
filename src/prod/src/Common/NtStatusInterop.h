@@ -8,8 +8,10 @@ namespace Common
 
     namespace NtStatusInterop
     {
-        ErrorCode ToErrorCode(NtStatus status);
-        NtStatus FromErrorCode(ErrorCode const & error);
-        bool Matches(ErrorCode const & error, NtStatus status);
+        using Status = Win32Long;
+
+        ErrorCode ToErrorCode(Status status);
+        Status FromErrorCode(ErrorCode const & error);
+        bool Matches(ErrorCode const & error, Status status);
     }
 }

@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <memory>
-#include <ntstatus.h>
 #include "Common/AssertWF.h"
 #include "Common/StringLiteral.h"
 #include "Common/TraceEventWriter.h"
@@ -37,11 +36,11 @@ shared_ptr<RepartitionDescription> RepartitionDescription::CreateSPtr(PartitionK
 
 // FabricSerializable activation
 //
-NTSTATUS RepartitionDescription::GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status RepartitionDescription::GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 Serialization::IFabricSerializable * RepartitionDescription::FabricSerializerActivator(Serialization::FabricTypeInformation typeInformation)

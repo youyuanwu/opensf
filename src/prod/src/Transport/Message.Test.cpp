@@ -1058,12 +1058,17 @@ namespace Transport
     {
         Message message;
         constexpr int64 instance = 0x100000005LL;
-        constexpr DWORD process = 0x80000007u;
+        constexpr uint32 process = 0x80000007u;
+        MessageId const id(Guid::NewGuid(), 0xffffffffu);
         expect(message.Headers.Add(RequestInstanceHeader(instance)) == STATUS_SUCCESS) << fatal;
         expect(message.Headers.Add(IpcHeader(L"worker", process)) == STATUS_SUCCESS) << fatal;
+        expect(message.Headers.Add(MessageIdHeader(id)) == STATUS_SUCCESS) << fatal;
 
         RequestInstanceHeader request;
         IpcHeader ipc;
+        MessageIdHeader identifier;
+        expect(message.Headers.TryReadFirst(identifier)) << fatal;
+        expect(identifier.MessageId == id);
         expect(message.Headers.TryReadFirst(ipc)) << fatal;
         expect(message.Headers.TryReadFirst(request)) << fatal;
         expect(request.Instance == instance);

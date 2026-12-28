@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ScopedHeap.h"
 
@@ -31,11 +30,11 @@ Serialization::IFabricSerializable * QueryResultListWrapperBase::FabricSerialize
     return QueryResultHelpers::CreateNew(resultKind);
 }        
 
-NTSTATUS QueryResultListWrapperBase::GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const
+Serialization::Status QueryResultListWrapperBase::GetTypeInformation(__out Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<UCHAR const *>(&resultKind_);
     typeInformation.length = sizeof(resultKind_);   
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 void QueryResultListWrapperBase::ToPublicApi(__in Common::ScopedHeap & , __out FABRIC_QUERY_RESULT_LIST & queryResultList)

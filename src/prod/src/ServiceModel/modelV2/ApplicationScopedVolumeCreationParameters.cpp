@@ -8,7 +8,6 @@
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "Common/Win32Types.h"
 
 import std;
 import opensf.common.error;
@@ -65,12 +64,12 @@ Serialization::IFabricSerializable * ApplicationScopedVolumeCreationParameters::
     }
 }
 
-Common::NtStatus ApplicationScopedVolumeCreationParameters::GetTypeInformation(
+Serialization::Status ApplicationScopedVolumeCreationParameters::GetTypeInformation(
     Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<unsigned char const *>(&provider_);
     typeInformation.length = sizeof(provider_);
-    return 0;
+    return FabricSerializationStatus::Success;
 }
 
 ApplicationScopedVolumeCreationParametersSPtr ApplicationScopedVolumeCreationParameters::CreateSPtr(ApplicationScopedVolumeProvider::Enum provider)

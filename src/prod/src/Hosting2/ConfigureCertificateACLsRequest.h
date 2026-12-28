@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
     class ConfigureResourceACLsRequest : public Serialization::FabricSerializable
@@ -14,9 +16,9 @@ namespace Hosting2
         ConfigureResourceACLsRequest(
             std::vector<CertificateAccessDescription> const & certificateAccessDescription,
             std::vector<std::wstring> const & sids,
-            DWORD accessMask,
+            uint32 accessMask,
             std::vector<std::wstring> const & applicationFolders,
-            ULONG applicationCounter,
+            uint32 applicationCounter,
             std::wstring const & nodeId,
             int64 timeoutTicks_);
 
@@ -29,14 +31,14 @@ namespace Hosting2
         __declspec(property(get=get_ApplicationFolders)) std::vector<std::wstring> const & ApplicationFolders;
         std::vector<std::wstring> const & get_ApplicationFolders() const { return applicationFolders_; }
 
-        __declspec(property(get=get_AccessMask)) DWORD AccessMask;
-        DWORD get_AccessMask() const { return accessMask_; }
+        __declspec(property(get=get_AccessMask)) uint32 AccessMask;
+        uint32 get_AccessMask() const { return accessMask_; }
 
         __declspec(property(get=get_TimeoutTicks)) int64 TimeoutTicks;
         int64 get_TimeoutTicks() const { return accessMask_; }
 
-        __declspec(property(get = get_ApplicationCounter)) ULONG ApplicationCounter;
-        ULONG get_ApplicationCounter() const { return applicationCounter_; }
+        __declspec(property(get = get_ApplicationCounter)) uint32 ApplicationCounter;
+        uint32 get_ApplicationCounter() const { return applicationCounter_; }
 
         __declspec(property(get = get_NodeId)) std::wstring const & NodeId;
         std::wstring const & get_NodeId() const { return nodeId_; }
@@ -48,10 +50,10 @@ namespace Hosting2
     private:
         std::vector<CertificateAccessDescription> certificateAccessDescriptions_;
         std::vector<std::wstring> applicationFolders_;
-        DWORD accessMask_;
+        uint32 accessMask_;
         std::vector<std::wstring> sids_;
         int64 timeoutTicks_;
-        ULONG applicationCounter_;
+        uint32 applicationCounter_;
         std::wstring nodeId_;
     };
 }

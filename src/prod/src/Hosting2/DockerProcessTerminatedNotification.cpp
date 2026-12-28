@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TimeSpan.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.formatting;
@@ -22,8 +22,8 @@ DockerProcessTerminatedNotification::DockerProcessTerminatedNotification()
 }
 
 DockerProcessTerminatedNotification::DockerProcessTerminatedNotification(
-    Common::Win32ULong exitCode,
-    Common::Win32ULong continuousFailureCount,
+    uint32 exitCode,
+    uint32 continuousFailureCount,
     TimeSpan nextStartTime)
     : exitCode_(exitCode),
     continuousFailureCount_(continuousFailureCount),

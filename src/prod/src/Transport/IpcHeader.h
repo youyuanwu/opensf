@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Transport
 {
     class IpcHeader : public MessageHeader<MessageHeaderId::Ipc>, public Serialization::FabricSerializable
@@ -13,7 +15,7 @@ namespace Transport
 
     public:
         IpcHeader();
-        IpcHeader(std::wstring const & from, DWORD fromProcessId);
+        IpcHeader(std::wstring const & from, uint32 fromProcessId);
         IpcHeader(IpcHeader && rhs);
 
         IpcHeader & operator=(IpcHeader && rhs);
@@ -21,8 +23,8 @@ namespace Transport
         __declspec(property(get=getFrom)) std::wstring const & From;
         std::wstring const & getFrom() const { return from_; }
 
-        __declspec(property(get = getFromProcessId)) DWORD FromProcessId;
-        DWORD getFromProcessId() const { return fromProcessId_; }
+        __declspec(property(get = getFromProcessId)) uint32 FromProcessId;
+        uint32 getFromProcessId() const { return fromProcessId_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -30,6 +32,6 @@ namespace Transport
 
     private:
         std::wstring from_;
-        DWORD fromProcessId_;
+        uint32 fromProcessId_;
     };
 }

@@ -159,7 +159,7 @@ bool ErrorCode::IsWin32Error(DWORD win32Error) const
     return ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_WIN32(win32Error));
 }
 
-bool Common::NtStatusInterop::Matches(ErrorCode const & error, NtStatus status)
+bool Common::NtStatusInterop::Matches(ErrorCode const & error, Status status)
 {
     return error.ReadValue() == static_cast<ErrorCodeValue::Enum>(HRESULT_FROM_NT(status));
 }
@@ -264,7 +264,7 @@ HRESULT ErrorCode::ToHResult() const
     return static_cast<HRESULT>(value);
 }
 
-Common::NtStatus Common::NtStatusInterop::FromErrorCode(ErrorCode const & error)
+Common::NtStatusInterop::Status Common::NtStatusInterop::FromErrorCode(ErrorCode const & error)
 {
     return error.ToHResult() & ~FACILITY_NT_BIT;
 }
@@ -311,7 +311,7 @@ ErrorCode ErrorCode::FromWin32Error(DWORD win32Error)
     return FromHResult(HRESULT_FROM_WIN32(win32Error));
 }
 
-ErrorCode Common::NtStatusInterop::ToErrorCode(NtStatus status)
+ErrorCode Common::NtStatusInterop::ToErrorCode(Status status)
 {
     return ErrorCode::FromHResult(HRESULT_FROM_NT(status));
 }

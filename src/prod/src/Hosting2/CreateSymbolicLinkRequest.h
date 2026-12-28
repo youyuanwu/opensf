@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
 
@@ -14,13 +16,13 @@ namespace Hosting2
         CreateSymbolicLinkRequest();
         CreateSymbolicLinkRequest(
             std::vector<ArrayPair<std::wstring, std::wstring>> const & symbolicLinks,
-            DWORD flags);
+            uint32 flags);
 
         __declspec(property(get=get_SymbolicLinks)) std::vector<ArrayPair<std::wstring, std::wstring>> const & SymbolicLinks;
         std::vector<ArrayPair<std::wstring, std::wstring>> const & get_SymbolicLinks() const { return symbolicLinks_; }
 
-        __declspec(property(get=get_Flags)) DWORD Flags;
-        DWORD get_Flags() const { return flags_; }
+        __declspec(property(get=get_Flags)) uint32 Flags;
+        uint32 get_Flags() const { return flags_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -28,7 +30,7 @@ namespace Hosting2
 
     private:
         std::vector<ArrayPair<std::wstring, std::wstring>> symbolicLinks_;
-        DWORD flags_;
+        uint32 flags_;
     };
 
     Common::ErrorCode CreateSymbolicLinks(CreateSymbolicLinkRequest const & request, std::wstring const & traceId);

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Hosting2
 {
 
@@ -14,7 +16,7 @@ namespace Hosting2
         ConfigureSMBShareRequest();
         ConfigureSMBShareRequest(
             std::vector<std::wstring> const & sids,
-            DWORD accessMask,
+            uint32 accessMask,
             std::wstring const & localFullPath,
             std::wstring const & shareName,
             int64 timeoutTicks);
@@ -22,8 +24,8 @@ namespace Hosting2
         __declspec(property(get = get_Sids)) std::vector<std::wstring> const & Sids;
         std::vector<std::wstring> const & get_Sids() const { return sids_; }
 
-        __declspec(property(get = get_AccessMask)) DWORD AccessMask;
-        DWORD get_AccessMask() const { return accessMask_; }
+        __declspec(property(get = get_AccessMask)) uint32 AccessMask;
+        uint32 get_AccessMask() const { return accessMask_; }
 
         __declspec(property(get = get_LocalFullPath)) std::wstring const & LocalFullPath;
         std::wstring const & get_LocalFullPath() const { return localFullPath_; }
@@ -40,7 +42,7 @@ namespace Hosting2
 
     private:
         std::vector<std::wstring> sids_;
-        DWORD accessMask_;
+        uint32 accessMask_;
         std::wstring localFullPath_;
         std::wstring shareName_;
         int64 ticks_;

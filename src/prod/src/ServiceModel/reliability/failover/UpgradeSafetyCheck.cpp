@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ntstatus.h>
 #include "ServiceModel/InternalFabricTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
@@ -192,12 +191,12 @@ Serialization::IFabricSerializable * UpgradeSafetyCheck::FabricSerializerActivat
     }
 }
 
-NTSTATUS UpgradeSafetyCheck::GetTypeInformation(
+Serialization::Status UpgradeSafetyCheck::GetTypeInformation(
     __out Serialization::FabricTypeInformation & typeInformation) const
 {
     typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
     typeInformation.length = sizeof(kind_);
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 UpgradeSafetyCheckSPtr UpgradeSafetyCheck::CreateSPtr(UpgradeSafetyCheckKind::Enum kind)

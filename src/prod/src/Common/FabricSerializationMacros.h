@@ -23,32 +23,32 @@ template <> struct FabricSerializableTraits<USER_TYPE>                          
 {                                                                                               \
     static const bool IsSerializable = true;                                                    \
                                                                                                 \
-    static NTSTATUS FabricSerialize(FabricSerializationHelper * helper, USER_TYPE & t)          \
+    static Serialization::Status FabricSerialize(FabricSerializationHelper * helper, USER_TYPE & t) \
     {                                                                                           \
         return helper->Write(static_cast<PRIMITIVE_TYPE>(t));                                   \
     }                                                                                           \
                                                                                                 \
-    static NTSTATUS FabricDeserialize(FabricSerializationHelper * helper, USER_TYPE & t)        \
+    static Serialization::Status FabricDeserialize(FabricSerializationHelper * helper, USER_TYPE & t) \
     {                                                                                           \
         PRIMITIVE_TYPE temp;                                                                    \
-        NTSTATUS _status = helper->Read(temp);                                                   \
+        Serialization::Status _status = helper->Read(temp);                                      \
         CheckReadFieldSuccess(_status);                                                          \
         t = static_cast<USER_TYPE>(temp);                                                       \
         return _status;                                                                          \
     }                                                                                           \
 };                                                                                              \
 
-#define FABRIC_SERIALIZE_AS_CHAR(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, CHAR);
-#define FABRIC_SERIALIZE_AS_UCHAR(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, UCHAR);
+#define FABRIC_SERIALIZE_AS_CHAR(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Char);
+#define FABRIC_SERIALIZE_AS_UCHAR(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UChar);
 
-#define FABRIC_SERIALIZE_AS_SHORT(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, SHORT);
-#define FABRIC_SERIALIZE_AS_USHORT(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, USHORT);
+#define FABRIC_SERIALIZE_AS_SHORT(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Int16);
+#define FABRIC_SERIALIZE_AS_USHORT(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UInt16);
 
-#define FABRIC_SERIALIZE_AS_LONG(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, LONG);
-#define FABRIC_SERIALIZE_AS_ULONG(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, ULONG);
+#define FABRIC_SERIALIZE_AS_LONG(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Int32);
+#define FABRIC_SERIALIZE_AS_ULONG(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UInt32);
 
-#define FABRIC_SERIALIZE_AS_LONG64(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, LONG64);
-#define FABRIC_SERIALIZE_AS_ULONG64(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, ULONG64);
+#define FABRIC_SERIALIZE_AS_LONG64(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::Int64);
+#define FABRIC_SERIALIZE_AS_ULONG64(USER_TYPE) FABRIC_SERIALIZE_AS_(USER_TYPE, Serialization::UInt64);
 
 #define FABRIC_SERIALIZE_AS_BYTEARRAY(USER_TYPE)                                                \
 DEFINE_AS_BLITTABLE(USER_TYPE)                                                                  \
@@ -56,12 +56,12 @@ template <> struct FabricSerializableTraits<USER_TYPE>                          
 {                                                                                               \
     static const bool IsSerializable = true;                                                    \
                                                                                                 \
-    static NTSTATUS FabricSerialize(FabricSerializationHelper * helper, USER_TYPE & t)          \
+    static Serialization::Status FabricSerialize(FabricSerializationHelper * helper, USER_TYPE & t) \
     {                                                                                           \
         return helper->WriteByteArray(&t, sizeof(USER_TYPE));                                   \
     }                                                                                           \
                                                                                                 \
-    static NTSTATUS FabricDeserialize(FabricSerializationHelper * helper, USER_TYPE & t)        \
+    static Serialization::Status FabricDeserialize(FabricSerializationHelper * helper, USER_TYPE & t) \
     {                                                                                           \
         return helper->ReadByteArray(&t, sizeof(USER_TYPE));                                    \
     }                                                                                           \
@@ -70,7 +70,7 @@ template <> struct FabricSerializableTraits<USER_TYPE>                          
 #define DEFINE_USER_ARRAY_UTILITY(TYPE)                                                                         \
 template <> struct ArrayUtility<TYPE>                                                                           \
 {                                                                                                               \
-    static NTSTATUS WriteArray(Serialization::IFabricSerializableStream * stream, TYPE * data, ULONG count)        \
+    static Serialization::Status WriteArray(Serialization::IFabricSerializableStream * stream, TYPE * data, Serialization::UInt32 count) \
     {                                                                                                           \
         Serialization::IFabricSerializable ** ptrArray = new Serialization::IFabricSerializable*[count];        \
                                                                                                                 \
@@ -79,12 +79,12 @@ template <> struct ArrayUtility<TYPE>                                           
             return FabricSerializationStatus::InsufficientResources;                                            \
         }                                                                                                       \
                                                                                                                 \
-        for (ULONG i = 0; i < count; ++i)                                                                       \
+        for (Serialization::UInt32 i = 0; i < count; ++i)                                                       \
         {                                                                                                       \
             ptrArray[i] = &(data[i]);                                                                           \
         }                                                                                                       \
                                                                                                                 \
-        NTSTATUS _status = stream->WriteSerializableArray(ptrArray, count);                                      \
+        Serialization::Status _status = stream->WriteSerializableArray(ptrArray, count);                         \
                                                                                                                 \
         delete [] ptrArray;                                                                                     \
         ptrArray = nullptr;                                                                                     \
@@ -92,7 +92,7 @@ template <> struct ArrayUtility<TYPE>                                           
         return _status;                                                                                          \
     }                                                                                                           \
                                                                                                                 \
-    static NTSTATUS ReadArray(Serialization::IFabricSerializableStream * stream, TYPE * data, ULONG & count)       \
+    static Serialization::Status ReadArray(Serialization::IFabricSerializableStream * stream, TYPE * data, Serialization::UInt32 & count) \
     {                                                                                                           \
         if (count == 0)                                                                                         \
         {                                                                                                       \
@@ -106,12 +106,12 @@ template <> struct ArrayUtility<TYPE>                                           
             return FabricSerializationStatus::InsufficientResources;                                            \
         }                                                                                                       \
                                                                                                                 \
-        for (ULONG i = 0; i < count; ++i)                                                                       \
+        for (Serialization::UInt32 i = 0; i < count; ++i)                                                       \
         {                                                                                                       \
             ptrArray[i] = &(data[i]);                                                                           \
         }                                                                                                       \
                                                                                                                 \
-        NTSTATUS _status = stream->ReadSerializableArray(ptrArray, count);                                       \
+        Serialization::Status _status = stream->ReadSerializableArray(ptrArray, count);                          \
                                                                                                                 \
         delete [] ptrArray;                                                                                     \
         ptrArray = nullptr;                                                                                     \
@@ -131,9 +131,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_01(ARG0) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -147,9 +147,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -165,9 +165,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_02(ARG0, ARG1) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -184,9 +184,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -205,9 +205,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_03(ARG0, ARG1, ARG2) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -227,9 +227,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -251,9 +251,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_04(ARG0, ARG1, ARG2, ARG3) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -276,9 +276,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -303,9 +303,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_05(ARG0, ARG1, ARG2, ARG3, ARG4) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -331,9 +331,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -361,9 +361,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_06(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -392,9 +392,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -425,9 +425,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_07(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -459,9 +459,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -495,9 +495,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_08(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -532,9 +532,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -571,9 +571,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_09(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -611,9 +611,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -653,9 +653,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_10(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -696,9 +696,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -741,9 +741,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_11(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -787,9 +787,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -835,9 +835,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_12(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -884,9 +884,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -935,9 +935,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_13(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -987,9 +987,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1041,9 +1041,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_14(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1096,9 +1096,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1153,9 +1153,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_15(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1211,9 +1211,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1271,9 +1271,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_16(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1332,9 +1332,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1395,9 +1395,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_17(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1459,9 +1459,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1525,9 +1525,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_18(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1592,9 +1592,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1661,9 +1661,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_19(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1731,9 +1731,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1803,9 +1803,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_20(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1876,9 +1876,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -1951,9 +1951,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_21(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2027,9 +2027,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2105,9 +2105,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_22(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2184,9 +2184,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2265,9 +2265,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_23(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2347,9 +2347,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2431,9 +2431,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_24(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2516,9 +2516,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2603,9 +2603,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_25(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2691,9 +2691,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2781,9 +2781,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_26(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24, ARG25) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2872,9 +2872,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -2965,9 +2965,9 @@ template <> struct ArrayUtility<TYPE>                                           
 
 
 #define FABRIC_FIELDS_27(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24, ARG25, ARG26) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3059,9 +3059,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3154,9 +3154,9 @@ template <> struct ArrayUtility<TYPE>                                           
     }                                                           \
 
     #define FABRIC_FIELDS_28(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24, ARG25, ARG26, ARG27) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3251,9 +3251,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3349,9 +3349,9 @@ template <> struct ArrayUtility<TYPE>                                           
     }
 
     #define FABRIC_FIELDS_29(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24, ARG25, ARG26, ARG27, ARG28) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3449,9 +3449,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3550,9 +3550,9 @@ template <> struct ArrayUtility<TYPE>                                           
     }                                                           \
 
     #define FABRIC_FIELDS_30(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24, ARG25, ARG26, ARG27, ARG28, ARG29) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3653,9 +3653,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3757,9 +3757,9 @@ template <> struct ArrayUtility<TYPE>                                           
     }
 
     #define FABRIC_FIELDS_31(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24, ARG25, ARG26, ARG27, ARG28, ARG29, ARG30) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3863,9 +3863,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -3970,9 +3970,9 @@ template <> struct ArrayUtility<TYPE>                                           
     }                                                           \
 
     #define FABRIC_FIELDS_30(ARG0, ARG1, ARG2, ARG3, ARG4, ARG5, ARG6, ARG7, ARG8, ARG9, ARG10, ARG11, ARG12, ARG13, ARG14, ARG15, ARG16, ARG17, ARG18, ARG19, ARG20, ARG21, ARG22, ARG23, ARG24, ARG25, ARG26, ARG27, ARG28, ARG29) \
-    virtual NTSTATUS Write(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Write(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Write(stream);              \
+        Serialization::Status _status = __super::Write(stream); \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -4073,9 +4073,9 @@ template <> struct ArrayUtility<TYPE>                                           
         return streamHelper.WriteEndType();                     \
     }                                                           \
                                                                 \
-    virtual NTSTATUS Read(Serialization::IFabricSerializableStream * stream) \
+    virtual Serialization::Status Read(Serialization::IFabricSerializableStream * stream) \
     {                                                           \
-        NTSTATUS _status = __super::Read(stream);               \
+        Serialization::Status _status = __super::Read(stream);  \
         CheckStatus(_status);                                   \
                                                                 \
         FabricSerializationHelper streamHelper(stream);         \
@@ -4177,39 +4177,39 @@ template <> struct ArrayUtility<TYPE>                                           
     }                                                           \
 
 #define FABRIC_PRIMITIVE_FIELDS_01(ARG0)                    \
-NTSTATUS FabricSerialize(FabricSerializationHelper * helper)\
+Serialization::Status FabricSerialize(FabricSerializationHelper * helper) \
 {                                                           \
-    NTSTATUS _status = helper->Write(ARG0);                 \
+    Serialization::Status _status = helper->Write(ARG0);    \
     return _status;                                         \
 }                                                           \
                                                             \
-NTSTATUS FabricDeserialize(FabricSerializationHelper * helper) \
+Serialization::Status FabricDeserialize(FabricSerializationHelper * helper) \
 {                                                           \
-    NTSTATUS _status = helper->Read(ARG0);                  \
+    Serialization::Status _status = helper->Read(ARG0);     \
     return _status;                                         \
 }                                                           \
 
 #define FABRIC_PRIMITIVE_FIELDS_02(ARG0, ARG1)              \
-NTSTATUS FabricSerialize(FabricSerializationHelper * helper)\
+Serialization::Status FabricSerialize(FabricSerializationHelper * helper) \
 {                                                           \
-    NTSTATUS _status = helper->Write(ARG0);                 \
+    Serialization::Status _status = helper->Write(ARG0);    \
     CheckStatus(_status);                                   \
     _status = helper->Write(ARG1);                          \
     return _status;                                         \
 }                                                           \
                                                             \
-NTSTATUS FabricDeserialize(FabricSerializationHelper * helper) \
+Serialization::Status FabricDeserialize(FabricSerializationHelper * helper) \
 {                                                           \
-    NTSTATUS _status = helper->Read(ARG0);                  \
+    Serialization::Status _status = helper->Read(ARG0);     \
     CheckStatus(_status);                                   \
     _status = helper->Read(ARG1);                           \
     return _status;                                         \
 }                                                           \
 
 #define FABRIC_PRIMITIVE_FIELDS_03(ARG0, ARG1, ARG2)        \
-NTSTATUS FabricSerialize(FabricSerializationHelper * helper)\
+Serialization::Status FabricSerialize(FabricSerializationHelper * helper) \
 {                                                           \
-    NTSTATUS _status = helper->Write(ARG0);                 \
+    Serialization::Status _status = helper->Write(ARG0);    \
     CheckStatus(_status);                                   \
     _status = helper->Write(ARG1);                          \
     CheckStatus(_status);                                   \
@@ -4217,9 +4217,9 @@ NTSTATUS FabricSerialize(FabricSerializationHelper * helper)\
     return _status;                                         \
 }                                                           \
                                                             \
-NTSTATUS FabricDeserialize(FabricSerializationHelper * helper) \
+Serialization::Status FabricDeserialize(FabricSerializationHelper * helper) \
 {                                                           \
-    NTSTATUS _status = helper->Read(ARG0);                  \
+    Serialization::Status _status = helper->Read(ARG0);     \
     CheckStatus(_status);                                   \
     _status = helper->Read(ARG1);                           \
     CheckStatus(_status);                                   \

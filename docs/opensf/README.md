@@ -201,8 +201,10 @@ It defaults to the header implementation. For implementations that do not
 otherwise need KTL, call `opensf_import_serialization(../MyValue.cpp)` in
 the native CMake branch, as for `ActivityId.cpp` and `NodeInstance.cpp`.
 This enables scanning and sets `OPENSF_IMPORT_SERIALIZATION` per source.
-The wrapper imports the helper, stream and scalar types and includes the
-field macros. `FabricSerializationStatus` uses the original NT severity
+The wrapper imports the helper and stream types and includes the field macros.
+Use `Serialization::Status` for stream overrides. The module keeps the exact
+KTL scalar types in `Serialization` without exporting global `NTSTATUS`,
+`ULONG`, or other platform names. `FabricSerializationStatus` uses the original NT severity
 check and KTL scope-end value so an absent trailing field keeps its default.
 `check_modules.py` rejects transitive `ktl.h`, `FabricSerializationHelper.h`
 and NT/KTL status headers on these sources.
@@ -1013,7 +1015,9 @@ On Linux even `<sal.h>` pulls in `internal/pal.h`. Keep SDK, COM and Windows
 contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
-Use fixed-width integers and native value types in business logic. For
+Use fixed-width integers and native value types in business logic. For example,
+IPC process IDs, message indexes and rollout counters use `uint32` from
+`Common/IntegerTypes.h` even when the corresponding SDK field is a `DWORD`. For
 implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 [Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve

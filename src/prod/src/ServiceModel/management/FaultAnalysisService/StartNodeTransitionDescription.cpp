@@ -6,7 +6,7 @@
 
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "Common/Win32Types.h"
+#include "Common/IntegerTypes.h"
 
 import std;
 import opensf.common.error;
@@ -69,7 +69,7 @@ StartNodeTransitionDescription::StartNodeTransitionDescription(
     Common::Guid const & operationId,
     std::wstring const & nodeName,
     uint64 nodeInstanceId,
-    Common::Win32ULong stopDurationInSeconds)
+    uint32 stopDurationInSeconds)
 : nodeTransitionType_(nodeTransitionType)
 , operationId_(operationId)
 , nodeName_(nodeName)

@@ -77,7 +77,7 @@ namespace Reliability
         static Serialization::IFabricSerializable * FabricSerializerActivator(
             Serialization::FabricTypeInformation typeInformation);
 
-        virtual NTSTATUS GetTypeInformation(
+        virtual Serialization::Status GetTypeInformation(
             __out Serialization::FabricTypeInformation & typeInformation) const;
 
         static UpgradeSafetyCheckSPtr CreateSPtr(UpgradeSafetyCheckKind::Enum kind);
