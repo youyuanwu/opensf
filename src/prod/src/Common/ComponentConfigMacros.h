@@ -1,7 +1,9 @@
 #pragma once
 
 #include <mutex>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Global.h"
+#endif
 
 #define DEFINE_SINGLETON_COMPONENT_CONFIG(TConfig) \
     Common::Global<TConfig> TConfig::singletonConfig_; \

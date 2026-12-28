@@ -21,8 +21,9 @@ REQUIRED_TARGETS = {
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
     "objects_ImageModel", "ImageModel.Test", "objects_LeaseAgent",
     "objects_Federation", "Federation.Test", "FederationLoopback.Test",
-    "objects_Transport", "Transport.Test", "objects_TcpServiceCommunication",
-    "TcpServiceCommunication.Test", "Hosting2", "Hosting2.Test", "objects_ApiWrappers",
+    "objects_Transport", "SfTransportModules", "Transport.Test", "OpenSF.TcpLoopback.Test",
+    "objects_TcpServiceCommunication", "TcpServiceCommunication.Test",
+    "Hosting2", "Hosting2.Test", "objects_ApiWrappers",
     "SfComponentModules", "SfHostingGuest", "SfHostingNetwork", "FabricHost",
     "objects_DnsServiceConfig", "objects_ResourceMonitorConfig", "objects_FailoverCommon",
     "objects_Failover", "objects_FailoverFM", "FM.Test", "objects_FailoverRA", "RA.Test",
@@ -152,9 +153,12 @@ def check_dependencies(build, objects, pal_counts, native_values):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, forbidden = objects[obj]
             uses_pal = False
+            transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
                     yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
+                if transport_provider and "/Transport/" in path:
+                    yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
                 if not uses_pal and path.lstrip().startswith(pal_prefixes):

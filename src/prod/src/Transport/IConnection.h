@@ -70,10 +70,10 @@ namespace Transport
 
         virtual bool Validate(uint64 instanceLowerBound, Common::StopwatchTime now) = 0;
 
-        virtual void SetRecvLimit(ULONG messageSizeLimit) = 0;
-        virtual void SetSendLimits(ULONG messageSizeLimit, ULONG sendQueueLimit) = 0;
+        virtual void SetRecvLimit(uint32 messageSizeLimit) = 0;
+        virtual void SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit) = 0;
 
-        virtual ULONG BytesPendingForSend() const = 0;
+        virtual uint32 BytesPendingForSend() const = 0;
         virtual size_t MessagesPendingForSend() const = 0;
 
         virtual size_t IncomingFrameSizeLimit() const = 0;

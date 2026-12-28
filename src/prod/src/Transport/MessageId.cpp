@@ -3,11 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Atomics.h"
-#include "Common/IntegerTypes.h"
-#include "Common/TraceEvent.h"
-#include "Common/Guid.h"
-#include "Common/TraceEventContext.h"
+#include "Common/ComponentImports.h"
 
 import std;
 import opensf.common.tracing;

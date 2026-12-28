@@ -79,8 +79,8 @@ namespace Transport
 
         void ValidateConnections(Common::StopwatchTime now);
 
-        void SetRecvLimit(ULONG messageSizeLimit);
-        void SetSendLimits(ULONG messageSizeLimit, ULONG sendQueueLimit);
+        void SetRecvLimit(uint32 messageSizeLimit);
+        void SetSendLimits(uint32 messageSizeLimit, uint32 sendQueueLimit);
 
         TcpDatagramTransportSPtr Owner();
         TcpDatagramTransportWPtr const & OwnerWPtr() const;
@@ -101,16 +101,16 @@ namespace Transport
 
         TcpConnectionSPtr AddAcceptedConnection(Common::Socket & accepted);
         Common::ErrorCode AddConnection_CallerHoldingLock(
-            _In_ Common::Socket * acceptedSocket, 
+            Common::Socket * acceptedSocket,
             TransportPriority::Enum,
-            _Out_ TcpConnectionSPtr & connection);
+            TcpConnectionSPtr & connection);
         void AcquireConnection(
             TcpSendTarget & src,
             IConnection & connection,
             ListenInstance const & remoteListenInstance);
 
         IConnectionSPtr CreateConnectionChl(Common::Socket * socket = nullptr);
-        Common::ErrorCode GetConnectionForSend(_Out_ IConnectionSPtr & connection, TransportPriority::Enum);
+        Common::ErrorCode GetConnectionForSend(IConnectionSPtr & connection, TransportPriority::Enum);
         IConnectionSPtr ChooseExistingConnectionForSendChl(TransportPriority::Enum);
 
         void Start();

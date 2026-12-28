@@ -3,9 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/CommonConfig.h"
-#include "Common/ComponentConfig.h"
-#include "Common/Global.h"
+#include "Common/ComponentImports.h"
+#include "Common/ComponentConfigMacros.h"
 #include "Transport/TransportConfig.h"
 
 namespace Transport

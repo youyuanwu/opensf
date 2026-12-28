@@ -5,10 +5,6 @@
 
 #pragma once
 
-#ifdef PLATFORM_UNIX
-#include <sspi.h>
-#endif
-
 namespace Transport
 {
     class SecurityCredentials : public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
@@ -22,29 +18,31 @@ namespace Transport
             std::wstring const & securityPrincipal,
             SecurityProvider::Enum securityProvider,
             bool outboundOnly,
-            _In_ PVOID authenticationData,
-            _Out_ std::vector<SecurityCredentialsSPtr> & credentials);
+            void * authenticationData,
+            std::vector<SecurityCredentialsSPtr> & credentials);
 
         static Common::ErrorCode AcquireSsl(
             Common::CertContextUPtr const & certContext,
-            _Out_opt_ std::vector<SecurityCredentialsSPtr> * credentials,
-            _Out_opt_ std::vector<SecurityCredentialsSPtr> * svrCredentials);
+            std::vector<SecurityCredentialsSPtr> * credentials,
+            std::vector<SecurityCredentialsSPtr> * svrCredentials);
 
         static Common::ErrorCode AcquireSsl(
             Common::X509StoreLocation::Enum certStoreLocation,
             std::wstring const & certStoreName,
             std::shared_ptr<Common::X509FindValue> const & findValue,
-            _Out_opt_ std::vector<SecurityCredentialsSPtr> * credentials,
-            _Out_opt_ std::vector<SecurityCredentialsSPtr> * svrCredentials);
+            std::vector<SecurityCredentialsSPtr> * credentials,
+            std::vector<SecurityCredentialsSPtr> * svrCredentials);
 
         static Common::ErrorCode AcquireSsl(
             Common::CertContextUPtr const & certContext,
-            ULONG credentialUse,
-            _Out_ SecurityCredentialsSPtr & credentials);
+            Common::Win32ULong credentialUse,
+            SecurityCredentialsSPtr & credentials);
 
-        static Common::ErrorCode AcquireAnonymousSslClient(_Out_ std::vector<SecurityCredentialsSPtr> & credentials);
+        static Common::ErrorCode AcquireAnonymousSslClient(std::vector<SecurityCredentialsSPtr> & credentials);
 
+#ifndef PLATFORM_UNIX
         static Common::ErrorCode LocalTimeStampToDateTime(TimeStamp localTimestamp, _Out_ Common::DateTime & dateTime);
+#endif
 
         PCredHandle Credentials();
 

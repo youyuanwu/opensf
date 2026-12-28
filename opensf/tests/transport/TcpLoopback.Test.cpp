@@ -1,9 +1,10 @@
 #include <future>
-#include "ServiceModel/ApplicationIdentifier.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/Message.h"
 #include "Transport/TcpTransportTypes.h"
 
 import boost.ut;
+import opensf.servicemodel.deployment;
 
 int main()
 {
@@ -54,9 +55,9 @@ int main()
         });
 
         expect(server->Start().IsSuccess()) << fatal;
-        KFinally([&] { server->Stop(Common::TimeSpan::FromSeconds(2)); });
+        auto stopServer = Common::OnScopeExit([&] { server->Stop(Common::TimeSpan::FromSeconds(2)); });
         expect(client->Start().IsSuccess()) << fatal;
-        KFinally([&] { client->Stop(Common::TimeSpan::FromSeconds(2)); });
+        auto stopClient = Common::OnScopeExit([&] { client->Stop(Common::TimeSpan::FromSeconds(2)); });
 
         auto target = client->ResolveTarget(server->ListenAddress());
         expect(target != nullptr) << fatal;

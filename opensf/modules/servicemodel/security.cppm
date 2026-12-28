@@ -1,5 +1,10 @@
 module;
 
+#include <memory>
+using std::make_unique;
+#include "Common/AssertWF.h"
+#include "Common/TraceEventContext.h"
+#include "Common/FabricSerializer.h"
 #include <security.h>
 #include <schannel.h>
 #include <FabricRuntime.h>
@@ -47,6 +52,12 @@ template Common::ComPointer<IFabricSecurityCredentialsResult>
 export using ::IFabricSecurityCredentialsResult;
 export using ::IID_IFabricConfigurationPackage2;
 export using ::PCCERT_CONTEXT;
+export using ::CERT_ALT_NAME_ENTRY;
+
+export namespace opensf::abi
+{
+    inline constexpr auto DnsAltName = CERT_ALT_NAME_DNS_NAME;
+}
 
 export namespace Common
 {
@@ -97,6 +108,7 @@ export namespace ServiceModel
 export namespace Transport
 {
     using ::Transport::ClaimsRetrievalMetadata;
+    using ::Transport::ClaimsRetrievalMetadataSPtr;
     using ::Transport::ComSecurityCredentialsResult;
     using ::Transport::SecuritySettings;
 

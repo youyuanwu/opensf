@@ -3,16 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <intsafe.h>
-#include "ServiceModel/PublicFabricTypes.h"
-#include "Common/AssertWF.h"
+#include "Transport/ComponentImports.h"
 #include "Common/crc.h"
-#include "Common/EnumTrace.h"
-#include "Common/ErrorCode.h"
-#include "Common/IntegerTypes.h"
-#include "Common/TextTraceWriter.h"
-#include "Common/TraceEventContext.h"
-#include "ServiceModel/transport/SecurityProvider.h"
 
 import std;
 import opensf.transport.events;
@@ -35,8 +27,9 @@ namespace Transport
         : securityProviderMask_(securityProviderMask)
         , headerLength_((uint16)message->SerializedHeaderSize())
     {
-        auto status = UIntAdd((uint)sizeof(TcpFrameHeader), message->SerializedSize(), &frameLength_);
-        ASSERT_IF(status != S_OK, "frame size overflows: {0:x}", status);
+        auto const size = message->SerializedSize();
+        ASSERT_IF(size > std::numeric_limits<uint32>::max() - sizeof(TcpFrameHeader), "frame size overflows: {0:x}", size);
+        frameLength_ = static_cast<uint32>(sizeof(TcpFrameHeader) + size);
         auto headerSize = message->SerializedHeaderSize();
         auto headerSizeLimit = MessageHeaders::SizeLimitStatic();
         ASSERT_IF(headerSize > headerSizeLimit, "too much header: {0} > {1}", headerSize, headerSizeLimit);

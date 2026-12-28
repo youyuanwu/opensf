@@ -756,6 +756,9 @@ if(BUILD_SF_NATIVE)
     set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/federation.cppm"
         "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/configstores.cppm"
         PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing)
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/security.cppm"
+        PROPERTIES COMPILE_OPTIONS -fno-delayed-template-parsing
+        COMPILE_DEFINITIONS OPENSF_KTL_NO_LEGACY_NETWORK)
     target_sources(SfServiceModelModules PUBLIC FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/servicemodel/modelv2.cppm"

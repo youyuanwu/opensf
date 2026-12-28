@@ -63,10 +63,6 @@ namespace Transport
         SpecTable specifications_;
         Common::RwLock specsTableLock_;
 
-        static BOOL CALLBACK InitSingleton(PINIT_ONCE, PVOID, PVOID *);
-        static INIT_ONCE initOnce_;
-        static UnreliableTransportConfig* Singleton;
-
         bool isDisabledUnreliableTransport_;
         std::map<std::wstring, Common::FileChangeMonitor2SPtr> nodeIdFileChangeMonitor;     // dictionary of file monitors where the key is the nodeid
         Common::RwLock fileChangeMonitorDictionaryLock_;

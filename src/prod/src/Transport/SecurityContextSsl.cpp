@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <openssl/err.h>
-#include "Common/DateTimeInterop.h"
-#include "ServiceModel/InternalFabricTypes.h"
-#include "Common/Sid.h"
+#include "Transport/OpenSsl.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/EventTypes.h"
 #include "Transport/SecurityContextTypes.h"
@@ -17,8 +15,6 @@
 #include "Transport/ClientAuthHeader.h"
 #include "Transport/SecurityHeader.h"
 #include "Transport/TransportConfig.h"
-#include "ServiceModel/AccessControl/SecurityPrincipal.h"
-#include "ServiceModel/AccessControl/FabricAcl.h"
 
 import std;
 import opensf.common.strings;
@@ -54,8 +50,7 @@ bool SecurityContextSsl::Supports(SecurityProvider::Enum provider)
     return provider == SecurityProvider::Ssl || provider == SecurityProvider::Claims;
 }
 
-_Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::CheckClientAuthHeader(MessageUPtr const & inputMessage)
+Common::Win32Long SecurityContextSsl::CheckClientAuthHeader(MessageUPtr const & inputMessage)
 {
     if (!inbound_ || !transportSecurity_->Settings().ClaimBasedClientAuthEnabled() || NegotiationStarted())
     {
@@ -71,7 +66,7 @@ SECURITY_STATUS SecurityContextSsl::CheckClientAuthHeader(MessageUPtr const & in
     if (clientAuthHeader.ProviderType() != SecurityProvider::Claims)
     {
         WriteError(TraceType, id_, "ignoring unexpected provider type in ClientAuthHeader: {0}", clientAuthHeader);
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     securityRequirements_ &= (~ASC_REQ_MUTUAL_AUTH);
@@ -157,7 +152,7 @@ void SecurityContextSsl::CompleteClientAuth(ErrorCode const & error, SecuritySet
             TraceType, id_,
             "client claims '{0}' does not meet requirement '{1}'",
             clientClaims, transportSecurity_->Settings().ClientClaims());
-        connectionAuthorizationState_ = STATUS_ACCESS_DENIED;
+        connectionAuthorizationState_ = opensf::abi::AccessDenied;
         auto fault = FaultToReport();
 
         owner->SendOneWay_Dedicated(
@@ -191,15 +186,14 @@ void SecurityContextSsl::CompleteClientAuth(ErrorCode const & error, SecuritySet
     ScheduleSessionExpiration(expiration);
 }
 
-_Use_decl_annotations_
-SECURITY_STATUS SecurityContextSsl::OnNegotiateSecurityContext(
+Common::Win32Long SecurityContextSsl::OnNegotiateSecurityContext(
     MessageUPtr const & inputMessage,
     PSecBufferDesc pOutput,
     MessageUPtr & outputMessage)
 {
     outputMessage.reset();
 
-    SECURITY_STATUS status = CheckClientAuthHeader(inputMessage);
+    Common::Win32Long status = CheckClientAuthHeader(inputMessage);
     if (FAILED(status))
     {
         return status;
@@ -242,7 +236,7 @@ SECURITY_STATUS SecurityContextSsl::OnNegotiateSecurityContext(
         }
         else
         {
-            negotiationState_ = E_FAIL;
+            negotiationState_ = Common::HResultValues::OperationFailed;
         }
     }
 
@@ -251,7 +245,7 @@ SECURITY_STATUS SecurityContextSsl::OnNegotiateSecurityContext(
     output.cbBuffer = BIO_ctrl_pending(outBio_);
     if (output.cbBuffer > 0)
     {
-        output.pvBuffer = new BYTE[output.cbBuffer];
+        output.pvBuffer = new ::byte[output.cbBuffer];
         auto read = BIO_read(outBio_, output.pvBuffer, output.cbBuffer);//LINUXTODO avoid memory copy
         Invariant(read == output.cbBuffer);
     }
@@ -350,7 +344,7 @@ SECURITY_STATUS SecurityContextSsl::OnNegotiateSecurityContext(
     return negotiationState_;
 }
 
-SECURITY_STATUS SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
+Common::Win32Long SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
 {
     if (!ConnectionAuthorizationPending() || claimsMessageReceived_)
     {
@@ -360,7 +354,7 @@ SECURITY_STATUS SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
     if (message->Actor != Actor::Transport)
     {
         WriteError(TraceType, id_, "only transport messages are allowed while client auth is pending, incoming: {0}", *message); 
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     ClaimsMessage claimsMessage;
@@ -368,7 +362,7 @@ SECURITY_STATUS SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
     {
         WriteError(TraceType, id_, "failed to get ClaimsMessage from {0}: 0x{1:x}", *message, message->Status);
 
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     claimsMessageReceived_ = true;
@@ -377,14 +371,14 @@ SECURITY_STATUS SecurityContextSsl::ProcessClaimsMessage(MessageUPtr & message)
     if (claimsHandler == nullptr)
     {
         WriteError(TraceType, id_, "failed to get handler for ClaimsMessage {0} '{1}'", message->TraceId(), claimsMessage);
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     auto connection = connection_.lock();
     if (!connection)
     {
         WriteError(TraceType, id_, "failed to lock connection_ for claims message");
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     connection->SuspendReceive([connection, claimsHandler, claimsMessage, this] { claimsHandler(claimsMessage.Claims(), shared_from_this()); });
@@ -415,13 +409,13 @@ ByteBuffer2 SecurityContextSsl::EncryptFinal()
     return BioMemToByteBuffer2(outBio_);
 }
 
-SECURITY_STATUS SecurityContextSsl::DecodeMessage(MessageUPtr & message)
+Common::Win32Long SecurityContextSsl::DecodeMessage(MessageUPtr & message)
 {
     message;
     Assert::CodingError("not implemented");
 }
 
-SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
+Common::Win32Long SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, bique<::byte> & decrypted)
 {
     // prepare data for decryption
     size_t totalBufferUsed = receiveQueue.end() - receiveQueue.begin();
@@ -452,7 +446,7 @@ SECURITY_STATUS SecurityContextSsl::DecodeMessage(bique<::byte> & receiveQueue, 
     auto decryptLimit = decrypted.uninitialized_end();
     Invariant(decryptIter < decryptLimit);
     size_t decryptedTotal = 0; 
-    SECURITY_STATUS status = SEC_E_OK;
+    Common::Win32Long status = SEC_E_OK;
 
     for(;;)
     {
@@ -507,7 +501,7 @@ constexpr size_t SecurityContextSsl::DecryptedPendingMax()
     return 16*1024; // TLS record size max 
 }
 
-SECURITY_STATUS SecurityContextSsl::Decrypt(void* buffer, _Inout_ int64& len)
+Common::Win32Long SecurityContextSsl::Decrypt(void* buffer, int64& len)
 {
     auto pending = BIO_ctrl_pending(inBio_);
     auto bufferSize = len;
@@ -519,18 +513,18 @@ SECURITY_STATUS SecurityContextSsl::Decrypt(void* buffer, _Inout_ int64& len)
         if (sslError == SSL_ERROR_WANT_READ)
         {
             WriteNoise(TraceType, id_, "Decrypt: SSL_ERROR_WANT_READ, BIO_ctrl_pending = {0}", BIO_ctrl_pending(inBio_));
-            return STATUS_PENDING;
+            return opensf::abi::Pending;
         }
 
         if (sslError == SSL_ERROR_SYSCALL)
         {
             WriteNoise(TraceType, id_, "Decrypt: SSL_ERROR_SYSCALL, errno = {0}, BIO_ctrl_pending = {1}", err, BIO_ctrl_pending(inBio_));
-            return STATUS_PENDING;
+            return opensf::abi::Pending;
         }
 
         auto ec = LinuxCryptUtil().GetOpensslErr();
         WriteNoise(TraceType, id_, "Decrypt: bufferSize = {0}, SSL_get_error = {1}, errno = {2}, {3}", bufferSize, sslError, err, ec.Message);
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     return SEC_E_OK;
@@ -592,10 +586,10 @@ int SecurityContextSsl::CertVerifyCallback(int preverify_ok, X509_STORE_CTX* ctx
 
     auto subjectName = X509_NAME_oneline(X509_get_subject_name(cert), nullptr, 0);
     Invariant(subjectName);
-    KFinally([=] { free(subjectName); });
+    auto freeSubject = Common::OnScopeExit([=] { free(subjectName); });
     auto issuerName = X509_NAME_oneline(X509_get_issuer_name(cert), nullptr, 0);
     Invariant(issuerName);
-    KFinally([=] { free(issuerName); });
+    auto freeIssuer = Common::OnScopeExit([=] { free(issuerName); });
     uint64 certSerialNo = ASN1_INTEGER_get(X509_get_serialNumber(cert));
 
     if (preverify_ok)
@@ -678,12 +672,12 @@ void SecurityContextSsl::SslInfoCallback(int where, int ret)
     }
 }
 
-SECURITY_STATUS SecurityContextSsl::AuthorizeRemoteEnd()
+Common::Win32Long SecurityContextSsl::AuthorizeRemoteEnd()
 {
     if(AuthenticateRemoteByClaims())
     {
         WriteInfo(TraceType, id_, "skipping cert verification, remote will be authenticated by claims");
-        return STATUS_PENDING;
+        return opensf::abi::Pending;
     }
 
     auto verifyResult = SSL_get_verify_result(ssl_.get());
@@ -698,7 +692,7 @@ SECURITY_STATUS SecurityContextSsl::AuthorizeRemoteEnd()
     if (!remoteCertChain)
     {
         WriteInfo(TraceType, id_, "SSL_get_peer_cert_chain returned null");
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     WriteNoise(TraceType, id_, "SSL_get_peer_cert_chain returned {0} certificates", sk_X509_num(remoteCertChain));
@@ -709,7 +703,7 @@ SECURITY_STATUS SecurityContextSsl::AuthorizeRemoteEnd()
     if (!remoteCertContext_)
     {
         WriteInfo(TraceType, id_, "SSL_get_peer_certificate returned null");
-        return E_FAIL;
+        return Common::HResultValues::OperationFailed;
     }
 
     TryAuthenticateRemoteAsPeer();
@@ -765,25 +759,25 @@ SECURITY_STATUS SecurityContextSsl::AuthorizeRemoteEnd()
     return SEC_E_OK; 
 }
 
-SECURITY_STATUS SecurityContextSsl::EncodeMessage(MessageUPtr & message)
+Common::Win32Long SecurityContextSsl::EncodeMessage(MessageUPtr & message)
 {
     Assert::CodingError("NotImplemented");
-    return E_FAIL;
+    return Common::HResultValues::OperationFailed;
 }
 
-SECURITY_STATUS SecurityContextSsl::EncodeMessage(TcpFrameHeader const &, Message &, ByteBuffer2 &)
+Common::Win32Long SecurityContextSsl::EncodeMessage(TcpFrameHeader const &, Message &, ByteBuffer2 &)
 {
     Assert::CodingError("NotImplemented");
-    return E_FAIL;
+    return Common::HResultValues::OperationFailed;
 }
 
-bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const
+bool SecurityContextSsl::AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const
 {
     //LINUXTODO
     return false;
 }
 
-SECURITY_STATUS SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &)
+Common::Win32Long SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_NegotiationInfo const &)
 {
 //    if (AuthenticateRemoteByClaims()) return SEC_E_OK;
 //
@@ -791,7 +785,7 @@ SECURITY_STATUS SecurityContextSsl::OnNegotiationSucceeded(SecPkgContext_Negotia
 //    if (!remoteCertChain)
 //    {
 //        WriteWarning(TraceType, id_, "OnNegotiationSucceeded: SSL_get_peer_cert_chain returned null");
-//        return E_FAIL;
+//        return Common::HResultValues::OperationFailed;
 //    }
 //
 //    X509_chain_up_ref(remoteCertChain);

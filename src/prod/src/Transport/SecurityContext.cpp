@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
 #include "Transport/DatagramTypes.h"
@@ -11,7 +12,6 @@
 #include "Transport/SecurityContextSsl.h"
 #include "Transport/Constants.h"
 #include "Transport/IConnection.h"
-#include "Transport/ClaimsTypes.h"
 #include "Transport/ServerAuthHeader.h"
 #include "Transport/ClientAuthHeader.h"
 #include "Transport/ClientRoleHeader.h"
@@ -72,8 +72,8 @@ SecurityContext::SecurityContext(
     , transportSecurity_(transportSecurity)
     , targetName_(targetName)
     , securityRequirements_(transportSecurity->SecurityRequirements)
-    , negotiationState_(S_FALSE)
-    , connectionAuthorizationState_(STATUS_PENDING)
+    , negotiationState_(opensf::abi::FalseResult)
+    , connectionAuthorizationState_(opensf::abi::Pending)
     , roleMask_(transportSecurity_->Settings().DefaultRemoteRole(inbound_))
     , sessionExpiration_(StopwatchTime::MaxValue)
     , framingProtectionEnabled_(transportSecurity_->Settings().FramingProtectionEnabled())
@@ -176,7 +176,6 @@ SecurityContext::~SecurityContext()
     }
 }
 
-_Use_decl_annotations_
 ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessage)
 {
     vector<::byte> merged;
@@ -198,7 +197,7 @@ ByteBuffer SecurityContext::GetMergedMessageBody(MessageUPtr const & inputMessag
 
     for (auto const & buffer : inputBufferList)
     {
-        KMemCpySafe(merged.data() + offset, merged.size() - offset, buffer.buf, buffer.len);
+        Common::CopyBuffer(merged.data() + offset, merged.size() - offset, buffer.buf, buffer.len);
         offset += buffer.len;
     }
 
@@ -256,6 +255,11 @@ void SecurityContext::AddServerAuthHeaderIfNeeded(Message & message)
     shouldSendServerAuthHeader_ = false;
 }
 
+bool SecurityContext::ConnectionAuthorizationPending() const
+{
+    return connectionAuthorizationState_ == opensf::abi::Pending;
+}
+
 bool SecurityContext::ShouldWaitForConnectionAuthStatus() const
 {
     bool shouldWait = transportSecurity_->IsClientOnly() && remotePromisedToSendConnectionAuthStatus_;
@@ -267,13 +271,12 @@ bool SecurityContext::ShouldWaitForConnectionAuthStatus() const
     return shouldWait;
 }
 
-_Use_decl_annotations_
-SECURITY_STATUS SecurityContext::NegotiateSecurityContext(MessageUPtr const & input, MessageUPtr & output)
+Common::Win32Long SecurityContext::NegotiateSecurityContext(MessageUPtr const & input, MessageUPtr & output)
 {
     output.reset();
 
-    SECURITY_STATUS state = negotiationState_;
-    if ((state != S_FALSE) && (state != SEC_I_CONTINUE_NEEDED))
+    Common::Win32Long state = negotiationState_;
+    if ((state != opensf::abi::FalseResult) && (state != SEC_I_CONTINUE_NEEDED))
     {
         WriteWarning(
             TraceType, id_,
@@ -364,7 +367,7 @@ SECURITY_STATUS SecurityContext::NegotiateSecurityContext(MessageUPtr const & in
     }
 
     TRACE_AND_TESTASSERT(WriteError, TraceType, id_, "unexpected state=0x{0:x}, ending negotiation...", (uint)state);
-    return E_FAIL;
+    return Common::HResultValues::OperationFailed;
 }
 
 bool SecurityContext::IsSessionExpirationEnabled() const
@@ -440,8 +443,7 @@ wchar_t* SecurityContext::TargetName() const
     return const_cast<wchar_t*>(targetName_.c_str());
 }
 
-_Use_decl_annotations_
-SECURITY_STATUS SecurityContext::QueryAttributes(ULONG ulAttribute, void* pBuffer)
+Common::Win32Long SecurityContext::QueryAttributes(Common::Win32ULong ulAttribute, void* pBuffer)
 {
 #ifdef PLATFORM_UNIX
     return SEC_E_OK;
@@ -451,7 +453,6 @@ SECURITY_STATUS SecurityContext::QueryAttributes(ULONG ulAttribute, void* pBuffe
 #endif
 }
 
-_Use_decl_annotations_
 MessageUPtr SecurityContext::CreateSecurityNegoMessage(PSecBufferDesc pBuffers)
 {
     if (FAILED(negotiationState_) || (pBuffers->pBuffers[0].cbBuffer == 0))

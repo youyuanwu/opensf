@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Config.h"
-#include "Common/Atomics.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/Message.h"
 #include "Transport/MessageHeadersCollection.h"
@@ -78,11 +77,11 @@ namespace TransportUnitTest
 
         static void CreateReceivers(
             size_t numReceivers, 
-            __out shared_ptr<vector<wstring>> & addresses, 
-            __out shared_ptr<vector<ReceiverSPtr>> & receivers,
+            shared_ptr<vector<wstring>> & addresses,
+            shared_ptr<vector<ReceiverSPtr>> & receivers,
             bool verifyContent);
 
-        static MulticastSenderSPtr CreateMulticastSender(__in shared_ptr<vector<wstring>> const & receiverAddresses);
+        static MulticastSenderSPtr CreateMulticastSender(shared_ptr<vector<wstring>> const & receiverAddresses);
 
         static void VerifySent(int numExpected, MulticastSenderSPtr const & sender);
 
@@ -118,7 +117,7 @@ namespace TransportUnitTest
         DENY_COPY(MulticastSender)
 
     public:
-        __declspec(property(get=get_SentMessageCount)) LONG SentMessageCount;
+        __declspec(property(get=get_SentMessageCount)) int32 SentMessageCount;
         __declspec(property(get=get_TestBody)) TestMessageBody const & TestBody;
         __declspec(property(get=get_TestHeaders)) MessageHeadersCollection & TestHeaders;
 
@@ -179,7 +178,7 @@ namespace TransportUnitTest
             sentMessageCount_++;
         }
 
-        LONG get_SentMessageCount() const
+        int32 get_SentMessageCount() const
         {
             return sentMessageCount_.load();
         }
@@ -228,7 +227,7 @@ namespace TransportUnitTest
     public:
         __declspec(property(get=get_Address)) wstring const & Address;
         __declspec(property(get=get_Index)) size_t Index;
-        __declspec(property(get=get_ReceivedMessageCount)) LONG ReceivedMessageCount;
+        __declspec(property(get=get_ReceivedMessageCount)) int32 ReceivedMessageCount;
         __declspec(property(get=get_ReceivedMessages)) vector<MessageUPtr> const & ReceivedMessages;
 
         Receiver(wstring const & address, size_t index = 0, bool storeMessages = false)
@@ -254,7 +253,7 @@ namespace TransportUnitTest
             receivedMessageCount_++;
         }
 
-        LONG get_ReceivedMessageCount() const
+        int32 get_ReceivedMessageCount() const
         {
             return receivedMessageCount_.load();
         }
@@ -303,8 +302,8 @@ namespace TransportUnitTest
 
     void Utility::CreateReceivers(
             size_t numReceivers, 
-            __out shared_ptr<vector<wstring>> & addresses, 
-            __out shared_ptr<vector<ReceiverSPtr>> & receivers,
+            shared_ptr<vector<wstring>> & addresses,
+            shared_ptr<vector<ReceiverSPtr>> & receivers,
             bool verifyContent)
     {
         Trace.WriteInfo(TraceType, "Creating {0} Receivers", numReceivers);
@@ -319,7 +318,7 @@ namespace TransportUnitTest
         }
     }
 
-    MulticastSenderSPtr Utility::CreateMulticastSender(__in shared_ptr<vector<wstring>> const & receiverAddresses)
+    MulticastSenderSPtr Utility::CreateMulticastSender(shared_ptr<vector<wstring>> const & receiverAddresses)
     {
         Trace.WriteInfo(TraceType, "Creating a MulticastSender.");
         return make_shared<MulticastSender>(L"MemoryTransport/MulticastSender", receiverAddresses);

@@ -6,10 +6,8 @@
 module;
 
 #include <queue>
+#include "Transport/ComponentImports.h"
 #include "Common/ThreadRandom.h"
-#include "Common/Socket.h"
-#include "Common/Threadpool.h"
-#include "Common/Utility.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/Constants.h"
 #include "Transport/Message.h"
@@ -67,7 +65,7 @@ namespace Transport
         void SetConnectionFaultHandler(ConnectionFaultHandler const & handler) override;
         void RemoveConnectionFaultHandler() override;
 
-        Common::ErrorCode SetPerTargetSendQueueLimit(ULONG limitInBytes) override;
+        Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) override;
         Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) override;
 
         std::wstring const & ListenAddress() const override;
@@ -86,8 +84,8 @@ namespace Transport
         void SetClaimsHandler(TransportSecurity::ClaimsHandler const & handler) override;
         void RemoveClaimsHandler() override;
 
-        void SetMaxIncomingFrameSize(ULONG) override {}
-        void SetMaxOutgoingFrameSize(ULONG) override {}
+        void SetMaxIncomingFrameSize(uint32) override {}
+        void SetMaxOutgoingFrameSize(uint32) override {}
 
         Common::TimeSpan ConnectionOpenTimeout() const override;
         void SetConnectionOpenTimeout(Common::TimeSpan timeout) override;
@@ -439,7 +437,7 @@ void MemoryTransport::PumpIncomingMessages()
 
 void MemoryTransport::SetConnectionAcceptedHandler(ConnectionAcceptedHandler const & handler)
 {
-    UNREFERENCED_PARAMETER(handler);
+    (void)handler;
 }
 
 void MemoryTransport::RemoveConnectionAcceptedHandler()
@@ -477,7 +475,7 @@ void MemoryTransport::RemoveConnectionFaultHandler()
     faultHandler_ = nullptr;
 }
 
-ErrorCode MemoryTransport::SetPerTargetSendQueueLimit(ULONG limitInBytes)
+ErrorCode MemoryTransport::SetPerTargetSendQueueLimit(uint32 limitInBytes)
 {
     limitInBytes;
     return ErrorCode();

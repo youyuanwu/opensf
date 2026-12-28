@@ -33,9 +33,5 @@ namespace Transport
 
         SpecTable specifications_;
         Common::RwLock specsTableLock_;
-
-        static BOOL CALLBACK InitSingleton(PINIT_ONCE, PVOID, PVOID *);
-        static INIT_ONCE initOnce_;
-        static UnreliableTransportConfiguration* Singleton;
     };
 }

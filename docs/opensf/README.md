@@ -464,29 +464,36 @@ or `QueryResultHelpers.cpp`. The query
 activation round trip runs in `OpenSF.ManagementSubsystem.Test`, which links
 the RepairManager factory required by `QueryResultHelpers::CreateNew`.
 
-The native `Transport` library and `Transport.Test` use target-wide module
-scanning and no PCH. Only `PerfCounters.cpp` and `TransportConfig.cpp`
-skip scanning: both instantiate registration macros. Keep the focused
-connection, buffer and security declarations separate; packet framing does
-not require the socket implementation or the full security context.
+The native `Transport` library, `SfTransportModules`, `Transport.Test` and
+`OpenSF.TcpLoopback.Test` have zero PAL-header limits. Module scanning
+includes the counter and configuration registrations. Use
+`Common/ComponentImports.h` for Common declarations alone and
+`Transport/ComponentImports.h` for the ServiceModel security contracts and
+transport trace macros. The shared Common and ServiceModel security providers
+still compile against platform headers. The module audit rejects reverse
+includes of Transport headers in those two providers.
+Keep the focused connection, buffer and
+security declarations separate; packet framing does not require the socket
+implementation or the full security context.
 
 For Transport's serialized action, actor, ID, IPC, request instance and
 connection headers, import
 [opensf.transport.headers](../../opensf/modules/transport/headers.cppm).
 Use the matching enum header for its values and non-member text writer.
-Keep `<windef.h>` where the implementation spells `DWORD` or `__int64`:
-the PAL's LP64 definition of `__int64` is a macro, not an imported type.
+Use `uint32` for IPC process IDs and `int64` for request instances.
+`Serialization::Status` preserves stream status values. A negative status
+fails a success check, but use `FabricSerializationStatus::IsError` where
+the serializer distinguishes warnings from errors.
 Use [opensf.transport.buffers](../../opensf/modules/transport/buffers.cppm)
 for byte ranges, chunk iterators and streams. It parses the Common Bique
 and byte serialization templates eagerly. The
 [message interface](../../opensf/modules/transport/messages.cppm) exposes
 `Message`, `MessageHeaders` and the header types used with them; import it
-alone rather than also importing the buffer and header interfaces. Re-exporting
-the overlapping delayed templates can crash Clang 21. The implementations
-that instantiate KTL streams, property maps and header trace registrations
-still use focused declarations. Use
-[opensf.transport.events](../../opensf/modules/transport/events.cppm) for
-structured events outside those implementations. Keep explicit `extern`
+alone rather than also importing the buffer and header interfaces. Transport
+interfaces and `opensf.servicemodel.security` parse templates eagerly, so
+consumers can instantiate stream and message templates without KTL headers.
+Use [opensf.transport.events](../../opensf/modules/transport/events.cppm)
+for structured events. Keep explicit `extern`
 on the definitions of namespace-scope `const` globals exposed through
 module using-declarations so that header consumers can still link them.
 
@@ -498,6 +505,11 @@ is exported. IPC and unreliable transport use
 [module-owned event sources](../../opensf/modules/transport/internal/events.cppm).
 Their constructors are defined in an implementation unit so the interface
 can forward-declare `MessageId` and parse eagerly without KTL.
+
+Use `Transport/OpenSsl.h` for Linux TLS code. It temporarily hides SF's
+`_WIN64` ABI define so OpenSSL selects the system socket headers instead of
+PAL Winsock. Address resolution uses `addrinfo` and UTF-8 on Linux. Keep
+the socket error values returned by Common distinct from POSIX `errno`.
 
 [opensf.communication.tcp.protocol](../../opensf/modules/communication/tcp/protocol.cppm)
 owns the TCP service communication constants and reply helper. The concrete

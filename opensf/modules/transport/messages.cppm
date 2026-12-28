@@ -1,16 +1,12 @@
 module;
 
+#include "Transport/ComponentImports.h"
 #include "Transport/MessageTypes.h"
 #include "Transport/MessageHeadersCollection.h"
 #include "Transport/ClaimsMessage.h"
 #include "Transport/ClientRoleHeader.h"
 
 export module opensf.transport.messages;
-
-// Parse these delayed template bodies before importing them into message consumers.
-template bool Transport::MessageHeaders::TryReadFirst(Transport::TimeoutHeader &);
-template Transport::Message::Message(Transport::ClaimsMessage const &, bool);
-template Common::detail::BufferList<byte>::~BufferList();
 
 export namespace Transport
 {

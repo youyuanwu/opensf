@@ -3,8 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ktl.h>
-#include "Common/AssertWF.h"
+#include "Common/ComponentImports.h"
 
 import std;
 import opensf.common.formatting;
@@ -29,7 +28,7 @@ namespace Transport
             {
                 // Write to the current bique fragment
                 size_t available = std::min(count, iter_.fragment_size());
-                KMemCpySafe(&(*iter_), available, beg, available);
+                Common::CopyBuffer(&(*iter_), available, beg, available);
 
                 iter_ += available;
                 beg += available;

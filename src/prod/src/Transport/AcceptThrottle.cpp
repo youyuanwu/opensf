@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
@@ -160,7 +161,7 @@ bool AcceptThrottle::ShouldThrottle_CallerHoldingLock(uint newConnectionAccepted
     return (0 < throttle) && (throttle <= (CheckedIncomingConnectionCount_CallerHoldingLock() + newConnectionAccepted));
 }
 
-_Use_decl_annotations_ AcceptThrottle::ConnectionGroup* AcceptThrottle::GetTopConnectionGroup_CallerHoldingLock(Common::Endpoint const* & groupIdPtr)
+AcceptThrottle::ConnectionGroup* AcceptThrottle::GetTopConnectionGroup_CallerHoldingLock(Common::Endpoint const* & groupIdPtr)
 {
     ConnectionGroup* largestGroup = nullptr;
     groupIdPtr = nullptr;
@@ -179,7 +180,7 @@ _Use_decl_annotations_ AcceptThrottle::ConnectionGroup* AcceptThrottle::GetTopCo
     return largestGroup;
 }
 
-_Use_decl_annotations_ void AcceptThrottle::ReduceIncomingConnections_CallerHoldingLock(
+void AcceptThrottle::ReduceIncomingConnections_CallerHoldingLock(
     vector<TcpConnectionSPtr> & abortedConnections,
     ConnectionGroup* topGroup,
     Endpoint const* topGroupId)

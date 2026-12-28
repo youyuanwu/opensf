@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/PerformanceCounterSet.h"
-#include "Common/PerformanceProviderDefinition.h"
+#include "Common/ComponentImports.h"
+#include "Common/PerformanceCounter.h"
 #include "Transport/PerfCounters.h"
 
 using namespace Transport;

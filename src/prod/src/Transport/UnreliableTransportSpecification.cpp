@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "Transport/Message.h"
 #include "Transport/Constants.h"
 #include "Transport/UnreliableTransportSpecification.h"
@@ -36,7 +37,7 @@ UnreliableTransportSpecification::UnreliableTransportSpecification(
         delay_(delay),
         delaySpan_(static_cast<double>(delaySpan.TotalMilliseconds())),
         priority_(priority),
-        applyCount_(static_cast<LONG>(applyCount)),
+        applyCount_(applyCount),
         filters_(filters),
         countActive_(applyCount > 0),
         random_()

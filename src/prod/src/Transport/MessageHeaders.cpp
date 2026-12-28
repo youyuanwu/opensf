@@ -3,9 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/AssertWF.h"
-#include "Common/KtlSF.Common.h"
-#include "Common/TracePointer.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/EventTypes.h"
 #include "Transport/MessageHeaderTrace.h"
 #include "Transport/IdempotentHeader.h"
@@ -63,11 +61,11 @@ wstring MessageHeaders::ToString() const
     return result;
 }
 
-NTSTATUS MessageHeaders::CheckSizeLimitBeforeAdd(size_t toAdd)
+Serialization::Status MessageHeaders::CheckSizeLimitBeforeAdd(size_t toAdd)
 {
     auto beforeSize = SerializedSize(); 
     auto afterSize = beforeSize + toAdd;
-    if (afterSize <= MessageHeaders::SizeLimitStatic()) return STATUS_SUCCESS;
+    if (afterSize <= MessageHeaders::SizeLimitStatic()) return FabricSerializationStatus::Success;
 
     Compact();
 
@@ -77,37 +75,36 @@ NTSTATUS MessageHeaders::CheckSizeLimitBeforeAdd(size_t toAdd)
 
     beforeSize = SerializedSize();
     afterSize = beforeSize + toAdd;
-    if (afterSize <= MessageHeaders::SizeLimitStatic()) return STATUS_SUCCESS;
+    if (afterSize <= MessageHeaders::SizeLimitStatic()) return FabricSerializationStatus::Success;
 
     RaiseSizeLimitForTracingUnsafe();
     trace.MessageHeaderAddFailure(TraceThis, beforeSize, afterSize, ToString());
-    Fault(STATUS_BUFFER_OVERFLOW);
+    Fault(opensf::abi::BufferOverflow);
     Common::Assert::TestAssert("Exceeding header size limit");
-    return STATUS_BUFFER_OVERFLOW;
+    return opensf::abi::BufferOverflow;
 }
 
 void MessageHeaders::CheckSize()
 {
     if (SerializedSize() > SizeLimitStatic())
     {
-        Fault(STATUS_BUFFER_OVERFLOW);
+        Fault(opensf::abi::BufferOverflow);
     }
 }
 
-_Use_decl_annotations_
 void MessageHeaders::MakeSharedBuffers(
     Serialization::IFabricSerializableStream& serializedHeaders,
     ByteBique& sharedBuffers)
 {
     BiqueWriteStream bws(sharedBuffers);
     auto status = Add(bws, serializedHeaders);
-    Invariant(NT_SUCCESS(status));
+    Invariant(status >= 0);
 }
 
-NTSTATUS MessageHeaders::Add(KBuffer const& buffer, bool addingCommonHeaders)
+Serialization::Status MessageHeaders::Add(KBuffer const& buffer, bool addingCommonHeaders)
 {
     auto status = CheckSizeLimitBeforeAdd(buffer.QuerySize());
-    if (!NT_SUCCESS(status)) return status;
+    if (status < 0) return status;
 
     appendStream_.SeekToEnd();
     appendStream_.WriteBytes(buffer.GetBuffer(), buffer.QuerySize());
@@ -120,13 +117,13 @@ NTSTATUS MessageHeaders::Add(KBuffer const& buffer, bool addingCommonHeaders)
     return status;
 }
 
-NTSTATUS MessageHeaders::Add(Serialization::IFabricSerializableStream const& serializedHeaders, bool addingCommonHeaders)
+Serialization::Status MessageHeaders::Add(Serialization::IFabricSerializableStream const& serializedHeaders, bool addingCommonHeaders)
 {
     auto status = CheckSizeLimitBeforeAdd(serializedHeaders.Size());
-    if (!NT_SUCCESS(status)) return status;
+    if (status < 0) return status;
 
     status = Add(appendStream_, serializedHeaders);
-    if (!NT_SUCCESS(status)) return status;
+    if (status < 0) return status;
 
     if (addingCommonHeaders)
     {
@@ -136,8 +133,7 @@ NTSTATUS MessageHeaders::Add(Serialization::IFabricSerializableStream const& ser
     return status;
 }
 
-_Use_decl_annotations_
-NTSTATUS MessageHeaders::Add(
+Serialization::Status MessageHeaders::Add(
     BiqueWriteStream& bws,
     Serialization::IFabricSerializableStream const& serializedHeaders)
 {
@@ -146,14 +142,14 @@ NTSTATUS MessageHeaders::Add(
 
     size_t count = sizeof(bufferListOnStack) / sizeof(Serialization::FabricIOBuffer);
     auto status = serializedHeaders.GetAllBuffers(bufferList, count);
-    if (!NT_SUCCESS(status))
+    if (status < 0)
     {
-        Invariant(status == K_STATUS_BUFFER_TOO_SMALL);
+        Invariant(status == opensf::abi::BufferTooSmall);
         auto bufferListInHeap = std::make_unique<Serialization::FabricIOBuffer[]>(count);
         bufferList = bufferListInHeap.get();
 
         status = serializedHeaders.GetAllBuffers(bufferList, count);
-        if (!NT_SUCCESS(status))
+        if (status < 0)
         {
             return status;
         }
@@ -168,7 +164,7 @@ NTSTATUS MessageHeaders::Add(
     return status;
 }
 
-NTSTATUS MessageHeaders::Serialize(Serialization::IFabricSerializableStream& stream, Serialization::IFabricSerializable const & header, MessageHeaderId::Enum id)
+Serialization::Status MessageHeaders::Serialize(Serialization::IFabricSerializableStream& stream, Serialization::IFabricSerializable const & header, MessageHeaderId::Enum id)
 {
     // WriteRawBytes to avoid compression and meta data
     stream.SeekToEnd();
@@ -180,8 +176,8 @@ NTSTATUS MessageHeaders::Serialize(Serialization::IFabricSerializableStream& str
     size_t beforeSize = stream.Size();
 
     Serialization::IFabricSerializable * serializable = const_cast<Serialization::IFabricSerializable*>(&header);
-    NTSTATUS status = stream.WriteSerializable(serializable);
-    if (NT_ERROR(status)) return status;
+    Serialization::Status status = stream.WriteSerializable(serializable);
+    if (FabricSerializationStatus::IsError(status)) return status;
 
     headerSize = (MessageHeaderSize)(stream.Size() - beforeSize);
 
@@ -193,7 +189,7 @@ NTSTATUS MessageHeaders::Serialize(Serialization::IFabricSerializableStream& str
     return status;
 }
 
-NTSTATUS MessageHeaders::Add(
+Serialization::Status MessageHeaders::Add(
     Serialization::IFabricSerializableStream & stream,
     Serialization::IFabricSerializable const & header,
     MessageHeaderId::Enum id)
@@ -204,7 +200,7 @@ NTSTATUS MessageHeaders::Add(
     }
 
     auto status = Serialize(stream, header, id);
-    ASSERT_IF(NT_ERROR(status), "Serialize failed: {0}", status);
+    ASSERT_IF(FabricSerializationStatus::IsError(status), "Serialize failed: {0}", status);
 
     return Add(stream, false);
 }
@@ -217,20 +213,18 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         return false;
     }
 
-    KMemChannel::UPtr memoryStream = KMemChannel::UPtr(
-        _new (WF_SERIALIZATION_TAG, Common::GetSFDefaultKtlSystem().NonPagedAllocator()) 
-            KMemChannel(Common::GetSFDefaultKtlSystem().NonPagedAllocator()));
+    auto memoryStream = Common::MakeMemoryChannel();
 
     if (!memoryStream)
     {
-        Fault(STATUS_INSUFFICIENT_RESOURCES);
+        Fault(FabricSerializationStatus::InsufficientResources);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
         Common::Assert::TestAssert();
         return false;
     }
 
-    NTSTATUS status = memoryStream->Status();
-    if (NT_ERROR(status))
+    Serialization::Status status = memoryStream->Status();
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -242,7 +236,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
     memoryStream->DetachOnDestruct();
 
     status = memoryStream->StartCapture();
-    if (NT_ERROR(status))
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -250,7 +244,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         return false;
     }
 
-    ULONG bytesLeft = static_cast<ULONG>(this->serializedHeaderObjectSize_);
+    Common::Win32ULong bytesLeft = static_cast<Common::Win32ULong>(this->serializedHeaderObjectSize_);
 
     while (bytesLeft > 0)
     {
@@ -262,7 +256,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
 
         status = memoryStream->Capture(memoryReference);
 
-        if (NT_ERROR(status))
+        if (FabricSerializationStatus::IsError(status))
         {
             Fault(status);
             trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -275,7 +269,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
     }
 
     status = memoryStream->EndCapture();
-    if (NT_ERROR(status))
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -286,7 +280,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
     KArray<Serialization::FabricIOBuffer> receivingExtensionBuffers(Common::GetSFDefaultKtlSystem().NonPagedAllocator());
 
     status = receivingExtensionBuffers.Status();
-    if (NT_ERROR(status))
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -296,8 +290,8 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
 
     Serialization::IFabricStream * receiveByteStream;
 
-    status = Serialization::FabricStream::Create(&receiveByteStream, Ktl::Move(memoryStream), Ktl::Move(receivingExtensionBuffers));
-    if (NT_ERROR(status))
+    status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream), std::move(receivingExtensionBuffers));
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -308,15 +302,15 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
     Serialization::IFabricStreamUPtr receiveByteStreamUPtr(receiveByteStream);
     if (receiveByteStream == nullptr)
     {
-        Fault(STATUS_INSUFFICIENT_RESOURCES);
+        Fault(FabricSerializationStatus::InsufficientResources);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
         Common::Assert::TestAssert();
         return false;
     }
 
     Serialization::IFabricSerializableStream * readStream;
-    status = Serialization::FabricSerializableStream::Create(&readStream, Ktl::Move(receiveByteStreamUPtr));
-    if (NT_ERROR(status))
+    status = Serialization::FabricSerializableStream::Create(&readStream, std::move(receiveByteStreamUPtr));
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -327,16 +321,16 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
     Serialization::IFabricSerializableStreamUPtr readStreamUPtr(readStream);
     if (readStream == nullptr)
     {
-        Fault(STATUS_INSUFFICIENT_RESOURCES);
+        Fault(FabricSerializationStatus::InsufficientResources);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
         Common::Assert::TestAssert();
         return false;
     }
 
-    KAssert(serializedHeaderObjectSize_ == readStreamUPtr->Size());
+    Invariant(serializedHeaderObjectSize_ == readStreamUPtr->Size());
 
     status = readStreamUPtr->ReadSerializable(header);
-    if (NT_ERROR(status))
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
@@ -359,7 +353,7 @@ MessageHeaders::HeaderIterator::HeaderIterator(const BiqueRangeStream& first, co
         (second_.Size() > parent_.SizeLimit()) ||
         ((first_.Size() + second_.Size()) > parent_.SizeLimit()))
     {
-        this->Fault(STATUS_INVALID_PARAMETER);
+        this->Fault(opensf::abi::InvalidParameter);
         ErrorOccurred();
         return;
     }
@@ -398,7 +392,7 @@ MessageHeaders::HeaderIterator::HeaderIterator(HeaderIterator const & source)
     }
 }
 
-void MessageHeaders::HeaderReference::OnFault(NTSTATUS status)
+void MessageHeaders::HeaderReference::OnFault(Serialization::Status status)
 {
     bufferStream_->Fault(status);
     if (headerIterator_)
@@ -523,7 +517,7 @@ MessageHeaders::HeaderIterator & MessageHeaders::HeaderIterator::Remove()
     return *this;
 }
 
-void MessageHeaders::HeaderIterator::OnFault(NTSTATUS status)
+void MessageHeaders::HeaderIterator::OnFault(Serialization::Status status)
 {
     headerReference_.Fault(status);
     parent_.Fault(status);
@@ -547,14 +541,14 @@ MessageHeaders::HeaderReference::HeaderReference(HeaderIterator* headerIterator,
 
         if (messageHeaderSize == 0)
         {
-            this->Fault(STATUS_INVALID_PARAMETER);
+            this->Fault(opensf::abi::InvalidParameter);
             return;
         }
 
         byteTotalInStream_ = sizeof(MessageHeaderId::Enum) + sizeof(MessageHeaderSize) + messageHeaderSize;
         if (byteTotalInStream_  > headerIterator_->Parent().SizeLimit())
         {
-            this->Fault(STATUS_INVALID_PARAMETER);
+            this->Fault(opensf::abi::InvalidParameter);
             return;
         }
 
@@ -583,7 +577,7 @@ void MessageHeaders::HeaderReference::WriteTo(Common::TextWriter & w, Common::Fo
         TextTracePtr(&(*start_)), headerIterator_->InFirstStream(), serializedHeaderObjectSize_, id_);
 
     ByteBiqueIterator iter = start_;
-    for (ULONG i = 0; i < byteTotalInStream_; ++ i, ++ iter)
+    for (Common::Win32ULong i = 0; i < byteTotalInStream_; ++ i, ++ iter)
     {
         ::byte byteValue = *iter;
         w.Write(" {0:x}", byteValue);
@@ -770,7 +764,7 @@ void MessageHeaders::ResetCommonHeaders()
     isUncorrelatedReply_ = false;
 }
 
-NTSTATUS MessageHeaders::UpdateCommonHeaders()
+Serialization::Status MessageHeaders::UpdateCommonHeaders()
 {
     // Search for common headers
     // todo, consider moving this to HeaderReference.Deserialize<T> specilization.
@@ -785,7 +779,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 ActionHeader header = iter->Deserialize<ActionHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -797,7 +791,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 ActorHeader header = iter->Deserialize<ActorHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -809,7 +803,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 MessageIdHeader header = iter->Deserialize<MessageIdHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -822,7 +816,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 RelatesToHeader header = iter->Deserialize<RelatesToHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -835,7 +829,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 RetryHeader header = iter->Deserialize<RetryHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -847,7 +841,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 ExpectsReplyHeader header = iter->Deserialize<ExpectsReplyHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -859,7 +853,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 IdempotentHeader header = iter->Deserialize<IdempotentHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -871,7 +865,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 HighPriorityHeader header = iter->Deserialize<HighPriorityHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -883,7 +877,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 FaultHeader header = iter->Deserialize<FaultHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -896,7 +890,7 @@ NTSTATUS MessageHeaders::UpdateCommonHeaders()
                 UncorrelatedReplyHeader header = iter->Deserialize<UncorrelatedReplyHeader>();
                 if (!iter->IsValid)
                 {
-                    KAssert(!this->IsValid);
+                    Invariant(!this->IsValid);
                     return this->Status;
                 }
 
@@ -968,7 +962,7 @@ bool MessageHeaders::Contains(MessageHeaderId::Enum headerId)
 	return false;
 }
 
-NTSTATUS MessageHeaders::FinalizeIdempotentHeader()
+Serialization::Status MessageHeaders::FinalizeIdempotentHeader()
 {
     if (idempotent_)
     {
@@ -976,5 +970,5 @@ NTSTATUS MessageHeaders::FinalizeIdempotentHeader()
         return Add(*Common::FabricSerializer::CreateSerializableStream(), header, header.Id);
     }
 
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }

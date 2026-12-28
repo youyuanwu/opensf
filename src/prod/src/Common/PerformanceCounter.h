@@ -9,12 +9,16 @@
 #include <string>
 #include <utility>
 #include <stddef.h>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include <windef.h>
+#endif
 
 namespace Common
 {
+#ifndef OPENSF_IMPORT_COMPONENTS
 	typedef LONGLONG PerformanceCounterValue;
 	typedef unsigned __int32 PerformanceCounterId;
+#endif
 
 #define BEGIN_COUNTER_SET_DEFINITION(id, name, description, instanceType) \
 public: \

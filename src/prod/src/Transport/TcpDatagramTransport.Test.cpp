@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Environment.h"
-#include "Common/Random.h"
+#include "Transport/ComponentImports.h"
 #include "Common/Stopwatch.h"
-#include "Common/TestPortHelper.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
@@ -127,7 +125,7 @@ namespace Transport
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         AcceptThrottle::GetThrottle()->Test_SetThrottle(17);
-        KFinally([] { AcceptThrottle::GetThrottle()->Test_SetThrottle(); });
+        auto restore = Common::OnScopeExit([] { AcceptThrottle::GetThrottle()->Test_SetThrottle(); });
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
@@ -219,7 +217,7 @@ namespace Transport
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         AcceptThrottle::GetThrottle()->Test_SetThrottle(21);
-        KFinally([] { AcceptThrottle::GetThrottle()->Test_SetThrottle(); });
+        auto restore = Common::OnScopeExit([] { AcceptThrottle::GetThrottle()->Test_SetThrottle(); });
 
         vector<IDatagramTransportSPtr> servers;
         Common::atomic_bool connectionFaultOnFirstListener(false);
@@ -387,7 +385,7 @@ namespace Transport
         TransportConfig::GetConfig().TcpFastLoopbackEnabled = false;
         auto saved3 = TransportConfig::GetConfig().TcpListenBacklog;
         TransportConfig::GetConfig().TcpListenBacklog = 1;
-        KFinally([=]
+        auto restore = Common::OnScopeExit([=]
         {
             AcceptThrottle::GetThrottle()->Test_SetThrottle();
             TransportConfig::GetConfig().TcpFastLoopbackEnabled = saved2;
@@ -539,7 +537,7 @@ namespace Transport
         AcceptThrottle::GetThrottle()->Test_SetThrottle(16);
         auto saved2 = TransportConfig::GetConfig().TcpFastLoopbackEnabled;
         TransportConfig::GetConfig().TcpFastLoopbackEnabled = false;
-        KFinally([=]
+        auto restore = Common::OnScopeExit([=]
         {
             AcceptThrottle::GetThrottle()->Test_SetThrottle();
             TransportConfig::GetConfig().TcpFastLoopbackEnabled = saved2;
@@ -1448,7 +1446,7 @@ namespace Transport
         TransportConfig & config = TransportConfig::GetConfig();
         wstring savedResolveOption = config.ResolveOption;
         config.ResolveOption = L"ipv4";
-        KFinally([&] { config.ResolveOption = savedResolveOption; });
+        auto restore = Common::OnScopeExit([&] { config.ResolveOption = savedResolveOption; });
 
         SimpleTcpTest(TTestUtil::GetListenAddress(ListenAddressType::Fqdn), TTestUtil::GetListenAddress(ListenAddressType::Fqdn));
 
@@ -1761,9 +1759,9 @@ namespace Transport
 
         auto sender = TcpDatagramTransport::CreateClient();
         expect(sender->Start().IsSuccess()) << fatal;
-        const ULONG sendQueueLimit = 1024;
+        const uint32 sendQueueLimit = 1024;
         sender->SetPerTargetSendQueueLimit(sendQueueLimit);
-        ULONG messageBodySize = sendQueueLimit * 2;
+        uint32 messageBodySize = sendQueueLimit * 2;
         auto request = (make_unique<Message>(TestMessageBody(messageBodySize)));
         request->Headers.Add(MessageIdHeader());
         expect(receiver->Start().IsSuccess()) << fatal;
@@ -1805,7 +1803,7 @@ namespace Transport
 
         auto saved = TransportConfig::GetConfig().EventLoopCleanupDelay;
         TransportConfig::GetConfig().EventLoopCleanupDelay = TimeSpan::FromSeconds(3);
-        KFinally([=] { TransportConfig::GetConfig().EventLoopCleanupDelay = saved; }); 
+        auto restore = Common::OnScopeExit([=] { TransportConfig::GetConfig().EventLoopCleanupDelay = saved; });
 
         auto sender = TcpDatagramTransport::CreateClient();
         expect(sender->Start().IsSuccess()) << fatal;
@@ -2001,7 +1999,7 @@ namespace Transport
 
     void Cases::DuplexRequestReplyTest()
     {
-        LONG notificationCount = 100;
+        int32 notificationCount = 100;
 
         auto sender = TcpDatagramTransport::CreateClient();
         auto senderRootSPtr = make_shared<ComponentRoot>();
@@ -2199,17 +2197,17 @@ namespace Transport
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
-        LONG TotalMessageCount = 100;
-        LONG messageCount = 0;
+        constexpr int32 TotalMessageCount = 100;
+        std::atomic<int32> messageCount{0};
 
         auto sender = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         auto receiver = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
 
         AutoResetEvent messagesReceived;
 
-        receiver->SetMessageHandler([&messageCount, &messagesReceived, TotalMessageCount](MessageUPtr &, ISendTarget::SPtr const &) -> void
+        receiver->SetMessageHandler([&messageCount, &messagesReceived](MessageUPtr &, ISendTarget::SPtr const &) -> void
         {
-            auto count = InterlockedIncrement((volatile LONG *)&messageCount);
+            auto count = ++messageCount;
 
             if (count == TotalMessageCount)
             {
@@ -2223,7 +2221,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        for (LONG i = 0; i < TotalMessageCount; ++i)
+        for (int32 i = 0; i < TotalMessageCount; ++i)
         {
             TcpTestMessage body(L"Message message message message oh yeah");
             auto oneway(make_unique<Message>(body));
@@ -2571,7 +2569,7 @@ namespace Transport
         TransportConfig::GetConfig().SendTimeout = TimeSpan::FromSeconds(1);
         auto saved2 = TransportConfig::GetConfig().ConnectionIdleTimeout;
         TransportConfig::GetConfig().ConnectionIdleTimeout = TimeSpan::FromSeconds(1);
-        KFinally([=]
+        auto restore = Common::OnScopeExit([=]
         {
             TransportConfig::GetConfig().SendTimeout = saved1;
             TransportConfig::GetConfig().ConnectionIdleTimeout = saved2;
@@ -2688,17 +2686,17 @@ namespace Transport
         expect(receiver->Start().IsSuccess()) << fatal;
 
         auto sender = TcpDatagramTransport::CreateClient();
-        const ULONG sendQueueLimit = 1024;
+        const uint32 sendQueueLimit = 1024;
         sender->SetPerTargetSendQueueLimit(sendQueueLimit);
         expect(sender->Start().IsSuccess()) << fatal;
 
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress());
         expect(target) << fatal;
 
-        ULONG messageBodySize = sendQueueLimit * 2;
+        uint32 messageBodySize = sendQueueLimit * 2;
         auto testMsg(make_unique<Message>(TestMessageBody(messageBodySize)));
         testMsg->Headers.Add(MessageIdHeader());
-        ULONG newSendQueueSizeLimit = testMsg->SerializedSize() * 2;
+        uint32 newSendQueueSizeLimit = testMsg->SerializedSize() * 2;
         expect(sender->SendOneWay(target, std::move(testMsg)).IsError(ErrorCodeValue::TransportSendQueueFull)) << fatal;
 
         expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)))) << fatal;
@@ -2763,7 +2761,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<BYTE[]>(totalBytes);
+                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -2796,7 +2794,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<BYTE[]>(totalBytes);
+                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -3342,7 +3340,7 @@ namespace Transport
         transportConfig.DefaultOutgoingMessageExpiration = TimeSpan::Zero;
         auto savedCloseDrainTimeout = transportConfig.CloseDrainTimeout;
         transportConfig.CloseDrainTimeout = drainTimeout;
-        KFinally([&] {
+        auto restore = Common::OnScopeExit([&] {
             transportConfig.DefaultSendQueueSizeLimit = savedSizeLimit;
             transportConfig.DefaultOutgoingMessageExpiration = savedExpiration;
             transportConfig.CloseDrainTimeout = savedCloseDrainTimeout;
@@ -3353,10 +3351,10 @@ namespace Transport
 
         AutoResetEvent receivedEnoughMessages;
 
-        const LONG sendTotal = 400;
+        const int32 sendTotal = 400;
         shared_ptr<Common::atomic_long> receiveCount = make_shared<Common::atomic_long>(0);
 
-        auto bodyByteBlock = make_shared<vector<BYTE>>(messageSize);
+        auto bodyByteBlock = make_shared<vector<::byte>>(messageSize);
         for (int i = 0; i < messageSize; ++i)
         {
             (*bodyByteBlock)[i] = (i & 0xff); // set up pattern for receiving side to verify
@@ -3370,7 +3368,7 @@ namespace Transport
             {
                 ++(*receiveCount);
 
-                LONG receivedSoFar = receiveCount->load();
+                int32 receivedSoFar = receiveCount->load();
                 Trace.WriteInfo(
                     TraceType, "DrainTest: received {0}, header = {1}, body = {2}, total message received = {3}",
                     msg->TraceId(), msg->SerializedHeaderSize(), msg->SerializedBodySize(), receivedSoFar);
@@ -3653,7 +3651,7 @@ namespace Transport
         TransportConfig::GetConfig().OutgoingMessageExpirationCheckInterval =
             TimeSpan::FromMilliseconds(outgoingMessageExpiration.TotalMilliseconds() / 2.0);
 
-        KFinally([=] {
+        auto restore = Common::OnScopeExit([=] {
             TransportConfig::GetConfig().OutgoingMessageExpirationCheckInterval = savedCheckInterval;
         });
 
@@ -3668,7 +3666,7 @@ namespace Transport
         TimeSpan receiveBlockingTime = TimeSpan::FromMilliseconds(outgoingMessageExpiration.TotalMilliseconds() * 2.0);
         AutoResetEvent messageReceived(false);
         Common::atomic_bool firstReceiveCallback(true);
-        DWORD lastReceivedMessageIndex;
+        uint32 lastReceivedMessageIndex;
 
         wstring testAction = TTestUtil::GetGuidAction();
         TTestUtil::SetMessageHandler(
@@ -3746,7 +3744,7 @@ namespace Transport
             auto newMsg = make_unique<Message>();
             newMsg->Headers.Add(ActionHeader(testAction));
             newMsg->Headers.Add(MessageIdHeader());
-            DWORD sendingIndex = newMsg->MessageId.Index;
+            uint32 sendingIndex = newMsg->MessageId.Index;
             sender->SendOneWay(target, std::move(newMsg));
 
             if (messageReceived.WaitOne(TimeSpan::FromMilliseconds(10)) && (sendingIndex == lastReceivedMessageIndex))

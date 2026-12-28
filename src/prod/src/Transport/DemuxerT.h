@@ -5,7 +5,9 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/TextTraceWriter.h"
+#endif
 
 namespace Transport
 {

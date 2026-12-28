@@ -1,6 +1,7 @@
 module;
 
 #include "ServiceModel/InternalFabricTypes.h"
+#include <FabricCommon_.h>
 #include "FabricRuntime.h"
 #include "FabricRuntime_.h"
 #include "ServiceGroup/Service/ServiceGroup.InternalPublic.h"
@@ -18,6 +19,7 @@ export using ::ULONGLONG;
 
 export using ::CreateServiceGroupFactoryBuilder;
 export using ::FabricLoadSecurityCredentials;
+export using ::FabricSetThreadTestLimit;
 export using ::IFabricAsyncOperationCallback;
 export using ::IFabricAsyncOperationContext;
 export using ::IFabricCodePackage;

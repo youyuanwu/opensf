@@ -5,10 +5,12 @@
 
 #pragma once
 
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Random.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
 #include "Common/TimeSpan.h"
+#endif
 #include "Transport/TransportFwd.h"
 
 namespace Transport
@@ -53,7 +55,7 @@ namespace Transport
         Common::TimeSpan delay_;
         double delaySpan_;
         int priority_;
-        LONG applyCount_;
+        int32 applyCount_;
         bool countActive_;
         Common::Random random_;
         Common::StringMap filters_;

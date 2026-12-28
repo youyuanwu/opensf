@@ -3,11 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ktl.h>
-#include "Common/AssertWF.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/TracePointer.h"
-#include "Common/Utility.h"
+#include "Transport/ComponentImports.h"
 
 import std;
 import opensf.common.tracing;
@@ -16,7 +12,7 @@ import opensf.transport.events;
 
 namespace Transport
 {
-    TransportObject::TransportObject() : status_(STATUS_SUCCESS)
+    TransportObject::TransportObject() : status_(FabricSerializationStatus::Success)
     {
     }
 
@@ -24,29 +20,29 @@ namespace Transport
     {
     }
 
-    NTSTATUS TransportObject::GetStatus() const
+    Serialization::Status TransportObject::GetStatus() const
     {
         return status_;
     }
 
     bool TransportObject::GetIsValid() const
     {
-        return NT_SUCCESS(GetStatus());
+        return GetStatus() >= 0;
     }
 
-    void TransportObject::Fault(NTSTATUS status)
+    void TransportObject::Fault(Serialization::Status status)
     {
-        TESTASSERT_IFNOT(NT_SUCCESS(status));
+        TESTASSERT_IFNOT(status >= 0);
 
         // failure status will not be overwritten
-        if (NT_SUCCESS(status_))
+        if (status_ >= 0)
         {
             status_ = status;
             OnFault(status);
         }
     }
 
-    void TransportObject::OnFault(NTSTATUS /*status*/)
+    void TransportObject::OnFault(Serialization::Status /*status*/)
     {
     }
 
@@ -69,7 +65,7 @@ namespace Transport
             {
                 // Write to the current bique fragment
                 size_t available = std::min(count, iter_.fragment_size());
-                KMemCpySafe(&(*iter_), available, beg, available);
+                Common::CopyBuffer(&(*iter_), available, beg, available);
 
                 iter_ += available;
                 beg += available;
@@ -84,7 +80,7 @@ namespace Transport
 
         if (static_cast<size_t>(end_ - iter_) < count)
         {
-            Fault(STATUS_UNSUCCESSFUL);
+            Fault(opensf::abi::Unsuccessful);
             trace.BiqueRangeStreamRangeCheckingFailure(TraceThis);
             Common::Assert::TestAssert();
             SeekToEnd();
@@ -96,7 +92,7 @@ namespace Transport
         {
             // Read from the current bique fragment
             size_t available = std::min(count, iter_.fragment_size());
-            copy_n_checked(iter_, available, beg, available);
+            std::copy_n(iter_, available, beg);
 
             // Move to the next bique fragment
             beg += available;
@@ -109,16 +105,16 @@ namespace Transport
     {
         if (!this->IsValid) return;
 
-        buffer.buf = reinterpret_cast<CHAR*>(iter_.fragment_begin());
+        buffer.buf = reinterpret_cast<char*>(iter_.fragment_begin());
 
         size_t remaining = end_ - iter_;
         if (iter_.fragment_size() <= remaining)
         {
-            buffer.len = static_cast<ULONG>(iter_.fragment_size());
+            buffer.len = static_cast<uint32>(iter_.fragment_size());
         }
         else
         {
-            buffer.len = static_cast<ULONG>(remaining);
+            buffer.len = static_cast<uint32>(remaining);
         }
     }
 
@@ -129,7 +125,7 @@ namespace Transport
         size_t remaining = end_ - iter_;
         if (offset > remaining) // Need to work around a bique bug
         {
-            Fault(STATUS_UNSUCCESSFUL);
+            Fault(opensf::abi::Unsuccessful);
             trace.BiqueRangeStreamRangeCheckingFailure(TraceThis);
             Common::Assert::TestAssert();
             SeekToEnd();

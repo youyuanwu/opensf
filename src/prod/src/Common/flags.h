@@ -6,8 +6,10 @@
 #pragma once
 
 #include <string>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/FabricSerialization.h"
 #include "Common/FormatHandler.h"
+#endif
 #include "Common/IntegerTypes.h"
 
 namespace Common

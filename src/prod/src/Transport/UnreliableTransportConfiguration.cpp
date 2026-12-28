@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Parse.h"
-#include "Common/RootedObject.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComponentConfigMacros.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/UnreliableTransport.h"
 #include "Transport/UnreliableTransportSpecification.h"

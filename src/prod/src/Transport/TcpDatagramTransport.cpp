@@ -3,19 +3,17 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
+#include "Common/PerformanceCounter.h"
 #include "Common/ThreadRandom.h"
 #include "Common/Stopwatch.h"
-#include "Common/TimeoutHelper.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
 #include "Transport/ListenSocket.h"
 #include "Transport/AcceptThrottle.h"
 #include "Common/ProcessInfo.h"
-#include "Common/ProcessUtility.h"
 #include "Transport/Throttle.h"
-#include "Common/PerformanceCounterSet.h"
-#include "Common/PerformanceProviderDefinition.h"
 #include "Transport/PerfCounters.h"
 
 import std;
@@ -704,7 +702,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 }
 #endif
             }
-            else if (error.IsWin32Error(WSAEAFNOSUPPORT))
+            else if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
             {
                 WriteWarning(
                     Constants::TcpTrace, traceId_,
@@ -740,7 +738,7 @@ ErrorCode TcpDatagramTransport::SetDynamicListenPortForHostName(std::vector<ILis
                 return error;
             }
 
-            if (error.IsWin32Error(WSAEAFNOSUPPORT))
+            if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
             {
                 WriteWarning(
                     Constants::TcpTrace, traceId_,
@@ -819,7 +817,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
     }
 
     vector<IListenSocket::SPtr> listenSockets;
-    KFinally([&]
+    auto closeListeners = Common::OnScopeExit([&]
     {
         for(auto const & listenSocket : listenSockets)
         {
@@ -841,7 +839,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
         {
             this->listenEndpoints_.push_back(listenEndpoint);
         }
-        else if (!parseError.IsWin32Error(WSAEINVAL))
+        else if (!parseError.IsWin32Error(opensf::abi::SocketInvalidArgument))
         {
             WriteError(
                 Constants::TcpTrace, traceId_,
@@ -913,7 +911,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
                 #pragma warning(disable : 24002) // We need to support IPv4 and IPv6 seperately
                 if (Sockets::IsIPv4Supported() && (hostnameResolveOption_ != ResolveOptions::IPv6))
                 {
-                    SOCKADDR_IN sockAddrIn = {};
+                    sockaddr_in sockAddrIn = {};
                     sockAddrIn.sin_family = AF_INET;
                     sockAddrIn.sin_port = htons(port);
                     sockAddrIn.sin_addr.s_addr = htonl(INADDR_ANY);
@@ -928,7 +926,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
 
                 if (Sockets::IsIPv6Supported() && (hostnameResolveOption_ != ResolveOptions::IPv4))
                 {
-                    SOCKADDR_IN6 sockAddrIn = {};
+                    sockaddr_in6 sockAddrIn = {};
                     sockAddrIn.sin6_family = AF_INET6;
                     sockAddrIn.sin6_port = htons(port);
                     sockAddrIn.sin6_addr = in6addr_any;
@@ -962,7 +960,7 @@ ErrorCode TcpDatagramTransport::Start(bool completeStart)
                 auto listenSocket = CreateListenSocket(*iter);
                 error = listenSocket->Open();
 
-                if (error.IsWin32Error(WSAEAFNOSUPPORT))
+                if (error.IsWin32Error(opensf::abi::AddressFamilyNotSupported))
                 {
                     WriteWarning(
                         Constants::TcpTrace, traceId_,
@@ -1620,7 +1618,7 @@ void TcpDatagramTransport::DisableSecureSessionExpiration()
     this->security_->DisableSecureSessionExpiration();
 }
 
-ULONG TcpDatagramTransport::PerTargetSendQueueLimit() const
+uint32 TcpDatagramTransport::PerTargetSendQueueLimit() const
 {
     return perTargetSendQueueSizeLimitInBytes_;
 }
@@ -1662,7 +1660,7 @@ void TcpDatagramTransport::SetSendLimits(vector<TcpSendTargetSPtr> const & sendT
     }
 }
 
-ErrorCode TcpDatagramTransport::SetPerTargetSendQueueLimit(ULONG limitInBytes)
+ErrorCode TcpDatagramTransport::SetPerTargetSendQueueLimit(uint32 limitInBytes)
 {
     WriteInfo(
         Constants::TcpTrace, traceId_,
@@ -1743,7 +1741,7 @@ void TcpDatagramTransport::RemoveClaimsHandler()
     security_->RemoveClaimsHandler();
 }
 
-void TcpDatagramTransport::SetMaxIncomingFrameSize(ULONG maxFrameSize)
+void TcpDatagramTransport::SetMaxIncomingFrameSize(uint32 maxFrameSize)
 {
     WriteInfo(Constants::TcpTrace, traceId_, "SetMaxIncomingFrameSize({0})", maxFrameSize);
 
@@ -1760,7 +1758,7 @@ void TcpDatagramTransport::SetMaxIncomingFrameSize(ULONG maxFrameSize)
     SetRecvLimit(sendTargets, maxFrameSizeRetrieved);
 }
 
-void TcpDatagramTransport::SetMaxOutgoingFrameSize(ULONG maxFrameSize)
+void TcpDatagramTransport::SetMaxOutgoingFrameSize(uint32 maxFrameSize)
 {
     WriteInfo(Constants::TcpTrace, traceId_, "SetMaxOutgoingFrameSize({0})", maxFrameSize);
 

@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include <thread>
-#include "Common/Environment.h"
+#include "Transport/ComponentImports.h"
 #include "Common/Stopwatch.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/Demuxer.h"
@@ -16,7 +16,6 @@
 #include "Transport/LTBufferFactory.h"
 #include "TestCommon.h"
 #include "Common/CryptoTest.h"
-#include "Common/Types.h"
 
 import boost.ut;
 import opensf.common.strings;
@@ -74,7 +73,7 @@ namespace Transport
             std::wstring const & receiverAddress,
             SecuritySettings const & receiverSecSettings);
 
-        void EncryptionTestX509(ULONG outgoingHeaderChunkSize);
+        void EncryptionTestX509(uint32 outgoingHeaderChunkSize);
 
         void ClientServerMessageSizeLimitTest_WithoutClientRole(
             bool disableIncomingMessageSizeLimitOnClient,
@@ -124,7 +123,7 @@ namespace Transport
 
     struct ClientIsAdmin: public Serialization::FabricSerializable
     {
-        ClientIsAdmin() : IsAdmin(FALSE)
+        ClientIsAdmin() : IsAdmin(false)
         {
         }
 
@@ -302,7 +301,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking;
         SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = true;
-        KFinally([&] { SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = saved; });
+        auto restore = Common::OnScopeExit([&] { SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = saved; });
 
         InstallTestCertInScope serverCert(L"CN=server.TestWithExpiredSelfSignedCert", nullptr, TimeSpan::Zero);
         auto serverCertThumbprint = serverCert.Thumbprint()->PrimaryToString(); 
@@ -332,7 +331,7 @@ namespace Transport
 
         auto savedRefreshInterval = SecurityConfig::GetConfig().CertificateMonitorInterval;
         SecurityConfig::GetConfig().CertificateMonitorInterval = TimeSpan::FromSeconds(3);
-        KFinally([&] { SecurityConfig::GetConfig().CertificateMonitorInterval = savedRefreshInterval; });
+        auto restore = Common::OnScopeExit([&] { SecurityConfig::GetConfig().CertificateMonitorInterval = savedRefreshInterval; });
 
         auto cn = wformatString("CertRefresh.{0}", Guid::NewGuid());
         auto sn = wformatString("CN={0}", cn);
@@ -480,7 +479,7 @@ namespace Transport
         expect(receiverGotMessage.WaitOne(TimeSpan::FromSeconds(30))) << fatal;
 
         // Set an incorrect server certificate thumbprint
-        BYTE* hashBuffer = (BYTE*)(serverCertThumbprint.Hash());
+        ::byte* hashBuffer = (::byte*)(serverCertThumbprint.Hash());
         hashBuffer[0] = !hashBuffer[0];
         error = clientSecurity.SetRemoteCertThumbprints(serverCertThumbprint.PrimaryToString());
         expect(error.IsSuccess()) << fatal;
@@ -506,7 +505,7 @@ namespace Transport
         std::this_thread::sleep_for(std::chrono::milliseconds(10)); //sleep to make sure certificate expired
 
         auto saved = SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking;
-        KFinally([=] { SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = saved; });
         SecurityConfig::GetConfig().SkipX509CredentialExpirationChecking = true;
 
         auto serverSecurity = TTestUtil::CreateSvrX509Settings_ClaimsTest(serverCertThumbprint.PrimaryToString());
@@ -630,7 +629,7 @@ namespace Transport
         securityConfig.SessionRefreshRetryDelay = TimeSpan::Zero;
         auto saved3 = securityConfig.SessionExpirationCloseDelay;
         securityConfig.SessionExpirationCloseDelay = TimeSpan::Zero;
-        KFinally([&]
+        auto restore = Common::OnScopeExit([&]
         {
             securityConfig.SessionExpiration = savedSessionExpiration;
             securityConfig.SessionRefreshRetryDelay = saved2;
@@ -761,7 +760,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().ImplicitPeerTrustEnabled;
         SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = true;
-        KFinally([=] {SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = saved; });
+        auto restore = Common::OnScopeExit([=] {SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = saved; });
 
         InstallTestCertInScope testCert;
         SecuritySettings securitySettings = TTestUtil::CreateX509Settings(
@@ -813,7 +812,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().ImplicitPeerTrustEnabled;
         SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = false;
-        KFinally([=] {SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = saved; });
+        auto restore = Common::OnScopeExit([=] {SecurityConfig::GetConfig().ImplicitPeerTrustEnabled = saved; });
 
         InstallTestCertInScope testCert;
         SecuritySettings securitySettings = TTestUtil::CreateX509Settings(
@@ -960,7 +959,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<BYTE[]>(totalBytes);
+                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -993,7 +992,7 @@ namespace Transport
                     totalBytes += buffer.size();
                 }
 
-                auto bufUPtr = std::make_unique<BYTE[]>(totalBytes);
+                auto bufUPtr = std::make_unique<::byte[]>(totalBytes);
                 auto buf = bufUPtr.get(); 
 
                 auto ptr = buf;
@@ -1809,7 +1808,7 @@ namespace Transport
         expect(adminClient->SetSecurity(adminClientSecSettings).IsSuccess()) << fatal;
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
 
-        ULONG lowMessageSizeLimit = 1024;
+        uint32 lowMessageSizeLimit = 1024;
         client->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
         adminClient->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
         server->SetMaxIncomingFrameSize(lowMessageSizeLimit);
@@ -1976,7 +1975,7 @@ namespace Transport
             expect(clientReceivedMsg.WaitOne(TimeSpan::FromSeconds(10))) << fatal;
 
             Trace.WriteInfo(TraceType, "Increase message size limit on sender: {0} -> {1}", lowMessageSizeLimit, messageSize);
-            client->SetMaxOutgoingFrameSize(static_cast<ULONG>(messageSize));
+            client->SetMaxOutgoingFrameSize(static_cast<uint32>(messageSize));
 
             auto oneway1 = make_unique<Message>(requestBody);
             oneway1->Headers.Add(ActionHeader(testAction));
@@ -1988,7 +1987,7 @@ namespace Transport
             expect(!(messageReceived.WaitOne(TimeSpan::FromSeconds(0.1)))) << "Message should be dropped due to size limit on the receiver" << fatal;
 
             Trace.WriteInfo(TraceType, "Increase message size limit on receiver: {0} -> {1}", lowMessageSizeLimit, messageSize);
-            server->SetMaxIncomingFrameSize(static_cast<ULONG>(messageSize));
+            server->SetMaxIncomingFrameSize(static_cast<uint32>(messageSize));
 
             Trace.WriteInfo(TraceType, "wait for old connection cleanup to complete so that new messages will not be dropped due to cleanup");
             TTestUtil::WaitUntil([&] { return target->ConnectionCount() == 0; }, TimeSpan::FromSeconds(3));
@@ -2078,7 +2077,7 @@ namespace Transport
         auto client = TcpDatagramTransport::CreateClient();
         expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
         auto size = 10000;
-        client->SetMaxIncomingFrameSize(static_cast<ULONG>(size));
+        client->SetMaxIncomingFrameSize(static_cast<uint32>(size));
 
         auto clientDemuxer = make_shared<Demuxer>(*clientRootSPtr, client);
 
@@ -2185,7 +2184,7 @@ namespace Transport
 
         auto server = TcpDatagramTransport::Create(TTestUtil::GetListenAddress());
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
-        ULONG serverOutgoingLimit = 10000;
+        uint32 serverOutgoingLimit = 10000;
         server->SetMaxOutgoingFrameSize(serverOutgoingLimit);
 
         auto serverDemuxer = make_shared<Demuxer>(*serverRoot, server);
@@ -2662,7 +2661,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         auto cn1 = wformatString("name1-{0}", Guid::NewGuid());
         auto cn2 = wformatString("name2-{0}", Guid::NewGuid());
@@ -2711,7 +2710,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         auto cn1 = wformatString("name1-{0}", Guid::NewGuid());
         auto cn2 = wformatString("name2-{0}", Guid::NewGuid());
@@ -2750,7 +2749,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         auto cn1 = wformatString("name1-{0}", Guid::NewGuid());
         auto cn2 = wformatString("name2-{0}", Guid::NewGuid());
@@ -2796,7 +2795,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         auto cn1 = wformatString("name1-{0}", Guid::NewGuid());
         auto cn2 = wformatString("name2-{0}", Guid::NewGuid());
@@ -2833,7 +2832,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         auto cn1 = wformatString("name1-{0}", Guid::NewGuid());
         auto cn2 = wformatString("name2-{0}", Guid::NewGuid());
@@ -2881,7 +2880,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         InstallTestCertInScope testCert1(L"");
         InstallTestCertInScope testCert2(L"", nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(48));
@@ -2930,7 +2929,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         InstallTestCertInScope testCert1(L"", nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(48));
         InstallTestCertInScope testCert2(L"");
@@ -2976,7 +2975,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         InstallTestCertInScope testCert1(L"", nullptr, InstallTestCertInScope::DefaultCertExpiry() + TimeSpan::FromHours(48));
         InstallTestCertInScope testCert2(L"");
@@ -3011,7 +3010,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         InstallTestCertInScope testCert1(L"");
 
@@ -3045,7 +3044,7 @@ namespace Transport
 
         auto saved = SecurityConfig::GetConfig().UseSecondaryIfNewer;
         SecurityConfig::GetConfig().UseSecondaryIfNewer = true;
-        KFinally([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().UseSecondaryIfNewer = saved; });
 
         InstallTestCertInScope testCert2(L"");
 
@@ -3171,7 +3170,7 @@ namespace Transport
         TestMessageHeader(size_t size)
         {
             data_.reserve(size);
-            for (ULONG i = 0; i < size; ++ i)
+            for (uint32 i = 0; i < size; ++ i)
             {
                 data_.push_back((::byte)i);
             }
@@ -3183,13 +3182,13 @@ namespace Transport
         std::vector<::byte> data_;
     };
 
-    void SecureTransportTests::EncryptionTestX509(ULONG outgoingHeaderChunkSize)
+    void SecureTransportTests::EncryptionTestX509(uint32 outgoingHeaderChunkSize)
     {
         Trace.WriteInfo("Test", "Enter test: {0}", __PRETTY_FUNCTION__);
 
         Trace.WriteInfo(TraceType, "outgoingHeaderChunkSize = {0}", outgoingHeaderChunkSize);
         MessageHeaders::Test_SetOutgoingChunkSize(outgoingHeaderChunkSize);
-        KFinally([] { MessageHeaders::Test_SetOutgoingChunkSizeToDefault(); });
+        auto restore = Common::OnScopeExit([] { MessageHeaders::Test_SetOutgoingChunkSizeToDefault(); });
 
         auto receiver = DatagramTransportFactory::CreateTcp(TTestUtil::GetListenAddress());
         auto sender = DatagramTransportFactory::CreateTcpClient();
@@ -3204,7 +3203,7 @@ namespace Transport
         expect(receiver->SetSecurity(securitySettings).IsSuccess()) << fatal;
         expect(sender->SetSecurity(securitySettings).IsSuccess()) << fatal;
 
-        ULONG headerSizes[] = {
+        uint32 headerSizes[] = {
             0,
             1,
             2,
@@ -3222,8 +3221,8 @@ namespace Transport
             (outgoingHeaderChunkSize < 1024) ? (outgoingHeaderChunkSize * 32) : 32 * 1024
         };
 
-        ULONG receiveChunkSize = (ULONG)TransportConfig::GetConfig().SslReceiveChunkSize;
-        ULONG bodySizes[] = {
+        uint32 receiveChunkSize = (uint32)TransportConfig::GetConfig().SslReceiveChunkSize;
+        uint32 bodySizes[] = {
             0,
             1,
             2,
@@ -3241,8 +3240,8 @@ namespace Transport
             receiveChunkSize * 3 + receiveChunkSize / 3
         };
 
-        const ULONG messageExpected = sizeof(headerSizes) / sizeof(ULONG);
-        ULONG messageReceived = 0;
+        const uint32 messageExpected = sizeof(headerSizes) / sizeof(uint32);
+        uint32 messageReceived = 0;
         AutoResetEvent allMessageReceived;
 
         receiver->SetMessageHandler([&allMessageReceived, &receiver, messageExpected, &messageReceived](MessageUPtr & message, ISendTarget::SPtr const & st) -> void
@@ -3268,7 +3267,7 @@ namespace Transport
         ISendTarget::SPtr target = sender->ResolveTarget(receiver->ListenAddress(), L"");
         expect(target) << fatal;
 
-        for (ULONG i = 0; i < messageExpected; ++ i)
+        for (uint32 i = 0; i < messageExpected; ++ i)
         {
             MessageUPtr message;
             if (bodySizes[i] == 0)
@@ -3424,7 +3423,7 @@ namespace Transport
         expect(server != nullptr) << fatal;
 
         TransportSecurity::AssignAdminRoleToLocalUser = false;
-        KFinally([&] { TransportSecurity::AssignAdminRoleToLocalUser = true; });
+        auto restore = Common::OnScopeExit([&] { TransportSecurity::AssignAdminRoleToLocalUser = true; });
 
         auto securityProvider = securitySettings.SecurityProvider();
         if (securityProvider == SecurityProvider::Ssl)
@@ -3551,7 +3550,7 @@ namespace Transport
     {
         TimeSpan savedConnectionOpenTimeout = TransportConfig::GetConfig().ConnectionOpenTimeout;
         TransportConfig::GetConfig().ConnectionOpenTimeout = TimeSpan::FromSeconds(3);
-        KFinally([savedConnectionOpenTimeout] { TransportConfig::GetConfig().ConnectionOpenTimeout = savedConnectionOpenTimeout; });
+        auto restore = Common::OnScopeExit([savedConnectionOpenTimeout] { TransportConfig::GetConfig().ConnectionOpenTimeout = savedConnectionOpenTimeout; });
 
         const wstring listenerCn = L"NegotiationTimeoutTest";
         InstallTestCertInScope listenerCert(L"CN=" + listenerCn);
@@ -3790,7 +3789,7 @@ namespace Transport
         // Make sure message body span more than one chunk on the incoming side
         std::wstring requestBodyString;
         size_t targetMessageBodySize = 2 * TransportConfig::GetConfig().SslReceiveChunkSize + 1;
-        while((requestBodyString.size() * sizeof(WCHAR)) < targetMessageBodySize)
+        while((requestBodyString.size() * sizeof(wchar_t)) < targetMessageBodySize)
         {
             requestBodyString += L"Message ";
         }
@@ -3888,7 +3887,7 @@ namespace Transport
     {
         auto saved = SecurityConfig::GetConfig().WindowsSecurityMaxEncryptSize;
         SecurityConfig::GetConfig().WindowsSecurityMaxEncryptSize = TransportConfig::GetConfig().SslReceiveChunkSize;
-        KFinally([=] { SecurityConfig::GetConfig().WindowsSecurityMaxEncryptSize = saved; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().WindowsSecurityMaxEncryptSize = saved; });
 
         auto sender = DatagramTransportFactory::CreateTcp(senderAddress);
         auto receiver = DatagramTransportFactory::CreateTcp(receiverAddress);
@@ -4311,7 +4310,7 @@ namespace Transport
                     certToLoad,
                     serverMap);
 
-                auto svrAddress = Environment::GetEnvironmentVariable(svrAddressEnv);
+                auto svrAddress = Environment::GetEnvironmentVariableW(svrAddressEnv);
 
                 auto sender = DatagramTransportFactory::CreateTcpClient();
 
@@ -4558,7 +4557,7 @@ namespace Transport
         expect(client->SetSecurity(clientSecSettings).IsSuccess()) << fatal;
         expect(server->SetSecurity(serverSecSettings).IsSuccess()) << fatal;
 
-        ULONG lowMessageSizeLimit = 1024;
+        uint32 lowMessageSizeLimit = 1024;
         client->SetMaxOutgoingFrameSize(lowMessageSizeLimit);
         if (!disableIncomingMessageSizeLimitOnClient)
         {
@@ -4789,7 +4788,7 @@ namespace Transport
         SecurityConfig::GetConfig().IgnoreCrlOfflineError = true;
         auto savedValue3 = SecurityConfig::GetConfig().IgnoreSvrCrlOfflineError;
         SecurityConfig::GetConfig().IgnoreSvrCrlOfflineError = true;
-        KFinally([=]
+        auto restore = Common::OnScopeExit([=]
         {
             SecurityConfig::GetConfig().CrlCheckingFlag = savedValue;
             SecurityConfig::GetConfig().IgnoreCrlOfflineError = savedValue2;
@@ -4824,7 +4823,7 @@ namespace Transport
         cout << "failure expected as crl is not available from Linux machines" << endl;
         auto savedValue = SecurityConfig::GetConfig().CrlCheckingFlag;
         SecurityConfig::GetConfig().CrlCheckingFlag = 0x40000000;
-        KFinally([=]
+        auto restore = Common::OnScopeExit([=]
         {
             SecurityConfig::GetConfig().CrlCheckingFlag = savedValue;
         });
@@ -4858,7 +4857,7 @@ namespace Transport
 
         int savedValue = SecurityConfig::GetConfig().CrlCheckingFlag;
         SecurityConfig::GetConfig().CrlCheckingFlag = 0x40000000;
-        KFinally([=] { SecurityConfig::GetConfig().CrlCheckingFlag = savedValue; });
+        auto restore = Common::OnScopeExit([=] { SecurityConfig::GetConfig().CrlCheckingFlag = savedValue; });
 
         wstring server = L"revoked";
         wstring client = L"revoked";

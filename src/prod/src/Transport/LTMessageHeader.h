@@ -14,7 +14,7 @@ struct LTMessageHeader
     unsigned int MessageSize = 0;
     LARGE_INTEGER MessageIdentifier = {};
 
-    static ULONGLONG GetMessageId(unsigned char const* messageBuffer, unsigned int size) 
+    static uint64 GetMessageId(unsigned char const* messageBuffer, unsigned int size)
     {
         if (size > sizeof(LTMessageHeader)) 
         {

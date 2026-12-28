@@ -1,5 +1,6 @@
 module;
 
+#include "Transport/ComponentImports.h"
 #include "Transport/EventTypes.h"
 
 export module opensf.transport.events;

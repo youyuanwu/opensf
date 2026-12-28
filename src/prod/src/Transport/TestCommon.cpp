@@ -4,11 +4,7 @@
 // ------------------------------------------------------------
 
 #include <thread>
-#include "Common/CryptoUtility.h"
-#include "Common/File.h"
-#include "Common/Path.h"
-#include "Common/ProcessUtility.h"
-#include "Common/TestPortHelper.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/TcpTransportTypes.h"
 #include "Transport/TcpSendTarget.h"
@@ -118,7 +114,7 @@ wstring TTestUtil::GetListenAddress(ListenAddressType::Enum listenAddressType)
 
 wstring TTestUtil::GetListenAddress(wstring const & addressWithoutPort)
 {
-    USHORT listenPort = 0;
+    uint16 listenPort = 0;
     for(int i = 0; i < 600; ++i)
     {
         TestPortHelper::GetPorts(1, listenPort);

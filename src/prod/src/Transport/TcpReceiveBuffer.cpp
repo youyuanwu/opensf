@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Transport/ComponentImports.h"
 #include "Common/crc.h"
 #include "Transport/ConnectionTypes.h"
 #include "Transport/SecurityContextTypes.h"
@@ -21,8 +22,7 @@ TcpReceiveBuffer::TcpReceiveBuffer(TcpConnection* connectionPtr) : ReceiveBuffer
 {
 }
 
-_Use_decl_annotations_
-NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
+Serialization::Status TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime recvTime)
 {
     message = nullptr;
     size_t totalBufferUsed = receiveQueue_.end() - receiveQueue_.begin();
@@ -40,7 +40,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
         if (totalBufferUsed > 0)
         {
             auto status = securityContext->DecodeMessage(receiveQueue_, decrypted_);
-            if (FAILED(status)) return STATUS_UNSUCCESSFUL;
+            if (FAILED(status)) return opensf::abi::Unsuccessful;
         }
 
         totalBufferUsed = decrypted_.cend() - decrypted_.cbegin();
@@ -54,7 +54,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
     {
         if (totalBufferUsed < sizeof(TcpFrameHeader))
         {
-            return STATUS_PENDING;
+            return opensf::abi::Pending;
         }
 
         // a frameheader's worth of stuff is in the buffer
@@ -67,7 +67,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
             auto destLimit = static_cast<::byte*>(static_cast<void*>(&currentFrame_)) + sizeof(currentFrame_)-dest;
 
             Invariant(destLimit >= 0);
-            KMemCpySafe(dest, static_cast<size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
+            Common::CopyBuffer(dest, static_cast<size_t>(destLimit), &(*iter),  copyFromCurrentFragment);
 
             dest += copyFromCurrentFragment;
             iter += copyFromCurrentFragment;
@@ -92,7 +92,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
                 connectionPtr_->target_->TraceId(),
                 currentFrame_);
 
-            return STATUS_UNSUCCESSFUL;
+            return opensf::abi::Unsuccessful;
         }
 
         if (!firstFrameHeaderSaved_)
@@ -126,7 +126,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
                         currentFrame_.FrameLength(),
                         SecurityConfig::GetConfig().MaxMessageSizeBeforeSessionIsSecured);
 
-                    return STATUS_DATA_ERROR;
+                    return opensf::abi::DataError;
                 }
             }
             else
@@ -141,7 +141,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
                         currentFrame_.FrameLength(),
                         connectionPtr_->maxIncomingFrameSizeInBytes_);
 
-                    return STATUS_DATA_ERROR;
+                    return opensf::abi::DataError;
                 }
             }
         }
@@ -151,7 +151,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
     {
         currentFrameMissing_ = currentFrame_.FrameLength() - static_cast<uint32>(totalBufferUsed);
         // don't have a message yet
-        return STATUS_PENDING;
+        return opensf::abi::Pending;
     }
 
     currentFrameMissing_ = 0;
@@ -195,7 +195,7 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
                 "message CRC verification failure: message CRC = 0x{0:x}, frame header = {1}",
                 msgCRC.Value(), currentFrame_);
 
-            return E_FAIL;
+            return Common::HResultValues::OperationFailed;
         }
 
 #if DBG
@@ -228,11 +228,11 @@ NTSTATUS TcpReceiveBuffer::GetNextMessage(MessageUPtr & message, StopwatchTime r
     {
         if (!connectionPtr_->securityContext_->CheckVerificationHeadersIfNeeded(*message))
         {
-            return STATUS_UNSUCCESSFUL;
+            return opensf::abi::Unsuccessful;
         }
     }
 
-    return STATUS_SUCCESS;
+    return FabricSerializationStatus::Success;
 }
 
 void TcpReceiveBuffer::ConsumeCurrentMessage()

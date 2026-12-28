@@ -47,7 +47,6 @@ OpenSF.SerializationFields.Test 1
 OpenSF.ServiceHost.Test 1
 OpenSF.StructuredTrace.Test 1
 OpenSF.Synchronization.Test 1
-OpenSF.TcpLoopback.Test 1
 OpenSF.TextTraceWriter.Test 1
 RA.Test 94
 Replication.Test 16
@@ -67,10 +66,8 @@ SfServiceModelModules 18
 SfTcpProtocol 1
 SfTestHost 2
 SfTraceTestMain 1
-SfTransportModules 5
 TcpServiceCommunication.Test 7
 Testability.Test 1
-Transport.Test 11
 objects_AadWrapperServer 1
 objects_ApiWrappers 162
 objects_CentralSecretService 17
@@ -130,7 +127,6 @@ objects_TestHooks 3
 objects_Testability 5
 objects_TokenValidationService 4
 objects_TransactionalReplicator 13
-objects_Transport 58
 objects_UpgradeOrchestrationService 4
 objects_data_testcommon 5
 objects_data_utilities 33

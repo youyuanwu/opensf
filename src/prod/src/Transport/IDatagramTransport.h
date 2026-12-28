@@ -8,9 +8,11 @@
 #include "Transport/ISendTarget.h"
 #include "Transport/Actor.h"
 #include "Transport/TransportSecurity.h"
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/EventArgs.h"
 #include "Common/Event.h"
 #include "Common/SystemHealthReportCode.h"
+#endif
 
 namespace Common { class EventLoopPool; }
 
@@ -121,7 +123,7 @@ namespace Transport
         virtual std::wstring const & ListenAddress() const = 0;
 
         // Set send queue size limit per send target
-        virtual Common::ErrorCode SetPerTargetSendQueueLimit(ULONG limitInBytes) = 0;
+        virtual Common::ErrorCode SetPerTargetSendQueueLimit(uint32 limitInBytes) = 0;
 
         // Set how long an outgoing message can be queued until being sent or dropped
         virtual Common::ErrorCode SetOutgoingMessageExpiration(Common::TimeSpan expiration) = 0;
@@ -134,8 +136,8 @@ namespace Transport
         virtual void RemoveClaimsHandler() = 0;
 
         // For DOS attack alleviation 
-        virtual void SetMaxIncomingFrameSize(ULONG) = 0;
-        virtual void SetMaxOutgoingFrameSize(ULONG) = 0;
+        virtual void SetMaxIncomingFrameSize(uint32) = 0;
+        virtual void SetMaxOutgoingFrameSize(uint32) = 0;
 
         // The following is meaningful only When the underlaying transport is session based, e.g. TCP
         virtual Common::TimeSpan ConnectionOpenTimeout() const = 0;

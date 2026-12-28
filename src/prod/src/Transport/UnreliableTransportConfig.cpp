@@ -4,14 +4,8 @@
 // ------------------------------------------------------------
 
 #include <fstream>
-#include "Common/File.h"
-#include "Common/FileChangeMonitor.h"
-#include "Common/FileReaderLock.h"
-#include "Common/FileWriterLock.h"
-#include "Common/Parse.h"
-#include "Common/Path.h"
-#include "Common/RootedObject.h"
-#include "Common/Utility.h"
+#include "Transport/ComponentImports.h"
+#include "Common/ComponentConfigMacros.h"
 #include "Transport/DatagramTypes.h"
 #include "Transport/UnreliableTransport.h"
 #include "Transport/UnreliableTransportSpecification.h"
@@ -125,7 +119,7 @@ ErrorCode UnreliableTransportConfig::StartMonitoring(wstring const & workFolder,
 
             // registering callback for monitoring Unreliable Transport Configuration changes            
             FileChangeMonitor2SPtr fileMonitor = FileChangeMonitor2::Create(fileName);
-            fileMonitor->Open([this, fileName, nodeId](FileChangeMonitor2SPtr const & monitor) {UNREFERENCED_PARAMETER(monitor); LoadConfigurationFromINI(fileName, nodeId); });
+            fileMonitor->Open([this, fileName, nodeId](FileChangeMonitor2SPtr const &) { LoadConfigurationFromINI(fileName, nodeId); });
             nodeIdFileChangeMonitor[nodeId] = fileMonitor;
         }
     }

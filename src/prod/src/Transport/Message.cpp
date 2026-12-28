@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/KtlSF.Common.h"
+#include "Transport/ComponentImports.h"
 #include "Common/NtStatusInterop.h"
-#include "Common/Threadpool.h"
-#include "Common/TracePointer.h"
 #include "Transport/EventTypes.h"
 #include "Transport/SecurityContextTypes.h"
 #include "Transport/ClientRoleHeader.h"
@@ -39,7 +37,7 @@ Message::Message(Message const & other)
     for (auto const & buffer : other.bodyBuffers_->GetBuffers())
     {
         ::byte* byteBuffer = new ::byte[buffer.len];
-        KMemCpySafe(byteBuffer, buffer.len, buffer.buf, buffer.len);
+        Common::CopyBuffer(byteBuffer, buffer.len, buffer.buf, buffer.len);
         bufferList[i++].buf = (char*)byteBuffer;
         bufferRoot->push_back(byteBuffer);
     }
@@ -122,7 +120,7 @@ bool Message::IsReply() const
     return headers_.IsReply();
 }
 
-NTSTATUS Message::GetStatus() const
+Serialization::Status Message::GetStatus() const
 {
     if (!headers_.IsValid)
     {
@@ -146,7 +144,7 @@ uint Message::SerializedBodySize()
 {
     if (bodyBuffers_->size() > numeric_limits<uint>::max())
     {
-        Fault(STATUS_BUFFER_OVERFLOW);
+        Fault(opensf::abi::BufferOverflow);
     }
 
     return (uint)bodyBuffers_->size();
@@ -154,14 +152,15 @@ uint Message::SerializedBodySize()
 
 uint Message::SerializedSize()
 {
-    uint size;
-    auto status = UIntAdd(SerializedHeaderSize(), SerializedBodySize(), &size);
-    if (status != S_OK)
+    auto const headerSize = SerializedHeaderSize();
+    auto const bodySize = SerializedBodySize();
+    if (bodySize > numeric_limits<uint>::max() - headerSize)
     {
-        Fault(STATUS_BUFFER_OVERFLOW);
+        Fault(opensf::abi::BufferOverflow);
+        return numeric_limits<uint>::max();
     }
 
-    return size;
+    return headerSize + bodySize;
 }
 
 void Message::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
@@ -268,7 +267,7 @@ Transport::MessageId const & Message::get_RelatesTo() const
     return headers_.RelatesTo;
 }
 
-LONG const & Message::get_RetryCount() const
+Common::Win32Long const & Message::get_RetryCount() const
 {
     return headers_.RetryCount;
 }
@@ -313,20 +312,18 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
 
     std::vector<Common::const_buffer> buffers = this->bodyBuffers_->GetBuffers();
 
-    KMemChannel::UPtr memoryStream = KMemChannel::UPtr(
-        _new(WF_SERIALIZATION_TAG, Common::GetSFDefaultKtlSystem().NonPagedAllocator()) 
-            KMemChannel(Common::GetSFDefaultKtlSystem().NonPagedAllocator(), static_cast<ULONG>(this->bodyBuffers_->size())));
+    auto memoryStream = Common::MakeMemoryChannel(static_cast<uint32>(this->bodyBuffers_->size()));
 
     if (!memoryStream)
     {
-        Fault(STATUS_INSUFFICIENT_RESOURCES);
+        Fault(FabricSerializationStatus::InsufficientResources);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
         Common::Assert::TestAssert();
         return nullptr;
     }
 
-    NTSTATUS status = memoryStream->Status();
-    if (NT_ERROR(status))
+    Serialization::Status status = memoryStream->Status();
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -338,7 +335,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
     memoryStream->DetachOnDestruct();
 
     status = memoryStream->StartCapture();
-    if (NT_ERROR(status))
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -346,7 +343,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
         return nullptr;
     }
 
-    for (ULONG i = 0; i < buffers.size(); ++i)
+    for (Common::Win32ULong i = 0; i < buffers.size(); ++i)
     {
         auto buffer = buffers[i];
 
@@ -355,7 +352,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
 
         status = memoryStream->Capture(memoryReference);
 
-        if (NT_ERROR(status))
+        if (FabricSerializationStatus::IsError(status))
         {
             Fault(status);
             trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -365,7 +362,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
     }
 
     status = memoryStream->EndCapture();
-    if (NT_ERROR(status))
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -376,7 +373,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
     KArray<Serialization::FabricIOBuffer> receivingExtensionBuffers(Common::GetSFDefaultKtlSystem().NonPagedAllocator());
 
     status = receivingExtensionBuffers.Status();
-    if (NT_ERROR(status))
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -386,8 +383,8 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
 
     Serialization::IFabricStream * receiveByteStream;
 
-    status = Serialization::FabricStream::Create(&receiveByteStream, Ktl::Move(memoryStream), Ktl::Move(receivingExtensionBuffers));
-    if (NT_ERROR(status))
+    status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream), std::move(receivingExtensionBuffers));
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -398,15 +395,15 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
     Serialization::IFabricStreamUPtr receiveByteStreamUPtr(receiveByteStream);
     if (receiveByteStream == nullptr)
     {
-        Fault(STATUS_INSUFFICIENT_RESOURCES);
+        Fault(FabricSerializationStatus::InsufficientResources);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
         Common::Assert::TestAssert();
         return nullptr;
     }
 
     Serialization::IFabricSerializableStream * readStream;
-    status = Serialization::FabricSerializableStream::Create(&readStream, Ktl::Move(receiveByteStreamUPtr));
-    if (NT_ERROR(status))
+    status = Serialization::FabricSerializableStream::Create(&readStream, std::move(receiveByteStreamUPtr));
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -414,12 +411,12 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
         return nullptr;
     }
 
-    KAssert(readStream->Size() == SerializedBodySize());
+    Invariant(readStream->Size() == SerializedBodySize());
 
     Serialization::IFabricSerializableStreamUPtr readStreamUPtr(readStream);
     if (readStream == nullptr)
     {
-        Fault(STATUS_INSUFFICIENT_RESOURCES);
+        Fault(FabricSerializationStatus::InsufficientResources);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
         Common::Assert::TestAssert();
         return nullptr;
@@ -436,8 +433,8 @@ bool Message::GetBodyInternal(Serialization::IFabricSerializable* body)
         return false;
     }
 
-    NTSTATUS status = readStreamUPtr->ReadSerializable(body);
-    if (NT_ERROR(status))
+    Serialization::Status status = readStreamUPtr->ReadSerializable(body);
+    if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);
         trace.MessageBodyDeserializationFailure(TraceThis, TransportObject::Status);
@@ -476,14 +473,14 @@ void Message::OnSendStatus(ErrorCode const & error, MessageUPtr && msg)
 
 void Message::SetSendStatusCallback(SendStatusCallback const & sendFailureCallback)
 {
-    KAssert(sendStatusCallback_ == nullptr);
+    Invariant(sendStatusCallback_ == nullptr);
     sendStatusCallback_ = sendFailureCallback;
 }
 
 Message::BodyBuffers::BodyBuffers(Serialization::IFabricSerializableStreamUPtr && streamUPtr)
     : state_(nullptr), totalSize_(0)
 {
-    this->streamUPtr_ = Ktl::Move(streamUPtr);
+    this->streamUPtr_ = std::move(streamUPtr);
 }
 
 Message::BodyBuffers::BodyBuffers(ByteBiqueRange & body, size_t reserveCount)
@@ -533,9 +530,9 @@ Message::BodyBuffers::BodyBuffers(size_t reserveCount) : state_(nullptr), totalS
     buffers_.reserve(reserveCount);
 }
 
-void Message::BodyBuffers::AddBuffer(void const *buffer, ULONG size)
+void Message::BodyBuffers::AddBuffer(void const *buffer, Common::Win32ULong size)
 {
-    KAssert(buffers_.size() < buffers_.capacity());
+    Invariant(buffers_.size() < buffers_.capacity());
     totalSize_ += size;
     buffers_.push_back(const_buffer(buffer, size));
 }
@@ -577,8 +574,8 @@ void Message::BodyBuffers::UpdateBufferList(BodyBuffers && other)
 {
     // Usage scenario: after SSL decryption, this function allows skipping SSL header and trailer without copying decrypted data.
     // This operation does not affect lifetime management of the buffers, which is still managed by ByteBiqueRange Message::body_.
-    KAssert(other.callback_ == nullptr);
-    KAssert(other.state_ == nullptr);
+    Invariant(other.callback_ == nullptr);
+    Invariant(other.state_ == nullptr);
 
     buffers_ = move(other.buffers_);
     totalSize_ = other.totalSize_;
@@ -592,9 +589,9 @@ void Message::BodyBuffers::PrepareForSend()
     Serialization::FabricIOBuffer buffer;
     bool isExtensionBuffer;
 
-    NTSTATUS status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
+    Serialization::Status status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
 
-    while (NT_SUCCESS(status))
+    while (status >= 0)
     {
         ASSERT_IF(isExtensionBuffer, "Extension buffers not supported yet in fabric user mode");
 
@@ -604,9 +601,9 @@ void Message::BodyBuffers::PrepareForSend()
         status = this->streamUPtr_->GetNextBuffer(buffer, isExtensionBuffer);
     }
 
-    if (status != (NTSTATUS)K_STATUS_NO_MORE_EXTENSION_BUFFERS)
+    if (status != (Serialization::Status)opensf::abi::NoMoreExtensionBuffers)
     {
-        Assert::CodingError("GetNextBuffer returned an error other than K_STATUS_NO_MORE_EXTENSION_BUFFERS: {0}", status);
+        Assert::CodingError("GetNextBuffer returned an error other than opensf::abi::NoMoreExtensionBuffers: {0}", status);
     }
 }
 
@@ -640,7 +637,7 @@ void Message::SetSecurityContext(SecurityContext* context)
     securityContext_ = context->shared_from_this();
 }
 
-bool Message::AccessCheck(AccessControl::FabricAcl const & acl, DWORD desiredAccess) const
+bool Message::AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const
 {
 #ifndef PLATFORM_UNIX
     if (securityContext_)

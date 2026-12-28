@@ -3,11 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <openssl/ssl.h>
-#include "Common/CryptoUtility.Linux.h"
-#include "Common/DateTime.h"
-#include "Common/TraceEventWriter.h"
-#include "Common/X509PubKey.h"
+#include "Transport/OpenSsl.h"
+#include "Transport/ComponentImports.h"
 #include "Transport/IpcTypes.h"
 #include "Transport/TransportSecurity.Linux.h"
 #include "Transport/SecurityCredentials.h"
@@ -59,34 +56,34 @@ class IpcServer::ClientTable
 public:
     ClientTable(wstring const & traceId);
 
-    void UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, DWORD clientProcessId);
+    void UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, uint32 clientProcessId);
     bool Remove(wstring const & clientId);
-    ISendTarget::SPtr GetSendTarget(wstring const & clientId, _Out_ DWORD & clientProcessId);
+    ISendTarget::SPtr GetSendTarget(wstring const & clientId, uint32 & clientProcessId);
 
     void Close();
 
 private:
     wstring const traceId_;
     RwLock lock_;
-    unordered_map<wstring /* client ID */, pair<ISendTarget::SPtr, DWORD/*ClientProcessId*/>> clients_;
+    unordered_map<wstring /* client ID */, pair<ISendTarget::SPtr, uint32/*ClientProcessId*/>> clients_;
 };
 
 IpcServer::ClientTable::ClientTable(wstring const & traceId) : traceId_(traceId)
 {
 }
 
-void IpcServer::ClientTable::UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, DWORD clientProcessId)
+void IpcServer::ClientTable::UpdateIfNeeded(wstring const & clientId, ISendTarget::SPtr const & sendTarget, uint32 clientProcessId)
 {
     AcquireWriteLock lockInScope(lock_);
 
     auto iter = clients_.find(clientId);
     if (iter == clients_.end())
     {
-        clients_.emplace(pair<wstring, pair<ISendTarget::SPtr, DWORD>>(clientId, pair<ISendTarget::SPtr, DWORD>(sendTarget, clientProcessId)));
+        clients_.emplace(pair<wstring, pair<ISendTarget::SPtr, uint32>>(clientId, pair<ISendTarget::SPtr, uint32>(sendTarget, clientProcessId)));
     }
     else if ((sendTarget != iter->second.first) || (clientProcessId != iter->second.second))
     {
-        iter->second = pair<ISendTarget::SPtr, DWORD>(sendTarget, clientProcessId);
+        iter->second = pair<ISendTarget::SPtr, uint32>(sendTarget, clientProcessId);
     }
 }
 
@@ -106,8 +103,7 @@ bool IpcServer::ClientTable::Remove(wstring const & clientId)
     return true;
 }
 
-_Use_decl_annotations_
-ISendTarget::SPtr IpcServer::ClientTable::GetSendTarget(wstring const & clientId, DWORD & clientProcessId)
+ISendTarget::SPtr IpcServer::ClientTable::GetSendTarget(wstring const & clientId, uint32 & clientProcessId)
 {
     AcquireReadLock lockInScope(lock_);
 
@@ -342,7 +338,7 @@ AsyncOperationSPtr IpcServer::BeginRequest(
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    DWORD clientProcessId;
+    uint32 clientProcessId;
     ISendTarget::SPtr sendTarget = localUnit_.clientTable_->GetSendTarget(client, clientProcessId);
     if (sendTarget)
     {
@@ -378,7 +374,7 @@ ErrorCode IpcServer::EndRequest(AsyncOperationSPtr const & operation, MessageUPt
 
 Common::ErrorCode IpcServer::SendOneWay(wstring const & client, MessageUPtr && message, TimeSpan expiration)
 {
-    DWORD clientProcessId;
+    uint32 clientProcessId;
     ISendTarget::SPtr sendTarget = localUnit_.clientTable_->GetSendTarget(client, clientProcessId);
     if (sendTarget)
     {

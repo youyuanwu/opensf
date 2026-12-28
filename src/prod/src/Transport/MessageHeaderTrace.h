@@ -7,8 +7,10 @@
 
 #include <functional>
 #include <unordered_map>
+#ifndef OPENSF_IMPORT_COMPONENTS
 #include "Common/Global.h"
 #include "Common/RwLock.h"
+#endif
 #include "Transport/MessageHeaders.h"
 
 namespace Transport

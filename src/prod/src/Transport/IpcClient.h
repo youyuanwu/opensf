@@ -24,8 +24,8 @@ namespace Transport
         __declspec (property(get=get_ClientId)) std::wstring ClientId;
         std::wstring get_ClientId() const { return clientId_; }
 
-        __declspec (property(get=get_ProcessId)) DWORD ProcessId;
-        DWORD get_ProcessId() const { return processId_; }
+        __declspec (property(get=get_ProcessId)) uint32 ProcessId;
+        uint32 get_ProcessId() const { return processId_; }
 
         void RegisterMessageHandler(Actor::Enum actor, IpcMessageHandler const & messageHandler, bool dispatchOnTransportThread);
 
@@ -64,7 +64,7 @@ namespace Transport
         void OnAbort();
         virtual void Reconnect();
 
-        void SetMaxOutgoingFrameSize(ULONG value);
+        void SetMaxOutgoingFrameSize(uint32 value);
 
     private:
 
@@ -74,7 +74,7 @@ namespace Transport
 
         std::wstring const clientId_;
         std::wstring const traceId_;
-        DWORD processId_;
+        uint32 processId_;
         std::wstring const serverTransportAddress_;
         std::shared_ptr<IDatagramTransport> transport_;
         IpcDemuxer demuxer_;

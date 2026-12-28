@@ -35,8 +35,8 @@ namespace Transport
         uint FirstBufferToSend() const; //only need for Linux
         bool ConsumePreparedBuffers(ssize_t sent);
 #endif
-        void SetLimit(ULONG limitInBytes);
-        ULONG BytesPendingForSend() const;
+        void SetLimit(uint32 limitInBytes);
+        uint32 BytesPendingForSend() const;
         
         virtual bool PurgeExpiredMessages(Common::StopwatchTime now) = 0;
 
@@ -85,7 +85,7 @@ namespace Transport
         int64 totalBufferedBytes_ = 0;
         uint64 messageSentCount_ = 0;
         uint64 sentByteTotal_ = 0;
-        ULONGLONG queuedBytesMax_ = 0;
+        uint64 queuedBytesMax_ = 0;
         std::vector<MessageUPtr> messagesDelayedBySecurityNegotiation_;
         std::vector<Common::TimeSpan> expirationOfDelayedMessages_;
         uint64 totalDelayedBytes_ = 0;

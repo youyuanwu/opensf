@@ -15,13 +15,14 @@ namespace Transport
         ConstBuffer(void const * beg, void const * end)
         {
             iov_base = const_cast<void*>(beg);
-            iov_len = reinterpret_cast<byte const*>(end) - reinterpret_cast<byte const*>(beg);
-            coding_error_assert(iov_len >= 0);
+            auto const size = reinterpret_cast<byte const*>(end) - reinterpret_cast<byte const*>(beg);
+            CODING_ERROR_ASSERT(size >= 0);
+            iov_len = static_cast<size_t>(size);
         }
 
         ConstBuffer & operator += (size_t increment)
         {
-            coding_error_assert(increment <= iov_len);
+            CODING_ERROR_ASSERT(increment <= iov_len);
             iov_base = (byte*)iov_base + increment;
             iov_len -= increment;
             return *this;

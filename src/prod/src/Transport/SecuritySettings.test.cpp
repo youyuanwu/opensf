@@ -3,13 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/CryptoUtility.h"
+#include "Transport/ComponentImports.h"
 #include "Common/NtStatusInterop.h"
-#include "Common/X509PubKey.h"
 #include "TestCommon.h"
 #include "Common/CryptoTest.h"
 
 import boost.ut;
+import opensf.fabricruntime.contracts;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -94,12 +94,12 @@ namespace Transport
         expect(error.IsSuccess()) << fatal;
 
         CERT_ALT_NAME_ENTRY const & certAltName = *((CERT_ALT_NAME_ENTRY const *)findValue->Value());
-        expect(certAltName.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME) << fatal;
+        expect(certAltName.dwAltNameChoice == opensf::abi::DnsAltName) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(certAltName.pwszDNSName, nameValue.c_str())) << fatal;
 
         wstring invalidFindValue = L"2.5.29.17:2=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue, findValue);
-        expect(error.IsError(Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
+        expect(error.IsError(Common::NtStatusInterop::ToErrorCode(opensf::abi::NotSupported).ReadValue())) << fatal;
 
         wstring invalidFindValue2 = L"2.5.29.17=xyz" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue2, findValue);
@@ -111,7 +111,7 @@ namespace Transport
 
         wstring invalidFindValue4 = L"2.5.29.8:3=" + nameValue;
         error = X509FindValue::Create(X509FindType::FindByExtension, invalidFindValue4, findValue);
-        expect(error.IsError(Common::NtStatusInterop::ToErrorCode(STATUS_NOT_SUPPORTED).ReadValue())) << fatal;
+        expect(error.IsError(Common::NtStatusInterop::ToErrorCode(opensf::abi::NotSupported).ReadValue())) << fatal;
 
         SecuritySettings secSettings = TTestUtil::CreateX509Settings3(
             findValueString,
@@ -120,7 +120,7 @@ namespace Transport
 
         expect(secSettings.X509FindValue()->Type() == X509FindType::FindByExtension) << fatal;
         CERT_ALT_NAME_ENTRY const & certAltName2 = *((CERT_ALT_NAME_ENTRY const *)secSettings.X509FindValue()->Value());
-        expect(certAltName2.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME) << fatal;
+        expect(certAltName2.dwAltNameChoice == opensf::abi::DnsAltName) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(certAltName2.pwszDNSName, nameValue.c_str())) << fatal;
 
         ScopedHeap heap;
@@ -130,7 +130,7 @@ namespace Transport
         FABRIC_X509_CREDENTIALS const & x509Credentials = *((FABRIC_X509_CREDENTIALS const *)credentails.Value);
         expect(x509Credentials.FindType == FABRIC_X509_FIND_TYPE_FINDBYEXTENSION) << fatal;
         CERT_ALT_NAME_ENTRY const & certAltName3 = *((CERT_ALT_NAME_ENTRY const *)x509Credentials.FindValue);
-        expect(certAltName3.dwAltNameChoice == CERT_ALT_NAME_DNS_NAME) << fatal;
+        expect(certAltName3.dwAltNameChoice == opensf::abi::DnsAltName) << fatal;
         expect(StringUtility::AreEqualCaseInsensitive(certAltName3.pwszDNSName, nameValue.c_str())) << fatal;
 
         Trace.WriteInfo("Test", "Leave test: {0}", __PRETTY_FUNCTION__);
