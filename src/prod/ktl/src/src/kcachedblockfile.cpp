@@ -24,13 +24,7 @@ Revision History:
 #include <ktrace.h>
 
 
-KCachedBlockFile::~KCachedBlockFile(
-    )
-{
-    if (_PerfCounterSetInstance) {
-        _PerfCounterSetInstance->Stop();
-    }
-}
+KCachedBlockFile::~KCachedBlockFile() = default;
 
 KCachedBlockFile::KCachedBlockFile(
    __in const GUID& FileId,
@@ -885,119 +879,12 @@ KCachedBlockFile::Initialize(
     __in ULONG AllocationTag
     )
 {
-    NTSTATUS status;
-    KPerfCounterSet::SPtr counterSet;
-
     _FileId = FileId;
     _File = &File;
     _ReadCache = &ReadCache;
     _NoCachingOnWrite = NoCachingOnWrite;
 
-    status = KRangeLock::Create(_RangeLock, GetThisAllocator(), AllocationTag);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    //
-    // Set up the perf counters.
-    //
-
-    _ReadCount = 0;
-    _BytesRead = 0;
-    _CachedReadCount = 0;
-    _CachedBytesRead = 0;
-    _WriteCount = 0;
-    _BytesWritten = 0;
-    _CopyCount = 0;
-    _BytesCopied = 0;
-    _CachedCopyCount = 0;
-    _CachedBytesCopied = 0;
-
-    counterSet = GetThisKtlSystem().GetGlobalObject<KPerfCounterSet>(KtlPerInstanceCachedBlockFileCountersIdString);
-
-    if (!counterSet) {
-
-        //
-        // This instance of KTL does not have any performance counters.
-        //
-
-        return STATUS_SUCCESS;
-    }
-
-    status = counterSet->SpawnInstance(_File->GetFileName(), _PerfCounterSetInstance);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(1, &_ReadCount);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(2, &_BytesRead);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(3, &_CachedReadCount);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(4, &_CachedBytesRead);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(5, &_WriteCount);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(6, &_BytesWritten);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(7, &_CopyCount);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(8, &_BytesCopied);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(9, &_CachedCopyCount);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->SetCounterAddress(10, &_CachedBytesCopied);
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    status = _PerfCounterSetInstance->Start();
-
-    if (!NT_SUCCESS(status)) {
-        return status;
-    }
-
-    return STATUS_SUCCESS;
+    return KRangeLock::Create(_RangeLock, GetThisAllocator(), AllocationTag);
 }
 
 KCachedBlockFile::SetFileSizeContext::~SetFileSizeContext(
@@ -1449,15 +1336,6 @@ Return Value:
             KTraceFailedAsyncRequest(_Status, this, 0, 0);
         }
 
-        //
-        // In this case all of the read was from the cache.  Increment the performance counters accordingly.
-        //
-
-        _CachedFile->_ReadCount++;
-        _CachedFile->_BytesRead += _Length;
-        _CachedFile->_CachedReadCount++;
-        _CachedFile->_CachedBytesRead += _Length;
-
         Complete(_Status);
     }
 }
@@ -1538,15 +1416,6 @@ Return Value:
         KTraceFailedAsyncRequest(_Status, this, 0, 0);
     }
 
-    //
-    // This read was completed with at least some of the data read in from the disk.  Adjust the performance counters
-    // accordingly.
-    //
-
-    _CachedFile->_ReadCount++;
-    _CachedFile->_BytesRead += _Length;
-
-
     Complete(_Status);
 }
 
@@ -1598,7 +1467,6 @@ KCachedBlockFile::TransferContext::Initialize(
     _Length = 0;
     _ReadIoBufferElement = NULL;
     _TargetOffset = 0;
-    _HasCopyCacheHit = FALSE;
 
     return STATUS_SUCCESS;
 }
@@ -1647,7 +1515,6 @@ Return Value:
     _IoBuffer = NULL;
     _ReadIoBufferElement = &IoBufferElement;
     _TargetOffset = 0;
-    _HasCopyCacheHit = FALSE;
 }
 
 VOID
@@ -1692,7 +1559,6 @@ Return Value:
     _IoBuffer = NULL;
     _ReadIoBufferElement = NULL;
     _TargetOffset = 0;
-    _HasCopyCacheHit = FALSE;
 }
 
 VOID
@@ -1714,7 +1580,6 @@ KCachedBlockFile::TransferContext::InitializeForWriteIoBuffer(
     _IoBuffer = &IoBuffer;
     _ReadIoBufferElement = NULL;
     _TargetOffset = 0;
-    _HasCopyCacheHit = FALSE;
 }
 
 VOID
@@ -1762,7 +1627,6 @@ Return Value:
     _IoBuffer = NULL;
     _ReadIoBufferElement = NULL;
     _TargetOffset = TargetOffset;
-    _HasCopyCacheHit = FALSE;
 }
 
 VOID
@@ -2023,15 +1887,6 @@ Return Value:
 
                     _CachedFile->_RangeLock->ReleaseRange(*_RangeLockContext);
 
-                    //
-                    // This read was completed from cache.  Adjust the performance counters accordingly.
-                    //
-
-                    _CachedFile->_ReadCount++;
-                    _CachedFile->_BytesRead += _Length;
-                    _CachedFile->_CachedReadCount++;
-                    _CachedFile->_CachedBytesRead += _Length;
-
                     Complete(STATUS_SUCCESS);
                     return;
                 }
@@ -2044,11 +1899,6 @@ Return Value:
                 _IsWrite = TRUE;
                 _Offset = _TargetOffset;
 
-                //
-                // Remember that we have a cache hit on the copy.
-                //
-
-                _HasCopyCacheHit = TRUE;
             }
         }
 
@@ -2155,25 +2005,6 @@ Return Value:
 
     if (!NT_SUCCESS(status)) {
         KTraceFailedAsyncRequest(status, this, 0, 0);
-    }
-
-    //
-    // Update the performance counters.
-    //
-
-    if (_WasCopy) {
-        _CachedFile->_CopyCount++;
-        _CachedFile->_BytesCopied += _Length;
-        if (_HasCopyCacheHit) {
-            _CachedFile->_CachedCopyCount++;
-            _CachedFile->_CachedBytesCopied += _Length;
-        }
-    } else if (_IsWrite) {
-        _CachedFile->_WriteCount++;
-        _CachedFile->_BytesWritten += _Length;
-    } else {
-        _CachedFile->_ReadCount++;
-        _CachedFile->_BytesWritten++;
     }
 
     Complete(status);

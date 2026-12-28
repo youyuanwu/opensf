@@ -138,16 +138,6 @@
     },
 
     {
-      "Name": "KRegistryUser.dll",
-      "Type": "KUserTest_Sequential",
-      "Owners": "alanwar,tyadam",
-      "Tags": "Admin, KTL",
-      "TestExecutionParameters": {
-        "TaskName": "KRegistry",
-      }
-    },
-
-    {
       "Name": "KRTTUser.dll",
       "Type": "KUserTest",
       "Owners": "alanwar,tyadam",
@@ -308,16 +298,6 @@
     },
 
     {
-      "Name": "KPerfCounterUser.dll",
-      "Type": "KUserTest",
-      "Owners": "alanwar,tyadam",
-      "Tags": "Admin, KTL, LongRun",
-      "TestExecutionParameters": {
-        "TaskName": "KPerfCounter",
-      }
-    },
-
-    {
       "Name": "KThreadPoolUser.dll",
       "Type": "KUserTest_Isolated",
       "Owners": "alanwar,tyadam",
@@ -473,16 +453,6 @@
     },
 
     {
-      "Name": "KRegistryKernel.sys",
-      "Type": "KKernelTest_Sequential",
-      "Owners": "alanwar,tyadam",
-      "Tags": "KTL, Admin",
-      "TestExecutionParameters": {
-        "TaskName": "KRegistry",
-      }
-    },
-
-    {
       "Name": "KRTTKernel.sys",
       "Type": "KKernelTest",
       "Owners": "alanwar,tyadam",
@@ -609,16 +579,6 @@
       "Tags": "KTL, Admin",
       "TestExecutionParameters": {
         "TaskName": "KMemChannel",
-      }
-    },
-
-    {
-      "Name": "KPerfCounterKernel.sys",
-      "Type": "KKernelTest",
-      "Owners": "alanwar,tyadam",
-      "Tags": "KTL, Admin",
-      "TestExecutionParameters": {
-        "TaskName": "KPerfCounter",
       }
     },
 

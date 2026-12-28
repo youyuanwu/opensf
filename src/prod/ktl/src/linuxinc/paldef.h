@@ -96,12 +96,6 @@
 #define NtOpenSymbolicLinkObject KtlNtOpenSymbolicLinkObject
 #define NtQuerySymbolicLinkObject KtlNtQuerySymbolicLinkObject
 #define NtQueryDirectoryObject KtlNtQueryDirectoryObject
-#define PerfCreateInstance KtlPerfCreateInstance
-#define PerfSetCounterRefValue KtlPerfSetCounterRefValue
-#define PerfDeleteInstance KtlPerfDeleteInstance
-#define PerfSetCounterSetInfo KtlPerfSetCounterSetInfo
-#define PerfStartProviderEx KtlPerfStartProviderEx
-#define PerfStopProvider KtlPerfStopProvider
 #define RtlCreateSecurityDescriptor KtlRtlCreateSecurityDescriptor
 #define RtlLengthSid KtlRtlLengthSid
 #define RtlCreateAcl KtlRtlCreateAcl
@@ -115,11 +109,6 @@
 #define AdjustTokenPrivileges KtlAdjustTokenPrivileges
 #define WriteFile KtlWriteFile
 #define ReadFile KtlReadFile
-#define RegOpenKeyExW KtlRegOpenKeyExW
-#define RegCloseKey KtlRegCloseKey
-#define RegQueryValueExW KtlRegQueryValueExW
-#define RegSetValueExW KtlRegSetValueExW
-#define RegDeleteValueW KtlRegDeleteValueW
 #define RtlStringCchCatW KtlRtlStringCchCatW
 #define RtlStringCchLengthW KtlRtlStringCchLengthW
 #define RtlStringCchCopyW KtlRtlStringCchCopyW
@@ -389,41 +378,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
         _Inout_   PULONG  Context,
         _Out_opt_ PULONG  ReturnLength
 );
-PPERF_COUNTERSET_INSTANCE PerfCreateInstance(
-        _In_ HANDLE  hProvider,
-        _In_ LPCGUID CounterSetGuid,
-        _In_ LPCWSTR szInstanceName,
-        _In_ ULONG   dwInstance
-);
-ULONG PerfSetCounterRefValue(
-        _In_ HANDLE                    hProvider,
-        _In_ PPERF_COUNTERSET_INSTANCE pInstance,
-        _In_ ULONG                     CounterId,
-        _In_ PVOID                     lpAddr
-);
-ULONG PerfSetCounterRefValue(
-        _In_ HANDLE                    hProvider,
-        _In_ PPERF_COUNTERSET_INSTANCE pInstance,
-        _In_ ULONG                     CounterId,
-        _In_ PVOID                     lpAddr
-);
-ULONG PerfDeleteInstance(
-        _In_ HANDLE                    hProvider,
-        _In_ PPERF_COUNTERSET_INSTANCE InstanceBlock
-);
-ULONG PerfSetCounterSetInfo(
-        _In_ HANDLE                hProvider,
-        _In_ PPERF_COUNTERSET_INFO pTemplate,
-        _In_ ULONG                 dwTemplateSize
-);
-ULONG PerfStartProviderEx(
-        _In_     LPGUID                 ProviderGuid,
-        _In_opt_ PPERF_PROVIDER_CONTEXT ProviderContext,
-        _Out_    HANDLE                 *phProvider
-);
-ULONG PerfStopProvider(
-        _In_ HANDLE hProvider
-);
 NTSTATUS RtlCreateSecurityDescriptor(
         _Out_ PSECURITY_DESCRIPTOR SecurityDescriptor,
         _In_  ULONG                Revision
@@ -479,51 +433,6 @@ BOOL WINAPI AdjustTokenPrivileges(
         _In_      DWORD             BufferLength,
         _Out_opt_ PTOKEN_PRIVILEGES PreviousState,
         _Out_opt_ PDWORD            ReturnLength
-);
-WINADVAPI
-LSTATUS
-APIENTRY
-RegOpenKeyExW(
-        HKEY hKey,
-        LPCWSTR lpSubKey,
-        DWORD ulOptions,
-        REGSAM samDesired,
-        PHKEY phkResult
-);
-WINADVAPI
-LSTATUS
-APIENTRY
-RegCloseKey(
-        _In_ HKEY hKey
-);
-WINADVAPI
-LSTATUS
-APIENTRY
-RegQueryValueExW(
-        _In_ HKEY hKey,
-        _In_opt_ LPCWSTR lpValueName,
-        _Reserved_ LPDWORD lpReserved,
-        _Out_opt_ LPDWORD lpType,
-        LPBYTE lpData,
-        LPDWORD lpcbData
-);
-WINADVAPI
-LSTATUS
-APIENTRY
-RegSetValueExW(
-        HKEY hKey,
-        LPCWSTR lpValueName,
-        DWORD Reserved,
-        DWORD dwType,
-        const BYTE *lpData,
-        DWORD cbData
-);
-WINADVAPI
-LSTATUS
-APIENTRY
-RegDeleteValueW(
-        _In_ HKEY hKey,
-        _In_opt_ LPCWSTR lpValueName
 );
 NTSTATUS
 RtlStringCchCatW(

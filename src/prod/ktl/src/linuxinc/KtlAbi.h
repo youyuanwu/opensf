@@ -10,7 +10,6 @@
 #include <windef.h>
 #include <winsock2.h>
 #include <evntprov.h>
-#include <perflib.h>
 #include <strsafe.h>
 #include <intsafe.h>
 #include <IntrusiveLinks.h>

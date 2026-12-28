@@ -750,59 +750,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
     FAIL_UNIMPLEMENTED(__func__);
 }
 
-PPERF_COUNTERSET_INSTANCE PerfCreateInstance(
-  _In_ HANDLE  hProvider,
-  _In_ LPCGUID CounterSetGuid,
-  _In_ LPCWSTR szInstanceName,
-  _In_ ULONG   dwInstance
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-ULONG PerfSetCounterRefValue(
-  _In_ HANDLE                    hProvider,
-  _In_ PPERF_COUNTERSET_INSTANCE pInstance,
-  _In_ ULONG                     CounterId,
-  _In_ PVOID                     lpAddr
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-ULONG PerfDeleteInstance(
-  _In_ HANDLE                    hProvider,
-  _In_ PPERF_COUNTERSET_INSTANCE InstanceBlock
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-ULONG PerfSetCounterSetInfo(
-  _In_ HANDLE                hProvider,
-  _In_ PPERF_COUNTERSET_INFO pTemplate,
-  _In_ ULONG                 dwTemplateSize
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-ULONG PerfStartProviderEx(
-  _In_     LPGUID                 ProviderGuid,
-  _In_opt_ PPERF_PROVIDER_CONTEXT ProviderContext,
-  _Out_    HANDLE                 *phProvider
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-ULONG PerfStopProvider(
-  _In_ HANDLE hProvider
-)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
 NTSTATUS RtlCreateSecurityDescriptor(
   _Out_ PSECURITY_DESCRIPTOR SecurityDescriptor,
   _In_  ULONG                Revision
@@ -899,71 +846,6 @@ BOOL WINAPI AdjustTokenPrivileges(
   _Out_opt_ PTOKEN_PRIVILEGES PreviousState,
   _Out_opt_ PDWORD            ReturnLength
 )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINADVAPI
-LSTATUS
-APIENTRY
-RegOpenKeyExW(
-    HKEY hKey,
-    LPCWSTR lpSubKey,
-    DWORD ulOptions,
-    REGSAM samDesired,
-    PHKEY phkResult
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINADVAPI
-LSTATUS
-APIENTRY
-RegCloseKey(
-    _In_ HKEY hKey
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINADVAPI
-LSTATUS
-APIENTRY
-RegQueryValueExW(
-    _In_ HKEY hKey,
-    _In_opt_ LPCWSTR lpValueName,
-    _Reserved_ LPDWORD lpReserved,
-    _Out_opt_ LPDWORD lpType,
-     LPBYTE lpData,
-     LPDWORD lpcbData
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINADVAPI
-LSTATUS
-APIENTRY
-RegSetValueExW(
-    HKEY hKey,
-    LPCWSTR lpValueName,
-    DWORD Reserved,
-    DWORD dwType,
-    const BYTE *lpData,
-    DWORD cbData
-    )
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-WINADVAPI
-LSTATUS
-APIENTRY
-RegDeleteValueW(
-    _In_ HKEY hKey,
-    _In_opt_ LPCWSTR lpValueName
-    )
 {
     FAIL_UNIMPLEMENTED(__func__);
 }

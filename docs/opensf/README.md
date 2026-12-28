@@ -2755,10 +2755,10 @@ replica. The module guard checks these targets and both test executables.
 
 The two skip lists use recursive node locks: an update predicate can read
 the same node, and several levels can have the same predecessor. TStore
-uses `std::atomic` for memory estimates. KTL logger counters registered by
-address keep their integer storage and use `std::atomic_ref` for updates and
-reads. The latency and pinned-buffer calculations use the **new** counter
-value, not the previous value returned by `fetch_add`.
+uses `std::atomic` for memory estimates. KTL no longer provides a Windows
+registry wrapper or publishes Windows performance counters. The logger keeps
+its own atomic byte totals for `QueryTelemetryStatistics` and tracks memory
+limits and outstanding writes independently of any external provider.
 
 The native build includes `KtlLoggerUser`, both Linux logger shims,
 `KtlLoggerNode`, `LogicalLog`, `LogRecordLib`, `LoggingReplicator`,

@@ -19,8 +19,6 @@ call dotest KNetFaultInjector
 call dotest KNetworkEndpoint
 call dotest KNetwork
 call dotest KnodeTable
-call dotest KPerfCounter
-call dotest KRegistry
 call dotest KRTT
 call dotest KSerial
 call dotest KStringView

@@ -631,11 +631,9 @@ namespace Ktl
 #include <KStreams.h>
 
 #include <khashtable.h>
-#include <kregistry.h>
 #include <kevent.h>
 #include <ksynchronizer.h>
 #include <KGuid.h>
-#include <kperfcounter.h>
 #include <kblockfile.h>
 #include <KTimer.h>
 #include <kvolumenamespace.h>
@@ -677,7 +675,6 @@ namespace Ktl
 #endif
 
 #include <KXmlParser.h>
-#include <ktlperf.h>
 #include <kdompath.h>
 #include <KDom.h>
 

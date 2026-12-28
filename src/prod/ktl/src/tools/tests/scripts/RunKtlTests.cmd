@@ -8,7 +8,7 @@
 set SKIP_KM=false
 set SKIP_UM=false
 set SKIP_SETUP=false
-set Tests=KAllocationBitmap,KAsyncQueue,KBitmap,KBlockFile,KBuffer,KChecksum,KDelegate,KHashTable,KHttp,KInvariant,KIoBuffer,KMemChannel,KNetChannel,KNetFaultInjector,KNetworkEndpoint,KNetwork,KNodeTable,KPerfCounter,KRegistry,KRTT,KSerial,KStringView,KTask,KThreadPool,KThread,KtlCommon,KUri,KVariant,KVolumeNamespace,KWeakRef,KWString,RvdLogger,Xml,KAsyncContext
+set Tests=KAllocationBitmap,KAsyncQueue,KBitmap,KBlockFile,KBuffer,KChecksum,KDelegate,KHashTable,KHttp,KInvariant,KIoBuffer,KMemChannel,KNetChannel,KNetFaultInjector,KNetworkEndpoint,KNetwork,KNodeTable,KRTT,KSerial,KStringView,KTask,KThreadPool,KThread,KtlCommon,KUri,KVariant,KVolumeNamespace,KWeakRef,KWString,RvdLogger,Xml,KAsyncContext
 set _NT_SYMBOL_PATH=%_NTTREE%\Symbols.pri\ktltest;%_NT_SYMBOL_PATH%
 
 :Loop

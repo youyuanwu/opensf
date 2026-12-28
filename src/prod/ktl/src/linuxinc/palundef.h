@@ -32,12 +32,6 @@
 #undef NtOpenSymbolicLinkObject
 #undef NtQuerySymbolicLinkObject
 #undef NtQueryDirectoryObject
-#undef PerfCreateInstance
-#undef PerfSetCounterRefValue
-#undef PerfDeleteInstance
-#undef PerfSetCounterSetInfo
-#undef PerfStartProviderEx
-#undef PerfStopProvider
 #undef RtlCreateSecurityDescriptor
 #undef RtlLengthSid
 #undef RtlCreateAcl
@@ -51,11 +45,6 @@
 #undef AdjustTokenPrivileges
 #undef WriteFile
 #undef ReadFile
-#undef RegOpenKeyExW
-#undef RegCloseKey
-#undef RegQueryValueExW
-#undef RegSetValueExW
-#undef RegDeleteValueW
 #undef RtlStringCchCatW
 #undef RtlStringCchLengthW
 #undef RtlStringCchCopyW

@@ -281,7 +281,6 @@ WinFabRuntime,F8E37882-218B-40DE-B069-7223CE4D5EA7,Newtonsoft.Json.dll,%BinRoot%
 WinFabRuntime,d9bcdb05-2559-4e97-8d93-8a8a1858690a,FabricGateway.exe,%BinRoot%,bin\Fabric\Fabric.Code,TRUE,TRUE,FALSE,Native,no,,
 WinFabRuntime,cf381280-d2f8-4a74-82f6-2ab1c3d2a0d9,FabricApplicationGateway.exe,%BinRoot%,bin\Fabric\Fabric.Code,TRUE,TRUE,FALSE,Native,no,,
 WinFabRuntime,12CB43FA-95D8-429E-BE1E-13A22B7A9449,WFPerf.man,%BinRoot%,bin\Fabric\Fabric.Code,TRUE,FALSE,FALSE,None,no,,
-WinFabRuntime,0236944D-B922-46cb-86DF-ACC9EE57CCD6,KtlLoggerCounters.man,%BinRoot%,bin\Fabric\Fabric.Code,TRUE,FALSE,FALSE,None,no,,
 WinFabRuntime,C9B412FF-A8B5-441E-A1AC-CE34F171C0BC,WindowsFabricCreateVoteTable.sql,%BinRoot%,bin\Fabric\Fabric.Code,TRUE,FALSE,FALSE,None,no,,
 WinFabRuntime,418CFE9A-63D2-45BD-AF43-C3CF9CDB7822,WindowsFabricDropVoteTable.sql,%BinRoot%,bin\Fabric\Fabric.Code,TRUE,FALSE,FALSE,None,no,,
 WinFabRuntime,EA3D2AB2-5DF2-47c3-9681-FBBC9A292606,AzureUploaderCommon.dll,%BinRoot%,bin\Fabric\DCA.Code,TRUE,FALSE,FALSE,Managed,no,,

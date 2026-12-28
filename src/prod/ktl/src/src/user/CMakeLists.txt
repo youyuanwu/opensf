@@ -66,7 +66,6 @@ set( FULL_SOURCES
     ../kreadcache.cpp
 
     ../kinstrumentop.cpp
-    ../kperfcounter.cpp
 
     ../KXmlParser.cpp
     ../KDom.cpp
@@ -89,7 +88,6 @@ set( FULL_SOURCES
     ../kthreadpool.cpp
 
     ../knetworkendpoint.cpp
-    ../kregistry.cpp
     ../palio.cpp
 )
 

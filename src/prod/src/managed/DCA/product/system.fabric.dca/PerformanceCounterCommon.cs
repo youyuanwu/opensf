@@ -105,10 +105,6 @@ namespace System.Fabric.Dca
                     @"\Memory\Pages Input/sec",
                     @"\Memory\Pages Output/sec",
                     @"\Memory\Page Reads/sec",
-                    @"\Ktl Log Manager(*)\Write Buffer Memory Pool Limit Bytes",
-                    @"\Ktl Log Manager(*)\Write Buffer Memory Pool In Use Bytes",
-                    @"\Ktl Log Container(*)\Shared Write Bytes/sec",
-                    @"\Ktl Log Container(*)\Dedicated Write Bytes/sec",
                     @"\Paging File(*)\% Usage",
                 } 
             },
@@ -132,15 +128,7 @@ namespace System.Fabric.Dca
                     @"\Service Fabric ESE Local Store(*)\*",
                     @"\Service Fabric Replicated Store(*)\*",
                     @"\Service Fabric Transactional Replicator(*)\*",
-                    @"\Service Fabric Native TransactionalReplicator(*)\*",
-                    @"\Ktl Log Stream(*)\Application Write Bytes/sec",
-                    @"\Ktl Log Stream(*)\Dedicated Write Bytes/sec",
-                    @"\Ktl Log Stream(*)\Shared Write Bytes/sec",
-                    @"\Ktl Log Stream(*)\Dedicated Log Backlog Bytes",
-                    @"\Ktl Log Stream(*)\SharedLog Quota Bytes",
-                    @"\Ktl Log Stream(*)\SharedLog In Use Bytes",
-                    @"\Ktl Log Stream(*)\SharedLog Write Latency",
-                    @"\Ktl Log Stream(*)\DedicatedLog Write Latency"                    
+                    @"\Service Fabric Native TransactionalReplicator(*)\*"
                 } 
             },
             {

@@ -274,12 +274,9 @@ src/prod/src/ktllogger/sys/ktlshim/MBInfoAccess.cpp 3
 src/prod/src/ktllogger/sys/ktlshim/ManagerShimKernel.cpp 1
 src/prod/src/ktllogger/sys/ktlshim/ManagerShimUser.cpp 2
 src/prod/src/ktllogger/sys/ktlshim/OverlayContainer.cpp 3
-src/prod/src/ktllogger/sys/ktlshim/OverlayManager.cpp 7
-src/prod/src/ktllogger/sys/ktlshim/OverlayStream.cpp 7
+src/prod/src/ktllogger/sys/ktlshim/OverlayManager.cpp 5
 src/prod/src/ktllogger/sys/ktlshim/StreamShimUser.cpp 3
 src/prod/src/ktllogger/sys/ktlshim/ValidateLinuxLog.cpp 3
-src/prod/src/ktllogger/sys/ktlshim/coalescerecords.cpp 1
-src/prod/src/ktllogger/sys/ktlshim/overlaylog.cpp 8
 src/prod/src/resources/StringResourceRepo.cpp 2
 src/prod/src/retail/native/FabricCentralSecretService/Main.cpp 2
 src/prod/src/retail/native/FabricClient/dll/dllmain.cpp 1

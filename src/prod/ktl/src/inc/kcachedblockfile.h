@@ -257,7 +257,6 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
                 BOOLEAN _IsCopy;
                 BOOLEAN _IsWrite;
                 BOOLEAN _WasCopy;
-                BOOLEAN _HasCopyCacheHit;
 
                 KCachedBlockFile::SPtr _CachedFile;
                 KBlockFile::IoPriority _IoPriority;
@@ -445,22 +444,5 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
         KReadCache::SPtr _ReadCache;
         KRangeLock::SPtr _RangeLock;
         BOOLEAN _NoCachingOnWrite;
-
-        //
-        // Performance Counters.
-        //
-
-        ULONGLONG _ReadCount;
-        ULONGLONG _BytesRead;
-        ULONGLONG _CachedReadCount;
-        ULONGLONG _CachedBytesRead;
-        ULONGLONG _WriteCount;
-        ULONGLONG _BytesWritten;
-        ULONGLONG _CopyCount;
-        ULONGLONG _BytesCopied;
-        ULONGLONG _CachedCopyCount;
-        ULONGLONG _CachedBytesCopied;
-
-        KPerfCounterSetInstance::SPtr _PerfCounterSetInstance;
 
 };

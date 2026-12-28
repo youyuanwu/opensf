@@ -34,8 +34,6 @@ extern "C" {
 #include <mswsock.h>
 #include <objbase.h>
 #include <specstrings.h>
-#include <perflib.h>
-#include <winperf.h>
 #include <winhttp.h>
 #include <http.h>
 #include <Shlwapi.h>

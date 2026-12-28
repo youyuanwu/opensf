@@ -11,9 +11,6 @@
 
 OverlayLog::~OverlayLog()
 {
-#if !defined(PLATFORM_UNIX)
-    KInvariant(! _PerfCounterSetInstance);
-#endif
 }
 
 NTSTATUS
@@ -90,9 +87,6 @@ OverlayLog::OverlayLog(
         _ContainerId(ContainerId),
         _ContainerUsers(KtlLogContainerKernel::OverlayLinkageOffset),
         _TotalDedicatedSpace(0),
-#if !defined(PLATFORM_UNIX)
-        _PerfCounterSetInstance(nullptr),
-#endif
         _ThrottledAllocator(&ThrottledAllocator),
         _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
 {
@@ -125,9 +119,6 @@ OverlayLog::OverlayLog(
         _ContainerId(ContainerId),
         _ContainerUsers(KtlLogContainerKernel::OverlayLinkageOffset),
         _TotalDedicatedSpace(0),
-#if !defined(PLATFORM_UNIX)
-        _PerfCounterSetInstance(nullptr),
-#endif
         _ThrottledAllocator(&ThrottledAllocator),
         _ThrottledWritesList(OverlayStream::_ThrottleLinkageOffset)
 {
@@ -584,13 +575,6 @@ OverlayLog::OpenServiceFSM(
             // On failure to open base container just propogate the
             // error back
             //
-#if !defined(PLATFORM_UNIX)
-            if (_PerfCounterSetInstance)
-            {
-                _PerfCounterSetInstance->Stop();
-            }
-            _PerfCounterSetInstance = nullptr;
-#endif
             _BaseLogContainer = nullptr;
             CompleteOpen(Status);
             return;
@@ -636,23 +620,6 @@ OverlayLog::OpenServiceFSM(
             }
 
             
-#if !defined(PLATFORM_UNIX)
-            std::memset(&_PerfCounterData, 0, sizeof(_PerfCounterData));
-            OverlayManager::SPtr overlayManager = GetOverlayManager();
-            if (overlayManager)
-            {
-                Status = overlayManager->CreateNewLogContainerPerfCounterSet(_ContainerId,
-                                                                             &_PerfCounterData,
-                                                                             _PerfCounterSetInstance);
-                if (! NT_SUCCESS(Status))
-                {
-                    //
-                    // Not having perf counters is not fatal
-                    //
-                    KTraceFailedAsyncRequest(Status, this, _State, 0);
-                }
-            }
-#endif
             
             //
             // First step is to open the base log container
@@ -739,13 +706,6 @@ OverlayLog::OpenServiceFSM(
             {
                 KTraceFailedAsyncRequest(Status, this, _State, 0);
                 _BaseLogContainer = nullptr;
-#if !defined(PLATFORM_UNIX)
-                if (_PerfCounterSetInstance)
-                {
-                    _PerfCounterSetInstance->Stop();
-                }
-                _PerfCounterSetInstance = nullptr;
-#endif
 
                 CompleteOpen(Status);
                 return;
@@ -873,13 +833,6 @@ OverlayLog::OpenServiceFSM(
 
         case CloseBaseLog:
         {
-#if !defined(PLATFORM_UNIX)
-            if (_PerfCounterSetInstance)
-            {
-                _PerfCounterSetInstance->Stop();
-            }
-            _PerfCounterSetInstance = nullptr;
-#endif
             CompleteOpen(_FinalStatus);
             return;
         }
@@ -967,13 +920,6 @@ OverlayLog::CloseServiceFSM(
 
                 _State = CleanupStreams;
                 _LastOverlayStreamFS = nullptr;
-#if !defined(PLATFORM_UNIX)
-                if (_PerfCounterSetInstance)
-                {
-                    _PerfCounterSetInstance->Stop();
-                }
-                _PerfCounterSetInstance = nullptr;
-#endif
 
                 _AccelerateFlushTimer->Cancel();
                 

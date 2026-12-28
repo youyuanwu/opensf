@@ -2158,8 +2158,6 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
 
             _DedicatedWrite->Reuse();
 
-            _FlushLatencyStart = KNt::GetPerformanceTime();
-            
             _DedicatedWrite->StartReservedWrite(
                 _ReserveToUse,
                 _StreamOffset,
@@ -2179,11 +2177,6 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
             if (! NT_SUCCESS(Status))
             {
                 _CoalesceRecords->AddReserveToUse(_ReserveToUse);
-            } else {
-#if !defined(PLATFORM_UNIX)
-                LONGLONG flushLatencyTime = KNt::GetPerformanceTime() - _FlushLatencyStart;
-                _OverlayStream->UpdateDedicatedWriteLatencyTime(flushLatencyTime);
-#endif
             }
             
             CompleteFlushingAsyncs(Status);
