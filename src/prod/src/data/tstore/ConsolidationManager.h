@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include <algorithm>
+#include <vector>
+
 #define CONSOLIDATIONMANAGER_TAG 'rgMC'
 
 namespace Data
@@ -191,8 +194,6 @@ namespace Data
 
                   STORE_ASSERT(consolidatedStateEnumeratorSPtr != nullptr, "consolidated state enumerator cannot be null");
 
-                  KSharedPtr<KSharedArray<KSharedPtr<VersionedItem<TValue>>>> versionedItems =
-                     _new(CONSOLIDATIONMANAGER_TAG, this->GetThisAllocator()) KSharedArray<KSharedPtr<VersionedItem<TValue>>>();
                   while (isDifferentialStateDrained == false && isConsolidatedStateDrained == false)
                   {
                      cancellationToken.ThrowIfCancellationRequested();
@@ -227,7 +228,6 @@ namespace Data
                         // Remove the value in consolidated.
                         auto valueInConsolidatedState = oldConsolidatedStateSPtr->Read(consolidatedStateKey);
                         STORE_ASSERT(valueInConsolidatedState != nullptr, "Old consolidated state must contain item");
-                        versionedItems->Append(valueInConsolidatedState);
 
                         // Decrement number of valid entries.
                         if (consolidationProviderSPtr_->HasPersistedState)
@@ -261,11 +261,13 @@ namespace Data
                               "valueInConsolidatedState->GetVersionSequenceNumber {1} < previousVersion->GetVersionSequenceNumber {2}",
                               valueInConsolidatedState->GetVersionSequenceNumber(),
                               previousVersion->GetVersionSequenceNumber());
-                           versionedItems->Append(previousVersion);
+                           ProcessToBeRemovedVersions(consolidatedStateKey, *previousVersion, *valueInConsolidatedState, *metadataTableSPtr);
+                           ProcessToBeRemovedVersions(consolidatedStateKey, *currentVersionSPtr, *previousVersion, *metadataTableSPtr);
                         }
-
-                        versionedItems->Append(currentVersionSPtr);
-                        ProcessToBeRemovedVersions(consolidatedStateKey, *versionedItems, *metadataTableSPtr);
+                        else
+                        {
+                           ProcessToBeRemovedVersions(consolidatedStateKey, *currentVersionSPtr, *valueInConsolidatedState, *metadataTableSPtr);
+                        }
 
                         if (currentVersionSPtr->GetRecordKind() != RecordKind::DeletedVersion)
                         {
@@ -294,9 +296,7 @@ namespace Data
                            LONG64 currentVersionSequenceNumber = differentialStateVersionsSPtr->CurrentVersionSPtr->GetVersionSequenceNumber();
                            STORE_ASSERT(previousVersionSequenceNumber < currentVersionSequenceNumber, "Previous version lsn={1} should be less than current version lsn={2}", previousVersionSequenceNumber, currentVersionSequenceNumber);
 
-                           versionedItems->Append(previousVersionSPtr);
-                           versionedItems->Append(currentVersionSPtr);
-                           ProcessToBeRemovedVersions(differntialStateKey, *versionedItems, *metadataTableSPtr);
+                           ProcessToBeRemovedVersions(differntialStateKey, *currentVersionSPtr, *previousVersionSPtr, *metadataTableSPtr);
                         }
 
                         if (differentialStateVersionsSPtr->CurrentVersionSPtr->GetRecordKind() != RecordKind::DeletedVersion)
@@ -330,7 +330,6 @@ namespace Data
                   {
                      do
                      {
-                        STORE_ASSERT(versionedItems->Count() == 0, "versionedItems must be empty. count={1}", versionedItems->Count());
                         TKey differentialStateKey = differentialDataEnumeratorSPtr->Current()->KeyAndVersionedItemPair.Key;
                         auto oldDifferentialState = differentialDataEnumeratorSPtr->Current()->DifferentialStoreComponentSPtr;
                         auto differentialStateVersionsSPtr = oldDifferentialState->ReadVersions(differentialStateKey);
@@ -348,9 +347,7 @@ namespace Data
                               currentVersionSPtr->GetVersionSequenceNumber(),
                               previousVersionSPtr->GetVersionSequenceNumber());
 
-                           versionedItems->Append(previousVersionSPtr);
-                           versionedItems->Append(currentVersionSPtr);
-                           ProcessToBeRemovedVersions(differentialStateKey, *versionedItems, *metadataTableSPtr);
+                           ProcessToBeRemovedVersions(differentialStateKey, *currentVersionSPtr, *previousVersionSPtr, *metadataTableSPtr);
                         }
 
                         if (currentVersionSPtr->GetRecordKind() != RecordKind::DeletedVersion)
@@ -367,15 +364,13 @@ namespace Data
                   // Call merge before switching states
 
                   // If any files fall below the threshold, merge them together
-                  KSharedArray<ULONG32>::SPtr mergeFileIds = nullptr;
+                  std::vector<ULONG32> mergeFileIds;
                   if (
                       consolidationProviderSPtr_->HasPersistedState &&
                       co_await consolidationProviderSPtr_->MergeHelperSPtr->ShouldMerge(*metadataTableSPtr, mergeFileIds))
                   {
-                     STORE_ASSERT(mergeFileIds != nullptr, "mergeFileIds != nullptr");
-                     postMergeMetadataTableInformation = co_await MergeAsync(*metadataTableSPtr, *mergeFileIds, *newConsolidatedStateSPtr, perfCounters, cancellationToken);
+                     postMergeMetadataTableInformation = co_await MergeAsync(*metadataTableSPtr, std::move(mergeFileIds), *newConsolidatedStateSPtr, perfCounters, cancellationToken);
                      STORE_ASSERT(postMergeMetadataTableInformation != nullptr, "Merge result cannot be null");
-                     STORE_ASSERT(postMergeMetadataTableInformation->DeletedFileIdsSPtr != nullptr, "Deleted list cannot be null");
                   }
 
                   if (consolidationProviderSPtr_->EnableBackgroundConsolidation)
@@ -683,7 +678,7 @@ namespace Data
         private:
             ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> MergeAsync(
                 __in MetadataTable & mergeTable,
-                __in KSharedArray<ULONG32> & listOfFileIds, 
+                std::vector<ULONG32> fileIds,
                 __in ConsolidatedStoreComponent<TKey, TValue> & newConsolidatedState,
                 __in StorePerformanceCountersSPtr & perfCounters,
                 __in ktl::CancellationToken const cancellationToken)
@@ -691,7 +686,9 @@ namespace Data
                 StoreEventSource::Events->ConsolidationManagerMergeAsync(traceComponent_->PartitionId, traceComponent_->TraceTag, L"started");
                 
                 PostMergeMetadataTableInformation::SPtr mergeMetadataTableInformationSPtr = nullptr;
-                KArray<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>> enumerators(this->GetThisAllocator());
+                std::vector<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>> enumerators;
+                try { enumerators.reserve(fileIds.size()); }
+                catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
                 SharedException::CSPtr exceptionCSPtr;
 
 
@@ -708,7 +705,6 @@ namespace Data
                 {
                     MetadataTable::SPtr mergeTableSPtr = &mergeTable;
                     KSharedPtr<ConsolidatedStoreComponent<TKey, TValue>> newConsolidatedStateSPtr = &newConsolidatedState;
-                    KSharedArray<ULONG32>::SPtr listOfFileIdsSPtr = &listOfFileIds;
 
                     // TODO: trace
                     FileMetadata::SPtr mergedFileMetadataSPtr = nullptr;
@@ -717,9 +713,8 @@ namespace Data
                         KeyCheckpointFileAsyncEnumerator<TKey, TValue>::CompareEnumerators);
 
                     // Get Enumerators for each file from the MetadataTable
-                    for (ULONG32 i = 0; i < listOfFileIdsSPtr->Count(); i++)
+                    for (auto fileId : fileIds)
                     {
-                        auto fileId = (*listOfFileIdsSPtr)[i];
                         FileMetadata::SPtr fileMetadataSPtr = nullptr;
                         bool found = mergeTableSPtr->Table->TryGetValue(fileId, fileMetadataSPtr);
                         STORE_ASSERT(found, "fileId {1} should be in merge table", fileId);
@@ -733,8 +728,7 @@ namespace Data
                         STORE_ASSERT(hasNext, "enumerator should not be empty");
 
                         // Merge cannot be interrupted before enumerator is added here so races here can be ignored
-                        auto status = enumerators.Append(enumeratorSPtr);
-                        STORE_ASSERT(NT_SUCCESS(status), "unable to append enumerator to list of enumerators");
+                        enumerators.push_back(enumeratorSPtr);
                         Diagnostics::Validate(priorityQueue.Push(enumeratorSPtr));
                     }
 
@@ -848,7 +842,7 @@ namespace Data
                                         static_cast<int>(valueToWriteSPtr->GetRecordKind()));
 
                                     // If fileid is part of the merge list, then skip writing the delete key onto the merged file
-                                    if (!ListContainsId(*listOfFileIdsSPtr, fMetadataSPtr->FileId))
+                                    if (!std::ranges::contains(fileIds, fMetadataSPtr->FileId))
                                     {
                                         // If there is any file with a logical time stamp lesser than the time stamp of the delete record 
                                         // and it is not part of the merge list, it should be written
@@ -978,29 +972,17 @@ namespace Data
                            writeBytesPerSecond);
                     }
 
-                    KSharedArray<ULONG32>::SPtr deletedFileIds = _new(CONSOLIDATIONMANAGER_TAG, this->GetThisAllocator()) KSharedArray<ULONG32>();
-                    Diagnostics::Validate(deletedFileIds);
-                    for (ULONG32 i = 0; i < listOfFileIdsSPtr->Count(); i++)
-                    {
-                        status = deletedFileIds->Append((*listOfFileIdsSPtr)[i]);
-                        STORE_ASSERT(NT_SUCCESS(status), "unable to append file id to deleted file ids list");
-                    }
+                    // Even an empty merge retires all of its input files.
+                    status = PostMergeMetadataTableInformation::Create(
+                        std::move(fileIds), mergedFileMetadataSPtr, this->GetThisAllocator(), mergeMetadataTableInformationSPtr);
+                    Diagnostics::Validate(status);
 
                     if (mergedFileMetadataSPtr != nullptr)
                     {
-                        status = PostMergeMetadataTableInformation::Create(*deletedFileIds, mergedFileMetadataSPtr, this->GetThisAllocator(), mergeMetadataTableInformationSPtr);
-                        Diagnostics::Validate(status);
-
                         MetadataTable::SPtr mergedMetadataTableSPtr;
                         MetadataTable::Create(this->GetThisAllocator(), mergedMetadataTableSPtr);
                         mergedMetadataTableSPtr->Table->Add(mergedFileMetadataSPtr->FileId, mergedFileMetadataSPtr);
                         consolidationProviderSPtr_->MergeMetadataTableSPtr = mergedMetadataTableSPtr;
-                    }
-                    else
-                    {
-                        // there could be deleted filed ids w/o a new merged file depending on invalid entries
-                        status = PostMergeMetadataTableInformation::Create(*deletedFileIds, nullptr, this->GetThisAllocator(), mergeMetadataTableInformationSPtr);
-                        Diagnostics::Validate(status);
                     }
                 }
                 catch (ktl::Exception const & e)
@@ -1008,9 +990,9 @@ namespace Data
                     exceptionCSPtr = SharedException::Create(e, this->GetThisAllocator());
                 }
 
-                for (ULONG32 i = 0; i < enumerators.Count(); i++)
+                for (auto const& enumerator : enumerators)
                 {
-                    co_await enumerators[i]->CloseAsync();
+                    co_await enumerator->CloseAsync();
                 }
 
                 if (isOpened)
@@ -1039,7 +1021,6 @@ namespace Data
                 }
 
                 STORE_ASSERT(mergeMetadataTableInformationSPtr != nullptr, "mergeMetadataTableInformationSPtr != nullptr");
-                STORE_ASSERT(mergeMetadataTableInformationSPtr->DeletedFileIdsSPtr != nullptr, "mergeMetadataTableInformationSPtr->DeletedFileIdsSPtr != nullptr");
 
                 StoreEventSource::Events->ConsolidationManagerMergeAsync(traceComponent_->PartitionId, traceComponent_->TraceTag, L"completed");
 
@@ -1072,23 +1053,6 @@ namespace Data
                     diffStateVersions->SetPreviousVersion(nullptr);
                  }
               }
-           }
-
-           void ProcessToBeRemovedVersions(
-               __in TKey & key,
-               __in KSharedArray<KSharedPtr<VersionedItem<TValue>>> & versionedItems,
-               __in MetadataTable & metadataTable)
-           {
-               STORE_ASSERT(versionedItems.Count() >= 2, "versionedItems.Count -{1} >= 2", versionedItems.Count());
-               for (ULONG32 idx = 0; idx < versionedItems.Count() - 1; idx++)
-               {
-                   auto versionToBeDeleted = versionedItems[idx];
-                   auto nextVersion = versionedItems[idx + 1];
-
-                   ProcessToBeRemovedVersions(key, *nextVersion, *versionToBeDeleted, metadataTable);
-               }
-
-               versionedItems.Clear();
            }
 
            ktl::Task RemoveFromContainer(__in TxnReplicator::EnumerationCompletionResult & completionResult)
@@ -1176,19 +1140,6 @@ namespace Data
                STORE_ASSERT(result, "Unable to concat extension to path string");
 
                return filePathSPtr;
-           }
-
-           bool ListContainsId(__in KSharedArray<ULONG32> & list, __in ULONG32 item)
-           {
-               for (ULONG32 i = 0; i < list.Count(); i++)
-               {
-                   if (list[i] == item)
-                   {
-                       return true;
-                   }
-               }
-
-               return false;
            }
 
            void AssertException(__in KStringView const & methodName, __in ktl::Exception const & exception)

@@ -3288,12 +3288,8 @@ namespace Data
                         MetadataManager::AddFile(*tmpMetadataTable.Table, fileMetadataSPtr->FileId, *fileMetadataSPtr);
                     }
 
-                    auto deletedFileIdsSPtr = mergeMetadataTableInformationSPtr->DeletedFileIdsSPtr;
-
-                    for (ULONG32 i = 0; i < deletedFileIdsSPtr->Count(); i++)
+                    for (auto fileId : mergeMetadataTableInformationSPtr->DeletedFileIds)
                     {
-                        auto fileId = (*deletedFileIdsSPtr)[i];
-
                         // Mark the file as about to be deleted, and remove it from the metadata table.
                         FileMetadata::SPtr fileMetadataSPtr = nullptr;
                         STORE_ASSERT(tmpMetadataTable.Table->TryGetValue(fileId, fileMetadataSPtr), "Expected to find {1} in table", fileId);

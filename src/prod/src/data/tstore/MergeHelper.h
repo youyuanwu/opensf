@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Data 
 {
     namespace TStore
@@ -21,12 +23,12 @@ namespace Data
 
             ktl::Awaitable<bool> ShouldMerge(
                 __in MetadataTable& mergeTable,
-                __out KSharedArray<ULONG32>::SPtr& mergeList);
+                __out std::vector<ULONG32>& mergeList);
 
             //
             // Determine which file ids to merge.
             //
-            KSharedArray<ULONG32>::SPtr GetMergeList(__in MetadataTable & mergeTable);
+            std::vector<ULONG32> GetMergeList(__in MetadataTable & mergeTable);
 
             //
             // Get or set the file count for merge.
@@ -102,7 +104,7 @@ namespace Data
         private:
             ktl::Awaitable<bool> ShouldMergeDueToFileCountPolicy(
                 __in MetadataTable& mergeTable,
-                __out KSharedArray<ULONG32>::SPtr& filesToBeMerged);
+                __out std::vector<ULONG32>& filesToBeMerged);
 
             ktl::Awaitable<bool> ShouldMergeForSizeOnDiskPolicy(__in MetadataTable& mergeTable);
 

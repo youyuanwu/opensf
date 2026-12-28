@@ -12,13 +12,14 @@ using namespace ktl;
 using namespace Data::TStore;
 
 NTSTATUS PostMergeMetadataTableInformation::Create(
-    __in KSharedArray<ULONG32> & deletedFileIds,
+    std::vector<ULONG32> deletedFileIds,
     __in FileMetadata::SPtr newMergedFileSPtr, // Can be null
     __in KAllocator & allocator,
     __out SPtr & result)
 {
     NTSTATUS status;
-    SPtr output = _new(POSTMERGEMETADATAINFO_TAG, allocator) PostMergeMetadataTableInformation(deletedFileIds, newMergedFileSPtr);
+    SPtr output = _new(POSTMERGEMETADATAINFO_TAG, allocator) PostMergeMetadataTableInformation(
+        std::move(deletedFileIds), std::move(newMergedFileSPtr));
 
     if (!output)
     {
@@ -36,10 +37,10 @@ NTSTATUS PostMergeMetadataTableInformation::Create(
 }
 
 PostMergeMetadataTableInformation::PostMergeMetadataTableInformation(
-    __in KSharedArray<ULONG32> & deletedFileIds, 
-    __in FileMetadata::SPtr  newMergedFileSPtr) // Can be null
-    : deletedFileIdsSPtr_(&deletedFileIds),
-    newMergedFileSPtr_(newMergedFileSPtr)
+    std::vector<ULONG32> deletedFileIds,
+    FileMetadata::SPtr newMergedFileSPtr)
+    : DeletedFileIds(std::move(deletedFileIds)),
+      NewMergedFileSPtr(std::move(newMergedFileSPtr))
 {
 }
 

@@ -1209,7 +1209,10 @@ committing `Count()` with `SetCount()`. A reserved but unresized vector is not
 a writable replacement. Boolean arrays use `bool[]` because the wire codec
 requires a `bool*`, not `std::vector<bool>` proxies. TStore merge enumerators
 own their `std::priority_queue`-backed heaps by value; the earliest key and
-then the newest version must come first.
+then the newest version must come first. Consolidation processes adjacent
+versions from oldest to newest. The merge coroutine owns the selected file
+IDs and moves them into the result, even when no replacement file is
+written. Keep a deletion record if an older file is outside the merge.
 
 TStore write sets use the supplied hash and key comparer, not the address
 of a shared key. Sorted enumeration owns a snapshot of the selected keys.

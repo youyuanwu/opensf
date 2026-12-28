@@ -11,6 +11,15 @@ import opensf.common.tracing;
 
 using namespace Data::TStore;
 
+namespace
+{
+    void AppendFileId(std::vector<ULONG32>& ids, ULONG32 id)
+    {
+        try { ids.push_back(id); }
+        catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
+    }
+}
+
 MergeHelper::MergeHelper()
     : mergePolicy_(MergePolicy::All)
 {
@@ -58,11 +67,11 @@ MergeHelper::Create(
 
 ktl::Awaitable<bool> MergeHelper::ShouldMerge(
     __in MetadataTable& mergeTable, 
-    __out KSharedArray<ULONG32>::SPtr& mergeList)
+    __out std::vector<ULONG32>& mergeList)
 {
+    mergeList.clear();
     if (mergeTable.Table->Count < MergeFilesCountThreshold)
     {
-        mergeList = nullptr;
         co_return false;
     }
 
@@ -78,12 +87,10 @@ ktl::Awaitable<bool> MergeHelper::ShouldMerge(
 
     if (IsMergePolicyEnabled(MergePolicy::InvalidEntries) || IsMergePolicyEnabled(MergePolicy::DeletedEntries))
     {
-        mergeList = GetMergeList(mergeTable);
-
-        auto count = mergeList->Count();
-        auto threshold = static_cast<ULONG>(MergeFilesCountThreshold);
-        if (count >= threshold)
+        auto candidates = GetMergeList(mergeTable);
+        if (candidates.size() >= MergeFilesCountThreshold)
         {
+            mergeList = std::move(candidates);
             co_return true;
         }
     }
@@ -94,24 +101,22 @@ ktl::Awaitable<bool> MergeHelper::ShouldMerge(
 
         if (shouldMerge)
         {
-            mergeList = _new(MERGEHELPER_TAG, GetThisAllocator()) KSharedArray<ULONG32>();
             auto mergeTableEnumerator = mergeTable.Table->GetEnumerator();
             while (mergeTableEnumerator->MoveNext())
             {
                 auto item = mergeTableEnumerator->Current();
-                mergeList->Append(item.Key);
+                AppendFileId(mergeList, item.Key);
             }
             co_return true;
         }
     }
 
-    mergeList = nullptr;
     co_return false;
 }
 
-KSharedArray<ULONG32>::SPtr MergeHelper::GetMergeList(__in MetadataTable& mergeTable)
+std::vector<ULONG32> MergeHelper::GetMergeList(__in MetadataTable& mergeTable)
 {
-    KSharedArray<ULONG32>::SPtr mergeFileIds = _new(MERGEHELPER_TAG, GetThisAllocator()) KSharedArray<ULONG32>();
+    std::vector<ULONG32> mergeFileIds;
 
     bool invalidEntriesEnabled = IsMergePolicyEnabled(MergePolicy::InvalidEntries);
     bool deletedEntriesEnabled = IsMergePolicyEnabled(MergePolicy::DeletedEntries);
@@ -120,13 +125,10 @@ KSharedArray<ULONG32>::SPtr MergeHelper::GetMergeList(__in MetadataTable& mergeT
     while (mergeTableEnumerator->MoveNext())
     {
         auto item = mergeTableEnumerator->Current();
-        if (invalidEntriesEnabled && IsFileQualifiedForInvalidEntriesMergePolicy(item))
+        if ((invalidEntriesEnabled && IsFileQualifiedForInvalidEntriesMergePolicy(item)) ||
+            (deletedEntriesEnabled && IsFileQualifiedForDeletedEntriesMergePolicy(item)))
         {
-            mergeFileIds->Append(item.Key);
-        }
-        else if (deletedEntriesEnabled && IsFileQualifiedForDeletedEntriesMergePolicy(item))
-        {
-            mergeFileIds->Append(item.Key);
+            AppendFileId(mergeFileIds, item.Key);
         }
     }
 
@@ -188,7 +190,7 @@ bool MergeHelper::IsFileQualifiedForDeletedEntriesMergePolicy(__in Data::KeyValu
 
 ktl::Awaitable<bool> MergeHelper::ShouldMergeDueToFileCountPolicy(
     __in MetadataTable& mergeTable, 
-    __out KSharedArray<ULONG32>::SPtr& filesToBeMerged)
+    __out std::vector<ULONG32>& filesToBeMerged)
 {
     auto count = mergeTable.Table->Count;
     auto threshold = fileCountMergeConfigurationSPtr_->FileCountMergeThreshold;
@@ -212,14 +214,10 @@ ktl::Awaitable<bool> MergeHelper::ShouldMergeDueToFileCountPolicy(
         ULONG32 fileType = fileCountMergeConfigurationSPtr_->GetFileType(fileSize);
         KInvariant(fileType < groups.size());
         auto& fileIds = groups[fileType];
-        try { fileIds.push_back(fileId); }
-        catch (std::bad_alloc const&) { throw ktl::Exception(STATUS_INSUFFICIENT_RESOURCES); }
+        AppendFileId(fileIds, fileId);
         if (fileIds.size() == fileCountMergeConfigurationSPtr_->FileCountMergeThreshold)
         {
-            filesToBeMerged = _new(MERGEHELPER_TAG, GetThisAllocator()) KSharedArray<ULONG32>();
-            THROW_ON_ALLOCATION_FAILURE(filesToBeMerged);
-            Diagnostics::Validate(filesToBeMerged->Reserve(static_cast<ULONG>(fileIds.size())));
-            for (auto id : fileIds) { Diagnostics::Validate(filesToBeMerged->Append(id)); }
+            filesToBeMerged = std::move(fileIds);
             co_return true;
         }
     }
