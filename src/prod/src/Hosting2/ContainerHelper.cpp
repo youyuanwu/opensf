@@ -4,20 +4,15 @@
 // ------------------------------------------------------------
 
 #include "Common/AssertWF.h"
-#include "Common/Directory.h"
-#include "Common/FabricEnvironment.h"
-#include "Common/File.h"
-#include "Common/FileWriter.h"
 #include "Common/Global.h"
-#include "Common/Path.h"
 #include "Common/RwLock.h"
+#include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
 
-namespace ServiceModel { struct ImageOverridesDescription; }
-#include "Hosting2/ContainerHelper.h"
-
 import std;
+import opensf.common.error;
 import opensf.common.tracing;
+import opensf.hosting.proxies;
 
 using namespace std;
 using namespace Hosting2;
@@ -42,7 +37,7 @@ ContainerHelper& ContainerHelper::GetContainerHelper()
     return *instance;
 }
 
-ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const& images, __inout std::wstring & imageName)
+ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const& images, std::wstring & imageName)
 {
 #ifdef SF_PROCESS_ONLY_HOSTING
     return ErrorCodeValue::NotImplemented;
@@ -88,7 +83,7 @@ ErrorCode ContainerHelper::GetContainerImageName(ImageOverridesDescription const
 #endif
 }
 
-ErrorCode ContainerHelper::GetCurrentOsBuildNumber(__out wstring & os)
+ErrorCode ContainerHelper::GetCurrentOsBuildNumber(wstring & os)
 {
 #ifdef PLATFORM_UNIX
     os = L"";

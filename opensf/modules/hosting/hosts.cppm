@@ -36,6 +36,7 @@ module;
 #include "Hosting2/ServiceFactoryManager.h"
 #include "Hosting2/ComFabricRuntime.h"
 #include "Common/Threadpool.h"
+#include "Common/TimeoutHelper.h"
 #include "Common/TraceSession.h"
 #include "Common/Environment.h"
 #include "Common/ContainerEnvironment.h"
@@ -56,6 +57,9 @@ module;
 #include "client/HealthReportingTransport.h"
 #include "client/IpcHealthReportingClient.h"
 #include "data/logicallog/LogManagerTypes.h"
+#include "ktllogger/KtlLoggerNode.h"
+#include "Hosting2/IRuntimeSharingHelper.h"
+#include "Hosting2/RuntimeSharingHelper.h"
 #include "Reliability/Replication/IReplicatorFactory.h"
 #include "data/txnreplicator/ITransactionalReplicatorFactory.h"
 #include "Reliability/Failover/ra/IReconfigurationAgentProxy.h"
@@ -335,6 +339,7 @@ export namespace Hosting2
     using ::Hosting2::HostingSubsystemHolder;
     using ::Hosting2::InProcessApplicationHost;
     using ::Hosting2::InProcessApplicationHostSPtr;
+    using ::Hosting2::IRuntimeSharingHelperUPtr;
     using ::Hosting2::ITentativeApplicationHostCodePackageActivator;
     using ::Hosting2::ITentativeCodePackageActivationContext;
     using ::Hosting2::InvalidateLeaseReplyBody;
@@ -350,6 +355,9 @@ export namespace Hosting2
     using ::Hosting2::RegisterFabricRuntimeRequest;
     using ::Hosting2::RegisterServiceTypeReply;
     using ::Hosting2::RegisterServiceTypeRequest;
+    using ::Hosting2::RuntimeSharingHelper;
+    using ::Hosting2::RuntimeSharingHelperConstructorParameters;
+    using ::Hosting2::RuntimeSharingHelperFactory;
     using ::Hosting2::ServiceFactoryManager;
     using ::Hosting2::ServiceFactoryRegistration;
     using ::Hosting2::ServiceFactoryRegistrationSPtr;

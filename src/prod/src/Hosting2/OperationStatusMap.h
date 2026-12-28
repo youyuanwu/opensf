@@ -5,7 +5,14 @@
 
 #pragma once
 
-#include "Common/TraceEventContext.h"
+#include <map>
+#include "Common/IntegerTypes.h"
+
+namespace Common
+{
+    class TraceEvent;
+    class TraceEventContext;
+}
 
 namespace Hosting2
 {
@@ -17,40 +24,27 @@ namespace Hosting2
         OperationStatusMap();
 
         void Initialize(std::wstring const & id);
-        bool TryInitialize(std::wstring const & id, __out OperationStatus & initializedStatus);
+        bool TryInitialize(std::wstring const & id, OperationStatus & initializedStatus);
 
         OperationStatus Get(std::wstring const & id) const;
-        bool TryGet(std::wstring const & id, __out OperationStatus & status) const;
+        bool TryGet(std::wstring const & id, OperationStatus & status) const;
 
         void SetState(std::wstring const & id, OperationState::Enum const & state);
-        void SetFailureCount(std::wstring const & id, ULONG const failureCount);
+        void SetFailureCount(std::wstring const & id, uint32 failureCount);
         void SetError(std::wstring const & id, Common::ErrorCode const & error);
         void Set( std::wstring const & id, 
             Common::ErrorCode const & error, 
             OperationState::Enum const & state = OperationState::Completed, 
-            ULONG const failureCount = 0,
-            ULONG const internalFailureCount = 0);
+            uint32 failureCount = 0,
+            uint32 internalFailureCount = 0);
         void Set( std::wstring const & id, OperationStatus const status);
 
-        bool TryRemove(std::wstring const & id, __out OperationStatus & status);
+        bool TryRemove(std::wstring const & id, OperationStatus & status);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        // TODO: Convert this to Structured Tracing completely
-        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name)
-        {            
-            std::string format = "OperationStatusMap: {0}";
-
-            size_t index = 0;
-            traceEvent.AddEventField<std::wstring>(format, name + ".info1", index);
-            
-            return format;
-        }
-
-        void FillEventData(Common::TraceEventContext & context) const
-        {           
-            context.WriteCopy<std::wstring>(Common::wformatString(*this));
-        }
+        static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
+        void FillEventData(Common::TraceEventContext & context) const;
 
     private:
         mutable Common::RwLock lock_;

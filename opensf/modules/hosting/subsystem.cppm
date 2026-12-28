@@ -1,6 +1,7 @@
 module;
 
 #include "../common/AsyncCallback.h"
+#include "Common/ConfigSettings.h"
 #include "Hosting2/HostingSubsystemTypes.h"
 #include "Hosting2/HostContextTypes.h"
 #include "Hosting2/FabricActivatorClientTypes.h"
@@ -24,6 +25,11 @@ module;
 #include "ServiceModel/ReplicationConfigTypes.h"
 #include "Management/CentralSecretService/CentralSecretServiceConfig.h"
 #include "Hosting2/ContainerConfigHelper.h"
+#include "Hosting2/ApplicationMap.h"
+#include "Hosting2/ApplicationServiceTypes.h"
+#include "Hosting2/ApplicationServiceMap.h"
+#include "Hosting2/HostingHelper.h"
+#include "Common/FileWriter.h"
 
 export module opensf.hosting.subsystem;
 
@@ -35,13 +41,22 @@ template Applications::iterator Applications::erase(Applications::const_iterator
 template Applications::size_type Applications::erase(Applications::key_type const &);
 template void Common::TraceError(Common::TraceTaskCodes::Enum, Common::StringLiteral,
     Common::StringLiteral const &, std::wstring const &, Common::ErrorCode const &);
+template void Common::TraceNoise(Common::TraceTaskCodes::Enum, Common::StringLiteral,
+    Common::StringLiteral const &, std::wstring const &, std::wstring const &);
+template std::wstring Common::detail::wformat_handler::operator()(
+    std::wstring const &, std::wstring const &) const;
 
 export namespace Common
 {
     using ::Common::ActivityId;
     using ::Common::AsyncFabricComponent;
     using ::Common::ComponentRoot;
+    using ::Common::ConfigSettings;
+    using ::Common::File;
+    using ::Common::FileWriter;
     using ::Common::RootedObject;
+    using ::Common::Timer;
+    using ::Common::TimerSPtr;
 }
 
 export namespace Management::CentralSecretService
@@ -69,6 +84,7 @@ export namespace ServiceModel
     using ::ServiceModel::ApplicationIdentifier;
     using ::ServiceModel::ApplicationPackageDescription;
     using ::ServiceModel::DigestedConfigPackageDescription;
+    using ::ServiceModel::DigestedConfigPackageDescription;
     using ::ServiceModel::Parser;
     using ::ServiceModel::RolloutVersion;
     using ::ServiceModel::ServiceModelConfig;
@@ -86,9 +102,13 @@ export namespace ServiceModel
 export namespace Hosting2
 {
     using ::Hosting2::Application2SPtr;
+    using ::Hosting2::ApplicationMap;
+    using ::Hosting2::ApplicationServiceMap;
+    using ::Hosting2::ApplicationServiceSPtr;
     using ::Hosting2::ContainerConfigHelper;
     using ::Hosting2::EnvironmentManager;
     using ::Hosting2::HostingConfig;
+    using ::Hosting2::HostingHelper;
     using ::Hosting2::HostingSubsystem;
     using ::Hosting2::LocalSecretServiceManager;
     using ::Hosting2::ServicePackage2SPtr;

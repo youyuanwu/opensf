@@ -4,15 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/StringUtility.h"
-#include "Common/TraceEvent.h"
+#include "Common/FormatHandler.h"
 #include "Common/ErrorCode.h"
 #include "Common/RwLock.h"
-#include "Common/TraceEventContext.h"
 #include "Hosting2/OperationStatus.h"
 #include "Hosting2/OperationStatusMap.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
@@ -33,7 +32,7 @@ void OperationStatusMap::Initialize(wstring const & id)
     }
 }
 
-bool OperationStatusMap::TryInitialize(wstring const & id, __out OperationStatus & initializedStatus)
+bool OperationStatusMap::TryInitialize(wstring const & id, OperationStatus & initializedStatus)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -69,7 +68,7 @@ OperationStatus OperationStatusMap::Get(wstring const & id) const
     }
 }
 
-bool OperationStatusMap::TryGet(wstring const & id, __out OperationStatus & status) const
+bool OperationStatusMap::TryGet(wstring const & id, OperationStatus & status) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -98,7 +97,7 @@ void OperationStatusMap::Set(wstring const & id, OperationStatus const status)
     }
 }
 
-void OperationStatusMap::Set(wstring const & id, ErrorCode const & error, OperationState::Enum const & state, ULONG const failureCount, ULONG const internalFailureCount)
+void OperationStatusMap::Set(wstring const & id, ErrorCode const & error, OperationState::Enum const & state, uint32 failureCount, uint32 internalFailureCount)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -125,7 +124,7 @@ void OperationStatusMap::SetState(wstring const & id, OperationState::Enum const
     }
 }
 
-void OperationStatusMap::SetFailureCount(wstring const & id, ULONG const failureCount)
+void OperationStatusMap::SetFailureCount(wstring const & id, uint32 failureCount)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -149,7 +148,7 @@ void OperationStatusMap::SetError(wstring const & id, ErrorCode const & error)
     }
 }
 
-bool OperationStatusMap::TryRemove(std::wstring const & id, __out OperationStatus & status)
+bool OperationStatusMap::TryRemove(std::wstring const & id, OperationStatus & status)
 {
     {
         AcquireWriteLock lock(lock_);
@@ -168,7 +167,20 @@ bool OperationStatusMap::TryRemove(std::wstring const & id, __out OperationStatu
     }
 }
 
-void OperationStatusMap::WriteTo(__in TextWriter & w,FormatOptions const &) const
+string OperationStatusMap::AddField(TraceEvent & traceEvent, string const & name)
+{
+    string format = "OperationStatusMap: {0}";
+    size_t index = 0;
+    traceEvent.AddEventField<wstring>(format, name + ".info1", index);
+    return format;
+}
+
+void OperationStatusMap::FillEventData(TraceEventContext & context) const
+{
+    context.WriteCopy<wstring>(wformatString(*this));
+}
+
+void OperationStatusMap::WriteTo(TextWriter & w, FormatOptions const &) const
 {
     {
         AcquireReadLock lock(lock_);

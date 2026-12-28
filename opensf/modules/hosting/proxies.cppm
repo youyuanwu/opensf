@@ -31,6 +31,7 @@ module;
 #include "Common/Directory.h"
 #include "Common/FabricEnvironment.h"
 #include "Common/File.h"
+#include "Common/FileWriter.h"
 #include "Common/IpUtility.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "Management/DnsService/config/DnsServiceConfig.h"
@@ -80,6 +81,12 @@ template Hosting2::HostProxyMap::iterator Hosting2::HostProxyMap::erase(Hosting2
 using SettingsMap = std::map<std::wstring, std::wstring>;
 template SettingsMap::const_iterator SettingsMap::find(std::wstring const &) const;
 template SettingsMap::map(SettingsMap const &);
+template void Common::TraceError(Common::TraceTaskCodes::Enum, Common::StringLiteral,
+    Common::StringLiteral const &);
+template void Common::TraceWarning(Common::TraceTaskCodes::Enum, Common::StringLiteral,
+    Common::StringLiteral const &, std::wstring const &);
+template void Common::TraceInfo(Common::TraceTaskCodes::Enum, Common::StringLiteral,
+    Common::StringLiteral const &, std::wstring const &, size_t const &);
 template void Common::TextTraceWriter::operator()(
     Common::StringLiteral, Common::StringLiteral, std::wstring const &) const;
 template void Common::TextLevelTraceWriter::operator()(
@@ -137,6 +144,7 @@ export namespace Common
     using ::Common::FabricEnvironment;
     using ::Common::FabricComponentState;
     using ::Common::File;
+    using ::Common::FileWriter;
     using ::Common::HHandler;
     using ::Common::LinuxCryptUtil;
     using ::Common::NamingUri;
@@ -234,6 +242,7 @@ export namespace ServiceModel
     using ::ServiceModel::ContainerVolumeDescription;
     using ::ServiceModel::DriverOptionDescription;
     using ::ServiceModel::EndpointDescription;
+    using ::ServiceModel::ImageOverridesDescription;
     using ::ServiceModel::LogConfigDescription;
     using ::ServiceModel::RepositoryCredentialsDescription;
     using ::ServiceModel::ResourceGovernancePolicyDescription;

@@ -4,22 +4,17 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include "Common/ConfigSettings.h"
+#include "Common/TimeSpan.h"
 #include "Common/AsyncOperation.h"
-#include "Common/File.h"
-#include "Common/FileWriter.h"
 #include "Common/StringResource.h"
 #include "Common/StringUtility.h"
-#include "Common/TextTraceWriter.h"
 #include "Common/TraceTaskCodes.h"
 #include "Hosting2/Constants.h"
-#include "resources/Resources.h"
+#include "inc/resourceids.h"
 
 import std;
 import opensf.common.tracing;
 import opensf.hosting.subsystem;
-
-#include "Hosting2/HostingHelper.h"
 
 using namespace std;
 using namespace Common;
@@ -41,7 +36,7 @@ class HostingHelper::GetSecretStoreRefValuesAsyncOperation
 
 public:
     GetSecretStoreRefValuesAsyncOperation(
-        _In_ HostingSubsystem & hosting,
+        HostingSubsystem & hosting,
         vector<wstring> const & secretStoreRefs,
         AsyncCallback const & callback,
         AsyncOperationSPtr const & parent)
@@ -58,7 +53,7 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation,
-        _Out_ map<wstring, wstring> & decryptedSecretStoreRef)
+        map<wstring, wstring> & decryptedSecretStoreRef)
     {
         auto thisPtr = AsyncOperation::End<GetSecretStoreRefValuesAsyncOperation>(operation);
         decryptedSecretStoreRef = move(thisPtr->decryptedSecretStoreRefMap_);
@@ -150,7 +145,7 @@ ErrorCode HostingHelper::GenerateAllConfigSettings(
     wstring const& servicePackageName,
     RunLayoutSpecification const& runLayout,
     vector<DigestedConfigPackageDescription> const& digestedConfigPackages,
-    _Out_ map<wstring, ConfigSettings> & configSettingsMapResult)
+    map<wstring, ConfigSettings> & configSettingsMapResult)
 {
     for (auto digestedConfigPackage : digestedConfigPackages)
     {
@@ -201,8 +196,8 @@ ErrorCode HostingHelper::GenerateAllConfigSettings(
 }
 
 ErrorCode HostingHelper::DecryptAndGetSecretStoreRefForConfigSetting(
-    _Inout_ map<wstring, ConfigSettings> & configSettingsMapResult,
-    _Out_ vector<wstring> & secretStoreRef)
+    map<wstring, ConfigSettings> & configSettingsMapResult,
+    vector<wstring> & secretStoreRef)
 {
     for (auto & sections : configSettingsMapResult)
     {
@@ -279,7 +274,7 @@ ErrorCode HostingHelper::WriteSettingsToFile(wstring const& settingName, wstring
 }
 
 AsyncOperationSPtr HostingHelper::BeginGetSecretStoreRef(
-    _In_ HostingSubsystem & hosting,
+    HostingSubsystem & hosting,
     vector<wstring> const & secretStoreRefs,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
@@ -293,7 +288,7 @@ AsyncOperationSPtr HostingHelper::BeginGetSecretStoreRef(
 
 ErrorCode HostingHelper::EndGetSecretStoreRef(
     AsyncOperationSPtr const & operation,
-    _Out_ map<wstring, wstring> & decryptedSecretStoreRef)
+    map<wstring, wstring> & decryptedSecretStoreRef)
 {
     return GetSecretStoreRefValuesAsyncOperation::End(operation, decryptedSecretStoreRef);
 }

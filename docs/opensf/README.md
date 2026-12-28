@@ -2341,8 +2341,11 @@ instantiation errors. Hosting queries and the ServiceModel query factory
 use the same [result specializations](../../src/prod/src/ServiceModel/HostingQueryResultHelpers.h)
 for deployed resources and cleanup requests.
 [`opensf.hosting.subsystem`](../../opensf/modules/hosting/subsystem.cppm)
-shares the subsystem, activator client and package declarations across
-hosting managers. Certificate and principal request implementations use
+shares the application and service maps, settings helper, activator client
+and package declarations across hosting managers. `OperationStatusMap`
+keeps its trace methods out of line so callers need no trace descriptor
+headers. Its trace copies both unsigned 32-bit failure counts into the
+formatted status string. Certificate and principal request implementations use
 [`opensf.hosting.activation`](../../opensf/modules/hosting/activation.cppm)
 without pulling in the subsystem.
 
