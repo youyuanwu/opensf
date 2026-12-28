@@ -8,7 +8,6 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <windows.h>
-#include <ws2ipdef.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/IntegerTypes.h"

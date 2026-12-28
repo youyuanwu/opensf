@@ -6,7 +6,6 @@ using std::make_unique;
 #include "Common/TraceEventContext.h"
 #include "Common/FabricSerializer.h"
 #include <security.h>
-#include <schannel.h>
 #include <FabricRuntime.h>
 #include <FabricRuntime_.h>
 #include "Common/ComPointer.h"

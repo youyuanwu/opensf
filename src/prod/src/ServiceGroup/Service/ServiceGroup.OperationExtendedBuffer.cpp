@@ -6,6 +6,7 @@
 #include "ServiceGroup.OperationExtendedBuffer.h"
 #include "ServiceGroup.Constants.h"
 #include "Common/FabricSerializer.h"
+#include <cstring>
 
 using namespace ServiceGroup;
 
@@ -114,7 +115,7 @@ STDMETHODIMP COutgoingOperationDataExtendedBuffer::FinalConstruct(
         extendedOperationData_.PartitionId = partitionId.AsGUID();
         if (0 != bufferCount_)
         {
-            ::CopyMemory(&replicaBuffers_[1], replicaBuffers, bufferCount_ * sizeof(FABRIC_OPERATION_DATA_BUFFER));
+            std::memcpy(&replicaBuffers_[1], replicaBuffers, bufferCount_ * sizeof(FABRIC_OPERATION_DATA_BUFFER));
         }
         bufferCount_++;
     }

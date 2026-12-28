@@ -36,7 +36,9 @@
 #include <locale>
 #include <semaphore.h>
 #include <ktlpal.h>
+#if !defined(OPENSF_KTL_ABI)
 #include "winrt/ntassert.h"
+#endif
 #include <wchar.h>
 #include <new>
 

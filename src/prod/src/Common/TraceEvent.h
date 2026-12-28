@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cassert>
 #include <map>
 #include <memory>
 #include <stddef.h>
@@ -226,7 +227,7 @@ namespace Common
 
         std::string AddMapField(std::string const & name, StringLiteral mapName)
         {
-            ASSERT(mapName.size() > 0);
+            assert(mapName.size() > 0);
             this->AddFieldDescription(name, "win:UInt32", "xs:unsignedInt", mapName);
 
             return std::string();

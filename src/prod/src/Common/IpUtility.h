@@ -9,7 +9,10 @@
 #include <string>
 #include <vector>
 #include <windows.h>
+#include <winsock2.h>
+#if !defined(PLATFORM_UNIX)
 #include <ws2def.h>
+#endif
 #include "Common/ErrorCode.h"
 #include "Common/IpAddressPrefix.h"
 

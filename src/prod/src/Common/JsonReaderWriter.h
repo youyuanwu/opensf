@@ -371,7 +371,7 @@ namespace Common
                     size_t length = 0;
                     if (pszName != nullptr)
                     {
-                        HRESULT hr = StringCchLength(pszName, ParameterValidator::MaxStringSize, &length);
+                        HRESULT hr = StringCchLengthW(pszName, ParameterValidator::MaxStringSize, &length);
                         if (FAILED(hr)) { return hr; }
                     }
 
@@ -416,7 +416,7 @@ namespace Common
                     size_t length = 0;
                     if (pszName != nullptr)
                     {
-                        HRESULT hr = StringCchLength(pszName, ParameterValidator::MaxStringSize, &length);
+                        HRESULT hr = StringCchLengthW(pszName, ParameterValidator::MaxStringSize, &length);
                         if (FAILED(hr)) { return hr; }
                     }
 

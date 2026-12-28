@@ -5,7 +5,7 @@
 
 #include "ServiceModel/InternalFabricTypes.h"
 #include <FabricCommon_.h>
-#include <rpcsal.h>
+#include <sal.h>
 #include "Common/CommonConfig.h"
 #include "Common/ComStringResult.h"
 #include "Common/CryptoUtility.h"
@@ -58,17 +58,17 @@ HRESULT FabricClearLastErrorMessage(DWORD threadId)
 
 namespace
 {
-    void(*CrashLeasingApplicationCallback) (void) = nullptr;
+    std::atomic<void *> CrashLeasingApplicationCallback{nullptr};
 }
 
 void FabricSetCrashLeasingApplicationCallback(void (*callback))
 {
-    CrashLeasingApplicationCallback = (void (*) (void)) callback;
+    CrashLeasingApplicationCallback.store(callback);
 }
 
 void FabricGetCrashLeasingApplicationCallback(void *(*callback))
 {
-    *callback = (void *(*)) InterlockedExchangePointer(((void *(*))&CrashLeasingApplicationCallback), nullptr);
+    *callback = CrashLeasingApplicationCallback.exchange(nullptr);
 }
 
 /* [entry] */ HRESULT FabricEncryptText(

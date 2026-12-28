@@ -50,7 +50,7 @@ Abstract:
 
 #ifdef  __cplusplus
 extern "C++" {
-#include <bit>
+#include "../../../../../../opensf/compat/BitScan.h"
 }
 extern "C" {
 #endif
@@ -3238,13 +3238,13 @@ BitScanForward(
     IN OUT PDWORD Index,
     IN UINT qwMask)
 {
-    if (!qwMask) return FALSE;
 #ifdef __cplusplus
-    *Index = std::countr_zero(qwMask);
+    return opensf::compat::first_set_bit(*Index, qwMask);
 #else
+    if (!qwMask) return FALSE;
     *Index = __builtin_ctz(qwMask);
-#endif
     return TRUE;
+#endif
 }
 
 EXTERN_C
@@ -3256,13 +3256,13 @@ BitScanForward64(
     IN OUT PDWORD Index,
     IN UINT64 qwMask)
 {
-    if (!qwMask) return FALSE;
 #ifdef __cplusplus
-    *Index = std::countr_zero(qwMask);
+    return opensf::compat::first_set_bit(*Index, qwMask);
 #else
+    if (!qwMask) return FALSE;
     *Index = __builtin_ctzll(qwMask);
-#endif
     return TRUE;
+#endif
 }
 
 EXTERN_C
@@ -3274,13 +3274,13 @@ BitScanReverse(
     IN OUT PDWORD Index,
     IN UINT qwMask)
 {
-    if (!qwMask) return FALSE;
 #ifdef __cplusplus
-    *Index = std::bit_width(qwMask) - 1;
+    return opensf::compat::last_set_bit(*Index, qwMask);
 #else
+    if (!qwMask) return FALSE;
     *Index = 31 - __builtin_clz(qwMask);
-#endif
     return TRUE;
+#endif
 }
 
 EXTERN_C
@@ -3292,13 +3292,13 @@ BitScanReverse64(
     IN OUT PDWORD Index,
     IN UINT64 qwMask)
 {
-    if (!qwMask) return FALSE;
 #ifdef __cplusplus
-    *Index = std::bit_width(qwMask) - 1;
+    return opensf::compat::last_set_bit(*Index, qwMask);
 #else
+    if (!qwMask) return FALSE;
     *Index = 63 - __builtin_clzll(qwMask);
-#endif
     return TRUE;
+#endif
 }
 
 /*++

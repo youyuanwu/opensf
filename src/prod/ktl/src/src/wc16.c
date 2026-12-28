@@ -13,7 +13,8 @@
 #include <errno.h>
 #include <limits.h>		// for MB_LEN_MAX
 #include <wctype.h>
-#include <mbusafecrt.h>
+#include <stddef.h>
+#include <stdint.h>
 
 // Implementations were stolen from the MSL implementations
 /*size_t

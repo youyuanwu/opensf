@@ -202,7 +202,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
         HRESULT hr;
         LPCWSTR wstr = sharedLogId.c_str();
         size_t len;
-        hr = StringCchLength(wstr, MAX_PATH, &len);
+        hr = StringCchLengthW(wstr, MAX_PATH, &len);
         if (SUCCEEDED(hr))
         {
             //

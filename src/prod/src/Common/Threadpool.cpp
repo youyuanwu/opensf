@@ -6,6 +6,7 @@
 #include "Common/Threadpool.h"
 #ifdef OPENSF_NATIVE_THREADPOOL
 #include "WorkerPool.h"
+#include "Common/ThreadpoolWork.h"
 #else
 #include <ktl.h>
 #endif

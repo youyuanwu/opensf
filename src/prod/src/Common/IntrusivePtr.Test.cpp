@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/IntrusivePtr.h"
-#include <windows.h>
+#include <atomic>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/StringLiteral.h"
@@ -39,7 +39,7 @@ namespace Common
             friend void intrusive_ptr_add_ref( simple * p )
             {
                 coding_error_assert(p);
-                LONG result = InterlockedIncrement( &p->ref_count_ );
+                int result = ++p->ref_count_;
                 //FN_ENTER(result);
                 result;coding_error_assert(result > 1);
             }
@@ -47,14 +47,14 @@ namespace Common
             friend void intrusive_ptr_release( simple * p )
             {
                 coding_error_assert(p);
-                LONG result = InterlockedDecrement( &p->ref_count_ );
+                int result = --p->ref_count_;
                 //FN_ENTER(result);
                 result;coding_error_assert(result >= 0);
                 if (result == 0)
                     delete p;
             }
         private:
-            volatile LONG ref_count_;
+            std::atomic<int> ref_count_;
         };
     };
 

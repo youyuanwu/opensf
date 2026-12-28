@@ -9,7 +9,6 @@
 #include <sys/socket.h>
 #include <windows.h>
 #include <winsock2.h>
-#include <ws2def.h>
 #include "Common/AssertWF.h"
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"

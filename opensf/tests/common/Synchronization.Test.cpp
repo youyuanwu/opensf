@@ -1,3 +1,4 @@
+#include "BitScan.h"
 #include "DecimalPrefix.h"
 #include "RetryOnce.h"
 #include "Common/Atomics.h"
@@ -80,16 +81,18 @@ int main()
 
     "BitScansSelectTheOuterSetBitsAndLeaveZeroAlone"_test = []
     {
-        DWORD index = 99;
-        expect(!BitScanForward(&index, 0));
-        expect(!BitScanReverse(&index, 0));
-        expect(!BitScanForward64(&index, 0));
-        expect(!BitScanReverse64(&index, 0));
+        using opensf::compat::first_set_bit;
+        using opensf::compat::last_set_bit;
+        unsigned index = 99;
+        expect(!first_set_bit(index, 0u));
+        expect(!last_set_bit(index, 0u));
+        expect(!first_set_bit(index, 0ull));
+        expect(!last_set_bit(index, 0ull));
         expect(eq(index, 99u));
-        expect(BitScanForward(&index, 0x80000004u) && index == 2);
-        expect(BitScanReverse(&index, 0x80000004u) && index == 31);
-        expect(BitScanForward64(&index, 0x8000000100000000ull) && index == 32);
-        expect(BitScanReverse64(&index, 0x8000000100000000ull) && index == 63);
+        expect(first_set_bit(index, 0x80000004u) && index == 2);
+        expect(last_set_bit(index, 0x80000004u) && index == 31);
+        expect(first_set_bit(index, 0x8000000100000000ull) && index == 32);
+        expect(last_set_bit(index, 0x8000000100000000ull) && index == 63);
     };
 
     "CompoundArithmeticReturnsThePreviousValue"_test = []

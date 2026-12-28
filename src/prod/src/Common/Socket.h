@@ -8,7 +8,9 @@
 #include <sal.h>
 #include <sys/socket.h>
 #include <winsock2.h>
+#if !defined(PLATFORM_UNIX)
 #include <ws2def.h>
+#endif
 #include "Common/Endpoint.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"

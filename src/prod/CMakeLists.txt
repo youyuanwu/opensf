@@ -105,7 +105,7 @@ function(generate_exports_file tgt inFile outFile)
                               PROPERTIES GENERATED TRUE)
 endfunction()
 
-# configure PAL
+# Linux SDK ABI
 add_definitions(-DPLATFORM_UNIX=1)
 add_definitions(-D__LINUX__=1)
 add_definitions(-DUSE_STL=1)
@@ -119,9 +119,11 @@ add_definitions(-DCORECLR=1)
 add_definitions(-DPIC=1)
 add_definitions(-DBIT64=1)
 add_definitions(-D_WIN64=1)
-add_definitions(-DPAL_STDCPP_COMPAT=1)
+if(NOT BUILD_SF_NATIVE)
+    add_definitions(-DPAL_STDCPP_COMPAT=1)
+endif()
 
-# Preprocessor definitions used in ServiceModel.props. These have effect on PAL
+# Preprocessor definitions used in ServiceModel.props.
 add_definitions(-D_STATIC_CPPLIB)
 add_definitions(-D_USE_DECLSPECS_FOR_SAL=1)
 
@@ -224,7 +226,7 @@ if(BUILD_SF_NATIVE)
     set(lib_ResourceManager ResourceManager)
     set(lib_CentralSecretService CentralSecretService)
     include_directories(. src shared shared/serialization/inc
-        src/prebuilt/sdk src/prebuilt/internal src/pal/src
+        src/prebuilt/sdk src/prebuilt/internal "${CMAKE_SOURCE_DIR}/opensf/compat/sdk"
         shared/ktlwf/ktlwf/inc shared/ktlwf/com/inc
         ktl/src/inc ktl/src/logger/inc ktl/src/linuxinc)
 
@@ -239,9 +241,6 @@ if(BUILD_SF_NATIVE)
     add_subdirectory(src/Federation/lib)
     add_subdirectory(src/retail/native/FabricUUID)
     add_subdirectory(src/retail/native/InternalFabricUUID)
-    # PAL's C headers tentatively define GUID_NULL in each generated IID file.
-    target_compile_options(objects_FabricUUID PRIVATE -fcommon)
-    target_compile_options(objects_InternalFabricUUID PRIVATE -fcommon)
     add_subdirectory(src/api)
     target_link_libraries(objects_ApiDefinitions PRIVATE ServiceModel)
     target_link_libraries(ApiDefinitions PUBLIC ServiceModel)
@@ -448,7 +447,7 @@ if(BUILD_SF_NATIVE)
         target_link_libraries(${host} PRIVATE SfServiceHost)
     endforeach()
     add_subdirectory(src/retail/native/FabricDnsService)
-    # OpenSF clients use the same PAL headers, definitions and link helpers as retail tools.
+    # OpenSF clients use the same SDK declarations and link helpers as retail tools.
     add_subdirectory("${CMAKE_SOURCE_DIR}/opensf" "${CMAKE_BINARY_DIR}/opensf")
     opensf_prepare_sdk_imports()
     set(sf_sources "${CMAKE_CURRENT_SOURCE_DIR}/src")

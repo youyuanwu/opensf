@@ -13,6 +13,7 @@
 #include "Common/DateTime.h"
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
+#include "Common/File.h"
 #include "Common/FileReaderLock.h"
 #include "Common/FileWriterLock.h"
 #include "Common/IntegerTypes.h"

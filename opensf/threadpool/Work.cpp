@@ -11,6 +11,7 @@
 #include <kinternal.h>
 #else
 #include <winbase.h>
+#include "Common/ThreadpoolWork.h"
 #include "Common/ComponentConfig.h"
 #include "Transport/TransportConfig.h"
 #endif

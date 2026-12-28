@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricSerializer.h"
+#include <cstring>
 #include "ServiceModel/naming/NamingTypes.h"
 #include "ServiceModel/ServiceGroup.Serialization.h"
 #include "ServiceModel/ServiceGroup/Utility.h"
@@ -55,7 +56,7 @@ namespace Naming
                 vector<byte> data;
                 data.resize(actualSize);
                 
-                ::CopyMemory(data.data(), actual, actualSize);
+                std::memcpy(data.data(), actual, actualSize);
 
                 expect(FabricSerializer::Deserialize(other, data).IsSuccess()) << fatal;
 

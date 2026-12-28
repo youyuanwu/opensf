@@ -169,10 +169,10 @@ there instead of interpreting NT severity or facility bits in callers.
 
 The native error headers import the SDK directly, without including Windows
 headers. `Common::HResultValues` retains the platform's HRESULT constants
-for error-code declarations. In mixed sources include any required PAL or COM
+for error-code declarations. In mixed sources include any required SDK or COM
 headers **before** `Common/ErrorCode.h` or `Common/ErrorCodeValue.h`, including
 when they arrive through `Common/AsyncOperation.h`. Otherwise Clang can parse
-libc++ and PAL definitions a second time after the import. Prefer importing
+libc++ and SDK definitions a second time after the import. Prefer importing
 `opensf.common.error` after the includes when no header needs the declarations.
 
 Use `import opensf.common.tracing;` for `Trace`, the text writers,
@@ -889,18 +889,13 @@ cmake --build --preset linux-release --target OpenSF.TextTraceWriter.Test
 
 ### Header diagnostics
 
-Clang 21 can suggest private PAL and glibc headers instead of
-their public interfaces, or flag `windows.h` as unused when PAL supplies its
-declarations indirectly. Keep the public includes. For those sources, add
+Clang 21 can suggest private glibc headers instead of their public
+interfaces. Keep the public includes. For those sources, add
 the following argument to the `clang-tidy-21` command:
 
 ```sh
--config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "pal/src/(windows|internal/(pal(rt|_mstypes|_assert|_error)?|rt/sal))[.]h;bits/types/struct_timeval[.]h"}}'
+-config='{CheckOptions: {misc-include-cleaner.IgnoreHeaders: "bits/types/struct_timeval[.]h"}}'
 ```
-
-If Clang attributes a SAL annotation to a private PAL header, keep the public
-`<sal.h>` include. For the affected source only, replace `rt/sal` above with
-`rt/(sal|no_sal2)` or `rt/(sal|strsafe)` according to the reported provider.
 
 ## Continuous integration
 
@@ -972,7 +967,7 @@ use `std::atomic` internally. Use `Common::atomic_long::value_type` for a
 compare-exchange expected value: it matches `LONG` (`int` on Linux, `long`
 on Windows) without requiring `<windef.h>`. Both are 32-bit. The shims'
 `+=` and `-=` return the value **before** the operation.
-PAL bit scans use C++20 `<bit>` for C++ callers and leave the index unchanged
+[Bit scans](../../opensf/compat/BitScan.h) use C++20 `<bit>` and leave the index unchanged
 for a zero mask. The process exit guard uses `std::atomic_flag`.
 
 Common's [lock guards](../../src/prod/src/Common/RwLock.h) use
@@ -1107,23 +1102,26 @@ After migrating a branch, compare `--snapshot` with
 [platform_checks.txt](../../opensf/tools/platform_checks.txt) and lower only
 the affected counts. This guard is separate from the PAL symbol audit.
 
-### Reducing PAL header dependencies
+### Native SDK and PAL header boundary
 
-The native module check also counts objects that include any header under
-`src/prod/src/pal/src`, directly or transitively. It reads Ninja's compiler
-dependencies, not source text. Each compilation counts once, even if several
-PAL headers are included. Module interfaces count where they are compiled,
-not again for each importer. The PAL reference archive's own sources are
-excluded.
+Only the audit-only `Pal` archive may use `src/prod/src/pal/src`. After a
+full build, `python3 opensf/tools/check_modules.py` checks the compiler
+commands and Ninja dependencies of every native object, including module
+providers and tests. There are no per-target allowances. The diagnostic
+`--snapshot-pal-headers` output should be empty.
 
-After a full build, compare `python3 opensf/tools/check_modules.py --snapshot-pal-headers`
-with [pal_headers.txt](../../opensf/tools/pal_headers.txt). Lower the affected
-target limits when removing dependencies. CI rejects increases per target;
-unlisted targets start at zero.
+The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
+required by the generated MIDL headers, C interface IDs and existing SDK
+consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
+type identities and layouts. These headers do not provide an OS runtime.
+Keep KTL-specific records and compiler intrinsics at the
+[KTL boundary](../../src/prod/ktl/src/linuxinc/KtlAbi.h). Do not add the
+SDK include directory to the PAL reference archive or use PAL as a fallback
+for a missing declaration.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
-On Linux even `<sal.h>` pulls in `internal/pal.h`. Keep SDK, COM and Windows
+The Linux `<sal.h>` only describes source annotations. Keep SDK, COM and Windows
 contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
@@ -1134,19 +1132,21 @@ implementations matching SDK declarations, use `Common::Win32Long`
 for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 [Win32Types.h](../../src/prod/src/Common/Win32Types.h). These aliases preserve
 the exact C++ types on LP64 and Windows, not just the 32-bit width. For
-`UINT`, use `uint` from `Common/IntegerTypes.h`.
+`UINT`, use `uint` from `Common/IntegerTypes.h`. Use `UINT32_MAX` and
+`INT32_MAX` for SDK field limits: the standard `ULONG_MAX` and `LONG_MAX`
+describe 64-bit native `long` on Linux.
 
 `Common/Guid.h`, `Common/VariableArgument.h` and `Common/DateTimeInterop.h`
 use [opensf.win32types](../../opensf/modules/win32types.cppm)
 for the original GUID, network ID, XML node and time types. Keep its global
-module fragment limited to declarations: importing PAL runtime helpers here
+module fragment limited to declarations: importing runtime helpers here
 can cause redefinitions when mixed consumers later include platform headers.
 `ServiceModel/NodeIdInterop.h` and formatting import `opensf.fabrictypes` directly.
 These headers do not supply Windows macros, SAL or XML reader/writer interfaces.
 In mixed consumers, include required platform headers before SDK imports.
 
 The native value implementations and `NativeValues.Test.cpp` must not include
-PAL headers or import `opensf.win32types` or either SDK module. `check_modules.py`
+PAL or SDK headers or import `opensf.win32types` or either SDK module. `check_modules.py`
 checks both compiler dependencies and direct imports. `FabricSerializationHelper`
 owns the NT status returns for primitive fields; use its `Write` and `Read`
 overloads instead of adding serialization methods to native values.
@@ -1178,8 +1178,8 @@ ctest --preset linux-dev -R '^OpenSF\.(ServiceHost|StructuredTrace)\.Test$'
 
 `check_pal.py --snapshot` prints unexpected direct references and should be empty.
 Replace PAL calls at their use sites. Do not move Windows API
-wrappers into another library. KTL's own `ktlpal.cpp` and the shared PAL
-headers are separate dependencies still to retire. Keep the 16-bit `WCHAR`
+wrappers into another library. KTL's own `ktlpal.cpp` remains a separate
+Linux backend, independent of the SF PAL archive. Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native

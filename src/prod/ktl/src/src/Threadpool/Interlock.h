@@ -1,6 +1,10 @@
 #pragma once
 
+#if __has_include(<FabricAbi.h>)
+#include <FabricAbi.h>
+#else
 #include "MinPal.h"
+#endif
 
 namespace KtlThreadpool {
 
@@ -87,5 +91,16 @@ namespace KtlThreadpool {
     inline void MemoryBarrier(VOID)
     {
         __sync_synchronize();
+    }
+
+    inline void *InterlockedExchangePointer(void *volatile *target, void *value)
+    {
+        return __atomic_exchange_n(target, value, __ATOMIC_SEQ_CST);
+    }
+
+    inline void *InterlockedCompareExchangePointer(void *volatile *target, void *value, void *expected)
+    {
+        __atomic_compare_exchange_n(target, &expected, value, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+        return expected;
     }
 }

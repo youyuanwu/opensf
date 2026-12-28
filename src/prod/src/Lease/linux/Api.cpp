@@ -1180,7 +1180,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeasingApplicationIdentifier ||
         NULL == LeasingApplicationExpired ||
         NULL == RemoteLeasingApplicationExpired ||
-        S_OK != StringCchLength(
+        S_OK != StringCchLengthW(
             LeasingApplicationIdentifier,
             MAX_PATH + 1,
             &WcharLength
@@ -1214,7 +1214,7 @@ Return Value:
     // Populate device IOCTL input buffer.
     //
     DeviceIoctlCreateInputBuffer.LeaseAgentHandle = LeaseAgent;
-    WcharStringResult = StringCchCopy(
+    WcharStringResult = StringCchCopyW(
         DeviceIoctlCreateInputBuffer.LeasingApplicationIdentifier,
         MAX_PATH + 1,
         LeasingApplicationIdentifier
@@ -1458,7 +1458,7 @@ Return Value:
         NULL == RemoteSocketAddress ||
         INVALID_HANDLE_VALUE == LeasingApplication ||
         NULL == RemoteApplicationIdentifier ||
-        S_OK != StringCchLength(
+        S_OK != StringCchLengthW(
             RemoteApplicationIdentifier,
             MAX_PATH + 1,
             &WcharLength
@@ -1477,7 +1477,7 @@ Return Value:
     DeviceIoctlEstablishInputBuffer.LeasingApplicationHandle = LeasingApplication;
     DeviceIoctlEstablishInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
 
-    WcharStringResult = StringCchCopy(
+    WcharStringResult = StringCchCopyW(
         DeviceIoctlEstablishInputBuffer.RemoteLeasingApplicationIdentifier,
         MAX_PATH + 1,
         RemoteApplicationIdentifier
@@ -1568,7 +1568,7 @@ Return Value:
     //
     if (NULL == Lease ||
         INVALID_HANDLE_VALUE == Lease ||
-        S_OK != StringCchLength(
+        S_OK != StringCchLengthW(
             RemoteApplicationIdentifier,
             MAX_PATH + 1,
             &WcharLength)
@@ -1585,7 +1585,7 @@ Return Value:
     
     DeviceIoctlInputBuffer.LeaseHandle = Lease;
 
-    WcharStringResult = StringCchCopy(
+    WcharStringResult = StringCchCopyW(
         DeviceIoctlInputBuffer.RemoteLeasingApplicationIdentifier,
         MAX_PATH + 1,
         RemoteApplicationIdentifier
@@ -1804,7 +1804,7 @@ GetRemoteLeaseExpirationTime(
     REMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeOutputBuffer{};
 
     DeviceIoctlGetRemoteExpirationTimeInputBuffer.LeasingApplicationHandle = LeasingApplication;
-    WcharStringResult = StringCchCopy(
+    WcharStringResult = StringCchCopyW(
         DeviceIoctlGetRemoteExpirationTimeInputBuffer.RemoteLeasingApplicationIdentifier,
         MAX_PATH + 1,
         RemoteApplicationIdentifier

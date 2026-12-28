@@ -12,15 +12,19 @@
 #include <sys/socket.h>
 #include <windows.h>
 #include <winsock2.h>
+#if !defined(PLATFORM_UNIX)
 #include <ws2def.h>
 #include <ws2tcpip.h>
+#endif
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
+#if !defined(PLATFORM_UNIX)
 #include <ws2ipdef.h>
 #include <mstcpip.h>
+#endif
 
 //#ifndef _PREFAST_
 //#  pragma warning(disable:4068)

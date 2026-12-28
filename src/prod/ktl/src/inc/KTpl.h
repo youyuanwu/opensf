@@ -27,8 +27,10 @@ namespace ktl
     // Common User Mode Exceptions for ::ktl
     #if KTL_USER_MODE
 
+    #if !defined(OPENSF_KTL_ABI)
     #include "dbghelp.h"
     #include <winbase.h>
+    #endif
 
 	// Forward defs
 	class ExceptionDebugInfoProvider;

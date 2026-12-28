@@ -17,9 +17,27 @@
 
 #pragma once
 
-#include <PAL.h> // from prod/src/inc/clr
+#if __has_include(<FabricAbi.h>)
+#include "KtlAbi.h"
+#include "KInterlocked.h"
 
-#define SIZETMult		SizeTMult
+extern "C" {
+ULONG EventUnregister(REGHANDLE);
+DWORD TlsAlloc();
+BOOL TlsFree(DWORD);
+BOOL TlsSetValue(DWORD, LPVOID);
+LPVOID TlsGetValue(DWORD);
+int _wcsicmp(const WCHAR *, const WCHAR *);
+SHORT InterlockedCompareExchange16(volatile SHORT *, SHORT, SHORT);
+LONGLONG InterlockedAdd64(volatile LONGLONG *, LONGLONG);
+CHAR InterlockedExchange8(volatile CHAR *, CHAR);
+void __movsb(PUCHAR, PCUCHAR, SIZE_T);
+void __stosq(PDWORD64, DWORD64, SIZE_T);
+ULONG RtlNtStatusToDosError(NTSTATUS);
+}
+#else
+#include <PAL.h>
+#endif
 
 /* ---- From WTypes.h, or sspicli.h, sspi.h ----*/
 #define SEC_FAR
@@ -861,6 +879,7 @@ ReadFileScatter(
         __inout    LPOVERLAPPED lpOverlapped
 );
 
+#if !defined(OPENSF_KTL_ABI)
 BOOL WINAPI WriteFile(
   _In_       HANDLE               hFile,
   _In_       LPVOID               lpBuffer,
@@ -874,6 +893,7 @@ BOOL WINAPI ReadFile(
   _In_       DWORD                nNumberOfBytesToRead,
   _Out_opt_  LPDWORD              lpNumberBytesRead,
   _Inout_    LPOVERLAPPED         lpOverlapped);
+#endif
 
 BOOL
 WINAPI

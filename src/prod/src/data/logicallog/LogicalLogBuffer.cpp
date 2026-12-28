@@ -26,7 +26,7 @@ LogicalLogBuffer::LogicalLogBuffer(
     , pageAlignedKIoBuffer_(&pageAlignedKIoBuffer)
     , streamBlockHeader_(nullptr)
     , pageAlignedKIoBufferView_(nullptr)
-    , offsetToData_(ULONG_MAX)
+    , offsetToData_(UINT32_MAX)
 {
     NTSTATUS status = STATUS_SUCCESS;
 
@@ -333,7 +333,7 @@ NTSTATUS LogicalLogBuffer::OpenForRead(__in LONGLONG streamPosition)
 
     LONGLONG initialOffset = recordOffsetToDesiredPosition + offsetToData_;
     KAssert(initialOffset >= 0);
-    KAssert(initialOffset <= ULONG_MAX);
+    KAssert(initialOffset <= UINT32_MAX);
     res = combinedBufferStream_.Reuse(*combinedView_, static_cast<ULONG>(initialOffset));
     KInvariant(res);
 
@@ -410,14 +410,14 @@ NTSTATUS LogicalLogBuffer::Intersects(
 
 NTSTATUS LogicalLogBuffer::SetPosition(__in LONGLONG bufferOffset)
 {
-    if ((bufferOffset > ULONG_MAX) || (bufferOffset < 0))
+    if ((bufferOffset > UINT32_MAX) || (bufferOffset < 0))
     {
         WriteWarning(
             TraceComponent,
-            "{0} - SetPosition - invalid bufferOffset (> ULONG_MAX or < 0). bufferOffset: {1}, ULONG_MAX: {2}",
+            "{0} - SetPosition - invalid bufferOffset (> UINT32_MAX or < 0). bufferOffset: {1}, UINT32_MAX: {2}",
             TraceId,
             bufferOffset,
-            ULONG_MAX);
+            UINT32_MAX);
 
         return K_STATUS_OUT_OF_BOUNDS;
     }

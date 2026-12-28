@@ -123,7 +123,7 @@ Return Value:
     #if !defined(PLATFORM_UNIX)
     WaitForSingleObject(_ThreadHandle, INFINITE);
     #else
-    VOID PALAPI WaitThread(HANDLE hThread);
+    VOID WaitThread(HANDLE hThread);
     WaitThread(_ThreadHandle);
     #endif
 

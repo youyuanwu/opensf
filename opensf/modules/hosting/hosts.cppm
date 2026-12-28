@@ -283,7 +283,8 @@ export namespace Hosting2
     inline Common::ErrorCode GrantProcessSynchronization(Common::SidSPtr const & sid)
     {
         return Common::SecurityUtility::UpdateProcessAcl(
-            Common::ProcessHandle(::GetCurrentProcess(), false), sid, opensf::abi::Synchronize);
+            Common::ProcessHandle(reinterpret_cast<HANDLE>(static_cast<intptr_t>(::getpid())), false),
+            sid, opensf::abi::Synchronize);
     }
 
     inline KtlSystem * CreateHostKtlSystem()

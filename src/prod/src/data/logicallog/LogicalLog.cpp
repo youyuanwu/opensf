@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "PhysicalLogTypes.h"
+#include <bldver.h>
 
 import std;
 import opensf.common.tracing;
@@ -1195,7 +1196,7 @@ Awaitable<NTSTATUS> LogicalLog::InternalReadAsync(
         }
 
         ULONG done;
-        KInvariant(todo >= 0 && todo <= ULONG_MAX);
+        KInvariant(todo >= 0 && todo <= UINT32_MAX);
         status = results.Context.ReadBuffer->Get(
             static_cast<PBYTE>(buffer.GetBuffer()),
             done,

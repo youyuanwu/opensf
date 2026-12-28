@@ -368,7 +368,7 @@ NTSTATUS KLogManager::StringToGuid(
     bool success = false;
     size_t len;
 
-    auto hr = StringCchLength(guidString.c_str(), MAX_PATH, &len);
+    auto hr = StringCchLengthW(guidString.c_str(), MAX_PATH, &len);
     if (SUCCEEDED(hr))
     {
         std::wstring containerId = guidString;

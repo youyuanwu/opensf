@@ -140,9 +140,13 @@ namespace Common
             break;
         }
 
-        EventDescCreate(&descriptor_, (taskId << PerTaskEventBits) + eventId, static_cast<UCHAR>(version), static_cast<UCHAR>(channel), static_cast<UCHAR>(level), taskId, 0, (static_cast<ULONGLONG>(keywords) | keywordMask));
-
-        descriptor_.Keyword = descriptor_.Keyword | testKeyword_;
+        descriptor_.Id = static_cast<USHORT>((taskId << PerTaskEventBits) + eventId);
+        descriptor_.Version = static_cast<UCHAR>(version);
+        descriptor_.Channel = static_cast<UCHAR>(channel);
+        descriptor_.Level = static_cast<UCHAR>(level);
+        descriptor_.Task = taskId;
+        descriptor_.Opcode = 0;
+        descriptor_.Keyword = static_cast<ULONGLONG>(keywords) | keywordMask | testKeyword_;
 
         if (isText_)
         {

@@ -9,7 +9,7 @@
 #include <iterator>
 #include <memory>
 #include <utility>
-#include <rpcsal.h> // IWYU pragma: keep
+#include <sal.h>
 #include "Common/Guid.h"
 #include "Common/ManagedPerformanceCounterSetWrapper.h"
 #include "Common/PerformanceCounter.h"

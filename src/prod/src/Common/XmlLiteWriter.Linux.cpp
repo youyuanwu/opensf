@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/XmlLiteWriter.Linux.h"
+#include <cassert>
 #include <cstring>
 #include <locale>
 #include <string>
@@ -73,7 +74,7 @@ STDAPI CreateMemoryXmlWriter(_In_ REFIID riid, _In_ IUnknown* output, _Outptr_ v
     return (xmlWriter != NULL ? S_OK : E_FAIL);
 }
 
-LWSTDAPI_(IStream *) SHCreateMemStream(
+extern "C" IStream * SHCreateMemStream(
     _In_reads_bytes_opt_(cbInit) const BYTE *pInit,
     _In_ UINT cbInit
     )
@@ -107,7 +108,7 @@ ULONG STDMETHODCALLTYPE XmlLiteWriterOutputStream::AddRef(void)
 ULONG STDMETHODCALLTYPE XmlLiteWriterOutputStream::Release(void)
 {
 	LONG result = --refCount_;
-	ASSERT(result >= 0);
+	assert(result >= 0);
 
 	if (result == 0)
 	{
@@ -238,7 +239,7 @@ ULONG STDMETHODCALLTYPE XmlLiteWriter::AddRef(void)
 ULONG STDMETHODCALLTYPE XmlLiteWriter::Release(void)
 {
     LONG result = --refCount_;
-    ASSERT(result >= 0);
+    assert(result >= 0);
 
     if (result == 0)
     {

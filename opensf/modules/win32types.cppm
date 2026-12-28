@@ -1,7 +1,6 @@
 module;
 
-// Keep PAL runtime definitions out of the global fragment of this type-only module.
-#include <internal/pal_mstypes.h>
+#include <FabricAbi.h>
 #include <xmlnodetype.h>
 
 export module opensf.win32types;

@@ -13,9 +13,6 @@
 #include <windows.h>
 #include <winerror.h>
 #include <winsock2.h>
-#include <ws2def.h>
-#include <ws2ipdef.h>
-#include <ws2tcpip.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"

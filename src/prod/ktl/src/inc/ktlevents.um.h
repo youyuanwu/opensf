@@ -7,7 +7,9 @@
 #if !defined(PLATFORM_UNIX)
 #include <wmistr.h>
 #endif
+#if !defined(OPENSF_KTL_ABI)
 #include <evntrace.h>
+#endif
 #include "evntprov.h"
 //
 //  Initial Defs

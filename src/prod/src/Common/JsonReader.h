@@ -10,7 +10,6 @@
 #include <vector>
 #include <ctype.h>
 #include <intsafe.h>
-#include <stdmacros.h>
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>

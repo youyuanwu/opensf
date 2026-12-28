@@ -8,7 +8,9 @@
 #include <vector>
 #include <stddef.h>
 #include <windows.h>
+#if !defined(PLATFORM_UNIX)
 #include <ws2def.h>
+#endif
 #include "Common/AssertWF.h"
 #include "Common/Throw.h"
 #include <winsock2.h>

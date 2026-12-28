@@ -14,6 +14,7 @@
 #include "Common/ComUtility.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
+#include "Common/File.h"
 #include "Common/StringLiteral.h"
 
 import std;

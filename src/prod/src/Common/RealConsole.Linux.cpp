@@ -7,6 +7,7 @@
 
 #include <unistd.h>
 #include <windows.h>
+#include "Common/File.h"
 #include "Common/Global.h"
 #include "Common/GlobalFwd.h"
 #include "Common/Throw.h"

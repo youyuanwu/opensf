@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/TestPortHelper.h"
-#include <in6addr.h>
+#include <winsock2.h>
 #include <netinet/in.h>
 #include <stddef.h>
 #include <windows.h>

@@ -26,7 +26,11 @@ namespace Common
 {
     int StringUtility::CompareCaseInsensitive(wchar_t const * a, wchar_t const * b)
     {
+#if defined(PLATFORM_UNIX)
+        return wcscasecmp(a, b);
+#else
         return _wcsicmp(a, b);
+#endif
     }
 
     std::wstring StringUtility::FormatValue(VariableArgument const & item)
@@ -112,15 +116,17 @@ namespace Common
         }
     }
 
+#ifdef PLATFORM_UNIX
+    using Utf16Unit = char16_t;
+#else
+    using Utf16Unit = unsigned short;
+#endif
+    using Utf16Converter = wstring_convert<codecvt_utf8_utf16<Utf16Unit>, Utf16Unit>;
+
     void StringUtility::Utf16ToUtf8(std::wstring const & utf16String, std::string & utf8String)
     {
-#ifdef PLATFORM_UNIX
-        wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> convertor;
-        utf8String = convertor.to_bytes((const char16_t *)utf16String.c_str());
-#else
-        wstring_convert<codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
-        utf8String = convertor.to_bytes((const unsigned short *)utf16String.c_str());
-#endif
+        Utf16Converter convertor;
+        utf8String = convertor.to_bytes(reinterpret_cast<Utf16Unit const *>(utf16String.c_str()));
     }
 
     string StringUtility::Utf16ToUtf8(std::wstring const & utf16String)
@@ -138,11 +144,7 @@ namespace Common
             return;
         }
 
-#ifdef PLATFORM_UNIX
-        wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> convertor;
-#else
-        wstring_convert<codecvt_utf8_utf16<unsigned short>, unsigned short> convertor;
-#endif
+        Utf16Converter convertor;
         utf16String.clear();
         for (auto const & ch : convertor.from_bytes(utf8String))
         {

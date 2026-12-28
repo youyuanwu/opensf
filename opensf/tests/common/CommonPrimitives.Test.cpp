@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <winbase.h>
+#include <intsafe.h>
 #include "Common/Bique.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/DateTime.h"
@@ -13,6 +14,7 @@
 #include "Common/SequenceNumber.h"
 #include "Common/Stopwatch.h"
 #include "Common/Threadpool.h"
+#include "Common/ThreadpoolWork.h"
 #include "Common/ThreadRandom.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
@@ -26,6 +28,24 @@ int main()
     using namespace boost::ut;
     using namespace Common;
     using namespace std::chrono_literals;
+
+    "CheckedLengthsRespectTheSdkWidthOnLP64"_test = []
+    {
+        constexpr auto overflow = HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
+        ULONG length = 0;
+        expect(SizeTToULong(UINT32_MAX, &length) == S_OK);
+        expect(eq(length, UINT32_MAX));
+        expect(ULongAdd(length, 1, &length) == overflow);
+        expect(eq(length, UINT32_MAX));
+        expect(ULongMult(65536, 65536, &length) == overflow);
+        expect(eq(length, UINT32_MAX));
+
+        size_t allocation = 0;
+        expect(SizeTAdd(UINT32_MAX, 1, &allocation) == S_OK);
+        expect(SizeTToULong(allocation, &length) == overflow);
+        expect(SizeTAdd(SIZE_MAX, 1, &allocation) == overflow);
+        expect(eq(allocation, SIZE_MAX));
+    };
 
     "BlockedWorkerCanWaitForAQueuedCompletion"_test = []
     {

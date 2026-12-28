@@ -1,6 +1,5 @@
 module;
 
-#include <lmaccess.h>
 #include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
@@ -95,7 +94,6 @@ export using ::FabricSerializationHelper;
 export using ::FabricSerializationStatus;
 export using ::FabricSerializationTraits;
 export using ::GUID;
-export using ::GetCurrentProcess;
 export using ::HANDLE;
 export using ::HRESULT;
 export using ::IID;
@@ -574,7 +572,7 @@ export namespace opensf::abi
     inline constexpr auto ReadControl = READ_CONTROL;
     inline constexpr auto WriteDac = WRITE_DAC;
     inline constexpr auto TokenDuplicate = TOKEN_DUPLICATE;
-    inline constexpr auto ServiceAccountPassword = SERVICE_ACCOUNT_PASSWORD;
+    inline constexpr auto ServiceAccountPassword = Common::AccountHelper::ServiceAccountPassword;
     inline constexpr auto GenericAll = GENERIC_ALL;
     inline constexpr auto GenericRead = GENERIC_READ;
     inline constexpr auto GenericWrite = GENERIC_WRITE;

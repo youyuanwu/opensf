@@ -1,3 +1,10 @@
+if(BUILD_SF_NATIVE)
+    # Keep the audit archive independent of the SDK declarations it checks.
+    get_directory_property(pal_includes INCLUDE_DIRECTORIES)
+    list(REMOVE_ITEM pal_includes "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
+    set_property(DIRECTORY PROPERTY INCLUDE_DIRECTORIES "${pal_includes}")
+    add_compile_definitions(PAL_STDCPP_COMPAT=1)
+endif()
 include_directories(".")
 
 # To use this pal lib, include ${lib_Pal} in your target_link_libraries

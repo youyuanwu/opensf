@@ -81,7 +81,6 @@ add_compile_definitions(K_UseResumable)
 add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-fdelayed-template-parsing>")
 
 find_program(SF_LLD ld.lld REQUIRED)
-# Ignore PAL's Windows strsafe.lib directive on Linux.
-add_link_options(-stdlib=libc++ "--ld-path=${SF_LLD}" "LINKER:--no-dependent-libraries")
+add_link_options(-stdlib=libc++ "--ld-path=${SF_LLD}")
 add_subdirectory(src/prod)
 opensf_configure_std_targets("${CMAKE_CURRENT_SOURCE_DIR}")

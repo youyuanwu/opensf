@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cassert>
 #include <memory>
 #include <string>
 #include <utility>
@@ -100,10 +101,10 @@ namespace Common
 
         void append(void const* buf, uint size)
         {
-            ASSERT(data_);
-            ASSERT(size_ > 0);
-            ASSERT(data_ <= appendCursor_);
-            ASSERT(appendCursor_ < (data_ + size_));
+            assert(data_);
+            assert(size_ > 0);
+            assert(data_ <= appendCursor_);
+            assert(appendCursor_ < (data_ + size_));
 
             if (!size) return;
 

@@ -180,7 +180,7 @@ namespace Data
             void Write(__in std::string const & value)
             { 
                 size_t length = value.length();
-                ASSERT_IF(length > ULONG_MAX, "BinaryWriter: Write std::string value is larger than ULONG MAX {0}", length);
+                ASSERT_IF(length > UINT32_MAX, "BinaryWriter: Write std::string value is larger than ULONG MAX {0}", length);
 
                 VarInt::Write(*this, static_cast<ULONG32>(length));
                 NTSTATUS status = memChannel_.Write(static_cast<ULONG32>(length), value.c_str());

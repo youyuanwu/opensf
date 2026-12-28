@@ -5568,7 +5568,7 @@ Awaitable<NTSTATUS> StateManager::AcquireChangeRoleLockAsync() noexcept
 {
     try
     {
-        co_await changeRoleLockSPtr_->AcquireWriteLockAsync(LONG_MAX);
+        co_await changeRoleLockSPtr_->AcquireWriteLockAsync(INT32_MAX);
     }
     catch (Exception & e)
     {

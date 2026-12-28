@@ -11,7 +11,8 @@ import sys
 
 
 PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal/src"
-PAL_BASELINE = Path(__file__).with_name("pal_headers.txt")
+PAL_TARGETS = {"objects_Pal", "objects_Win", "objects_Utl"}
+SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
 
 
 # Catch incomplete build databases separately from the checks on every object.
@@ -137,8 +138,9 @@ def check_map(build, obj, sdk_imports):
                 yield f"{obj}: missing compiled interface for {name}"
 
 
-def check_dependencies(build, objects, pal_counts, native_values):
+def check_dependencies(build, objects, pal_counts, native_values, snapshot):
     pal_prefixes = (str(PAL_ROOT) + "/", os.path.relpath(PAL_ROOT, build) + "/")
+    abi_prefixes = (str(SDK_ABI) + "/", os.path.relpath(SDK_ABI, build) + "/")
     # Bound both Ninja's command line and the dependency listing held in memory.
     names = list(objects)
     for start in range(0, len(names), 64):
@@ -161,12 +163,14 @@ def check_dependencies(build, objects, pal_counts, native_values):
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
-                if not uses_pal and path.lstrip().startswith(pal_prefixes):
+                if (not target or obj in native_values) and path.lstrip().startswith(abi_prefixes):
+                    yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
+                if target and not uses_pal and path.lstrip().startswith(pal_prefixes):
                     uses_pal = True
-            if target and uses_pal:
+                    if not snapshot or obj in native_values:
+                        yield f"{obj}: unexpected PAL dependency on {path.strip()}"
+            if uses_pal:
                 pal_counts[target] += 1
-                if obj in native_values:
-                    yield f"{obj}: native value depends on PAL headers"
         for obj in sorted(pending):
             yield f"{obj}: missing Ninja dependency record"
 
@@ -175,7 +179,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path, default=Path("out/build/linux-dev"))
     parser.add_argument("--snapshot-pal-headers", action="store_true",
-                        help="print per-target PAL header counts instead of checking the baseline")
+                        help="print nonzero PAL header counts by target instead of rejecting them")
     args = parser.parse_args()
     build = args.build_dir
     commands = json.loads((build / "compile_commands.json").read_text())
@@ -221,11 +225,13 @@ def main():
             for name, consumers in sdk_imports.items():
                 if obj in consumers:
                     errors.append(f"{obj}: native value imports {name}; use a boundary adapter")
-        if source.is_relative_to(PAL_ROOT):
+        if target in PAL_TARGETS and source.is_relative_to(PAL_ROOT):
             target = None
-        elif target == "opensf_fabrictypes_module":
+        elif not args.snapshot_pal_headers and str(PAL_ROOT) in command:
+            errors.append(f"{obj}: PAL source or include directory in native compiler command")
+        if target == "opensf_fabrictypes_module":
             forbidden += ("/prebuilt/internal/FabricTypes_.h",)
-        elif target != "opensf_fabrictypes_internal_module":
+        elif target and target != "opensf_fabrictypes_internal_module":
             forbidden += SDK_HEADERS
             for name, wrappers in SDK_IMPORTS.items():
                 if obj not in sdk_imports[name]:
@@ -235,16 +241,7 @@ def main():
     for missing in sorted(REQUIRED_TARGETS - seen):
         errors.append(f"{missing}: no native C++ compile commands")
     pal_counts = Counter()
-    errors.extend(check_dependencies(build, objects, pal_counts, native_values))
-    if not args.snapshot_pal_headers:
-        limits = {}
-        for line in PAL_BASELINE.read_text().splitlines():
-            target, count = line.rsplit(" ", 1)
-            limits[target] = int(count)
-        for target, count in sorted(pal_counts.items()):
-            limit = limits.get(target, 0)
-            if count > limit:
-                errors.append(f"{target}: {count} objects include PAL headers (allowed {limit})")
+    errors.extend(check_dependencies(build, objects, pal_counts, native_values, args.snapshot_pal_headers))
     if errors:
         print(*errors, sep="\n", file=sys.stderr)
         return 1

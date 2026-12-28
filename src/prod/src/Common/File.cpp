@@ -6,6 +6,7 @@
 #include "Common/DateTimeInterop.h"
 #include "Common/File.h"
 #include "Common/ThreadRandom.h"
+#include <cassert>
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
@@ -2059,7 +2060,7 @@ namespace Common
         {
             static auto singleton = make_global<ScpSessionManagerSingleton>();
             static int rc = libssh2_init(0);
-            _ASSERTE(rc == 0);
+            assert(rc == 0);
 
             return singleton.get();
         }
