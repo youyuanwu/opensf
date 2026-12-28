@@ -3,60 +3,25 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Hosting2/ApplicationHostTypes.h"
-#include "Hosting2/ActivationContextTypes.h"
-#include "Hosting2/CodePackageActivatorTypes.h"
-#include <FabricRuntime_.h>
-#include "Common/CommonConfig.h"
-#include "Common/FabricNodeConfig.h"
-#include "Common/FileChangeMonitor.h"
-#include "Common/KtlSF.Common.h"
-#include "Common/ProcessUtility.h"
-#include "Common/SecurityConfig.h"
-#include "Common/SecurityUtility.h"
+#include <map>
 #include "Common/Stopwatch.h"
-#include "Common/Threadpool.h"
+#include "Common/AsyncOperation.h"
+#include "Common/Atomics.h"
+#include "Common/ComponentRoot.h"
+#include "Common/Global.h"
+#include "Common/Guid.h"
+#include "Common/RootedObject.h"
 #include "Common/TimeoutHelper.h"
-#include "ServiceModel/transport/SecuritySettings.h"
-#include "Transport/UnreliableTransportSpecification.h"
-#include "Transport/UnreliableTransportConfig.h"
-namespace ServiceModel { class HealthReport; }
-#include "client/HealthReportingTransport.h"
-#include "client/IpcHealthReportingClient.h"
-#include "data/logicallog/LogManagerTypes.h"
-#include "ktllogger/SharedLogSettingsTypes.h"
-#include "Reliability/Replication/IReplicatorFactory.h"
-#include "data/txnreplicator/ITransactionalReplicatorFactory.h"
-#include "Reliability/Failover/ra/IReconfigurationAgentProxy.h"
+#include "Common/TraceTaskCodes.h"
+#include "Hosting2/ApplicationHostType.h"
 #include "Hosting2/Hosting.Protocol.h"
 #include "Hosting2/Constants.h"
-#include "Hosting2/LeaseMonitor.h"
-#include "Hosting2/CodePackageActivationId.h"
-#include "Hosting2/ServiceFactoryManager.h"
-#include "Hosting2/ComProxyStatefulServiceFactory.h"
-#include "Hosting2/ComProxyStatelessServiceFactory.h"
-#include "Hosting2/ComApplicationHostCodePackageActivator.h"
-#include "Hosting2/ComCodePackageActivationContext.h"
-#include "Hosting2/ComFabricRuntime.h"
-#include "Hosting2/GetFabricProcessSidReply.h"
-#include "Hosting2/StartRegisterApplicationHostRequest.h"
-#include "Hosting2/StartRegisterApplicationHostReply.h"
-#include "Hosting2/FinishRegisterApplicationHostRequest.h"
-#include "Hosting2/FinishRegisterApplicationHostReply.h"
-#include "Hosting2/UnregisterApplicationHostRequest.h"
-#include "Hosting2/UnregisterApplicationHostReply.h"
-#include "Hosting2/RegisterFabricRuntimeRequest.h"
-#include "Hosting2/RegisterFabricRuntimeReply.h"
-#include "Hosting2/UnregisterFabricRuntimeRequest.h"
-#include "Hosting2/UnregisterFabricRuntimeReply.h"
-#include "Hosting2/InvalidLeaseReplyBody.h"
-#include "Hosting2/UpdateCodePackageContextRequest.h"
-#include "Hosting2/UpdateCodePackageContextReply.h"
-#include "Hosting2/CodePackageEventNotificationRequest.h"
-#include "Hosting2/CodePackageEventNotificationReply.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.hosting.com;
+import opensf.hosting.hosts;
+import opensf.hosting.process;
 import opensf.os.process;
 
 using namespace std;
@@ -87,9 +52,9 @@ public:
     // In production, we will use the common default ktl system that is never deactivated (hence no leak detection)
     //
     KtlSystemWrapper(
-        __in ApplicationHost & owner,
-        __in KtlSystem * ktlSystem,
-        __in bool useGlobalKtlSystem)
+        ApplicationHost & owner,
+        KtlSystem * ktlSystem,
+        bool useGlobalKtlSystem)
         : owner_(owner)
         , isKtlSystemShared_(false)
         , useGlobalKtlSystem_(useGlobalKtlSystem)
@@ -114,8 +79,7 @@ public:
             return;
         }
 
-        KtlSystemBase * casted = reinterpret_cast<KtlSystemBase *>(ktlSystem_);
-        delete casted;
+        DestroyHostKtlSystem(ktlSystem_);
     }
 
     __declspec(property(get = get_KtlSystem)) KtlSystem & KtlSystemObject;
@@ -147,13 +111,10 @@ public:
             return;
         }
 
-        KGuid ktlSystemGuid;
-        ktlSystemGuid.CreateNew();
+        ktlSystem_ = CreateHostKtlSystem();
+        ktlSystem_->Activate(static_cast<uint32>(timeout.TotalMilliseconds()));
 
-        ktlSystem_ = new KtlSystemBase(ktlSystemGuid);
-        ktlSystem_->Activate(static_cast<ULONG>(timeout.TotalMilliseconds()));
-
-        NTSTATUS status = ktlSystem_->Status();
+        auto status = ktlSystem_->Status();
 
         owner_.WriteInfo(
             TraceType,
@@ -162,14 +123,14 @@ public:
             status);
 
         ASSERT_IFNOT(
-            NT_SUCCESS(status),
+            status >= 0,
             "{0}: Cannot active KTL System due to error {1:x}",
             owner_.TraceId,
             status);
 
         // NOTE: This is needed for high performance of v2 replicator stack as more threads in the threadpool
         // are used to perform completions of awaitables rather than using current thread's local work items queue
-        ktlSystem_->SetDefaultSystemThreadPoolUsage(FALSE);
+        ktlSystem_->SetDefaultSystemThreadPoolUsage(false);
 
         return;
     }
@@ -188,9 +149,9 @@ public:
             return;
         }
 
-        ktlSystem_->Deactivate(static_cast<ULONG>(timeout.TotalMilliseconds()));
+        ktlSystem_->Deactivate(static_cast<uint32>(timeout.TotalMilliseconds()));
 
-        NTSTATUS status = ktlSystem_->Status();
+        auto status = ktlSystem_->Status();
 
         owner_.WriteInfo(
             TraceType,
@@ -200,7 +161,7 @@ public:
             timeout);
 
         ASSERT_IFNOT(
-            NT_SUCCESS(status),
+            status >= 0,
             "{0}: Cannot deactive KTL System due to error {1:x}",
             owner_.TraceId,
             status);
@@ -306,7 +267,7 @@ public:
 
     ErrorCode Find(
         CodePackageInstanceIdentifier const & codePackageInstanceId, 
-        __out EntrySPtr & entry)
+        EntrySPtr & entry)
     {
         {
             AcquireReadLock lock(lock_);
@@ -349,7 +310,7 @@ public:
     ErrorCode Remove(
         CodePackageInstanceIdentifier const & codePackageInstanceId, 
         CodePackageActivationId const & activationId,
-        __out EntrySPtr & entry)
+        EntrySPtr & entry)
     {
         {
             AcquireWriteLock lock(lock_);
@@ -418,9 +379,9 @@ ErrorCode ApplicationHost::AddCodePackage(
 
 ErrorCode ApplicationHost::FindCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
-    __out CodePackageActivationId & activationId, 
-    __out CodePackageActivationContextSPtr & activationContext,
-    __out bool & isValid)
+    CodePackageActivationId & activationId,
+    CodePackageActivationContextSPtr & activationContext,
+    bool & isValid)
 {
     CodePackageTable::EntrySPtr entry;
     auto error = codePackageTable_->Find(
@@ -448,7 +409,7 @@ ErrorCode ApplicationHost::ValidateCodePackage(
 ErrorCode ApplicationHost::RemoveCodePackage(
     CodePackageInstanceIdentifier const & codePackageInstanceId,
     CodePackageActivationId const & activationId,
-    __out bool & isValid)
+    bool & isValid)
 {
     CodePackageTable::EntrySPtr entry;
     auto error = codePackageTable_->Remove(
@@ -551,7 +512,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Remove(wstring const & runtimeId, __out FabricRuntimeImplSPtr & runtime)
+    ErrorCode Remove(wstring const & runtimeId, FabricRuntimeImplSPtr & runtime)
     {
         {
             AcquireWriteLock writeLock(lock_);
@@ -574,7 +535,7 @@ public:
         return ErrorCode(ErrorCodeValue::Success);
     }
 
-    ErrorCode Find(wstring const & runtimeId, __out FabricRuntimeImplSPtr & runtime)
+    ErrorCode Find(wstring const & runtimeId, FabricRuntimeImplSPtr & runtime)
     {
         {
             AcquireReadLock readLock(lock_);
@@ -882,7 +843,7 @@ private:
                 return;
             }
 
-            error = SecurityUtility::UpdateProcessAcl(ProcessHandle(::GetCurrentProcess(), false), fabricProcessUserSid, SYNCHRONIZE);
+            error = GrantProcessSynchronization(fabricProcessUserSid);
             WriteTrace(
                 error.ToLogLevel(),
                 TraceType,
@@ -1250,15 +1211,13 @@ private:
 
     void OpenLogManager(AsyncOperationSPtr const & thisSPtr)
     {
-        NTSTATUS status;
-
         owner_.WriteNoise(
             TraceType,
             owner_.TraceId,
             "Begin(OpenLogManager)");
         
-        status = Data::Log::LogManager::Create(owner_.ktlSystemWrapper_->KtlSystemObject.NonPagedAllocator(), owner_.logManager_);
-        if (!NT_SUCCESS(status))
+        auto status = Data::Log::LogManager::Create(owner_.ktlSystemWrapper_->KtlSystemObject.NonPagedAllocator(), owner_.logManager_);
+        if (status < 0)
         {
             // todo: use ntstatus -> hresult converter
             ErrorCode error = ErrorCode(ErrorCodeValue::OperationFailed);
@@ -2000,7 +1959,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, __out ComPointer<ComFabricRuntime> & comFabricRuntime)
+    static ErrorCode End(AsyncOperationSPtr const & operation, ComPointer<ComFabricRuntime> & comFabricRuntime)
     {
         auto thisPtr = AsyncOperation::End<CreateComFabricRuntimeAsyncOperation>(operation);
         comFabricRuntime = thisPtr->result_;
@@ -2423,7 +2382,7 @@ public:
         wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         wstring const & serviceName,
-        vector<::byte> const & initializationData,
+        vector<uint8_t> const & initializationData,
         Guid const & partitionId,
         int64 & instanceId,
         AsyncCallback const & callback,
@@ -2528,7 +2487,7 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<::byte> const initializationData_;
+    std::vector<uint8_t> const initializationData_;
     Common::Guid const partitionId_;
     int64 instanceId_;
     Common::ComPointer<IFabricStatelessServiceInstance> statelessService_;
@@ -2549,7 +2508,7 @@ public:
         wstring const & runtimeId,
         ServiceTypeIdentifier const & serviceTypeId,
         wstring const & serviceName,
-        vector<::byte> const & initializationData,
+        vector<uint8_t> const & initializationData,
         Guid const & partitionId,
         int64 & replicaId,
         AsyncCallback const & callback,
@@ -2654,7 +2613,7 @@ private:
     std::wstring const runtimeId_;
     ServiceTypeIdentifier const serviceTypeId_;
     std::wstring const serviceName_;
-    std::vector<::byte> const initializationData_;
+    std::vector<uint8_t> const initializationData_;
     Common::Guid const partitionId_;
     int64 replicaId_;
     Common::ComPointer<IFabricStatefulServiceReplica> statefulService_;
@@ -2840,13 +2799,13 @@ AsyncOperationSPtr ApplicationHost::BeginCreateComFabricRuntime(
 
 ErrorCode ApplicationHost::EndCreateComFabricRuntime(
     AsyncOperationSPtr const & operation,
-    __out ComPointer<ComFabricRuntime> & comFabricRuntime)
+    ComPointer<ComFabricRuntime> & comFabricRuntime)
 {
     return CreateComFabricRuntimeAsyncOperation::End(operation, comFabricRuntime);
 }
 
 #if !defined(PLATFORM_UNIX)
-ErrorCode ApplicationHost::CreateBackupRestoreAgent(__out ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent)
+ErrorCode ApplicationHost::CreateBackupRestoreAgent(ComPointer<ComFabricBackupRestoreAgent> & comBackupRestoreAgent)
 {
     if (!BackupRestoreServiceConfig::IsBackupRestoreServiceConfigured())
     {
@@ -2858,12 +2817,12 @@ ErrorCode ApplicationHost::CreateBackupRestoreAgent(__out ComPointer<ComFabricBa
 }
 #endif
 
-ErrorCode ApplicationHost::GetFabricRuntime(wstring const & runtimeId, __out FabricRuntimeImplSPtr & runtime)
+ErrorCode ApplicationHost::GetFabricRuntime(wstring const & runtimeId, FabricRuntimeImplSPtr & runtime)
 {
     return runtimeTable_->Find(runtimeId, runtime);
 }
 
-ErrorCode ApplicationHost::GetKtlSystem(__out KtlSystem ** ktlSystem)
+ErrorCode ApplicationHost::GetKtlSystem(KtlSystem ** ktlSystem)
 {
     (*ktlSystem) = &ktlSystemWrapper_->KtlSystemObject;
     return ErrorCodeValue::Success;
@@ -2871,13 +2830,13 @@ ErrorCode ApplicationHost::GetKtlSystem(__out KtlSystem ** ktlSystem)
 
 ErrorCode ApplicationHost::GetCodePackageActivationContext(
     CodePackageContext const & codeContext,
-    __out CodePackageActivationContextSPtr & codePackageActivationContext)
+    CodePackageActivationContextSPtr & codePackageActivationContext)
 {
     return this->OnGetCodePackageActivationContext(codeContext, codePackageActivationContext);
 }
 
 ErrorCode ApplicationHost::GetCodePackageActivator(
-    _Out_ ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
+    ApplicationHostCodePackageActivatorSPtr & codePackageActivator)
 {
     return this->OnGetCodePackageActivator(codePackageActivator);
 }
@@ -2899,13 +2858,13 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateInstance(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & serviceName,
-    vector<::byte> const & initializationData,
+    vector<uint8_t> const & initializationData,
     Guid const & partitionId,
     int64 instanceId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(activationContext);
+    static_cast<void>(activationContext);
 
     return AsyncOperation::CreateAndStart<GetFactoryAndCreateInstanceAsyncOperation>(
         *this,
@@ -2921,7 +2880,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateInstance(
 
 ErrorCode ApplicationHost::EndGetFactoryAndCreateInstance(
     AsyncOperationSPtr const & operation,
-    __out ComPointer<IFabricStatelessServiceInstance> & statelessService)
+    ComPointer<IFabricStatelessServiceInstance> & statelessService)
 {
     statelessService = static_cast<GetFactoryAndCreateInstanceAsyncOperation*>(operation.get())->StatelessService;
     return GetFactoryAndCreateInstanceAsyncOperation::End(operation);
@@ -2932,13 +2891,13 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateReplica(
     ServiceTypeIdentifier const & serviceTypeId,
     ServicePackageActivationContext const & activationContext,
     wstring const & serviceName,
-    vector<::byte> const & initializationData,
+    vector<uint8_t> const & initializationData,
     Guid const & partitionId,
     int64 replicaId,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & parent)
 {
-    UNREFERENCED_PARAMETER(activationContext);
+    static_cast<void>(activationContext);
 
     return AsyncOperation::CreateAndStart<GetFactoryAndCreateReplicaAsyncOperation>(
         *this,
@@ -2954,7 +2913,7 @@ AsyncOperationSPtr ApplicationHost::BeginGetFactoryAndCreateReplica(
 
 ErrorCode ApplicationHost::EndGetFactoryAndCreateReplica(
     AsyncOperationSPtr const & operation,
-    __out ComPointer<IFabricStatefulServiceReplica> & statefulService)
+    ComPointer<IFabricStatefulServiceReplica> & statefulService)
 {
     statefulService = static_cast<GetFactoryAndCreateReplicaAsyncOperation*>(operation.get())->StatefulService;
     return GetFactoryAndCreateReplicaAsyncOperation::End(operation);
@@ -2980,7 +2939,7 @@ ErrorCode ApplicationHost::GetHostInformation(
     return error;
 }
 
-ErrorCode ApplicationHost::OnGetCodePackageActivator(_Out_ ApplicationHostCodePackageActivatorSPtr & )
+ErrorCode ApplicationHost::OnGetCodePackageActivator(ApplicationHostCodePackageActivatorSPtr & )
 {
     //
     // ApplicationHost types that support code package activation 
@@ -2999,8 +2958,8 @@ Common::ErrorCode ApplicationHost::OnCodePackageEvent(CodePackageEventDescriptio
 }
 
 ErrorCode ApplicationHost::GetCodePackageActivationContext(
-    __in wstring const & runtimeId,
-    __out ComPointer<IFabricCodePackageActivationContext> & outCodePackageActivationContext)
+    wstring const & runtimeId,
+    ComPointer<IFabricCodePackageActivationContext> & outCodePackageActivationContext)
 {
     FabricRuntimeImplSPtr fabricRuntime;
     CodePackageActivationContextSPtr codePackageActivationContextSPtr;
@@ -3023,17 +2982,17 @@ ErrorCode ApplicationHost::GetCodePackageActivationContext(
     
     auto comCodePackageActivationContext = make_com<ComCodePackageActivationContext>(codePackageActivationContextSPtr);
 
-    HRESULT hr = comCodePackageActivationContext->QueryInterface(
+    auto hr = comCodePackageActivationContext->QueryInterface(
         IID_IFabricCodePackageActivationContext, 
         outCodePackageActivationContext.VoidInitializationAddress());
 
-    ASSERT_IFNOT(SUCCEEDED(hr), "ComCodePackageActivationContext must implement IFabricCodePackageActivationContext");
+    ASSERT_IFNOT(hr >= 0, "ComCodePackageActivationContext must implement IFabricCodePackageActivationContext");
 
     return ErrorCodeValue::Success;
 }
 
 ErrorCode ApplicationHost::GetCodePackageActivator(
-    _Out_ ComPointer<IFabricCodePackageActivator> & codePackageActivator)
+    ComPointer<IFabricCodePackageActivator> & codePackageActivator)
 {
     ApplicationHostCodePackageActivatorSPtr codePackageActivatorSPtr;
 
@@ -3049,7 +3008,7 @@ ErrorCode ApplicationHost::GetCodePackageActivator(
         IID_IFabricCodePackageActivator,
         codePackageActivator.VoidInitializationAddress());
 
-    ASSERT_IFNOT(SUCCEEDED(hr), "ComApplicationHostCodePackageActivator must implement IFabricCodePackageActivator");
+    ASSERT_IFNOT(hr >= 0, "ComApplicationHostCodePackageActivator must implement IFabricCodePackageActivator");
 
     return ErrorCodeValue::Success;
 }
@@ -3410,7 +3369,7 @@ void ApplicationHost::ProcessCodePackageEventRequest(Message & message, IpcRecei
     context->Reply(move(reply));
 }
 
-ErrorCode ApplicationHost::InitializeNodeHostMonitoring(DWORD nodeHostProcessId)
+ErrorCode ApplicationHost::InitializeNodeHostMonitoring(uint32 nodeHostProcessId)
 {
     // There is no need to monitor Fabric.exe from an activated process as it goes down 
     // automatically being part of the job object that gets closed when Fabric.exe dies.
@@ -3421,11 +3380,7 @@ ErrorCode ApplicationHost::InitializeNodeHostMonitoring(DWORD nodeHostProcessId)
     if ((Type == ApplicationHostType::NonActivated) && (nodeHostProcessId != opensf::os::process_id()))
     {
         HandleUPtr nodeHostProcessHandle;
-        auto error = ProcessUtility::OpenProcess(
-            SYNCHRONIZE, 
-            FALSE, 
-            nodeHostProcessId, 
-            nodeHostProcessHandle);
+        auto error = OpenProcessForWait(nodeHostProcessId, nodeHostProcessHandle);
         if (!error.IsSuccess()) { return error; }
 
 
@@ -3433,7 +3388,7 @@ ErrorCode ApplicationHost::InitializeNodeHostMonitoring(DWORD nodeHostProcessId)
         this->nodeHostProcessWait_ = ProcessWait::CreateAndStart(
             Handle(*nodeHostProcessHandle,Handle::DUPLICATE()),
             nodeHostProcessId, 
-            [this, rootSPtr](pid_t, ErrorCode const & waitResult, DWORD) { OnNodeHostProcessDown(waitResult); });
+            [this, rootSPtr](pid_t, ErrorCode const & waitResult, uint32) { OnNodeHostProcessDown(waitResult); });
 
         WriteNoise(TraceType, TraceId, "NodeHost Monitoring is initialized.");
     }
@@ -3445,7 +3400,7 @@ ErrorCode ApplicationHost::InitializeNodeHostMonitoring(DWORD nodeHostProcessId)
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-ErrorCode ApplicationHost::InitializeLeaseMonitoring(HANDLE leaseHandle, int64 initialLeaseExpiration, TimeSpan const leaseDuration)
+ErrorCode ApplicationHost::InitializeLeaseMonitoring(NodeLeaseHandle leaseHandle, int64 initialLeaseExpiration, TimeSpan const leaseDuration)
 {
 #ifdef PLATFORM_UNIX
     // On linux we always use IPC for lease instead of direct call

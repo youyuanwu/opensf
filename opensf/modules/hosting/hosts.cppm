@@ -24,8 +24,13 @@ module;
 #include "Hosting2/MultiCodePackageApplicationHost.h"
 #include "Hosting2/SingleCodePackageApplicationHost.h"
 #include "Hosting2/NonActivatedApplicationHost.h"
-#include "Hosting2/RegisterServiceTypeRequest.h"
-#include "Hosting2/RegisterServiceTypeReply.h"
+#include "Hosting2/HostRegistrationMessages.h"
+#include "Hosting2/LeaseMonitor.h"
+#include "Hosting2/LeaseReply.h"
+#include "Hosting2/UpdateCodePackageContextRequest.h"
+#include "Hosting2/UpdateCodePackageContextReply.h"
+#include "Hosting2/CodePackageEventNotificationRequest.h"
+#include "Hosting2/CodePackageEventNotificationReply.h"
 #include "Hosting2/ServiceFactoryRegistration.h"
 #include "Hosting2/ServiceFactoryRegistrationTable.h"
 #include "Hosting2/ServiceFactoryManager.h"
@@ -37,11 +42,23 @@ module;
 #include "Common/CryptoUtility.h"
 #include "Common/FabricNodeConfig.h"
 #include "Common/IpUtility.h"
+#include "Common/KtlSF.Common.h"
+#include "Common/SecurityConfig.h"
+#include "Common/SecurityUtility.h"
+#include "Common/FileChangeMonitor.h"
+#include "Federation/FederationConfig.h"
+#include "ServiceModel/transport/SecuritySettings.h"
+#include "Transport/UnreliableTransportSpecification.h"
+#include "Transport/UnreliableTransportConfig.h"
 #include "ServiceModel/HealthReportTypes.h"
 #include "ServiceModel/Parser.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "client/HealthReportingTransport.h"
 #include "client/IpcHealthReportingClient.h"
+#include "data/logicallog/LogManagerTypes.h"
+#include "Reliability/Replication/IReplicatorFactory.h"
+#include "data/txnreplicator/ITransactionalReplicatorFactory.h"
+#include "Reliability/Failover/ra/IReconfigurationAgentProxy.h"
 
 export module opensf.hosting.hosts;
 
@@ -65,6 +82,7 @@ template RuntimePointer const & RuntimePointer::operator=(RuntimePointer const &
 template class Hosting2::PackageChangeHandler<IFabricCodePackageChangeHandler>;
 template class Hosting2::PackageChangeHandler<IFabricConfigurationPackageChangeHandler>;
 template class Hosting2::PackageChangeHandler<IFabricDataPackageChangeHandler>;
+template class Common::EventT<Hosting2::NodeHostProcessClosedEventArgs>;
 using PackageSettings = Hosting2::CodePackageActivationContext::ConfigSettingsMap;
 template void PackageSettings::swap(PackageSettings &);
 template PackageSettings::const_iterator PackageSettings::find(std::wstring const &) const;
@@ -100,8 +118,26 @@ template bool Transport::Message::GetBody(Hosting2::ApplicationHostCodePackageOp
 template bool Transport::Message::GetBody(Hosting2::RegisterServiceTypeReply &);
 template bool Transport::Message::GetBody(Hosting2::ActivateCodePackageRequest &);
 template bool Transport::Message::GetBody(Hosting2::DeactivateCodePackageRequest &);
+template Transport::Message::Message(Hosting2::StartRegisterApplicationHostRequest const &, bool);
+template Transport::Message::Message(Hosting2::FinishRegisterApplicationHostRequest const &, bool);
+template Transport::Message::Message(Hosting2::UnregisterApplicationHostRequest const &, bool);
+template Transport::Message::Message(Hosting2::RegisterFabricRuntimeRequest const &, bool);
+template Transport::Message::Message(Hosting2::UnregisterFabricRuntimeRequest const &, bool);
+template Transport::Message::Message(Hosting2::InvalidateLeaseReplyBody const &, bool);
+template Transport::Message::Message(Hosting2::UpdateCodePackageContextReply const &, bool);
+template Transport::Message::Message(Hosting2::CodePackageEventNotificationReply const &, bool);
+template bool Transport::Message::GetBody(Hosting2::GetFabricProcessSidReply &);
+template bool Transport::Message::GetBody(Hosting2::StartRegisterApplicationHostReply &);
+template bool Transport::Message::GetBody(Hosting2::FinishRegisterApplicationHostReply &);
+template bool Transport::Message::GetBody(Hosting2::UnregisterApplicationHostReply &);
+template bool Transport::Message::GetBody(Hosting2::RegisterFabricRuntimeReply &);
+template bool Transport::Message::GetBody(Hosting2::UnregisterFabricRuntimeReply &);
+template bool Transport::Message::GetBody(Hosting2::UpdateCodePackageContextRequest &);
+template bool Transport::Message::GetBody(Hosting2::CodePackageEventNotificationRequest &);
+template bool Transport::Message::GetBody(Hosting2::LeaseReply &);
 
 export using ::KtlSystem;
+export using ::IID_IFabricCodePackageActivator;
 export using ::IFabricCodePackageActivationContext;
 export using ::IFabricCodePackageActivator;
 export using ::IFabricCodePackageEventHandler;
@@ -119,14 +155,18 @@ export namespace Common
     using ::Common::ActivityId;
     namespace ActivityType { using ::Common::ActivityType::Enum; }
     using ::Common::AsyncOperationWaiter;
+    using ::Common::AsyncFabricComponent;
+    using ::Common::BufferedSid;
     using ::Common::CertContextUPtr;
     using ::Common::ComPointer;
+    using ::Common::CommonConfig;
     using ::Common::ConfigSettings;
     using ::Common::CryptoUtility;
     using ::Common::Environment;
     using ::Common::FabricComponentState;
     using ::Common::FabricNodeConfig;
     using ::Common::FabricNodeConfigSPtr;
+    using ::Common::GetSFDefaultKtlSystem;
     using ::Common::IPPrefix;
     using ::Common::LargeInteger;
     namespace IpUtility
@@ -137,27 +177,61 @@ export namespace Common
     using ::Common::Path;
     using ::Common::PCCertContext;
     using ::Common::RootedObjectHolder;
+    using ::Common::SecurityConfig;
+    using ::Common::SidSPtr;
     using ::Common::StringCollection;
     using ::Common::Threadpool;
+    using ::Common::Timer;
+    using ::Common::TimerSPtr;
     using ::Common::TraceSession;
 }
 
 export namespace Client
 {
+    using ::Client::IpcHealthReportingClient;
     using ::Client::IpcHealthReportingClientSPtr;
+}
+
+export namespace Federation { using ::Federation::FederationConfig; }
+export namespace LeaseWrapper { using ::LeaseWrapper::LeaseAgent; }
+export namespace ktl { using ::ktl::CancellationToken; }
+export namespace Data::Log { using ::Data::Log::LogManager; }
+
+export namespace Reliability::ReplicationComponent
+{
+    using ::Reliability::ReplicationComponent::ReplicatorFactoryConstructorParameters;
+    using ::Reliability::ReplicationComponent::ReplicatorFactoryFactory;
+}
+
+export namespace Reliability::ReconfigurationAgentComponent
+{
+    using ::Reliability::ReconfigurationAgentComponent::ReconfigurationAgentProxyConstructorParameters;
+    using ::Reliability::ReconfigurationAgentComponent::ReconfigurationAgentProxyFactory;
+}
+
+export namespace TxnReplicator
+{
+    using ::TxnReplicator::TransactionalReplicatorFactoryConstructorParameters;
+    using ::TxnReplicator::TransactionalReplicatorFactoryFactory;
 }
 
 export namespace Transport
 {
     using ::Transport::ActionHeader;
     using ::Transport::ActorHeader;
+    using ::Transport::IpcClient;
     using ::Transport::IpcReceiverContextUPtr;
     using ::Transport::Message;
     using ::Transport::MessageUPtr;
+    using ::Transport::SecuritySettings;
+    using ::Transport::UnreliableTransportConfig;
     namespace Actor
     {
+        using ::Transport::Actor::ApplicationHost;
         using ::Transport::Actor::ApplicationHostManager;
         using ::Transport::Actor::FabricRuntimeManager;
+        using ::Transport::Actor::Hosting;
+        using ::Transport::Actor::RA;
     }
 }
 
@@ -181,6 +255,7 @@ export namespace ServiceModel
     using ::ServiceModel::RolloutVersion;
     using ::ServiceModel::ServiceGroupTypeDescription;
     using ::ServiceModel::ServiceManifestDescription;
+    using ::ServiceModel::ServicePackageActivationContext;
     using ::ServiceModel::ServicePackageDescription;
     using ::ServiceModel::ServiceTypeDescription;
     using ::ServiceModel::ServiceTypeIdentifier;
@@ -226,6 +301,8 @@ export namespace Hosting2
     using ::Hosting2::CodePackageActivationId;
     using ::Hosting2::CodePackageContext;
     using ::Hosting2::CodePackageEventDescription;
+    using ::Hosting2::CodePackageEventNotificationReply;
+    using ::Hosting2::CodePackageEventNotificationRequest;
     using ::Hosting2::CodePackageEventProperties;
     using ::Hosting2::CodePackageEventTracker;
     using ::Hosting2::CodePackageInstanceIdentifier;
@@ -240,11 +317,15 @@ export namespace Hosting2
     using ::Hosting2::ComProxyStatelessServiceFactorySPtr;
     using ::Hosting2::DeactivateCodePackageReply;
     using ::Hosting2::DeactivateCodePackageRequest;
+    using ::Hosting2::FabricNodeContext;
     using ::Hosting2::FabricNodeContextSPtr;
     using ::Hosting2::FabricRuntimeContext;
     using ::Hosting2::FabricRuntimeContextUPtr;
     using ::Hosting2::FabricRuntimeImpl;
     using ::Hosting2::FabricRuntimeImplSPtr;
+    using ::Hosting2::FinishRegisterApplicationHostReply;
+    using ::Hosting2::FinishRegisterApplicationHostRequest;
+    using ::Hosting2::GetFabricProcessSidReply;
     using ::Hosting2::GuestServiceTypeHost;
     using ::Hosting2::GuestServiceTypeHostManager;
     using ::Hosting2::GuestServiceTypeHostSPtr;
@@ -256,10 +337,17 @@ export namespace Hosting2
     using ::Hosting2::InProcessApplicationHostSPtr;
     using ::Hosting2::ITentativeApplicationHostCodePackageActivator;
     using ::Hosting2::ITentativeCodePackageActivationContext;
+    using ::Hosting2::InvalidateLeaseReplyBody;
+    using ::Hosting2::LeaseMonitor;
+    using ::Hosting2::LeaseReply;
     using ::Hosting2::MultiCodePackageApplicationHost;
     using ::Hosting2::NodeHostProcessClosedEventArgs;
+    using ::Hosting2::NodeHostProcessClosedEventHandler;
+    using ::Hosting2::NodeHostProcessClosedEventHHandler;
     using ::Hosting2::NonActivatedApplicationHost;
     using ::Hosting2::PackageChangeHandler;
+    using ::Hosting2::RegisterFabricRuntimeReply;
+    using ::Hosting2::RegisterFabricRuntimeRequest;
     using ::Hosting2::RegisterServiceTypeReply;
     using ::Hosting2::RegisterServiceTypeRequest;
     using ::Hosting2::ServiceFactoryManager;
@@ -269,6 +357,39 @@ export namespace Hosting2
     using ::Hosting2::ServicePackageInstanceIdentifier;
     using ::Hosting2::ServiceTypeInstanceIdentifier;
     using ::Hosting2::SingleCodePackageApplicationHost;
+    using ::Hosting2::StartRegisterApplicationHostReply;
+    using ::Hosting2::StartRegisterApplicationHostRequest;
+    using ::Hosting2::UnregisterApplicationHostReply;
+    using ::Hosting2::UnregisterApplicationHostRequest;
+    using ::Hosting2::UnregisterFabricRuntimeReply;
+    using ::Hosting2::UnregisterFabricRuntimeRequest;
+    using ::Hosting2::UpdateCodePackageContextReply;
+    using ::Hosting2::UpdateCodePackageContextRequest;
+
+    using NodeLeaseHandle = ::HANDLE;
+
+    inline bool IsValidLeaseHandle(NodeLeaseHandle handle)
+    {
+        return handle != nullptr && handle != INVALID_HANDLE_VALUE;
+    }
+
+    inline Common::ErrorCode GrantProcessSynchronization(Common::SidSPtr const & sid)
+    {
+        return Common::SecurityUtility::UpdateProcessAcl(
+            Common::ProcessHandle(::GetCurrentProcess(), false), sid, SYNCHRONIZE);
+    }
+
+    inline KtlSystem * CreateHostKtlSystem()
+    {
+        KGuid id;
+        id.CreateNew();
+        return new KtlSystemBase(id);
+    }
+
+    inline void DestroyHostKtlSystem(KtlSystem * system)
+    {
+        delete static_cast<KtlSystemBase *>(system);
+    }
 
     inline bool TryGetContainerNetworkingMode(std::wstring & mode)
     {

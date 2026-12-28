@@ -620,10 +620,16 @@ the in-process, single-package, multi-package and non-activated hosts,
 guest activation manager and runtime implementation. It instantiates the
 code-package and service-registration messages for both sides of the host
 IPC boundary. Its importers do not need the KTL
-and COM headers of `ApplicationHostTypes.h`. The host stores the log
-manager through its underlying
-`KSharedPtr` so only the implementation needs
+and COM headers of `ApplicationHostTypes.h`. Both sides of host and runtime
+registration use [HostRegistrationMessages.h](../../src/prod/src/Hosting2/HostRegistrationMessages.h).
+The provider owns creation and deletion of per-host KTL systems. Shared
+and global systems remain borrowed. The host stores the log manager
+through its underlying `KSharedPtr` so only the provider needs
 [LogManagerTypes.h](../../src/prod/src/data/logicallog/LogManagerTypes.h).
+Include `ApplicationHostType.h` where traces format the host type so the
+enum's `WriteToTextWriter` overload is visible. `CloseHostLeaseMonitor`
+checks that closing a monitor overrides a cached future expiration for
+both direct and IPC leases.
 The registration module also supplies the host, runtime and factory tables.
 Its global fragment and the header-based registration callers use
 [SharedLogSettingsTypes.h](../../src/prod/src/ktllogger/SharedLogSettingsTypes.h)

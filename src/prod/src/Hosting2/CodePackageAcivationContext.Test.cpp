@@ -13,6 +13,7 @@
 #include "Hosting2/ApplicationHostTypes.h"
 #include <FabricRuntime_.h>
 #include "Hosting2/ApplicationHostContainer.h"
+#include "Hosting2/LeaseMonitor.h"
 #include "Hosting2/CodePackageActivatorTypes.h"
 #include "Hosting2/ComApplicationHostCodePackageActivator.h"
 #include "Hosting2/ComProxyStatefulServiceFactory.h"
@@ -111,6 +112,7 @@ struct Cases : CodePackageActivationContextTest
     void GuestServiceEndpoints();
     void SinglePackageActivatorSelection();
     void NonActivatedHostContextLookup();
+    void CloseHostLeaseMonitor();
     void GuestServicesOutliveFactories();
     void GuestServiceCompletedOperation();
     void PackagesOutliveActivationContext();
@@ -885,6 +887,21 @@ void Cases::NonActivatedHostContextLookup()
     expect(!context);
 }
 
+void Cases::CloseHostLeaseMonitor()
+{
+    auto root = make_shared<ComponentRoot>();
+    IpcClient client(*root, L"lease-test", L"127.0.0.1:0", false, L"Hosting2.Test");
+    for (bool direct : {false, true})
+    {
+        // A future expiration keeps the direct path on its cached value, without a lease driver.
+        LeaseMonitor monitor(*root, L"lease-test", client, &client, StopwatchTime::MaxValue.Ticks,
+            TimeSpan::FromSeconds(30), direct);
+        expect(!monitor.IsLeaseExpired());
+        monitor.Close();
+        expect(monitor.IsLeaseExpired());
+    }
+}
+
 void Cases::GuestServicesOutliveFactories()
 {
     struct Host : IGuestServiceTypeHost
@@ -1162,6 +1179,7 @@ static const boost::ut::suite<"CodePackageActivationContextTestSuite"> tests = [
     "CodePackageActivationContextTestSuite/GuestServiceEndpoints"_test = [] { Cases().GuestServiceEndpoints(); };
     "CodePackageActivationContextTestSuite/SinglePackageActivatorSelection"_test = [] { Cases().SinglePackageActivatorSelection(); };
     "CodePackageActivationContextTestSuite/NonActivatedHostContextLookup"_test = [] { Cases().NonActivatedHostContextLookup(); };
+    "CodePackageActivationContextTestSuite/CloseHostLeaseMonitor"_test = [] { Cases().CloseHostLeaseMonitor(); };
     "CodePackageActivationContextTestSuite/GuestServicesOutliveFactories"_test = [] { Cases().GuestServicesOutliveFactories(); };
     "CodePackageActivationContextTestSuite/GuestServiceCompletedOperation"_test = [] { Cases().GuestServiceCompletedOperation(); };
     "CodePackageActivationContextTestSuite/PackagesOutliveActivationContext"_test = [] { Cases().PackagesOutliveActivationContext(); };
