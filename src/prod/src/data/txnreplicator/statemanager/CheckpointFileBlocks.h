@@ -5,13 +5,13 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Data
 {
     namespace StateManager
     {
         // CheckpointFileBlocks stores the sizes of blocks of state provider metadata records.
-        // It used to improve sequential reading.
-        // Member RecordBlockSizes will record the size of each metadata, and the length stands for the count of metadata
         class CheckpointFileBlocks : 
             public KObject<CheckpointFileBlocks>,
             public KShared<CheckpointFileBlocks>
@@ -20,7 +20,7 @@ namespace Data
 
         public:
             static NTSTATUS Create(
-                __in KSharedArray<ULONG32> & recordBlockSizes,
+                std::vector<ULONG32> recordBlockSizes,
                 __in KAllocator & allocator,
                 __out SPtr& result) noexcept;
 
@@ -30,26 +30,13 @@ namespace Data
                 __in KAllocator & allocator);
 
         public:
-            __declspec(property(get = get_RecordBlockSizes, put = put_RecordBlockSizes)) KSharedArray<ULONG32>::SPtr RecordBlockSizes;
-            KSharedArray<ULONG32>::SPtr get_RecordBlockSizes() const;
+            std::vector<ULONG32> const RecordBlockSizes;
 
         public:
             void Write(__in Utilities::BinaryWriter & writer);
 
-        private:
-            static KSharedArray<ULONG32>::SPtr ReadArray(
-                __in Utilities::BinaryReader & reader,
-                __in KAllocator & allocator);
-
-            static void WriteArray(
-                __in Utilities::BinaryWriter & writer, 
-                __in KArray<ULONG32> const & array);
-
         private: // Constructor
-            CheckpointFileBlocks(__in KSharedArray<ULONG32> & recordBlockSizes) noexcept;
-
-        private: // Member
-            const KSharedArray<ULONG32>::SPtr recordBlockSizes_;
+            CheckpointFileBlocks(std::vector<ULONG32> recordBlockSizes) noexcept;
         };
     }
 }

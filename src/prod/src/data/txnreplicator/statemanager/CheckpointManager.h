@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <optional>
 #include <vector>
 
 namespace Data
@@ -49,8 +50,11 @@ namespace Data
                 __in MetadataManager const & metadataManager,
                 __in ktl::CancellationToken const & cancellationToken);
 
-            ktl::Awaitable<KSharedArray<Metadata::SPtr>::SPtr> RecoverCheckpointAsync(
+            // Disengaged only when recovery created the initial checkpoint.
+            using RecoveredMetadata = std::optional<std::vector<Metadata::SPtr>>;
+            ktl::Awaitable<void> RecoverCheckpointAsync(
                 __in MetadataManager & metadataManager,
+                __out RecoveredMetadata & recoveredMetadata,
                 __in ktl::CancellationToken const & cancellationToken);
 
             TxnReplicator::OperationDataStream::SPtr GetCurrentState(
@@ -93,7 +97,7 @@ namespace Data
                 __in KStringView const & fileName) noexcept;
 
             void PopulateSnapshotAndMetadataCollection(
-                __in KSharedArray<SerializableMetadata::CSPtr> & metadataArray,
+                __inout std::vector<SerializableMetadata::CSPtr> & metadataArray,
                 __in MetadataMode::Enum filterMode);
 
         private:
@@ -129,8 +133,7 @@ namespace Data
             // Lock used to protect copyOrCheckpointMetadataSnapshot_.
             KReaderWriterSpinLock checkpointStateLock_;
 
-            // Note: The benefit of seperating the PrepareCheckpointMetadataSnapshot is to reserve the size of KArray 
-            // to avoid multiple growth when we call GetPreparedActiveList.
+            // Separate snapshots let us reserve the exact number of entries before serialization.
             std::unordered_map<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr> prepareCheckpointActiveMetadataSnapshot_;
             std::unordered_map<FABRIC_STATE_PROVIDER_ID, Metadata::CSPtr> prepareCheckpointDeletedMetadataSnapshot_;
 

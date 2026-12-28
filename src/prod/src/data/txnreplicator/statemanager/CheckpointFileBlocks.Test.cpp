@@ -34,22 +34,21 @@ namespace StateManagerTests
             CheckpointFileBlocks::SPtr checkpointFileBlocksSPtr = nullptr;
             NTSTATUS status = STATUS_UNSUCCESSFUL;
 
-            KSharedArray<ULONG32>::SPtr expectedArraySPtr = TestHelper::CreateRecordBlockSizesArray(allocator);
+            std::vector<ULONG32> sizes;
 
             for (ULONG32 i = 0; i < 10; i++)
             {
-                status = expectedArraySPtr->Append(i);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                sizes.push_back(i);
             }
 
             // test create with recordBlockSizes
-            status = CheckpointFileBlocks::Create(*expectedArraySPtr, allocator, checkpointFileBlocksSPtr);
+            status = CheckpointFileBlocks::Create(std::move(sizes), allocator, checkpointFileBlocksSPtr);
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
             // verify the RecordBlockSizes value is right
             for (ULONG32 i = 0; i < 10; i++)
             {
-                CODING_ERROR_ASSERT(i == (*checkpointFileBlocksSPtr->RecordBlockSizes)[i]);
+                CODING_ERROR_ASSERT(i == checkpointFileBlocksSPtr->RecordBlockSizes[i]);
             }
         }
     }
@@ -62,10 +61,9 @@ namespace StateManagerTests
             KAllocator& allocator = underlyingSystem->NonPagedAllocator();
 
             // test write with empty array
-            KSharedArray<ULONG32>::SPtr expectedArraySPtr = TestHelper::CreateRecordBlockSizesArray(allocator);
             CheckpointFileBlocks::SPtr checkpointFileBlocksSPtr = nullptr;
 
-            NTSTATUS status = CheckpointFileBlocks::Create(*expectedArraySPtr, allocator, checkpointFileBlocksSPtr);
+            NTSTATUS status = CheckpointFileBlocks::Create({}, allocator, checkpointFileBlocksSPtr);
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
             BinaryWriter writer(allocator);
@@ -89,14 +87,13 @@ namespace StateManagerTests
 
             // test write with array
             CheckpointFileBlocks::SPtr checkpointFileBlocksSPtr = nullptr;
-            KSharedArray<ULONG32>::SPtr expectedArraySPtr = TestHelper::CreateRecordBlockSizesArray(allocator);
+            std::vector<ULONG32> sizes;
             for (ULONG32 i = 0; i < 10; i++)
             {
-                status = expectedArraySPtr->Append(i);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                sizes.push_back(i);
             }
 
-            status = CheckpointFileBlocks::Create(*expectedArraySPtr, allocator, checkpointFileBlocksSPtr);
+            status = CheckpointFileBlocks::Create(sizes, allocator, checkpointFileBlocksSPtr);
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
             BinaryWriter writer(allocator);
@@ -106,7 +103,7 @@ namespace StateManagerTests
             BinaryReader reader(*writer.GetBuffer(0, writer.Position), allocator);
             LONG32 readLength;
             reader.Read(readLength);
-            CODING_ERROR_ASSERT(expectedArraySPtr->Count() == static_cast<ULONG>(readLength));
+            CODING_ERROR_ASSERT(sizes.size() == static_cast<ULONG>(readLength));
 
             for (ULONG32 i = 0; i < 10; i++)
             {
@@ -141,7 +138,7 @@ namespace StateManagerTests
             // verify the array values
             for (ULONG32 i = 0; i < expectedLength; i++)
             {
-                auto temp = (*checkpointFileBlocksSPtr->RecordBlockSizes)[i];
+                auto temp = checkpointFileBlocksSPtr->RecordBlockSizes[i];
                 CODING_ERROR_ASSERT(i == temp);
             }
         }
@@ -158,14 +155,13 @@ namespace StateManagerTests
             ULONG32 expectedLength = 10;
 
             CheckpointFileBlocks::SPtr checkpointFileBlocksSPtr = nullptr;
-            KSharedArray<ULONG32>::SPtr expectedArraySPtr = TestHelper::CreateRecordBlockSizesArray(allocator);
+            std::vector<ULONG32> sizes;
             for (ULONG32 i = 0; i < expectedLength; i++)
             {
-                status = expectedArraySPtr->Append(i);
-                CODING_ERROR_ASSERT(NT_SUCCESS(status));
+                sizes.push_back(i);
             }
 
-            status = CheckpointFileBlocks::Create(*expectedArraySPtr, allocator, checkpointFileBlocksSPtr);
+            status = CheckpointFileBlocks::Create(std::move(sizes), allocator, checkpointFileBlocksSPtr);
             CODING_ERROR_ASSERT(NT_SUCCESS(status));
 
             // write to the stream
@@ -183,7 +179,7 @@ namespace StateManagerTests
             // verify the values
             for (ULONG32 i = 0; i < expectedLength; i++)
             {
-                auto temp = (*checkpointFileBlocks->RecordBlockSizes)[i];
+                auto temp = checkpointFileBlocks->RecordBlockSizes[i];
                 CODING_ERROR_ASSERT(i == temp);
             }
         }

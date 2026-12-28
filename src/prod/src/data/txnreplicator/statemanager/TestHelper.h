@@ -95,9 +95,6 @@ namespace StateManagerTests
         static KSharedArray<Data::StateManager::SerializableMetadata::CSPtr>::SPtr CreateSerializableMetadataArray(
             __in KAllocator & allocator);
 
-        static KSharedArray<ULONG32>::SPtr CreateRecordBlockSizesArray(
-            __in KAllocator & allocator);
-
         static KSharedArray<Data::StateManager::Metadata::CSPtr>::SPtr CreateMetadataArray(
             __in KAllocator & allocator);
 

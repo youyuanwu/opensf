@@ -3396,14 +3396,16 @@ Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(__in Cancellati
     Common::Stopwatch stopwatch;
     stopwatch.Start();
 
-    KSharedArray<Metadata::SPtr>::SPtr recoveredMetadataList = co_await checkpointManagerSPtr_->RecoverCheckpointAsync(
+    CheckpointManager::RecoveredMetadata recovered;
+    co_await checkpointManagerSPtr_->RecoverCheckpointAsync(
         *metadataManagerSPtr_,
+        recovered,
         cancellationToken);
 
     stopwatch.Stop();
     int64 timer = stopwatch.ElapsedMilliseconds;
 
-    if (recoveredMetadataList == nullptr)
+    if (!recovered)
     {
         StateManagerEventSource::Events->RecoverSMCheckpointEmpty(
             TracePartitionId,
@@ -3415,24 +3417,25 @@ Awaitable<void> StateManager::RecoverStateManagerCheckpointAsync(__in Cancellati
 
     // Sort the array recoveredMetadataList in the descending state provider name order to ensure 
     // InitializeStateProvidersInOrder works in case of hierarchical state providers.
+    auto& recoveredMetadataList = *recovered;
     Sort<Metadata::SPtr>::QuickSort(false, Comparer::Compare, recoveredMetadataList);
 
-    for (ULONG index = 0; index < recoveredMetadataList->Count(); index++)
+    for (size_t index = 0; index < recoveredMetadataList.size(); ++index)
     {
         // To make sure the metadata in the array are sorted in the descending order
         if (index != 0)
         {
-            bool itemsAreSortedInDescendingOrder = *(*recoveredMetadataList)[index]->Name <= *(*recoveredMetadataList)[index - 1]->Name;
+            bool itemsAreSortedInDescendingOrder = *recoveredMetadataList[index]->Name <= *recoveredMetadataList[index - 1]->Name;
             ASSERT_IFNOT(
                 itemsAreSortedInDescendingOrder,
                 "{0}: Items must be in sorted order. Index: {1} Current: {2} Last: {3}",
                 TraceId,
                 index,
-                ToStringLiteral(*(*recoveredMetadataList)[index]->Name),
-                ToStringLiteral(*(*recoveredMetadataList)[index - 1]->Name));
+                ToStringLiteral(*recoveredMetadataList[index]->Name),
+                ToStringLiteral(*recoveredMetadataList[index - 1]->Name));
         }
 
-        KSharedPtr<Metadata> metadataSPtr = (*recoveredMetadataList)[index];
+        auto const& metadataSPtr = recoveredMetadataList[index];
         InitializeStateProvidersInOrder(*metadataSPtr);
         UpdateLastStateProviderId(metadataSPtr->StateProviderId);
     }

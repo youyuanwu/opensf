@@ -1229,6 +1229,14 @@ passes `IStateProvider2::Initialize` a shared array of immediate children
 or `nullptr` for a leaf. Once the root is initialized, traversal takes each
 child vector out of the map before visiting descendants in parent-first order.
 
+StateManager recovery fills a caller-owned optional vector. A missing file
+creates the initial checkpoint and leaves the optional disengaged. An
+existing empty checkpoint returns an engaged, empty vector so recovery still
+runs directory cleanup. Checkpoint writers borrow metadata spans through
+the final await. Each reader retains the immutable block table independently
+of the file object. Its disk layout is a signed 32-bit count followed by
+unsigned 32-bit block sizes.
+
 `KMemChannel` owns growable blocks with `std::unique_ptr<unsigned char[]>`.
 `CaptureBorrowed` appends a filled span without copying. Its owner must keep
 the bytes alive through the last read, including after `TakeBlocks` moves

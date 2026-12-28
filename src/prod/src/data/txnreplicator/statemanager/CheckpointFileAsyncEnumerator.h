@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Data
 {
     namespace StateManager
@@ -30,7 +32,7 @@ namespace Data
             static NTSTATUS Create(
                 __in Data::Utilities::PartitionedReplicaId const & traceId,
                 __in KWString const & fileName,
-                __in KSharedArray<ULONG32> const & blockSize,
+                __in CheckpointFileBlocks const & blocks,
                 __in CheckpointFileProperties const & properties,
                 __in KAllocator & allocator,
                 __out SPtr & result) noexcept;
@@ -66,7 +68,7 @@ namespace Data
             CheckpointFileAsyncEnumerator(
                 __in Data::Utilities::PartitionedReplicaId const & traceId,
                 __in KWString const & fileName,
-                __in KSharedArray<ULONG32> const & blockSize,
+                __in CheckpointFileBlocks const & blocks,
                 __in CheckpointFileProperties const & properties) noexcept;
 
         private: // Static constants
@@ -87,8 +89,8 @@ namespace Data
             bool isDisposed_ = false;
 
         private: // Constructor initialized
-            KSharedArray<SerializableMetadata::CSPtr>::SPtr currentSerializableMetadataCSPtr_;
-            KSharedArray<ULONG32>::CSPtr blockSize_;
+            std::vector<SerializableMetadata::CSPtr> currentMetadata_;
+            CheckpointFileBlocks::CSPtr const blocks_;
 
         private:
             KBlockFile::SPtr fileSPtr_;
