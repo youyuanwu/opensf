@@ -99,7 +99,7 @@ public:
     //  Typical usage:
     //
     //      KNodeList<X> srcList;
-    //      KNodeList<X> destList(Ktl::Move(srcList));
+    //      KNodeList<X> destList(std::move(srcList));
     //
     KNodeList(KNodeList<T>&& FromList)
     {

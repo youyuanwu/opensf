@@ -60,7 +60,7 @@ NTSTATUS FileLogicalLogReadStream::Create(
         return status;
     }
 
-    readStream = Ktl::Move(context);
+    readStream = std::move(context);
 
     return STATUS_SUCCESS;
 }
@@ -81,7 +81,7 @@ FileLogicalLogReadStream::FileLogicalLogReadStream(
         return;
     }
 
-    apiLock_ = Ktl::Move(lock);
+    apiLock_ = std::move(lock);
 
     logFile_ = &logFile;
     fileLogicalLog_ = &fileLogicalLog;

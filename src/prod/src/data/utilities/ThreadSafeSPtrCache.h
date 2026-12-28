@@ -67,7 +67,7 @@ namespace Data
             void Put(__in KSharedPtr<T> && newCurrent)
             {
                 lock_.AcquireExclusive();
-                current_ = Ktl::Move(newCurrent);
+                current_ = std::move(newCurrent);
                 lock_.ReleaseExclusive();
             }
 
@@ -82,7 +82,7 @@ namespace Data
 
                 if (current_ == current)
                 {
-                    current_ = Ktl::Move(newCurrent);
+                    current_ = std::move(newCurrent);
                     changed = true;
                 }
 
@@ -102,7 +102,7 @@ namespace Data
 
                 if (current_ == current)
                 {
-                    current_ = Ktl::Move(newCurrent);
+                    current_ = std::move(newCurrent);
                     changed = true;
                 }
 
@@ -165,7 +165,7 @@ namespace Data
             void Put(__in KSharedPtr<const T> && newCurrent)
             {
                 lock_.AcquireExclusive();
-                current_ = Ktl::Move(newCurrent);
+                current_ = std::move(newCurrent);
                 lock_.ReleaseExclusive();
             }
 

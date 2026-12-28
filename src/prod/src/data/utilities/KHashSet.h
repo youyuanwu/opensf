@@ -37,7 +37,7 @@ namespace Data
 
                 if (!NT_SUCCESS(result->Status()))
                 {
-                    return (KHashSet::SPtr(Ktl::Move(result)))->Status();
+                    return (KHashSet::SPtr(std::move(result)))->Status();
                 }
 
                 return STATUS_SUCCESS;
@@ -58,7 +58,7 @@ namespace Data
 
                 if (!NT_SUCCESS(result->Status()))
                 {
-                    return (KHashSet::SPtr(Ktl::Move(result)))->Status();
+                    return (KHashSet::SPtr(std::move(result)))->Status();
                 }
 
                 return STATUS_SUCCESS;

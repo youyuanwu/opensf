@@ -60,7 +60,7 @@ NTSTATUS FabricSerializableStream::Create(__out IFabricSerializableStream ** out
 
     if (stream)
     {
-        ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream(Ktl::Move(stream));
+        ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricSerializableStream(std::move(stream));
     }
     else
     {
@@ -120,7 +120,7 @@ FabricSerializableStream::FabricSerializableStream(IFabricStreamUPtr && stream)
 
     if (stream)
     {
-        this->_stream = Ktl::Move(stream);
+        this->_stream = std::move(stream);
     }
     else
     {

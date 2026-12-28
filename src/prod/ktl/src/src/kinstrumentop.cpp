@@ -76,7 +76,7 @@ NTSTATUS KInstrumentedComponent::Create(
         return(status);
     }
 
-    IC = Ktl::Move(ic);
+    IC = std::move(ic);
     return(STATUS_SUCCESS); 
 }
 

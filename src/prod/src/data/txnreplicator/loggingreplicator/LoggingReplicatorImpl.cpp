@@ -232,7 +232,7 @@ LoggingReplicatorImpl::SPtr LoggingReplicatorImpl::Create(
         stateProvider);
     THROW_ON_ALLOCATION_FAILURE(result);
 
-    return Ktl::Move(result);
+    return std::move(result);
 }
 
 bool LoggingReplicatorImpl::get_HasPersistedState() const
@@ -1067,7 +1067,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomePrimaryAsync(bool isForRestore)
 
     THROW_ON_FAILURE(status);
 
-    primaryTransactionsAbortingCts_.Put(Ktl::Move(cts));
+    primaryTransactionsAbortingCts_.Put(std::move(cts));
 
     AbortPendingTransactionsOrAddBarrierOnBecomingPrimary(
         abortingTransactions,

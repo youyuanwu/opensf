@@ -1666,7 +1666,6 @@ LONG      VNetwork::_g_VNetPtrUseCount = 0;
 //
 VNetwork::VNetwork(
     ) :
-    _Queue(GetThisAllocator()),
     _Networks(GetThisAllocator())
 {
     _ThreadHandle = 0;
@@ -3581,7 +3580,7 @@ KNetServiceLayer::Shutdown()
     // Prevent new operations
     // BUGBUG Consider using __KSocket_Shutdown to prevent new operations.
     //
-    KNetServiceLayer::SPtr Tmp = Ktl::Move(*_gSvcLayer);
+    KNetServiceLayer::SPtr Tmp = std::move(*_gSvcLayer);
 
     Tmp->_Shutdown();
 

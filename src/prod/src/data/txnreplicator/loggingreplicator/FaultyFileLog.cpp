@@ -57,7 +57,7 @@ NTSTATUS FaultyFileLog::Create(
         return status;
     }
 
-    fileLogicalLog = Ktl::Move(context);
+    fileLogicalLog = std::move(context);
 
     return STATUS_SUCCESS;
 }

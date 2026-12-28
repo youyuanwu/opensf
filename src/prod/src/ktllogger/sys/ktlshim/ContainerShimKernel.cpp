@@ -287,7 +287,7 @@ KtlLogContainerKernel::AsyncCreateLogStreamContextKernel::LogStreamCreateFSM(
             
             _LogStream->_WriteIC->SetReportFrequency(KInstrumentedComponent::DefaultReportFrequency);
             
-            (*_ResultLogStreamPtr) = Ktl::Move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
+            (*_ResultLogStreamPtr) = std::move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
 
             Complete(STATUS_SUCCESS);   
             return;
@@ -782,7 +782,7 @@ KtlLogContainerKernel::AsyncOpenLogStreamContextKernel::LogStreamOpened(
         _LogStream->_WriteIC->SetReportFrequency(KInstrumentedComponent::DefaultReportFrequency);
         
         *_MaximumMetaDataLength = _LogStream->_BaseLogStream->QueryMaxMetadataLength();
-        (*_ResultLogStreamPtr) = Ktl::Move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
+        (*_ResultLogStreamPtr) = std::move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
     }
 
     _LogStream = nullptr;
@@ -1210,7 +1210,7 @@ KtlLogContainerKernel::CreateAsyncCloseContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

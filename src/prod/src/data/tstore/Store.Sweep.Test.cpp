@@ -706,7 +706,7 @@ namespace TStoreTests
                 {
                     KeyValuePair<LONG64, KString::SPtr> result(-1, nullptr);
                     auto task = Store->ConditionalGetAsync(*txn->StoreTransactionSPtr, i, DefaultTimeout, result, ktl::CancellationToken::None);
-                    getTasks->Append(Ktl::Move(task));
+                    getTasks->Append(std::move(task));
                 }
 
                 auto whenAllTask = StoreUtilities::WhenAll<bool>(*getTasks, GetAllocator());

@@ -430,7 +430,7 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
     for (Metadata::CSPtr metadata : metadataArray)
     {
         Awaitable<NTSTATUS> closeAwaitable = CloseAsync(*metadata, failureAction, cancellationToken);
-        status = awaitableArray.Append(Ktl::Move(closeAwaitable));
+        status = awaitableArray.Append(std::move(closeAwaitable));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
@@ -560,7 +560,7 @@ Awaitable<NTSTATUS> ApiDispatcher::PerformCheckpointAsync(
     for (Metadata::CSPtr metadata : metadataArray)
     {
         Awaitable<NTSTATUS> performCheckpointAwaitable = PerformCheckpointAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(Ktl::Move(performCheckpointAwaitable));
+        status = awaitableArray.Append(std::move(performCheckpointAwaitable));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
@@ -587,7 +587,7 @@ Awaitable<NTSTATUS> ApiDispatcher::CompleteCheckpointAsync(
     for (Metadata::CSPtr metadata : metadataArray)
     {
         Awaitable<NTSTATUS> completeAwaitable = CompleteCheckpointAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(Ktl::Move(completeAwaitable));
+        status = awaitableArray.Append(std::move(completeAwaitable));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
@@ -614,7 +614,7 @@ Awaitable<NTSTATUS> ApiDispatcher::RecoverCheckpointAsync(
     for (Metadata::CSPtr metadata : metadataArray)
     {
         Awaitable<NTSTATUS> recoverAwaitable = RecoverCheckpointAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(Ktl::Move(recoverAwaitable));
+        status = awaitableArray.Append(std::move(recoverAwaitable));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
@@ -649,7 +649,7 @@ Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
     for (ULONG i = 0; i < metadataArray.Count(); i++)
     {
         Awaitable<NTSTATUS> recoverAwaitable = RestoreCheckpointAsync(*metadataArray[i], *backupDirectoryArray[i], cancellationToken);
-        status = awaitableArray.Append(Ktl::Move(recoverAwaitable));
+        status = awaitableArray.Append(std::move(recoverAwaitable));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",
@@ -676,7 +676,7 @@ Awaitable<NTSTATUS> ApiDispatcher::RemoveStateAsync(
     for (Metadata::CSPtr metadata : metadataArray)
     {
         Awaitable<NTSTATUS> recoverAwaitable = RemoveStateAsync(*metadata, cancellationToken);
-        status = awaitableArray.Append(Ktl::Move(recoverAwaitable));
+        status = awaitableArray.Append(std::move(recoverAwaitable));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Failed to append with code {1}. Array is correctly sized. This is not expected",

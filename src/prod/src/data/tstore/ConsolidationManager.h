@@ -44,7 +44,7 @@ namespace Data
                     return status;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -155,14 +155,7 @@ namespace Data
                   auto oldConsolidatedStateSPtr = cachedAggregatedComponentSPtr->GetConsolidatedState();
                   STORE_ASSERT(oldConsolidatedStateSPtr != nullptr, "oldConsolidatedStateSPtr != nullptr");
 
-                  KSharedPtr<SharedPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>> priorityQueueSPtr = nullptr;
-
-                  status = SharedPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>::Create(
-                     CompareEnumerators,
-                     this->GetThisAllocator(),
-                     priorityQueueSPtr);
-
-                  Diagnostics::Validate(status);
+                  KPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>> differentials(CompareEnumerators);
 
                   for (ULONG32 i = snapshotOfHighestIndexOnConsolidation_; i >= 1; i--)
                   {
@@ -181,7 +174,7 @@ namespace Data
 
                      if (diffStateEnumeratorSPtr->MoveNext())
                      {
-                        priorityQueueSPtr->Push(diffStateEnumeratorSPtr);
+                        Diagnostics::Validate(differentials.Push(diffStateEnumeratorSPtr));
                      }
                   }
 
@@ -189,7 +182,7 @@ namespace Data
                   bool isConsolidatedStateDrained = !consolidatedStateEnumeratorSPtr->MoveNext();
 
                   KSharedPtr<DifferentialDataEnumerator<TKey, TValue>> differentialDataEnumeratorSPtr = nullptr;
-                  status = DifferentialDataEnumerator<TKey, TValue>::Create(*priorityQueueSPtr, *(consolidationProviderSPtr_->KeyComparerSPtr), *this, *metadataTableSPtr, this->GetThisAllocator(), differentialDataEnumeratorSPtr);
+                  status = DifferentialDataEnumerator<TKey, TValue>::Create(std::move(differentials), *(consolidationProviderSPtr_->KeyComparerSPtr), *this, *metadataTableSPtr, this->GetThisAllocator(), differentialDataEnumeratorSPtr);
                   Diagnostics::Validate(status);
 
                   STORE_ASSERT(differentialDataEnumeratorSPtr != nullptr, "differential enumerator cannot be null");
@@ -428,7 +421,7 @@ namespace Data
                         newAggregatedStoreComponentSPtr_->AppendDeltaDifferentialState(*diffComponent);
                      }
 
-                     aggregatedStoreComponentSPtr_.Put(Ktl::Move(newAggregatedStoreComponentSPtr_));
+                     aggregatedStoreComponentSPtr_.Put(std::move(newAggregatedStoreComponentSPtr_));
                      newAggregatedStoreComponentSPtr_ = nullptr;
                        
                      // Do not trigger sweep here. Background sweep will account for checkpoints
@@ -735,7 +728,6 @@ namespace Data
                     FileMetadata::SPtr mergedFileMetadataSPtr = nullptr;
                     
                     KPriorityQueue<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>> priorityQueue(
-                        this->GetThisAllocator(),
                         KeyCheckpointFileAsyncEnumerator<TKey, TValue>::CompareEnumerators);
 
                     // Get Enumerators for each file from the MetadataTable
@@ -757,7 +749,7 @@ namespace Data
                         // Merge cannot be interrupted before enumerator is added here so races here can be ignored
                         auto status = enumerators.Append(enumeratorSPtr);
                         STORE_ASSERT(NT_SUCCESS(status), "unable to append enumerator to list of enumerators");
-                        priorityQueue.Push(enumeratorSPtr);
+                        Diagnostics::Validate(priorityQueue.Push(enumeratorSPtr));
                     }
 
                     // Start writing a new filename
@@ -838,8 +830,7 @@ namespace Data
 
                             if (co_await poppedEnumerator->MoveNextAsync(snappedToken))
                             {
-                                status = priorityQueue.Push(poppedEnumerator);
-                                STORE_ASSERT(NT_SUCCESS(status), "unable to push enumerator to priority queue");
+                                Diagnostics::Validate(priorityQueue.Push(poppedEnumerator));
                             }
                             else
                             {
@@ -946,7 +937,7 @@ namespace Data
                         // Move the enumerator to the next key and add it back to the heap.
                         if (co_await enumeratorToWriteSPtr->MoveNextAsync(snappedToken))
                         {
-                            priorityQueue.Push(enumeratorToWriteSPtr);
+                            Diagnostics::Validate(priorityQueue.Push(enumeratorToWriteSPtr));
                         }
                         else
                         {
@@ -1258,7 +1249,7 @@ namespace Data
               return;
            }
 
-           aggregatedStoreComponentSPtr_.Put(Ktl::Move(aggregatedStoreComponentSPtr));
+           aggregatedStoreComponentSPtr_.Put(std::move(aggregatedStoreComponentSPtr));
         }
 
         template <typename TKey, typename TValue>

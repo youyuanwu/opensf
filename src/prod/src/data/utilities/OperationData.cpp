@@ -88,25 +88,13 @@ OperationData::CSPtr OperationData::Create(
         "Starting index: {0} + count: {1} should be <= operation data buffer count: {2}",
         startingIndex, count, operationData.BufferCount);
 
-    if (count == 0)
-    {
-        return Create(allocator).RawPtr();
-    }
-
-    OperationData * pointer = _new(OPERATIONDATA_TAG, allocator) OperationData(allocator);
- 
-    if (!pointer)
-    {
-        throw Exception(STATUS_INSUFFICIENT_RESOURCES);
-    }
-
-    // Shallow copy
+    auto result = Create(allocator);
     for (ULONG32 i = startingIndex; i < startingIndex + count; i++)
     {
-        pointer->Append(*operationData[i]);
+        result->Append(*operationData[i]);
     }
 
-    return OperationData::CSPtr(pointer);
+    return result.RawPtr();
 }
 
 KBuffer::CSPtr OperationData::IncrementIndexAndGetBuffer(

@@ -70,7 +70,7 @@ namespace LogTests
             status = logicalLogTest->Status();
             if (!NT_SUCCESS(status))
             {
-                return Ktl::Move(logicalLogTest)->Status();
+                return std::move(logicalLogTest)->Status();
             }
 
             return STATUS_SUCCESS;
@@ -87,7 +87,7 @@ namespace LogTests
                 return status;
             }
 
-            logManager = Ktl::Move(manager);
+            logManager = std::move(manager);
             return STATUS_SUCCESS;
         }
 
@@ -112,7 +112,7 @@ namespace LogTests
                 return status;
             }
 
-            physicalLog = Ktl::Move(log);
+            physicalLog = std::move(log);
 
             return STATUS_SUCCESS;
         }
@@ -140,7 +140,7 @@ namespace LogTests
                 return status;
             }
 
-            physicalLog = Ktl::Move(log);
+            physicalLog = std::move(log);
 
             return STATUS_SUCCESS;
         }
@@ -186,7 +186,7 @@ namespace LogTests
                 return status;
             }
 
-            logicalLog = Ktl::Move(log);
+            logicalLog = std::move(log);
 
             return STATUS_SUCCESS;
         }

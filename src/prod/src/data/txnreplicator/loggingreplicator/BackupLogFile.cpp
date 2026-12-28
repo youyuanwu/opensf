@@ -625,7 +625,7 @@ ktl::Awaitable<BlockHandle::SPtr> BackupLogFile::WritePropertiesAsync(
         propertiesHandleSPtr);
     THROW_ON_FAILURE(status);
 
-    co_return Ktl::Move(propertiesHandleSPtr);
+    co_return std::move(propertiesHandleSPtr);
 }
 
 ktl::Awaitable<void> BackupLogFile::ReadPropertiesAsync(

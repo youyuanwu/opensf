@@ -1201,7 +1201,7 @@ LogValidator::StartValidation(
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _BlockDevice = Ktl::Move(BlockDevice);
+    _BlockDevice = std::move(BlockDevice);
     _LogId = LogId;
     _ReportDetail = ReportDetail;
     Start(ParentAsyncContext, CallbackPtr);

@@ -468,7 +468,7 @@ public:
             __in KAsyncContextBase::CompletionCallback Callback        
             )
         {
-            _RequestInstance = Ktl::Move(RequestInstance);
+            _RequestInstance = std::move(RequestInstance);
             Start(Parent, Callback);
         }
         
@@ -552,7 +552,7 @@ public:
             Req1HandlerContext();
 
         context->StartRequest(
-            Ktl::Move(NewRequest),
+            std::move(NewRequest),
             NewRequest.RawPtr(),    // ParentAsync
             nullptr                 // Callback
             );
@@ -607,7 +607,7 @@ public:
             Req2HandlerContext();
 
         context->StartRequest(
-            Ktl::Move(NewRequest),
+            std::move(NewRequest),
             NewRequest.RawPtr(),    // ParentAsync
             nullptr                 // Callback
             );

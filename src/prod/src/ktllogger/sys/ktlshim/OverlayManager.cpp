@@ -372,7 +372,7 @@ OverlayManager::DoCompleteClose(
             // Stop queue as we shut this down. 
             //
             _State = CloseCleanup;
-            OverlayLogFreeService::SPtr oc = Ktl::Move(_LastOverlayLogFS);            
+            OverlayLogFreeService::SPtr oc = std::move(_LastOverlayLogFS);
             _FinalStatus = Status;
             ServiceWrapper::DeactivateQueueCallback queueDeactivated(this,
                                                                    &OverlayManager::QueueDeactivated);           
@@ -459,7 +459,7 @@ CloseContainersCode:
                     freed = _ContainersTable.ReleaseOverlayContainer(*_LastOverlayLogFS);
                 } while (! freed);
 
-                OverlayLogFreeService::SPtr oc = Ktl::Move(_LastOverlayLogFS);
+                OverlayLogFreeService::SPtr oc = std::move(_LastOverlayLogFS);
             
                 ServiceWrapper::DeactivateQueueCallback queueDeactivated(this,
                                                                        &OverlayManager::QueueDeactivated);
@@ -3470,7 +3470,7 @@ OverlayManager::CreateAsyncConfigureContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

@@ -61,7 +61,7 @@ NTSTATUS MemoryBuffer::Create(__in KAllocator & allocator, __out SPtr & result)
         return status;
     }
 
-    result = Ktl::Move(output);
+    result = std::move(output);
     return STATUS_SUCCESS;
 }
 
@@ -82,7 +82,7 @@ NTSTATUS MemoryBuffer::Create(__in ULONG capacity, __in KAllocator & allocator, 
         return status;
     }
 
-    result = Ktl::Move(output);
+    result = std::move(output);
     return STATUS_SUCCESS;
 }
 
@@ -103,7 +103,7 @@ NTSTATUS MemoryBuffer::Create(__in KBuffer & buffer, __in KAllocator & allocator
         return status;
     }
 
-    result = Ktl::Move(output);
+    result = std::move(output);
     return STATUS_SUCCESS;
 }
 

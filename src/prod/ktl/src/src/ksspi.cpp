@@ -118,11 +118,11 @@ void KSspiTransport::SetCredentials(
     _thisLock.Acquire();
     // Move the old credential to local variable
     // to ensure it is not destructed under the spinlock
-    clientCred = Ktl::Move(_clientCredential);
-    serverCred = Ktl::Move(_serverCredential);
+    clientCred = std::move(_clientCredential);
+    serverCred = std::move(_serverCredential);
 
-    _clientCredential = Ktl::Move(clientCredential);
-    _serverCredential = Ktl::Move(serverCredential);
+    _clientCredential = std::move(clientCredential);
+    _serverCredential = std::move(serverCredential);
     _thisLock.Release();
 }
 
@@ -158,7 +158,7 @@ NTSTATUS KSspiTransport::CreateListener(
 
     listener = _new (KTL_TAG_SSPI, GetThisAllocator()) KSspiSocketListener(
         this,
-        Ktl::Move(listener));
+        std::move(listener));
     if (!listener)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -224,9 +224,9 @@ KSspiSocket::KSspiSocket(
     KSspiTransport::SPtr && sspiTransport,
     ISocket::SPtr && innerSocket,
     KSspiContext::UPtr && sspiContext)
-    : _sspiTransport(Ktl::Move(sspiTransport))
-    , _innerSocket(Ktl::Move(innerSocket))
-    , _sspiContext(Ktl::Move(sspiContext))
+    : _sspiTransport(std::move(sspiTransport))
+    , _innerSocket(std::move(innerSocket))
+    , _sspiContext(std::move(sspiContext))
     , _userData(nullptr)
     , _shouldNegotiate(true)
     , _inboundNegotiationSlotHeld(false)
@@ -455,8 +455,8 @@ void KSspiSocket::SaveExtraCleartext(PVOID src, ULONG length)
 KSspiSocketListener::KSspiSocketListener(
     KSspiTransport::SPtr && sspiTransport,
     ISocketListener::SPtr && socketListener)
-    : _sspiTransport(Ktl::Move(sspiTransport))
-    , _innerSocketListener(Ktl::Move(socketListener))
+    : _sspiTransport(std::move(sspiTransport))
+    , _innerSocketListener(std::move(socketListener))
     , _userData(nullptr)
     , _maxPendingInboundNegotiation(_sspiTransport->MaxPendingInboundNegotiation())
     , _pendingInboundNegotiation(0)
@@ -594,7 +594,7 @@ void KSspiAuthorizationOp::OnCompleted()
 #pragma region KSspiSocketConnectOp
 
 KSspiSocketConnectOp::KSspiSocketConnectOp(KSspiTransport::SPtr && sspiTransport)
-    : _sspiTransport(Ktl::Move(sspiTransport))
+    : _sspiTransport(std::move(sspiTransport))
     , _userData(nullptr)
 {
     _traceId = this;
@@ -666,8 +666,8 @@ void KSspiSocketConnectOp::InnerConnectCallback(
     }
 
     status = _sspiTransport->CreateSspiSocket(
-        Ktl::Move(framingSocket),
-        Ktl::Move(sspiContext),
+        std::move(framingSocket),
+        std::move(sspiContext),
         _sspiSocket);
     Complete(status);
 }
@@ -677,7 +677,7 @@ void KSspiSocketConnectOp::InnerConnectCallback(
 #pragma region KSspiNegotiateOp
 
 KSspiNegotiateOp::KSspiNegotiateOp(KSspiSocket::SPtr && sspiSocket)
-    : _sspiSocket(Ktl::Move(sspiSocket))
+    : _sspiSocket(std::move(sspiSocket))
     , _shouldUnlock(false)
     , _startedNegotiate(false)
 {
@@ -978,7 +978,7 @@ void KSspiNegotiateOp::ReceiveCallback(
 #pragma region KSspiSocketAcceptOp
 
 KSspiSocketAcceptOp::KSspiSocketAcceptOp(KSspiSocketListener::SPtr && sspiSocketListener)
-    : _sspiSocketListener(Ktl::Move(sspiSocketListener)), _userData(nullptr)
+    : _sspiSocketListener(std::move(sspiSocketListener)), _userData(nullptr)
 {
     _traceId = this;
     NTSTATUS status = _sspiSocketListener->InnerSocketListener()->CreateAcceptOp(_innerAcceptOp);
@@ -1060,8 +1060,8 @@ void KSspiSocketAcceptOp::InnerAcceptCallback(
     }
 
     status = _sspiSocketListener->SspiTransport()->CreateSspiSocket(
-        Ktl::Move(framingSocket),
-        Ktl::Move(sspiContext),
+        std::move(framingSocket),
+        std::move(sspiContext),
         _sspiSocket);
 
     if (!NT_SUCCESS(status))
@@ -1583,7 +1583,7 @@ PWSTR KSspiAddress::SspiTarget()
 #pragma region KSspiSocketReadOp
 
 KSspiSocketReadOp::KSspiSocketReadOp(KSspiSocket::SPtr && sspiSocket)
-    : _sspiSocket(Ktl::Move(sspiSocket))
+    : _sspiSocket(std::move(sspiSocket))
     , _shouldUnlock(false)
     , _outputBuffers(GetThisAllocator())
     , _outputBufferSizeTotal(0)
@@ -1898,7 +1898,7 @@ ULONG KSspiSocketReadOp::CopyCleartext(PVOID from, ULONG length)
 #pragma region KSspiSocketWriteOp
 
 KSspiSocketWriteOp::KSspiSocketWriteOp(KSspiSocket::SPtr && sspiSocket)
-    : _sspiSocket(Ktl::Move(sspiSocket))
+    : _sspiSocket(std::move(sspiSocket))
     , _shouldUnlock(false)
     , _inputBuffers(GetThisAllocator())
     , _priority(0)

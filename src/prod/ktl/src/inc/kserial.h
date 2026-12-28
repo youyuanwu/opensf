@@ -40,7 +40,6 @@ struct KOutChannel : public KObject<KOutChannel>
 {
     KOutChannel(KAllocator& Alloc)
 		:	_Allocator(Alloc),
-			_DeferredQ(Alloc),
 			Meta(Alloc),
 			Data(Alloc)
 	{
@@ -316,7 +315,6 @@ struct KInChannel : public KObject<KInChannel>
 
     KInChannel(KAllocator& Alloc)
 		:	_Allocator(Alloc),
-			_DeferredQ(Alloc),
 			Meta(Alloc),
 			Data(Alloc)
     {
@@ -1609,7 +1607,7 @@ public:
 
         K_LOCK_BLOCK(_TableLock)
         {
-            status = _TypeTable.Put(MessageTypeId, Ktl::Move(entry), ForceUpdate);
+            status = _TypeTable.Put(MessageTypeId, std::move(entry), ForceUpdate);
         }
 
         return status;
@@ -1637,7 +1635,7 @@ public:
 
         K_LOCK_BLOCK(_TableLock)
         {
-            status = _TypeTable.Put(MessageTypeId, Ktl::Move(entry), ForceUpdate);
+            status = _TypeTable.Put(MessageTypeId, std::move(entry), ForceUpdate);
         }
 
         return status;

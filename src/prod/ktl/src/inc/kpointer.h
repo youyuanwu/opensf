@@ -81,7 +81,7 @@ struct SharedForwarder
 
 // specialization for isSharedInterface and NOT isSharedClassImp
 template <typename T>
-struct SharedForwarder<T, typename Ktl::enable_if<isSharedInterface<T>::value && !isSharedClassImp<T>::value>::type>
+struct SharedForwarder<T, std::enable_if_t<isSharedInterface<T>::value && !isSharedClassImp<T>::value>>
 {
     static LONG AddRef(T& t)
     {
@@ -111,11 +111,6 @@ struct SharedForwarder<T, typename Ktl::enable_if<isSharedInterface<T>::value &&
 template <class T>
 class KSharedPtr
 {
-    #if !DBG
-        KIs_BlittableType();
-        KIs_BlittableType_DefaultIsZero();
-    #endif
-
 public:
     //
     // Default constructor
@@ -283,26 +278,26 @@ private:
 
     __forceinline LONG AddRef()
     {
-        typedef typename Ktl::RemoveConst<T>::type NonConstT;
+        using NonConstT = std::remove_const_t<T>;
         return SharedForwarder<NonConstT>::AddRef((NonConstT&)*_Proxy);
     }
 
     __forceinline LONG Release()
     {
-        typedef typename Ktl::RemoveConst<T>::type NonConstT;
+        using NonConstT = std::remove_const_t<T>;
         return SharedForwarder<NonConstT>::Release((NonConstT&)*_Proxy);
     }
 
 #if DBG
     __forceinline void AddTrackedSPtr(LIST_ENTRY* Linkage)
     {
-        typedef typename Ktl::RemoveConst<T>::type NonConstT;
+        using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::AddTrackedSPtr((NonConstT&)*_Proxy, Linkage);
     }
 
     __forceinline void RemoveTrackedSPtr(LIST_ENTRY* Linkage)
     {
-        typedef typename Ktl::RemoveConst<T>::type NonConstT;
+        using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::RemoveTrackedSPtr((NonConstT&)*_Proxy, Linkage);
     }
 
@@ -1189,7 +1184,7 @@ private:
             return output->Status(); \
         } \
         \
-        outputArgName = Ktl::Move(output); \
+        outputArgName = std::move(output); \
         return STATUS_SUCCESS; \
     }
 
@@ -1236,7 +1231,7 @@ private:
             return output->Status(); \
         } \
         \
-        outputArgName = Ktl::Move(output); \
+        outputArgName = std::move(output); \
         return STATUS_SUCCESS; \
     }
 
@@ -1440,7 +1435,7 @@ void KSPtrBroker<TShared>::Put(__in_opt TShared* const NewCurrent, __in_opt LONG
 template<typename TShared>
 void KSPtrBroker<TShared>::Put(__in KSharedPtr<TShared>&& NewCurrent, __in_opt LONG AllocBlkSize)
 {
-    KSharedPtr<TShared>   newCurrent = Ktl::Move(NewCurrent);
+    KSharedPtr<TShared>   newCurrent = std::move(NewCurrent);
     Put(newCurrent.RawPtr(), AllocBlkSize + 1);             // Include any ref-count being Moved in  
     newCurrent.Detach();
 }
@@ -1545,7 +1540,7 @@ KSharedPtr<TShared> KSPtrBroker<TShared>::Get(__in_opt LONG AllocBlkSize)
     // Return acquired sptr using the ref count we hold implicitly
     KSharedPtr<TShared> result;
     result.Attach(newValue._BSPtr._Obj);
-    return Ktl::Move(result);
+    return result;
 }
 
 //
@@ -1595,7 +1590,7 @@ private:
 };
 
 template <class T>
-class KSharedType<T, typename Ktl::enable_if<KAllocatorRequired<T>::value>::type> : public KShared<KSharedType<T>>, public T
+class KSharedType<T, std::enable_if_t<KAllocatorRequired<T>::value>> : public KShared<KSharedType<T>>, public T
 {
 public:
     typedef KSharedPtr<KSharedType<T>> SPtr;
@@ -1891,10 +1886,10 @@ public:
     //
     // Overloads to get different implementation called
     template <typename U = T>
-    KSharedPtr<T> TryGetTarget(typename Ktl::enable_if<isSharedClassImp<U>::value>::type* p = nullptr);
+    KSharedPtr<T> TryGetTarget(std::enable_if_t<isSharedClassImp<U>::value>* p = nullptr);
 
     template <typename U = T>
-    KSharedPtr<T> TryGetTarget(typename Ktl::enable_if<isSharedInterface<U>::value && !isSharedClassImp<U>::value>::type* p = nullptr);
+    KSharedPtr<T> TryGetTarget(std::enable_if_t<isSharedInterface<U>::value && !isSharedClassImp<U>::value>* p = nullptr);
 
 private:
     friend class KWeakRefType<T>;
@@ -2214,7 +2209,7 @@ KWeakRef<T>::IsAlive()
 template <typename T>
 template <typename U>
 KSharedPtr<T>
-KWeakRef<T>::TryGetTarget(typename Ktl::enable_if<isSharedClassImp<U>::value>::type*)
+KWeakRef<T>::TryGetTarget(std::enable_if_t<isSharedClassImp<U>::value>*)
 {
     KSharedPtr<T>   result;
 
@@ -2246,7 +2241,7 @@ KWeakRef<T>::TryGetTarget(typename Ktl::enable_if<isSharedClassImp<U>::value>::t
 template <typename T>
 template <typename U>
 KSharedPtr<T>
-KWeakRef<T>::TryGetTarget(typename Ktl::enable_if<isSharedInterface<U>::value && !isSharedClassImp<U>::value>::type*)
+KWeakRef<T>::TryGetTarget(std::enable_if_t<isSharedInterface<U>::value && !isSharedClassImp<U>::value>*)
 {
     KSharedPtr<T>   result;
 
@@ -2323,27 +2318,4 @@ KSharedPtr<Base>&
 up_cast(const KSharedPtr<Derived>& DerivedRef)
 {
     return reinterpret_cast<KSharedPtr<Base>&>((KSharedPtr<Derived>&)DerivedRef);
-}
-
-
-namespace Ktl {
-    //
-    // Magic templates that allow a lVaule to be converted to an rValue.
-    //
-
-    template <typename T> struct RemoveReference {
-         typedef T type;
-    };
-
-    template <typename T> struct RemoveReference<T&> {
-         typedef T type;
-    };
-
-    template <typename T> struct RemoveReference<T&&> {
-         typedef T type;
-    };
-
-    template <typename T> typename RemoveReference<T>::type&& Move(T&& t) {
-        return (typename RemoveReference<T>::type&&)(t);
-    }
 }

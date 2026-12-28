@@ -174,7 +174,7 @@ NTSTATUS KAWIpcSharedMemory::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -204,7 +204,7 @@ NTSTATUS KAWIpcSharedMemory::Create(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS);
 }
 

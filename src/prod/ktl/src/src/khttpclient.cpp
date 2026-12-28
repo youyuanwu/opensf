@@ -2770,7 +2770,7 @@ KHttpClientWebSocket::Create(
         return webSocket->Status();
     }
 
-    WebSocket = Ktl::Move(webSocket);
+    WebSocket = std::move(webSocket);
 
     return STATUS_SUCCESS;
 }

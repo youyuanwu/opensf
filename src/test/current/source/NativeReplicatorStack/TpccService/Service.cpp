@@ -2757,17 +2757,17 @@ ktl::Awaitable<void> Service::NewOrderTpccWorkloadOnPrimaryAsync()
             bool lockBased = 0 == rnd.Next() % 2;
             if (lockBased) {
                 lockBased = 0 == rnd.Next() % 2;
-                status = workloads->Append(Ktl::Move(Workload1(indexCapture, lockBased)));
+                status = workloads->Append(std::move(Workload1(indexCapture, lockBased)));
                 ASSERT_IFNOT(NT_SUCCESS(status), "Failed to append workload");
             }
             else {
                 lockBased = 0 == rnd.Next() % 2;
-                status = workloads->Append(Ktl::Move(Workload2(indexCapture, lockBased)));
+                status = workloads->Append(std::move(Workload2(indexCapture, lockBased)));
                 ASSERT_IFNOT(NT_SUCCESS(status), "Failed to append workload");
             }
         }
 
-        status = workloads->Append(Ktl::Move(SecondaryWorkloadTransaction2(false)));
+        status = workloads->Append(std::move(SecondaryWorkloadTransaction2(false)));
         ASSERT_IFNOT(NT_SUCCESS(status), "Failed to append workload");
 
         if (workloads->Count() > 0) {

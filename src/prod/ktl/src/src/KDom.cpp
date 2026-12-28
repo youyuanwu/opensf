@@ -1064,7 +1064,7 @@ DomRoot::GetOrCreateQName(
             return status;
         }
     }
-    Fqn._Namespace = Ktl::Move(sSPtr);
+    Fqn._Namespace = std::move(sSPtr);
 
     status = _DomStrings.Get(NameKey, sSPtr);
     if (!NT_SUCCESS(status))
@@ -1087,7 +1087,7 @@ DomRoot::GetOrCreateQName(
             return status;
         }
     }
-    Fqn._Name = Ktl::Move(sSPtr);
+    Fqn._Name = std::move(sSPtr);
 
     return STATUS_SUCCESS;
 }
@@ -1203,8 +1203,8 @@ DomNode::DomNode(BOOLEAN IsMutable, FQN& Fqn, DomNode::SPtr Parent)
 
 DomNode::DomNode(DomNode&& From, DomNode& Parent)
     :   NamedDomValue(From.NamedDomValue::GetName(), From.NamedDomValue::GetValue()),
-        _Children(Ktl::Move(From._Children)),
-        _Attributes(Ktl::Move(From._Attributes)),
+        _Children(std::move(From._Children)),
+        _Attributes(std::move(From._Attributes)),
         _Parent(&Parent),
         _IsMutable(From._IsMutable),
         _IsValueDefaulted(From._IsValueDefaulted),
@@ -1214,11 +1214,11 @@ DomNode::DomNode(DomNode&& From, DomNode& Parent)
     // "this"
     if (From._ApiObj != nullptr)
     {
-        KWeakRef<DomNodeApi>::SPtr  apiObjWRef = Ktl::Move(From._ApiObj);
+        KWeakRef<DomNodeApi>::SPtr  apiObjWRef = std::move(From._ApiObj);
         DomNodeApi::SPtr            api = apiObjWRef->TryGetTarget();
         if (api != nullptr)
         {
-            _ApiObj = Ktl::Move(apiObjWRef);
+            _ApiObj = std::move(apiObjWRef);
             api->SetBackingState(Parent.GetRoot(), *this);
         }
     }
@@ -1668,7 +1668,7 @@ DomNode::CloneAs(BOOLEAN Mutable, DomNode::SPtr& Result)
                     }
                 }
 
-                _LastNode = Ktl::Move(newNode);
+                _LastNode = std::move(newNode);
             }
 
             return STATUS_SUCCESS;
@@ -1881,7 +1881,7 @@ DomNode::GetAllChildren(__out KArray<KIDomNode::SPtr>& Children)
             return status;
         }
 
-        status = Children.Append(Ktl::Move(childApiObj));
+        status = Children.Append(std::move(childApiObj));
         if (!NT_SUCCESS(status))
         {
             return status;
@@ -2179,7 +2179,7 @@ DomNode::GetApiObject(DomNodeApi::SPtr& Result)
         }
     }
 
-    Result = Ktl::Move(apiObj);
+    Result = std::move(apiObj);
     return STATUS_SUCCESS;
 }
 
@@ -2508,7 +2508,7 @@ DomNode::ParserHookBase::OpenElement(
         }
     }
 
-    _CurrentNode = Ktl::Move(newEle);
+    _CurrentNode = std::move(newEle);
     _CurrentNodeType = KVariant::KVariantType::Type_KString_SPtr;
     _CurrentNodeTypeDefaulted = TRUE;
     return STATUS_SUCCESS;

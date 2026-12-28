@@ -45,7 +45,7 @@ namespace Data
                return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return STATUS_SUCCESS;
          }
 
@@ -89,7 +89,7 @@ namespace Data
             auto sortedComponentSPtr_ = sortedComponentSPtr.DownCast<IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>>();
 
             STORE_ASSERT(sortedComponentSPtr_ != nullptr, "sortedComponentSPtr_ != nullptr");
-            componentSPtr_.Put(Ktl::Move(sortedComponentSPtr_));
+            componentSPtr_.Put(std::move(sortedComponentSPtr_));
             isReadOnly_ = true;
          }
 
@@ -556,7 +556,7 @@ namespace Data
 
          KSharedPtr<IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>>> componentSPtr;
          componentSPtr = static_cast<IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> *>(fastSkipListSPtr.RawPtr());
-         componentSPtr_.Put(Ktl::Move(componentSPtr));
+         componentSPtr_.Put(std::move(componentSPtr));
 
          this->SetConstructorStatus(status);
       }

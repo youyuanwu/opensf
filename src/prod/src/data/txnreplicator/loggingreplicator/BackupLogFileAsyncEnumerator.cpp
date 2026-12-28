@@ -78,7 +78,7 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::MoveNextAsync(
 
         // Create the local FileStream and set the member only if open file stream is successful.
         // This is used to avoid CloseAsync call on fileStream if Create succeed but OpenAsync failed.
-        fileStreamSPtr_ = Ktl::Move(localFileStream);
+        fileStreamSPtr_ = std::move(localFileStream);
     }
 
     // Step 2: If there are items in the cache that have not been returned yet,

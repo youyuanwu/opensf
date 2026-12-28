@@ -128,7 +128,7 @@ MBInfoAccess::Create(
     mbia->_LastError = STATUS_SUCCESS;
     mbia->_FinalStatus = STATUS_SUCCESS;
     
-    Context = Ktl::Move(mbia);
+    Context = std::move(mbia);
     
     return(status);
 }
@@ -1517,7 +1517,7 @@ MBInfoAccess::CreateAsyncReadSectionContext(
     context->_CopyAIoBuffer = nullptr;
     context->_CopyBIoBuffer = nullptr;
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -1785,7 +1785,7 @@ MBInfoAccess::CreateAsyncWriteSectionContext(
 
     context->_MBInfo = this;
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -1941,7 +1941,7 @@ MBInfoAccess::CreateAsyncAcquireExclusiveContext(
         return(status);
     }
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -2031,7 +2031,7 @@ SharedLCMBInfoAccess::Create(
 
     context->_OperationState = Unassigned;
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -2573,8 +2573,8 @@ SharedLCMBInfoAccess::LCSectionAsync::LCSectionAsync(
         return;
     }   
 
-    _ReadAsync = Ktl::Move(readAsync);
-    _EnumAsync = Ktl::Move(enumAsync);
+    _ReadAsync = std::move(readAsync);
+    _EnumAsync = std::move(enumAsync);
 }
 
 NTSTATUS
@@ -2601,7 +2601,7 @@ SharedLCMBInfoAccess::CreateLCSectionAsync(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -3187,7 +3187,7 @@ SharedLCMBInfoAccess::CreateAsyncAddEntryContext(
     context->_FinalStatus = STATUS_SUCCESS;
     context->_State = SharedLCMBInfoAccess::AsyncAddEntryContext::NotAssigned;
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -3524,7 +3524,7 @@ SharedLCMBInfoAccess::CreateAsyncUpdateEntryContext(
     context->_FinalStatus = STATUS_SUCCESS;
     context->_State = SharedLCMBInfoAccess::AsyncUpdateEntryContext::NotAssigned;
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -3598,7 +3598,7 @@ DedicatedLCMBInfoAccess::Create(
     context->_HeaderIoBuffer = nullptr;
     context->_OperationState = Unassigned;
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -4373,7 +4373,7 @@ DedicatedLCMBInfoAccess::CreateAsyncWriteMetadataContext(
     context->_DLCMB = this;
     context->_State = DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::NotAssigned;
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }
@@ -4620,7 +4620,7 @@ DedicatedLCMBInfoAccess::CreateAsyncReadMetadataContext(
     context->_DLCMB = this;
     context->_State = DedicatedLCMBInfoAccess::AsyncReadMetadataContext::NotAssigned;
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(status);
 }

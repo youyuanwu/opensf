@@ -12,6 +12,7 @@
 
 --*/
 
+#include <unordered_set>
 #include "InternalKtlLogger.h"
 #include "KtlLogRecovery.h"
 
@@ -45,7 +46,7 @@ RvdLogStreamRecovery::StartRecovery(
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _BlockDevice = Ktl::Move(BlockDevice);
+    _BlockDevice = std::move(BlockDevice);
     _Config = &Config;
     _LogId = LogId;
     _StreamInfo = ForStream;
@@ -416,58 +417,39 @@ RvdLogStreamRecovery::StreamRecoveryDone()
 
     ULONG                           numberOfLsns = _LsnIndex->QueryNumberOfRecords();
     RvdAsnIndexEntry::SPtr          currentAsnEntry = _AsnIndex->UnsafeFirst();
-    KHashTable<ULONGLONG, void*>::HashFunctionType  hashFunc(&K_DefaultHashFunction);
-    KHashTable<ULONGLONG, void*>    lsns(((numberOfLsns * 2) + 13), hashFunc, GetThisAllocator());
-    
-    status = lsns.Status();
-    if (! NT_SUCCESS(status))
+    std::unordered_set<ULONGLONG> lsns;
+    try
     {
-        DoComplete(status);
+        lsns.reserve(numberOfLsns);
+        for (ULONG ix = 0; ix < numberOfLsns; ix++)
+        {
+            RvdLogLsn lsn;
+            status = _LsnIndex->QueryRecord(ix, lsn, nullptr, nullptr);
+            if (!NT_SUCCESS(status))
+            {
+                LsnIndexQueryRecordFailed(status);
+                DoComplete(status);
+                return;
+            }
+            if (!lsns.insert(lsn.Get()).second)
+            {
+                DoComplete(STATUS_OBJECT_NAME_COLLISION);
+                return;
+            }
+        }
+    }
+    catch (std::bad_alloc const&)
+    {
+        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
         return;
     }
-
-    // load the lsns hashtable
-    for (ULONG ix = 0; ix < numberOfLsns; ix++)
-    {
-        RvdLogLsn lsn;
-        status = _LsnIndex->QueryRecord(ix, lsn, nullptr, nullptr);
-        if (!NT_SUCCESS(status))
-        {
-            LsnIndexQueryRecordFailed(status);
-            DoComplete(status);
-            return;
-        }
-
-        void*       prevValue = nullptr;
-        ULONGLONG   lsnValue = (ULONGLONG)(lsn.Get());
-
-        status = lsns.Put(lsnValue, prevValue, TRUE, &prevValue);
-        if (!NT_SUCCESS(status))
-        {
-            // Bug, richhas, xxxxx, Add: lsn hash table failure report
-            DoComplete(status);
-            return;
-        }
-
-        if (prevValue != nullptr)
-        {
-            // Bug, richhas, xxxxx, Add: lsn hash table failure report
-            DoComplete(STATUS_OBJECT_NAME_COLLISION);
-            return;
-        }
-    }
-
-    KAssert(numberOfLsns == lsns.Count());
 
     while (currentAsnEntry != nullptr)
     {
         KAssert(currentAsnEntry->GetDisposition() == RvdLogStream::RecordDisposition::eDispositionPersisted);
         KAssert(currentAsnEntry->GetAsn() > _TruncationPoint);
 
-        void*       value;
-        ULONGLONG   lsnKey = (ULONGLONG)(currentAsnEntry->GetLsn().Get());
-        status = lsns.Get(lsnKey, value);
-        if (status != STATUS_SUCCESS)
+        if (!lsns.contains(currentAsnEntry->GetLsn().Get()))
         {
             // ASN's LSN entry not found
             LsnIndexRecordMissing(currentAsnEntry->GetLsn());

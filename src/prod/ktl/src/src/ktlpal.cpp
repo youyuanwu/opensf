@@ -192,7 +192,7 @@ BOOL
 WINAPI 
 CloseHandle(IN OUT HANDLE hObject)
 {
-    IHandleObject::SPtr closingObj = Ktl::Move(ResolveHandle<IHandleObject>(hObject));
+    IHandleObject::SPtr closingObj = std::move(ResolveHandle<IHandleObject>(hObject));
     BOOL result = closingObj->Close();
     closingObj->Release(); // Backs out HANDLE ref count when HANDLE object was created
     return result;
@@ -377,7 +377,7 @@ BOOL WINAPI GetQueuedCompletionStatus(
     _Out_ LPOVERLAPPED *lpOverlapped,
     _In_  DWORD        dwMilliseconds)
 {
-    IocpHandle::SPtr iocpObj = Ktl::Move(ResolveHandle<IocpHandle>(CompletionPort));
+    IocpHandle::SPtr iocpObj = std::move(ResolveHandle<IocpHandle>(CompletionPort));
 
     KPalThreadInfo&     thisThreadInfo = *KPalThreadInfo::current;
     if (thisThreadInfo._kxmHandle == INVALID_HANDLE_VALUE)
@@ -412,7 +412,7 @@ BOOL WINAPI PostQueuedCompletionStatus(
     _In_     ULONG_PTR    dwCompletionKey,
     _In_opt_ LPOVERLAPPED lpOverlapped)
 {
-    IocpHandle::SPtr iocpObj = Ktl::Move(ResolveHandle<IocpHandle>(CompletionPort));
+    IocpHandle::SPtr iocpObj = std::move(ResolveHandle<IocpHandle>(CompletionPort));
     KInvariant(_g_KxmHandle != INVALID_HANDLE_VALUE);
 
     return KXMPostQueuedCompletionStatus(_g_KxmHandle,

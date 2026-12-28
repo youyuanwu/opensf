@@ -52,7 +52,7 @@ FileLogicalLog::FileLogicalLog()
         return;
     }
 
-    writeStreamLock_ = Ktl::Move(lock);
+    writeStreamLock_ = std::move(lock);
 }
 
 FileLogicalLog::~FileLogicalLog()
@@ -80,7 +80,7 @@ NTSTATUS FileLogicalLog::Create(
         return status;
     }
 
-    fileLogicalLog = Ktl::Move(context);
+    fileLogicalLog = std::move(context);
 
     return STATUS_SUCCESS;
 }

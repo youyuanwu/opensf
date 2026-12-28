@@ -471,7 +471,7 @@ KAdaptiveTimerRoot::TimerInstance::SetTimerRoot(
 -*/
 {
     KAssert(Status() == K_STATUS_NOT_STARTED);
-    _TimerRoot = Ktl::Move(NewTimerRoot);
+    _TimerRoot = std::move(NewTimerRoot);
 }
 
 KAdaptiveTimerRoot::TimerInstance::~TimerInstance() {}

@@ -30,7 +30,7 @@ namespace Data
 
             void set_Awaitable(__in ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> && value)
             {
-                awaitable_ = Ktl::Move(value);
+                awaitable_ = std::move(value);
             }
 
             ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> RunAsync();

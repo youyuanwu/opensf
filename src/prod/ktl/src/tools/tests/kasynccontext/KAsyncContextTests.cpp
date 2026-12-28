@@ -2328,7 +2328,7 @@ NTSTATUS ForwardTestAsync::Create(
         return(async->Status());
     }
 
-    Async = Ktl::Move(async);
+    Async = std::move(async);
     return(STATUS_SUCCESS);
 }
 

@@ -102,7 +102,7 @@ namespace LoggingReplicatorTests
 
             TestReplicatedLogManager::SPtr loggingReplicatorSPtr = TestReplicatedLogManager::Create(allocator);
 
-            loggingReplicatorSPtr->SetProgressVector(Ktl::Move(testLogRecords->CopyProgressVector()));
+            loggingReplicatorSPtr->SetProgressVector(std::move(testLogRecords->CopyProgressVector()));
 
             IncrementalBackupLogRecordsAsyncEnumerator::SPtr incrementalBackupLogRecordsSPtr = IncrementalBackupLogRecordsAsyncEnumerator::Create(
                 *testLogRecords,

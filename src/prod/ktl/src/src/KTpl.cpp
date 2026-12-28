@@ -256,7 +256,7 @@ NTSTATUS CancellationTokenSource::Create(__in KAllocator& Allocator, __in ULONG 
     if (!NT_SUCCESS(Result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (CancellationTokenSource::SPtr(Ktl::Move(Result)))->Status();
+        return (CancellationTokenSource::SPtr(std::move(Result)))->Status();
     }
 
     return STATUS_SUCCESS;

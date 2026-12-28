@@ -81,8 +81,8 @@ KFileStream::BufferState::BufferState(__in ULONG BufferSize, __in KAllocator& Al
         return;
     }
 
-    _IoBuffer = KIoBuffer::SPtr(Ktl::Move(ioBuffer));
-    _IoView = KIoBufferView::SPtr(Ktl::Move(writeView));
+    _IoBuffer = KIoBuffer::SPtr(std::move(ioBuffer));
+    _IoView = KIoBufferView::SPtr(std::move(writeView));
 }
 
 NTSTATUS

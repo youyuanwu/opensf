@@ -227,7 +227,7 @@ RvdLogManagerImp::FindOrCreateLog(
             {
                 // Reuse an empty array slot
                 KAssert(!_OnDiskLogObjectArray[lastFreeElement].WRef);
-                _OnDiskLogObjectArray[lastFreeElement].WRef = Ktl::Move(newDiskLogWRef);
+                _OnDiskLogObjectArray[lastFreeElement].WRef = std::move(newDiskLogWRef);
                 _OnDiskLogObjectArray[lastFreeElement].Key = LogId;
             }
             else
@@ -242,7 +242,7 @@ RvdLogManagerImp::FindOrCreateLog(
         }
     }
 
-    ResultRvdLog = Ktl::Move(logObject);
+    ResultRvdLog = std::move(logObject);
     return STATUS_SUCCESS;
 }
 

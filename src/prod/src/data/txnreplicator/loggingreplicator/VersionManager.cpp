@@ -180,7 +180,7 @@ Awaitable<NTSTATUS> VersionManager::TryRemoveCheckpointAsync(
             ASSERT_IFNOT(NT_SUCCESS(status), "Reader removal notification must already exist for VSN: {0}", visibility);
             ASSERT_IFNOT(acs != nullptr, "Removed acs must not be nullptr for VSN: {0}", visibility);
 
-            taskList.Append(Ktl::Move(acs->GetAwaitable()));
+            taskList.Append(std::move(acs->GetAwaitable()));
         }
     }
 

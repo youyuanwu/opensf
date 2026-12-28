@@ -60,35 +60,35 @@ struct hasTestElementCount<T, decltype((void)T::TestElementCount, 0)>
 };
 
 template <typename T>
-void Validate_TestElementWithContentCountEquals(ULONG count, typename Ktl::enable_if<hasTestElementWithContentCount<T>::value>::type* = nullptr)
+void Validate_TestElementWithContentCountEquals(ULONG count, std::enable_if_t<hasTestElementWithContentCount<T>::value>* = nullptr)
 {
     KInvariant(T::TestElementWithContentCount == count);
 }
 
 template <typename T>
-void Validate_TestElementWithContentCountEquals(ULONG, typename Ktl::enable_if<!hasTestElementWithContentCount<T>::value>::type* = nullptr)
+void Validate_TestElementWithContentCountEquals(ULONG, std::enable_if_t<!hasTestElementWithContentCount<T>::value>* = nullptr)
 {
 }
 
 template <typename T>
-void Validate_TestElementCountEquals(ULONG count, typename Ktl::enable_if<hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountEquals(ULONG count, std::enable_if_t<hasTestElementCount<T>::value>* = nullptr)
 {
     KInvariant(T::TestElementCount == count);
 }
 
 template <typename T>
-void Validate_TestElementCountEquals(ULONG, typename Ktl::enable_if<!hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountEquals(ULONG, std::enable_if_t<!hasTestElementCount<T>::value>* = nullptr)
 {
 }
 
 template <typename T>
-void Validate_TestElementCountGE(ULONG count, typename Ktl::enable_if<hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountGE(ULONG count, std::enable_if_t<hasTestElementCount<T>::value>* = nullptr)
 {
     KInvariant(T::TestElementCount >= count);
 }
 
 template <typename T>
-void Validate_TestElementCountGE(ULONG, typename Ktl::enable_if<!hasTestElementCount<T>::value>::type* = nullptr)
+void Validate_TestElementCountGE(ULONG, std::enable_if_t<!hasTestElementCount<T>::value>* = nullptr)
 {
 }
 
@@ -219,68 +219,6 @@ namespace KTypeTagTest2
 
         basePtr = AsyncContext2::Create();
         KInvariant(basePtr->GetTypeTag() == Async2Tag);
-
-        KTestPrintf("%s succeeded\n", __FUNCTION__);
-    }
-}
-
-namespace KShiftArrayTest
-{
-    struct TestStruct
-    {
-        ULONG Value;
-    };
-
-    VOID Execute(KtlSystem& System)
-    {
-        #define TEST_ARRAY_SIZE     (4)
-
-        KShiftArray<TestStruct, TEST_ARRAY_SIZE> shiftArray(System.NonPagedAllocator());
-
-        TestStruct testObj;
-
-        ULONG count = TEST_ARRAY_SIZE / 2;
-
-        // Add some elements to the array but don't make the array full.
-        for (ULONG i = 0; i < count; i++)
-        {
-            testObj.Value = i;
-            shiftArray.Append(testObj);
-        }
-
-        KInvariant(shiftArray.Max() == TEST_ARRAY_SIZE);
-        KInvariant(!shiftArray.IsEmpty());
-        KInvariant(shiftArray.Count() == count);
-
-        for (ULONG i = 0; i < count; i++)
-        {
-            testObj = shiftArray[i];
-            KInvariant(testObj.Value == i);
-        }
-
-        // clear the array
-        shiftArray.Clear();
-        KInvariant(shiftArray.IsEmpty());
-        KInvariant(shiftArray.Count() == 0);
-
-        // Try to make the array shift
-        count = TEST_ARRAY_SIZE * 2;
-
-        for (ULONG i = 0; i < count; i++)
-        {
-            testObj.Value = i;
-            shiftArray.Append(testObj);
-        }
-
-        KInvariant(shiftArray.Max() == TEST_ARRAY_SIZE);
-        KInvariant(!shiftArray.IsEmpty());
-        KInvariant(shiftArray.Count() == TEST_ARRAY_SIZE);
-
-        for (ULONG i = 0; i < shiftArray.Count(); i++)
-        {
-            testObj = shiftArray[i];
-            KInvariant(testObj.Value == count - TEST_ARRAY_SIZE + i);
-        }
 
         KTestPrintf("%s succeeded\n", __FUNCTION__);
     }
@@ -1114,10 +1052,10 @@ namespace KSharedBaseTest
         KInvariant(! destructorFlag);
 
         //
-        // Case 3: Ktl::Move
+        // Case 3: std::move
         //
         KTestPrintf("%d: DClass Ref: %d, IsDestructed: %s\n", __LINE__, d1Raw->GetRefCount(), destructorFlag ? "TRUE" : "FALSE");
-        d1 = Ktl::Move(d1);
+        d1 = std::move(d1);
         KTestPrintf("%d: DClass Ref: %d, IsDestructed: %s\n", __LINE__, d1Raw->GetRefCount(), destructorFlag ? "TRUE" : "FALSE");
         KInvariant(! destructorFlag);
     }
@@ -1894,8 +1832,6 @@ namespace KArrayBasicUnitTests
 
     struct BlittableStruct
     {
-        KIs_BlittableType();
-
     public:
 
         BlittableStruct()
@@ -2608,9 +2544,6 @@ namespace KArrayBlit
     //
     class ZerodefaultTestElement
     {
-        KIs_BlittableType();
-        KIs_BlittableType_DefaultIsZero();
-
     private:
         ULONGLONG       _SimContent;
 
@@ -2673,9 +2606,6 @@ namespace KArrayBlit
 
     class TestElement
     {
-        KIs_BlittableType();
-        //KIs_BlittableType_DefaultIsZero();
-
     private:
         ULONGLONG       _SimContent;
 
@@ -2780,8 +2710,6 @@ namespace KArrayBlit
 
     class NonBlitTestElement
     {
-        //KIs_BlittableType();
-        //KIs_BlittableType_DefaultIsZero();
 
     private:
         ULONGLONG       _SimContent;
@@ -2914,7 +2842,7 @@ namespace KArrayBlit
         NOFAIL TestKSharedPtr(__in TestKSharedPtr&& Src)
         {
             TestElementCount++;
-            *this = Ktl::Move(Src);
+            *this = std::move(Src);
         }
 
         ~TestKSharedPtr()
@@ -2947,7 +2875,7 @@ namespace KArrayBlit
             {
                 TestElementWithContentCount--;
             }
-            *((KSharedPtr<T>*)this) = Ktl::Move(Src);
+            *((KSharedPtr<T>*)this) = std::move(Src);
 
             return *this;
         }
@@ -3931,8 +3859,6 @@ KtlCommonTest(
     KSharedInterfaceTest::Execute(*underlyingSystem);
     KTypeTagTest1::Execute();
     KTypeTagTest2::Execute();
-
-    KShiftArrayTest::Execute(*underlyingSystem);
 
     KSharedBaseTest::Execute(*underlyingSystem);
     KSharedBaseTest::Execute2(*underlyingSystem);

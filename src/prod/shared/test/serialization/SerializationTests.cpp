@@ -315,7 +315,7 @@ NTSTATUS BasicNestedObjectTest()
         BasicObjectUsingMacro object;
         object._ulong = i;
         object._bool = ((i & 1) == 1);
-        parent._basicObjectArray.Append(Ktl::Move(object));
+        parent._basicObjectArray.Append(std::move(object));
     }
 
     wchar_t str[] = L"striiiing";
@@ -597,7 +597,7 @@ NTSTATUS ObjectWithArraysVersioningV2ToV1ToV2Test()
         nested._char1 = 'y';
         nested._ulong64 = i;
 
-        status = object1._basicUnknownNestedObjectArray.Append(Ktl::Move(nested));
+        status = object1._basicUnknownNestedObjectArray.Append(std::move(nested));
         if (NT_ERROR(status)) return status;
     }
 
@@ -892,9 +892,9 @@ public:
 
             memcpy(byteArray, buffer.buffer, buffer.length);
 
-            DataContext context(buffer.length, Ktl::Move(byteArrayUPtr));
+            DataContext context(buffer.length, std::move(byteArrayUPtr));
 
-            status = this->_extensions.Append(Ktl::Move(context));
+            status = this->_extensions.Append(std::move(context));
 
             if (NT_ERROR(status))
             {
@@ -934,11 +934,11 @@ public:
 
         for (ULONG i = 0; i < this->_extensions.Count(); ++i)
         {
-            DataContext context = Ktl::Move(this->_extensions[i]);
+            DataContext context = std::move(this->_extensions[i]);
 
             FabricIOBuffer buffer(&(*context._data), context._length);
 
-            status = extensionBuffers.Append(Ktl::Move(buffer));
+            status = extensionBuffers.Append(std::move(buffer));
 
             if (NT_ERROR(status))
             {
@@ -971,7 +971,7 @@ private:
             context._length = 0;
 
 
-            this->_data = Ktl::Move(context._data);
+            this->_data = std::move(context._data);
             context._data = nullptr;
         }
 
@@ -980,7 +980,7 @@ private:
             this->_length = context._length;
             context._length = 0;
 
-            this->_data = Ktl::Move(context._data);
+            this->_data = std::move(context._data);
             context._data = nullptr;
 
             return *this;
@@ -988,7 +988,7 @@ private:
 
         DataContext(ULONG length, KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> && data)
             : _length(length)
-            , _data(Ktl::Move(data))
+            , _data(std::move(data))
         {
         }
 
@@ -1173,7 +1173,7 @@ NTSTATUS SerializeObjectAndGetDeserializeStream(IFabricSerializable * object, IF
     }
 
     IFabricStream * receiveByteStreamPtr = nullptr;
-    status = FabricStream::Create(&receiveByteStreamPtr, Ktl::Move(memoryStream), Ktl::Move(receivingExtensionBuffers));
+    status = FabricStream::Create(&receiveByteStreamPtr, std::move(memoryStream), std::move(receivingExtensionBuffers));
 
     if (NT_ERROR(status))
     {
@@ -1184,7 +1184,7 @@ NTSTATUS SerializeObjectAndGetDeserializeStream(IFabricSerializable * object, IF
     IFabricStreamUPtr receiveByteStream(receiveByteStreamPtr);
     IFabricSerializableStream * readStreamPtr = nullptr;
 
-    status = FabricSerializableStream::Create(&readStreamPtr, Ktl::Move(receiveByteStream));
+    status = FabricSerializableStream::Create(&readStreamPtr, std::move(receiveByteStream));
 
     if (NT_ERROR(status))
     {

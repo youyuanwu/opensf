@@ -646,7 +646,7 @@ K$KSharedBufferString::Create(
         return status;
     }
 
-    SharedString = Ktl::Move(sharedString);
+    SharedString = std::move(sharedString);
     return STATUS_SUCCESS;
 }
 
@@ -684,7 +684,7 @@ K$KSharedBufferString::Create(
         return sharedString->Status();
     }
 
-    SharedString = Ktl::Move(sharedString);
+    SharedString = std::move(sharedString);
     return STATUS_SUCCESS;
 }
 

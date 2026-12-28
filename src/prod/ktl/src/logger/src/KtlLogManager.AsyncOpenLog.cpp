@@ -273,7 +273,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStartContinue()
     }
 
     // We are going to start the async open - pass along the constructed RvdOnDiskLog sptr
-    _OnDiskLog = Ktl::Move(logObject);
+    _OnDiskLog = std::move(logObject);
 
     KAsyncContextBase::CompletionCallback callback;
     callback.Bind(this, &AsyncOpenLogImp::MountCompletionCallback);
@@ -294,7 +294,7 @@ RvdLogManagerImp::AsyncOpenLogImp::MountCompletionCallback(
         return;
     }
 
-    (*_ResultLogPtr) = Ktl::Move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
+    (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
     DoComplete(STATUS_SUCCESS);
 }
 

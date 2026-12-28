@@ -474,7 +474,7 @@ KString::CSPtr TestHelper::CreateFileString(
     KString::SPtr path = KPath::CreatePath(currentDirectory.c_str(), allocator);
     KPath::CombineInPlace(*path, name);
 
-    return Ktl::Move(path.RawPtr());
+    return std::move(path.RawPtr());
 }
 
 SerializableMetadata::CSPtr TestHelper::CreateSerializableMetadata(

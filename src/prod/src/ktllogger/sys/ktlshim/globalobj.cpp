@@ -136,7 +136,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
         }
     }
     
-    OS = Ktl::Move(os);
+    OS = std::move(os);
     
     return(STATUS_SUCCESS);
 }
@@ -166,7 +166,7 @@ GlobalStreamsTable::FindOverlayStream(
         }
     }
     
-    OS = Ktl::Move(os);
+    OS = std::move(os);
     
     return(STATUS_SUCCESS);
 }
@@ -335,7 +335,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
         }
     }
     
-    OC = Ktl::Move(oc);
+    OC = std::move(oc);
     
     return(STATUS_SUCCESS);
 }

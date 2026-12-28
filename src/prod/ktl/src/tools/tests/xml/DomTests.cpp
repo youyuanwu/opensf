@@ -258,8 +258,8 @@ IsEqual(KVariant& V0, KVariant& V1)
     {
         case KVariant::KVariantType::Type_GUID:
         {
-            GUID        v0 = Ktl::Move(V0);
-            GUID        v1 = Ktl::Move(V1);
+            GUID        v0 = std::move(V0);
+            GUID        v1 = std::move(V1);
             return memcmp(&v0, &v1, sizeof(GUID)) == 0;
         }
 
@@ -2060,7 +2060,7 @@ CreateEmptyDomTest()
 
                 if (NT_SUCCESS(CompletingOperation.Status()))
                 {
-                    _Dom = Ktl::Move(((KDomPipe::DequeueOperation*)&CompletingOperation)->GetDom());
+                    _Dom = std::move(((KDomPipe::DequeueOperation*)&CompletingOperation)->GetDom());
                 }
             }
         };

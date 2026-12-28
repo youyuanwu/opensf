@@ -278,7 +278,7 @@ Task ParallelLogRecordsDispatcher::ProcessSpawnedAtomicOperation(__in LogRecord 
 
 Awaitable<void> ParallelLogRecordsDispatcher::ProcessTransaction(__in TransactionChainSPtr & transaction)
 {
-    TransactionChainSPtr localTransaction = Ktl::Move(transaction);
+    TransactionChainSPtr localTransaction = std::move(transaction);
     for (ULONG i = 0; i < localTransaction->Count(); i++)
     {
         co_await recordsProcessor_->ProcessLoggedRecordAsync(*(*localTransaction)[i]);

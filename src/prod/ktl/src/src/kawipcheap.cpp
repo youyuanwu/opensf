@@ -274,7 +274,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -597,7 +597,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
         ioBuffer->AddIoBufferElement(*ioBufferElement);
     }
     
-    IoBuffer = Ktl::Move(ioBuffer);
+    IoBuffer = std::move(ioBuffer);
     return(STATUS_SUCCESS);
 }
 
@@ -717,7 +717,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
         return(status);         
     }
     
-    IoBufferElement = Ktl::Move(ioBufferElement);
+    IoBufferElement = std::move(ioBufferElement);
     return(STATUS_SUCCESS);
 }
 

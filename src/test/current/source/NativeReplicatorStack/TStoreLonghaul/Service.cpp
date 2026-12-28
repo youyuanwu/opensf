@@ -501,7 +501,7 @@ ktl::Awaitable<void> Service::VerifyConcurrentCreationDeletionWithTransactionOnS
             co_return;
         };
 
-        workLoad.Append(Ktl::Move(work(prefix)));
+        workLoad.Append(std::move(work(prefix)));
     }
 
     co_await Utilities::TaskUtilities<void>::WhenAll(workLoad);
@@ -673,7 +673,7 @@ ktl::Awaitable<void> Service::VerifyConcurrentCreationWithTransactionOnStoresAsy
             co_return;
         };
 
-        workLoad.Append(Ktl::Move(work(prefix)));
+        workLoad.Append(std::move(work(prefix)));
     }
 
     co_await Utilities::TaskUtilities<void>::WhenAll(workLoad);

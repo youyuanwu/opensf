@@ -1560,7 +1560,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
                 _AggregateIoBuffer->AddIoBuffer(*(_IoBuffers[i]));
             }
 
-            *_IoBuffer = Ktl::Move(_AggregateIoBuffer);
+            *_IoBuffer = std::move(_AggregateIoBuffer);
 
             Complete(STATUS_SUCCESS);
 
@@ -2110,7 +2110,7 @@ Return Value:
         return status;
     }
 
-    DeviceObject = Ktl::Move(deviceObject);
+    DeviceObject = std::move(deviceObject);
 
     KDiskBlockDevice* deviceObjectPtr = DeviceObject.DownCast<KDiskBlockDevice>();
     status = deviceObjectPtr->Mount(CreateNew, ReadCache, Completion, ParentAsync);
@@ -2141,7 +2141,7 @@ NTSTATUS KDiskBlockDevice::CreateKReadAheadContextImp(
         return(status);
     }
 
-    Context = Ktl::Move(newReadAheadContext);
+    Context = std::move(newReadAheadContext);
 
     return(STATUS_SUCCESS);
 }
@@ -2421,7 +2421,7 @@ KDiskBlockDevice::CreateKReadAheadContextOp(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }
@@ -2981,7 +2981,7 @@ Return Value:
                 return(status);
             }
 
-            writeAheadContextOp->_TransferContext = Ktl::Move(transferContext);
+            writeAheadContextOp->_TransferContext = std::move(transferContext);
 
             Async = up_cast<KAsyncContextBase>(writeAheadContextOp);
         } else {
@@ -3027,7 +3027,7 @@ KDiskBlockDevice::CreateKWriteAheadContextOp(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }

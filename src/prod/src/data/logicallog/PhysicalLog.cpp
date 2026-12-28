@@ -77,7 +77,7 @@ NTSTATUS PhysicalLog::Create(
     status = physicalLog->Status();
     if (!NT_SUCCESS(status))
     {
-        return Ktl::Move(physicalLog)->Status();
+        return std::move(physicalLog)->Status();
     }
 
     return STATUS_SUCCESS;

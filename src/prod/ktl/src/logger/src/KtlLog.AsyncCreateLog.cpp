@@ -37,7 +37,7 @@ RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(__out AsyncCreateLog::SPtr&
 
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::AsyncCreateLog(
     RvdLogManagerImp::RvdOnDiskLog::SPtr Owner)
-    :   _Owner(Ktl::Move(Owner))
+    :   _Owner(std::move(Owner))
 {
 }
 

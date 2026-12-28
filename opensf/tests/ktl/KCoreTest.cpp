@@ -4,6 +4,7 @@
 #include <cstring>
 #include <thread>
 #include <ktl.h>
+#include <kPriorityQueue.h>
 
 static void CheckClocks()
 {
@@ -160,6 +161,63 @@ static void CheckParsedText(KAllocator& allocator)
     }
 }
 
+static void CheckArrayStorage(KAllocator& allocator)
+{
+    KArray<std::string> words(allocator, 1);
+    KInvariant(NT_SUCCESS(words.Append("first")));
+    KInvariant(NT_SUCCESS(words.Append(words[0])));
+    words[1] = "second";
+    KInvariant(NT_SUCCESS(words.InsertAt(0, words[1])));
+    KInvariant(words.Count() == 3 && words[0] == "second" && words[1] == "first" && words[2] == "second");
+    std::string reversed;
+    for (auto& word : words.GetEnumerator(2, -1, -1)) { reversed += word; }
+    KInvariant(reversed == "secondfirstsecond");
+    KInvariant(words.RemoveRange(1, MAXULONG) && words.Count() == 1);
+    KInvariant(words.SetCount(3) && words[1].empty() && words[2].empty());
+
+    KArray<bool> flags(allocator, 2, 0);
+    bool* decoded = flags.Data();
+    decoded[0] = true;
+    decoded[1] = false;
+    KInvariant(flags.SetCount(2) && flags[0] && !flags[1]);
+    KInvariant(flags.Append(true) == STATUS_INSUFFICIENT_RESOURCES && flags.Count() == 2);
+
+    KArray<KWString> names(allocator, 1, 1, 100);
+    names[0] = L"fabric:/a";
+    KInvariant(NT_SUCCESS(names.Append(names[0])));
+    auto copy = names;
+    names.Clear();
+    KInvariant(copy.Count() == 2 && copy[0].AsView() == L"fabric:/a" && copy[1].AsView() == L"fabric:/a");
+
+    KArray<std::unique_ptr<int>> owners(allocator, 0);
+    KInvariant(NT_SUCCESS(owners.Append(std::make_unique<int>(7))));
+    KInvariant(NT_SUCCESS(owners.Append(std::move(owners[0]))));
+    KInvariant(!owners[0] && *owners[1] == 7);
+    KInvariant(owners.Remove(0) && *owners[0] == 7);
+}
+
+static void CheckQueues()
+{
+    KQueue<int> pending;
+    KInvariant(pending.Enq(3) && pending.Enq(7));
+    pending.ResetCursor();
+    int value;
+    KInvariant(pending.Next(value) && value == 3);
+    KInvariant(pending.Deq(value) && value == 3);
+    KInvariant(pending.Next(value) && value == 7 && !pending.Next(value));
+    KInvariant(pending.Deq(value) && value == 7 && pending.IsEmpty());
+
+    KPriorityQueue<int> heap([](int const& a, int const& b) { return a - b; });
+    for (int item : {8, 3, 8, 1}) { KInvariant(NT_SUCCESS(heap.Push(item))); }
+    auto moved = std::move(heap);
+    for (int expected : {1, 3, 8, 8})
+    {
+        KInvariant(moved.Peek(value) && value == expected);
+        KInvariant(moved.Pop(value) && value == expected);
+    }
+    KInvariant(!moved.Pop(value));
+}
+
 static void CheckAllocators(KtlSystem& system)
 {
     auto& paged = system.PagedAllocator();
@@ -258,6 +316,8 @@ int main()
     CheckStringsAndNumbers(system.NonPagedAllocator());
     CheckOwnedText(system.NonPagedAllocator());
     CheckParsedText(system.NonPagedAllocator());
+    CheckArrayStorage(system.NonPagedAllocator());
+    CheckQueues();
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());
     CheckAwaitableRace();

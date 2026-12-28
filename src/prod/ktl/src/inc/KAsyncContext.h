@@ -1998,7 +1998,7 @@ namespace ktl
     template <typename _AwrT>
     Task ToTask(_AwrT&& A)
     {
-        auto awaitable = Ktl::Move(A);      // Take the contents of A
+        auto awaitable = std::move(A);      // Take the contents of A
         if (awaitable)
         {
             try
@@ -2389,7 +2389,7 @@ namespace ktl
 
                 if (!NT_SUCCESS(Result->Status()))
                 {
-                    return (Ktl::Move(Result))->Status();
+                    return (std::move(Result))->Status();
                 }
 
                 return STATUS_SUCCESS;

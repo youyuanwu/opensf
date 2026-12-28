@@ -359,7 +359,7 @@ NTSTATUS KAWIpcClient::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -381,7 +381,7 @@ NTSTATUS KAWIpcClient::CreateClientPipe(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -405,7 +405,7 @@ NTSTATUS KAWIpcClient::CreateClientServerConnection(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 

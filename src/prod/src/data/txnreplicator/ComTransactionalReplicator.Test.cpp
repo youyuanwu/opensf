@@ -1007,7 +1007,7 @@ namespace TransactionalReplicatorTests
                 expect(removeResult->EnumerationSet->Count() == 1) << fatal;
                 expect(removeResult->EnumerationCompletionNotifications->Count() == 1) << fatal;
 
-                checkpointResult = Ktl::Move(transactionalReplicator_->TryRemoveCheckpointAsync(1, vsn2 + 1));
+                checkpointResult = std::move(transactionalReplicator_->TryRemoveCheckpointAsync(1, vsn2 + 1));
                 expect(!(checkpointResult.IsComplete())) << fatal;
             }
 

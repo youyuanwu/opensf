@@ -415,7 +415,7 @@ RvdLogManagerImp::AsyncCreateLogImp::OnStartContinue()
     }
 
     // We are going to start the async create - pass along the constructed RvdOnDiskLog sptr
-    _OnDiskLog = Ktl::Move(logObject);
+    _OnDiskLog = std::move(logObject);
 
     KAsyncContextBase::CompletionCallback callback;
     callback.Bind(this, &AsyncCreateLogImp::CreateCompletionCallback);
@@ -433,7 +433,7 @@ RvdLogManagerImp::AsyncCreateLogImp::CreateCompletionCallback(
     NTSTATUS status = CompletingSubOp.Status();     // capture completion status locally
     if (NT_SUCCESS(status))
     {
-        (*_ResultLogPtr) = Ktl::Move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
+        (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
     }
 
     DoComplete(status);

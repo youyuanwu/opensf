@@ -69,13 +69,11 @@
     <ClInclude Include="..\..\..\inc\krtt.h"/>
     <ClInclude Include="..\..\..\inc\ksemaphore.h"/>
     <ClInclude Include="..\..\..\inc\kserial.h"/>
-    <ClInclude Include="..\..\..\inc\KShiftArray.h"/>
     <ClInclude Include="..\..\..\inc\ksocket.h"/>
     <ClInclude Include="..\..\..\inc\ksockettable.h"/>
     <ClInclude Include="..\..\..\inc\kspinlock.h"/>
     <ClInclude Include="..\..\..\inc\kssl.h"/>
     <ClInclude Include="..\..\..\inc\ksspi.h"/>
-    <ClInclude Include="..\..\..\inc\kstack.h"/>
     <ClInclude Include="..\..\..\inc\kstatus.h"/>
     <ClInclude Include="..\..\..\inc\kstream.h"/>
     <ClInclude Include="..\..\..\inc\KStreams.h"/>

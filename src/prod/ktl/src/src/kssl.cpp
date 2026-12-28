@@ -26,7 +26,7 @@ KSslSocket::KSslSocket(
     KSspiTransport::SPtr && sspiTransport,
     ISocket::SPtr && innerSocket,
     KSspiContext::UPtr && sspiContext)
-    : KSspiSocket(Ktl::Move(sspiTransport), Ktl::Move(innerSocket), Ktl::Move(sspiContext))
+    : KSspiSocket(std::move(sspiTransport), std::move(innerSocket), std::move(sspiContext))
 {
 }
 
@@ -164,7 +164,7 @@ NTSTATUS KSslTransport::Initialize(
     AuthorizationContext::SPtr const & authorizationContext)
 {
     transport = _new (KTL_TAG_SSPI, alloc) KSslTransport(
-        Ktl::Move(innerTransport),
+        std::move(innerTransport),
         clientCredential,
         serverCredential,
         authorizationContext);
@@ -224,8 +224,8 @@ NTSTATUS KSslTransport::CreateSspiSocket(
 {
     sspiSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KSslSocket(
         this,
-        Ktl::Move(innerSocket),
-        Ktl::Move(sspiContext));
+        std::move(innerSocket),
+        std::move(sspiContext));
     if (!sspiSocket)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -238,7 +238,7 @@ NTSTATUS KSslTransport::CreateFramingSocket(
     ISocket::SPtr && innerSocket,
     __out ISocket::SPtr & framingSocket)
 {
-    framingSocket = Ktl::Move(innerSocket);
+    framingSocket = std::move(innerSocket);
     return STATUS_SUCCESS;
 }
 

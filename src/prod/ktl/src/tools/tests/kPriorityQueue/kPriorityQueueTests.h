@@ -7,7 +7,7 @@ Abstract:       Contains unit test case routine declarations.
 
 #pragma once
 #include "KTestAssert.h"
-#include "KPriorityQueue.h"
+#include <kPriorityQueue.h>
 
 #include <KmUser.h>
 

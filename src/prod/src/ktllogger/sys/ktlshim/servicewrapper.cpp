@@ -794,7 +794,7 @@ NTSTATUS ServiceWrapper::GlobalContext::Create(
         return(globalContext->Status());
     }
 
-    GlobalContext = Ktl::Move(globalContext);
+    GlobalContext = std::move(globalContext);
     return(STATUS_SUCCESS);
 }
 

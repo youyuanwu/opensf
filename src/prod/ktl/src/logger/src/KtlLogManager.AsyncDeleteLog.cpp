@@ -243,7 +243,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStartContinue()
     }
 
     // We are going to start the async delete - pass along the constructed RvdOnDiskLog sptr
-    _OnDiskLog = Ktl::Move(logObject);
+    _OnDiskLog = std::move(logObject);
 
     KAsyncContextBase::CompletionCallback callback;
     callback.Bind(this, &AsyncDeleteLogImp::DeleteCompletionCallback);

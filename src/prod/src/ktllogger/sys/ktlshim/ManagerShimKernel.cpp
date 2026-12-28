@@ -348,7 +348,7 @@ KtlLogManagerKernel::AsyncCreateLogContainerKernel::LogContainerCreated(
     
     if (NT_SUCCESS(status))
     {
-        (*_ResultLogContainerPtr) = Ktl::Move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
+        (*_ResultLogContainerPtr) = std::move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
     }
     
     Complete(status);
@@ -852,7 +852,7 @@ KtlLogManagerKernel::AsyncOpenLogContainerKernel::OpenLogContainerFSM(
 
         case OpenBaseLogContainer:
         {
-            (*_ResultLogContainerPtr) = Ktl::Move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
+            (*_ResultLogContainerPtr) = std::move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
             
             DoComplete(STATUS_SUCCESS);   
             return;

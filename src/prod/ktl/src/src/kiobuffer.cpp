@@ -765,7 +765,7 @@ Return Value:
         return status;
     }
 
-    IoBuffer = Ktl::Move(ioBuffer);
+    IoBuffer = std::move(ioBuffer);
     return STATUS_SUCCESS;
 }
 

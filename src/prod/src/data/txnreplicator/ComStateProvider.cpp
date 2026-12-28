@@ -88,7 +88,7 @@ HRESULT ComStateProvider::BeginUpdateEpoch(
 
     return Ktl::Com::AsyncCallInAdapter::CreateAndStart(
         GetThisAllocator(),
-        Ktl::Move(asyncOperation),
+        std::move(asyncOperation),
         callback,
         context,
         [&](Ktl::Com::AsyncCallInAdapter&,
@@ -141,7 +141,7 @@ HRESULT ComStateProvider::BeginOnDataLoss(
 
     return Ktl::Com::AsyncCallInAdapter::CreateAndStart(
         GetThisAllocator(),
-        Ktl::Move(asyncOperation),
+        std::move(asyncOperation),
         callback,
         context,
         [&](Ktl::Com::AsyncCallInAdapter&,

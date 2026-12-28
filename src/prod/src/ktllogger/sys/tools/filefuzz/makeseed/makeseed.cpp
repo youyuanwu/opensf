@@ -102,7 +102,7 @@ VOID CreateLogFile(
     VERIFY_IS_TRUE(NT_SUCCESS(status));
 
     createLogOp = nullptr;
-    Log = Ktl::Move(log);
+    Log = std::move(log);
 }
 
 VOID CreateLogStream(
@@ -132,7 +132,7 @@ VOID CreateLogStream(
     VERIFY_IS_TRUE(NT_SUCCESS(status));
     
     createStreamOp = nullptr;
-    LogStream = Ktl::Move(logStream);
+    LogStream = std::move(logStream);
 }
 
 

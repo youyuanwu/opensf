@@ -114,7 +114,7 @@ namespace Data
 
             // Move constructor.
             NOFAIL KAutoHashTable(__in KAutoHashTable&& Src)
-                : KHashTable<KeyType, DataType>(Ktl::Move(*((KHashTable<KeyType, DataType>*)&Src)))
+                : KHashTable<KeyType, DataType>(std::move(*((KHashTable<KeyType, DataType>*)&Src)))
             {
                 _autoUpsizeThreashold = Src._autoUpsizeThreashold;
                 _autoDownsizeThreashold = Src._autoDownsizeThreashold;
@@ -134,7 +134,7 @@ namespace Data
                     return *this;
                 }
 
-                __super::operator=(Ktl::Move(Src));
+                __super::operator=(std::move(Src));
                 _autoUpsizeThreashold = Src._autoUpsizeThreashold;
                 _autoDownsizeThreashold = Src._autoDownsizeThreashold;
                 _autoSizeIsEnabled = Src._autoSizeIsEnabled;

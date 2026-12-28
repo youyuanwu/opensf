@@ -31,6 +31,8 @@
 #define NULL 0
 #include <cstddef>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <KtlUtf.h>
 #include <ktlpal.h>
 #if !defined(OPENSF_KTL_ABI)
@@ -90,41 +92,6 @@ namespace KtlIfExistsUtil
 #include "paldef.h"
 
 
-
-//  All types that are blittable SHOULD be decorated with this marco in their type definition to
-//  help cause optimized datastructure behavior - e.g. KArray
-//
-//  By definition a blittable object can be "moved" (not copied) without side effects first copying
-//  the raw bytes of the object to another non-constructed location and the source bytes.
-//
-//  Further if a blittable type is all zeros by default (including after it is Moved), 
-//  DefaultIsZero() can be used to further indicate this fact and enable optimazations.
-//
-//  KIs_BlittableType_DefaultIsZero():
-//      1) Can be zeroed after it is a source of a move
-//
-//  Example:
-//      struct MyStruct
-//      {
-//          ... POD fields
-//
-//          KIs_BlittableType();
-//      };
-//
-//  This would allow:
-//      KArray<MyStruct>    myStructArray(Allocator);
-//
-//
-//
-#define KIs_BlittableType() \
-    public: \
-        const static BOOLEAN KIsBlittableType = TRUE; \
-    private:
-
-#define KIs_BlittableType_DefaultIsZero() \
-    public: \
-        const static BOOLEAN KIsBlittableType_DefaultIsZero = TRUE; \
-    private:
 
 #include <ktlcommon.h>
 #include <kstatus.h>
@@ -243,22 +210,6 @@ protected:
         thisPtr->KObject::SetTypeTag(TypeTag);
     }
 };
-
-namespace Ktl
-{
-    template <typename T> struct RemoveConst;
-    template <typename T> struct RemoveReference;
-    template <typename T> typename RemoveReference<T>::type&& Move(T&& t);
-
-    //
-    // Implementation of STL enable_if
-    //
-    template<bool B, class T = void>
-    struct enable_if {};
-
-    template<class T>
-    struct enable_if<true, T> { typedef T type; };
-}
 
 #include <kpointer.h>
 #include <krtt.h>
@@ -524,24 +475,6 @@ struct KMemRef : public _KMemRef
     }
 };
 
-// Ktl::Remove*::type - type conversions to remove type modifiers
-//
-namespace Ktl
-{
-    // Remove outer "const"
-    template<typename T>
-    struct RemoveConst         // non-const normalization
-    {
-        typedef T type;
-    };
-
-    template<typename T>
-    struct RemoveConst<const T>
-    {
-        typedef T type;
-    };
-}
-
 #include <knt.h>
 
 #ifdef KTL_CORE_LIB
@@ -552,7 +485,6 @@ namespace Ktl
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>
-#include <kstack.h>
 #include <karray.h>
 #include <klookaside.h>
 #include <kchecksum.h>
@@ -578,7 +510,6 @@ namespace Ktl
 #include <kbuffer.h>
 #include <kfinally.h>
 #include <kqueue.h>
-#include <kstack.h>
 #include <karray.h>
 #include <klookaside.h>
 #include <kchecksum.h>
@@ -615,7 +546,6 @@ namespace Ktl
 #include <kreadcache.h>
 #include <kcachedblockfile.h>
 #include <KBlockDevice.h>
-#include <KShiftArray.h>
 #include <KAsyncQueue.h>
 #include <kvariant.h>
 

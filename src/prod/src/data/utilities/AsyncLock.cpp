@@ -40,7 +40,7 @@ NTSTATUS AsyncLock::Create(
         return pointer->Status();
     }
 
-    result = Ktl::Move(pointer);
+    result = std::move(pointer);
     return STATUS_SUCCESS;
 }
 

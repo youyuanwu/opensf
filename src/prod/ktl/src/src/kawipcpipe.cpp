@@ -141,7 +141,7 @@ NTSTATUS KAWIpcPipe::CreateAsyncSendData(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
     
 }
@@ -381,7 +381,7 @@ NTSTATUS KAWIpcPipe::CreateAsyncReceiveData(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
     
 }

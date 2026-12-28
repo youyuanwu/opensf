@@ -61,7 +61,7 @@ LogicalLog::Create(
             prId.TraceId,
             status);
 
-        return Ktl::Move(logicalLog)->Status();
+        return std::move(logicalLog)->Status();
     }
 
     return STATUS_SUCCESS;
@@ -800,7 +800,7 @@ LogicalLog::StartBackgroundRead(
 
     task->AddRef(); // add a ref while the task is in the array
 
-    readTask = Ktl::Move(task);
+    readTask = std::move(task);
     return STATUS_SUCCESS;
 }
 
@@ -883,7 +883,7 @@ Awaitable<NTSTATUS> LogicalLog::InternalReadAsync(
             headTruncationPoint_,
             nextWritePosition_);
 
-        readAsyncResults = Ktl::Move(results);
+        readAsyncResults = std::move(results);
         co_return STATUS_SUCCESS;
     }
 
@@ -1250,7 +1250,7 @@ Awaitable<NTSTATUS> LogicalLog::InternalReadAsync(
         }
     }
 
-    readAsyncResults = Ktl::Move(results);
+    readAsyncResults = std::move(results);
     co_return STATUS_SUCCESS;
 }
 

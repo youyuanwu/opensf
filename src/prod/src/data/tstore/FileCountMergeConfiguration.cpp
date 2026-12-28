@@ -29,7 +29,7 @@ FileCountMergeConfiguration::Create(__in ULONG32 mergeThreshold, __in KAllocator
         return status;
     }
 
-    result = Ktl::Move(output);
+    result = std::move(output);
     return STATUS_SUCCESS;
 }
 

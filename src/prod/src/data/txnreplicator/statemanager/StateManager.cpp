@@ -47,7 +47,7 @@ NTSTATUS StateManager::Create(
     if (!NT_SUCCESS(result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -3204,10 +3204,10 @@ Awaitable<NTSTATUS> StateManager::OpenStateProvidersAsync(
     Awaitable<NTSTATUS> activeAwaitable = apiDispatcher_->OpenAsync(*activeStateProviders, cancellationToken);
     Awaitable<NTSTATUS> deletedAwaitable = apiDispatcher_->OpenAsync(*deletedStateProviders, cancellationToken);
      
-    status = awaitables.Append(Ktl::Move(activeAwaitable));
+    status = awaitables.Append(std::move(activeAwaitable));
     ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: Append failed even though array is reserved.", TraceId);
 
-    status = awaitables.Append(Ktl::Move(deletedAwaitable));
+    status = awaitables.Append(std::move(deletedAwaitable));
     ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: Append failed even though array is reserved.", TraceId);
 
     status = co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
@@ -3377,7 +3377,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
         cancellationToken);
 
     // 3. Populate the WhenAll array
-    status = awaitables.Append(Ktl::Move(activeAwaitable));
+    status = awaitables.Append(std::move(activeAwaitable));
     if (NT_SUCCESS(status) == false)
     {
         StateManagerEventSource::Events->Dispatch_CloseAsync(
@@ -3390,7 +3390,7 @@ Awaitable<NTSTATUS> StateManager::CloseStateProvidersAsync(
         co_return status;
     }
 
-    status = awaitables.Append(Ktl::Move(deletedAwaitable));
+    status = awaitables.Append(std::move(deletedAwaitable));
     if (NT_SUCCESS(status) == false)
     {
         StateManagerEventSource::Events->Dispatch_CloseAsync(
@@ -3522,10 +3522,10 @@ Awaitable<NTSTATUS> StateManager::RemoveStateOnStateProvidersAsync(
     Awaitable<NTSTATUS> activeAwaitable = apiDispatcher_->RemoveStateAsync(*activeStateProviders, cancellationToken);
     Awaitable<NTSTATUS> deletedAwaitable = apiDispatcher_->RemoveStateAsync(*deletedStateProviders, cancellationToken);
 
-    status = awaitables.Append(Ktl::Move(activeAwaitable));
+    status = awaitables.Append(std::move(activeAwaitable));
     ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: RemoveStateOnStateProvidersAsync: Append failed even though array is reserved.", TraceId);
 
-    status = awaitables.Append(Ktl::Move(deletedAwaitable));
+    status = awaitables.Append(std::move(deletedAwaitable));
     ASSERT_IFNOT(NT_SUCCESS(awaitables.Status()), "{0}: RemoveStateOnStateProvidersAsync: Append failed even though array is reserved.", TraceId);
 
     status = co_await Data::Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitables);
@@ -3944,27 +3944,14 @@ NTSTATUS StateManager::GetChildren(
         TracePartitionId,
         ReplicaId);
 
-    KQueue<IStateProvider2::SPtr> treeEntries(GetThisAllocator());
-    BOOLEAN queueOperationResult = treeEntries.Enq(&root);
-    ASSERT_IFNOT(
-        queueOperationResult == TRUE,
-        "{0}: GetChildren: Enqueue failed.",
-        TraceId);
-
-    while (treeEntries.Count() > 0)
+    try
     {
-        IStateProvider2::SPtr stateProvider;
-        queueOperationResult = treeEntries.Deq(stateProvider);
-        ASSERT_IFNOT(
-            queueOperationResult == TRUE,
-            "{0}: GetChildren: Dequeue failed.",
-            TraceId);
-
-        // In the following try catch block, the only function that may throw exception is IStateProvider2::GetChildren
-        // #10260729: Make a GetChildren function in ApiDispatcher. Make sure KArray is passed in and every GetChildren
-        // interface implementation needs to make changes accordingly.
-        try
+        std::deque<IStateProvider2::SPtr> treeEntries;
+        treeEntries.emplace_back(&root);
+        while (!treeEntries.empty())
         {
+            auto stateProvider = std::move(treeEntries.front());
+            treeEntries.pop_front();
             KArray<StateProviderInfo> childrenInfoArray = stateProvider->GetChildren(stateProvider->GetName());
             status = childrenInfoArray.Status();
             if (NT_SUCCESS(status) == false)
@@ -4007,11 +3994,7 @@ NTSTATUS StateManager::GetChildren(
                     entry != nullptr,
                     "{0}: GetChildren: CreateStateProvider return nullptr.",
                     TraceId);
-                queueOperationResult = treeEntries.Enq(entry);
-                ASSERT_IFNOT(
-                    queueOperationResult == TRUE,
-                    "{0}: GetChildren: Children Enqueue failed.",
-                    TraceId);
+                treeEntries.push_back(entry);
 
                 StateProviderInfoInternal info(*childInfo.TypeName, *childInfo.Name, stateProviderId, *entry);
                 status = children.Put(childInfo.Name, info, FALSE);
@@ -4026,15 +4009,19 @@ NTSTATUS StateManager::GetChildren(
                 }
             }
         }
-        catch (Exception & exception)
-        {
-            StateManagerEventSource::Events->Error(
-                TracePartitionId,
-                ReplicaId,
-                L"GetChildren: IStateProvider2::GetChildren",
-                status);
-            return exception.GetStatus();
-        }
+    }
+    catch (std::bad_alloc const&)
+    {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+    catch (Exception & exception)
+    {
+        StateManagerEventSource::Events->Error(
+            TracePartitionId,
+            ReplicaId,
+            L"GetChildren: IStateProvider2::GetChildren",
+            exception.GetStatus());
+        return exception.GetStatus();
     }
 
     return status;
@@ -4767,7 +4754,7 @@ ILoggingReplicator::SPtr StateManager::GetReplicator() const
     KSharedPtr<ILoggingReplicator> loggingReplicatorSPtr = loggingReplicatorWRef_->TryGetTarget();
     ASSERT_IFNOT(loggingReplicatorSPtr != nullptr, "{0}: Null replicator object", TraceId);
 
-    return Ktl::Move(loggingReplicatorSPtr);
+    return std::move(loggingReplicatorSPtr);
 }
 
 void StateManager::TraceException(
@@ -5230,7 +5217,7 @@ KHashSet<KString::CSPtr>::SPtr StateManager::GetCurrentStateProviderDirectories(
         referencedDirectories->TryAdd(GetStateProviderWorkDirectory(stateProviderId));
     }
 
-    return Ktl::Move(referencedDirectories);
+    return std::move(referencedDirectories);
 }
 
 KArray<KString::CSPtr> StateManager::GetDirectoriesInWorkDirectory()
@@ -5269,7 +5256,7 @@ KArray<KString::CSPtr> StateManager::GetDirectoriesInWorkDirectory()
             Helper::StateManager);
     }
 
-    return Ktl::Move(workDirectoryArray);
+    return std::move(workDirectoryArray);
 }
 
 FABRIC_STATE_PROVIDER_ID StateManager::CreateStateProviderId() noexcept
@@ -5895,7 +5882,7 @@ FAILABLE StateManager::StateManager(
     , PartitionedReplicaTraceComponent(traceId)
     , runtimeFolders_(&runtimeFolders)
     , partitionSPtr_(&partition)
-    , workDirectoryPath_(Ktl::Move(CreateReplicaFolderPath(runtimeFolders.get_WorkDirectory(), traceId.PartitionId, traceId.ReplicaId, GetThisAllocator())))
+    , workDirectoryPath_(std::move(CreateReplicaFolderPath(runtimeFolders.get_WorkDirectory(), traceId.PartitionId, traceId.ReplicaId, GetThisAllocator())))
     , copyProgressArray_(GetThisAllocator())
     , changeHandlerCache_(nullptr)
     , apiDispatcher_(ApiDispatcher::Create(traceId, stateProviderFactory, GetThisAllocator()))

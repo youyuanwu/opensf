@@ -45,7 +45,7 @@ namespace Data
                     return status;
                 }
                 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return status;
             }
 
@@ -164,7 +164,6 @@ namespace Data
                 __in ktl::CancellationToken const & cancellationToken)
             {
                 KPriorityQueue<KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>>> priorityQueue(
-                    this->GetThisAllocator(), 
                     KeyCheckpointFileAsyncEnumerator<TKey, TValue>::CompareEnumerators);
 
                 StoreEventSource::Events->RecoveryStoreComponentMergeKeyCheckpointFilesAsync(traceComponent_->PartitionId, traceComponent_->TraceTag, L"starting", -1);
@@ -180,7 +179,7 @@ namespace Data
                     // Move the enumerator once to make it point at the first item
                     co_await keyCheckpointEnumeratorSPtr->MoveNextAsync(cancellationToken);
 
-                    priorityQueue.Push(keyCheckpointEnumeratorSPtr);
+                    Diagnostics::Validate(priorityQueue.Push(keyCheckpointEnumeratorSPtr));
                 }
 
                 while (!priorityQueue.IsEmpty())
@@ -201,7 +200,7 @@ namespace Data
                     result = co_await currentEnumeratorSPtr->MoveNextAsync(cancellationToken);
                     if (result)
                     {
-                        priorityQueue.Push(currentEnumeratorSPtr);
+                        Diagnostics::Validate(priorityQueue.Push(currentEnumeratorSPtr));
                     }
                 }
 

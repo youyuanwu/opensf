@@ -38,7 +38,7 @@ NTSTATUS LockResourceControlBlock::Create(
    if (!NT_SUCCESS(result->Status()))
    {
       // Null Result while fetching failure status with no extra AddRefs or Releases
-      return (SPtr(Ktl::Move(result)))->Status();
+      return (SPtr(std::move(result)))->Status();
    }
 
    return STATUS_SUCCESS;

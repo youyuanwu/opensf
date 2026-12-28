@@ -30,7 +30,7 @@ NTSTATUS ConsolidationTask::Create(
         return status;
     }
 
-    result = Ktl::Move(output);
+    result = std::move(output);
     return STATUS_SUCCESS;
 }
 

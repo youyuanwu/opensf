@@ -99,7 +99,7 @@ static bool CheckCompletionSource()
     bool second = source->TrySetResult(2);
     writer.join();
     return first != second && source->IsCompleted() && !source->TrySetCanceled() &&
-        ktl::SyncAwait(Ktl::Move(pending)) == (first ? 1 : 2);
+        ktl::SyncAwait(std::move(pending)) == (first ? 1 : 2);
 }
 
 static bool CheckTimerReuse()

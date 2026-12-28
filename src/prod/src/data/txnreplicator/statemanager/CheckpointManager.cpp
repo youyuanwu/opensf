@@ -35,7 +35,7 @@ NTSTATUS CheckpointManager::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -1075,7 +1075,7 @@ KSharedArray<Metadata::CSPtr>::SPtr CheckpointManager::GetOrderedMetadataArray()
     // Used QuickSort instead of inserting metadatas in order, time costs 92499 ms to 3397 ms when 
     // adding and sorting 50,000 items, which improves the performance by 96% (~27 times faster)
     Utilities::Sort<Metadata::CSPtr>::QuickSort(false, Comparer::Compare, metadataArray);
-    return Ktl::Move(metadataArray);
+    return std::move(metadataArray);
 }
 
 ktl::Awaitable<void> CheckpointManager::CloseEnumeratorAndThrowIfOnFailureAsync(

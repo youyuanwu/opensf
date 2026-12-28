@@ -183,7 +183,7 @@ namespace Store
 
         if (error.IsSuccess())
         {
-            replicatedOperationData_ = make_com<ComReplicatedOperationData>(Ktl::Move(serializedStreamUPtr));
+            replicatedOperationData_ = make_com<ComReplicatedOperationData>(std::move(serializedStreamUPtr));
         }
 
         TryComplete(proxySPtr, error.ToHResult());

@@ -246,7 +246,7 @@ NTSTATUS LogManager::Create(
             "Create - LogManager constructed with error status. Status: {0}",
             status);
 
-        return Ktl::Move(logManager)->Status();
+        return std::move(logManager)->Status();
     }
 
     return STATUS_SUCCESS;
@@ -640,7 +640,7 @@ Awaitable<NTSTATUS> LogManager::OnCloseHandle(
 
         if ((handles_.Count() == 0) && (logs_.Count() == 0))
         {
-            KtlLogManager::SPtr mgr = Ktl::Move(ktlLogManager_);
+            KtlLogManager::SPtr mgr = std::move(ktlLogManager_);
             KAssert(ktlLogManager_ == nullptr);
             status = co_await mgr->CloseLogManagerAsync(nullptr);
             if (!NT_SUCCESS(status))
@@ -910,7 +910,7 @@ Awaitable<NTSTATUS> LogManager::OnCreateAndOpenPhysicalLogAsync(
                 co_return status;
             }
 
-            physicalLog = Ktl::Move(result);
+            physicalLog = std::move(result);
             co_return STATUS_SUCCESS;
         }
 
@@ -1181,7 +1181,7 @@ Awaitable<NTSTATUS> LogManager::OnOpenPhysicalLogAsync(
             }
         }
 
-        physicalLog = Ktl::Move(result);
+        physicalLog = std::move(result);
 
         KAssert(NT_SUCCESS(status));
         co_return STATUS_SUCCESS;
@@ -1405,7 +1405,7 @@ Awaitable<NTSTATUS> LogManager::OnPhysicalLogHandleClose(
 
             if ((handles_.Count() == 0) && (logs_.Count() == 0))
             {
-                KtlLogManager::SPtr mgr = Ktl::Move(ktlLogManager_);
+                KtlLogManager::SPtr mgr = std::move(ktlLogManager_);
                 KAssert(ktlLogManager_ == nullptr);
                 status = co_await mgr->CloseLogManagerAsync(nullptr);
                 if (!NT_SUCCESS(status))
@@ -1468,7 +1468,7 @@ Awaitable<NTSTATUS> LogManager::OnLogicalLogClose(
 
             if ((handles_.Count() == 0) && (logs_.Count() == 0))
             {
-                KtlLogManager::SPtr mgr = Ktl::Move(ktlLogManager_);
+                KtlLogManager::SPtr mgr = std::move(ktlLogManager_);
                 KAssert(ktlLogManager_ == nullptr);
                 status = co_await mgr->CloseLogManagerAsync(nullptr);
                 if (!NT_SUCCESS(status))

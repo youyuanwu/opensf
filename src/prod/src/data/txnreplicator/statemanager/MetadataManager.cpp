@@ -61,7 +61,7 @@ NTSTATUS MetadataManager::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -222,7 +222,7 @@ bool MetadataManager::ContainsKey(
     __in bool allowTransientState) const
 {
     Metadata::SPtr metadataSPtr = nullptr;
-    bool stateProviderExists = inMemoryStateSPtr_->TryGetValue(Ktl::Move(KUri::CSPtr(&key)), metadataSPtr);
+    bool stateProviderExists = inMemoryStateSPtr_->TryGetValue(std::move(KUri::CSPtr(&key)), metadataSPtr);
     if (stateProviderExists == false)
     {
         return false;
@@ -401,7 +401,7 @@ NTSTATUS MetadataManager::GetInMemoryMetadataArray(
         }
 
         // Since the array is preallocated with the worst case size, the append must not fail.
-        status = result->Append(Ktl::Move(metadata));
+        status = result->Append(std::move(metadata));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Adding into preallocated array failed with status: {1}.",
@@ -440,7 +440,7 @@ NTSTATUS MetadataManager::GetDeletedMetadataArray(
         // Note: Copy constructor of CSPtr is NOFAIL. 
         Metadata::SPtr metadata(enumerator->Current().Value);
 
-        status = result->Append(Ktl::Move(metadata));
+        status = result->Append(std::move(metadata));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Adding into preallocated array failed with status: {1}.",
@@ -478,7 +478,7 @@ NTSTATUS MetadataManager::GetDeletedConstMetadataArray(
         // Note: Copy constructor of CSPtr is NOFAIL. 
         Metadata::CSPtr metadata(enumerator->Current().Value.RawPtr());
 
-        status = result->Append(Ktl::Move(metadata));
+        status = result->Append(std::move(metadata));
         ASSERT_IFNOT(
             NT_SUCCESS(status),
             "{0}: Adding into preallocated array failed with status: {1}.",
@@ -925,7 +925,7 @@ Awaitable<Metadata::SPtr> MetadataManager::ResurrectStateProviderAsync(
         TraceId,
         stateProviderId);
 
-    co_return Ktl::Move(metadataSPtr);
+    co_return std::move(metadataSPtr);
 }
 
 void MetadataManager::SoftDelete(

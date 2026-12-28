@@ -1262,7 +1262,7 @@ OverlayStream::CoalesceRecords::CreateAsyncAppendOrFlushContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }
@@ -2110,7 +2110,7 @@ OverlayStream::CreateCoalesceRecords(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }
@@ -2326,7 +2326,7 @@ NTSTATUS OverlayStream::CoalesceRecords::CreateAsyncFlushingRecordsContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
 
     return(STATUS_SUCCESS);
 }
@@ -2543,8 +2543,8 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
 
             RecordAsn = streamBlockHeader->StreamOffset;
             Version = streamBlockHeader->HighestOperationId;
-            MetaDataBuffer = Ktl::Move(metadataBuffer);
-            IoBuffer = Ktl::Move(ioBuffer);
+            MetaDataBuffer = std::move(metadataBuffer);
+            IoBuffer = std::move(ioBuffer);
             return(STATUS_SUCCESS);             
         }
     }

@@ -85,7 +85,7 @@ RvdLogRecovery::StartRecovery(
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _BlockDevice = Ktl::Move(BlockDevice);
+    _BlockDevice = std::move(BlockDevice);
     _LogId = LogId;
     _CreationFlags = CreationFlags;
     Start(ParentAsyncContext, CallbackPtr);
@@ -2430,7 +2430,7 @@ RvdLogRecoveryBase::RecordReader::RecordReader(
     __in ULONGLONG const    LogSpace,
     __in RvdLogId&          LogId,
     __in ULONG(&            LogSignature)[RvdDiskLogConstants::SignatureULongs])
-    :   _BlockDevice(Ktl::Move(FromBlockDevice)),
+    :   _BlockDevice(std::move(FromBlockDevice)),
         _LogSpace(LogSpace),
         _LogId(LogId),
         _LogSignature(LogSignature),
@@ -2743,7 +2743,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         }
     }
 
-    (*_ResultingIoBuffer) = Ktl::Move(_IoBuffer0);
+    (*_ResultingIoBuffer) = std::move(_IoBuffer0);
 
     DoComplete(STATUS_SUCCESS);
 }
@@ -2790,7 +2790,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         __in_opt KAsyncContextBase* const ParentAsyncContext,
         __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
     {
-        _BlockDevice = Ktl::Move(BlockDevice);
+        _BlockDevice = std::move(BlockDevice);
         _LogId = LogId;
         _IsDoingSurfaceScan = TRUE;
         Start(ParentAsyncContext, CallbackPtr);

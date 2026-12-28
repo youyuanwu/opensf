@@ -348,12 +348,10 @@ private:
         bool                    Pinned = false;
     };
 
-    typedef KArray<KThread::SPtr> KWorkerThreadArray;
-
     friend KThreadPool;
 
     ULONG               _NumberOfThreads;
-    KWorkerThreadArray  _Threads;
+    std::array<KThread::SPtr, WorkerLimit> _Threads;
     BOOLEAN             _WaitPerformed;
     KSpinLock           _SpinLock;
     std::atomic<ULONGLONG> _WorkItemExecutionTimeBoundInMilliseconds;
@@ -426,8 +424,7 @@ KThreadPoolStandard::KThreadPoolStandard(
     __in ULONG MaximumNumberOfThreads,
     __in ULONG AllocationTag
     )
-        :   _HandleRegistrationList(FIELD_OFFSET(HandleRegistrationContext, ListEntry)),
-            _Threads(GetThisAllocator())
+        :   _HandleRegistrationList(FIELD_OFFSET(HandleRegistrationContext, ListEntry))
 {
     Zero();
     SetConstructorStatus(Initialize(MaximumNumberOfThreads, AllocationTag));
@@ -506,12 +503,6 @@ Return Value:
 --*/
 
 {
-    // Check to see that the sub-objects got constructed correctly.
-    if (!NT_SUCCESS(_Threads.Status()))
-    {
-        return _Threads.Status();
-    }
-
     WorkerAffinity affinity;
     auto status = affinity.Load();
     if (!NT_SUCCESS(status)) { return status; }
@@ -529,8 +520,6 @@ Return Value:
     }
 
     if (!_NumberOfThreads) { return STATUS_UNSUCCESSFUL; }
-    status = _Threads.Reserve(_NumberOfThreads);
-    if (!NT_SUCCESS(status)) { return status; }
     _CompletionPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, nullptr, 0, _NumberOfThreads);
     if (!_CompletionPort || _CompletionPort == INVALID_HANDLE_VALUE)
     {
@@ -552,7 +541,7 @@ Return Value:
         // The worker must finish using the shared mask before it can be reused.
         KInvariant(threadReadySignal.WaitUntilSet());
         if (!startupInfo.Pinned) { return STATUS_UNSUCCESSFUL; }
-        KInvariant(NT_SUCCESS(_Threads.Append(thread)));
+        _Threads[i] = std::move(thread);
     }
 
     return STATUS_SUCCESS;
@@ -599,16 +588,16 @@ Return Value:
     }
     _WaitPerformed = TRUE;
 
-    ULONG numThreads = _Threads.Count();
-
-        for (ULONG i = 0; i < numThreads; i++)
-        {
-            KInvariant(PostQueuedCompletionStatus(_CompletionPort, 0, 0, NULL));
-        }
-
-    for (ULONG i = 0; i < numThreads; i++)
+    // Startup can fail before all requested workers have been created.
+    for (auto& thread : _Threads)
     {
-        _Threads[i]->Wait();
+        if (!thread) { break; }
+        KInvariant(PostQueuedCompletionStatus(_CompletionPort, 0, 0, nullptr));
+    }
+    for (auto& thread : _Threads)
+    {
+        if (!thread) { break; }
+        thread->Wait();
     }
 }
  
@@ -793,13 +782,10 @@ KThreadPoolStandard::IsCurrentThreadOwned()
 BOOLEAN
 KThreadPoolStandard::SetThreadPriority(__in KThread::Priority Priority)
 {
-    for (ULONG i = 0; i < _Threads.Count(); i++)
+    for (auto& thread : _Threads)
     {
-        BOOLEAN b = _Threads[i]->SetThreadPriority(Priority);
-        if (!b)
-        {
-            return FALSE;
-        }
+        if (!thread) { break; }
+        if (!thread->SetThreadPriority(Priority)) { return FALSE; }
     }
 
     return TRUE;

@@ -379,7 +379,7 @@ void ReplicatedLogManager::OnCompletePendingLogHeadTruncation()
 void ReplicatedLogManager::OnTruncateTailOfLastLinkedPhysicalRecord()
 {
     PhysicalLogRecord::SPtr record = lastLinkedPhysicalRecord_.Get()->LinkedPhysicalRecord;
-    lastLinkedPhysicalRecord_.Put(Ktl::Move(record));
+    lastLinkedPhysicalRecord_.Put(std::move(record));
 }
 
 NTSTATUS ReplicatedLogManager::ReplicateAndLog(
@@ -956,7 +956,7 @@ NTSTATUS ReplicatedLogManager::BeginReplicate(__in LogicalLogRecord & record)
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    record.SetReplicationTask(Ktl::Move(replicationTask));
+    record.SetReplicationTask(std::move(replicationTask));
     record.Lsn = sequenceNumber;
 
     if (sequenceNumber <= Constants::ZeroLsn)

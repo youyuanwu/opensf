@@ -95,8 +95,8 @@ KAsyncServiceBase::StartOpen(
     KAssert(_CloseContext == nullptr);
     KAssert(!_IsOpenedGate.IsSignaled());       // Closes will be held
 
-    _OpenContext = Ktl::Move(openContext);
-    _CloseContext = Ktl::Move(closeContext);
+    _OpenContext = std::move(openContext);
+    _CloseContext = std::move(closeContext);
     _OpenCallback = CallbackPtr;
         
     // Start the open op - comps in parent's appt - see OnOpenCallback()

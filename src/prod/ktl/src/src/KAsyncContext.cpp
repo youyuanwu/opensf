@@ -315,7 +315,7 @@ VOID
 KAsyncContextBase::SetGlobalContext(KAsyncGlobalContext::SPtr GlobalContext)
 {
     KInvariant( !_GlobalContext );
-    _GlobalContext = Ktl::Move(GlobalContext);
+    _GlobalContext = std::move(GlobalContext);
 }
 
 KActivityId
@@ -1563,7 +1563,7 @@ KSharedAsyncLock::CreateHandle(
 
 //* KAsyncLockHandleImp implementation
 KAsyncLockHandleImp::KAsyncLockHandleImp(KSharedAsyncLock::SPtr Lock)
-    :   _Lock(Ktl::Move(Lock)),
+    :   _Lock(std::move(Lock)),
         _LockIsHeld(FALSE)
 {
     _Callback.Bind(this, &KAsyncLockHandleImp::LocalLockAcquiredCallback);

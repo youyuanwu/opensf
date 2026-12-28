@@ -484,7 +484,7 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::LogContainerCreated(
 
         _LogContainer->SetObjectId(objectId);
         
-        (*_ResultLogContainerPtr) = Ktl::Move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
+        (*_ResultLogContainerPtr) = std::move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
     } else {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -993,7 +993,7 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::OpenLogContainerCompletion(
         
         _LogContainer->SetObjectId(objectId);
 
-        (*_ResultLogContainerPtr) = Ktl::Move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
+        (*_ResultLogContainerPtr) = std::move(reinterpret_cast<KtlLogContainer::SPtr&>(_LogContainer));
     } else {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }

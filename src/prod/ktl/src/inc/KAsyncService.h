@@ -486,7 +486,7 @@ namespace ktl
 
                 if (!NT_SUCCESS(Result->Status()))
                 {
-                    return (Ktl::Move(Result))->Status();
+                    return (std::move(Result))->Status();
                 }
 
                 return STATUS_SUCCESS;
@@ -600,7 +600,7 @@ namespace ktl
 
                 if (!NT_SUCCESS(Result->Status()))
                 {
-                    return (Ktl::Move(Result))->Status();
+                    return (std::move(Result))->Status();
                 }
 
                 return STATUS_SUCCESS;

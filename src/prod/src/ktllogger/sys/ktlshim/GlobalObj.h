@@ -3566,7 +3566,7 @@ class OverlayStreamFreeService : public ServiceWrapper
 
         inline OverlayStream::SPtr GetOverlayStream()
         {
-            OverlayStream::SPtr os = Ktl::Move(down_cast<OverlayStream>(GetUnderlyingService()));
+            OverlayStream::SPtr os = std::move(down_cast<OverlayStream>(GetUnderlyingService()));
             return(os);
         }
 

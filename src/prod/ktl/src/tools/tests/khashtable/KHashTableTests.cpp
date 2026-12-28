@@ -878,7 +878,7 @@ Scenario_KUriCSPtr_MovedHashTable_Test()
     KHashTable<KUri::CSPtr, KUri::CSPtr> tmpHashTable(17, K_DefaultHashFunction, EqualityComparer, *gp_Allocator);
     KInvariant(NT_SUCCESS(tmpHashTable.Status()));
 
-    KHashTable<KUri::CSPtr, KUri::CSPtr> hashTable(Ktl::Move(tmpHashTable));
+    KHashTable<KUri::CSPtr, KUri::CSPtr> hashTable(std::move(tmpHashTable));
     KInvariant(NT_SUCCESS(hashTable.Status()));
 
     // Test
@@ -929,7 +929,7 @@ MoveTest()
     KInvariant(Result == S_OK);
 
     // Part 1 : Move constructor test
-    KHashTable<ULONG, KWString> MovedTbl(Ktl::Move(Tbl));
+    KHashTable<ULONG, KWString> MovedTbl(std::move(Tbl));
 
     // Verify old table content
     // Old table must be empty
@@ -951,7 +951,7 @@ MoveTest()
     KHashTable<ULONG, KWString> Tbl2(7, MyHashFunction, *gp_Allocator);
     Result =  Tbl2.Put(Key, KWString(KtlSystem::GlobalNonPagedAllocator(), L"XYZ"));
 
-    MovedTbl = Ktl::Move(Tbl2);
+    MovedTbl = std::move(Tbl2);
 
     // Verify old table content
 
@@ -1266,7 +1266,7 @@ public:
 
     // Move constructor.
     NOFAIL KAutoHashTable(__in KAutoHashTable&& Src)
-        : KHashTable<KeyType, DataType>(Ktl::Move(*((KHashTable<KeyType, DataType>*)&Src)))
+        : KHashTable<KeyType, DataType>(std::move(*((KHashTable<KeyType, DataType>*)&Src)))
     {
         _autoUpsizeThreashold = Src._autoUpsizeThreashold;
         _autoDownsizeThreashold = Src._autoDownsizeThreashold;
@@ -1286,7 +1286,7 @@ public:
             return *this;
         }
 
-        __super::operator=(Ktl::Move(Src));
+        __super::operator=(std::move(Src));
         _autoUpsizeThreashold = Src._autoUpsizeThreashold;
         _autoDownsizeThreashold = Src._autoDownsizeThreashold;
         _autoSizeIsEnabled = Src._autoSizeIsEnabled;
@@ -1568,7 +1568,7 @@ void TestAutoHashTable()
 
     KTestPrintf("Insert Duration: %lums; Removal Duration: %lums; for %u items\n", totalInsertsDuration, totalRemovesDuration, maxItems);
 
-    KAutoHashTable<ULONG, ULONG>    ht2(Ktl::Move(autoHt1));
+    KAutoHashTable<ULONG, ULONG>    ht2(std::move(autoHt1));
     KInvariant(ht2.Size() == 1);
     KInvariant(NT_SUCCESS(ht2.Put(1, 2)));
     KInvariant(ht2.Size() == 1);
@@ -1578,7 +1578,7 @@ void TestAutoHashTable()
     KAutoHashTable<ULONG, ULONG>    ht3(*gp_Allocator);
     KInvariant(ht3.Size() == 0);
 
-    ht3 = Ktl::Move(ht2);
+    ht3 = std::move(ht2);
     KInvariant(ht3.Size() == 3);
     KInvariant(NT_SUCCESS(ht3.Put(3, 4)));
     KInvariant(ht3.Size() == 7);

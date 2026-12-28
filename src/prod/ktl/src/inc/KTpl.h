@@ -98,9 +98,9 @@ namespace ktl
         Exception(Exception&& Right) noexcept
         {
             _status = Right._status;
-            _stack = Ktl::Move(Right._stack);
+            _stack = std::move(Right._stack);
             _stackSize = Right._stackSize; Right._stackSize = 0;
-            _innerExceptionPtr = Ktl::Move(Right._innerExceptionPtr);
+            _innerExceptionPtr = std::move(Right._innerExceptionPtr);
         }
 
         Exception(Exception const& Right) noexcept
@@ -114,10 +114,10 @@ namespace ktl
         { 
             if (this == &Right) return *this;
             _status = Right._status;
-            _stack = Ktl::Move(Right._stack);
+            _stack = std::move(Right._stack);
             _stackSize = Right._stackSize;
             Right._stackSize = 0;
-            _innerExceptionPtr = Ktl::Move(Right._innerExceptionPtr);
+            _innerExceptionPtr = std::move(Right._innerExceptionPtr);
             return *this;
         }
 
@@ -470,7 +470,7 @@ namespace ktl
 
         if (!NT_SUCCESS(Result->Status()))
         {
-            typename AwaitableCompletionSource<_RetT>::SPtr bad = Ktl::Move(Result);
+            typename AwaitableCompletionSource<_RetT>::SPtr bad = std::move(Result);
             return bad->Status();
         }
 

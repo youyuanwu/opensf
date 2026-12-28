@@ -27,8 +27,6 @@ Notes:
 //
 
 const ULONG KTL_TAG_ARRAY               = 'yarA';   // 'Aray' Default TAG for KArray allocations
-const ULONG KTL_TAG_QUEUE               = 'euQK';   // 'KQue' Default TAG for KQueue allocations
-const ULONG KTL_TAG_STACK               = 'ktSK';   // 'KStk' Default TAG for KStack allocations
 const ULONG KTL_TAG_BASE                = 'saBK';   // 'KBas' Default TAG for all allocations.
 const ULONG KTL_TAG_KOBJECT             = 'jbOK';   // 'KObj' Default TAG for KObject<> allocations.
 const ULONG KTL_TAG_KSHARED             = 'ahSK';   // 'KSha' Default TAG for KShared<> allocations.
@@ -45,7 +43,6 @@ const ULONG KTL_TAG_BITMAP              = 'tiBK';   // 'KBit' Default TAG for KB
 const ULONG KTL_TAG_LOGGER              = 'goLK';   // 'KLog' Default TAG for RvdLogger allocations.
 const ULONG KTL_TAG_WEAKREF             = 'erWK';   // 'KWre' Default TAG for KWeakRef<> allocations.
 const ULONG KTL_TAG_TEST                = 'tseT';   // 'Test' Default TAG for Test related allocations.
-const ULONG KTL_TAG_SHIFT_ARRAY         = 'AfSK';   // 'KSfA' Default TAG for KShiftArray<> allocations.
 const ULONG KTL_TAG_RANGE_LOCK          = 'olRK';   // 'KRlo' Default TAG for KRangeLock<> allocations.
 const ULONG KTL_TAG_NET                 = 'teNK';   // 'KNet' Default TAG for KNet* family of objects.
 const ULONG KTL_TAG_KHASHTABLE          = 'hsHK';   // 'KHsh' Default TAG for KHashTable allocations

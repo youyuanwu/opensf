@@ -63,7 +63,7 @@ namespace Serialization
 
             DataContext(ULONG length, KUniquePtr<UCHAR, ArrayDeleter<UCHAR>> && data)
                 : _length(length)
-                , _data(Ktl::Move(data))
+                , _data(std::move(data))
             {
             }
 

@@ -193,7 +193,7 @@ KtlLogContainerUser::AsyncCreateLogStreamContextUser::LogStreamCreated(
         
         _LogStream->_CoreLoggerMetadataOverhead = coreLoggerMetadataOverhead;
         
-        (*_ResultLogStreamPtr) = Ktl::Move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
+        (*_ResultLogStreamPtr) = std::move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
     } else {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -810,7 +810,7 @@ KtlLogContainerUser::AsyncOpenLogStreamContextUser::LogStreamOpened(
         
         *_MaximumMetaDataLength = maximumMetaDataLength;
         _LogStream->_CoreLoggerMetadataOverhead = coreLoggerMetadataOverhead;
-        (*_ResultLogStreamPtr) = Ktl::Move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
+        (*_ResultLogStreamPtr) = std::move(reinterpret_cast<KtlLogStream::SPtr&>(_LogStream));
     } else {
         KTraceFailedAsyncRequest(status, this, 0, 0);
     }
@@ -1902,7 +1902,7 @@ KtlLogContainerUser::CreateAsyncCloseContext(
     
     context->_LogContainer = this;
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

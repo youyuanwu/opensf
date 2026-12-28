@@ -449,7 +449,7 @@ namespace LoggingReplicatorTests
             for (ULONG i = 0; i < 100; i++)
             {
                 Awaitable<LogRecord::SPtr> task = CreateLogRecordsAsync(10, L"MultiThreaded");
-                status = tasks.Append(Ktl::Move(task));
+                status = tasks.Append(std::move(task));
                 CODING_ERROR_ASSERT(status == STATUS_SUCCESS);
             }
 

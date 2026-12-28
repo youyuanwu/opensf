@@ -73,7 +73,7 @@ namespace Data
                     return status;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -145,7 +145,7 @@ namespace Data
 
             void set_MergeMetadataTable(MetadataTable::SPtr tableSPtr) override
             {
-                mergeMetadataTableSPtr_.Put(Ktl::Move(tableSPtr));
+                mergeMetadataTableSPtr_.Put(std::move(tableSPtr));
             }
 
             __declspec(property(get = get_NextMetadataTable)) MetadataTable::SPtr NextMetadataTableSPtr;
@@ -206,7 +206,7 @@ namespace Data
 
             void set_DictionaryChangeHandler(KSharedPtr<IDictionaryChangeHandler<TKey, TValue>> dictionaryChangeHandlerSPtr) override
             {
-                dictionaryChangeHandlerSPtr_.Put(Ktl::Move(dictionaryChangeHandlerSPtr));
+                dictionaryChangeHandlerSPtr_.Put(std::move(dictionaryChangeHandlerSPtr));
             }
 
             __declspec(property(get = get_DictionaryChangeHandlerMask, put = set_DictionaryChangeHandlerMask)) DictionaryChangeEventMask::Enum DictionaryChangeHandlerMask;
@@ -324,7 +324,7 @@ namespace Data
 
             void set_SweepTask(ktl::AwaitableCompletionSource<bool>::SPtr sweepCompletionSource)
             {
-                return sweepTcsSPtr_.Put(Ktl::Move(sweepCompletionSource));
+                return sweepTcsSPtr_.Put(std::move(sweepCompletionSource));
             }
 
             __declspec(property(get = get_ShouldLoadValuesOnRecovery, put = set_ShouldLoadValuesOnRecovery)) bool ShouldLoadValuesOnRecovery;
@@ -1597,7 +1597,7 @@ namespace Data
                     this->GetThisAllocator(),
                     differentialStoreComponentSPtr);
 
-                differentialStoreComponentSPtr_.Put(Ktl::Move(differentialStoreComponentSPtr));
+                differentialStoreComponentSPtr_.Put(std::move(differentialStoreComponentSPtr));
                 if (!NT_SUCCESS(status))
                 {
                     this->SetConstructorStatus(status);
@@ -1624,7 +1624,7 @@ namespace Data
 
                 KeySizeEstimator::SPtr estimatorSPtr = nullptr;
                 status = KeySizeEstimator::Create(this->GetThisAllocator(), estimatorSPtr);
-                keySizeEstimatorSPtr_.Put(Ktl::Move(estimatorSPtr));
+                keySizeEstimatorSPtr_.Put(std::move(estimatorSPtr));
                 if (!NT_SUCCESS(status))
                 {
                     this->SetConstructorStatus(status);
@@ -1663,7 +1663,7 @@ namespace Data
                     return;
                 }
 
-                currentMetadataTableSPtr_.Put(Ktl::Move(currentMetadataTableSPtr));
+                currentMetadataTableSPtr_.Put(std::move(currentMetadataTableSPtr));
 
                 KSharedPtr<FileMetaDataComparer> fileMetaDataComparer = nullptr;
                 status = FileMetaDataComparer::Create(this->GetThisAllocator(), fileMetaDataComparer);
@@ -1829,7 +1829,7 @@ namespace Data
                     else
                     {
                         // Since this assignment is not thread safe, protecting it.
-                        deltaDifferentialStoreComponentSPtr_.Put(Ktl::Move(cachedDifferentialComponentSPtr));
+                        deltaDifferentialStoreComponentSPtr_.Put(std::move(cachedDifferentialComponentSPtr));
 
                         cachedDeltaDifferentialComponentSPtr = deltaDifferentialStoreComponentSPtr_.Get();
                         STORE_ASSERT(cachedDeltaDifferentialComponentSPtr != nullptr, "cachedDeltaDifferentialComponentSPtr != nullptr");
@@ -1854,12 +1854,12 @@ namespace Data
                     Diagnostics::Validate(status);
 
                     STORE_ASSERT(differentialStoreComponentSPtr != nullptr, "differentialStoreComponentSPtr != nullptr");
-                    differentialStoreComponentSPtr_.Put(Ktl::Move(differentialStoreComponentSPtr));
+                    differentialStoreComponentSPtr_.Put(std::move(differentialStoreComponentSPtr));
 
                     KeySizeEstimator::SPtr estimatorSPtr = nullptr;
                     KeySizeEstimator::Create(this->GetThisAllocator(), estimatorSPtr);
                     estimatorSPtr->SetInitialEstimate(lastEstimate);
-                    keySizeEstimatorSPtr_.Put(Ktl::Move(estimatorSPtr));
+                    keySizeEstimatorSPtr_.Put(std::move(estimatorSPtr));
                 }
                 catch (const ktl::Exception & e)
                 {
@@ -1944,7 +1944,7 @@ namespace Data
                             STORE_ASSERT(cachedCurrentMetadataTableSPtr != nullptr, "cachedCurrentMetadataTableSPtr != nullptr");
 
                             MetadataTable::SPtr tempMetadataTable = cachedCurrentMetadataTableSPtr;
-                            currentMetadataTableSPtr_.Put(Ktl::Move(cachedNextMetadataTableSPtr));
+                            currentMetadataTableSPtr_.Put(std::move(cachedNextMetadataTableSPtr));
 
                             nextMetadataTableSPtr_.Put(nullptr);
                             co_await tempMetadataTable->ReleaseReferenceAsync();
@@ -2457,7 +2457,7 @@ namespace Data
                         this->GetThisAllocator(),
                         cachedDifferentialStoreComponentSPtr);
                     Diagnostics::Validate(status);
-                    differentialStoreComponentSPtr_.Put(Ktl::Move(cachedDifferentialStoreComponentSPtr));
+                    differentialStoreComponentSPtr_.Put(std::move(cachedDifferentialStoreComponentSPtr));
 
                     // Consolidation Manager.
                     status = ConsolidationManager<TKey, TValue>::Create(
@@ -2614,7 +2614,7 @@ namespace Data
                         NTSTATUS status = MetadataTable::Create(this->GetThisAllocator(), currentMetadataTableSPtr);
                         Diagnostics::Validate(status);
 
-                        currentMetadataTableSPtr_.Put(Ktl::Move(currentMetadataTableSPtr));
+                        currentMetadataTableSPtr_.Put(std::move(currentMetadataTableSPtr));
 
                         // Update count
                         KSharedPtr<VolatileCopyManager<TKey, TValue>> volatileCopyManager = dynamic_cast<VolatileCopyManager<TKey, TValue> *>(copyManagerSPtr_.RawPtr());
@@ -3223,7 +3223,7 @@ namespace Data
                   // Set next metadatatable only after adding and merging of items.
                   // Merge metadata table gets updated as part of processing consolidation task.
 
-                  nextMetadataTableSPtr_.Put(Ktl::Move(tempMetadataTableSPtr));
+                  nextMetadataTableSPtr_.Put(std::move(tempMetadataTableSPtr));
 
                   if (consolidate)
                   {
@@ -3232,7 +3232,7 @@ namespace Data
                         // Do not start consolidation task, if it is already in progress
                         if (cachedConsolidationTcsSPtr == nullptr)
                         {
-                            mergeMetadataTableSPtr_.Put(Ktl::Move(nullptr));
+                            mergeMetadataTableSPtr_.Put(std::move(nullptr));
 
                             ktl::AwaitableCompletionSource<PostMergeMetadataTableInformation::SPtr>::SPtr newConsolidationTcsSPtr = nullptr;
 
@@ -3242,7 +3242,7 @@ namespace Data
 
                             auto cachedTempMetadataTableSPtr = nextMetadataTableSPtr_.Get();
                             auto cancellationToken = consolidationTaskCancellationSourceSPtr_->Token;
-                            consolidationTcsSPtr_.Put(Ktl::Move(newConsolidationTcsSPtr));
+                            consolidationTcsSPtr_.Put(std::move(newConsolidationTcsSPtr));
 
                             cachedConsolidationTcsSPtr = consolidationTcsSPtr_.Get();
                             ktl::Task task = consolidationManagerSPtr_->ConsolidateAsync(*cachedTempMetadataTableSPtr, *cachedConsolidationTcsSPtr, perfCounters_, cancellationToken);
@@ -3255,7 +3255,7 @@ namespace Data
                     auto cachedConsolidationTaskSPtr = consolidationTcsSPtr_.Get();
 
                     STORE_ASSERT(cachedConsolidationTaskSPtr == nullptr, "ConsolidationTask should be null");
-                    mergeMetadataTableSPtr_.Put(Ktl::Move(nullptr));
+                    mergeMetadataTableSPtr_.Put(std::move(nullptr));
 
                     if (consolidate)
                     {
@@ -3268,15 +3268,15 @@ namespace Data
                         ktl::Task task = consolidationManagerSPtr_->ConsolidateAsync(*tempMetadataTableSPtr, *newConsolidationTcsSPtr, perfCounters_, token);
                         STORE_ASSERT(task.IsTaskStarted(), "Expected consolidation task to start");
                         co_await newConsolidationTcsSPtr->GetAwaitable();
-                        consolidationTcsSPtr_.Put(Ktl::Move(newConsolidationTcsSPtr));
+                        consolidationTcsSPtr_.Put(std::move(newConsolidationTcsSPtr));
                         ProcessConsolidationTask(*tempMetadataTableSPtr);
-                        mergeMetadataTableSPtr_.Put(Ktl::Move(nullptr));
+                        mergeMetadataTableSPtr_.Put(std::move(nullptr));
                     }
 
                   // Update the consolidated state only after assigning the next metadata table.
                   // Set next metadata table only after adding and merging of items.
                   // Merge metadata table gets updated as a part of processing consolidation task
-                  nextMetadataTableSPtr_.Put(Ktl::Move(tempMetadataTableSPtr));
+                  nextMetadataTableSPtr_.Put(std::move(tempMetadataTableSPtr));
 
                   if (consolidate)
                   {
@@ -4575,7 +4575,7 @@ namespace Data
                             ReadMode::CacheResult,
                             *traceComponent_,
                             cancellationToken);
-                        loadTasks->Append(Ktl::Move(task));
+                        loadTasks->Append(std::move(task));
                         STORE_ASSERT(loadTasks->Count() <= numberOfInflightRecoveryTasks_, "Number of inflight value load tasks is limited to {1}. It cannot be {2}", numberOfInflightRecoveryTasks_, loadTasks->Count());
 
                         // Check if the number of inflight value load tasks is at the max limit
@@ -4676,12 +4676,12 @@ namespace Data
                     NTSTATUS status = MetadataTable::Create(GetThisAllocator(), metadataTable);
                     Diagnostics::Validate(status);
 
-                    currentMetadataTableSPtr_.Put(Ktl::Move(metadataTable));
+                    currentMetadataTableSPtr_.Put(std::move(metadataTable));
                 }
                 else
                 {
                     auto copiedMetadataTableSPtr = persistentCopyManager->MetadataTableSPtr;
-                    currentMetadataTableSPtr_.Put(Ktl::Move(copiedMetadataTableSPtr));
+                    currentMetadataTableSPtr_.Put(std::move(copiedMetadataTableSPtr));
                 }
 
                 try

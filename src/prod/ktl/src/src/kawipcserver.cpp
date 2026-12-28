@@ -196,7 +196,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServer::OnIncomingConnection(
         co_return status;
     }
 
-    PerClientConnection = Ktl::Move(connection);
+    PerClientConnection = std::move(connection);
     co_return status;
 }
 
@@ -219,7 +219,7 @@ NTSTATUS KAWIpcServer::CreateServerPipeEndpoint(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -243,7 +243,7 @@ NTSTATUS KAWIpcServer::CreateServerClientConnection(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -404,7 +404,7 @@ NTSTATUS KAWIpcServer::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 

@@ -40,7 +40,7 @@ static typename KSharedPtr<TDerived> ResolveHandle(HANDLE Handle)
 
     
     typename TDerived::SPtr result = (TDerived*)Handle;
-    return Ktl::Move(result);
+    return result;
 }
 
 static HANDLE AcquireKxmHandle();

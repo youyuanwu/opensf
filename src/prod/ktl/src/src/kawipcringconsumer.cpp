@@ -56,7 +56,7 @@ NTSTATUS KAWIpcRingConsumer::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 

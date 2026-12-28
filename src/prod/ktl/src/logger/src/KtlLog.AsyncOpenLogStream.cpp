@@ -419,7 +419,7 @@ AsyncOpenLogStreamContextImp::GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLock
     if (_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Opened)
     {
         // Lost the race to open - we are done (successfully) as we are just a secondary opener
-        (*_ResultLogStream) = Ktl::Move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
+        (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
         DoComplete(STATUS_SUCCESS);
         return;
     }
@@ -533,6 +533,6 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
     }
 
     _StreamInfoPtr->State = LogStreamDescriptor::OpenState::Opened;
-    (*_ResultLogStream) = Ktl::Move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
+    (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
     DoComplete(STATUS_SUCCESS);
 }

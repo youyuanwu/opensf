@@ -19,6 +19,7 @@ Abstract:
 --*/
 #pragma once
 #include <fstream>
+#include <vector>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -319,8 +320,7 @@ public:
 
 
     TestHook()
-        :   _Dom(KtlSystem::GlobalNonPagedAllocator()),
-            _HeaderAttrs(KtlSystem::GlobalNonPagedAllocator())
+        :   _HeaderAttrs(KtlSystem::GlobalNonPagedAllocator())
     {
     }
 
@@ -347,7 +347,7 @@ public:
     }
 
 private:
-    KStack<XmlElement::SPtr>    _Dom;
+    std::vector<XmlElement::SPtr> _Dom;
 
 private:    // IHook implementation
     NTSTATUS OpenElement(
@@ -366,12 +366,12 @@ private:    // IHook implementation
 
         KFatal(newEle != nullptr);
 
-        if (_Dom.Count() > 0)
+        if (!_Dom.empty())
         {
             // Not root node
-            KFatal(NT_SUCCESS(_Dom.Peek()->_Children.Append(newEle)));
+            KFatal(NT_SUCCESS(_Dom.back()->_Children.Append(newEle)));
         }
-        KFatal(_Dom.Push(newEle));
+        _Dom.push_back(std::move(newEle));
 
         return STATUS_SUCCESS;
     }
@@ -396,12 +396,12 @@ private:    // IHook implementation
 
         if (HeaderAttributes)
         {
-            KFatal(NT_SUCCESS(_HeaderAttrs.Append(Ktl::Move(attr))));
+            KFatal(NT_SUCCESS(_HeaderAttrs.Append(std::move(attr))));
         }
         else
         {
-            KFatal(!_Dom.IsEmpty());
-            KFatal(NT_SUCCESS(_Dom.Peek()->_Attributes.Append(Ktl::Move(attr))));
+            KFatal(!_Dom.empty());
+            KFatal(NT_SUCCESS(_Dom.back()->_Attributes.Append(std::move(attr))));
         }
 
         return STATUS_SUCCESS;
@@ -428,8 +428,8 @@ private:    // IHook implementation
         KFatal(ContentLength <= (MAXUSHORT / sizeof(WCHAR)));
         us.MaximumLength = (us.Length = (USHORT)ContentLength * sizeof(WCHAR));
 
-        KFatal(!_Dom.IsEmpty());
-        _Dom.Peek()->_Value = us;
+        KFatal(!_Dom.empty());
+        _Dom.back()->_Value = us;
 
         return STATUS_SUCCESS;
     }
@@ -437,13 +437,14 @@ private:    // IHook implementation
     NTSTATUS
     CloseElement(ULONG ElementSectionLength)
     {
-        XmlElement::SPtr    top;
-        KFatal(_Dom.Pop(top));
+        KFatal(!_Dom.empty());
+        auto top = std::move(_Dom.back());
+        _Dom.pop_back();
 
         top->_ElementSectionLength = ElementSectionLength;
-        if (_Dom.IsEmpty())
+        if (_Dom.empty())
         {
-            _DomRoot = Ktl::Move(top);
+            _DomRoot = std::move(top);
         }
 
         return STATUS_SUCCESS;

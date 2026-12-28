@@ -127,7 +127,7 @@ namespace Data
                     return status;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 
@@ -152,7 +152,7 @@ namespace Data
                     this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                 }
 
-                this->head_.Put(Ktl::Move(headNode));
+                this->head_.Put(std::move(headNode));
                 headNode = this->head_.Get();
 
                 typename Node::SPtr tailNode = _new(CONCURRENTSKIPLIST_TAG, allocator) Node(Node::NodeType::Tail, topLevel_);
@@ -161,7 +161,7 @@ namespace Data
                     this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
                 }
 
-                this->tail_.Put(Ktl::Move(tailNode));
+                this->tail_.Put(std::move(tailNode));
                 tailNode = this->tail_.Get();
 
                 // Always link in bottom up.
@@ -775,7 +775,7 @@ namespace Data
                             break;
                         }
 
-                        predecessor = Ktl::Move(current);
+                        predecessor = std::move(current);
                         current = predecessor->GetNextNode(level);
                     }
                 }
@@ -955,7 +955,7 @@ namespace Data
                 void SetNextNode(__in int height, __in SPtr const & next)
                 {
                     typename Node::SPtr nextCast = const_cast<Node *>(next.RawPtr());
-                    (*nextNodeArray_)[height].Put(Ktl::Move(nextCast));
+                    (*nextNodeArray_)[height].Put(std::move(nextCast));
                     //(*nextNodeArray_)[height] = next;
                 }
 
@@ -1053,7 +1053,7 @@ namespace Data
                     : levelFound_(levelFound)
                 {
                     typename Node::SPtr nodeSPtr = &node;
-                    searchNode_.Put(Ktl::Move(nodeSPtr));
+                    searchNode_.Put(std::move(nodeSPtr));
                 }
 
                 __declspec(property(get = get_LevelFound)) int LevelFound;

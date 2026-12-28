@@ -88,7 +88,7 @@ NTSTATUS KAWIpcEventWaiter::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -277,7 +277,7 @@ NTSTATUS KAWIpcEventKicker::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 

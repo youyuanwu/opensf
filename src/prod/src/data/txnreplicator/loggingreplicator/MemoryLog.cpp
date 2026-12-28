@@ -67,7 +67,7 @@ NTSTATUS MemoryLog::Create(
         return status;
     }
 
-    memoryLogicalLog = Ktl::Move(context);
+    memoryLogicalLog = std::move(context);
 
     return STATUS_SUCCESS;
 }

@@ -51,7 +51,7 @@ namespace LoggingReplicatorTests
             Data::Utilities::ThreadSafeCSPtrCache<Data::Utilities::SharedException> sptrCache(nullptr);
             Data::Utilities::SharedException::CSPtr ex = Data::Utilities::SharedException::Create(allocator);
 
-            sptrCache.Put(Ktl::Move(ex));
+            sptrCache.Put(std::move(ex));
             KArray<KEvent *> events(allocator);
             int threadCount = 10;
 

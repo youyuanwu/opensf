@@ -602,7 +602,7 @@ Awaitable<NTSTATUS> LogManager::PerformLogTailTruncationAsync(LogRecord & newTai
 Awaitable<NTSTATUS> LogManager::CloseLogAsync()
 {
     NTSTATUS status = STATUS_SUCCESS;
-    Data::Log::ILogicalLog::SPtr logicalLog = Ktl::Move(logicalLog_);
+    Data::Log::ILogicalLog::SPtr logicalLog = std::move(logicalLog_);
 
     if (logicalLog != nullptr)
     {
@@ -822,7 +822,7 @@ void LogManager::RemoveLogReader(__in ULONG64 startingRecordPosition)
                 {
                     logHeadRecordPosition_ = pendingLogHeadTruncationContext_->ProposedPosition;
 
-                    PendingLogHeadTruncationContext::SPtr pendingTruncationContext = Ktl::Move(pendingLogHeadTruncationContext_);
+                    PendingLogHeadTruncationContext::SPtr pendingTruncationContext = std::move(pendingLogHeadTruncationContext_);
                     
                     EventSource::Events->RemoveLogReaderInitiateTruncation(
                         TracePartitionId,

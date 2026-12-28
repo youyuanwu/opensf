@@ -28,7 +28,7 @@ namespace Data
 
                 if (!NT_SUCCESS(result->Status()))
                 {
-                    return Ktl::Move(result)->Status();
+                    return std::move(result)->Status();
                 }
 
                 return STATUS_SUCCESS;

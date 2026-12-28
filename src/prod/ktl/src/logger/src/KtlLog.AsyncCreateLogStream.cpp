@@ -248,7 +248,7 @@ VOID
 AsyncCreateLogStreamContextImp::FinishStreamCreate()
 //  Continued from CheckpointWriteCompletion() or GateAcquireComplete()
 {
-    (*_ResultLogStream) = Ktl::Move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
+    (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
     DoComplete(STATUS_SUCCESS);
 }
 

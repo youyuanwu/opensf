@@ -173,7 +173,7 @@ NTSTATUS KAWIpcLIFOList::CreateAndInitialize(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -198,7 +198,7 @@ NTSTATUS KAWIpcLIFOList::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 
@@ -367,7 +367,7 @@ NTSTATUS KAWIpcMessageAllocator::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS); 
 }
 

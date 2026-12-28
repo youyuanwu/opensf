@@ -2611,7 +2611,7 @@ KtlLogStreamKernel::CreateAsyncCloseContext(__out AsyncCloseContextKernel::SPtr&
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

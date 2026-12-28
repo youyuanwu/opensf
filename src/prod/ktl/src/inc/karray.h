@@ -1,1063 +1,249 @@
-/*++
-
-    (c) 2010 by Microsoft Corp. All Rights Reserved.
-
-    KArray
-
-    Description:
-      Kernel Template Library (KTL): KArray
-
-      Implements a general purpose self-expanding array
-      Also defines a macro KSharedArray to have KShared array's
-
-    History:
-      raymcc          16-Aug-2010         Definition
-      raymcc          02-Sep-2010         Initial implementation.
-
---*/
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 #pragma once
 
-#include <cstring>
+#include <algorithm>
+#include <memory>
+#include <ranges>
+#include <vector>
 
-// KArray can be instantiated with a type that has overloaded operator &.
-// __builtin_addressof is used to take the address to avoid issues with the overloaded operator.
-// __builtin_addressof is implemented in both VC and Clang/GCC.
-
-// Temporary enable/disable for blittable support. When enabled, the behavior of some functions will be modified to
-// do direct memory copy (blit) of array regions when supported by the element type. When disabled, elements will 
-// be copied one-at-a-time by assignment. Enabling this feature should increase perf dramatically when e.g. using
-// RemoveRange on an array of blittable elements.
-//#undef  KArrayImpBlittableType         // DISABLE
-#define KArrayImpBlittableType 1         // ENABLE
-
-//
-// Trait that can be used to check if type T is decorated with the KIsBlittableType() or not
-//
-template <class T, class = int>
-struct isBlittable
+namespace ktl::detail
 {
-    static constexpr bool value = false;
-};
-
-template <class T>
-struct isBlittable<T, decltype((void)T::KIsBlittableType, 0)>
-{
-    static constexpr bool value = true;
-};
-
-template <class T, class = int>
-struct isBlittableDefaultIsZero
-{
-    static constexpr bool value = false;
-};
-
-template <class T>
-struct isBlittableDefaultIsZero<T, decltype((void)T::KIsBlittableType_DefaultIsZero, 0)>
-{
-    static constexpr bool value = true;
-};
-
-template <typename T, class = int>
-struct KArrayFactory
-{
-    static T* ConstructArray(ULONG count, KAllocator& allocator)
+    template<class T>
+    struct ArrayAllocator
     {
-        T* tmp = _newArray<T>(KTL_TAG_ARRAY, allocator, count);
-        return tmp;
-    }
-    static void Construct(T& t, KAllocator&)
-    {
-        new(__builtin_addressof(t)) T();
-    }
-    static T Construct(KAllocator&)
-    {
-        return T();
-    }
-    static void DestructArray(T* p, ULONG)
-    {
-        _deleteArray(p);
-    }
-};
+        using value_type = T;
+        using propagate_on_container_move_assignment = std::true_type;
 
-template <typename T>
-struct KArrayFactory<T, decltype((void)T::KAllocatorRequired, 0)>
-{
-    static T* ConstructArray(ULONG count, KAllocator& allocator)
-    {
-        HRESULT hr;
-        ULONG result;
-        hr = ULongMult(count, sizeof(T), &result);
-        KInvariant(SUCCEEDED(hr));
-        T* tmp = (T*)(_newArray<UCHAR>(KTL_TAG_ARRAY, allocator, result));
-        if (!tmp)
+        KAllocator* owner;
+
+        explicit ArrayAllocator(KAllocator& allocator) noexcept : owner(&allocator) {}
+        template<class U>
+        ArrayAllocator(ArrayAllocator<U> const& other) noexcept : owner(other.owner) {}
+
+        T* allocate(size_t count)
         {
-            return nullptr;
+            static_assert(alignof(T) <= 16);
+            if (count > SIZE_MAX / sizeof(T)) { throw std::bad_array_new_length(); }
+            auto data = KAllocatorSupport::Allocate(owner, count * sizeof(T), KTL_TAG_ARRAY);
+            if (!data) { throw std::bad_alloc(); }
+            return static_cast<T*>(data);
         }
 
-        // In-place CTOR for T instances passing their allocator
-        for (ULONG ix = 0; ix < count; ix++)
+        void deallocate(T* data, size_t) noexcept { KAllocatorSupport::Free(data); }
+
+        void construct(T* slot)
         {
-            new(__builtin_addressof(tmp[ix])) T(allocator);     // Requires cotr of T(KAllocator&)
-        }
-        return tmp;
-    }
-    static void Construct(T& t, KAllocator& allocator)
-    {
-        new(__builtin_addressof(t)) T(allocator);
-    }
-    static T Construct(KAllocator& allocator)
-    {
-        return T(allocator);
-    }
-    static void DestructArray(T* p, ULONG count)
-    {
-        // In-place DTOR for T instances having an allocator
-        for (ULONG ix = 0; ix < count; ix++)
-        {
-            p[ix].~T();
+            if constexpr (KAllocatorRequired<T>::value) { std::construct_at(slot, *owner); }
+            else { std::construct_at(slot); }
         }
 
-        _deleteArray((UCHAR*)p);
-    }
-};
+        bool operator==(ArrayAllocator const&) const = default;
+    };
 
-template <class T>
+    template<class T>
+    using ArraySlots = std::vector<T, ArrayAllocator<T>>;
+
+    // Fabric's bool array codec needs a real bool*, not vector<bool> proxies.
+    struct BoolSlots
+    {
+        std::unique_ptr<bool[]> values;
+        ULONG count = 0;
+
+        BoolSlots(size_t size, ArrayAllocator<bool>)
+            : values(size ? std::make_unique<bool[]>(size) : nullptr),
+              count(static_cast<ULONG>(size))
+        {
+        }
+
+        bool* data() const { return values.get(); }
+        size_t size() const { return values ? count : 0; }
+    };
+}
+
+// Serialization reads directly into Data()[0..Max()) and commits the logical
+// length with SetCount(). All slots, not just the active prefix, must be live.
+template<class T>
 class KArray : public KObject<KArray<T>>
 {
-    KAllocator_Required();         // Enable nesting: KArray<KArray<KArray<KWString>>>  myStringArrayArrayArray(Allocator);
+    KAllocator_Required();
+    using Slots = std::conditional_t<std::is_same_v<T, bool>, ktl::detail::BoolSlots, ktl::detail::ArraySlots<T>>;
+    using Allocator = ktl::detail::ArrayAllocator<T>;
 
 public:
-    KArray() = delete;
+    explicit KArray(KAllocator& allocator, ULONG capacity = 16, ULONG growth = 100)
+        : KArray(allocator, capacity, 0, growth) {}
 
-    //  Constructor
-    //
-    //  Parameters:
-    //    ReserveSize           The initial number of elements to reserve (initial internal size of the array)
-    //    GrowByPercent         How much to grow the array when it runs out of space
-    //                          as percentage of its current size.
-    //                          If set to zero, the array will not grow once it is filled to the ReserveSize limit.
-    //
-    FAILABLE KArray(
-        __in KAllocator& Allocator,
-        __in ULONG ReserveSize = 16,
-        __in ULONG GrowByPercent = 100
-        );
-
-    //  Constructor
-    //
-    //  Parameters:
-    //    InitialSize           The initial number of elements to reserve (initial internal size of the array)
-    //    ItemCount             The initial number of occupied elements
-    //    GrowByPercent         How much to grow the array when it runs out of space
-    //                          as percentage of its current size.
-    //                          If set to zero, the array will not grow once it is filled to the ReserveSize limit.
-    //
-    FAILABLE KArray(
-        __in KAllocator& Allocator,
-        __in ULONG InitialSize,
-        __in ULONG ItemCount,
-        __in ULONG GrowByPercent
-        );
-
-    // Copy constructor
-    //
-    // This may fail.  Call Status() afterwards.
-    //
-    FAILABLE KArray(__in const KArray& Src);
-
-    // Move constructor.
-    //
-    NOFAIL KArray(__in KArray&& Src);
-
-    // Destructor
-    //
-    ~KArray();
-
-    // Assignment operator
-    //
-    // May fail.  Call Status() afterwards.
-    FAILABLE KArray& operator=(__in const KArray& Src);
-
-    // Move assignment operator.
-    //
-    NOFAIL KArray& operator=(__in KArray&& Src);
-
-    // Equals operator.  Two KArrays are defined to be equal if their contents are equal.  T must
-    // correctly implement == and !=.
-    bool operator==(__in KArray const & other) const;
-    bool operator!=(__in KArray const & other) const;
-
-    // IsEmpty
-    //
-    // Return values:
-    //     TRUE         If the array is empty.
-    //     FALSE        If the array is not empty.
-    BOOLEAN IsEmpty() const;
-
-    // Count
-    //
-    // Return value:
-    //     Returns the number of elements currently in the array (not the reserved size)
-    //
-    ULONG Count() const;
-
-    // Max
-    //
-    // Return value:
-    //     Returns the maximum number of elements the array can currently contain without a reallocation.
-    //
-    ULONG Max() const;
-
-    // Append
-    //
-    // Adds a copy of the parameter to the end of the array.   .
-    // Equivalent to vector::push_back in STL.
-    //
-    // Parameters:
-    //    Obj      A reference to the object to be added.  The object must be copy constructible/assignable.
-    //
-    // Return value:
-    //    STATUS_SUCCESS        The object was added to the array.
-    //    STATUS_INSUFFICIENT_RESOURCES   Insufficient memory was available to insert the item.
-    //
-    NTSTATUS Append(__in T const & Obj);
-
-    NTSTATUS Append(__in T&& Obj);
-
-
-    // InsertAt
-    //
-    // Inserts a copy of the item at the specified location. This is slower than Append,
-    // as it must move elements to make room for the insertion.  Inserting at 0
-    // makes the element the first element in the array. Inserting at Count is equivalent
-    // to Append.  This can be expensive, as the elements have to be shifted to accommodate the new element
-    // at the specified index.
-    //
-    // The object type must support move semantics.
-    //
-    // Parameters:
-    //    Index         The array location where the new element should reside.  This must be <= Count.
-    //    Obj           A reference to the object to be copied. The object must support
-    //                  copy construction/assignment.
-    // Return value:
-    //    STATUS_SUCCESS        The object was added to the array.
-    //    STATUS_INSUFFICIENT_RESOURCES   Insufficient memory was available to insert the item.
-    //    K_STATUS_OUT_OF_BOUNDS - Index > Count()  
-    //
-    NTSTATUS InsertAt(__in ULONG Index, __in T const & Obj);
-
-
-    // Remove
-    //
-    // Removes an element from the array. Invokes any required destructors.
-    //
-    // The object type must support move semantics.
-    //
-    // Parameters:
-    //  Index           The index of the array element to be removed.
-    //
-    // Return value:
-    //   TRUE on success
-    //   FALSE if the Index was invalid
-    //
-    #if KArrayImpBlittableType
-    BOOLEAN RemoveRange(__in ULONG Index, __in ULONG ForCountOf);
-    BOOLEAN Remove(__in ULONG Index) { return RemoveRange(Index, 1); }
-    #else
-    BOOLEAN Remove(__in ULONG Index);
-    BOOLEAN RemoveRange(__in ULONG Index, __in ULONG ForCountOf)
+    KArray(KAllocator& allocator, ULONG capacity, ULONG count, ULONG growth)
+        : _allocator(allocator), _slots(0, _allocator), _growth(growth)
     {
-        if (Index >= _Count)
+        KInvariant(count <= capacity);
+        try
         {
-            return FALSE;
+            // Fixed-size skip-list arrays contain locks and cannot relocate elements.
+            _slots = Slots(capacity, _allocator);
+            _count = count;
         }
-
-        ForCountOf = __min(ForCountOf, (_Count - Index));           // Limit ForCountOf to stay in range of [Index, Count)
-        while (ForCountOf > 0)
-        {
-            if (!Remove(Index))
-            {
-                return FALSE;
-            }
-            ForCountOf--;
-        }
-
-        return TRUE;
-    }
-    #endif
-
-    // operator[]
-    //
-    // Allows array-style access to elements.  This is unchecked and will fail
-    // if an invalid Index is used or this is invoked on an empty array.
-    //
-    // Parameters:
-    //   Index          The 0-origin index of the array element to be accessed
-    //
-    // Return value:
-    //   T&             A reference to the element, allowing it to be either read or written.
-    T& operator[](__in ULONG Index) const;
-
-    // Clear
-    //
-    // Make it so that the array has no elements.
-    //
-    VOID Clear();
-
-    // Data
-    //
-    // Give access to the raw pointer
-    //
-    // Return value:
-    //   T*             A pointer to the underlying array
-    T * Data() const;
-
-    // SetCount
-    //
-    // Shrink the array or grow the array to a certain size
-    //
-    // Parameters:
-    //   Size           Desired size of the array
-    //
-    // Return value:
-    //    TRUE                  Count was successfully set
-    //    FALSE                 Count was higher than the array capacity
-    BOOLEAN SetCount(__in ULONG Count);
-
-    // Reserve
-    //
-    // Ensure the array has the required minimal capacity. It may need to grow the array which can fail.
-    // This method does not change the return value of Count().
-    //
-    // Parameters:
-    //   MinimalCapacity    Desired minimal capacity.
-    //
-    // Return value:
-    //    STATUS_SUCCESS                    Capacity is reserved.
-    //    STATUS_INSUFFICIENT_RESOURCES     Insufficient memory was available to reserve the capacity.
-    NTSTATUS Reserve(__in ULONG MinimalCapacity);
-	
-	//* basic range-for support
-	//
-	__forceinline T* begin() const	{ return _Array; }
-	__forceinline T* end()   const	{ return _Array + _Count; }
-
-	//* extended enumerator support for range-for
-	struct Enumerator
-	{
-	private:
-		KArray<T>&	_array;
-		LONG		_begin;
-		LONG		_end;
-		LONG		_incBy;
-
-	public:
-		struct Cursor
-		{
-		private:
-			KArray<T>&	_array;
-			LONG		_current;
-			LONG		_incBy;
-
-		private:
-			friend Enumerator;
-			__forceinline Cursor(__in KArray<T>& Array, __in LONG Pos, __in LONG IncBy)	: _array(Array), _current(Pos), _incBy(IncBy) {}
-
-		public:
-			__forceinline T& operator*() { return _array[_current]; }					// get current
-			__forceinline Cursor& operator++() { _current += _incBy; return *this; }	// next
-			__forceinline bool operator!=(__in const Cursor& End) const					// While?
-			{ 
-				if (_incBy > 0)
-				{
-					// Going fwd - go until at or past End
-					return _current < End._current;
-				}
-				KAssert(_incBy < 0);
-
-				// Going backwards - go until below or at End
-				return ((_current > End._current) && (_current < LONG(_array._Count)));
-			}
-		};
-
-		__forceinline Cursor begin() const { return Cursor(_array, _begin, _incBy); }
-		__forceinline Cursor end() const { return Cursor(_array, _end, 0); }
-
-	private:
-		friend KArray;
-		__forceinline Enumerator(__in KArray& Array, __in LONG Begin, __in LONG End, __in LONG IncBy) 
-			: _array(Array), _begin(Begin), _end(End), _incBy(IncBy) {}
-	};
-
-	//* for-each friendly Enumerator - range = [Begin, End)
-	__forceinline Enumerator GetEnumerator(__in_opt LONG Begin = 0, __in_opt LONG End = MAXLONG, __in_opt LONG IncBy = 1)
-	{
-		if (End == MAXLONG)
-		{
-			End = _Count;
-		}
-
-		// Validate params
-		KInvariant(IncBy != 0);
-		KInvariant((Begin <= (LONGLONG)_Count) && (Begin >= 0));
-		KInvariant((End <= (LONGLONG)_Count) && (End >= -1));
-		KInvariant(((IncBy < 0) && (Begin >= End)) || ((IncBy > 0) && (End >= Begin)));
-		return Enumerator(*this, Begin, End, IncBy);
-	}
-
-private:
-	friend struct Enumerator;
-	friend struct Enumerator::Cursor;
-
-	KAllocator& _Allocator;
-    T*          _Array;
-    ULONG       _Count;            // How many elements are in use
-    ULONG       _Size;             // How many elements will fit without a realloc via Grow()
-    ULONG       _GrowByPercent;    // How much to grow by
-
-    // Internal private functions
-    NTSTATUS  TestGrow();
-    void      Zero();
-    NTSTATUS  Initialize();
-    void      Cleanup();
-    NTSTATUS  CloneFrom(__in const KArray& Src);
-};
-
-#ifndef KTL_CORE_LIB
-template<typename T>
-using KSharedArray = KSharedType<KArray<T>>;
-#endif
-
-template <class T> inline
-void KArray<T>::Zero()
-{
-    _Array = nullptr;
-    _Count = 0;
-    _Size  = 0;
-    _GrowByPercent = 0;
-}
-
-template <class T> inline
-NTSTATUS KArray<T>::Initialize()
-{
-    if (_Size > 0)
-    {
-        _Array = KArrayFactory<T>::ConstructArray(_Size, _Allocator);
-        if (!_Array)
-        {
-            _Size = 0;
-            _Count = 0;
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
+        catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
     }
 
-    return STATUS_SUCCESS;
-}
-
-#if KArrayImpBlittableType
-template <class T> inline
-void KArray<T>::Cleanup()
-{
-    if (!isBlittable<T>::value)
+    KArray(KArray const& other)
+        : KArray(*other._allocator.owner, other.Max(), other.Count(), other._growth)
     {
-        KArrayFactory<T>::DestructArray(_Array, _Size);
+        if (NT_SUCCESS(this->Status())) { std::copy_n(other.Data(), _count, Data()); }
     }
 
-    if (isBlittable<T>::value)
+    KArray(KArray&& other) noexcept
+        : _allocator(other._allocator), _slots(std::move(other._slots)),
+          _count(std::exchange(other._count, 0)), _growth(other._growth)
     {
-        // In-place DTOR for T instances for array with blittable elements
-        for (ULONG ix = 0; ix < _Size; ix++)
+        this->SetConstructorStatus(other.Status());
+    }
+
+    KArray& operator=(KArray const& other)
+    {
+        if (this != &other)
         {
-            _Array[ix].~T();
+            KArray copy(*_allocator.owner, other.Max(), other.Count(), other._growth);
+            if (NT_SUCCESS(copy.Status())) { std::copy_n(other.Data(), other.Count(), copy.Data()); }
+            *this = std::move(copy);
         }
-        _deleteArray((UCHAR*)_Array);
+        return *this;
     }
-}
 
-#else
-template <class T> inline
-void KArray<T>::Cleanup()
-{
-    KArrayFactory<T>::DestructArray(_Array, _Size);
-}
-#endif
-
-
-template <class T> inline
-NTSTATUS KArray<T>::CloneFrom(
-    __in const KArray& Src
-    )
-{
-    Cleanup();
-    Zero();
-
-    _Size = Src._Size;
-    _Count = Src._Count;
-    _GrowByPercent = Src._GrowByPercent;
-
-    NTSTATUS status = Initialize();
-    if (!NT_SUCCESS(status))
+    KArray& operator=(KArray&& other) noexcept
     {
+        if (this != &other)
+        {
+            _allocator = other._allocator;
+            _slots = std::move(other._slots);
+            _count = std::exchange(other._count, 0);
+            _growth = other._growth;
+            this->SetStatus(other.Status());
+        }
+        return *this;
+    }
+
+    bool operator==(KArray const& other) const
+    {
+        return _count == other.Count() && std::equal(begin(), end(), other.begin());
+    }
+
+    BOOLEAN IsEmpty() const { return _count == 0; }
+    ULONG Count() const { return _count; }
+    ULONG Max() const { return static_cast<ULONG>(_slots.size()); }
+    T* Data() const { return _slots.data(); }
+    T* begin() const { return Data(); }
+    T* end() const { return Data() + _count; }
+
+    T& operator[](ULONG index) const
+    {
+        KInvariant(index < _count);
+        return Data()[index];
+    }
+
+    auto GetEnumerator(LONG first = 0, LONG last = MAXLONG, LONG step = 1)
+    {
+        if (last == MAXLONG) { last = static_cast<LONG>(_count); }
+        KInvariant(first >= 0 && first <= static_cast<int64_t>(_count));
+        KInvariant(last >= -1 && last <= static_cast<int64_t>(_count));
+        KInvariant((step > 0 && first <= last) || (step < 0 && first >= last));
+        auto distance = std::abs(static_cast<int64_t>(last) - first);
+        auto stride = std::abs(static_cast<int64_t>(step));
+        auto length = first == _count ? 0 : (distance + stride - 1) / stride;
+        return std::views::iota(int64_t{0}, length)
+            | std::views::transform([this, first, step](int64_t i) -> T& { return (*this)[first + i * step]; });
+    }
+
+    NTSTATUS Reserve(ULONG capacity)
+    {
+        if (capacity <= Max()) { return STATUS_SUCCESS; }
+        try
+        {
+            Slots next(capacity, _allocator);
+            std::move(begin(), end(), next.data());
+            _slots = std::move(next);
+            return STATUS_SUCCESS;
+        }
+        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    }
+
+    NTSTATUS Append(T const& value) { return Add(value); }
+    NTSTATUS Append(T&& value) { return Add(std::move(value)); }
+
+    NTSTATUS InsertAt(ULONG index, T const& value)
+    {
+        if (index > _count) { return K_STATUS_OUT_OF_BOUNDS; }
+        auto status = Append(value);
+        if (NT_SUCCESS(status)) { std::rotate(begin() + index, end() - 1, end()); }
         return status;
     }
 
-    for (ULONG ix = 0; ix < Src._Count; ix++)
+    BOOLEAN RemoveRange(ULONG index, ULONG count)
     {
-        _Array[ix] = Src._Array[ix];
+        if (index >= _count) { return FALSE; }
+        if (!count) { return TRUE; }
+        count = std::min(count, _count - index);
+        std::move(begin() + index + count, end(), begin() + index);
+        return SetCount(_count - count);
     }
 
-    return  KObject<KArray<T>>::Status();
-}
+    BOOLEAN Remove(ULONG index) { return RemoveRange(index, 1); }
+    void Clear() { SetCount(0); }
 
-
-template <class T> inline
-KArray<T>::KArray(
-    __in KAllocator& Allocator,
-    __in ULONG ReserveSize,
-    __in ULONG GrowByPercent
-    )
-    :   _Allocator(Allocator)
-{
-    Zero();
-    _Size = ReserveSize;
-    _GrowByPercent = GrowByPercent;
-    KObject<KArray<T>>::SetConstructorStatus(Initialize());
-}
-
-
-template <class T> inline
-KArray<T>::KArray(
-    __in KAllocator& Allocator,
-    __in ULONG InitialSize,
-    __in ULONG ItemCount,
-    __in ULONG GrowByPercent
-    )
-    :   _Allocator(Allocator)
-{
-    ASSERT(ItemCount <= InitialSize);
-
-    Zero();
-    _Size = InitialSize;
-    _Count = ItemCount;
-    _GrowByPercent = GrowByPercent;
-    this->SetConstructorStatus(Initialize());
-}
-
-template <class T> inline
-KArray<T>::KArray(
-    __in const KArray& Src
-    )
-    :   _Allocator(Src._Allocator)
-{
-    Zero();
-    CloneFrom(Src);
-}
-
-template <class T> inline
-KArray<T>::KArray(
-    __in KArray&& Src
-    )
-    :   _Allocator(Src._Allocator)
-{
-    _Array = Src._Array;
-    _Size = Src._Size;
-    _Count = Src._Count;
-    _GrowByPercent = Src._GrowByPercent;
-    this->SetConstructorStatus(Src.Status());
-
-    Src.Zero();
-}
-
-template <class T> inline
-KArray<T>::~KArray(
-    )
-{
-    Cleanup();
-}
-
-template <class T> inline
-KArray<T>& KArray<T>::operator =(
-    __in const KArray& Src
-    )
-{
-    if (&Src == this)
+    BOOLEAN SetCount(ULONG count)
     {
-        return *this;
-    }
-
-    Cleanup();
-    Zero();
-    KObject<KArray<T>>::SetStatus(CloneFrom(Src));
-    return *this;
-}
-
-template <class T> inline
-KArray<T>& KArray<T>::operator =(
-    __in KArray&& Src
-    )
-{
-    if (&Src == this)
-    {
-        return *this;
-    }
-
-    Cleanup();
-    Zero();
-
-    KObject<KArray<T>>::SetStatus(Src.Status());
-    _Allocator = Src._Allocator;
-    _Array = Src._Array;
-    _Size = Src._Size;
-    _Count = Src._Count;
-    _GrowByPercent = Src._GrowByPercent;
-
-    Src.Zero();
-
-    return *this;
-}
-
-template <class T> inline
-bool KArray<T>::operator ==(
-    __in KArray const & other
-    ) const
-{
-    if (&other == this)
-    {
+        if (count > Max()) { return FALSE; }
+        while (_count > count)
+        {
+            auto slot = Data() + --_count;
+            std::destroy_at(slot);
+            _allocator.construct(slot);
+        }
+        _count = count;
         return TRUE;
     }
 
-    if (_Count != other.Count())
+private:
+    template<class U>
+    NTSTATUS Add(U&& value)
     {
-        return FALSE;
-    }
-
-    for (ULONG i = 0; i < _Count; i++)
-    {
-        if ((*this)[i] != other[i])
+        if (_count == Max())
         {
-            return FALSE;
-        }
-    }
-
-    return TRUE;
-}
-
-template <class T> inline
-bool KArray<T>::operator !=(
-    __in KArray const & other
-    ) const
-{
-    return !(*this == other);
-}
-
-template <class T> inline
-BOOLEAN KArray<T>::IsEmpty() const
-{
-    return _Count ? FALSE : TRUE;
-}
-
-template <class T> inline
-ULONG KArray<T>::Count() const
-{
-    return _Count;
-}
-
-template <class T> inline
-ULONG KArray<T>::Max() const
-{
-    return _Size;
-}
-
-template <class T> inline
-NTSTATUS KArray<T>::Append(
-    __in T const & Object
-    )
-{
-    if (!NT_SUCCESS(TestGrow()))
-    {
-        return KObject<KArray<T>>::Status();
-    }
-
-    _Array[_Count++] = Object;
-    return STATUS_SUCCESS;
-}
-
-template <class T> inline
-NTSTATUS KArray<T>::Append(
-    __in T&& Object
-    )
-{
-    if (!NT_SUCCESS(TestGrow()))
-    {
-        return  KObject<KArray<T>>::Status();
-    }
-
-    _Array[_Count++] = Ktl::Move(Object);
-    return STATUS_SUCCESS;
-}
-
-
-#if KArrayImpBlittableType
-template <class T> inline
-NTSTATUS KArray<T>::InsertAt(
-    __in ULONG Index,
-    __in T const & Obj
-)
-{
-    constexpr bool isBlittableType = isBlittable<T>::value;
-    constexpr bool  isBlittableTypeDefaultIsZero = isBlittableDefaultIsZero<T>::value;
-    static_assert((
-        (isBlittableTypeDefaultIsZero && isBlittableType)    ||
-        (!isBlittableTypeDefaultIsZero && isBlittableType)   ||
-        (!isBlittableTypeDefaultIsZero && !isBlittableType)),
-        "KIsBlittableType_DefaultIsZero()/KIs_BlittableType() misconfigured for type T");
-
-    const bool      useElementByElementCopy = !(isBlittableType && isBlittableTypeDefaultIsZero);
-
-    if (Index > _Count)
-    {
-        return K_STATUS_OUT_OF_BOUNDS;
-    }
-
-    if (!NT_SUCCESS(TestGrow()))
-    {
-        return this->Status();
-    }
-
-    if (useElementByElementCopy)
-    {
-        ULONG i;
-
-        for (i =_Count; i > Index; i--)
-        {
-            // TODO: Why is this not using move semantics - kept the same for back compat in just in case 
-            _Array[i] = _Array[i - 1];
-        }
-
-        KInvariant(i == Index);
-        _Array[i] = Obj;
-    }
-    else
-    {
-        if (Index < _Count)
-        {
-            // Reverse move elements in the range of [_Index, _Count) to [_Index + 1, _Count]
-            std::memmove(__builtin_addressof(_Array[Index + 1]), __builtin_addressof(_Array[Index]), (_Count - Index) * sizeof(T));
-
-            // re-init the moved element @ Index 
-            std::memset(__builtin_addressof(_Array[Index]), 0, sizeof(T));
-            _Array[Index].T::~T();
-            new(__builtin_addressof(_Array[Index])) T(Obj);
-        }
-        else
-        {
-            _Array[Index] = Obj;
-        }
-    }
-    _Count++;
-    return STATUS_SUCCESS;
-}
-
-#else
-template <class T> inline
-NTSTATUS KArray<T>::InsertAt(
-    __in ULONG Index,
-    __in T const & Obj
-)
-{
-    if (!NT_SUCCESS(TestGrow()))
-    {
-        return this->Status();
-    }
-
-    ULONG i = _Count;
-    for (; i > Index; i--)
-    {
-        _Array[i] = _Array[i - 1];
-    }
-
-    ASSERT(i == Index);
-
-    _Array[i] = Obj;
-    _Count++;
-    return STATUS_SUCCESS;
-}
-#endif
-
-
-#if KArrayImpBlittableType
-template <class T> inline
-NTSTATUS KArray<T>::TestGrow()
-{
-    if (_Count == _Size)
-    {
-
-        if (_GrowByPercent == 0)
-        {
-            // Disallow expansion was requested
-            KObject<KArray<T>>::SetStatus(STATUS_INSUFFICIENT_RESOURCES);
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-
-        HRESULT hr;
-        ULONG NewSize;
-        hr = ULongMult(_Size, _GrowByPercent, &NewSize);
-        KInvariant(SUCCEEDED(hr));
-        NewSize = __max(1, ((NewSize) / 100));
-        hr = ULongAdd(_Size, NewSize, &NewSize);
-        KInvariant(SUCCEEDED(hr));
-
-        T* tmp = nullptr;
-
-        if (!isBlittable<T>::value)
-        {
-            tmp = KArrayFactory<T>::ConstructArray(NewSize, _Allocator);
-            if (tmp == nullptr)
+            auto increment = std::max<uint64_t>(1, static_cast<uint64_t>(_count) * _growth / 100);
+            if (!_growth || increment > UINT32_MAX - _count)
             {
-                KObject<KArray<T>>::SetStatus(STATUS_INSUFFICIENT_RESOURCES);
-                return STATUS_INSUFFICIENT_RESOURCES;
+                this->SetStatus(STATUS_INSUFFICIENT_RESOURCES);
+                return this->Status();
             }
 
-            for (ULONG i = 0; i < _Count; i++)
+            try
             {
-                tmp[i] = Ktl::Move(_Array[i]);
+                Slots next(_count + increment, _allocator);
+                // The argument may refer to an element of the current allocation.
+                next.data()[_count] = std::forward<U>(value);
+                std::move(begin(), end(), next.data());
+                _slots = std::move(next);
             }
-
-            Cleanup();
-        }
-
-        if (isBlittable<T>::value)
-        {
-            ULONG result;
-            hr = ULongMult(NewSize, sizeof(T), &result);
-            KInvariant(SUCCEEDED(hr));
-            tmp = (T*)_newArray<UCHAR>(KTL_TAG_ARRAY, _Allocator, result);
-            if (tmp == nullptr)
+            catch (std::bad_alloc const&)
             {
-                KObject<KArray<T>>::SetStatus(STATUS_INSUFFICIENT_RESOURCES);
-                return STATUS_INSUFFICIENT_RESOURCES;
-            }
-
-            // Blit all existing elements into new storage
-			KMemCpySafe(tmp, result, _Array, _Size * sizeof(T));
-
-            // Then ctor the rest through NewSize
-            // Must in-place ctor new objects beyond existing _Size
-            for (ULONG ix = _Size; ix < NewSize; ix++)
-            {
-                KArrayFactory<T>::Construct(tmp[ix], _Allocator);
-            }
-
-            _deleteArray((UCHAR*)_Array);
-            _Array = nullptr;
-        }
-
-        _Array = tmp;
-        _Size = NewSize;
-    }
-
-    return KObject<KArray<T>>::Status();
-}
-
-#else
-template <class T> inline
-NTSTATUS KArray<T>::TestGrow()
-{
-    if (_Count == _Size)
-    {
-        if (_GrowByPercent == 0)
-        {
-            // Disallow expansion was requested
-            KObject<KArray<T>>::SetStatus(STATUS_INSUFFICIENT_RESOURCES);
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-
-        HRESULT hr;
-        ULONG NewSize;
-        hr = ULongMult(_Size, _GrowByPercent, &NewSize);
-        KInvariant(SUCCEEDED(hr));
-        NewSize = __max(1, ((NewSize) / 100));
-        hr = ULongAdd(_Size, NewSize, &NewSize);
-        KInvariant(SUCCEEDED(hr));
-
-        T* tmp = KArrayFactory<T>::ConstructArray(NewSize, _Allocator);
-        if (tmp == nullptr)
-        {
-            KObject<KArray<T>>::SetStatus(STATUS_INSUFFICIENT_RESOURCES);
-            return STATUS_INSUFFICIENT_RESOURCES;
-        }
-
-        for (ULONG i = 0; i < _Count; i++)
-        {
-            tmp[i] = Ktl::Move(_Array[i]);
-        }
-
-        Cleanup();
-        _Array = tmp;
-        _Size = NewSize;
-    }
-
-    return KObject<KArray<T>>::Status();
-
-#endif
-
-#if KArrayImpBlittableType
-template <class T> inline
-BOOLEAN KArray<T>::RemoveRange(__in ULONG Index, __in ULONG ForCountOf)
-{
-    if (Index >= _Count)
-    {
-        return FALSE;
-    }
-
-    ForCountOf = __min(ForCountOf, (_Count - Index));           // Limit ForCountOf to stay in range of [Index, Count)
-    if (ForCountOf > 0)
-    {
-        if (!isBlittable<T>::value)
-        {
-            for (ULONG ix = Index; (ix + ForCountOf) < _Count; ix++)
-            {
-                _Array[ix] = Ktl::Move(_Array[ix + ForCountOf]);
-            }
-
-            // In-place dtor/ctor any elements in the interval [_Count - ForCountOf, _Count)
-            for (ULONG ix = (_Count - ForCountOf); ix < _Count; ix++)
-            {
-                _Array[ix].~T();
-                KArrayFactory<T>::Construct(_Array[ix], _Allocator);
+                this->SetStatus(STATUS_INSUFFICIENT_RESOURCES);
+                return this->Status();
             }
         }
-
-        if (isBlittable<T>::value)
-        {
-            // Fast blittable
-
-            // Dtor any elements in the range of [Index, Index + ForCountOf)
-            for (ULONG ix = Index; ix < (Index + ForCountOf); ix++)
-            {
-                _Array[ix].T::~T();
-            }
-
-            if ((Index + ForCountOf) < _Count)
-            {
-                // Blit all elements in the range of [Index + ForCountOf, Count) to [Index, Count - ForCountOf]
-                std::memmove(__builtin_addressof(_Array[Index]), __builtin_addressof(_Array[Index + ForCountOf]),
-                    (_Count - Index - ForCountOf) * sizeof(T));
-            }
-
-            // In-place ctor any elements in the interval [_Count - ForCountOf, _Count)
-            for (ULONG ix = (_Count - ForCountOf); ix < _Count; ix++)
-            {
-                KArrayFactory<T>::Construct(_Array[ix], _Allocator);
-            }
-        }
-
-        _Count -= ForCountOf;
-    }
-
-    return TRUE;
-}
-
-#else
-template <class T> inline
-BOOLEAN KArray<T>::Remove(
-    __in ULONG Index
-)
-{
-    if (Index >= _Count)
-    {
-        return FALSE;
-    }
-
-    ULONG ix = Index;
-    for (; ix < _Count - 1; ix++)
-    {
-        _Array[ix] = Ktl::Move(_Array[ix + 1]);
-    }
-
-    _Array[ix] = KArrayFactory<T>::Construct(_Allocator);
-
-    _Count--;
-    return TRUE;
-}
-#endif
-
-template <class T> inline
-T& KArray<T>::operator[](
-    __in ULONG Index
-    ) const
-{
-    KInvariant(Index < _Count);         // OUT OF RANGE
-    return _Array[Index];
-}
-
-template <class T> inline
-VOID KArray<T>::Clear(
-    )
-{
-    for (ULONG ix = 0; ix < _Count; ix++)
-    {
-        // In-place DTOR/CTOR T instances
-        _Array[ix].~T();
-        KArrayFactory<T>::Construct(_Array[ix], _Allocator);
-    }
-    _Count = 0;
-}
-
-template <class T> inline
-T * KArray<T>::Data(
-    ) const
-
-{
-    return _Array;
-}
-
-template <class T> inline
-BOOLEAN KArray<T>::SetCount(
-    ULONG Count)
-{
-    if (Count <= _Size)
-    {
-        ULONG oldSize = _Count;
-        _Count = Count;
-
-        for (ULONG ix = _Count; ix < oldSize; ix++)
-        {
-            _Array[ix] = KArrayFactory<T>::Construct(_Allocator);
-        }
-
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-template <class T> inline
-NTSTATUS KArray<T>::Reserve(
-    __in ULONG MinimalCapacity
-    )
-{
-    if (MinimalCapacity <= _Size)
-    {
+        else { Data()[_count] = std::forward<U>(value); }
+        ++_count;
         return STATUS_SUCCESS;
     }
 
-    T* tmp = KArrayFactory<T>::ConstructArray(MinimalCapacity, _Allocator);
-    if (tmp == nullptr)
-    {
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
+    Allocator _allocator;
+    mutable Slots _slots;
+    ULONG _count = 0;
+    ULONG _growth;
+};
 
-    for (ULONG i = 0; i < _Count; i++)
-    {
-        tmp[i] = Ktl::Move(_Array[i]);
-    }
-    KArrayFactory<T>::DestructArray(_Array, _Size);
-
-    _Array = tmp;
-    _Size = MinimalCapacity;
-    return STATUS_SUCCESS;
-}
-
-
+#ifndef KTL_CORE_LIB
+template<class T>
+using KSharedArray = KSharedType<KArray<T>>;
+#endif

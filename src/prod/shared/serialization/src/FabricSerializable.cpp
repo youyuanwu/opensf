@@ -184,9 +184,9 @@ NTSTATUS FabricSerializable::SetUnknownData(__in ULONG scope, __in FabricIOBuffe
 
     KMemCpySafe(unknownDataBufferUPtr, buffer.length, buffer.buffer, buffer.length);
 
-    DataContext context(buffer.length, Ktl::Move(unknownDataBufferUPtr));
+    DataContext context(buffer.length, std::move(unknownDataBufferUPtr));
 
-    status = this->unknownScopeData_->Append(Ktl::Move(context));
+    status = this->unknownScopeData_->Append(std::move(context));
 
     return status;
 }
@@ -197,7 +197,7 @@ FabricSerializable::DataContext::DataContext(DataContext && context)
     context._length = 0;
 
 
-    this->_data = Ktl::Move(context._data);
+    this->_data = std::move(context._data);
     context._data = nullptr;
 }
 
@@ -235,7 +235,7 @@ FabricSerializable::DataContext& FabricSerializable::DataContext::operator=(Data
     this->_length = context._length;
     context._length = 0;
 
-    this->_data = Ktl::Move(context._data);
+    this->_data = std::move(context._data);
     context._data = nullptr;
 
     return *this;

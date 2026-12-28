@@ -33,7 +33,6 @@ namespace Data
 #include "ReadOnlySortedListEnumerator.h"
 #include "ReadOnlySortedListKeysEnumerator.h"
 #include "ComparableSortedSequenceEnumerator.h"
-#include "SharedPriorityQueue.h"
 #include "SortedSequenceMergeEnumerator.h"
 #include "IPartition.h"
 #include "StoreUtilities.h"

@@ -54,7 +54,7 @@ NTSTATUS OverlayGlobalContext::Create(
         return(globalContext->Status());
     }
 
-    GlobalContext = Ktl::Move(globalContext);
+    GlobalContext = std::move(globalContext);
     return(STATUS_SUCCESS);
 }
 
@@ -3428,7 +3428,7 @@ OverlayStream::CreateAsyncDestagingWriteContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -3459,7 +3459,7 @@ NTSTATUS OverlayStream::AsyncDestagingWriteContextOverlay::Create(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -5343,7 +5343,7 @@ OverlayStream::CreateAsyncMultiRecordReadContextOverlay(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -6457,7 +6457,7 @@ OverlayStream::CreateAsyncWriteMetadataContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -6689,7 +6689,7 @@ OverlayStream::CreateAsyncReadMetadataContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -7261,7 +7261,7 @@ OverlayStream::CreateAsyncIoctlContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -7527,8 +7527,8 @@ OverlayStream::AsyncCopySharedToDedicatedContext::AsyncCopySharedToDedicatedCont
         return;
     }
     
-    _SharedRead = Ktl::Move(sharedRead);
-    _DedicatedWrite = Ktl::Move(dedicatedWrite);
+    _SharedRead = std::move(sharedRead);
+    _DedicatedWrite = std::move(dedicatedWrite);
 }
 
 
@@ -7556,7 +7556,7 @@ OverlayStream::CreateAsyncCopySharedToDedicatedContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }
@@ -7953,7 +7953,7 @@ OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
         return;
     }
     
-    _SharedRead = Ktl::Move(sharedRead);
+    _SharedRead = std::move(sharedRead);
 }
 
 
@@ -7983,7 +7983,7 @@ OverlayStream::CreateAsyncCopySharedToBackupContext(
         return(status);
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

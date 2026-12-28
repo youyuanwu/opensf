@@ -41,7 +41,7 @@ namespace TStoreTests
                 return status;
             }
 
-            result = Ktl::Move(output);
+            result = std::move(output);
             return status;
         }
 

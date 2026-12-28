@@ -828,7 +828,7 @@ public:
    }
    
    MyException(MyException&& Right) noexcept
-       : ktl::Exception(Ktl::Move(Right))
+       : ktl::Exception(std::move(Right))
    {
        _desc = Right._desc;
    }
@@ -912,7 +912,7 @@ Awaitable<void> ExpTest1(KAllocator& Alloc, const char* EStr)
     catch (ktl::Exception Ex)
     {
         printf("ExpTest1: %s: caught exception - rethrowing as nested Exception\n", EStr);
-        throw MyException(Ex.GetStatus(), "From: ExpTest1", Ktl::Move(Ex));
+        throw MyException(Ex.GetStatus(), "From: ExpTest1", std::move(Ex));
     }
     co_await suspend_never{};
     co_return;
@@ -1354,7 +1354,7 @@ NTSTATUS AsyncFunWaitEvent::Create(
         return(context->Status());
     }
 
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     return(STATUS_SUCCESS);
 
 }
@@ -2253,7 +2253,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
       CancellationToken t2 = t1;
       KInvariant(testSPtr->_RefCount == 3);
 
-      CancellationToken t3 = Ktl::Move(t2);
+      CancellationToken t3 = std::move(t2);
       KInvariant(testSPtr->_RefCount == 3);
       KInvariant(!t1.IsCancellationRequested);
       KInvariant(!t2.IsCancellationRequested);
@@ -2376,9 +2376,9 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    //** Simple Exception propagation (void) test
    {
       ktl::Awaitable<void> awaitable = ExpTest1(allocator, "Test void Exception Timeout Str");
-      ktl::Awaitable<void> a2 = Ktl::Move(awaitable);       // Prove copy ctor
+      ktl::Awaitable<void> a2 = std::move(awaitable);       // Prove copy ctor
       ktl::Awaitable<void> a1;                              // Prove default ctor
-      a1 = Ktl::Move(a2);                                  // Prove copy 
+      a1 = std::move(a2);                                  // Prove copy
 
       try
       {
@@ -2436,16 +2436,16 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    {
        char* testStr = "Test typed Exception Timeout Str";
        ktl::Awaitable<int> awaitable = ExpTypedTest1(allocator, testStr);
-       ktl::Awaitable<int> a2 = Ktl::Move(awaitable);       // Prove copy ctor
+       ktl::Awaitable<int> a2 = std::move(awaitable);       // Prove copy ctor
        ktl::Awaitable<int> a1;                              // Prove default ctor
-       a1 = Ktl::Move(a2);                                  // Prove copy 
+       a1 = std::move(a2);                                  // Prove copy
 
        KArray<ktl::Awaitable<int>>  ta(allocator, 20);
        KInvariant(ta.SetCount(20));
 
-       ta[0] = Ktl::Move(a1);
+       ta[0] = std::move(a1);
 
-       a1 = Ktl::Move(ta[0]);
+       a1 = std::move(ta[0]);
 
        try
        {
@@ -2743,7 +2743,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    {
         ktl::Exception exception = ktl::Exception(0);
         ktl::Exception temp = ktl::Exception(K_STATUS_API_CLOSED);
-        exception = Ktl::Move(temp);
+        exception = std::move(temp);
         KInvariant(exception.GetStatus() == K_STATUS_API_CLOSED);
    }
 

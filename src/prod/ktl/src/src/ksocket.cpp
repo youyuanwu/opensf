@@ -793,7 +793,7 @@ void KUmSocketAcceptOp::SetSocketAddresses(ISocket & socket)
     }
 
     KUmSocket& umSocket = static_cast<KUmSocket&>(socket);
-    umSocket.SetLocalAddr(Ktl::Move(localAddress));
+    umSocket.SetLocalAddr(std::move(localAddress));
 
     INetAddress::SPtr remoteAddress = _new (KTL_TAG_NET, GetThisAllocator()) KUmNetAddress(
         reinterpret_cast<SOCKADDR_STORAGE const*>(remote.lpSockaddr));
@@ -803,7 +803,7 @@ void KUmSocketAcceptOp::SetSocketAddresses(ISocket & socket)
         return;
     }
 
-    umSocket.SetRemoteAddr(Ktl::Move(remoteAddress));
+    umSocket.SetRemoteAddr(std::move(remoteAddress));
 }
 
 //
@@ -1101,7 +1101,7 @@ KUmSocket::CreateWriteOp(
 void KUmSocket::SetLocalAddr(INetAddress::SPtr && localAddress)
 {
     KFatal(!_localAddress);
-    _localAddress = Ktl::Move(localAddress);
+    _localAddress = std::move(localAddress);
 
     char addressString[128];
     ULONG len = sizeof(addressString);
@@ -1114,7 +1114,7 @@ void KUmSocket::SetLocalAddr(INetAddress::SPtr && localAddress)
 void KUmSocket::SetRemoteAddr(INetAddress::SPtr && remoteAddress)
 {
     KFatal(!_remoteAddress);
-    _remoteAddress = Ktl::Move(remoteAddress);
+    _remoteAddress = std::move(remoteAddress);
 
     char addressString[128];
     ULONG len = sizeof(addressString);
@@ -1240,7 +1240,7 @@ KUmSocketConnectOp::IOCP_Completion(
     }
 
     KUmSocket& umSocket = static_cast<KUmSocket&>(*_Socket);
-    umSocket.SetRemoteAddr(Ktl::Move(_To));
+    umSocket.SetRemoteAddr(std::move(_To));
 
     SOCKADDR_STORAGE localSocketAddress = {};
     int localAddressSize = sizeof(localSocketAddress);
@@ -1261,7 +1261,7 @@ KUmSocketConnectOp::IOCP_Completion(
         return;
     }
 
-    umSocket.SetLocalAddr(Ktl::Move(localAddress));
+    umSocket.SetLocalAddr(std::move(localAddress));
 
     _IoRegistrationContext = nullptr;
     _SocketHandle = INVALID_SOCKET;

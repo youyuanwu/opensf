@@ -7862,7 +7862,7 @@ public:
         VERIFY_IS_TRUE( (context) ? true : false );
         VERIFY_IS_TRUE(NT_SUCCESS(context->Status()));
 
-        Context = Ktl::Move(context);
+        Context = std::move(context);
         return(STATUS_SUCCESS);
     }
 
@@ -8880,7 +8880,7 @@ public:
         VERIFY_IS_TRUE( (context) ? true : false );
         VERIFY_IS_TRUE(NT_SUCCESS(context->Status()));
 
-        Context = Ktl::Move(context);
+        Context = std::move(context);
         return(STATUS_SUCCESS);
     }
 

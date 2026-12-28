@@ -181,7 +181,7 @@ namespace Data
 
             bool SetNextIfNull(__in SPtr &&sptr)
             {
-                return next_.PutIf(Ktl::Move(sptr), nullptr);
+                return next_.PutIf(std::move(sptr), nullptr);
             }
 
             size_t GetSize()
@@ -309,7 +309,7 @@ namespace Data
                     // Set the head - try again if we lose the race
                     // This takes a R/W lock to avoid ABA problem
                     //
-                    if (!head_.PutIf(Ktl::Move(newHead), head))
+                    if (!head_.PutIf(std::move(newHead), head))
                     {
                         continue;
                     }
@@ -349,7 +349,7 @@ namespace Data
                     //
                     // Unlink head - try again if we lost the race
                     //
-                    if (!head_.PutIf(Ktl::Move(newHead), head))
+                    if (!head_.PutIf(std::move(newHead), head))
                     {
                         continue;
                     }
@@ -429,7 +429,7 @@ namespace Data
                         continue;
                     }
 
-                    tail_.Put(Ktl::Move(newSegment));
+                    tail_.Put(std::move(newSegment));
                 }
             }
 
@@ -451,7 +451,7 @@ namespace Data
                 return;
             }
 
-            head_.Put(Ktl::Move(newSegment));
+            head_.Put(std::move(newSegment));
             tail_.Put(head_.Get());
 
             maxSegmentSize_ = maxSegmentSize;

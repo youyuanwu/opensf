@@ -35,7 +35,7 @@ NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, ULONG maxGrowBy)
 
 NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, __in KMemChannel::UPtr && byteStream, __in KArray<FabricIOBuffer> && extensionBuffers)
 {
-    FabricStream * ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricStream(Ktl::Move(byteStream), Ktl::Move(extensionBuffers));
+    FabricStream * ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricStream(std::move(byteStream), std::move(extensionBuffers));
     *outPtr = nullptr;
 
     if (ptr == nullptr)
@@ -93,10 +93,10 @@ FabricStream::FabricStream(ULONG maxGrowBy)
 }
 
 FabricStream::FabricStream(__in KMemChannel::UPtr && byteStream, __in KArray<FabricIOBuffer> && extensionBuffers)
-    : byteStream_(Ktl::Move(byteStream))
+    : byteStream_(std::move(byteStream))
     , regularDataCursor_(0)
     , extensionDataCursor_(0)
-    , extensionBuffers_(Ktl::Move(extensionBuffers))
+    , extensionBuffers_(std::move(extensionBuffers))
     , completionCallbacks_(FabricSerializationCommon::GetPagedKtlAllocator())
     , RefCount_(1)
     , cursorOnExtensionData_(false)

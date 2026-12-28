@@ -19,7 +19,7 @@ namespace Store
 {
     ComReplicatedOperationData::ComReplicatedOperationData(
         Serialization::IFabricSerializableStreamUPtr streamUPtr)
-        : streamUPtr_(Ktl::Move(streamUPtr))
+        : streamUPtr_(std::move(streamUPtr))
         , initialized_()
         , totalSize_(0)
         , buffers_()

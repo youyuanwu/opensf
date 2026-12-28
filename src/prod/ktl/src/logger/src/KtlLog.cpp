@@ -569,7 +569,7 @@ RvdLogManagerImp::RvdOnDiskLog::FindOrCreateStream(
         }
     }
 
-    ResultStream = Ktl::Move(streamObject);
+    ResultStream = std::move(streamObject);
     ResultStreamInfo = streamPtr;
     return STATUS_SUCCESS;
 }
@@ -1340,9 +1340,9 @@ RvdLogManagerImp::RvdOnDiskLog::UnsafeSnapLogState(
             if (!isCheckpointStream)
             {
                 KAssert(sDesc.AsnIndex.Validate());
-                for (RvdAsnIndexEntry::SPtr asnEntry = Ktl::Move(sDesc.AsnIndex.UnsafeFirst()); 
+                for (RvdAsnIndexEntry::SPtr asnEntry = std::move(sDesc.AsnIndex.UnsafeFirst());
                      asnEntry != nullptr; 
-                     asnEntry = Ktl::Move(sDesc.AsnIndex.UnsafeNext(asnEntry)))
+                     asnEntry = std::move(sDesc.AsnIndex.UnsafeNext(asnEntry)))
                 {
                     KInvariant(asnEntry->GetDisposition() == RvdLogStream::RecordDisposition::eDispositionPersisted);
 

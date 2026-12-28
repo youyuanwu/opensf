@@ -94,7 +94,7 @@ KHttpServerRequest::Create(
         return status;
     }
 
-    NewRequest = Ktl::Move(tmp);
+    NewRequest = std::move(tmp);
 
     return STATUS_SUCCESS;
 }
@@ -2244,7 +2244,7 @@ KHttpServerRequest::AsyncResponseDataContext::GetReceiveBuffer(KMemRef& Mem)
             return status;
         }
 
-        Mem = Ktl::Move(KMemRef(_ReadBuffer->QuerySize(), _ReadBuffer->GetBuffer()));
+        Mem = std::move(KMemRef(_ReadBuffer->QuerySize(), _ReadBuffer->GetBuffer()));
         return STATUS_SUCCESS;
     }
 
@@ -3667,7 +3667,7 @@ KHttpServerWebSocket::Create(
         return webSocket->Status();
     }
 
-    WebSocket = Ktl::Move(webSocket);
+    WebSocket = std::move(webSocket);
 
     return STATUS_SUCCESS;
 }
@@ -3909,7 +3909,7 @@ KHttpServerWebSocket::OnServiceOpen()
             return;
         }
 
-        _PingTimer = Ktl::Move(pingTimer);
+        _PingTimer = std::move(pingTimer);
 
         //
         //  Only create the Pong Timeout Timer if pings will be issued and the pong timeout constant is set
@@ -3926,7 +3926,7 @@ KHttpServerWebSocket::OnServiceOpen()
                 return;
             }
 
-            _PongTimeoutTimer = Ktl::Move(pongTimeoutTimer);
+            _PongTimeoutTimer = std::move(pongTimeoutTimer);
         }
     }
     
@@ -3946,7 +3946,7 @@ KHttpServerWebSocket::OnServiceOpen()
             return;
         }
 
-        _UnsolicitedPongTimer = Ktl::Move(unsolicitedPongTimer);
+        _UnsolicitedPongTimer = std::move(unsolicitedPongTimer);
     }
 
     //
@@ -4191,7 +4191,7 @@ KHttpServerWebSocket::GetRequestedSubprotocols(
         }
     }
 
-    RequestedSubprotocolsString = Ktl::Move(requestedSubprotocolsAnsi);
+    RequestedSubprotocolsString = std::move(requestedSubprotocolsAnsi);
     return STATUS_SUCCESS;
 }
 

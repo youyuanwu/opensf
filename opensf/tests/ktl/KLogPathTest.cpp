@@ -1,6 +1,12 @@
 #include <filesystem>
 #include <KtlPhysicalLog.h>
 
+static NTSTATUS VerifyRecord(UCHAR const* metadata, ULONG size, KIoBuffer::SPtr const& data)
+{
+    return size == 1 && metadata[0] == 42 && data && data->QuerySize() == 4096
+        ? STATUS_SUCCESS : K_STATUS_LOG_STRUCTURE_FAULT;
+}
+
 static void CheckLogPath(KAllocator& allocator)
 {
     namespace fs = std::filesystem;
@@ -16,6 +22,11 @@ static void CheckLogPath(KAllocator& allocator)
     RvdLogManager::SPtr manager;
     KInvariant(NT_SUCCESS(RvdLogManager::Create(KTL_TAG_TEST, allocator, manager)));
     KInvariant(NT_SUCCESS(manager->Activate(nullptr, active)));
+    guid.CreateNew();
+    RvdLogStreamId streamId(guid);
+    guid.CreateNew();
+    RvdLogStreamType streamType(guid);
+    KInvariant(NT_SUCCESS(manager->RegisterVerificationCallback(streamType, VerifyRecord)));
     RvdLog::SPtr log;
     auto checkAndClose = [&] {
         std::wstring type;
@@ -47,17 +58,51 @@ static void CheckLogPath(KAllocator& allocator)
         type.clear();
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && fs::exists(file));
     }
+    {
+        RvdLog::AsyncCreateLogStreamContext::SPtr create;
+        RvdLogStream::SPtr stream;
+        KInvariant(NT_SUCCESS(log->CreateAsyncCreateLogStreamContext(create)));
+        create->StartCreateLogStream(streamId, streamType, stream, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
+        RvdLogStream::AsyncWriteContext::SPtr write;
+        KInvariant(NT_SUCCESS(stream->CreateAsyncWriteContext(write)));
+        KBuffer::SPtr metadata;
+        KIoBuffer::SPtr data;
+        void* bytes;
+        KInvariant(NT_SUCCESS(KBuffer::Create(1, metadata, allocator)));
+        *static_cast<UCHAR*>(metadata->GetBuffer()) = 42;
+        KInvariant(NT_SUCCESS(KIoBuffer::CreateSimple(4096, data, bytes, allocator)));
+        std::memset(bytes, 0x5a, 4096);
+        write->StartWrite(RvdLogAsn(7), 3, metadata, data, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
+    }
     checkAndClose();
     {
         RvdLogManager::AsyncQueryLogId::SPtr query;
         KInvariant(NT_SUCCESS(manager->CreateAsyncQueryLogIdContext(query)));
         RvdLogId found;
         query->StartQueryLogId(path, found, nullptr, done);
-        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && found.Get() == guid);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && found.Get() == id.Get());
         RvdLogManager::AsyncOpenLog::SPtr open;
         KInvariant(NT_SUCCESS(manager->CreateAsyncOpenLogContext(open)));
         open->StartOpenLog(path, log, nullptr, done);
         KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
+    }
+    {
+        RvdLog::AsyncOpenLogStreamContext::SPtr open;
+        RvdLogStream::SPtr stream;
+        KInvariant(NT_SUCCESS(log->CreateAsyncOpenLogStreamContext(open)));
+        open->StartOpenLogStream(streamId, stream, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS);
+        RvdLogStream::AsyncReadContext::SPtr read;
+        KInvariant(NT_SUCCESS(stream->CreateAsyncReadContext(read)));
+        KBuffer::SPtr metadata;
+        KIoBuffer::SPtr data;
+        ULONGLONG version = 0;
+        read->StartRead(RvdLogAsn(7), &version, metadata, data, nullptr, done);
+        KInvariant(done.WaitForCompletion() == STATUS_SUCCESS && version == 3);
+        KInvariant(NT_SUCCESS(VerifyRecord(static_cast<UCHAR*>(metadata->GetBuffer()), metadata->QuerySize(), data)));
+        KInvariant(*static_cast<UCHAR const*>(data->First()->GetBuffer()) == 0x5a);
     }
     checkAndClose();
     {

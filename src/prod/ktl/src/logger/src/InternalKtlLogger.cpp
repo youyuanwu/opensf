@@ -2347,7 +2347,7 @@ AsyncParseLogFilename::Create(
         return(status);
     }
 
-    Result = Ktl::Move(result);
+    Result = std::move(result);
     return(STATUS_SUCCESS);
 }
 

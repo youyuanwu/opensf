@@ -162,7 +162,7 @@ namespace Common
             return status;
         }
 
-        streamUPtr = Ktl::Move(streamInternalUPtr);
+        streamUPtr = std::move(streamInternalUPtr);
 
         return STATUS_SUCCESS;
     }
@@ -388,7 +388,7 @@ namespace Common
 
         Serialization::IFabricStream * receiveByteStream;
 
-        status = Serialization::FabricStream::Create(&receiveByteStream, Ktl::Move(memoryStream), Ktl::Move(receivingExtensionBuffers));
+        status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream), std::move(receivingExtensionBuffers));
 
         Serialization::IFabricStreamUPtr receiveByteStreamUPtr(receiveByteStream);
 
@@ -399,7 +399,7 @@ namespace Common
         }
 
         Serialization::IFabricSerializableStream * readStream;
-        status = Serialization::FabricSerializableStream::Create(&readStream, Ktl::Move(receiveByteStreamUPtr));
+        status = Serialization::FabricSerializableStream::Create(&readStream, std::move(receiveByteStreamUPtr));
 
         Serialization::IFabricSerializableStreamUPtr readStreamUPtr(readStream);
 

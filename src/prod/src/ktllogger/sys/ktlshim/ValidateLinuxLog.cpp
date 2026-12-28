@@ -51,7 +51,7 @@ NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
 		return(status);
 	}
 
-	Context = Ktl::Move(context);
+	Context = std::move(context);
 
 	return(STATUS_SUCCESS);             
 }

@@ -1200,6 +1200,15 @@ owned counters and `std::atomic_ref` for externally visible integer storage.
 The volatile exchange shims and the pointer broker's 128-bit compare-exchange
 remain at the KTL compatibility boundary.
 
+Use standard containers directly for new code. `KArray` remains for callers
+that require allocator-aware elements, fixed capacities or status returns.
+Its vector holds `Max()` live slots: serialization writes into `Data()` before
+committing `Count()` with `SetCount()`. A reserved but unresized vector is not
+a writable replacement. Boolean arrays use `bool[]` because the wire codec
+requires a `bool*`, not `std::vector<bool>` proxies. TStore merge enumerators
+own their `std::priority_queue`-backed heaps by value; the earliest key and
+then the newest version must come first.
+
 Common and KTL share an [allocation-free GUID codec](../../opensf/include/opensf/detail/guid_text.h).
 It converts numeric fields with `std::from_chars` and `std::to_chars`, not
 the raw byte order of a UUID. Common parses dashed GUIDs and also emits

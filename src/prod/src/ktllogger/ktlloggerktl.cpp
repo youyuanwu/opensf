@@ -606,7 +606,7 @@ KtlLoggerInitializationContext::Create(
 
     context->_KtlLoggerNode = KtlLoggerNode;
     
-    Context = Ktl::Move(context);
+    Context = std::move(context);
     
     return(STATUS_SUCCESS); 
 }

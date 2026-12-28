@@ -38,7 +38,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::Create(
 
     if (!NT_SUCCESS(result->Status()))
     {
-        return (SPtr(Ktl::Move(result)))->Status();
+        return (SPtr(std::move(result)))->Status();
     }
 
     return STATUS_SUCCESS;
@@ -124,7 +124,7 @@ ktl::Awaitable<NTSTATUS> CheckpointFileAsyncEnumerator::GetNextAsync(
 
         // Create the local FileStream and set the member only if open file stream is successful.
         // This is used to avoid CloseAsync call on fileStream if Create succeed but OpenAsync failed.
-        fileStreamSPtr_ = Ktl::Move(localFileStream);
+        fileStreamSPtr_ = std::move(localFileStream);
     }
 
     // Step 2: If there are items in the cache that have not been returned yet,
@@ -378,7 +378,7 @@ NTSTATUS CheckpointFileAsyncEnumerator::ReadMetadata(
         return status;
     }
 
-    result = Ktl::Move(serializableMetadataSPtr);
+    result = std::move(serializableMetadataSPtr);
     return STATUS_SUCCESS;
 }
 

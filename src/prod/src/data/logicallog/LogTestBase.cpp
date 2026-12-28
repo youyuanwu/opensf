@@ -138,7 +138,7 @@ namespace LogTests
             GetThisAllocationTag());
         VERIFY_IS_TRUE(NT_SUCCESS(status));
 
-        buffer = Ktl::Move(b);
+        buffer = std::move(b);
         bufferPtr = static_cast<PUCHAR>(buffer->GetBuffer());
     }
 

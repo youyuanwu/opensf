@@ -14,6 +14,7 @@ Abstract:
 
 #include <stdio.h>
 #include <condition_variable>
+#include <deque>
 #include <mutex>
 #include <string.h>
 #include <sys/types.h>
@@ -54,31 +55,31 @@ class TpIoCompletionPort : public KObject<TpIoCompletionPort>
 {
 public:
 
-    TpIoCompletionPort(KAllocator& Allocator)
-    : _Msgs(Allocator)
-    {
-    };
-
     TpIoCompletionMessage Get()
     {
         std::unique_lock lock(_Mutex);
-        _Ready.wait(lock, [this] { return !_Msgs.IsEmpty(); });
-        TpIoCompletionMessage msg = _Msgs.Peek();
-        _Msgs.Deq();
+        _Ready.wait(lock, [this] { return !_Msgs.empty(); });
+        auto msg = _Msgs.front();
+        _Msgs.pop_front();
         return msg;
     };
 
-    void Post(TpIoCompletionMessage msg)
+    bool Post(TpIoCompletionMessage msg)
     {
-        std::lock_guard lock(_Mutex);
-        KInvariant(_Msgs.Enq(msg));
+        try
+        {
+            std::lock_guard lock(_Mutex);
+            _Msgs.push_back(msg);
+        }
+        catch (std::bad_alloc const&) { return false; }
         _Ready.notify_one();
+        return true;
     };
 
 private:
     std::condition_variable       _Ready;
     std::mutex                    _Mutex;
-    KQueue<TpIoCompletionMessage> _Msgs;
+    std::deque<TpIoCompletionMessage> _Msgs;
 };
 
 BOOL
@@ -110,8 +111,7 @@ PostQueuedCompletionStatusU(
 {
     TpIoCompletionPort *cp = (TpIoCompletionPort*)CompletionPort;
     TpIoCompletionMessage msg {dwNumberOfBytesTransferred, dwCompletionKey, lpOverlapped};
-    cp->Post(msg);
-    return TRUE;
+    return cp->Post(msg);
 }
 
 HANDLE
@@ -126,7 +126,7 @@ CreateIoCompletionPortU(
     KAllocator& allocator = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->NonPagedAllocator();
     
     if (!cp) {
-        cp = _new(KTL_TAG_IOCOMPLETION, allocator) TpIoCompletionPort(allocator);
+        cp = _new(KTL_TAG_IOCOMPLETION, allocator) TpIoCompletionPort();
         if (!cp) {
             KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, sizeof(TpIoCompletionPort), (ULONGLONG)&allocator);
             return nullptr;

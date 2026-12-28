@@ -115,7 +115,7 @@ private:
 };
 
 KerbFramingSocketReadOp::KerbFramingSocketReadOp(KerbFramingSocket::SPtr && framingSocket)
-    : _framingSocket(Ktl::Move(framingSocket))
+    : _framingSocket(std::move(framingSocket))
 {
     NTSTATUS status = _framingSocket->_innerSocket->CreateReadOp(_innerSocketReadOp);
     if (!NT_SUCCESS(status))
@@ -302,7 +302,7 @@ private:
     CompletionCallback _innerWriteCallback;
 };
 
-KerbFramingSocketWriteOp::KerbFramingSocketWriteOp(KerbFramingSocket::SPtr && framingSocket) : _framingSocket(Ktl::Move(framingSocket))
+KerbFramingSocketWriteOp::KerbFramingSocketWriteOp(KerbFramingSocket::SPtr && framingSocket) : _framingSocket(std::move(framingSocket))
 {
     NTSTATUS status = _framingSocket->_innerSocket->CreateWriteOp(_innerSocketWriteOp);
     if (!NT_SUCCESS(status))
@@ -417,7 +417,7 @@ PVOID KerbFramingSocketWriteOp::GetUserData()
     return _userData;
 }
 
-KerbFramingSocket::KerbFramingSocket(ISocket::SPtr && innerSocket) : _innerSocket(Ktl::Move(innerSocket))
+KerbFramingSocket::KerbFramingSocket(ISocket::SPtr && innerSocket) : _innerSocket(std::move(innerSocket))
 {
 }
 
@@ -685,7 +685,7 @@ KKerbSocket::KKerbSocket(
     KSspiTransport::SPtr && sspiTransport,
     ISocket::SPtr && innerSocket,
     KSspiContext::UPtr && sspiContext)
-    : KSspiSocket(Ktl::Move(sspiTransport), Ktl::Move(innerSocket), Ktl::Move(sspiContext))
+    : KSspiSocket(std::move(sspiTransport), std::move(innerSocket), std::move(sspiContext))
 {
 }
 
@@ -787,7 +787,7 @@ NTSTATUS KKerbTransport::Initialize(
     AuthorizationContext::SPtr const & clientAuthContext)
 {
     transport = _new (KTL_TAG_SSPI, alloc) KKerbTransport(
-        Ktl::Move(innerTransport),
+        std::move(innerTransport),
         credential,
         clientAuthContext);
 
@@ -845,8 +845,8 @@ NTSTATUS KKerbTransport::CreateSspiSocket(
 {
     sspiSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KKerbSocket(
         this,
-        Ktl::Move(innerSocket),
-        Ktl::Move(sspiContext));
+        std::move(innerSocket),
+        std::move(sspiContext));
     if (!sspiSocket)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -859,7 +859,7 @@ NTSTATUS KKerbTransport::CreateFramingSocket(
     ISocket::SPtr && innerSocket,
     __out ISocket::SPtr & framingSocket)
 {
-    framingSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KerbFramingSocket(Ktl::Move(innerSocket));
+    framingSocket = _new (KTL_TAG_SSPI, GetThisAllocator()) KerbFramingSocket(std::move(innerSocket));
     if (!framingSocket)
     {
         return STATUS_INSUFFICIENT_RESOURCES;

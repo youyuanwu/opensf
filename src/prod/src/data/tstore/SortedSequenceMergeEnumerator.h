@@ -39,7 +39,7 @@ namespace Data
 
                 if (!NT_SUCCESS(result->Status()))
                 {
-                    return (KSharedPtr<IEnumerator<T>>(Ktl::Move(result)))->Status();
+                    return (KSharedPtr<IEnumerator<T>>(std::move(result)))->Status();
                 }
 
                 return STATUS_SUCCESS;
@@ -55,17 +55,17 @@ namespace Data
             {
                 T lastCurrent = current_;
 
-                while (!priorityQueueSPtr_->IsEmpty())
+                while (!priorityQueue_.IsEmpty())
                 {
                     KSharedPtr<ComparableSortedSequenceEnumerator<T>> currentEnumerator;
-                    priorityQueueSPtr_->Pop(currentEnumerator);
+                    priorityQueue_.Pop(currentEnumerator);
                     current_ = currentEnumerator->Current();
 
                     bool hasMoreItems = currentEnumerator->MoveNext();
                     // TODO: dispose enumerator if it is empty
                     if (hasMoreItems)
                     {
-                        InsertToPriorityQueue(*currentEnumerator);
+                        Diagnostics::Validate(priorityQueue_.Push(currentEnumerator));
                     }
 
                     // If current item is larger than the "last key", merge is finished.
@@ -97,17 +97,7 @@ namespace Data
 
             void Close()
             {
-                if (priorityQueueSPtr_ == nullptr)
-                {
-                    return;
-                }
-
-                while (!priorityQueueSPtr_->IsEmpty())
-                {
-                    KSharedPtr<ComparableSortedSequenceEnumerator<T>> currentEnumerator;
-                    priorityQueueSPtr_->Pop(currentEnumerator);
-                    // dispose enumerator
-                }
+                priorityQueue_ = decltype(priorityQueue_)(CompareEnumerators);
             }
 
         private:
@@ -124,7 +114,7 @@ namespace Data
                     // TODO: Dispose enumerator if it is empty
                     if (hasItems)
                     {
-                        InsertToPriorityQueue(*enumeratorSPtr);
+                        Diagnostics::Validate(priorityQueue_.Push(enumeratorSPtr));
                     }
                 }
             }
@@ -167,12 +157,6 @@ namespace Data
                 }
             }
 
-            void InsertToPriorityQueue(__in ComparableSortedSequenceEnumerator<T> & enumerator)
-            {
-                priorityQueueSPtr_->Push(&enumerator);
-                // TODO: TryPush the enumerator for de-duplication
-            }
-
             static int CompareEnumerators(
                 __in KSharedPtr<ComparableSortedSequenceEnumerator<T>> const & one, 
                 __in KSharedPtr<ComparableSortedSequenceEnumerator<T>> const & two)
@@ -189,7 +173,7 @@ namespace Data
 
             T current_;
             bool isCurrentSet_ = false;
-            KSharedPtr<SharedPriorityQueue<KSharedPtr<ComparableSortedSequenceEnumerator<T>>>> priorityQueueSPtr_;
+            KPriorityQueue<KSharedPtr<ComparableSortedSequenceEnumerator<T>>> priorityQueue_;
             
             SortedSequenceMergeEnumerator(
                 __in KSharedArray<KSharedPtr<IEnumerator<T>>> & inputList,
@@ -218,14 +202,8 @@ namespace Data
             useLastKey_(useLastKey),
             firstKey_(firstKey),
             lastKey_(lastKey),
-            priorityQueueSPtr_(nullptr)
+            priorityQueue_(CompareEnumerators)
         {
-            auto status = SharedPriorityQueue<KSharedPtr<ComparableSortedSequenceEnumerator<T>>>::Create(
-                CompareEnumerators,
-                this->GetThisAllocator(), 
-                priorityQueueSPtr_
-            );
-            Diagnostics::Validate(status);
             InitializePriorityQueue(inputList);
         }
 

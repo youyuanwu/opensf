@@ -66,7 +66,7 @@ STDMETHODIMP ComComponent::BeginOperation(
 
     return Ktl::Com::AsyncCallInAdapter::CreateAndStart(
         GetThisAllocator(),
-        Ktl::Move(asyncContext),
+        std::move(asyncContext),
         callback,
         context,
         [beginResult, endResult](Ktl::Com::AsyncCallInAdapter&,

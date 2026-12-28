@@ -539,7 +539,7 @@ void TestStateProvider::PrepareCheckpoint(__in FABRIC_SEQUENCE_NUMBER checkpoint
     prepareCheckpointLSN_ = checkpointLSN;
 
     VersionedState::CSPtr versionedState = VersionedState::Create(currentVersion_, *currentValue_, GetThisAllocator());
-    lastPrepareCheckpointData_.Put(Ktl::Move(versionedState));
+    lastPrepareCheckpointData_.Put(std::move(versionedState));
 }
 
 // PerformCheckpoint will create a actual file and save the information to the file
@@ -576,7 +576,7 @@ Awaitable<void> TestStateProvider::PerformCheckpointAsync(__in CancellationToken
     }
 
     VersionedState::CSPtr lastPrepareCheckpointData = lastPrepareCheckpointData_.Get();
-    lastCheckpointedData_.Put(Ktl::Move(lastPrepareCheckpointData));
+    lastCheckpointedData_.Put(std::move(lastPrepareCheckpointData));
 
     lastPrepareCheckpointData_.Put(nullptr);
 
@@ -1082,7 +1082,7 @@ Awaitable<void> TestStateProvider::RecoverCheckpointAsync(__in CancellationToken
     // If there is no checkpoint these values will be default.
     {
         VersionedState::CSPtr versionedState = VersionedState::Create(currentVersion_, *currentValue_, GetThisAllocator());
-        lastCheckpointedData_.Put(Ktl::Move(versionedState));
+        lastCheckpointedData_.Put(std::move(versionedState));
     }
 
     // TODO: This is a temporary fix for the copy before checkpoint case.

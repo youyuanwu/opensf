@@ -123,7 +123,7 @@ void FillTree(TreeObject::UPtr const & ptr, ULONG count, bool mixVersions, ULONG
         randomLong = (randomLong % 4);
         FillTree(treeUPtr, randomLong, mixVersions, maxDepth - 1);
 
-        ptr->_children.Append(Ktl::Move(treeUPtr));
+        ptr->_children.Append(std::move(treeUPtr));
     }
 }
 
@@ -136,7 +136,7 @@ TreeObject::UPtr CreateTree(bool mixVersions = false)
 
     FillTree(treeUPtr, 5, mixVersions, 5);
 
-    return Ktl::Move(treeUPtr);
+    return std::move(treeUPtr);
 }
 
 namespace Serialization

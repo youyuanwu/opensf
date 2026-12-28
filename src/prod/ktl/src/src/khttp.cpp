@@ -97,7 +97,7 @@ KHttpHeaderList::Create(
         return headerList->Status();
     }
 
-    List = Ktl::Move(headerList);
+    List = std::move(headerList);
     return STATUS_SUCCESS;
 }
 
@@ -1464,7 +1464,7 @@ KHttpWebSocket::InitializeHandshakeTimers()
             return status;
         }
 
-        _CloseTimeoutTimer = Ktl::Move(closeTimeoutTimer);
+        _CloseTimeoutTimer = std::move(closeTimeoutTimer);
     }
 
     //
@@ -1483,7 +1483,7 @@ KHttpWebSocket::InitializeHandshakeTimers()
             return status;
         }
 
-        _OpenTimeoutTimer = Ktl::Move(openTimeoutTimer);
+        _OpenTimeoutTimer = std::move(openTimeoutTimer);
     }
 
     return STATUS_SUCCESS;

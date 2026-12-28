@@ -53,7 +53,7 @@ namespace Data
                     return STATUS_INSUFFICIENT_RESOURCES;
                 }
 
-                result = Ktl::Move(output);
+                result = std::move(output);
                 return STATUS_SUCCESS;
             }
 

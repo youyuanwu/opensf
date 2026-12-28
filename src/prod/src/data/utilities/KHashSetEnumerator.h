@@ -27,7 +27,7 @@ namespace Data
 
                 if (!NT_SUCCESS(result->Status()))
                 {
-                    return (KSharedPtr<IEnumerator<T>>(Ktl::Move(result)))->Status();
+                    return (KSharedPtr<IEnumerator<T>>(std::move(result)))->Status();
                 }
 
                 return STATUS_SUCCESS;
