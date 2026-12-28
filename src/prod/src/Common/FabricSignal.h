@@ -11,15 +11,11 @@
 
 #include <signal.h>
 
-#define FABRIC_SIGNO_TIMER       (SIGRTMAX - 5)
-#define FABRIC_SIGNO_LEASE_TIMER (SIGRTMAX - 6)
-
 namespace Common
 {
     class SigUtil
     {
     public:
         static void BlockSignalOnCallingThread(int sig);
-        static void BlockAllFabricSignalsOnCallingThread();
     };
 }

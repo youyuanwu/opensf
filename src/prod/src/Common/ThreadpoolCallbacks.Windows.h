@@ -20,13 +20,6 @@ namespace Common::WindowsThreadpool
     }
 
     template<class T>
-    void CALLBACK TimerCallback(PTP_CALLBACK_INSTANCE instance, void * context, PTP_TIMER timer)
-    {
-        Threadpool::CallbackScope scope;
-        Invoke<&T::Callback>(instance, context, timer);
-    }
-
-    template<class T>
     void CALLBACK WaitCallback(PTP_CALLBACK_INSTANCE instance, void * context, PTP_WAIT wait, TP_WAIT_RESULT result)
     {
         Threadpool::CallbackScope scope;

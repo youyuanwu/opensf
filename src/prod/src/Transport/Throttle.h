@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Timer.h"
+
 namespace Transport
 {
     class Throttle : Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
@@ -13,6 +15,11 @@ namespace Transport
 
     public:
         static Throttle * GetThrottle();
+#ifdef PLATFORM_UNIX
+        static constexpr auto MonitorDispatch = Common::Timer::Dispatch::Default;
+#else
+        static constexpr auto MonitorDispatch = Common::Timer::Dispatch::Monitor;
+#endif
         bool ShouldThrottle(Message const & message, bool mayThrottleReply);
 
         static void Enable();

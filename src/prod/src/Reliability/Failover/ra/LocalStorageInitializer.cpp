@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "JobItemTypes.h"
+#include "Common/WaitHandle.h"
 #include "LocalStorageInitializer.h"
 
 import std;

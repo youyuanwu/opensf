@@ -8,6 +8,7 @@
 #include "Transport/Message.h"
 #include "Common/AsyncOperation.h"
 #include "Common/RwLock.h"
+#include "Common/WaitHandle.h"
 #include "Federation/IRouter.h"
 #include "Federation/NodeIdRange.h"
 #include "Naming/INamingStoreServiceRouter.h"

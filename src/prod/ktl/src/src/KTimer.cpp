@@ -12,9 +12,7 @@
 
 --*/
 
-#if defined(PLATFORM_UNIX)
-#include <signal.h>
-#endif
+#include "TimerService.h"
 #include "ktl.h"
 #include "string.h"
 
@@ -26,16 +24,8 @@ extern "C" _Check_return_ _CRTIMP int __cdecl _wtoi(_In_z_ const wchar_t *_Str);
 
 //** KTimer Implementation
 //
-// Theory of operation:
-//      During construction any underlying system timer service related data structures are allocated such that past
-//      construction no dynamic memory allocation is needed. During destruction we are guaranteed that, assuming no
-//      reference counting bugs, all underlying system activity related to a current KTimer instance will have
-//      completed. This happens because KAsyncContextBase holds a reference on itself (and its optional Parent) while
-//      it is in any state active state (i.e. not Operating or Initialized) and thus will only destruct when Completed.
-//      This means this instance is not referenced by any system timer facilities as the time of destruction.
-//
-//      There is an inherent race between system timer callbacks and OnCancel(). This is the reason for the use of
-//      _StatusToCompleteWith and in the case of the Kernel target of OnCancel() its conditional call to Complete().
+// KAsyncContextBase retains the timer until Complete(). Expiry and cancellation
+// compete for the same callback, so only the winner can complete this operation.
 //
 NTSTATUS
 KTimer::Create(KTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
@@ -57,44 +47,19 @@ KTimer::Create(KTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
 }
 
 KTimer::KTimer()
-    : _TimerFired(FALSE)
+    : _ExpiryWork(this, [](KTimer* timer) { timer->UnsafeOnTimerFiring(); })
 {
-    #if defined(PLATFORM_UNIX)
-        sigevent sigEvent = {};
-        sigEvent.sigev_notify = SIGEV_THREAD;
-        sigEvent.sigev_value.sival_ptr = this;
-        sigEvent.sigev_notify_function = &KTimer::TimerCallback;
-
-        int ret = timer_create(CLOCK_MONOTONIC, &sigEvent, &_Timer);
-        if (ret != 0)
-        {
-            _Timer = 0;
-            SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        }
-    #else
-        _TimerPtr = CreateThreadpoolTimer(&TimerCallback, (PVOID)this, nullptr);
-        if (_TimerPtr == nullptr)
-        {
-            SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
-        }
-    #endif
+    try
+    {
+        _Timer = opensf::timer_service::create();
+    }
+    catch (std::exception const &)
+    {
+        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+    }
 }
 
-KTimer::~KTimer()
-{
-    #if defined(PLATFORM_UNIX)
-	if (_Timer != 0)
-	{
-        timer_delete(_Timer);
-	}
-    #else
-        if (_TimerPtr != nullptr)
-        {
-            CloseThreadpoolTimer(_TimerPtr);
-            _TimerPtr = nullptr;
-        }
-    #endif
-}
+KTimer::~KTimer() = default;
 
 VOID
 KTimer::StartTimer(
@@ -113,10 +78,23 @@ KTimer::ResetTimer(ULONG MSecsToWait)
     {
         KFinally([&]() { ReleaseActivities(); });
 
+        // Start() makes the operation pending before dispatching OnStart().
+        {
+            std::lock_guard guard(_StartLock);
+            if (!_Scheduled)
+            {
+                _MSecsToWait = MSecsToWait;
+                return TRUE;
+            }
+        }
+
+        if (MSecsToWait != 0)
+        {
+            return opensf::timer_service::reset(*_Timer, std::chrono::milliseconds(MSecsToWait));
+        }
         if (CancelTimer())
         {
-            _MSecsToWait = MSecsToWait;
-            ScheduleTimer();
+            UnsafeOnTimerFiring();
             return TRUE;
         }
     }
@@ -140,7 +118,7 @@ KTimer::OnCancel()
 VOID
 KTimer::OnReuse()
 {
-    _TimerFired = FALSE;
+    _Scheduled = false;
 }
 
 VOID
@@ -161,78 +139,32 @@ KTimer::CancelTimerAndComplete(NTSTATUS Status)
 BOOLEAN
 KTimer::CancelTimer()
 {
-    #if defined(PLATFORM_UNIX)
-        itimerspec disarmTimerSpec = {};
-        timer_settime(_Timer, 0, &disarmTimerSpec, NULL);
-        return !_TimerFired;
-    #else
-        SetThreadpoolTimer(_TimerPtr, nullptr, 0, 0);
-        WaitForThreadpoolTimerCallbacks(_TimerPtr, TRUE);
-        return !_TimerFired;
-    #endif
+    return opensf::timer_service::cancel(*_Timer);
 }
 
 VOID
 KTimer::ScheduleTimer()
 {
-    //
-    // The the timer is scheduled for 0ms then go ahead and fire it
-    //
-    if (_MSecsToWait == 0)
     {
-        UnsafeOnTimerFiring();
-        return;
-    }
-    
-#if defined(PLATFORM_UNIX)
-    itimerspec timerSpec = {
-        .it_interval = {},
-        .it_value = {
-            .tv_sec = _MSecsToWait / 1000,
-            .tv_nsec = (_MSecsToWait % 1000) * 1000000
+        std::lock_guard guard(_StartLock);
+        _Scheduled = true;
+        if (_MSecsToWait != 0)
+        {
+            opensf::timer_service::arm(*_Timer, std::chrono::milliseconds(_MSecsToWait), [this]
+            {
+                // Expiry has claimed completion. The async context stays alive
+                // until the worker runs the virtual hook and calls Complete().
+                GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(_ExpiryWork);
+            });
+            return;
         }
-    };
-    
-    timer_settime(_Timer, 0, &timerSpec, NULL);
-#else
-    LARGE_INTEGER ticksToWait;
-    ticksToWait.QuadPart = -1 * (((ULONGLONG)_MSecsToWait) * TicksPerMillisecond);     // To100NanoTicksFromMSecs()
-
-        FILETIME t;
-        t.dwHighDateTime = ticksToWait.u.HighPart;
-        t.dwLowDateTime = ticksToWait.u.LowPart;
-        SetThreadpoolTimer(_TimerPtr, &t, 0, 0);
-#endif
+    }
+    UnsafeOnTimerFiring();
 }
-
-// Called by the system timer facility when timer expires:
-// NOTE: can be called on any thread - can race with OnCancel() calls
-#if defined(PLATFORM_UNIX)
-VOID CALLBACK
-KTimer::TimerCallback(union sigval Context)
-{
-    KTimer* thisPtr = (KTimer*)Context.sival_ptr;
-    thisPtr->UnsafeOnTimerFiring();
-}
-#else
-VOID CALLBACK
-KTimer::TimerCallback(
-    __inout PTP_CALLBACK_INSTANCE   Instance,
-    __inout_opt PVOID               Context,
-    __inout PTP_TIMER               Timer)
-{
-    UNREFERENCED_PARAMETER(Instance);
-    UNREFERENCED_PARAMETER(Timer);
-
-    KTimer* thisPtr = (KTimer*)Context;
-    thisPtr->UnsafeOnTimerFiring();
-}
-#endif
 
 VOID
 KTimer::UnsafeOnTimerFiring()
 {
-    _TimerFired = TRUE;
     Complete(STATUS_SUCCESS);
 }
 

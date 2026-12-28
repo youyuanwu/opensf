@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "SenderTypes.h"
+#include "Common/WaitHandle.h"
 
 #include "ComTestStatefulServicePartition.h"
 #include "ComTestStateProvider.h"

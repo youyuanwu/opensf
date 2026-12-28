@@ -46,9 +46,11 @@ namespace Common
 
 #ifdef PLATFORM_UNIX
 
-        // Timer dispose delay in finalizer queue, should be large enough to ensure timer signal notification be 
-        // read by SignalPipeLoop and timer shared_ptr be captured by threadpool post and kept alive for callback
-        INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Common", TimerDisposeDelay, Common::TimeSpan::FromSeconds(120), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanNoLessThan(Common::TimeSpan::Zero));
+        // Accepted for existing configurations. Asio uses neither POSIX timer limits nor a finalizer queue.
+        DEPRECATED_CONFIG_ENTRY(Common::TimeSpan, L"Common", TimerDisposeDelay, Common::TimeSpan::FromSeconds(120), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanNoLessThan(Common::TimeSpan::Zero));
+        DEPRECATED_CONFIG_ENTRY(uint, L"Common", PosixTimerLimit, 3000, ConfigEntryUpgradePolicy::Dynamic);
+        DEPRECATED_CONFIG_ENTRY(uint, L"Common", PosixTimerLimit_Fabric, 8000, ConfigEntryUpgradePolicy::Dynamic);
+        DEPRECATED_CONFIG_ENTRY(uint, L"Common", TimerFinalizerQueueCapacityBitCount, 21, ConfigEntryUpgradePolicy::Static, Common::InRange<uint>(10, 32));
 
         INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Common", ProcessExitCacheAgeLimit, Common::TimeSpan::FromMinutes(5), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanNoLessThan(Common::TimeSpan::Zero));
 
@@ -57,21 +59,14 @@ namespace Common
         // Where to store mutex, lock and other objects, default to "", meaning $HOME/.service.fabric
         INTERNAL_CONFIG_ENTRY(std::wstring, L"Common", ObjectFolder, L"", ConfigEntryUpgradePolicy::Static);
 
-        // Threshold for sharing POSIX timer, to avoid POSIX timer exhaustion
-        INTERNAL_CONFIG_ENTRY(uint, L"Common", PosixTimerLimit, 3000, ConfigEntryUpgradePolicy::Dynamic);
-        INTERNAL_CONFIG_ENTRY(uint, L"Common", PosixTimerLimit_Fabric, 8000, ConfigEntryUpgradePolicy::Dynamic);
-
-        // Bit count of capacity for timer finalizer queue, with the default value, queue capacity is 2M
-        INTERNAL_CONFIG_ENTRY(uint, L"Common", TimerFinalizerQueueCapacityBitCount, 21, ConfigEntryUpgradePolicy::Static, Common::InRange<uint>(10, 32));
-
-        // Dispatch time threshold for TimerQueue timer, longer dispatch time will be traced out
-        INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Common", TimerQueueDispatchTimeThreshold, Common::TimeSpan::FromSeconds(0.1), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanGreaterThan(Common::TimeSpan::Zero));
-
         // Count of concurrent event loops for sockets, linux only, default to 0 to use processor current. 
         DEPRECATED_CONFIG_ENTRY(uint, L"Common", EventLoopConcurrency, 0, Common::ConfigEntryUpgradePolicy::Static);
         // Cleanup delay for fd context used in event loop
         DEPRECATED_CONFIG_ENTRY(Common::TimeSpan, L"Common", EventLoopCleanupDelay, Common::TimeSpan::FromSeconds(120), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanGreaterThan(Common::TimeSpan::Zero));
 #endif
+        // Trace serialized TimerQueue callbacks whose execution reaches this threshold.
+        INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Common", TimerQueueDispatchTimeThreshold, Common::TimeSpan::FromSeconds(0.1), Common::ConfigEntryUpgradePolicy::Static, Common::TimeSpanGreaterThan(Common::TimeSpan::Zero));
+
         // Switch to support upgrade and downgrade scenarios without trace loss for transitioning into Structured traces in linux using config upgrade
         // TODO - remove after transition to structured traces is complete
         INTERNAL_CONFIG_ENTRY(bool, L"Common", LinuxStructuredTracesEnabled, false, Common::ConfigEntryUpgradePolicy::Static);

@@ -163,7 +163,7 @@ set( LINUX_SOURCES
   ../TimedAsyncOperation.cpp
   ../TimeoutHelper.cpp
   ../TimerQueue.cpp
-  ../Timer.Linux.cpp  #Needs improvement
+  ../Timer.cpp
   ../TimeSpan.cpp
   ../TokenHandle.cpp
   ../Trace.cpp
@@ -229,7 +229,7 @@ else()
 endif()
 list(APPEND LINUX_SOURCES ${common_os_sources})
 
-set_source_files_properties(../Threadpool.cpp PROPERTIES
+set_source_files_properties(../Threadpool.cpp ../Timer.cpp ../TimerQueue.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
 add_library(objects_Common_Threadpool OBJECT
     "${CMAKE_SOURCE_DIR}/opensf/threadpool/CommonPool.cpp"
@@ -384,7 +384,7 @@ if(BUILD_SF_NATIVE)
         ../Thumbprint.cpp
         ../ThumbprintSet.cpp
         ../TimeSpan.cpp
-        ../Timer.Linux.cpp
+        ../Timer.cpp
         ../TimerQueue.cpp
         ../TokenHandle.cpp
         ../TraceChannelType.cpp
@@ -422,7 +422,7 @@ if(BUILD_SF_NATIVE)
     endforeach()
     target_link_libraries(${lib_Common}
         PUBLIC PkgConfig::MINIZIP OpenSSL::SSL LibXml2::LibXml2
-        PRIVATE OpenSFWorkerPool opensf::os_module ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
+        PRIVATE OpenSFWorkerPool OpenSFTimerService opensf::os_module ZLIB::ZLIB PkgConfig::LIBSSH2 PkgConfig::ICU_UC ${UUID_LIBRARY} ${Ktlfull} ${lib_Serialization}
             FabricUUID InternalFabricUUID)
 else()
     target_link_libraries(${lib_Common} ${Ktlfull} minizip z)

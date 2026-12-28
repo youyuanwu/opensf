@@ -1198,8 +1198,9 @@ still produces an unstarted `Task` or an unbound `Awaitable`. Only
 [`KTpl.cpp`](../../src/prod/ktl/src/src/KTpl.cpp) imports
 `opensf.os.diagnostics` for KTL exception capture. Keep capture out of the
 shared headers: SF consumers and KTL itself see different PAL macro mappings.
-`KTimerAwaitable` checks allocation failure and preservation of nested
-exception stacks across copies and moves.
+`KTimerAwaitable` checks allocation failure, preservation of nested exception
+stacks across copies and moves, reset and cancellation races, and independent
+timer expiration while another hook is blocked.
 
 On Linux, Common process handles carry positive PIDs, not file descriptors.
 `ProcessUtility::CreateProcess` passes the argument vector and environment
@@ -1227,14 +1228,14 @@ thread pool fallback.
 default-constructed pools share the [Common scheduler](../../opensf/threadpool/CommonPool.cpp).
 `CreateCustomPool(min, max)` selects a dedicated scheduler for both immediate
 and delayed `Submit` calls. Keep the portable interface free of SDK types;
-Windows wait, timer and I/O registrations use the
+Windows wait and I/O registrations use the
 [Windows callback adapter](../../src/prod/src/Common/ThreadpoolCallbacks.Windows.h).
 The [work adapter](../../opensf/threadpool/Work.cpp) supports reusable work
 handles for KTL and direct work-handle callers.
 KTL retains its own I/O threads, per-thread queues and work-item limits.
 Delayed posts use a one-shot SF timer. Only nonpositive delays can run inline
-with `allowSyncCall`. Linux TCP cleanup and monitoring timers continue to use
-the shared pool; Windows keeps separate cleanup and monitoring capacity.
+with `allowSyncCall`. Linux TCP cleanup and monitoring timers use the shared
+pool; Windows keeps separate cleanup and monitoring capacity.
 Lease maintenance runs on a dedicated `std::jthread` with an interruptible wait.
 
 Each pool starts with 4 to 16 workers based on hardware concurrency, subject
@@ -1244,6 +1245,46 @@ Extra groups retire after 30 seconds idle. Common follows the dynamic
 `Transport.ThreadThrottle` setting (zero disables the cap); KTL retains its
 400-worker ceiling. Lowering the limit does not interrupt running callbacks.
 Scoped pools drain accepted work before joining their workers.
+
+## Timer service
+
+`Common::Timer`, `Common::TimerQueue` and `KTimer` share the
+[Asio timer service](../../opensf/threadpool/TimerService.cpp). One process-lifetime
+`io_context` thread manages monotonic deadlines and dispatches work. Recurring
+timers advance from the previous deadline, not the time a worker starts the
+callback. With concurrency disabled, ticks that overlap a running callback
+are skipped, not replayed when it finishes.
+Lease callbacks run serially on a dedicated worker. `TimerQueue::Dequeue`
+returns true only if it claimed the pending expiration; Lease uses this result
+to decide who releases a reference.
+
+`[Common] TimerQueueDispatchTimeThreshold` logs slow serialized callbacks
+at info level (default 100 ms). It measures execution on the worker, excluding
+queue time. The Linux settings `PosixTimerLimit`, `PosixTimerLimit_Fabric`,
+`TimerDisposeDelay`, and `TimerFinalizerQueueCapacityBitCount` remain accepted
+for compatibility but no longer affect scheduling or cleanup.
+
+Each deadline has one outstanding Asio operation and reuses its handler
+storage across resets. A reset can supersede a wait even after Asio has
+queued its completion. Common also checks the generation on the worker,
+before entering user code. `Cancel()` releases the callback and prevents
+future changes. `SetCancelWait()` additionally waits for an active
+nonconcurrent callback unless that callback is cancelling itself.
+`KTimer` retains its asynchronous context until completion. Nonzero expirations
+queue an embedded work item on the KTL system pool so a blocking expiry hook
+cannot stall the deadline thread. A zero delay still fires inline in `OnStart()`.
+
+The native `KTimer` test runs the original [basic and adaptive timer cases](../../src/prod/ktl/src/tools/tests/kasyncqueue/KTimerTests.cpp),
+including elapsed-time bounds, repeated resets, derived callbacks and capped
+retry backoff. It uses 200 ms real-time delays for the basic cases and checks
+two consecutive retries at the adaptive timeout cap. Run both KTL suites with:
+
+```sh
+cmake --build --preset linux-dev --target KTimerTest KTimerAwaitableTest
+ctest --preset linux-dev -R '^(KTimer|KTimerAwaitable)$'
+```
+
+For stress testing, use `ctest --preset linux-dev -R '^KTimer$' --repeat until-fail:20`.
 
 ## Native shared libraries
 

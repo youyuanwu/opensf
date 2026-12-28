@@ -4,7 +4,7 @@ src/prod/ktl/src/logger/src/KtlLogManager.AsyncCreateLog.cpp 3
 src/prod/ktl/src/logger/src/KtlLogManager.AsyncEnumerateLogs.cpp 1
 src/prod/ktl/src/logger/src/KtlLogManager.cpp 1
 src/prod/ktl/src/src/KDom.cpp 2
-src/prod/ktl/src/src/KTimer.cpp 8
+src/prod/ktl/src/src/KTimer.cpp 2
 src/prod/ktl/src/src/kallocator.cpp 2
 src/prod/ktl/src/src/kawipcclient.cpp 1
 src/prod/ktl/src/src/kawipcclientpipe.cpp 2
@@ -93,8 +93,6 @@ src/prod/src/Common/SubjectName.cpp 2
 src/prod/src/Common/TestPortHelper.cpp 2
 src/prod/src/Common/Throw.cpp 1
 src/prod/src/Common/Thumbprint.cpp 1
-src/prod/src/Common/TimedAsyncOperation.cpp 1
-src/prod/src/Common/Timer.Test.cpp 3
 src/prod/src/Common/TokenHandle.cpp 1
 src/prod/src/Common/Trace.cpp 9
 src/prod/src/Common/TraceEvent.cpp 7
@@ -245,7 +243,7 @@ src/prod/src/Transport/SecurityNegotiationHeader.cpp 1
 src/prod/src/Transport/SecuritySettings.test.cpp 3
 src/prod/src/Transport/SecurityUtil.cpp 3
 src/prod/src/Transport/SendBuffer.cpp 1
-src/prod/src/Transport/TcpConnection.cpp 12
+src/prod/src/Transport/TcpConnection.cpp 11
 src/prod/src/Transport/TcpDatagramTransport.Test.cpp 10
 src/prod/src/Transport/TcpDatagramTransport.cpp 3
 src/prod/src/Transport/TcpSendBuffer.cpp 2

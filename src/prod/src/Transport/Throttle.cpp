@@ -169,7 +169,7 @@ void Throttle::EnableInternal()
         MonitorTimerTag,
         [this](TimerSPtr const&) { this->TimerCallback(); },
         true,
-        Timer::Dispatch::Monitor);
+        MonitorDispatch);
 
     monitorTimer_->Change(TimeSpan::Zero, sampleInterval);
 

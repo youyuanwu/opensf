@@ -5,6 +5,7 @@
 
 #include "ProxyMessageTypes.h"
 #include "Common/CompletedAsyncOperation.h"
+#include "Common/WaitHandle.h"
 #include "MessageQueueTypes.h"
 #include "LocalReportingTypes.h"
 #include "LocalLoadTypes.h"

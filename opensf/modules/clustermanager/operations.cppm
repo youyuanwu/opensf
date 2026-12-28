@@ -1,6 +1,7 @@
 module;
 
 #include "../common/AsyncCallback.h"
+#include "Common/RwLock.h"
 #include "Management/ClusterManager/RolloutOperationTypes.h"
 #include "Management/ClusterManager/ProcessProvisionContextAsyncOperationBase.h"
 
@@ -18,12 +19,14 @@ template Common::ErrorCode Store::StoreTransaction::ReadPrefix(
 
 export namespace Common
 {
+    using ::Common::AcquireExclusiveLock;
     using ::Common::ActivityId;
     using ::Common::AsyncCallback;
     using ::Common::AsyncOperation;
     using ::Common::AsyncOperationSPtr;
     using ::Common::ByteBuffer;
     using ::Common::ErrorCode;
+    using ::Common::ExclusiveLock;
     using ::Common::NamingUri;
     using ::Common::StringLiteral;
     using ::Common::TimedAsyncOperation;

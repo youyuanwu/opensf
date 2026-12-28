@@ -744,7 +744,7 @@ void TcpConnection::CreateCloseTimer()
         "ConnectionClose",
         [thisSPtr](TimerSPtr const&) { thisSPtr->OnCloseTimeout(); },
         true,
-        Timer::Dispatch::Monitor);
+        Throttle::MonitorDispatch);
 }
 
 void TcpConnection::StartCloseTimer_CallerHoldingLock()
@@ -1258,9 +1258,7 @@ void TcpConnection::StartOpenTimerIfNeeded(TimeSpan timeout)
         "ConnectionOpen",
         [connection](TimerSPtr const&) { connection->OnConnectionOpenTimeout(); });
 
-#ifdef PLATFORM_UNIX
     openTimer_->LimitToOneShot();
-#endif
 
     WriteInfo(TraceType, traceId_, "ConnectionOpenTimeout = {0}", timeout);
     openTimer_->Change(timeout);

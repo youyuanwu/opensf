@@ -8,15 +8,21 @@ if (BUILD_SF_NATIVE)
     add_test(NAME KBuffer COMMAND ${exe_KBufferUserTests})
     add_test(NAME KChecksum COMMAND ${exe_KChecksumUserTests})
     add_test(NAME KNodeTable COMMAND ${exe_KNodeTableUserTests})
+
+    add_executable(KTimerTest "${OPENSF_TEST_DIR}/ktl/KTimer.Test.cpp" tests/kasyncqueue/KTimerTests.cpp)
+    target_include_directories(KTimerTest PRIVATE tests/kasyncqueue/inc)
+    target_link_libraries(KTimerTest PRIVATE ${lib_KmUnitUser} ${lib_ktlfull})
+    set_target_properties(KTimerTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
+    add_test(NAME KTimer COMMAND KTimerTest)
     # The console tests write the same trace file in the working directory.
-    set_tests_properties(KBuffer KChecksum KNodeTable PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
+    set_tests_properties(KBuffer KChecksum KNodeTable KTimer PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
     add_executable(KTimerAwaitableTest "${OPENSF_TEST_DIR}/ktl/KTimerAwaitableTest.cpp")
     set_target_properties(KTimerAwaitableTest PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
     target_link_libraries(KTimerAwaitableTest PRIVATE ${lib_ktlfull})
     add_test(NAME KTimerAwaitable COMMAND KTimerAwaitableTest)
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
-        ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests} KTimerAwaitableTest)
+        ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests} KTimerTest KTimerAwaitableTest)
     set_tests_properties(KTimerAwaitable PROPERTIES TIMEOUT 30)
     return()
 endif()

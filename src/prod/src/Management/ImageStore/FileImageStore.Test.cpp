@@ -7,6 +7,7 @@
 #include "Common/Environment.h"
 #include "ImageStoreTypes.h"
 #include "Common/Config.h"
+#include "Common/WaitHandle.h"
 #if defined(PLATFORM_UNIX)
 #include <sys/stat.h>
 #include <unistd.h>

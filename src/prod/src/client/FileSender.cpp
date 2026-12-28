@@ -5,6 +5,7 @@
 
 #include "FileTransferTypes.h"
 #include "Common/ThreadRandom.h"
+#include "Common/WaitHandle.h"
 
 import std;
 import opensf.common.tracing;

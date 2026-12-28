@@ -3,6 +3,7 @@
 #include <intsafe.h>
 #include "Common/Bique.h"
 #include "Common/ComUnknownBase.h"
+#include "Common/ComponentConfig.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/File.h"
@@ -17,7 +18,9 @@
 #include "Common/ThreadpoolWork.h"
 #include "Common/ThreadRandom.h"
 #include "Common/TimeSpan.h"
+#include "Common/Timer.h"
 #include "Common/WaitHandle.h"
+#include "Transport/TransportConfig.h"
 #include "../../threadpool/WorkerPool.h"
 
 import std;
@@ -152,6 +155,63 @@ int main()
         });
         expect(result.wait_for(5s) == std::future_status::ready) << fatal;
         expect(result.get());
+    };
+
+    "PeriodicDeadlinesAdvanceWhileWorkersAreBusy"_test = []
+    {
+        auto & pool = opensf::common_worker_pool();
+        unsigned const limit = Transport::TransportConfig::GetConfig().ThreadThrottle;
+        pool.set_limit(1);
+        std::latch started(1);
+        std::binary_semaphore release(0);
+        pool.post([&]
+        {
+            started.count_down();
+            release.try_acquire_for(5s);
+        });
+        started.wait();
+
+        auto ticks = std::make_shared<std::atomic<int>>(0);
+        auto timer = Timer::Create(TimerTagDefault, [ticks](TimerSPtr const &) { ++*ticks; });
+        timer->Change(TimeSpan::Zero, TimeSpan::FromMilliseconds(25));
+        std::this_thread::sleep_for(200ms);
+
+        // The saturated pool's FIFO marker observes only ticks queued before release.
+        std::promise<int> queued;
+        pool.post([&queued, ticks] { queued.set_value(ticks->load()); });
+        release.release();
+        auto count = queued.get_future().get();
+        timer->Cancel();
+        pool.set_limit(limit);
+        expect(count >= 3);
+    };
+
+    "NonconcurrentTimerDropsOverlappingTicks"_test = []
+    {
+        std::promise<std::chrono::steady_clock::duration> elapsed;
+        auto result = elapsed.get_future();
+        std::chrono::steady_clock::time_point start;
+        unsigned calls = 0;
+        auto timer = Timer::Create(TimerTagDefault, [&](TimerSPtr const & self)
+        {
+            if (++calls == 1)
+            {
+                start = std::chrono::steady_clock::now();
+                // The first tick of the new schedule overlaps this callback.
+                self->Change(TimeSpan::Zero, TimeSpan::FromMilliseconds(500));
+                std::this_thread::sleep_for(100ms);
+            }
+            else if (calls == 2)
+            {
+                elapsed.set_value(std::chrono::steady_clock::now() - start);
+            }
+        }, false);
+        timer->SetCancelWait();
+        timer->Change(TimeSpan::Zero);
+        auto status = result.wait_for(5s);
+        timer->Cancel();
+        expect(status == std::future_status::ready) << fatal;
+        expect(result.get() >= 450ms);
     };
 
     "ScpSetupFailureReleasesConcurrentAndSubsequentCallers"_test = []

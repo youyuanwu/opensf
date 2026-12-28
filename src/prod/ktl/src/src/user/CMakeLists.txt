@@ -136,6 +136,8 @@ target_compile_definitions(objects_ktlfull PUBLIC KTL_FULL_LIB)
 add_library(${lib_ktlfull} STATIC $<TARGET_OBJECTS:objects_ktlcore>
                                   $<TARGET_OBJECTS:objects_ktlfull>)
 
+set_source_files_properties(../KTimer.cpp PROPERTIES
+    INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
 set_source_files_properties(../KTpl.cpp PROPERTIES
     CXX_SCAN_FOR_MODULES ON COMPILE_DEFINITIONS OPENSF_OS_DIAGNOSTICS)
 target_link_libraries(objects_ktlfull PRIVATE opensf::os_module)
@@ -149,7 +151,7 @@ target_link_libraries(${lib_ktlfull} PRIVATE SfWideString)
 foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
     target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
 endforeach()
-target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool rt ${lib_KtlLttng})
+target_link_libraries(${lib_ktlfull} PRIVATE opensf::os_module OpenSFWorkerPool OpenSFTimerService rt ${lib_KtlLttng})
 set_target_properties(${lib_ktlfull} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 

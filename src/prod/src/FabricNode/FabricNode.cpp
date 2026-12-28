@@ -35,6 +35,7 @@
 #include "Federation/FederationConfig.h"
 #include "Hosting2/NetworkInventoryAgent.h"
 #include "LeaseAgent/LeaseAgent.h"
+#include "Transport/Throttle.h"
 #include "Testability/Testability.Public.h"
 #include "Transport/UnreliableTransportSpecification.h"
 #include "Transport/UnreliableTransportConfig.h"
@@ -2480,7 +2481,7 @@ void FabricNode::StartTracingTimer()
         TraceTimerTag,
         [this, thisRoot] (TimerSPtr const &) { this->TraceState(); },
         true,
-        Timer::Dispatch::Monitor);
+        Throttle::MonitorDispatch);
 
     tracingTimer_->Change(stateTraceInterval_, stateTraceInterval_);
 }

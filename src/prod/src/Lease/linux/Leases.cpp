@@ -13,7 +13,7 @@ using namespace Common;
 
 TimerQueue & GetLeaseTimerQueue()
 {
-    // Lease callbacks never block; dispatch synchronously to avoid scheduling delays.
+    // Serialize lease callbacks independently of the shared Common workers.
     static auto singleton = make_global<TimerQueue>(false);
     return *singleton;
 }

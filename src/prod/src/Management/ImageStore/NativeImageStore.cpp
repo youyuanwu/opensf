@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "NativeStoreTypes.h"
+#include "Common/WaitHandle.h"
 #include "ServiceModel/ServiceTypeIdentifier.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 

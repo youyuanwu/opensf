@@ -137,7 +137,6 @@ unsigned int OpenFabricNode()
         }
     }
 
-    CommonConfig::GetConfig().PosixTimerLimit = CommonConfig::GetConfig().PosixTimerLimit_Fabric;
 #endif
 
     Transport::Throttle::Enable();

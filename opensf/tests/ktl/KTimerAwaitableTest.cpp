@@ -102,6 +102,96 @@ static bool CheckCompletionSource()
         ktl::SyncAwait(Ktl::Move(pending)) == (first ? 1 : 2);
 }
 
+static bool CheckTimerReuse()
+{
+    KTimer::SPtr timer;
+    if (!NT_SUCCESS(KTimer::Create(timer, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST)))
+    {
+        return false;
+    }
+
+    KSynchronizer done;
+    timer->StartTimer(0, nullptr, done);
+    if (done.WaitForCompletion() != STATUS_SUCCESS || timer->ResetTimer(1)) { return false; }
+
+    timer->Reuse();
+    timer->StartTimer(60000, nullptr, done);
+    BOOLEAN completed = FALSE;
+    if (done.WaitForCompletion(10, &completed) != STATUS_IO_TIMEOUT || completed) { return false; }
+    if (!timer->ResetTimer(1))
+    {
+        timer->Cancel();
+        done.WaitForCompletion();
+        return false;
+    }
+    if (done.WaitForCompletion() != STATUS_SUCCESS) { return false; }
+
+    for (unsigned i = 0; i < 64; ++i)
+    {
+        timer->Reuse();
+        timer->StartTimer(60000, nullptr, done);
+        if (!timer->ResetTimer(1))
+        {
+            timer->Cancel();
+            done.WaitForCompletion();
+            return false;
+        }
+        timer->Cancel();
+        auto status = done.WaitForCompletion();
+        if (status != STATUS_CANCELLED && status != STATUS_SUCCESS) { return false; }
+    }
+
+    timer->Reuse();
+    timer->StartTimer(60000, nullptr, done);
+    if (!timer->ResetTimer(0))
+    {
+        timer->Cancel();
+        done.WaitForCompletion();
+        return false;
+    }
+    if (done.WaitForCompletion() != STATUS_SUCCESS) { return false; }
+
+    timer->Reuse();
+    timer->StartTimer(60000, nullptr, done);
+    timer->Cancel();
+    return done.WaitForCompletion() == STATUS_CANCELLED;
+}
+
+class BlockingTimer final : public KTimer
+{
+public:
+    KEvent entered;
+    KEvent release;
+
+private:
+    void UnsafeOnTimerFiring() override
+    {
+        entered.SetEvent();
+        release.WaitUntilSet();
+        KTimer::UnsafeOnTimerFiring();
+    }
+};
+
+static bool CheckIndependentExpirations()
+{
+    auto & allocator = KtlSystem::GlobalNonPagedAllocator();
+    KSharedPtr<BlockingTimer> first = _new(KTL_TAG_TEST, allocator) BlockingTimer();
+    KTimer::SPtr second;
+    if (!first || !NT_SUCCESS(first->Status()) ||
+        !NT_SUCCESS(KTimer::Create(second, allocator, KTL_TAG_TEST))) { return false; }
+
+    KSynchronizer firstDone, secondDone;
+    first->StartTimer(1, nullptr, firstDone);
+    bool entered = first->entered.WaitUntilSet(5000);
+    second->StartTimer(1, nullptr, secondDone);
+    BOOLEAN completed = FALSE;
+    auto status = secondDone.WaitForCompletion(2000, &completed);
+    first->release.SetEvent();
+    if (!completed) { secondDone.WaitForCompletion(); }
+    auto firstStatus = firstDone.WaitForCompletion();
+    return entered && completed && status == STATUS_SUCCESS && firstStatus == STATUS_SUCCESS;
+}
+
 int main()
 {
     NTSTATUS status = KtlSystem::Initialize();
@@ -113,13 +203,16 @@ int main()
 
     status = ktl::SyncAwait(KTimer::StartTimerAsync(
         KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 10, nullptr));
+    bool timers = CheckTimerReuse();
+    bool independent = CheckIndependentExpirations();
     bool completed = CheckCompletionSource();
     bool frames = CheckFrameAllocationFailure();
     bool exceptions = CheckExceptionCopy();
     KtlSystem::Shutdown();
-    if (status != STATUS_SUCCESS)
+    if (status != STATUS_SUCCESS || !timers || !independent)
     {
-        std::fprintf(stderr, "KTimer::StartTimerAsync failed: %#x\n", static_cast<ULONG>(status));
+        std::fprintf(stderr, "KTimer await status: %#x, reset/cancel/reuse: %d, independent expirations: %d\n",
+            static_cast<ULONG>(status), timers, independent);
         return 1;
     }
     if (!completed)
