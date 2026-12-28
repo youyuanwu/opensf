@@ -44,22 +44,17 @@
 
 
 //#define __int2c __Ktlint2c
-//#define SetEvent KtlSetEvent
 //#define StringCchCopyW KtlStringCchCopyW
 
 #define utf8to16 Ktlutf8to16
 #define utf8to16 Ktlutf8to16
 #define utf16to8 Ktlutf16to8
-#define CreateEventW KtlCreateEventW
 #define EventRegister KtlEventRegister
 #define EventDataDescCreate KtlEventDataDescCreate
 #define EventWrite KtlEventWrite
-#define ResetEvent KtlResetEvent
-#define WaitForSingleObject KtlWaitForSingleObject
 #define NtQuerySystemInformation KtlNtQuerySystemInformation
 #define CloseHandle KtlCloseHandle
 #define SetLastError KtlSetLastError
-#define GetCurrentThreadId KtlGetCurrentThreadId
 #define DbgPrintEx KtlDbgPrintEx
 #define EventEnabled KtlEventEnabled
 #define memcpy_s Ktlmemcpy_s
@@ -115,17 +110,6 @@
 #define ReadFileScatter KtlReadFileScatter
 
 WINBASEAPI VOID WINAPI __int2c(VOID);
-HANDLE CreateEventW(
-        IN LPSECURITY_ATTRIBUTES lpEventAttributes,
-        IN BOOL bManualReset,
-        IN BOOL bInitialState,
-        IN LPCWSTR lpName);
-BOOL
-SetEvent(
-        IN HANDLE hEvent);
-BOOL
-ResetEvent(
-        IN HANDLE hEvent);
 ULONG EVNTAPI EventRegister(
         IN LPCGUID ProviderId,
         PENABLECALLBACK EnableCallback,
@@ -143,10 +127,6 @@ ULONG EVNTAPI EventWrite(
         _In_ ULONG UserDataCount,
         _In_reads_opt_(UserDataCount) PEVENT_DATA_DESCRIPTOR UserData
 );
-DWORD
-WaitForSingleObject(
-        IN HANDLE hHandle,
-        IN DWORD dwMilliseconds);
 NTSTATUS
 NTAPI
 NtQuerySystemInformation(
@@ -161,9 +141,6 @@ CloseHandle(
 VOID
 SetLastError(
         IN DWORD dwErrCode);
-DWORD
-GetCurrentThreadId(
-        VOID);
 VOID WINAPI ExitProcess(
         _In_ UINT uExitCode
 );

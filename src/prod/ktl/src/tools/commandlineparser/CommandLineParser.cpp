@@ -6,6 +6,8 @@
 
 #if !defined(PLATFORM_UNIX)
 #include "NtstrSafe.h"
+#else
+#include <unistd.h>
 #endif
 
      void Parameter::InsertValue(LPCWSTR Token)
@@ -576,7 +578,8 @@ VOID KtlTraceCallbackRoutine(
         p++;
     }
     
-    fprintf(fp, "%s,%s,%d,%d,%s,%s\n", timeBuf, level, GetCurrentThreadId(), GetCurrentProcess(), Utf16To8(TypeText).c_str(), Text);
+    fprintf(fp, "%s,%s,%llu,%d,%s,%s\n", timeBuf, level,
+            static_cast<unsigned long long>(KThread::GetCurrentThreadId()), getpid(), Utf16To8(TypeText).c_str(), Text);
     fflush(fp);
 }
 

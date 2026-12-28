@@ -1,16 +1,12 @@
 #undef utf8to16
 #undef utf8to16
 #undef utf16to8
-#undef CreateEventW
 #undef EventRegister
 #undef EventDataDescCreate
 #undef EventWrite
-#undef ResetEvent
-#undef WaitForSingleObject
 #undef NtQuerySystemInformation
 #undef CloseHandle
 #undef SetLastError
-#undef GetCurrentThreadId
 #undef DbgPrintEx
 #undef EventEnabled
 #undef memcpy_s

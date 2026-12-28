@@ -2,6 +2,7 @@
 #include <latch>
 #include <sched.h>
 #include <thread>
+#include <unistd.h>
 #include <vector>
 #include <ktl.h>
 
@@ -57,12 +58,28 @@ static void CheckEventsAndPermits()
     KInvariant(manual.WaitUntilSet(0));
     manual.ResetEvent();
     KInvariant(!manual.WaitUntilSet(1));
+
+    KAsyncEvent async(TRUE, TRUE);
+    async.ResetEvent();
+    KInvariant(!async.IsSignaled());
+    async.SetEvent();
+    KInvariant(async.IsSignaled());
+
+    HANDLE event;
+    KInvariant(NT_SUCCESS(KNt::CreateEvent(&event, EVENT_ALL_ACCESS, nullptr, NotificationEvent, TRUE)));
+    LARGE_INTEGER timeout{};
+    KInvariant(NT_SUCCESS(KNt::WaitForSingleObject(event, FALSE, &timeout)));
+    KInvariant(NT_SUCCESS(KNt::Close(event)));
 }
 
 static void CheckThreadLifetime()
 {
     KThread::SPtr thread;
-    auto run = [](void* context) { ++*static_cast<int*>(context); };
+    auto run = [](void* context)
+    {
+        KInvariant(KThread::GetCurrentThreadId() == static_cast<KThread::Id>(::gettid()));
+        ++*static_cast<int*>(context);
+    };
     int completed = 0;
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
     KInvariant(NT_SUCCESS(KThread::Create(run, &completed, thread, allocator)));

@@ -5,7 +5,6 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#include <sys/syscall.h>
 #include <sys/mman.h>
 #include <malloc.h>
 #include <errno.h>
@@ -188,31 +187,6 @@ static string utf16to8(const wchar_t *wstr)
     return conv.to_bytes((const char16_t *) wstr);
 }
 
-HANDLE
-CreateEventW(
-         IN LPSECURITY_ATTRIBUTES lpEventAttributes,
-         IN BOOL bManualReset,
-         IN BOOL bInitialState,
-         IN LPCWSTR lpName)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-    return nullptr;
-}
-
-BOOL
-SetEvent(
-     IN HANDLE hEvent)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
-BOOL
-ResetEvent(
-       IN HANDLE hEvent)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-}
-
 // Event APIs
 ULONG EVNTAPI EventRegister(
         IN LPCGUID ProviderId,
@@ -251,15 +225,6 @@ ULONG EVNTAPI EventWrite(
     return 0;
 }
 
-DWORD
-WaitForSingleObject(
-            IN HANDLE hHandle,
-            IN DWORD dwMilliseconds)
-{
-    FAIL_UNIMPLEMENTED(__func__);
-    return DWORD();
-}
-
 NTSTATUS
 NTAPI
 NtQuerySystemInformation(
@@ -290,14 +255,6 @@ WINAPI
 SetLastError(IN DWORD dwErrCode)
 {
     tls_Win32LastError = dwErrCode;
-}
-
-DWORD
-GetCurrentThreadId(
-           VOID)
-{
-    pid_t tid = (pid_t) syscall(__NR_gettid);
-    return (DWORD)tid;
 }
 
 VOID WINAPI ExitProcess(

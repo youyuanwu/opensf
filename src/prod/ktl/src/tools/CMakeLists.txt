@@ -32,6 +32,8 @@ if (BUILD_SF_NATIVE)
         set_tests_properties(${test} PROPERTIES TIMEOUT 30)
         set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${test}Test)
     endforeach()
+    # Exercise the public thread and event names after ktl.h removes private PAL macros.
+    target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
         ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests} KTimerTest KThreadPoolTest)
     return()

@@ -1274,7 +1274,10 @@ thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
 The limit counts workers, not CPU IDs. Pool creation fails if the mask cannot
 be read or a worker cannot be pinned.
 
-`KThread` joins its `std::thread` on `Wait()` or destruction. KTL locks use
+`KThread` joins its `std::thread` on `Wait()` or destruction. Its thread ID
+comes from `opensf::os::thread_id()` so dispatch checks and traces use the
+same native ID. `KThreadingTest` builds as a consumer without `KTL_BUILD`
+to catch PAL macros that rename public thread and event methods. KTL locks use
 `std::mutex` and `std::shared_mutex`; events and bounded semaphores use
 condition variables. The native pool suite exercises nested work, ownership,
 detachment and coroutine dispatch without the CPU saturation benchmark.

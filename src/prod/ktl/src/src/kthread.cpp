@@ -29,6 +29,8 @@ Revision History:
 static void KtlAttachThread() {}
 #endif
 
+import opensf.os.process;
+
 KThread::KThread(StartRoutine start, void* parameter)
 {
     try
@@ -61,7 +63,7 @@ void KThread::Wait()
 
 KThread::Id KThread::GetCurrentThreadId()
 {
-    return ::GetCurrentThreadId();
+    return opensf::os::thread_id();
 }
 
 const KThread::Id KThread::InvalidThreadId = MAXULONGLONG;
