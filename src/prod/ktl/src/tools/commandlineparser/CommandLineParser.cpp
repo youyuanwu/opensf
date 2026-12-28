@@ -2,31 +2,26 @@
 //
 
 #pragma once
+#include <algorithm>
+#include <filesystem>
+#include <string>
+#include <string_view>
 #include "CommandLineParser.h"
 
-#if !defined(PLATFORM_UNIX)
-#include "NtstrSafe.h"
-#else
+#if defined(PLATFORM_UNIX)
 #include <unistd.h>
 #endif
 
-     void Parameter::InsertValue(LPCWSTR Token)
-     {
-         NTSTATUS Status;
-
-         if (!Token) return;
-         size_t nLen = 0;
-         Status = RtlStringCchLengthW(Token, MaxValueLength, &nLen);
-         if (!NT_SUCCESS(Status ) || nLen == 0) return;
-
-         HRESULT hr;
-         size_t result;
-         hr = SizeTAdd(nLen, 1, &result);
-         KInvariant(SUCCEEDED(hr));
-         wchar_t* pTmp = _new(KTL_TAG_CMDLINE, _Allocator) wchar_t [result];
-         RtlStringCchCopyW(pTmp, nLen+1, Token);
-         _Values[_ValueCount++] = pTmp;
-     }
+    void Parameter::InsertValue(LPCWSTR Token)
+    {
+        if (!Token || !*Token || _ValueCount == MaxValuesPerParam) { return; }
+        std::wstring_view value(Token);
+        if (value.size() > MaxValueLength) { return; }
+        auto copy = _new(KTL_TAG_CMDLINE, _Allocator) wchar_t[value.size() + 1];
+        if (!copy) { return; }
+        std::copy_n(Token, value.size() + 1, copy);
+        _Values[_ValueCount++] = copy;
+    }
 
     CmdLineParser::CmdLineParser(KAllocator& Allocator) 
         :   _Allocator(Allocator)
@@ -46,42 +41,16 @@
     // 
     BOOLEAN CmdLineParser::Parse(int Argc, __in_ecount(Argc ) wchar_t* Argv[])
     {
-        LPWSTR pszTemp;
-        HRESULT hr;
-
-        size_t TotalRequired = 0;
+        std::wstring command;
         for (int i = 0; i < Argc; i++)
         {
-            NTSTATUS Status;
-
-            size_t Len = 0;
-            Status = RtlStringCchLengthW(Argv[i], 8192, &Len);
-            if (!NT_SUCCESS(Status))
-            {
-                return(FALSE);
-            }
-
-            hr = SizeTAdd(TotalRequired, Len, &TotalRequired);
-            KInvariant(SUCCEEDED(hr));
-            hr = SizeTAdd(TotalRequired, 1, &TotalRequired);
-            KInvariant(SUCCEEDED(hr));
-            
+            if (!Argv[i]) { return FALSE; }
+            std::wstring_view argument(Argv[i]);
+            if (argument.size() >= 8192) { return FALSE; }
+            command.append(argument);
+            command.push_back(L' ');
         }
-
-        hr = SizeTAdd(TotalRequired, 1, &TotalRequired);
-        KInvariant(SUCCEEDED(hr));
-        pszTemp = _new(KTL_TAG_CMDLINE, _Allocator) wchar_t [ TotalRequired];
-        *pszTemp = 0;
-
-        for (int i = 0; i < Argc; i++)
-        {
-            RtlStringCchCatW(pszTemp, TotalRequired, Argv[i]);
-            RtlStringCchCatW(pszTemp, TotalRequired, L" ");
-        }
-
-        BOOLEAN Res = Parse(pszTemp);
-        _delete(pszTemp);
-        return Res;
+        return Parse(command.data());
     }
        
     // Parse()
@@ -145,10 +114,7 @@
     
     BOOLEAN CmdLineParser::EmitParam() 
     {
-        NTSTATUS Status;
-        size_t Len;
-        Status = RtlStringCchLengthW(_TokenBuffer, MaxTokenBuffer, &Len);
-        if (!NT_SUCCESS(Status )|| Len > MaxParameterNameLength)
+        if (_TokenBufferPos > MaxParameterNameLength)
         {
             _ErrorMsg = (LPWSTR) _Msg_ParameterNameTooLong;
             return FALSE;
@@ -160,7 +126,8 @@
             return FALSE;
         }
         _Params[_ParamCount] = _new(KTL_TAG_CMDLINE, _Allocator) Parameter(_Allocator);
-        RtlStringCchCopyW(_Params[_ParamCount]->_Name, MaxParameterNameLength, _TokenBuffer);
+        if (!_Params[_ParamCount]) { return FALSE; }
+        std::copy_n(_TokenBuffer, _TokenBufferPos + 1, _Params[_ParamCount]->_Name);
         _ParamCount++;
         return TRUE;
     }
@@ -190,16 +157,14 @@
 
     void CmdLineParser::AppendValue(wchar_t c) 
     {
+       if (_TokenBufferPos == MaxTokenBuffer - 1) { return; }
        _TokenBuffer[_TokenBufferPos++] = c;
        _TokenBuffer[_TokenBufferPos] = 0;
     }
 
     BOOLEAN CmdLineParser::EmitValue()
     {
-        NTSTATUS Status;
-        size_t Len;
-        Status = RtlStringCchLengthW(_TokenBuffer, MaxTokenBuffer, &Len);
-        if (!NT_SUCCESS(Status ) || Len > MaxValueLength)
+        if (_TokenBufferPos > MaxValueLength)
         {
             _ErrorMsg = (LPWSTR) _Msg_ValueTooLong;
             return FALSE;
@@ -524,9 +489,6 @@ BOOLEAN CmdLineParser::Parse(__in_opt LPWSTR RawString)
 //
 #if defined(PLATFORM_UNIX)
 
-static const ULONG rootPathLengthInChar = 512;
-#define TraceFileName "/ktl.trace"
-static const char* traceFileName = TraceFileName; 
 static FILE* fp;
 
 //
@@ -586,43 +548,11 @@ VOID KtlTraceCallbackRoutine(
 
 NTSTATUS KtlTraceRegister()
 {
-    char currentPath[rootPathLengthInChar+1];
-    char *path;
-	HRESULT hr;
-	size_t cchMax;
-
-    path = getcwd(currentPath, rootPathLengthInChar);
-    if (path == NULL)
-    {
-        printf("Ktl traces path is too long\n");
-        return(STATUS_UNSUCCESSFUL);
-    }
-
-	hr = StringCchLengthA(currentPath, rootPathLengthInChar, &cchMax);
-	if (! SUCCEEDED(hr))
-	{
-        printf("Ktl traces path is too long\n");
-        return(STATUS_UNSUCCESSFUL);
-	}
-	
-    ULONG lenNeeded = cchMax + sizeof(TraceFileName);
-    if (lenNeeded > rootPathLengthInChar)
-    {
-        printf("Ktl traces path is too long\n");
-        return(STATUS_UNSUCCESSFUL);
-    }
-	
-    char* psz = currentPath + cchMax;
-	hr = StringCchCopyA(psz, (rootPathLengthInChar - cchMax), traceFileName);
-	if (! SUCCEEDED(hr))
-	{
-        printf("Ktl traces path is too long\n");
-        return(STATUS_UNSUCCESSFUL);
-	}
-	
-    printf("Ktl traces will be saved to %s\n", path);
-
-    fp = fopen(path, "w+");
+    std::error_code error;
+    auto path = std::filesystem::current_path(error) / "ktl.trace";
+    if (error) { return STATUS_UNSUCCESSFUL; }
+    printf("Ktl traces will be saved to %s\n", path.c_str());
+    fp = fopen(path.c_str(), "w+");
     if (fp == NULL)
     {
         return(STATUS_UNSUCCESSFUL);

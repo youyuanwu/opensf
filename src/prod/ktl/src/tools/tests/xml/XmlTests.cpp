@@ -50,18 +50,13 @@ PrintXmlLine(XmlOutput* GenXmlStr, CHAR* Format, ...)
     va_start(args, Format);
 
     static const ULONG  maxXmlLineSize = 1024;
-    static CHAR         dest[maxXmlLineSize];
+    CHAR                dest[maxXmlLineSize];
     NTSTATUS            status;
 
-    status = StringCchVPrintfA(STRSAFE_LPSTR(dest), maxXmlLineSize, Format, args);
-
-    KFatal(NT_SUCCESS(status));
-
-    size_t      cb;
-
-    status = StringCbLengthA(STRSAFE_LPSTR(dest), maxXmlLineSize, &cb);
-
-    KFatal(NT_SUCCESS(status));
+    int length = std::vsnprintf(dest, sizeof(dest), Format, args);
+    va_end(args);
+    KFatal(length >= 0 && static_cast<size_t>(length) < sizeof(dest));
+    size_t cb = static_cast<size_t>(length);
 
     if ((GenXmlStr->_NextOffset + cb + 1) > GenXmlStr->_Buffer->QuerySize())
     {

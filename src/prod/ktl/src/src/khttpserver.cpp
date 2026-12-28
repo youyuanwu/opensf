@@ -20,6 +20,7 @@
       [3] Excessively long header value check (cookies from BING, etc.)
 --*/
 
+#include <cstring>
 #include <ktl.h>
 #include <ktrace.h>
 
@@ -2025,7 +2026,7 @@ KHttpServerRequest::FormatResponse(
             // If we failed to allocate or copy, then we just skip this,
             // as it is not that important to return a 'Reason' message.
             //
-            StringCchCopyA(_ResponseReason, NullTerminatedReasonLen, ReasonMessage);
+            std::memcpy(_ResponseReason, ReasonMessage, NullTerminatedReasonLen);
 
             // ReasonLen is the size of the string pointed to by pReason not including the terminating null.
             if (ReasonLen > MAXUSHORT)

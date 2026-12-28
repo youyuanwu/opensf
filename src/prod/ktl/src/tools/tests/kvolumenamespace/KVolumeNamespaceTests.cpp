@@ -1822,14 +1822,6 @@ Finish:
     return status;
 }
 
-#if defined(PLATFORM_UNIX)
-static std::string utf16to8X(const wchar_t *wstr)
-{
-    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    return conv.to_bytes((const char16_t *) wstr);
-}
-#endif
-
 #if defined(K_UseResumable)
 ktl::Awaitable<void>
 LongPathnameTestAsync(
@@ -1856,7 +1848,7 @@ LongPathnameTestAsync(
 #if defined(PLATFORM_UNIX)
             if (! NT_SUCCESS(status))
             {
-                std::string fmtA = utf16to8X((LPCWSTR)dirName);
+                std::string fmtA = Utf16To8((LPCWSTR)dirName);
                 printf("\nStatus %x %s %llx \n", status, fmtA.c_str(), (ULONGLONG)((LPCWSTR)dirName));
             }
 #endif

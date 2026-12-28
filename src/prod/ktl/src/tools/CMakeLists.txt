@@ -24,7 +24,7 @@ if (BUILD_SF_NATIVE)
     # The console tests write the same trace file in the working directory.
     set_tests_properties(KBuffer KChecksum KNodeTable KTimer KThreadPool PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    foreach(test KTimerAwaitable KThreading KCore)
+    foreach(test KTimerAwaitable KThreading KCore KText)
         add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
         set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
         target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})
@@ -34,6 +34,7 @@ if (BUILD_SF_NATIVE)
     endforeach()
     # Exercise the public thread and event names after ktl.h removes private PAL macros.
     target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
+    target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser})
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
         ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests} KTimerTest KThreadPoolTest)
     return()

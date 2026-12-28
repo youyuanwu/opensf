@@ -32,8 +32,7 @@
 #define NULL 0
 #include <cstddef>
 #include <string>
-#include <codecvt>
-#include <locale>
+#include <KtlUtf.h>
 #include <ktlpal.h>
 #if !defined(OPENSF_KTL_ABI)
 #include "winrt/ntassert.h"
@@ -88,24 +87,6 @@ namespace KtlIfExistsUtil
 
 #define abstract
 #define sealed
-
-inline std::wstring Utf8To16(const char *str)
-{
-    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    std::u16string u16str = conv.from_bytes(str);
-    std::basic_string<wchar_t> result;
-    for(int index = 0; index < u16str.length(); index++)
-    {
-        result.push_back((wchar_t)u16str[index]);
-    }
-    return result;
-}
-
-inline std::string Utf16To8(const wchar_t *wstr)
-{
-    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    return conv.to_bytes((const char16_t *) wstr);
-}
 
 #include "paldef.h"
 

@@ -10,6 +10,8 @@ set( CORE_SOURCES
     ../kallocator.cpp
     ../KtlCoreAllocator.cpp
     ../KtlSystemCoreImp.cpp
+    ../KtlUtf.cpp
+    ../KtlEnvironment.cpp
     ../kmemchannel.cpp
     ../ktlpal.cpp
     ../wc16.c
@@ -123,6 +125,8 @@ include_directories("../kxm/user/inc")
 
 ################################### KTL CORE ##################################
 add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
+set_source_files_properties(../KtlEnvironment.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
+target_link_libraries(objects_ktlcore PRIVATE opensf::os_module PkgConfig::ICU_UC)
 target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)
 add_library(${lib_ktlcore} STATIC $<TARGET_OBJECTS:objects_ktlcore>)
 
@@ -145,8 +149,8 @@ set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=h
 add_library(SfWideString STATIC ../WideString.Linux.cpp)
 set_target_properties(SfWideString PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${LIBRARY_OUTPUT_DIR}")
 target_link_options(SfWideString INTERFACE "LINKER:--exclude-libs,$<TARGET_FILE_NAME:SfWideString>")
-target_link_libraries(${lib_ktlcore} PRIVATE SfWideString)
-target_link_libraries(${lib_ktlfull} PRIVATE SfWideString)
+target_link_libraries(${lib_ktlcore} PRIVATE SfWideString PkgConfig::ICU_UC opensf::os_module)
+target_link_libraries(${lib_ktlfull} PRIVATE SfWideString PkgConfig::ICU_UC)
 foreach(target objects_ktlcore objects_ktlfull ${lib_ktlcore} ${lib_ktlfull})
     target_link_libraries(${target} PRIVATE ${UUID_LIBRARY} Threads::Threads)
 endforeach()

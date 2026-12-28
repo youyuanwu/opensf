@@ -211,39 +211,14 @@ KTextFile::OpenSynchronous(
 
     if (UnicodeBom != Buffer[0])
     {
-       KUniquePtr<CHAR> AnsiBuf = (PCHAR) Buffer.Detach();
-       ULONG AnsiSize = StandardInformation.EndOfFile.LowPart;
-
-       LocalStatus = RtlMultiByteToUnicodeSize(
-           &Size,
-           AnsiBuf,
-           AnsiSize
-           );
-
-       if (!NT_SUCCESS(LocalStatus))
-       {
-           return(LocalStatus);
-       }
-
-       Buffer = _new(AllocationTag, *Allocator) WCHAR[Size/sizeof(WCHAR)];
-
-       if (Buffer == nullptr)
-       {
-           return(STATUS_INSUFFICIENT_RESOURCES);
-       }
-
-       LocalStatus = RtlMultiByteToUnicodeN(
-           Buffer,
-           Size,
-           &Size,
-           AnsiBuf,
-           AnsiSize
-           );
-
-       if (!NT_SUCCESS(LocalStatus))
-       {
-           return(LocalStatus);
-       }
+        // One UTF-16 code unit per input byte is an upper bound for UTF-8.
+        KUniquePtr<WCHAR> decoded = _new(AllocationTag, *Allocator) WCHAR[Size];
+        if (!decoded) { return STATUS_INSUFFICIENT_RESOURCES; }
+        auto input = std::string_view(reinterpret_cast<char const*>(&Buffer[0]), Size);
+        auto length = ktl::utf::decode(input, {&decoded[0], Size});
+        if (!length) { return STATUS_FILE_INVALID; }
+        Size = static_cast<ULONG>(*length * sizeof(WCHAR));
+        Buffer = Ktl::Move(decoded);
     }
     else
     {

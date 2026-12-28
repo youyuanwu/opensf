@@ -24,6 +24,7 @@ Revision History:
 
 --*/
 
+#include <algorithm>
 #include "KtlCommonTests.h"
 #include "ktl.h"
 #include "ktrace.h"
@@ -391,20 +392,8 @@ KtlTextTest(
         // Create a unicode version of the file.
         //
 
-        LocalStatus = RtlMultiByteToUnicodeSize(
-            &i,
-            TestData,
-            sizeof(TestData)
-            );
-
-        if (!NT_SUCCESS(LocalStatus))
-        {
-            KDbgCheckpointWStatus(static_cast<ULONG>(-1), "RtlMultiByteToUnicodeSize failed", LocalStatus);
-            return(LocalStatus);
-        }
-
         LocalStatus = KBuffer::Create(
-            i,
+            sizeof(TestData) * sizeof(WCHAR),
             Buffer,
             KtlSystem::GlobalNonPagedAllocator(),
             KTL_TAG_TEST
@@ -430,19 +419,7 @@ KtlTextTest(
         // This should succeed.
         //
 
-        LocalStatus = RtlMultiByteToUnicodeN(
-            CharPtr,
-            i - sizeof(WCHAR),
-            nullptr,
-            TestData,
-            sizeof(TestData) -1
-            );
-
-        if (!NT_SUCCESS(LocalStatus))
-        {
-            KDbgCheckpointWStatus(static_cast<ULONG>(-1), "RtlMultiByteToUnicodeN failed", LocalStatus);
-            return(LocalStatus);
-        }
+        std::copy_n(TestData, sizeof(TestData) - 1, CharPtr);
 
         LocalStatus = WriteAndCount( Buffer, i, CharCount);
 
@@ -481,7 +458,7 @@ KtlTextTest(
 
         if (!NT_SUCCESS(LocalStatus))
         {
-            KDbgCheckpointWStatus(static_cast<ULONG>(-1), "RtlMultiByteToUnicodeN failed", LocalStatus);
+            KDbgCheckpointWStatus(static_cast<ULONG>(-1), "DeleteFile failed", LocalStatus);
             return(LocalStatus);
         }
     }

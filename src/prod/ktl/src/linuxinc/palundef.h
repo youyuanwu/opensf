@@ -1,6 +1,3 @@
-#undef utf8to16
-#undef utf8to16
-#undef utf16to8
 #undef EventRegister
 #undef EventDataDescCreate
 #undef EventWrite
@@ -14,11 +11,7 @@
 #undef GetLastError
 #undef DebugBreak
 #undef GetCurrentProcess
-#undef RtlMultiByteToUnicodeSize
-#undef RtlMultiByteToUnicodeN
 #undef UuidCreate
-#undef RtlMultiByteToUnicodeSize
-#undef RtlMultiByteToUnicodeN
 #undef NtQueryVolumeInformationFile
 #undef NtOpenDirectoryObject
 #undef NtOpenSymbolicLinkObject
@@ -26,9 +19,6 @@
 #undef NtQueryDirectoryObject
 #undef WriteFile
 #undef ReadFile
-#undef RtlStringCchCatW
-#undef RtlStringCchLengthW
-#undef RtlStringCchCopyW
 #undef GetEnvironmentVariableA
 #undef GetEnvironmentVariableW
 #undef ExpandEnvironmentStringsA

@@ -52,8 +52,8 @@ BOOLEAN MyKInvariantCallout(
     //
     // Remember the info passed
     //
-    StringCchCopyA(KInvariantTextCondition, TextConditionSize, Condition);
-    StringCchCopyA(KInvariantTextFile, TextFileSize, File);
+    std::snprintf(KInvariantTextCondition, TextConditionSize, "%s", Condition);
+    std::snprintf(KInvariantTextFile, TextFileSize, "%s", File);
     KInvariantTextLine = Line;
     
     //

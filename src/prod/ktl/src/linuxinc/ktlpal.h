@@ -580,20 +580,6 @@ RtlAreBitsSet (
         IN BIT_NUMBER Length
 );
 
-NTSTATUS
-RtlMultiByteToUnicodeSize(
-        OUT PULONG BytesInUnicodeString,
-        IN PCSTR MultiByteString,
-        IN ULONG BytesInMultiByteString);
-
-NTSTATUS
-RtlMultiByteToUnicodeN(
-        OUT PWCH UnicodeString,
-        IN ULONG MaxBytesInUnicodeString,
-        OUT PULONG BytesInUnicodeString OPTIONAL,
-        IN PCSTR MultiByteString,
-        IN ULONG BytesInMultiByteString);
-
 #define RPC_NT_STRING_TOO_LONG           ((NTSTATUS)0xC002002CL)
 
 #define ULONGLONG_ERROR 0xffffffffffffffffui64

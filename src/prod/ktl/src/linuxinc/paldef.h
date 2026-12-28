@@ -21,34 +21,6 @@
 //
 #define RtlInitUnicodeString KtlInitUnicodeString
 
-
-//
-// Map string safe functions to ktl
-//
-#define StringCchLengthW KtlStringCchLengthW
-#define StringCchLengthA KtlStringCchLengthA
-#define StringCopyWorkerW KtlStringCopyWorkerW
-#define StringCopyWorkerA KtlStringCopyWorkerA
-#define StringVPrintfWorkerW KtlStringVPrintfWorkerW
-#define StringCbPrintfW KtlStringCbPrintfW
-#define StringVPrintfWorkerA KtlStringVPrintfWorkerA
-#define StringCchVPrintfA KtlStringCchVPrintfA
-#define StringCchPrintfA KtlStringCchPrintfA
-#define StringLengthWorkerW KtlStringLengthWorkerW
-#define StringLengthWorkerA KtlStringLengthWorkerA
-#define StringCbLengthA KtlStringCbLengthA
-#define StringCbLengthW KtlStringCbLengthW
-#define StringCchVPrintfW KtlStringCchVPrintfW
-#define StringCchCopyW KtlStringCchCopyW
-#define StringCchCopyA KtlStringCchCopyA
-
-
-//#define __int2c __Ktlint2c
-//#define StringCchCopyW KtlStringCchCopyW
-
-#define utf8to16 Ktlutf8to16
-#define utf8to16 Ktlutf8to16
-#define utf16to8 Ktlutf16to8
 #define EventRegister KtlEventRegister
 #define EventDataDescCreate KtlEventDataDescCreate
 #define EventWrite KtlEventWrite
@@ -64,11 +36,7 @@
 #define GetCurrentProcess KtlGetCurrentProcess
 #define ORClearBits KtlORClearBits
 #define ORSetBits KtlORSetBits
-#define RtlMultiByteToUnicodeSize KtlRtlMultiByteToUnicodeSize
-#define RtlMultiByteToUnicodeN KtlRtlMultiByteToUnicodeN
 #define UuidCreate KtlUuidCreate
-#define RtlMultiByteToUnicodeSize KtlRtlMultiByteToUnicodeSize
-#define RtlMultiByteToUnicodeN KtlRtlMultiByteToUnicodeN
 #define NtQueryVolumeInformationFile KtlNtQueryVolumeInformationFile
 #define NtOpenDirectoryObject KtlNtOpenDirectoryObject
 #define NtOpenSymbolicLinkObject KtlNtOpenSymbolicLinkObject
@@ -76,12 +44,7 @@
 #define NtQueryDirectoryObject KtlNtQueryDirectoryObject
 #define WriteFile KtlWriteFile
 #define ReadFile KtlReadFile
-#define RtlStringCchCatW KtlRtlStringCchCatW
-#define RtlStringCchLengthW KtlRtlStringCchLengthW
-#define RtlStringCchCopyW KtlRtlStringCchCopyW
 #define GetEnvironmentVariableA KtlGetEnvironmentVariableA
-#define GetEnvironmentVariableW KtlGetEnvironmentVariableW
-#define GetEnvironmentVariableW KtlGetEnvironmentVariableW
 #define GetEnvironmentVariableW KtlGetEnvironmentVariableW
 #define ExpandEnvironmentStringsA KtlExpandEnvironmentStringsA
 #define ExpandEnvironmentStringsW KtlExpandEnvironmentStringsW
@@ -155,31 +118,6 @@ BOOL EventEnabled(
         _In_ REGHANDLE RegHandle,
         _In_ PCEVENT_DESCRIPTOR EventDescriptor
 );
-WINBASEAPI HRESULT StringCchLengthW(
-        _In_  LPCWSTR psz,
-        _In_  size_t  cchMax,
-        _Out_ size_t  *pcch
-);
-STRSAFEAPI
-StringCchCopyW(
-        _Out_writes_(cchDest) _Always_(_Post_z_) STRSAFE_LPWSTR pszDest,
-        _In_ size_t cchDest,
-        _In_ STRSAFE_LPCWSTR pszSrc);
-
-WINBASEAPI HRESULT StringCchLengthA(
-        _In_  LPCSTR psz,
-        _In_  size_t  cchMax,
-        _Out_ size_t  *pcch
-);
-STRSAFEAPI
-StringCchCopyA(
-        _Out_writes_(cchDest) _Always_(_Post_z_) STRSAFE_LPSTR pszDest,
-        _In_ size_t cchDest,
-        _In_ STRSAFE_LPCSTR pszSrc);
-
-
-STRSAFEAPI
-StringCbPrintfW(WCHAR* pszDest, size_t cbDest, const WCHAR* pszFormat, ...);
 errno_t memcpy_s(void *dest, size_t destsz, const void *src, size_t count);
 DWORD
 GetModuleFileNameW(
@@ -193,19 +131,6 @@ VOID
 DebugBreak(
         VOID);
 
-STRSAFEAPI
-StringCchPrintfA(
-            _Out_writes_(cchDest) _Always_(_Post_z_) STRSAFE_LPSTR pszDest,
-            _In_ size_t cchDest,
-            _In_ _Printf_format_string_ STRSAFE_LPCSTR pszFormat,
-            ...);
-
-STRSAFEAPI
-        StringCchVPrintfA(
-        _Out_writes_(cchDest) _Always_(_Post_z_) STRSAFE_LPSTR pszDest,
-        _In_ size_t cchDest,
-        _In_ _Printf_format_string_ STRSAFE_LPCSTR pszFormat,
-        _In_ va_list argList);
 HANDLE GetCurrentProcess();
 VOID
 ORClearBits (
@@ -244,34 +169,6 @@ RPC_ENTRY
 UuidCreate (
         OUT ::GUID __RPC_FAR * Uuid
 );
-STRSAFEAPI
-StringCbLengthA(
-        _In_reads_or_z_(cbMax) STRSAFE_PCNZCH psz,
-        _In_ _In_range_(1, STRSAFE_MAX_CCH * sizeof(char);) size_t cbMax,
-        _Out_opt_ _Deref_out_range_(<, cbMax) size_t* pcbLength);
-STRSAFEAPI
-StringCbLengthW(
-        _In_reads_or_z_(cbMax / sizeof(wchar_t)) STRSAFE_PCNZWCH psz,
-        _In_ _In_range_(1, STRSAFE_MAX_CCH * sizeof(wchar_t)) size_t cbMax,
-        _Out_opt_ _Deref_out_range_(<, cbMax - 1) size_t* pcbLength);
-STRSAFEAPI
-        StringCchVPrintfW(
-        __out_ecount(cchDest) STRSAFE_LPWSTR pszDest,
-        __in size_t cchDest,
-        __in __format_string STRSAFE_LPCWSTR pszFormat,
-        __in va_list argList);
-NTSTATUS RtlMultiByteToUnicodeSize(
-        _Out_       PULONG BytesInUnicodeString,
-        _In_  const CHAR   *MultiByteString,
-        _In_        ULONG  BytesInMultiByteString
-);
-NTSTATUS
-RtlMultiByteToUnicodeN(
-        OUT PWCH UnicodeString,
-        IN ULONG MaxBytesInUnicodeString,
-        OUT PULONG BytesInUnicodeString OPTIONAL,
-        IN PCSTR MultiByteString,
-        IN ULONG BytesInMultiByteString);
 NTSTATUS NtQueryVolumeInformationFile(
         _In_  HANDLE               FileHandle,
         _Out_ PIO_STATUS_BLOCK     IoStatusBlock,
@@ -303,21 +200,6 @@ NTSTATUS WINAPI NtQueryDirectoryObject(
         _Inout_   PULONG  Context,
         _Out_opt_ PULONG  ReturnLength
 );
-NTSTATUS
-RtlStringCchCatW(
-        __out_ecount(cchDest) STRSAFE_LPWSTR pszDest,
-        __in size_t cchDest,
-        __in STRSAFE_LPCWSTR pszSrc);
-NTSTATUS
-RtlStringCchLengthW(
-        _In_      STRSAFE_PCNZWCH psz,
-        _In_      size_t cchMax,
-        _Out_opt_ size_t* pcchLength);
-NTSTATUS
-        RtlStringCchCopyW(
-        _Out_writes_(cchDest) _Always_(_Post_z_) NTSTRSAFE_PWSTR pszDest,
-        _In_ size_t cchDest,
-        _In_ NTSTRSAFE_PCWSTR pszSrc);
 DWORD GetEnvironmentVariableA(LPCSTR lpName, LPSTR lpBuffer, DWORD nSize);
 DWORD GetEnvironmentVariableW(LPCWSTR lpName, LPWSTR lpBuffer, DWORD nSize);
 WINBASEAPI

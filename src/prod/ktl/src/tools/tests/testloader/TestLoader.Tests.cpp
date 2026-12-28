@@ -4,7 +4,7 @@
 #define BOOST_TEST_MODULE TestLoader
 #include <boost/test/unit_test.hpp>
 #include "TestLoader.h"
-#include <codecvt>
+#include <KtlUtf.h>
 #include <dlfcn.h>
 #include <map>
 #include <boost/property_tree/xml_parser.hpp>
@@ -90,35 +90,6 @@ typedef DWORD (__cdecl * QueryTests) (PKU_TEST_ID_ARRAY testIdArray, ULONG& test
 typedef DWORD (__cdecl * RunTest) (PKU_TEST_ID testId, PVOID testParameters, ULONG& testParametersSize, int argc, WCHAR *args[]);
 
 //
-// Helper functions
-//
-
-#ifdef PLATFORM_UNIX
-//
-// Convert wchar_t* to string
-//
-static string utf16to8(const wchar_t *wstr)
-{
-    wstring_convert<codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    return conv.to_bytes((const char16_t *) wstr);
-}
-
-
-static std::wstring Utf8To16(const char *str)
-{
-    std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t> conv;
-    std::u16string u16str = conv.from_bytes(str);
-    std::basic_string<wchar_t> result;
-    for(int index = 0; index < u16str.length(); index++)
-    {
-        result.push_back((wchar_t)u16str[index]);
-    }
-    return result;
-}
-
-#endif
-
-//
 // Print function for test arguments
 //
 void
@@ -135,7 +106,7 @@ PrintTestArguments(const TEST_PARAMS& parameters)
     for (int i = 0; i < parameters.Count; i++)
     {
 #ifdef PLATFORM_UNIX
-        BOOST_TEST_MESSAGE("        args[" << i << "]: " << utf16to8(parameters.Parameter[i]));
+        BOOST_TEST_MESSAGE("        args[" << i << "]: " << Utf16To8(parameters.Parameter[i]));
 #else
         Log::Comment(String().Format(L"        args[%d]: %s", i, parameters.Parameter[i]));
 #endif
@@ -168,8 +139,8 @@ TestLoader::
 PrintTestStart(const KU_TEST_ID& test)
 {
     #ifdef PLATFORM_UNIX
-    BOOST_TEST_MESSAGE("Test[" << test.Id << "] " << utf16to8(test.Name) << "...");
-    BOOST_TEST_MESSAGE("    Starting Test ["<< test.Id << "]:" << utf16to8(test.Name));
+    BOOST_TEST_MESSAGE("Test[" << test.Id << "] " << Utf16To8(test.Name) << "...");
+    BOOST_TEST_MESSAGE("    Starting Test ["<< test.Id << "]:" << Utf16To8(test.Name));
     #else
     Log::Comment(String().Format(L"Test[%d] ", test.Id) + test.Name + L"...");
     Log::Comment(String().Format(L"    Starting Test [%d]:", test.Id) + test.Name);
@@ -188,7 +159,7 @@ PrintTestResult(const DWORD& error, const KU_TEST_ID& test)
     if (error != ERROR_SUCCESS)
     {
         #ifdef PLATFORM_UNIX
-        BOOST_TEST_MESSAGE("    Completing Test " << test.Id << ": " << utf16to8(test.Name) << ". Status = FAILURE (" << error << ")");
+        BOOST_TEST_MESSAGE("    Completing Test " << test.Id << ": " << Utf16To8(test.Name) << ". Status = FAILURE (" << error << ")");
         #else
         Log::Error(String().Format(L"    Completing Test %d: ", test.Id) +
                                    test.Name +
@@ -199,7 +170,7 @@ PrintTestResult(const DWORD& error, const KU_TEST_ID& test)
     else
     {
         #ifdef PLATFORM_UNIX
-        BOOST_TEST_MESSAGE("    Completing Test " << test.Id << ": " << utf16to8(test.Name) << ". Status = SUCCESS");
+        BOOST_TEST_MESSAGE("    Completing Test " << test.Id << ": " << Utf16To8(test.Name) << ". Status = SUCCESS");
         #else
         Log::Comment(String().Format(L"    Completing Test %d: ", test.Id) +
                                     test.Name +
@@ -1134,7 +1105,7 @@ ExecuteAllUserTests(const String& name, const String& categories, TEST_PARAMS_AR
                     {
                         BOOLEAN run = TRUE;
                         #ifdef PLATFORM_UNIX
-                        string tmp = utf16to8(testIdArray->TestIdArray[i].Categories);
+                        string tmp = Utf16To8(testIdArray->TestIdArray[i].Categories);
                         run = ContainsString(categories, tmp);
                         #else
                         run = ContainsString(categories, testIdArray->TestIdArray[i].Categories);

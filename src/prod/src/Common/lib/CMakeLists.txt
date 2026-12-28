@@ -416,7 +416,6 @@ if(BUILD_SF_NATIVE)
         ../componentroot.cpp
         PROPERTIES CXX_SCAN_FOR_MODULES ON)
 
-    pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
     target_link_libraries(objects_Common PRIVATE PkgConfig::ICU_UC ${UUID_LIBRARY})
     foreach(target objects_Common objects_Common_Threadpool)
         target_link_libraries(${target} PRIVATE PkgConfig::MINIZIP ZLIB::ZLIB OpenSSL::SSL

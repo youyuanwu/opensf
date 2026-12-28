@@ -20,7 +20,6 @@ add_library(opensf_client INTERFACE)
 add_library(opensf::client ALIAS opensf_client)
 target_link_libraries(opensf_client INTERFACE opensf::async FabricClient)
 
-pkg_check_modules(ICU_UC REQUIRED IMPORTED_TARGET icu-uc)
 add_library(opensf_runtime INTERFACE)
 add_library(opensf::runtime ALIAS opensf_runtime)
 target_include_directories(opensf_runtime INTERFACE "${PROJECT_SOURCE_DIR}/src/prebuilt/internal")
