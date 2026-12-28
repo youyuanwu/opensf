@@ -511,9 +511,7 @@ NTSTATUS DeserializeIt(KInChannel& In, Container::SPtr newObj)
         return In.Status();
     }
 
-    In._DeferredQ.ResetCursor();
-    KMemRef ref;
-    while (In._DeferredQ.Next(ref))
+    for (auto const& ref : In._DeferredBlocks)
     {
         ULONG TotalRead = 0;
         NTSTATUS status = In.Data.Read(ref._Size, ref._Address, &TotalRead);

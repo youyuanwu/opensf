@@ -232,18 +232,6 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         return false;
     }
 
-    // Tell the stream not to delete what it is looking at
-    memoryStream->DetachOnDestruct();
-
-    status = memoryStream->StartCapture();
-    if (FabricSerializationStatus::IsError(status))
-    {
-        Fault(status);
-        trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
-        Common::Assert::TestAssert();
-        return false;
-    }
-
     Common::Win32ULong bytesLeft = static_cast<Common::Win32ULong>(this->serializedHeaderObjectSize_);
 
     while (bytesLeft > 0)
@@ -251,10 +239,7 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         Common::const_buffer buffer;
         this->bufferStream_->GetCurrentSegment(buffer);
 
-        KMemRef memoryReference(buffer.len, buffer.buf);
-        memoryReference._Param = std::min(buffer.len, bytesLeft);
-
-        status = memoryStream->Capture(memoryReference);
+        status = memoryStream->CaptureBorrowed({reinterpret_cast<unsigned char*>(buffer.buf), std::min(buffer.len, bytesLeft)});
 
         if (FabricSerializationStatus::IsError(status))
         {
@@ -268,29 +253,9 @@ bool MessageHeaders::HeaderReference::TryDeserializeInternal(Serialization::IFab
         bytesLeft -= std::min(buffer.len, bytesLeft);
     }
 
-    status = memoryStream->EndCapture();
-    if (FabricSerializationStatus::IsError(status))
-    {
-        Fault(status);
-        trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
-        Common::Assert::TestAssert();
-        return false;
-    }
-
-    KArray<Serialization::FabricIOBuffer> receivingExtensionBuffers(Common::GetSFDefaultKtlSystem().NonPagedAllocator());
-
-    status = receivingExtensionBuffers.Status();
-    if (FabricSerializationStatus::IsError(status))
-    {
-        Fault(status);
-        trace.MessageHeaderDeserializationFailure(TraceThis, this->Status);
-        Common::Assert::TestAssert();
-        return false;
-    }
-
     Serialization::IFabricStream * receiveByteStream;
 
-    status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream), std::move(receivingExtensionBuffers));
+    status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream));
     if (FabricSerializationStatus::IsError(status))
     {
         Fault(status);

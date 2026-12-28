@@ -266,6 +266,66 @@ static void CheckArrayStorage(KAllocator& allocator)
     KInvariant(owners.Remove(0) && *owners[0] == 7);
 }
 
+static void CheckChannelBlocks(KAllocator& allocator)
+{
+    UCHAR borrowed[] = {1, 2, 3};
+    KMemChannel source(allocator, 4, 4, 4), target(allocator);
+    KInvariant(NT_SUCCESS(source.CaptureBorrowed(borrowed)));
+    KInvariant(NT_SUCCESS(source.SetCursor(0, KMemChannel::eBeforeEnd)));
+    UCHAR tail[] = {4, 5, 6, 7, 8};
+    KInvariant(NT_SUCCESS(source.Write(sizeof(tail), tail)));
+    KMemRef before, after;
+    KInvariant(NT_SUCCESS(source.GetBlock(1, before)));
+    KInvariant(NT_SUCCESS(target.TakeBlocks(source)));
+    KInvariant(source.Size() == 0 && source.GetBlockCount() == 0);
+    KInvariant(NT_SUCCESS(target.GetBlock(1, after)) && before._Address == after._Address);
+    KInvariant(NT_SUCCESS(target.GetBlock(2, after)) && after._Param == 1 && after._Size == 4);
+    borrowed[1] = 9;
+    UCHAR result[10]{};
+    ULONG read = 0;
+    KInvariant(NT_SUCCESS(target.Read(sizeof(result), result, &read)) && read == 8);
+    KInvariant(result[1] == 9 && std::memcmp(result + 3, tail, sizeof(tail)) == 0);
+    KInvariant(NT_SUCCESS(target.SetCursor(1, KMemChannel::eBeforeEnd)));
+    target.SetReadFullRequired(TRUE);
+    KInvariant(target.Read(2, result) == K_STATUS_COULD_NOT_READ_STREAM);
+    KInvariant(target.ResetCursor() == K_STATUS_COULD_NOT_READ_STREAM);
+    target.Reset();
+    KInvariant(NT_SUCCESS(target.Write(1, tail)) && borrowed[1] == 9);
+
+    KOutChannel out(allocator);
+    KInChannel in(allocator);
+    KMemRef first(3, borrowed), second(5, tail);
+    out.Enqueue(first);
+    out.Enqueue(second);
+    KInvariant(NT_SUCCESS(_KIoChannelTransfer(in, out, allocator)));
+    KInvariant(in.Meta.Size() == 0 && NT_SUCCESS(in.Meta.Status()));
+    KInvariant(NT_SUCCESS(in.Data.Read(8, result, &read)) && read == 8);
+    KInvariant(std::memcmp(result, borrowed, 3) == 0 && std::memcmp(result + 3, tail, 5) == 0);
+}
+
+static void CheckMetadata(KAllocator& allocator)
+{
+    KDatagramMetadata::SPtr metadata;
+    KInvariant(NT_SUCCESS(KDatagramMetadata::Create(allocator, metadata)));
+    for (ULONG i = 0; i < 32; ++i) { KInvariant(NT_SUCCESS(metadata->Set(i, KVariant(i)))); }
+    KInvariant(NT_SUCCESS(metadata->Set(3, KVariant(ULONG{42}))));
+    KInvariant(metadata->RemoveById(2) && !metadata->RemoveById(2));
+    ULONG id = 0;
+    KVariant value;
+    KInvariant(metadata->Count() == 31 && metadata->GetAt(2, id, value));
+    KInvariant(id == 3 && static_cast<ULONG>(value) == 42);
+
+    KIMutableDomNode::SPtr root, first, second;
+    KInvariant(NT_SUCCESS(KDom::CreateEmpty(root, allocator, KTL_TAG_TEST)));
+    KInvariant(NT_SUCCESS(root->SetName(L"root")));
+    WCHAR name[] = L"item";
+    KInvariant(NT_SUCCESS(root->AddChild({L"ns", name}, first)));
+    name[0] = L'X';
+    KInvariant(NT_SUCCESS(root->AddChild({L"ns", L"item"}, second)));
+    KInvariant(std::wstring_view(first->GetName().Name) == L"item");
+    KInvariant(first->GetName().Name == second->GetName().Name);
+}
+
 static void CheckQueues()
 {
     KQueue<int> pending;
@@ -390,6 +450,8 @@ int main()
     CheckOwnedText(system.NonPagedAllocator());
     CheckParsedText(system.NonPagedAllocator());
     CheckArrayStorage(system.NonPagedAllocator());
+    CheckChannelBlocks(system.NonPagedAllocator());
+    CheckMetadata(system.NonPagedAllocator());
     CheckQueues();
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());

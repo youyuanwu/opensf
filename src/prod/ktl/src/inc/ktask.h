@@ -19,6 +19,8 @@
 
 #pragma once
 
+#include <vector>
+
 class KITaskManager;
 
 // KITask
@@ -396,12 +398,7 @@ public:
 
 private:
 
-    KInMemoryDb(
-        __in KAllocator& Alloc
-        )
-        : _Tables(Alloc)
-    {
-    }
+    KInMemoryDb() = default;
 
     struct Row : public KShared<Row>, public KObject<Row>
     {
@@ -426,14 +423,7 @@ private:
         KSpinLock         _RowLock;
         KUri::SPtr        _TableId;
         ULONG             _TableFlags;
-        KArray<Row::SPtr> _Rows;
-
-        Table(
-            __in KAllocator& Alloc
-            )
-            : _Rows(Alloc)
-        {
-        }
+        std::vector<Row::SPtr> _Rows;
 
         virtual NTSTATUS
         Query(
@@ -478,7 +468,7 @@ private:
     };
 
     KSpinLock           _TableLock;
-    KArray<Table::SPtr> _Tables;
+    std::vector<Table::SPtr> _Tables;
 };
 
 //
@@ -522,20 +512,13 @@ public:
         );
 
 private:
-    struct TaskReg : public KObject<TaskReg>, public KShared<TaskReg>
+    struct TaskReg
     {
-        typedef KSharedPtr<TaskReg> SPtr;
-
         KUri::SPtr          _TaskUri;
         KITaskFactory::SPtr _Factory;
     };
 
-    KLocalTaskManager(
-        __in KAllocator& Alloc
-        )
-        : _TaskRegs(Alloc), _Allocator(Alloc)
-    {
-    }
+    KLocalTaskManager() = default;
 
     BOOLEAN
     Find(
@@ -543,8 +526,7 @@ private:
         __out KITaskFactory::SPtr& _Factory
         );
 
-    KArray<TaskReg::SPtr>  _TaskRegs;
-    KAllocator&            _Allocator;
+    std::vector<TaskReg>   _TaskRegs;
     KSpinLock              _DbLock;
     KIDb::SPtr             _Database;
 };

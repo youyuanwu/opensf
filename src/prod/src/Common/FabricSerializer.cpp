@@ -343,23 +343,9 @@ namespace Common
             return status;                
         }
 
-        // Tell the stream not to delete what it is looking at
-        memoryStream->DetachOnDestruct();
-
-        status = memoryStream->StartCapture();
-
-        if (NT_ERROR(status))
-        {
-            Common::Assert::TestAssert("StartCapture failed: {0}", status);
-            return status;
-        }
-
         for (Serialization::FabricIOBuffer const & buffer : buffers)
         {
-            KMemRef memoryReference(buffer.length, buffer.buffer);
-            memoryReference._Param = buffer.length;
-                
-            status = memoryStream->Capture(memoryReference);
+            status = memoryStream->CaptureBorrowed({buffer.buffer, buffer.length});
 
             if (NT_ERROR(status))
             {
@@ -368,27 +354,9 @@ namespace Common
             }
         }
 
-        status = memoryStream->EndCapture();
-
-        if (NT_ERROR(status))
-        {
-            Common::Assert::TestAssert("EndCapture failed: {0}", status);
-            return status;                
-        }
-
-        KArray<Serialization::FabricIOBuffer> receivingExtensionBuffers(GetSFDefaultNonPagedKAllocator());
-
-        status = receivingExtensionBuffers.Status();
-
-        if (NT_ERROR(status))
-        {
-            Common::Assert::TestAssert("KArray constructor failed: {0}", status);
-            return status;                
-        }
-
         Serialization::IFabricStream * receiveByteStream;
 
-        status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream), std::move(receivingExtensionBuffers));
+        status = Serialization::FabricStream::Create(&receiveByteStream, std::move(memoryStream));
 
         Serialization::IFabricStreamUPtr receiveByteStreamUPtr(receiveByteStream);
 

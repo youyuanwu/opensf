@@ -1,4 +1,4 @@
-#include "data/tstore/RecoveryTypes.h"
+#include "data/tstore/StoreTestTypes.h"
 
 import std;
 import boost.ut;
@@ -25,6 +25,36 @@ namespace
 
     const suite<"StoreConcurrency"> tests = []
     {
+        "StoreConcurrency/CheckpointWaitsForLastReaderOfEachVersion"_test = []
+        {
+            KtlSystem * system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            auto& allocator = system->NonPagedAllocator();
+            KGuid id;
+            id.CreateNew();
+            auto trace = Data::Utilities::PartitionedReplicaId::Create(id, 1, allocator);
+            TStoreTests::MockTransactionalReplicator::SPtr replicator;
+            expect(NT_SUCCESS(TStoreTests::MockTransactionalReplicator::Create(allocator, false, replicator))) << fatal;
+            replicator->Initialize(*trace);
+            for (LONG64 version : {10, 10, 20, 40})
+            {
+                replicator->CommitSequenceNumber = version;
+                LONG64 observed = 0;
+                expect(NT_SUCCESS(ktl::SyncAwait(replicator->RegisterAsync(observed)))) << fatal;
+                expect(observed == version);
+            }
+            auto pending = replicator->TryRemoveCheckpointAsync(10, 30);
+            expect(!pending.IsComplete());
+            expect(NT_SUCCESS(replicator->UnRegister(20)));
+            expect(NT_SUCCESS(replicator->UnRegister(10)));
+            expect(!pending.IsComplete());
+            expect(NT_SUCCESS(replicator->UnRegister(10)));
+            expect(NT_SUCCESS(ktl::SyncAwait(pending)));
+            expect(NT_SUCCESS(ktl::SyncAwait(replicator->TryRemoveCheckpointAsync(10, 40))));
+            expect(NT_SUCCESS(replicator->UnRegister(40)));
+        };
+
         "StoreConcurrency/SkipListUpdateCanReadTheSameNode"_test = []
         {
             KtlSystem * system = nullptr;

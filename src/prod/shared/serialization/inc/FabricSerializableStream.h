@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Serialization
 {
     class FabricSerializableStream : public IFabricSerializableStream, public KObject<FabricSerializableStream>
@@ -286,7 +288,7 @@ namespace Serialization
 
         IFabricStreamUPtr _stream;
         ULONG _lastMetadataPosition;
-        KArray<ObjectContext> _objectStack;
+        std::vector<ObjectContext> _objectStack;
         volatile LONG _noCopyIndex;
         volatile LONG _RefCount;
     };

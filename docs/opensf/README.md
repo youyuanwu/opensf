@@ -1209,6 +1209,20 @@ requires a `bool*`, not `std::vector<bool>` proxies. TStore merge enumerators
 own their `std::priority_queue`-backed heaps by value; the earliest key and
 then the newest version must come first.
 
+`KMemChannel` owns growable blocks with `std::unique_ptr<unsigned char[]>`.
+`CaptureBorrowed` appends a filled span without copying. Its owner must keep
+the bytes alive through the last read, including after `TakeBlocks` moves
+the segments to another channel. `GetBlock` reports capacity in `_Size` and
+valid bytes in `_Param`. The channel's allocator is for decoding KTL objects,
+not for block storage. Fabric streams keep extension buffers separate from
+the ordinary blocks and invoke completion callbacks in registration order.
+
+DOM names are interned per graph. Dictionary keys are views of the immutable
+strings owned by the dictionary values, never views of parser input.
+The transaction version manager keeps one ordered entry per visibility
+sequence number. Duplicate readers share a completion source; the last
+unregister signals it after releasing the version lock.
+
 `KHashTable` and `Dictionary` use `std::unordered_map`; `KHashSet` uses
 `std::unordered_set`. Enumeration order is unspecified. Use the caller's
 hash and equality functions together, especially for shared URI keys.
@@ -1281,9 +1295,9 @@ Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
 
 ```sh
-cmake --build --preset linux-dev --target KCoreTest KTextTest KStringViewUserTests.exe KUriUserTests.exe \
+cmake --build --preset linux-dev --target KCoreTest KMemChannelUserTests.exe KTextTest KStringViewUserTests.exe KUriUserTests.exe \
     KVolumeNamespaceTest KVolumeNamespaceUserTests.exe KBlockFileTest KLogPathTest
-ctest --preset linux-dev -R '^K(Core|Text|StringView|Uri|VolumeNamespace(Integration)?|BlockFile|LogPath)$'
+ctest --preset linux-dev -R '^K(Core|MemChannel|Text|StringView|Uri|VolumeNamespace(Integration)?|BlockFile|LogPath)$'
 ```
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native

@@ -19,6 +19,9 @@
 
 #pragma once
 
+#include <unordered_map>
+#include <vector>
+
 #define K_TRANSFER_HELPER \
     NTSTATUS _KIoChannelTransfer(__in KInChannel&  Dest,__in KOutChannel& Src, __in KAllocator& Alloc);
 
@@ -56,7 +59,6 @@ struct KOutChannel : public KObject<KOutChannel>
     {
         Meta.ResetCursor();
         Data.ResetCursor();
-        _DeferredQ.ResetCursor();
     }
 
 	KAllocator&
@@ -65,7 +67,7 @@ struct KOutChannel : public KObject<KOutChannel>
 		return _Allocator;
 	}
 
-    KQueue<KMemRef> _DeferredQ;    // Large memory blocks are sent lazily, by ref
+    std::vector<KMemRef> _DeferredBlocks;
 
 private:
     K_DENY_COPY(KOutChannel);
@@ -333,7 +335,7 @@ struct KInChannel : public KObject<KInChannel>
     {
         Meta.ResetCursor();
         Data.ResetCursor();
-        _DeferredQ.ResetCursor();
+        _DeferredCursor = 0;
     }
 
     // Reads the first 16 bytes of Data and then resets the cursor.
@@ -350,7 +352,7 @@ struct KInChannel : public KObject<KInChannel>
 		return _Allocator;
 	}
 
-    KQueue<KMemRef> _DeferredQ;      // Read back large blocks which have been received
+    std::vector<KMemRef> _DeferredBlocks;
 
 private:
     K_DENY_COPY(KInChannel);
@@ -358,6 +360,7 @@ private:
     friend K_TRANSFER_HELPER;
     friend class KDeserializer;
 
+    size_t _DeferredCursor = 0;
 	KAllocator&		_Allocator;
 };
 
@@ -653,19 +656,6 @@ _KIoChannelTransfer(
     __in KOutChannel& Src,
     __in KAllocator& Alloc
     );
-
-// _KMemChannelTransfer
-//
-// This is an internal system helper which transfers ownership of memory blocks between
-// two KMemChannels.
-//
-NTSTATUS
-_KMemChannelTransfer(
-    __in KMemChannel& Dest,
-    __in KMemChannel& Src,
-    __in KAllocator& Alloc
-    );
-
 
 typedef enum { eBlockTypeNull = 0, eBlockTypeMeta = 1, eBlockTypeData = 2, eBlockTypeDeferred = 3 } SerialBlockType;
 
@@ -1605,12 +1595,7 @@ public:
         entry->SetType<T>(MessageTypeId);
         entry->_UserContext = UserContext;
 
-        K_LOCK_BLOCK(_TableLock)
-        {
-            status = _TypeTable.Put(MessageTypeId, std::move(entry), ForceUpdate);
-        }
-
-        return status;
+        return Register(MessageTypeId, std::move(entry), ForceUpdate);
     }
 
     template <class T>
@@ -1633,12 +1618,7 @@ public:
         entry->SetSharedType<T>(MessageTypeId);
         entry->_UserContext = UserContext;
 
-        K_LOCK_BLOCK(_TableLock)
-        {
-            status = _TypeTable.Put(MessageTypeId, std::move(entry), ForceUpdate);
-        }
-
-        return status;
+        return Register(MessageTypeId, std::move(entry), ForceUpdate);
     }
 
     NTSTATUS
@@ -1647,14 +1627,13 @@ public:
         __out KMessageTypeInfo::SPtr& Entry
         )
     {
-        NTSTATUS status = STATUS_SUCCESS;
-
         K_LOCK_BLOCK(_TableLock)
         {
-            status = _TypeTable.Get(MessageTypeId, Entry);
+            auto it = _TypeTable.find(MessageTypeId);
+            if (it == _TypeTable.end()) { return STATUS_NOT_FOUND; }
+            Entry = it->second;
         }
-
-        return status;
+        return STATUS_SUCCESS;
     }
 
     NTSTATUS
@@ -1662,14 +1641,11 @@ public:
         __in GUID& MessageTypeId
         )
     {
-        NTSTATUS status = STATUS_SUCCESS;
-
         K_LOCK_BLOCK(_TableLock)
         {
-            status = _TypeTable.Remove(MessageTypeId);
+            if (!_TypeTable.erase(MessageTypeId)) { return STATUS_NOT_FOUND; }
         }
-
-        return status;
+        return STATUS_SUCCESS;
     }
 
 private:
@@ -1679,8 +1655,13 @@ private:
         __in ULONG HashTableSize
         );
 
+    NTSTATUS Register(GUID const& id, KMessageTypeInfo::SPtr entry, bool replace);
+    struct Hash
+    {
+        size_t operator()(GUID const& id) const { return K_DefaultHashFunction(id); }
+    };
     const ULONG _AllocationTag;
-    KHashTable<GUID, KMessageTypeInfo::SPtr> _TypeTable;
+    std::unordered_map<GUID, KMessageTypeInfo::SPtr, Hash> _TypeTable;
     KSpinLock _TableLock;
 };
 

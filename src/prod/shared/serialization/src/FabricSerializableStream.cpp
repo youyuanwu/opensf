@@ -90,12 +90,9 @@ NTSTATUS FabricSerializableStream::Create(__out IFabricSerializableStream ** out
 FabricSerializableStream::FabricSerializableStream()
     : _stream(nullptr)
     , _lastMetadataPosition(0)
-    , _objectStack(FabricSerializationCommon::GetPagedKtlAllocator())
     , _noCopyIndex(0)
     , _RefCount(1)
 {
-    // TODO: make empty array
-
     IFabricStream * streamPtr = nullptr;
     NTSTATUS status = FabricStream::Create(&streamPtr);
 
@@ -112,7 +109,6 @@ FabricSerializableStream::FabricSerializableStream()
 FabricSerializableStream::FabricSerializableStream(IFabricStreamUPtr && stream)
     : _stream(nullptr)
     , _lastMetadataPosition(0)
-    , _objectStack(FabricSerializationCommon::GetPagedKtlAllocator())
     , _noCopyIndex(0)
     , _RefCount(1)
 {
@@ -432,7 +428,7 @@ NTSTATUS FabricSerializableStream::WriteSerializable(__in IFabricSerializable * 
 
     ASSERT(object == poppedPtr);
 
-    if (this->_objectStack.Count() > 0 && ((header.flags & HeaderFlags::ContainsExtensionData) == HeaderFlags::ContainsExtensionData))
+    if (!_objectStack.empty() && ((header.flags & HeaderFlags::ContainsExtensionData) == HeaderFlags::ContainsExtensionData))
     {
         // We just wrote a child object, update current flags with anything useful
         ObjectContext * contextPtr = nullptr;
@@ -2346,34 +2342,32 @@ NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & coun
 
 NTSTATUS FabricSerializableStream::PushObject(__in IFabricSerializable * object)
 {
-    ObjectContext context(object);
-
-    return this->_objectStack.Append(context);
+    try { _objectStack.emplace_back(object); }
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    return STATUS_SUCCESS;
 }
 
 NTSTATUS FabricSerializableStream::PopObject(__out IFabricSerializable ** object)
 {
-    if (this->_objectStack.IsEmpty())
+    if (_objectStack.empty())
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    *object = (this->_objectStack[this->_objectStack.Count() - 1]).object_;
-
-    // assert?
-    this->_objectStack.Remove(this->_objectStack.Count() - 1);
+    *object = _objectStack.back().object_;
+    _objectStack.pop_back();
 
     return STATUS_SUCCESS;
 }
 
 NTSTATUS FabricSerializableStream::CurrentObjectContext(__out ObjectContext ** context)
 {
-    if (this->_objectStack.IsEmpty())
+    if (_objectStack.empty())
     {
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    *context = &(this->_objectStack[this->_objectStack.Count() - 1]);
+    *context = &_objectStack.back();
 
     return STATUS_SUCCESS;
 }

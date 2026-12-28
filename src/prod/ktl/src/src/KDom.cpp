@@ -31,6 +31,10 @@
 --*/
 
 #include <format>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <unordered_map>
 #include <ktl.h>
 
 //** Forward type definitions
@@ -174,123 +178,6 @@ private:
 };
 
 
-//*** Utility shared string class used to limit duplicate strings within a DOM
-class SharedWString : public KShared<SharedWString>
-{
-    K_FORCE_SHARED(SharedWString);
-
-public:
-    NTSTATUS
-    static Create(
-        __out SharedWString::SPtr& Result,
-        __in_z const WCHAR* String,
-        __in KAllocator& Allocator);
-
-    NTSTATUS
-    static Create(
-        __out SharedWString::SPtr& Result,
-        __in_ecount_z(StringSize) const WCHAR* String,
-        __in ULONG StringSize,
-        __in KAllocator& Allocator);
-
-    __inline LPCWSTR
-    GetValue()
-    {
-        return &_Data[0];
-    }
-
-    __inline USHORT
-    GetSize()
-    {
-        return _Size;
-    }
-
-    __inline BOOLEAN
-    IsEqual(LPCWSTR To)
-    {
-        if (To == &_Data[0])
-        {
-            return TRUE;
-        }
-
-        if (To == nullptr)
-        {
-            return _Size == 0;
-        }
-
-        return wcscmp(To, &_Data[0]) == 0;
-    }
-
-    __inline BOOLEAN
-    IsEqual(SharedWString& To)
-    {
-        if (_Size == To._Size)
-        {
-            if (_Size == 0)
-            {
-                return TRUE;
-            }
-            return memcmp(&_Data[0], &To._Data[0], _Size * sizeof(WCHAR)) == 0;
-        }
-
-        return FALSE;
-    }
-
-private:
-    USHORT          _Size;
-    WCHAR           _Data[1];
-};
-
-//*** Class used to key SharedWString dictionaries
-class SharedWStringKey
-{
-public:
-    SharedWStringKey();
-
-    SharedWStringKey(__in_z WCHAR* Init);
-
-    SharedWStringKey(__in WCHAR* Init, ULONG Size);
-
-    SharedWStringKey(SharedWString& SharedString);
-
-    BOOLEAN
-    operator== (const SharedWStringKey& Other) const;
-
-    __inline SharedWStringKey&
-    operator= (SharedWStringKey* Src)
-    {
-        return this->operator=(*Src);
-    }
-
-    __inline SharedWStringKey&
-    operator= (const SharedWStringKey& Src)
-    {
-        _String = Src._String;
-        _Size = Src._Size;
-        return *this;
-    }
-
-    ULONG
-    static HashFunc(const SharedWStringKey& Key);
-
-    __inline WCHAR*
-    GetString()
-    {
-        return _String;
-    }
-
-    __inline ULONG
-    GetStringSize()
-    {
-        return _Size;
-    }
-
-private:
-    WCHAR*          _String;
-    USHORT          _Size;
-};
-
-
 //*** DOM API Wrapper class
 class DomNodeApi : public KIMutableDomNode, public KWeakRefType<DomNodeApi>
 {
@@ -428,43 +315,22 @@ public:
     class FQN
     {
     public:
-        _inline FQN()
+        BOOLEAN IsEqual(FQN const& To) const
         {
+            return *_Namespace == *To._Namespace && *_Name == *To._Name;
         }
 
-        __inline FQN(FQN& From)
+        BOOLEAN IsEqual(KIDomNode::QName const& To) const
         {
-            _Namespace = From._Namespace;
-            _Name = From._Name;
-        }
-
-        __inline BOOLEAN
-        IsEqual(FQN& To)
-        {
-            return (_Namespace->IsEqual(*(To._Namespace))) && (_Name->IsEqual(*(To._Name)));
-        }
-
-        __inline BOOLEAN
-        IsEqual(const KIDomNode::QName& To)
-        {
-            return (_Namespace->IsEqual(To.Namespace) && (_Name->IsEqual(To.Name)));
-        }
-
-        __inline FQN&
-        operator=(FQN& From)
-        {
-            _Namespace = From._Namespace;
-            _Name = From._Name;
-
-            return *this;
+            return *_Namespace == (To.Namespace ? To.Namespace : L"") && *_Name == (To.Name ? To.Name : L"");
         }
 
         NTSTATUS
         ToStream(KIOutputStream& Output);
 
     public:
-        SharedWString::SPtr    _Namespace;
-        SharedWString::SPtr    _Name;
+        std::shared_ptr<std::wstring const> _Namespace;
+        std::shared_ptr<std::wstring const> _Name;
     };
 
     __inline FQN&
@@ -779,12 +645,13 @@ private:
 
     NTSTATUS
     GetOrCreateQName(
-        __in SharedWStringKey& NamespaceKey,
-        __in SharedWStringKey& NameKey,
+        std::wstring_view NamespaceKey,
+        std::wstring_view NameKey,
         __out NamedDomValue::FQN& Fqn);
 
 private:
-    KHashTable<SharedWStringKey, SharedWString::SPtr>   _DomStrings;
+    std::shared_ptr<std::wstring const> Intern(std::wstring_view text);
+    std::unordered_map<std::wstring_view, std::shared_ptr<std::wstring const>> _DomStrings;
     KSpinLock                                           _GraphLock;
 };
 
@@ -854,132 +721,6 @@ private:    // IHook implementation
 
 
 
-//*** SharedWString implmentation
-SharedWString::SharedWString()
-    :   _Size(0)
-{
-}
-
-NTSTATUS
-SharedWString::Create(__out SharedWString::SPtr& Result, __in_z const WCHAR* String, __in KAllocator& Allocator)
-{
-    ULONG       chars = 0;
-
-    // BUG: RLH: Not Kernel friendly - possible overflow
-    KInvariant(SizeTToULong(wcslen(String), &chars) == 0);
-    KInvariant(chars <= MAXUSHORT);
-
-    ULONG       size = (ULONG)((chars + 1) * sizeof(WCHAR));
-    HRESULT hr;
-    ULONG result;
-    hr = ULongAdd(size, sizeof(SharedWString), &result);
-    KInvariant(SUCCEEDED(hr));
-    void*       space = _new(KTL_TAG_DOM, Allocator) UCHAR[result];
-    
-    if (space == nullptr)
-    {
-        Result = nullptr;
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    Result = new(space) SharedWString();
-
-    KMemCpySafe(&Result->_Data[0], size, String, size);
-    KAssert(Result->_Data[chars] == 0);
-
-    Result->_Size = (USHORT)chars;
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS
-SharedWString::Create(
-    __out SharedWString::SPtr& Result,
-    __in_ecount_z(StringSize) const WCHAR* String,
-    __in ULONG StringSize,
-    __in KAllocator& Allocator)
-{
-    KInvariant(StringSize <= MAXUSHORT);
-    ULONG       size = (StringSize + 1) * sizeof(WCHAR);
-
-    HRESULT hr;
-    ULONG result;
-    hr = ULongAdd(size, sizeof(SharedWString), &result);
-    KInvariant(SUCCEEDED(hr));
-    void*       space = _new(KTL_TAG_DOM, Allocator) UCHAR[result];
-
-
-    if (space == nullptr)
-    {
-        Result = nullptr;
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    Result = new(space) SharedWString();
-
-    KMemCpySafe(&Result->_Data[0], size, String, size);
-    Result->_Data[StringSize] = 0;
-
-    Result->_Size = (USHORT)StringSize;
-    return STATUS_SUCCESS;
-}
-
-SharedWString::~SharedWString()
-{
-}
-
-
-//*** SharedWStringKey implementation
-SharedWStringKey::SharedWStringKey()
-{
-}
-
-SharedWStringKey::SharedWStringKey(__in_z WCHAR* Init)
-{
-    _String = Init;
-    _Size = (USHORT)wcslen(Init);
-}
-
-SharedWStringKey::SharedWStringKey(__in WCHAR* Init, ULONG Size)
-{
-    KFatal(Size <= MAXUSHORT);
-    _String = Init;
-    _Size = (USHORT)Size;
-}
-
-SharedWStringKey::SharedWStringKey(SharedWString& SharedString)
-{
-    _String = (WCHAR*)(SharedString.GetValue());
-    _Size = SharedString.GetSize();
-}
-
-BOOLEAN
-SharedWStringKey::operator== (const SharedWStringKey& Other) const
-{
-    if (_String == Other._String)
-    {
-        return TRUE;
-    }
-
-    if (_Size == Other._Size)
-    {
-        if (_Size == 0)
-        {
-            return TRUE;
-        }
-        return memcmp(_String, Other._String, _Size * sizeof(WCHAR)) == 0;
-    }
-
-    return FALSE;
-}
-
-ULONG
-SharedWStringKey::HashFunc(const SharedWStringKey& Key)
-{
-    KMemRef     mRef(Key._Size * sizeof(WCHAR), Key._String);
-    return K_DefaultHashFunction(mRef);
-}
-
-
 //*** NamedDomValue::FQN implementation
 
 //* Serialize an FQN instance to an KIOutputStream (as text)
@@ -988,9 +729,9 @@ NamedDomValue::FQN::ToStream(KIOutputStream& Output)
 {
     NTSTATUS        status;
 
-    if ((_Namespace != nullptr) && !_Namespace->IsEqual(L""))
+    if (_Namespace && !_Namespace->empty())
     {
-        status = Output.Put((WCHAR*)(_Namespace->GetValue()));
+        status = Output.Put(_Namespace->c_str());
         if (!NT_SUCCESS(status))
         {
             return status;
@@ -1003,7 +744,7 @@ NamedDomValue::FQN::ToStream(KIOutputStream& Output)
         }
     }
 
-    return Output.Put((WCHAR*)(_Name->GetValue()));
+    return Output.Put(_Name->c_str());
 }
 
 
@@ -1020,8 +761,7 @@ DomElementAttribute::~DomElementAttribute()
 
 //*** DomRoot implementation
 DomRoot::DomRoot(BOOLEAN IsMutable)
-    :   DomNode(IsMutable),
-        _DomStrings(251, SharedWStringKey::HashFunc, GetThisAllocator())
+    :   DomNode(IsMutable)
 {
 }
 
@@ -1029,67 +769,30 @@ DomRoot::~DomRoot()
 {
 }
 
-//* Return an FQN for the supplied namespace prefix and name while maintaining a common dictionary (_DomStrings) of
-// (read-only) strings - to avoid duplicate string within a DOM.
+std::shared_ptr<std::wstring const> DomRoot::Intern(std::wstring_view text)
+{
+    auto found = _DomStrings.find(text);
+    if (found != _DomStrings.end()) { return found->second; }
+
+    // The key borrows from the immutable value, never from the parser's input.
+    auto value = std::make_shared<std::wstring const>(text);
+    _DomStrings.emplace(*value, value);
+    return value;
+}
+
 NTSTATUS
 DomRoot::GetOrCreateQName(
-    __in SharedWStringKey& NamespaceKey,
-    __in SharedWStringKey& NameKey,
+    std::wstring_view NamespaceKey,
+    std::wstring_view NameKey,
     __out NamedDomValue::FQN& Fqn)
 {
-    NTSTATUS                status = STATUS_SUCCESS;
-    SharedWString::SPtr     sSPtr;
-
-    Fqn._Name = nullptr;
-    Fqn._Namespace = nullptr;
-
-    status = _DomStrings.Get(NamespaceKey, sSPtr);
-    if (!NT_SUCCESS(status))
+    if (NamespaceKey.size() > MAXUSHORT || NameKey.size() > MAXUSHORT) { return STATUS_INVALID_PARAMETER; }
+    try
     {
-        if (status != STATUS_NOT_FOUND)
-        {
-            return status;
-        }
-
-        // New namespace prefix string value -- add it
-        status = SharedWString::Create(sSPtr, NamespaceKey.GetString(), NamespaceKey.GetStringSize() , GetThisAllocator());
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-
-        status = _DomStrings.Put(NamespaceKey, sSPtr, FALSE);
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
+        Fqn = {Intern(NamespaceKey), Intern(NameKey)};
+        return STATUS_SUCCESS;
     }
-    Fqn._Namespace = std::move(sSPtr);
-
-    status = _DomStrings.Get(NameKey, sSPtr);
-    if (!NT_SUCCESS(status))
-    {
-        if (status != STATUS_NOT_FOUND)
-        {
-            return status;
-        }
-
-        // New name string value -- add it
-        status = SharedWString::Create(sSPtr, NameKey.GetString(), NameKey.GetStringSize(), GetThisAllocator());
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-
-        status = _DomStrings.Put(NameKey, sSPtr, FALSE);
-        if (!NT_SUCCESS(status))
-        {
-            return status;
-        }
-    }
-    Fqn._Name = std::move(sSPtr);
-
-    return STATUS_SUCCESS;
+    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
 }
 
 NTSTATUS
@@ -1100,11 +803,8 @@ DomRoot::GetOrCreateQName(
     __in ULONG NameSize,
     __out NamedDomValue::FQN& Fqn)
 {
-    WCHAR*              ns = (Namespace == nullptr) ? (WCHAR*)L"" : Namespace;
-    SharedWStringKey    namespaceKey(ns, NamespaceSize);
-    SharedWStringKey    nameKey(Name, NameSize);
-
-    return GetOrCreateQName(namespaceKey, nameKey, Fqn);
+    return GetOrCreateQName(Namespace ? std::wstring_view(Namespace, NamespaceSize) : std::wstring_view{},
+                            std::wstring_view(Name, NameSize), Fqn);
 }
 
 NTSTATUS
@@ -1112,11 +812,7 @@ DomRoot::GetOrCreateQName(
     __in const KIDomNode::QName& QName,
     __out FQN& Fqn)
 {
-    WCHAR*              ns = (QName.Namespace == nullptr) ? (WCHAR*)L"" : (WCHAR*)&QName.Namespace[0];
-    SharedWStringKey    namespaceKey(ns);
-    SharedWStringKey    nameKey((WCHAR*)QName.Name);
-
-    return GetOrCreateQName(namespaceKey, nameKey, Fqn);
+    return GetOrCreateQName(QName.Namespace ? QName.Namespace : L"", QName.Name ? QName.Name : L"", Fqn);
 }
 
 NTSTATUS
@@ -1776,7 +1472,7 @@ DomNode::AttributuesToStream(__in KIOutputStream& Output)
 KIDomNode::QName
 DomNode::GetName()
 {
-    return KIDomNode::QName(NamedDomValue::GetName()._Namespace->GetValue(), NamedDomValue::GetName()._Name->GetValue());
+    return KIDomNode::QName(NamedDomValue::GetName()._Namespace->c_str(), NamedDomValue::GetName()._Name->c_str());
 }
 
 KVariant&
@@ -1815,8 +1511,8 @@ DomNode::GetAllAttributeNames(__out KArray<KIDomNode::QName>& Names)
         FQN                 fqn = currentAttr->GetName();
         KIDomNode::QName    qn;
 
-        qn.Name = fqn._Name->GetValue();
-        qn.Namespace = fqn._Namespace->GetValue();
+        qn.Name = fqn._Name->c_str();
+        qn.Namespace = fqn._Namespace->c_str();
 
         NTSTATUS status = Names.Append(qn);
         if (!NT_SUCCESS(status))
@@ -2642,7 +2338,7 @@ DomNode::ParserHookBase::AddAttribute(
     }
 
     status = _CurrentNode->InternalSetAttribute(
-        KIDomNode::QName(attrName._Namespace->GetValue(), attrName._Name->GetValue()),
+        KIDomNode::QName(attrName._Namespace->c_str(), attrName._Name->c_str()),
         tmp);
 
     return status;

@@ -37,6 +37,35 @@ namespace
                NT_SUCCESS(stream->ReadSerializable(&to));
     }
 
+    bool CheckStreamBuffers()
+    {
+        Serialization::IFabricStream* raw = nullptr;
+        if (!NT_SUCCESS(Serialization::FabricStream::Create(&raw))) { return false; }
+        Serialization::IFabricStreamUPtr stream(raw);
+        UCHAR data[129]{};
+        if (!NT_SUCCESS(stream->WriteBytes(sizeof(data), data))) { return false; }
+        unsigned callbacks = 0;
+        for (unsigned i = 0; i < 20; ++i)
+        {
+            if (!NT_SUCCESS(stream->WriteBytesNoCopy(1, data + i)) ||
+                !NT_SUCCESS(stream->AddCompletionCallback([](void* state) {
+                    ++*static_cast<unsigned*>(state);
+                }, &callbacks))) { return false; }
+        }
+        size_t count = 0;
+        if (stream->GetAllBuffers(nullptr, count) != K_STATUS_BUFFER_TOO_SMALL || count != 22) { return false; }
+        std::vector<Serialization::FabricIOBuffer> buffers(count);
+        if (!NT_SUCCESS(stream->GetAllBuffers(buffers.data(), count)) ||
+            buffers[0].length != 128 || buffers[1].length != 1) { return false; }
+        for (unsigned i = 0; i < 20; ++i)
+        {
+            Serialization::FabricIOBuffer buffer;
+            if (!NT_SUCCESS(stream->ReadBytesNoCopy(i, buffer)) || buffer.buffer != data + i ||
+                buffers[2 + i].buffer != buffer.buffer || buffer.length != 1) { return false; }
+        }
+        return NT_SUCCESS(stream->InvokeCompletionCallbacks()) && callbacks == 20;
+    }
+
     bool CheckPointerArray()
     {
         Serialization::IFabricSerializableStream* raw = nullptr;
@@ -102,6 +131,11 @@ int main()
     if (!Transfer(copy, restored) || restored.known != 42 || restored.extra != -73)
     {
         std::fprintf(stderr, "An older reader lost a trailing field while copying and forwarding a record\n");
+        return 1;
+    }
+    if (!CheckStreamBuffers())
+    {
+        std::fprintf(stderr, "Stream lost block lengths, borrowed extensions or callbacks\n");
         return 1;
     }
     if (!CheckPointerArray())

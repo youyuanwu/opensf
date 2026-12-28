@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "LogTypes.h"
-#include "data/utilities/Sort.h"
 
 import std;
 import opensf.common.tracing;
@@ -13,21 +12,6 @@ using namespace ktl;
 using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
-
-inline LONG32 Compare(LONG64 const & one, LONG64 const & two)
-{
-    if (one == two)
-    {
-        return 0;
-    }
-
-    if (one > two)
-    {
-        return 1;
-    }
-
-    return -1;
-}
 
 inline ULONG Hash(__in EnumerationCompletionResult::SPtr const & enumerationCompletionResult)
 {
@@ -53,23 +37,9 @@ VersionManager::VersionManager()
     : IInternalVersionManager()
     , KObject()
     , KShared()
-    , readerRemovalNotifications_(ExpectedNumberOfInflightNotifications, K_DefaultHashFunction, GetThisAllocator())
-    , versionList_(GetThisAllocator(), ExpectedNumberOfInflightVisibilitySequenceNumbers)
     , versionListLock_()
     , lastDispatchingBarrier_(nullptr)
 {
-    if (NT_SUCCESS(readerRemovalNotifications_.Status()) == false)
-    {
-        SetConstructorStatus(readerRemovalNotifications_.Status());
-        return;
-    }
-
-    if (NT_SUCCESS(versionList_.Status()) == false)
-    {
-        SetConstructorStatus(versionList_.Status());
-        return;
-    }
-
     NotificationKeyComparer::SPtr comparerSPtr(nullptr);
     NTSTATUS status = NotificationKeyComparer::Create(GetThisAllocator(), comparerSPtr);
     if (NT_SUCCESS(status) == false)
@@ -121,8 +91,7 @@ void VersionManager::Reuse()
     {
         KFinally([&] {versionListLock_.ReleaseExclusive(); });
 
-        readerRemovalNotifications_.Clear();
-        versionList_.Clear();
+        versions_.clear();
     }
 
     registeredNotifications_->Clear();
@@ -140,52 +109,35 @@ Awaitable<NTSTATUS> VersionManager::TryRemoveCheckpointAsync(
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
-
     ASSERT_IFNOT(
         nextCheckpointLSN > (checkpointLSNToBeRemoved + 1), 
         "Checkpoint is preceded by Barrier Record. Hence numbers should at least differ by 2. NextCheckpointLSN: {0} CheckpointLSNToBeRemoved: {1}", 
         checkpointLSNToBeRemoved, 
         nextCheckpointLSN);
 
-    KArray<Awaitable<LONG64>> taskList(GetThisAllocator());
-    THROW_ON_FAILURE(taskList.Status());
+    std::vector<Awaitable<LONG64>> taskList;
 
     versionListLock_.AcquireShared();
     {
         KFinally([&] {versionListLock_.ReleaseShared(); });
 
-        LONG32 indexVisibilitySequenceHigherThanVersionToBeRemoved;
-        bool canBeRemoved = CanVersionBeRemovedCallerHoldsLock(
-            checkpointLSNToBeRemoved,
-            nextCheckpointLSN,
-            indexVisibilitySequenceHigherThanVersionToBeRemoved);
-
-        if (canBeRemoved == true)
+        auto first = FirstBlockingReader(checkpointLSNToBeRemoved, nextCheckpointLSN);
+        if (first == versions_.end())
         {
-            co_await suspend_never{};
-            co_return status;
+            co_return STATUS_SUCCESS;
         }
 
-        KHashSet<LONG64>::SPtr versionsKeepingItemAlive = FindAllVisibilitySequenceNumbersKeepingVersionAliveCallerHoldsLock(
-            indexVisibilitySequenceHigherThanVersionToBeRemoved,
-            nextCheckpointLSN);
-
-        IEnumerator<LONG64>::SPtr enumerator = versionsKeepingItemAlive->GetEnumerator();
-        while (enumerator->MoveNext())
+        Versions::const_iterator last = versions_.upper_bound(nextCheckpointLSN);
+        try { taskList.reserve(std::distance(first, last)); }
+        catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
+        for (auto it = first; it != last; ++it)
         {
-            LONG64 visibility = enumerator->Current();
-            AwaitableCompletionSource<LONG64>::SPtr acs = nullptr;
-            status = readerRemovalNotifications_.Get(visibility, acs);
-            ASSERT_IFNOT(NT_SUCCESS(status), "Reader removal notification must already exist for VSN: {0}", visibility);
-            ASSERT_IFNOT(acs != nullptr, "Removed acs must not be nullptr for VSN: {0}", visibility);
-
-            taskList.Append(std::move(acs->GetAwaitable()));
+            taskList.push_back(it->second.removed->GetAwaitable());
         }
     }
 
-    co_await TaskUtilities<LONG64>::WhenAll(taskList);
-    co_return status;
+    for (auto& task : taskList) { co_await task; }
+    co_return STATUS_SUCCESS;
 }
 
 NTSTATUS VersionManager::TryRemoveVersion(
@@ -209,26 +161,19 @@ NTSTATUS VersionManager::TryRemoveVersion(
     {
         KFinally([&] {versionListLock_.ReleaseShared(); });
 
-        LONG32 indexVisibilityLSNHigherThanVersionToBeRemoved;
-        bool canBeRemoved = CanVersionBeRemovedCallerHoldsLock(
-            commitLSN,
-            nextCommitLSN,
-            indexVisibilityLSNHigherThanVersionToBeRemoved);
-
-        if (canBeRemoved == true)
+        auto first = FirstBlockingReader(commitLSN, nextCommitLSN);
+        if (first == versions_.end())
         {
-            status = TryRemoveVersionResult::Create(canBeRemoved, GetThisAllocator(), result);
-            return status;
+            return TryRemoveVersionResult::Create(true, GetThisAllocator(), result);
         }
 
-        versionsKeepingItemAlive = FindAllVisibilitySequenceNumbersKeepingVersionAliveCallerHoldsLock(
-            indexVisibilityLSNHigherThanVersionToBeRemoved,
-            nextCommitLSN);
-
-        IEnumerator<LONG64>::SPtr enumerator = versionsKeepingItemAlive->GetEnumerator();
-        while (enumerator->MoveNext())
+        status = KHashSet<LONG64>::Create(DefaultHashSetSize, K_DefaultHashFunction, GetThisAllocator(), versionsKeepingItemAlive);
+        RETURN_ON_FAILURE(status);
+        auto last = versions_.upper_bound(nextCommitLSN);
+        for (auto it = first; it != last; ++it)
         {
-            LONG64 visibility = enumerator->Current();
+            LONG64 visibility = it->first;
+            versionsKeepingItemAlive->TryAdd(visibility);
             NotificationKey::SPtr notificationKeySPtr;
             status = NotificationKey::Create(stateProviderId, visibility, GetThisAllocator(), notificationKeySPtr);
 
@@ -251,11 +196,7 @@ NTSTATUS VersionManager::TryRemoveVersion(
                 RETURN_ON_FAILURE(status);
             }
 
-            AwaitableCompletionSource<LONG64>::SPtr acs = nullptr;
-            status = readerRemovalNotifications_.Get(visibility, acs);
-            ASSERT_IFNOT(NT_SUCCESS(status), "Reader removal notification must already exist for VSN: {0}", visibility);
-            ASSERT_IFNOT(acs != nullptr, "Removed acs must not be nullptr for VSN: {0}", visibility);
-
+            auto const& acs = it->second.removed;
             ProcessNotificationTask(*acs, *notificationKeySPtr);
 
             EnumerationCompletionResult::SPtr enumerationCompletionResult = nullptr;
@@ -301,21 +242,23 @@ Awaitable<NTSTATUS> VersionManager::RegisterAsync(__out FABRIC_SEQUENCE_NUMBER &
 
         CO_RETURN_ON_FAILURE(status);
 
-        ULONG currentSnapshotCount = versionList_.Count();
         ASSERT_IFNOT(
-            currentSnapshotCount == 0 || vsn >= versionList_[currentSnapshotCount - 1],
+            versions_.empty() || vsn >= versions_.rbegin()->first,
             "Barriers must come in sorted order.");
 
-        versionList_.Append(vsn);
-        bool contains = readerRemovalNotifications_.ContainsKey(vsn);
-        if (contains == false)
+        if (!versions_.empty() && versions_.rbegin()->first == vsn)
+        {
+            ++versions_.rbegin()->second.count;
+        }
+        else
         {
             AwaitableCompletionSource<LONG64>::SPtr acs;
             status = AwaitableCompletionSource<LONG64>::Create(GetThisAllocator(), VERSION_MANAGER_TAG, acs);
 
             CO_RETURN_ON_FAILURE(status);
 
-            readerRemovalNotifications_.Put(vsn, acs);
+            try { versions_.emplace_hint(versions_.end(), vsn, Readers{1, std::move(acs)}); }
+            catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
         }
     }
 
@@ -330,22 +273,13 @@ NTSTATUS VersionManager::UnRegister(__in FABRIC_SEQUENCE_NUMBER visibilityVersio
     {
         KFinally([&] {versionListLock_.ReleaseExclusive(); });
 
-        LONG32 index = Sort<LONG64>::BinarySearch(visibilityVersionNumber, true, Compare, versionList_);
-        ASSERT_IFNOT(
-            index >= 0,
-            "An item that is not registered cannot be unregistered");
-
-        LONG32 versionCount = static_cast<LONG32>(versionList_.Count());
-
-        bool leftSideMatch = (index > 0) && (versionList_[index - 1] == visibilityVersionNumber);
-        bool rightSideMatch = (index < (versionCount - 1)) && (versionList_[index + 1] == visibilityVersionNumber);
-
-        if (leftSideMatch == false && rightSideMatch == false)
+        auto it = versions_.find(visibilityVersionNumber);
+        ASSERT_IFNOT(it != versions_.end(), "An item that is not registered cannot be unregistered");
+        if (--it->second.count == 0)
         {
-            readerRemovalNotifications_.Remove(visibilityVersionNumber, &notification);
+            notification = std::move(it->second.removed);
+            versions_.erase(it);
         }
-
-        versionList_.Remove(index);
     }
 
     // Making sure that Tasks continuation runs outside the lock.
@@ -362,90 +296,18 @@ bool VersionManager::Test_VerifyState(
     __in LONG32 notificationCount,
     __in LONG32 registeredNotificationsCount)
 {
-    LONG32 tmpCount = static_cast<LONG32>(versionList_.Count());
-
-    if (tmpCount != versionCount)
-    {
-        return false;
-    }
-
-    tmpCount = static_cast<LONG32>(readerRemovalNotifications_.Count());
-    if (tmpCount != notificationCount)
-    {
-        return false;
-    }
-
-    tmpCount = static_cast<LONG32>(readerRemovalNotifications_.Count());
-    return tmpCount == registeredNotificationsCount;
+    versionListLock_.AcquireShared();
+    KFinally([&] { versionListLock_.ReleaseShared(); });
+    size_t count = 0;
+    for (auto const& [_, readers] : versions_) { count += readers.count; }
+    return std::cmp_equal(count, versionCount) && std::cmp_equal(versions_.size(), notificationCount) &&
+           std::cmp_equal(registeredNotifications_->Count, registeredNotificationsCount);
 }
 
-bool VersionManager::CanVersionBeRemovedCallerHoldsLock(
-    __in LONG64 toBeRemovedLSN,
-    __in LONG64 newPreviousLastCommittedLSN,
-    __out LONG32 & indexOfEqualOrImmediatelyHigher)
+VersionManager::Versions::const_iterator VersionManager::FirstBlockingReader(LONG64 version, LONG64 nextVersion) const
 {
-    indexOfEqualOrImmediatelyHigher = INT32_MIN;
-
-    // List maintains _size
-    if (versionList_.Count() == 0)
-    {
-        // It is removable.
-        return true;
-    }
-
-    LONG32 index = Sort<LONG64>::BinarySearch(toBeRemovedLSN, true, Compare, versionList_);
-
-    // version list could have perfect match due to isBarrier records like InformationLogRecord 
-    // that is not preceded by a Barrier log record.
-    indexOfEqualOrImmediatelyHigher = index < 0 ? ~index : index;
-
-    LONG32 versionCount = static_cast<LONG32>(versionList_.Count());
-
-    ASSERT_IFNOT(
-        indexOfEqualOrImmediatelyHigher <= versionCount,
-        "indexOfEqualOrImmediatelyHigher {0} <=  versionList_.Count() {1}",
-        indexOfEqualOrImmediatelyHigher,
-        versionCount);
-
-    // if all versions are higher than versionLsnToBeRemoved
-    if (indexOfEqualOrImmediatelyHigher == versionCount)
-    {
-        // It is removable.
-        return true;
-    }
-
-    if (newPreviousLastCommittedLSN <= versionList_[indexOfEqualOrImmediatelyHigher])
-    {
-        // It is removable.
-        return true;
-    }
-
-    return false;
-}
-
-KHashSet<LONG64>::SPtr VersionManager::FindAllVisibilitySequenceNumbersKeepingVersionAliveCallerHoldsLock(
-    __in LONG32 startIndex,
-    __in LONG64 newPreviousLastCommittedLSN)
-{
-    KHashSet<LONG64>::SPtr result = nullptr;
-    NTSTATUS status = KHashSet<LONG64>::Create(DefaultHashSetSize, K_DefaultHashFunction, GetThisAllocator(), result);
-    THROW_ON_FAILURE(status);
-
-    LONG32 versionCount = versionList_.Count();
-
-    for (LONG32 index = startIndex; index < versionCount; index++)
-    {
-        LONG64 visibilitySequenceNumber = versionList_[index];
-        if (visibilitySequenceNumber > newPreviousLastCommittedLSN)
-        {
-            break;
-        }
-
-        // Idempotent add.
-        result->TryAdd(visibilitySequenceNumber);
-    }
-
-    return result;
+    auto it = versions_.lower_bound(version);
+    return it != versions_.end() && it->first < nextVersion ? it : versions_.end();
 }
 
 Task VersionManager::ProcessNotificationTask(

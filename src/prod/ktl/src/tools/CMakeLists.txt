@@ -9,6 +9,7 @@ if (BUILD_SF_NATIVE)
     add_subdirectory(tests/kuri/user)
     add_subdirectory(tests/kvariant/user)
     add_subdirectory(tests/khashtable/user)
+    add_subdirectory(tests/kmemchannel/user)
     add_subdirectory(tests/kvolumenamespace)
     add_test(NAME KBuffer COMMAND ${exe_KBufferUserTests})
     add_test(NAME KChecksum COMMAND ${exe_KChecksumUserTests})
@@ -17,6 +18,7 @@ if (BUILD_SF_NATIVE)
     add_test(NAME KUri COMMAND ${exe_KUriUserTests})
     add_test(NAME KVariant COMMAND ${exe_KVariantUserTests})
     add_test(NAME KHashTable COMMAND ${exe_KHashTableUserTests})
+    add_test(NAME KMemChannel COMMAND ${exe_KMemChannelUserTests})
     add_test(NAME KVolumeNamespaceIntegration COMMAND ${exe_KVolumeNamespaceUserTests})
 
     add_executable(KTimerTest "${OPENSF_TEST_DIR}/ktl/KTimer.Test.cpp" tests/kasyncqueue/KTimerTests.cpp)
@@ -32,7 +34,7 @@ if (BUILD_SF_NATIVE)
     add_test(NAME KThreadPool COMMAND KThreadPoolTest)
 
     # The console tests write the same trace file in the working directory.
-    set_tests_properties(KBuffer KChecksum KNodeTable KStringView KUri KVariant KHashTable KTimer KThreadPool KVolumeNamespaceIntegration
+    set_tests_properties(KBuffer KChecksum KNodeTable KStringView KUri KVariant KHashTable KMemChannel KTimer KThreadPool KVolumeNamespaceIntegration
         PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
     foreach(test KTimerAwaitable KThreading KCore KText KVolumeNamespace KBlockFile KLogPath)
@@ -51,7 +53,7 @@ if (BUILD_SF_NATIVE)
     set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS
         ${exe_KBufferUserTests} ${exe_KChecksumUserTests} ${exe_KNodeTableUserTests}
         ${exe_KStringViewUserTests} ${exe_KUriUserTests} ${exe_KVariantUserTests} ${exe_KHashTableUserTests}
-        ${exe_KVolumeNamespaceUserTests} KTimerTest KThreadPoolTest)
+        ${exe_KMemChannelUserTests} ${exe_KVolumeNamespaceUserTests} KTimerTest KThreadPoolTest)
     return()
 endif()
 

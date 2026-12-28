@@ -905,7 +905,7 @@ public:
         return status;
     }
 
-    NTSTATUS Receive(KArray<FabricIOBuffer> & messageBuffers, KArray<FabricIOBuffer> & extensionBuffers)
+    NTSTATUS Receive(KArray<FabricIOBuffer> & messageBuffers, std::vector<FabricIOBuffer> & extensionBuffers)
     {
         NTSTATUS status = STATUS_SUCCESS;
 
@@ -938,12 +938,8 @@ public:
 
             FabricIOBuffer buffer(&(*context._data), context._length);
 
-            status = extensionBuffers.Append(std::move(buffer));
-
-            if (NT_ERROR(status))
-            {
-                return status;
-            }
+            try { extensionBuffers.push_back(buffer); }
+            catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
             // Release ownership of buffer
             context._data.release();
@@ -1106,21 +1102,13 @@ NTSTATUS SerializeObjectAndGetDeserializeStream(IFabricSerializable * object, IF
     }
 
     KArray<FabricIOBuffer> receivingMessageBuffers(Common::GetSFDefaultPagedKAllocator());
-    KArray<FabricIOBuffer> receivingExtensionBuffers(Common::GetSFDefaultPagedKAllocator());
+    std::vector<FabricIOBuffer> receivingExtensionBuffers;
 
     status = receivingMessageBuffers.Status();
 
     if (NT_ERROR(status))
     {
         KDbgPrintf("receivingMessageBuffers constructor failed\n");
-        return status;
-    }
-
-    status = receivingExtensionBuffers.Status();
-
-    if (NT_ERROR(status))
-    {
-        KDbgPrintf("receivingExtensionBuffers constructor failed\n");
         return status;
     }
 
@@ -1132,7 +1120,7 @@ NTSTATUS SerializeObjectAndGetDeserializeStream(IFabricSerializable * object, IF
         return status;
     }
 
-    KDbgPrintf("Received buffer summary: %i message buffers and %i extension buffers\n", receivingMessageBuffers.Count(), receivingExtensionBuffers.Count());
+    KDbgPrintf("Received buffer summary: %i message buffers and %zu extension buffers\n", receivingMessageBuffers.Count(), receivingExtensionBuffers.size());
 
     KMemChannel::UPtr memoryStream = KMemChannel::UPtr(_new (WF_SERIALIZATION_TAG, Common::GetSFDefaultPagedKAllocator()) KMemChannel(Common::GetSFDefaultPagedKAllocator()));
 

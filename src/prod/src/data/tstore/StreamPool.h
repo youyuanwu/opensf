@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include <vector>
 #define STREAMPOOL_TAG 'fpCV'
 
 namespace Data
@@ -37,8 +38,7 @@ namespace Data
          ktl::Awaitable<ktl::io::KFileStream::SPtr> AcquireStreamAsync();
 
          //
-         // Acquire a re-usable stream for exclusive use.  This will either return an existing
-         // stream from the pool, or create a new one if none exist.
+         // Return a stream to the pool, or close it when the pool cannot keep it.
          //
          ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(__in ktl::io::KFileStream& stream);
          ktl::Awaitable<void> CloseAsync();
@@ -55,7 +55,7 @@ namespace Data
          static const ULONG32 DefaultMaxStreams = 16;
 
          StreamFactoryType streamFactory_;
-         KArray<ktl::io::KFileStream::SPtr> streams_;
+         std::vector<ktl::io::KFileStream::SPtr> streams_;
          ULONG32 maxStreams_;
          bool dropNextStream_ = false;
          bool isClosed_ = false;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <vector>
+
 namespace Serialization
 {
     class FabricStream : public IFabricStream, public KObject<FabricStream>
@@ -14,7 +16,7 @@ namespace Serialization
 
         static NTSTATUS Create(__out IFabricStream ** outPtr, ULONG maxGrowBy = 0);
 
-        static NTSTATUS Create(__out IFabricStream ** outPtr, __in KMemChannel::UPtr && byteStream, __in KArray<FabricIOBuffer> && extensionBuffers);
+        static NTSTATUS Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers = {});
 
         virtual NTSTATUS QueryInterface(
             __in  GUID&  InterfaceId,
@@ -55,7 +57,7 @@ namespace Serialization
 
         FAILABLE FabricStream(ULONG maxGrowBy = 0);
 
-        FAILABLE FabricStream(__in KMemChannel::UPtr && byteStream, __in KArray<FabricIOBuffer> && extensionBuffers);
+        FAILABLE FabricStream(KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> && extensionBuffers);
 
         KMemChannel::UPtr byteStream_;
         ULONG regularDataCursor_;
@@ -74,7 +76,7 @@ namespace Serialization
             }
         };
 
-        KArray<FabricIOBuffer> extensionBuffers_;
-        KArray<_CallbackInfo> completionCallbacks_; // TODO: use a delegate
+        std::vector<FabricIOBuffer> extensionBuffers_;
+        std::vector<_CallbackInfo> completionCallbacks_;
     };
 }
