@@ -34,6 +34,7 @@ namespace Common
     namespace detail
     {
         std::error_code WindowsError(int value) noexcept;
+        std::error_code ArithmeticOverflowError() noexcept;
         std::error_code LastError() noexcept;
         __declspec(noreturn) void FailCheckHandle(char const * message);
     }

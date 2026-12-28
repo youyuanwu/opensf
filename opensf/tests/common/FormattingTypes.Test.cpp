@@ -32,6 +32,10 @@ namespace
             expect(DateTime(value.AsLargeInteger).Ticks == value.Ticks);
             expect(DateTime(value.AsFileTime).Ticks == value.Ticks);
             expect(value.GetSystemTime().wMilliseconds == 123);
+            FILETIME allBits{0xffffffffu, 0xffffffffu};
+            expect(DateTime(allBits).Ticks == -1);
+            auto split = DateTime(std::numeric_limits<int64>::min()).AsFileTime;
+            expect(split.dwHighDateTime == 0x80000000u && split.dwLowDateTime == 0u);
         };
 
         "FormattingTypes/NodeIdRetainsBothWords"_test = []

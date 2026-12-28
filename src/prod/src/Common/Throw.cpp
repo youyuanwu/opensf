@@ -27,6 +27,11 @@ namespace Common
         return opensf::os::windows_error_code(value);
     }
 
+    std::error_code detail::ArithmeticOverflowError() noexcept
+    {
+        return WindowsError(ERROR_ARITHMETIC_OVERFLOW);
+    }
+
     std::error_code detail::LastError() noexcept
     {
         return opensf::os::last_error_code();

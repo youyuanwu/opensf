@@ -6,8 +6,6 @@
 #include "Common/DateTime.h"
 
 #include <time.h>
-#include <winbase.h>
-#include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/Parse.h"
 #include "Common/Throw.h"
@@ -26,11 +24,8 @@ namespace Common
 #endif
 
     DateTime::DateTime(FILETIME filetime)
+        : ticks_(static_cast<int64>((static_cast<uint64>(filetime.dwHighDateTime) << 32) | filetime.dwLowDateTime))
     {
-        ULARGE_INTEGER ticks;
-        ticks.LowPart = filetime.dwLowDateTime;
-        ticks.HighPart = filetime.dwHighDateTime;
-        ticks_ = ticks.QuadPart;
     }
 
     DateTime::DateTime(LARGE_INTEGER largeIntTime)
@@ -212,27 +207,15 @@ namespace Common
 
     FILETIME DateTime::get_AsFileTime() const
     {
-        ULARGE_INTEGER ticks;
-        ticks.QuadPart = ticks_;
-
-        FILETIME filetime;
-        filetime.dwLowDateTime = ticks.LowPart;
-        filetime.dwHighDateTime = ticks.HighPart;
-
-        return filetime;
+        auto ticks = static_cast<uint64>(ticks_);
+        return {static_cast<Win32ULong>(ticks), static_cast<Win32ULong>(ticks >> 32)};
     }
     
     SYSTEMTIME DateTime::GetSystemTime() const
     {
         FILETIME fileTime = get_AsFileTime();
-        SYSTEMTIME systemTime;
-        BOOL result = FileTimeToSystemTime(&fileTime, &systemTime);
-        if (!result)
-        {
-            ASSERT("FileTimeToSystemTime() failed");
-        }
-        
-        return systemTime;
+        SYSTEMTIME systemTime{};
+        return FileTimeToSystemTime(&fileTime, &systemTime) ? systemTime : SYSTEMTIME{};
     }
 
     LARGE_INTEGER DateTime::get_AsLargeInteger() const
@@ -311,15 +294,8 @@ namespace Common
 #if defined(PLATFORM_UNIX)
     FILETIME DateTime::UnixTimeToFileTime (time_t sec, long nsec)
     {
-        int64 result;
-        FILETIME fileTime;
-        
-        result = ((int64)sec + SECS_BETWEEN_1601_AND_1970_EPOCHS) * SECS_TO_100NS + (nsec / 100);
-        
-        fileTime.dwLowDateTime = (DWORD)result;
-        fileTime.dwHighDateTime = (DWORD)(result >> 32);
-        
-        return fileTime;
+        auto ticks = (static_cast<int64>(sec) + SECS_BETWEEN_1601_AND_1970_EPOCHS) * SECS_TO_100NS + (nsec / 100);
+        return DateTime(ticks).AsFileTime;
     }
     
     int DateTime::FileTimeToSystemTime (FILETIME const * lpFileTime, SYSTEMTIME * lpSystemTime, bool local)
@@ -328,7 +304,7 @@ namespace Common
         time_t unixFileTime = ticks / SECS_TO_100NS - SECS_BETWEEN_1601_AND_1970_EPOCHS;
         struct tm timeBuf{};
         auto unixSystemTime = local ? localtime_r(&unixFileTime, &timeBuf) : gmtime_r(&unixFileTime, &timeBuf);
-        if (!unixSystemTime) return FALSE;
+        if (!unixSystemTime) return false;
         lpSystemTime->wDay = unixSystemTime->tm_mday;
         lpSystemTime->wMonth = unixSystemTime->tm_mon + 1;
         lpSystemTime->wYear = unixSystemTime->tm_year + 1900;
@@ -337,7 +313,7 @@ namespace Common
         lpSystemTime->wHour = unixSystemTime->tm_hour;
         lpSystemTime->wMilliseconds = (ticks / 10000) % 1000;
         
-        return TRUE;
+        return true;
     }
 #endif
 } // end namespace Common
