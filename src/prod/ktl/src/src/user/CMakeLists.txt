@@ -47,7 +47,6 @@ set( FULL_SOURCES
     ../KTrace.cpp
     ../kiobuffer.cpp
     ../KAsyncContext.cpp
-    ../knt.cpp
     ../KAsyncEvent.cpp
     ../KAsyncService.cpp
     ../kvolumenamespace.cpp
@@ -87,7 +86,8 @@ set( FULL_SOURCES
     ../kthreadpool.cpp
 
     ../knetworkendpoint.cpp
-    ../palio.cpp
+    ../palerr.cpp
+    ../LinuxBlockFile.cpp
 )
 
 if(NOT BUILD_SF_NATIVE)

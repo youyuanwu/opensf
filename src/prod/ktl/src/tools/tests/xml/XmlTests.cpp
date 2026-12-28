@@ -18,6 +18,7 @@ Abstract:
 
 --*/
 #pragma once
+#include <fstream>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -472,8 +473,6 @@ private:    // IHook implementation
 
     It then displays an XML text stream from that DOM. In UM this output is echoed into a text file on disk.
 
-    In in user mode the test then spawns XmlDiff to compare the original xml file with the generated. Any differences
-    will cause failure of the test.
 */
 NTSTATUS
 XmlBasicTest(int Argc, WCHAR* Args[])
@@ -565,81 +564,10 @@ XmlBasicTest(int Argc, WCHAR* Args[])
 
             testHook.DisplayAll();
 
-            // Create and write the generated xml file
-            HANDLE              genXmlFile = nullptr;
-            OBJECT_ATTRIBUTES   objAttributes;
-            IO_STATUS_BLOCK     ioStatus;
-            ULONG               attributes = OBJ_CASE_INSENSITIVE;
-
-            InitializeObjectAttributes(&objAttributes, genFileName, attributes, NULL, NULL);
-
-            status = KNt::CreateFile(
-                &genXmlFile,
-                FILE_GENERIC_WRITE,
-                &objAttributes,
-                &ioStatus,
-                nullptr,
-                FILE_ATTRIBUTE_NORMAL,
-                0,
-                FILE_SUPERSEDE,
-                FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT,
-                nullptr,
-                0);
-            if (!NT_SUCCESS(status))
-            {
-                KTestPrintf("XmlBasicTest: CreateFile failed @%u with 0x%08X\n", __LINE__, status);
-                return status;
-            }
-
-            KFatal(outputXml._NextOffset <= MAXULONG);
-
-            status = KNt::WriteFile(
-                genXmlFile,
-                nullptr,
-                nullptr,
-                nullptr,
-                &ioStatus,
-                outputXml._Buffer->GetBuffer(),
-                (ULONG)(outputXml._NextOffset),
-                nullptr,
-                nullptr);
-            if (!NT_SUCCESS(status))
-            {
-                KTestPrintf("XmlBasicTest: CreateFile failed @%u with 0x%08X\n", __LINE__, status);
-                return status;
-            }
-
-            KFatal(NT_SUCCESS(KNt::Close(genXmlFile)));
-            genXmlFile = nullptr;
-
-            #if CONSOLE_TEST
-                // Pass the reference and post parse generated xml files to WinDiff to validate they are eqv
-                KWString        xmlDiffFilePath(allocator);
-                xmlDiffFilePath += L".\\xmldiff.exe";
-
-            #if !defined(PLATFORM_UNIX)
-                intptr_t spawnStatus = _wspawnl(
-                    _P_WAIT,
-                    xmlDiffFilePath,
-                    xmlDiffFilePath,
-                    ((WCHAR*)fileName) + 4,                 // Don't pass FQN prefixes to CLR
-                    ((WCHAR*)genFileName) + 4,
-                    NULL);
-            #else
-                    intptr_t spawnStatus = 0;
-            #endif
-                if (spawnStatus == -1)
-                {
-                    KTestPrintf("XmlBasicTest: _wspawnl failed @%u with errno: 0x%04x\n", __LINE__, errno);
-                    return STATUS_UNSUCCESSFUL;
-                }
-
-                if (spawnStatus != 0)
-                {
-                    KTestPrintf("XmlBasicTest: XmlDiff failed @%u with: 0x%08x\n", __LINE__, spawnStatus);
-                    return STATUS_UNSUCCESSFUL;
-                }
-            #endif
+            std::ofstream output(Utf16To8(genFileName.AsView()), std::ios::binary);
+            output.write(static_cast<const char*>(outputXml._Buffer->GetBuffer()), outputXml._NextOffset);
+            output.close();
+            if (!output) { return STATUS_UNEXPECTED_IO_ERROR; }
         }
     }
 

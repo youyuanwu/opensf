@@ -30,7 +30,6 @@ Revision History:
 #include <unistd.h>
 #include <poll.h>
 
-#include <palio.h>
 
 VOID KAWIpcPipe::CloseSocketHandleFd(
     __in SOCKETHANDLEFD SocketHandleFd

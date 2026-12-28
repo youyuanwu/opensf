@@ -22,7 +22,6 @@ Abstract:
 #include <string.h>
 #include <errno.h>
 #include "KXMApi.h"
-#include <palio.h>
 #include <palerr.h>
 #include <ktrace.h>
 

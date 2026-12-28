@@ -41,7 +41,6 @@
     <ClInclude Include="..\..\..\inc\kfinally.h"/>
     <ClInclude Include="..\..\..\inc\KGuid.h"/>
     <ClInclude Include="..\..\..\inc\khashtable.h"/>
-    <ClInclude Include="..\..\..\inc\HLPalFunctions.h"/>
     <ClInclude Include="..\..\..\inc\khttp.h"/>
     <ClInclude Include="..\..\..\inc\kinstrumentop.h"/>
     <ClInclude Include="..\..\..\inc\kiobuffer.h"/>

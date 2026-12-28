@@ -24,10 +24,9 @@ Abstract:
 #include <string.h>
 #include <mntent.h>
 #include <errno.h>
-#include <palio.h>
+#include <ktl.h>
 #include <palerr.h>
 #include "KXMApi.h"
-#include <ktl.h>
 #include <ktrace.h>
 
 #include <palhandle.h>

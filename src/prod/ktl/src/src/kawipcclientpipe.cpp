@@ -34,7 +34,6 @@ Revision History:
 #include <poll.h>
 #include <unistd.h>
 
-#include <palio.h>
 
 ktl::Awaitable<NTSTATUS> KAWIpcClientPipe::OpenAsync(
     __in ULONGLONG SocketAddress,

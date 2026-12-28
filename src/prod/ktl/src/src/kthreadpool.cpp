@@ -33,7 +33,6 @@ Revision History:
 #include <ktrace.h>
 
 #include <sched.h>
-#include <palio.h>
 #include <kinternal.h>
 
 #pragma region ** KThreadPool common and default implementation

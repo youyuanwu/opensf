@@ -27,7 +27,7 @@ if (BUILD_SF_NATIVE)
     set_tests_properties(KBuffer KChecksum KNodeTable KTimer KThreadPool KVolumeNamespaceIntegration
         PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    foreach(test KTimerAwaitable KThreading KCore KText KVolumeNamespace)
+    foreach(test KTimerAwaitable KThreading KCore KText KVolumeNamespace KBlockFile)
         add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
         set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
         target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})

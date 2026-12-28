@@ -1225,8 +1225,16 @@ UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
 entry points use the same Linux implementation. Directory enumeration returns
 only regular files or directories, without following symlinks. Removal is
 nonrecursive. `mkdir` retains the requested 0775 mode before umask, and
-`renameat2` supports atomic no-overwrite renames. Block-file data transfers
-still use the native direct and vectored I/O path.
+`renameat2` supports atomic no-overwrite renames.
+
+`KBlockFile` owns a [Linux block-file backend](../../src/prod/ktl/src/src/LinuxBlockFile.cpp).
+Its `O_DIRECT` descriptor stays open across renames. Sizing, preallocation,
+hole punching and batched FIEMAP queries run on KTL workers, without NT
+events. KXM handles asynchronous vectored transfers and flushes, using
+filesystem offsets or mapped physical extents. The thread pool registers
+the KXM file on its existing completion port. `QueryFileHandle` returns a
+borrowed KXM token, not a POSIX descriptor. Use a filesystem supporting
+direct I/O, sparse files and FIEMAP for the block-file tests.
 
 Fixed KTL trace messages use `std::format_to_n`; callers passing a `va_list`
 keep printf syntax through `std::vsnprintf`. KTL's environment and executable
@@ -1237,8 +1245,8 @@ Run `KCore` with both `linux-dev` and `linux-release` to cover the tracked
 allocation list and the release counters, respectively:
 
 ```sh
-cmake --build --preset linux-dev --target KCoreTest KTextTest KVolumeNamespaceTest KVolumeNamespaceUserTests.exe
-ctest --preset linux-dev -R '^(KCore|KText|KVolumeNamespace(Integration)?)$'
+cmake --build --preset linux-dev --target KCoreTest KTextTest KVolumeNamespaceTest KVolumeNamespaceUserTests.exe KBlockFileTest
+ctest --preset linux-dev -R '^(KCore|KText|KVolumeNamespace(Integration)?|KBlockFile)$'
 ```
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native

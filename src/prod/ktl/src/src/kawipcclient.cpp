@@ -28,7 +28,6 @@ Revision History:
 #include <KAsyncService.h>
 #include <kawipc.h>
 
-#include <palio.h>
 
 ktl::Awaitable<NTSTATUS> KAWIpcClient::OpenAsync(
     __in_opt KAsyncContextBase* const ParentAsync,

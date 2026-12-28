@@ -11,8 +11,6 @@
 #undef DebugBreak
 #undef GetCurrentProcess
 #undef UuidCreate
-#undef WriteFile
-#undef ReadFile
 #undef GetEnvironmentVariableA
 #undef GetEnvironmentVariableW
 #undef ExpandEnvironmentStringsA
@@ -23,18 +21,4 @@
 #undef CaptureStackBackTrace
 #undef SymFromAddr
 #undef SymGetLineFromAddr64
-#undef NtCreateFile
-#undef NtDeleteFile
-#undef NtClose
-#undef NtOpenFile
-#undef NtQueryInformationFile
-#undef NtSetInformationFile
-#undef NtFsControlFile
-#undef NtWriteFile
-#undef NtReadFile
-#undef NtFlushBuffersFile
-#undef NtWaitForSingleObject
-#undef NtCreateEvent
-#undef WriteFileGather
-#undef ReadFileScatter
 

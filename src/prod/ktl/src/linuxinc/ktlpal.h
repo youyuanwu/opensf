@@ -369,15 +369,6 @@ typedef struct _FILE_LINK_INFORMATION {
 } FILE_LINK_INFORMATION, *PFILE_LINK_INFORMATION;
 
 
-typedef enum _IO_PRIORITY_HINT {
-    IoPriorityVeryLow = 0,          // Defragging, content indexing and other background I/Os
-    IoPriorityLow,                  // Prefetching for applications.
-    IoPriorityNormal,               // Normal I/Os
-    IoPriorityHigh,                 // Used by filesystems for checkpoint I/O
-    IoPriorityCritical,             // Used by memory manager. Not available for applications.
-    MaxIoPriorityTypes
-} IO_PRIORITY_HINT;
-
 typedef void * PVOID64;
 
 #ifdef __aarch64__ 
@@ -436,31 +427,7 @@ inline unsigned char InterlockedCompareExchange128(
 #endif
 
 
-typedef struct _FILE_STANDARD_INFORMATION {
-    LARGE_INTEGER AllocationSize;
-    LARGE_INTEGER EndOfFile;
-    ULONG NumberOfLinks;
-    BOOLEAN DeletePending;
-    BOOLEAN Directory;
-} FILE_STANDARD_INFORMATION, *PFILE_STANDARD_INFORMATION;
-
-typedef struct _FILE_VALID_DATA_LENGTH_INFORMATION {
-    LARGE_INTEGER ValidDataLength;
-} FILE_VALID_DATA_LENGTH_INFORMATION, *PFILE_VALID_DATA_LENGTH_INFORMATION;
-
-typedef struct _GET_LENGTH_INFORMATION {
-    LARGE_INTEGER   Length;
-} GET_LENGTH_INFORMATION, *PGET_LENGTH_INFORMATION;
-
-typedef struct _FILE_SET_SPARSE_BUFFER {
-    BOOLEAN SetSparse;
-} FILE_SET_SPARSE_BUFFER, *PFILE_SET_SPARSE_BUFFER;
-
-#define FSCTL_SET_SPARSE                CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 49, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
-#define FSCTL_QUERY_ALLOCATED_RANGES    CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 51,  METHOD_NEITHER, FILE_READ_DATA)  // FILE_ALLOCATED_RANGE_BUFFER, FILE_ALLOCATED_RANGE_BUFFER
 #define FSCTL_SET_ZERO_DATA             CTL_CODE(FILE_DEVICE_FILE_SYSTEM, 50, METHOD_BUFFERED, FILE_WRITE_DATA) // FILE_ZERO_DATA_INFORMATION,
-
-#define IOCTL_DISK_GET_LENGTH_INFO          CTL_CODE(IOCTL_DISK_BASE, 0x0017, METHOD_BUFFERED, FILE_READ_ACCESS)
 
 #define FILE_DEVICE_FILE_SYSTEM         0x00000009
 
@@ -485,51 +452,12 @@ typedef struct _FILE_BASIC_INFORMATION {
 #define SECURITY_BUILTIN_DOMAIN_RID     (0x00000020L)
 #define DOMAIN_ALIAS_RID_ADMINS                         (0x00000220L)
 
-typedef struct _FILE_ALLOCATED_RANGE_BUFFER {
-
-    LARGE_INTEGER FileOffset;
-    LARGE_INTEGER Length;
-
-} FILE_ALLOCATED_RANGE_BUFFER, *PFILE_ALLOCATED_RANGE_BUFFER;
-
 typedef struct _FILE_ZERO_DATA_INFORMATION {
 
     LARGE_INTEGER FileOffset;
     LARGE_INTEGER BeyondFinalZero;
 
 } FILE_ZERO_DATA_INFORMATION, *PFILE_ZERO_DATA_INFORMATION;
-
-BOOL
-WINAPI
-WriteFileGather(
-        __in       HANDLE hFile,
-        __in       FILE_SEGMENT_ELEMENT aSegementArray[],
-        __in       DWORD nNumberOfBytesToWrite,
-        __reserved LPDWORD lpReserved,
-        __inout    LPOVERLAPPED lpOverlapped
-);
-
-BOOL
-WINAPI
-ReadFileScatter(
-        __in       HANDLE hFile,
-        __in       FILE_SEGMENT_ELEMENT aSegementArray[],
-        __in       DWORD nNumberOfBytesToRead,
-        __reserved LPDWORD lpReserved,
-        __inout    LPOVERLAPPED lpOverlapped
-);
-
-typedef struct _FILE_ALLOCATION_INFORMATION {
-    LARGE_INTEGER AllocationSize;
-} FILE_ALLOCATION_INFORMATION, *PFILE_ALLOCATION_INFORMATION;
-
-typedef struct _FILE_END_OF_FILE_INFORMATION {
-    LARGE_INTEGER EndOfFile;
-} FILE_END_OF_FILE_INFORMATION, *PFILE_END_OF_FILE_INFORMATION;
-
-typedef struct _FILE_IO_PRIORITY_HINT_INFORMATION {
-    IO_PRIORITY_HINT   PriorityHint;
-} FILE_IO_PRIORITY_HINT_INFORMATION, *PFILE_IO_PRIORITY_HINT_INFORMATION;
 
 #define BIT_NUMBER ULONG
 #define BITMAP_ELEMENT ULONG
@@ -590,109 +518,6 @@ RtlAreBitsSet (
 
 #define STATUS_DUPLICATE_OBJECTID        ((NTSTATUS)0xC000022AL)
 #define STATUS_BUFFER_ALL_ZEROS          ((NTSTATUS)0x00000117L)
-
-NTSTATUS NtCreateFile(
-  _Out_    PHANDLE            FileHandle,
-  _In_     ACCESS_MASK        DesiredAccess,
-  _In_     POBJECT_ATTRIBUTES ObjectAttributes,
-  _Out_    PIO_STATUS_BLOCK   IoStatusBlock,
-  _In_opt_ PLARGE_INTEGER     AllocationSize,
-  _In_     ULONG              FileAttributes,
-  _In_     ULONG              ShareAccess,
-  _In_     ULONG              CreateDisposition,
-  _In_     ULONG              CreateOptions,
-  _In_     PVOID              EaBuffer,
-  _In_     ULONG              EaLength
-);
-
-NTSTATUS NtDeleteFile(
-  _In_ POBJECT_ATTRIBUTES ObjectAttributes
-);
-
-NTSTATUS WINAPI NtClose(
-  _In_ HANDLE Handle
-);
-
-NTSTATUS NtOpenFile(
-  _Out_ PHANDLE            FileHandle,
-  _In_  ACCESS_MASK        DesiredAccess,
-  _In_  POBJECT_ATTRIBUTES ObjectAttributes,
-  _Out_ PIO_STATUS_BLOCK   IoStatusBlock,
-  _In_  ULONG              ShareAccess,
-  _In_  ULONG              OpenOptions
-);
-
-NTSTATUS NtQueryInformationFile(
-  _In_  HANDLE                 FileHandle,
-  _Out_ PIO_STATUS_BLOCK       IoStatusBlock,
-  _Out_ PVOID                  FileInformation,
-  _In_  ULONG                  Length,
-  _In_  FILE_INFORMATION_CLASS FileInformationClass
-);
-
-NTSTATUS NtSetInformationFile(
-  _In_  HANDLE                 FileHandle,
-  _Out_ PIO_STATUS_BLOCK       IoStatusBlock,
-  _In_  PVOID                  FileInformation,
-  _In_  ULONG                  Length,
-  _In_  FILE_INFORMATION_CLASS FileInformationClass
-);
-
-NTSTATUS NtFsControlFile(
-  _In_      HANDLE           FileHandle,
-  _In_opt_  HANDLE           Event,
-  _In_opt_  PIO_APC_ROUTINE  ApcRoutine,
-  _In_opt_  PVOID            ApcContext,
-  _Out_     PIO_STATUS_BLOCK IoStatusBlock,
-  _In_      ULONG            FsControlCode,
-  _In_opt_  PVOID            InputBuffer,
-  _In_      ULONG            InputBufferLength,
-  _Out_opt_ PVOID            OutputBuffer,
-  _In_      ULONG            OutputBufferLength
-);
-
-NTSTATUS NtWriteFile(
-  _In_     HANDLE           FileHandle,
-  _In_opt_ HANDLE           Event,
-  _In_opt_ PIO_APC_ROUTINE  ApcRoutine,
-  _In_opt_ PVOID            ApcContext,
-  _Out_    PIO_STATUS_BLOCK IoStatusBlock,
-  _In_     PVOID            Buffer,
-  _In_     ULONG            Length,
-  _In_opt_ PLARGE_INTEGER   ByteOffset,
-  _In_opt_ PULONG           Key
-);
-
-NTSTATUS NtReadFile(
-  _In_     HANDLE           FileHandle,
-  _In_opt_ HANDLE           Event,
-  _In_opt_ PIO_APC_ROUTINE  ApcRoutine,
-  _In_opt_ PVOID            ApcContext,
-  _Out_    PIO_STATUS_BLOCK IoStatusBlock,
-  _Out_    PVOID            Buffer,
-  _In_     ULONG            Length,
-  _In_opt_ PLARGE_INTEGER   ByteOffset,
-  _In_opt_ PULONG           Key
-);
-
-NTSTATUS NtFlushBuffersFile(
-  _In_  HANDLE           FileHandle,
-  _Out_ PIO_STATUS_BLOCK IoStatusBlock
-);
-
-NTSTATUS NtWaitForSingleObject(
-  _In_     HANDLE         Handle,
-  _In_     BOOLEAN        Alertable,
-  _In_opt_ PLARGE_INTEGER Timeout
-);
-
-NTSTATUS NtCreateEvent(
-  _Out_    PHANDLE            EventHandle,
-  _In_     ACCESS_MASK        DesiredAccess,
-  _In_opt_ POBJECT_ATTRIBUTES ObjectAttributes,
-  _In_     EVENT_TYPE         EventType,
-  _In_     BOOLEAN            InitialState
-);
 
 #define LONGLONG_MAX    9223372036854775807i64
 

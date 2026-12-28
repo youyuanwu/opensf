@@ -30,7 +30,6 @@ Revision History:
 #include <sys/epoll.h>
 #include <unistd.h>
 #include <sys/eventfd.h>
-#include <palio.h>
 
 NTSTATUS KAWIpcEventWaiter::CreateEventWaiter(
     __in_opt PWCHAR Name,

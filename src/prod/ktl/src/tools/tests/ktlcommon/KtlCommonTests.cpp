@@ -3997,14 +3997,6 @@ main(int argc, char* cargs[])
         return RtlNtStatusToDosError(status);
     }
 
-#if !defined(PLATFORM_UNIX)
-    KTestPrintf("Starting KNt Memory Map test\n");
-    status = KNtMemoryMapTest(argc, args);
-    if (!NT_SUCCESS(status)) {
-        KTestPrintf("KNt Memory Map tests failed Status = 0X%X\n", status);
-        return RtlNtStatusToDosError(status);
-    }
-#endif
     
     KTestPrintf("KCommonTests: COMPLETED\n");
 

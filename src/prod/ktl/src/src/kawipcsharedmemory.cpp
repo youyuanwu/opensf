@@ -27,7 +27,6 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#include <palio.h>
 
 #include <sys/mman.h>
 #include <sys/stat.h>        /* For mode constants */

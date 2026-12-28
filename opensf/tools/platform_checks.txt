@@ -1,5 +1,4 @@
 src/prod/ktl/src/src/lttng/TraceTemplates.Linux.c 1
-src/prod/ktl/src/src/palio.cpp 1
 src/prod/src/AzureActiveDirectory/wrapper.server/ServerWrapper.cpp 3
 src/prod/src/Common/AccessToken.cpp 1
 src/prod/src/Common/AccountHelper.cpp 4

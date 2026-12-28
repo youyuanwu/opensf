@@ -20,10 +20,9 @@ Abstract:
 #include <unistd.h>
 #include <string.h>
 #include <errno.h>
-#include <palio.h>
+#include <ktl.h>
 #include <palerr.h>
 #include "KXMApi.h"
-#include <ktl.h>
 #include <ktrace.h>
 
 #include <palhandle.h>
@@ -72,86 +71,28 @@ HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle,
                         HANDLE CompHandle, ULONG_PTR CompletionKey, 
                         DWORD MaxConcurrentThreads)
 {
-   KXMFileHandle::SPtr handle;
-   
-   if (FileHandle == INVALID_HANDLE_VALUE)
+    if (FileHandle == INVALID_HANDLE_VALUE)
     {
-        handle = nullptr;
-    } else {    
-        handle = ResolveHandle<KXMFileHandle>(FileHandle);
-    }
-    
-    if ((handle) && ((handle->UseFileSystemOnly()) || DevFD == KXM_USER_EMULATION_FD))
-    {
-        if (CompHandle != INVALID_HANDLE_VALUE)
-        {
-            //
-            // If the file handle being registered with the completion port
-            // is for user mode access then keep track of the completion
-            // port handle and completion port key so that the IO
-            // completions can use them.
-            //
-            // This is not the first handle being registered on the
-            // completion port and so we can capture it now.
-            //
-            BOOLEAN isAlreadySet;
-
-            isAlreadySet = handle->SetCompletionPort(CompHandle);
-            if (isAlreadySet)
-            {
-                SetLastError(ERROR_ALREADY_ASSIGNED);
-                return(NULL);
-            }
-
-            handle->SetCompletionKey(CompletionKey);
-            handle->SetMaxConcurrentThreads(MaxConcurrentThreads);
-
-            return(CompHandle);
-        } else {
-            //
-            // Do not expect to register a file handle and create
-            // completion port at the same time.
-            //
-            KInvariant(FALSE);
-        }
-        
-    }
-        
-    if (DevFD == KXM_USER_EMULATION_FD)
-    {
-        CompHandle = CreateIoCompletionPortU(FileHandle, CompHandle,
-                                               CompletionKey, MaxConcurrentThreads);
-    } else {    
-        CompHandle = CreateIoCompletionPortK(DevFD,
-                                             handle ? handle->GetKxmHandle() : INVALID_HANDLE_VALUE,
-                                             CompHandle,
-                                             CompletionKey,
-                                             MaxConcurrentThreads);
+        return DevFD == KXM_USER_EMULATION_FD
+            ? CreateIoCompletionPortU(FileHandle, CompHandle, CompletionKey, MaxConcurrentThreads)
+            : CreateIoCompletionPortK(DevFD, FileHandle, CompHandle, CompletionKey, MaxConcurrentThreads);
     }
 
-    if (CompHandle != NULL)
+    auto handle = ResolveHandle<KXMFileHandle>(FileHandle);
+    if (!handle->UseFileSystemOnly() && DevFD != KXM_USER_EMULATION_FD)
     {
-        if (handle)
-        {
-            //
-            // If the file handle being registered with the completion port
-            // is for user mode access then keep track of the completion
-            // port handle and completion port key so that the IO
-            // completions can use them.
-            //
-            BOOLEAN isAlreadySet;
-
-            isAlreadySet = handle->SetCompletionPort(CompHandle);
-            if (isAlreadySet)
-            {
-                SetLastError(ERROR_ALREADY_ASSIGNED);
-                return(NULL);
-            }
-
-            handle->SetCompletionKey(CompletionKey);
-        }
+        CompHandle = CreateIoCompletionPortK(DevFD, handle->GetKxmHandle(), CompHandle,
+                                             CompletionKey, MaxConcurrentThreads);
     }
-    return(CompHandle);
+    if (!CompHandle || CompHandle == INVALID_HANDLE_VALUE) { return nullptr; }
+    if (handle->SetCompletionPort(CompHandle))
+    {
+        SetLastError(ERROR_ALREADY_ASSIGNED);
+        return nullptr;
+    }
+    handle->SetCompletionKey(CompletionKey);
+    handle->SetMaxConcurrentThreads(MaxConcurrentThreads);
+    return CompHandle;
 }
 
 

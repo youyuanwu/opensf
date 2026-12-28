@@ -37,7 +37,6 @@ Revision History:
 #include <sys/stat.h>
 #include <fcntl.h>
 
-#include <palio.h>
 
 NTSTATUS KAWIpcServerPipeEndpoint::CreateServerPipe(
     __out KSharedPtr<KAWIpcServerPipe>& Context

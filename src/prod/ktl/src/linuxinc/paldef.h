@@ -36,8 +36,6 @@
 #define ORClearBits KtlORClearBits
 #define ORSetBits KtlORSetBits
 #define UuidCreate KtlUuidCreate
-#define WriteFile KtlWriteFile
-#define ReadFile KtlReadFile
 #define GetEnvironmentVariableA KtlGetEnvironmentVariableA
 #define GetEnvironmentVariableW KtlGetEnvironmentVariableW
 #define ExpandEnvironmentStringsA KtlExpandEnvironmentStringsA
@@ -48,20 +46,6 @@
 #define CaptureStackBackTrace KtlCaptureStackBackTrace
 #define SymFromAddr KtlSymFromAddr
 #define SymGetLineFromAddr64 KtlSymGetLineFromAddr64
-#define NtCreateFile KtlNtCreateFile
-#define NtDeleteFile KtlNtDeleteFile
-#define NtClose KtlNtClose
-#define NtOpenFile KtlNtOpenFile
-#define NtQueryInformationFile KtlNtQueryInformationFile
-#define NtSetInformationFile KtlNtSetInformationFile
-#define NtFsControlFile KtlNtFsControlFile
-#define NtWriteFile KtlNtWriteFile
-#define NtReadFile KtlNtReadFile
-#define NtFlushBuffersFile KtlNtFlushBuffersFile
-#define NtWaitForSingleObject KtlNtWaitForSingleObject
-#define NtCreateEvent KtlNtCreateEvent
-#define WriteFileGather KtlWriteFileGather
-#define ReadFileScatter KtlReadFileScatter
 
 WINBASEAPI VOID WINAPI __int2c(VOID);
 ULONG EVNTAPI EventRegister(
@@ -203,136 +187,6 @@ BOOL WINAPI SymGetLineFromAddr64(
         _Out_ PDWORD           pdwDisplacement,
         _Out_ PIMAGEHLP_LINE64 Line
 );
-
-NTSTATUS NtCreateFile(
-        _Out_    PHANDLE            FileHandle,
-        _In_     ACCESS_MASK        DesiredAccess,
-        _In_     POBJECT_ATTRIBUTES ObjectAttributes,
-        _Out_    PIO_STATUS_BLOCK   IoStatusBlock,
-        _In_opt_ PLARGE_INTEGER     AllocationSize,
-        _In_     ULONG              FileAttributes,
-        _In_     ULONG              ShareAccess,
-        _In_     ULONG              CreateDisposition,
-        _In_     ULONG              CreateOptions,
-        _In_     PVOID              EaBuffer,
-        _In_     ULONG              EaLength
-);
-NTSTATUS NtDeleteFile(
-        _In_ POBJECT_ATTRIBUTES ObjectAttributes
-);
-NTSTATUS WINAPI NtClose(
-        _In_ HANDLE Handle
-);
-NTSTATUS NtOpenFile(
-        _Out_ PHANDLE            FileHandle,
-        _In_  ACCESS_MASK        DesiredAccess,
-        _In_  POBJECT_ATTRIBUTES ObjectAttributes,
-        _Out_ PIO_STATUS_BLOCK   IoStatusBlock,
-        _In_  ULONG              ShareAccess,
-        _In_  ULONG              OpenOptions
-);
-NTSTATUS NtQueryInformationFile(
-        _In_  HANDLE                 FileHandle,
-        _Out_ PIO_STATUS_BLOCK       IoStatusBlock,
-        _Out_ PVOID                  FileInformation,
-        _In_  ULONG                  Length,
-        _In_  FILE_INFORMATION_CLASS FileInformationClass
-);
-NTSTATUS NtSetInformationFile(
-        _In_  HANDLE                 FileHandle,
-        _Out_ PIO_STATUS_BLOCK       IoStatusBlock,
-        _In_  PVOID                  FileInformation,
-        _In_  ULONG                  Length,
-        _In_  FILE_INFORMATION_CLASS FileInformationClass
-);
-NTSTATUS NtFsControlFile(
-        _In_      HANDLE           FileHandle,
-        _In_opt_  HANDLE           Event,
-        _In_opt_  PIO_APC_ROUTINE  ApcRoutine,
-        _In_opt_  PVOID            ApcContext,
-        _Out_     PIO_STATUS_BLOCK IoStatusBlock,
-        _In_      ULONG            FsControlCode,
-        _In_opt_  PVOID            InputBuffer,
-        _In_      ULONG            InputBufferLength,
-        _Out_opt_ PVOID            OutputBuffer,
-        _In_      ULONG            OutputBufferLength
-);
-NTSTATUS NtWriteFile(
-        _In_     HANDLE           FileHandle,
-        _In_opt_ HANDLE           Event,
-        _In_opt_ PIO_APC_ROUTINE  ApcRoutine,
-        _In_opt_ PVOID            ApcContext,
-        _Out_    PIO_STATUS_BLOCK IoStatusBlock,
-        _In_     PVOID            Buffer,
-        _In_     ULONG            Length,
-        _In_opt_ PLARGE_INTEGER   ByteOffset,
-        _In_opt_ PULONG           Key
-);NTSTATUS NtReadFile(
-        _In_     HANDLE           FileHandle,
-        _In_opt_ HANDLE           Event,
-        _In_opt_ PIO_APC_ROUTINE  ApcRoutine,
-        _In_opt_ PVOID            ApcContext,
-        _Out_    PIO_STATUS_BLOCK IoStatusBlock,
-        _Out_    PVOID            Buffer,
-        _In_     ULONG            Length,
-        _In_opt_ PLARGE_INTEGER   ByteOffset,
-        _In_opt_ PULONG           Key
-);
-NTSTATUS NtFlushBuffersFile(
-        _In_  HANDLE           FileHandle,
-        _Out_ PIO_STATUS_BLOCK IoStatusBlock
-);
-NTSTATUS NtWaitForSingleObject(
-        _In_     HANDLE         Handle,
-        _In_     BOOLEAN        Alertable,
-        _In_opt_ PLARGE_INTEGER Timeout
-);
-NTSTATUS NtCreateEvent(
-        _Out_    PHANDLE            EventHandle,
-        _In_     ACCESS_MASK        DesiredAccess,
-        _In_opt_ POBJECT_ATTRIBUTES ObjectAttributes,
-        _In_     EVENT_TYPE         EventType,
-        _In_     BOOLEAN            InitialState
-);
-
-#if 0  // TODO: Remove
-typedef struct ALIGNEDBUFFER {
-    void *buf;
-    int npages;
-} ALIGNED_BUFFER;
-
-BOOL WINAPI WriteFileGather(
-        _In_       HANDLE               hFile,
-        _In_       ALIGNED_BUFFER       AlignedBuffers[],
-        _In_       DWORD                nNumberOfBytesToWrite,
-        _Reserved_ LPDWORD              lpReserved,
-        _Inout_    LPOVERLAPPED         lpOverlapped
-);
-BOOL WINAPI ReadFileScatter(
-        _In_       HANDLE               hFile,
-        _In_       ALIGNED_BUFFER       AlignedBuffers[],
-        _In_       DWORD                nNumberOfBytesToRead,
-        _Reserved_ LPDWORD              lpReserved,
-        _Inout_    LPOVERLAPPED         lpOverlapped
-);
-#endif
-
-
-BOOL WINAPI WriteFile(
-        _In_       HANDLE               hFile,
-        _In_       LPVOID               lpBuffer,
-        _In_       DWORD                nNumberOfBytesToWrite,
-        _Out_opt_  LPDWORD              lpNumberBytesWriten,
-        _Inout_    LPOVERLAPPED         lpOverlapped
-);
-BOOL WINAPI ReadFile(
-        _In_       HANDLE               hFile,
-        _In_       LPVOID               lpBuffer,
-        _In_       DWORD                nNumberOfBytesToRead,
-        _Out_opt_  LPDWORD              lpNumberBytesRead,
-        _Inout_    LPOVERLAPPED         lpOverlapped
-);
-
 
 VOID
 KtlInitUnicodeString (

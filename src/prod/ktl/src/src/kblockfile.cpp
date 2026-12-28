@@ -24,15 +24,10 @@ Revision History:
 
 #include <ktl.h>
 
-#include <ktlpal.h>
-#include <unistd.h>
-#include <sys/types.h>
-
-#include <KXMApi.h>
+#include "LinuxBlockFile.h"
 
 #include <ktrace.h>
 #include <kinstrumentop.h>
-#include <HLPalFunctions.h>
 
 
 #if defined(K_UseResumable)
@@ -862,17 +857,9 @@ class KBlockFileStandard : public KBlockFile {
         // all the buffers for the IO and the TransferStandard to which
         // they belong.
         //
-        // Both sparse and non-sparse files use SGIoPacket. FillIoPacket()
-        // collects the buffers and SendIoPacket() submits the request.
-        //
-
         static const ULONG MaxIoSize = 0x100000; // 1 MB
-
-        //
-        // Note that KBlockFile::MaxBlocksPerIo must equal
-        // KXM_MAX_FILE_SG and MAX_FILE_SEGMENT_ELEMENT
-        //      
-        static const ULONG MaxBlocksPerIo = MaxIoSize/BlockSize;
+        static const ULONG MaxBlocksPerIo = MaxIoSize / BlockSize;
+        static_assert(MaxBlocksPerIo <= KXM_MAX_FILE_SG);
 
         struct IoPacket {
             KListEntry ListEntry;
@@ -885,13 +872,9 @@ class KBlockFileStandard : public KBlockFile {
             ULONG Length;
             ULONG RemainingLength;
             VOID* Buffer;
-        };
-
-        struct SGIoPacket : IoPacket
-        {
             OVERLAPPED Overlapped;
             ULONG NumAlignedBuffers;
-            HLPalFunctions::ALIGNED_BUFFER AlignedBuffers[MaxBlocksPerIo+1];
+            KXMFileOffset AlignedBuffers[MaxBlocksPerIo];
             ULONG NumTransferPackets;
             
             TransferStandard* TransferPackets[MaxBlocksPerIo];
@@ -911,36 +894,6 @@ class KBlockFileStandard : public KBlockFile {
             ULONG CurrentRequestOffset;
 
         };
-
-#define IsScatterGatherAvailable() (TRUE)
-
-
-        __inline IO_PRIORITY_HINT
-        GetIoPriorityHint(
-            __in SystemIoPriorityHint IoPriorityHint
-            )
-        {
-            KAssert(IoPriorityHint != eNotDefined);
-
-            static_assert(eCritical == IoPriorityCritical, "eCritical == IoPriorityCritical");
-            static_assert(eHigh == IoPriorityHigh, "eHigh == IoPriorityHigh");
-            static_assert(eNormal == IoPriorityNormal, "eNormal == IoPriorityNormal");
-            static_assert(eLow == IoPriorityLow, "eLow == IoPriorityLow");
-            static_assert(eVeryLow == IoPriorityVeryLow, "eVeryLow == IoPriorityVeryLow");
-
-            //
-            // Use the compiler to enforce equivalence in constant values
-            //
-           return((IO_PRIORITY_HINT)IoPriorityHint);
-        }
-
-        __inline void
-        SetSystemIoPriorityHintInternal(
-            __in SystemIoPriorityHint IoPriorityHint
-            )
-        {
-            _IoPriorityHint = IoPriorityHint;
-        }
 
         VOID
         Zero(
@@ -999,7 +952,7 @@ class KBlockFileStandard : public KBlockFile {
         friend class FlushWorkItem;
 
         KSpinLock _SpinLock;
-        HANDLE _Handle;
+        ktl::LinuxBlockFile _Backend;
         ULONG _QueueDepth;
         KWString _FileName;
         BOOLEAN _IsWriteThrough;
@@ -2031,7 +1984,7 @@ KBlockFileStandard::QueryFileHandle(
     __out HANDLE& Handle
     )
 {
-    Handle = _Handle;
+    Handle = _Backend.CompletionHandle();
 }
 
 
@@ -2125,7 +2078,7 @@ Return Value:
         return(STATUS_SUCCESS);
     }
     
-    status = HLPalFunctions::SetUseFileSystemOnlyFlag(_Handle, IsSparseFile ? TRUE : FALSE);
+    status = _Backend.UseFileSystem();
     if (NT_SUCCESS(status))
     {
         _IsSparseFile = IsSparseFile;
@@ -4010,16 +3963,9 @@ Return Value:
 }
 
 VOID
-KBlockFileStandard::Close(
-    )
+KBlockFileStandard::Close()
 {
-    HANDLE h;
-
-    h = InterlockedExchangePointer(&_Handle, NULL);
-
-    if (h) {
-        KNt::Close(h);
-    }
+    _Backend.Close();
 }
 
 VOID
@@ -4034,7 +3980,6 @@ VOID
 KBlockFileStandard::Zero(
     )
 {
-    _Handle = NULL;
     _IsWriteThrough = FALSE;
     _FileSize = 0;
     _PageSize = 0;
@@ -4046,44 +3991,12 @@ KBlockFileStandard::Zero(
 }
 
 VOID
-KBlockFileStandard::Cleanup(
-    )
-
-/*++
-
-Routine Description:
-
-    Cleanup routine for a KBlockFile object.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::Cleanup()
 {
-    IoPacket* ioPacket;
-
-    if (_Handle) {
-
-
-        KNt::Close(_Handle);
-    }
-
-    while (_IoPacketList.Count()) {
-        ioPacket = _IoPacketList.RemoveHead();
-        if (IsScatterGatherAvailable())
-        {
-        } else {
-        }
-        _delete(ioPacket);
-    }
-
-    if (_RegistrationContext) {
+    Close();
+    while (auto packet = _IoPacketList.RemoveHead()) { _delete(packet); }
+    if (_RegistrationContext)
+    {
         GetThisKtlSystem().DefaultThreadPool().UnregisterIoCompletionCallback(_RegistrationContext);
     }
 }
@@ -4118,15 +4031,6 @@ Return Value:
 
 {
     NTSTATUS status;
-    ULONG createDisposition;
-    ULONG createOptionsFlags;
-    ULONG shareAccessFlags;
-    ULONG desiredAccess;
-    OBJECT_ATTRIBUTES oa;
-    IO_STATUS_BLOCK ioStatus;
-    FILE_STANDARD_INFORMATION standardInformation;
-    ULONG i;
-    ULONG createFlags = 0;
     KStringView fileName((PWCHAR)FileName);
 
 
@@ -4161,280 +4065,28 @@ Return Value:
     //
     _IoPriorityHint = eNotDefined;
 
-    //
-    // We are in a system worker thread.  Blocking operations can be
-    // done here.
-    //
-
-    //
-    // Translate the create disposition.
-    //
-
-     switch (Disposition) {
-
-        case eCreateNew:
-            createDisposition = FILE_CREATE;
-            break;
-
-        case eCreateAlways:
-            createDisposition = FILE_OVERWRITE_IF;
-            break;
-
-        case eOpenExisting:
-            createDisposition = FILE_OPEN;
-            break;
-
-        case eOpenAlways:
-            createDisposition = FILE_OPEN_IF;
-            break;
-
-        case eTruncateExisting:
-            createDisposition = FILE_OVERWRITE;
-            break;
-
-        default:
-            status = STATUS_INVALID_PARAMETER;
-            goto Finish;
-
-    }
-
-    //
-    // Figure out the create options;
-    //
-
-    createOptionsFlags = FILE_NON_DIRECTORY_FILE;
-
-    if (! CreateSparseFile)
-    {
-        createOptionsFlags |= FILE_NO_COMPRESSION;
-        createOptionsFlags |= FILE_NO_INTERMEDIATE_BUFFERING;
-    } else {
-        UNREFERENCED_PARAMETER(Options);
-        //
-        // User mode uses ReadFileScatter and WriteFileGather apis
-        // which require the file be opened FILE_NO_INTERMEDIATE_BUFFERING
-        //
-        createOptionsFlags |= FILE_NO_INTERMEDIATE_BUFFERING;
-    }
-
-    if (IsWriteThrough) {
-        createOptionsFlags |= FILE_WRITE_THROUGH;
-    }
-
-    //
-    // Figure out the share options
-    //
-
-    shareAccessFlags = 0;
-
-    if (Options & eShareRead)
-    {
-        shareAccessFlags |= FILE_SHARE_READ;
-    }
-    if (Options & eShareWrite)
-    {
-        shareAccessFlags |= FILE_SHARE_WRITE;
-    }
-    if (Options & eShareDelete)
-    {
-        shareAccessFlags |= FILE_SHARE_DELETE;
-    }
-
-    //
-    // Desired access.
-    //
-    if (Options & eReadOnly)
-    {
-        desiredAccess = STANDARD_RIGHTS_READ | FILE_READ_DATA | FILE_READ_ATTRIBUTES;
-        _IsReadOnlyFile = TRUE;
-    } else {
-        desiredAccess = STANDARD_RIGHTS_READ | FILE_READ_DATA | FILE_READ_ATTRIBUTES | STANDARD_RIGHTS_WRITE | FILE_WRITE_DATA |
-                        FILE_WRITE_ATTRIBUTES;
-        _IsReadOnlyFile = FALSE;
-    }
-
-    InitializeObjectAttributes(&oa, FileName, OBJ_CASE_INSENSITIVE, nullptr, nullptr);
-
-    if ((CreateSparseFile) || (Options & eAlwaysUseFileSystem))
-    {
-        createFlags |= NTCF_FLAG_USE_FILE_SYSTEM_ONLY;
-    }
-
-    if (Options & eAvoidUseFileSystem)
-    {
-        createFlags |= NTCF_FLAG_AVOID_FILE_SYSTEM;
-    }
-    
-    status = HLPalFunctions::NtCreateFileForKBlockFile(&_Handle,
-                                                       desiredAccess,
-                                                       &oa,
-                                                       &ioStatus,
-                                                       NULL,
-                                                       FILE_ATTRIBUTE_NORMAL,
-                                                       shareAccessFlags,
-                                                       createDisposition,
-                                                       createOptionsFlags,
-                                                       NULL,
-                                                       0,
-                                                       createFlags);
-
-    if (!NT_SUCCESS(status)) {
-        _Handle = NULL;
-        goto Finish;
-    }
-
     _IsWriteThrough = IsWriteThrough;
-
-    if (CreateSparseFile)
-    {
-        //
-        // Ensure file is marked as a sparse file
-        //
-        HANDLE eventHandle;
-        status = KNt::CreateEvent(&eventHandle, EVENT_ALL_ACCESS, NULL, NotificationEvent, FALSE);
-
-        if (!NT_SUCCESS(status)) {
-            eventHandle = NULL;
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
-            goto Finish;
-        }
-
-        FILE_SET_SPARSE_BUFFER fileSetSparse;
-        fileSetSparse.SetSparse = TRUE;
-        status = KNt::FsControlFile(_Handle, eventHandle, NULL, NULL, &ioStatus,
-            FSCTL_SET_SPARSE,
-            &fileSetSparse, sizeof(fileSetSparse),
-            NULL, 0);
-
-        if (status == STATUS_PENDING) {
-            KNt::WaitForSingleObject(eventHandle, FALSE, NULL);
-            status = ioStatus.Status;
-        }
-
-        KNt::Close(eventHandle);
-
-        if (!NT_SUCCESS(status)) {
-            KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
-            goto Finish;
-        }
-    }
-
-    //
-    // Determine if the file is sparse or not. Since there is no
-    // equivalent way to do this on Linux, we need to rely upon the
-    // flags being passed in and the upper layer tracking the file type.
-    //
     _IsSparseFile = CreateSparseFile;
-
+    _IsReadOnlyFile = (Options & eReadOnly) != 0;
     _PageSize = KNt::GetPageSize();
-    
-    //
-    // Query the file size. 
-    //
-    status = KNt::QueryInformationFile(_Handle, &ioStatus, &standardInformation, sizeof(standardInformation),
-            FileStandardInformation);
-
-    if (NT_SUCCESS(status)) {
-
-        //
-        // EOF may not be on a block boundary so round it up
-        //
-        _FileSize = (standardInformation.EndOfFile.QuadPart + (LONGLONG)(_PageSize -1)) & (~((LONGLONG)(_PageSize-1)));
-        
-        if ((! _IsSparseFile) && (! _IsReadOnlyFile))
-        {
-            //
-            // Set the valid data length to be equal to the file size.
-            //
-            status = HLPalFunctions::SetValidDataLength(_Handle,
-                                                        standardInformation.EndOfFile.QuadPart,
-                                                        standardInformation.EndOfFile.QuadPart,
-                                                        GetThisAllocator());
-
-            
-
-            if (status == STATUS_PRIVILEGE_NOT_HELD || status == STATUS_NOT_SUPPORTED)
-            {
-                //
-                // Allow underprivileged processes to move forward
-                // without preallocation
-                //
-                status = STATUS_SUCCESS;
-            }
-            if (!NT_SUCCESS(status)) {
-                goto Finish;
-            }
-        }
-    } else {
-        goto Finish;
-    }
+    status = _Backend.Open(_FileName.AsView(), Disposition, Options, CreateSparseFile, IsWriteThrough, _FileSize);
+    if (!NT_SUCCESS(status)) { return status; }
 
     status = GetThisKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
-        _Handle,
-        IoCompletionRoutineUserMode,
-        this,
-        &_RegistrationContext);
+        _Backend.CompletionHandle(), IoCompletionRoutineUserMode, this, &_RegistrationContext);
+    if (!NT_SUCCESS(status)) { return status; }
 
-    if (!NT_SUCCESS(status)) {
-        _RegistrationContext = NULL;
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
-        goto Finish;
+    for (ULONG i = 0; i < _QueueDepth; ++i)
+    {
+        auto packet = _new(AllocationTag, GetThisAllocator()) IoPacket{};
+        if (!packet) { return STATUS_INSUFFICIENT_RESOURCES; }
+        packet->File = this;
+        _IoPacketList.AppendTail(packet);
     }
 
-    //
-    // Get the extent table.
-    //
-
-    status = HLPalFunctions::AdjustExtentTable(_Handle, 0, _FileSize, GetThisAllocator());
-
-    if (!NT_SUCCESS(status)) {
-        goto Finish;
-    }
-
-    //
-    // Allocate up to QueueDepth IoPackets
-    //
-    for (i = 0; i < _QueueDepth; i++) {
-        IoPacket* ioPacket = NULL;
-
-        if (IsScatterGatherAvailable())
-        {
-            SGIoPacket* sgPacket = _new(AllocationTag, GetThisAllocator()) SGIoPacket;
-
-            if (! sgPacket) {
-                status = STATUS_INSUFFICIENT_RESOURCES;
-                KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, _QueueDepth);
-                goto Finish;
-            }
-
-            std::memset(sgPacket, 0, sizeof(SGIoPacket));
-
-            ioPacket = (IoPacket*)sgPacket;
-
-            KFinally([&]() {
-                if (! NT_SUCCESS(status)) {
-
-                    _delete(sgPacket);
-                };
-            });
-
-        }
-
-        ioPacket->File = this;
-
-        _IoPacketList.AppendTail(ioPacket);
-
-        status = STATUS_SUCCESS;
-    }
-
-    //
-    // File is all setup, enable instrumentation
-    //
     _InstrumentedComponent->SetComponentName(fileName);
     _InstrumentedComponent->SetReportFrequency(DefaultReportFrequency);
-    
-Finish:
-    return status;
+    return STATUS_SUCCESS;
 }
 
 VOID
@@ -4522,7 +4174,6 @@ Return Value:
 --*/
 
 {
-    SGIoPacket* sgPacket = (SGIoPacket*)Packet;
 
     //
     // Choose foreground queue unless it is empty.  If the foreground queue is empty and there are still outstanding
@@ -4561,12 +4212,8 @@ Return Value:
     Packet->RemainingLength = 0;
     Packet->Buffer = NULL;
 
-    if (IsScatterGatherAvailable())
-    {
-        sgPacket->NumAlignedBuffers = 0;
-        sgPacket->NumTransferPackets = 0;
-    } else {
-    }
+    Packet->NumAlignedBuffers = 0;
+    Packet->NumTransferPackets = 0;
 
     if (queue->CurrentRequest) {
 
@@ -4585,11 +4232,7 @@ Return Value:
             AddToIoPacket(Packet, queue->CurrentRequest->_TransferType, queue->CurrentRequest->_IsCopy, fileOffset, targetOffset,
                           buffer, length, queue->CurrentRequest->_IoPriorityHint, lengthNotAdded);
 
-            if (IsScatterGatherAvailable())
-            {
-                sgPacket->TransferPackets[sgPacket->NumTransferPackets++] = queue->CurrentRequest;
-            } else {
-            }
+            Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
 
             if (lengthNotAdded) {
 
@@ -4652,11 +4295,7 @@ Return Value:
                         // Add a new ref for the io packet.
                         //
 
-                        if (IsScatterGatherAvailable())
-                        {
-                            sgPacket->TransferPackets[sgPacket->NumTransferPackets++] = queue->CurrentRequest;
-                        } else {
-                        }
+                        Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
 
                         InterlockedIncrement(&queue->CurrentRequest->_RefCount);
                         goto Finish;
@@ -4670,11 +4309,7 @@ Return Value:
             // Add this transfer packet to the IO packet.  The ref is just borrowed from the 'current' ref.
             //
 
-            if (IsScatterGatherAvailable())
-            {
-                sgPacket->TransferPackets[sgPacket->NumTransferPackets++] = queue->CurrentRequest;
-            } else {
-            }
+            Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
 
             queue->CurrentRequest = NULL;
             queue->CurrentRequestOffset = 0;
@@ -4731,11 +4366,7 @@ Return Value:
                 // second is because the of the IO packet that will refer to it.
                 //
 
-                if (IsScatterGatherAvailable())
-                {
-                    sgPacket->TransferPackets[sgPacket->NumTransferPackets++] = queue->CurrentRequest;
-                } else {
-                }
+                Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
 
                 KInvariant(!queue->CurrentRequest->_RefCount);
                 queue->CurrentRequest->_RefCount = 2;
@@ -4772,11 +4403,7 @@ Return Value:
                     //
 
                     if (removed) {
-                        if (IsScatterGatherAvailable())
-                        {
-                            sgPacket->TransferPackets[sgPacket->NumTransferPackets++] = transfer;
-                        } else {
-                        }
+                        Packet->TransferPackets[Packet->NumTransferPackets++] = transfer;
                         KInvariant(!transfer->_RefCount);
                         transfer->_RefCount = 2;
                         queue->CurrentRequest = transfer;
@@ -4814,11 +4441,7 @@ Return Value:
                     // Set the ref count to 2, for 'current' and for the io packet.
                     //
 
-                    if (IsScatterGatherAvailable())
-                    {
-                        sgPacket->TransferPackets[sgPacket->NumTransferPackets++] = transfer;
-                    } else {
-                    }
+                    Packet->TransferPackets[Packet->NumTransferPackets++] = transfer;
 
                     KInvariant(!transfer->_RefCount);
                     transfer->_RefCount = 2;
@@ -4833,11 +4456,7 @@ Return Value:
         //
         // The entire transfer packet was added to the IO packet.
         //
-        if (IsScatterGatherAvailable())
-        {
-            sgPacket->TransferPackets[sgPacket->NumTransferPackets++] = transfer;
-        } else {
-        }
+        Packet->TransferPackets[Packet->NumTransferPackets++] = transfer;
 
         KInvariant(!transfer->_RefCount);
         transfer->_RefCount = 1;
@@ -4921,7 +4540,7 @@ Return Value:
 
     ULONG_PTR alignment = ((ULONG_PTR) Buffer)%_PageSize;
 
-    if (alignment || Length%_PageSize || NoScatterGather || (! IsScatterGatherAvailable())) {
+    if (alignment || Length%_PageSize || NoScatterGather) {
 
         //
         // This transfer is not aligned, or scatter gather is not allowed.  Only add it if the current packet is empty.
@@ -4949,8 +4568,6 @@ Return Value:
     //
     // Initialize fields for a not used packet.
     //
-    KInvariant(IsScatterGatherAvailable());
-    SGIoPacket* sgPacket = (SGIoPacket*)Packet;
 
     if (!Packet->Length) {
         Packet->Type = Type;
@@ -5008,85 +4625,33 @@ Return Value:
 
     LengthNotAdded = Length - length;
 
-    sgPacket->AlignedBuffers[sgPacket->NumAlignedBuffers].buf = (void *)Buffer;
-    sgPacket->AlignedBuffers[sgPacket->NumAlignedBuffers++].npages = length / _PageSize;
+    Packet->AlignedBuffers[Packet->NumAlignedBuffers++] = {
+        reinterpret_cast<uintptr_t>(Buffer), 0, length / _PageSize};
 
     Packet->Length += length;
 }
 
 VOID
-KBlockFileStandard::SendIoPacket(
-    __inout IoPacket* Packet
-    )
-
-/*++
-
-Routine Description:
-
-    This routine sends down this IO packet as a request to the file through either the file system API or via an IRP to the
-    volume device object.
-
-Arguments:
-
-    Packet  - Supplies the IO packet to send.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::SendIoPacket(IoPacket* Packet)
 {
     std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
-
-    SGIoPacket* sgPacket = (SGIoPacket*)Packet;
-
-    LARGE_INTEGER offset;
-    BOOL b;
-
-    offset.QuadPart = Packet->Offset;
-
-    sgPacket->Overlapped.Offset = offset.LowPart;
-    sgPacket->Overlapped.OffsetHigh = offset.HighPart;
-
-    if (Packet->Buffer) {
-        if (Packet->Type == eWrite) {
-            b = WriteFile(_Handle, Packet->Buffer, Packet->Length, NULL, &sgPacket->Overlapped);
-        } else {
-            b = ReadFile(_Handle, Packet->Buffer, Packet->Length, NULL, &sgPacket->Overlapped);
-        }
-    } else {
-        if (Packet->Type == eWrite) {
-            b = HLPalFunctions::WriteFileGatherPal(_Handle,
-                                sgPacket->NumAlignedBuffers,
-                                sgPacket->AlignedBuffers,
-                                Packet->Length,
-                                &sgPacket->Overlapped,
-                                _PageSize);
-        } else {
-            b = HLPalFunctions::ReadFileScatterPal(_Handle,
-                                sgPacket->NumAlignedBuffers,
-                                sgPacket->AlignedBuffers,
-                                Packet->Length,
-                                &sgPacket->Overlapped,
-                                _PageSize);
-        }
+    auto& completion = Packet->Overlapped;
+    NTSTATUS status = STATUS_INVALID_PARAMETER;
+    if (Packet->Buffer && !(reinterpret_cast<uintptr_t>(Packet->Buffer) % _PageSize) &&
+        !(Packet->Length % _PageSize))
+    {
+        Packet->AlignedBuffers[0] = {reinterpret_cast<uintptr_t>(Packet->Buffer), 0, Packet->Length / _PageSize};
+        Packet->NumAlignedBuffers = 1;
     }
-
-    DWORD error = GetLastError();
-    if (!b && (error != ERROR_IO_PENDING)) {
-        if (NT_SUCCESS((NTSTATUS)sgPacket->Overlapped.Internal)) {
-            if (error == ERROR_INVALID_HANDLE)
-            {
-                sgPacket->Overlapped.Internal = (ULONG_PTR)STATUS_INVALID_HANDLE;
-            } else {
-                sgPacket->Overlapped.Internal = (ULONG_PTR)STATUS_INSUFFICIENT_RESOURCES;
-            }
-        }
-
-        KTraceFailedAsyncRequest(error, NULL, (ULONGLONG)this, this->_IsSparseFile);
-        KTraceFailedAsyncRequest(error, NULL, Packet->Offset, Packet->Length);
-        IoCompletionRoutineUserMode(this, &sgPacket->Overlapped, error, 0);
+    if (Packet->NumAlignedBuffers && !(Packet->Offset % _PageSize))
+    {
+        status = _Backend.Submit(Packet->Type, Packet->Offset,
+            {Packet->AlignedBuffers, Packet->NumAlignedBuffers}, completion);
+    }
+    if (status != STATUS_PENDING)
+    {
+        completion.Internal = status;
+        IoCompletionRoutineUserMode(this, &completion, 0, 0);
     }
 }
 
@@ -5118,8 +4683,7 @@ Return Value:
 --*/
 
 {
-    SGIoPacket* sgPacket = CONTAINING_RECORD(Overlapped, SGIoPacket, Overlapped);
-    IoPacket* ioPacket = (IoPacket*)sgPacket;
+    auto ioPacket = CONTAINING_RECORD(Overlapped, IoPacket, Overlapped);
     KBlockFileStandard* file = ioPacket->File;
     NTSTATUS status = (NTSTATUS) Overlapped->Internal;
 
@@ -5136,8 +4700,8 @@ Return Value:
         KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)file, 0);
         KTraceFailedAsyncRequest(status, NULL, ioPacket->Offset, ioPacket->Length);
 
-            for (ULONG i = 0; i < sgPacket->NumTransferPackets; i++) {
-                transfer = sgPacket->TransferPackets[i];
+            for (ULONG i = 0; i < ioPacket->NumTransferPackets; i++) {
+                transfer = ioPacket->TransferPackets[i];
                 InterlockedExchange(&transfer->_Status, status);
             }
     }
@@ -5146,7 +4710,7 @@ Return Value:
     // If this is a copy, make sure that we did the write after the read.
     //
 
-    if (ioPacket->IsCopy && ioPacket->Type == eRead) {
+    if (NT_SUCCESS(status) && ioPacket->IsCopy && ioPacket->Type == eRead) {
         ioPacket->Type = eWrite;
         ioPacket->Offset = ioPacket->TargetOffset;
 
@@ -5161,12 +4725,12 @@ Return Value:
     // existence until this routine finishes
     //
 
-        numTransferPackets = sgPacket->NumTransferPackets;
+        numTransferPackets = ioPacket->NumTransferPackets;
         KInvariant(numTransferPackets <= MaxBlocksPerIo);
 
         for (ULONG i = 0; i < numTransferPackets; i++)
         {
-            transfer = sgPacket->TransferPackets[i];
+            transfer = ioPacket->TransferPackets[i];
             r = InterlockedDecrement(&transfer->_RefCount);
             KInvariant(r >= 0);
             if (r == 0) {
@@ -5478,45 +5042,10 @@ KBlockFileStandard::SetFileSizeContext::OnStart(
 }
 
 VOID
-KBlockFileStandard::SetFileSizeContext::Execute(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine executes the set file size work item on a system worker thread.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::SetFileSizeContext::Execute()
 {
-    NTSTATUS status;
-
-    status = HLPalFunctions::SetFileSize(_File->_Handle,
-                                         _File->_IsSparseFile,
-                                         BlockSize,
-                                         _File->_FileSize,
-                                         _FileSize,
-                                         GetThisAllocator());
-    if (NT_SUCCESS(status))
-    {
-        //
-        // Remember the new file size.
-        //
-        _File->_FileSize = _FileSize;       
-    }
-
-    //
-    // Complete this async operation.
-    //
+    auto status = _File->_Backend.Resize(_File->_FileSize, _FileSize, _File->_IsSparseFile, GetThisAllocator());
+    if (NT_SUCCESS(status)) { _File->_FileSize = _FileSize; }
     Complete(status);
 }
 
@@ -5568,54 +5097,9 @@ KBlockFileStandard::SetSystemIoPriorityHintStandard::OnStart(
 }
 
 VOID
-KBlockFileStandard::SetSystemIoPriorityHintStandard::Execute(
-)
-/*++
-
-Routine Description:
-
-    This routine executes the SetIoPriorityHint work item on a system worker thread.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::SetSystemIoPriorityHintStandard::Execute()
 {
-    NTSTATUS status;
-    
-    //
-    // Create this as a union to enforce an 8 byte alignment. For some
-    // reason FileIoPriorityHintInformation requires an 8 byte
-    // alignment
-    //
-    union
-    {
-        LONGLONG dummy;
-        FILE_IO_PRIORITY_HINT_INFORMATION priorityHint;
-    } u;
-    IO_STATUS_BLOCK ioStatus;
-
-    u.priorityHint.PriorityHint = _File->GetIoPriorityHint(_IoPriorityHint);
-
-    status = KNt::SetInformationFile(_File->_Handle,
-                                     &ioStatus,
-                                     &u.priorityHint,
-                                     sizeof(FILE_IO_PRIORITY_HINT_INFORMATION),
-                                     FileIoPriorityHintInformation);
-
-    if (NT_SUCCESS(status)) {
-        _File->SetSystemIoPriorityHintInternal(_IoPriorityHint);
-    } else {
-        KTraceFailedAsyncRequest(status, this, 0, 0);
-    }
-
-    Complete(status);
+    Complete(STATUS_NOT_SUPPORTED);
 }
 
 
@@ -5667,78 +5151,12 @@ KBlockFileStandard::EndOfFileStandard::OnStart(
 }
 
 VOID
-KBlockFileStandard::EndOfFileStandard::Execute(
-)
-/*++
-
-Routine Description:
-
-    This routine executes the EndOfFile work item on a system worker thread.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::EndOfFileStandard::Execute()
 {
-    NTSTATUS status;
-    IO_STATUS_BLOCK ioStatus;
-
-    switch(_Operation)
-    {
-        case GetEndOfFileOperation:
-        {
-            FILE_STANDARD_INFORMATION standardInformation;
-
-            status = KNt::QueryInformationFile(_File->_Handle, &ioStatus, &standardInformation, sizeof(standardInformation),
-                                               FileStandardInformation);
-
-
-            if (! NT_SUCCESS(status))
-            {
-                KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, 0);
-            } else {
-                *_GetEndOfFile = standardInformation.EndOfFile.QuadPart;
-            }
-
-            Complete(status);
-            break;
-        }
-
-        case SetEndOfFileOperation:
-        {
-            FILE_END_OF_FILE_INFORMATION endOfFile;
-
-            endOfFile.EndOfFile.QuadPart = _SetEndOfFile;
-
-            status = KNt::SetInformationFile(_File->_Handle, &ioStatus, &endOfFile, sizeof(endOfFile), FileEndOfFileInformation);
-
-            if (NT_SUCCESS(status))
-            {
-                // TODO: is _FileSize correct ??? Does it matter ??
-                status = HLPalFunctions::AdjustExtentTable(_File->_Handle, _File->_FileSize, _File->_FileSize, GetThisAllocator());
-                if (! NT_SUCCESS(status))
-                {
-                    KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, endOfFile.EndOfFile.HighPart);
-                }
-            } else {
-                KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, endOfFile.EndOfFile.HighPart);
-            }
-            
-            Complete(status);
-            break;
-        }
-
-        default:
-        {
-            KInvariant(FALSE);
-        }
-    }
+    auto status = _Operation == GetEndOfFileOperation
+        ? _File->_Backend.GetEndOfFile(*_GetEndOfFile)
+        : _File->_Backend.SetEndOfFile(_SetEndOfFile);
+    Complete(status);
 }
 
 
@@ -6228,42 +5646,9 @@ KBlockFileStandard::FlushStandard::OnReuse(
 }
 
 VOID
-KBlockFileStandard::FlushStandard::Execute(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine executes a synchronous flush command on a system worker thread.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::FlushStandard::Execute()
 {
-
-    NTSTATUS status;
-    IO_STATUS_BLOCK ioStatus;
-
-    //
-    // We're on a thread that can block.  Call FlushFileBuffers.
-    //
-
-    status = KNt::FlushBuffersFile(_File->_Handle, &ioStatus);
-
-    if (!NT_SUCCESS(status)) {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, 0);
-    }
-
-    Complete(status);
-
+    Complete(_File->_Backend.Flush());
 }
 
 
@@ -6352,63 +5737,9 @@ KBlockFileStandard::TrimStandard::OnReuse(
 }
 
 VOID
-KBlockFileStandard::TrimStandard::Execute(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine executes a synchronous Trim command on a system worker thread.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::TrimStandard::Execute()
 {
-    NTSTATUS status;
-    HANDLE eventHandle = NULL;
-    IO_STATUS_BLOCK ioStatus;
-
-    status = KNt::CreateEvent(&eventHandle, EVENT_ALL_ACCESS, NULL, NotificationEvent, FALSE);
-
-    if (!NT_SUCCESS(status)) {
-        eventHandle = NULL;
-        goto Finish;
-    }
-
-    FILE_ZERO_DATA_INFORMATION zeroDataInfo;
-    zeroDataInfo.FileOffset.QuadPart = _TrimFrom;
-    zeroDataInfo.BeyondFinalZero.QuadPart = _TrimToPlusOne;
-
-    status = KNt::FsControlFile(_File->_Handle, eventHandle, NULL, NULL, &ioStatus,
-        FSCTL_SET_ZERO_DATA,
-        &zeroDataInfo, sizeof(zeroDataInfo),
-        NULL, 0);
-
-    if (status == STATUS_PENDING) {
-        KNt::WaitForSingleObject(eventHandle, FALSE, NULL);
-        status = ioStatus.Status;
-    }
-
-    if (!NT_SUCCESS(status)) {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, 0);
-        KTraceFailedAsyncRequest(status, this, _TrimFrom, _TrimToPlusOne);
-        goto Finish;
-    }
-
-Finish:
-    if (eventHandle) {
-        KNt::Close(eventHandle);
-    }
-
-    Complete(status);
+    Complete(_File->_Backend.Trim(_TrimFrom, _TrimToPlusOne));
 }
 
 
@@ -6499,117 +5830,9 @@ KBlockFileStandard::QueryAllocationsStandard::OnReuse(
 }
 
 VOID
-KBlockFileStandard::QueryAllocationsStandard::Execute(
-    )
-
-/*++
-
-Routine Description:
-
-    This routine executes a synchronous QueryAllocations command on a system worker thread.
-
-Arguments:
-
-    None.
-
-Return Value:
-
-    None.
-
---*/
-
+KBlockFileStandard::QueryAllocationsStandard::Execute()
 {
-    NTSTATUS status;
-    HANDLE eventHandle = NULL;
-    IO_STATUS_BLOCK ioStatus;
-    ULONG bytesReturned;
-    ULONGLONG queryFrom;
-    ULONGLONG length;
-    ULONGLONG topOffset;
-    ULONG i;
-
-    ULONG lastAllocatedRangeIndex = (ULONG)-1;
-    queryFrom = _QueryFrom;
-    length = _Length;
-    topOffset = _QueryFrom + _Length;
-    do
-    {
-        status = KNt::CreateEvent(&eventHandle, EVENT_ALL_ACCESS, NULL, NotificationEvent, FALSE);
-
-        if (!NT_SUCCESS(status)) {
-            KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, 0);
-            eventHandle = NULL;
-            goto Finish;
-        }
-
-        FILE_ALLOCATED_RANGE_BUFFER in;
-        FILE_ALLOCATED_RANGE_BUFFER out[2];
-        in.FileOffset.QuadPart = queryFrom;
-        in.Length.QuadPart = length;
-
-        status = KNt::FsControlFile(_File->_Handle, eventHandle, NULL, NULL, &ioStatus,
-            FSCTL_QUERY_ALLOCATED_RANGES ,
-            &in, sizeof(in),
-            out, 2*sizeof(FILE_ALLOCATED_RANGE_BUFFER));
-
-        if (status == STATUS_PENDING) {
-            KNt::WaitForSingleObject(eventHandle, FALSE, NULL);
-            status = ioStatus.Status;
-        }
-        bytesReturned = (ULONG)ioStatus.Information;
-
-        if ((NT_SUCCESS(status)) || (status == STATUS_BUFFER_OVERFLOW))
-        {
-            ULONG entriesReturned = bytesReturned / sizeof(FILE_ALLOCATED_RANGE_BUFFER);
-            for (i = 0; i < entriesReturned; i++)
-            {
-                struct AllocatedRange allocatedRange;
-                allocatedRange.Offset = out[i].FileOffset.QuadPart;
-                allocatedRange.Length = out[i].Length.QuadPart;
-                
-                if (lastAllocatedRangeIndex != (ULONG)-1)
-                {
-                    if (allocatedRange.Offset == ((*_Results)[lastAllocatedRangeIndex].Offset + (*_Results)[lastAllocatedRangeIndex].Length))
-                    {
-                        //
-                        // If this entry can be aggregated with
-                        // previous entry then do so
-                        //
-                        (*_Results)[lastAllocatedRangeIndex].Length += allocatedRange.Length;
-                        continue;
-                    }
-                }
-                _Results->Append(allocatedRange);
-                lastAllocatedRangeIndex = _Results->Count() - 1;
-            }
-        } else {
-            KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, 0);
-            goto Finish;
-        }
-
-        if (status == STATUS_BUFFER_OVERFLOW)
-        {
-            i--;
-            queryFrom = out[i].FileOffset.QuadPart + out[i].Length.QuadPart;
-            if (queryFrom >= topOffset)
-            {
-                status = STATUS_SUCCESS;
-                break;
-            }
-            length = topOffset - queryFrom;
-        }
-
-        KNt::Close(eventHandle);
-        eventHandle = NULL;
-    } while (status == STATUS_BUFFER_OVERFLOW);
-
-
-Finish:
-    if (eventHandle) {
-        KNt::Close(eventHandle);
-    }
-
-    Complete(status);
+    Complete(_File->_Backend.QueryAllocations(_QueryFrom, _Length, *_Results));
 }
 
 

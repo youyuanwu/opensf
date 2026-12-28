@@ -33,11 +33,3 @@ KtlTextTest(
     __in_ecount(argc) WCHAR* args[]
     );
 
-#if !defined(PLATFORM_UNIX)
-NTSTATUS
-KNtMemoryMapTest(
-    __in int argc,
-    __in_ecount(argc) WCHAR* args[]
-    );
-#endif
-

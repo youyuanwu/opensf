@@ -27,7 +27,6 @@ Revision History:
 #include <ktrace.h>
 #include <kawipc.h>
 
-#include <palio.h>
 
 ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::OpenAsync(
     __in KAWIpcServerPipe& ServerPipe,

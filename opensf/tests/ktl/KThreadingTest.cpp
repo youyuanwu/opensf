@@ -64,12 +64,6 @@ static void CheckEventsAndPermits()
     KInvariant(!async.IsSignaled());
     async.SetEvent();
     KInvariant(async.IsSignaled());
-
-    HANDLE event;
-    KInvariant(NT_SUCCESS(KNt::CreateEvent(&event, EVENT_ALL_ACCESS, nullptr, NotificationEvent, TRUE)));
-    LARGE_INTEGER timeout{};
-    KInvariant(NT_SUCCESS(KNt::WaitForSingleObject(event, FALSE, &timeout)));
-    KInvariant(NT_SUCCESS(KNt::Close(event)));
 }
 
 static void CheckThreadLifetime()

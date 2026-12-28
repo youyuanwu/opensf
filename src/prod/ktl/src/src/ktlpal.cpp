@@ -15,11 +15,9 @@
 #include <cxxabi.h>
 #include <KXMApi.h>
 #include <Unknwn.h>
-#include <palio.h>
-#include "ktlpal.h"
+#include "ktl.h"
 #include "palhandle.h"
 #include <aio.h>
-#include "ktl.h"
 #include <kinternal.h>
 
 #if defined(__ELF__)
@@ -339,7 +337,14 @@ HANDLE WINAPI CreateIoCompletionPort(
     _In_     ULONG_PTR   CompletionKey,
     _In_     DWORD       NumberOfConcurrentThreads)
 {
-    HANDLE hdl;
+    if (ExistingCompletionPort)
+    {
+        auto port = ResolveHandle<IocpHandle>(ExistingCompletionPort);
+        auto result = KXMCreateIoCompletionPort(port->_kxmHandle, FileHandle, port->_kxmIocpHandle,
+                                                CompletionKey, NumberOfConcurrentThreads);
+        return result && result != INVALID_HANDLE_VALUE ? ExistingCompletionPort : nullptr;
+    }
+
     IocpHandle::SPtr iocpObj = IocpHandle::Create();
 
     if (iocpObj == nullptr)
@@ -351,20 +356,14 @@ HANDLE WINAPI CreateIoCompletionPort(
     iocpObj->_kxmHandle = AcquireKxmHandle();
     KInvariant(iocpObj->_kxmHandle != INVALID_HANDLE_VALUE);
 
-    if (ExistingCompletionPort != NULL)
-    {
-        ExistingCompletionPort = ResolveHandle<IocpHandle>(ExistingCompletionPort)->_kxmIocpHandle;
-    }
-
-    hdl = FileHandle == INVALID_HANDLE_VALUE ? INVALID_HANDLE_VALUE : ((NtFileHandle *)FileHandle)->GetKXMFileDescriptor();
-
     iocpObj->_kxmIocpHandle = KXMCreateIoCompletionPort(iocpObj->_kxmHandle,
-                                                        hdl,
+                                                        FileHandle,
                                                         ExistingCompletionPort,
                                                         CompletionKey,
                                                         NumberOfConcurrentThreads);
-    if (iocpObj->_kxmIocpHandle == INVALID_HANDLE_VALUE)
+    if (!iocpObj->_kxmIocpHandle || iocpObj->_kxmIocpHandle == INVALID_HANDLE_VALUE)
     {
+        iocpObj->_kxmIocpHandle = INVALID_HANDLE_VALUE;
         return INVALID_HANDLE_VALUE;
     }
 
