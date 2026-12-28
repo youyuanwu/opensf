@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TimedAsyncOperation.h"
 #include "Transport/RequestTable.h"
+#include "Common/TimedAsyncOperation.h"
 #include "Transport/RequestAsyncOperation.h"
 
 import std;

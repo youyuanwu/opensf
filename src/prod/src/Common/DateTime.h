@@ -5,11 +5,15 @@
 
 #pragma once
 
-#include <iosfwd>
+#include <string>
 #include <time.h>
-#include <windows.h>
-#include "Common/IntegerTypes.h"
 #include "Common/TimeSpan.h"
+#include "Common/Win32Types.h"
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.win32types;
+#else
+#include <windows.h>
+#endif
 
 struct FabricSerializationHelper;
 
@@ -75,24 +79,24 @@ namespace Common
         static DateTime Now() { return get_Now() ; }
         static DateTime get_Now();
         static DateTime Parse (std::wstring const & str);
-        static bool TryParse (std::wstring const & str, __out DateTime & result);
+        static bool TryParse (std::wstring const & str, DateTime & result);
 
 #if defined(PLATFORM_UNIX)
         static FILETIME UnixTimeToFileTime(time_t sec, long nsec);
-        static BOOL FileTimeToSystemTime(CONST FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime, bool local = false);
+        static int FileTimeToSystemTime(FILETIME const * lpFileTime, SYSTEMTIME * lpSystemTime, bool local = false);
 #endif
         static DateTime const Zero;
         static DateTime const MaxValue;
 
-        NTSTATUS FabricSerialize(FabricSerializationHelper * helper);
-        NTSTATUS FabricDeserialize(FabricSerializationHelper * helper);
+        NtStatus FabricSerialize(FabricSerializationHelper * helper);
+        NtStatus FabricDeserialize(FabricSerializationHelper * helper);
 
     private:
         int64 SafeAdd (int64 lhsTicks, int64 rhsTicks) const;
         int64 ticks_;
 #if defined(PLATFORM_UNIX)
         static const int64 SECS_BETWEEN_1601_AND_1970_EPOCHS;
-        static const __int64 SECS_TO_100NS;
+        static const int64 SECS_TO_100NS;
 #endif
     };
 };

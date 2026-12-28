@@ -3,10 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/BigInteger.h"
 #include <cstring>
 #include <random>
-#include <windows.h>
+#include "Common/BigInteger.h"
 #include "Common/DateTime.h"
 #include "Common/IntegerTypes.h"
 #include "Common/LargeInteger.h"
@@ -18,17 +17,17 @@
 using namespace std;
 using namespace Common;
 
-const DWORD MAX = 0xFFFFFFFF;
-const DWORD SEED = static_cast<DWORD>(DateTime::Now().Ticks);
+const Win32ULong MAX = 0xFFFFFFFF;
+const Win32ULong SEED = static_cast<Win32ULong>(DateTime::Now().Ticks);
 mt19937 engine(SEED);
-uniform_int_distribution<DWORD> highestWordDistribution(1, MAX);
-uniform_int_distribution<DWORD> wordDistribution(0, MAX);
-uniform_int_distribution<DWORD> lengthDistribution(1, 100);
+uniform_int_distribution<Win32ULong> highestWordDistribution(1, MAX);
+uniform_int_distribution<Win32ULong> wordDistribution(0, MAX);
+uniform_int_distribution<Win32ULong> lengthDistribution(1, 100);
 
-BigInteger::BigInteger(DWORD * digits, int size)
+BigInteger::BigInteger(Win32ULong * digits, int size)
 {
-    digits_ = new DWORD[size];
-    memcpy(digits_, digits, size * sizeof(DWORD));
+    digits_ = new Win32ULong[size];
+    memcpy(digits_, digits, size * sizeof(Win32ULong));
     size_ = size;
 
     UpdateSize();
@@ -46,9 +45,9 @@ BigInteger & BigInteger::operator *=(BigInteger const & other)
     uint64 temp;
     int i, j;
 
-    DWORD * product = new DWORD[size_ + other.size_];
+    Win32ULong * product = new Win32ULong[size_ + other.size_];
 
-    memset(product, 0, size_ * sizeof(DWORD));
+    memset(product, 0, size_ * sizeof(Win32ULong));
 
     for (j = 0; j < other.size_; ++j)
     {
@@ -56,7 +55,7 @@ BigInteger & BigInteger::operator *=(BigInteger const & other)
         for (i = 0; i < size_; ++i)
         {
             temp = static_cast<uint64>(digits_[i]) * other.digits_[j] + product[i + j] + carry;
-            product[i + j] = static_cast<DWORD>(temp);
+            product[i + j] = static_cast<Win32ULong>(temp);
             carry = temp >> 32;
         }
 
@@ -76,7 +75,7 @@ BigInteger & BigInteger::operator *=(BigInteger const & other)
 BigInteger BigInteger::RandomBigInteger_()
 {
     const int nDigits = lengthDistribution(engine);
-    DWORD * digits = new DWORD[nDigits];
+    Win32ULong * digits = new Win32ULong[nDigits];
 
     int i;
     for (i = 0; i < nDigits - 1; ++i)

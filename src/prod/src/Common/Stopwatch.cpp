@@ -8,7 +8,9 @@
 #include <chrono>
 #include <ctime>
 #include <exception>
+#if !defined(OPENSF_IMPORT_FABRIC_TYPES)
 #include <windows.h>
+#endif
 #include "Common/DateTime.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StopwatchTime.h"

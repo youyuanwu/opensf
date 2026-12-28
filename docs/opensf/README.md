@@ -1000,13 +1000,14 @@ for `LONG` and `Common::Win32ULong` for `DWORD` or `ULONG` from
 the exact C++ types on LP64 and Windows, not just the 32-bit width. For
 `UINT`, use `uint` from `Common/IntegerTypes.h`.
 
-`Common/Guid.h` and `Common/VariableArgument.h` use
-[opensf.win32types](../../opensf/modules/win32types.cppm) for the original
-`GUID`, `NET_LUID`, `ULONG64` and `XmlNodeType` declarations. The node enum
-is shared with XMLLite without importing its COM interfaces. Formatting also
-imports `opensf.fabrictypes` directly. Neither header supplies Windows macros,
-SAL or XML reader/writer interfaces. In mixed consumers, include required
-platform headers before these imports so Clang can merge the declarations.
+`Common/Guid.h`, `Common/VariableArgument.h`, `Common/DateTime.h` and
+`Common/Stopwatch.h` use [opensf.win32types](../../opensf/modules/win32types.cppm)
+for the original GUID, network ID, XML node and time types. Keep its global
+module fragment limited to declarations: importing PAL runtime helpers here
+can cause redefinitions when mixed consumers later include platform headers.
+`Common/LargeInteger.h` and formatting import `opensf.fabrictypes` directly.
+These headers do not supply Windows macros, SAL or XML reader/writer interfaces.
+In mixed consumers, include required platform headers before SDK imports.
 
 `TraceTaskCodes::Enum` uses `uint16`. `TimeSpan` and `StopwatchTime` use `Common::NtStatus`
 for their serialization declarations. Their definitions in `FabricSerializer.cpp`

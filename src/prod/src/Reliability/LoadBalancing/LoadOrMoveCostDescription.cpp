@@ -8,8 +8,8 @@
 #include "Common/Stopwatch.h"
 #include "Common/Guid.h"
 #include "Common/TextWriter.h"
-#include "Common/VariableArgument.h"
 #include "ServiceModel/Constants.h"
+#include "Common/VariableArgument.h"
 #include "ServiceModel/federation/NodeId.h"
 #include "ReplicaRole.h"
 

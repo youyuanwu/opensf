@@ -37,7 +37,7 @@ namespace Naming
         traceId_ = traceId;
     }
 
-    __int64 RequestInstance::GetNextInstance()
+    int64 RequestInstance::GetNextInstance()
     {
         AcquireExclusiveLock lock(lock_);
 
@@ -62,7 +62,7 @@ namespace Naming
         return next;
     }
 
-    void RequestInstance::UpdateToHigherInstance(__int64 higherInstance)
+    void RequestInstance::UpdateToHigherInstance(int64 higherInstance)
     {
         AcquireExclusiveLock lock(lock_);
 

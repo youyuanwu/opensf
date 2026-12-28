@@ -97,9 +97,10 @@ FORBIDDEN = PCH_FILES + UMBRELLAS
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
-                           "/Common/VariableArgument.h"),
+                           "/Common/LargeInteger.h", "/Common/VariableArgument.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
-    "opensf.win32types": ("/Common/Guid.h", "/Common/VariableArgument.h"),
+    "opensf.win32types": ("/Common/DateTime.h", "/Common/Guid.h", "/Common/Stopwatch.h",
+                          "/Common/VariableArgument.h"),
 }
 
 
@@ -188,6 +189,8 @@ def main():
         seen.add(target)
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
+        if target == "opensf_win32types_module":
+            forbidden += ("/internal/pal_common.h", "/internal/pal.h", "/internal/palrt.h")
         if ".modmap" in command:
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports))

@@ -2,8 +2,8 @@
 
 #include "Common/TimeoutHelper.h"
 #include <unordered_map>
-#include "Common/AsyncExclusiveLock.h"
 #include "ServiceModel/naming/NamingTypes.h"
+#include "Common/AsyncExclusiveLock.h"
 #include "Store/StoreInterfaceTypes.h"
 #include "Transport/TransportFwd.h"
 #include "Transport/MessageHeader.h"

@@ -1,9 +1,12 @@
+#include "Common/DateTime.h"
+#include "Common/Stopwatch.h"
 #include "Common/VariableArgument.h"
 #include "Common/Guid.h"
+#include "Common/LargeInteger.h"
 #include "Common/ServiceInfoUtility.h"
 
 #if defined(GUID_DEFINED) || defined(__IUnknown_INTERFACE_DEFINED__) || defined(FAILED)
-#error Formatting and GUID headers must not include PAL
+#error Common value headers must not include PAL
 #endif
 
 import std;
@@ -20,6 +23,26 @@ namespace
     boost::ut::suite<"FormattingTypes"> const tests = []
     {
         using boost::ut::operator""_test;
+
+        "FormattingTypes/FileTimeRetainsSubMillisecondTicks"_test = []
+        {
+            auto time = DateTime::UnixTimeToFileTime(0, 123456789);
+            DateTime value(time);
+            expect(value.Ticks == 116444736001234567LL);
+            expect(DateTime(value.AsLargeInteger).Ticks == value.Ticks);
+            expect(DateTime(value.AsFileTime).Ticks == value.Ticks);
+            expect(value.GetSystemTime().wMilliseconds == 123);
+        };
+
+        "FormattingTypes/NodeIdRetainsBothWords"_test = []
+        {
+            FABRIC_NODE_ID id{0x8000000000000001ULL, 0xfedcba9876543210ULL, nullptr};
+            LargeInteger value;
+            value.FromPublicApi(id);
+            expect(value.Low == id.Low && value.High == id.High);
+            auto result = value.ToPublicApi();
+            expect(result.Low == id.Low && result.High == id.High && result.Reserved == nullptr);
+        };
 
         "FormattingTypes/XmlAndSdkOverloads"_test = []
         {

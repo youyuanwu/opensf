@@ -5,10 +5,14 @@
 
 #pragma once
 
-#include <ntdef.h>
 #include "Common/IntegerTypes.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.win32types;
+#else
+#include <ntdef.h>
+#endif
 
 namespace Common
 {

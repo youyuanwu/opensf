@@ -1,7 +1,7 @@
 CentralSecretServiceConfig 1
 Client.Test 4
 ClusterManager.SingleNode.Test 3
-Common.Test 58
+Common.Test 57
 CounterService 1
 EchoService 1
 FM.Test 14
@@ -28,13 +28,13 @@ FabricUpgradeOrchestrationService 1
 Federation.Test 11
 FederationLoopback.Test 2
 FileStoreServiceExe 1
-Hosting2 185
+Hosting2 181
 Hosting2.Test 5
 ImageModel.Test 2
 ImageStore.Test 2
 KTimerAwaitableTest 1
 Lease.Test 3
-LoadBalancing.Test 18
+LoadBalancing.Test 17
 Naming.Test 13
 OpenSF.AsyncCom.Test 1
 OpenSF.AsyncContext.Test 1
@@ -52,7 +52,7 @@ OpenSF.StructuredTrace.Test 1
 OpenSF.Synchronization.Test 1
 OpenSF.TcpLoopback.Test 1
 OpenSF.TextTraceWriter.Test 1
-RA.Test 97
+RA.Test 95
 Replication.Test 16
 SerializationRoundTrip 1
 ServiceGroup.Test 2
@@ -81,7 +81,7 @@ objects_CentralSecretService 17
 objects_Client 47
 objects_ClientServerTransport 40
 objects_ClusterManager 61
-objects_Common 176
+objects_Common 170
 objects_Common_Threadpool 1
 objects_Communication 2
 objects_DnsService 37
@@ -93,10 +93,10 @@ objects_FabricRuntime 2
 objects_FabricUUID 3
 objects_Failover 14
 objects_FailoverCommon 18
-objects_FailoverFM 78
+objects_FailoverFM 77
 objects_FailoverRA 140
 objects_FaultAnalysisService 7
-objects_Federation 54
+objects_Federation 53
 objects_FileStoreService 37
 objects_HealthManager 56
 objects_ImageModel 13
@@ -126,7 +126,7 @@ objects_ReliableConcurrentQueue 1
 objects_ResourceManager 10
 objects_ResourceMonitorConfig 1
 objects_ServiceGroup 21
-objects_StoreService 36
+objects_StoreService 35
 objects_SystemServices 12
 objects_TStore 41
 objects_TcpServiceCommunication 11
@@ -134,7 +134,7 @@ objects_TestHooks 3
 objects_Testability 5
 objects_TokenValidationService 4
 objects_TransactionalReplicator 13
-objects_Transport 60
+objects_Transport 59
 objects_UpgradeOrchestrationService 4
 objects_data_testcommon 5
 objects_data_utilities 33

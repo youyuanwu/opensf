@@ -3,12 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/Timer.h"
 #include "Common/TimedAsyncOperation.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Stopwatch.h"
-#include "Common/Timer.h"
 #include "Common/TimeSpan.h"
 
 namespace Common

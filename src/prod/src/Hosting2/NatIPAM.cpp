@@ -5,6 +5,7 @@
 
 #include "Common/ComponentRoot.h"
 #include "Common/DateTime.h"
+#include "Common/IntegerTypes.h"
 #include "Common/AsyncOperation.h"
 #include "Common/RootedObject.h"
 #include "Common/TextTraceComponent.h"
@@ -58,7 +59,7 @@ public:
 protected:
     void OnStart(AsyncOperationSPtr const & thisSPtr)
     {
-        UINT baseIP = 0;
+        uint baseIP = 0;
         int maskNum = 0;
         if (!IPHelper::TryParseCIDR(owner_.networkRange_, baseIP, maskNum))
         {

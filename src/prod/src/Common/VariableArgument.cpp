@@ -159,7 +159,6 @@ VariableArgument::VariableArgument(char const* value)
     value_.valueString_.buffer_ = value;
 }
 
-_Use_decl_annotations_
 VariableArgument::VariableArgument(char * value)
     : type_(TypeString)
 {
@@ -174,7 +173,6 @@ VariableArgument::VariableArgument(wchar_t const* value)
     value_.valueWString_.buffer_ = value;
 }
 
-_Use_decl_annotations_
 VariableArgument::VariableArgument(wchar_t * value)
     : type_(TypeWString)
 {

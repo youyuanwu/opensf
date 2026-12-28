@@ -7,9 +7,9 @@
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/LargeInteger.h"
-#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 
 using namespace std;

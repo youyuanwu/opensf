@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Common/TimedAsyncOperation.h"
 #include "ServiceModel/ManagementTypes.h"
+#include "Common/TimedAsyncOperation.h"
 #include "Store/StoreDataTypes.h"
 #include "Naming/RequestTrackerTypes.h"
 #include "Constants.h"

@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/LargeInteger.h"
-#include "Common/BigInteger.h"
 #include "Common/Stopwatch.h"
 #include "Common/StopwatchTime.h"
 #include "Common/TimeSpan.h"
+#include "Common/LargeInteger.h"
+#include "Common/BigInteger.h"
 
 #include "LargeInteger.Test.Constants.h"
 

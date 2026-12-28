@@ -22,7 +22,7 @@ namespace Common
     DateTime const DateTime::MaxValue = DateTime(std::numeric_limits<int64>::max());
 #if defined(PLATFORM_UNIX)
     const int64 DateTime::SECS_BETWEEN_1601_AND_1970_EPOCHS = 11644473600LL;
-    const __int64 DateTime::SECS_TO_100NS = 10000000;
+    const int64 DateTime::SECS_TO_100NS = 10000000;
 #endif
 
     DateTime::DateTime(FILETIME filetime)
@@ -73,7 +73,7 @@ namespace Common
         return result;
     }
 
-    bool DateTime::TryParse (std::wstring const & str, __out DateTime & result)
+    bool DateTime::TryParse (std::wstring const & str, DateTime & result)
     {
         // assumes string in the forms
         // 2005/07/06-12:30:08.869, 2016-04-20T10:30:30.999Z
@@ -322,7 +322,7 @@ namespace Common
         return fileTime;
     }
     
-    BOOL DateTime::FileTimeToSystemTime (CONST FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime, bool local)
+    int DateTime::FileTimeToSystemTime (FILETIME const * lpFileTime, SYSTEMTIME * lpSystemTime, bool local)
     {
         auto ticks = DateTime(*lpFileTime).Ticks;
         time_t unixFileTime = ticks / SECS_TO_100NS - SECS_BETWEEN_1601_AND_1970_EPOCHS;

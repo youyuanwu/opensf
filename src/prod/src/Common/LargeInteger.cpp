@@ -3,8 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <ntdef.h>
 #include "Common/LargeInteger.h"
-#include <FabricTypes.h>
 #include <stddef.h>
 #include "Common/IntegerTypes.h"
 #include "Common/SizeEstimatorHelper.h"
@@ -63,7 +63,7 @@ LargeInteger const & LargeInteger::StaticInit_MaxValue()
 
 LargeInteger const & LargeInteger::MaxValue = LargeInteger::StaticInit_MaxValue();
 
-mt19937_64 LargeInteger::RandomEngine(Stopwatch::Now().Ticks);
+static mt19937_64 RandomEngine(Stopwatch::Now().Ticks);
 
 LargeInteger::LargeInteger()
     : high_(0), low_(0)
