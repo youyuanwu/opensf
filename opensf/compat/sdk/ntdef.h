@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <windows.h>
+#include <FabricAbi.h>
 
 #define NT_SUCCESS(Status) (((NTSTATUS)(Status)) >= 0)
 #define NT_ERROR(Status) ((((ULONG)(Status)) >> 30) == 3)

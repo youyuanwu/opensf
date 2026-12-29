@@ -34,7 +34,7 @@ class KSemaphore : public KObject<KSemaphore> {
         FAILABLE
         KSemaphore(
             __in LONG InitialCount = 0,
-            __in LONG MaximumCount = MAXLONG
+            __in LONG MaximumCount = INT32_MAX
             );
 
         VOID

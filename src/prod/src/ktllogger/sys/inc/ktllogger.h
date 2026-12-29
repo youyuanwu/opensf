@@ -2043,7 +2043,7 @@ public:
     static KtlLogAsn const&
     Max()
     {
-        static KtlLogAsn const maxAsn(_UI64_MAX);
+        static KtlLogAsn const maxAsn(UINT64_MAX);
         return maxAsn;
     }
 

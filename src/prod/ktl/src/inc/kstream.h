@@ -5,7 +5,7 @@ namespace ktl
 {
 	namespace io
 	{
-		interface KStream
+		struct KStream
 		{
 			K_SHARED_INTERFACE(KStream);
 

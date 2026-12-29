@@ -38,7 +38,7 @@
 #include <wchar.h>
 #include <new>
 
-template <typename T, size_t N> char(*RtlpNumberOf(UNALIGNED T(&)[N]))[N];
+template <typename T, size_t N> char(*RtlpNumberOf(T(&)[N]))[N];
 
 #define RTL_NUMBER_OF_V2(A)  (sizeof(*RtlpNumberOf(A)))
 
@@ -109,7 +109,7 @@ class KObjectTypeTag : public KStrongType<KObjectTypeTag, ULONGLONG>
 public:
     KObjectTypeTag(__in const KTagType& Name)
     {
-        _Value = *((ULONGLONG UNALIGNED *)&Name);
+        memcpy(&_Value, Name, sizeof(_Value));
     }
 };
 

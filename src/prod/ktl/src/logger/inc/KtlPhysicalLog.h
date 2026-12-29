@@ -119,7 +119,7 @@ public:
     static RvdLogAsn const&
     Max()
     {
-        static RvdLogAsn const maxAsn(_UI64_MAX);
+        static RvdLogAsn const maxAsn(UINT64_MAX);
         return maxAsn;
     }
 

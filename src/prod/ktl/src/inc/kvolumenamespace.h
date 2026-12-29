@@ -33,8 +33,18 @@ public:
     static NTSTATUS SplitObjectPathInPathAndFilename(
         std::wstring_view path, std::wstring& directory, std::wstring& filename);
 
-    static NTSTATUS CreateDirectory(std::wstring_view path, KAllocator& allocator,
+    // The SDK macro historically exported CreateDirectoryW. Keep both spellings
+    // available regardless of whether windows.h was included before ktl.h.
+    static NTSTATUS CreateDirectoryW(std::wstring_view path, KAllocator& allocator,
         Completion completion, KAsyncContextBase* parent = nullptr);
+#pragma push_macro("CreateDirectory")
+#undef CreateDirectory
+    static NTSTATUS CreateDirectory(std::wstring_view path, KAllocator& allocator,
+        Completion completion, KAsyncContextBase* parent = nullptr)
+    {
+        return CreateDirectoryW(path, allocator, completion, parent);
+    }
+#pragma pop_macro("CreateDirectory")
     static ktl::Awaitable<NTSTATUS> CreateDirectoryAsync(
         std::wstring_view path, KAllocator& allocator, KAsyncContextBase* parent = nullptr);
 

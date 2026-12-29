@@ -310,7 +310,7 @@ public:
     static RvdLogLsn const&
     Max()
     {
-        static RvdLogLsn const maxLsn(_I64_MAX);
+        static RvdLogLsn const maxLsn(INT64_MAX);
         return maxLsn;
     }
 

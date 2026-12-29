@@ -8,6 +8,7 @@
 
 #if defined(PLATFORM_UNIX)
 #include <sys/socket.h>
+#include <winerror.h>
 #define WSA_IO_PENDING (ERROR_IO_PENDING)
 #define WSA_OPERATION_ABORTED (WSAEINTR)
 #endif
@@ -18,7 +19,7 @@ namespace DNS
     typedef KDelegate<void(__in NTSTATUS, __in KBuffer&, __in ULONG)> UdpReadOpCompletedCallback;
     typedef KDelegate<void(__in NTSTATUS, __in ULONG)> UdpWriteOpCompletedCallback;
 
-    interface ISocketAddress
+    struct ISocketAddress
     {
         K_SHARED_INTERFACE(ISocketAddress);
 
@@ -40,7 +41,7 @@ namespace DNS
         __in USHORT port
     );
 
-    interface IUdpListener
+    struct IUdpListener
     {
         K_SHARED_INTERFACE(IUdpListener);
 
@@ -69,7 +70,7 @@ namespace DNS
         ) = 0;
     };
 
-    interface IUdpAsyncOp
+    struct IUdpAsyncOp
     {
         K_SHARED_INTERFACE(IUdpAsyncOp);
 
@@ -86,7 +87,7 @@ namespace DNS
         virtual ISocketAddress::SPtr GetAddress() = 0;
     };
 
-    interface INetIoManager
+    struct INetIoManager
     {
         K_SHARED_INTERFACE(INetIoManager);
 

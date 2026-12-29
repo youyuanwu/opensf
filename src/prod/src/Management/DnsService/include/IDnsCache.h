@@ -15,7 +15,7 @@ namespace DNS
         DnsNameTypePublic
     };
 
-    interface IDnsCacheNotification
+    struct IDnsCacheNotification
     {
         K_SHARED_INTERFACE(IDnsCacheNotification);
 
@@ -25,7 +25,7 @@ namespace DNS
         ) = 0;
     };
 
-    interface IDnsCache
+    struct IDnsCache
     {
         K_SHARED_INTERFACE(IDnsCache);
 

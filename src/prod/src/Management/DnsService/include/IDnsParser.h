@@ -23,7 +23,7 @@ namespace DNS
         DnsTextEncodingTypeIDN
     };
 
-    interface IDnsRecord
+    struct IDnsRecord
     {
         K_SHARED_INTERFACE(IDnsRecord);
 
@@ -35,7 +35,7 @@ namespace DNS
         virtual KString::SPtr DebugString() const = 0;
     };
 
-    interface IDnsMessage
+    struct IDnsMessage
     {
         K_SHARED_INTERFACE(IDnsMessage);
 
@@ -48,7 +48,7 @@ namespace DNS
         virtual KString::SPtr ToString() const = 0;
     };
 
-    interface IDnsParser
+    struct IDnsParser
     {
         K_SHARED_INTERFACE(IDnsParser);
 

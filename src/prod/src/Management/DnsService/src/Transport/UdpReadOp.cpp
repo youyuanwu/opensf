@@ -61,7 +61,7 @@ void UdpReadOp::StartRead(
 
 void UdpReadOp::OnStart()
 {
-    if (_timeoutInMs != INFINITE)
+    if (_timeoutInMs != KtlSystem::InfiniteTime)
     {
         KAsyncContextBase::CompletionCallback timerCallback(this, &UdpReadOp::OnTimer);
         _spTimer->StartTimer(_timeoutInMs, this/*parent*/, timerCallback);

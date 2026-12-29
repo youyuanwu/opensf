@@ -107,7 +107,6 @@ namespace DNS
         asio::io_context _socketContext;
         int _efd;
         IDnsTracer::SPtr _spTracer;
-        DnsServiceParams _params;
         KThread::SPtr _spEpollThread;
 
         typedef KSharedType<KQueue<IUdpAsyncOp::SPtr>> Queue;

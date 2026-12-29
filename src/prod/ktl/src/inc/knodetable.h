@@ -54,7 +54,7 @@ class KTableEntry {
 
 };
 
-C_ASSERT(sizeof(KTableEntry) == 4*sizeof(ULONGLONG));
+static_assert(sizeof(KTableEntry) == 4*sizeof(ULONGLONG));
 
 class KNodeTableBase {
 

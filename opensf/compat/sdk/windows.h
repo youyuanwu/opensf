@@ -3,40 +3,22 @@
 // Source and binary contracts for the Linux build of the Fabric SDK.
 // No Windows system calls are provided here.
 #include <FabricAbi.h>
+#include <GuidComparison.h>
+#include <HandleValues.h>
+#include <SdkMacros.h>
 #include <sal.h>
 #include <winerror.h>
 #include <string.h>
 
 #ifdef __cplusplus
-#define EXTERN_C extern "C"
-#define REFGUID const GUID &
 #define REFIID const IID &
 #define REFCLSID const CLSID &
-extern "C++"
-{
-inline int IsEqualGUID(REFGUID left, REFGUID right)
-{
-    return !memcmp(&left, &right, sizeof(GUID));
-}
-inline int operator==(REFGUID left, REFGUID right)
-{
-    return IsEqualGUID(left, right);
-}
-inline int operator!=(REFGUID left, REFGUID right)
-{
-    return !IsEqualGUID(left, right);
-}
-}
 #else
-#define EXTERN_C extern
-#define REFGUID const GUID *
 #define REFIID const IID *
 #define REFCLSID const CLSID *
 #endif
 
 #define CONST const
-#define TRUE 1
-#define FALSE 0
 #define IN
 #define OUT
 #define OPTIONAL
@@ -46,13 +28,10 @@ inline int operator!=(REFGUID left, REFGUID right)
 #define CALLBACK __cdecl
 #define WINBASEAPI EXTERN_C
 #define WINADVAPI EXTERN_C
-#define FORCEINLINE inline
-#define __forceinline inline
 #define DECLSPEC_NOINLINE
 #define DECLSPEC_CACHEALIGN __declspec(align(64))
 #define __int64 long
 #define _int64 long
-#define UNREFERENCED_PARAMETER(p) (void)(p)
 #define FIELD_OFFSET(type, member) offsetof(type, member)
 #define C_ASSERT(expr) static_assert(expr, #expr)
 
@@ -67,9 +46,7 @@ inline int operator!=(REFGUID left, REFGUID right)
 #define DEFINE_GUID(name, ...) EXTERN_C const GUID name
 #define IsEqualIID IsEqualGUID
 
-#define INVALID_HANDLE_VALUE ((HANDLE) - 1)
 #define INVALID_FILE_ATTRIBUTES ((DWORD) - 1)
-#define INFINITE 0xffffffffU
 #define MAX_PATH 1024
 #define MAXLONG INT32_MAX
 #define _I64_MAX INT64_MAX

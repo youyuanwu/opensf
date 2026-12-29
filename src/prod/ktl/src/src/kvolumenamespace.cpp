@@ -203,7 +203,7 @@ try
 }
 catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
-NTSTATUS KVolumeNamespace::CreateDirectory(std::wstring_view path, KAllocator& allocator,
+NTSTATUS KVolumeNamespace::CreateDirectoryW(std::wstring_view path, KAllocator& allocator,
     Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, Action::CreateDirectory), completion, parent);

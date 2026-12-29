@@ -109,9 +109,9 @@ public:
         return Data()[index];
     }
 
-    auto GetEnumerator(LONG first = 0, LONG last = MAXLONG, LONG step = 1)
+    auto GetEnumerator(LONG first = 0, LONG last = INT32_MAX, LONG step = 1)
     {
-        if (last == MAXLONG) { last = static_cast<LONG>(_count); }
+        if (last == INT32_MAX) { last = static_cast<LONG>(_count); }
         KInvariant(first >= 0 && first <= static_cast<int64_t>(_count));
         KInvariant(last >= -1 && last <= static_cast<int64_t>(_count));
         KInvariant((step > 0 && first <= last) || (step < 0 && first >= last));

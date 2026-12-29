@@ -164,6 +164,9 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: file records outside Common file and directory APIs"
             if "/compat/sdk/Overlapped.h" in record and "/kxm/common/KUShared.h" not in record:
                 yield f"{obj}: complete OVERLAPPED record outside KXM"
+            if (target in KTL_TARGETS and "/compat/sdk/HandleValues.h" in record
+                    and "/kxm/user/inc/KXMApi.h" not in record):
+                yield f"{obj}: SDK handle sentinels outside KXM"
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
             uses_pal = False
@@ -227,15 +230,16 @@ def main():
             errors.extend(check_map(build, obj, sdk_imports))
         source = Path(entry["directory"]) / entry["file"]
         if target in KTL_TARGETS:
-            forbidden += ("/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
-            if not source.as_posix().endswith("/ktl/src/src/KGuid.cpp"):  # Defines IID_IUnknown via Unknwn.h.
-                forbidden += ("/compat/sdk/rpc.h",)
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/rpc.h", "/compat/sdk/winbase.h",
+                          "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)
-        if target == "objects_DnsService" and (
-                source.parent.name in ("DnsParser", "Transport") or source.name in ("wire.cppm", "DnsResolveOp.cpp")):
-            forbidden += ("/SocketRecords.h",)
+        if target == "objects_DnsService":
+            if source.parent.name in ("DnsParser", "Transport"):
+                forbidden += ("/SocketRecords.h", "/compat/sdk/windows.h")
+            elif source.name in ("wire.cppm", "DnsResolveOp.cpp"):
+                forbidden += ("/SocketRecords.h",)
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",

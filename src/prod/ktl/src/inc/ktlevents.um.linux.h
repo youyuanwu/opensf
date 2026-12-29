@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <winerror.h>
+
 /* Note: How to add a new event to linux lttng
  *
  * 1. Assume this event has been added on the Windows side, with EID_NEWEVENT

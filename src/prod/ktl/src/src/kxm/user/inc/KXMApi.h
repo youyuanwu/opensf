@@ -17,6 +17,7 @@ Abstract:
 #include <sys/types.h>
 #include <ntdef.h>
 #include <ntstatus.h>
+#include <HandleValues.h>
 #include <KUShared.h>
 
 #define KXM_DEVICE_FILE	"/dev/sfkxm"

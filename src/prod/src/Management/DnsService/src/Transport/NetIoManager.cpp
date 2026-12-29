@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "DnsServiceTypes.h"
+#include "DnsNetworkTypes.h"
 #include "NetIoManager.h"
 #include "UdpListener.h"
 

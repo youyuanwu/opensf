@@ -1227,9 +1227,12 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
-directly for NT records and status codes. Keep `winbase.h`, `windef.h` and
-`winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger. Only
-`KGuid.cpp` pulls in `rpc.h` through `Unknwn.h` to define `IID_IUnknown`.
+directly for NT records, status codes, GUID comparisons and annotations.
+`ntdef.h` depends only on `FabricAbi.h`. Keep `windows.h`, `rpc.h`,
+`winbase.h`, `windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the
+native KTL logger. `KGuid.cpp` still provides the weak `IID_IUnknown` symbol.
+`KVolumeNamespace::CreateDirectory` forwards to the original `CreateDirectoryW`
+symbol without relying on the SDK's Unicode macro.
 Use standard fixed-width limits instead of adding Windows limit macros.
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
@@ -1238,7 +1241,8 @@ deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
 Keep the KXM driver interface
-independent of KTL: the user-space side of `KUShared.h` includes
+independent of KTL: `KXMApi.h` gets its handle and timeout sentinels from
+`HandleValues.h`, and the user-space side of `KUShared.h` includes
 `Overlapped.h` for the complete `OVERLAPPED` record. KTL callback
 declarations and synchronous Common file APIs need only opaque pointers.
 

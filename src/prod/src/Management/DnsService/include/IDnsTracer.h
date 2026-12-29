@@ -19,7 +19,7 @@ namespace DNS
         DnsTraceLevel_Error
     };
 
-    interface IDnsTracer
+    struct IDnsTracer
     {
         K_SHARED_INTERFACE(IDnsTracer);
 

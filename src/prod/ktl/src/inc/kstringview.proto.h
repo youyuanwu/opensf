@@ -76,7 +76,7 @@ public:
     static const ULONG MaxGuidString      = 40;
     static const ULONG GuidLengthInChars  = 38;
     static const ULONG MaxStandardType    = 64; // Largest of the above for properly sized temp work buffers used for conversion
-    static const ULONG MaxLength          = MAXLONG;
+    static const ULONG MaxLength          = INT32_MAX;
 
 
     // KStringView
