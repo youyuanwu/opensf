@@ -18,8 +18,8 @@ __interface IKBase
     //    STATUS_NOINTERFACE
     //
     NTSTATUS QueryInterface(
-        __in  GUID&  InterfaceId,
-        __out VOID **Interface
+         GUID&  InterfaceId,
+        VOID **Interface
         );
 
 

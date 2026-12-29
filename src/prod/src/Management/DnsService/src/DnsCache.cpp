@@ -12,9 +12,9 @@ import std;
 using namespace DNS;
 
 void DNS::CreateDnsCache(
-    __out IDnsCache::SPtr& spCache,
-    __in KAllocator& allocator,
-    __in ULONG maxSize
+    IDnsCache::SPtr& spCache,
+    KAllocator& allocator,
+    ULONG maxSize
 )
 {
     DnsCache::SPtr sp;
@@ -25,9 +25,9 @@ void DNS::CreateDnsCache(
 
 /*static*/
 void DnsCache::Create(
-    __out DnsCache::SPtr& spCache,
-    __in KAllocator& allocator,
-    __in ULONG maxSize
+    DnsCache::SPtr& spCache,
+    KAllocator& allocator,
+    ULONG maxSize
 )
 {
     spCache = _new(TAG, allocator) DnsCache(maxSize);
@@ -35,7 +35,7 @@ void DnsCache::Create(
 }
 
 DnsCache::DnsCache(
-    __in ULONG maxSize
+    ULONG maxSize
 ) :
 _htDnsToFabric(997, K_DefaultHashFunction, CompareKString, GetThisAllocator()),
 _htFabricToDns(997, K_DefaultHashFunction, CompareKString, GetThisAllocator()),
@@ -49,7 +49,7 @@ DnsCache::~DnsCache()
 }
 
 void DnsCache::Remove(
-    __in KString& serviceName
+    KString& serviceName
 )
 {
     std::lock_guard lock(_lock);
@@ -65,7 +65,7 @@ void DnsCache::Remove(
 }
 
 bool DnsCache::IsDnsNameKnown(
-    __in KString& dnsName
+    KString& dnsName
 )
 {
     std::shared_lock lock(_lock);
@@ -75,7 +75,7 @@ bool DnsCache::IsDnsNameKnown(
 }
 
 bool DnsCache::IsServiceKnown(
-    __in KString& serviceName
+    KString& serviceName
 )
 {
     std::shared_lock lock(_lock);
@@ -85,8 +85,8 @@ bool DnsCache::IsServiceKnown(
 }
 
 DnsNameType DnsCache::Read(
-    __in KString& dnsName,
-    __out KString::SPtr& serviceName
+    KString& dnsName,
+    KString::SPtr& serviceName
 )
 {
     {
@@ -118,7 +118,7 @@ DnsNameType DnsCache::Read(
 }
 
 void DnsCache::MarkNameAsPublic(
-    __in KString& dnsName
+    KString& dnsName
 )
 {
     std::lock_guard lock(_lock);
@@ -137,8 +137,8 @@ void DnsCache::MarkNameAsPublic(
 }
 
 void DnsCache::Put(
-    __in KString& dnsName,
-    __in KString& serviceName
+    KString& dnsName,
+    KString& serviceName
 )
 {
     // Update cache
@@ -149,13 +149,13 @@ void DnsCache::Put(
 
         KString::SPtr spDns(&dnsName);
         KString::SPtr spFabric(&serviceName);
-        NTSTATUS status = _htDnsToFabric.Put(spDns, spFabric, TRUE/*forceUpdate*/);
+        NTSTATUS status = _htDnsToFabric.Put(spDns, spFabric, true/*forceUpdate*/);
         if (status != STATUS_SUCCESS && status != STATUS_OBJECT_NAME_EXISTS)
         {
             KInvariant(false);
         }
 
-        status = _htFabricToDns.Put(spFabric, spDns, TRUE/*forceUpdate*/);
+        status = _htFabricToDns.Put(spFabric, spDns, true/*forceUpdate*/);
         if (status != STATUS_SUCCESS && status != STATUS_OBJECT_NAME_EXISTS)
         {
             KInvariant(false);
@@ -176,7 +176,7 @@ void DnsCache::Put(
 }
 
 void DnsCache::RegisterNotification(
-    __in IDnsCacheNotification& notification
+    IDnsCacheNotification& notification
 )
 {
     std::lock_guard lock(_lockNotifications);
@@ -195,7 +195,7 @@ void DnsCache::RegisterNotification(
 }
 
 void DnsCache::UnregisterNotification(
-    __in IDnsCacheNotification& notification
+    IDnsCacheNotification& notification
 )
 {
     std::lock_guard lock(_lockNotifications);
@@ -230,9 +230,9 @@ void DnsCache::EnsureSize()
 
 /*static*/
 void PublicNameEntry::Create(
-    __out PublicNameEntry::SPtr& spNode,
-    __in KAllocator& allocator,
-    __in KString& name
+    PublicNameEntry::SPtr& spNode,
+    KAllocator& allocator,
+    KString& name
 )
 {
     spNode = _new(TAG, allocator) PublicNameEntry(name);
@@ -240,7 +240,7 @@ void PublicNameEntry::Create(
 }
 
 PublicNameEntry::PublicNameEntry(
-    __in KString& name
+    KString& name
 ) : _spName(&name)
 {
 }
@@ -250,8 +250,8 @@ PublicNameEntry::~PublicNameEntry()
 }
 
 PublicNameCache::PublicNameCache(
-    __in KAllocator& allocator,
-    __in ULONG maxSize
+    KAllocator& allocator,
+    ULONG maxSize
 ) : _allocator(allocator),
 _maxSize(maxSize),
 _ht(maxSize, K_DefaultHashFunction, CompareKString, allocator),
@@ -265,7 +265,7 @@ PublicNameCache::~PublicNameCache()
     _ht.Clear();
 }
 
-bool PublicNameCache::Contains(__in KString& name)
+bool PublicNameCache::Contains(KString& name)
 {
     KString::SPtr spKey(&name);
     PublicNameEntry::SPtr spValue;
@@ -280,7 +280,7 @@ bool PublicNameCache::Contains(__in KString& name)
     return false;
 }
 
-void PublicNameCache::Add(__in KString& name)
+void PublicNameCache::Add(KString& name)
 {
     if (Contains(name))
     {
@@ -291,7 +291,7 @@ void PublicNameCache::Add(__in KString& name)
     PublicNameEntry::Create(/*out*/spEntry, _allocator, name);
 
     KString::SPtr spKey(&name);
-    NTSTATUS status = _ht.Put(spKey, spEntry, TRUE/*forceUpdate*/);
+    NTSTATUS status = _ht.Put(spKey, spEntry, true/*forceUpdate*/);
     if (status != STATUS_SUCCESS && status != STATUS_OBJECT_NAME_EXISTS)
     {
         KInvariant(false);
@@ -307,7 +307,7 @@ void PublicNameCache::Add(__in KString& name)
     }
 }
 
-void PublicNameCache::Remove(__in KString& name)
+void PublicNameCache::Remove(KString& name)
 {
     KString::SPtr spKey(&name);
     PublicNameEntry::SPtr spValue;

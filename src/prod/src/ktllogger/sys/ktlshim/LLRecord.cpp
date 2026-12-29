@@ -53,11 +53,11 @@ VOID LLRecordObject::Clear()
 }
 
 NTSTATUS LLRecordObject::Initialize(
-    __in ULONG HeaderSkipOffset,                            
-    __in ULONG CoreLoggerOverhead,
-    __in PVOID MetadataBuffer,
-    __in ULONG MetadataBufferSize,
-    __in_opt KIoBuffer* IoBuffer
+    ULONG HeaderSkipOffset,
+    ULONG CoreLoggerOverhead,
+    PVOID MetadataBuffer,
+    ULONG MetadataBufferSize,
+    KIoBuffer* IoBuffer
     )
 {
     _MetadataBuffer = (PUCHAR)MetadataBuffer;
@@ -70,19 +70,19 @@ NTSTATUS LLRecordObject::Initialize(
 }
 
 NTSTATUS LLRecordObject::Initialize(
-    __in ULONG HeaderSkipOffset,                            
-    __in ULONG CoreLoggerOverhead,
-    __in KBuffer& MetadataBuffer,
-    __in_opt KIoBuffer* IoBuffer
+    ULONG HeaderSkipOffset,
+    ULONG CoreLoggerOverhead,
+    KBuffer& MetadataBuffer,
+    KIoBuffer* IoBuffer
     )
 {
     return(Initialize(HeaderSkipOffset, CoreLoggerOverhead, (PUCHAR)MetadataBuffer.GetBuffer(), MetadataBuffer.QuerySize(), IoBuffer));
 }
 
 NTSTATUS LLRecordObject::Initialize(
-    __in ULONG HeaderSkipOffset,                            
-    __in ULONG CoreLoggerOverhead,
-    __in KIoBuffer& IoBuffer
+    ULONG HeaderSkipOffset,
+    ULONG CoreLoggerOverhead,
+    KIoBuffer& IoBuffer
     )
 {
     NTSTATUS status;
@@ -121,10 +121,10 @@ NTSTATUS LLRecordObject::Initialize(
 }
 
 NTSTATUS LLRecordObject::Initialize(
-    __in ULONG HeaderSkipOffset,                            
-    __in ULONG CoreLoggerOverhead,
-    __in KIoBuffer& MetadataIoBuffer,
-    __in KIoBuffer& IoBuffer
+    ULONG HeaderSkipOffset,
+    ULONG CoreLoggerOverhead,
+    KIoBuffer& MetadataIoBuffer,
+    KIoBuffer& IoBuffer
     )
 {
     NTSTATUS status;
@@ -139,7 +139,7 @@ NTSTATUS LLRecordObject::Initialize(
 }
 
 NTSTATUS LLRecordObject::InitializeExisting(
-    __in BOOLEAN IgnoreDataSize
+    BOOLEAN IgnoreDataSize
     )
 {
     NTSTATUS status;
@@ -166,7 +166,7 @@ NTSTATUS LLRecordObject::ValidateRecord(
 {
     NTSTATUS status;
     
-    status = InitializeExisting(FALSE);
+    status = InitializeExisting(false);
     if (!NT_SUCCESS(status))
     {
         return(status);
@@ -211,9 +211,9 @@ VOID LLRecordObject::UpdateValidationInformation(
 }
 
 VOID LLRecordObject::UpdateHeaderInformation(
-    __in ULONGLONG StreamOffset,
-    __in ULONGLONG Version,
-    __in ULONGLONG HeadTruncationPoint
+    ULONGLONG StreamOffset,
+    ULONGLONG Version,
+    ULONGLONG HeadTruncationPoint
     )
 {
     _StreamBlockHeader->StreamOffset = StreamOffset;
@@ -222,11 +222,11 @@ VOID LLRecordObject::UpdateHeaderInformation(
 }
 
 VOID LLRecordObject::UpdateHeaderInformation(
-    __in ULONGLONG StreamOffset,
-    __in ULONGLONG Version,
-    __in ULONG DataSize,
-    __in ULONGLONG HeadTruncationPoint,
-    __in ULONG Flags
+    ULONGLONG StreamOffset,
+    ULONGLONG Version,
+    ULONG DataSize,
+    ULONGLONG HeadTruncationPoint,
+    ULONG Flags
     )
 {
     _MetadataHeader->Flags = Flags;
@@ -241,9 +241,9 @@ VOID LLRecordObject::UpdateHeaderInformation(
 }
 
 VOID LLRecordObject::UpdateHeaderInformation(
-    __in ULONGLONG Version,
-    __in ULONGLONG HeadTruncationPoint,
-    __in ULONG Flags
+    ULONGLONG Version,
+    ULONGLONG HeadTruncationPoint,
+    ULONG Flags
     )
 {
     _MetadataHeader->Flags = Flags;
@@ -255,11 +255,11 @@ VOID LLRecordObject::UpdateHeaderInformation(
 }
 
 VOID LLRecordObject::InitializeHeadersForNewRecord(
-    __in KtlLogStreamId StreamId,
-    __in ULONGLONG StreamOffset,
-    __in ULONGLONG Version,
-    __in ULONGLONG HeadTruncationPoint,
-    __in ULONG Flags
+    KtlLogStreamId StreamId,
+    ULONGLONG StreamOffset,
+    ULONGLONG Version,
+    ULONGLONG HeadTruncationPoint,
+    ULONG Flags
     )
 {
     NTSTATUS status;
@@ -362,10 +362,10 @@ NTSTATUS LLRecordObject::TrimIoBufferToSizeNeeded()
 }
 
 VOID LLRecordObject::TrimEndOfRecord(
-    __in ULONG NewDataSize,
-    __in ULONGLONG Version,
-    __in ULONGLONG HeadTruncationPoint,
-    __in ULONG Flags
+    ULONG NewDataSize,
+    ULONGLONG Version,
+    ULONGLONG HeadTruncationPoint,
+    ULONG Flags
     )
 {
     UpdateHeaderInformation(_StreamBlockHeader->StreamOffset, Version, NewDataSize, HeadTruncationPoint, Flags);
@@ -373,7 +373,7 @@ VOID LLRecordObject::TrimEndOfRecord(
 }
 
 BOOLEAN LLRecordObject::CopyFrom(
-    __inout LLRecordObject& Source
+    LLRecordObject& Source
     )
 {    
     //
@@ -481,9 +481,9 @@ BOOLEAN LLRecordObject::CopyFrom(
 
 
 BOOLEAN LLRecordObject::CopyFrom(
-    __in PUCHAR& Source,
-    __in ULONG& SourceOffset,
-    __in ULONG& NumberOfBytes
+    PUCHAR& Source,
+    ULONG& SourceOffset,
+    ULONG& NumberOfBytes
     )
 {
     //
@@ -545,16 +545,16 @@ BOOLEAN LLRecordObject::CopyFrom(
 }
 
 BOOLEAN LLRecordObject::CopyFrom(
-    __in KIoBuffer& Source,
-    __in ULONG& SourceOffset,
-    __in ULONG& NumberOfBytes
+    KIoBuffer& Source,
+    ULONG& SourceOffset,
+    ULONG& NumberOfBytes
     )
 {
     ULONG numberElements = Source.QueryNumberOfIoBufferElements();
     ULONG elementsOffsetLow = 0;
     ULONG elementsOffsetHigh = 0;
     KIoBufferElement::SPtr element;
-    BOOLEAN isDestinationFull = FALSE;
+    BOOLEAN isDestinationFull = false;
 
     element = Source.First();
     for (ULONG i = 0; (i < numberElements) && (NumberOfBytes > 0) && (! isDestinationFull); i++)
@@ -592,9 +592,9 @@ BOOLEAN LLRecordObject::CopyFrom(
 
 
 NTSTATUS LLRecordObject::ExtendIoBuffer(
-    __in KIoBuffer& IoBuffer,
-    __in ULONG IoBufferOffset,
-    __in ULONG SizeToExtend
+    KIoBuffer& IoBuffer,
+    ULONG IoBufferOffset,
+    ULONG SizeToExtend
 )
 {
     NTSTATUS status;
@@ -619,9 +619,9 @@ NTSTATUS LLRecordObject::ExtendIoBuffer(
 //
 VOID
 KtlLogVerify::ComputeCrc64ForIoBuffer(
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in ULONG NumberBytesToChecksum,
-    __inout ULONGLONG& Crc64
+    const KIoBuffer::SPtr& IoBuffer,
+    ULONG NumberBytesToChecksum,
+    ULONGLONG& Crc64
     )
 {
     KIoBufferElement::SPtr ioBufferElement;
@@ -644,18 +644,18 @@ KtlLogVerify::ComputeCrc64ForIoBuffer(
 
 VOID
 KtlLogVerify::ComputeRecordVerification(
-    __out KtlLogVerify::KtlVerificationData& VerificationData,
-    __in KtlLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in ULONG MetaDataLength,
-    __in const KIoBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer
+    KtlLogVerify::KtlVerificationData& VerificationData,
+    KtlLogAsn RecordAsn,
+    ULONGLONG Version,
+    ULONG MetaDataLength,
+    const KIoBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer
     )
 {
-    UNREFERENCED_PARAMETER(RecordAsn);
-    UNREFERENCED_PARAMETER(Version);
-    UNREFERENCED_PARAMETER(MetaDataLength);
-    UNREFERENCED_PARAMETER(MetaDataBuffer);
+    static_cast<void>(RecordAsn);
+    static_cast<void>(Version);
+    static_cast<void>(MetaDataLength);
+    static_cast<void>(MetaDataBuffer);
     
     std::memset(&VerificationData, 0, sizeof(VerificationData));
     VerificationData.Signature = KtlLogVerify::VerificationDataSignature;
@@ -666,9 +666,9 @@ KtlLogVerify::ComputeRecordVerification(
 
 NTSTATUS
 KtlLogVerify::VerifyRecordCallback(
-    __in_bcount(MetaDataBufferSize) UCHAR const *const MetaDataBuffer,
-    __in ULONG MetaDataBufferSize,
-    __in const KIoBuffer::SPtr& IoBuffer
+    /* MetaDataBufferSize bytes */ UCHAR const *const MetaDataBuffer,
+    ULONG MetaDataBufferSize,
+    const KIoBuffer::SPtr& IoBuffer
 )
 {
     NTSTATUS status;

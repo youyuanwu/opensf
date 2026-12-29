@@ -14,26 +14,26 @@ namespace DNS
 
     public:
         BinaryWriter(
-            __in KBuffer& buffer
+            KBuffer& buffer
         );
 
         ~BinaryWriter();
 
     public:
-        bool WriteByte(__in char value);
-        bool WriteUInt16(__in USHORT value);
-        bool WriteUInt32(__in ULONG value);
+        bool WriteByte(char value);
+        bool WriteUInt16(USHORT value);
+        bool WriteUInt32(ULONG value);
         bool WriteBytes(
-            __in_bcount(bufferSize) PVOID pBuffer,
-            __in ULONG bufferSize,
-            __in ULONG writeLength
+            /* bufferSize bytes */ PVOID pBuffer,
+            ULONG bufferSize,
+            ULONG writeLength
         );
 
         ULONG GetWritePosition() const { return _writePosition; }
 
     private:
         template<class T>
-        bool Write(__in T value);
+        bool Write(T value);
 
         char* GetBuffer() { return static_cast<char*>(_buffer.GetBuffer()); }
 
@@ -44,7 +44,7 @@ namespace DNS
         ULONG FreeSpace() const { return Size() - GetWritePosition(); }
 
         void IncrementWritePositionBy(
-            __in ULONG value
+            ULONG value
         );
 
     private:

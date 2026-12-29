@@ -11,13 +11,13 @@ class KVariant
 {
     struct Error { NTSTATUS status; };
     using Dom = KSharedPtr<KIMutableDomNode>;
-    using Value = std::variant<std::monostate, Error, BOOLEAN, LONG, ULONG, LONGLONG, ULONGLONG,
+    using Value = std::variant<std::monostate, Error, std::uint8_t, std::int32_t, std::uint32_t, std::int64_t, std::uint64_t,
                                GUID, KMemRef, KDateTime, KDuration, KBuffer::SPtr, KString::SPtr, KUri::SPtr, Dom>;
     Value _value;
 
 public:
     // The network serializer writes these tags, never the variant's index.
-    enum KVariantType : ULONG
+    enum KVariantType : std::uint32_t
     {
         Type_ERROR = 0, Type_EMPTY = 1, Type_BOOLEAN = 2, Type_LONG = 3, Type_ULONG = 4,
         Type_LONGLONG = 5, Type_ULONGLONG = 6, Type_GUID = 7, Type_KMemRef = 8,
@@ -27,11 +27,11 @@ public:
     };
 
     KVariant() = default;
-    KVariant(BOOLEAN value) : _value(value) {}
-    KVariant(LONG value) : _value(value) {}
-    KVariant(ULONG value) : _value(value) {}
-    KVariant(LONGLONG value) : _value(value) {}
-    KVariant(ULONGLONG value) : _value(value) {}
+    KVariant(std::uint8_t value) : _value(value) {}
+    KVariant(std::int32_t value) : _value(value) {}
+    KVariant(std::uint32_t value) : _value(value) {}
+    KVariant(std::int64_t value) : _value(value) {}
+    KVariant(std::uint64_t value) : _value(value) {}
     KVariant(GUID value) : _value(value) {}
     KVariant(KMemRef value) : _value(value) {}
     KVariant(KDateTime value) : _value(value) {}
@@ -79,26 +79,26 @@ public:
     }
     static KVariant Create(KStringView text, KVariantType type, KAllocator& allocator);
 
-    BOOLEAN ToString(KAllocator& allocator, KString::SPtr& result) const;
+    std::uint8_t ToString(KAllocator& allocator, KString::SPtr& result) const;
     NTSTATUS ToStream(KIOutputStream& stream);
-    BOOLEAN CloneTo(KVariant& dest, KAllocator& allocator) const;
-    BOOLEAN CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
+    std::uint8_t CloneTo(KVariant& dest, KAllocator& allocator) const;
+    std::uint8_t CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
 
-    BOOLEAN Convert(LONGLONG& value) const;
-    BOOLEAN Convert(ULONGLONG& value) const;
-    BOOLEAN Convert(LONG& value) const;
-    BOOLEAN Convert(ULONG& value) const;
-    BOOLEAN Convert(GUID& value) const;
-    BOOLEAN Convert(KDateTime& value) const;
-    BOOLEAN Convert(KDuration& value) const;
-    BOOLEAN Convert(KAllocator& allocator, KUri::SPtr& uri) const;
-    BOOLEAN Convert(KAllocator& allocator, KBuffer::SPtr& buffer, BOOLEAN includeNull = TRUE) const;
+    std::uint8_t Convert(std::int64_t& value) const;
+    std::uint8_t Convert(std::uint64_t& value) const;
+    std::uint8_t Convert(std::int32_t& value) const;
+    std::uint8_t Convert(std::uint32_t& value) const;
+    std::uint8_t Convert(GUID& value) const;
+    std::uint8_t Convert(KDateTime& value) const;
+    std::uint8_t Convert(KDuration& value) const;
+    std::uint8_t Convert(KAllocator& allocator, KUri::SPtr& uri) const;
+    std::uint8_t Convert(KAllocator& allocator, KBuffer::SPtr& buffer, std::uint8_t includeNull = true) const;
 
-    operator BOOLEAN() const { return Get<BOOLEAN>(); }
-    operator LONG() const { return Get<LONG>(); }
-    operator ULONG() const { return Get<ULONG>(); }
-    operator LONGLONG() const;
-    operator ULONGLONG() const { return Get<ULONGLONG>(); }
+    operator std::uint8_t() const { return Get<std::uint8_t>(); }
+    operator std::int32_t() const { return Get<std::int32_t>(); }
+    operator std::uint32_t() const { return Get<std::uint32_t>(); }
+    operator std::int64_t() const;
+    operator std::uint64_t() const { return Get<std::uint64_t>(); }
     operator GUID() const { return Get<GUID>(); }
     operator GUID*() { return &std::get<GUID>(_value); }
     operator KMemRef() const { return Get<KMemRef>(); }
@@ -126,5 +126,5 @@ private:
         return result;
     }
 
-    template<class T> BOOLEAN ConvertNumber(T& result) const;
+    template<class T> std::uint8_t ConvertNumber(T& result) const;
 };

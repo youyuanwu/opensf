@@ -11,7 +11,7 @@ int main()
     using namespace DNS;
 
     KtlSystem * system = nullptr;
-    expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+    expect(NT_SUCCESS(KtlSystem::Initialize(false, &system))) << fatal;
     KFinally([&] { system->Shutdown(); });
     auto & allocator = system->NonPagedAllocator();
 

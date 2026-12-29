@@ -17,24 +17,24 @@ namespace DNS
 
     public:
         static void Create(
-            __out DnsAnswerRecordA::SPtr& spRecord,
-            __in KAllocator& allocator,
-            __in IDnsRecord& question,
-            __in ULONG address
+            DnsAnswerRecordA::SPtr& spRecord,
+            KAllocator& allocator,
+            IDnsRecord& question,
+            ULONG address
         );
 
     private:
         DnsAnswerRecordA(
-            __in IDnsRecord& question,
-            __in ULONG address
+            IDnsRecord& question,
+            ULONG address
         );
 
     public:
         static bool Deserialize(
-            __out DnsAnswerRecordA::SPtr& spRecord,
-            __in KAllocator& allocator,
-            __in BinaryReader& reader,
-            __in IDnsRecord& question
+            DnsAnswerRecordA::SPtr& spRecord,
+            KAllocator& allocator,
+            BinaryReader& reader,
+            IDnsRecord& question
         );
 
     public:
@@ -44,8 +44,8 @@ namespace DNS
         ULONG Address() const { return _address; }
 
         bool Serialize(
-            __in BinaryWriter& writer,
-            __in ULONG ttl
+            BinaryWriter& writer,
+            ULONG ttl
         ) const;
 
     private:

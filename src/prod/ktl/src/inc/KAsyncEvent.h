@@ -38,7 +38,7 @@ class KAsyncEvent sealed
     K_DENY_COPY(KAsyncEvent);
 
 public:
-    NOFAIL KAsyncEvent(__in BOOLEAN IsManualReset = FALSE, __in BOOLEAN InitialState = FALSE);
+    NOFAIL KAsyncEvent(std::uint8_t IsManualReset = false, std::uint8_t InitialState = false);
     ~KAsyncEvent();
 
     // Signal an event.
@@ -48,23 +48,23 @@ public:
     // event is left in a signaled state. In manual-reset mode any pending and future waiters will
     // be released and the event left in a signaled state until ResetEvent() is called.
     //
-    VOID
+    void
     SetEvent();
 
     // Clear the state of the event to not-signaled.
-    VOID
+    void
     ResetEvent();
 
-    VOID
-    ChangeMode(BOOLEAN IsManualReset);
+    void
+    ChangeMode(std::uint8_t IsManualReset);
 
-    BOOLEAN
+    std::uint8_t
     IsSignaled() const;
 
-    BOOLEAN
+    std::uint8_t
     IsManualResetMode();
 
-    ULONG
+    std::uint32_t
     CountOfWaiters();
 
     // Class representing an (one) async wait operation on a KAsyncEvent instance
@@ -80,14 +80,14 @@ public:
         // Cancel() is called, a value of STATUS_CANCELLED will be returned from
         // Status() to indicate the completion is a result of that cancel. Otherwise
         // STATUS_SUCCESS is always returned.
-        VOID
+        void
         StartWaitUntilSet(
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr);
 
 #if defined(K_UseResumable)
 
-        ktl::Awaitable<NTSTATUS> StartWaitUntilSetAsync(__in_opt KAsyncContextBase* const ParentAsyncContext) noexcept
+        ktl::Awaitable<NTSTATUS> StartWaitUntilSetAsync(KAsyncContextBase* const ParentAsyncContext) noexcept
         {
             // DEBUG: Trap promise corruption
             auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<NTSTATUS>::promise_type>();
@@ -129,7 +129,7 @@ public:
             co_return status;
         }
 #endif
-        __inline BOOLEAN
+        __inline std::uint8_t
         IsOwner(KAsyncEvent& WouldBeOwner)	{ return &WouldBeOwner == _OwningAsyncEvent; }
 
     protected:
@@ -138,13 +138,13 @@ public:
     private:
         friend class KAsyncEvent;
 
-        VOID
+        void
         OnStart() override;
 
-        VOID
+        void
         OnCancel() override;
 
-        VOID
+        void
         OnReuse() override;
 
     private:
@@ -154,21 +154,21 @@ public:
 
     NTSTATUS
     CreateWaitContext(
-        __in ULONG AllocationTag,
-        __in KAllocator& Allocator,
-        __out WaitContext::SPtr& Context);
+        std::uint32_t AllocationTag,
+        KAllocator& Allocator,
+        WaitContext::SPtr& Context);
 
 private:
-    VOID
+    void
     Wait(WaitContext* const NewWaiter);
 
-    VOID
+    void
     CancelWait(WaitContext* const Waiter);
 
 private:
     std::mutex                   _ThisLock;
-    BOOLEAN                     _IsSignaled;
-    BOOLEAN                     _IsManualReset;
+    std::uint8_t                     _IsSignaled;
+    std::uint8_t                     _IsManualReset;
     KNodeList<WaitContext>      _Waiters;
 };
 

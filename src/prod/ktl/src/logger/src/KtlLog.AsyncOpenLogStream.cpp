@@ -24,26 +24,26 @@ class AsyncOpenLogStreamContextImp : public RvdLog::AsyncOpenLogStreamContext
 
 public:
     
-    VOID
+    void
     StartOpenLogStream(
-        __in const RvdLogStreamId& LogStreamId, 
-        __out RvdLogStream::SPtr& LogStream,
-        __in_opt KAsyncContextBase* const ParentAsyncContext, 
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        const RvdLogStreamId& LogStreamId,
+        RvdLogStream::SPtr& LogStream,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
     AsyncOpenLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
 private:
-    VOID
+    void
     OnStart();
 
-    VOID
+    void
     DoComplete(NTSTATUS Status);
 
-    VOID
-    GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLock& Lock);
+    void
+    GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& Lock);
 
-    VOID
+    void
     RecoveryComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletingSubOp);
 
 private:
@@ -77,14 +77,14 @@ private:
     NTSTATUS
     ValidateUserRecord(
         RvdLogAsn UserRecordAsn,
-        ULONGLONG UserRecordAsnVersion,
+        std::uint64_t UserRecordAsnVersion,
         void* UserMetadata,
-        ULONG UserMetadataSize,
+        std::uint32_t UserMetadataSize,
         RvdLogStreamType& LogStreamType,
         KIoBuffer::SPtr& UserIoBuffer)
     {
-       UNREFERENCED_PARAMETER(UserRecordAsnVersion);
-       UNREFERENCED_PARAMETER(UserRecordAsn);
+       static_cast<void>(UserRecordAsnVersion);
+       static_cast<void>(UserRecordAsn);
 
         if (!_LastVerificationCallback)
         {
@@ -95,7 +95,7 @@ private:
 
         if (_LastVerificationCallback && (_LastLogStreamType == LogStreamType))
         {
-            return _LastVerificationCallback((UCHAR*)UserMetadata, UserMetadataSize, UserIoBuffer);
+            return _LastVerificationCallback((std::uint8_t*)UserMetadata, UserMetadataSize, UserIoBuffer);
         }
 
         KDbgErrorWStatus(GetActivityId(), "Registered RvdLogManager::VerificationCallback Missing", STATUS_NOT_FOUND);
@@ -103,78 +103,78 @@ private:
     }
 
     //** Recovery/Validate failure notification interface
-    VOID
-    MemoryAllocationFailed(ULONG LineNumber)
+    void
+    MemoryAllocationFailed(std::uint32_t LineNumber)
     {
         KTraceOutOfMemory(GetActivityId(), STATUS_INSUFFICIENT_RESOURCES, this, LineNumber, 0);
     }
 
-    VOID
-    AllocateTransferContextFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, ULONG LineNumber)
+    void
+    AllocateTransferContextFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
         KDbgErrorWData(GetActivityId(), logAndStreamId.Get(), Status, LineNumber, 0, 0, 0);
     }
 
-    VOID
+    void
     PhysicalStartReadFailed(
         NTSTATUS Status, 
         KBlockDevice::SPtr& BlockDevice, 
-        ULONGLONG FileOffset, 
-        ULONG ReadSize, 
-        ULONG LineNumber)
+        std::uint64_t FileOffset,
+        std::uint32_t ReadSize,
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
         KDbgErrorWData(GetActivityId(), logAndStreamId.Get(), Status, LineNumber, FileOffset, ReadSize, 0);
     }
 
-    VOID
+    void
     PhysicalReadFailed(
         NTSTATUS Status, 
         KBlockDevice::SPtr& BlockDevice, 
-        ULONGLONG FileOffset, 
-        ULONG ReadSize, 
-        ULONG LineNumber)
+        std::uint64_t FileOffset,
+        std::uint32_t ReadSize,
+        std::uint32_t LineNumber)
     {
-        UNREFERENCED_PARAMETER(BlockDevice);
+        static_cast<void>(BlockDevice);
 
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
         KDbgErrorWData(GetActivityId(), logAndStreamId.Get(), Status, LineNumber, FileOffset, ReadSize, 0);
     }
 
-    VOID
-    LogRecordReaderCreationFailed(NTSTATUS Status, ULONG LineNumber)
+    void
+    LogRecordReaderCreationFailed(NTSTATUS Status, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
         KDbgErrorWData(GetActivityId(), logAndStreamId.Get(), Status, LineNumber, 0, 0, 0);
     }
 
-    VOID
-    RecordReaderFailed(NTSTATUS Status, RvdLogLsn ReadAt, ULONG LineNumber)
+    void
+    RecordReaderFailed(NTSTATUS Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
         KDbgErrorWData(GetActivityId(), logAndStreamId.Get(), Status, LineNumber, ReadAt.Get(), 0, 0);
     }
 
-    VOID
-    RecordReaderFailed(NTSTATUS Status, ULONGLONG ReadAtOffset, ULONG LineNumber)
+    void
+    RecordReaderFailed(NTSTATUS Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
         KDbgErrorWData(GetActivityId(), logAndStreamId.Get(), Status, LineNumber, ReadAtOffset, 0, 0);
     }
 
-    VOID
-    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, ULONG LineNumber)
+    void
+    UserRecordHeaderFault(RvdLogUserStreamRecordHeader& UserStreamRecordHeader, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), UserStreamRecordHeader.LogStreamId.Get());
 
@@ -188,8 +188,8 @@ private:
             0);
     }
 
-    VOID
-    InvalidMultiSegmentStreamCheckpointRecord(RvdLogUserStreamRecordHeader& RecordHeader, ULONG LineNumber)
+    void
+    InvalidMultiSegmentStreamCheckpointRecord(RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -203,7 +203,7 @@ private:
             RecordHeader.TruncationPoint.Get());
     }
 
-    VOID
+    void
     InvalidStreamIdInValidRecord(RvdLogUserStreamRecordHeader& RecordHeader)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), RecordHeader.LogStreamId.Get());
@@ -211,8 +211,8 @@ private:
         KDbgErrorWStatus(GetActivityId(), logAndStreamId.Get(), K_STATUS_LOG_STRUCTURE_FAULT);
     }
 
-    VOID
-    AddLowerLsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogUserStreamRecordHeader& RecordHeader, ULONG LineNumber)
+    void
+    AddLowerLsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), RecordHeader.LogStreamId.Get());
 
@@ -226,8 +226,8 @@ private:
             0);
     }
 
-    VOID
-    AddAsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogAsn RecordAsn, ULONGLONG RecordVersion, ULONG LineNumber)
+    void
+    AddAsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -241,7 +241,7 @@ private:
             0);
     }
 
-    VOID
+    void
     LsnIndexQueryRecordFailed(NTSTATUS Status)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
@@ -249,7 +249,7 @@ private:
         KDbgErrorWStatus(GetActivityId(), logAndStreamId.Get(), Status);
     }
 
-    VOID
+    void
     LsnIndexRecordMissing(RvdLogLsn Lsn)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
@@ -264,16 +264,16 @@ private:
             0);
     }
 
-    VOID
+    void
     ReportLogStreamRecovered(
         RvdLogStreamId& StreamId, 
         RvdLogStreamType& StreamType, 
-        ULONG LsnCount, 
+        std::uint32_t LsnCount,
         RvdLogLsn LowestLsn, 
         RvdLogLsn HighestLsn, 
         RvdLogLsn NextLsn, 
         RvdLogLsn HighestStreamCheckPoint, 
-        ULONG AsnCount, 
+        std::uint32_t AsnCount,
         RvdLogAsn LowestAsn, 
         RvdLogAsn HighestAsn, 
         RvdLogAsn TruncationAsn, 
@@ -313,7 +313,7 @@ AsyncOpenLogStreamContextImp::Recovery::~Recovery()
 
 //** AsyncOpenLogStreamContext Implementation
 NTSTATUS 
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncOpenLogStreamContext(__out AsyncOpenLogStreamContext::SPtr& Result)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogStreamContextImp(this);
     if (Result == nullptr)
@@ -347,12 +347,12 @@ AsyncOpenLogStreamContextImp::~AsyncOpenLogStreamContextImp()
 {
 }
 
-VOID
+void
 AsyncOpenLogStreamContextImp::StartOpenLogStream(
-    __in const RvdLogStreamId& LogStreamId, 
-    __out RvdLogStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    const RvdLogStreamId& LogStreamId,
+    RvdLogStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogStreamId = LogStreamId;
     _ResultLogStream = &LogStream;
@@ -360,7 +360,7 @@ AsyncOpenLogStreamContextImp::StartOpenLogStream(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 AsyncOpenLogStreamContextImp::DoComplete(NTSTATUS Status)
 {
     ReleaseLock(_StreamInfoPtr->OpenCloseDeleteLock);
@@ -370,7 +370,7 @@ AsyncOpenLogStreamContextImp::DoComplete(NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 AsyncOpenLogStreamContextImp::OnStart()
 //
 // Continued from StartOpenLogStream
@@ -382,7 +382,7 @@ AsyncOpenLogStreamContextImp::OnStart()
         return;
     }
 
-    NTSTATUS status = _Log->FindOrCreateStream(FALSE, _LogStreamId, RvdLogStreamType(), _LogStream, _StreamInfoPtr);
+    NTSTATUS status = _Log->FindOrCreateStream(false, _LogStreamId, RvdLogStreamType(), _LogStream, _StreamInfoPtr);
     if (!NT_SUCCESS(status))
     {
         Complete(status);
@@ -401,10 +401,10 @@ AsyncOpenLogStreamContextImp::OnStart()
     // Continued @GateAcquireComplete
 }
 
-VOID
-AsyncOpenLogStreamContextImp::GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLock& Lock)
+void
+AsyncOpenLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& Lock)
 {
-    UNREFERENCED_PARAMETER(Lock);
+    static_cast<void>(Lock);
 
     if (!IsAcquired)
     {
@@ -464,14 +464,14 @@ AsyncOpenLogStreamContextImp::GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLock
     // Continued @ RecoveryComplete()
 }
 
-VOID
+void
 AsyncOpenLogStreamContextImp::RecoveryComplete(
     KAsyncContextBase* const Parent,
     KAsyncContextBase& CompletingSubOp)
 //
 // Continues from GateAcquireComplete()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS status = CompletingSubOp.Status();
     if (!NT_SUCCESS(status))

@@ -81,7 +81,7 @@ extern "C" {
 
 // A debug target KTL Assert() that will failfast the runtime environment
 #if DBG
-#define KAssert(expr) ((expr) ? TRUE : (__builtin_debugtrap(), FALSE))
+#define KAssert(expr) ((expr) ? true : (__builtin_debugtrap(), false))
 #else
 #define KAssert(expr) ((void)0)
 #endif
@@ -117,10 +117,10 @@ extern "C" {
 //    FALSE if the execution should continue. This should almost NEVER be the case.
 //
 //
-typedef BOOLEAN (*KInvariantCalloutType)(
-    __in LPCSTR Condition,
-    __in LPCSTR File,
-    __in ULONG Line
+typedef std::uint8_t (*KInvariantCalloutType)(
+    LPCSTR Condition,
+    LPCSTR File,
+    std::uint32_t Line
     );
 
 
@@ -140,13 +140,13 @@ typedef BOOLEAN (*KInvariantCalloutType)(
 //
 //
 KInvariantCalloutType SetKInvariantCallout(
-    __in KInvariantCalloutType Callout
+    KInvariantCalloutType Callout
 );
 
 extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 
 #define KFatal(_exp) ((!(_exp) && KInvariantCallout.load()(#_exp, __FILE__, __LINE__)) ? \
-                      (__builtin_debugtrap(), FALSE) : TRUE)
+                      (__builtin_debugtrap(), false) : true)
 
 // Invariant assert for both debug and release build
 #define KInvariant(_exp) KFatal(_exp)

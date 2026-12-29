@@ -38,7 +38,7 @@ UnreliableLeaseHelper::~UnreliableLeaseHelper()
 ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     UNREFERENCED_PARAMETER(activityId);
     UNREFERENCED_PARAMETER(queryResult);
@@ -124,7 +124,7 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
 ErrorCode UnreliableLeaseHelper::RemoveUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     UNREFERENCED_PARAMETER(activityId);
     UNREFERENCED_PARAMETER(queryResult);

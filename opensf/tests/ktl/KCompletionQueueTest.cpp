@@ -184,7 +184,7 @@ static void CheckFileStatus()
 {
     ktl::KxmDevice shared;
     ULONG flags = 0;
-    auto file = KXMCreateFile(shared.Get(), -1, "test", nullptr, FALSE, BLOCK_NOFLUSH, 0, flags);
+    auto file = KXMCreateFile(shared.Get(), -1, "test", nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != INVALID_HANDLE_VALUE);
     OVERLAPPED request{};
     request.OffsetHigh = 1;
@@ -213,7 +213,7 @@ static void CheckDriverQueue(KtlSystem& system)
 
     ktl::KxmDevice shared;
     ULONG flags = KXMFLAG_USE_FILESYSTEM_ONLY;
-    auto file = KXMCreateFile(shared.Get(), device, nullptr, nullptr, FALSE, BLOCK_NOFLUSH, 0, flags);
+    auto file = KXMCreateFile(shared.Get(), device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != INVALID_HANDLE_VALUE);
     void* registration = nullptr;
     auto callback = [](void* context, OVERLAPPED* request, DWORD error, ULONG bytes)

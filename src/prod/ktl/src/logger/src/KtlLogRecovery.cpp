@@ -59,8 +59,8 @@ RvdLogRecoveryBase::Init()
     return STATUS_SUCCESS;
 }
 
-VOID
-RvdLogRecoveryBase::DoComplete(__in NTSTATUS Status)
+void
+RvdLogRecoveryBase::DoComplete(NTSTATUS Status)
 {
     Complete(Status);
 }
@@ -77,13 +77,13 @@ RvdLogRecovery::~RvdLogRecovery()
 {
 }
 
-VOID
+void
 RvdLogRecovery::StartRecovery(
-    __in KBlockDevice::SPtr BlockDevice,
-    __in RvdLogId& LogId,
-    __in DWORD CreationFlags,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KBlockDevice::SPtr BlockDevice,
+    RvdLogId& LogId,
+    std::uint32_t CreationFlags,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _BlockDevice = std::move(BlockDevice);
     _LogId = LogId;
@@ -92,7 +92,7 @@ RvdLogRecovery::StartRecovery(
 }
 
 NTSTATUS
-RvdLogRecovery::SnapLogState(__out LogState::SPtr& Result)
+RvdLogRecovery::SnapLogState(LogState::SPtr& Result)
 {
     LogState::SPtr result = nullptr;
     Result.Reset();
@@ -125,14 +125,14 @@ RvdLogRecovery::SnapLogState(__out LogState::SPtr& Result)
             &result->_LogType[0], 
             sizeof(result->_LogType), 
             &_LogType[0], 
-            RvdLogManager::AsyncCreateLog::MaxLogTypeLength*sizeof(WCHAR));
+            RvdLogManager::AsyncCreateLog::MaxLogTypeLength*sizeof(wchar_t));
 
         try { result->_StreamDescs = std::vector<LogState::StreamDescriptor>(_Config.GetMaxNumberOfStreams()); }
         catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
         if (NT_SUCCESS(status))
         {
-            for (ULONG ix = 0; ix < _NumberOfStreams; ix++)
+            for (std::uint32_t ix = 0; ix < _NumberOfStreams; ix++)
             {
                 LogState::StreamDescriptor& dDesc = result->_StreamDescs[ix];
 
@@ -153,7 +153,7 @@ RvdLogRecovery::SnapLogState(__out LogState::SPtr& Result)
     return status;
 }
 
-VOID
+void
 RvdLogRecovery::OnStart()
 {
     NTSTATUS status = Init();
@@ -173,7 +173,7 @@ RvdLogRecovery::OnStart()
     status = _BlockDevice->Read(
         0,
         RvdDiskLogConstants::MasterBlockSize,
-        TRUE,                   // contiguous buffer
+        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::FirstMasterBlockReadComplete),
         nullptr,
@@ -187,10 +187,10 @@ RvdLogRecovery::OnStart()
     }
 }
 
-VOID
-RvdLogRecovery::FirstMasterBlockReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::FirstMasterBlockReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     NTSTATUS status = CompletedContext.Status();
     if (!NT_SUCCESS(status))
@@ -204,12 +204,12 @@ RvdLogRecovery::FirstMasterBlockReadComplete(__in_opt KAsyncContextBase* const P
     status = masterBlk->Validate(_LogId, _LogFileSize, 0);
     if (!NT_SUCCESS(status))
     {
-        _FirstMasterBlockIsValid = FALSE;
+        _FirstMasterBlockIsValid = false;
         FirstMasterBlockValidationFailed(status, _BlockDevice, *masterBlk);
     }
     else
     {
-        _FirstMasterBlockIsValid = TRUE;
+        _FirstMasterBlockIsValid = true;
         ReportFirstMasterBlockCorrect(*masterBlk);
 
         // Save signature off to be used in further validation
@@ -227,14 +227,14 @@ RvdLogRecovery::FirstMasterBlockReadComplete(__in_opt KAsyncContextBase* const P
             &masterBlk->CreationDirectory[0], 
             RvdLogMasterBlock::CreationDirectoryMaxSize);
 
-        KMemCpySafe(&_LogType[0], sizeof(_LogType), &masterBlk->LogType[0], RvdLogManager::AsyncCreateLog::MaxLogTypeLength*sizeof(WCHAR));
+        KMemCpySafe(&_LogType[0], sizeof(_LogType), &masterBlk->LogType[0], RvdLogManager::AsyncCreateLog::MaxLogTypeLength*sizeof(wchar_t));
     }
 
     // Read and validate trailing master block
     status = _BlockDevice->Read(
         _LogFileSize - RvdDiskLogConstants::MasterBlockSize,
         RvdDiskLogConstants::MasterBlockSize,
-        TRUE,                   // contiguous buffer
+        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::SecondMasterBlockReadComplete),
         nullptr,
@@ -254,10 +254,10 @@ RvdLogRecovery::FirstMasterBlockReadComplete(__in_opt KAsyncContextBase* const P
     }
 }
 
-VOID
-RvdLogRecovery::SecondMasterBlockReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS status = CompletedContext.Status();
     if (!NT_SUCCESS(status))
@@ -349,18 +349,18 @@ RvdLogRecovery::SecondMasterBlockReadComplete(__in_opt KAsyncContextBase* const 
 
     masterBlk = nullptr;
 
-    ULONGLONG logFileNumberOfChuncks = _LogFileLsnSpace / _Config.GetMaxQueuedWriteDepth();
+    std::uint64_t logFileNumberOfChuncks = _LogFileLsnSpace / _Config.GetMaxQueuedWriteDepth();
 
-    _IsSparseFile = ((_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? TRUE : FALSE;
+    _IsSparseFile = ((_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
     if (_IsSparseFile)
     {
         //
         // Configure KBlockFile to use sparse files
         //
-        status = _BlockDevice->SetSparseFile(TRUE);
+        status = _BlockDevice->SetSparseFile(true);
         if (! NT_SUCCESS(status))
         {
-            KTraceFailedAsyncRequest(status, this, (ULONGLONG)_BlockDevice.RawPtr(), 0);
+            KTraceFailedAsyncRequest(status, this, (std::uint64_t)_BlockDevice.RawPtr(), 0);
             DoComplete(status);
             return;         
         }
@@ -398,13 +398,13 @@ RvdLogRecovery::SecondMasterBlockReadComplete(__in_opt KAsyncContextBase* const 
         //
         // Read the last chunk of log space
         //
-        ULONGLONG lastChunckFileOffset = ToFileOffsetFromChunk(logFileNumberOfChuncks-1);
+        std::uint64_t lastChunckFileOffset = ToFileOffsetFromChunk(logFileNumberOfChuncks-1);
 
         _BlockDeviceReadOp0->Reuse();
         status = _BlockDevice->Read(
             lastChunckFileOffset,
             _Config.GetMaxQueuedWriteDepth(),
-            TRUE,                   // contiguous buffer
+            true,                   // contiguous buffer
             _IoBuffer0,
             KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::LastChunckReadComplete),
             nullptr,
@@ -430,15 +430,15 @@ RvdLogRecovery::SecondMasterBlockReadComplete(__in_opt KAsyncContextBase* const 
     }
 }
 
-BOOLEAN RvdLogRecovery::HasValidRecordHeader(
-    __in ULONGLONG ChunckNumber,
-    __in KIoBuffer& Chunck
+std::uint8_t RvdLogRecovery::HasValidRecordHeader(
+    std::uint64_t ChunckNumber,
+    KIoBuffer& Chunck
     )
 {
-    ULONG                   currentChunkOffset = 0;
+    std::uint32_t                   currentChunkOffset = 0;
     RvdLogRecordHeader*     currentChunkRecord = (RvdLogRecordHeader*)Chunck.First()->GetBuffer();
-    ULONG                   chunkSizeRead = Chunck.QuerySize();
-    ULONGLONG               currentChunkFileOffset = 0;
+    std::uint32_t                   chunkSizeRead = Chunck.QuerySize();
+    std::uint64_t               currentChunkFileOffset = 0;
 
     while (currentChunkOffset < chunkSizeRead)
     {
@@ -446,21 +446,21 @@ BOOLEAN RvdLogRecovery::HasValidRecordHeader(
 
         if (RecordHeaderAppearsValid(currentChunkRecord, currentChunkFileOffset))
         {
-            return(TRUE);
+            return(true);
         }
         currentChunkOffset += RvdDiskLogConstants::BlockSize;
-        currentChunkRecord = (RvdLogRecordHeader*)(((UCHAR*)currentChunkRecord) + RvdDiskLogConstants::BlockSize);
+        currentChunkRecord = (RvdLogRecordHeader*)(((std::uint8_t*)currentChunkRecord) + RvdDiskLogConstants::BlockSize);
     }
 
-    return(FALSE);
+    return(false);
 }
 
-VOID
-RvdLogRecovery::LastChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::LastChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
-    ULONGLONG lastChunckNumber = _LogFileLsnSpace / _Config.GetMaxQueuedWriteDepth();
+    std::uint64_t lastChunckNumber = _LogFileLsnSpace / _Config.GetMaxQueuedWriteDepth();
 
     NTSTATUS status = CompletedContext.Status();
     if (!NT_SUCCESS(status))
@@ -476,7 +476,7 @@ RvdLogRecovery::LastChunckReadComplete(__in_opt KAsyncContextBase* const Parent,
         return;
     }
 
-    BOOLEAN hasValidRecordHeader;
+    std::uint8_t hasValidRecordHeader;
     hasValidRecordHeader = HasValidRecordHeader(lastChunckNumber, *_IoBuffer0);
 
     if (! hasValidRecordHeader)
@@ -484,13 +484,13 @@ RvdLogRecovery::LastChunckReadComplete(__in_opt KAsyncContextBase* const Parent,
         //
         // Read the first chunk of log space
         //
-        ULONGLONG firstChunckFileOffset = ToFileOffsetFromChunk(0);
+        std::uint64_t firstChunckFileOffset = ToFileOffsetFromChunk(0);
 
         _BlockDeviceReadOp0->Reuse();
         status = _BlockDevice->Read(
             firstChunckFileOffset,
             _Config.GetMaxQueuedWriteDepth(),
-            TRUE,                   // contiguous buffer
+            true,                   // contiguous buffer
             _IoBuffer0,
             KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::FirstChunckReadComplete),
             nullptr,
@@ -519,10 +519,10 @@ RvdLogRecovery::LastChunckReadComplete(__in_opt KAsyncContextBase* const Parent,
     }
 }
 
-VOID
-RvdLogRecovery::FirstChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::FirstChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS status = CompletedContext.Status();
     if (!NT_SUCCESS(status))
@@ -538,7 +538,7 @@ RvdLogRecovery::FirstChunckReadComplete(__in_opt KAsyncContextBase* const Parent
         return;
     }
 
-    BOOLEAN hasValidRecordHeader;
+    std::uint8_t hasValidRecordHeader;
     hasValidRecordHeader = HasValidRecordHeader(0, *_IoBuffer0);
 
     if (! hasValidRecordHeader)
@@ -547,7 +547,7 @@ RvdLogRecovery::FirstChunckReadComplete(__in_opt KAsyncContextBase* const Parent
         // Both first and last chunks are zero, we need to find the range where data
         // is allocated.
         //
-        ULONGLONG firstChunckOffset = ToFileOffsetFromChunk(0);
+        std::uint64_t firstChunckOffset = ToFileOffsetFromChunk(0);
 
         status = _BlockDevice->QueryAllocations(firstChunckOffset,
                                         _LogFileLsnSpace,
@@ -579,16 +579,16 @@ RvdLogRecovery::StartNextChunckRead(
 )
 {
     NTSTATUS status;
-    ULONGLONG readOffset;
+    std::uint64_t readOffset;
 
-    readOffset = (_AllocatedRanges[_AllocatedRangeIndex].Offset + (ULONGLONG)_ChunckIndexInRange * (ULONGLONG)_Config.GetMaxQueuedWriteDepth());
+    readOffset = (_AllocatedRanges[_AllocatedRangeIndex].Offset + (std::uint64_t)_ChunckIndexInRange * (std::uint64_t)_Config.GetMaxQueuedWriteDepth());
 
     if (_DetermineChunckState == DetermineLowChunck)
     {
         //
         // Move forward in the allocations
         //
-        ULONGLONG topOffset = _AllocatedRanges[_AllocatedRangeIndex].Offset + _AllocatedRanges[_AllocatedRangeIndex].Length;
+        std::uint64_t topOffset = _AllocatedRanges[_AllocatedRangeIndex].Offset + _AllocatedRanges[_AllocatedRangeIndex].Length;
 
         if (readOffset >= topOffset)
         {
@@ -632,7 +632,7 @@ RvdLogRecovery::StartNextChunckRead(
             return(STATUS_NO_MORE_ENTRIES);
         }
 
-        ULONGLONG bottomOffset;
+        std::uint64_t bottomOffset;
         bottomOffset = _AllocatedRanges[_AllocatedRangeIndex].Offset;
 
         if (readOffset == bottomOffset)
@@ -645,7 +645,7 @@ RvdLogRecovery::StartNextChunckRead(
             _AllocatedRangeIndex--;
             if (_AllocatedRangeIndex != -1)
             {
-                ULONG chuncksInAllocation = (ULONG)(_AllocatedRanges[_AllocatedRangeIndex].Length / _Config.GetMaxQueuedWriteDepth());
+                std::uint32_t chuncksInAllocation = (std::uint32_t)(_AllocatedRanges[_AllocatedRangeIndex].Length / _Config.GetMaxQueuedWriteDepth());
                 KInvariant(chuncksInAllocation >= 1);
                 _ChunckIndexInRange = chuncksInAllocation - 1;
             }
@@ -661,13 +661,13 @@ RvdLogRecovery::StartNextChunckRead(
     }
 
     _ReadLength = _Config.GetMaxQueuedWriteDepth();
-    _CurrentChunckIndex = (ULONG)(readOffset / _Config.GetMaxQueuedWriteDepth());
+    _CurrentChunckIndex = (std::uint32_t)(readOffset / _Config.GetMaxQueuedWriteDepth());
 
     _BlockDeviceReadOp0->Reuse();
     status = _BlockDevice->Read(
         readOffset + RvdDiskLogConstants::BlockSize,
         _ReadLength,
-        TRUE,                   // contiguous buffer
+        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::ChunckReadComplete),
         nullptr,
@@ -691,10 +691,10 @@ RvdLogRecovery::StartNextChunckRead(
     return(status);
 }
 
-VOID
-RvdLogRecovery::GetAllocatedRangesComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::GetAllocatedRangesComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS status = CompletedContext.Status();
     if (!NT_SUCCESS(status))
@@ -726,11 +726,11 @@ RvdLogRecovery::GetAllocatedRangesComplete(__in_opt KAsyncContextBase* const Par
     // file. It will be fixed up when read actually happens. This is to make it easier for reading
     // to start on a chunck boundary and has the proper length
     //
-    for (ULONG i = 0; i < _AllocatedRanges.size(); i++)
+    for (std::uint32_t i = 0; i < _AllocatedRanges.size(); i++)
     {
-        ULONGLONG baseOffset = _AllocatedRanges[i].Offset - RvdDiskLogConstants::BlockSize;
-        ULONGLONG baseLength = _AllocatedRanges[i].Length;
-        ULONGLONG baseChunckOffset;
+        std::uint64_t baseOffset = _AllocatedRanges[i].Offset - RvdDiskLogConstants::BlockSize;
+        std::uint64_t baseLength = _AllocatedRanges[i].Length;
+        std::uint64_t baseChunckOffset;
 
         baseChunckOffset = (baseOffset / _Config.GetMaxQueuedWriteDepth()) * _Config.GetMaxQueuedWriteDepth();
 
@@ -747,7 +747,7 @@ RvdLogRecovery::GetAllocatedRangesComplete(__in_opt KAsyncContextBase* const Par
     _DetermineChunckState = DetermineLowChunck;
     _AllocatedRangeIndex = 0;
     _ChunckIndexInRange = 0;
-    _LowChunkIndex = (ULONG)-1;
+    _LowChunkIndex = (std::uint32_t)-1;
 
     status = StartNextChunckRead();
     if (status == STATUS_NO_MORE_ENTRIES)
@@ -770,10 +770,10 @@ RvdLogRecovery::GetAllocatedRangesComplete(__in_opt KAsyncContextBase* const Par
     // continued at ChunckReadComplete()
 }
 
-VOID
-RvdLogRecovery::ChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS status = CompletedContext.Status();
     if (!NT_SUCCESS(status))
@@ -789,7 +789,7 @@ RvdLogRecovery::ChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __i
         return;
     }
 
-    BOOLEAN hasValidRecordHeader = HasValidRecordHeader(_CurrentChunckIndex, *_IoBuffer0);
+    std::uint8_t hasValidRecordHeader = HasValidRecordHeader(_CurrentChunckIndex, *_IoBuffer0);
 
     //KDbgCheckpointWData(0, "Recovery Read ok", STATUS_SUCCESS, isAllZero ? 0 : 1, _ReadLength, _AllocatedRangeIndex, _ChunckIndexInRange);
 
@@ -806,11 +806,11 @@ RvdLogRecovery::ChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __i
             // Now start looking at the high chunk from the end of the file to the beginning
             //
             _DetermineChunckState = DetermineHighChunck;
-            _HighChunkIndex = (ULONG)-1;
+            _HighChunkIndex = (std::uint32_t)-1;
 
             _AllocatedRangeIndex = _AllocatedRanges.size() - 1;
 
-            ULONG chuncksInAllocation = (ULONG)(_AllocatedRanges[_AllocatedRangeIndex].Length / _Config.GetMaxQueuedWriteDepth());
+            std::uint32_t chuncksInAllocation = (std::uint32_t)(_AllocatedRanges[_AllocatedRangeIndex].Length / _Config.GetMaxQueuedWriteDepth());
             KInvariant(chuncksInAllocation >= 1);
             _ChunckIndexInRange = chuncksInAllocation - 1;
 
@@ -824,7 +824,7 @@ RvdLogRecovery::ChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __i
             //
             _HighChunkIndex = _CurrentChunckIndex;
 
-            KDbgCheckpointWData(0, "Recovery HighAndLow", STATUS_SUCCESS, (ULONGLONG)this, _LowChunkIndex, _HighChunkIndex, 0);
+            KDbgCheckpointWData(0, "Recovery HighAndLow", STATUS_SUCCESS, (std::uint64_t)this, _LowChunkIndex, _HighChunkIndex, 0);
             DetermineChuncksComplete(_LowChunkIndex, _HighChunkIndex+1);
             return;
         }
@@ -855,10 +855,10 @@ RvdLogRecovery::ChunckReadComplete(__in_opt KAsyncContextBase* const Parent, __i
 
 }
 
-VOID
+void
 RvdLogRecovery::DetermineChuncksComplete(
-    __in ULONGLONG LowSearchChunckNumber,
-    __in ULONGLONG LogFileNumberOfChuncks
+    std::uint64_t LowSearchChunckNumber,
+    std::uint64_t LogFileNumberOfChuncks
     )
 {
     NTSTATUS status;
@@ -914,7 +914,7 @@ RvdLogRecovery::DetermineChuncksComplete(
     ReadLowChunck();
 }
 
-VOID
+void
 RvdLogRecovery::ReadLowChunck()
 //
 // Entry:
@@ -924,9 +924,9 @@ RvdLogRecovery::ReadLowChunck()
 //      _IoBuffer - contains the data read from the chunk @_LowSearchChunkNumber
 {
     // Read @ _LowSearchChunkNumber a buffer of RvdDiskLogConstants::MaxQueuedWriteDepth (one chunck)
-    ULONGLONG   fileOffset = ToFileOffsetFromChunk(_LowSearchChunkNumber);
+    std::uint64_t   fileOffset = ToFileOffsetFromChunk(_LowSearchChunkNumber);
 
-    ULONG bufferLength = _Config.GetMaxQueuedWriteDepth() / _MaxNonContiguousReadBuffers;
+    std::uint32_t bufferLength = _Config.GetMaxQueuedWriteDepth() / _MaxNonContiguousReadBuffers;
     if (bufferLength < _MinNonContiguousReadBufferLength)
     {
         bufferLength = _MinNonContiguousReadBufferLength;
@@ -962,11 +962,11 @@ RvdLogRecovery::ReadLowChunck()
 }
 
 
-VOID
-RvdLogRecovery::ReadLowChunckComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::ReadLowChunckComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from ReadLowChunck()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     KDbgCheckpointWData(0, "ReadNonContiguous Complete", STATUS_SUCCESS, 
         ToFileOffsetFromChunk(_LowSearchChunkNumber), _Config.GetMaxQueuedWriteDepth(), 0, 0);
@@ -986,15 +986,15 @@ RvdLogRecovery::ReadLowChunckComplete(__in_opt KAsyncContextBase* const Parent, 
     }
 
     KInvariant(_IoBuffer0->QuerySize() == _Config.GetMaxQueuedWriteDepth());
-    SearchLowChunckRead(FALSE);
+    SearchLowChunckRead(false);
 }
 
-VOID
-RvdLogRecovery::SplitRecordReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from SearchLowChunckRead() when the last record in the current chunk is split across
 // that chunk boundary
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     NTSTATUS status = CompletedContext.Status();
 
@@ -1017,16 +1017,16 @@ RvdLogRecovery::SplitRecordReadComplete(__in_opt KAsyncContextBase* const Parent
     union
     {
         RvdLogRecordHeader*     currentRecord;
-        UCHAR*                  rawBufferPtr;
+        std::uint8_t*                  rawBufferPtr;
     };
 
     currentRecord = (RvdLogRecordHeader*)_SplitReadBuffer->GetBuffer();
 
-    BOOLEAN                 readWasWrapped = (_IoBuffer1 != nullptr);
-    ULONG                   additionalSizeRead = readWasWrapped ? (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize())
+    std::uint8_t                 readWasWrapped = (_IoBuffer1 != nullptr);
+    std::uint32_t                   additionalSizeRead = readWasWrapped ? (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize())
                                                                 : _IoBuffer0->QuerySize();
     KAssert(additionalSizeRead < currentRecord->ThisHeaderSize);
-    ULONG                   ioBuffer0Offset = currentRecord->ThisHeaderSize - additionalSizeRead;
+    std::uint32_t                   ioBuffer0Offset = currentRecord->ThisHeaderSize - additionalSizeRead;
 
     KMemCpySafe(
         rawBufferPtr + ioBuffer0Offset, 
@@ -1050,19 +1050,19 @@ RvdLogRecovery::SplitRecordReadComplete(__in_opt KAsyncContextBase* const Parent
     _IoBuffer0->AddIoBufferElement(*_SplitReadBuffer.RawPtr());
     _SplitReadBuffer.Reset();
 
-    SearchLowChunckRead(TRUE);
+    SearchLowChunckRead(true);
 }
 
 // TODO: Get rid of the extra KDbgCheckpointWData
 
 NTSTATUS RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
-    __in KIoBuffer& ChunkIoBuffer,
-    __in KIoBufferElement& ChunkIoBufferElementHint,
-    __in ULONG ChunkIoBufferPositionHint,
-    __in ULONG ChunkOffset,
-    __inout RvdLogRecordHeader*& RecordHeaderCopy,
-    __out KBuffer::SPtr& ChunkRecordHeaderAndMetadataBuffer,
-    __out ULONG& ChunkRecordHeaderAndMetadataBufferSize
+    KIoBuffer& ChunkIoBuffer,
+    KIoBufferElement& ChunkIoBufferElementHint,
+    std::uint32_t ChunkIoBufferPositionHint,
+    std::uint32_t ChunkOffset,
+    RvdLogRecordHeader*& RecordHeaderCopy,
+    KBuffer::SPtr& ChunkRecordHeaderAndMetadataBuffer,
+    std::uint32_t& ChunkRecordHeaderAndMetadataBufferSize
     )
 {
     //
@@ -1071,9 +1071,9 @@ NTSTATUS RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
     // contiguous or if contiguous, return a pointer into the KIoBuffer
     //
     NTSTATUS status;
-    BOOLEAN b;
-    ULONG sizeNeeded;
-    ULONG sizeLeftInIoBuffer;
+    std::uint8_t b;
+    std::uint32_t sizeNeeded;
+    std::uint32_t sizeLeftInIoBuffer;
     RvdLogRecordHeader* recordHeader;
     KIoBufferElement::SPtr chunkIoBufferElementHint = &ChunkIoBufferElementHint;
 
@@ -1110,14 +1110,14 @@ NTSTATUS RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
 }
 
 RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
-    __in KIoBuffer& ChunkIoBuffer,
-    __in ULONG ChunkOffset,
-    __in ULONG SkipOffset,
-    __inout KIoBufferElement::SPtr& ChunkIoBufferElementHint,
-    __inout ULONG& ChunkIoBufferPositionHint,
-    __inout ULONG& ChunkIoBufferSize,
-    __inout ULONG& InElementOffset,
-    __inout PUCHAR& InElementPointer
+    KIoBuffer& ChunkIoBuffer,
+    std::uint32_t ChunkOffset,
+    std::uint32_t SkipOffset,
+    KIoBufferElement::SPtr& ChunkIoBufferElementHint,
+    std::uint32_t& ChunkIoBufferPositionHint,
+    std::uint32_t& ChunkIoBufferSize,
+    std::uint32_t& InElementOffset,
+    PUCHAR& InElementPointer
     )
 {
     if ((InElementOffset + SkipOffset) >= ChunkIoBufferSize)
@@ -1125,7 +1125,7 @@ RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
         InElementPointer = (PUCHAR)ChunkIoBuffer.GetContiguousPointer(ChunkIoBufferElementHint,
                                                                       ChunkIoBufferPositionHint,
                                                                       ChunkOffset, sizeof(RvdLogRecordHeader));
-        InElementOffset = (ULONG)((ULONG_PTR)InElementPointer - (ULONG_PTR)ChunkIoBufferElementHint->GetBuffer());
+        InElementOffset = (std::uint32_t)((ULONG_PTR)InElementPointer - (ULONG_PTR)ChunkIoBufferElementHint->GetBuffer());
         ChunkIoBufferSize = ChunkIoBufferElementHint->QuerySize();
     } else {
         //
@@ -1139,27 +1139,27 @@ RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
     
 }
 
-VOID
-RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
+void
+RvdLogRecovery::SearchLowChunckRead(std::uint8_t IsContinuedSplitRead)
 // Continued from ReadLowChunck or SplitRecordReadComplete()
 {
     //** Scan current chunk just read for its highest Lsn record
     RvdLogRecordHeader*     currentChunkRecord;
     KBuffer::SPtr           currentRecordHeaderBuffer;
-    ULONG                   currentRecordHeaderBufferSize;
+    std::uint32_t                   currentRecordHeaderBufferSize;
    
-    BOOLEAN                 foundValidRecord = FALSE;
-    BOOLEAN                 foundHole = FALSE;
-    ULONG                   chunkSizeRead = _IoBuffer0->QuerySize();
+    std::uint8_t                 foundValidRecord = false;
+    std::uint8_t                 foundHole = false;
+    std::uint32_t                   chunkSizeRead = _IoBuffer0->QuerySize();
     NTSTATUS                status;
-    ULONGLONG               currentChunkFileOffset = 0;
+    std::uint64_t               currentChunkFileOffset = 0;
 
-    ULONG                   splitReadOffset = 0;
-    ULONG                   currentChunkOffset = 0;
+    std::uint32_t                   splitReadOffset = 0;
+    std::uint32_t                   currentChunkOffset = 0;
     KIoBufferElement::SPtr  currentChunkIoBufferElementHint = _IoBuffer0->First();
-    ULONG                   currentChunkIoBufferPositionHint = 0;
-    ULONG                   chunkIoBufferSize = currentChunkIoBufferElementHint->QuerySize();
-    ULONG                   inElementOffset = 0;
+    std::uint32_t                   currentChunkIoBufferPositionHint = 0;
+    std::uint32_t                   chunkIoBufferSize = currentChunkIoBufferElementHint->QuerySize();
+    std::uint32_t                   inElementOffset = 0;
     PUCHAR                  inElementPointer = (PUCHAR)currentChunkIoBufferElementHint->GetBuffer();
     currentChunkRecord = GetCurrentChunkRecordHeader(*_IoBuffer0, currentChunkOffset, 0,
                                                      currentChunkIoBufferElementHint,
@@ -1256,7 +1256,7 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
                     return;
                 }
 
-                ULONG headerPortionSizeRead = chunkSizeRead - currentChunkOffset;
+                std::uint32_t headerPortionSizeRead = chunkSizeRead - currentChunkOffset;
                 KAssert(headerPortionSizeRead < currentChunkRecord->ThisHeaderSize);
 
                 // Save what's been read already
@@ -1274,14 +1274,14 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
             }
 
             // Finish validation of the header
-            ULONG sizeToCheckSum = sizeof(RvdLogRecordHeader) + currentChunkRecord->MetaDataSize;
+            std::uint32_t sizeToCheckSum = sizeof(RvdLogRecordHeader) + currentChunkRecord->MetaDataSize;
 
             if (sizeToCheckSum <= currentRecordHeaderBufferSize)
             {
-                ULONGLONG savedChksum = currentChunkRecord->ThisBlockChecksum;
+                std::uint64_t savedChksum = currentChunkRecord->ThisBlockChecksum;
                 currentChunkRecord->ThisBlockChecksum = 0;
-                ULONGLONG partialChksum = KChecksum::Crc64(
-                    ((UCHAR*)currentChunkRecord) + sizeof(currentChunkRecord->LsnChksumBlock),
+                std::uint64_t partialChksum = KChecksum::Crc64(
+                    ((std::uint8_t*)currentChunkRecord) + sizeof(currentChunkRecord->LsnChksumBlock),
                     sizeToCheckSum - sizeof(currentChunkRecord->LsnChksumBlock));
 
                 currentChunkRecord->ThisBlockChecksum = savedChksum;
@@ -1295,7 +1295,7 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
                     // be interesting as we are searching for the highest LSN record in the log. _NextLsnToWrite
                     // is used to track the next min LSN value OR the next exact value when scanning a valid
                     // region.
-                    ULONG   recordSize = currentChunkRecord->IoBufferSize + currentChunkRecord->ThisHeaderSize;
+                    std::uint32_t   recordSize = currentChunkRecord->IoBufferSize + currentChunkRecord->ThisHeaderSize;
 
                     ReportPhysicallyCorrectRecordHeader(currentChunkFileOffset, *currentChunkRecord, __LINE__);
 
@@ -1307,7 +1307,7 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
                     {
                         // We have found a record which is exactly beyond the current observed max LSN (or the first in the file).
                         // Capture limits and "high-water marks".
-                        foundValidRecord = TRUE;
+                        foundValidRecord = true;
                         _HighestLsnChunkNumber = _LowSearchChunkNumber;
 
                         KAssert(_HighestLsn < currentChunkRecord->Lsn);
@@ -1337,7 +1337,7 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
                         // we have a case where records in this chunk contain a valid highest LSN
                         // record followed by a valid record of a lower LSN. This indicates that
                         // the log has potentially wrapped. Treat the lower LSN record as a hole.
-                        foundHole = TRUE;
+                        foundHole = true;
                         ReportOldRecordHeader(currentChunkFileOffset, *currentChunkRecord, __LINE__);
                         break;
                     }
@@ -1369,7 +1369,7 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
         {
             // had found at least one previous valid record (set) - we have detected a hole
             // after that valid record set.
-            foundHole = TRUE;
+            foundHole = true;
             ReportHoleFoundInChunk(currentChunkFileOffset, _LowSearchChunkNumber, __LINE__);
 
             if (_IsSparseFile)
@@ -1381,9 +1381,9 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
                 // record
                 //
                 PULONGLONG p = (PULONGLONG)currentChunkRecord;
-                ULONGLONG zero = 0;
-                ULONG count = RvdDiskLogConstants::BlockSize / sizeof(ULONGLONG);
-                for (ULONG i = 0; i < count; i++)
+                std::uint64_t zero = 0;
+                std::uint32_t count = RvdDiskLogConstants::BlockSize / sizeof(std::uint64_t);
+                for (std::uint32_t i = 0; i < count; i++)
                 {
                     if (p[i] != zero)
                     {
@@ -1442,7 +1442,7 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
 
         // Half the search space btw these two points.
         KAssert(_HighestLsnChunkNumber <= _LowSearchChunkNumber);
-        ULONGLONG remainingSearchSpace = _LowSearchChunkNumber - _HighestLsnChunkNumber;
+        std::uint64_t remainingSearchSpace = _LowSearchChunkNumber - _HighestLsnChunkNumber;
         if (remainingSearchSpace > 1)
         {
             // Search [_HighestLsnChunkNumber, _LowSearchChunkNumber)
@@ -1471,7 +1471,7 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
                 // There are more chunks in the interval (_LowSearchChunkNumber, _MaxNumberOfSearchChunks-1]
                 // Search next chunk - in binary search fashion - halve the remaining space
                 _SearchSpaceStep = (_MaxNumberOfSearchChunks - _LowSearchChunkNumber) / 2;
-                KAssert((LONG)_SearchSpaceStep > 0);
+                KAssert((std::int32_t)_SearchSpaceStep > 0);
 
                 _LowSearchChunkNumber = _LowSearchChunkNumber + _SearchSpaceStep;
                 KAssert(_LowSearchChunkNumber < _LogFileNumberOfChuncks);
@@ -1509,10 +1509,10 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
     // observed by a logger application and thus will become the highest LSN of the recovered log.
 
     KAssert(_HighestLsn < _NextLsnToWrite);
-    ULONGLONG   highestLsnRecordSize = _NextLsnToWrite.Get() - _HighestLsn.Get();
+    std::uint64_t   highestLsnRecordSize = _NextLsnToWrite.Get() - _HighestLsn.Get();
     KAssert(highestLsnRecordSize <= _Config.GetMaxQueuedWriteDepth());
 
-    LONGLONG    sizeOfSpacePreceedingHighLsn = _Config.GetMaxQueuedWriteDepth() - highestLsnRecordSize;
+    std::int64_t    sizeOfSpacePreceedingHighLsn = _Config.GetMaxQueuedWriteDepth() - highestLsnRecordSize;
     RvdLogLsn   lowBaseLsnToSearch = (_HighestLsn.Get() < sizeOfSpacePreceedingHighLsn)
                                         ? RvdLogLsn::Min()
                                         : _HighestLsn.Get() - sizeOfSpacePreceedingHighLsn;
@@ -1538,16 +1538,16 @@ RvdLogRecovery::SearchLowChunckRead(__in BOOLEAN IsContinuedSplitRead)
     // contains the entire record @_HighestLsn - as its last record.
     StartMultipartRead(
         lowBaseLsnToSearch,
-        (ULONG)sizeOfSpacePreceedingHighLsn,
+        (std::uint32_t)sizeOfSpacePreceedingHighLsn,
         KAsyncContextBase::CompletionCallback(this, &RvdLogRecovery::SearchFinalHighLsnReadComplete));
     // Continued @ SearchFinalHighLsnReadComplete()
 }
 
-VOID
-RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from SearchLowChunckRead() - via StartMultipartRead()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     NTSTATUS status = CompletedContext.Status();
 
@@ -1582,10 +1582,9 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
         // We did a split read - build a single memory continous buffer under _IoBuffer0 for the sake
         // of simplicity.
         KIoBufferElement::SPtr      b;
-        UCHAR*                      bPtr;
+        std::uint8_t*                      bPtr;
 
         // Hint to prefast
-        __analysis_assume(_MultipartReadSize == (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()));
 
         NTSTATUS status1 = KIoBufferElement::CreateNew(
             _MultipartReadSize,
@@ -1629,14 +1628,14 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
     //
     RvdLogLsn               nextExpectedLsn(_MultipartReadLsn);
     RvdLogRecordHeader*     currentRecord = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
-    ULONGLONG               currentOffset = 0;
-    BOOLEAN                 foundValidRecord = FALSE;
-    BOOLEAN                 foundHole = FALSE;
+    std::uint64_t               currentOffset = 0;
+    std::uint8_t                 foundValidRecord = false;
+    std::uint8_t                 foundHole = false;
     RvdLogLsn               nextLsnToWrite;
     RvdLogLsn               highestLsn;
     RvdLogLsn               highestCompletedLsn;
     RvdLogLsn               highestCheckpointLsn;
-    ULONGLONG               currentFileOffset = 0;  // Assumes IoBuffer0->QuerySize() > 0
+    std::uint64_t               currentFileOffset = 0;  // Assumes IoBuffer0->QuerySize() > 0
 
     while (currentOffset < _IoBuffer0->QuerySize())
     {
@@ -1647,13 +1646,13 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
             // May have the valid start of a record
 
             // Finish validation of the header and metadata
-            NTSTATUS status1 = currentRecord->ChecksumIsValid(_IoBuffer0->QuerySize() - static_cast<ULONG>(currentOffset));
+            NTSTATUS status1 = currentRecord->ChecksumIsValid(_IoBuffer0->QuerySize() - static_cast<std::uint32_t>(currentOffset));
                     
             if (NT_SUCCESS(status1))
             {
                 // We have physically a correct record (header). Must be higher in LSN space than observed to
                 // be interesting as we are searching for the head of the log
-                ULONG   recordSize = currentRecord->IoBufferSize + currentRecord->ThisHeaderSize;
+                std::uint32_t   recordSize = currentRecord->IoBufferSize + currentRecord->ThisHeaderSize;
 
                 ReportPhysicallyCorrectRecordHeader(currentFileOffset, *currentRecord, __LINE__);
 
@@ -1661,7 +1660,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
                 {
                     // We have found a record which is exactly beyond the current observed max LSN (or the first in the file).
                     // Capture limits and "high-water marks".
-                    foundValidRecord = TRUE;
+                    foundValidRecord = true;
 
                     KAssert(highestLsn < currentRecord->Lsn);
                     highestLsn = currentRecord->Lsn;
@@ -1690,7 +1689,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
                     // we have a case where records in this chunk contain a valid highest LSN
                     // record followed by a valid record of a lower LSN. This indicates that
                     // the log has potentially wrapped. Treat the lower LSN record as a hole.
-                    foundHole = TRUE;
+                    foundHole = true;
 
                     ReportOldRecordHeader(
                         currentFileOffset,
@@ -1702,21 +1701,21 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
 
                 currentOffset += recordSize;
                 nextExpectedLsn = nextExpectedLsn.Get() + recordSize;
-                currentRecord = (RvdLogRecordHeader*)(((UCHAR*)currentRecord) + recordSize);
+                currentRecord = (RvdLogRecordHeader*)(((std::uint8_t*)currentRecord) + recordSize);
                 continue;
             }
         }
 
         if (foundValidRecord)
         {
-            foundHole = TRUE;
+            foundHole = true;
             ReportHoleFoundSearchingForFinalHighLsn(currentFileOffset, __LINE__);
             break;
         }
 
         currentOffset += RvdDiskLogConstants::BlockSize;
         nextExpectedLsn = nextExpectedLsn.Get() + RvdDiskLogConstants::BlockSize;
-        currentRecord = (RvdLogRecordHeader*)(((UCHAR*)currentRecord) + RvdDiskLogConstants::BlockSize);
+        currentRecord = (RvdLogRecordHeader*)(((std::uint8_t*)currentRecord) + RvdDiskLogConstants::BlockSize);
     }
 
     if (foundValidRecord)
@@ -1758,7 +1757,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
     ValidateLogHeadRecords();
 }
 
-VOID
+void
 RvdLogRecovery::ValidateLogHeadRecords()
 // Continued from SearchFinalHighLsnReadComplete() OR SearchLowChunckReadComplete()
 {
@@ -1787,7 +1786,7 @@ RvdLogRecovery::ValidateLogHeadRecords()
     StartLowestHeadRecordRead();
 }
 
-VOID
+void
 RvdLogRecovery::StartLowestHeadRecordRead()
 {
     // Read the first block of the record @_LowestHeadLsn
@@ -1799,11 +1798,11 @@ RvdLogRecovery::StartLowestHeadRecordRead()
     // Continued @ HeadRecordReadComplete()
 }
 
-VOID
-RvdLogRecovery::LowestHeadRecordReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::LowestHeadRecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from StartHeadRecordRead()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     NTSTATUS status = CompletedContext.Status();
     CompletedContext.Reuse();
@@ -1837,16 +1836,16 @@ RvdLogRecovery::LowestHeadRecordReadComplete(__in_opt KAsyncContextBase* const P
     KAssert(_IoBuffer0->QueryNumberOfIoBufferElements() == 1);
 
     RvdLogRecordHeader*     recordHeader = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
-    ULONG                   recordSize = recordHeader->IoBufferSize + recordHeader->ThisHeaderSize;
+    std::uint32_t                   recordSize = recordHeader->IoBufferSize + recordHeader->ThisHeaderSize;
     KAssert(_IoBuffer0->QuerySize() == recordSize);
 
     // Validate the user portions of the record @_LowestHeadLsn
     void*       metadataPtr = nullptr;
-    ULONG       metatdataSize = 0;
+    std::uint32_t       metatdataSize = 0;
     void*       ioBufferPtr = nullptr;
     RvdLogLsn   recordsCheckpointLsn;
     RvdLogAsn   userRecordsAsn;
-    ULONGLONG   userRecordsAsnVersion = 0;
+    std::uint64_t   userRecordsAsnVersion = 0;
 
     if (recordHeader->LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
     {
@@ -1884,7 +1883,7 @@ RvdLogRecovery::LowestHeadRecordReadComplete(__in_opt KAsyncContextBase* const P
                 metatdataSize = userRecordHeader->MetaDataSize
                                     - (sizeof(RvdLogUserRecordHeader) - sizeof(RvdLogRecordHeader));
 
-                ioBufferPtr = ((UCHAR*)userRecordHeader) + userRecordHeader->ThisHeaderSize;
+                ioBufferPtr = ((std::uint8_t*)userRecordHeader) + userRecordHeader->ThisHeaderSize;
                 userRecordsAsn = userRecordHeader->Asn;
                 userRecordsAsnVersion = userRecordHeader->AsnVersion;
             }
@@ -1970,7 +1969,7 @@ RvdLogRecovery::LowestHeadRecordReadComplete(__in_opt KAsyncContextBase* const P
     ReadLastCheckpoint();
 }
 
-VOID
+void
 RvdLogRecovery::ReadLastCheckpoint()
 {
     if (_HighestCheckpointLsn.IsNull())
@@ -1993,11 +1992,11 @@ RvdLogRecovery::ReadLastCheckpoint()
     // Continued @ ReadLastCheckpointComplete()
 }
 
-VOID
-RvdLogRecovery::ReadLastCheckpointComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::ReadLastCheckpointComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from ReadLastCheckpoint()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     NTSTATUS status = CompletedContext.Status();
     CompletedContext.Reuse();
@@ -2029,7 +2028,7 @@ RvdLogRecovery::ReadLastCheckpointComplete(__in_opt KAsyncContextBase* const Par
     RvdLogStreamInformation*    cpStream = nullptr;
     RvdLogLsn                   lowestLsn(RvdLogLsn::Max());
 
-    for (ULONG ix = 0; ix < cpRecord->NumberOfLogStreams; ix++)
+    for (std::uint32_t ix = 0; ix < cpRecord->NumberOfLogStreams; ix++)
     {
         if ((cpRecord->LogStreamArray[ix].LogStreamId != RvdDiskLogConstants::InvalidLogStreamId()) &&
             (cpRecord->LogStreamArray[ix].LogStreamId != RvdDiskLogConstants::FreeStreamInfoStreamId()) &&
@@ -2111,7 +2110,7 @@ RvdLogRecovery::ReadLastCheckpointComplete(__in_opt KAsyncContextBase* const Par
     // Capture lowest and nextToWrite (cpStream->NextLsn)
     _LowestLsn = lowestLsn;
 
-    BOOLEAN     lastRecordIsCheckpoint = (_HighestCompletedLsn == cpStream->HighestLsn);
+    std::uint8_t     lastRecordIsCheckpoint = (_HighestCompletedLsn == cpStream->HighestLsn);
     if (lastRecordIsCheckpoint)
     {
         // Special case: the last record in the log is the highest CP record
@@ -2149,7 +2148,7 @@ RvdLogRecovery::ReadLastCheckpointComplete(__in_opt KAsyncContextBase* const Par
     ReadNextCompletedLsn();
 }
 
-VOID
+void
 RvdLogRecovery::ReadNextCompletedLsn()
 // Continued from ReadLastCheckpoint()
 {
@@ -2167,11 +2166,11 @@ RvdLogRecovery::ReadNextCompletedLsn()
     // Continued @ ReadNextCompletedLsnCallback()
 }
 
-VOID
-RvdLogRecovery::ReadNextCompletedLsnCallback(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecovery::ReadNextCompletedLsnCallback(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from ReadNextCompletedLsn()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     NTSTATUS status = CompletedContext.Status();
     CompletedContext.Reuse();
@@ -2188,7 +2187,7 @@ RvdLogRecovery::ReadNextCompletedLsnCallback(__in_opt KAsyncContextBase* const P
 
     // Validate and process current record's stream extent info
     RvdLogStreamInformation* streamInfo = nullptr;
-    for (ULONG ix = 0; ix < _NumberOfStreams; ix++)
+    for (std::uint32_t ix = 0; ix < _NumberOfStreams; ix++)
     {
         if (recordHeader->LogStreamId == _StreamInfos[ix].LogStreamId)
         {
@@ -2233,7 +2232,7 @@ RvdLogRecovery::ReadNextCompletedLsnCallback(__in_opt KAsyncContextBase* const P
         streamInfo->LowestLsn = recordHeader->Lsn;
     }
 
-    ULONG recordSize;
+    std::uint32_t recordSize;
     streamInfo->HighestLsn = recordHeader->Lsn;
     streamInfo->NextLsn = recordHeader->Lsn
                             + (recordSize = (recordHeader->ThisHeaderSize + recordHeader->IoBufferSize));
@@ -2249,7 +2248,7 @@ RvdLogRecovery::ReadNextCompletedLsnCallback(__in_opt KAsyncContextBase* const P
     AllStreamLimitsRecovered();
 }
 
-VOID
+void
 RvdLogRecovery::AllStreamLimitsRecovered()
 //  Continued from ReadNextCompletedLsnCallback() or ReadLastCheckpointComplete()
 {
@@ -2261,7 +2260,7 @@ RvdLogRecovery::AllStreamLimitsRecovered()
     KInvariant(_HighestCheckpointLsn < _NextLsnToWrite);
     KInvariant(_HighestCheckpointLsn <= _HighestCompletedLsn);
 
-    ULONGLONG spaceUsed = _NextLsnToWrite.Get() - _LowestLsn.Get();
+    std::uint64_t spaceUsed = _NextLsnToWrite.Get() - _LowestLsn.Get();
     KInvariant(spaceUsed <= _LogFileLsnSpace);
 
     _LogFileFreeSpace = _LogFileLsnSpace - spaceUsed;
@@ -2275,8 +2274,8 @@ RvdLogRecovery::AllStreamLimitsRecovered()
 
 
 //** Common support functions
-VOID
-RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRead, __in KAsyncContextBase::CompletionCallback Callback)
+void
+RvdLogRecovery::StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead, KAsyncContextBase::CompletionCallback Callback)
 //
 // Start a read that completes up to two reads @Callback. There will be two reads iif the Lsn space requested
 // wraps back to the start of file.
@@ -2294,14 +2293,14 @@ RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRe
 //      NOTE: DoComplete() will be called if an error is detected (_ValidationProcessStatus will have the offending status)
 //
 {
-    ULONG       firstSegSize;
-    ULONGLONG   firstOffset = RvdLogRecordHeader::ToFileAddress(
+    std::uint32_t       firstSegSize;
+    std::uint64_t   firstOffset = RvdLogRecordHeader::ToFileAddress(
         LsnToRead,
         _LogFileLsnSpace,
         SizeToRead,
         firstSegSize);
 
-    BOOLEAN     lastLsnSpaceChunkWrapsLog = (SizeToRead != firstSegSize);
+    std::uint8_t     lastLsnSpaceChunkWrapsLog = (SizeToRead != firstSegSize);
     _ReadOpCount = lastLsnSpaceChunkWrapsLog ? 2 : 1;
     _FileOffset = firstOffset;
     _FileOffset1 = 0;
@@ -2316,7 +2315,7 @@ RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRe
     NTSTATUS status = _BlockDevice->Read(
         firstOffset,
         firstSegSize,
-        TRUE,                   // contiguous buffer
+        true,                   // contiguous buffer
         _IoBuffer0,
         Callback,
         nullptr,
@@ -2330,8 +2329,8 @@ RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRe
 
     if (lastLsnSpaceChunkWrapsLog)
     {
-        ULONG       secondSegSize;
-        ULONGLONG   secondOffset = RvdLogRecordHeader::ToFileAddress(
+        std::uint32_t       secondSegSize;
+        std::uint64_t   secondOffset = RvdLogRecordHeader::ToFileAddress(
             LsnToRead + firstSegSize,
             _LogFileLsnSpace,
             (SizeToRead - firstSegSize),
@@ -2341,7 +2340,7 @@ RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRe
         status = _BlockDevice->Read(
             secondOffset,
             secondSegSize,
-            TRUE,                   // contiguous buffer
+            true,                   // contiguous buffer
             _IoBuffer1,
             Callback,
             nullptr,
@@ -2361,23 +2360,23 @@ RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRe
     }
 }
 
-BOOLEAN
+std::uint8_t
 RvdLogRecovery::RecordHeaderAppearsValid(
-    __in RvdLogRecordHeader* const RecordHeader,
-    __in ULONGLONG const CurrentFileOffset,
-    __in_opt RvdLogLsn* const LsnToValidate)
+    RvdLogRecordHeader* const RecordHeader,
+    std::uint64_t const CurrentFileOffset,
+    RvdLogLsn* const LsnToValidate)
 {
     if (RecordHeader->IsBasicallyValid(_Config, CurrentFileOffset, _LogId, _LogSignature, _LogFileLsnSpace, LsnToValidate))
     {
         ReportRecordHeaderApprearsValid(*RecordHeader, CurrentFileOffset);
-        return TRUE;
+        return true;
     }
 
     ReportRecordHeaderIsInvalid(*RecordHeader, CurrentFileOffset);
-    return FALSE;
+    return false;
 }
 
-VOID
+void
 RvdLogRecovery::CompleteWithEmptyLogIndication()
 {
     RvdLogStreamInformation& cpStreamInfo = _StreamInfos[0];
@@ -2404,14 +2403,14 @@ RvdLogRecovery::CompleteWithEmptyLogIndication()
 //** Log File Recovery/Verification Record Reader implementation
 NTSTATUS
 RvdLogRecoveryBase::RecordReader::Create(
-    __in KBlockDevice::SPtr FromBlockDevice,
-    __in RvdLogConfig& Config,
-    __in ULONGLONG const LogSpace,
-    __in RvdLogId& LogId,
-    __in ULONG (&LogSignature)[RvdDiskLogConstants::SignatureULongs],
-    __out RecordReader::SPtr& Result,
-    __in ULONG const AllocationTag,
-    __in KAllocator& Allocator)
+    KBlockDevice::SPtr FromBlockDevice,
+    RvdLogConfig& Config,
+    std::uint64_t const LogSpace,
+    RvdLogId& LogId,
+    std::uint32_t (&LogSignature)[RvdDiskLogConstants::SignatureULongs],
+    RecordReader::SPtr& Result,
+    std::uint32_t const AllocationTag,
+    KAllocator& Allocator)
 {
     Result = _new(AllocationTag, Allocator) RecordReader(FromBlockDevice, Config, LogSpace, LogId, LogSignature);
     if (Result == nullptr)
@@ -2428,11 +2427,11 @@ RvdLogRecoveryBase::RecordReader::Create(
 }
 
 RvdLogRecoveryBase::RecordReader::RecordReader(
-    __in KBlockDevice::SPtr FromBlockDevice,
-    __in RvdLogConfig&      Config,
-    __in ULONGLONG const    LogSpace,
-    __in RvdLogId&          LogId,
-    __in ULONG(&            LogSignature)[RvdDiskLogConstants::SignatureULongs])
+    KBlockDevice::SPtr FromBlockDevice,
+    RvdLogConfig&      Config,
+    std::uint64_t const    LogSpace,
+    RvdLogId&          LogId,
+    std::uint32_t(&            LogSignature)[RvdDiskLogConstants::SignatureULongs])
     :   _BlockDevice(std::move(FromBlockDevice)),
         _LogSpace(LogSpace),
         _LogId(LogId),
@@ -2455,37 +2454,37 @@ RvdLogRecoveryBase::RecordReader::~RecordReader()
 {
 }
 
-VOID
+void
 RvdLogRecoveryBase::RecordReader::StartRead(
-    __in RvdLogLsn& AtLsn,
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogLsn& AtLsn,
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _Lsn = AtLsn;
     _ResultingIoBuffer = &IoBuffer;
     IoBuffer.Reset();
-    _IsDoingLsnRead = TRUE;
+    _IsDoingLsnRead = true;
 
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogRecoveryBase::RecordReader::StartPhysicalRead(
-    __in ULONGLONG AtOffset,
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    std::uint64_t AtOffset,
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FileOffet = AtOffset;
     _ResultingIoBuffer = &IoBuffer;
     IoBuffer.Reset();
-    _IsDoingLsnRead = FALSE;
+    _IsDoingLsnRead = false;
 
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogRecoveryBase::RecordReader::DoComplete(NTSTATUS Status)
 {
     _IoBuffer0.Reset();
@@ -2494,16 +2493,16 @@ RvdLogRecoveryBase::RecordReader::DoComplete(NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 RvdLogRecoveryBase::RecordReader::OnStart()
 {
     // Read first block of record's header
-    ULONGLONG           offset = _IsDoingLsnRead ? RvdLogRecordHeader::ToFileAddress(_Lsn, _LogSpace)
+    std::uint64_t           offset = _IsDoingLsnRead ? RvdLogRecordHeader::ToFileAddress(_Lsn, _LogSpace)
                                                     : _FileOffet;
     NTSTATUS status = _BlockDevice->Read(
         offset,
         RvdDiskLogConstants::BlockSize,
-        TRUE,                   // contiguous buffer
+        true,                   // contiguous buffer
         _IoBuffer0,
         KAsyncContextBase::CompletionCallback(this, &RecordReader::HeaderReadComplete),
         this,
@@ -2516,8 +2515,8 @@ RvdLogRecoveryBase::RecordReader::OnStart()
     }
 }
 
-VOID
-RvdLogRecoveryBase::RecordReader::HeaderReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecoveryBase::RecordReader::HeaderReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
     NTSTATUS status = CompletedContext.Status();
     CompletedContext.Reuse();
@@ -2528,7 +2527,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(__in_opt KAsyncContextBase*
     }
 
     RvdLogRecordHeader* header = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
-    ULONGLONG           offset = _IsDoingLsnRead ? RvdLogRecordHeader::ToFileAddress(_Lsn, _LogSpace)
+    std::uint64_t           offset = _IsDoingLsnRead ? RvdLogRecordHeader::ToFileAddress(_Lsn, _LogSpace)
                                                  : _FileOffet;
 
     // TODO: Need to dump out why the record isn't valid
@@ -2557,7 +2556,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(__in_opt KAsyncContextBase*
         _Lsn = header->Lsn;
     }
 
-    ULONG remainingSizeToRead = (_TotalSizeToRead = header->ThisHeaderSize + header->IoBufferSize)
+    std::uint32_t remainingSizeToRead = (_TotalSizeToRead = header->ThisHeaderSize + header->IoBufferSize)
                                 - RvdDiskLogConstants::BlockSize;
 
     if (remainingSizeToRead == 0)
@@ -2567,14 +2566,14 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(__in_opt KAsyncContextBase*
         return;
     }
 
-    ULONG       firstSegSize = 0;
-    ULONGLONG   firstSegOffset = RvdLogRecordHeader::ToFileAddress(
+    std::uint32_t       firstSegSize = 0;
+    std::uint64_t   firstSegOffset = RvdLogRecordHeader::ToFileAddress(
                                     _Lsn + RvdDiskLogConstants::BlockSize,
                                     _LogSpace,
                                     remainingSizeToRead,
                                     firstSegSize);
-    ULONG       secondSegSize = 0;
-    ULONGLONG   secondSegOffset = 0;
+    std::uint32_t       secondSegSize = 0;
+    std::uint64_t   secondSegOffset = 0;
     _NumberOfReadsLeft = 1;
 
     if (firstSegSize != remainingSizeToRead)
@@ -2595,7 +2594,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(__in_opt KAsyncContextBase*
     status = _BlockDevice->Read(
         firstSegOffset,
         firstSegSize,
-        TRUE,                   // contiguous buffer
+        true,                   // contiguous buffer
         _IoBuffer1,
         KAsyncContextBase::CompletionCallback(this, &RecordReader::RecordReadComplete),
         this,
@@ -2617,7 +2616,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(__in_opt KAsyncContextBase*
         status = _BlockDevice->Read(
             secondSegOffset,
             secondSegSize,
-            TRUE,                   // contiguous buffer
+            true,                   // contiguous buffer
             _IoBuffer2,
             KAsyncContextBase::CompletionCallback(this, &RecordReader::RecordReadComplete),
             this,
@@ -2636,8 +2635,8 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(__in_opt KAsyncContextBase*
     // Continued @ RecordReadComplete()
 }
 
-VOID
-RvdLogRecoveryBase::RecordReader::RecordReadComplete(__in_opt KAsyncContextBase* const Parent, __in KAsyncContextBase& CompletedContext)
+void
+RvdLogRecoveryBase::RecordReader::RecordReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 // Continued from HeaderReadComplete()
 {
     // NOTE: the manipulation of _StatusOfOtherOp and _NumberOfReadsLeft below (and in HeaderReadComplete() assume only
@@ -2669,7 +2668,7 @@ RvdLogRecoveryBase::RecordReader::RecordReadComplete(__in_opt KAsyncContextBase*
     FinishRecordRead();
 }
 
-VOID
+void
 RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 {
     NTSTATUS status;
@@ -2698,7 +2697,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 
         KMemCpySafe(bPtr, be->QuerySize(), _IoBuffer0->First()->GetBuffer(), _IoBuffer0->QuerySize());
         KMemCpySafe(
-            ((UCHAR*)bPtr) + _IoBuffer0->QuerySize(), 
+            ((std::uint8_t*)bPtr) + _IoBuffer0->QuerySize(),
             be->QuerySize() - _IoBuffer0->QuerySize(), 
             _IoBuffer1->First()->GetBuffer(), 
             _IoBuffer1->QuerySize());
@@ -2709,7 +2708,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             KInvariant(_IoBuffer2->QueryNumberOfIoBufferElements() == 1);
             KAssert((_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize() + _IoBuffer2->QuerySize()) <= _TotalSizeToRead);
             KMemCpySafe(
-                ((UCHAR*)bPtr) + _IoBuffer0->QuerySize() + _IoBuffer1->QuerySize(),
+                ((std::uint8_t*)bPtr) + _IoBuffer0->QuerySize() + _IoBuffer1->QuerySize(),
                 be->QuerySize() - (_IoBuffer0->QuerySize() + _IoBuffer1->QuerySize()),
                 _IoBuffer2->First()->GetBuffer(), 
                 _IoBuffer2->QuerySize());
@@ -2756,7 +2755,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 
 #if 0
     // State used to do a full sequential surface scan
-    ULONGLONG                       _NextScanFileOffset;
+    std::uint64_t                       _NextScanFileOffset;
     enum
     {
         ScanningValidRegion,
@@ -2764,42 +2763,42 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         ScanningStartOfFile
     }                               _SurfaceScanState;
     RvdLogLsn                       _FirstValidLsnScannedInRegion;
-    ULONGLONG                       _FirstOffsetScannedInRegion;
+    std::uint64_t                       _FirstOffsetScannedInRegion;
     RvdLogLsn                       _LastValidLsnScanned;
-    ULONG                           _LastValidLsnSizeScanned;
-    ULONGLONG                       _LastValidLsnOffsetScanned;
-    ULONG                           _CountOfValidRecordsScanned;
+    std::uint32_t                           _LastValidLsnSizeScanned;
+    std::uint64_t                       _LastValidLsnOffsetScanned;
+    std::uint32_t                           _CountOfValidRecordsScanned;
     struct InvalidScannedRegion
     {
-        ULONGLONG                   StartingOffset;
-        ULONGLONG                   Size;
+        std::uint64_t                   StartingOffset;
+        std::uint64_t                   Size;
     };
 
     struct ValidScannedRegion
     {
         RvdLogLsn                   StartingLsn;
-        ULONGLONG                   Size;
-        ULONG                       NumberOfRecords;
+        std::uint64_t                   Size;
+        std::uint32_t                       NumberOfRecords;
     };
 
     KArray<InvalidScannedRegion>    _InvalidScannedRegions;
     KArray<ValidScannedRegion>      _ValidScannedRegions;
 
 
-    VOID
+    void
     LogValidator::StartSurfaceScan(
-        __in KBlockDevice::SPtr BlockDevice,
-        __in RvdLogId& LogId,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+        KBlockDevice::SPtr BlockDevice,
+        RvdLogId& LogId,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr)
     {
         _BlockDevice = std::move(BlockDevice);
         _LogId = LogId;
-        _IsDoingSurfaceScan = TRUE;
+        _IsDoingSurfaceScan = true;
         Start(ParentAsyncContext, CallbackPtr);
     }
 
-    VOID
+    void
     LogValidator::OnStart()
     {
         if (_IsDoingSurfaceScan)
@@ -2811,7 +2810,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         }
     }
 
-    VOID
+    void
     LogValidator::RecordInvalidScannedRegion()
     {
         InvalidScannedRegion newRegion;
@@ -2820,7 +2819,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         _InvalidScannedRegions.Append(newRegion);
     }
 
-    VOID
+    void
     LogValidator::RecordValidScannedRegion()
     {
         ValidScannedRegion  newRegion;
@@ -2830,18 +2829,18 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         _ValidScannedRegions.Append(newRegion);
     }
 
-    VOID
+    void
     LogValidator::MergeValidScannedRegions()
     {
-        BOOLEAN changesMade = TRUE;
+        std::uint8_t changesMade = true;
         while (changesMade)
         {
-            changesMade = FALSE;
-            for (ULONG ix = 0; ix < _ValidScannedRegions.Count(); ix++)
+            changesMade = false;
+            for (std::uint32_t ix = 0; ix < _ValidScannedRegions.Count(); ix++)
             {
                 if (_ValidScannedRegions[ix].Size > 0)
                 {
-                    for (ULONG ix1 = 0; ix1 < _ValidScannedRegions.Count(); ix1++)
+                    for (std::uint32_t ix1 = 0; ix1 < _ValidScannedRegions.Count(); ix1++)
                     {
                         if (_ValidScannedRegions[ix1].Size > 0)
                         {
@@ -2853,7 +2852,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                                 _ValidScannedRegions[ix].NumberOfRecords += _ValidScannedRegions[ix1].NumberOfRecords;
                                 _ValidScannedRegions[ix1].Size = 0;
                                 _ValidScannedRegions[ix1].NumberOfRecords = 0;
-                                changesMade = TRUE;
+                                changesMade = true;
                             }
                         }
                     }
@@ -2862,39 +2861,39 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         }
 
         // delete any regions that have been merged into another region
-        BOOLEAN deletionMade = TRUE;
+        std::uint8_t deletionMade = true;
         while (deletionMade)
         {
-            deletionMade = FALSE;
-            for (ULONG ix = 0; ix < _ValidScannedRegions.Count(); ix++)
+            deletionMade = false;
+            for (std::uint32_t ix = 0; ix < _ValidScannedRegions.Count(); ix++)
             {
                 if (_ValidScannedRegions[ix].Size == 0)
                 {
                     KAssert(_ValidScannedRegions[ix].NumberOfRecords == 0);
                     _ValidScannedRegions.Remove(ix);
-                    deletionMade = TRUE;
+                    deletionMade = true;
                     break;
                 }
             }
         }
     }
 
-    VOID
+    void
     LogValidator::TrimInvalidScannedRegions()
     {
         // Trim any invalid regions that have intersection with valid regions
-        for (ULONG ix = 0; ix < _ValidScannedRegions.Count(); ix++)
+        for (std::uint32_t ix = 0; ix < _ValidScannedRegions.Count(); ix++)
         {
             // Compute the file mapping layout for the current valid record range
-            ULONGLONG firstSegmentSize;
-            ULONGLONG firstSegmentOffset = RvdLogRecordHeader::ToFileAddressEx(
+            std::uint64_t firstSegmentSize;
+            std::uint64_t firstSegmentOffset = RvdLogRecordHeader::ToFileAddressEx(
                 _ValidScannedRegions[ix].StartingLsn,
                 _LogFileLsnSpace,
                 _ValidScannedRegions[ix].Size,
                 firstSegmentSize);
 
-            ULONGLONG secondSegmentSize = 0;
-            ULONGLONG secondSegmentOffset = 0;
+            std::uint64_t secondSegmentSize = 0;
+            std::uint64_t secondSegmentOffset = 0;
             if (firstSegmentSize != _ValidScannedRegions[ix].Size)
             {
                 // The valid region wraps the EOF
@@ -2906,7 +2905,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                     secondSegmentSize);
             }
 
-            for (ULONG ix1 = 0; ix1 < _InvalidScannedRegions.Count(); ix1++)
+            for (std::uint32_t ix1 = 0; ix1 < _InvalidScannedRegions.Count(); ix1++)
             {
                 AdjustInvalidScannedRegion(_InvalidScannedRegions[ix1], firstSegmentOffset, firstSegmentSize);
                 if (secondSegmentSize > 0)
@@ -2916,16 +2915,16 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             }
 
             // Scan and delete any zero lgt invalid regions
-            BOOLEAN     deletionMade = TRUE;
+            std::uint8_t     deletionMade = true;
             while (deletionMade)
             {
-                deletionMade = FALSE;
-                for (ULONG ix = 0; ix < _InvalidScannedRegions.Count(); ix++)
+                deletionMade = false;
+                for (std::uint32_t ix = 0; ix < _InvalidScannedRegions.Count(); ix++)
                 {
                     if (_InvalidScannedRegions[ix].Size == 0)
                     {
                         _InvalidScannedRegions.Remove(ix);
-                        deletionMade = TRUE;
+                        deletionMade = true;
                         break;
                     }
                 }
@@ -2933,21 +2932,21 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         }
     }
 
-    VOID
+    void
     LogValidator::AdjustInvalidScannedRegion(
         InvalidScannedRegion& InvalidRegion,
-        ULONGLONG ValidRegionStart,
-        ULONGLONG ValidRegionSize)
+        std::uint64_t ValidRegionStart,
+        std::uint64_t ValidRegionSize)
     {
-        ULONGLONG   lowOffset = InvalidRegion.StartingOffset;
-        ULONGLONG   nextHigherOffset = lowOffset + InvalidRegion.Size;
-        ULONGLONG   validRegionEndOffset = ValidRegionStart + ValidRegionSize - 1;
+        std::uint64_t   lowOffset = InvalidRegion.StartingOffset;
+        std::uint64_t   nextHigherOffset = lowOffset + InvalidRegion.Size;
+        std::uint64_t   validRegionEndOffset = ValidRegionStart + ValidRegionSize - 1;
 
         if ((ValidRegionStart > lowOffset) && (ValidRegionStart < nextHigherOffset))
         {
             // valid segment overlaps the end of the invalid region - also must overlap at least to the end
             // of the invalid region
-            ULONGLONG   offsetSizeToOverlap = ValidRegionStart - lowOffset;
+            std::uint64_t   offsetSizeToOverlap = ValidRegionStart - lowOffset;
             KAssert(InvalidRegion.Size >= offsetSizeToOverlap);
             KAssert((InvalidRegion.Size - offsetSizeToOverlap) <= ValidRegionSize);
             InvalidRegion.Size = offsetSizeToOverlap;
@@ -2958,14 +2957,14 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         {
             // valid segment overlaps the start of the invalid region - must overlap at least the start
             // of that invalid region
-            ULONGLONG overlapSize = (validRegionEndOffset + 1) - lowOffset;
+            std::uint64_t overlapSize = (validRegionEndOffset + 1) - lowOffset;
             KAssert(overlapSize <= InvalidRegion.Size);
             InvalidRegion.Size -= overlapSize;
             InvalidRegion.StartingOffset += overlapSize;
         }
     }
 
-    VOID
+    void
     LogValidator::ContinueSurfaceScan()
     {
         // Attempt to read the record @_NextScanFileOffset
@@ -2975,7 +2974,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             if (_SurfaceScanState == ScanningValidRegion)
             {
                 // Was in a valid region - mark its end
-                CHAR*      wrapMsg = ((_LastValidLsnOffsetScanned + _LastValidLsnSizeScanned - 1) >= _LogFileLsnSpace)
+                char*      wrapMsg = ((_LastValidLsnOffsetScanned + _LastValidLsnSizeScanned - 1) >= _LogFileLsnSpace)
                                         ? "; WrappedEOF" : "";
                 KDbgPrintf(
                     "ReportValidRegion: OffsetRange:[%I64u, %I64u]; LSN Range: [%I64u, %I64u]; Size: %I64u; Records: %u%s\n",
@@ -3004,7 +3003,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             MergeValidScannedRegions();
             TrimInvalidScannedRegions();
 
-            for (ULONG ix = 0; ix < _InvalidScannedRegions.Count(); ix++)
+            for (std::uint32_t ix = 0; ix < _InvalidScannedRegions.Count(); ix++)
             {
                 KDbgPrintf(
                     "ReportFinalInvalidRegion: OffsetRange:[%I64u, %I64u]; Size: %I64u\n",
@@ -3013,18 +3012,18 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                     _InvalidScannedRegions[ix].Size);
             }
 
-            for (ULONG ix = 0; ix < _ValidScannedRegions.Count(); ix++)
+            for (std::uint32_t ix = 0; ix < _ValidScannedRegions.Count(); ix++)
             {
                 ValidScannedRegion&     region = _ValidScannedRegions[ix];
-                ULONGLONG               firstSegmentSize;
-                ULONGLONG               firstSegmentOffset = RvdLogRecordHeader::ToFileAddressEx(
+                std::uint64_t               firstSegmentSize;
+                std::uint64_t               firstSegmentOffset = RvdLogRecordHeader::ToFileAddressEx(
                     region.StartingLsn,
                     _LogFileLsnSpace,
                     region.Size,
                     firstSegmentSize);
 
-                ULONGLONG               secondSegmentSize = 0;
-                ULONGLONG               secondSegmentOffset = 0;
+                std::uint64_t               secondSegmentSize = 0;
+                std::uint64_t               secondSegmentOffset = 0;
 
                 if (firstSegmentSize != region.Size)
                 {
@@ -3060,7 +3059,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                 }
             }
 
-            ULONGLONG   fileOffSetOfHighestLsn = RvdLogRecordHeader::ToFileAddress(_HighestLsn, _LogFileLsnSpace);
+            std::uint64_t   fileOffSetOfHighestLsn = RvdLogRecordHeader::ToFileAddress(_HighestLsn, _LogFileLsnSpace);
 
             KDbgPrintf(
                 "ReportFinalLogLSNs: HighestLsn: %I64u (Offset: %I64u; Chunk#: %I64u); NextLsnToWrite: %I64u; "
@@ -3085,7 +3084,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 
     }
 
-    VOID
+    void
     LogValidator::SurfaceScanReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
     // Continued from ContinueSurfaceScan()
     {
@@ -3103,7 +3102,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                     if (_SurfaceScanState == ScanningValidRegion)
                     {
                         // Was in a valid region - mark its end
-                        CHAR*      wrapMsg = ((_LastValidLsnOffsetScanned + _LastValidLsnSizeScanned - 1) >= _LogFileLsnSpace)
+                        char*      wrapMsg = ((_LastValidLsnOffsetScanned + _LastValidLsnSizeScanned - 1) >= _LogFileLsnSpace)
                                                 ? "; WrappedEOF" : "";
                         KDbgPrintf(
                             "ReportValidRegion: OffsetRange:[%I64u, %I64u]; LSN Range: [%I64u, %I64u]; Size: %I64u; Records: %u%s\n",
@@ -3141,7 +3140,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 
         // At this point the header + metadata has been validated - determine what kind of record we have
         RvdLogRecordHeader*             recordHeader = (RvdLogRecordHeader*)(_IoBuffer0->First()->GetBuffer());
-        ULONG                           recordSize = recordHeader->ThisHeaderSize + recordHeader->IoBufferSize;
+        std::uint32_t                           recordSize = recordHeader->ThisHeaderSize + recordHeader->IoBufferSize;
 
         // Physically valid record header and metadata read and located correctly at _NextScanFileOffset
         if (_SurfaceScanState != ScanningValidRegion)
@@ -3169,7 +3168,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         {
             // Break in LSN sequence within a valid region
             // Mark its end
-            CHAR*      wrapMsg = ((_LastValidLsnOffsetScanned + _LastValidLsnSizeScanned - 1) >= _LogFileLsnSpace)
+            char*      wrapMsg = ((_LastValidLsnOffsetScanned + _LastValidLsnSizeScanned - 1) >= _LogFileLsnSpace)
                                     ? "; WrappedEOF" : "";
             KDbgPrintf(
                 "ReportValidRegion: OffsetRange:[%I64u, %I64u]; LSN Range: [%I64u, %I64u]; Size: %I64u; Records: %u%s\n",
@@ -3194,7 +3193,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         _LastValidLsnSizeScanned = recordSize;
         _CountOfValidRecordsScanned++;
 
-        BOOLEAN                         isCpRecord = recordHeader->LogStreamId == RvdDiskLogConstants::CheckpointStreamId();
+        std::uint8_t                         isCpRecord = recordHeader->LogStreamId == RvdDiskLogConstants::CheckpointStreamId();
         RvdLogPhysicalCheckpointRecord* physicalCpRecord = isCpRecord ? (RvdLogPhysicalCheckpointRecord*)recordHeader : nullptr;
         RvdLogUserStreamRecordHeader*   userStreamRecord = isCpRecord ? nullptr :  (RvdLogUserStreamRecordHeader*)recordHeader;
         RvdLogUserRecordHeader*         userRecord = (!isCpRecord && (userStreamRecord->RecordType == RvdLogUserStreamRecordHeader::Type::UserRecord))
@@ -3225,12 +3224,12 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         if (userRecord != nullptr)
         {
             // Finish validating user record
-            BOOLEAN isValid = ValidateUserRecord(
+            std::uint8_t isValid = ValidateUserRecord(
                 userRecord->Asn,
                 userRecord->AsnVersion,
                 &userRecord->UserMetaData[0],
                 userRecord->MetaDataSize - (sizeof(RvdLogUserRecordHeader) - sizeof(RvdLogRecordHeader)),
-                ((UCHAR*)userRecord) + userRecord->ThisHeaderSize,
+                ((std::uint8_t*)userRecord) + userRecord->ThisHeaderSize,
                 recordHeader->IoBufferSize);
 
             if (!isValid)

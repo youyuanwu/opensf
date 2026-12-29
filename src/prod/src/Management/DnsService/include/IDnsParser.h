@@ -54,68 +54,68 @@ namespace DNS
 
     public:
         virtual bool Serialize(
-            __out KBuffer& buffer,
-            __out ULONG& numberOfBytesWritten,
-            __in IDnsMessage& message,
-            __in ULONG ttl,
-            __in DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
+            KBuffer& buffer,
+            ULONG& numberOfBytesWritten,
+            IDnsMessage& message,
+            ULONG ttl,
+            DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
         ) const = 0;
 
         virtual bool Deserialize(
-            __out IDnsMessage::SPtr& message,
-            __in KBuffer& buffer,
-            __in ULONG numberOfBytes,
-            __in bool fIncludeUnsupportedRecords = false
+            IDnsMessage::SPtr& message,
+            KBuffer& buffer,
+            ULONG numberOfBytes,
+            bool fIncludeUnsupportedRecords = false
         ) const = 0;
 
         virtual bool GetHeader(
-            __out USHORT& id,
-            __out USHORT& flags,
-            __out USHORT& questionCount,
-            __out USHORT& answerCount,
-            __out USHORT& nsCount,
-            __out USHORT& adCount,
-            __in KBuffer& buffer,
-            __in ULONG numberOfBytes
+            USHORT& id,
+            USHORT& flags,
+            USHORT& questionCount,
+            USHORT& answerCount,
+            USHORT& nsCount,
+            USHORT& adCount,
+            KBuffer& buffer,
+            ULONG numberOfBytes
         ) const = 0;
 
         virtual bool SetHeader(
-            __in KBuffer& buffer,
-            __in USHORT id,
-            __in USHORT flags,
-            __in USHORT qdCount,
-            __in USHORT anCount,
-            __in USHORT nsCount,
-            __in USHORT adCount
+            KBuffer& buffer,
+            USHORT id,
+            USHORT flags,
+            USHORT qdCount,
+            USHORT anCount,
+            USHORT nsCount,
+            USHORT adCount
         ) const = 0;
 
         virtual IDnsMessage::SPtr CreateQuestionMessage(
-            __in USHORT id,
-            __in KString& strQuestion,
-            __in DnsRecordType type,
-            __in DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
+            USHORT id,
+            KString& strQuestion,
+            DnsRecordType type,
+            DnsTextEncodingType encodingType = DnsTextEncodingTypeUTF8
         ) const = 0;
 
         virtual IDnsRecord::SPtr CreateRecordA(
-            __in IDnsRecord& question,
-            __in ULONG address
+            IDnsRecord& question,
+            ULONG address
         ) const = 0;
 
         virtual IDnsRecord::SPtr CreateRecordTxt(
-            __in IDnsRecord& question,
-            __in KString& strText
+            IDnsRecord& question,
+            KString& strText
         ) const = 0;
 
         virtual IDnsRecord::SPtr CreateRecordSrv(
-            __in IDnsRecord& question,
-            __in KString& strHost,
-            __in USHORT port
+            IDnsRecord& question,
+            KString& strHost,
+            USHORT port
         ) const = 0;
     };
 
     void CreateDnsParser(
-        __out IDnsParser::SPtr& spDnsParser,
-        __in KAllocator& allocator
+        IDnsParser::SPtr& spDnsParser,
+        KAllocator& allocator
     );
 
     namespace DnsFlags
@@ -137,11 +137,11 @@ namespace DNS
             RC_NXDOMAIN = 3
         };
 
-        void SetFlag(__out USHORT& flags, DNS_FLAG flag);
-        void UnsetFlag(__out USHORT& flags, DNS_FLAG flag);
-        bool IsFlagSet(__in USHORT flags, DNS_FLAG flag);
-        void SetResponseCode(__out USHORT& flags, DNS_RESPONSE_CODE code);
-        USHORT GetResponseCode(__in USHORT flags);
-        bool IsSuccessResponseCode(__in USHORT rc);
+        void SetFlag(USHORT& flags, DNS_FLAG flag);
+        void UnsetFlag(USHORT& flags, DNS_FLAG flag);
+        bool IsFlagSet(USHORT flags, DNS_FLAG flag);
+        void SetResponseCode(USHORT& flags, DNS_RESPONSE_CODE code);
+        USHORT GetResponseCode(USHORT flags);
+        bool IsSuccessResponseCode(USHORT rc);
     };
 }

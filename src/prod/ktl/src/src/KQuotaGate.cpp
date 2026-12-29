@@ -18,7 +18,7 @@
 KQuotaGate::KQuotaGate()
     :   _Waiters(FIELD_OFFSET(AcquireContext, _Links)),
         _FreeQuanta(0),
-        _IsActive(FALSE),
+        _IsActive(false),
         _ThisVersion(1),
         _ActivityCount(0)
 {
@@ -32,9 +32,9 @@ KQuotaGate::~KQuotaGate()
 
 NTSTATUS
 KQuotaGate::Create(
-    __in ULONG AllocationTag, 
-    __in KAllocator& Allocator, 
-    __out KSharedPtr<KQuotaGate>& Context)
+    std::uint32_t AllocationTag,
+    KAllocator& Allocator,
+    KSharedPtr<KQuotaGate>& Context)
 {
     Context = _new(AllocationTag, Allocator) KQuotaGate();
     if (!Context)
@@ -51,7 +51,7 @@ KQuotaGate::Create(
 }
 
 
-VOID 
+void
 KQuotaGate::UnsafeAcquireActivity()
 //
 // Acquire the right to use this instance. Once _ActivityCount reaches zero, no
@@ -63,8 +63,8 @@ KQuotaGate::UnsafeAcquireActivity()
     _ActivityCount++;
 }
 
-VOID
-KQuotaGate::UnsafeReleaseActivity(ULONG ByCountOf)
+void
+KQuotaGate::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 //
 // Release the right of usage acquired via UnsafeTryAcquireActivity().
 //
@@ -77,7 +77,7 @@ KQuotaGate::UnsafeReleaseActivity(ULONG ByCountOf)
 
     if (_ActivityCount == 0)
     {
-        BOOLEAN completing = Complete(STATUS_SUCCESS);
+        std::uint8_t completing = Complete(STATUS_SUCCESS);
         KFatal(completing);
 
         _ThisVersion++;             // Invalidate the current version of this instance as viewed by 
@@ -87,15 +87,15 @@ KQuotaGate::UnsafeReleaseActivity(ULONG ByCountOf)
 
 NTSTATUS
 KQuotaGate::Activate(
-    __in ULONGLONG InitialFreeQuanta,
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    std::uint64_t InitialFreeQuanta,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         KAssert(!_IsActive);
         KAssert(_ActivityCount == 0);
-        _IsActive = TRUE;
+        _IsActive = true;
         _FreeQuanta = InitialFreeQuanta;
         _ActivityCount++;                       // #2
     }
@@ -104,31 +104,31 @@ KQuotaGate::Activate(
     return STATUS_PENDING;
 }
 
-VOID
+void
 KQuotaGate::OnStart()
 {
 }
 
-VOID
+void
 KQuotaGate::Deactivate()
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         KAssert(_IsActive);
-        _IsActive = FALSE;              // Lock the API
+        _IsActive = false;              // Lock the API
     }
 
     Cancel();
 }
 
-VOID
+void
 KQuotaGate::OnCancel()
 {
     // trap Cancel calls not from Deactivate()
     KFatal(!_IsActive);             
 
     // Wake up any suspended waiters with a status of K_STATUS_SHUTDOWN_PENDING
-    ULONG                           totalActivityToRelease = 1;      // Allow eventual Complete(); reverse #2 in Activate()
+    std::uint32_t                           totalActivityToRelease = 1;      // Allow eventual Complete(); reverse #2 in Activate()
 
     _ThisLock.lock();
         KNodeList<AcquireContext>   waiters(std::move(_Waiters));
@@ -154,7 +154,7 @@ KQuotaGate::OnCancel()
     }
 }
 
-VOID
+void
 KQuotaGate::OnReuse()
 {
     KAssert(!_IsActive);
@@ -162,26 +162,26 @@ KQuotaGate::OnReuse()
     KAssert(_ActivityCount == 0);
 }
 
-VOID
+void
 KQuotaGate::StartWait(AcquireContext& Waiter)
 {
-    BOOLEAN         waitSatisfied = FALSE;
+    std::uint8_t         waitSatisfied = false;
     NTSTATUS        statusToCompleteWith = STATUS_SUCCESS;
-    ULONGLONG       quantaAllocated = 0;
+    std::uint64_t       quantaAllocated = 0;
 
     K_LOCK_BLOCK(_ThisLock)
     {
         if (!_IsActive || (Waiter._OwnerVersion != _ThisVersion))
         {
             statusToCompleteWith = K_STATUS_SHUTDOWN_PENDING;
-            waitSatisfied = TRUE;
+            waitSatisfied = true;
         }
         else
         {
             if (_Waiters.IsEmpty() && (_FreeQuanta >= Waiter._DesiredQuanta))
             {
                 _FreeQuanta -= (quantaAllocated = Waiter._DesiredQuanta);
-                waitSatisfied = TRUE;
+                waitSatisfied = true;
             }
             else
             {
@@ -194,7 +194,7 @@ KQuotaGate::StartWait(AcquireContext& Waiter)
 
     if (waitSatisfied)
     {
-        BOOLEAN didComplete = Waiter.Complete(statusToCompleteWith);
+        std::uint8_t didComplete = Waiter.Complete(statusToCompleteWith);
         if (!didComplete && (statusToCompleteWith == STATUS_SUCCESS))
         {
             // For some reason another Complete() call raced ahead of this call...
@@ -204,10 +204,10 @@ KQuotaGate::StartWait(AcquireContext& Waiter)
     }
 }
 
-VOID
+void
 KQuotaGate::CancelWait(AcquireContext& Waiter)
 {
-    BOOLEAN             cancelSatisfied = FALSE;
+    std::uint8_t             cancelSatisfied = false;
     AcquireContext*     topWaiter = nullptr;
 
     K_LOCK_BLOCK(_ThisLock)
@@ -218,7 +218,7 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
 
     if (cancelSatisfied)
     {
-        BOOLEAN didComplete = Waiter.Complete(STATUS_CANCELLED);
+        std::uint8_t didComplete = Waiter.Complete(STATUS_CANCELLED);
         KFatal(didComplete);
 
         _ThisLock.lock();
@@ -234,12 +234,12 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
     }
 }
 
-VOID
-KQuotaGate::ReleaseQuanta(ULONGLONG QuantaToRelease)
+void
+KQuotaGate::ReleaseQuanta(std::uint64_t QuantaToRelease)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
-        ULONG           releasedActivity = 0;
+        std::uint32_t           releasedActivity = 0;
 
         _FreeQuanta += QuantaToRelease;
 
@@ -290,7 +290,7 @@ KQuotaGate::CreateAcquireContext(AcquireContext::SPtr& Context)
     return status;
 }
 
-KQuotaGate::AcquireContext::AcquireContext(KQuotaGate& Owner, ULONG OwnerVersion)
+KQuotaGate::AcquireContext::AcquireContext(KQuotaGate& Owner, std::uint32_t OwnerVersion)
     :   _OwningQuotaGate(&Owner),
         _OwnerVersion(OwnerVersion)
 {
@@ -300,23 +300,23 @@ KQuotaGate::AcquireContext::~AcquireContext()
 {
 }
 
-VOID
+void
 KQuotaGate::AcquireContext::StartAcquire(
-    __in ULONGLONG DesiredQuanta,
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    std::uint64_t DesiredQuanta,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _DesiredQuanta = DesiredQuanta;
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 KQuotaGate::AcquireContext::OnStart()
 {
     _OwningQuotaGate->StartWait(*this);
 }
 
-VOID
+void
 KQuotaGate::AcquireContext::OnCancel()
 {
     _OwningQuotaGate->CancelWait(*this);
@@ -326,9 +326,9 @@ KQuotaGate::AcquireContext::OnCancel()
 
 NTSTATUS
 KCoQuotaGate::Create(
-    __in ULONG AllocationTag,
-    __in KAllocator& Allocator,
-    __out KSharedPtr<KCoQuotaGate>& Context)
+    std::uint32_t AllocationTag,
+    KAllocator& Allocator,
+    KSharedPtr<KCoQuotaGate>& Context)
 {
     Context = _new(AllocationTag, Allocator) KCoQuotaGate();
     if (!Context)

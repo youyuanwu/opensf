@@ -53,7 +53,7 @@ namespace
 KAWIpcSharedMemory::KAWIpcSharedMemory()
 {
     // Not used
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 KAWIpcSharedMemory::~KAWIpcSharedMemory()
@@ -76,13 +76,13 @@ KAWIpcSharedMemory::~KAWIpcSharedMemory()
 }
 
 KAWIpcSharedMemory::KAWIpcSharedMemory(
-    __in ULONG Size    
+    std::uint32_t Size
     )
 {
     NTSTATUS status;
     KGuid guid;
 
-    _OwnSection = FALSE;
+    _OwnSection = false;
     _BaseAddress = nullptr;
     _SectionFd = -1;
     
@@ -98,7 +98,7 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
         SetConstructorStatus(status);
         return;
     }
-    _OwnSection = TRUE;
+    _OwnSection = true;
     
     err = ftruncate(_SectionFd, Size);
     if (err == -1)
@@ -121,15 +121,15 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
 
 
 KAWIpcSharedMemory::KAWIpcSharedMemory(
-    __in SHAREDMEMORYID SharedMemoryId,
-    __in ULONG StartingOffset,
-    __in ULONG Size,
-    __in ULONG ClientBaseOffset
+    SHAREDMEMORYID SharedMemoryId,
+    std::uint32_t StartingOffset,
+    std::uint32_t Size,
+    std::uint32_t ClientBaseOffset
     )
 {
     NTSTATUS status;
 
-    _OwnSection = FALSE;
+    _OwnSection = false;
     
     auto name = section_name(SharedMemoryId.Get());
     _Size = Size;
@@ -154,10 +154,10 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
 }
 
 NTSTATUS KAWIpcSharedMemory::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in ULONG Size,
-    __out KAWIpcSharedMemory::SPtr& Context
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    std::uint32_t Size,
+    KAWIpcSharedMemory::SPtr& Context
 )
 {
     KAWIpcSharedMemory::SPtr context;
@@ -179,13 +179,13 @@ NTSTATUS KAWIpcSharedMemory::Create(
 }
 
 NTSTATUS KAWIpcSharedMemory::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in SHAREDMEMORYID SharedMemoryId,
-    __in ULONG StartingOffset,
-    __in ULONG Size,
-    __in ULONG ClientBaseOffset,
-    __out KAWIpcSharedMemory::SPtr& Context
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    SHAREDMEMORYID SharedMemoryId,
+    std::uint32_t StartingOffset,
+    std::uint32_t Size,
+    std::uint32_t ClientBaseOffset,
+    KAWIpcSharedMemory::SPtr& Context
 )
 {
     NTSTATUS status;
@@ -209,8 +209,8 @@ NTSTATUS KAWIpcSharedMemory::Create(
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcSharedMemory::CleanupFromPreviousCrashes(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     NTSTATUS status;

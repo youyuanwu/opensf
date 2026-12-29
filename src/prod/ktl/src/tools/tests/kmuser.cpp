@@ -54,8 +54,8 @@ extern "C" {
     NTSTATUS
     RunTest(PKU_TEST_ID testId, PVOID testParameters, ULONG& testParametersSize, int argc, WCHAR *args[])
     {
-        UNREFERENCED_PARAMETER(testParameters);
-        UNREFERENCED_PARAMETER(testParametersSize);
+        static_cast<void>(testParameters);
+        static_cast<void>(testParametersSize);
 
         PCKU_TEST_ENTRY     testEntry;
         testEntry = &gs_KuTestCases[testId->Id];

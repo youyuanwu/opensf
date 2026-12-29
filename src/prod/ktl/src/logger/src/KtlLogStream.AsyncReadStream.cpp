@@ -35,36 +35,36 @@ class RvdLogStreamImp::AsyncReadStream : public RvdLogStream::AsyncReadContext
     K_FORCE_SHARED(AsyncReadStream);
 
 public:
-    VOID
+    void
     StartRead(
-        __in RvdLogAsn RecordAsn, 
-        __out_opt ULONGLONG* const Version,
-        __out KBuffer::SPtr& MetaDataBuffer, 
-        __out KIoBuffer::SPtr& IoBuffer, 
-        __in_opt KAsyncContextBase* const ParentAsyncContext, 
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        RvdLogAsn RecordAsn,
+        std::uint64_t* const Version,
+        KBuffer::SPtr& MetaDataBuffer,
+        KIoBuffer::SPtr& IoBuffer,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
-    VOID
+    void
     StartRead(
-        __in RvdLogAsn RecordAsn,
-        __in ReadType Type,
-        __out_opt RvdLogAsn* const ActualRecordAsn,
-        __out_opt ULONGLONG* const Version,
-        __out KBuffer::SPtr& MetaDataBuffer, 
-        __out KIoBuffer::SPtr& IoBuffer, 
-        __in_opt KAsyncContextBase* const ParentAsyncContext, 
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        RvdLogAsn RecordAsn,
+        ReadType Type,
+        RvdLogAsn* const ActualRecordAsn,
+        std::uint64_t* const Version,
+        KBuffer::SPtr& MetaDataBuffer,
+        KIoBuffer::SPtr& IoBuffer,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
     
     AsyncReadStream(RvdLogStreamImp* const Owner);
 
 private:
-    VOID
+    void
     OnStart();
 
-    VOID
+    void
     DoComplete(NTSTATUS Status);
 
-    VOID
+    void
     HeaderReadCompletion(
         KAsyncContextBase* const Parent, 
         KAsyncContextBase& CompletingSubOp);
@@ -81,7 +81,7 @@ private:
     // Per operation parameters:
     RvdLogAsn                           _RecordAsn;
     RvdLogAsn*                          _OptResultRecordAsn;
-    ULONGLONG*                          _OptResultVersion;
+    std::uint64_t*                          _OptResultVersion;
     KBuffer::SPtr*                      _ResultMetaDataBuffer; 
     KIoBuffer::SPtr*                    _ResultIoBuffer;
     ReadType                            _Type;
@@ -93,9 +93,9 @@ private:
         RvdLogUserRecordHeader*         _UserRecordHeader;
     KIoBuffer::SPtr                     _WorkingIoBuffer1;
     RvdLogLsn                           _RecordLsn;
-    BOOLEAN                             _DoingSplitRead;
-    ULONG                               _NumberOfReads;
-    ULONG                               _NumberOfReadFailures;
+    std::uint8_t                             _DoingSplitRead;
+    std::uint32_t                               _NumberOfReads;
+    std::uint32_t                               _NumberOfReadFailures;
     NTSTATUS                            _FirstReadFailure;
 };
 
@@ -124,7 +124,7 @@ RvdLogStreamImp::AsyncReadStream::~AsyncReadStream()
 }
 
 NTSTATUS 
-RvdLogStreamImp::CreateAsyncReadContext(__out RvdLogStream::AsyncReadContext::SPtr& Context)
+RvdLogStreamImp::CreateAsyncReadContext(RvdLogStream::AsyncReadContext::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncReadStream(this);
     if (!Context)
@@ -140,14 +140,14 @@ RvdLogStreamImp::CreateAsyncReadContext(__out RvdLogStream::AsyncReadContext::SP
     return status;    
 }
 
-VOID
+void
 RvdLogStreamImp::AsyncReadStream::StartRead(
-    __in RvdLogAsn RecordAsn, 
-    __out_opt ULONGLONG* const Version,
-    __out KBuffer::SPtr& MetaDataBuffer, 
-    __out KIoBuffer::SPtr& IoBuffer, 
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogAsn RecordAsn,
+    std::uint64_t* const Version,
+    KBuffer::SPtr& MetaDataBuffer,
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _RecordAsn = RecordAsn;
     _OptResultRecordAsn = NULL;
@@ -167,16 +167,16 @@ RvdLogStreamImp::AsyncReadStream::StartRead(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogStreamImp::AsyncReadStream::StartRead(
-    __in RvdLogAsn RecordAsn, 
-    __in ReadType Type,
-    __out_opt RvdLogAsn* ActualRecordAsn,
-    __out_opt ULONGLONG* const Version,
-    __out KBuffer::SPtr& MetaDataBuffer, 
-    __out KIoBuffer::SPtr& IoBuffer, 
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogAsn RecordAsn,
+    ReadType Type,
+    RvdLogAsn* ActualRecordAsn,
+    std::uint64_t* const Version,
+    KBuffer::SPtr& MetaDataBuffer,
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _RecordAsn = RecordAsn;
     _OptResultVersion = Version;
@@ -196,7 +196,7 @@ RvdLogStreamImp::AsyncReadStream::StartRead(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogStreamImp::AsyncReadStream::DoComplete(NTSTATUS Status)
 {
     _WorkingIoBuffer0.Reset();
@@ -207,14 +207,14 @@ RvdLogStreamImp::AsyncReadStream::DoComplete(NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 RvdLogStreamImp::AsyncReadStream::OnStart()
 //
 // Continued from StartRead
 {
-    ULONGLONG version;
+    std::uint64_t version;
     RvdLogStream::RecordDisposition rd;
-    ULONG ioBufferSizeHint;
+    std::uint32_t ioBufferSizeHint;
 
     switch(_Type)
     {
@@ -323,9 +323,9 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
 
     //** Record Id appears valid at this point, start the read of the header. Plan the overall read
     // which could require two reads if the record is split across EOF boundary.
-    ULONG firstSegmentLength;
-    ULONGLONG firstSegmentOffset = _Log->ToFileAddress(_RecordLsn, ioBufferSizeHint, firstSegmentLength);
-    ULONGLONG secondSegmentOffset = 0;
+    std::uint32_t firstSegmentLength;
+    std::uint64_t firstSegmentOffset = _Log->ToFileAddress(_RecordLsn, ioBufferSizeHint, firstSegmentLength);
+    std::uint64_t secondSegmentOffset = 0;
 
     _DoingSplitRead = (_NumberOfReads = ((firstSegmentLength == ioBufferSizeHint) ? 1 : 2)) == 2;
     if (_DoingSplitRead)
@@ -338,7 +338,7 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
     NTSTATUS status = _Log->_BlockDevice->Read(
         firstSegmentOffset,
         firstSegmentLength,
-        TRUE,       // ContiguousIoBuffer
+        true,       // ContiguousIoBuffer
         _WorkingIoBuffer0, 
         _HeaderReadCompletion, 
         this, 
@@ -356,7 +356,7 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
         status = _Log->_BlockDevice->Read(
             secondSegmentOffset,
             ioBufferSizeHint - firstSegmentLength,
-            TRUE,       // ContiguousIoBuffer
+            true,       // ContiguousIoBuffer
             _WorkingIoBuffer1, 
             _HeaderReadCompletion, 
             this, 
@@ -386,14 +386,14 @@ public:
         Reset();
     }
 
-    ULONG
+    std::uint32_t
     QuerySize()
     {
         return (KIoBuffer1() != nullptr) ? (KIoBuffer1()->QuerySize() + KIoBuffer0()->QuerySize()) : 
                                             KIoBuffer0()->QuerySize();
     }
 
-    VOID
+    void
     Reset()
     {
         _CurrentKIoBuffer = KIoBuffer0();
@@ -404,12 +404,12 @@ public:
         _CurrentElementRemainingSize = _CurrentElementSize;
     }
 
-    BOOLEAN
-    SeekForward(ULONG By)
+    std::uint8_t
+    SeekForward(std::uint32_t By)
     {
         while ((By > 0) && (_CurrentElement != nullptr))
         {
-            ULONG todo = __min(By, _CurrentElementRemainingSize);
+            std::uint32_t todo = __min(By, _CurrentElementRemainingSize);
             By -= todo;
             _CurrentOffset += todo;
             _CurrentElementRemainingSize -= todo;
@@ -433,34 +433,34 @@ public:
         return (By == 0);
     }
 
-    VOID
-    SeekTo(ULONG Offset)
+    void
+    SeekTo(std::uint32_t Offset)
     {
         Reset();
         SeekForward(Offset);
     }
 
-    VOID
+    void
     SeekToNextSegment()
     {
         SeekForward(_CurrentElementRemainingSize);
     }
 
     void*
-    GetCurrentSegmentAddress(ULONG& RemainingSize)
+    GetCurrentSegmentAddress(std::uint32_t& RemainingSize)
     {
-        return ((UCHAR*)_CurrentElement->GetBuffer()) + 
+        return ((std::uint8_t*)_CurrentElement->GetBuffer()) +
                 (_CurrentElementSize - (RemainingSize = _CurrentElementRemainingSize));
     }
 
     KIoBufferElement&
-    GetCurrentSegmentElement(ULONG& RemainingSize)
+    GetCurrentSegmentElement(std::uint32_t& RemainingSize)
     {
         RemainingSize = _CurrentElementRemainingSize;
         return *_CurrentElement;
     }
 
-    ULONG
+    std::uint32_t
     CurrentOffset()
     {
         return _CurrentOffset;
@@ -489,19 +489,19 @@ private:
     KIoBuffer::SPtr* const  _KIoBuffer1;
     KIoBuffer*              _CurrentKIoBuffer;
     KIoBufferElement*       _CurrentElement;
-    ULONG                   _CurrentElementSize;
-    ULONG                   _CurrentElementRemainingSize;
-    ULONG                   _CurrentOffset;
+    std::uint32_t                   _CurrentElementSize;
+    std::uint32_t                   _CurrentElementRemainingSize;
+    std::uint32_t                   _CurrentOffset;
 };
 
-VOID
+void
 RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     KAsyncContextBase* const Parent, 
     KAsyncContextBase& CompletingSubOp)
 //
 // Continued from OnStart()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     KAssert(_NumberOfReads > 0);
     _NumberOfReads--;
@@ -552,7 +552,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         return;
     }
 
-    ULONG totalRecordSizeOnDisk = RvdLogUserRecordHeader::ComputeSizeOnDisk(_UserRecordHeader->GetSizeOfUserMetaData()) 
+    std::uint32_t totalRecordSizeOnDisk = RvdLogUserRecordHeader::ComputeSizeOnDisk(_UserRecordHeader->GetSizeOfUserMetaData())
                                   + _UserRecordHeader->IoBufferSize;
     if (totalRecordSizeOnDisk > _Log->_Config.GetMaxRecordSize())
     {
@@ -562,10 +562,10 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         return;
     }
 
-    ULONGLONG               savedHeaderChecksum = _UserRecordHeader->ThisBlockChecksum;
-    ULONGLONG               partialMetadataAndHeaderChecksum = 0;
+    std::uint64_t               savedHeaderChecksum = _UserRecordHeader->ThisBlockChecksum;
+    std::uint64_t               partialMetadataAndHeaderChecksum = 0;
     KIoBuffersCursor        bufferCursor(&_WorkingIoBuffer0, &_WorkingIoBuffer1);
-    ULONG                   sizeToChksum = _UserRecordHeader->MetaDataSize 
+    std::uint32_t                   sizeToChksum = _UserRecordHeader->MetaDataSize
                                             + (sizeof(RvdLogRecordHeader) 
                                                - (sizeof _UserRecordHeader->LsnChksumBlock));
 
@@ -582,9 +582,9 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     _UserRecordHeader->ThisBlockChecksum = 0;
 
 #pragma warning(disable:4127)   // C4127: conditional expression is constant
-    while (TRUE)
+    while (true)
     {
-        ULONG todo;
+        std::uint32_t todo;
         void* nextSrcPtr = bufferCursor.GetCurrentSegmentAddress(todo);
         todo = __min(todo, sizeToChksum);
 
@@ -594,7 +594,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         {
             if (!bufferCursor.SeekForward(todo))
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
         }
         else
@@ -642,7 +642,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
 
 
     //** Return user metadata
-    ULONG sizeOfUserMetaData = _UserRecordHeader->GetSizeOfUserMetaData();
+    std::uint32_t sizeOfUserMetaData = _UserRecordHeader->GetSizeOfUserMetaData();
     status = KBuffer::Create(
         sizeOfUserMetaData, 
         *_ResultMetaDataBuffer, 
@@ -657,11 +657,11 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     }
 
     bufferCursor.SeekTo(FIELD_OFFSET(RvdLogUserRecordHeader, UserMetaData));
-    UCHAR* destUserMetaDataPtr = (UCHAR*)(*_ResultMetaDataBuffer)->GetBuffer();
+    std::uint8_t* destUserMetaDataPtr = (std::uint8_t*)(*_ResultMetaDataBuffer)->GetBuffer();
     
     while (sizeOfUserMetaData > 0)
     {
-        ULONG todo;
+        std::uint32_t todo;
         void* srcUserMetaDataPtr = bufferCursor.GetCurrentSegmentAddress(todo);
         todo = __min(todo, sizeOfUserMetaData);
 
@@ -674,7 +674,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         sizeOfUserMetaData -= todo;
         if (!bufferCursor.SeekForward(todo))
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
 
@@ -688,11 +688,11 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         return;
     }
 
-    ULONG ioBufferSize = _UserRecordHeader->IoBufferSize;
+    std::uint32_t ioBufferSize = _UserRecordHeader->IoBufferSize;
     bufferCursor.SeekForward(_UserRecordHeader->ThisHeaderSize - bufferCursor.CurrentOffset());
     while (ioBufferSize > 0)
     {
-        ULONG               currentSegmentSize;
+        std::uint32_t               currentSegmentSize;
         KIoBufferElement*   currentElement = &(bufferCursor.GetCurrentSegmentElement(currentSegmentSize));
         currentSegmentSize = __min(currentSegmentSize, ioBufferSize);
 
@@ -717,7 +717,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         (*_ResultIoBuffer)->AddIoBufferElement(*nextElementToAdd);
         if (!bufferCursor.SeekForward(currentSegmentSize))
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
         ioBufferSize -= currentSegmentSize;
     }

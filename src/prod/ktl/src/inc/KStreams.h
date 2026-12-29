@@ -23,40 +23,40 @@ class KIOutputStream
 {
 public:
     virtual
-    NTSTATUS Put(__in WCHAR Value) = 0;
+    NTSTATUS Put(wchar_t Value) = 0;
 
     virtual
-    NTSTATUS Put(__in LONG Value) = 0;
+    NTSTATUS Put(std::int32_t Value) = 0;
 
     virtual
-    NTSTATUS Put(__in ULONG Value) = 0;
+    NTSTATUS Put(std::uint32_t Value) = 0;
 
     virtual
-    NTSTATUS Put(__in LONGLONG Value) = 0;
+    NTSTATUS Put(std::int64_t Value) = 0;
 
     virtual
-    NTSTATUS Put(__in ULONGLONG Value) = 0;
+    NTSTATUS Put(std::uint64_t Value) = 0;
 
     virtual
-    NTSTATUS Put(__in GUID& Value) = 0;
+    NTSTATUS Put(GUID& Value) = 0;
 
     virtual
-    NTSTATUS Put(__in_z WCHAR const * Value) = 0;
+    NTSTATUS Put(/* null-terminated */ wchar_t const * Value) = 0;
 
     virtual
-    NTSTATUS Put(__in KUri::SPtr Value) = 0;
+    NTSTATUS Put(KUri::SPtr Value) = 0;
 
     virtual
-    NTSTATUS Put(__in KString::SPtr Value) = 0;
+    NTSTATUS Put(KString::SPtr Value) = 0;
 
     virtual
-    NTSTATUS Put(__in KDateTime Value) = 0;
+    NTSTATUS Put(KDateTime Value) = 0;
 
     virtual
-    NTSTATUS Put(__in KDuration Value) = 0;
+    NTSTATUS Put(KDuration Value) = 0;
 
     virtual
-    NTSTATUS Put(__in BOOLEAN Value) = 0;
+    NTSTATUS Put(std::uint8_t Value) = 0;
 };
 
 

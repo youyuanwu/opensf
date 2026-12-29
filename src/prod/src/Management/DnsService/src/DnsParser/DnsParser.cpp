@@ -19,8 +19,8 @@ import opensf.dns.wire;
 using namespace DNS;
 
 void DNS::CreateDnsParser(
-    __out IDnsParser::SPtr& spDnsParser,
-    __in KAllocator& allocator
+    IDnsParser::SPtr& spDnsParser,
+    KAllocator& allocator
 )
 {
     DnsParser::SPtr sp;
@@ -31,8 +31,8 @@ void DNS::CreateDnsParser(
 
 /*static*/
 void DnsParser::Create(
-    __out DnsParser::SPtr& spDnsParser,
-    __in KAllocator& allocator
+    DnsParser::SPtr& spDnsParser,
+    KAllocator& allocator
 )
 {
     spDnsParser = _new(TAG, allocator) DnsParser();
@@ -48,14 +48,14 @@ DnsParser::~DnsParser()
 }
 
 bool DnsParser::GetHeader(
-    __out USHORT& id,
-    __out USHORT& flags,
-    __out USHORT& questionCount,
-    __out USHORT& answerCount,
-    __out USHORT& nsCount,
-    __out USHORT& adCount,
-    __in KBuffer& buffer,
-    __in ULONG numberOfBytes
+    USHORT& id,
+    USHORT& flags,
+    USHORT& questionCount,
+    USHORT& answerCount,
+    USHORT& nsCount,
+    USHORT& adCount,
+    KBuffer& buffer,
+    ULONG numberOfBytes
 ) const
 {
     id = 0;
@@ -83,13 +83,13 @@ bool DnsParser::GetHeader(
 }
 
 bool DnsParser::SetHeader(
-    __in KBuffer& buffer,
-    __in USHORT id,
-    __in USHORT flags,
-    __in USHORT qdCount,
-    __in USHORT anCount,
-    __in USHORT nsCount,
-    __in USHORT adCount
+    KBuffer& buffer,
+    USHORT id,
+    USHORT flags,
+    USHORT qdCount,
+    USHORT anCount,
+    USHORT nsCount,
+    USHORT adCount
 ) const
 {
     BinaryWriter writer(buffer);
@@ -98,10 +98,10 @@ bool DnsParser::SetHeader(
 }
 
 bool DnsParser::Deserialize(
-    __out IDnsMessage::SPtr& spMessage,
-    __in KBuffer& buffer,
-    __in ULONG numberOfBytes,
-    __in bool fIncludeUnsupportedRecords
+    IDnsMessage::SPtr& spMessage,
+    KBuffer& buffer,
+    ULONG numberOfBytes,
+    bool fIncludeUnsupportedRecords
 ) const
 {
     BinaryReader reader(buffer, numberOfBytes);
@@ -180,11 +180,11 @@ bool DnsParser::Deserialize(
 }
 
 bool DnsParser::Serialize(
-    __out KBuffer& buffer,
-    __out ULONG& numberOfBytesWritten,
-    __in IDnsMessage& message,
-    __in ULONG ttl,
-    __in DnsTextEncodingType encodingType
+    KBuffer& buffer,
+    ULONG& numberOfBytesWritten,
+    IDnsMessage& message,
+    ULONG ttl,
+    DnsTextEncodingType encodingType
 ) const
 {
     numberOfBytesWritten = 0;
@@ -277,10 +277,10 @@ bool DnsParser::Serialize(
 }
 
 IDnsMessage::SPtr DnsParser::CreateQuestionMessage(
-    __in USHORT id,
-    __in KString& strQuestion,
-    __in DnsRecordType type,
-    __in DnsTextEncodingType encodingType
+    USHORT id,
+    KString& strQuestion,
+    DnsRecordType type,
+    DnsTextEncodingType encodingType
 ) const
 {
     USHORT flags = 0;
@@ -299,8 +299,8 @@ IDnsMessage::SPtr DnsParser::CreateQuestionMessage(
 }
 
 IDnsRecord::SPtr DnsParser::CreateRecordA(
-    __in IDnsRecord& question,
-    __in ULONG address
+    IDnsRecord& question,
+    ULONG address
 ) const
 {
     DnsAnswerRecordA::SPtr spRecordInternal;
@@ -311,8 +311,8 @@ IDnsRecord::SPtr DnsParser::CreateRecordA(
 }
 
 IDnsRecord::SPtr DnsParser::CreateRecordTxt(
-    __in IDnsRecord& question,
-    __in KString& strText
+    IDnsRecord& question,
+    KString& strText
 ) const
 {
     DnsAnswerRecordTxt::SPtr spInternal;
@@ -323,9 +323,9 @@ IDnsRecord::SPtr DnsParser::CreateRecordTxt(
 }
 
 IDnsRecord::SPtr DnsParser::CreateRecordSrv(
-    __in IDnsRecord& question,
-    __in KString& strHost,
-    __in USHORT port
+    IDnsRecord& question,
+    KString& strHost,
+    USHORT port
 ) const
 {
     DnsAnswerRecordSrv::SPtr spInternal;

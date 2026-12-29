@@ -16,9 +16,9 @@ class FileObjectEntry : public KObject<FileObjectEntry>, public KShared<FileObje
     
     public:
         static NTSTATUS Create(
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag,
-            __out FileObjectEntry::SPtr& FOE);
+            KAllocator& Allocator,
+            ULONG AllocationTag,
+            FileObjectEntry::SPtr& FOE);
                                     
         static LONG
         Comparator(FileObjectEntry& Left, FileObjectEntry& Right) {
@@ -51,65 +51,65 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
 
     public:
         static NTSTATUS CreateAndRegisterOverlayManager(
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag
+            KAllocator& Allocator,
+            ULONG AllocationTag
         );
 
         static NTSTATUS StopAndUnregisterOverlayManager(
-            __in KAllocator& Allocator,
-            __in_opt OverlayManager* OM = NULL          
+            KAllocator& Allocator,
+            OverlayManager* OM = NULL
         );
 
 #if defined(K_UseResumable)
         static ktl::Awaitable<NTSTATUS> CreateAndRegisterOverlayManagerAsync(
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag
+            KAllocator& Allocator,
+            ULONG AllocationTag
         );
         
         static ktl::Awaitable<NTSTATUS> StopAndUnregisterOverlayManagerAsync(
-            __in KAllocator& Allocator,
-            __in_opt OverlayManager* OM = NULL          
+            KAllocator& Allocator,
+            OverlayManager* OM = NULL
         );
 #endif
         static NTSTATUS CreateAndRegisterOverlayManagerInternal(
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag,
-            __out OverlayManager::SPtr &OM
+            KAllocator& Allocator,
+            ULONG AllocationTag,
+            OverlayManager::SPtr &OM
         );
         
         static VOID FileObjectTable::LookupOverlayManager(
-            __in KAllocator& Allocator,
-            __out OverlayManager::SPtr& GlobalOverlayManager
+            KAllocator& Allocator,
+            OverlayManager::SPtr& GlobalOverlayManager
         );
 
         static std::mutex      gs_CreateStopOverlayManagerLock;
         
 #if defined(UDRIVER) || defined(KDRIVER)
         static NTSTATUS Create(
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag,
-            __out FileObjectTable::SPtr& FOT
+            KAllocator& Allocator,
+            ULONG AllocationTag,
+            FileObjectTable::SPtr& FOT
         );
 
         VOID AddObject(
-            __in KSharedBase& ObjectPtr,
-            __in_opt KSharedBase* const CloseContext,
-            __in FileObjectEntry& FileObjectEntry,
-            __in RequestMarshaller::OBJECT_TYPE ObjectType,
-            __in ULONGLONG ObjectId
+            KSharedBase& ObjectPtr,
+            KSharedBase* const CloseContext,
+            FileObjectEntry& FileObjectEntry,
+            RequestMarshaller::OBJECT_TYPE ObjectType,
+            ULONGLONG ObjectId
             );
 
         NTSTATUS RemoveObject(
-            __in ULONGLONG ObjectId
+            ULONGLONG ObjectId
         );
 
         NTSTATUS LookupObject(
-            __in ULONGLONG ObjectId,
-            __out KtlLogObjectHolder& ObjectHolder
+            ULONGLONG ObjectId,
+            KtlLogObjectHolder& ObjectHolder
         );
 
         PVOID LookupObjectPointer(
-            __in ULONGLONG ObjectId
+            ULONGLONG ObjectId
         );
 
         inline KtlLogManagerKernel::SPtr GetLogManager()
@@ -124,27 +124,27 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
         }
 
         NTSTATUS AddRequest(
-            __in RequestMarshallerKernel* Request
+            RequestMarshallerKernel* Request
         );
 
         VOID RemoveRequest(
-            __in RequestMarshallerKernel* Request
+            RequestMarshallerKernel* Request
         );
 
         VOID CancelAllRequests(
         );
 
         VOID FindRequest(
-            __in ULONGLONG RequestId,
-            __out KSharedPtr<RequestMarshallerKernel>& Request
+            ULONGLONG RequestId,
+            KSharedPtr<RequestMarshallerKernel>& Request
             );
 
         NTSTATUS AddIoBufferElement(
-            __in KIoBufferElementKernel& Element
+            KIoBufferElementKernel& Element
         );
 
         VOID RemoveIoBufferElement(
-            __in KIoBufferElementKernel& Element
+            KIoBufferElementKernel& Element
         );
         VOID WaitForAllIoBufferElements(
         );
@@ -197,14 +197,14 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
         }
 #endif
         inline LONGLONG IncrementPinnedIoBufferUsage(
-            __in ULONG IoBufferElementSize
+            ULONG IoBufferElementSize
             )
         {
             return(_OverlayManager->IncrementPinnedIoBufferUsage(IoBufferElementSize));
         }
 
         inline LONGLONG DecrementPinnedIoBufferUsage(
-            __in ULONG IoBufferElementSize
+            ULONG IoBufferElementSize
             )
         {
             return(_OverlayManager->DecrementPinnedIoBufferUsage(IoBufferElementSize));

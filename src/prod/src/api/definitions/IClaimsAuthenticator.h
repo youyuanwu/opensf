@@ -20,7 +20,7 @@ namespace Api
 
         virtual Common::ErrorCode EndAuthenticate(
             Common::AsyncOperationSPtr const& operation,
-            __out Common::TimeSpan &expirationTime,
-            __out std::vector<ServiceModel::Claim> &claimsList) = 0;
+            Common::TimeSpan &expirationTime,
+            std::vector<ServiceModel::Claim> &claimsList) = 0;
     };
 }

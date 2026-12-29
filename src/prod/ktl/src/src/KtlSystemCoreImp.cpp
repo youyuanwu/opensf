@@ -37,7 +37,7 @@ KtlSystemCoreImp::TryGetDefaultKtlSystemCore()
 }
 
 NTSTATUS
-KtlSystemCoreImp::Create(__out KtlSystemCoreImp*& ResultSystem)
+KtlSystemCoreImp::Create(KtlSystemCoreImp*& ResultSystem)
 {
     ResultSystem = nullptr;
     auto result = new (std::nothrow) KtlSystemCoreImp();

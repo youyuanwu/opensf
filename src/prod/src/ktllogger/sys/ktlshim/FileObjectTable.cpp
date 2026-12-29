@@ -24,9 +24,9 @@ FileObjectEntry::~FileObjectEntry()
 }
 
 NTSTATUS FileObjectEntry::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,       
-    __out FileObjectEntry::SPtr& FOE)
+    KAllocator& Allocator,
+    ULONG AllocationTag,
+    FileObjectEntry::SPtr& FOE)
 {
     NTSTATUS status;
 
@@ -81,9 +81,9 @@ FileObjectTable::~FileObjectTable()
 
 NTSTATUS
 FileObjectTable::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __out FileObjectTable::SPtr& FOT
+    KAllocator& Allocator,
+    ULONG AllocationTag,
+    FileObjectTable::SPtr& FOT
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -112,7 +112,7 @@ FileObjectTable::Create(
         fot->_OverlayManager = overlayManager;
     } else {
 #if DBG
-        KInvariant(FALSE);   // Don't bring machine down unless debugging
+        KInvariant(false);   // Don't bring machine down unless debugging
 #endif
         status = STATUS_INTERNAL_ERROR;
         KTraceFailedAsyncRequest(status, NULL, 0, 0);
@@ -165,11 +165,11 @@ FileObjectTable::ClearObjects(
 
 VOID
 FileObjectTable::AddObject(
-    __in KSharedBase& ObjectPtr,
-    __in_opt KSharedBase* const CloseContext,
-    __in FileObjectEntry& FileObjectEntry,
-    __in RequestMarshaller::OBJECT_TYPE ObjectType,
-    __in ULONGLONG ObjectId
+    KSharedBase& ObjectPtr,
+    KSharedBase* const CloseContext,
+    FileObjectEntry& FileObjectEntry,
+    RequestMarshaller::OBJECT_TYPE ObjectType,
+    ULONGLONG ObjectId
     )
 {
     KSharedBase::SPtr objectPtr = &ObjectPtr;
@@ -214,7 +214,7 @@ FileObjectTable::AddObject(
             //
             // Entry already exists - this shouldn't happen
             //
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
 }
@@ -222,7 +222,7 @@ FileObjectTable::AddObject(
 
 NTSTATUS
 FileObjectTable::RemoveObject(
-    __in ULONGLONG ObjectId
+    ULONGLONG ObjectId
     )
 {
     FileObjectEntry* fileObjectEntry;
@@ -267,8 +267,8 @@ FileObjectTable::RemoveObject(
 
 NTSTATUS
 FileObjectTable::LookupObject(
-    __in ULONGLONG ObjectId,
-    __out KtlLogObjectHolder& ObjectHolder
+    ULONGLONG ObjectId,
+    KtlLogObjectHolder& ObjectHolder
     )
 {
     FileObjectEntry* fileObjectEntry;
@@ -304,7 +304,7 @@ FileObjectTable::LookupObject(
 
 PVOID
 FileObjectTable::LookupObjectPointer(
-    __in ULONGLONG ObjectId
+    ULONGLONG ObjectId
     )
 {
     FileObjectEntry* fileObjectEntry = NULL;
@@ -333,7 +333,7 @@ FileObjectTable::LookupObjectPointer(
 
 NTSTATUS
 FileObjectTable::AddRequest(
-    __in RequestMarshallerKernel* Request
+    RequestMarshallerKernel* Request
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -348,7 +348,7 @@ FileObjectTable::AddRequest(
 
 VOID
 FileObjectTable::RemoveRequest(
-    __in RequestMarshallerKernel* Request
+    RequestMarshallerKernel* Request
 )
 {
     K_LOCK_BLOCK(_RequestLock)
@@ -392,8 +392,8 @@ FileObjectTable::CancelAllRequests(
 
 VOID
 FileObjectTable::FindRequest(
-    __in ULONGLONG RequestId,
-    __out RequestMarshallerKernel::SPtr& Request
+    ULONGLONG RequestId,
+    RequestMarshallerKernel::SPtr& Request
     )
 {
     K_LOCK_BLOCK(_RequestLock)
@@ -404,7 +404,7 @@ FileObjectTable::FindRequest(
 
 NTSTATUS
 FileObjectTable::AddIoBufferElement(
-    __in KIoBufferElementKernel& Element
+    KIoBufferElementKernel& Element
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -421,7 +421,7 @@ FileObjectTable::AddIoBufferElement(
 
 VOID
 FileObjectTable::RemoveIoBufferElement(
-    __in KIoBufferElementKernel& Element
+    KIoBufferElementKernel& Element
 )
 {
     _IoBufferElementsSize -= Element.QuerySize();
@@ -454,8 +454,8 @@ FileObjectTable::WaitForAllIoBufferElements(
 std::mutex      FileObjectTable::gs_CreateStopOverlayManagerLock;
    
 NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status;
@@ -508,8 +508,8 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManager(
 
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status;
@@ -565,9 +565,9 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::CreateAndRegisterOverlayManagerAsync(
 #define OVERLAY_MANAGER L"OVERLAY_MANAGER"
 
 NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __out OverlayManager::SPtr &OM
+    KAllocator& Allocator,
+    ULONG AllocationTag,
+    OverlayManager::SPtr &OM
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -672,8 +672,8 @@ NTSTATUS FileObjectTable::CreateAndRegisterOverlayManagerInternal(
 }
 
 NTSTATUS FileObjectTable::StopAndUnregisterOverlayManager(
-    __in KAllocator& Allocator,
-    __in_opt OverlayManager* OM
+    KAllocator& Allocator,
+    OverlayManager* OM
 )
 {
     //
@@ -746,8 +746,8 @@ NTSTATUS FileObjectTable::StopAndUnregisterOverlayManager(
 
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
-    __in KAllocator& Allocator,
-    __in_opt OverlayManager* OM
+    KAllocator& Allocator,
+    OverlayManager* OM
 )
 {
     //
@@ -828,8 +828,8 @@ ktl::Awaitable<NTSTATUS> FileObjectTable::StopAndUnregisterOverlayManagerAsync(
 #endif
 
 VOID FileObjectTable::LookupOverlayManager(
-    __in KAllocator& Allocator,
-    __out OverlayManager::SPtr& GlobalOverlayManager
+    KAllocator& Allocator,
+    OverlayManager::SPtr& GlobalOverlayManager
     )
 {
     KSharedBase::SPtr overlayManager;   

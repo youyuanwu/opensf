@@ -30,7 +30,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
     FAILABLE
     KRangeLock(
-        __in ULONG AllocationTag
+        std::uint32_t AllocationTag
         );
 
     public:
@@ -46,42 +46,42 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
             private:
 
-                VOID
+                void
                 Initialize(
                     );
 
-                VOID
+                void
                 InitializeForAcquire(
-                    __inout KRangeLock& RangeLock,
-                    __in_opt const GUID* Id,
-                    __in ULONGLONG Offset,
-                    __in ULONGLONG Length
+                    KRangeLock& RangeLock,
+                    const GUID* Id,
+                    std::uint64_t Offset,
+                    std::uint64_t Length
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 OnCancel(
                     );
 
-                VOID
+                void
                 OnReuse(
                     );
 
                 static
-                LONG
+                std::int32_t
                 Compare(
-                    __in AcquireContext& First,
-                    __in AcquireContext& Second
+                    AcquireContext& First,
+                    AcquireContext& Second
                     );
 
-                VOID
+                void
                 AcquireRange(
                     );
 
-                VOID
+                void
                 ReleaseRange(
                     );
 
@@ -89,9 +89,9 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
                 KRangeLock* _RangeLock;
                 GUID _Id;
-                ULONGLONG _Offset;
-                ULONGLONG _LengthDesired;
-                ULONGLONG _LengthAcquired;
+                std::uint64_t _Offset;
+                std::uint64_t _LengthDesired;
+                std::uint64_t _LengthAcquired;
                 KNodeList<AcquireContext> _Waiters;
                 AcquireContext::SPtr _InWaitList;
 
@@ -100,41 +100,41 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
         static
         NTSTATUS
         Create(
-            __out KRangeLock::SPtr& RangeLock,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_RANGE_LOCK
+            KRangeLock::SPtr& RangeLock,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
         NTSTATUS
         AllocateAcquire(
-            __out AcquireContext::SPtr& Async,
-            __in ULONG AllocationTag = KTL_TAG_RANGE_LOCK
+            AcquireContext::SPtr& Async,
+            std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
         static
         NTSTATUS
         AllocateAcquireStatic(
-            __out AcquireContext::SPtr& Async,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_RANGE_LOCK
+            AcquireContext::SPtr& Async,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
-        VOID
+        void
         AcquireRange(
-            __inout AcquireContext& Async,
-            __in ULONGLONG Offset,
-            __in ULONGLONG Length,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL,
-            __in_opt const GUID* Id = NULL
+            AcquireContext& Async,
+            std::uint64_t Offset,
+            std::uint64_t Length,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL,
+            const GUID* Id = NULL
             );
 
-        VOID
+        void
         ReleaseRange(
-            __inout AcquireContext& Async
+            AcquireContext& Async
             );
 
-        BOOLEAN
+        std::uint8_t
         AreLocksOutstanding(
             );
 
@@ -144,7 +144,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
         NTSTATUS
         Initialize(
-            __in ULONG AllocationTag
+            std::uint32_t AllocationTag
             );
 
         std::mutex _SpinLock;

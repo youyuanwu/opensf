@@ -56,77 +56,77 @@ public:
 
         // Called when a new element is discovered - establishes a "current" element - loigcally a "push" operation
         virtual NTSTATUS OpenElement(
-            __in_ecount(ElementNsLength) WCHAR* ElementNs, 
-            __in ULONG  ElementNsLength, 
-            __in_ecount(ElementNameLength) WCHAR* ElementName, 
-            __in ULONG  ElementNameLength, 
-            __in_z const WCHAR* StartElementSection) = 0;
+            /* ElementNsLength elements */ wchar_t* ElementNs,
+            std::uint32_t  ElementNsLength,
+            /* ElementNameLength elements */ wchar_t* ElementName,
+            std::uint32_t  ElementNameLength,
+            /* null-terminated */ const wchar_t* StartElementSection) = 0;
 
         // Called for every attribute on a discovered element
         virtual NTSTATUS AddAttribute(
-            __in BOOLEAN HeaderAttributes,    // Set to true if these are the <?xml header attributes
-            __in_ecount(AttributeNsLength) WCHAR* AttributeNs,
-            __in ULONG  AttributeNsLength,
-            __in_ecount(AttributeNameLength) WCHAR* AttributeName,
-            __in ULONG  AttributeNameLength,
-            __in_ecount(ValueLength) WCHAR* Value,
-            __in ULONG  ValueLength
+            std::uint8_t HeaderAttributes,    // Set to true if these are the <?xml header attributes
+            /* AttributeNsLength elements */ wchar_t* AttributeNs,
+            std::uint32_t  AttributeNsLength,
+            /* AttributeNameLength elements */ wchar_t* AttributeName,
+            std::uint32_t  AttributeNameLength,
+            /* ValueLength elements */ wchar_t* Value,
+            std::uint32_t  ValueLength
             ) = 0;
 
         // Called when is it known that all attributes for the current element have been discovered
         virtual NTSTATUS CloseAllAttributes() = 0;
 
         virtual NTSTATUS AddContent(
-            __in ULONG  ContentIndex,
-            __in ULONG  ContentType,
-            __in_ecount(ContentLength) WCHAR* ContentText,
-            __in ULONG  ContentLength
+            std::uint32_t  ContentIndex,
+            std::uint32_t  ContentType,
+            /* ContentLength elements */ wchar_t* ContentText,
+            std::uint32_t  ContentLength
             ) = 0;
 
         // Called when the current element's end is has been discovered
-        virtual NTSTATUS CloseElement(__in ULONG ElementSectionLength) = 0;
+        virtual NTSTATUS CloseElement(std::uint32_t ElementSectionLength) = 0;
 
         // Called when the Parse() has completed
-        virtual NTSTATUS Done(__in BOOLEAN Error) = 0;
+        virtual NTSTATUS Done(std::uint8_t Error) = 0;
 
         // Called for the current element to discovery the whitespace preservation rule for that element
-        virtual BOOLEAN ElementWhitespacePreserved() = 0;
+        virtual std::uint8_t ElementWhitespacePreserved() = 0;
     };
     
     //** Public interface
-    static const ULONG      MaxNestedElements = 64;     // NOTE: Does not us recursion - KM friendly
+    static const std::uint32_t      MaxNestedElements = 64;     // NOTE: Does not us recursion - KM friendly
 
     // Factory
     static NTSTATUS
-    Create(__out KXmlParser::SPtr& Result, __in KAllocator& Allocator, __in ULONG AllocationTag);
+    Create(KXmlParser::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag);
 
     // Parse Src (for the length of SizeOfSrc) for an XML document; passing the discovered XML components to
     // the provides IHook instance.
     NTSTATUS 
-    Parse(__in_ecount(SizeOfSrc) WCHAR* Src, __in ULONG SizeOfSrc, __in IHook& HookToUse);
+    Parse(/* SizeOfSrc elements */ wchar_t* Src, std::uint32_t SizeOfSrc, IHook& HookToUse);
 
     // Allow reuse of the instance.
     void 
     Reset();
 
     // Failed line and position properties
-    ULONG
+    std::uint32_t
     GetFailedLine();
 
-    ULONG
+    std::uint32_t
     GetFailedCharaterPosition();
 
 private:
-    NTSTATUS RecognizeIdent2(_Outref_result_buffer_(IdentLen) WCHAR*& Ident, _Out_ ULONG& IdentLen, _Outref_result_buffer_maybenull_(NsPrefixLen) WCHAR*& NsPrefix, _Out_ ULONG& NsPrefixLen);
+    NTSTATUS RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32_t& IdentLen, /* optional, NsPrefixLen elements */ wchar_t*& NsPrefix, std::uint32_t& NsPrefixLen);
     NTSTATUS RecognizeElement();
     NTSTATUS RecognizeXmlHeader();
-    NTSTATUS RecognizeAttributes(__in BOOLEAN HeaderAttributes);
-    NTSTATUS RecognizeQString(_Outref_result_buffer_(Len) WCHAR*& Target, _Out_ ULONG& Len);
+    NTSTATUS RecognizeAttributes(std::uint8_t HeaderAttributes);
+    NTSTATUS RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t& Len);
     NTSTATUS RecognizeContent();
-    NTSTATUS RecognizeCDATA(__out BOOLEAN& Result);
+    NTSTATUS RecognizeCDATA(std::uint8_t& Result);
     NTSTATUS StripComments();
 
-    inline BOOLEAN IsSpace(WCHAR Char)
+    inline std::uint8_t IsSpace(wchar_t Char)
     {
         return ((Char == 0x0009) ||     // HT  
                 (Char == 0x000A) ||     // LF
@@ -136,13 +136,13 @@ private:
                 (Char == 0x0020));      // or space
     }
 
-    inline LONG StrNCmp(__in_ecount(Size) const WCHAR* String1, __in_ecount(Size) const WCHAR* String2, __in ULONG Size)
+    inline std::int32_t StrNCmp(/* Size elements */ const wchar_t* String1, /* Size elements */ const wchar_t* String2, std::uint32_t Size)
     {
         return std::wstring_view(String1, Size).compare(std::wstring_view(String2, Size));
     }
 
     inline NTSTATUS 
-    Peek(WCHAR& Result, LONG Offset = 0)
+    Peek(wchar_t& Result, std::int32_t Offset = 0)
     {
         if (_CurrentPos + Offset >= _LastValid)
         {
@@ -153,22 +153,22 @@ private:
         return STATUS_SUCCESS;
     }
 
-    inline BOOLEAN
-    PeekMultiple(__out NTSTATUS& Status, __in_ecount(LengthToPeek) WCHAR const * const TestChars, ULONG LengthToPeek)
+    inline std::uint8_t
+    PeekMultiple(NTSTATUS& Status, /* LengthToPeek elements */ wchar_t const * const TestChars, std::uint32_t LengthToPeek)
     {
         Status = STATUS_SUCCESS;
 
-        for (ULONG ix = 0; ix < LengthToPeek; ix++)
+        for (std::uint32_t ix = 0; ix < LengthToPeek; ix++)
         {
-            WCHAR       c;
+            wchar_t       c;
             Status = Peek(c, ix);
             if (!NT_SUCCESS(Status) || (TestChars[ix] != c))
             {
-                return FALSE;
+                return false;
             }
         }
 
-        return TRUE;
+        return true;
     }
 
     inline NTSTATUS 
@@ -192,7 +192,7 @@ private:
     }
 
     inline NTSTATUS
-    SkipNext(ULONG CharsToSkip)
+    SkipNext(std::uint32_t CharsToSkip)
     {
         NTSTATUS    status = STATUS_SUCCESS;
 
@@ -214,9 +214,9 @@ private:
     StripWs() 
     {
         #pragma warning(disable:4127)   // C4127: conditional expression is constant
-        while(TRUE) 
+        while(true)
         {
-            WCHAR       c;
+            wchar_t       c;
             NTSTATUS    status = Peek(c);
             if (!NT_SUCCESS(status))
             {
@@ -237,20 +237,20 @@ private:
     }
 
     inline NTSTATUS 
-    StripComment(BOOLEAN& Result)
+    StripComment(std::uint8_t& Result)
     {
         NTSTATUS    status = STATUS_SUCCESS;
-        WCHAR       c;
+        wchar_t       c;
 
-        Result = FALSE;
+        Result = false;
 
         if (!NT_SUCCESS((status = Peek(c))) || (c != L'<')) // Quick short-circuit test
         {
             return status;
         }
 
-        static WCHAR    startComment[]  = L"<!--";
-        static WCHAR    endComment[]    = L"-->";
+        static wchar_t    startComment[]  = L"<!--";
+        static wchar_t    endComment[]    = L"-->";
 
         Result = PeekMultiple(status, &startComment[0], 4);
         if (Result)
@@ -302,48 +302,48 @@ private:
         Also ":" is not allowed as the first char since we treat it as
         namespace prefix separator
     */
-    inline BOOLEAN 
-    LegalIdent_FirstChar(WCHAR Char)
+    inline std::uint8_t
+    LegalIdent_FirstChar(wchar_t Char)
     {
-        if (Char >= L'a' && Char <= 'z') return TRUE;
-        if (Char >= L'A' && Char <= 'Z') return TRUE;
-        if (Char == L'_') return TRUE;
-        if (Char >= 0xC0 && Char <= 0xD6) return TRUE;
-        if (Char >= 0xD8 && Char <= 0xF6) return TRUE;
-        if (Char >= 0xF8 && Char <= 0x2FF) return TRUE;
-        if (Char >= 0x370 && Char <= 0x37D) return TRUE;
-        if (Char >= 0x37F && Char <= 0x1FFF) return TRUE;
-        if (Char == 0x200C || Char == 0x200D) return TRUE;
-        if (Char >= 0x2070 && Char <= 0x218F) return TRUE;
-        if (Char >= 0x2C00 && Char <= 0x2FEF) return TRUE;
-        if (Char >= 0x3001 && Char <= 0xD7FF) return TRUE;
-        if (Char >= 0xF900 && Char <= 0xFDCF) return TRUE;
-        if (Char >= 0xFDF0 && Char <= 0xFFFD) return TRUE;
-        return FALSE;
+        if (Char >= L'a' && Char <= 'z') return true;
+        if (Char >= L'A' && Char <= 'Z') return true;
+        if (Char == L'_') return true;
+        if (Char >= 0xC0 && Char <= 0xD6) return true;
+        if (Char >= 0xD8 && Char <= 0xF6) return true;
+        if (Char >= 0xF8 && Char <= 0x2FF) return true;
+        if (Char >= 0x370 && Char <= 0x37D) return true;
+        if (Char >= 0x37F && Char <= 0x1FFF) return true;
+        if (Char == 0x200C || Char == 0x200D) return true;
+        if (Char >= 0x2070 && Char <= 0x218F) return true;
+        if (Char >= 0x2C00 && Char <= 0x2FEF) return true;
+        if (Char >= 0x3001 && Char <= 0xD7FF) return true;
+        if (Char >= 0xF900 && Char <= 0xFDCF) return true;
+        if (Char >= 0xFDF0 && Char <= 0xFFFD) return true;
+        return false;
     }
 
-    inline BOOLEAN 
-    LegalIdent_Char(WCHAR Char)
+    inline std::uint8_t
+    LegalIdent_Char(wchar_t Char)
     {
-        if (LegalIdent_FirstChar(Char))  return TRUE;
-        if (Char >= L'0' && Char <= L'9') return TRUE;
-        if (Char == L'.' || Char == L'-' || Char == 0xB7) return TRUE;
-        if (Char >= 0x300 && Char <= 0x36F) return TRUE;
-        if (Char >= 0x203F && Char <= 0x2040) return TRUE;
-        return FALSE;
+        if (LegalIdent_FirstChar(Char))  return true;
+        if (Char >= L'0' && Char <= L'9') return true;
+        if (Char == L'.' || Char == L'-' || Char == 0xB7) return true;
+        if (Char >= 0x300 && Char <= 0x36F) return true;
+        if (Char >= 0x203F && Char <= 0x2040) return true;
+        return false;
     }
 
 private:
-    WCHAR const*    _Start;
-    WCHAR const*    _CurrentPos;
-    WCHAR const*    _LastValid;
-    ULONG           _LineNumber;
-    ULONG           _CharPos;
+    wchar_t const*    _Start;
+    wchar_t const*    _CurrentPos;
+    wchar_t const*    _LastValid;
+    std::uint32_t           _LineNumber;
+    std::uint32_t           _CharPos;
     IHook*          _Hook;
 
-    static const ULONG  CDATA_START_LENGTH = 9;
-    static const ULONG  CDATA_END_LENGTH = 3;
-    static const WCHAR* CDATA_BEGIN_TAG;
-    static const WCHAR* CDATA_END_TAG;
+    static const std::uint32_t  CDATA_START_LENGTH = 9;
+    static const std::uint32_t  CDATA_END_LENGTH = 3;
+    static const wchar_t* CDATA_BEGIN_TAG;
+    static const wchar_t* CDATA_END_TAG;
 };
 

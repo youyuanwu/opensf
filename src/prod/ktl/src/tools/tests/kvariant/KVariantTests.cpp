@@ -109,15 +109,15 @@ NTSTATUS BasicNumericTests()
     }
 
 
-    KVariant b1(BOOLEAN(TRUE));
-    b1 = BOOLEAN(FALSE);
+    KVariant b1(BOOLEAN(true));
+    b1 = BOOLEAN(false);
 
-    BOOLEAN x = TRUE;
+    BOOLEAN x = true;
     KVariant b2(x);
 
     b2 = b1;
 
-    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != FALSE)
+    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -129,7 +129,7 @@ NTSTATUS BasicNumericTests()
     KVariant b3(test);
     b2 = b3;
 
-    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != FALSE)
+    if (b2.Type() != KVariant::Type_BOOLEAN || BOOLEAN(b2) != false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -746,7 +746,7 @@ ToStringTests()
         return STATUS_UNSUCCESSFUL;
     }
 
-    KVariant v7(BOOLEAN(TRUE));
+    KVariant v7(BOOLEAN(true));
     if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -755,7 +755,7 @@ ToStringTests()
     {
         return STATUS_UNSUCCESSFUL;
     }
-    v7 = BOOLEAN(FALSE);
+    v7 = BOOLEAN(false);
     if (!v7.ToString(*g_Allocator, Str))
     {
         return STATUS_UNSUCCESSFUL;
@@ -986,7 +986,7 @@ NTSTATUS MetadataTest2(KAllocator& Alloc)
 
     KTestPrintf("Looping through %I32d items\n", Count);
     //
-    BOOLEAN bRes = TRUE;
+    BOOLEAN bRes = true;
     ULONG Index = 0;
 
     for (;;)
@@ -1108,8 +1108,8 @@ KVariantTest(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = KtlTraceRegister();
     if (! NT_SUCCESS(status))

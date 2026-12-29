@@ -39,27 +39,27 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
 
             private:
 
-                VOID
+                void
                 InitializeForAcquire(
-                    __inout KResourceLock& ResourceLock,
-                    __in BOOLEAN IsExclusiveAcquire
+                    KResourceLock& ResourceLock,
+                    std::uint8_t IsExclusiveAcquire
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 OnCancel(
                     );
 
-                VOID
+                void
                 OnReuse(
                     );
 
-                BOOLEAN
+                std::uint8_t
                 DoComplete(
-                    __in NTSTATUS Status
+                    NTSTATUS Status
                     );
 
                 friend class KResourceLock;
@@ -67,54 +67,54 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
                 KListEntry ListEntry;
 
                 KResourceLock::SPtr _ResourceLock;
-                BOOLEAN _IsExclusiveAcquire;
+                std::uint8_t _IsExclusiveAcquire;
 
         };
 
         static
         NTSTATUS
         Create(
-            __out KResourceLock::SPtr& ResourceLock,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_RESOURCE_LOCK
+            KResourceLock::SPtr& ResourceLock,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK
             );
 
         NTSTATUS
         AllocateAcquire(
-            __out AcquireContext::SPtr& Async,
-            __in ULONG AllocationTag = KTL_TAG_RESOURCE_LOCK
+            AcquireContext::SPtr& Async,
+            std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK
             );
 
-        VOID
+        void
         AcquireShared(
-            __in AcquireContext& Async,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL
+            AcquireContext& Async,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL
             );
 
-        BOOLEAN
+        std::uint8_t
         TryAcquireShared(
             );
 
-        VOID
+        void
         AcquireExclusive(
-            __in AcquireContext& Async,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL
+            AcquireContext& Async,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL
             );
 
-        VOID
+        void
         ReleaseShared(
             );
 
-        VOID
+        void
         ReleaseExclusive(
             );
 
     private:
 
         std::mutex _SpinLock;
-        std::atomic<LONG> _SharedRefCount;
+        std::atomic<std::int32_t> _SharedRefCount;
         std::atomic<bool> _ExclusiveAcquireInProgress;
         AcquireContext* _ExclusiveWaiter;
         KNodeList<AcquireContext> _Waiters;

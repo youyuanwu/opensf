@@ -45,30 +45,30 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
     using Clock = std::chrono::steady_clock;
     
     public:
-        static NTSTATUS Create(__out KInstrumentedComponent::SPtr& IC,
-                               __in KAllocator& Allocator,
-                               __in ULONG AllocationTag
+        static NTSTATUS Create(KInstrumentedComponent::SPtr& IC,
+                               KAllocator& Allocator,
+                               std::uint32_t AllocationTag
             );
         
-        static const ULONG DefaultReportFrequency = 60 * 1000;   // every minute
+        static const std::uint32_t DefaultReportFrequency = 60 * 1000;   // every minute
         
         NTSTATUS SetComponentName(
-            __in std::wstring_view Component
+            std::wstring_view Component
             );
         
         NTSTATUS SetComponentName(
-            __in std::wstring_view ComponentPrefix,
-            __in GUID Guid
+            std::wstring_view ComponentPrefix,
+            GUID Guid
             );
 
         NTSTATUS SetComponentName(
-            __in std::wstring_view ComponentPrefix,
-            __in GUID Guid1,
-            __in GUID Guid2
+            std::wstring_view ComponentPrefix,
+            GUID Guid1,
+            GUID Guid2
             );
 
         inline void SetReportFrequency(
-            __in ULONGLONG ReportFrequency
+            std::uint64_t ReportFrequency
         )
         {
             _ReportFrequency = ReportFrequency;
@@ -125,17 +125,17 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         }
 
         inline void GetResults(
-            __out ULONGLONG& SampleTime,
-            __out ULONG& OperationCount,
-            __out ULONGLONG& OperationMinSize,
-            __out ULONGLONG& OperationMaxSize,
-            __out LONGLONG& OperationTotalSize,
-            __out LONGLONG& OperationTotalTime,
-            __out ULONGLONG& OperationMinTime,
-            __out ULONGLONG& OperationMaxTime,
-            __out LONGLONG& BetweenOperationTotalTime,
-            __out ULONGLONG& BetweenOperationMinTime,
-            __out ULONGLONG& BetweenOperationMaxTime                               
+            std::uint64_t& SampleTime,
+            std::uint32_t& OperationCount,
+            std::uint64_t& OperationMinSize,
+            std::uint64_t& OperationMaxSize,
+            std::int64_t& OperationTotalSize,
+            std::int64_t& OperationTotalTime,
+            std::uint64_t& OperationMinTime,
+            std::uint64_t& OperationMaxTime,
+            std::int64_t& BetweenOperationTotalTime,
+            std::uint64_t& BetweenOperationMinTime,
+            std::uint64_t& BetweenOperationMaxTime
         )
         {
             auto const start = _SampleStartTime.load();
@@ -173,8 +173,8 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         }
         
         inline void AccountForOperationEnd(
-            __in ULONGLONG OperationTime,
-            __in ULONGLONG OperationSize
+            std::uint64_t OperationTime,
+            std::uint64_t OperationSize
         )
         {
             if (_SampleStartTime.load() == Clock::time_point{})
@@ -218,35 +218,35 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         
     private:
         std::string _ComponentName;
-        ULONGLONG _ReportFrequency;          // Use MAX_ULONGLONG to disable reporting
+        std::uint64_t _ReportFrequency;          // Use MAX_ULONGLONG to disable reporting
         
         Clock::time_point _LastReportTime{};
 
         std::atomic<Clock::time_point> _SampleStartTime{};
-        std::atomic<LONGLONG> _OperationTotalTime{0};
-        volatile ULONGLONG _OperationMinTime;
-        volatile ULONGLONG _OperationMaxTime;
+        std::atomic<std::int64_t> _OperationTotalTime{0};
+        volatile std::uint64_t _OperationMinTime;
+        volatile std::uint64_t _OperationMaxTime;
 
-        std::atomic<LONG> _OperationCount;
-        std::atomic<LONGLONG> _OperationTotalSize{0};
-        volatile ULONGLONG _OperationMinSize;
-        volatile ULONGLONG _OperationMaxSize;
+        std::atomic<std::int32_t> _OperationCount;
+        std::atomic<std::int64_t> _OperationTotalSize{0};
+        volatile std::uint64_t _OperationMinSize;
+        volatile std::uint64_t _OperationMaxSize;
 
         std::atomic<Clock::time_point> _LastOperationTime{};
-        std::atomic<LONGLONG> _BetweenOperationTotalTime{0};
-        volatile ULONGLONG _BetweenOperationMinTime;
-        volatile ULONGLONG _BetweenOperationMaxTime;
+        std::atomic<std::int64_t> _BetweenOperationTotalTime{0};
+        volatile std::uint64_t _BetweenOperationMinTime;
+        volatile std::uint64_t _BetweenOperationMaxTime;
 };
 
 class KInstrumentedOperation
 {
     public:
         KInstrumentedOperation();
-        KInstrumentedOperation(__in KInstrumentedComponent& InstrumentedComponent);
+        KInstrumentedOperation(KInstrumentedComponent& InstrumentedComponent);
         ~KInstrumentedOperation();
 
         inline void SetInstrumentedComponent(
-            __in KInstrumentedComponent& InstrumentedComponent
+            KInstrumentedComponent& InstrumentedComponent
         )
         {
             _InstrumentedComponent = &InstrumentedComponent;
@@ -260,7 +260,7 @@ class KInstrumentedOperation
         }
 
         inline void EndOperation(
-            __in ULONGLONG Size
+            std::uint64_t Size
             )
         {
             using namespace std::chrono;

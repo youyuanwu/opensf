@@ -11,18 +11,18 @@
 class KLoggerUtilities
 {
     public:
-    static inline ULONG RoundUpTo4K(__in ULONG size)
+    static inline ULONG RoundUpTo4K(ULONG size)
     {
         return(((size) + 0xFFF) &(~0xFFF));
     }
     
 
-    static BOOLEAN IsOn4KBoundary(__in ULONG x)
+    static BOOLEAN IsOn4KBoundary(ULONG x)
     {
         return(  (RoundUpTo4K(x)) == (x) );
     }
 
-    template<typename T> static KActivityId ActivityIdFromStreamId(__in T s)
+    template<typename T> static KActivityId ActivityIdFromStreamId(T s)
     {
         return((KActivityId)(s.Get().Data1));
     }   
@@ -115,7 +115,7 @@ class KLogicalLogInformation
     // called after the DataCRC64 is computed.
     //
     static ULONGLONG ComputeStreamBlockHeaderCRC(
-        __in KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr
+        KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr
         )
     {
         StreamBlockHdr->HeaderCRC64 = 0;
@@ -124,9 +124,9 @@ class KLogicalLogInformation
     }
 
     static ULONGLONG ComputeDataBlockCRC(
-        __in KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr,
-        __in KIoBuffer& IoData,
-        __in ULONG IoDataOffset
+        KLogicalLogInformation::StreamBlockHeader* StreamBlockHdr,
+        KIoBuffer& IoData,
+        ULONG IoDataOffset
         )
     {
         ULONG totalDataSize = StreamBlockHdr->DataSize;
@@ -268,13 +268,13 @@ class KLogicalLogInformation
     //     buffer into data buffer.
     //
     static NTSTATUS FindLogicalLogHeaders(
-        __in PUCHAR MetadataBuffer,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+        PUCHAR MetadataBuffer,
+        KIoBuffer& IoBuffer,
+        ULONG ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        ULONG& DataSize,
+        ULONG& DataOffset
     )
     {
         NTSTATUS status = STATUS_SUCCESS;       
@@ -342,13 +342,13 @@ class KLogicalLogInformation
     }
 
     static NTSTATUS FindLogicalLogHeaders(
-        __in KBuffer::SPtr MetadataBuffer,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+        KBuffer::SPtr MetadataBuffer,
+        KIoBuffer& IoBuffer,
+        ULONG ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        ULONG& DataSize,
+        ULONG& DataOffset
     )
     {
         NTSTATUS status;
@@ -365,14 +365,14 @@ class KLogicalLogInformation
     }
 
     static NTSTATUS FindLogicalLogHeadersWithCoreLoggerOffset(
-        __in KBuffer::SPtr MetadataBuffer,
-        __in ULONG CoreLoggerOffset,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+        KBuffer::SPtr MetadataBuffer,
+        ULONG CoreLoggerOffset,
+        KIoBuffer& IoBuffer,
+        ULONG ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        ULONG& DataSize,
+        ULONG& DataOffset
     )
     {
         NTSTATUS status;
@@ -390,14 +390,14 @@ class KLogicalLogInformation
 
 
     static NTSTATUS FindLogicalLogHeadersWithCoreLoggerOffset(
-        __in PUCHAR MetadataBuffer,
-        __in ULONG CoreLoggerOffset,
-        __in KIoBuffer& IoBuffer,
-        __in ULONG ReservedMetadataSize,
-        __out KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
-        __out KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
-        __out ULONG& DataSize,                             
-        __out ULONG& DataOffset
+        PUCHAR MetadataBuffer,
+        ULONG CoreLoggerOffset,
+        KIoBuffer& IoBuffer,
+        ULONG ReservedMetadataSize,
+        KLogicalLogInformation::MetadataBlockHeader*& MetadataHeader,
+        KLogicalLogInformation::StreamBlockHeader*& StreamBlockHeader,
+        ULONG& DataSize,
+        ULONG& DataOffset
     )
     {
         NTSTATUS status;
@@ -600,35 +600,35 @@ class LLRecordObject : public KObject<LLRecordObject>
         VOID Clear();
 
         NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in PVOID MetadataBuffer,
-            __in ULONG MetadataBufferSize,
-            __in_opt KIoBuffer* IoBuffer
+            ULONG HeaderSkipOffset,
+            ULONG CoreLoggerOverhead,
+            PVOID MetadataBuffer,
+            ULONG MetadataBufferSize,
+            KIoBuffer* IoBuffer
         );
 
         NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in KBuffer& MetadataBuffer,
-            __in_opt KIoBuffer* IoBuffer
+            ULONG HeaderSkipOffset,
+            ULONG CoreLoggerOverhead,
+            KBuffer& MetadataBuffer,
+            KIoBuffer* IoBuffer
             );
         
         NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in KIoBuffer& IoBuffer
+            ULONG HeaderSkipOffset,
+            ULONG CoreLoggerOverhead,
+            KIoBuffer& IoBuffer
             );
 
         NTSTATUS Initialize(
-            __in ULONG HeaderSkipOffset,                            
-            __in ULONG CoreLoggerOverhead,
-            __in KIoBuffer& MetadataIoBuffer,
-            __in KIoBuffer& IoBuffer
+            ULONG HeaderSkipOffset,
+            ULONG CoreLoggerOverhead,
+            KIoBuffer& MetadataIoBuffer,
+            KIoBuffer& IoBuffer
             );
 
         NTSTATUS InitializeExisting(
-            __in BOOLEAN IgnoreDataSize
+            BOOLEAN IgnoreDataSize
         );
         
         VOID InitializeSourceForCopy();
@@ -639,60 +639,60 @@ class LLRecordObject : public KObject<LLRecordObject>
         VOID UpdateValidationInformation();
 
         VOID UpdateHeaderInformation(
-            __in ULONGLONG StreamOffset,
-            __in ULONGLONG Version,
-            __in ULONG DataSize,
-            __in ULONGLONG HeadTruncationPoint,
-            __in ULONG Flags
+            ULONGLONG StreamOffset,
+            ULONGLONG Version,
+            ULONG DataSize,
+            ULONGLONG HeadTruncationPoint,
+            ULONG Flags
             );
 
         VOID UpdateHeaderInformation(
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint,
-            __in ULONG Flags
+            ULONGLONG Version,
+            ULONGLONG HeadTruncationPoint,
+            ULONG Flags
             );
 
         VOID UpdateHeaderInformation(
-            __in ULONGLONG StreamOffset,
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint
+            ULONGLONG StreamOffset,
+            ULONGLONG Version,
+            ULONGLONG HeadTruncationPoint
             );
 
         BOOLEAN CopyFrom(
-            __inout LLRecordObject& Source
+            LLRecordObject& Source
             );
 
         BOOLEAN CopyFrom(
-            __in PUCHAR& Source,
-            __in ULONG& SourceOffset,
-            __in ULONG& NumberOfBytes
+            PUCHAR& Source,
+            ULONG& SourceOffset,
+            ULONG& NumberOfBytes
             );
 
         BOOLEAN CopyFrom(
-            __in KIoBuffer& Source,
-            __in ULONG& SourceOffset,
-            __in ULONG& NumberOfBytes
+            KIoBuffer& Source,
+            ULONG& SourceOffset,
+            ULONG& NumberOfBytes
             );
 
         VOID InitializeHeadersForNewRecord(
-            __in KtlLogStreamId StreamId,
-            __in ULONGLONG StreamOffset,
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint = 0,
-            __in ULONG Flags = 0
+            KtlLogStreamId StreamId,
+            ULONGLONG StreamOffset,
+            ULONGLONG Version,
+            ULONGLONG HeadTruncationPoint = 0,
+            ULONG Flags = 0
             );
 
         VOID TrimEndOfRecord(
-            __in ULONG NewDataSize,
-            __in ULONGLONG Version,
-            __in ULONGLONG HeadTruncationPoint = 0,
-            __in ULONG Flags = 0
+            ULONG NewDataSize,
+            ULONGLONG Version,
+            ULONGLONG HeadTruncationPoint = 0,
+            ULONG Flags = 0
             );
 
         NTSTATUS ExtendIoBuffer(
-            __in KIoBuffer& IoBuffer,
-            __in ULONG IoBufferOffset,
-            __in ULONG SizeToExtend
+            KIoBuffer& IoBuffer,
+            ULONG IoBufferOffset,
+            ULONG SizeToExtend
         );
 
         NTSTATUS TrimIoBufferToSizeNeeded();
@@ -736,7 +736,7 @@ class LLRecordObject : public KObject<LLRecordObject>
         }
 
         VOID SetRecordMarkerPlusOne(
-            __in ULONG RecordMarkerPlusOne
+            ULONG RecordMarkerPlusOne
         )
         {
             _MetadataHeader->RecordMarkerOffsetPlusOne = RecordMarkerPlusOne;
@@ -748,7 +748,7 @@ class LLRecordObject : public KObject<LLRecordObject>
             return(_DataSize);
         }
 
-        void SetDataSize(__in ULONG DataSize)
+        void SetDataSize(ULONG DataSize)
         {
             _DataSize = DataSize;
             _StreamBlockHeader->DataSize = _DataSize;           
@@ -782,7 +782,7 @@ class LLRecordObject : public KObject<LLRecordObject>
             return(_CoreLoggerOverhead);
         }
 
-        void SetCoreLoggerOverhead(__in ULONG CoreLoggerOverhead)
+        void SetCoreLoggerOverhead(ULONG CoreLoggerOverhead)
         {
             _CoreLoggerOverhead = CoreLoggerOverhead;
         }
@@ -887,26 +887,26 @@ class KtlLogVerify
     public:
         static VOID
         ComputeCrc64ForIoBuffer(
-            __in const KIoBuffer::SPtr& IoBuffer,
-            __in ULONG NumberBytesToChecksum,
-            __inout ULONGLONG& Crc64
+            const KIoBuffer::SPtr& IoBuffer,
+            ULONG NumberBytesToChecksum,
+            ULONGLONG& Crc64
             );
 
         static VOID
         ComputeRecordVerification(
-            __out KtlLogVerify::KtlVerificationData& VerificationData,
-            __in KtlLogAsn RecordAsn,
-            __in ULONGLONG Version,
-            __in ULONG MetaDataLength,
-            __in const KIoBuffer::SPtr& MetaDataBuffer,
-            __in const KIoBuffer::SPtr& IoBuffer
+            KtlLogVerify::KtlVerificationData& VerificationData,
+            KtlLogAsn RecordAsn,
+            ULONGLONG Version,
+            ULONG MetaDataLength,
+            const KIoBuffer::SPtr& MetaDataBuffer,
+            const KIoBuffer::SPtr& IoBuffer
             );
         
         static NTSTATUS
         VerifyRecordCallback(
-            __in_bcount(MetaDataBufferSize) UCHAR const *const MetaDataBuffer,
-            __in ULONG MetaDataBufferSize,
-            __in const KIoBuffer::SPtr& IoBuffer
+            /* MetaDataBufferSize bytes */ UCHAR const *const MetaDataBuffer,
+            ULONG MetaDataBufferSize,
+            const KIoBuffer::SPtr& IoBuffer
             );                      
 };
 

@@ -41,17 +41,17 @@ Warning:
 --*/
 
 #define Mask(Bits) ((1ULL << Bits) - 1ULL)
-#define RangeMask(Start, Length) ((std::numeric_limits<ULONGLONG>::max() >> (64 - Length)) << Start)
+#define RangeMask(Start, Length) ((std::numeric_limits<std::uint64_t>::max() >> (64 - Length)) << Start)
 #define NumberOfBytes(Bits) (Bits / CHAR_BIT)
 #define RemainderBits(Bits) (Bits & (CHAR_BIT - 1))
-typedef ULONGLONG KBitmapChunkType;
-static const ULONG g_BytesPerChunk = sizeof(KBitmapChunkType);
-static const ULONG g_BitsPerChunk = g_BytesPerChunk * CHAR_BIT;
+typedef std::uint64_t KBitmapChunkType;
+static const std::uint32_t g_BytesPerChunk = sizeof(KBitmapChunkType);
+static const std::uint32_t g_BitsPerChunk = g_BytesPerChunk * CHAR_BIT;
 
 
-ULONG
+std::uint32_t
 KBitmap::QueryRequiredBufferSize(
-    __in ULONG NumberOfBits
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -88,9 +88,9 @@ KBitmap::KBitmap(
 }
 
 KBitmap::KBitmap(
-    __inout_bcount(BitmapBufferSize) VOID* BitmapBuffer,
-    __in ULONG BitmapBufferSize,
-    __in ULONG NumberOfBits
+    /* BitmapBufferSize bytes */ void* BitmapBuffer,
+    std::uint32_t BitmapBufferSize,
+    std::uint32_t NumberOfBits
     )
 {
     SetConstructorStatus(Reuse(BitmapBuffer, BitmapBufferSize, NumberOfBits));
@@ -98,9 +98,9 @@ KBitmap::KBitmap(
 
 NTSTATUS
 KBitmap::Reuse(
-    __inout_bcount(BitmapBufferSize) VOID* BitmapBuffer,
-    __in ULONG BitmapBufferSize,
-    __in ULONG NumberOfBits
+    /* BitmapBufferSize bytes */ void* BitmapBuffer,
+    std::uint32_t BitmapBufferSize,
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -125,7 +125,7 @@ Return Value:
 
 {
     ULONG_PTR bitmapPointerValue;
-    ULONG neededBufferSize;
+    std::uint32_t neededBufferSize;
 
     bitmapPointerValue = (ULONG_PTR) BitmapBuffer;
 
@@ -135,14 +135,14 @@ Return Value:
         // Bitmap buffer must be aligned to chunk size (64 bits, or 8 bytes).
         //
 
-        KAssert(FALSE);
+        KAssert(false);
         return STATUS_INVALID_PARAMETER;
     }
 
     neededBufferSize = QueryRequiredBufferSize(NumberOfBits);
 
     if (BitmapBufferSize < neededBufferSize) {
-        KAssert(FALSE);
+        KAssert(false);
         return STATUS_INVALID_PARAMETER;
     }
 
@@ -153,31 +153,31 @@ Return Value:
     return STATUS_SUCCESS;
 }
 
-VOID*
+void*
 KBitmap::GetBuffer(
     )
 {
     return _Buffer;
 }
 
-ULONG
+std::uint32_t
 KBitmap::QueryBufferSize(
     )
 {
     return _BufferSize;
 }
 
-ULONG
+std::uint32_t
 KBitmap::QueryNumberOfBits(
     )
 {
     return _Bits;
 }
 
-VOID
+void
 KBitmap::ClearBits(
-    __in ULONG StartingBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartingBit,
+    std::uint32_t NumberOfBits
     )
 {
     KInvariant(StartingBit < _Bits);
@@ -213,7 +213,7 @@ KBitmap::ClearBits(
     //
 
     if (NumberOfBits > CHAR_BIT) {
-        ULONG NumberOfBytes = NumberOfBytes(NumberOfBits);
+        std::uint32_t NumberOfBytes = NumberOfBytes(NumberOfBits);
         memset(CurrentPosition, 0, NumberOfBytes);
         CurrentPosition += NumberOfBytes;
         NumberOfBits = RemainderBits(NumberOfBits);
@@ -228,10 +228,10 @@ KBitmap::ClearBits(
     }
 }
 
-VOID
+void
 KBitmap::SetBits(
-    __in ULONG StartingBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartingBit,
+    std::uint32_t NumberOfBits
     )
 {
     KInvariant(StartingBit < _Bits);
@@ -266,7 +266,7 @@ KBitmap::SetBits(
     //
 
     if (NumberOfBits > CHAR_BIT) {
-        ULONG NumberOfBytes = NumberOfBytes(NumberOfBits);
+        std::uint32_t NumberOfBytes = NumberOfBytes(NumberOfBits);
         memset(CurrentPosition, 0xFF, NumberOfBytes);
         CurrentPosition += NumberOfBytes;
         NumberOfBits = RemainderBits(NumberOfBits);
@@ -281,30 +281,30 @@ KBitmap::SetBits(
     }
 }
 
-BOOLEAN
+std::uint8_t
 KBitmap::CheckBit(
-    __in ULONG BitNumber
+    std::uint32_t BitNumber
     )
 {
     KInvariant(BitNumber < _Bits);
     return (_Buffer[NumberOfBytes(BitNumber)] & (1 << RemainderBits(BitNumber))) != 0;
 }
 
-VOID
+void
 KBitmap::ClearAllBits(
     )
 {
     ClearBits(0, _Bits);
 }
 
-VOID
+void
 KBitmap::SetAllBits(
     )
 {
     SetBits(0, _Bits);
 }
 
-ULONG
+std::uint32_t
 KBitmap::QueryNumberOfSetBits(
     )
 {
@@ -312,7 +312,7 @@ KBitmap::QueryNumberOfSetBits(
     // Look-up table of the Hamming weight for every byte-size bit combination.
     //
 
-    static const UCHAR SetBitsMap[] = {
+    static const std::uint8_t SetBitsMap[] = {
         0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
         1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
         1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
@@ -333,10 +333,10 @@ KBitmap::QueryNumberOfSetBits(
     volatile PUCHAR CurrentPosition;
     PUCHAR EndPosition;
     KBitmapChunkType Chunk;
-    ULONG NumberOfChunks = _Bits / g_BitsPerChunk;
-    ULONG TrailingBytes = NumberOfBytes(_Bits) - (NumberOfChunks * g_BytesPerChunk);
-    ULONG TrailingBits = RemainderBits(_Bits);
-    ULONG TotalSet = 0;
+    std::uint32_t NumberOfChunks = _Bits / g_BitsPerChunk;
+    std::uint32_t TrailingBytes = NumberOfBytes(_Bits) - (NumberOfChunks * g_BytesPerChunk);
+    std::uint32_t TrailingBits = RemainderBits(_Bits);
+    std::uint32_t TotalSet = 0;
 
     //
     // Count the number of set bits for every full chunk.
@@ -385,14 +385,14 @@ KBitmap::QueryNumberOfSetBits(
     return TotalSet;
 }
 
-FORCEINLINE
-BOOLEAN
+inline
+std::uint8_t
 AreBitsOkay(
-    __in PULONGLONG BitMapBuffer,
-    __in ULONG BitMapSize,
-    __in ULONG StartingIndex,
-    __in ULONG NumberOfBits,
-    __in BOOLEAN Set
+    PULONGLONG BitMapBuffer,
+    std::uint32_t BitMapSize,
+    std::uint32_t StartingIndex,
+    std::uint32_t NumberOfBits,
+    std::uint8_t Set
     )
 {
     KBitmapChunkType * CurrentChunk = BitMapBuffer + (StartingIndex / g_BitsPerChunk);
@@ -400,7 +400,7 @@ AreBitsOkay(
     KBitmapChunkType ChunkMask;
     KBitmapChunkType Expected;
     KBitmapChunkType Actual;
-    ULONG EndingIndex = StartingIndex + NumberOfBits;
+    std::uint32_t EndingIndex = StartingIndex + NumberOfBits;
 
     //
     // Make sure that the specified range is contained within the bitmap,
@@ -409,7 +409,7 @@ AreBitsOkay(
 
     if (BitMapSize < EndingIndex ||
         EndingIndex < StartingIndex) {
-        return FALSE;
+        return false;
     }
 
     //
@@ -417,7 +417,7 @@ AreBitsOkay(
     //
 
     if (NumberOfBits == 0) {
-        return FALSE;
+        return false;
     }
 
     //
@@ -446,7 +446,7 @@ AreBitsOkay(
     Expected = Set ? ChunkMask : 0;
     Actual = *CurrentChunk & ChunkMask;
     if (Actual != Expected) {
-        return FALSE;
+        return false;
     }
     
     //
@@ -454,12 +454,12 @@ AreBitsOkay(
     //
 
     ++CurrentChunk;
-    ChunkMask = std::numeric_limits<ULONGLONG>::max();
+    ChunkMask = std::numeric_limits<std::uint64_t>::max();
     Expected = Set ? ChunkMask : 0;
     for (; CurrentChunk <= LastChunk; ++CurrentChunk) {
         Actual = *CurrentChunk & ChunkMask;
         if (Actual != Expected) {
-            return FALSE;
+            return false;
         }
     }
 
@@ -473,29 +473,29 @@ AreBitsOkay(
     return Actual == Expected;
 }
 
-BOOLEAN
+std::uint8_t
 KBitmap::AreBitsClear(
-    __in ULONG StartingBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartingBit,
+    std::uint32_t NumberOfBits
     )
 {
-    return AreBitsOkay(reinterpret_cast<PULONGLONG>(_Buffer), _Bits, StartingBit, NumberOfBits, FALSE);
+    return AreBitsOkay(reinterpret_cast<PULONGLONG>(_Buffer), _Bits, StartingBit, NumberOfBits, false);
 }
 
-BOOLEAN
+std::uint8_t
 KBitmap::AreBitsSet(
-    __in ULONG StartingBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartingBit,
+    std::uint32_t NumberOfBits
     )
 {
-    return AreBitsOkay(reinterpret_cast<PULONGLONG>(_Buffer), _Bits, StartingBit, NumberOfBits, TRUE);
+    return AreBitsOkay(reinterpret_cast<PULONGLONG>(_Buffer), _Bits, StartingBit, NumberOfBits, true);
 }
 
-ULONG
+std::uint32_t
 KBitmap::QueryRunLength(
-    __in ULONG StartingBit,
-    __out BOOLEAN& BitValue,
-    __in_opt ULONG MaxRunLength
+    std::uint32_t StartingBit,
+    std::uint8_t& BitValue,
+    std::uint32_t MaxRunLength
     )
 
 /*++
@@ -519,13 +519,13 @@ Return Value:
 --*/
 
 {
-    ULONG r = 0;
-    ULONG runLengthLimit;
-    ULONG numBitsInFirstChunk;
-    ULONG startChunk;
+    std::uint32_t r = 0;
+    std::uint32_t runLengthLimit;
+    std::uint32_t numBitsInFirstChunk;
+    std::uint32_t startChunk;
     KBitmapChunkType fullBits;
     KBitmapChunkType* p;
-    ULONG i;
+    std::uint32_t i;
 
     if (StartingBit >= _Bits) {
 
@@ -626,11 +626,11 @@ Return Value:
     return r;
 }
 
-ULONG
+std::uint32_t
 KBitmap::QueryPrecedingRunLength(
-    __in ULONG StartingBit,
-    __out BOOLEAN& BitValue,
-    __in_opt ULONG MaxRunLength
+    std::uint32_t StartingBit,
+    std::uint8_t& BitValue,
+    std::uint32_t MaxRunLength
     )
 
 /*++
@@ -654,11 +654,11 @@ Return Value:
 --*/
 
 {
-    ULONG r = 0;
-    ULONG runLengthLimit;
-    ULONG numBitsInFirstChunk;
-    ULONG i;
-    ULONG startChunk;
+    std::uint32_t r = 0;
+    std::uint32_t runLengthLimit;
+    std::uint32_t numBitsInFirstChunk;
+    std::uint32_t i;
+    std::uint32_t startChunk;
     KBitmapChunkType* p;
     KBitmapChunkType fullBits;
 
@@ -773,8 +773,8 @@ KAllocationBitmap::~KAllocationBitmap(
 }
 
 KAllocationBitmap::KAllocationBitmap(
-    __in ULONG NumberOfBits,
-    __in ULONG AllocationTag
+    std::uint32_t NumberOfBits,
+    std::uint32_t AllocationTag
     ) :
     _FreeList(FIELD_OFFSET(BitmapRun, ListEntry)),
     _StartCompare(&KAllocationBitmap::StartCompare),
@@ -787,9 +787,9 @@ KAllocationBitmap::KAllocationBitmap(
 }
 
 KAllocationBitmap::KAllocationBitmap(
-    __in ULONG NumberOfBits,
-    __inout KIoBufferElement& IoBufferElement,
-    __in ULONG AllocationTag
+    std::uint32_t NumberOfBits,
+    KIoBufferElement& IoBufferElement,
+    std::uint32_t AllocationTag
     ) :
     _FreeList(FIELD_OFFSET(BitmapRun, ListEntry)),
     _StartCompare(&KAllocationBitmap::StartCompare),
@@ -803,10 +803,10 @@ KAllocationBitmap::KAllocationBitmap(
 
 NTSTATUS
 KAllocationBitmap::Create(
-    __in ULONG NumberOfBits,
-    __out KAllocationBitmap::SPtr& AllocatorBitmap,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    std::uint32_t NumberOfBits,
+    KAllocationBitmap::SPtr& AllocatorBitmap,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     KAllocationBitmap* bitmap;
@@ -832,11 +832,11 @@ KAllocationBitmap::Create(
 
 NTSTATUS
 KAllocationBitmap::CreateFromIoBufferElement(
-    __in ULONG NumberOfBits,
-    __inout KIoBufferElement& IoBufferElement,
-    __out KAllocationBitmap::SPtr& AllocatorBitmap,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    std::uint32_t NumberOfBits,
+    KIoBufferElement& IoBufferElement,
+    KAllocationBitmap::SPtr& AllocatorBitmap,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     KAllocationBitmap* bitmap;
@@ -860,17 +860,17 @@ KAllocationBitmap::CreateFromIoBufferElement(
     return STATUS_SUCCESS;
 }
 
-ULONG
+std::uint32_t
 KAllocationBitmap::QueryNumberOfBits(
     )
 {
     return _Bitmap.QueryNumberOfBits();
 }
 
-BOOLEAN
+std::uint8_t
 KAllocationBitmap::Allocate(
-    __in ULONG NumberOfBits,
-    __out ULONG& StartBit
+    std::uint32_t NumberOfBits,
+    std::uint32_t& StartBit
     )
 
 /*++
@@ -907,9 +907,9 @@ Return Value:
     BitmapRun searchKey;
     BitmapRun* run;
     BitmapRun* prev;
-    ULONG prevLength;
-    ULONG prevGap;
-    ULONG largest;
+    std::uint32_t prevLength;
+    std::uint32_t prevGap;
+    std::uint32_t largest;
 
     StartBit = 0;
 
@@ -919,7 +919,7 @@ Return Value:
         // Allocating 0 bits always succeeds.
         //
 
-        return TRUE;
+        return true;
     }
 
     //
@@ -936,7 +936,7 @@ Return Value:
         // There isn't a run that will accomodate this allocation request.  Quit.
         //
 
-        return FALSE;
+        return false;
     }
 
     //
@@ -1032,13 +1032,13 @@ Return Value:
 
     // KAssert(Verify());
 
-    return TRUE;
+    return true;
 }
 
-VOID
+void
 KAllocationBitmap::Free(
-    __in ULONG StartBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartBit,
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -1060,13 +1060,13 @@ Return Value:
 --*/
 
 {
-    FreeWorker(StartBit, NumberOfBits, FALSE);
+    FreeWorker(StartBit, NumberOfBits, false);
 }
 
-VOID
+void
 KAllocationBitmap::SetAsAllocated(
-    __in ULONG StartBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartBit,
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -1088,9 +1088,9 @@ Return Value:
 --*/
 
 {
-    ULONG i;
-    ULONG length;
-    BOOLEAN bit;
+    std::uint32_t i;
+    std::uint32_t length;
+    std::uint8_t bit;
 
     if (StartBit >= _Bitmap.QueryNumberOfBits()) {
 
@@ -1109,7 +1109,7 @@ Return Value:
         // This request starts in range, but then goes out of range.  Such a call is invalid.
         //
 
-        KAssert(FALSE);
+        KAssert(false);
 
         NumberOfBits = _Bitmap.QueryNumberOfBits() - StartBit;
     }
@@ -1139,10 +1139,10 @@ Return Value:
     }
 }
 
-VOID
+void
 KAllocationBitmap::SetAsFree(
-    __in ULONG StartBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartBit,
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -1164,13 +1164,13 @@ Return Value:
 --*/
 
 {
-    FreeWorker(StartBit, NumberOfBits, TRUE);
+    FreeWorker(StartBit, NumberOfBits, true);
 }
 
-BOOLEAN
+std::uint8_t
 KAllocationBitmap::CheckIfFree(
-    __in ULONG StartBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartBit,
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -1197,10 +1197,10 @@ Return Value:
     return _Bitmap.AreBitsClear(StartBit, NumberOfBits);
 }
 
-BOOLEAN
+std::uint8_t
 KAllocationBitmap::CheckIfAllocated(
-    __in ULONG StartBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartBit,
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -1227,7 +1227,7 @@ Return Value:
     return _Bitmap.AreBitsSet(StartBit, NumberOfBits);
 }
 
-ULONG
+std::uint32_t
 KAllocationBitmap::QueryNumFreeBits(
     )
 
@@ -1251,11 +1251,11 @@ Return Value:
     return _FreeBits;
 }
 
-ULONG
+std::uint32_t
 KAllocationBitmap::QueryRunLength(
-    __in ULONG StartingBit,
-    __out BOOLEAN& IsAllocated,
-    __in_opt ULONG MaxRunLength
+    std::uint32_t StartingBit,
+    std::uint8_t& IsAllocated,
+    std::uint32_t MaxRunLength
     )
 
 /*++
@@ -1282,11 +1282,11 @@ Return Value:
     return _Bitmap.QueryRunLength(StartingBit, IsAllocated, MaxRunLength);
 }
 
-ULONG
+std::uint32_t
 KAllocationBitmap::QueryPrecedingRunLength(
-    __in ULONG StartingBit,
-    __out BOOLEAN& IsAllocated,
-    __in_opt ULONG MaxRunLength
+    std::uint32_t StartingBit,
+    std::uint8_t& IsAllocated,
+    std::uint32_t MaxRunLength
     )
 
 /*++
@@ -1313,7 +1313,7 @@ Return Value:
     return _Bitmap.QueryPrecedingRunLength(StartingBit, IsAllocated, MaxRunLength);
 }
 
-BOOLEAN
+std::uint8_t
 KAllocationBitmap::Verify(
     )
 
@@ -1337,10 +1337,10 @@ Return Value:
 --*/
 
 {
-    BOOLEAN r = TRUE;
+    std::uint8_t r = true;
     BitmapRun* run;
     BitmapRunTable startSorted(FIELD_OFFSET(BitmapRun, StartSort), _StartCompare);
-    BOOLEAN b;
+    std::uint8_t b;
     BitmapRun* newRun;
 
     //
@@ -1352,8 +1352,8 @@ Return Value:
 
     for (;;) {
         if (run != newRun) {
-            KAssert(FALSE);
-            return FALSE;
+            KAssert(false);
+            return false;
         }
 
         if (!run) {
@@ -1373,8 +1373,8 @@ Return Value:
         _LengthSorted.Remove(*run);
         b = startSorted.Insert(*run);
         if (!b) {
-            KAssert(FALSE);
-            return FALSE;
+            KAssert(false);
+            return false;
         }
     }
 
@@ -1395,21 +1395,21 @@ Return Value:
 
         if (!run) {
             if (newRun) {
-                r = FALSE;
-                KAssert(FALSE);
+                r = false;
+                KAssert(false);
             }
             break;
         }
 
         if (!newRun) {
-            r = FALSE;
-            KAssert(FALSE);
+            r = false;
+            KAssert(false);
             break;
         }
 
         if (run->Start != newRun->Start || run->Length != newRun->Length || run->LargestGapLength != newRun->LargestGapLength) {
-            r = FALSE;
-            KAssert(FALSE);
+            r = false;
+            KAssert(false);
             break;
         }
 
@@ -1430,7 +1430,7 @@ Return Value:
     return r;
 }
 
-VOID
+void
 KAllocationBitmap::Zero(
     )
 {
@@ -1439,7 +1439,7 @@ KAllocationBitmap::Zero(
     _FreeBits = 0;
 }
 
-VOID
+void
 KAllocationBitmap::Cleanup(
     )
 {
@@ -1481,8 +1481,8 @@ KAllocationBitmap::Cleanup(
 
 NTSTATUS
 KAllocationBitmap::Initialize(
-    __in ULONG NumberOfBits,
-    __in ULONG AllocationTag
+    std::uint32_t NumberOfBits,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -1504,7 +1504,7 @@ Return Value:
 --*/
 
 {
-    ULONG bitmapSize;
+    std::uint32_t bitmapSize;
     NTSTATUS status;
 
     //
@@ -1562,9 +1562,9 @@ Return Value:
 
 NTSTATUS
 KAllocationBitmap::Initialize(
-    __in ULONG NumberOfBits,
-    __inout KIoBufferElement& IoBufferElement,
-    __in ULONG AllocationTag
+    std::uint32_t NumberOfBits,
+    KIoBufferElement& IoBufferElement,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -1588,10 +1588,10 @@ Return Value:
 --*/
 
 {
-    ULONG bitmapSize;
+    std::uint32_t bitmapSize;
     NTSTATUS status;
 
-    UNREFERENCED_PARAMETER(AllocationTag);
+    static_cast<void>(AllocationTag);
 
     //
     // The bitmap size must be properly aligned.
@@ -1604,7 +1604,7 @@ Return Value:
     //
 
     if (IoBufferElement.QuerySize() < bitmapSize) {
-        KAssert(FALSE);
+        KAssert(false);
         return STATUS_INVALID_PARAMETER;
     }
 
@@ -1618,7 +1618,7 @@ Return Value:
     // Initialize the bitmap object.
     //
 
-    _Bitmap.Reuse((VOID*) _IoBufferElement->GetBuffer(), bitmapSize, NumberOfBits);
+    _Bitmap.Reuse((void*) _IoBufferElement->GetBuffer(), bitmapSize, NumberOfBits);
 
     //
     // Create the free list for this bitmap.
@@ -1676,10 +1676,10 @@ Return Value:
 --*/
 
 {
-    ULONGLONG target;
-    ULONGLONG r;
-    ULONGLONG source;
-    ULONG i;
+    std::uint64_t target;
+    std::uint64_t r;
+    std::uint64_t source;
+    std::uint32_t i;
 
     target = _Bitmap.QueryNumberOfBits();
     target *= 2;
@@ -1707,7 +1707,7 @@ Return Value:
     //
 
     // BUG: RLH Possible Overflow
-    _NumberOfFreeListBitmapRuns = (ULONG) r*2;
+    _NumberOfFreeListBitmapRuns = (std::uint32_t) r*2;
     _FreeListBitmapRuns.reset(new (std::nothrow) BitmapRun[_NumberOfFreeListBitmapRuns]);
 
     if (!_FreeListBitmapRuns) {
@@ -1725,11 +1725,11 @@ Return Value:
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KAllocationBitmap::SetupRunsList(
-    __in_opt BitmapRun* ScanStartRun,
-    __in ULONG ScanStart,
-    __in ULONG KnownLargestRun
+    BitmapRun* ScanStartRun,
+    std::uint32_t ScanStart,
+    std::uint32_t KnownLargestRun
     )
 
 /*++
@@ -1754,12 +1754,12 @@ Return Value:
 
 {
     BitmapRun* run;
-    ULONG end;
-    ULONG i;
-    ULONG length;
-    BOOLEAN bit;
+    std::uint32_t end;
+    std::uint32_t i;
+    std::uint32_t length;
+    std::uint8_t bit;
     BitmapRun* newRun;
-    BOOLEAN b;
+    std::uint8_t b;
 
     if (ScanStartRun) {
         run = _StartSorted.Next(*ScanStartRun);
@@ -1869,11 +1869,11 @@ Return Value:
     }
 }
 
-VOID
+void
 KAllocationBitmap::FreeWorker(
-    __in ULONG StartBit,
-    __in ULONG NumberOfBits,
-    __in BOOLEAN BitsMayNotBeAllocated
+    std::uint32_t StartBit,
+    std::uint32_t NumberOfBits,
+    std::uint8_t BitsMayNotBeAllocated
     )
 
 /*++
@@ -1898,9 +1898,9 @@ Return Value:
 --*/
 
 {
-    ULONG i;
-    ULONG length;
-    BOOLEAN bit;
+    std::uint32_t i;
+    std::uint32_t length;
+    std::uint8_t bit;
 
     if (StartBit >= _Bitmap.QueryNumberOfBits()) {
 
@@ -1919,7 +1919,7 @@ Return Value:
         // This request starts in range, but then goes out of range.  Such a call is invalid.
         //
 
-        KAssert(FALSE);
+        KAssert(false);
 
         NumberOfBits = _Bitmap.QueryNumberOfBits() - StartBit;
     }
@@ -1956,10 +1956,10 @@ Return Value:
     }
 }
 
-VOID
+void
 KAllocationBitmap::SetAllocatedAsFree(
-    __in ULONG StartBit,
-    __in ULONG NumberOfBits
+    std::uint32_t StartBit,
+    std::uint32_t NumberOfBits
     )
 
 /*++
@@ -1985,16 +1985,16 @@ Return Value:
     BitmapRun searchKey;
     BitmapRun* run;
     BitmapRun* prev;
-    ULONG start;
-    ULONG length;
-    BOOLEAN bit;
-    ULONG end;
-    ULONG delta;
-    ULONG n;
-    ULONG largestGap;
+    std::uint32_t start;
+    std::uint32_t length;
+    std::uint8_t bit;
+    std::uint32_t end;
+    std::uint32_t delta;
+    std::uint32_t n;
+    std::uint32_t largestGap;
     BitmapRun* newRun;
     BitmapRun* next;
-    BOOLEAN b;
+    std::uint8_t b;
 
     if (!NumberOfBits) {
 
@@ -2267,11 +2267,11 @@ Return Value:
     // KAssert(Verify());
 }
 
-ULONG
+std::uint32_t
 KAllocationBitmap::LongestRun(
-    __in ULONG Start,
-    __in ULONG End,
-    __in ULONG UpperBoundForLargestRun
+    std::uint32_t Start,
+    std::uint32_t End,
+    std::uint32_t UpperBoundForLargestRun
     )
 
 /*++
@@ -2295,10 +2295,10 @@ Return Value:
 --*/
 
 {
-    ULONG r;
-    ULONG i;
-    ULONG length;
-    BOOLEAN bit;
+    std::uint32_t r;
+    std::uint32_t i;
+    std::uint32_t length;
+    std::uint8_t bit;
 
     r = 0;
     i = Start;
@@ -2319,10 +2319,10 @@ Return Value:
     return r;
 }
 
-VOID
+void
 KAllocationBitmap::SetFreeAsAllocated(
-    __in ULONG  StartBit,
-    __in ULONG  NumberOfBits
+    std::uint32_t  StartBit,
+    std::uint32_t  NumberOfBits
     )
 
 /*++
@@ -2344,18 +2344,18 @@ Return Value:
 --*/
 
 {
-    BOOLEAN intersectionFound = FALSE;
+    std::uint8_t intersectionFound = false;
     BitmapRun searchKey;
     BitmapRun* run;
     BitmapRun* prev;
-    ULONG scanStart;
-    ULONG oldEnd;
-    ULONG newEnd;
-    ULONG largest;
-    ULONG length;
-    BOOLEAN bit;
-    ULONG start;
-    ULONG end;
+    std::uint32_t scanStart;
+    std::uint32_t oldEnd;
+    std::uint32_t newEnd;
+    std::uint32_t largest;
+    std::uint32_t length;
+    std::uint8_t bit;
+    std::uint32_t start;
+    std::uint32_t end;
 
     //
     // Check to see if there is an intersection between what is going to be freed and one of the runs.
@@ -2373,7 +2373,7 @@ Return Value:
             run = _StartSorted.Next(*run);
         } else {
             prev = _StartSorted.Previous(*run);
-            intersectionFound = TRUE;
+            intersectionFound = true;
         }
     } else {
         prev = NULL;
@@ -2536,10 +2536,10 @@ Return Value:
     // KAssert(Verify());
 }
 
-LONG
+std::int32_t
 KAllocationBitmap::StartCompare(
-    __in BitmapRun& First,
-    __in BitmapRun& Second
+    BitmapRun& First,
+    BitmapRun& Second
     )
 
 /*++
@@ -2574,10 +2574,10 @@ Return Value:
     return 0;
 }
 
-LONG
+std::int32_t
 KAllocationBitmap::LengthCompare(
-    __in BitmapRun& First,
-    __in BitmapRun& Second
+    BitmapRun& First,
+    BitmapRun& Second
     )
 
 /*++

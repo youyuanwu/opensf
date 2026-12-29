@@ -35,8 +35,8 @@ KBufferTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     const ULONG testSize = 100;
     NTSTATUS status = STATUS_SUCCESS;
@@ -293,8 +293,8 @@ KBufferTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KBufferTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

@@ -28,7 +28,7 @@ template <class T>
 class KNodeList
 {
 public:
-    KNodeList(ULONG linkOffset) : _LinkOffset(linkOffset) {}
+    KNodeList(std::uint32_t linkOffset) : _LinkOffset(linkOffset) {}
     KNodeList(KNodeList const&) = delete;
     KNodeList& operator=(KNodeList const&) = delete;
 
@@ -39,9 +39,9 @@ public:
 
     ~KNodeList() { Reset(); }
 
-    ULONG GetLinkOffset() const { return _LinkOffset; }
-    ULONG Count() const { return _Count; }
-    BOOLEAN IsEmpty() const { return _Head.Flink == &_Head; }
+    std::uint32_t GetLinkOffset() const { return _LinkOffset; }
+    std::uint32_t Count() const { return _Count; }
+    std::uint8_t IsEmpty() const { return _Head.Flink == &_Head; }
 
     void InsertHead(T* object) { Insert(object, _Head.Flink); }
     void AppendTail(T* object) { Insert(object, &_Head); }
@@ -67,15 +67,15 @@ public:
     T* Successor(T* target) const { return Object(Link(target)->Flink); }
     T* Predecessor(T* target) const { return Object(Link(target)->Blink); }
 
-    BOOLEAN IsOnList(T* target) const
+    std::uint8_t IsOnList(T* target) const
     {
         auto link = Link(target);
-        if (!link->Flink) return FALSE;
+        if (!link->Flink) return false;
         for (auto current = _Head.Flink; current != &_Head; current = current->Flink)
         {
-            if (current == link) return TRUE;
+            if (current == link) return true;
         }
-        return FALSE;
+        return false;
     }
 
     T* RemoveHead() { return Unlink(_Head.Flink); }
@@ -92,8 +92,8 @@ protected:
     KNodeList() = default;
 
     KListLink _Head{&_Head, &_Head};
-    ULONG _Count = 0;
-    ULONG _LinkOffset = UINT32_MAX;
+    std::uint32_t _Count = 0;
+    std::uint32_t _LinkOffset = UINT32_MAX;
 
 private:
     KListLink* Link(T* object) const
@@ -138,7 +138,7 @@ class KNodeListShared : private KNodeList<T>
     using Base = KNodeList<T>;
 
 public:
-    KNodeListShared(ULONG linkOffset) : Base(linkOffset) {}
+    KNodeListShared(std::uint32_t linkOffset) : Base(linkOffset) {}
     ~KNodeListShared() { Reset(); }
 
     using Base::Count;

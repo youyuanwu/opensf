@@ -39,9 +39,9 @@ KHttpNetworkEndpoint::~KHttpNetworkEndpoint()
 
 NTSTATUS
 KHttpNetworkEndpoint::Create(
-    __in  KUriView&   HttpUri,
-    __in  KAllocator& Allocator,
-    __out KNetworkEndpoint::SPtr& NewEp
+     KUriView&   HttpUri,
+     KAllocator& Allocator,
+    KNetworkEndpoint::SPtr& NewEp
     )
 {
     if (HttpUri.IsEmpty() || !HttpUri.IsValid())
@@ -96,9 +96,9 @@ KRvdTcpNetworkEndpoint::~KRvdTcpNetworkEndpoint()
 
 NTSTATUS
 KRvdTcpNetworkEndpoint::Create(
-    __in  KUriView&   ProposedUri,
-    __in  KAllocator& Allocator,
-    __out KNetworkEndpoint::SPtr& NewEp
+     KUriView&   ProposedUri,
+     KAllocator& Allocator,
+    KNetworkEndpoint::SPtr& NewEp
     )
 {
     NewEp = 0;

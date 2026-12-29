@@ -691,7 +691,7 @@ NTSTATUS Test8()
         KInvariant(status == STATUS_END_OF_MEDIA);
 
         // Prove fixed size read behavior - including latching on short read
-        ch.SetReadFullRequired(TRUE);
+        ch.SetReadFullRequired(true);
         status = ch.Read(1, &data[0]);
         KInvariant(status == K_STATUS_COULD_NOT_READ_STREAM);
         KInvariant(ch.Status() == K_STATUS_COULD_NOT_READ_STREAM);
@@ -703,7 +703,7 @@ NTSTATUS Test8()
         // Cover partial read-path failure with ReadFullRequired 
         ch.Reset();
         KInvariant(ch.Status() == STATUS_SUCCESS);
-        ch.SetReadFullRequired(TRUE);
+        ch.SetReadFullRequired(true);
         status = ch.Write(50, &data[0]);
         KInvariant(NT_SUCCESS(status));
         status = ch.Read(51, &data[0]);
@@ -815,8 +815,8 @@ KMemChannelTest(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = KtlTraceRegister();
     if (! NT_SUCCESS(status))

@@ -21,7 +21,7 @@
 
 //** CreateLog Implementation
 NTSTATUS
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(__out AsyncCreateLog::SPtr& Context)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(AsyncCreateLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLog(this);
     if (!Context)
@@ -47,15 +47,15 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::~AsyncCreateLog()
 {
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::StartCreateLog(
-    __in RvdLogConfig& Config,
-    __in std::wstring_view LogType,
-    __in LONGLONG const LogSize,
-    __in bool hasCustomPath,
-    __in DWORD CreationFlags,
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogConfig& Config,
+    std::wstring_view LogType,
+    std::int64_t const LogSize,
+    bool hasCustomPath,
+    std::uint32_t CreationFlags,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogType = ktl::log::log_type(LogType);
     _LogSize = LogSize;
@@ -66,8 +66,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::StartCreateLog(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
-RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoComplete(__in NTSTATUS Status)
+void
+RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoComplete(NTSTATUS Status)
 {
     if (!_Owner->_IsOpen)
     {
@@ -80,7 +80,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoComplete(__in NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnStart()
 //
 //  Continued from StartCreateLog
@@ -94,7 +94,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnStart()
         return;
     }
 
-    if ((_LogSize < 0) || ((ULONGLONG)_LogSize < _ConfigParams.GetMinFileSize()))
+    if ((_LogSize < 0) || ((std::uint64_t)_LogSize < _ConfigParams.GetMinFileSize()))
     {
         KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, this, _LogSize, _ConfigParams.GetMinFileSize());
         Complete(STATUS_INVALID_PARAMETER);
@@ -120,14 +120,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnStart()
         LockAcquiredCallback(this, &AsyncCreateLog::GateAcquireComplete));
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
-    __in BOOLEAN IsAcquired,
-    __in KAsyncLock& LockAttempted)
+    std::uint8_t IsAcquired,
+    KAsyncLock& LockAttempted)
 //
 // Continues from OnStart()
 {
-    UNREFERENCED_PARAMETER(LockAttempted);
+    static_cast<void>(LockAttempted);
 
     if (!IsAcquired)
     {
@@ -184,14 +184,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
     // Continued @LogDirCreateComplete()
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogDirCreateComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 // Continues from GateAcquireComplete()
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS            status = CompletingSubOp.Status();
 
@@ -209,7 +209,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogDirCreateComplete(
     OnLogDirCreateComplete();
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
 )
 {
@@ -229,16 +229,16 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
         return;
     }
 
-    BOOLEAN useSparseFile = ((_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? TRUE : FALSE;
-    ULONG createOptions = (useSparseFile ? static_cast<ULONG>(KBlockFile::eNoIntermediateBuffering) : 0) |
-                                           static_cast<ULONG>(KBlockFile::CreateOptions::eShareRead);
+    std::uint8_t useSparseFile = ((_CreationFlags & RvdLogManager::AsyncCreateLog::FlagSparseFile) == RvdLogManager::AsyncCreateLog::FlagSparseFile) ? true : false;
+    std::uint32_t createOptions = (useSparseFile ? static_cast<std::uint32_t>(KBlockFile::eNoIntermediateBuffering) : 0) |
+                                           static_cast<std::uint32_t>(KBlockFile::CreateOptions::eShareRead);
     
     // Start creation of the actual log file
     status = KBlockDevice::CreateDiskBlockDevice(
         _Owner->_DiskId,
         _LogSize,
-        TRUE,
-        TRUE,
+        true,
+        true,
         _Owner->_FullyQualifiedLogName,
         _Owner->_BlockDevice,
         CompletionCallback(this, &AsyncCreateLog::LogFileCreateComplete),
@@ -246,7 +246,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
         GetThisAllocator(),
         KTL_TAG_LOGGER,
         NULL,
-        FALSE,
+        false,
         useSparseFile,
         RvdLogManagerImp::RvdOnDiskLog::ReadAheadSize,
         static_cast<KBlockFile::CreateOptions>(createOptions));
@@ -259,14 +259,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
     // Continued @LogFileCreateComplete
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 // Continues from LogDirCreateComplete()
 {
-   UNREFERENCED_PARAMETER(Parent);
+   static_cast<void>(Parent);
 
     KAssert(!_Owner->_IsOpen);
     NTSTATUS status = CompletingSubOp.Status();
@@ -337,7 +337,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     std::ranges::copy(_LogType, _Owner->_LogType);
 
     using namespace std::chrono;
-    ULONG seed = static_cast<ULONG>(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count());
+    std::uint32_t seed = static_cast<std::uint32_t>(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count());
     for (int i = 0; i < RvdDiskLogConstants::SignatureULongs; i++) 
     {
         std::srand(seed);
@@ -348,7 +348,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
 
     // Checksum of this header.
     masterBlk->ThisBlockChecksum = 0;
-    ULONGLONG chksum = KChecksum::Crc64(masterBlkBuffer, RvdDiskLogConstants::MasterBlockSize, 0);
+    std::uint64_t chksum = KChecksum::Crc64(masterBlkBuffer, RvdDiskLogConstants::MasterBlockSize, 0);
     masterBlk->ThisBlockChecksum = chksum;
 
     // Write master block at start of the log file
@@ -366,14 +366,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     // Continued @HeaderWriteComplete
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::HeaderWriteComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 //  Continued from LogFileCreateComplete
 {
-   UNREFERENCED_PARAMETER(Parent);
+   static_cast<void>(Parent);
 
     if (!NT_SUCCESS(CompletingSubOp.Status()))
     {
@@ -393,7 +393,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::HeaderWriteComplete(
 
     // Checksum of this header.
     masterBlk->ThisBlockChecksum = 0;
-    ULONGLONG chksum = KChecksum::Crc64(masterBlkBuffer, RvdDiskLogConstants::MasterBlockSize, 0);
+    std::uint64_t chksum = KChecksum::Crc64(masterBlkBuffer, RvdDiskLogConstants::MasterBlockSize, 0);
     masterBlk->ThisBlockChecksum = chksum;
 
     // Fire off write of the master block copy at the end of the file
@@ -411,14 +411,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::HeaderWriteComplete(
     // Continued @TrailerWriteComplete
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 //  Continued from HeaderWriteComplete
 {
-   UNREFERENCED_PARAMETER(Parent);
+   static_cast<void>(Parent);
 
     if (!NT_SUCCESS(CompletingSubOp.Status()))
     {
@@ -435,7 +435,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
     RvdLogStreamImp::SPtr       resultStream;
     LogStreamDescriptor*        resultStreamDesc;
     NTSTATUS                    status = _Owner->FindOrCreateStream(
-        TRUE, 
+        true,
         RvdDiskLogConstants::CheckpointStreamId(),
         RvdDiskLogConstants::CheckpointStreamType(), 
         resultStream, 
@@ -470,12 +470,12 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
     // The Log has been successfully initialized on disk and mounted.
     // NOTE: By setting _IsOpen = TRUE we unlock this instance for all other
     //       operations.
-    _Owner->_IsOpen = TRUE;
+    _Owner->_IsOpen = true;
     DoComplete(STATUS_SUCCESS);
 }
 
-VOID
-RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(__in NTSTATUS Status)
+void
+RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(NTSTATUS Status)
 //
 //  Complete the current op with Status AFTER the underlying file and optional hardlink is proven to have
 //  been deleted
@@ -504,14 +504,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(__in NTSTAT
     // Continued @LogFileDeleteComplete
 }
 
-VOID
+void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileDeleteComplete(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingSubOp)
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingSubOp)
 //
 //  Continued from DoCompleteWithDelete() or LogFileDeleteComplete()
 {
-   UNREFERENCED_PARAMETER(Parent);
+   static_cast<void>(Parent);
 
     if (!NT_SUCCESS(CompletingSubOp.Status()))
     {

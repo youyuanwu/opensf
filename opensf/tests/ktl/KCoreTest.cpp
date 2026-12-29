@@ -109,10 +109,10 @@ static void CheckGuidStrings(KAllocator& allocator)
 
     KGuid parsed;
     KLocalStringA<39> narrow;
-    KInvariant(narrow.AppendChar('!') && narrow.FromGUID(guid, TRUE));
+    KInvariant(narrow.AppendChar('!') && narrow.FromGUID(guid, true));
     KInvariant(narrow.Compare(KStringViewA("!{0123abcd-45ef-6789-8009-abcdef012345}")) == 0);
     KInvariant(narrow.RightString(38).ToGUID(parsed) && parsed == guid);
-    KInvariant(!narrow.FromGUID(guid, TRUE) && narrow.Length() == 39);
+    KInvariant(!narrow.FromGUID(guid, true) && narrow.Length() == 39);
     KWString name(allocator, L"Log");
     name += guid;
     KInvariant(NT_SUCCESS(name.Status()));
@@ -133,7 +133,7 @@ static void CheckStringsAndNumbers(KAllocator& allocator)
     name = static_cast<WCHAR*>(name) + 7;
     name += name;
     KInvariant(NT_SUCCESS(name.Status()) && name.CompareTo(L"AbCAbC") == 0);
-    KInvariant(name.CompareTo(L"abcabc", TRUE) == 0 && name.CompareTo(L"abcabc") != 0);
+    KInvariant(name.CompareTo(L"abcabc", true) == 0 && name.CompareTo(L"abcabc") != 0);
     WCHAR counted[] = {L'x', 0, L'y'};
     UNICODE_STRING source{sizeof(counted), sizeof(counted), counted};
     name = source;
@@ -169,8 +169,8 @@ static void CheckStringsAndNumbers(KAllocator& allocator)
     KInvariant(!KStringViewA("28446744073709551616").ToULONGLONG(unsignedValue) && unsignedValue == 0);
     KInvariant(!KStringView(L"1\u0131").ToULONGLONG(unsignedValue) && unsignedValue == 0);
     KLocalStringA<5> hex;
-    KInvariant(hex.AppendChar(':') && hex.FromULONGLONG(255, TRUE, TRUE));
-    KInvariant(!hex.FromLONGLONG(1, TRUE) && hex.Compare(KStringViewA(":0xFF")) == 0);
+    KInvariant(hex.AppendChar(':') && hex.FromULONGLONG(255, true, true));
+    KInvariant(!hex.FromLONGLONG(1, true) && hex.Compare(KStringViewA(":0xFF")) == 0);
 }
 
 static void CheckOwnedText(KAllocator& allocator)
@@ -184,8 +184,8 @@ static void CheckOwnedText(KAllocator& allocator)
 
     char bytes[] = {'a', 0, 'b'};
     KStringA::SPtr narrow;
-    KInvariant(NT_SUCCESS(KStringA::Create(narrow, allocator, KStringViewA(bytes, 3, 3), FALSE)));
-    auto clone = narrow->Clone(TRUE);
+    KInvariant(NT_SUCCESS(KStringA::Create(narrow, allocator, KStringViewA(bytes, 3, 3), false)));
+    auto clone = narrow->Clone(true);
     KInvariant(clone && clone->IsNullTerminated() && clone->AsView() == std::string_view(bytes, 3));
     KInvariant(narrow->Concat(*narrow) && narrow->Length() == 6 && clone->Length() == 3);
 
@@ -303,7 +303,7 @@ static void CheckChannelBlocks(KAllocator& allocator)
     KInvariant(NT_SUCCESS(target.Read(sizeof(result), result, &read)) && read == 8);
     KInvariant(result[1] == 9 && std::memcmp(result + 3, tail, sizeof(tail)) == 0);
     KInvariant(NT_SUCCESS(target.SetCursor(1, KMemChannel::eBeforeEnd)));
-    target.SetReadFullRequired(TRUE);
+    target.SetReadFullRequired(true);
     KInvariant(target.Read(2, result) == K_STATUS_COULD_NOT_READ_STREAM);
     KInvariant(target.ResetCursor() == K_STATUS_COULD_NOT_READ_STREAM);
     target.Reset();
@@ -428,7 +428,7 @@ static void CheckArrayAndStringSizes(KAllocator& allocator)
     KInvariant(NT_SUCCESS(channel.Write(sizeof(length), &length)));
     KInvariant(NT_SUCCESS(channel.ResetCursor()));
     static std::atomic<unsigned> failures{0};
-    auto previous = SetKInvariantCallout([](LPCSTR, LPCSTR, ULONG) -> BOOLEAN { ++failures; return FALSE; });
+    auto previous = SetKInvariantCallout([](LPCSTR, LPCSTR, ULONG) -> BOOLEAN { ++failures; return false; });
     auto tooMany = _newArray<Cell>(KTL_TAG_TEST, allocator, 256, 256, 65536);
     auto tooLarge = _newArray<Cell>(KTL_TAG_TEST, allocator, UINT32_MAX / sizeof(Cell) + 1);
     UNICODE_STRING oversized{};

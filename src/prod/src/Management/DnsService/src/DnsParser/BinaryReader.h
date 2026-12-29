@@ -14,25 +14,25 @@ namespace DNS
 
     public:
         BinaryReader(
-            __in KBuffer& buffer,
-            __in ULONG size
+            KBuffer& buffer,
+            ULONG size
         );
 
         BinaryReader(
-            __in KBuffer& buffer,
-            __in ULONG size,
-            __in ULONG position
+            KBuffer& buffer,
+            ULONG size,
+            ULONG position
         );
 
         ~BinaryReader();
 
     public:
-        bool PeekByte(__out char& value) const;
-        bool ReadByte(__out char& value);
-        bool ReadUInt16(__out USHORT& value);
-        bool ReadUInt32(__out ULONG& value);
-        bool ReadBytes(__out KBuffer& buffer, __in ULONG length);
-        bool Skip(__in ULONG length);
+        bool PeekByte(char& value) const;
+        bool ReadByte(char& value);
+        bool ReadUInt16(USHORT& value);
+        bool ReadUInt32(ULONG& value);
+        bool ReadBytes(KBuffer& buffer, ULONG length);
+        bool Skip(ULONG length);
 
         ULONG Size() const { return _size; }
         KBuffer& GetBuffer() { return _buffer; }
@@ -42,11 +42,11 @@ namespace DNS
         bool CanRead(ULONG length) const;
 
         template<class T>
-        bool Peek(__out T& value) const;
+        bool Peek(T& value) const;
 
         template<class T>
         bool Read(
-            __out T& value
+            T& value
         )
         {
             if (!Peek(value))
@@ -62,11 +62,11 @@ namespace DNS
         ULONG GetReadPosition() const { return _readPosition; }
 
         void SetReadPosition(
-            __in ULONG value
+            ULONG value
         );
 
         void IncrementReadPositionBy(
-            __in ULONG value
+            ULONG value
         );
 
     private:

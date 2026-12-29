@@ -33,8 +33,8 @@ Revision History:
 #include <poll.h>
 
 
-VOID KAWIpcPipe::CloseSocketHandleFd(
-    __in SOCKETHANDLEFD SocketHandleFd
+void KAWIpcPipe::CloseSocketHandleFd(
+    SOCKETHANDLEFD SocketHandleFd
     )
 {
     shutdown(SocketHandleFd.Get(), SHUT_RDWR);
@@ -43,11 +43,11 @@ VOID KAWIpcPipe::CloseSocketHandleFd(
 
 
 
-const ULONG KAWIpcPipe::_OperationLinkageOffset = FIELD_OFFSET(KAWIpcPipeAsyncOperation,
+const std::uint32_t KAWIpcPipe::_OperationLinkageOffset = FIELD_OFFSET(KAWIpcPipeAsyncOperation,
                                                                _ListEntry);
 
 NTSTATUS KAWIpcPipe::AddOperation(
-    __in KAWIpcPipeAsyncOperation& Operation
+    KAWIpcPipeAsyncOperation& Operation
     )
 {
     //
@@ -64,7 +64,7 @@ NTSTATUS KAWIpcPipe::AddOperation(
 }
 
 NTSTATUS KAWIpcPipe::RemoveOperation(
-    __in KAWIpcPipeAsyncOperation& Operation
+    KAWIpcPipeAsyncOperation& Operation
     )
 {
     KAWIpcPipeAsyncOperation* operation = nullptr;
@@ -93,7 +93,7 @@ NTSTATUS KAWIpcPipe::RundownAllOperations(
     KAWIpcPipeAsyncOperation* operation = nullptr;
 
     KDbgCheckpointWDataInformational(0,
-                        "RundownAllOperations", STATUS_SUCCESS, (ULONGLONG)this, (ULONGLONG)_SocketHandleFd.Get(), 0, 0);
+                        "RundownAllOperations", STATUS_SUCCESS, (std::uint64_t)this, (std::uint64_t)_SocketHandleFd.Get(), 0, 0);
     
     K_LOCK_BLOCK(_OperationsListLock)
     {
@@ -109,17 +109,17 @@ NTSTATUS KAWIpcPipe::RundownAllOperations(
 
 KAWIpcPipe::AsyncSendData::AsyncSendData()
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 KAWIpcPipe::AsyncSendData::AsyncSendData(
-    __in KAWIpcPipe& Pipe,
-    __in SOCKETHANDLEFD SocketHandleFd                                       
+    KAWIpcPipe& Pipe,
+    SOCKETHANDLEFD SocketHandleFd
     )
 {
     _Pipe = &Pipe;
     _SocketHandleFd = SocketHandleFd;
-    _Cancelled = FALSE;
+    _Cancelled = false;
 }
 
 KAWIpcPipe::AsyncSendData::~AsyncSendData()
@@ -127,7 +127,7 @@ KAWIpcPipe::AsyncSendData::~AsyncSendData()
 }
 
 NTSTATUS KAWIpcPipe::CreateAsyncSendData(
-    __out AsyncSendData::SPtr& Context)
+    AsyncSendData::SPtr& Context)
 {
     KAWIpcPipe::AsyncSendData::SPtr context;
     
@@ -149,13 +149,13 @@ NTSTATUS KAWIpcPipe::CreateAsyncSendData(
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcPipe::SendDataAsync(
-	__in BOOLEAN IsFdData,
-    __in KBuffer& Data,
-    __out ULONG& BytesSent,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+	std::uint8_t IsFdData,
+    KBuffer& Data,
+    std::uint32_t& BytesSent,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     
     NTSTATUS status;
     NTSTATUS status2;
@@ -201,7 +201,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcPipe::SendDataAsync(
     co_return status;       
 }
 
-VOID KAWIpcPipe::AsyncSendData::Execute(
+void KAWIpcPipe::AsyncSendData::Execute(
     )
 {
     //
@@ -213,7 +213,7 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
     NTSTATUS status;
     ssize_t bytesSent;
     int error;
-    ULONG retries = 0;
+    std::uint32_t retries = 0;
 
 	void* cmsgBuf;
 	struct msghdr msg = { 0 };
@@ -223,13 +223,13 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
 	{
 		int *fdPtrSource;
 		int *fdPtr;
-		ULONG fdCount;
+		std::uint32_t fdCount;
 
 		fdPtrSource = (int*)_Data->GetBuffer();
 		fdCount = _Data->QuerySize() / sizeof(int);
 		
 		int cmsgBufLen = CMSG_SPACE(fdCount * sizeof(int));		
-		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) UCHAR[cmsgBufLen];
+		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) std::uint8_t[cmsgBufLen];
 		if (cmsgBuf == nullptr)
 		{
 			status = STATUS_INSUFFICIENT_RESOURCES;
@@ -245,7 +245,7 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
 		cmsg->cmsg_type = SCM_RIGHTS;
 		cmsg->cmsg_len = CMSG_LEN(sizeof(int) * fdCount);
 		fdPtr = (int *) CMSG_DATA(cmsg);    /* Initialize the payload */
-		for (ULONG i = 0; i < fdCount; i++)
+		for (std::uint32_t i = 0; i < fdCount; i++)
 		{
 			fdPtr[i] = fdPtrSource[i];
 		}
@@ -291,7 +291,7 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
                 break;
             } else {
                 _Pipe->_SendCount++;
-                *_BytesSent = (ULONG)bytesSent;
+                *_BytesSent = (std::uint32_t)bytesSent;
                 status = STATUS_SUCCESS;
                 break;
             }
@@ -302,7 +302,7 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
             retries++;
             if (retries == 15)
             {
-                KTraceFailedAsyncRequest(status, this, _SocketHandleFd.Get(), (ULONGLONG)_Pipe.RawPtr());
+                KTraceFailedAsyncRequest(status, this, _SocketHandleFd.Get(), (std::uint64_t)_Pipe.RawPtr());
                 retries = 0;
             }
             continue;
@@ -333,33 +333,33 @@ VOID KAWIpcPipe::AsyncSendData::Execute(
     
 }
 
-VOID KAWIpcPipe::AsyncSendData::OnReuse(
+void KAWIpcPipe::AsyncSendData::OnReuse(
     )
 {
-    _Cancelled = FALSE;
+    _Cancelled = false;
 }
 
-VOID KAWIpcPipe::AsyncSendData::OnCancel(
+void KAWIpcPipe::AsyncSendData::OnCancel(
     )
 {
-    KTraceCancelCalled(this, TRUE, FALSE, 0);
-    _Cancelled = TRUE;
+    KTraceCancelCalled(this, true, false, 0);
+    _Cancelled = true;
 }
 
 
 KAWIpcPipe::AsyncReceiveData::AsyncReceiveData()
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 KAWIpcPipe::AsyncReceiveData::AsyncReceiveData(
-    __in KAWIpcPipe& Pipe,                                             
-    __in SOCKETHANDLEFD SocketHandleFd                                       
+    KAWIpcPipe& Pipe,
+    SOCKETHANDLEFD SocketHandleFd
     )
 {
     _Pipe = &Pipe;
     _SocketHandleFd = SocketHandleFd;
-    _Cancelled = FALSE;
+    _Cancelled = false;
 }
 
 KAWIpcPipe::AsyncReceiveData::~AsyncReceiveData()
@@ -367,7 +367,7 @@ KAWIpcPipe::AsyncReceiveData::~AsyncReceiveData()
 }
 
 NTSTATUS KAWIpcPipe::CreateAsyncReceiveData(
-    __out AsyncReceiveData::SPtr& Context)
+    AsyncReceiveData::SPtr& Context)
 {
     KAWIpcPipe::AsyncReceiveData::SPtr context;
     
@@ -389,13 +389,13 @@ NTSTATUS KAWIpcPipe::CreateAsyncReceiveData(
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcPipe::ReceiveDataAsync(
-	__in BOOLEAN IsFdData,
-    __inout KBuffer& Data,
-    __out ULONG& BytesReceived,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+	std::uint8_t IsFdData,
+    KBuffer& Data,
+    std::uint32_t& BytesReceived,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     
     NTSTATUS status;
     NTSTATUS status2;
@@ -442,7 +442,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcPipe::ReceiveDataAsync(
     co_return status;       
 }
 
-VOID KAWIpcPipe::AsyncReceiveData::Execute(
+void KAWIpcPipe::AsyncReceiveData::Execute(
     )
 {
     //
@@ -458,14 +458,14 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
     //
     // Wait for writing to be possible
     //
-    ULONG retries = 0;
+    std::uint32_t retries = 0;
 
 	void* cmsgBuf;
 	struct msghdr msgh = { 0 };
 	struct cmsghdr *cmhp;
 	struct iovec iov;
 	int *fdPtrDest;
-	ULONG fdCount;
+	std::uint32_t fdCount;
 	int* data;
 	
 	if (_ReceiveFd)
@@ -477,7 +477,7 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
 		fdCount = _Data->QuerySize() / sizeof(int);
 		
 		cmsgBufLen = CMSG_SPACE(fdCount * sizeof(int));		
-		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) UCHAR[cmsgBufLen];
+		cmsgBuf = (void*) _new(GetThisAllocationTag(), GetThisAllocator()) std::uint8_t[cmsgBufLen];
 		if (cmsgBuf == nullptr)
 		{
 			status = STATUS_INSUFFICIENT_RESOURCES;
@@ -551,7 +551,7 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
 					KInvariant(cmhp->cmsg_type == SCM_RIGHTS);
 
 					int *fdPtr = (int *)CMSG_DATA(cmhp);
-					for (ULONG i = 0; i < fdCount; i++)
+					for (std::uint32_t i = 0; i < fdCount; i++)
 					{
 						fdPtrDest[i] = fdPtr[i];
 					}					
@@ -579,14 +579,14 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
                     // Not sure why we woke up
                     //
 					
-                    KAssert(FALSE);
-                    KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), 0);
+                    KAssert(false);
+                    KTraceFailedAsyncRequest(status, this, (std::uint64_t)_SocketHandleFd.Get(), 0);
                     std::this_thread::sleep_for(std::chrono::milliseconds(50));
                     continue;
                 }
             } else {
                 _Pipe->_ReceiveCount++;
-                *_BytesReceived = (ULONG)bytesReceived;
+                *_BytesReceived = (std::uint32_t)bytesReceived;
                 status = STATUS_SUCCESS;
                 break;
             }
@@ -597,7 +597,7 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
             retries++;
             if (retries == 15)
             {
-                KTraceFailedAsyncRequest(status, this, (ULONGLONG)_SocketHandleFd.Get(), (ULONGLONG)_Pipe.RawPtr());
+                KTraceFailedAsyncRequest(status, this, (std::uint64_t)_SocketHandleFd.Get(), (std::uint64_t)_Pipe.RawPtr());
                 retries = 0;
             }
             continue;
@@ -630,17 +630,17 @@ VOID KAWIpcPipe::AsyncReceiveData::Execute(
     
 }
 
-VOID KAWIpcPipe::AsyncReceiveData::OnReuse(
+void KAWIpcPipe::AsyncReceiveData::OnReuse(
     )
 {
-    _Cancelled = FALSE;
+    _Cancelled = false;
 }
 
-VOID KAWIpcPipe::AsyncReceiveData::OnCancel(
+void KAWIpcPipe::AsyncReceiveData::OnCancel(
     )
 {
-    KTraceCancelCalled(this, TRUE, FALSE, 0);
-    _Cancelled = TRUE;
+    KTraceCancelCalled(this, true, false, 0);
+    _Cancelled = true;
 }
 
 KAWIpcPipe::KAWIpcPipe() :
@@ -664,8 +664,8 @@ KAWIpcPipeAsyncOperation::~KAWIpcPipeAsyncOperation()
 {
 }
 
-VOID KAWIpcPipeAsyncOperation::OnCancel(
+void KAWIpcPipeAsyncOperation::OnCancel(
     )
 {
-    KTraceCancelCalled(this, TRUE, FALSE, 0);
+    KTraceCancelCalled(this, true, false, 0);
 }

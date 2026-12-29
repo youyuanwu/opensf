@@ -60,15 +60,15 @@ public:
     typedef const char* (KRTT::*TypeAddr)();
     const char* _TypeInquiry_(){ return __FUNCTION__; }
 
-    virtual BOOLEAN
+    virtual std::uint8_t
     IsType(
-      __in TypeAddr Candidate
+      TypeAddr Candidate
       )
       {
           // This is the last function called in the chain, so if there is no match, it always return FALSE
 
-         if (Candidate == (KRTT::TypeAddr) &KRTT::_TypeInquiry_) return TRUE;
-         else return FALSE;
+         if (Candidate == (KRTT::TypeAddr) &KRTT::_TypeInquiry_) return true;
+         else return false;
       }
 };
 
@@ -78,12 +78,12 @@ public:
 #define K_RUNTIME_TYPED(Class) \
     public:\
     const char* _TypeInquiry_(){ return __FUNCTION__; }\
-    BOOLEAN \
+    std::uint8_t \
     IsType( \
-      __in KRTT::TypeAddr Candidate\
+      KRTT::TypeAddr Candidate\
       ) override \
       { \
-         if (Candidate == (KRTT::TypeAddr) &Class::_TypeInquiry_) return TRUE;\
+         if (Candidate == (KRTT::TypeAddr) &Class::_TypeInquiry_) return true;\
          else return __super::IsType(Candidate); \
       }\
 
@@ -91,7 +91,7 @@ public:
 // Cast operator to check the type using a raw ptr
 //
 template <class T>
-BOOLEAN is_type(KRTT* Candidate)
+std::uint8_t is_type(KRTT* Candidate)
 {
     KRTT::TypeAddr TRequired = (KRTT::TypeAddr) &T::_TypeInquiry_;
     return Candidate->IsType(TRequired);
@@ -102,7 +102,7 @@ BOOLEAN is_type(KRTT* Candidate)
 // Cast operator to check the type of an SPtr
 //
 template <class T, class T2>
-BOOLEAN is_type(KSharedPtr<T2>& SCandidate)
+std::uint8_t is_type(KSharedPtr<T2>& SCandidate)
 {
     KRTT* Candidate = SCandidate.RawPtr();
     KRTT::TypeAddr TRequired = (KRTT::TypeAddr) &T::_TypeInquiry_;

@@ -28,14 +28,14 @@ class KtlSystem;
 class KAllocator
 {
 public:
-    virtual PVOID Alloc(__in size_t Size) = 0;
-    virtual PVOID AllocWithTag(__in size_t Size, __in ULONG Tag) = 0;
-    virtual VOID Free(__in PVOID Mem) = 0;
+    virtual PVOID Alloc(size_t Size) = 0;
+    virtual PVOID AllocWithTag(size_t Size, std::uint32_t Tag) = 0;
+    virtual void Free(PVOID Mem) = 0;
     virtual KtlSystem& GetKtlSystem() = 0;
-    virtual ULONGLONG GetAllocsRemaining() = 0;
+    virtual std::uint64_t GetAllocsRemaining() = 0;
 	
 		#if DBG
-			virtual ULONGLONG GetTotalAllocations() = 0;	// Test support only: Returns the total bytes allocated by a KAllocator 
+			virtual std::uint64_t GetTotalAllocations() = 0;	// Test support only: Returns the total bytes allocated by a KAllocator
 		#endif
 
 protected:
@@ -49,33 +49,33 @@ protected:
 class KAllocatorSupport
 {
 public:
-    static PVOID Allocate(__in_opt KAllocator* Allocator, __in size_t Size, __in ULONG Tag);
-    static VOID Free(__in PVOID Mem);
-    static size_t GetAllocatedSize(__in PVOID Mem);
-    static void* GetAllocationCaller(__in PVOID Mem);
-    static KAllocator& GetAllocator(__in  void const * ApplicationObject);
-    static ULONG GetAllocationTag(__in void const * ApplicationObject);
+    static PVOID Allocate(KAllocator* Allocator, size_t Size, std::uint32_t Tag);
+    static void Free(PVOID Mem);
+    static size_t GetAllocatedSize(PVOID Mem);
+    static void* GetAllocationCaller(PVOID Mem);
+    static KAllocator& GetAllocator( void const * ApplicationObject);
+    static std::uint32_t GetAllocationTag(void const * ApplicationObject);
 
 private:
-    friend void* operator new(__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator);
-    friend void* operator new[](__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator);
+    friend void* operator new(size_t Size, std::uint32_t Tag, KAllocator& Allocator);
+    friend void* operator new[](size_t Size, std::uint32_t Tag, KAllocator& Allocator);
 
-    friend void operator delete(__in void*, __in ULONG Tag, __in KAllocator& Allocator);
-    template<typename T> friend VOID _deleteArray(T* HeapArrayObj);
-    template<typename T> friend T* _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit);
+    friend void operator delete(void*, std::uint32_t Tag, KAllocator& Allocator);
+    template<typename T> friend void _deleteArray(T* HeapArrayObj);
+    template<typename T> friend T* _newArray(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit);
 
 	// BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where
 	//      bogus indexing code is gen'ed when maintaining the gs_AllocCounts[] values - until then it is in kallocator.cpp
 	//
 	static PVOID Allocate(
-        __in KAllocator& Allocator,
-        __in size_t Size,
-        __in ULONG Tag,
-        __in void* Caller,
-        __in ULONG NumberOfElements = 0);
+        KAllocator& Allocator,
+        size_t Size,
+        std::uint32_t Tag,
+        void* Caller,
+        std::uint32_t NumberOfElements = 0);
 
-    static VOID AssertValidLength(__in PVOID Obj, __in size_t Size);
-    static ULONG GetArrayElementCount(__in PVOID Obj);
+    static void AssertValidLength(PVOID Obj, size_t Size);
+    static std::uint32_t GetArrayElementCount(PVOID Obj);
 
     struct Preamble
     {
@@ -83,22 +83,22 @@ private:
         void*           AllocationCaller;
         size_t          AllocatedSize;
 
-        ULONG           Tag;
-        ULONG           ArrayElementCount;  // 0 == not treated as an array
+        std::uint32_t           Tag;
+        std::uint32_t           ArrayElementCount;  // 0 == not treated as an array
     };
     static_assert((sizeof(Preamble) % (sizeof(void*) * 2)) == 0, "Preamble size not correct");
 
 public:
-    static ULONG const          MaxAllocationBlockOverhead = sizeof(Preamble) + (2 * sizeof(void*));
-    static ULONG const          AllocationBlockOverhead = sizeof(Preamble);
+    static std::uint32_t const          MaxAllocationBlockOverhead = sizeof(Preamble) + (2 * sizeof(void*));
+    static std::uint32_t const          AllocationBlockOverhead = sizeof(Preamble);
 
     static std::atomic<bool> gs_AllocCountsDisabled;
-    static const ULONG          gs_AllocCountsSize = 64;
-    alignas(16) static std::atomic<LONG> gs_AllocCounts[gs_AllocCountsSize];
+    static const std::uint32_t          gs_AllocCountsSize = 64;
+    alignas(16) static std::atomic<std::int32_t> gs_AllocCounts[gs_AllocCountsSize];
 
-    static __inline LONGLONG AllocsRemaining(void)
+    static __inline std::int64_t AllocsRemaining(void)
     {
-        LONGLONG    result = 0;
+        std::int64_t    result = 0;
 
         for (auto const& count : gs_AllocCounts)
         {
@@ -111,19 +111,19 @@ public:
 #define gs_AllocsRemaining AllocsRemaining()             // for backcompat
 
 
-__forceinline PVOID
+inline PVOID
 KAllocatorSupport::Allocate(
-    __in_opt KAllocator*    Allocator,
-    __in size_t             Size,
-    __in ULONG              Tag
+    KAllocator*    Allocator,
+    size_t             Size,
+    std::uint32_t              Tag
 )
 {
     KInvariant(Allocator != nullptr);
     return Allocate(*Allocator, Size, Tag, __builtin_return_address(0));
 }
 
-__forceinline VOID
-KAllocatorSupport::Free(__in PVOID Mem)
+inline void
+KAllocatorSupport::Free(PVOID Mem)
 {
     void* base = (void*)((ULONG_PTR)(Mem)-sizeof(Preamble));
     Preamble* preamble = reinterpret_cast<Preamble*>(base);
@@ -141,18 +141,18 @@ KAllocatorSupport::Free(__in PVOID Mem)
 
 
 // KTL specific global new operator - _new/_newArray() should be used by all application code
-inline void* operator new(__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator)
+inline void* operator new(size_t Size, std::uint32_t Tag, KAllocator& Allocator)
 {
     return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
-inline void* operator new[](__in size_t Size, __in ULONG Tag, __in KAllocator& Allocator)
+inline void* operator new[](size_t Size, std::uint32_t Tag, KAllocator& Allocator)
 {
     return KAllocatorSupport::Allocate(Allocator, Size, Tag, __builtin_return_address(0));
 }
 
 // Simple operator placement delete for matching operator placement new
-void operator delete(__in void *, __in ULONG, __in KAllocator&);
+void operator delete(void *, std::uint32_t, KAllocator&);
 
 
 //* Allocate simple block or simple contained array
@@ -174,7 +174,7 @@ void operator delete(__in void *, __in ULONG, __in KAllocator&);
 //          delete keyword.
 //
 template<typename T>
-VOID
+void
 _delete(T* HeapObj)
 {
     if (HeapObj != nullptr)
@@ -185,7 +185,7 @@ _delete(T* HeapObj)
     }
 }
 
-VOID __inline
+void __inline
 _delete(void* HeapObj)
 {
     if (HeapObj != nullptr)
@@ -207,9 +207,9 @@ _delete(void* HeapObj)
 //
 template<typename T>
 T*
-_newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
+_newArray(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit)
 {
-    ULONG bytes;
+    std::uint32_t bytes;
     if (__builtin_mul_overflow(sizeof(T), Dim0Limit, &bytes))
     {
         KInvariant(false);
@@ -234,9 +234,9 @@ _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
 
 template<typename T>
 T*
-_newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in ULONG Dim1Limit)
+_newArray(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit, std::uint32_t Dim1Limit)
 {
-    ULONG count;
+    std::uint32_t count;
     if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
     {
         KInvariant(false);
@@ -247,9 +247,9 @@ _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in
 
 template<typename T>
 T*
-_newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in ULONG Dim1Limit, __in ULONG Dim2Limit)
+_newArray(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit, std::uint32_t Dim1Limit, std::uint32_t Dim2Limit)
 {
-    ULONG count;
+    std::uint32_t count;
     if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
     {
         KInvariant(false);
@@ -265,12 +265,12 @@ _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in
 //  Note:   Dtor will be called (if implemented or implied) for each element - just like delete[].
 //
 template<typename T>
-VOID
+void
 _deleteArray(T* HeapArrayObj)
 {
     if (HeapArrayObj != nullptr)
     {
-        ULONG   numberOfElements = KAllocatorSupport::GetArrayElementCount(HeapArrayObj);
+        std::uint32_t   numberOfElements = KAllocatorSupport::GetArrayElementCount(HeapArrayObj);
         KAllocatorSupport::AssertValidLength(HeapArrayObj, sizeof(T) * numberOfElements);
 
         T*  endOfArray = HeapArrayObj + numberOfElements;
@@ -287,77 +287,77 @@ _deleteArray(T* HeapArrayObj)
 
 // Special POD type-specific optimizations for single dim _new/_deleteArray
 template<> __inline
-UCHAR*
-_newArray<UCHAR>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
+std::uint8_t*
+_newArray<std::uint8_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit)
 {
-    UCHAR* ret = _new(Tag, Allocator) UCHAR[Dim0Limit];
+    std::uint8_t* ret = _new(Tag, Allocator) std::uint8_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(UCHAR));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(std::uint8_t));
     }
     return ret;
 }
 
 template<> __inline
-ULONG*
-_newArray<ULONG>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
+std::uint32_t*
+_newArray<std::uint32_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit)
 {
-    ULONG* ret =  _new(Tag, Allocator) ULONG[Dim0Limit];
+    std::uint32_t* ret =  _new(Tag, Allocator) std::uint32_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(ULONG));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(std::uint32_t));
     }
     return ret;
 }
 
 template<> __inline
-ULONGLONG*
-_newArray<ULONGLONG>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
+std::uint64_t*
+_newArray<std::uint64_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit)
 {
-    ULONGLONG* ret = _new(Tag, Allocator) ULONGLONG[Dim0Limit];
+    std::uint64_t* ret = _new(Tag, Allocator) std::uint64_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(ULONGLONG));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(std::uint64_t));
     }
     return ret;
 }
 
 template<> __inline
-WCHAR*
-_newArray<WCHAR>(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
+wchar_t*
+_newArray<wchar_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0Limit)
 {
-    WCHAR* ret = _new(Tag, Allocator) WCHAR[Dim0Limit];
+    wchar_t* ret = _new(Tag, Allocator) wchar_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(WCHAR));
+        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(wchar_t));
     }
     return ret;
 }
 
 template<> __inline
-VOID
-_deleteArray<UCHAR>(UCHAR* CharArray)
+void
+_deleteArray<std::uint8_t>(std::uint8_t* CharArray)
 {
     _delete(CharArray);
 }
 
 template<> __inline
-VOID
-_deleteArray<ULONG>(ULONG* Array)
+void
+_deleteArray<std::uint32_t>(std::uint32_t* Array)
 {
     _delete(Array);
 }
 
 template<> __inline
-VOID
-_deleteArray<ULONGLONG>(ULONGLONG* Array)
+void
+_deleteArray<std::uint64_t>(std::uint64_t* Array)
 {
     _delete(Array);
 }
 
 template<> __inline
-VOID
-_deleteArray<WCHAR>(WCHAR* CharArray)
+void
+_deleteArray<wchar_t>(wchar_t* CharArray)
 {
     _delete(CharArray);
 }

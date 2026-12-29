@@ -11,8 +11,8 @@
 
 MBInfoAccess::MBInfoAccess(
 ) :
-   _ExclAccessEvent(FALSE,         // set as AutoReset (not manual reset)
-                    FALSE)         // InitialState is not signalled
+   _ExclAccessEvent(false,         // set as AutoReset (not manual reset)
+                    false)         // InitialState is not signalled
 {
 }
 
@@ -24,14 +24,14 @@ MBInfoAccess::~MBInfoAccess(
 
 NTSTATUS
 MBInfoAccess::Create(
-    __out MBInfoAccess::SPtr& Context,
-    __in KGuid DiskId,
+    MBInfoAccess::SPtr& Context,
+    KGuid DiskId,
     std::optional<std::wstring_view> Path,
-    __in KtlLogContainerId ContainerId,
-    __in ULONG NumberOfBlocks,
-    __in ULONG BlockSize,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KtlLogContainerId ContainerId,
+    ULONG NumberOfBlocks,
+    ULONG BlockSize,
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -103,7 +103,7 @@ MBInfoAccess::OnReuse(
 
 VOID
 MBInfoAccess::DispatchToFSM(
-    __in NTSTATUS Status                            
+    NTSTATUS Status
     )
 {
 #ifdef VERBOSE
@@ -141,7 +141,7 @@ MBInfoAccess::DispatchToFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
@@ -161,7 +161,7 @@ MBInfoAccess::OnStart(
 
 VOID
 MBInfoAccess::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     switch (_OperationState & ~0xFF)
@@ -231,7 +231,7 @@ MBInfoAccess::DoComplete(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
@@ -248,11 +248,11 @@ MBInfoAccess::DoComplete(
 
 VOID
 MBInfoAccess::MBInfoAccessCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     DispatchToFSM(Async.Status());
 }
@@ -260,9 +260,9 @@ MBInfoAccess::MBInfoAccessCompletion(
 
 VOID
 MBInfoAccess::StartInitializeMetadataBlock(
-    __in_opt KArray<KIoBuffer::SPtr>* const InitializationData,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KArray<KIoBuffer::SPtr>* const InitializationData,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _InitializationData = InitializationData;
@@ -274,7 +274,7 @@ MBInfoAccess::StartInitializeMetadataBlock(
 
 
 VOID MBInfoAccess::InitializeMetadataFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &MBInfoAccess::MBInfoAccessCompletion);
@@ -291,7 +291,7 @@ VOID MBInfoAccess::InitializeMetadataFSM(
 
             if ((_File) || (_ObjectState != Closed))
             {
-                KInvariant(FALSE);
+                KInvariant(false);
                 KTraceFailedAsyncRequest(Status, this, _OperationState, 0);
                 DoComplete(STATUS_INTERNAL_ERROR);
                 return;
@@ -300,7 +300,7 @@ VOID MBInfoAccess::InitializeMetadataFSM(
             _ObjectState = Initializing;
             
             Status = KBlockFile::Create(_FileName,
-                                        TRUE,        // IsWriteThrough
+                                        true,        // IsWriteThrough
                                         KBlockFile::eCreateNew,
                                         KBlockFile::eShareRead,
                                         _File,
@@ -583,7 +583,7 @@ VOID MBInfoAccess::InitializeMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -596,8 +596,8 @@ VOID MBInfoAccess::InitializeMetadataFSM(
 
 VOID
 MBInfoAccess::StartCleanupMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = CleanupInitial;
@@ -608,7 +608,7 @@ MBInfoAccess::StartCleanupMetadataBlock(
 
 VOID
 MBInfoAccess::CleanupMetadataFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &MBInfoAccess::MBInfoAccessCompletion);
@@ -653,7 +653,7 @@ MBInfoAccess::CleanupMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -666,8 +666,8 @@ MBInfoAccess::CleanupMetadataFSM(
 
 VOID
 MBInfoAccess::StartOpenMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = OpenInitial;
@@ -677,7 +677,7 @@ MBInfoAccess::StartOpenMetadataBlock(
 }
 
 VOID MBInfoAccess::OpenMetadataFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &MBInfoAccess::MBInfoAccessCompletion);
@@ -694,7 +694,7 @@ VOID MBInfoAccess::OpenMetadataFSM(
 
             if ((_File) || (_ObjectState != Closed))
             {
-                KInvariant(FALSE);
+                KInvariant(false);
                 KTraceFailedAsyncRequest(Status, this, _OperationState, 0);
                 DoComplete(STATUS_INTERNAL_ERROR);
                 return;
@@ -703,7 +703,7 @@ VOID MBInfoAccess::OpenMetadataFSM(
             _ObjectState = Opening;
             
             Status = KBlockFile::Create(_FileName,
-                                        TRUE,        // IsWriteThrough
+                                        true,        // IsWriteThrough
                                         KBlockFile::eOpenExisting,
                                         KBlockFile::eShareRead,
                                         _File,
@@ -773,7 +773,7 @@ VOID MBInfoAccess::OpenMetadataFSM(
 
                 readContext->StartReadSection(i * _BlockSize,
                                               _BlockSize,
-                                              TRUE,                      // Cache results
+                                              true,                      // Cache results
                                               &_BlockInfo[i].IoBuffer,
                                               this,
                                               completion);
@@ -824,7 +824,7 @@ VOID MBInfoAccess::OpenMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -836,8 +836,8 @@ VOID MBInfoAccess::OpenMetadataFSM(
 
 VOID
 MBInfoAccess::StartCloseMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = CloseInitial;
@@ -847,7 +847,7 @@ MBInfoAccess::StartCloseMetadataBlock(
 }
 
 VOID MBInfoAccess::CloseMetadataFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &MBInfoAccess::MBInfoAccessCompletion);
@@ -873,7 +873,7 @@ VOID MBInfoAccess::CloseMetadataFSM(
 
             if ((! _File) || (_ObjectState != Opened))
             {
-                KInvariant(FALSE);
+                KInvariant(false);
                 KTraceFailedAsyncRequest(Status, this, _OperationState, 0);
                 DoComplete(STATUS_INTERNAL_ERROR);
                 return;
@@ -896,7 +896,7 @@ VOID MBInfoAccess::CloseMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -918,13 +918,13 @@ MBInfoAccess::DumpCachedReads(
 
 NTSTATUS
 MBInfoAccess::ValidateSection(
-    __in KIoBuffer::SPtr& SectionData,
-    __in CopyTypeEnum CopyType,
-    __in ULONGLONG FileOffset,
-    __out MBInfoHeader*& Header
+    KIoBuffer::SPtr& SectionData,
+    CopyTypeEnum CopyType,
+    ULONGLONG FileOffset,
+    MBInfoHeader*& Header
 )
 {
-    UNREFERENCED_PARAMETER(CopyType);
+    static_cast<void>(CopyType);
     
     KIoBufferElement* ioElement;
 
@@ -969,13 +969,13 @@ MBInfoAccess::ValidateSection(
 
 NTSTATUS
 MBInfoAccess::ChecksumSection(
-    __in KIoBuffer::SPtr& SectionData,
-    __in CopyTypeEnum CopyType,
-    __in ULONGLONG GenerationNumber,
-    __in ULONGLONG FileOffset
+    KIoBuffer::SPtr& SectionData,
+    CopyTypeEnum CopyType,
+    ULONGLONG GenerationNumber,
+    ULONGLONG FileOffset
 )
 {
-    UNREFERENCED_PARAMETER(CopyType);
+    static_cast<void>(CopyType);
 
     KIoBufferElement* ioElement = SectionData->First();
     MBInfoHeader* header = (MBInfoHeader*)ioElement->GetBuffer();
@@ -1012,18 +1012,18 @@ MBInfoAccess::AsyncReadSectionContext::OnStart(
 
 VOID
 MBInfoAccess::AsyncReadSectionContext::ReadSectionCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     ReadSectionFSM(Async.Status());
 }
 
 VOID
 MBInfoAccess::AsyncReadSectionContext::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     if (NT_SUCCESS(Status))
@@ -1049,12 +1049,12 @@ MBInfoAccess::AsyncReadSectionContext::DoComplete(
 
 VOID
 MBInfoAccess::AsyncReadSectionContext::StartReadSection(
-    __in ULONGLONG FileOffset,
-    __in ULONG SectionSize,
-    __in BOOLEAN CacheResults,
-    __out KIoBuffer::SPtr* SectionData,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    ULONGLONG FileOffset,
+    ULONG SectionSize,
+    BOOLEAN CacheResults,
+    KIoBuffer::SPtr* SectionData,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _State = Initial;
@@ -1071,7 +1071,7 @@ MBInfoAccess::AsyncReadSectionContext::StartReadSection(
 
 VOID
 MBInfoAccess::AsyncReadSectionContext::ReadSectionFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &MBInfoAccess::AsyncReadSectionContext::ReadSectionCompletion);
@@ -1100,7 +1100,7 @@ MBInfoAccess::AsyncReadSectionContext::ReadSectionFSM(
     }
 
     #pragma warning(disable:4127)   // C4127: conditional expression is constant
-    while(TRUE)
+    while(true)
     {
         switch (_State)
         {
@@ -1115,7 +1115,7 @@ MBInfoAccess::AsyncReadSectionContext::ReadSectionFSM(
 
                 if (_SectionSize > _MBInfo->_BlockSize)
                 {
-                    KInvariant(FALSE);
+                    KInvariant(false);
                     
                     Status = STATUS_INTERNAL_ERROR;
                     KTraceFailedAsyncRequest(Status, this, _State, _SectionSize);
@@ -1129,7 +1129,7 @@ MBInfoAccess::AsyncReadSectionContext::ReadSectionFSM(
                     //
                     // Can't read if access is not opened
                     //
-                    KInvariant(FALSE);
+                    KInvariant(false);
                     
                     Status = STATUS_INTERNAL_ERROR;
                     KTraceFailedAsyncRequest(Status, this, _State, _FileOffset);
@@ -1423,7 +1423,7 @@ MBInfoAccess::AsyncReadSectionContext::ReadSectionFSM(
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
 
                 Status = STATUS_UNSUCCESSFUL;
                 KTraceFailedAsyncRequest(Status, this, _State, 0);            
@@ -1452,7 +1452,7 @@ MBInfoAccess::AsyncReadSectionContext::~AsyncReadSectionContext()
 
 NTSTATUS
 MBInfoAccess::CreateAsyncReadSectionContext(
-    __out AsyncReadSectionContext::SPtr& Context
+    AsyncReadSectionContext::SPtr& Context
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -1496,18 +1496,18 @@ MBInfoAccess::AsyncWriteSectionContext::OnStart(
 
 VOID
 MBInfoAccess::AsyncWriteSectionContext::WriteSectionCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     WriteSectionFSM(Async.Status());
 }
 
 VOID
 MBInfoAccess::AsyncWriteSectionContext::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     if (NT_SUCCESS(Status))
@@ -1529,10 +1529,10 @@ MBInfoAccess::AsyncWriteSectionContext::DoComplete(
 
 VOID
 MBInfoAccess::AsyncWriteSectionContext::StartWriteSection(
-    __in ULONGLONG FileOffset,
-    __in KIoBuffer::SPtr& SectionData,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    ULONGLONG FileOffset,
+    KIoBuffer::SPtr& SectionData,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _State = Initial;
@@ -1547,7 +1547,7 @@ MBInfoAccess::AsyncWriteSectionContext::StartWriteSection(
 
 VOID
 MBInfoAccess::AsyncWriteSectionContext::WriteSectionFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &MBInfoAccess::AsyncWriteSectionContext::WriteSectionCompletion);
@@ -1592,7 +1592,7 @@ MBInfoAccess::AsyncWriteSectionContext::WriteSectionFSM(
                     //
                     // Can't write if access is not opened
                     //
-                    KInvariant(FALSE);
+                    KInvariant(false);
                     
                     Status = STATUS_INTERNAL_ERROR;
                     KTraceFailedAsyncRequest(Status, this, _State, _FileOffset);
@@ -1631,7 +1631,7 @@ MBInfoAccess::AsyncWriteSectionContext::WriteSectionFSM(
                     // Since we should know where the latest copy of the
                     // section is located, there is a bug here
                     //
-                    KInvariant(FALSE);
+                    KInvariant(false);
                     
                     Status = STATUS_INTERNAL_ERROR;
                     KTraceFailedAsyncRequest(Status, this, _State, _FileOffset);
@@ -1692,7 +1692,7 @@ MBInfoAccess::AsyncWriteSectionContext::WriteSectionFSM(
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
 
                 Status = STATUS_UNSUCCESSFUL;
                 KTraceFailedAsyncRequest(Status, this, _State, 0);            
@@ -1701,7 +1701,7 @@ MBInfoAccess::AsyncWriteSectionContext::WriteSectionFSM(
             }
         }
 #pragma warning(disable:4127)   // C4127: conditional expression is constant    
-    } while(TRUE);
+    } while(true);
 }
             
 VOID
@@ -1722,7 +1722,7 @@ MBInfoAccess::AsyncWriteSectionContext::~AsyncWriteSectionContext()
 
 NTSTATUS
 MBInfoAccess::CreateAsyncWriteSectionContext(
-    __out AsyncWriteSectionContext::SPtr& Context
+    AsyncWriteSectionContext::SPtr& Context
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -1755,8 +1755,8 @@ MBInfoAccess::CreateAsyncWriteSectionContext(
 //
 
 VOID MBInfoAccess::AsyncAcquireExclusiveContext::StartAcquireExclusive(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     KInvariant(! _OwningExclusive);
@@ -1778,13 +1778,13 @@ MBInfoAccess::AsyncAcquireExclusiveContext::OnStart()
 
 VOID
 MBInfoAccess::AsyncAcquireExclusiveContext::AcquireExclusiveCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
 
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     if (NT_SUCCESS(status))
     {
@@ -1794,7 +1794,7 @@ MBInfoAccess::AsyncAcquireExclusiveContext::AcquireExclusiveCompletion(
         KInvariant(! _OwningExclusive);
         KInvariant(_MBInfo->_OwningAsync == NULL);
         
-        _OwningExclusive = TRUE;
+        _OwningExclusive = true;
         _MBInfo->_OwningAsync = this;
     } else {
         KTraceFailedAsyncRequest(status, this, 0, 0);
@@ -1825,7 +1825,7 @@ MBInfoAccess::AsyncAcquireExclusiveContext::ReleaseExclusive(
             //
             // Fix our state and release the lock
             //
-            _OwningExclusive = FALSE;
+            _OwningExclusive = false;
             _MBInfo->_OwningAsync = NULL;
             _MBInfo->_ExclAccessEvent.SetEvent();
             status = STATUS_SUCCESS;
@@ -1833,13 +1833,13 @@ MBInfoAccess::AsyncAcquireExclusiveContext::ReleaseExclusive(
             //
             // MBInfo does not think this async owns the lock
             //
-            KInvariant(FALSE);
+            KInvariant(false);
         }       
     } else {
         //
         // Expect call only when owned
         //
-        KInvariant(FALSE);
+        KInvariant(false);
     }
 
     return(status);
@@ -1869,7 +1869,7 @@ MBInfoAccess::AsyncAcquireExclusiveContext::~AsyncAcquireExclusiveContext()
 
 NTSTATUS
 MBInfoAccess::CreateAsyncAcquireExclusiveContext(
-    __out AsyncAcquireExclusiveContext::SPtr& Context
+    AsyncAcquireExclusiveContext::SPtr& Context
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -1890,7 +1890,7 @@ MBInfoAccess::CreateAsyncAcquireExclusiveContext(
     }
 
     context->_MBInfo = this;
-    context->_OwningExclusive = FALSE;
+    context->_OwningExclusive = false;
 
     status = _ExclAccessEvent.CreateWaitContext(GetThisAllocationTag(),
                                                  GetThisAllocator(),
@@ -1921,13 +1921,13 @@ SharedLCMBInfoAccess::~SharedLCMBInfoAccess(
 
 NTSTATUS
 SharedLCMBInfoAccess::Create(
-    __out SharedLCMBInfoAccess::SPtr& Context,
-    __in KGuid DiskId,
+    SharedLCMBInfoAccess::SPtr& Context,
+    KGuid DiskId,
     std::optional<std::wstring_view> Path,
-    __in KtlLogContainerId ContainerId,
-    __in ULONG MaxNumberStreams,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KtlLogContainerId ContainerId,
+    ULONG MaxNumberStreams,
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -1983,7 +1983,7 @@ SharedLCMBInfoAccess::Create(
     
     for (ULONG i = 0; i < context->_MaxNumberEntries; i++)
     {
-        context->_AvailableEntries[i] = FALSE;
+        context->_AvailableEntries[i] = false;
     }
     
     context->_MaxNumberStreams = MaxNumberStreams;
@@ -2005,8 +2005,8 @@ SharedLCMBInfoAccess::OnReuse(
 
 VOID
 SharedLCMBInfoAccess::DispatchToFSM(
-    __in NTSTATUS Status,           
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
 #ifdef VERBOSE
@@ -2045,7 +2045,7 @@ SharedLCMBInfoAccess::DispatchToFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
@@ -2065,7 +2065,7 @@ SharedLCMBInfoAccess::OnStart(
 
 VOID
 SharedLCMBInfoAccess::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::SharedLCMBInfoAccessCompletion);
@@ -2115,7 +2115,7 @@ SharedLCMBInfoAccess::DoComplete(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
@@ -2132,19 +2132,19 @@ SharedLCMBInfoAccess::DoComplete(
 
 VOID
 SharedLCMBInfoAccess::SharedLCMBInfoAccessCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     DispatchToFSM(Async.Status(), &Async);
 }
 
 VOID
 SharedLCMBInfoAccess::StartInitializeMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = InitializeInitial;
@@ -2155,11 +2155,11 @@ SharedLCMBInfoAccess::StartInitializeMetadataBlock(
 
 
 VOID SharedLCMBInfoAccess::InitializeMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::SharedLCMBInfoAccessCompletion);
 
@@ -2203,7 +2203,7 @@ VOID SharedLCMBInfoAccess::InitializeMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -2216,8 +2216,8 @@ VOID SharedLCMBInfoAccess::InitializeMetadataFSM(
 
 VOID
 SharedLCMBInfoAccess::StartCleanupMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = CleanupInitial;
@@ -2228,11 +2228,11 @@ SharedLCMBInfoAccess::StartCleanupMetadataBlock(
 
 VOID
 SharedLCMBInfoAccess::CleanupMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::SharedLCMBInfoAccessCompletion);
 
@@ -2271,7 +2271,7 @@ SharedLCMBInfoAccess::CleanupMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -2304,10 +2304,10 @@ SharedLCMBInfoAccess::LCEntryEnumAsync::OnStart()
 
 VOID
 SharedLCMBInfoAccess::LCEntryEnumAsync::StartCallback(
-    __in SharedLCEntry& Entry,
-    __in LCEntryEnumCallback EnumCallback,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    SharedLCEntry& Entry,
+    LCEntryEnumCallback EnumCallback,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Entry = Entry;
@@ -2324,7 +2324,7 @@ SharedLCMBInfoAccess::LCSectionAsync::OnCompleted(
 
 VOID
 SharedLCMBInfoAccess::LCSectionAsync::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::LCSectionAsync::OperationCompletion);
@@ -2343,7 +2343,7 @@ SharedLCMBInfoAccess::LCSectionAsync::FSMContinue(
             _State = ReadLCSection;
             _ReadAsync->StartReadSection(_BlockIndex * _LCMBInfo->GetBlockSize(),
                                          _LCMBInfo->GetBlockSize(),
-                                         TRUE,                  // Return contents in _SectionData
+                                         true,                  // Return contents in _SectionData
                                          &_SectionData,
                                          this,
                                          completion);
@@ -2407,7 +2407,7 @@ SharedLCMBInfoAccess::LCSectionAsync::FSMContinue(
                     // and perform the callback so that the entry is
                     // processed
                     //
-                    _LCMBInfo->MarkAvailableEntry(_EntryIndex, FALSE);
+                    _LCMBInfo->MarkAvailableEntry(_EntryIndex, false);
                     
                     _EntryIndex++;
                     _Index++;
@@ -2426,7 +2426,7 @@ SharedLCMBInfoAccess::LCSectionAsync::FSMContinue(
                     //
                     // Note that this is a free index
                     //                          
-                    _LCMBInfo->MarkAvailableEntry(_EntryIndex, TRUE);
+                    _LCMBInfo->MarkAvailableEntry(_EntryIndex, true);
                     
                     _EntryIndex++;
                     _Index++;
@@ -2442,7 +2442,7 @@ SharedLCMBInfoAccess::LCSectionAsync::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -2451,13 +2451,13 @@ VOID
 SharedLCMBInfoAccess::LCSectionAsync::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 SharedLCMBInfoAccess::LCSectionAsync::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -2477,10 +2477,10 @@ SharedLCMBInfoAccess::LCSectionAsync::OnStart(
 
 VOID
 SharedLCMBInfoAccess::LCSectionAsync::StartProcessLCSection(
-    __in ULONG BlockIndex,
-    __in_opt LCEntryEnumCallback EnumCallback,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    ULONG BlockIndex,
+    LCEntryEnumCallback EnumCallback,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -2503,7 +2503,7 @@ SharedLCMBInfoAccess::LCSectionAsync::OnReuse(
 }
 
 SharedLCMBInfoAccess::LCSectionAsync::LCSectionAsync(
-    __in SharedLCMBInfoAccess& LCMBInfo
+    SharedLCMBInfoAccess& LCMBInfo
     ) : _LCMBInfo(&LCMBInfo)
 {
     NTSTATUS status;
@@ -2538,7 +2538,7 @@ SharedLCMBInfoAccess::LCSectionAsync::LCSectionAsync(
 
 NTSTATUS
 SharedLCMBInfoAccess::CreateLCSectionAsync(
-    __out LCSectionAsync::SPtr& Context
+    LCSectionAsync::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -2568,9 +2568,9 @@ SharedLCMBInfoAccess::CreateLCSectionAsync(
 
 VOID
 SharedLCMBInfoAccess::StartOpenMetadataBlock(
-    __in_opt LCEntryEnumCallback EnumCallback,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    LCEntryEnumCallback EnumCallback,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = OpenInitial;
@@ -2581,11 +2581,11 @@ SharedLCMBInfoAccess::StartOpenMetadataBlock(
 }
 
 VOID SharedLCMBInfoAccess::OpenMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::SharedLCMBInfoAccessCompletion);
 
@@ -2704,7 +2704,7 @@ VOID SharedLCMBInfoAccess::OpenMetadataFSM(
                 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -2716,8 +2716,8 @@ VOID SharedLCMBInfoAccess::OpenMetadataFSM(
 
 VOID
 SharedLCMBInfoAccess::StartCloseMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = CloseInitial;
@@ -2727,11 +2727,11 @@ SharedLCMBInfoAccess::StartCloseMetadataBlock(
 }
 
 VOID SharedLCMBInfoAccess::CloseMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::SharedLCMBInfoAccessCompletion);
 
@@ -2765,7 +2765,7 @@ VOID SharedLCMBInfoAccess::CloseMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -2776,18 +2776,18 @@ VOID SharedLCMBInfoAccess::CloseMetadataFSM(
 }
 
 VOID SharedLCMBInfoAccess::FreeAvailableEntry(
-    __in ULONG Index
+    ULONG Index
     )
 {           
     KInvariant(! _AvailableEntries[Index]);
     K_LOCK_BLOCK(_Lock)
     {
-        _AvailableEntries[Index] = TRUE;
+        _AvailableEntries[Index] = true;
     }
 }
 
 NTSTATUS SharedLCMBInfoAccess::AllocateAvailableEntry(
-    __out ULONG& Index
+    ULONG& Index
     )
 {
 #pragma prefast(disable: 28167, "DevDiv:422165: Prefast not recognizing c++ dtor being called") 
@@ -2797,7 +2797,7 @@ NTSTATUS SharedLCMBInfoAccess::AllocateAvailableEntry(
         {
             if (_AvailableEntries[i])
             {
-                _AvailableEntries[i] = FALSE;
+                _AvailableEntries[i] = false;
                 Index = i;
                 return(STATUS_SUCCESS);
             }
@@ -2813,17 +2813,17 @@ NTSTATUS SharedLCMBInfoAccess::AllocateAvailableEntry(
 //
 VOID
 SharedLCMBInfoAccess::AsyncAddEntryContext::AddEntryCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     AddEntryFSM(Async.Status());
 }
 
 VOID SharedLCMBInfoAccess::AsyncAddEntryContext::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     NTSTATUS statusDontCare;
@@ -2855,16 +2855,16 @@ VOID SharedLCMBInfoAccess::AsyncAddEntryContext::DoComplete(
                 
 VOID
 SharedLCMBInfoAccess::AsyncAddEntryContext::StartAddEntry(
-    __in KtlLogStreamId StreamId,
-    __in ULONG MaxLLMetadataSize,                                  
-    __in ULONG MaxRecordSize,
-    __in LONGLONG StreamSize,
-    __in DispositionFlags Flags,
-    __in KStringView const * DedicatedContainerPath,
-    __in KStringView const * Alias,
-    __out ULONG* EntryIndex,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KtlLogStreamId StreamId,
+    ULONG MaxLLMetadataSize,
+    ULONG MaxRecordSize,
+    LONGLONG StreamSize,
+    DispositionFlags Flags,
+    KStringView const * DedicatedContainerPath,
+    KStringView const * Alias,
+    ULONG* EntryIndex,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _State = Initial;
@@ -2928,7 +2928,7 @@ SharedLCMBInfoAccess::AsyncAddEntryContext::OnStart(
 
 VOID
 SharedLCMBInfoAccess::AsyncAddEntryContext::AddEntryFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::AsyncAddEntryContext::AddEntryCompletion);
@@ -2982,7 +2982,7 @@ SharedLCMBInfoAccess::AsyncAddEntryContext::AddEntryFSM(
             _ReadContext->Reuse();
             _ReadContext->StartReadSection(_SLCMB->EntryIndexToFileOffset(_EntryIndex),
                                            _SLCMB->_BlockSize,
-                                          FALSE,
+                                          false,
                                           &_EntrySection,
                                           this,
                                           completion);
@@ -3073,7 +3073,7 @@ SharedLCMBInfoAccess::AsyncAddEntryContext::AddEntryFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _State, 0);            
@@ -3102,7 +3102,7 @@ SharedLCMBInfoAccess::AsyncAddEntryContext::~AsyncAddEntryContext()
 
 NTSTATUS
 SharedLCMBInfoAccess::CreateAsyncAddEntryContext(
-    __out SharedLCMBInfoAccess::AsyncAddEntryContext::SPtr& Context
+    SharedLCMBInfoAccess::AsyncAddEntryContext::SPtr& Context
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -3157,17 +3157,17 @@ SharedLCMBInfoAccess::CreateAsyncAddEntryContext(
 //
 VOID
 SharedLCMBInfoAccess::AsyncUpdateEntryContext::UpdateEntryCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     UpdateEntryFSM(Async.Status());
 }
 
 VOID SharedLCMBInfoAccess::AsyncUpdateEntryContext::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     NTSTATUS statusDontCare;
@@ -3192,14 +3192,14 @@ VOID SharedLCMBInfoAccess::AsyncUpdateEntryContext::DoComplete(
                 
 VOID
 SharedLCMBInfoAccess::AsyncUpdateEntryContext::StartUpdateEntry(
-    __in KtlLogStreamId StreamId,
-    __in KStringView const * DedicatedContainerPath,
-    __in KStringView const * Alias,
-    __in DispositionFlags Flags,
-    __in BOOLEAN RemoveEntry,
-    __in ULONG EntryIndex,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KtlLogStreamId StreamId,
+    KStringView const * DedicatedContainerPath,
+    KStringView const * Alias,
+    DispositionFlags Flags,
+    BOOLEAN RemoveEntry,
+    ULONG EntryIndex,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _State = Initial;
@@ -3210,7 +3210,7 @@ SharedLCMBInfoAccess::AsyncUpdateEntryContext::StartUpdateEntry(
 
     if (EntryIndex > _SLCMB->_MaxNumberEntries)
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         _State = InitialError;
         _FinalStatus = STATUS_INVALID_PARAMETER;
     }
@@ -3264,7 +3264,7 @@ SharedLCMBInfoAccess::AsyncUpdateEntryContext::OnStart(
 
 VOID
 SharedLCMBInfoAccess::AsyncUpdateEntryContext::UpdateEntryFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &SharedLCMBInfoAccess::AsyncUpdateEntryContext::UpdateEntryCompletion);
@@ -3310,7 +3310,7 @@ SharedLCMBInfoAccess::AsyncUpdateEntryContext::UpdateEntryFSM(
             _ReadContext->Reuse();
             _ReadContext->StartReadSection(_SLCMB->EntryIndexToFileOffset(_EntryIndex),
                                            _SLCMB->_BlockSize,
-                                          FALSE,
+                                          false,
                                           &_EntrySection,
                                           this,
                                           completion);
@@ -3349,7 +3349,7 @@ SharedLCMBInfoAccess::AsyncUpdateEntryContext::UpdateEntryFSM(
 
             if (_RemoveEntry)
             {
-                KGuid nullGUID(TRUE);
+                KGuid nullGUID(true);
                 
                 entry->LogStreamId = nullGUID;
             }                                   
@@ -3408,7 +3408,7 @@ SharedLCMBInfoAccess::AsyncUpdateEntryContext::UpdateEntryFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _State, 0);            
@@ -3439,7 +3439,7 @@ SharedLCMBInfoAccess::AsyncUpdateEntryContext::~AsyncUpdateEntryContext()
 
 NTSTATUS
 SharedLCMBInfoAccess::CreateAsyncUpdateEntryContext(
-    __out SharedLCMBInfoAccess::AsyncUpdateEntryContext::SPtr& Context
+    SharedLCMBInfoAccess::AsyncUpdateEntryContext::SPtr& Context
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -3505,13 +3505,13 @@ DedicatedLCMBInfoAccess::~DedicatedLCMBInfoAccess(
 
 NTSTATUS
 DedicatedLCMBInfoAccess::Create(
-    __out DedicatedLCMBInfoAccess::SPtr& Context,
-    __in KGuid DiskId,
+    DedicatedLCMBInfoAccess::SPtr& Context,
+    KGuid DiskId,
     std::optional<std::wstring_view> Path,
-    __in KtlLogContainerId ContainerId,
-    __in ULONG MaxMetadataSize,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KtlLogContainerId ContainerId,
+    ULONG MaxMetadataSize,
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -3572,8 +3572,8 @@ DedicatedLCMBInfoAccess::OnReuse(
 
 VOID
 DedicatedLCMBInfoAccess::DispatchToFSM(
-    __in NTSTATUS Status,           
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
 #ifdef VERBOSE
@@ -3612,7 +3612,7 @@ DedicatedLCMBInfoAccess::DispatchToFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
@@ -3632,7 +3632,7 @@ DedicatedLCMBInfoAccess::OnStart(
 
 VOID
 DedicatedLCMBInfoAccess::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &DedicatedLCMBInfoAccess::DedicatedLCMBInfoAccessCompletion);
@@ -3678,7 +3678,7 @@ DedicatedLCMBInfoAccess::DoComplete(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
@@ -3695,20 +3695,20 @@ DedicatedLCMBInfoAccess::DoComplete(
 
 VOID
 DedicatedLCMBInfoAccess::DedicatedLCMBInfoAccessCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     DispatchToFSM(Async.Status(), &Async);
 }
 
 VOID
 DedicatedLCMBInfoAccess::StartInitializeMetadataBlock(
-    __in KBuffer::SPtr& SecurityDescriptor,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KBuffer::SPtr& SecurityDescriptor,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = InitializeInitial;
@@ -3721,11 +3721,11 @@ DedicatedLCMBInfoAccess::StartInitializeMetadataBlock(
 
 
 VOID DedicatedLCMBInfoAccess::InitializeMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &DedicatedLCMBInfoAccess::DedicatedLCMBInfoAccessCompletion);
 
@@ -3829,7 +3829,7 @@ VOID DedicatedLCMBInfoAccess::InitializeMetadataFSM(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -3842,8 +3842,8 @@ VOID DedicatedLCMBInfoAccess::InitializeMetadataFSM(
 
 VOID
 DedicatedLCMBInfoAccess::StartCleanupMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = CleanupInitial;
@@ -3854,11 +3854,11 @@ DedicatedLCMBInfoAccess::StartCleanupMetadataBlock(
 
 VOID
 DedicatedLCMBInfoAccess::CleanupMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &DedicatedLCMBInfoAccess::DedicatedLCMBInfoAccessCompletion);
 
@@ -3897,7 +3897,7 @@ DedicatedLCMBInfoAccess::CleanupMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -3910,8 +3910,8 @@ DedicatedLCMBInfoAccess::CleanupMetadataFSM(
 
 VOID
 DedicatedLCMBInfoAccess::StartOpenMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = OpenInitial;
@@ -3921,11 +3921,11 @@ DedicatedLCMBInfoAccess::StartOpenMetadataBlock(
 }
 
 VOID DedicatedLCMBInfoAccess::OpenMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &DedicatedLCMBInfoAccess::DedicatedLCMBInfoAccessCompletion);
 
@@ -3979,7 +3979,7 @@ VOID DedicatedLCMBInfoAccess::OpenMetadataFSM(
 
             readContext->StartReadSection(0,                          // File Offset
                                           sizeof(DedicatedLCHeader),
-                                          FALSE,                      // Cache results
+                                          false,                      // Cache results
                                           &_HeaderIoBuffer,
                                           this,
                                           completion);
@@ -4020,7 +4020,7 @@ VOID DedicatedLCMBInfoAccess::OpenMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -4032,8 +4032,8 @@ VOID DedicatedLCMBInfoAccess::OpenMetadataFSM(
 
 VOID
 DedicatedLCMBInfoAccess::StartCloseMetadataBlock(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _OperationState = CloseInitial;
@@ -4043,11 +4043,11 @@ DedicatedLCMBInfoAccess::StartCloseMetadataBlock(
 }
 
 VOID DedicatedLCMBInfoAccess::CloseMetadataFSM(
-    __in NTSTATUS Status,
-    __in KAsyncContextBase* Async
+    NTSTATUS Status,
+    KAsyncContextBase* Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KAsyncContextBase::CompletionCallback completion(this, &DedicatedLCMBInfoAccess::DedicatedLCMBInfoAccessCompletion);
 
@@ -4081,7 +4081,7 @@ VOID DedicatedLCMBInfoAccess::CloseMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _OperationState, 0);            
@@ -4097,17 +4097,17 @@ VOID DedicatedLCMBInfoAccess::CloseMetadataFSM(
 //
 VOID
 DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::WriteMetadataCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     WriteMetadataFSM(Async.Status());
 }
 
 VOID DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     NTSTATUS statusDontCare;
@@ -4131,9 +4131,9 @@ VOID DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::DoComplete(
                 
 VOID
 DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::StartWriteMetadata(
-    __in KIoBuffer::SPtr& LLMetadata,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KIoBuffer::SPtr& LLMetadata,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _State = Initial;
@@ -4153,7 +4153,7 @@ DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::OnStart(
 
 VOID
 DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::WriteMetadataFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::WriteMetadataCompletion);
@@ -4269,7 +4269,7 @@ DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::WriteMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _State, 0);            
@@ -4297,7 +4297,7 @@ DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::~AsyncWriteMetadataContext()
 
 NTSTATUS
 DedicatedLCMBInfoAccess::CreateAsyncWriteMetadataContext(
-    __out DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::SPtr& Context
+    DedicatedLCMBInfoAccess::AsyncWriteMetadataContext::SPtr& Context
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -4343,17 +4343,17 @@ DedicatedLCMBInfoAccess::CreateAsyncWriteMetadataContext(
 //
 VOID
 DedicatedLCMBInfoAccess::AsyncReadMetadataContext::ReadMetadataCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     ReadMetadataFSM(Async.Status());
 }
 
 VOID DedicatedLCMBInfoAccess::AsyncReadMetadataContext::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     NTSTATUS statusDontCare;
@@ -4374,9 +4374,9 @@ VOID DedicatedLCMBInfoAccess::AsyncReadMetadataContext::DoComplete(
                 
 VOID
 DedicatedLCMBInfoAccess::AsyncReadMetadataContext::StartReadMetadata(
-    __out KIoBuffer::SPtr& LLMetadata,  
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KIoBuffer::SPtr& LLMetadata,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _State = Initial;
@@ -4397,7 +4397,7 @@ DedicatedLCMBInfoAccess::AsyncReadMetadataContext::OnStart(
 
 VOID
 DedicatedLCMBInfoAccess::AsyncReadMetadataContext::ReadMetadataFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &DedicatedLCMBInfoAccess::AsyncReadMetadataContext::ReadMetadataCompletion);
@@ -4444,7 +4444,7 @@ DedicatedLCMBInfoAccess::AsyncReadMetadataContext::ReadMetadataFSM(
             _ReadContext->Reuse();
             _ReadContext->StartReadSection(0,            // FileOffset
                                            _DLCMB->_BlockSize,
-                                           FALSE,
+                                           false,
                                            &_IoBuffer,
                                            this,
                                            completion);
@@ -4517,7 +4517,7 @@ DedicatedLCMBInfoAccess::AsyncReadMetadataContext::ReadMetadataFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
 
             Status = STATUS_UNSUCCESSFUL;
             KTraceFailedAsyncRequest(Status, this, _State, 0);            
@@ -4544,7 +4544,7 @@ DedicatedLCMBInfoAccess::AsyncReadMetadataContext::~AsyncReadMetadataContext()
 
 NTSTATUS
 DedicatedLCMBInfoAccess::CreateAsyncReadMetadataContext(
-    __out DedicatedLCMBInfoAccess::AsyncReadMetadataContext::SPtr& Context
+    DedicatedLCMBInfoAccess::AsyncReadMetadataContext::SPtr& Context
     )
 {
     NTSTATUS status = STATUS_SUCCESS;

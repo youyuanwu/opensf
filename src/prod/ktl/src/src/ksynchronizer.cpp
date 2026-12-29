@@ -27,11 +27,11 @@ Revision History:
 #include <ktl.h>
     
 KSynchronizer::KSynchronizer(
-    __in BOOLEAN IsManualReset
+    std::uint8_t IsManualReset
     ) : 
     _Event(
         IsManualReset,      // IsManualReset
-        FALSE               // InitialState
+        false               // InitialState
         ),
     _CompletionStatus(STATUS_SUCCESS)
 {
@@ -56,16 +56,16 @@ KSynchronizer::operator KAsyncContextBase::CompletionCallback()
 
 NTSTATUS
 KSynchronizer::WaitForCompletion(
-    __in_opt ULONG TimeoutInMilliseconds,
-    __out_opt PBOOLEAN IsCompleted
+    std::uint32_t TimeoutInMilliseconds,
+    PBOOLEAN IsCompleted
     )
 {
-    BOOLEAN b = _Event.WaitUntilSet(TimeoutInMilliseconds);
+    std::uint8_t b = _Event.WaitUntilSet(TimeoutInMilliseconds);
     if (!b)
     {
         if (IsCompleted)
         {
-            *IsCompleted = FALSE;
+            *IsCompleted = false;
         }
         
         return STATUS_IO_TIMEOUT;
@@ -74,33 +74,33 @@ KSynchronizer::WaitForCompletion(
     {        
         if (IsCompleted)
         {
-            *IsCompleted = TRUE;
+            *IsCompleted = true;
         }
         
         return _CompletionStatus;
     }
 }
 
-VOID KSynchronizer::Reset()
+void KSynchronizer::Reset()
 {
     _Event.ResetEvent();
     _CompletionStatus = STATUS_SUCCESS;
 }
 
-VOID
+void
 KSynchronizer::OnCompletion(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingOperation
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingOperation
     )
 {
-    UNREFERENCED_PARAMETER(Parent);
-    UNREFERENCED_PARAMETER(CompletingOperation);    
+    static_cast<void>(Parent);
+    static_cast<void>(CompletingOperation);
 }
 
-VOID
+void
 KSynchronizer::AsyncCompletion(
-    __in_opt KAsyncContextBase* const Parent,
-    __in KAsyncContextBase& CompletingOperation
+    KAsyncContextBase* const Parent,
+    KAsyncContextBase& CompletingOperation
     )
 {
     _CompletionStatus = CompletingOperation.Status();

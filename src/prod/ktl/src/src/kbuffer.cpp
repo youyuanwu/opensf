@@ -33,82 +33,82 @@ class KBufferStandard : public KBuffer
 
     FAILABLE
     KBufferStandard(
-        __in ULONG Size,
-        __in ULONG AllocationTag
+        std::uint32_t Size,
+        std::uint32_t AllocationTag
         );
 
     NOFAIL
-    KBufferStandard(__in KUniquePtr<UCHAR>& AllocationToUse);
+    KBufferStandard(KUniquePtr<std::uint8_t>& AllocationToUse);
 
 private:
     NTSTATUS
     SetSize(
-        __in ULONG NewSize,
-        __in BOOLEAN PreserveOldContents = FALSE,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        std::uint32_t NewSize,
+        std::uint8_t PreserveOldContents = false,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) override;
 
-    VOID const *
+    void const *
     GetBuffer() const override;
 
-    VOID*
+    void*
     GetBuffer() override;
 
-    ULONG
+    std::uint32_t
     QuerySize() const override;
 
-    VOID
+    void
     Zero() override;
 
-    VOID
+    void
     Zero(
-        __in ULONG Offset,
-        __in ULONG Length
+        std::uint32_t Offset,
+        std::uint32_t Length
         ) override;
 
-    VOID
+    void
     CopyFrom(
-        __in ULONG TargetOffset,
-        __in KBuffer const & SourceBuffer,
-        __in ULONG SourceOffset,
-        __in ULONG Length
+        std::uint32_t TargetOffset,
+        KBuffer const & SourceBuffer,
+        std::uint32_t SourceOffset,
+        std::uint32_t Length
         ) override;
 
     NTSTATUS
     CloneFrom(
-        __in KBuffer const & SourceBuffer,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        KBuffer const & SourceBuffer,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) override;        
 
-    VOID
+    void
     Move(
-        __in ULONG TargetOffset,
-        __in ULONG SourceOffset,
-        __in ULONG Length
+        std::uint32_t TargetOffset,
+        std::uint32_t SourceOffset,
+        std::uint32_t Length
         ) override;
 
-    BOOLEAN 
+    std::uint8_t
     operator==(
-        __in KBuffer const & Right
+        KBuffer const & Right
         ) override;
         
-    BOOLEAN 
+    std::uint8_t
     operator!=(
-        __in KBuffer const & Right
+        KBuffer const & Right
         ) override;
 
 private:
     NTSTATUS
     Initialize(
-        __in ULONG Size,
-        __in BOOLEAN PreserveOldContents,
-        __in ULONG AllocationTag
+        std::uint32_t Size,
+        std::uint8_t PreserveOldContents,
+        std::uint32_t AllocationTag
         );
 
 private:
-    ULONG _Size = 0;
-    ULONG _MaxSize = 0;
-    KUniquePtr<UCHAR> _Content;
+    std::uint32_t _Size = 0;
+    std::uint32_t _MaxSize = 0;
+    KUniquePtr<std::uint8_t> _Content;
 };
 
 
@@ -123,14 +123,14 @@ KBuffer::KBuffer()
 KBufferStandard::~KBufferStandard() = default;
 
 KBufferStandard::KBufferStandard(
-    __in ULONG Size,
-    __in ULONG AllocationTag
+    std::uint32_t Size,
+    std::uint32_t AllocationTag
     )
 {
-    SetConstructorStatus(Initialize(Size, FALSE, AllocationTag));
+    SetConstructorStatus(Initialize(Size, false, AllocationTag));
 }
 
-KBufferStandard::KBufferStandard(__in KUniquePtr<UCHAR>& AllocationToUse)
+KBufferStandard::KBufferStandard(KUniquePtr<std::uint8_t>& AllocationToUse)
     : _Content(std::move(AllocationToUse))
 {
     if (_Content)
@@ -138,18 +138,18 @@ KBufferStandard::KBufferStandard(__in KUniquePtr<UCHAR>& AllocationToUse)
         KFatal(&GetThisKtlSystem() == &KAllocatorSupport::GetAllocator(_Content.get()).GetKtlSystem());
         size_t allocatedSize = KAllocatorSupport::GetAllocatedSize(_Content.get());
 
-        KFatal(allocatedSize <= MAXULONG);
-        _MaxSize = (ULONG)allocatedSize;
+        KFatal(allocatedSize <= UINT32_MAX);
+        _MaxSize = (std::uint32_t)allocatedSize;
         _Size = _MaxSize;
     }
 }
 
 NTSTATUS
 KBuffer::Create(
-    __in KUniquePtr<UCHAR>& AllocationToUse, 
-    __out KBuffer::SPtr& Buffer,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KUniquePtr<std::uint8_t>& AllocationToUse,
+    KBuffer::SPtr& Buffer,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -189,10 +189,10 @@ Return Value:
 
 NTSTATUS
 KBuffer::Create(
-    __in ULONG Size,
-    __out KBuffer::SPtr& Buffer,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    std::uint32_t Size,
+    KBuffer::SPtr& Buffer,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -241,12 +241,12 @@ Return Value:
 
 NTSTATUS
 KBuffer::CreateOrCopyFrom(
-    __inout KBuffer::SPtr& TargetBuffer,
-    __in KBuffer const & SourceBuffer,
-    __in ULONG SourceOffset,
-    __in ULONG Length,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KBuffer::SPtr& TargetBuffer,
+    KBuffer const & SourceBuffer,
+    std::uint32_t SourceOffset,
+    std::uint32_t Length,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -283,7 +283,7 @@ Return Value:
     if (!TargetBuffer) {
         status = KBuffer::Create(Length, TargetBuffer, Allocator, AllocationTag);
     } else {
-        status = TargetBuffer->SetSize(Length, FALSE, AllocationTag);
+        status = TargetBuffer->SetSize(Length, false, AllocationTag);
     }
 
     if (!NT_SUCCESS(status)) {
@@ -298,10 +298,10 @@ Return Value:
 
 NTSTATUS
 KBuffer::CreateOrCopy(
-    __inout KBuffer::SPtr& TargetBuffer,
-    __in_opt KBuffer const * SourceBuffer,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KBuffer::SPtr& TargetBuffer,
+    KBuffer const * SourceBuffer,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -317,11 +317,11 @@ KBuffer::CreateOrCopy(
 
 NTSTATUS
 KBuffer::CreateOrCopy(
-    __inout KBuffer::SPtr& TargetBuffer,
-    __in_bcount(SourceBufferSize) const VOID* SourceBuffer,
-    __in ULONG SourceBufferSize,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KBuffer::SPtr& TargetBuffer,
+    /* SourceBufferSize bytes */ const void* SourceBuffer,
+    std::uint32_t SourceBufferSize,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -355,7 +355,7 @@ Return Value:
     NTSTATUS status;
 
     if (TargetBuffer) {
-        status = TargetBuffer->SetSize(SourceBufferSize, FALSE, AllocationTag);
+        status = TargetBuffer->SetSize(SourceBufferSize, false, AllocationTag);
     } else {
         if (SourceBufferSize) {
             status = KBuffer::Create(SourceBufferSize, TargetBuffer, Allocator, AllocationTag);
@@ -377,33 +377,33 @@ Return Value:
 
 NTSTATUS
 KBufferStandard::SetSize(
-    __in ULONG NewSize,
-    __in BOOLEAN PreserveOldContents,
-    __in ULONG AllocationTag
+    std::uint32_t NewSize,
+    std::uint8_t PreserveOldContents,
+    std::uint32_t AllocationTag
     )
 {
     return Initialize(NewSize, PreserveOldContents, AllocationTag);
 }
 
-VOID const *
+void const *
 KBufferStandard::GetBuffer() const
 {
     return _Content.get();
 }
 
-VOID*
+void*
 KBufferStandard::GetBuffer()
 {
     return _Content.get();
 }
 
-ULONG
+std::uint32_t
 KBufferStandard::QuerySize() const
 {
     return _Size;
 }
 
-VOID
+void
 KBufferStandard::Zero()
 {
     if (_Size) {
@@ -411,10 +411,10 @@ KBufferStandard::Zero()
     }
 }
 
-VOID
+void
 KBufferStandard::Zero(
-    __in ULONG Offset,
-    __in ULONG Length
+    std::uint32_t Offset,
+    std::uint32_t Length
     )
 {
     KFatal(Offset <= _Size);
@@ -424,12 +424,12 @@ KBufferStandard::Zero(
     }
 }
 
-VOID
+void
 KBufferStandard::CopyFrom(
-    __in ULONG TargetOffset,
-    __in KBuffer const & SourceBuffer,
-    __in ULONG SourceOffset,
-    __in ULONG Length
+    std::uint32_t TargetOffset,
+    KBuffer const & SourceBuffer,
+    std::uint32_t SourceOffset,
+    std::uint32_t Length
     )
 {
     KInvariant(TargetOffset <= _Size);
@@ -438,18 +438,18 @@ KBufferStandard::CopyFrom(
     KInvariant(SourceBuffer.QuerySize() - SourceOffset >= Length);
     if (Length) 
     {
-        KMemCpySafe(_Content.get() + TargetOffset, Length, (UCHAR*) SourceBuffer.GetBuffer() + SourceOffset, Length);
+        KMemCpySafe(_Content.get() + TargetOffset, Length, (std::uint8_t*) SourceBuffer.GetBuffer() + SourceOffset, Length);
     }
 }
 
 NTSTATUS
 KBufferStandard::CloneFrom(
-    __in KBuffer const & SourceBuffer,
-    __in ULONG AllocationTag
+    KBuffer const & SourceBuffer,
+    std::uint32_t AllocationTag
     )
 {
-    ULONG length = SourceBuffer.QuerySize();
-    NTSTATUS status = SetSize(length, FALSE, AllocationTag);
+    std::uint32_t length = SourceBuffer.QuerySize();
+    NTSTATUS status = SetSize(length, false, AllocationTag);
     if (!NT_SUCCESS(status))
     {
         return status;
@@ -460,11 +460,11 @@ KBufferStandard::CloneFrom(
 }
 
 
-VOID
+void
 KBufferStandard::Move(
-    __in ULONG TargetOffset,
-    __in ULONG SourceOffset,
-    __in ULONG Length
+    std::uint32_t TargetOffset,
+    std::uint32_t SourceOffset,
+    std::uint32_t Length
     )
 {
     KFatal(SourceOffset <= _Size);
@@ -478,9 +478,9 @@ KBufferStandard::Move(
 
 NTSTATUS
 KBufferStandard::Initialize(
-    __in ULONG Size,
-    __in BOOLEAN PreserveOldContents,
-    __in ULONG AllocationTag
+    std::uint32_t Size,
+    std::uint8_t PreserveOldContents,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -509,33 +509,33 @@ Return Value:
         return STATUS_SUCCESS;
     }
 
-    KUniquePtr<UCHAR> newContent(_new(AllocationTag, GetThisAllocator()) UCHAR[Size]);
+    KUniquePtr<std::uint8_t> newContent(_new(AllocationTag, GetThisAllocator()) std::uint8_t[Size]);
     if (!newContent) { return STATUS_INSUFFICIENT_RESOURCES; }
     auto retained = PreserveOldContents ? _Size : 0;
     if (retained) { std::copy_n(_Content.get(), retained, newContent.get()); }
-    std::fill_n(newContent.get() + retained, Size - retained, UCHAR{});
+    std::fill_n(newContent.get() + retained, Size - retained, std::uint8_t{});
     _Size = _MaxSize = Size;
     _Content = std::move(newContent);
 
     return STATUS_SUCCESS;
 }
 
-BOOLEAN
+std::uint8_t
 KBufferStandard::operator==(
-    __in KBuffer const & Right
+    KBuffer const & Right
     )
 {
     if (QuerySize() != Right.QuerySize())
     {
-        return FALSE;
+        return false;
     }
 
     return QuerySize() == 0 || std::memcmp(GetBuffer(), Right.GetBuffer(), QuerySize()) == 0;
 }
 
-BOOLEAN
+std::uint8_t
 KBufferStandard::operator!=(
-    __in KBuffer const & Right
+    KBuffer const & Right
     )
 {
     return !(*this == Right);

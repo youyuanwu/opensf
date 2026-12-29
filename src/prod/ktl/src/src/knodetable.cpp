@@ -55,7 +55,7 @@ Return Value:
     _Reserved = 0;
 }
 
-BOOLEAN
+std::uint8_t
 KTableEntry::IsInserted(
     )
 
@@ -78,7 +78,7 @@ Return Value:
 --*/
 
 {
-    return _SubtreeHeight ? TRUE : FALSE;
+    return _SubtreeHeight ? true : false;
 }
 
 KNodeTableBase::~KNodeTableBase(
@@ -87,11 +87,11 @@ KNodeTableBase::~KNodeTableBase(
 }
 
 KNodeTableBase::KNodeTableBase(
-    __in ULONG LinksOffset,
-    __in BaseCompareFunction Compare,
-    __in_opt VOID* BaseAddress,
-    __in_opt ULONGLONG RootOffset,
-    __in_opt ULONG Count
+    std::uint32_t LinksOffset,
+    BaseCompareFunction Compare,
+    void* BaseAddress,
+    std::uint64_t RootOffset,
+    std::uint32_t Count
     )
 
 /*++
@@ -118,11 +118,11 @@ Return Value:
     _Compare = Compare;
 }
 
-VOID
+void
 KNodeTableBase::SetRoot(
-    __in VOID* BaseAddress,
-    __in ULONGLONG RootOffset,
-    __in ULONG Count
+    void* BaseAddress,
+    std::uint64_t RootOffset,
+    std::uint32_t Count
     )
 
 /*++
@@ -159,7 +159,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::Lookup(
-    __in const VOID* SearchRecord
+    const void* SearchRecord
     )
 
 /*++
@@ -180,7 +180,7 @@ Return Value:
 
 {
     KTableEntry* n;
-    LONG r;
+    std::int32_t r;
 
     n = _Root;
 
@@ -204,7 +204,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::LookupEqualOrNext(
-    __in const VOID* SearchRecord
+    const void* SearchRecord
     )
 
 /*++
@@ -228,7 +228,7 @@ Return Value:
 {
     KTableEntry* last = NULL;
     KTableEntry* n = NULL;
-    LONG r = 0;
+    std::int32_t r = 0;
 
     last = NULL;
     n = _Root;
@@ -263,7 +263,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::LookupEqualOrPrevious(
-    __in const VOID* SearchRecord
+    const void* SearchRecord
     )
 
 /*++
@@ -287,7 +287,7 @@ Return Value:
 {
     KTableEntry* last = NULL;
     KTableEntry* n = NULL;
-    LONG r = 0;
+    std::int32_t r = 0;
 
     last = NULL;
     n = _Root;
@@ -320,9 +320,9 @@ Return Value:
     return last;
 }
 
-BOOLEAN
+std::uint8_t
 KNodeTableBase::Insert(
-    __inout KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -348,7 +348,7 @@ Return Value:
 {
     KTableEntry* p;
     KTableEntry* n;
-    LONG r;
+    std::int32_t r;
 
     //
     // Check to make sure that this node is not already in another table.
@@ -372,7 +372,7 @@ Return Value:
         _Root = TableEntry;
         _Count = 1;
         TableEntry->_SubtreeHeight = 1;
-        return TRUE;
+        return true;
     }
 
     //
@@ -392,7 +392,7 @@ Return Value:
             // There is already a duplicate of this table entry in the table.  Don't insert.
             //
 
-            return FALSE;
+            return false;
         }
 
         if (r < 0) {
@@ -445,12 +445,12 @@ Return Value:
 
     BalanceUp(TableEntry);
 
-    return TRUE;
+    return true;
 }
 
-VOID
+void
 KNodeTableBase::Remove(
-    __inout KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -686,7 +686,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::Next(
-    __in KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -748,7 +748,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::Previous(
-    __in KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -808,7 +808,7 @@ Return Value:
     return NULL;
 }
 
-ULONG
+std::uint32_t
 KNodeTableBase::Count(
     )
 
@@ -832,7 +832,7 @@ Return Value:
     return _Count;
 }
 
-ULONGLONG
+std::uint64_t
 KNodeTableBase::QueryRootOffset(
     )
 
@@ -859,7 +859,7 @@ Return Value:
 
 KTableEntry*
 KNodeTableBase::TableEntryFromOffset(
-    __in ULONGLONG Offset
+    std::uint64_t Offset
     )
 {
     if (!Offset) {
@@ -870,22 +870,22 @@ KNodeTableBase::TableEntryFromOffset(
     return reinterpret_cast<KTableEntry*>(reinterpret_cast<ULONG_PTR>(_BaseAddress) + Offset);
 }
 
-ULONGLONG
+std::uint64_t
 KNodeTableBase::OffsetFromTableEntry(
-    __in KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 {
     if (!TableEntry) {
         return 0;
     }
 
-    return ((ULONGLONG) TableEntry) - ((ULONGLONG) _BaseAddress);
+    return ((std::uint64_t) TableEntry) - ((std::uint64_t) _BaseAddress);
 }
 
-LONG
+std::int32_t
 KNodeTableBase::Compare(
-    __in const VOID* SearchRecord,
-    __in KTableEntry* TableEntry
+    const void* SearchRecord,
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -909,13 +909,13 @@ Return Value:
 --*/
 
 {
-    return _Compare(SearchRecord, (VOID*) ((UCHAR*) TableEntry - _LinksOffset));
+    return _Compare(SearchRecord, (void*) ((std::uint8_t*) TableEntry - _LinksOffset));
 }
 
-LONG
+std::int32_t
 KNodeTableBase::Compare(
-    __in KTableEntry* First,
-    __in KTableEntry* Second
+    KTableEntry* First,
+    KTableEntry* Second
     )
 
 /*++
@@ -939,12 +939,12 @@ Return Value:
 --*/
 
 {
-    return _Compare((VOID*) ((UCHAR*) First - _LinksOffset), (VOID*) ((UCHAR*) Second - _LinksOffset));
+    return _Compare((void*) ((std::uint8_t*) First - _LinksOffset), (void*) ((std::uint8_t*) Second - _LinksOffset));
 }
 
-VOID
+void
 KNodeTableBase::BalanceUp(
-    __inout_opt KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -974,9 +974,9 @@ Return Value:
     }
 }
 
-VOID
+void
 KNodeTableBase::SetHeight(
-    __inout KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -996,8 +996,8 @@ Return Value:
 --*/
 
 {
-    LONG maxHeight;
-    LONG rightHeight;
+    std::int32_t maxHeight;
+    std::int32_t rightHeight;
 
     maxHeight = TableEntry->_LeftOffset ? TableEntryFromOffset(TableEntry->_LeftOffset)->_SubtreeHeight : 0;
     rightHeight = TableEntry->_RightOffset ? TableEntryFromOffset(TableEntry->_RightOffset)->_SubtreeHeight : 0;
@@ -1008,9 +1008,9 @@ Return Value:
     TableEntry->_SubtreeHeight = maxHeight + 1;
 }
 
-VOID
+void
 KNodeTableBase::Rebalance(
-    __inout KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -1032,7 +1032,7 @@ Return Value:
 --*/
 
 {
-    LONG diff;
+    std::int32_t diff;
 
     //
     // Rotate if the balance is off by more than 1.
@@ -1057,9 +1057,9 @@ Return Value:
     }
 }
 
-LONG
+std::int32_t
 KNodeTableBase::QueryBalance(
-    __in_opt KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -1081,8 +1081,8 @@ Return Value:
 --*/
 
 {
-    LONG leftHeight;
-    LONG rightHeight;
+    std::int32_t leftHeight;
+    std::int32_t rightHeight;
 
     if (!TableEntry) {
         return 0;
@@ -1098,9 +1098,9 @@ Return Value:
     return (rightHeight - leftHeight);
 }
 
-VOID
+void
 KNodeTableBase::RotateRight(
-    __inout KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -1144,9 +1144,9 @@ Return Value:
     SetHeight(pivot);
 }
 
-VOID
+void
 KNodeTableBase::RotateLeft(
-    __inout KTableEntry* TableEntry
+    KTableEntry* TableEntry
     )
 
 /*++
@@ -1190,7 +1190,7 @@ Return Value:
     SetHeight(pivot);
 }
 
-BOOLEAN
+std::uint8_t
 KNodeTableBase::VerifyTable(
     )
 
@@ -1215,8 +1215,8 @@ Return Value:
 {
     KTableEntry* p = NULL;
     KTableEntry* n;
-    LONG diff;
-    ULONG currentHeight;
+    std::int32_t diff;
+    std::uint32_t currentHeight;
 
     for (n = First(); n; n = Next(n)) {
 
@@ -1228,8 +1228,8 @@ Return Value:
 
             diff = Compare(p, n);
             if (diff >= 0) {
-                KAssert(FALSE);
-                return FALSE;
+                KAssert(false);
+                return false;
             }
         }
 
@@ -1240,8 +1240,8 @@ Return Value:
         diff = QueryBalance(n);
 
         if (diff < -1 || diff > 1) {
-            KAssert(FALSE);
-            return FALSE;
+            KAssert(false);
+            return false;
         }
 
         //
@@ -1252,8 +1252,8 @@ Return Value:
         SetHeight(n);
 
         if (currentHeight != n->_SubtreeHeight) {
-            KAssert(FALSE);
-            return FALSE;
+            KAssert(false);
+            return false;
         }
 
         //
@@ -1264,22 +1264,22 @@ Return Value:
             if (TableEntryFromOffset(TableEntryFromOffset(n->_ParentOffset)->_LeftOffset) != n &&
                     TableEntryFromOffset(TableEntryFromOffset(n->_ParentOffset)->_RightOffset) != n) {
 
-                KAssert(FALSE);
-                return FALSE;
+                KAssert(false);
+                return false;
             }
         }
 
         if (n->_RightOffset) {
             if (TableEntryFromOffset(TableEntryFromOffset(n->_RightOffset)->_ParentOffset) != n) {
-                KAssert(FALSE);
-                return FALSE;
+                KAssert(false);
+                return false;
             }
         }
 
         if (n->_LeftOffset) {
             if (TableEntryFromOffset(TableEntryFromOffset(n->_LeftOffset)->_ParentOffset) != n) {
-                KAssert(FALSE);
-                return FALSE;
+                KAssert(false);
+                return false;
             }
         }
 
@@ -1290,5 +1290,5 @@ Return Value:
         p = n;
     }
 
-    return TRUE;
+    return true;
 }

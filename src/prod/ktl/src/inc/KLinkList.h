@@ -29,7 +29,7 @@ public:
     inline LinkListEntry& 
     Remove();
 
-    inline BOOLEAN 
+    inline std::uint8_t
     IsLinked();
 
     inline LinkListEntry& 
@@ -39,7 +39,7 @@ public:
     GetPrevious();
 
 private:
-    inline VOID 
+    inline void
     InitLinks();
 
 protected:
@@ -57,10 +57,10 @@ public:
 
     operator LinkListEntry const *() { return this; }
 
-    inline BOOLEAN 
+    inline std::uint8_t
     IsEmpty();
 
-    inline BOOLEAN 
+    inline std::uint8_t
     IsEndOfList(LinkListEntry& Entry);
 
     inline LinkListEntry& 
@@ -77,7 +77,7 @@ public:
 };
 
 //** LinkList inline implementation
-inline VOID 
+inline void
 LinkListEntry::InitLinks() 
 {
     _Next = this;
@@ -110,7 +110,7 @@ LinkListEntry::Remove()
     return *this;
 }
 
-inline BOOLEAN 
+inline std::uint8_t
 LinkListEntry::IsLinked() 
 {
     return _Prev != this;
@@ -134,13 +134,13 @@ LinkListHeader::LinkListHeader()
 {
 }
 
-inline BOOLEAN 
+inline std::uint8_t
 LinkListHeader::IsEmpty() 
 {
     return !IsLinked();
 }
 
-inline BOOLEAN 
+inline std::uint8_t
 LinkListHeader::IsEndOfList(LinkListEntry& Entry) 
 {
     return this == &Entry;

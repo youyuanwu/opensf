@@ -27,7 +27,7 @@ class KtlSystemImp : public KtlSystemBase
 public:
     static NTSTATUS
     Create(
-        __out KtlSystemImp*& ResultSystem
+        KtlSystemImp*& ResultSystem
         );
     
     FAILABLE
@@ -40,10 +40,10 @@ public:
     {
     }
 
-    VOID Delete(__in ULONG TimeoutInMs = 5000);    
+    void Delete(std::uint32_t TimeoutInMs = 5000);
 
     
-    BOOLEAN _EnableVNetworking;
+    std::uint8_t _EnableVNetworking;
 };
 
 KtlSystemImp* GrandFatheredKtlSystemSingleton = nullptr;
@@ -51,7 +51,7 @@ KtlSystemImp* GrandFatheredKtlSystemSingleton = nullptr;
 
 NTSTATUS
 KtlSystemImp::Create(
-    __out KtlSystemImp*& ResultSystem
+    KtlSystemImp*& ResultSystem
     )
 {
     ResultSystem = new (std::nothrow) KtlSystemImp();
@@ -72,7 +72,7 @@ KtlSystemImp::Create(
         else
         {            
             // Grandfathered behavior
-            ResultSystem->SetStrictAllocationChecks(FALSE);
+            ResultSystem->SetStrictAllocationChecks(false);
             ResultSystem->Activate(KtlSystem::InfiniteTime);
             status = ResultSystem->Status();
             if (!NT_SUCCESS(status))
@@ -86,20 +86,20 @@ KtlSystemImp::Create(
     return status;
 }
 
-VOID
+void
 KtlSystemImp::Delete(
-    __in ULONG TimeoutInMs                   
+    std::uint32_t TimeoutInMs
     )
 {
-    ULONG       timeout = this->GetStrictAllocationChecks() ? TimeoutInMs : KtlSystem::InfiniteTime;
+    std::uint32_t       timeout = this->GetStrictAllocationChecks() ? TimeoutInMs : KtlSystem::InfiniteTime;
     this->Deactivate(timeout);
     delete this;
 }
 
 NTSTATUS
 KtlSystem::Initialize(
-    __in BOOLEAN EnableVNetworking,                   
-    __out_opt KtlSystem* *const OptResultSystem
+    std::uint8_t EnableVNetworking,
+    KtlSystem* *const OptResultSystem
     )
 {
     KFatal(GrandFatheredKtlSystemSingleton == nullptr);
@@ -120,17 +120,17 @@ KtlSystem::Initialize(
 
 NTSTATUS
 KtlSystem::Initialize(
-    __out_opt KtlSystem* *const OptResultSystem
+    KtlSystem* *const OptResultSystem
     )
 {
-    return Initialize(TRUE,
+    return Initialize(true,
                       OptResultSystem);
 }
 
 
-VOID
+void
 KtlSystem::Shutdown(
-    __in ULONG TimeoutInMs
+    std::uint32_t TimeoutInMs
     )
 {
     if (GrandFatheredKtlSystemSingleton != nullptr)

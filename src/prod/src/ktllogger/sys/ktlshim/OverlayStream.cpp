@@ -16,7 +16,7 @@
 import std;
 
 OverlayGlobalContext::OverlayGlobalContext(
-    __in KActivityId ActivityId
+    KActivityId ActivityId
     ) :
     KAsyncGlobalContext(ActivityId)
 {
@@ -31,10 +31,10 @@ OverlayGlobalContext::~OverlayGlobalContext()
 }
 
 NTSTATUS OverlayGlobalContext::Create(
-    __in OverlayStream& OS,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __out OverlayGlobalContext::SPtr& GlobalContext
+    OverlayStream& OS,
+    KAllocator& Allocator,
+    ULONG AllocationTag,
+    OverlayGlobalContext::SPtr& GlobalContext
     )
 {
     KActivityId activityId = KLoggerUtilities::ActivityIdFromStreamId(OS.GetStreamId());
@@ -63,16 +63,16 @@ const ULONG OverlayStream::_ThrottleLinkageOffset = FIELD_OFFSET(OverlayStream::
                                                                  _ThrottleListEntry);
 
 OverlayStream::OverlayStream(
-    __in OverlayLog& OverlayLog,                             
-    __in RvdLogManager& BaseLogManager,
-    __in RvdLog& BaseSharedLog,
-    __in const KtlLogStreamId& StreamId,
-    __in const KGuid& DiskId,
-    __in_opt KString const * const Path,
-    __in ULONG MaxRecordSize,
-    __in LONGLONG StreamSize,
-    __in ULONG StreamMetadataSize,
-    __in ThrottledKIoBufferAllocator &ThrottledAllocator
+    OverlayLog& OverlayLog,
+    RvdLogManager& BaseLogManager,
+    RvdLog& BaseSharedLog,
+    const KtlLogStreamId& StreamId,
+    const KGuid& DiskId,
+    KString const * const Path,
+    ULONG MaxRecordSize,
+    LONGLONG StreamSize,
+    ULONG StreamMetadataSize,
+    ThrottledKIoBufferAllocator &ThrottledAllocator
     ) :
        _OutstandingDedicatedWriteTable(OverlayStream::AsyncDestagingWriteContextOverlay::GetDedicatedLinksOffset(),
                                        KNodeTable<AsyncDestagingWriteContextOverlay>::CompareFunction(
@@ -92,13 +92,13 @@ OverlayStream::OverlayStream(
        _SharedLogQuota(StreamSize),
        _StreamMetadataSize(StreamMetadataSize),
        _StreamUsers(KtlLogStreamKernel::OverlayLinkageOffset),
-       _WriteOnlyToDedicated(FALSE),
-       _IsStreamForLogicalLog(FALSE),
+       _WriteOnlyToDedicated(false),
+       _IsStreamForLogicalLog(false),
        _DedicatedWriteBytesOutstanding(0),
        _DedicatedWriteBytesOutstandingThreshold(KLogicalLogInformation::WriteThrottleThresholdNoLimit),
        _ThrottledWritesList(_ThrottleLinkageOffset),
        _ThrottledAllocator(&ThrottledAllocator),
-       _DisableCoalescing(FALSE),
+       _DisableCoalescing(false),
        _PeriodicFlushTimeInSec(KtlLogManager::MemoryThrottleLimits::_DefaultPeriodicFlushTimeInSec),
        _PeriodicTimerIntervalInSec(KtlLogManager::MemoryThrottleLimits::_DefaultPeriodicTimerIntervalInSec),
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
@@ -106,7 +106,7 @@ OverlayStream::OverlayStream(
 #endif
        _StreamAllocation(0),
        _OpenServiceFSMCallout(nullptr),
-       _SharedTruncationEvent(FALSE, FALSE)  // Auto reset
+       _SharedTruncationEvent(false, false)  // Auto reset
 #if DBG
        ,_SharedTimerDelay(0),
        _DedicatedTimerDelay(0)
@@ -190,11 +190,11 @@ OverlayStream::~OverlayStream()
 //
 NTSTATUS
 OverlayStream::CreateUnderlyingService(
-    __out WrappedServiceBase::SPtr& Context,    
-    __in ServiceWrapper& FreeService,
-    __in ServiceWrapper::Operation& OperationOpen,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    WrappedServiceBase::SPtr& Context,
+    ServiceWrapper& FreeService,
+    ServiceWrapper::Operation& OperationOpen,
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status;
@@ -248,8 +248,8 @@ BOOLEAN OverlayStream::IsUnderPressureToFlush()
 }
 
 VOID OverlayStream::DeleteTailTruncatedRecords(
-    __in BOOLEAN ForSharedLog,
-    __in RvdLogAsn RecordAsn
+    BOOLEAN ForSharedLog,
+    RvdLogAsn RecordAsn
     )
 {
     ULONGLONG version;
@@ -284,7 +284,7 @@ VOID OverlayStream::DeleteTailTruncatedRecords(
 }
 
 NTSTATUS OverlayStream::DetermineStreamTailAsn(
-    __out KtlLogAsn& StreamTailAsn
+    KtlLogAsn& StreamTailAsn
     )
 {
     NTSTATUS status;
@@ -336,7 +336,7 @@ NTSTATUS OverlayStream::DetermineStreamTailAsn(
 
 VOID
 OverlayStream::DoCompleteOpen(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     _OpenDedicatedLog = nullptr;
@@ -385,7 +385,7 @@ OverlayStream::DoCompleteOpen(
 
 VOID
 OverlayStream::OpenServiceFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::OpenServiceCompletion);
@@ -482,7 +482,7 @@ StateMachine:
             // that all operations against the container are drained
             // before close process starts
             //
-            _GateAcquired = FALSE;
+            _GateAcquired = false;
 
             _DedicatedLogContainer = nullptr;
             
@@ -502,7 +502,7 @@ StateMachine:
             // caller immediately. Otherwise we may have stranded stuff
             // in the shared log since destaging will fail.
             //
-            _IsNextRecordFirstWrite = TRUE;
+            _IsNextRecordFirstWrite = true;
             
             //
             // First thing is to allocate the resources needed
@@ -570,7 +570,7 @@ StateMachine:
             //
             // Next open the shared log stream
             //
-            _GateAcquired = TRUE;
+            _GateAcquired = true;
             
             AdvanceState(OpenSharedStream);
             
@@ -596,7 +596,7 @@ StateMachine:
 
             if (logStreamType == KLogicalLogInformation::GetLogicalLogStreamType())
             {
-                _IsStreamForLogicalLog = TRUE;
+                _IsStreamForLogicalLog = true;
             }
 
             //
@@ -1125,15 +1125,15 @@ CloseDedicatedContainer:
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
 }
 
 VOID
 OverlayStream::OpenServiceReadRecordCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {    
     NTSTATUS status = Async.Status();
@@ -1159,8 +1159,8 @@ OverlayStream::OpenServiceReadRecordCompletion(
 
 VOID
 OverlayStream::OpenServiceCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -1180,7 +1180,7 @@ VOID
 OverlayStream::OnServiceReuse(
     )
 {
-    KInvariant(FALSE);    
+    KInvariant(false);
 }        
 
 //
@@ -1188,7 +1188,7 @@ OverlayStream::OnServiceReuse(
 //
 VOID
 OverlayStream::CloseServiceFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CloseServiceCompletion);
@@ -1268,15 +1268,15 @@ OverlayStream::CloseServiceFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
 VOID
 OverlayStream::CloseServiceCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -1317,9 +1317,9 @@ OverlayStream::ReleaseRequestRef()
 
 NTSTATUS
 OverlayStream::StartServiceOpen(
-    __in_opt KAsyncContextBase* const ParentAsync, 
-    __in_opt OpenCompletionCallback OpenCallbackPtr,
-    __in_opt KAsyncGlobalContext* const
+    KAsyncContextBase* const ParentAsync,
+    OpenCompletionCallback OpenCallbackPtr,
+    KAsyncGlobalContext* const
 )
 {
     NTSTATUS status;
@@ -1331,8 +1331,8 @@ OverlayStream::StartServiceOpen(
 
 NTSTATUS
 OverlayStream::StartServiceClose(
-    __in_opt KAsyncContextBase* const ParentAsync, 
-    __in_opt CloseCompletionCallback CloseCallbackPtr
+    KAsyncContextBase* const ParentAsync,
+    CloseCompletionCallback CloseCallbackPtr
 )
 {
     NTSTATUS status;
@@ -1343,10 +1343,10 @@ OverlayStream::StartServiceClose(
 }
 
 void ComputeLogUsage(
-    __in RvdLog& log,
-    __out ULONGLONG& totalSpace,
-    __out ULONGLONG& freeSpace,
-    __out ULONGLONG& usedSpace
+    RvdLog& log,
+    ULONGLONG& totalSpace,
+    ULONGLONG& freeSpace,
+    ULONGLONG& usedSpace
     )
 {
     log.QuerySpaceInformation(
@@ -1363,8 +1363,8 @@ void ComputeLogUsage(
 }
 
 NTSTATUS OverlayStream::ComputeLogSizeAndSpaceRemaining(
-    __out ULONGLONG& LogSize,
-    __out ULONGLONG& SpaceRemaining
+    ULONGLONG& LogSize,
+    ULONGLONG& SpaceRemaining
     )
 {
     NTSTATUS status;
@@ -1393,7 +1393,7 @@ NTSTATUS OverlayStream::ComputeLogSizeAndSpaceRemaining(
     return(STATUS_SUCCESS);
 }
 
-NTSTATUS OverlayStream::ComputeLogPercentageUsed(__out ULONG& PercentUsed)
+NTSTATUS OverlayStream::ComputeLogPercentageUsed(ULONG& PercentUsed)
 {
     NTSTATUS status;
     ULONGLONG totalSpace;
@@ -1453,7 +1453,7 @@ VOID OverlayStream::CheckThresholdNotifications(
 }
 
 VOID OverlayStream::AddKtlLogStream(
-    __in KtlLogStreamKernel& KtlLogStream
+    KtlLogStreamKernel& KtlLogStream
     )
 {        
     K_LOCK_BLOCK(_StreamUsersLock)
@@ -1463,7 +1463,7 @@ VOID OverlayStream::AddKtlLogStream(
 }
 
 VOID OverlayStream::RemoveKtlLogStream(
-    __in KtlLogStreamKernel& KtlLogStream
+    KtlLogStreamKernel& KtlLogStream
     )
 {
     K_LOCK_BLOCK(_StreamUsersLock)
@@ -1473,7 +1473,7 @@ VOID OverlayStream::RemoveKtlLogStream(
 }
 
 BOOLEAN OverlayStream::ThrottleWriteIfNeeded(
-    __in OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext
+    OverlayStream::AsyncDestagingWriteContextOverlay& DestagingWriteContext
     )
 {
     //
@@ -1486,7 +1486,7 @@ BOOLEAN OverlayStream::ThrottleWriteIfNeeded(
         //
         // If bypassing shared log there is no throttling needed
         //
-        return(TRUE);
+        return(true);
     }
 
     
@@ -1517,7 +1517,7 @@ BOOLEAN OverlayStream::ThrottleWriteIfNeeded(
                                          0,
                                          lowestLsn,
                                          highestLsn);
-        return(FALSE);
+        return(false);
     }
 
     //
@@ -1537,19 +1537,19 @@ BOOLEAN OverlayStream::ThrottleWriteIfNeeded(
             _ThrottledWritesList.AppendTail(&DestagingWriteContext);
         }
         
-        return(FALSE);
+        return(false);
     }
 
-    return(TRUE);
+    return(true);
 }
    
 VOID OverlayStream::UnthrottleWritesIfPossible(
-    __in BOOLEAN ReleaseOne
+    BOOLEAN ReleaseOne
     )
 {
     OverlayStream::AsyncDestagingWriteContextOverlay* throttledWrite = NULL;
 
-    BOOLEAN continueUnthrottling = TRUE;
+    BOOLEAN continueUnthrottling = true;
     _OverlayLog->ShouldUnthrottleSharedLog(ReleaseOne);
     
     while (continueUnthrottling)
@@ -1597,13 +1597,13 @@ LONGLONG
 OverlayStream::QueryLogStreamUsage(
     )
 {
-    KInvariant(FALSE);
+    KInvariant(false);
     return(0);
 }
 
 VOID
 OverlayStream::QueryLogStreamType(
-    __out RvdLogStreamType& LogStreamType
+    RvdLogStreamType& LogStreamType
     )
 {
     LogStreamType = _LogStreamType;
@@ -1611,7 +1611,7 @@ OverlayStream::QueryLogStreamType(
 
 VOID
 OverlayStream::QueryLogStreamId(
-    __out RvdLogStreamId& LogStreamId
+    RvdLogStreamId& LogStreamId
     )
 {
     LogStreamId = _StreamId;
@@ -1619,9 +1619,9 @@ OverlayStream::QueryLogStreamId(
 
 NTSTATUS
 OverlayStream::QueryRecordRange(
-    __out_opt RvdLogAsn* const LowestAsn,
-    __out_opt RvdLogAsn* const HighestAsn,
-    __out_opt RvdLogAsn* const LogTruncationAsn
+    RvdLogAsn* const LowestAsn,
+    RvdLogAsn* const HighestAsn,
+    RvdLogAsn* const LogTruncationAsn
     )
 {
     NTSTATUS status;
@@ -1743,7 +1743,7 @@ OverlayStream::QueryCurrentReservation(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::CompleteRequest(
-    __in NTSTATUS Status
+    NTSTATUS Status
 )
 {
     if (NT_SUCCESS(Status) && _LogSize != nullptr)
@@ -1770,7 +1770,7 @@ OverlayStream::AsyncWriteContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 
     _DestagingWrite = nullptr;    
@@ -1778,7 +1778,7 @@ OverlayStream::AsyncWriteContextOverlay::OnCompleted(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncWriteContextOverlay::OperationCompletion);
@@ -1824,7 +1824,7 @@ OverlayStream::AsyncWriteContextOverlay::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -1833,14 +1833,14 @@ VOID
 OverlayStream::AsyncWriteContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
     _DestagingWrite->Cancel();
 }
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {    
     NTSTATUS status = Async.Status();
@@ -1856,7 +1856,7 @@ OverlayStream::AsyncWriteContextOverlay::OnStart(
 
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
     {
@@ -1864,7 +1864,7 @@ OverlayStream::AsyncWriteContextOverlay::OnStart(
         Complete(status);
         return;
     }
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
 
     //
     // Each AsyncWriteContextOverlay needs its own
@@ -1889,12 +1889,12 @@ OverlayStream::AsyncWriteContextOverlay::OnStart(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartWrite(
-    __in RvdLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in const KBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogAsn RecordAsn,
+    ULONGLONG Version,
+    const KBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -1904,7 +1904,7 @@ OverlayStream::AsyncWriteContextOverlay::StartWrite(
     _MetaDataBuffer = MetaDataBuffer;
     _IoBuffer = IoBuffer;
     _SendToShared = NULL;
-    _ForceFlush = FALSE;
+    _ForceFlush = false;
     _LogSize = nullptr;
     _LogSpaceRemaining = nullptr;
 
@@ -1913,13 +1913,13 @@ OverlayStream::AsyncWriteContextOverlay::StartWrite(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartWrite(
-    __in BOOLEAN,
-    __in RvdLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in const KBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    BOOLEAN,
+    RvdLogAsn RecordAsn,
+    ULONGLONG Version,
+    const KBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -1934,7 +1934,7 @@ OverlayStream::AsyncWriteContextOverlay::StartWrite(
     _MetaDataBuffer = MetaDataBuffer;
     _IoBuffer = IoBuffer;
     _SendToShared = NULL;
-    _ForceFlush = FALSE;
+    _ForceFlush = false;
     _LogSize = nullptr;
     _LogSpaceRemaining = nullptr;
 
@@ -1943,13 +1943,13 @@ OverlayStream::AsyncWriteContextOverlay::StartWrite(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    __in ULONGLONG ReserveToUse,
-    __in RvdLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in const KBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    ULONGLONG ReserveToUse,
+    RvdLogAsn RecordAsn,
+    ULONGLONG Version,
+    const KBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -1959,7 +1959,7 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
     _MetaDataBuffer = MetaDataBuffer;
     _IoBuffer = IoBuffer;
     _SendToShared = NULL;
-    _ForceFlush = FALSE;
+    _ForceFlush = false;
     _LogSize = nullptr;
     _LogSpaceRemaining = nullptr;
     
@@ -1968,15 +1968,15 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    __in ULONGLONG ReserveToUse,
-    __in RvdLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in const KBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __out ULONGLONG& LogSize,
-    __out ULONGLONG& LogSpaceRemaining,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    ULONGLONG ReserveToUse,
+    RvdLogAsn RecordAsn,
+    ULONGLONG Version,
+    const KBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer,
+    ULONGLONG& LogSize,
+    ULONGLONG& LogSpaceRemaining,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -1986,7 +1986,7 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
     _MetaDataBuffer = MetaDataBuffer;
     _IoBuffer = IoBuffer;
     _SendToShared = NULL;
-    _ForceFlush = FALSE;
+    _ForceFlush = false;
     _LogSize = &LogSize;
     _LogSpaceRemaining = &LogSpaceRemaining;
 
@@ -1995,14 +1995,14 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    __in BOOLEAN,
-    __in ULONGLONG ReserveToUse,
-    __in RvdLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in const KBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    BOOLEAN,
+    ULONGLONG ReserveToUse,
+    RvdLogAsn RecordAsn,
+    ULONGLONG Version,
+    const KBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -2017,7 +2017,7 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
     _MetaDataBuffer = MetaDataBuffer;
     _IoBuffer = IoBuffer;
     _SendToShared = NULL;
-    _ForceFlush = FALSE;
+    _ForceFlush = false;
     _LogSize = nullptr;
     _LogSpaceRemaining = nullptr;
 
@@ -2026,21 +2026,21 @@ OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
 
 VOID
 OverlayStream::AsyncWriteContextOverlay::StartReservedWrite(
-    __in ULONGLONG ReserveToUse,
-    __in RvdLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in const KBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in BOOLEAN ForceFlush,
-    __out_opt BOOLEAN * const SendToShared,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    ULONGLONG ReserveToUse,
+    RvdLogAsn RecordAsn,
+    ULONGLONG Version,
+    const KBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer,
+    BOOLEAN ForceFlush,
+    BOOLEAN * const SendToShared,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
     if (SendToShared != NULL)
     {
-        *SendToShared = FALSE;
+        *SendToShared = false;
     }
     
     _ReserveToUse = ReserveToUse;
@@ -2076,7 +2076,7 @@ OverlayStream::AsyncWriteContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncWriteContextOverlay::AsyncWriteContextOverlay(
-    __in OverlayStream& OStream
+    OverlayStream& OStream
     )
 {
     _OverlayStream = &OStream;
@@ -2086,7 +2086,7 @@ OverlayStream::AsyncWriteContextOverlay::AsyncWriteContextOverlay(
 
 NTSTATUS
 OverlayStream::CreateAsyncWriteContext(
-    __out AsyncWriteContext::SPtr& Context
+    AsyncWriteContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -2130,7 +2130,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 
     
@@ -2143,14 +2143,14 @@ VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
     _DedicatedWrite->Cancel();
     _SharedWrite->Cancel();
 }
 
 VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
-    __in BOOLEAN SharedWriteCompleted,
-    __in NTSTATUS Status
+    BOOLEAN SharedWriteCompleted,
+    NTSTATUS Status
     )
 {
     LONG completedToCaller = 1;
@@ -2267,8 +2267,8 @@ VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
         {
             if (_IsTruncateTailWrite)
             {
-                _OverlayStream->DeleteTailTruncatedRecords(TRUE, _RecordAsn);  // SharedLog
-                _OverlayStream->DeleteTailTruncatedRecords(FALSE, _RecordAsn); // DedicatedLog
+                _OverlayStream->DeleteTailTruncatedRecords(true, _RecordAsn);  // SharedLog
+                _OverlayStream->DeleteTailTruncatedRecords(false, _RecordAsn); // DedicatedLog
             }
         }
     } else {
@@ -2299,7 +2299,7 @@ VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
                                     (ULONGLONG)0,
                                     (ULONGLONG)0,
                                     (ULONGLONG)0);                                
-                _OverlayStream->SetWriteOnlyToDedicated(TRUE);
+                _OverlayStream->SetWriteOnlyToDedicated(true);
             }
             Status = _DedicatedCompletionStatus;
         }
@@ -2357,8 +2357,8 @@ finish:
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedWriteCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     //
@@ -2393,11 +2393,11 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedWriteCompletion(
     //
     // See if there are any throttled writes that can be started
     //
-    _OverlayStream->UnthrottleWritesIfPossible(TRUE);
+    _OverlayStream->UnthrottleWritesIfPossible(true);
     
     _CoalesceIoBuffer = nullptr;
     
-    ProcessWriteCompletion(FALSE, status);
+    ProcessWriteCompletion(false, status);
 
     //
     // If truncate is pending then do it now
@@ -2421,8 +2421,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedWriteCompletion(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedLogFullTimerWaitCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase&
+    KAsyncContextBase* const,
+    KAsyncContextBase&
 )
 {
     if (! _CompletedToCaller)
@@ -2430,7 +2430,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedLogFullTimerWaitCompleti
         KAsyncContextBase::CompletionCallback sharedCompletion(this,
                                                       &OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion);
         _SharedWrite->Reuse();
-        _SharedWrite->StartReservedWrite(FALSE,
+        _SharedWrite->StartReservedWrite(false,
                                         0,                 // No reservation
                                         _RecordAsn,
                                         _Version,
@@ -2445,8 +2445,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedLogFullTimerWaitCompleti
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -2483,7 +2483,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion(
 
 VOID 
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion2(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     _SharedIoBuffer = nullptr;
@@ -2499,8 +2499,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletion2(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletionAfterEventSet(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& 
+    KAsyncContextBase* const,
+    KAsyncContextBase&
     )
 {
     //
@@ -2524,7 +2524,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedWriteCompletionAfterEven
         _OverlayStream->_SharedBytesWritten.fetch_add(_TotalNumberBytesToWrite);
     }
         
-    ProcessWriteCompletion(TRUE, status);
+    ProcessWriteCompletion(true, status);
 
     //
     // Release activity taken when shared write was started.  Note that
@@ -2543,7 +2543,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ShouldSendToSharedStream(
         // If stream is configured to ignore the shared container then
         // don't send to the shared stream
         //
-        return(FALSE);
+        return(false);
     }
 
     if (_IsTruncateTailWrite)
@@ -2559,7 +2559,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ShouldSendToSharedStream(
         //           new ones while truncate tail is in progress. This is not needed based on the usage pattern
         //           for the transactional replicator
         //
-        return(TRUE);
+        return(true);
     }
 
     if (_RecordAsn <= _OverlayStream->GetSharedTruncationAsn())
@@ -2574,7 +2574,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ShouldSendToSharedStream(
                             (ULONGLONG)_Version,
                             (ULONGLONG)_OverlayStream->GetSharedTruncationAsn().Get(),
                             (ULONGLONG)0);
-        return(FALSE);
+        return(false);
     }
 
     ULONG recordSize = _IoBufferSize + ((_MetaDataBuffer->QuerySize() + (0xfff)) & ~0xfff);
@@ -2590,13 +2590,13 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ShouldSendToSharedStream(
                             (ULONGLONG)_Version,
                             (ULONGLONG)recordSize,
                             (ULONGLONG)_OverlayStream->GetSharedMaximumRecordSize());
-        return(FALSE);
+        return(false);
     }
 
     //
     // No reason not to send this to the shared stream
     //
-    return(TRUE);
+    return(true);
 }
 
 VOID
@@ -2605,7 +2605,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStart(
 {
     NTSTATUS status;
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     status = _OverlayStream->TryAcquireRequestRef();
     if (!NT_SUCCESS(status))
     {
@@ -2621,9 +2621,9 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStart(
         return;
     }
 
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
 
-    _TruncateOnDedicatedCompletion = TRUE;
+    _TruncateOnDedicatedCompletion = true;
     _TruncationPendingAsn = 0;     // Assume no truncation
     
     _TotalNumberBytesToWrite = NumberBytesForWrite();
@@ -2841,7 +2841,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStart(
             metadataBlockHeader->RecordMarkerOffsetPlusOne = streamBlockHeader->DataSize+1;
         }
 
-        _IsTruncateTailWrite = FALSE;
+        _IsTruncateTailWrite = false;
         if (_OverlayStream->IsNextRecordFirstWrite())
         {
             //
@@ -2849,7 +2849,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStart(
             // to the stream. If the dedicated log has a problem then
             // we want to report that as early as possible.
             //
-            _IsTruncateTailWrite = TRUE;
+            _IsTruncateTailWrite = true;
             _OverlayStream->ResetIsNextRecordFirstWrite();
         }
 
@@ -2860,7 +2860,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStart(
         {
             if (_IsMarkedEndOfRecord)
             {
-                _IsTruncateTailWrite = TRUE;
+                _IsTruncateTailWrite = true;
             } else {
                 status = STATUS_INVALID_PARAMETER;
                 KTraceFailedAsyncRequest(status, this, _RecordAsn.Get(), _OverlayStream->GetLogicalLogTailOffset().Get());
@@ -2931,8 +2931,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStartAllocateBuffer(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::AllocateKIoBufferCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -2995,8 +2995,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnStartContinue(
     
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     ReservationCompletionWorker(Async.Status());
@@ -3004,7 +3004,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletion(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletionWorker(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     if (!NT_SUCCESS(Status))
@@ -3044,7 +3044,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletionWorker(
         // Flush must occur before truncate tail write proceeds
         //
         _AppendFlushContext->Reuse();
-        _AppendFlushContext->StartFlush(FALSE,   // IsClosing
+        _AppendFlushContext->StartFlush(false,   // IsClosing
                                         dedicatedFlushCompletion);
         return;
     }
@@ -3054,8 +3054,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::ReservationCompletionWorker(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedFlushCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -3140,8 +3140,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedFlushCompletion(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedTimerWaitCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase&
+    KAsyncContextBase* const,
+    KAsyncContextBase&
 )
 {
     KAsyncContextBase::CompletionCallback dedicatedCompletion(this,
@@ -3198,8 +3198,8 @@ OverlayStream::AsyncDestagingWriteContextOverlay::DedicatedTimerWaitCompletion(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::SharedTimerWaitCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase&
+    KAsyncContextBase* const,
+    KAsyncContextBase&
 )
 {
 
@@ -3221,7 +3221,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedTimerWaitCompletion(
     AcquireActivities();
 
     _ContainerOperation.BeginOperation();
-    _SharedWrite->StartReservedWrite(FALSE,
+    _SharedWrite->StartReservedWrite(false,
                                     0,                 // No reservation
                                     _RecordAsn,
                                     _Version,
@@ -3233,13 +3233,13 @@ OverlayStream::AsyncDestagingWriteContextOverlay::SharedTimerWaitCompletion(
 
 VOID
 OverlayStream::AsyncDestagingWriteContextOverlay::StartReservedWrite(
-    __in ULONGLONG ReserveToUse,
-    __in RvdLogAsn RecordAsn,
-    __in ULONGLONG Version,
-    __in const KBuffer::SPtr& MetaDataBuffer,
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in BOOLEAN ForceFlush,
-    __in AsyncWriteContextOverlay& ParentAsyncContext
+    ULONGLONG ReserveToUse,
+    RvdLogAsn RecordAsn,
+    ULONGLONG Version,
+    const KBuffer::SPtr& MetaDataBuffer,
+    const KIoBuffer::SPtr& IoBuffer,
+    BOOLEAN ForceFlush,
+    AsyncWriteContextOverlay& ParentAsyncContext
     )
 {
     _CompletedToCaller = 0;
@@ -3275,7 +3275,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::OnReuse(
     _DedicatedWrite->Reuse();
     _SharedWrite->Reuse();
     _CompletedToCaller = 0;
-    _IsTruncateTailWrite = FALSE;
+    _IsTruncateTailWrite = false;
 #if DBG
     _SharedTimer->Reuse();
     _DedicatedTimer->Reuse();
@@ -3295,13 +3295,13 @@ OverlayStream::AsyncDestagingWriteContextOverlay::AsyncDestagingWriteContextOver
 }
 
 OverlayStream::AsyncDestagingWriteContextOverlay::AsyncDestagingWriteContextOverlay(
-    __in OverlayStream& OStream,
-    __in ThrottledKIoBufferAllocator& ThrottledAllocator,
-    __in RvdLogStream& SharedLogStream,
-    __in RvdLog& DedicatedLogContainer,
-    __in RvdLogStream& DedicatedLogStream
+    OverlayStream& OStream,
+    ThrottledKIoBufferAllocator& ThrottledAllocator,
+    RvdLogStream& SharedLogStream,
+    RvdLog& DedicatedLogContainer,
+    RvdLogStream& DedicatedLogStream
     ) :
-   _DedicatedCoalescedEvent(FALSE, FALSE),
+   _DedicatedCoalescedEvent(false, false),
    _ContainerOperation(*(OStream._OverlayLog->GetInstrumentedComponent()))
 {
     NTSTATUS status;
@@ -3364,7 +3364,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::AsyncDestagingWriteContextOver
 
     _SharedLogFullRetries = 0;
     _CompletedToCaller = 0;
-    _IsTruncateTailWrite = FALSE;
+    _IsTruncateTailWrite = false;
 
     status = KTimer::Create(_SharedLogFullTimer, GetThisAllocator(), GetThisAllocationTag());
     if (!NT_SUCCESS(status))
@@ -3395,7 +3395,7 @@ OverlayStream::AsyncDestagingWriteContextOverlay::AsyncDestagingWriteContextOver
 
 NTSTATUS
 OverlayStream::CreateAsyncDestagingWriteContext(
-    __out AsyncDestagingWriteContextOverlay::SPtr& Context
+    AsyncDestagingWriteContextOverlay::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -3434,10 +3434,10 @@ OverlayStream::CreateAsyncDestagingWriteContext(
 }
 
 NTSTATUS OverlayStream::AsyncDestagingWriteContextOverlay::Create(
-    __out AsyncDestagingWriteContextOverlay::SPtr& Context,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in KActivityId ActivityId
+    AsyncDestagingWriteContextOverlay::SPtr& Context,
+    KAllocator& Allocator,
+    ULONG AllocationTag,
+    KActivityId ActivityId
     )
 {
     NTSTATUS status;
@@ -3467,8 +3467,8 @@ NTSTATUS OverlayStream::AsyncDestagingWriteContextOverlay::Create(
 
 NTSTATUS
 OverlayStream::AddDestagingWrite(
-    __in KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
-    __in AsyncDestagingWriteContextOverlay& DestagingWrite
+    KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
+    AsyncDestagingWriteContextOverlay& DestagingWrite
 )
 {
     K_LOCK_BLOCK(_Lock)
@@ -3490,8 +3490,8 @@ OverlayStream::AddDestagingWrite(
 
 NTSTATUS
 OverlayStream::RemoveDestagingWrite(
-    __in KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
-    __in AsyncDestagingWriteContextOverlay& DestagingWrite
+    KNodeTable<AsyncDestagingWriteContextOverlay>* WriteTable,
+    AsyncDestagingWriteContextOverlay& DestagingWrite
 )
 {    
     K_LOCK_BLOCK(_Lock)
@@ -3518,7 +3518,7 @@ OverlayStream::RemoveDestagingWrite(
 
 RvdLogAsn
 OverlayStream::GetLowestDestagingWriteAsn(
-    __in KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable
+    KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable
     )
 {
     AsyncDestagingWriteContextOverlay* destagingWrite;
@@ -3537,8 +3537,8 @@ OverlayStream::GetLowestDestagingWriteAsn(
 
 BOOLEAN
 OverlayStream::IsAsnInDestagingList(
-    __in KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
-    __in RvdLogAsn Asn
+    KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
+    RvdLogAsn Asn
     )
 {
     AsyncDestagingWriteContextOverlay* destagingWrite = NULL;
@@ -3554,8 +3554,8 @@ OverlayStream::IsAsnInDestagingList(
 
 RvdLogAsn
 OverlayStream::SetTruncationPending(
-    __in KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
-    __in RvdLogAsn TruncationPendingAsn
+    KNodeTable<AsyncDestagingWriteContextOverlay>& WriteTable,
+    RvdLogAsn TruncationPendingAsn
     )
 {
     AsyncDestagingWriteContextOverlay* destagingWrite = NULL;
@@ -3598,19 +3598,19 @@ OverlayStream::AsyncReadContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 }
 
 NTSTATUS
 OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
-    __out BOOLEAN& ReadFromDedicated,
-    __out RvdLogAsn& AsnToRead,
-    __out RvdLogStream::AsyncReadContext::ReadType& ReadType
+    BOOLEAN& ReadFromDedicated,
+    RvdLogAsn& AsnToRead,
+    RvdLogStream::AsyncReadContext::ReadType& ReadType
 )
 {
     NTSTATUS status;
-    ReadFromDedicated = FALSE;
+    ReadFromDedicated = false;
     AsnToRead = 0;
     ReadType = RvdLogStream::AsyncReadContext::ReadContainingRecord;
     
@@ -3645,7 +3645,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
         //      
         sharedExactAsn = _RecordAsn;
 
-        status = _OverlayStream->QueryRecordAndVerifyCompleted(TRUE,     // SharedLog
+        status = _OverlayStream->QueryRecordAndVerifyCompleted(true,     // SharedLog
                                                sharedExactAsn,
                                                RvdLogStream::AsyncReadContext::ReadExactRecord,
                                                &sharedExactVersion,
@@ -3655,7 +3655,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
         KInvariant(NT_SUCCESS(status));
         
         dedicatedExactAsn = _RecordAsn;
-        status = _OverlayStream->QueryRecordAndVerifyCompleted(FALSE,   // DedicatedLog
+        status = _OverlayStream->QueryRecordAndVerifyCompleted(false,   // DedicatedLog
                                                dedicatedExactAsn,
                                                RvdLogStream::AsyncReadContext::ReadExactRecord,
                                                &dedicatedExactVersion,
@@ -3693,7 +3693,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
         // stream.  Note that the ReadExact was done above already.
         //
         sharedAsn = _RecordAsn;
-        status = _OverlayStream->QueryRecordAndVerifyCompleted(TRUE,       // SharedLog
+        status = _OverlayStream->QueryRecordAndVerifyCompleted(true,       // SharedLog
                                                sharedAsn,
                                                _ReadType,
                                                &sharedVersion,
@@ -3703,7 +3703,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
         KInvariant(NT_SUCCESS(status));
         
         dedicatedAsn = _RecordAsn;
-        status = _OverlayStream->QueryRecordAndVerifyCompleted(FALSE,
+        status = _OverlayStream->QueryRecordAndVerifyCompleted(false,
                                                dedicatedAsn,
                                                _ReadType,
                                                &dedicatedVersion,
@@ -3750,7 +3750,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                     // ReadNext where the specified record is in the dedicated and the next record may be in the 
                     // shared.
                     //
-                    ReadFromDedicated = FALSE;
+                    ReadFromDedicated = false;
                     AsnToRead = _RecordAsn;
                     ReadType = RvdLogStream::AsyncReadContext::ReadNextFromSpecificAsn;
 #ifdef VERBOSE
@@ -3768,7 +3768,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                     // ReadPrevious where the specified record is in the shared and the previous record
                     // may be in the dedicated
                     //
-                    ReadFromDedicated = TRUE;
+                    ReadFromDedicated = true;
                     AsnToRead = _RecordAsn;
                     ReadType = RvdLogStream::AsyncReadContext::ReadPreviousFromSpecificAsn;
 #ifdef VERBOSE
@@ -3787,7 +3787,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
             //
             // Record is in the dedicated stream but not the shared
             //
-            ReadFromDedicated = TRUE;
+            ReadFromDedicated = true;
             AsnToRead = dedicatedAsn;
             ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
 #ifdef VERBOSE
@@ -3801,7 +3801,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
         //
         // Record is in the shared stream but not the dedicated
         //
-        ReadFromDedicated = FALSE;
+        ReadFromDedicated = false;
         AsnToRead = sharedAsn;
         ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
 #ifdef VERBOSE
@@ -3824,7 +3824,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                 //
                 // dedicatedAsn and sharedAsn would always be equal
                 //
-                KInvariant(FALSE);
+                KInvariant(false);
                 break;
             }
 
@@ -3841,7 +3841,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                     //
                     AsnToRead = dedicatedAsn;
                     ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                    ReadFromDedicated = TRUE;
+                    ReadFromDedicated = true;
                 } else {
                     //
                     // The shared record is closer to the queried
@@ -3849,7 +3849,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                     //
                     AsnToRead = sharedAsn;
                     ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                    ReadFromDedicated = FALSE;
+                    ReadFromDedicated = false;
                 }
 
 #ifdef VERBOSE
@@ -3872,7 +3872,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                     //
                     AsnToRead = dedicatedAsn;
                     ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                    ReadFromDedicated = TRUE;
+                    ReadFromDedicated = true;
                 } else {
                     //
                     // The shared record is closer to the queried
@@ -3880,7 +3880,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                     //
                     AsnToRead = sharedAsn;
                     ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                    ReadFromDedicated = FALSE;
+                    ReadFromDedicated = false;
                 }
 
 #ifdef VERBOSE
@@ -3906,7 +3906,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                         //
                         AsnToRead = dedicatedAsn;
                         ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                        ReadFromDedicated = TRUE;
+                        ReadFromDedicated = true;
                     } else {
                         //
                         // The shared record is closer to the queried
@@ -3914,7 +3914,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                         //
                         AsnToRead = sharedAsn;
                         ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                        ReadFromDedicated = FALSE;
+                        ReadFromDedicated = false;
                     }
 
                 } else {
@@ -3927,11 +3927,11 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
                     {
                         AsnToRead = sharedAsn;
                         ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                        ReadFromDedicated = FALSE;
+                        ReadFromDedicated = false;
                     } else {
                         AsnToRead = dedicatedAsn;
                         ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-                        ReadFromDedicated = TRUE;
+                        ReadFromDedicated = true;
                     }
                 }
 #ifdef VERBOSE
@@ -3943,7 +3943,7 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
         }
     }
@@ -3957,11 +3957,11 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
     {
         AsnToRead = sharedAsn;
         ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-        ReadFromDedicated = FALSE;
+        ReadFromDedicated = false;
     } else {
         AsnToRead = dedicatedAsn;
         ReadType = RvdLogStream::AsyncReadContext::ReadExactRecord;
-        ReadFromDedicated = TRUE;
+        ReadFromDedicated = true;
     }
 
 #ifdef VERBOSE
@@ -3972,9 +3972,9 @@ OverlayStream::AsyncReadContextOverlay::DetermineRecordLocation(
 }
 
 NTSTATUS OverlayStream::AsyncReadContextOverlay::TrimLogicalLogRecord(
-    __out ULONGLONG& RecordStreamOffset,
-    __out ULONG& RecordFullDataSize,
-    __out ULONG& RecordTrimmedDataSize
+    ULONGLONG& RecordStreamOffset,
+    ULONG& RecordFullDataSize,
+    ULONG& RecordTrimmedDataSize
     )
 {
     NTSTATUS status;    
@@ -4099,7 +4099,7 @@ NTSTATUS OverlayStream::AsyncReadContextOverlay::TrimLogicalLogRecord(
 
 VOID
 OverlayStream::AsyncReadContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncReadContextOverlay::OperationCompletion);
@@ -4353,7 +4353,7 @@ InitialCoalesce:
             } else {
                 //
                 // Only ReadExact and ReadContaining are supported
-                KInvariant(FALSE);
+                KInvariant(false);
             }
             break;
         }
@@ -4381,7 +4381,7 @@ InitialCoalesce:
 
             if (_ReadFromDedicated != NULL)
             {
-                *_ReadFromDedicated = FALSE;
+                *_ReadFromDedicated = false;
             }
             
             //
@@ -4426,7 +4426,7 @@ InitialCoalesce:
             
             if (_ReadFromDedicated)
             {
-                *_ReadFromDedicated = TRUE;
+                *_ReadFromDedicated = true;
             }
 
             //
@@ -4497,7 +4497,7 @@ InitialCoalesce:
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -4506,7 +4506,7 @@ VOID
 OverlayStream::AsyncReadContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, _RecordAsn.Get());
+    KTraceCancelCalled(this, false, false, _RecordAsn.Get());
     _DedicatedRead->Cancel();
     _SharedRead->Cancel();
     if (_CoalesceRead)
@@ -4517,8 +4517,8 @@ OverlayStream::AsyncReadContextOverlay::OnCancel(
 
 VOID
 OverlayStream::AsyncReadContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -4534,7 +4534,7 @@ OverlayStream::AsyncReadContextOverlay::OnStart(
 
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     
     status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -4542,7 +4542,7 @@ OverlayStream::AsyncReadContextOverlay::OnStart(
         Complete(status);
         return;
     }
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
 
     _TryAgainCounter = 0;
     _State = _CoalesceRead ? InitialCoalesce : Initial;
@@ -4553,12 +4553,12 @@ OverlayStream::AsyncReadContextOverlay::OnStart(
 
 VOID
 OverlayStream::AsyncReadContextOverlay::StartRead(
-    __in RvdLogAsn RecordAsn,
-    __out_opt ULONGLONG* const Version,
-    __out KBuffer::SPtr& MetaDataBuffer,
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogAsn RecordAsn,
+    ULONGLONG* const Version,
+    KBuffer::SPtr& MetaDataBuffer,
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -4580,14 +4580,14 @@ OverlayStream::AsyncReadContextOverlay::StartRead(
 
 VOID
 OverlayStream::AsyncReadContextOverlay::StartRead(
-    __in RvdLogAsn RecordAsn,
-    __in RvdLogStream::AsyncReadContext::ReadType Type,
-    __out_opt RvdLogAsn* const ActualRecordAsn,
-    __out_opt ULONGLONG* const Version,
-    __out KBuffer::SPtr& MetaDataBuffer,
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogAsn RecordAsn,
+    RvdLogStream::AsyncReadContext::ReadType Type,
+    RvdLogAsn* const ActualRecordAsn,
+    ULONGLONG* const Version,
+    KBuffer::SPtr& MetaDataBuffer,
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -4617,15 +4617,15 @@ OverlayStream::AsyncReadContextOverlay::StartRead(
 
 VOID
 OverlayStream::AsyncReadContextOverlay::StartRead(
-    __in RvdLogAsn RecordAsn,
-    __in RvdLogStream::AsyncReadContext::ReadType Type,
-    __out_opt RvdLogAsn* const ActualRecordAsn,
-    __out_opt ULONGLONG* const Version,
-    __out KBuffer::SPtr& MetaDataBuffer,
-    __out KIoBuffer::SPtr& IoBuffer,
-    __out_opt BOOLEAN* const ReadFromDedicated,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogAsn RecordAsn,
+    RvdLogStream::AsyncReadContext::ReadType Type,
+    RvdLogAsn* const ActualRecordAsn,
+    ULONGLONG* const Version,
+    KBuffer::SPtr& MetaDataBuffer,
+    KIoBuffer::SPtr& IoBuffer,
+    BOOLEAN* const ReadFromDedicated,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -4641,7 +4641,7 @@ OverlayStream::AsyncReadContextOverlay::StartRead(
 
     if (ReadFromDedicated)
     {
-        *ReadFromDedicated = FALSE;
+        *ReadFromDedicated = false;
     }   
     
     MetaDataBuffer = nullptr;
@@ -4683,11 +4683,11 @@ OverlayStream::AsyncReadContextOverlay::OnReuse(
 }
 
 OverlayStream::AsyncReadContextOverlay::AsyncReadContextOverlay(
-    __in OverlayStream& OStream,
-    __in_opt OverlayStream::CoalesceRecords* CoalesceRecords,
-    __in RvdLogStream& SharedLogStream,
-    __in RvdLog& DedicatedLogContainer,
-    __in RvdLogStream& DedicatedLogStream
+    OverlayStream& OStream,
+    OverlayStream::CoalesceRecords* CoalesceRecords,
+    RvdLogStream& SharedLogStream,
+    RvdLog& DedicatedLogContainer,
+    RvdLogStream& DedicatedLogStream
     )
 {
     NTSTATUS status;
@@ -4727,7 +4727,7 @@ OverlayStream::AsyncReadContextOverlay::AsyncReadContextOverlay(
 
 NTSTATUS
 OverlayStream::CreateAsyncReadContext(
-    __out AsyncReadContext::SPtr& Context
+    AsyncReadContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -4771,7 +4771,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 
     _MetadataBuffer = nullptr;
@@ -4782,12 +4782,12 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnCompleted(
 
 NTSTATUS
 OverlayStream::AsyncMultiRecordReadContextOverlay::VerifyRecordAndGatherStreamBlock(
-    __in KIoBuffer& IoBuffer,
-    __in KBuffer& MetadataBuffer,
-    __out KLogicalLogInformation::MetadataBlockHeader*& RecordMetadataHeader,
-    __out KLogicalLogInformation::StreamBlockHeader*& RecordStreamBlockHeader,
-    __out ULONG& DataSizeInRecord,
-    __out ULONG& DataOffsetInRecordMetadata
+    KIoBuffer& IoBuffer,
+    KBuffer& MetadataBuffer,
+    KLogicalLogInformation::MetadataBlockHeader*& RecordMetadataHeader,
+    KLogicalLogInformation::StreamBlockHeader*& RecordStreamBlockHeader,
+    ULONG& DataSizeInRecord,
+    ULONG& DataOffsetInRecordMetadata
     )
 {
     NTSTATUS status;
@@ -4817,7 +4817,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::VerifyRecordAndGatherStreamBl
 
 VOID
 OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {   
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncMultiRecordReadContextOverlay::OperationCompletion);
@@ -5221,7 +5221,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -5230,14 +5230,14 @@ VOID
 OverlayStream::AsyncMultiRecordReadContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
     _UnderlyingRead->Cancel();
 }
 
 VOID
 OverlayStream::AsyncMultiRecordReadContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -5251,7 +5251,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnStart(
 {
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -5259,7 +5259,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnStart(
         Complete(status);
         return;
     }
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
     
     FSMContinue(STATUS_SUCCESS);   
 }
@@ -5267,11 +5267,11 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnStart(
 
 VOID
 OverlayStream::AsyncMultiRecordReadContextOverlay::StartRead(
-    __in RvdLogAsn RecordAsn,
-    __inout KIoBuffer& MetaDataBuffer,
-    __inout KIoBuffer& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    RvdLogAsn RecordAsn,
+    KIoBuffer& MetaDataBuffer,
+    KIoBuffer& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -5295,8 +5295,8 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::OnReuse(
 }
 
 OverlayStream::AsyncMultiRecordReadContextOverlay::AsyncMultiRecordReadContextOverlay(
-    __in OverlayStream& OStream,
-    __in RvdLog& DedicatedLogContainer
+    OverlayStream& OStream,
+    RvdLog& DedicatedLogContainer
     )
 {
     NTSTATUS status;
@@ -5314,7 +5314,7 @@ OverlayStream::AsyncMultiRecordReadContextOverlay::AsyncMultiRecordReadContextOv
 
 NTSTATUS
 OverlayStream::CreateAsyncMultiRecordReadContextOverlay(
-    __out AsyncMultiRecordReadContextOverlay::SPtr& Context
+    AsyncMultiRecordReadContextOverlay::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -5350,13 +5350,13 @@ OverlayStream::CreateAsyncMultiRecordReadContextOverlay(
 
 NTSTATUS
 OverlayStream::QueryRecordAndVerifyCompleted(
-    __in BOOLEAN ForSharedLog,
-    __inout RvdLogAsn& RecordAsn,
-    __in RvdLogStream::AsyncReadContext::ReadType Type,
-    __out_opt ULONGLONG* const Version,
-    __out_opt RvdLogStream::RecordDisposition* const Disposition,
-    __out_opt ULONG* const IoBufferSize,
-    __out_opt ULONGLONG* const DebugInfo1
+    BOOLEAN ForSharedLog,
+    RvdLogAsn& RecordAsn,
+    RvdLogStream::AsyncReadContext::ReadType Type,
+    ULONGLONG* const Version,
+    RvdLogStream::RecordDisposition* const Disposition,
+    ULONG* const IoBufferSize,
+    ULONGLONG* const DebugInfo1
     )
 {
     NTSTATUS status;
@@ -5434,12 +5434,12 @@ OverlayStream::QueryRecordAndVerifyCompleted(
 
 NTSTATUS
 OverlayStream::QueryRecord(
-    __inout RvdLogAsn& RecordAsn,
-    __in RvdLogStream::AsyncReadContext::ReadType Type,
-    __out_opt ULONGLONG* const Version,
-    __out_opt RvdLogStream::RecordDisposition* const Disposition,
-    __out_opt ULONG* const IoBufferSize,
-    __out_opt ULONGLONG* const DebugInfo1
+    RvdLogAsn& RecordAsn,
+    RvdLogStream::AsyncReadContext::ReadType Type,
+    ULONGLONG* const Version,
+    RvdLogStream::RecordDisposition* const Disposition,
+    ULONG* const IoBufferSize,
+    ULONGLONG* const DebugInfo1
 )
 {
     NTSTATUS status;
@@ -5485,7 +5485,7 @@ OverlayStream::QueryRecord(
     KFinally([&] { ReleaseRequestRef(); });
 
     dedicatedAsn  = RecordAsn;
-    status = QueryRecordAndVerifyCompleted(FALSE,   // DedicatedLog
+    status = QueryRecordAndVerifyCompleted(false,   // DedicatedLog
                                            dedicatedAsn,
                                            Type,
                                            &dedicatedVersion,
@@ -5494,7 +5494,7 @@ OverlayStream::QueryRecord(
                                            &dedicatedDebugInfo1);
     
     sharedAsn  = RecordAsn;
-    status = QueryRecordAndVerifyCompleted(TRUE,    // SharedLog
+    status = QueryRecordAndVerifyCompleted(true,    // SharedLog
                                            sharedAsn,
                                            Type,
                                            &sharedVersion,
@@ -5600,11 +5600,11 @@ OverlayStream::QueryRecord(
 
 NTSTATUS
 OverlayStream::QueryRecord(
-    __in RvdLogAsn RecordAsn,
-    __out_opt ULONGLONG* const Version,
-    __out_opt RvdLogStream::RecordDisposition* const Disposition,
-    __out_opt ULONG* const IoBufferSize,
-    __out_opt ULONGLONG* const DebugInfo1)
+    RvdLogAsn RecordAsn,
+    ULONGLONG* const Version,
+    RvdLogStream::RecordDisposition* const Disposition,
+    ULONG* const IoBufferSize,
+    ULONGLONG* const DebugInfo1)
 {
     NTSTATUS status;
 
@@ -5640,9 +5640,9 @@ OverlayStream::QueryRecord(
 
 NTSTATUS
 OverlayStream::QueryRecords(
-__in RvdLogAsn LowestAsn,
-__in RvdLogAsn HighestAsn,
-__in KArray<RvdLogStream::RecordMetadata>& ResultsArray)
+RvdLogAsn LowestAsn,
+RvdLogAsn HighestAsn,
+KArray<RvdLogStream::RecordMetadata>& ResultsArray)
 {
     NTSTATUS status;
     KArray<RvdLogStream::RecordMetadata> dedicatedResultsArray(GetThisAllocator());
@@ -5837,10 +5837,10 @@ __in KArray<RvdLogStream::RecordMetadata>& ResultsArray)
 
 NTSTATUS
 OverlayStream::DeleteRecord(
-    __in RvdLogAsn,
-    __in ULONGLONG)
+    RvdLogAsn,
+    ULONGLONG)
 {
-    KInvariant(FALSE);
+    KInvariant(false);
     return(STATUS_NOT_IMPLEMENTED);
 }
 
@@ -5848,8 +5848,8 @@ OverlayStream::DeleteRecord(
 
 VOID
 OverlayStream::TruncateSharedStreamIfPossible(
-    __in RvdLogAsn DesiredTruncationPoint,
-    __in ULONGLONG Version
+    RvdLogAsn DesiredTruncationPoint,
+    ULONGLONG Version
     )
 {
     //
@@ -5912,14 +5912,14 @@ OverlayStream::TruncateSharedStreamIfPossible(
 }
 
 VOID
-OverlayStream::TruncateBelowVersion(__in RvdLogAsn, __in ULONGLONG)
+OverlayStream::TruncateBelowVersion(RvdLogAsn, ULONGLONG)
 {
     // This is not exposed up through the KTLShim layer
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 VOID
-OverlayStream::Truncate(__in RvdLogAsn TruncationPoint, __in RvdLogAsn PreferredTruncationPoint)
+OverlayStream::Truncate(RvdLogAsn TruncationPoint, RvdLogAsn PreferredTruncationPoint)
 {
     NTSTATUS status = TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -5979,7 +5979,7 @@ OverlayStream::Truncate(__in RvdLogAsn TruncationPoint, __in RvdLogAsn Preferred
         // should be saved.
         //
         containingAsn = TruncationPoint;
-        status = QueryRecordAndVerifyCompleted(FALSE,         // DedicatedLog
+        status = QueryRecordAndVerifyCompleted(false,         // DedicatedLog
                                                containingAsn,
                                                RvdLogStream::AsyncReadContext::ReadContainingRecord,
                                                &containingVersion,
@@ -6012,7 +6012,7 @@ OverlayStream::Truncate(__in RvdLogAsn TruncationPoint, __in RvdLogAsn Preferred
 
         do
         {
-            status = QueryRecordAndVerifyCompleted(FALSE, // DedicatedLog
+            status = QueryRecordAndVerifyCompleted(false, // DedicatedLog
                                                    containingAsn,
                                                    RvdLogStream::AsyncReadContext::ReadPreviousRecord,
                                                    &version,
@@ -6070,13 +6070,13 @@ OverlayStream::AsyncReservationContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 }
 
 VOID
 OverlayStream::AsyncReservationContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncReservationContextOverlay::OperationCompletion);
@@ -6108,7 +6108,7 @@ OverlayStream::AsyncReservationContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -6117,13 +6117,13 @@ VOID
 OverlayStream::AsyncReservationContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayStream::AsyncReservationContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {    
     NTSTATUS status = Async.Status();
@@ -6137,7 +6137,7 @@ OverlayStream::AsyncReservationContextOverlay::OnStart(
 {
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -6146,7 +6146,7 @@ OverlayStream::AsyncReservationContextOverlay::OnStart(
         return;
     }
     
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
     
     FSMContinue(STATUS_SUCCESS);   
 }
@@ -6154,9 +6154,9 @@ OverlayStream::AsyncReservationContextOverlay::OnStart(
 
 VOID
 OverlayStream::AsyncReservationContextOverlay::StartUpdateReservation(
-    __in LONGLONG Delta,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    LONGLONG Delta,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -6185,7 +6185,7 @@ OverlayStream::AsyncReservationContextOverlay::OnReuse(
 }
 
 OverlayStream::AsyncReservationContextOverlay::AsyncReservationContextOverlay(
-    __in OverlayStream& OStream
+    OverlayStream& OStream
     )
 {
     NTSTATUS status;
@@ -6203,7 +6203,7 @@ OverlayStream::AsyncReservationContextOverlay::AsyncReservationContextOverlay(
 
 NTSTATUS
 OverlayStream::CreateUpdateReservationContext(
-    __out AsyncReservationContext::SPtr& Context
+    AsyncReservationContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -6251,14 +6251,14 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
     
 }
 
 VOID
 OverlayStream::AsyncWriteMetadataContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncWriteMetadataContextOverlay::OperationCompletion);
@@ -6349,7 +6349,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -6358,14 +6358,14 @@ VOID
 OverlayStream::AsyncWriteMetadataContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
     _WriteMetadata->Cancel();
 }
 
 VOID
 OverlayStream::AsyncWriteMetadataContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -6379,7 +6379,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnStart(
 {
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -6387,7 +6387,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnStart(
         Complete(status);
         return;
     }
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
     
     FSMContinue(STATUS_SUCCESS);   
 }
@@ -6395,9 +6395,9 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnStart(
 
 VOID
 OverlayStream::AsyncWriteMetadataContextOverlay::StartWriteMetadata(
-    __in const KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    const KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -6419,7 +6419,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncWriteMetadataContextOverlay::AsyncWriteMetadataContextOverlay(
-    __in OverlayStream& OStream
+    OverlayStream& OStream
     )
 {
     _OverlayStream = &OStream;
@@ -6428,7 +6428,7 @@ OverlayStream::AsyncWriteMetadataContextOverlay::AsyncWriteMetadataContextOverla
 
 NTSTATUS
 OverlayStream::CreateAsyncWriteMetadataContext(
-    __out AsyncWriteMetadataContextOverlay::SPtr& Context
+    AsyncWriteMetadataContextOverlay::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -6477,14 +6477,14 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
     
 }
 
 VOID
 OverlayStream::AsyncReadMetadataContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncReadMetadataContextOverlay::OperationCompletion);
@@ -6580,7 +6580,7 @@ OverlayStream::AsyncReadMetadataContextOverlay::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }        
 }
@@ -6589,14 +6589,14 @@ VOID
 OverlayStream::AsyncReadMetadataContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
     _ReadMetadata->Cancel();
 }
 
 VOID
 OverlayStream::AsyncReadMetadataContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {   
     NTSTATUS status = Async.Status();
@@ -6610,14 +6610,14 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnStart(
 {
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
     {
         Complete(status);
         return;
     }
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
     
     FSMContinue(STATUS_SUCCESS);   
 }
@@ -6625,9 +6625,9 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnStart(
 
 VOID
 OverlayStream::AsyncReadMetadataContextOverlay::StartReadMetadata(
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KIoBuffer::SPtr& IoBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -6651,7 +6651,7 @@ OverlayStream::AsyncReadMetadataContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncReadMetadataContextOverlay::AsyncReadMetadataContextOverlay(
-    __in OverlayStream& OStream
+    OverlayStream& OStream
     )
 {
     _OverlayStream = &OStream;    
@@ -6660,7 +6660,7 @@ OverlayStream::AsyncReadMetadataContextOverlay::AsyncReadMetadataContextOverlay(
 
 NTSTATUS
 OverlayStream::CreateAsyncReadMetadataContext(
-    __out AsyncReadMetadataContextOverlay::SPtr& Context
+    AsyncReadMetadataContextOverlay::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -6707,13 +6707,13 @@ OverlayStream::AsyncIoctlContextOverlay::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }    
 }
 
 VOID
 OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncIoctlContextOverlay::OperationCompletion);
@@ -6777,14 +6777,14 @@ OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
 
                 case KLogicalLogInformation::WriteOnlyToDedicatedLog:
                 {
-                    _OverlayStream->SetWriteOnlyToDedicated(TRUE);
+                    _OverlayStream->SetWriteOnlyToDedicated(true);
                     Status = STATUS_SUCCESS;
                     break;
                 }
 
                 case KLogicalLogInformation::WriteToSharedAndDedicatedLog:
                 {
-                    _OverlayStream->SetWriteOnlyToDedicated(FALSE);
+                    _OverlayStream->SetWriteOnlyToDedicated(false);
                     Status = STATUS_SUCCESS;
                     break;
                 }
@@ -6833,9 +6833,9 @@ OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
                     outStruct = (KLogicalLogInformation::CurrentBuildInformation*)outBuffer->GetBuffer();
                     outStruct->BuildNumber = VER_PRODUCTBUILD;
 #if DBG
-                    outStruct->IsFreeBuild = FALSE;
+                    outStruct->IsFreeBuild = false;
 #else
-                    outStruct->IsFreeBuild = TRUE;
+                    outStruct->IsFreeBuild = true;
 #endif
                     *_OutBuffer = outBuffer;
                     break;
@@ -6985,14 +6985,14 @@ OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
 
                 case KLogicalLogInformation::DisableCoalescingWrites:
                 {
-                    _OverlayStream->SetDisableCoalescing(TRUE);
+                    _OverlayStream->SetDisableCoalescing(true);
                     Status = STATUS_SUCCESS;
                     break;
                 }
 
                 case KLogicalLogInformation::EnableCoalescingWrites:
                 {
-                    _OverlayStream->SetDisableCoalescing(FALSE);
+                    _OverlayStream->SetDisableCoalescing(false);
                     Status = STATUS_SUCCESS;
                     break;
                 }
@@ -7144,7 +7144,7 @@ OverlayStream::AsyncIoctlContextOverlay::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -7153,13 +7153,13 @@ VOID
 OverlayStream::AsyncIoctlContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayStream::AsyncIoctlContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {    
     NTSTATUS status = Async.Status();
@@ -7173,7 +7173,7 @@ OverlayStream::AsyncIoctlContextOverlay::OnStart(
 {
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -7182,19 +7182,19 @@ OverlayStream::AsyncIoctlContextOverlay::OnStart(
         return;
     }
 
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
     FSMContinue(STATUS_SUCCESS);   
 }
 
 
 VOID
 OverlayStream::AsyncIoctlContextOverlay::StartIoctl(
-    __in ULONG ControlCode,
-    __in_opt KBuffer* const InBuffer,
-    __out ULONG& Result,
-    __out KBuffer::SPtr& OutBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    ULONG ControlCode,
+    KBuffer* const InBuffer,
+    ULONG& Result,
+    KBuffer::SPtr& OutBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -7221,8 +7221,8 @@ OverlayStream::AsyncIoctlContextOverlay::OnReuse(
 
 
 OverlayStream::AsyncIoctlContextOverlay::AsyncIoctlContextOverlay(
-    __in OverlayStream& OStream,
-    __in RvdLog& DedicatedLogContainer
+    OverlayStream& OStream,
+    RvdLog& DedicatedLogContainer
     )
 {
     _OverlayStream = &OStream;
@@ -7232,7 +7232,7 @@ OverlayStream::AsyncIoctlContextOverlay::AsyncIoctlContextOverlay(
 
 NTSTATUS
 OverlayStream::CreateAsyncIoctlContext(
-    __out AsyncIoctlContextOverlay::SPtr& Context
+    AsyncIoctlContextOverlay::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -7281,7 +7281,7 @@ OverlayStream::AsyncCopySharedToDedicatedContext::OnCompleted(
 
 VOID
 OverlayStream::AsyncCopySharedToDedicatedContext::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncCopySharedToDedicatedContext::OperationCompletion);
@@ -7304,7 +7304,7 @@ OverlayStream::AsyncCopySharedToDedicatedContext::FSMContinue(
     // TODO: How to handle errors ?
     
 #pragma warning(disable:4127)   // C4127: conditional expression is constant
-    while (TRUE)
+    while (true)
     {
         switch (_State)
         {
@@ -7445,7 +7445,7 @@ OverlayStream::AsyncCopySharedToDedicatedContext::FSMContinue(
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
         }
     }    
@@ -7455,13 +7455,13 @@ VOID
 OverlayStream::AsyncCopySharedToDedicatedContext::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayStream::AsyncCopySharedToDedicatedContext::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -7481,8 +7481,8 @@ OverlayStream::AsyncCopySharedToDedicatedContext::OnStart(
 
 VOID
 OverlayStream::AsyncCopySharedToDedicatedContext::StartCopySharedToDedicated(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -7501,9 +7501,9 @@ OverlayStream::AsyncCopySharedToDedicatedContext::OnReuse(
 
 
 OverlayStream::AsyncCopySharedToDedicatedContext::AsyncCopySharedToDedicatedContext(
-    __in OverlayStream& OStream,
-    __in RvdLogStream& SharedLogStream,
-    __in RvdLogStream& DedicatedLogStream
+    OverlayStream& OStream,
+    RvdLogStream& SharedLogStream,
+    RvdLogStream& DedicatedLogStream
     ) : 
     _OverlayStream(&OStream),
     _SharedLogStream(&SharedLogStream),
@@ -7534,7 +7534,7 @@ OverlayStream::AsyncCopySharedToDedicatedContext::AsyncCopySharedToDedicatedCont
 
 NTSTATUS
 OverlayStream::CreateAsyncCopySharedToDedicatedContext(
-    __out AsyncCopySharedToDedicatedContext::SPtr& Context
+    AsyncCopySharedToDedicatedContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -7584,7 +7584,7 @@ OverlayStream::AsyncCopySharedToBackupContext::OnCompleted(
 
 VOID
 OverlayStream::AsyncCopySharedToBackupContext::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::AsyncCopySharedToBackupContext::OperationCompletion);
@@ -7602,7 +7602,7 @@ OverlayStream::AsyncCopySharedToBackupContext::FSMContinue(
     }
 
 #pragma warning(disable:4127)   // C4127: conditional expression is constant
-    while (TRUE)
+    while (true)
     {
         switch (_State)
         {
@@ -7879,7 +7879,7 @@ OverlayStream::AsyncCopySharedToBackupContext::FSMContinue(
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
         }
     }    
@@ -7889,13 +7889,13 @@ VOID
 OverlayStream::AsyncCopySharedToBackupContext::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayStream::AsyncCopySharedToBackupContext::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -7915,8 +7915,8 @@ OverlayStream::AsyncCopySharedToBackupContext::OnStart(
 
 VOID
 OverlayStream::AsyncCopySharedToBackupContext::StartCopySharedToBackup(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -7935,9 +7935,9 @@ OverlayStream::AsyncCopySharedToBackupContext::OnReuse(
 
 
 OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
-    __in OverlayStream& OStream,
-    __in RvdLogManager& LogManager, 
-    __in RvdLogStream& SharedLogStream
+    OverlayStream& OStream,
+    RvdLogManager& LogManager,
+    RvdLogStream& SharedLogStream
     ) : 
     _OverlayStream(&OStream),
     _LogManager(&LogManager),
@@ -7959,7 +7959,7 @@ OverlayStream::AsyncCopySharedToBackupContext::AsyncCopySharedToBackupContext(
 
 NTSTATUS
 OverlayStream::CreateAsyncCopySharedToBackupContext(
-    __out AsyncCopySharedToBackupContext::SPtr& Context
+    AsyncCopySharedToBackupContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -7989,8 +7989,8 @@ OverlayStream::CreateAsyncCopySharedToBackupContext(
 }
 
 VOID OverlayStream::FreeKIoBuffer(
-    __in KActivityId ActivityId,
-    __in ULONG Size
+    KActivityId ActivityId,
+    ULONG Size
     )
 {
     _ThrottledAllocator->FreeKIoBuffer(ActivityId, Size);
@@ -7998,7 +7998,7 @@ VOID OverlayStream::FreeKIoBuffer(
 
 
 NTSTATUS OverlayStream::CreateTruncateCompletedWaiter(
-    __out KAsyncEvent::WaitContext::SPtr& WaitContext
+    KAsyncEvent::WaitContext::SPtr& WaitContext
 )
 {
     NTSTATUS status;

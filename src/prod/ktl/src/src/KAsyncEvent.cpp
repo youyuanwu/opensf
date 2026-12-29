@@ -15,7 +15,7 @@
 #include "ktl.h"
 
 //** KAsyncEvent implementation
-KAsyncEvent::KAsyncEvent(__in BOOLEAN IsManualReset, __in BOOLEAN InitialState)
+KAsyncEvent::KAsyncEvent(std::uint8_t IsManualReset, std::uint8_t InitialState)
     :   _IsManualReset(IsManualReset),
         _IsSignaled(InitialState),
         _Waiters(FIELD_OFFSET(WaitContext, _Links))
@@ -27,7 +27,7 @@ KAsyncEvent::~KAsyncEvent()
     KFatal(_Waiters.Count() == 0);
 }
 
-VOID
+void
 KAsyncEvent::SetEvent()
 {
     WaitContext* waiter = nullptr;
@@ -40,7 +40,7 @@ KAsyncEvent::SetEvent()
             {
                 // BUG, richhas, xxxxx, Consider adding a primitive to KNodeList to allow moving the entire contents of
                 //                      one list to another VERY QUICKLY
-                _IsSignaled = TRUE;
+                _IsSignaled = true;
                 while (_Waiters.Count() > 0)
                 {
                     WaitContext* nextWaiter = _Waiters.RemoveHead();
@@ -62,31 +62,31 @@ KAsyncEvent::SetEvent()
     }
 }
 
-VOID
+void
 KAsyncEvent::ResetEvent()
 {
     K_LOCK_BLOCK(_ThisLock)
     {
-        _IsSignaled = FALSE;
+        _IsSignaled = false;
     }
 }
 
-BOOLEAN
+std::uint8_t
 KAsyncEvent::IsSignaled() const
 {
     return _IsSignaled;
 }
 
-BOOLEAN
+std::uint8_t
 KAsyncEvent::IsManualResetMode()
 {
     return _IsManualReset;
 }
 
-ULONG
+std::uint32_t
 KAsyncEvent::CountOfWaiters()
 {
-    ULONG       result = 0;
+    std::uint32_t       result = 0;
     K_LOCK_BLOCK(_ThisLock)
     {
         result = _Waiters.Count();
@@ -94,20 +94,20 @@ KAsyncEvent::CountOfWaiters()
     return result;
 }
 
-VOID
+void
 KAsyncEvent::Wait(WaitContext* const NewWaiter)
 {
     KAssert((NewWaiter->_Links.Blink == nullptr) && (NewWaiter->_Links.Flink == nullptr));  // Not on a list
-    BOOLEAN completeNewWaiter = FALSE;
+    std::uint8_t completeNewWaiter = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
-        if ((completeNewWaiter = _IsSignaled) == TRUE)
+        if ((completeNewWaiter = _IsSignaled) == true)
         {
             if (!_IsManualReset)
             {
                 // Auto-reset
-                _IsSignaled = FALSE;
+                _IsSignaled = false;
             }
         }
         else
@@ -123,7 +123,7 @@ KAsyncEvent::Wait(WaitContext* const NewWaiter)
     }
 }
 
-VOID
+void
 KAsyncEvent::CancelWait(WaitContext* const Waiter)
 {
     WaitContext* waiterRemoved = nullptr;
@@ -136,13 +136,13 @@ KAsyncEvent::CancelWait(WaitContext* const Waiter)
     if (waiterRemoved != nullptr)
     {
         KAssert(Waiter == waiterRemoved);
-        BOOLEAN completeAccepted =  Waiter->Complete(STATUS_CANCELLED);
+        std::uint8_t completeAccepted =  Waiter->Complete(STATUS_CANCELLED);
         KFatal(completeAccepted);
     }
 }
 
-VOID
-KAsyncEvent::ChangeMode(BOOLEAN IsManualReset)
+void
+KAsyncEvent::ChangeMode(std::uint8_t IsManualReset)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -152,9 +152,9 @@ KAsyncEvent::ChangeMode(BOOLEAN IsManualReset)
 
 NTSTATUS
 KAsyncEvent::CreateWaitContext(
-    __in ULONG AllocationTag,
-    __in KAllocator& Allocator,
-    __out WaitContext::SPtr& Context)
+    std::uint32_t AllocationTag,
+    KAllocator& Allocator,
+    WaitContext::SPtr& Context)
 {
     Context = _new(AllocationTag, Allocator) WaitContext(this);
     if (!Context)
@@ -180,27 +180,27 @@ KAsyncEvent::WaitContext::~WaitContext()
 {
 }
 
-VOID
+void
 KAsyncEvent::WaitContext::StartWaitUntilSet(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 KAsyncEvent::WaitContext::OnStart()
 {
     _OwningAsyncEvent->Wait(this);
 }
 
-VOID
+void
 KAsyncEvent::WaitContext::OnCancel()
 {
     _OwningAsyncEvent->CancelWait(this);
 }
 
-VOID
+void
 KAsyncEvent::WaitContext::OnReuse()
 {
     KAssert((_Links.Blink == nullptr) && (_Links.Flink == nullptr));  // Not on a list

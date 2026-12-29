@@ -105,14 +105,14 @@ struct EnumSerializer<false, T>
 template <class T>
 struct ArrayUtility
 {
-    static Common::SfStatus WriteArray(__in Serialization::IFabricSerializableStream * stream, __in T * data, __in ULONG count)
+    static Common::SfStatus WriteArray(Serialization::IFabricSerializableStream * stream, T * data, ULONG count)
     {
         static_assert(FabricSerializationTraits<T>::IsBlittable, "This type T is not supported in a KArray/std::vector, consider using a DEFINE_USER_ARRAY_UTILITY or DEFINE_AS_BLITTABLE macro.");
 
         return stream->WriteUCharArray(reinterpret_cast<UCHAR*>(data), static_cast<ULONG>(count * sizeof(T)));
     }
 
-    static Common::SfStatus ReadArray(__in Serialization::IFabricSerializableStream * stream, __out T * data, __inout ULONG & count)
+    static Common::SfStatus ReadArray(Serialization::IFabricSerializableStream * stream, T * data, ULONG & count)
     {
         static_assert(FabricSerializationTraits<T>::IsBlittable, "This type T is not supported in a KArray/std::vector, consider using a DEFINE_USER_ARRAY_UTILITY or DEFINE_AS_BLITTABLE macro.");
 
@@ -139,12 +139,12 @@ struct ArrayUtility
 #define DEFINE_ARRAY_UTILITY(TYPE, FUNCTIONNAME)                                                                \
 template <> struct ArrayUtility<TYPE>                                                                           \
 {                                                                                                               \
-    static Common::SfStatus WriteArray(__in Serialization::IFabricSerializableStream * stream, __in TYPE * data, __in ULONG count)     \
+    static Common::SfStatus WriteArray(Serialization::IFabricSerializableStream * stream, TYPE * data, ULONG count)     \
     {                                                                                                           \
         return stream->Write##FUNCTIONNAME##Array(data, count);                                                 \
     }                                                                                                           \
                                                                                                                 \
-    static Common::SfStatus ReadArray(__in Serialization::IFabricSerializableStream * stream, __out TYPE * data, __inout ULONG & count)\
+    static Common::SfStatus ReadArray(Serialization::IFabricSerializableStream * stream, TYPE * data, ULONG & count)\
     {                                                                                                           \
         return stream->Read##FUNCTIONNAME##Array(data, count);                                                  \
     }                                                                                                           \
@@ -211,7 +211,7 @@ public:
         return this->stream_->WritePointer(object);
     }
 
-    Common::SfStatus Read(__out Serialization::IFabricSerializable ** object, __in  Serialization::FabricActivatorFunction activator)
+    Common::SfStatus Read(Serialization::IFabricSerializable ** object,  Serialization::FabricActivatorFunction activator)
     {
         return this->stream_->ReadPointer(object, activator);
     }
@@ -328,7 +328,7 @@ public:
 
         for (ArrayPair<TKey, TValue> const & arrayPair : items)
         {
-            _status = field.Put((TKey&)arrayPair.key, (TValue&)arrayPair.value, TRUE);
+            _status = field.Put((TKey&)arrayPair.key, (TValue&)arrayPair.value, true);
 
             CheckReadFieldSuccess(_status);
         }
@@ -407,7 +407,7 @@ public:
     }
 
     template <class T>
-    Common::SfStatus Read(std::unique_ptr<T> & object, __in  Serialization::FabricActivatorFunction activator = nullptr)
+    Common::SfStatus Read(std::unique_ptr<T> & object,  Serialization::FabricActivatorFunction activator = nullptr)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
 
@@ -467,7 +467,7 @@ public:
 #endif
 
     template <class T>
-    Common::SfStatus Read(std::shared_ptr<T> & object, __in  Serialization::FabricActivatorFunction activator = nullptr)
+    Common::SfStatus Read(std::shared_ptr<T> & object,  Serialization::FabricActivatorFunction activator = nullptr)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
         Common::SfStatus _status = STATUS_SUCCESS;
@@ -519,7 +519,7 @@ public:
     }
 #if defined(PLATFORM_UNIX)
     template <>
-    Common::SfStatus Read<bool>(std::shared_ptr<bool> & object, __in  Serialization::FabricActivatorFunction activator)
+    Common::SfStatus Read<bool>(std::shared_ptr<bool> & object,  Serialization::FabricActivatorFunction activator)
     {
         Serialization::IFabricSerializable * pointer = nullptr;
         Common::SfStatus _status;
@@ -870,11 +870,11 @@ public:
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
             CheckStatus(field.Reserve(size));
-            ASSERT_IFNOT(TRUE == field.SetCount(size), "Setting the size of the array to the reserved size failed");
+            ASSERT_IFNOT(true == field.SetCount(size), "Setting the size of the array to the reserved size failed");
         }
         else if (NT_SUCCESS(_status) && K_STATUS_SCOPE_END != _status)
         {
-            ASSERT_IFNOT(TRUE == field.SetCount(size), "Reducing the size of the array failed.");
+            ASSERT_IFNOT(true == field.SetCount(size), "Reducing the size of the array failed.");
 
             return STATUS_SUCCESS;
         }

@@ -42,11 +42,11 @@ public:
     //
     virtual NTSTATUS
     ExecAsync(
-        __in     KIDomNode::SPtr& InParameters,
-        __out    KIDomNode::SPtr& Result,
-        __out    KIDomNode::SPtr& ErrorDetail,
-        __in_opt KAsyncContextBase::CompletionCallback Callback,
-        __in_opt KAsyncContextBase* const ParentContext = nullptr
+            KIDomNode::SPtr& InParameters,
+           KIDomNode::SPtr& Result,
+           KIDomNode::SPtr& ErrorDetail,
+        KAsyncContextBase::CompletionCallback Callback,
+        KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 };
 
@@ -66,9 +66,9 @@ public:
     //
     virtual NTSTATUS
     NewTask(
-        __in   KUri&         TaskTypeId,
-        __in   KSharedPtr<KITaskManager> Manager,
-        __out  KITask::SPtr& NewTask
+          KUri&         TaskTypeId,
+          KSharedPtr<KITaskManager> Manager,
+         KITask::SPtr& NewTask
         ) = 0;;
 };
 
@@ -97,8 +97,8 @@ public:
 
     struct RowMetadata
     {
-        ULONGLONG _Timestamp;
-        ULONGLONG _Version;
+        std::uint64_t _Timestamp;
+        std::uint64_t _Version;
 
         RowMetadata()
         {
@@ -122,8 +122,8 @@ public:
     //
     virtual NTSTATUS
     Query(
-        __in  KStringView& QueryText,
-        __out KSharedPtr<KIResultSet>& ResultSet
+         KStringView& QueryText,
+        KSharedPtr<KIResultSet>& ResultSet
         ) = 0;
 
 
@@ -143,9 +143,9 @@ public:
     //
     virtual NTSTATUS
     Get(
-        __in  const KStringView& Key,
-        __out KIMutableDomNode::SPtr& Row,
-        __out RowMetadata* Metadata = nullptr
+         const KStringView& Key,
+        KIMutableDomNode::SPtr& Row,
+        RowMetadata* Metadata = nullptr
         ) = 0;
 
 
@@ -168,10 +168,10 @@ public:
     //
     virtual NTSTATUS
     Update(
-        __in    const KStringView& Key,
-        __in    KIMutableDomNode::SPtr& Row,
-        __in    ULONGLONG ProposedRowVersion,
-        __out   RowMetadata* Metadata = nullptr
+           const KStringView& Key,
+           KIMutableDomNode::SPtr& Row,
+           std::uint64_t ProposedRowVersion,
+          RowMetadata* Metadata = nullptr
         ) = 0;
 
     // Insert
@@ -191,9 +191,9 @@ public:
     //
     virtual NTSTATUS
     Insert(
-        __in    const KStringView& Key,
-        __in    KIMutableDomNode::SPtr& Row,
-        __out   RowMetadata* Metadata = nullptr
+           const KStringView& Key,
+           KIMutableDomNode::SPtr& Row,
+          RowMetadata* Metadata = nullptr
         ) = 0;
 
     // Delete
@@ -205,7 +205,7 @@ public:
     //
     virtual NTSTATUS
     Delete(
-        __in    KStringView& Key
+           KStringView& Key
         ) = 0;
 
 
@@ -244,9 +244,9 @@ public:
         //
         virtual NTSTATUS
         Next(
-            __out   KString::SPtr& Key,
-            __out   KIMutableDomNode::SPtr& Row,
-            __out   RowMetadata* Metadata = nullptr
+              KString::SPtr& Key,
+              KIMutableDomNode::SPtr& Row,
+              RowMetadata* Metadata = nullptr
             ) = 0;
      };
 };
@@ -280,9 +280,9 @@ public:
     //
     virtual NTSTATUS
     CreateTable(
-        __in  KUri& TableId,
-        __in  ULONG Flags,
-        __out KITable::SPtr& Table
+         KUri& TableId,
+         std::uint32_t Flags,
+        KITable::SPtr& Table
         )
         = 0;
 
@@ -294,7 +294,7 @@ public:
     //
     virtual NTSTATUS
     DeleteTable(
-        __in KUri& TableId
+        KUri& TableId
         ) = 0;
 
     // GetTable
@@ -307,8 +307,8 @@ public:
     //
     virtual NTSTATUS
     GetTable(
-        __in  KUri& TableId,
-        __out KITable::SPtr& Table
+         KUri& TableId,
+        KITable::SPtr& Table
         ) = 0;
 };
 
@@ -343,17 +343,17 @@ public:
     //
     virtual NTSTATUS
     RegisterTaskFactory(
-        __in   KUri& TaskTypeId,
-        __in   ULONG Flags,
-        __in   KITaskFactory::SPtr& TaskFactory
+          KUri& TaskTypeId,
+          std::uint32_t Flags,
+          KITaskFactory::SPtr& TaskFactory
         ) = 0;
 
     // Creates a task which can be executed.
     //
     virtual NTSTATUS
     NewTask(
-        __in  KUri& TaskTypeId,
-        __out KITask::SPtr& NewInstance
+         KUri& TaskTypeId,
+        KITask::SPtr& NewInstance
         ) = 0;
 
 
@@ -363,7 +363,7 @@ public:
     //
     virtual NTSTATUS
     GetTaskDb(
-        __out KIDb::SPtr& Database
+        KIDb::SPtr& Database
         ) = 0;
 
 };
@@ -381,20 +381,20 @@ class KInMemoryDb : public KIDb
 public:
     virtual NTSTATUS
     CreateTable(
-        __in  KUri& TableId,
-        __in  ULONG Flags,
-        __out KITable::SPtr& Table
+         KUri& TableId,
+         std::uint32_t Flags,
+        KITable::SPtr& Table
         );
 
     virtual NTSTATUS
     DeleteTable(
-        __in KUri& TableId
+        KUri& TableId
         );
 
     virtual NTSTATUS
     GetTable(
-        __in KUri& TableId,
-        __in KITable::SPtr& Table
+        KUri& TableId,
+        KITable::SPtr& Table
         );
 
 private:
@@ -410,7 +410,7 @@ private:
         KIMutableDomNode::SPtr _RowData;
 
         Row(
-            __in KAllocator& Alloc
+            KAllocator& Alloc
             )
             : _Key(Alloc)
             {
@@ -423,45 +423,45 @@ private:
 
         std::mutex         _RowLock;
         KUri::SPtr        _TableId;
-        ULONG             _TableFlags;
+        std::uint32_t             _TableFlags;
         std::vector<Row::SPtr> _Rows;
 
         virtual NTSTATUS
         Query(
-            __in  KStringView& QueryText,
-            __out KSharedPtr<KIResultSet>& ResultSet
+             KStringView& QueryText,
+            KSharedPtr<KIResultSet>& ResultSet
             )
             {
-                UNREFERENCED_PARAMETER(QueryText);
-                UNREFERENCED_PARAMETER(ResultSet);
+                static_cast<void>(QueryText);
+                static_cast<void>(ResultSet);
                 return STATUS_NOT_IMPLEMENTED;
             }
 
         virtual NTSTATUS
         Get(
-            __in  const KStringView& Key,
-            __out KIMutableDomNode::SPtr& Row,
-            __out RowMetadata* Metadata = nullptr
+             const KStringView& Key,
+            KIMutableDomNode::SPtr& Row,
+            RowMetadata* Metadata = nullptr
             );
 
         virtual NTSTATUS
         Update(
-            __in    const KStringView& Key,
-            __in    KIMutableDomNode::SPtr& Row,
-            __in    ULONGLONG ProposedRowVersion,
-            __out   RowMetadata* Metadata = nullptr
+               const KStringView& Key,
+               KIMutableDomNode::SPtr& Row,
+               std::uint64_t ProposedRowVersion,
+              RowMetadata* Metadata = nullptr
             );
 
         virtual NTSTATUS
         Insert(
-            __in    const KStringView& Key,
-            __in    KIMutableDomNode::SPtr& Row,
-            __out   RowMetadata* Metadata = nullptr
+               const KStringView& Key,
+               KIMutableDomNode::SPtr& Row,
+              RowMetadata* Metadata = nullptr
             );
 
         virtual NTSTATUS
         Delete(
-            __in    KStringView& Key
+               KStringView& Key
             );
 
         virtual NTSTATUS
@@ -483,23 +483,23 @@ class KLocalTaskManager : public KITaskManager
 public:
     static NTSTATUS
     Create(
-        __in  KAllocator& Alloc,
-        __out KITaskManager::SPtr& TaskMgr
+         KAllocator& Alloc,
+        KITaskManager::SPtr& TaskMgr
         );
 
     virtual NTSTATUS
     RegisterTaskFactory(
-        __in   KUri& TaskTypeId,
-        __in   ULONG TaskTypeFlags,
-        __in   KITaskFactory::SPtr& TaskFactory
+          KUri& TaskTypeId,
+          std::uint32_t TaskTypeFlags,
+          KITaskFactory::SPtr& TaskFactory
         );
 
     // Creates a task which can be executed.
     //
     virtual NTSTATUS
     NewTask(
-        __in  KUri& TaskTypeId,
-        __out KITask::SPtr& NewInstance
+         KUri& TaskTypeId,
+        KITask::SPtr& NewInstance
         );
 
 
@@ -509,7 +509,7 @@ public:
     //
     virtual NTSTATUS
     GetTaskDb(
-        __out KIDb::SPtr& Database
+        KIDb::SPtr& Database
         );
 
 private:
@@ -521,10 +521,10 @@ private:
 
     KLocalTaskManager() = default;
 
-    BOOLEAN
+    std::uint8_t
     Find(
-        __in KUri& TaskUri,
-        __out KITaskFactory::SPtr& _Factory
+        KUri& TaskUri,
+        KITaskFactory::SPtr& _Factory
         );
 
     std::vector<TaskReg>   _TaskRegs;

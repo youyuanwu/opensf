@@ -17,121 +17,121 @@ namespace Serialization
 
         virtual ULONG Size() const = 0;
 
-        virtual NTSTATUS WriteEndType(__in_opt FabricCompletionCallback completionCallback = nullptr, __in_opt void * state = nullptr) = 0;
+        virtual NTSTATUS WriteEndType(FabricCompletionCallback completionCallback = nullptr, void * state = nullptr) = 0;
 
         virtual NTSTATUS ReadEndType() = 0;
 
-        virtual NTSTATUS WriteSerializable(__in IFabricSerializable * object) = 0;
+        virtual NTSTATUS WriteSerializable(IFabricSerializable * object) = 0;
 
-        virtual NTSTATUS ReadSerializable(__in IFabricSerializable * object) = 0;
+        virtual NTSTATUS ReadSerializable(IFabricSerializable * object) = 0;
 
-        virtual NTSTATUS ReadSerializableAsPointer(__out IFabricSerializable ** pointer, __in FabricActivatorFunction activator) = 0;
+        virtual NTSTATUS ReadSerializableAsPointer(IFabricSerializable ** pointer, FabricActivatorFunction activator) = 0;
 
-        virtual NTSTATUS WriteSerializableArray(__in IFabricSerializable ** field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteSerializableArray(IFabricSerializable ** field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadSerializableArray(__in IFabricSerializable ** field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadSerializableArray(IFabricSerializable ** field, ULONG & count) = 0;
 
-        virtual NTSTATUS ReadRawBytes(__in ULONG size, _Out_writes_(size) VOID * destination) = 0;
+        virtual NTSTATUS ReadRawBytes(ULONG size, /* size elements */ VOID * destination) = 0;
 
-        virtual NTSTATUS WriteBool(__in bool field) = 0;
+        virtual NTSTATUS WriteBool(bool field) = 0;
 
-        virtual NTSTATUS ReadBool(__out bool & field) = 0;
+        virtual NTSTATUS ReadBool(bool & field) = 0;
 
-        virtual NTSTATUS WriteBoolArray(__in bool * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteBoolArray(bool * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadBoolArray(__out bool * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadBoolArray(bool * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteChar(__in CHAR field) = 0;
+        virtual NTSTATUS WriteChar(CHAR field) = 0;
 
-        virtual NTSTATUS ReadChar(__out CHAR & field) = 0;
+        virtual NTSTATUS ReadChar(CHAR & field) = 0;
 
-        virtual NTSTATUS WriteCharArray(__in CHAR * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteCharArray(CHAR * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadCharArray(__out CHAR * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadCharArray(CHAR * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteUChar(__in UCHAR field) = 0;
+        virtual NTSTATUS WriteUChar(UCHAR field) = 0;
 
-        virtual NTSTATUS ReadUChar(__out UCHAR & field) = 0;
+        virtual NTSTATUS ReadUChar(UCHAR & field) = 0;
 
-        virtual NTSTATUS WriteUCharArray(__in UCHAR * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteUCharArray(UCHAR * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadUCharArray(__out UCHAR * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadUCharArray(UCHAR * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteShort(__in SHORT field) = 0;
+        virtual NTSTATUS WriteShort(SHORT field) = 0;
 
-        virtual NTSTATUS ReadShort(__out SHORT & field) = 0;
+        virtual NTSTATUS ReadShort(SHORT & field) = 0;
 
-        virtual NTSTATUS WriteShortArray(__in SHORT * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteShortArray(SHORT * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadShortArray(__out SHORT * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadShortArray(SHORT * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteUShort(__in USHORT field) = 0;
+        virtual NTSTATUS WriteUShort(USHORT field) = 0;
 
-        virtual NTSTATUS ReadUShort(__out USHORT & field) = 0;
+        virtual NTSTATUS ReadUShort(USHORT & field) = 0;
 
-        virtual NTSTATUS WriteUShortArray(__in USHORT * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteUShortArray(USHORT * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadUShortArray(__out USHORT * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadUShortArray(USHORT * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteInt32(__in LONG field) = 0;
+        virtual NTSTATUS WriteInt32(LONG field) = 0;
 
-        virtual NTSTATUS ReadInt32(__out LONG & field) = 0;
+        virtual NTSTATUS ReadInt32(LONG & field) = 0;
 
-        virtual NTSTATUS WriteInt32Array(__in LONG * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteInt32Array(LONG * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadInt32Array(__out LONG * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadInt32Array(LONG * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteUInt32(__in ULONG field) = 0;
+        virtual NTSTATUS WriteUInt32(ULONG field) = 0;
 
-        virtual NTSTATUS ReadUInt32(__out ULONG & field) = 0;
+        virtual NTSTATUS ReadUInt32(ULONG & field) = 0;
 
-        virtual NTSTATUS WriteUInt32Array(__in ULONG * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteUInt32Array(ULONG * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadUInt32Array(__out ULONG * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadUInt32Array(ULONG * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteInt64(__in LONG64 field) = 0;
+        virtual NTSTATUS WriteInt64(LONG64 field) = 0;
 
-        virtual NTSTATUS ReadInt64(__out LONG64 & field) = 0;
+        virtual NTSTATUS ReadInt64(LONG64 & field) = 0;
 
-        virtual NTSTATUS WriteInt64Array(__in LONG64 * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteInt64Array(LONG64 * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadInt64Array(__out LONG64 * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadInt64Array(LONG64 * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteUInt64(__in ULONG64 field) = 0;
+        virtual NTSTATUS WriteUInt64(ULONG64 field) = 0;
 
-        virtual NTSTATUS ReadUInt64(__out ULONG64 & field) = 0;
+        virtual NTSTATUS ReadUInt64(ULONG64 & field) = 0;
 
-        virtual NTSTATUS WriteUInt64Array(__in ULONG64 * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteUInt64Array(ULONG64 * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadUInt64Array(__out ULONG64 * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadUInt64Array(ULONG64 * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteGuid(__in GUID field) = 0;
+        virtual NTSTATUS WriteGuid(GUID field) = 0;
 
-        virtual NTSTATUS ReadGuid(__out GUID & field) = 0;
+        virtual NTSTATUS ReadGuid(GUID & field) = 0;
 
-        virtual NTSTATUS WriteGuidArray(__in GUID * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteGuidArray(GUID * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadGuidArray(__out GUID * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadGuidArray(GUID * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteDouble(__in DOUBLE field) = 0;
+        virtual NTSTATUS WriteDouble(DOUBLE field) = 0;
 
-        virtual NTSTATUS ReadDouble(__out DOUBLE & field) = 0;
+        virtual NTSTATUS ReadDouble(DOUBLE & field) = 0;
 
-        virtual NTSTATUS WriteDoubleArray(__in DOUBLE * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteDoubleArray(DOUBLE * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadDoubleArray(__out DOUBLE * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadDoubleArray(DOUBLE * field, ULONG & count) = 0;
 
-        virtual NTSTATUS WritePointer(__in IFabricSerializable * field) = 0;
+        virtual NTSTATUS WritePointer(IFabricSerializable * field) = 0;
 
-        virtual NTSTATUS ReadPointer(__out IFabricSerializable ** field, __in FabricActivatorFunction activator) = 0;
+        virtual NTSTATUS ReadPointer(IFabricSerializable ** field, FabricActivatorFunction activator) = 0;
 
-        virtual NTSTATUS WritePointerArray(__in IFabricSerializable ** field, __in ULONG count) = 0;
+        virtual NTSTATUS WritePointerArray(IFabricSerializable ** field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadPointerArray(__out IFabricSerializable ** field, __in FabricActivatorFunction activator, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadPointerArray(IFabricSerializable ** field, FabricActivatorFunction activator, ULONG & count) = 0;
 
-        virtual NTSTATUS WriteString(__in WCHAR * field, __in ULONG count) = 0;
+        virtual NTSTATUS WriteString(WCHAR * field, ULONG count) = 0;
 
-        virtual NTSTATUS ReadString(__out WCHAR * field, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadString(WCHAR * field, ULONG & count) = 0;
 
         //virtual NTSTATUS WriteStringArray(__in WCHAR * field, __in ULONG count) = 0;
 
@@ -139,9 +139,9 @@ namespace Serialization
 
 
 
-        virtual NTSTATUS WriteByteArrayNoCopy(__in FabricIOBuffer const * buffers, __in ULONG count, __in ULONG flags) = 0;
+        virtual NTSTATUS WriteByteArrayNoCopy(FabricIOBuffer const * buffers, ULONG count, ULONG flags) = 0;
 
-        virtual NTSTATUS ReadByteArrayNoCopy(__out FabricIOBuffer * bytes, __inout ULONG & count) = 0;
+        virtual NTSTATUS ReadByteArrayNoCopy(FabricIOBuffer * bytes, ULONG & count) = 0;
 
         virtual NTSTATUS WriteRawBytes(ULONG size, void const* source) = 0;
 
@@ -153,9 +153,9 @@ namespace Serialization
 
         virtual ULONG Position() const = 0;
 
-        virtual NTSTATUS GetNextBuffer(__out FabricIOBuffer & buffer, __out bool & isExtensionData) = 0;
+        virtual NTSTATUS GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData) = 0;
 
-        virtual NTSTATUS GetAllBuffers(_Out_ FabricIOBuffer* bufferArray, _Inout_ size_t & count) const = 0;
+        virtual NTSTATUS GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const = 0;
 
         virtual NTSTATUS InvokeCallbacks() = 0;
     };

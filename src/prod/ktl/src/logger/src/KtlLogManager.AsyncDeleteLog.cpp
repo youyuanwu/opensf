@@ -20,39 +20,39 @@ class RvdLogManagerImp::AsyncDeleteLogImp : public RvdLogManager::AsyncDeleteLog
 public:
     AsyncDeleteLogImp(RvdLogManagerImp* Owner);
 
-    VOID 
+    void
     StartDeleteLog(
-        __in const KGuid& DiskId, 
-        __in const RvdLogId& LogId,
-        __in_opt KAsyncContextBase* const ParentAsyncContext, 
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        const KGuid& DiskId,
+        const RvdLogId& LogId,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) override;
 	
-    VOID
+    void
     StartDeleteLog(
-        __in std::wstring_view FullyQualifiedLogFilePath,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        std::wstring_view FullyQualifiedLogFilePath,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
     ~AsyncDeleteLogImp();
 
 private:
-    VOID 
+    void
     DeleteCompletionCallback(
         KAsyncContextBase* const Parent,
         KAsyncContextBase& CompletingSubOp);    
 
-    VOID
+    void
     OnStart();
 
-    VOID
+    void
     ParseFileCompletion(
         KAsyncContextBase* const Parent,
         KAsyncContextBase& CompletingSubOp);
 	
-    VOID
+    void
     OnStartContinue();
 
-    VOID
+    void
     DoComplete(NTSTATUS Status);
 
 private:
@@ -61,14 +61,14 @@ private:
     // Per operation state:
     std::wstring                            _FilePath;
     NTSTATUS                                _PathStatus = STATUS_SUCCESS;
-    BOOLEAN                                 _DoingDeleteByName;
+    std::uint8_t                                 _DoingDeleteByName;
     KGuid                                   _DiskId;
     RvdLogId                                _LogId;
     RvdLogManagerImp::RvdOnDiskLog::SPtr    _OnDiskLog;
 };
 
 NTSTATUS 
-RvdLogManagerImp::CreateAsyncDeleteLogContext(__out AsyncDeleteLog::SPtr& Context)
+RvdLogManagerImp::CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogImp(this);
     if (!Context)
@@ -101,14 +101,14 @@ RvdLogManagerImp::AsyncDeleteLogImp::~AsyncDeleteLogImp()
 {
 }
 
-VOID 
+void
 RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
-    __in KGuid const& DiskId, 
-    __in RvdLogId const& LogId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KGuid const& DiskId,
+    RvdLogId const& LogId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _DoingDeleteByName = FALSE;
+    _DoingDeleteByName = false;
     _FilePath.clear();
 
     _DiskId = DiskId;
@@ -118,13 +118,13 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID 
+void
 RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
-    __in std::wstring_view FullyQualifiedLogFilePath,
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    std::wstring_view FullyQualifiedLogFilePath,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    _DoingDeleteByName = TRUE;
+    _DoingDeleteByName = true;
 
     _PathStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
     KAssert(!_OnDiskLog);
@@ -133,7 +133,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
 }
 
 
-VOID
+void
 RvdLogManagerImp::AsyncDeleteLogImp::DoComplete(NTSTATUS Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
@@ -142,7 +142,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::DoComplete(NTSTATUS Status)
     Complete(Status);
 }
 
-VOID 
+void
 RvdLogManagerImp::AsyncDeleteLogImp::OnStart()
 //
 // Continuation from StartOpenLog
@@ -196,13 +196,13 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStart()
     // Continued at OnStartContinue
 }
 
-VOID 
+void
 RvdLogManagerImp::AsyncDeleteLogImp::ParseFileCompletion(
     KAsyncContextBase* const Parent,
     KAsyncContextBase& CompletingSubOp)
 {
     // Continued from OnStart
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS status;
 
@@ -219,14 +219,14 @@ RvdLogManagerImp::AsyncDeleteLogImp::ParseFileCompletion(
     // Continued at OnStartContinue
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncDeleteLogImp::OnStartContinue()
 {
     // continued from OnStart(), ParseFileCompletion
     NTSTATUS status;
     RvdOnDiskLog::SPtr logObject;
 
-    status = _LogManager->FindOrCreateLog(FALSE, _DiskId, _LogId, _FilePath, logObject);
+    status = _LogManager->FindOrCreateLog(false, _DiskId, _LogId, _FilePath, logObject);
     if (!NT_SUCCESS(status))
     {
         DoComplete(status);
@@ -251,12 +251,12 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStartContinue()
     deleteContext->StartDelete(this, callback);
 }
 
-VOID 
+void
 RvdLogManagerImp::AsyncDeleteLogImp::DeleteCompletionCallback(
     KAsyncContextBase* const Parent,
     KAsyncContextBase& CompletingSubOp)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
     
     DoComplete(CompletingSubOp.Status());
 }

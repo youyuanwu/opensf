@@ -81,9 +81,9 @@ TestTimer::Create(TestTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag)
 
 TestTimer::TestTimer()
 {
-    TestOnStartWasCalled = FALSE;
-    TestOnCancelWasCalled = FALSE;
-    TestUnsafeOnTimerFiringWasCalled = FALSE;
+    TestOnStartWasCalled = false;
+    TestOnCancelWasCalled = false;
+    TestUnsafeOnTimerFiringWasCalled = false;
 }
 
 TestTimer::~TestTimer()
@@ -94,29 +94,29 @@ VOID
 TestTimer::OnReuse()
 {
     KTimer::OnReuse();
-    TestOnStartWasCalled = FALSE;
-    TestOnCancelWasCalled = FALSE;
-    TestUnsafeOnTimerFiringWasCalled = FALSE;
+    TestOnStartWasCalled = false;
+    TestOnCancelWasCalled = false;
+    TestUnsafeOnTimerFiringWasCalled = false;
 }
 
 VOID
 TestTimer::OnStart()
 {
-    TestOnStartWasCalled = TRUE;
+    TestOnStartWasCalled = true;
     ScheduleTimer();
 }
 
 VOID
 TestTimer::OnCancel()
 {
-    TestOnCancelWasCalled = TRUE;
+    TestOnCancelWasCalled = true;
     CancelTimerAndComplete(STATUS_CANCELLED);
 }
 
 VOID
 TestTimer::UnsafeOnTimerFiring()
 {
-    TestUnsafeOnTimerFiringWasCalled = TRUE;
+    TestUnsafeOnTimerFiringWasCalled = true;
     Complete(STATUS_SUCCESS);
 }
 
@@ -201,7 +201,7 @@ BasicKTimerTest()
                 return STATUS_UNSUCCESSFUL;
             }
 
-            if (testKTimer->ResetTimer(timerDelay) != TRUE)
+            if (testKTimer->ResetTimer(timerDelay) != true)
             {
                 KTestPrintf("BasicKTimerTest: Timer failed to reset: %i\n", __LINE__);
                 return STATUS_UNSUCCESSFUL;
@@ -225,7 +225,7 @@ BasicKTimerTest()
         }
 
         //* Reset after the timer fires should not succeed
-        if (testKTimer->ResetTimer(timerDelay) != FALSE)
+        if (testKTimer->ResetTimer(timerDelay) != false)
         {
             KTestPrintf("BasicKTimerTest: Timer reset succeeded when it was supposed to fail (timer has completed): %i\n", __LINE__);
             return STATUS_UNSUCCESSFUL;
@@ -559,8 +559,8 @@ AdaptiveTimerTest()
 NTSTATUS
 KTimerTest(int argc, WCHAR* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = KtlSystem::Initialize();
     if (!NT_SUCCESS(status))

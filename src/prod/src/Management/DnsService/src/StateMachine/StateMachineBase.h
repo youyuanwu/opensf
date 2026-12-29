@@ -97,7 +97,7 @@ private: \
     DECLARE_STATE(End, EndStateIndex) \
 
 #define BEGIN_TRANSITIONS \
-virtual void ChangeStateInternal(__in SmMessage msg) override { \
+virtual void ChangeStateInternal(SmMessage msg) override { \
 
 #define TRANSITION_BODY(STATE__, NEXT_STATE__) \
 
@@ -138,11 +138,11 @@ return; }\
         K_FORCE_SHARED_WITH_INHERITANCE(StateMachineBase);
 
     protected:
-        virtual void ChangeStateInternal(__in SmMessage msg) = 0;
+        virtual void ChangeStateInternal(SmMessage msg) = 0;
 
         virtual void OnBeforeStateChange(
-            __in LPCWSTR fromState,
-            __in LPCWSTR toState
+            LPCWSTR fromState,
+            LPCWSTR toState
         ) = 0;
 
         virtual void OnStateEnter_Start() = 0;
@@ -159,19 +159,19 @@ return; }\
         void DeactivateStateMachine();
 
         void ChangeStateAsync(
-            __in bool fSuccess
+            bool fSuccess
         );
 
         void TerminateAsync();
 
         void OnDequeue(
-            __in_opt KAsyncContextBase* const pParentContext,
-            __in KAsyncContextBase& completedContext
+            KAsyncContextBase* const pParentContext,
+            KAsyncContextBase& completedContext
         );
 
         void OnStateMachineQueueCompleted(
-            __in_opt KAsyncContextBase* const pParentContext,
-            __in KAsyncContextBase& completedContext
+            KAsyncContextBase* const pParentContext,
+            KAsyncContextBase& completedContext
         );
 
     protected:

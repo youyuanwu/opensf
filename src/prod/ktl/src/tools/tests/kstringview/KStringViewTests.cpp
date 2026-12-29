@@ -116,8 +116,8 @@ KStringViewTest(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = KtlTraceRegister();
     if (! NT_SUCCESS(status))

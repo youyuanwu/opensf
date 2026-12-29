@@ -9,15 +9,15 @@ namespace Serialization
 {
     __interface IFabricSerializable
     {
-        NTSTATUS Write(__in IFabricSerializableStream * stream);
+        NTSTATUS Write(IFabricSerializableStream * stream);
 
-        NTSTATUS Read(__in IFabricSerializableStream * stream);
+        NTSTATUS Read(IFabricSerializableStream * stream);
 
-        NTSTATUS GetTypeInformation(__out FabricTypeInformation & typeInformation) const;
+        NTSTATUS GetTypeInformation(FabricTypeInformation & typeInformation) const;
 
-        NTSTATUS SetUnknownData(__in ULONG scope, __in FabricIOBuffer buffer);
+        NTSTATUS SetUnknownData(ULONG scope, FabricIOBuffer buffer);
 
-        NTSTATUS GetUnknownData(__in ULONG scope, __out FabricIOBuffer & data);
+        NTSTATUS GetUnknownData(ULONG scope, FabricIOBuffer & data);
 
         void ClearUnknownData();
     };

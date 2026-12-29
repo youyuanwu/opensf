@@ -15,10 +15,10 @@
 #include <ktl.h>
 
 std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
-alignas(16) std::atomic<LONG> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
+alignas(16) std::atomic<std::int32_t> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 
 size_t
-KAllocatorSupport::GetAllocatedSize(__in PVOID Mem)
+KAllocatorSupport::GetAllocatedSize(PVOID Mem)
 {
     void* base = (void*)((ULONG_PTR)(Mem) - sizeof(Preamble));
     Preamble* preamble = reinterpret_cast<Preamble*>(base);
@@ -27,7 +27,7 @@ KAllocatorSupport::GetAllocatedSize(__in PVOID Mem)
 }
 
 void*
-KAllocatorSupport::GetAllocationCaller(__in PVOID Mem)
+KAllocatorSupport::GetAllocationCaller(PVOID Mem)
 {
     void* base = (void*)((ULONG_PTR)(Mem) - sizeof(Preamble));
     Preamble* preamble = reinterpret_cast<Preamble*>(base);
@@ -36,42 +36,42 @@ KAllocatorSupport::GetAllocationCaller(__in PVOID Mem)
 }
 
 KAllocator&
-KAllocatorSupport::GetAllocator(__in void const * ApplicationObject)
+KAllocatorSupport::GetAllocator(void const * ApplicationObject)
 {
-    KAllocator*     result = reinterpret_cast<Preamble const *>((reinterpret_cast<UCHAR const *>(ApplicationObject)) - sizeof(Preamble))->Allocator;
+    KAllocator*     result = reinterpret_cast<Preamble const *>((reinterpret_cast<std::uint8_t const *>(ApplicationObject)) - sizeof(Preamble))->Allocator;
     KInvariant(result != nullptr);
     return *result;
 }
 
-ULONG
-KAllocatorSupport::GetAllocationTag(__in void const * ApplicationObject)
+std::uint32_t
+KAllocatorSupport::GetAllocationTag(void const * ApplicationObject)
 {
     Preamble* preamble = reinterpret_cast<Preamble*>((void*)((ULONG_PTR)(ApplicationObject) - sizeof(Preamble)));
 
     return preamble->Tag;
 }
 
-VOID
-KAllocatorSupport::AssertValidLength(__in PVOID Obj, __in size_t Size)
+void
+KAllocatorSupport::AssertValidLength(PVOID Obj, size_t Size)
 {
-    KInvariant(((reinterpret_cast<Preamble*>((reinterpret_cast<UCHAR*>(Obj)) - sizeof(Preamble)))->AllocatedSize) == Size);
+    KInvariant(((reinterpret_cast<Preamble*>((reinterpret_cast<std::uint8_t*>(Obj)) - sizeof(Preamble)))->AllocatedSize) == Size);
 }
 
-ULONG
-KAllocatorSupport::GetArrayElementCount(__in PVOID Obj)
+std::uint32_t
+KAllocatorSupport::GetArrayElementCount(PVOID Obj)
 {
-    Preamble*   preamble = reinterpret_cast<Preamble*>((reinterpret_cast<UCHAR*>(Obj)) - sizeof(Preamble));
-    ULONG result = preamble->ArrayElementCount;
+    Preamble*   preamble = reinterpret_cast<Preamble*>((reinterpret_cast<std::uint8_t*>(Obj)) - sizeof(Preamble));
+    std::uint32_t result = preamble->ArrayElementCount;
     KInvariant(result > 0);
 
     return result;
 }
 
 void
-operator delete(__in void *, __in ULONG, __in KAllocator&)
+operator delete(void *, std::uint32_t, KAllocator&)
 {
     // Must use _delete
-    KInvariant(TRUE);
+    KInvariant(true);
 }
 
 // BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where
@@ -79,11 +79,11 @@ operator delete(__in void *, __in ULONG, __in KAllocator&)
 //
 PVOID
 KAllocatorSupport::Allocate(
-	__in KAllocator& Allocator,
-	__in size_t Size,
-	__in ULONG Tag,
-	__in void* Caller,
-	__in ULONG NumberOfElements)
+	KAllocator& Allocator,
+	size_t Size,
+	std::uint32_t Tag,
+	void* Caller,
+	std::uint32_t NumberOfElements)
 {
 	if (Size > SIZE_MAX - sizeof(Preamble)) { return nullptr; }
 	void* base = Allocator.AllocWithTag(sizeof(Preamble) + Size, Tag);

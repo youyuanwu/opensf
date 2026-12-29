@@ -27,7 +27,7 @@
 namespace
 {
     template<class Char>
-    size_t format_timestamp(std::span<Char> output, LONGLONG time)
+    size_t format_timestamp(std::span<Char> output, std::int64_t time)
     {
         using namespace std::chrono;
         if (time < 0 || output.size() < KStringView::MaxIso8601DateTime) { return 0; }
@@ -44,7 +44,7 @@ namespace
     }
 
     template<class Char>
-    size_t format_duration(std::span<Char> output, LONGLONG time)
+    size_t format_duration(std::span<Char> output, std::int64_t time)
     {
         if (time < 0) { return 0; }
         std::chrono::hh_mm_ss clock{ktl::time::ticks{time}};
@@ -62,19 +62,19 @@ namespace
     }
 
     template<class Char>
-    bool parse_duration(std::basic_string_view<Char> text, LONGLONG& result)
+    bool parse_duration(std::basic_string_view<Char> text, std::int64_t& result)
     {
         if (text.size() < 4 || text[0] != 'P' || text[1] != 'T') { return false; }
         text.remove_prefix(2);
-        LONGLONG total = 0;
-        constexpr LONGLONG second = ktl::time::ticks::period::den;
-        auto number = [&](LONGLONG scale)
+        std::int64_t total = 0;
+        constexpr std::int64_t second = ktl::time::ticks::period::den;
+        auto number = [&](std::int64_t scale)
         {
             size_t n = 0;
             while (n < text.size() && text[n] >= '0' && text[n] <= '9') { ++n; }
-            LONGLONG value;
+            std::int64_t value;
             if (!n || !ktl::detail::parse_integer(text.substr(0, n), value) ||
-                value > (std::numeric_limits<LONGLONG>::max() - total) / scale) { return false; }
+                value > (std::numeric_limits<std::int64_t>::max() - total) / scale) { return false; }
             total += value * scale;
             text.remove_prefix(n);
             return true;
@@ -94,13 +94,13 @@ namespace
         {
             text.remove_prefix(1);
             if (text.size() < 2) { return false; }
-            LONGLONG factor = second / 10;
+            std::int64_t factor = second / 10;
             while (text.size() > 1)
             {
                 auto digit = text.front();
                 if (digit < '0' || digit > '9') { return false; }
                 auto ticks = (digit - '0') * factor;
-                if (ticks > std::numeric_limits<LONGLONG>::max() - total) { return false; }
+                if (ticks > std::numeric_limits<std::int64_t>::max() - total) { return false; }
                 total += ticks;
                 factor /= 10;
                 text.remove_prefix(1);

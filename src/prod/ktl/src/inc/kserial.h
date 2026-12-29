@@ -24,7 +24,7 @@
 #include <vector>
 
 #define K_TRANSFER_HELPER \
-    NTSTATUS _KIoChannelTransfer(__in KInChannel&  Dest,__in KOutChannel& Src, __in KAllocator& Alloc);
+    NTSTATUS _KIoChannelTransfer(KInChannel&  Dest,KOutChannel& Src, KAllocator& Alloc);
 
 
 struct KOutChannel;
@@ -52,10 +52,10 @@ struct KOutChannel : public KObject<KOutChannel>
     KMemChannel     Meta;        // Serialization metadata
     KMemChannel     Data;        // Primary by-copy memory stream
 
-    VOID Enqueue(__in KMemRef& Mem);  // Enqueu a ref to a large block
-    VOID Log(__in NTSTATUS) const;
+    void Enqueue(KMemRef& Mem);  // Enqueu a ref to a large block
+    void Log(NTSTATUS) const;
 
-    VOID
+    void
     ResetCursors()
     {
         Meta.ResetCursor();
@@ -84,8 +84,8 @@ private:
 //
 template <typename T>
 inline KMemChannel& operator <<(
-    __in KMemChannel& Ch,
-    __in T const & Val
+    KMemChannel& Ch,
+    T const & Val
     )
 {
     Ch.Write(sizeof(T), &Val);
@@ -98,8 +98,8 @@ inline KMemChannel& operator <<(
 //
 template <typename T>
 inline KOutChannel& operator <<(
-    __in KOutChannel& Out,
-    __in T const & Val
+    KOutChannel& Out,
+    T const & Val
     )
 {
     Out.Data.Write(sizeof(T), &Val);
@@ -110,8 +110,8 @@ inline KOutChannel& operator <<(
 //  Serializer for blobs
 //
 inline KOutChannel& operator << (
-    __in KOutChannel& Out,
-    __in KMemRef const & MRef
+    KOutChannel& Out,
+    KMemRef const & MRef
     )
 {
     Out.Data.Write(MRef._Size, MRef._Address);
@@ -122,8 +122,8 @@ inline KOutChannel& operator << (
 //  Serializer for blobs for KMemChannel
 //
 inline KMemChannel& operator << (
-    __in KMemChannel& Ch,
-    __in KMemRef const & MRef
+    KMemChannel& Ch,
+    KMemRef const & MRef
     )
 {
     Ch.Write(MRef._Size, MRef._Address);
@@ -136,11 +136,11 @@ inline KMemChannel& operator << (
 template <typename T>
 inline KOutChannel& operator << (KOutChannel& Out, KArray<T> const & Array)
 {
-    ULONG Count = Array.Count();
+    std::uint32_t Count = Array.Count();
     Out << Count;
     if (Count)
     {
-        for (ULONG i = 0; i < Count; i++)
+        for (std::uint32_t i = 0; i < Count; i++)
         {
             Out << Array[i];
         }
@@ -157,13 +157,13 @@ inline KOutChannel& operator << (KOutChannel& Out, KArray<T> const & Array)
 //
 inline KMemChannel&
 operator << (
-    __in KMemChannel& Ch,
-    __in const PUNICODE_STRING PStr
+    KMemChannel& Ch,
+    const PUNICODE_STRING PStr
     )
 {
-    USHORT Length = PStr->Length;
+    std::uint16_t Length = PStr->Length;
 
-    Ch.Write(sizeof(USHORT), &Length);
+    Ch.Write(sizeof(std::uint16_t), &Length);
 
     if (Length)
     {
@@ -179,8 +179,8 @@ operator << (
 //
 inline KOutChannel&
 operator << (
-    __in KOutChannel& Out,
-    __in const PUNICODE_STRING PStr
+    KOutChannel& Out,
+    const PUNICODE_STRING PStr
     )
 {
     Out.Data << PStr;
@@ -191,8 +191,8 @@ operator << (
 //
 inline KOutChannel&
 operator <<(
-    __in KOutChannel& Out,
-    __in KWString& Str)
+    KOutChannel& Out,
+    KWString& Str)
 {
     Out.Data << PUNICODE_STRING(Str);
     return Out;
@@ -205,14 +205,14 @@ operator <<(
 template <typename T>
 inline KOutChannel&
 operator << (
-    __in KOutChannel& Out,
-    __in KSharedPtr<T>& Ptr
+    KOutChannel& Out,
+    KSharedPtr<T>& Ptr
     )
 {
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     if (Ptr)
     {
-       ObjectPresent = TRUE;
+       ObjectPresent = true;
     }
     Out << ObjectPresent;
     if (ObjectPresent)
@@ -239,29 +239,29 @@ struct KMessageGUID
 template <typename T>
 inline KOutChannel& operator <<(KOutChannel& Out, const T* Val)
 {
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     if (Val)
     {
-        ObjectPresent = TRUE;
+        ObjectPresent = true;
         Out << ObjectPresent;
         Out.Data.Write(sizeof(T), Val);
         Out.SetStatus(Result);
     }
     else
     {
-        ObjectPresent = FALSE;
+        ObjectPresent = false;
     }
     return Out;
 }
 
 KMemChannel& operator<<(
-    __in KMemChannel& Out,
-    __in KVariant const & Var
+    KMemChannel& Out,
+    KVariant const & Var
     );
 
 inline KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KVariant const & Var
+    KOutChannel& Out,
+    KVariant const & Var
     )
 {
     Out.Data << Var;
@@ -274,8 +274,8 @@ inline KOutChannel& operator<<(
 // Implementation in .cpp file
 //
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KIoBuffer::SPtr& Buf
+    KOutChannel& Out,
+    KIoBuffer::SPtr& Buf
     );
 
 //
@@ -284,8 +284,8 @@ KOutChannel& operator<<(
 // Implementation in .cpp file
 //
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KBuffer::SPtr& Buf
+    KOutChannel& Out,
+    KBuffer::SPtr& Buf
     );
 
 //
@@ -298,13 +298,13 @@ class KIDomNode;
 class KIMutableDomNode;
 
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KSharedPtr<KIDomNode>& Dom
+    KOutChannel& Out,
+    KSharedPtr<KIDomNode>& Dom
     );
 
 KOutChannel& operator<<(
-    __in KOutChannel& Out,
-    __in KSharedPtr<KIMutableDomNode>& Dom
+    KOutChannel& Out,
+    KSharedPtr<KIMutableDomNode>& Dom
     );
 
 // KInChannel
@@ -327,11 +327,11 @@ struct KInChannel : public KObject<KInChannel>
     KMemChannel     Meta;           // No underscore because it is directly addressable
     KMemChannel     Data;           //
 
-    VOID  Enqueue(__in KMemRef const & MemRef);
-    VOID  Log(__in NTSTATUS) const;
+    void  Enqueue(KMemRef const & MemRef);
+    void  Log(NTSTATUS) const;
     PVOID UserContext;
 
-    VOID
+    void
     ResetCursors()
     {
         Meta.ResetCursor();
@@ -344,7 +344,7 @@ struct KInChannel : public KObject<KInChannel>
     //
     NTSTATUS
     ReadMessageId(
-        __out GUID& Id
+        GUID& Id
         ) const;
 
 	KAllocator&
@@ -370,8 +370,8 @@ private:
 //
 template <typename T>
 inline KInChannel& operator >>(
-    __in KInChannel& In,
-    __in T& Val
+    KInChannel& In,
+    T& Val
     )
 {
     In.Data.Read(sizeof(T), &Val);
@@ -385,8 +385,8 @@ inline KInChannel& operator >>(
 //  the receiving buffer for the 'Ref' object.
 //
 inline KInChannel& operator >>(
-    __in KInChannel& In,
-    __in KMemRef& MRef
+    KInChannel& In,
+    KMemRef& MRef
     )
 {
     In.Data.Read(MRef._Size, MRef._Address, &MRef._Param);
@@ -394,8 +394,8 @@ inline KInChannel& operator >>(
 }
 
 inline KInChannel& operator >>(
-    __in KInChannel& In,
-    __in KMemRef&& MRef
+    KInChannel& In,
+    KMemRef&& MRef
     )
 {
     In.Data.Read(MRef._Size, MRef._Address, &MRef._Param);
@@ -409,8 +409,8 @@ inline KInChannel& operator >>(
 //  the receiving buffer for the 'Ref' object.
 //
 inline KMemChannel& operator >>(
-    __in KMemChannel& Ch,
-    __in KMemRef& MRef
+    KMemChannel& Ch,
+    KMemRef& MRef
     )
 {
     Ch.Read(MRef._Size, MRef._Address, &MRef._Param);
@@ -425,25 +425,25 @@ inline KMemChannel& operator >>(
 //
 inline KMemChannel&
 operator >> (
-    __in  KMemChannel& Ch,
-    __out PUNICODE_STRING Str
+     KMemChannel& Ch,
+    PUNICODE_STRING Str
     )
 {
-    USHORT Length = 0;
-    Ch.Read(sizeof(USHORT), &Length);
+    std::uint16_t Length = 0;
+    Ch.Read(sizeof(std::uint16_t), &Length);
     if (Length)
     {
        // We will superimpose a null terminator.
        //
-       if (Length > UINT16_MAX - sizeof(WCHAR))
+       if (Length > UINT16_MAX - sizeof(wchar_t))
        {
             KInvariant(false);
             *Str = {};
             return Ch;
        }
-       Str->MaximumLength = static_cast<USHORT>(Length + sizeof(WCHAR));
+       Str->MaximumLength = static_cast<std::uint16_t>(Length + sizeof(wchar_t));
        Str->Length = Length;
-       Str->Buffer = PWSTR(_newArray<UCHAR>(KTL_TAG_SERIAL, Ch.Allocator(), Str->MaximumLength));
+       Str->Buffer = PWSTR(_newArray<std::uint8_t>(KTL_TAG_SERIAL, Ch.Allocator(), Str->MaximumLength));
        if (Str->Buffer == nullptr)
        {
             Ch.Log(STATUS_INSUFFICIENT_RESOURCES);
@@ -464,8 +464,8 @@ operator >> (
 
 inline KInChannel&
 operator >>(
-    __in KInChannel& In,
-    __in PUNICODE_STRING Str
+    KInChannel& In,
+    PUNICODE_STRING Str
     )
 {
     In.Data >> Str;
@@ -474,8 +474,8 @@ operator >>(
 
 inline KInChannel&
 operator >>(
-    __in KInChannel& In,
-    __in KWString& Str
+    KInChannel& In,
+    KWString& Str
     )
 {
     UNICODE_STRING Tmp;
@@ -490,8 +490,8 @@ operator >>(
 //
 template <typename T>
 inline KMemChannel& operator >>(
-    __in KMemChannel& Ch,
-    __in const T& Val
+    KMemChannel& Ch,
+    const T& Val
     )
 {
     Ch.Read(sizeof(T), PVOID(&Val));
@@ -505,11 +505,11 @@ inline KMemChannel& operator >>(
 //
 template <typename T>
 inline KInChannel& operator >>(
-    __in    KInChannel& In,
-    __inout T* Val
+       KInChannel& In,
+    T* Val
     )
 {
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     In >> ObjectPresent;
     if (ObjectPresent && Val)
     {
@@ -523,12 +523,12 @@ inline KInChannel& operator >>(
 //
 template <typename T>
 inline KInChannel& operator >> (
-    __in KInChannel& In,
-    __in KSharedPtr<T>& Ptr
+    KInChannel& In,
+    KSharedPtr<T>& Ptr
     )
 {
     // Read the stream to see if there is an object there or not.
-    BOOLEAN ObjectPresent = FALSE;
+    std::uint8_t ObjectPresent = false;
     In >> ObjectPresent;
     if (ObjectPresent)
     {
@@ -554,15 +554,15 @@ inline KInChannel& operator >> (
 //
 template <typename T>
 inline KInChannel& operator >> (
-    __in KInChannel& In,
-    __in KArray<T>& Array
+    KInChannel& In,
+    KArray<T>& Array
     )
 {
-    ULONG Count;
+    std::uint32_t Count;
     In >> Count;
     if (Count)
     {
-        for (ULONG i = 0; i < Count; i++)
+        for (std::uint32_t i = 0; i < Count; i++)
         {
             T tmp;
             In >> tmp;
@@ -573,16 +573,16 @@ inline KInChannel& operator >> (
 }
 
 KMemChannel& operator >>(
-    __in    KMemChannel& In,
-    __inout KVariant& Var
+       KMemChannel& In,
+    KVariant& Var
     );
 
 //
 // Deserializer for KVariant
 //
 inline KInChannel& operator>>(
-    __in    KInChannel& In,
-    __inout KVariant& Var
+       KInChannel& In,
+    KVariant& Var
     )
 {
     In.Data >> Var;
@@ -596,8 +596,8 @@ inline KInChannel& operator>>(
 //  in the input channel.
 //
 inline KInChannel& operator>>(
-    __in KInChannel& In,
-    __in KMessageGUID const & Check
+    KInChannel& In,
+    KMessageGUID const & Check
     )
 {
     KGuid Test;
@@ -615,8 +615,8 @@ inline KInChannel& operator>>(
 // Implementation in .cpp file
 //
 KInChannel& operator>>(
-    __in KInChannel& In,
-    __in KIoBuffer::SPtr& Buf
+    KInChannel& In,
+    KIoBuffer::SPtr& Buf
     );
 
 //
@@ -625,8 +625,8 @@ KInChannel& operator>>(
 // Implementation in .cpp file
 //
 KInChannel& operator>>(
-    __in KInChannel& In,
-    __in KBuffer::SPtr& Buf
+    KInChannel& In,
+    KBuffer::SPtr& Buf
     );
 
 //
@@ -636,13 +636,13 @@ KInChannel& operator>>(
 //
 
 KInChannel& operator>>(
-    __in    KInChannel& In,
-    __inout KSharedPtr<KIDomNode>& Dom
+       KInChannel& In,
+    KSharedPtr<KIDomNode>& Dom
     );
 
 KInChannel& operator>>(
-    __in    KInChannel& In,
-    __inout KSharedPtr<KIMutableDomNode>& Dom
+       KInChannel& In,
+    KSharedPtr<KIMutableDomNode>& Dom
     );
 
 //
@@ -653,9 +653,9 @@ KInChannel& operator>>(
 //
 NTSTATUS
 _KIoChannelTransfer(
-    __in KInChannel&  Dest,
-    __in KOutChannel& Src,
-    __in KAllocator& Alloc
+    KInChannel&  Dest,
+    KOutChannel& Src,
+    KAllocator& Alloc
     );
 
 typedef enum { eBlockTypeNull = 0, eBlockTypeMeta = 1, eBlockTypeData = 2, eBlockTypeDeferred = 3 } SerialBlockType;
@@ -682,7 +682,7 @@ public:
     template <class T>
     NTSTATUS
     Serialize(
-        __in T& Object
+        T& Object
         )
         {
             _OutChannel << Object;
@@ -698,9 +698,9 @@ public:
     //    STATUS_NO_DATA_DETECTED if this is called before serialization.
     //
     NTSTATUS GetSizes(
-        __out ULONG& MetaBytes,
-        __out ULONG& DataBytes,
-        __out ULONG& DeferredBytes
+        std::uint32_t& MetaBytes,
+        std::uint32_t& DataBytes,
+        std::uint32_t& DeferredBytes
         );
 
     // Reset
@@ -729,7 +729,7 @@ public:
     //
     NTSTATUS
     Reset(
-        __in SerialBlockType Filter
+        SerialBlockType Filter
         );
 
     // KSerializer::NextBlock
@@ -748,7 +748,7 @@ public:
     //
     NTSTATUS
     NextBlock(
-        __out KMemRef& BlockRef
+        KMemRef& BlockRef
         );
 
 
@@ -765,15 +765,15 @@ public:
     //    If TRUE, the serialized object contains deferred blocks.
     //    If FALSE, the object has no deferred blocks.
     //
-    BOOLEAN
+    std::uint8_t
     HasDeferredBlocks();
 
 
 private:
-    ULONG       _Iterator;
-    ULONG       _FilterType;
-    ULONG       _DataBlockCount;
-    ULONG       _MetaBlockCount;
+    std::uint32_t       _Iterator;
+    std::uint32_t       _FilterType;
+    std::uint32_t       _DataBlockCount;
+    std::uint32_t       _MetaBlockCount;
     KOutChannel _OutChannel;
 };
 
@@ -786,12 +786,12 @@ private:
 
 struct KSerializationBaseHeader
 {
-    ULONGLONG   _Control;
+    std::uint64_t   _Control;
 
-    ULONG       _MetaLength;
-    ULONG       _DataLength;
-    ULONG       _DeferredLength;
-    ULONG       _Reserved1;
+    std::uint32_t       _MetaLength;
+    std::uint32_t       _DataLength;
+    std::uint32_t       _DeferredLength;
+    std::uint32_t       _Reserved1;
 };
 
 // KSerializeToBuffer
@@ -818,10 +818,10 @@ struct KSerializationBaseHeader
 template <class T>
 NTSTATUS
 KSerializeToBuffer(
-    __in T const & Object,
-    __out KMemRef& SerializedBuffer,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    T const & Object,
+    KMemRef& SerializedBuffer,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -859,7 +859,7 @@ KSerializeToBuffer(
         return status;
     }
 
-    const ULONG serializedSize = sizeof(Header) + Header._MetaLength + Header._DataLength + Header._DeferredLength;
+    const std::uint32_t serializedSize = sizeof(Header) + Header._MetaLength + Header._DataLength + Header._DeferredLength;
     SerializedBuffer._Param = serializedSize;
 
     if (SerializedBuffer._Size < serializedSize)
@@ -872,9 +872,9 @@ KSerializeToBuffer(
     //
 
     PUCHAR p = (PUCHAR)SerializedBuffer._Address;
-    UCHAR* const endOfBuffer = (PUCHAR)SerializedBuffer._Address + SerializedBuffer._Size;
+    std::uint8_t* const endOfBuffer = (PUCHAR)SerializedBuffer._Address + SerializedBuffer._Size;
 
-    KMemCpySafe(p, (ULONG)(endOfBuffer - p), &Header, sizeof(Header));
+    KMemCpySafe(p, (std::uint32_t)(endOfBuffer - p), &Header, sizeof(Header));
     p += sizeof(Header);
 
     //
@@ -955,10 +955,10 @@ KSerializeToBuffer(
 template <class T>
 NTSTATUS
 KSerializeToBuffer(
-    __in T const & Object,
-    __out KBuffer& SerializedBuffer,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    T const & Object,
+    KBuffer& SerializedBuffer,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -986,7 +986,7 @@ KSerializeToBuffer(
     // Set the output buffer to the serialized size.
     //
 
-    status = SerializedBuffer.SetSize(BlockRef._Param, FALSE, AllocationTag);
+    status = SerializedBuffer.SetSize(BlockRef._Param, false, AllocationTag);
     if (!NT_SUCCESS(status))
     {
         return status;
@@ -1005,17 +1005,17 @@ KSerializeToBuffer(
 
 //  Type-erased pointers to constructor & deserializer, and destructor
 //
-typedef NTSTATUS (*PfnKConstruct)(KInChannel& In, VOID*& _This);
-typedef KInChannel& (*PfnKDeserialize)(KInChannel& In, VOID* _This);
-typedef VOID (*PfnKDestruct)(VOID* _This);
-typedef KSharedBase* (*PfnKCastToSharedBase)(VOID* _This);
+typedef NTSTATUS (*PfnKConstruct)(KInChannel& In, void*& _This);
+typedef KInChannel& (*PfnKDeserialize)(KInChannel& In, void* _This);
+typedef void (*PfnKDestruct)(void* _This);
+typedef KSharedBase* (*PfnKCastToSharedBase)(void* _This);
 
 //  Type-erased pointers to serializer
 //  The type UCHAR is used to work around the issue of no VOID& in C++.
 //  Since all objects should be aligned at least at UCHAR boundary, it is OK
 //  to cast any T& to UCHAR&.
 //
-typedef KOutChannel& (*PfnKSerialize)(KOutChannel& Out, UCHAR& _This);
+typedef KOutChannel& (*PfnKSerialize)(KOutChannel& Out, std::uint8_t& _This);
 
 // KDeserializer
 //
@@ -1060,8 +1060,8 @@ public:
     //      STATUS_SUCCESS
     //
     NTSTATUS LoadBlock(
-        __in SerialBlockType Type,
-        __in KMemRef const & BlockRef
+        SerialBlockType Type,
+        KMemRef const & BlockRef
         );
 
     // Deserialize
@@ -1077,8 +1077,8 @@ public:
     template <class T>
     NTSTATUS
     Deserialize(
-        __in  PVOID UserContext,
-        __out T*& Object
+         PVOID UserContext,
+        T*& Object
         )
         {
             _InChannel.ResetCursors();
@@ -1105,10 +1105,10 @@ public:
     //
     NTSTATUS
     UntypedDeserialize(
-        __in PVOID UserContext,
-        __in PfnKConstruct   ConstructorPtr,
-        __in PfnKDeserialize DeserializerPtr,
-        __out VOID*& TheObject
+        PVOID UserContext,
+        PfnKConstruct   ConstructorPtr,
+        PfnKDeserialize DeserializerPtr,
+        void*& TheObject
         );
 
     // HasDeferredBlocks
@@ -1122,7 +1122,7 @@ public:
     //    If TRUE, the caller must call NextDeferredBlock one or more times.
     //    If FALSE, the object should be considered fully deserialized.
     //
-    BOOLEAN
+    std::uint8_t
     HasDeferredBlocks();
 
     // NextDeferredBlock
@@ -1140,7 +1140,7 @@ public:
     //
     NTSTATUS
     NextDeferredBlock(
-        __out KMemRef& Destination
+        KMemRef& Destination
         );
 
 
@@ -1170,18 +1170,18 @@ private:
 template<class T>
 NTSTATUS
 KDeserializeFromBuffer(
-    __in KMemRef& SerializedBuffer,
-    __in  PVOID UserContext,
-    __out T*& Object,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KMemRef& SerializedBuffer,
+     PVOID UserContext,
+    T*& Object,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
 
     Object = nullptr;
 
-    ULONG ExpectedSize = sizeof(KSerializationBaseHeader);
+    std::uint32_t ExpectedSize = sizeof(KSerializationBaseHeader);
     if (SerializedBuffer._Param < ExpectedSize)
     {
         return STATUS_BUFFER_TOO_SMALL;
@@ -1217,7 +1217,7 @@ KDeserializeFromBuffer(
     //
 
     PUCHAR p = (PUCHAR)SerializedBuffer._Address;
-    UCHAR* const endOfBuffer = (PUCHAR)SerializedBuffer._Address + SerializedBuffer._Param;
+    std::uint8_t* const endOfBuffer = (PUCHAR)SerializedBuffer._Address + SerializedBuffer._Param;
 
     p += sizeof(KSerializationBaseHeader);  // Skip the header at the beginning of the buffer
 
@@ -1312,11 +1312,11 @@ KDeserializeFromBuffer(
 template<class T>
 NTSTATUS
 KDeserializeFromBuffer(
-    __in KBuffer& SerializedBuffer,
-    __in  PVOID UserContext,
-    __out T*& Object,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KBuffer& SerializedBuffer,
+     PVOID UserContext,
+    T*& Object,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -1352,12 +1352,12 @@ public:
 
     NTSTATUS
     Read(
-        __in KSerializer& Ser
+        KSerializer& Ser
         );
 
     NTSTATUS
     WritePass1(
-        __in KDeserializer& Deser
+        KDeserializer& Deser
         );
 
     // WritePass2
@@ -1368,15 +1368,15 @@ public:
     //
     NTSTATUS
     WritePass2(
-        __in KDeserializer& Deser
+        KDeserializer& Deser
         );
 
-    VOID
+    void
     Cleanup();
 
     NTSTATUS
     GetMessageId(
-        __out KGuid& MsgId
+        KGuid& MsgId
         );
 
 	KAllocator&
@@ -1420,7 +1420,7 @@ private:
     NTSTATUS __KConstruct(KInChannel& In, CLASS*& _This)
 
 #define K_DESTRUCT(CLASS) \
-    VOID __KDestruct(CLASS* _This)
+    void __KDestruct(CLASS* _This)
 
 #define K_DESERIALIZE(CLASS) \
     KInChannel& operator>>(KInChannel& In, CLASS& This)
@@ -1429,7 +1429,7 @@ private:
 // This is the generic version of destructing a object.
 //
 template <class T>
-VOID __KDestruct(__in_opt T* Object)
+void __KDestruct(T* Object)
 {
     _delete<T>(Object);
 }
@@ -1438,7 +1438,7 @@ VOID __KDestruct(__in_opt T* Object)
 // This template casts a KSharedBase derivation to its base class.
 //
 template <class T>
-KSharedBase* __KCastToSharedBase(__in_opt T* Object)
+KSharedBase* __KCastToSharedBase(T* Object)
 {
     return static_cast<KSharedBase*>(Object);
 }
@@ -1449,7 +1449,7 @@ KSharedBase* __KCastToSharedBase(__in_opt T* Object)
     PfnKConstruct((NTSTATUS (*)(KInChannel& In, CLASS*& _This))  __KConstruct)
 
 #define K_DESTRUCT_REF(CLASS)  \
-    PfnKDestruct((VOID (*)(CLASS* _This))  __KDestruct)
+    PfnKDestruct((void (*)(CLASS* _This))  __KDestruct)
 
 #define K_CAST_TO_SHARED_BASE_REF(CLASS)  \
     PfnKCastToSharedBase((KSharedBase* (*)(CLASS* _This))  __KCastToSharedBase)
@@ -1497,9 +1497,9 @@ public:
     static
     NTSTATUS
     Create(
-        __in ULONG AllocationTag,
-        __in KAllocator& Allocator,
-        __out KMessageTypeInfo::SPtr& Result
+        std::uint32_t AllocationTag,
+        KAllocator& Allocator,
+        KMessageTypeInfo::SPtr& Result
         );
 
     //
@@ -1507,9 +1507,9 @@ public:
     //
 
     template <class T>
-    VOID
+    void
     SetType(
-        __in GUID& MessageTypeId
+        GUID& MessageTypeId
         )
     {
         _MessageTypeId = MessageTypeId;
@@ -1527,9 +1527,9 @@ public:
     //
 
     template <class T>
-    VOID
+    void
     SetSharedType(
-        __in GUID& MessageTypeId
+        GUID& MessageTypeId
         )
     {
         SetType<T>(MessageTypeId);
@@ -1570,18 +1570,18 @@ public:
     static
     NTSTATUS
     Create(
-        __in ULONG AllocationTag,
-        __in KAllocator& Allocator,
-        __out KMessageTypeInfoTable::SPtr& Result,
-        __in ULONG HashTableSize = 43
+        std::uint32_t AllocationTag,
+        KAllocator& Allocator,
+        KMessageTypeInfoTable::SPtr& Result,
+        std::uint32_t HashTableSize = 43
         );
 
     template <class T>
     NTSTATUS
     Put(
-        __in GUID& MessageTypeId,
-        __in_opt PVOID UserContext,
-        __in BOOLEAN ForceUpdate = TRUE
+        GUID& MessageTypeId,
+        PVOID UserContext,
+        std::uint8_t ForceUpdate = true
         )
     {
         NTSTATUS status = STATUS_SUCCESS;
@@ -1602,9 +1602,9 @@ public:
     template <class T>
     NTSTATUS
     PutSharedType(
-        __in GUID& MessageTypeId,
-        __in_opt PVOID UserContext,
-        __in BOOLEAN ForceUpdate = TRUE
+        GUID& MessageTypeId,
+        PVOID UserContext,
+        std::uint8_t ForceUpdate = true
         )
     {
         NTSTATUS status = STATUS_SUCCESS;
@@ -1624,8 +1624,8 @@ public:
 
     NTSTATUS
     Get(
-        __in const GUID& MessageTypeId,
-        __out KMessageTypeInfo::SPtr& Entry
+        const GUID& MessageTypeId,
+        KMessageTypeInfo::SPtr& Entry
         )
     {
         K_LOCK_BLOCK(_TableLock)
@@ -1639,7 +1639,7 @@ public:
 
     NTSTATUS
     Remove(
-        __in GUID& MessageTypeId
+        GUID& MessageTypeId
         )
     {
         K_LOCK_BLOCK(_TableLock)
@@ -1652,8 +1652,8 @@ public:
 private:
 
     KMessageTypeInfoTable(
-        __in ULONG AllocationTag,
-        __in ULONG HashTableSize
+        std::uint32_t AllocationTag,
+        std::uint32_t HashTableSize
         );
 
     NTSTATUS Register(GUID const& id, KMessageTypeInfo::SPtr entry, bool replace);
@@ -1661,7 +1661,7 @@ private:
     {
         size_t operator()(GUID const& id) const { return K_DefaultHashFunction(id); }
     };
-    const ULONG _AllocationTag;
+    const std::uint32_t _AllocationTag;
     std::unordered_map<GUID, KMessageTypeInfo::SPtr, Hash> _TypeTable;
     std::mutex _TableLock;
 };

@@ -13,7 +13,7 @@ class KDatagramMetadata : public KObject<KDatagramMetadata>, public KShared<KDat
 
     struct MetadataItem
     {
-        ULONG id;
+        std::uint32_t id;
         KVariant data;
     };
 
@@ -30,18 +30,18 @@ public:
         return result ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    ULONG Count() const { return static_cast<ULONG>(_items.size()); }
+    std::uint32_t Count() const { return static_cast<std::uint32_t>(_items.size()); }
     void Clear() { _items.clear(); }
 
-    BOOLEAN RemoveById(ULONG id)
+    std::uint8_t RemoveById(std::uint32_t id)
     {
         auto item = std::ranges::find(_items, id, &MetadataItem::id);
-        if (item == _items.end()) { return FALSE; }
+        if (item == _items.end()) { return false; }
         _items.erase(item);
-        return TRUE;
+        return true;
     }
 
-    NTSTATUS Set(ULONG id, KVariant const& data)
+    NTSTATUS Set(std::uint32_t id, KVariant const& data)
     {
         auto item = std::ranges::find(_items, id, &MetadataItem::id);
         if (item != _items.end()) { item->data = data; }
@@ -53,7 +53,7 @@ public:
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS Get(ULONG id, KVariant& data) const
+    NTSTATUS Get(std::uint32_t id, KVariant& data) const
     {
         auto item = std::ranges::find(_items, id, &MetadataItem::id);
         if (item == _items.end()) { return STATUS_OBJECT_NAME_NOT_FOUND; }
@@ -61,11 +61,11 @@ public:
         return STATUS_SUCCESS;
     }
 
-    BOOLEAN GetAt(ULONG index, ULONG& id, KVariant& data) const
+    std::uint8_t GetAt(std::uint32_t index, std::uint32_t& id, KVariant& data) const
     {
-        if (index >= _items.size()) { return FALSE; }
+        if (index >= _items.size()) { return false; }
         id = _items[index].id;
         data = _items[index].data;
-        return TRUE;
+        return true;
     }
 };

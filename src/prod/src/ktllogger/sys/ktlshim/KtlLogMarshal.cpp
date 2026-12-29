@@ -19,7 +19,7 @@ const ULONG RequestMarshaller::KTLLOGGER_DEVICE_IOCTL;
 
 NTSTATUS
 RequestMarshaller::SetWriteIndex(
-    __in ULONG WriteIndex
+    ULONG WriteIndex
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -33,7 +33,7 @@ RequestMarshaller::SetWriteIndex(
             ULONG newSize = 2 * _KBuffer->QuerySize();
             
             status = _KBuffer->SetSize(newSize,
-                                          TRUE,                        // PreserveOldContents
+                                          true,                        // PreserveOldContents
                                           _AllocationTag);
             if (! NT_SUCCESS(status))
             {
@@ -51,9 +51,9 @@ RequestMarshaller::SetWriteIndex(
 
 NTSTATUS
 RequestMarshaller::WriteBytes(
-    __in_bcount(ByteCount) PUCHAR Bytes,
-    __in ULONG ByteCount,
-    __in ULONG Alignment
+    /* ByteCount bytes */ PUCHAR Bytes,
+    ULONG ByteCount,
+    ULONG Alignment
 )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -98,7 +98,7 @@ RequestMarshaller::WriteBytes(
 
 NTSTATUS
 RequestMarshaller::WriteKBuffer(
-    __in KBuffer::SPtr& Buffer
+    KBuffer::SPtr& Buffer
 )
 {
     NTSTATUS status;
@@ -137,9 +137,9 @@ RequestMarshaller::WriteKBuffer(
 NTSTATUS
 RequestMarshaller::WriteRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in RvdLogStream::RecordMetadata& Record
+    RvdLogStream::RecordMetadata& Record
 #else
-    __in RecordMetadata& Record     
+    RecordMetadata& Record
 #endif
 )
 {
@@ -188,9 +188,9 @@ RequestMarshaller::WriteRecordMetadata(
 NTSTATUS
 RequestMarshaller::WriteRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in KArray<RvdLogStream::RecordMetadata>& Array
+    KArray<RvdLogStream::RecordMetadata>& Array
 #else
-    __in KArray<RecordMetadata>& Array
+    KArray<RecordMetadata>& Array
 #endif
 )
 {
@@ -220,9 +220,9 @@ RequestMarshaller::WriteRecordMetadataArray(
 NTSTATUS
 RequestMarshaller::WriteKtlLogContainerIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in KArray<RvdLogId>& Array
+    KArray<RvdLogId>& Array
 #else
-    __in KArray<KtlLogContainerId>& Array
+    KArray<KtlLogContainerId>& Array
 #endif
 )
 {
@@ -252,9 +252,9 @@ RequestMarshaller::WriteKtlLogContainerIdArray(
 NTSTATUS
 RequestMarshaller::WriteKtlLogStreamIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in KArray<RvdLogStreamId>& Array
+    KArray<RvdLogStreamId>& Array
 #else
-    __in KArray<KtlLogStreamId>& Array
+    KArray<KtlLogStreamId>& Array
 #endif
 )
 {
@@ -283,7 +283,7 @@ RequestMarshaller::WriteKtlLogStreamIdArray(
 
 NTSTATUS
 RequestMarshaller::WriteString(
-    __in KString::CSPtr String
+    KString::CSPtr String
     )
 {
     NTSTATUS status;
@@ -330,7 +330,7 @@ RequestMarshaller::WriteString(
 //
 NTSTATUS
 RequestMarshaller::SetReadIndex(
-    __in ULONG ReadIndex
+    ULONG ReadIndex
 )
 {
     if (ReadIndex > _MaxIndex)
@@ -343,9 +343,9 @@ RequestMarshaller::SetReadIndex(
 }
 
 NTSTATUS RequestMarshaller::ReadBytes(
-    __in_bcount(ByteCount) PUCHAR Bytes,
-    __in ULONG ByteCount,
-    __in ULONG Alignment
+    /* ByteCount bytes */ PUCHAR Bytes,
+    ULONG ByteCount,
+    ULONG Alignment
 )
 {
     ULONG bytesLeft;
@@ -379,7 +379,7 @@ NTSTATUS RequestMarshaller::ReadBytes(
 
 NTSTATUS
 RequestMarshaller::ReadObjectTypeAndId(
-    __out OBJECT_TYPEANDID& ObjectTypeAndId 
+    OBJECT_TYPEANDID& ObjectTypeAndId
 )
 {
     NTSTATUS status;
@@ -393,7 +393,7 @@ RequestMarshaller::ReadObjectTypeAndId(
 
 NTSTATUS
 RequestMarshaller::ReadKBuffer(
-    __out KBuffer::SPtr& Buffer
+    KBuffer::SPtr& Buffer
 )
 {
     NTSTATUS status;
@@ -435,9 +435,9 @@ RequestMarshaller::ReadKBuffer(
 NTSTATUS
 RequestMarshaller::ReadRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in RvdLogStream::RecordMetadata& Record
+    RvdLogStream::RecordMetadata& Record
 #else
-    __in RecordMetadata& Record     
+    RecordMetadata& Record
 #endif
 )
 {
@@ -486,9 +486,9 @@ RequestMarshaller::ReadRecordMetadata(
 NTSTATUS
 RequestMarshaller::ReadRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in KArray<RvdLogStream::RecordMetadata>& Array
+    KArray<RvdLogStream::RecordMetadata>& Array
 #else
-    __in KArray<RecordMetadata>& Array
+    KArray<RecordMetadata>& Array
 #endif
 )
 {
@@ -538,9 +538,9 @@ RequestMarshaller::ReadRecordMetadataArray(
 NTSTATUS
 RequestMarshaller::ReadKtlLogContainerIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in KArray<RvdLogId>& Array
+    KArray<RvdLogId>& Array
 #else
-    __in KArray<KtlLogContainerId>& Array
+    KArray<KtlLogContainerId>& Array
 #endif
 )
 {
@@ -589,9 +589,9 @@ RequestMarshaller::ReadKtlLogContainerIdArray(
 NTSTATUS
 RequestMarshaller::ReadKtlLogStreamIdArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-    __in KArray<RvdLogStreamId>& Array
+    KArray<RvdLogStreamId>& Array
 #else
-    __in KArray<KtlLogStreamId>& Array
+    KArray<KtlLogStreamId>& Array
 #endif
 )
 {
@@ -639,7 +639,7 @@ RequestMarshaller::ReadKtlLogStreamIdArray(
 
 NTSTATUS
 RequestMarshaller::ReadString(
-    __out KString::CSPtr& String
+    KString::CSPtr& String
 )
 {
     NTSTATUS status;
@@ -657,7 +657,7 @@ RequestMarshaller::ReadString(
 
 NTSTATUS
 RequestMarshaller::ReadString(
-    __out KString::SPtr& String
+    KString::SPtr& String
 )
 {
     NTSTATUS status;
@@ -707,7 +707,7 @@ RequestMarshaller::RequestMarshaller()
 }
 
 RequestMarshaller::RequestMarshaller(
-    __in ULONG AllocationTag
+    ULONG AllocationTag
     )
 {
     _AllocationTag = AllocationTag;

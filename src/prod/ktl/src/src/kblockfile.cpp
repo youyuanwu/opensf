@@ -35,10 +35,10 @@ Revision History:
 using namespace ktl;
 #endif
 
-LONGLONG g_BlockFileNumBytesReceived = 0;
-LONGLONG g_BlockFileNumBytesSent = 0;
-BOOLEAN KBlockFile::NoScatterGather = FALSE;
-LONG KBlockFile::DisableDiskIo = FALSE;
+std::int64_t g_BlockFileNumBytesReceived = 0;
+std::int64_t g_BlockFileNumBytesSent = 0;
+std::uint8_t KBlockFile::NoScatterGather = false;
+std::int32_t KBlockFile::DisableDiskIo = false;
 
 class KBlockFileStandard : public KBlockFile {
 
@@ -46,13 +46,13 @@ class KBlockFileStandard : public KBlockFile {
     
     FAILABLE
     KBlockFileStandard(
-        __in std::wstring&& FileName,
-        __in CreateDisposition Disposition,
-        __in CreateOptions Options,
-        __in BOOLEAN IsWriteThrough,
-        __in BOOLEAN CreateSparseFile,
-        __in ULONG QueueDepth,                     
-        __in ULONG AllocationTag
+        std::wstring&& FileName,
+        CreateDisposition Disposition,
+        CreateOptions Options,
+        std::uint8_t IsWriteThrough,
+        std::uint8_t CreateSparseFile,
+        std::uint32_t QueueDepth,
+        std::uint32_t AllocationTag
         );
 
     public:
@@ -62,43 +62,43 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(CreateContext);
 
             CreateContext(
-                __in std::wstring_view FileName,
-                __in BOOLEAN IsWriteThrough,
-                __in BOOLEAN CreateSparseFile,
-                __in CreateDisposition Disposition,
-                __in CreateOptions Options,
-                __in ULONG QueueDepth,
-                __out KBlockFile::SPtr& File,
-                __in ULONG AllocationTag
+                std::wstring_view FileName,
+                std::uint8_t IsWriteThrough,
+                std::uint8_t CreateSparseFile,
+                CreateDisposition Disposition,
+                CreateOptions Options,
+                std::uint32_t QueueDepth,
+                KBlockFile::SPtr& File,
+                std::uint32_t AllocationTag
                 );
 
             private:
 
-                VOID
+                void
                 Zero(
                     );
 
-                VOID
+                void
                 Cleanup(
                     );
 
                 NTSTATUS
                 Initialize(
-                    __in std::wstring_view FileName,
-                    __in BOOLEAN IsWriteThrough,
-                    __in BOOLEAN CreateSparseFile,
-                    __in CreateDisposition Disposition,
-                    __in CreateOptions Options,
-                    __in ULONG QueueDepth,
-                    __out KBlockFile::SPtr& File,
-                    __in ULONG AllocationTag
+                    std::wstring_view FileName,
+                    std::uint8_t IsWriteThrough,
+                    std::uint8_t CreateSparseFile,
+                    CreateDisposition Disposition,
+                    CreateOptions Options,
+                    std::uint32_t QueueDepth,
+                    KBlockFile::SPtr& File,
+                    std::uint32_t AllocationTag
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 Execute(
                     );
 
@@ -106,12 +106,12 @@ class KBlockFileStandard : public KBlockFile {
                 friend KBlockFileStandard;
 
                 std::wstring _FileName;
-                BOOLEAN _IsWriteThrough;
-                BOOLEAN _CreateSparseFile;
+                std::uint8_t _IsWriteThrough;
+                std::uint8_t _CreateSparseFile;
                 CreateDisposition _Disposition;
                 CreateOptions _Options;
-                ULONG _QueueDepth;
-                ULONG _AllocationTag;
+                std::uint32_t _QueueDepth;
+                std::uint32_t _AllocationTag;
                 KBlockFile::SPtr* _File;
         };
 
@@ -120,38 +120,38 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(SetFileSizeContext);
 
             SetFileSizeContext(
-                __inout KBlockFileStandard& File,
-                __in ULONGLONG FileSize
+                KBlockFileStandard& File,
+                std::uint64_t FileSize
                 );
 
             private:
 
-                VOID
+                void
                 Zero(
                     );
 
-                VOID
+                void
                 Cleanup(
                     );
 
                 NTSTATUS
                 Initialize(
-                    __inout KBlockFileStandard& File,
-                    __in ULONGLONG FileSize
+                    KBlockFileStandard& File,
+                    std::uint64_t FileSize
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 Execute(
                     );
 
                 friend KBlockFileStandard;
 
                 KBlockFileStandard::SPtr _File;
-                ULONGLONG _FileSize;
+                std::uint64_t _FileSize;
 
         };
 
@@ -160,29 +160,29 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(SetSystemIoPriorityHintStandard);
 
             SetSystemIoPriorityHintStandard(
-                __inout KBlockFileStandard& File
+                KBlockFileStandard& File
                 );
 
         private:
 
-            VOID
+            void
                 Zero(
                 );
 
-            VOID
+            void
                 Cleanup(
                 );
 
             NTSTATUS
                 Initialize(
-                __inout KBlockFileStandard& File
+                KBlockFileStandard& File
                 );
 
-            VOID
+            void
                 OnStart(
                 );
 
-            VOID
+            void
                 Execute(
                 );
 
@@ -197,29 +197,29 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(EndOfFileStandard);
 
             EndOfFileStandard(
-                __inout KBlockFileStandard& File
+                KBlockFileStandard& File
                 );
 
         private:
 
-            VOID
+            void
                 Zero(
                 );
 
-            VOID
+            void
                 Cleanup(
                 );
 
             NTSTATUS
                 Initialize(
-                __inout KBlockFileStandard& File
+                KBlockFileStandard& File
                 );
 
-            VOID
+            void
                 OnStart(
                 );
 
-            VOID
+            void
                 Execute(
                 );
 
@@ -227,8 +227,8 @@ class KBlockFileStandard : public KBlockFile {
 
             KBlockFileStandard::SPtr _File;
             enum { SetEndOfFileOperation, GetEndOfFileOperation } _Operation;
-            LONGLONG _SetEndOfFile;
-            LONGLONG* _GetEndOfFile;
+            std::int64_t _SetEndOfFile;
+            std::int64_t* _GetEndOfFile;
         };
 
         class TransferStandard : public TransferContext {
@@ -237,56 +237,56 @@ class KBlockFileStandard : public KBlockFile {
 
             public:
 
-                VOID
+                void
                 InitializeForTransfer(
-                    __inout KBlockFileStandard& File,
-                    __in IoPriority Priority,
-                    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    __in TransferType Type,
-                    __in ULONGLONG Offset,
-                    __in_bcount(Length) VOID* Buffer,
-                    __in ULONG Length
+                    KBlockFileStandard& File,
+                    IoPriority Priority,
+                    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+                    TransferType Type,
+                    std::uint64_t Offset,
+                    /* Length bytes */ void* Buffer,
+                    std::uint32_t Length
                     );
 
-                VOID
+                void
                 InitializeForTransfer(
-                    __inout KBlockFileStandard& File,
-                    __in IoPriority Priority,
-                    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    __in TransferType Type,
-                    __in ULONGLONG Offset,
-                    __in KIoBuffer& IoBuffer
+                    KBlockFileStandard& File,
+                    IoPriority Priority,
+                    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+                    TransferType Type,
+                    std::uint64_t Offset,
+                    KIoBuffer& IoBuffer
                     );
 
-                VOID
+                void
                 InitializeForCopy(
-                    __inout KBlockFileStandard& File,
-                    __in IoPriority Priority,
-                    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    __in ULONGLONG SourceOffset,
-                    __in ULONGLONG TargetOffset,
-                    __in_bcount(Length) VOID* Buffer,
-                    __in ULONG Length
+                    KBlockFileStandard& File,
+                    IoPriority Priority,
+                    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+                    std::uint64_t SourceOffset,
+                    std::uint64_t TargetOffset,
+                    /* Length bytes */ void* Buffer,
+                    std::uint32_t Length
                     );
 
-                VOID
+                void
                 InitializeForCopy(
-                    __inout KBlockFileStandard& File,
-                    __in IoPriority Priority,
-                    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-                    __in ULONGLONG SourceOffset,
-                    __in ULONGLONG TargetOffset,
-                    __in KIoBuffer& IoBuffer
+                    KBlockFileStandard& File,
+                    IoPriority Priority,
+                    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+                    std::uint64_t SourceOffset,
+                    std::uint64_t TargetOffset,
+                    KIoBuffer& IoBuffer
                     );
 
 
             private:
 
-                VOID
+                void
                 Zero(
                     );
 
-                VOID
+                void
                 Cleanup(
                     );
 
@@ -294,15 +294,15 @@ class KBlockFileStandard : public KBlockFile {
                 Initialize(
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 OnCancel(
                     );
 
-                VOID
+                void
                 OnReuse(
                     );
 
@@ -319,14 +319,14 @@ class KBlockFileStandard : public KBlockFile {
                 IoPriority _Priority;
                 SystemIoPriorityHint _IoPriorityHint;
                 TransferType _TransferType;
-                BOOLEAN _IsCopy;
-                BOOLEAN _InQueue;
-                ULONGLONG _Offset;
-                ULONGLONG _TargetOffset;
-                VOID* _Buffer;
-                ULONG _Length;
+                std::uint8_t _IsCopy;
+                std::uint8_t _InQueue;
+                std::uint64_t _Offset;
+                std::uint64_t _TargetOffset;
+                void* _Buffer;
+                std::uint32_t _Length;
                 KIoBuffer::SPtr _IoBuffer;
-                std::atomic<LONG> _RefCount;
+                std::atomic<std::int32_t> _RefCount;
                 std::atomic<NTSTATUS> _Status;
 
                 KInstrumentedOperation _InstrumentedOperation;
@@ -337,40 +337,40 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(FlushStandard);
 
             FlushStandard(
-                __in KBlockFileStandard& File
+                KBlockFileStandard& File
                 );
 
             public:
 
-                VOID
+                void
                 InitializeForFlush(
-                    __inout KBlockFileStandard& File
+                    KBlockFileStandard& File
                     );
 
             private:
 
-                VOID
+                void
                 Zero(
                     );
 
-                VOID
+                void
                 Cleanup(
                     );
 
                 NTSTATUS
                 Initialize(
-                    __in KBlockFileStandard& File
+                    KBlockFileStandard& File
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 OnReuse(
                     );
 
-                VOID
+                void
                 Execute(
                     );
 
@@ -385,50 +385,50 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(TrimStandard);
 
             TrimStandard(
-                __in KBlockFileStandard& File
+                KBlockFileStandard& File
                 );
 
             public:
 
-                VOID
+                void
                 InitializeForTrim(
-                    __inout KBlockFileStandard& File,
-                    __in ULONGLONG TrimFrom,
-                    __in ULONGLONG TrimToPlusOne
+                    KBlockFileStandard& File,
+                    std::uint64_t TrimFrom,
+                    std::uint64_t TrimToPlusOne
                     );
 
             private:
 
-                VOID
+                void
                 Zero(
                     );
 
-                VOID
+                void
                 Cleanup(
                     );
 
                 NTSTATUS
                 Initialize(
-                    __in KBlockFileStandard& File
+                    KBlockFileStandard& File
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 OnReuse(
                     );
 
-                VOID
+                void
                 Execute(
                     );
 
                 friend class KBlockFileStandard;
 
                 KBlockFileStandard::SPtr _File;
-                ULONGLONG _TrimFrom;
-                ULONGLONG _TrimToPlusOne;
+                std::uint64_t _TrimFrom;
+                std::uint64_t _TrimToPlusOne;
         };
 
         class QueryAllocationsStandard : public QueryAllocationsContext, public KThreadPool::WorkItem {
@@ -436,91 +436,91 @@ class KBlockFileStandard : public KBlockFile {
             K_FORCE_SHARED(QueryAllocationsStandard);
 
             QueryAllocationsStandard(
-                __in KBlockFileStandard& File
+                KBlockFileStandard& File
                 );
 
             public:
 
-                VOID
+                void
                 InitializeForQueryAllocations(
-                    __inout KBlockFileStandard& File,
-                    __in ULONGLONG QueryFrom,
-                    __in ULONGLONG Length,
-                    __inout std::vector<AllocatedRange>& Results
+                    KBlockFileStandard& File,
+                    std::uint64_t QueryFrom,
+                    std::uint64_t Length,
+                    std::vector<AllocatedRange>& Results
                     );
 
             private:
 
-                VOID
+                void
                 Zero(
                     );
 
-                VOID
+                void
                 Cleanup(
                     );
 
                 NTSTATUS
                 Initialize(
-                    __in KBlockFileStandard& File
+                    KBlockFileStandard& File
                     );
 
-                VOID
+                void
                 OnStart(
                     );
 
-                VOID
+                void
                 OnReuse(
                     );
 
-                VOID
+                void
                 Execute(
                     );
 
                 friend class KBlockFileStandard;
 
                 KBlockFileStandard::SPtr _File;
-                ULONGLONG _QueryFrom;
-                ULONGLONG _Length;
+                std::uint64_t _QueryFrom;
+                std::uint64_t _Length;
                 std::vector<AllocatedRange>* _Results;
         };
 
-        const WCHAR*
+        const wchar_t*
         GetFileName(
             ) override;
 
-        ULONGLONG
+        std::uint64_t
         QueryFileSize(
             ) override;
 
         void
         QueryFileHandle(
-            __out HANDLE& Handle
+            HANDLE& Handle
             ) override;
 
-        BOOLEAN
+        std::uint8_t
         IsWriteThrough(
             ) override;
 
-        BOOLEAN
+        std::uint8_t
         IsSparseFile(
             ) override;
 
         NTSTATUS
         SetSparseFile(
-            __in BOOLEAN IsSparseFile
+            std::uint8_t IsSparseFile
             ) override;
         
         static NTSTATUS AllocateCreateContext(
-            __out CreateContext*& createContext,
-            __in std::wstring_view FileName,
-            __in BOOLEAN IsWriteThrough,
-            __in BOOLEAN IsSparseFile,
-            __in KBlockFile::CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __in ULONG QueueDepth,
-            __out KBlockFile::SPtr& File,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag
+            CreateContext*& createContext,
+            std::wstring_view FileName,
+            std::uint8_t IsWriteThrough,
+            std::uint8_t IsSparseFile,
+            KBlockFile::CreateDisposition Disposition,
+            CreateOptions Options,
+            std::uint32_t QueueDepth,
+            KBlockFile::SPtr& File,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag
             );
 
         KBlockFile::SystemIoPriorityHint
@@ -529,286 +529,286 @@ class KBlockFileStandard : public KBlockFile {
         
         NTSTATUS
         AllocateSetSystemIoPriorityHint(
-            __out SetSystemIoPriorityHintContext::SPtr& Async,
-            __in ULONG AllocationTag
+            SetSystemIoPriorityHintContext::SPtr& Async,
+            std::uint32_t AllocationTag
             ) override;
 
         NTSTATUS
         SetSystemIoPriorityHint(
-            __in SystemIoPriorityHint IoPriorityHint,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL,
-            __in_opt SetSystemIoPriorityHintContext* Async = NULL
+            SystemIoPriorityHint IoPriorityHint,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL,
+            SetSystemIoPriorityHintContext* Async = NULL
             ) override;
 
         NTSTATUS
         AllocateEndOfFileContext(
-            __out EndOfFileContext::SPtr& Async,
-            __in ULONG AllocationTag = KTL_TAG_FILE
+            EndOfFileContext::SPtr& Async,
+            std::uint32_t AllocationTag = KTL_TAG_FILE
             ) override ;
 
         NTSTATUS
         SetEndOfFile(
-            __in LONGLONG EndOfFile,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL,
-            __in_opt EndOfFileContext* Async = NULL
+            std::int64_t EndOfFile,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL,
+            EndOfFileContext* Async = NULL
             ) override ;
 
 #if defined(K_UseResumable)
         Awaitable<NTSTATUS>
         SetEndOfFileAsync(
-            __in LONGLONG EndOfFile,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL,
-            __in_opt EndOfFileContext* Async = NULL
+            std::int64_t EndOfFile,
+            KAsyncContextBase* const ParentAsync = NULL,
+            EndOfFileContext* Async = NULL
             ) override;
 #endif
 
         NTSTATUS
         GetEndOfFile(
-            __out LONGLONG& EndOfFile,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL,
-            __in_opt EndOfFileContext* Async = NULL
+            std::int64_t& EndOfFile,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL,
+            EndOfFileContext* Async = NULL
             ) override ;
 
 #if defined(K_UseResumable)
         Awaitable<NTSTATUS>
         GetEndOfFileAsync(
-            __out LONGLONG& EndOfFile,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL,
-            __in_opt EndOfFileContext* Async = NULL
+            std::int64_t& EndOfFile,
+            KAsyncContextBase* const ParentAsync = NULL,
+            EndOfFileContext* Async = NULL
             ) override;
 #endif
 
         NTSTATUS
         SetFileSize(
-            __in ULONGLONG FileSize,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync
+            std::uint64_t FileSize,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync
             ) override;
 
 #if defined(K_UseResumable)
         Awaitable<NTSTATUS>
         SetFileSizeAsync(
-            __in ULONGLONG FileSize,
-            __in_opt KAsyncContextBase* const ParentAsync
+            std::uint64_t FileSize,
+            KAsyncContextBase* const ParentAsync
             ) override;
 #endif
 
         NTSTATUS
         AllocateTransfer(
-            __out TransferContext::SPtr& Async,
-            __in ULONG AllocationTag
+            TransferContext::SPtr& Async,
+            std::uint32_t AllocationTag
             ) override;
 
         NTSTATUS
         Transfer(
-            __in IoPriority Priority,
-            __in TransferType Type,
-            __in ULONGLONG Offset,
-            __in_bcount(Length) VOID* Buffer,
-            __in ULONG Length,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            TransferType Type,
+            std::uint64_t Offset,
+            /* Length bytes */ void* Buffer,
+            std::uint32_t Length,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             ) override;
 
 #if defined(K_UseResumable)
         Awaitable<NTSTATUS>
         TransferAsync(
-            __in IoPriority Priority,
-            __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            __in TransferType Type,
-            __in ULONGLONG Offset,
-            __in KIoBuffer& IoBuffer,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            TransferType Type,
+            std::uint64_t Offset,
+            KIoBuffer& IoBuffer,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
         ) override;
 #endif
 
         NTSTATUS
         Transfer(
-            __in IoPriority Priority,
-            __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            __in TransferType Type,
-            __in ULONGLONG Offset,
-            __in_bcount(Length) VOID* Buffer,
-            __in ULONG Length,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            TransferType Type,
+            std::uint64_t Offset,
+            /* Length bytes */ void* Buffer,
+            std::uint32_t Length,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             ) override;
 
 #if defined(K_UseResumable)
         Awaitable<NTSTATUS>
         TransferAsync(
-            __in IoPriority Priority,
-            __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            __in TransferType Type,
-            __in ULONGLONG Offset,
-            __in_bcount(Length) VOID* Buffer,
-            __in ULONG Length,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            TransferType Type,
+            std::uint64_t Offset,
+            /* Length bytes */ void* Buffer,
+            std::uint32_t Length,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
         ) override;
 #endif
         
         NTSTATUS
         Transfer(
-            __in IoPriority Priority,
-            __in TransferType Type,
-            __in ULONGLONG Offset,
-            __in KIoBuffer& IoBuffer,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            TransferType Type,
+            std::uint64_t Offset,
+            KIoBuffer& IoBuffer,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             ) override;
 
         NTSTATUS
         Transfer(
-            __in IoPriority Priority,
-            __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            __in TransferType Type,
-            __in ULONGLONG Offset,
-            __in KIoBuffer& IoBuffer,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            TransferType Type,
+            std::uint64_t Offset,
+            KIoBuffer& IoBuffer,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             ) override;
 
         NTSTATUS
         Copy(
-            __in IoPriority Priority,
-            __in ULONGLONG SourceOffset,
-            __in ULONGLONG TargetOffset,
-            __in_bcount(Length) VOID* Buffer,
-            __in ULONG Length,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            std::uint64_t SourceOffset,
+            std::uint64_t TargetOffset,
+            /* Length bytes */ void* Buffer,
+            std::uint32_t Length,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             );
 
         NTSTATUS
         Copy(
-            __in IoPriority Priority,
-            __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            __in ULONGLONG SourceOffset,
-            __in ULONGLONG TargetOffset,
-            __in_bcount(Length) VOID* Buffer,
-            __in ULONG Length,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            std::uint64_t SourceOffset,
+            std::uint64_t TargetOffset,
+            /* Length bytes */ void* Buffer,
+            std::uint32_t Length,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             );
 
         NTSTATUS
         Copy(
-            __in IoPriority Priority,
-            __in ULONGLONG SourceOffset,
-            __in ULONGLONG TargetOffset,
-            __in KIoBuffer& IoBuffer,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            std::uint64_t SourceOffset,
+            std::uint64_t TargetOffset,
+            KIoBuffer& IoBuffer,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             ) override;
 
         NTSTATUS
         Copy(
-            __in IoPriority Priority,
-            __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            __in ULONGLONG SourceOffset,
-            __in ULONGLONG TargetOffset,
-            __in KIoBuffer& IoBuffer,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TransferContext* Async
+            IoPriority Priority,
+            KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            std::uint64_t SourceOffset,
+            std::uint64_t TargetOffset,
+            KIoBuffer& IoBuffer,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TransferContext* Async
             ) override;
 
         NTSTATUS
         AllocateFlush(
-            __out FlushContext::SPtr& Async,
-            __in ULONG AllocationTag
+            FlushContext::SPtr& Async,
+            std::uint32_t AllocationTag
             ) override;
 
         NTSTATUS
         Flush(
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt FlushContext* Async
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            FlushContext* Async
             ) override;
 
 #if defined(K_UseResumable)
         ktl::Awaitable<NTSTATUS>
         FlushAsync(
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt FlushContext* Async
+            KAsyncContextBase* const ParentAsync,
+            FlushContext* Async
             ) override;
 #endif
 
         NTSTATUS
         AllocateTrim(
-            __out TrimContext::SPtr& Async,
-            __in ULONG AllocationTag
+            TrimContext::SPtr& Async,
+            std::uint32_t AllocationTag
             ) override;
 
         NTSTATUS
         Trim(
-            __in ULONGLONG TrimFrom,
-            __in ULONGLONG TrimToPlusOne,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt TrimContext* Async
+            std::uint64_t TrimFrom,
+            std::uint64_t TrimToPlusOne,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            TrimContext* Async
             ) override;
 
 #if defined(K_UseResumable)
         Awaitable<NTSTATUS>
         TrimAsync(
-            __in ULONGLONG TrimFrom,
-            __in ULONGLONG TrimToPlusOne,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL,
-            __in_opt TrimContext* Async = NULL
+            std::uint64_t TrimFrom,
+            std::uint64_t TrimToPlusOne,
+            KAsyncContextBase* const ParentAsync = NULL,
+            TrimContext* Async = NULL
             ) override;
 #endif
 
         NTSTATUS
         AllocateQueryAllocations(
-            __out QueryAllocationsContext::SPtr& Async,
-            __in ULONG AllocationTag
+            QueryAllocationsContext::SPtr& Async,
+            std::uint32_t AllocationTag
             ) override;
 
         NTSTATUS
         QueryAllocations(
-            __in ULONGLONG QueryFrom,
-            __in ULONGLONG Length,
-            __inout std::vector<AllocatedRange>& Results,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt QueryAllocationsContext* Async
+            std::uint64_t QueryFrom,
+            std::uint64_t Length,
+            std::vector<AllocatedRange>& Results,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync,
+            QueryAllocationsContext* Async
             ) override;
 
 #if defined(K_UseResumable)
         Awaitable<NTSTATUS>
         QueryAllocationsAsync(
-            __in ULONGLONG QueryFrom,
-            __in ULONGLONG Length,
-            __inout std::vector<AllocatedRange>& Results,
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt QueryAllocationsContext* Async
+            std::uint64_t QueryFrom,
+            std::uint64_t Length,
+            std::vector<AllocatedRange>& Results,
+            KAsyncContextBase* const ParentAsync,
+            QueryAllocationsContext* Async
             ) override;
 #endif
         
-        VOID
+        void
         CancelAll(
             ) override;
 
-        VOID
+        void
         Close(
             ) override;
 
-        VOID
+        void
         SetBackgroundQueueLength(
-            __in ULONG BackgroundQueueLength
+            std::uint32_t BackgroundQueueLength
             ) override;
 
     private:
@@ -847,8 +847,8 @@ class KBlockFileStandard : public KBlockFile {
         // all the buffers for the IO and the TransferStandard to which
         // they belong.
         //
-        static const ULONG MaxIoSize = 0x100000; // 1 MB
-        static const ULONG MaxBlocksPerIo = MaxIoSize / BlockSize;
+        static const std::uint32_t MaxIoSize = 0x100000; // 1 MB
+        static const std::uint32_t MaxBlocksPerIo = MaxIoSize / BlockSize;
         static_assert(MaxBlocksPerIo <= KXM_MAX_FILE_SG);
 
         struct IoPacket {
@@ -857,15 +857,15 @@ class KBlockFileStandard : public KBlockFile {
             KBlockFileStandard* File;
             IoPriority Priority;
             TransferType Type;
-            BOOLEAN IsCopy;
-            ULONGLONG Offset;
-            ULONGLONG TargetOffset;
-            ULONG Length;
-            ULONG RemainingLength;
-            VOID* Buffer;
-            ULONG NumAlignedBuffers;
+            std::uint8_t IsCopy;
+            std::uint64_t Offset;
+            std::uint64_t TargetOffset;
+            std::uint32_t Length;
+            std::uint32_t RemainingLength;
+            void* Buffer;
+            std::uint32_t NumAlignedBuffers;
             KXMFileOffset AlignedBuffers[MaxBlocksPerIo];
-            ULONG NumTransferPackets;
+            std::uint32_t NumTransferPackets;
             
             TransferStandard* TransferPackets[MaxBlocksPerIo];
         };
@@ -875,89 +875,89 @@ class KBlockFileStandard : public KBlockFile {
             RequestQueue(
                 );
 
-            BOOLEAN
+            std::uint8_t
             IsEmpty(
                 );
 
             KNodeList<TransferStandard> Queue;
             TransferStandard* CurrentRequest;
-            ULONG CurrentRequestOffset;
+            std::uint32_t CurrentRequestOffset;
 
         };
 
-        VOID
+        void
         Zero(
             );
 
-        VOID
+        void
         Cleanup(
             );
 
         NTSTATUS
         Initialize(
-            __in CreateDisposition Disposition,
-            __in CreateOptions Options,
-            __in BOOLEAN IsWriteThrough,
-            __in BOOLEAN CreateSparseFile,
-            __in ULONG AllocationTag
+            CreateDisposition Disposition,
+            CreateOptions Options,
+            std::uint8_t IsWriteThrough,
+            std::uint8_t CreateSparseFile,
+            std::uint32_t AllocationTag
             );
 
-        VOID
+        void
         DispatchIoPackets(
             );
 
-        BOOLEAN
+        std::uint8_t
         FillIoPacket(
-            __inout IoPacket* Packet
+            IoPacket* Packet
             );
 
-        VOID
+        void
         AddToIoPacket(
-            __inout IoPacket* Packet,
-            __in TransferType Type,
-            __in BOOLEAN IsCopy,
-            __in ULONGLONG Offset,
-            __in ULONGLONG TargetOffset,
-            __in const VOID* Buffer,
-            __in ULONG Length,
-            __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-            __out ULONG& LengthNotAdded
+            IoPacket* Packet,
+            TransferType Type,
+            std::uint8_t IsCopy,
+            std::uint64_t Offset,
+            std::uint64_t TargetOffset,
+            const void* Buffer,
+            std::uint32_t Length,
+            KBlockFile::SystemIoPriorityHint IoPriorityHint,
+            std::uint32_t& LengthNotAdded
             );
 
-        VOID
+        void
         SendIoPacket(
-            __inout IoPacket* Packet
+            IoPacket* Packet
             );
 
         static
-        VOID
+        void
         IoCompletionRoutineUserMode(
-            __in VOID* File,
-            __inout OVERLAPPED* Overlapped,
-            __in DWORD Win32ErrorCode,
-            __in ULONG BytesTransferred
+            void* File,
+            OVERLAPPED* Overlapped,
+            std::uint32_t Win32ErrorCode,
+            std::uint32_t BytesTransferred
             );
 
         friend class FlushWorkItem;
 
         std::mutex _SpinLock;
         ktl::LinuxBlockFile _Backend;
-        ULONG _QueueDepth;
+        std::uint32_t _QueueDepth;
         std::wstring _FileName;
-        BOOLEAN _IsWriteThrough;
-        BOOLEAN _IsSparseFile;
-        BOOLEAN _IsReadOnlyFile;
-        ULONGLONG _FileSize;
-        ULONG _PageSize;
+        std::uint8_t _IsWriteThrough;
+        std::uint8_t _IsSparseFile;
+        std::uint8_t _IsReadOnlyFile;
+        std::uint64_t _FileSize;
+        std::uint32_t _PageSize;
         RequestQueue _Foreground;
         RequestQueue _Background;
         KNodeList<IoPacket> _IoPacketList;
-        ULONG _NumForegroundIoPacketsOutstanding;
-        ULONG _NumBackgroundIoPacketsOutstanding;
-        ULONG _MaxBackground;
-        volatile LONG _NumOSIoPacketsOutstanding;
+        std::uint32_t _NumForegroundIoPacketsOutstanding;
+        std::uint32_t _NumBackgroundIoPacketsOutstanding;
+        std::uint32_t _MaxBackground;
+        volatile std::int32_t _NumOSIoPacketsOutstanding;
         SystemIoPriorityHint _IoPriorityHint;
-        VOID* _RegistrationContext;
+        void* _RegistrationContext;
 
         KInstrumentedComponent::SPtr _InstrumentedComponent;
 
@@ -975,16 +975,16 @@ KBlockFile::KBlockFile(
 }
 
 NTSTATUS KBlockFileStandard::AllocateCreateContext(
-    __out KBlockFileStandard::CreateContext*& createContext,
-    __in std::wstring_view FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in BOOLEAN IsSparseFile,
-    __in KBlockFile::CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in ULONG QueueDepth,
-    __out KBlockFile::SPtr& File,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KBlockFileStandard::CreateContext*& createContext,
+    std::wstring_view FileName,
+    std::uint8_t IsWriteThrough,
+    std::uint8_t IsSparseFile,
+    KBlockFile::CreateDisposition Disposition,
+    CreateOptions Options,
+    std::uint32_t QueueDepth,
+    KBlockFile::SPtr& File,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     KBlockFileStandard::CreateContext* context;
@@ -1018,51 +1018,51 @@ NTSTATUS KBlockFileStandard::AllocateCreateContext(
 }
 
 NTSTATUS KBlockFile::Create(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return Create(FileName, IsWriteThrough, Disposition, CreateOptions{}, DefaultQueueDepth,
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
 ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return CreateAsync(FileName, IsWriteThrough, Disposition, CreateOptions{}, DefaultQueueDepth,
         File, ParentAsync, Allocator, AllocationTag);
 }
 
 NTSTATUS KBlockFile::Create(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return Create(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
 ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return CreateAsync(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
         File, ParentAsync, Allocator, AllocationTag);
 }
 
 NTSTATUS KBlockFile::Create(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
-    CreateOptions Options, ULONG QueueDepth,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, FALSE,
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, false,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
     if (!NT_SUCCESS(status)) { return status; }
     context->Start(ParentAsync, Completion);
@@ -1070,13 +1070,13 @@ NTSTATUS KBlockFile::Create(
 }
 
 ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
-    CreateOptions Options, ULONG QueueDepth,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, FALSE,
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, false,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
     if (!NT_SUCCESS(status)) { co_return status; }
     KBlockFileStandard::CreateContext::SPtr owner = context;
@@ -1085,51 +1085,51 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
 }
 
 NTSTATUS KBlockFile::CreateSparseFile(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return CreateSparseFile(FileName, IsWriteThrough, Disposition, eNoIntermediateBuffering, DefaultQueueDepth,
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
 ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return CreateSparseFileAsync(FileName, IsWriteThrough, Disposition, eNoIntermediateBuffering, DefaultQueueDepth,
         File, ParentAsync, Allocator, AllocationTag);
 }
 
 NTSTATUS KBlockFile::CreateSparseFile(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return CreateSparseFile(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
 ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     return CreateSparseFileAsync(FileName, IsWriteThrough, Disposition, Options, DefaultQueueDepth,
         File, ParentAsync, Allocator, AllocationTag);
 }
 
 NTSTATUS KBlockFile::CreateSparseFile(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
-    CreateOptions Options, ULONG QueueDepth,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, TRUE,
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, true,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
     if (!NT_SUCCESS(status)) { return status; }
     context->Start(ParentAsync, Completion);
@@ -1137,13 +1137,13 @@ NTSTATUS KBlockFile::CreateSparseFile(
 }
 
 ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
-    std::wstring_view FileName, BOOLEAN IsWriteThrough, CreateDisposition Disposition,
-    CreateOptions Options, ULONG QueueDepth,
+    std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
+    CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File,
-    KAsyncContextBase* ParentAsync, KAllocator& Allocator, ULONG AllocationTag)
+    KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     KBlockFileStandard::CreateContext* context;
-    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, TRUE,
+    auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, true,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
     if (!NT_SUCCESS(status)) { co_return status; }
     KBlockFileStandard::CreateContext::SPtr owner = context;
@@ -1151,9 +1151,9 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
     co_return co_await awaiter;
 }
 
-VOID
+void
 KBlockFile::SetBackgroundQueueLength(
-    __in ULONG
+    std::uint32_t
     )
 {
 }
@@ -1225,13 +1225,13 @@ KBlockFileStandard::~KBlockFileStandard(
 }
 
 KBlockFileStandard::KBlockFileStandard(
-    __in std::wstring&& FileName,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in BOOLEAN IsWriteThrough,
-    __in BOOLEAN CreateSparseFile,
-    __in ULONG QueueDepth,
-    __in ULONG AllocationTag
+    std::wstring&& FileName,
+    CreateDisposition Disposition,
+    CreateOptions Options,
+    std::uint8_t IsWriteThrough,
+    std::uint8_t CreateSparseFile,
+    std::uint32_t QueueDepth,
+    std::uint32_t AllocationTag
     ) : _IoPacketList(FIELD_OFFSET(IoPacket, ListEntry)),
         _FileName(std::move(FileName)),
         _QueueDepth(QueueDepth)
@@ -1240,14 +1240,14 @@ KBlockFileStandard::KBlockFileStandard(
     SetConstructorStatus(Initialize(Disposition, Options, IsWriteThrough, CreateSparseFile, AllocationTag));
 }
 
-const WCHAR*
+const wchar_t*
 KBlockFileStandard::GetFileName(
     )
 {
     return _FileName.c_str();
 }
 
-ULONGLONG
+std::uint64_t
 KBlockFileStandard::QueryFileSize(
     )
 {
@@ -1256,14 +1256,14 @@ KBlockFileStandard::QueryFileSize(
 
 void
 KBlockFileStandard::QueryFileHandle(
-    __out HANDLE& Handle
+    HANDLE& Handle
     )
 {
     Handle = _Backend.CompletionHandle();
 }
 
 
-BOOLEAN
+std::uint8_t
 KBlockFileStandard::IsWriteThrough(
     )
 
@@ -1290,7 +1290,7 @@ Return Value:
     return _IsWriteThrough;
 }
 
-BOOLEAN
+std::uint8_t
 KBlockFileStandard::IsSparseFile(
     )
 
@@ -1318,7 +1318,7 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::SetSparseFile(
-    __in BOOLEAN IsSparseFile
+    std::uint8_t IsSparseFile
     )
 
 /*++
@@ -1344,7 +1344,7 @@ Return Value:
 
     if (! IsSparseFile)
     {
-        KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, NULL, (ULONGLONG)this, 0);
+        KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, NULL, (std::uint64_t)this, 0);
         return(STATUS_INVALID_PARAMETER);
     }
     
@@ -1390,9 +1390,9 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::SetFileSize(
-    __in ULONGLONG FileSize,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync
+    std::uint64_t FileSize,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync
     )
 
 /*++
@@ -1445,8 +1445,8 @@ Return Value:
 #if defined(K_UseResumable)
 Awaitable<NTSTATUS>
 KBlockFileStandard::SetFileSizeAsync(
-    __in ULONGLONG FileSize,
-    __in_opt KAsyncContextBase* const ParentAsync)
+    std::uint64_t FileSize,
+    KAsyncContextBase* const ParentAsync)
 {
     KBlockFileStandard::SetFileSizeContext::SPtr context;
     NTSTATUS status;
@@ -1489,8 +1489,8 @@ KBlockFileStandard::SetFileSizeAsync(
 
 NTSTATUS
 KBlockFileStandard::AllocateSetSystemIoPriorityHint(
-    __out SetSystemIoPriorityHintContext::SPtr& Async,
-    __in ULONG AllocationTag
+    SetSystemIoPriorityHintContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -1535,10 +1535,10 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::SetSystemIoPriorityHint(
-    __in SystemIoPriorityHint IoPriorityHint,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt SetSystemIoPriorityHintContext* Async
+    SystemIoPriorityHint IoPriorityHint,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    SetSystemIoPriorityHintContext* Async
 )
 
 /*++
@@ -1595,8 +1595,8 @@ NTSTATUS
 
 NTSTATUS
 KBlockFileStandard::AllocateEndOfFileContext(
-    __out EndOfFileContext::SPtr& Async,
-    __in ULONG AllocationTag
+    EndOfFileContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -1642,10 +1642,10 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::SetEndOfFile(
-    __in LONGLONG EndOfFile,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt EndOfFileContext* Async
+    std::int64_t EndOfFile,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    EndOfFileContext* Async
 )
 /*++
 
@@ -1707,9 +1707,9 @@ NTSTATUS
 #if defined(K_UseResumable)
 Awaitable<NTSTATUS>
 KBlockFileStandard::SetEndOfFileAsync(
-    __in LONGLONG EndOfFile,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt EndOfFileContext* Async
+    std::int64_t EndOfFile,
+    KAsyncContextBase* const ParentAsync,
+    EndOfFileContext* Async
 )
 {
     KBlockFileStandard::EndOfFileStandard::SPtr context;
@@ -1766,10 +1766,10 @@ KBlockFileStandard::SetEndOfFileAsync(
 
 NTSTATUS
 KBlockFileStandard::GetEndOfFile(
-    __in LONGLONG& EndOfFile,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt EndOfFileContext* Async
+    std::int64_t& EndOfFile,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    EndOfFileContext* Async
 )
 /*++
 
@@ -1825,9 +1825,9 @@ NTSTATUS
 #if defined(K_UseResumable)
 Awaitable<NTSTATUS>
 KBlockFileStandard::GetEndOfFileAsync(
-    __in LONGLONG& EndOfFile,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt EndOfFileContext* Async
+    std::int64_t& EndOfFile,
+    KAsyncContextBase* const ParentAsync,
+    EndOfFileContext* Async
 )
 /*++
 
@@ -1897,8 +1897,8 @@ NTSTATUS
 
 NTSTATUS
 KBlockFileStandard::AllocateTransfer(
-    __out TransferContext::SPtr& Async,
-    __in ULONG AllocationTag
+    TransferContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -1943,14 +1943,14 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::Transfer(
-    __in IoPriority Priority,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in_bcount(Length) VOID* Buffer,
-    __in ULONG Length,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    TransferType Type,
+    std::uint64_t Offset,
+    /* Length bytes */ void* Buffer,
+    std::uint32_t Length,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2002,15 +2002,15 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::Transfer(
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in_bcount(Length) VOID* Buffer,
-    __in ULONG Length,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    TransferType Type,
+    std::uint64_t Offset,
+    /* Length bytes */ void* Buffer,
+    std::uint32_t Length,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2065,7 +2065,7 @@ Return Value:
     }
 
     if (!context) {
-        KInvariant(FALSE);
+        KInvariant(false);
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
@@ -2093,14 +2093,14 @@ Return Value:
 #if defined(K_UseResumable)
 Awaitable<NTSTATUS>
 KBlockFileStandard::TransferAsync(
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in_bcount(Length) VOID* Buffer,
-    __in ULONG Length,
-    __in_opt KAsyncContextBase* const ParentAsync = NULL,
-    __in_opt TransferContext* Async = NULL
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    TransferType Type,
+    std::uint64_t Offset,
+    /* Length bytes */ void* Buffer,
+    std::uint32_t Length,
+    KAsyncContextBase* const ParentAsync = NULL,
+    TransferContext* Async = NULL
 )
 {
     NTSTATUS status;
@@ -2153,13 +2153,13 @@ KBlockFileStandard::TransferAsync(
 #if defined(K_UseResumable)
 Awaitable<NTSTATUS>
 KBlockFileStandard::TransferAsync(
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in KIoBuffer& IoBuffer,
-    __in_opt KAsyncContextBase* const ParentAsync = NULL,
-    __in_opt TransferContext* Async = NULL
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    TransferType Type,
+    std::uint64_t Offset,
+    KIoBuffer& IoBuffer,
+    KAsyncContextBase* const ParentAsync = NULL,
+    TransferContext* Async = NULL
 )
 {
     NTSTATUS status;
@@ -2217,13 +2217,13 @@ KBlockFileStandard::TransferAsync(
 
 NTSTATUS
 KBlockFileStandard::Transfer(
-    __in IoPriority Priority,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in KIoBuffer& IoBuffer,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    TransferType Type,
+    std::uint64_t Offset,
+    KIoBuffer& IoBuffer,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2272,14 +2272,14 @@ Return Value:
 }
 NTSTATUS
 KBlockFileStandard::Transfer(
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in KIoBuffer& IoBuffer,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    TransferType Type,
+    std::uint64_t Offset,
+    KIoBuffer& IoBuffer,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2357,14 +2357,14 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::Copy(
-    __in IoPriority Priority,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in_bcount(Length) VOID* Buffer,
-    __in ULONG Length,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    /* Length bytes */ void* Buffer,
+    std::uint32_t Length,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2416,15 +2416,15 @@ Return Value:
 }
 NTSTATUS
 KBlockFileStandard::Copy(
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in_bcount(Length) VOID* Buffer,
-    __in ULONG Length,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    /* Length bytes */ void* Buffer,
+    std::uint32_t Length,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2503,13 +2503,13 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::Copy(
-    __in IoPriority Priority,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in KIoBuffer& IoBuffer,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    KIoBuffer& IoBuffer,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2559,14 +2559,14 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::Copy(
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in KIoBuffer& IoBuffer,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TransferContext* Async
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    KIoBuffer& IoBuffer,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TransferContext* Async
     )
 
 /*++
@@ -2643,8 +2643,8 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::AllocateFlush(
-    __out FlushContext::SPtr& Async,
-    __in ULONG AllocationTag
+    FlushContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -2690,9 +2690,9 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::Flush(
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt FlushContext* Async
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    FlushContext* Async
     )
 
 /*++
@@ -2758,8 +2758,8 @@ Return Value:
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 KBlockFileStandard::FlushAsync(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt FlushContext* Async
+    KAsyncContextBase* const ParentAsync,
+    FlushContext* Async
     )
 {
     FlushStandard* context;
@@ -2817,8 +2817,8 @@ KBlockFileStandard::FlushAsync(
 
 NTSTATUS
 KBlockFileStandard::AllocateTrim(
-    __out TrimContext::SPtr& Async,
-    __in ULONG AllocationTag
+    TrimContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -2868,11 +2868,11 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::Trim(
-    __in ULONGLONG TrimFrom,
-    __in ULONGLONG TrimToPlusOne,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TrimContext* Async
+    std::uint64_t TrimFrom,
+    std::uint64_t TrimToPlusOne,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    TrimContext* Async
     )
 
 /*++
@@ -2940,10 +2940,10 @@ Return Value:
 #if defined(K_UseResumable)
 Awaitable<NTSTATUS>
 KBlockFileStandard::TrimAsync(
-    __in ULONGLONG TrimFrom,
-    __in ULONGLONG TrimToPlusOne,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt TrimContext* Async
+    std::uint64_t TrimFrom,
+    std::uint64_t TrimToPlusOne,
+    KAsyncContextBase* const ParentAsync,
+    TrimContext* Async
     )
 {
     if (!_IsSparseFile)
@@ -3004,8 +3004,8 @@ KBlockFileStandard::TrimAsync(
 
 NTSTATUS
 KBlockFileStandard::AllocateQueryAllocations(
-    __out QueryAllocationsContext::SPtr& Async,
-    __in ULONG AllocationTag
+    QueryAllocationsContext::SPtr& Async,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -3055,12 +3055,12 @@ Return Value:
 
 NTSTATUS
 KBlockFileStandard::QueryAllocations(
-    __in ULONGLONG QueryFrom,
-    __in ULONGLONG Length,
-    __inout std::vector<AllocatedRange>& Results,
-    __in KAsyncContextBase::CompletionCallback Completion,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt QueryAllocationsContext* Async
+    std::uint64_t QueryFrom,
+    std::uint64_t Length,
+    std::vector<AllocatedRange>& Results,
+    KAsyncContextBase::CompletionCallback Completion,
+    KAsyncContextBase* const ParentAsync,
+    QueryAllocationsContext* Async
     )
 
 /*++
@@ -3126,11 +3126,11 @@ Return Value:
 #if defined(K_UseResumable)
 Awaitable<NTSTATUS>
 KBlockFileStandard::QueryAllocationsAsync(
-    __in ULONGLONG QueryFrom,
-    __in ULONGLONG Length,
-    __inout std::vector<AllocatedRange>& Results,
-    __in_opt KAsyncContextBase* const ParentAsync = NULL,
-    __in_opt QueryAllocationsContext* Async = NULL
+    std::uint64_t QueryFrom,
+    std::uint64_t Length,
+    std::vector<AllocatedRange>& Results,
+    KAsyncContextBase* const ParentAsync = NULL,
+    QueryAllocationsContext* Async = NULL
     )
 {
     if (!_IsSparseFile)
@@ -3184,7 +3184,7 @@ KBlockFileStandard::QueryAllocationsAsync(
 #endif
 
 
-VOID
+void
 KBlockFileStandard::CancelAll(
     )
 
@@ -3226,7 +3226,7 @@ Return Value:
         }
 
         KInvariant(transfer->_InQueue);
-        transfer->_InQueue = FALSE;
+        transfer->_InQueue = false;
         KInvariant(!transfer->_RefCount);
 
         //
@@ -3237,25 +3237,25 @@ Return Value:
     }
 }
 
-VOID
+void
 KBlockFileStandard::Close()
 {
     _Backend.Close();
 }
 
-VOID
+void
 KBlockFileStandard::SetBackgroundQueueLength(
-    __in ULONG BackgroundQueueLength
+    std::uint32_t BackgroundQueueLength
     )
 {
     _MaxBackground = BackgroundQueueLength;
 }
 
-VOID
+void
 KBlockFileStandard::Zero(
     )
 {
-    _IsWriteThrough = FALSE;
+    _IsWriteThrough = false;
     _FileSize = 0;
     _PageSize = 0;
     _NumForegroundIoPacketsOutstanding = 0;
@@ -3265,7 +3265,7 @@ KBlockFileStandard::Zero(
     _RegistrationContext = NULL;
 }
 
-VOID
+void
 KBlockFileStandard::Cleanup()
 {
     Close();
@@ -3278,11 +3278,11 @@ KBlockFileStandard::Cleanup()
 
 NTSTATUS
 KBlockFileStandard::Initialize(
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in BOOLEAN IsWriteThrough,
-    __in BOOLEAN CreateSparseFile,
-    __in ULONG AllocationTag
+    CreateDisposition Disposition,
+    CreateOptions Options,
+    std::uint8_t IsWriteThrough,
+    std::uint8_t CreateSparseFile,
+    std::uint32_t AllocationTag
     )
 
 /*++
@@ -3307,13 +3307,13 @@ Return Value:
     if ((_QueueDepth == 0) || (_QueueDepth > KBlockFile::DefaultQueueDepth))
     {
         status = STATUS_INVALID_PARAMETER;
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
         return status;
     }
 
     status = KInstrumentedComponent::Create(_InstrumentedComponent, GetThisAllocator(), GetThisAllocationTag());
     if (!NT_SUCCESS(status)) {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)this, 0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
         return status;
     }
         
@@ -3333,7 +3333,7 @@ Return Value:
         _Backend.CompletionHandle(), IoCompletionRoutineUserMode, this, &_RegistrationContext);
     if (!NT_SUCCESS(status)) { return status; }
 
-    for (ULONG i = 0; i < _QueueDepth; ++i)
+    for (std::uint32_t i = 0; i < _QueueDepth; ++i)
     {
         auto packet = _new(AllocationTag, GetThisAllocator()) IoPacket{};
         if (!packet) { return STATUS_INSUFFICIENT_RESOURCES; }
@@ -3346,7 +3346,7 @@ Return Value:
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KBlockFileStandard::DispatchIoPackets(
     )
 
@@ -3368,7 +3368,7 @@ Return Value:
 
 {
     IoPacket* ioPacket;
-    BOOLEAN b;
+    std::uint8_t b;
 
     //
     // Engage as many IO packets as possible for the remaining IO.
@@ -3403,9 +3403,9 @@ Return Value:
     }
 }
 
-BOOLEAN
+std::uint8_t
 KBlockFileStandard::FillIoPacket(
-    __inout IoPacket* Packet
+    IoPacket* Packet
     )
 
 /*++
@@ -3455,14 +3455,14 @@ Return Value:
             // send down until then next IO completion.
             //
 
-            return FALSE;
+            return false;
         }
         queue = &_Background;
         Packet->Priority = eBackground;
     }
 
     Packet->Type = eRead;
-    Packet->IsCopy = FALSE;
+    Packet->IsCopy = false;
     Packet->Offset = 0;
     Packet->TargetOffset = 0;
     Packet->Length = 0;
@@ -3480,11 +3480,11 @@ Return Value:
 
         if (queue->CurrentRequest->_Buffer) {
 
-            ULONGLONG fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
-            ULONGLONG targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
-            VOID* buffer = (VOID*) ((UCHAR*) queue->CurrentRequest->_Buffer + queue->CurrentRequestOffset);
-            ULONG length = queue->CurrentRequest->_Length - queue->CurrentRequestOffset;
-            ULONG lengthNotAdded;
+            std::uint64_t fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
+            std::uint64_t targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
+            void* buffer = (void*) ((std::uint8_t*) queue->CurrentRequest->_Buffer + queue->CurrentRequestOffset);
+            std::uint32_t length = queue->CurrentRequest->_Length - queue->CurrentRequestOffset;
+            std::uint32_t lengthNotAdded;
 
             AddToIoPacket(Packet, queue->CurrentRequest->_TransferType, queue->CurrentRequest->_IsCopy, fileOffset, targetOffset,
                           buffer, length, queue->CurrentRequest->_IoPriorityHint, lengthNotAdded);
@@ -3516,11 +3516,11 @@ Return Value:
 
             KIoBuffer* ioBuffer = queue->CurrentRequest->_IoBuffer.RawPtr();
             KIoBufferElement* element;
-            ULONG offset = 0;
+            std::uint32_t offset = 0;
 
             for (element = ioBuffer->First(); element; element = ioBuffer->Next(*element)) {
 
-                ULONG next = offset + element->QuerySize();
+                std::uint32_t next = offset + element->QuerySize();
 
                 if (next > queue->CurrentRequestOffset) {
 
@@ -3528,11 +3528,11 @@ Return Value:
                     // We have found the first element that has not yet been transfered.
                     //
 
-                    ULONGLONG fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
-                    ULONGLONG targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
-                    VOID* buffer = (VOID*) ((UCHAR*) element->GetBuffer() + (queue->CurrentRequestOffset - offset));
-                    ULONG length = next - queue->CurrentRequestOffset;
-                    ULONG lengthNotAdded;
+                    std::uint64_t fileOffset = queue->CurrentRequest->_Offset + queue->CurrentRequestOffset;
+                    std::uint64_t targetOffset = queue->CurrentRequest->_TargetOffset + queue->CurrentRequestOffset;
+                    void* buffer = (void*) ((std::uint8_t*) element->GetBuffer() + (queue->CurrentRequestOffset - offset));
+                    std::uint32_t length = next - queue->CurrentRequestOffset;
+                    std::uint32_t lengthNotAdded;
 
                     AddToIoPacket(Packet, queue->CurrentRequest->_TransferType, queue->CurrentRequest->_IsCopy, fileOffset,
                                   targetOffset, buffer, length, queue->CurrentRequest->_IoPriorityHint, lengthNotAdded);
@@ -3583,7 +3583,7 @@ Return Value:
 
         if (transfer->_Buffer) {
 
-            ULONG lengthNotAdded;
+            std::uint32_t lengthNotAdded;
 
             AddToIoPacket(Packet, transfer->_TransferType, transfer->_IsCopy, transfer->_Offset, transfer->_TargetOffset,
                     transfer->_Buffer, transfer->_Length, transfer->_IoPriorityHint, lengthNotAdded);
@@ -3604,7 +3604,7 @@ Return Value:
             queue->Queue.RemoveHead();
 
             KInvariant(transfer->_InQueue);
-            transfer->_InQueue = FALSE;
+            transfer->_InQueue = false;
 
             if (lengthNotAdded) {
 
@@ -3639,15 +3639,15 @@ Return Value:
 
             KIoBuffer* ioBuffer = transfer->_IoBuffer.RawPtr();
             KIoBufferElement* element;
-            ULONG offset = 0;
-            BOOLEAN removed = FALSE;
+            std::uint32_t offset = 0;
+            std::uint8_t removed = false;
 
             for (element = ioBuffer->First(); element; element = ioBuffer->Next(*element)) {
 
-                ULONGLONG fileOffset = transfer->_Offset + offset;
-                ULONGLONG targetOffset = transfer->_TargetOffset + offset;
-                ULONG elementSize = element->QuerySize();
-                ULONG lengthNotAdded;
+                std::uint64_t fileOffset = transfer->_Offset + offset;
+                std::uint64_t targetOffset = transfer->_TargetOffset + offset;
+                std::uint32_t elementSize = element->QuerySize();
+                std::uint32_t lengthNotAdded;
 
                 AddToIoPacket(Packet, transfer->_TransferType, transfer->_IsCopy, fileOffset, targetOffset, element->GetBuffer(),
                         elementSize, transfer->_IoPriorityHint, lengthNotAdded);
@@ -3677,10 +3677,10 @@ Return Value:
                 //
 
                 if (!removed) {
-                    removed = TRUE;
+                    removed = true;
                     queue->Queue.RemoveHead();
                     KInvariant(transfer->_InQueue);
-                    transfer->_InQueue = FALSE;
+                    transfer->_InQueue = false;
                 }
 
                 if (lengthNotAdded) {
@@ -3722,7 +3722,7 @@ Return Value:
 Finish:
 
     if (! Packet->Length) {
-        return FALSE;
+        return false;
     }
 
     if (Packet->Priority == eForeground) {
@@ -3731,20 +3731,20 @@ Finish:
         _NumBackgroundIoPacketsOutstanding++;
     }
 
-    return TRUE;
+    return true;
 }
 
-VOID
+void
 KBlockFileStandard::AddToIoPacket(
-    __inout IoPacket* Packet,
-    __in TransferType Type,
-    __in BOOLEAN IsCopy,
-    __in ULONGLONG Offset,
-    __in ULONGLONG TargetOffset,
-    __in const VOID* Buffer,
-    __in ULONG Length,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __out ULONG& LengthNotAdded
+    IoPacket* Packet,
+    TransferType Type,
+    std::uint8_t IsCopy,
+    std::uint64_t Offset,
+    std::uint64_t TargetOffset,
+    const void* Buffer,
+    std::uint32_t Length,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    std::uint32_t& LengthNotAdded
     )
 
 /*++
@@ -3815,7 +3815,7 @@ Return Value:
         if (Length > MaxIoSize) {
             Packet->Length = MaxIoSize;
         }
-        Packet->Buffer = (VOID*) Buffer;
+        Packet->Buffer = (void*) Buffer;
 
         LengthNotAdded = Length - Packet->Length;
 
@@ -3831,7 +3831,7 @@ Return Value:
         Packet->IsCopy = IsCopy;
         Packet->Offset = Offset;
         Packet->TargetOffset = TargetOffset;
-        UNREFERENCED_PARAMETER(IoPriorityHint);
+        static_cast<void>(IoPriorityHint);
     }
 
     //
@@ -3870,7 +3870,7 @@ Return Value:
     // The stars are aligned and so are these requests.
     //
 
-    ULONG length = Length;
+    std::uint32_t length = Length;
 
     if (length > MaxIoSize - Packet->Length) {
         length = MaxIoSize - Packet->Length;
@@ -3888,7 +3888,7 @@ Return Value:
     Packet->Length += length;
 }
 
-VOID
+void
 KBlockFileStandard::SendIoPacket(IoPacket* Packet)
 {
     std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
@@ -3913,12 +3913,12 @@ KBlockFileStandard::SendIoPacket(IoPacket* Packet)
 }
 
 
-VOID
+void
 KBlockFileStandard::IoCompletionRoutineUserMode(
-    __in VOID*,
-    __inout OVERLAPPED* Overlapped,
-    __in DWORD,
-    __in ULONG
+    void*,
+    OVERLAPPED* Overlapped,
+    std::uint32_t,
+    std::uint32_t
     )
 
 /*++
@@ -3947,18 +3947,18 @@ Return Value:
 
     KNodeList<TransferStandard> transferList(FIELD_OFFSET(TransferStandard, ListEntryCompletion));
     TransferStandard* transfer;
-    LONG r;
-    ULONG numTransferPackets;
+    std::int32_t r;
+    std::uint32_t numTransferPackets;
 
     //
     // Update the common status on failure.
     //
 
     if (!NT_SUCCESS(status)) {
-        KTraceFailedAsyncRequest(status, NULL, (ULONGLONG)file, 0);
+        KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)file, 0);
         KTraceFailedAsyncRequest(status, NULL, ioPacket->Offset, ioPacket->Length);
 
-            for (ULONG i = 0; i < ioPacket->NumTransferPackets; i++) {
+            for (std::uint32_t i = 0; i < ioPacket->NumTransferPackets; i++) {
                 transfer = ioPacket->TransferPackets[i];
                 transfer->_Status.store(status);
             }
@@ -3986,7 +3986,7 @@ Return Value:
         numTransferPackets = ioPacket->NumTransferPackets;
         KInvariant(numTransferPackets <= MaxBlocksPerIo);
 
-        for (ULONG i = 0; i < numTransferPackets; i++)
+        for (std::uint32_t i = 0; i < numTransferPackets; i++)
         {
             transfer = ioPacket->TransferPackets[i];
             r = --transfer->_RefCount;
@@ -4045,7 +4045,7 @@ Return Value:
     // Decrement the ref count on the transfer packets that are depending on this IO.
     //
     while (transferList.Count()) {
-        BOOLEAN b;
+        std::uint8_t b;
 
         transfer = transferList.RemoveHead();
         auto transferStatus = transfer->_Status.load();
@@ -4054,7 +4054,7 @@ Return Value:
             KTraceFailedAsyncRequest(transferStatus, transfer, transfer->_TargetOffset, transfer->_Length);
         }
 
-        transfer->_InstrumentedOperation.EndOperation(static_cast<ULONGLONG>(transfer->_Length));
+        transfer->_InstrumentedOperation.EndOperation(static_cast<std::uint64_t>(transfer->_Length));
         b = transfer->Complete(transferStatus);
         KAssert(b);
     }
@@ -4083,26 +4083,26 @@ KBlockFileStandard::CreateContext::~CreateContext(
 }
 
 KBlockFileStandard::CreateContext::CreateContext(
-    __in std::wstring_view FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in BOOLEAN CreateSparseFile,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in ULONG QueueDepth,
-    __out KBlockFile::SPtr& File,
-    __in ULONG AllocationTag
+    std::wstring_view FileName,
+    std::uint8_t IsWriteThrough,
+    std::uint8_t CreateSparseFile,
+    CreateDisposition Disposition,
+    CreateOptions Options,
+    std::uint32_t QueueDepth,
+    KBlockFile::SPtr& File,
+    std::uint32_t AllocationTag
     )
 {
     Zero();
     SetConstructorStatus(Initialize(FileName, IsWriteThrough, CreateSparseFile, Disposition, Options, QueueDepth, File, AllocationTag));
 }
 
-VOID
+void
 KBlockFileStandard::CreateContext::Zero(
     )
 {
-    _IsWriteThrough = FALSE;
-    _CreateSparseFile = FALSE;
+    _IsWriteThrough = false;
+    _CreateSparseFile = false;
     _Disposition = eCreateNew;
     _Options = static_cast<CreateOptions>(0);
     _AllocationTag = 0;
@@ -4110,7 +4110,7 @@ KBlockFileStandard::CreateContext::Zero(
     _File = NULL;
 }
 
-VOID
+void
 KBlockFileStandard::CreateContext::Cleanup(
     )
 {
@@ -4118,14 +4118,14 @@ KBlockFileStandard::CreateContext::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::CreateContext::Initialize(
-    __in std::wstring_view FileName,
-    __in BOOLEAN IsWriteThrough,
-    __in BOOLEAN CreateSparseFile,
-    __in CreateDisposition Disposition,
-    __in CreateOptions Options,
-    __in ULONG QueueDepth,
-    __out KBlockFile::SPtr& File,
-    __in ULONG AllocationTag
+    std::wstring_view FileName,
+    std::uint8_t IsWriteThrough,
+    std::uint8_t CreateSparseFile,
+    CreateDisposition Disposition,
+    CreateOptions Options,
+    std::uint32_t QueueDepth,
+    KBlockFile::SPtr& File,
+    std::uint32_t AllocationTag
     )
 {
     try { _FileName.assign(FileName); }
@@ -4141,7 +4141,7 @@ KBlockFileStandard::CreateContext::Initialize(
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KBlockFileStandard::CreateContext::OnStart(
     )
 {
@@ -4152,7 +4152,7 @@ KBlockFileStandard::CreateContext::OnStart(
     GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 KBlockFileStandard::CreateContext::Execute(
     )
 {
@@ -4171,22 +4171,22 @@ KBlockFileStandard::SetFileSizeContext::~SetFileSizeContext(
 }
 
 KBlockFileStandard::SetFileSizeContext::SetFileSizeContext(
-    __inout KBlockFileStandard& File,
-    __in ULONGLONG FileSize
+    KBlockFileStandard& File,
+    std::uint64_t FileSize
     )
 {
     Zero();
     SetConstructorStatus(Initialize(File, FileSize));
 }
 
-VOID
+void
 KBlockFileStandard::SetFileSizeContext::Zero(
     )
 {
     _FileSize = 0;
 }
 
-VOID
+void
 KBlockFileStandard::SetFileSizeContext::Cleanup(
     )
 {
@@ -4194,8 +4194,8 @@ KBlockFileStandard::SetFileSizeContext::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::SetFileSizeContext::Initialize(
-    __inout KBlockFileStandard& File,
-    __in ULONGLONG FileSize
+    KBlockFileStandard& File,
+    std::uint64_t FileSize
     )
 {
     _File = &File;
@@ -4203,7 +4203,7 @@ KBlockFileStandard::SetFileSizeContext::Initialize(
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KBlockFileStandard::SetFileSizeContext::OnStart(
     )
 {
@@ -4214,7 +4214,7 @@ KBlockFileStandard::SetFileSizeContext::OnStart(
     GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 KBlockFileStandard::SetFileSizeContext::Execute()
 {
     auto status = _File->_Backend.Resize(_File->_FileSize, _FileSize, _File->_IsSparseFile, GetThisAllocator());
@@ -4230,21 +4230,21 @@ KBlockFileStandard::SetSystemIoPriorityHintStandard::~SetSystemIoPriorityHintSta
 }
 
 KBlockFileStandard::SetSystemIoPriorityHintStandard::SetSystemIoPriorityHintStandard(
-    __inout KBlockFileStandard& File
+    KBlockFileStandard& File
     )
 {
     Zero();
     SetConstructorStatus(Initialize(File));
 }
 
-VOID
+void
 KBlockFileStandard::SetSystemIoPriorityHintStandard::Zero(
 )
 {
     _IoPriorityHint = eNotDefined;
 }
 
-VOID
+void
 KBlockFileStandard::SetSystemIoPriorityHintStandard::Cleanup(
 )
 {
@@ -4252,14 +4252,14 @@ KBlockFileStandard::SetSystemIoPriorityHintStandard::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::SetSystemIoPriorityHintStandard::Initialize(
-    __inout KBlockFileStandard& File
+    KBlockFileStandard& File
 )
 {
     _File = &File;
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KBlockFileStandard::SetSystemIoPriorityHintStandard::OnStart(
 )
 {
@@ -4269,7 +4269,7 @@ KBlockFileStandard::SetSystemIoPriorityHintStandard::OnStart(
     GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 KBlockFileStandard::SetSystemIoPriorityHintStandard::Execute()
 {
     Complete(STATUS_NOT_SUPPORTED);
@@ -4283,14 +4283,14 @@ KBlockFileStandard::EndOfFileStandard::~EndOfFileStandard(
 }
 
 KBlockFileStandard::EndOfFileStandard::EndOfFileStandard(
-    __inout KBlockFileStandard& File
+    KBlockFileStandard& File
     )
 {
     Zero();
     SetConstructorStatus(Initialize(File));
 }
 
-VOID
+void
 KBlockFileStandard::EndOfFileStandard::Zero(
 )
 {
@@ -4298,7 +4298,7 @@ KBlockFileStandard::EndOfFileStandard::Zero(
     _GetEndOfFile = NULL;
 }
 
-VOID
+void
 KBlockFileStandard::EndOfFileStandard::Cleanup(
 )
 {
@@ -4306,14 +4306,14 @@ KBlockFileStandard::EndOfFileStandard::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::EndOfFileStandard::Initialize(
-    __inout KBlockFileStandard& File
+    KBlockFileStandard& File
 )
 {
     _File = &File;
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KBlockFileStandard::EndOfFileStandard::OnStart(
 )
 {
@@ -4323,7 +4323,7 @@ KBlockFileStandard::EndOfFileStandard::OnStart(
     GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 KBlockFileStandard::EndOfFileStandard::Execute()
 {
     auto status = _Operation == GetEndOfFileOperation
@@ -4347,15 +4347,15 @@ KBlockFileStandard::TransferStandard::TransferStandard(
     SetConstructorStatus(Initialize());
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::InitializeForTransfer(
-    __inout KBlockFileStandard& File,
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in_bcount(Length) VOID* Buffer,
-    __in ULONG Length
+    KBlockFileStandard& File,
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    TransferType Type,
+    std::uint64_t Offset,
+    /* Length bytes */ void* Buffer,
+    std::uint32_t Length
     )
 {
     _File = &File;
@@ -4369,8 +4369,8 @@ KBlockFileStandard::TransferStandard::InitializeForTransfer(
     }
 
     _TransferType = Type;
-    _IsCopy = FALSE;
-    _InQueue = FALSE;
+    _IsCopy = false;
+    _InQueue = false;
     _Offset = Offset;
     _TargetOffset = 0;
     _Buffer = Buffer;
@@ -4382,14 +4382,14 @@ KBlockFileStandard::TransferStandard::InitializeForTransfer(
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::InitializeForTransfer(
-    __inout KBlockFileStandard& File,
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in TransferType Type,
-    __in ULONGLONG Offset,
-    __in KIoBuffer& IoBuffer
+    KBlockFileStandard& File,
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    TransferType Type,
+    std::uint64_t Offset,
+    KIoBuffer& IoBuffer
     )
 {
     _File = &File;
@@ -4403,8 +4403,8 @@ KBlockFileStandard::TransferStandard::InitializeForTransfer(
     }
 
     _TransferType = Type;
-    _IsCopy = FALSE;
-    _InQueue = FALSE;
+    _IsCopy = false;
+    _InQueue = false;
     _Offset = Offset;
     _TargetOffset = 0;
     _Buffer = NULL;
@@ -4416,15 +4416,15 @@ KBlockFileStandard::TransferStandard::InitializeForTransfer(
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::InitializeForCopy(
-    __inout KBlockFileStandard& File,
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in_bcount(Length) VOID* Buffer,
-    __in ULONG Length
+    KBlockFileStandard& File,
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    /* Length bytes */ void* Buffer,
+    std::uint32_t Length
     )
 {
     _File = &File;
@@ -4438,8 +4438,8 @@ KBlockFileStandard::TransferStandard::InitializeForCopy(
     }
 
     _TransferType = eRead;
-    _IsCopy = TRUE;
-    _InQueue = FALSE;
+    _IsCopy = true;
+    _InQueue = false;
     _Offset = SourceOffset;
     _TargetOffset = TargetOffset;
     _Buffer = Buffer;
@@ -4451,14 +4451,14 @@ KBlockFileStandard::TransferStandard::InitializeForCopy(
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::InitializeForCopy(
-    __inout KBlockFileStandard& File,
-    __in IoPriority Priority,
-    __in KBlockFile::SystemIoPriorityHint IoPriorityHint,
-    __in ULONGLONG SourceOffset,
-    __in ULONGLONG TargetOffset,
-    __in KIoBuffer& IoBuffer
+    KBlockFileStandard& File,
+    IoPriority Priority,
+    KBlockFile::SystemIoPriorityHint IoPriorityHint,
+    std::uint64_t SourceOffset,
+    std::uint64_t TargetOffset,
+    KIoBuffer& IoBuffer
     )
 {
     _File = &File;
@@ -4472,8 +4472,8 @@ KBlockFileStandard::TransferStandard::InitializeForCopy(
     }
 
     _TransferType = eRead;
-    _IsCopy = TRUE;
-    _InQueue = FALSE;
+    _IsCopy = true;
+    _InQueue = false;
     _Offset = SourceOffset;
     _TargetOffset = TargetOffset;
     _Buffer = NULL;
@@ -4485,14 +4485,14 @@ KBlockFileStandard::TransferStandard::InitializeForCopy(
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::Zero(
     )
 {
     _Priority = eBackground;
     _TransferType = eRead;
-    _IsCopy = FALSE;
-    _InQueue = FALSE;
+    _IsCopy = false;
+    _InQueue = false;
     _Offset = 0;
     _TargetOffset = 0;
     _Buffer = NULL;
@@ -4501,7 +4501,7 @@ KBlockFileStandard::TransferStandard::Zero(
     _Status = STATUS_SUCCESS;
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::Cleanup(
     )
 {
@@ -4514,7 +4514,7 @@ KBlockFileStandard::TransferStandard::Initialize(
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::OnStart(
     )
 
@@ -4551,7 +4551,7 @@ Return Value:
     status = CheckAlignment();
 
     if (!NT_SUCCESS(status)) {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)_File, 0);
+        KTraceFailedAsyncRequest(status, this, (std::uint64_t)_File, 0);
         Complete(status);
         return;
     }
@@ -4569,14 +4569,14 @@ Return Value:
     }
 
     KInvariant(!this->_InQueue);
-    this->_InQueue = TRUE;
+    this->_InQueue = true;
 
     _File->DispatchIoPackets();
 
     _File->_SpinLock.unlock();
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::OnCancel(
     )
 
@@ -4608,7 +4608,7 @@ Return Value:
 
         _File->_SpinLock.unlock();
 
-        KTraceCancelCalled(this, FALSE, FALSE, 0);
+        KTraceCancelCalled(this, false, false, 0);
 
         return;
     }
@@ -4624,7 +4624,7 @@ Return Value:
     }
 
     KInvariant(_InQueue);
-    _InQueue = FALSE;
+    _InQueue = false;
 
     _File->_SpinLock.unlock();
 
@@ -4632,12 +4632,12 @@ Return Value:
     // Complete this request with STATUS_CANCELLED.
     //
 
-    KTraceCancelCalled(this, TRUE, TRUE, 0);
+    KTraceCancelCalled(this, true, true, 0);
 
     Complete(STATUS_CANCELLED);
 }
 
-VOID
+void
 KBlockFileStandard::TransferStandard::OnReuse(
     )
 
@@ -4690,17 +4690,17 @@ Return Value:
     ULONG_PTR memPtr;
 
     if (_Offset%BlockSize) {
-        KAssert(FALSE);
+        KAssert(false);
         return K_STATUS_MISALIGNED_IO;
     }
 
     if (_IsCopy && _TargetOffset%BlockSize) {
-        KAssert(FALSE);
+        KAssert(false);
         return K_STATUS_MISALIGNED_IO;
     }
 
     if (_Length%BlockSize) {
-        KAssert(FALSE);
+        KAssert(false);
         return K_STATUS_MISALIGNED_IO;
     }
 
@@ -4708,7 +4708,7 @@ Return Value:
         memPtr = (ULONG_PTR) _Buffer;
 
         if (memPtr%BlockSize) {
-            KAssert(FALSE);
+            KAssert(false);
             return K_STATUS_MISALIGNED_IO;
         }
 
@@ -4721,12 +4721,12 @@ Return Value:
             memPtr = (ULONG_PTR) elem->GetBuffer();
 
             if (memPtr%BlockSize) {
-                KAssert(FALSE);
+                KAssert(false);
                 return K_STATUS_MISALIGNED_IO;
             }
 
             if (elem->QuerySize()%BlockSize) {
-                KAssert(FALSE);
+                KAssert(false);
                 return K_STATUS_MISALIGNED_IO;
             }
         }
@@ -4742,28 +4742,28 @@ KBlockFileStandard::FlushStandard::~FlushStandard(
 }
 
 KBlockFileStandard::FlushStandard::FlushStandard(
-    __in KBlockFileStandard& File
+    KBlockFileStandard& File
     )
 {
     Zero();
     SetConstructorStatus(Initialize(File));
 }
 
-VOID
+void
 KBlockFileStandard::FlushStandard::InitializeForFlush(
-    __inout KBlockFileStandard& File
+    KBlockFileStandard& File
     )
 {
     _File = &File;
 }
 
-VOID
+void
 KBlockFileStandard::FlushStandard::Zero(
     )
 {
 }
 
-VOID
+void
 KBlockFileStandard::FlushStandard::Cleanup(
     )
 {
@@ -4771,17 +4771,17 @@ KBlockFileStandard::FlushStandard::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::FlushStandard::Initialize(
-    __in KBlockFileStandard& File
+    KBlockFileStandard& File
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
 
-    UNREFERENCED_PARAMETER(File);
+    static_cast<void>(File);
 
     return status;
 }
 
-VOID
+void
 KBlockFileStandard::FlushStandard::OnStart(
     )
 
@@ -4811,14 +4811,14 @@ Return Value:
 
 }
 
-VOID
+void
 KBlockFileStandard::FlushStandard::OnReuse(
     )
 {
     _File = NULL;
 }
 
-VOID
+void
 KBlockFileStandard::FlushStandard::Execute()
 {
     Complete(_File->_Backend.Flush());
@@ -4832,18 +4832,18 @@ KBlockFileStandard::TrimStandard::~TrimStandard(
 }
 
 KBlockFileStandard::TrimStandard::TrimStandard(
-    __in KBlockFileStandard& File
+    KBlockFileStandard& File
     )
 {
     Zero();
     SetConstructorStatus(Initialize(File));
 }
 
-VOID
+void
 KBlockFileStandard::TrimStandard::InitializeForTrim(
-    __inout KBlockFileStandard& File,
-    __in ULONGLONG TrimFrom,
-    __in ULONGLONG TrimToPlusOne
+    KBlockFileStandard& File,
+    std::uint64_t TrimFrom,
+    std::uint64_t TrimToPlusOne
     )
 {
     _File = &File;
@@ -4851,13 +4851,13 @@ KBlockFileStandard::TrimStandard::InitializeForTrim(
     _TrimToPlusOne = TrimToPlusOne;
 }
 
-VOID
+void
 KBlockFileStandard::TrimStandard::Zero(
     )
 {
 }
 
-VOID
+void
 KBlockFileStandard::TrimStandard::Cleanup(
     )
 {
@@ -4865,7 +4865,7 @@ KBlockFileStandard::TrimStandard::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::TrimStandard::Initialize(
-    __in KBlockFileStandard&
+    KBlockFileStandard&
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -4873,7 +4873,7 @@ KBlockFileStandard::TrimStandard::Initialize(
     return status;
 }
 
-VOID
+void
 KBlockFileStandard::TrimStandard::OnStart(
     )
 
@@ -4902,14 +4902,14 @@ Return Value:
     GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 KBlockFileStandard::TrimStandard::OnReuse(
     )
 {
     _File = NULL;
 }
 
-VOID
+void
 KBlockFileStandard::TrimStandard::Execute()
 {
     Complete(_File->_Backend.Trim(_TrimFrom, _TrimToPlusOne));
@@ -4923,19 +4923,19 @@ KBlockFileStandard::QueryAllocationsStandard::~QueryAllocationsStandard(
 }
 
 KBlockFileStandard::QueryAllocationsStandard::QueryAllocationsStandard(
-    __in KBlockFileStandard& File
+    KBlockFileStandard& File
     )
 {
     Zero();
     SetConstructorStatus(Initialize(File));
 }
 
-VOID
+void
 KBlockFileStandard::QueryAllocationsStandard::InitializeForQueryAllocations(
-    __inout KBlockFileStandard& File,
-    __in ULONGLONG QueryFrom,
-    __in ULONGLONG Length,
-    __inout std::vector<AllocatedRange>& Results
+    KBlockFileStandard& File,
+    std::uint64_t QueryFrom,
+    std::uint64_t Length,
+    std::vector<AllocatedRange>& Results
     )
 {
     _File = &File;
@@ -4944,13 +4944,13 @@ KBlockFileStandard::QueryAllocationsStandard::InitializeForQueryAllocations(
     _Results = &Results;
 }
 
-VOID
+void
 KBlockFileStandard::QueryAllocationsStandard::Zero(
     )
 {
 }
 
-VOID
+void
 KBlockFileStandard::QueryAllocationsStandard::Cleanup(
     )
 {
@@ -4958,7 +4958,7 @@ KBlockFileStandard::QueryAllocationsStandard::Cleanup(
 
 NTSTATUS
 KBlockFileStandard::QueryAllocationsStandard::Initialize(
-    __in KBlockFileStandard&
+    KBlockFileStandard&
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -4966,7 +4966,7 @@ KBlockFileStandard::QueryAllocationsStandard::Initialize(
     return status;
 }
 
-VOID
+void
 KBlockFileStandard::QueryAllocationsStandard::OnStart(
     )
 
@@ -4995,14 +4995,14 @@ Return Value:
     GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 KBlockFileStandard::QueryAllocationsStandard::OnReuse(
     )
 {
     _File = NULL;
 }
 
-VOID
+void
 KBlockFileStandard::QueryAllocationsStandard::Execute()
 {
     Complete(_File->_Backend.QueryAllocations(_QueryFrom, _Length, *_Results));
@@ -5018,17 +5018,17 @@ KBlockFileStandard::RequestQueue::RequestQueue(
     CurrentRequestOffset = 0;
 }
 
-BOOLEAN
+std::uint8_t
 KBlockFileStandard::RequestQueue::IsEmpty(
     )
 {
     if (Queue.Count()) {
-        return FALSE;
+        return false;
     }
 
     if (CurrentRequest) {
-        return FALSE;
+        return false;
     }
 
-    return TRUE;
+    return true;
 }

@@ -48,7 +48,7 @@ KInstrumentedOperation::KInstrumentedOperation()
 }
 
 KInstrumentedOperation::KInstrumentedOperation(
-    __in KInstrumentedComponent& InstrumentedComponent
+    KInstrumentedComponent& InstrumentedComponent
     )
 {
     _InstrumentedComponent = &InstrumentedComponent; 
@@ -56,9 +56,9 @@ KInstrumentedOperation::KInstrumentedOperation(
 
 
 NTSTATUS KInstrumentedComponent::Create(
-    __out KInstrumentedComponent::SPtr& IC,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KInstrumentedComponent::SPtr& IC,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag
     )
 {
     NTSTATUS status;

@@ -210,16 +210,16 @@ int LinuxError::NTStatusToLinuxError(NTSTATUS Status)
 
         default:
         {
-            KAssert(FALSE);
+            KAssert(false);
             break;
         }
     }
     return linuxerr;
 }
 
-DWORD LinuxError::LinuxErrorToWinError(int error)
+std::uint32_t LinuxError::LinuxErrorToWinError(int error)
 {
-    DWORD winerror = ERROR_GEN_FAILURE;
+    std::uint32_t winerror = ERROR_GEN_FAILURE;
 
     switch(error)
     {
@@ -333,15 +333,15 @@ DWORD LinuxError::LinuxErrorToWinError(int error)
 
         default:
         {
-            KAssert(FALSE);
+            KAssert(false);
         }
     }
     return winerror;
 }
 
-DWORD WinError::NTStatusToWinError(NTSTATUS Status)
+std::uint32_t WinError::NTStatusToWinError(NTSTATUS Status)
 {
-    DWORD winerror = ERROR_GEN_FAILURE;
+    std::uint32_t winerror = ERROR_GEN_FAILURE;
 
     switch (Status)
     {
@@ -443,7 +443,7 @@ DWORD WinError::NTStatusToWinError(NTSTATUS Status)
 
         default:
         {
-            KAssert(FALSE);
+            KAssert(false);
         }
     }
     return winerror;

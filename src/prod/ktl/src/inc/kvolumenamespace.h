@@ -9,8 +9,8 @@
 class KVolumeNamespace
 {
 public:
-    inline static constexpr const WCHAR* PathSeparator = L"/";
-    inline static constexpr WCHAR PathSeparatorChar = L'/';
+    inline static constexpr const wchar_t* PathSeparator = L"/";
+    inline static constexpr wchar_t PathSeparatorChar = L'/';
     using NameArray = std::vector<std::wstring>;
     using Completion = KAsyncContextBase::CompletionCallback;
 

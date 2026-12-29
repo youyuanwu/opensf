@@ -2,11 +2,11 @@
 
 #define OPENSF_KTL_ABI
 
+#include <cstddef>
+#include <cstdint>
 #include <ntdef.h>
 #include <ntstatus.h>
-#include <sal.h>
 #include <GuidComparison.h>
-#include <SdkMacros.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>

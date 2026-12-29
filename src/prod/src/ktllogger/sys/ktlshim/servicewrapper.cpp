@@ -24,11 +24,11 @@ WrappedServiceBase::WrappedServiceBase()
 
 ServiceWrapper::ServiceWrapper()
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 ServiceWrapper::ServiceWrapper(
-    __in CreateServiceFactory CreateUnderlyingService
+    CreateServiceFactory CreateUnderlyingService
     ) : _CreateUnderlyingService(CreateUnderlyingService),
         _ObjectState(Closed),
         _UnderlyingService(nullptr),
@@ -61,7 +61,7 @@ ServiceWrapper::~ServiceWrapper()
 }
 
 ServiceWrapper::WaitForQueueToDeactiveContext::WaitForQueueToDeactiveContext(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
     _Service = &Service;
@@ -73,11 +73,11 @@ ServiceWrapper::WaitForQueueToDeactiveContext::~WaitForQueueToDeactiveContext()
 
 VOID
 ServiceWrapper::DroppedItemCallback(
-    __in KAsyncQueue<Operation>& DeactivatingQueue,
-    __in Operation& DroppedItem
+    KAsyncQueue<Operation>& DeactivatingQueue,
+    Operation& DroppedItem
     )
 {
-    UNREFERENCED_PARAMETER(DeactivatingQueue);
+    static_cast<void>(DeactivatingQueue);
 
     NTSTATUS status = K_STATUS_SHUTDOWN_PENDING;
     KTraceFailedAsyncRequest(status, &DroppedItem, DroppedItem.GetOperationType(), 0);
@@ -86,12 +86,12 @@ ServiceWrapper::DroppedItemCallback(
 
 VOID
 ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(Async);
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(Async);
+    static_cast<void>(ParentAsync);
     
     if (_DeactivateQueueCallback)
     {
@@ -107,7 +107,7 @@ ServiceWrapper::WaitForQueueToDeactiveContext::DeactivateCompletion(
 
 VOID
 ServiceWrapper::DeactivateQueue(
-    __in_opt DeactivateQueueCallback Callback                        
+    DeactivateQueueCallback Callback
     )
 {
     _WaitForDeactivate->_DeactivateQueueCallback = Callback;
@@ -177,11 +177,11 @@ ServiceWrapper::StartDequeueNextOperation(
 
 VOID
 ServiceWrapper::DequeueCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     KAsyncQueue<Operation>::DequeueOperation::SPtr dequeueItem;
@@ -247,7 +247,7 @@ ServiceWrapper::DequeueCompletion(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
     }
@@ -255,12 +255,12 @@ ServiceWrapper::DequeueCompletion(
 
 VOID
 ServiceWrapper::OpenCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    NTSTATUS Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
 
     KInvariant(ParentAsync != NULL);
     Operation* op = (Operation*)ParentAsync;    
@@ -305,8 +305,8 @@ ServiceWrapper::OpenCompletion(
 }
 
 NTSTATUS ServiceWrapper::OperationOpenWorker(
-    __in Operation& Op,
-    __in KAsyncServiceBase::OpenCompletionCallback OpenCompletion
+    Operation& Op,
+    KAsyncServiceBase::OpenCompletionCallback OpenCompletion
     )
 {
     NTSTATUS status;
@@ -371,7 +371,7 @@ NTSTATUS ServiceWrapper::OperationOpenWorker(
 }
 
 VOID ServiceWrapper::OnOperationOpen(
-    __in Operation& Op
+    Operation& Op
     )
 {
     NTSTATUS status;
@@ -388,12 +388,12 @@ VOID ServiceWrapper::OnOperationOpen(
 
 VOID
 ServiceWrapper::CloseCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    NTSTATUS Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
 
     ServiceWrapper::Operation* op = (ServiceWrapper::Operation*)ParentAsync;
     
@@ -438,9 +438,9 @@ ServiceWrapper::CloseCompletion(
 }
 
 NTSTATUS ServiceWrapper::OpenToCloseTransitionWorker(
-    __in NTSTATUS Status,
-    __in Operation& Op,
-    __in KAsyncServiceBase::CloseCompletionCallback CloseCompletion                                           
+    NTSTATUS Status,
+    Operation& Op,
+    KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
     if (NT_SUCCESS(Status))
@@ -469,8 +469,8 @@ NTSTATUS ServiceWrapper::OpenToCloseTransitionWorker(
 }
 
 NTSTATUS ServiceWrapper::OperationCloseWorker(
-    __in Operation& Op,
-    __in KAsyncServiceBase::CloseCompletionCallback CloseCompletion                                           
+    Operation& Op,
+    KAsyncServiceBase::CloseCompletionCallback CloseCompletion
     )
 {
     NTSTATUS status;
@@ -505,7 +505,7 @@ NTSTATUS ServiceWrapper::OperationCloseWorker(
 }
 
 VOID ServiceWrapper::OnOperationClose(
-    __in Operation& Op
+    Operation& Op
     )
 {
     NTSTATUS status;
@@ -554,12 +554,12 @@ VOID ServiceWrapper::OnOperationClose(
 
 VOID
 ServiceWrapper::ForceCloseCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    NTSTATUS Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
     
     KInvariant(ParentAsync != NULL);
 
@@ -611,7 +611,7 @@ ServiceWrapper::ForceCloseCompletion(
 }
 
 VOID ServiceWrapper::OnOperationDeleteOrShutdown(
-    __in Operation& Op
+    Operation& Op
     )
 {
     NTSTATUS status;
@@ -663,7 +663,7 @@ VOID ServiceWrapper::OnOperationDeleteOrShutdown(
 }
 
 VOID ServiceWrapper::OnOperationCreate(
-    __in Operation& Op
+    Operation& Op
     )
 {
     //
@@ -673,7 +673,7 @@ VOID ServiceWrapper::OnOperationCreate(
 }
 
 VOID ServiceWrapper::OnOperationDelete(
-    __in Operation& Op
+    Operation& Op
     )
 {
     //
@@ -684,12 +684,12 @@ VOID ServiceWrapper::OnOperationDelete(
 
 VOID
 ServiceWrapper::RecoveryOpenCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    NTSTATUS Status
     )
 {
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(Async);
 
     KInvariant(ParentAsync != NULL);
     Operation* op = (Operation*)ParentAsync;
@@ -728,7 +728,7 @@ ServiceWrapper::RecoveryOpenCompletion(
 }
 
 VOID ServiceWrapper::OuterOperationRecover(
-    __in Operation& Op
+    Operation& Op
     )
 {
     NTSTATUS status;
@@ -758,7 +758,7 @@ VOID ServiceWrapper::OuterOperationRecover(
 // Operation sub-op
 //
 ServiceWrapper::GlobalContext::GlobalContext(
-    __in KActivityId ActivityId
+    KActivityId ActivityId
     ) :
     KAsyncGlobalContext(ActivityId)
 {
@@ -773,10 +773,10 @@ ServiceWrapper::GlobalContext::~GlobalContext()
 }
 
 NTSTATUS ServiceWrapper::GlobalContext::Create(
-    __in KGuid Id,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __out ServiceWrapper::GlobalContext::SPtr& GlobalContext
+    KGuid Id,
+    KAllocator& Allocator,
+    ULONG AllocationTag,
+    ServiceWrapper::GlobalContext::SPtr& GlobalContext
     )
 {
     KActivityId activityId = (KActivityId)Id.Data1;
@@ -804,16 +804,16 @@ ServiceWrapper::Operation::~Operation()
 }
 
 ServiceWrapper::Operation::Operation(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     ) : _Service(&Service)
 {
 }
 
 NTSTATUS ServiceWrapper::Operation::Create(
-    __out Operation::SPtr& Context,
-    __in ServiceWrapper& Service,    
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    Operation::SPtr& Context,
+    ServiceWrapper& Service,
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status;
@@ -845,8 +845,8 @@ ServiceWrapper::Operation::OnStart()
 
 VOID
 ServiceWrapper::Operation::StartAndQueueOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     NTSTATUS status;
@@ -871,8 +871,8 @@ ServiceWrapper::Operation::StartAndQueueOperation(
    
 VOID
 ServiceWrapper::Operation::StartOpenOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Open;
@@ -881,9 +881,9 @@ ServiceWrapper::Operation::StartOpenOperation(
 
 VOID
 ServiceWrapper::Operation::StartCloseOperation(
-    __in VOID* ClosingService,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    VOID* ClosingService,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Close;
@@ -893,8 +893,8 @@ ServiceWrapper::Operation::StartCloseOperation(
 
 VOID
 ServiceWrapper::Operation::StartCreateOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Creation;
@@ -903,8 +903,8 @@ ServiceWrapper::Operation::StartCreateOperation(
 
 VOID
 ServiceWrapper::Operation::StartShutdownOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Shutdown;
@@ -913,8 +913,8 @@ ServiceWrapper::Operation::StartShutdownOperation(
 
 VOID
 ServiceWrapper::Operation::StartRecoverOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Recover;
@@ -923,8 +923,8 @@ ServiceWrapper::Operation::StartRecoverOperation(
 
 VOID
 ServiceWrapper::Operation::StartDeleteOperation(
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Type = Delete;
@@ -933,7 +933,7 @@ ServiceWrapper::Operation::StartDeleteOperation(
 
 VOID
 ServiceWrapper::Operation::CompleteOpAndStartNext(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KDbgCheckpointWDataInformational(

@@ -29,31 +29,31 @@ public:
     NTSTATUS
     OpenSynchronous(
         std::wstring_view FileName,
-        __in ULONG MaxLineLength,
-        __out KTextFile::SPtr& File,
-        __in ULONG AllocationTag,
-        __in KAllocator* Allocator
+        std::uint32_t MaxLineLength,
+        KTextFile::SPtr& File,
+        std::uint32_t AllocationTag,
+        KAllocator* Allocator
         );
 
     static
     NTSTATUS
     OpenAsynchronous(
         std::wstring_view FileName,
-        __in ULONG MaxLineLength,
-        __out KTextFile::SPtr& File,
-        __in ULONG AllocationTag,
-        __in KAllocator* Allocator,
-        __in KAsyncContextBase::CompletionCallback Completion,
-        __in_opt KAsyncContextBase* const ParentAsync
+        std::uint32_t MaxLineLength,
+        KTextFile::SPtr& File,
+        std::uint32_t AllocationTag,
+        KAllocator* Allocator,
+        KAsyncContextBase::CompletionCallback Completion,
+        KAsyncContextBase* const ParentAsync
         );
 
-    BOOLEAN
+    std::uint8_t
     EndOfFile() const
     {
         return _Remaining.empty();
     }
 
-    ULONG
+    std::uint32_t
     GetCurrentLineNumber()
     {
         return(_LineNumber);
@@ -63,18 +63,18 @@ public:
     NTSTATUS ReadBinary(std::vector<std::byte>& result);
     NTSTATUS ReadRawBinary(std::vector<std::byte>& result) const;
 
-    static const WCHAR UnicodeBom = 0xFEFF;
+    static const wchar_t UnicodeBom = 0xFEFF;
 
 private:
 
     class OpenContext;
 
-    KTextFile(std::wstring buffer, ULONG maxLineLength);
+    KTextFile(std::wstring buffer, std::uint32_t maxLineLength);
     std::wstring _Buffer;
     std::wstring_view _Remaining;
-    ULONG _LineNumber = 0;
-    ULONG _MaxLength;
+    std::uint32_t _LineNumber = 0;
+    std::uint32_t _MaxLength;
 
     static const KTagType TagName;
-    static const ULONG MaximumFileSize = 10000000;
+    static const std::uint32_t MaximumFileSize = 10000000;
 };

@@ -41,7 +41,7 @@ KDomPipe::~KDomPipe()
 }
 
 NTSTATUS
-KDomPipe::Create(__out KDomPipe::SPtr& Result, __in KAllocator& Allocator, __in ULONG AllocationTag)
+KDomPipe::Create(KDomPipe::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag)
 {
     NTSTATUS        status;
 
@@ -62,9 +62,9 @@ KDomPipe::Create(__out KDomPipe::SPtr& Result, __in KAllocator& Allocator, __in 
 
 NTSTATUS
 KDomPipe::StartWrite(
-    __in KIDomNode& Dom,         
-    __in_opt KAsyncContextBase* const ParentAsyncContext, 
-    __in_opt CompletionCallback CallbackPtr)
+    KIDomNode& Dom,
+    KAsyncContextBase* const ParentAsyncContext,
+    CompletionCallback CallbackPtr)
 {
     NTSTATUS        status;
     KDomPipeQueuedWriteOp::SPtr op = _new(KTL_TAG_DOM, GetThisAllocator()) KDomPipeQueuedWriteOp();
@@ -87,7 +87,7 @@ KDomPipe::StartWrite(
 
 //*** KDomPipe::DequeueOperation implementation
 NTSTATUS
-KDomPipe::CreateDequeueOperation(__out KDomPipe::DequeueOperation::SPtr& Result)
+KDomPipe::CreateDequeueOperation(KDomPipe::DequeueOperation::SPtr& Result)
 {
     NTSTATUS status = STATUS_SUCCESS;
 
@@ -106,7 +106,7 @@ KDomPipe::CreateDequeueOperation(__out KDomPipe::DequeueOperation::SPtr& Result)
     return status;
 }
 
-KDomPipe::DequeueOperation::DequeueOperation(KDomPipe& Owner, ULONG const OwnerVersion)
+KDomPipe::DequeueOperation::DequeueOperation(KDomPipe& Owner, std::uint32_t const OwnerVersion)
     :   KAsyncQueue<KDomPipeQueuedWriteOp>::DequeueOperation(Owner, OwnerVersion)
 {
 }

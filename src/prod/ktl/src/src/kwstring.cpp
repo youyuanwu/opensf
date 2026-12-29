@@ -26,12 +26,12 @@ Revision History:
 #include <opensf/detail/guid_text.h>
 #include <ktl.h>
 
-static WCHAR gs_Null = 0;
+static wchar_t gs_Null = 0;
 
 static auto guid_text(const GUID& guid)
 {
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(guid);
-    std::array<WCHAR, KStringView::GuidLengthInChars> wide;
+    std::array<wchar_t, KStringView::GuidLengthInChars> wide;
     std::copy(text.begin(), text.end(), wide.begin());
     return wide;
 }
@@ -39,7 +39,7 @@ static auto guid_text(const GUID& guid)
 KWString::KWString(KAllocator&) : KWString() {}
 
 KWString::KWString(
-    __in const KWString& Source
+    const KWString& Source
     )
     : KWString()
 {
@@ -59,8 +59,8 @@ KWString::KWString(KWString&& source) noexcept
 }
 
 KWString::KWString(
-    __in KAllocator&,
-    __in const UNICODE_STRING& Source
+    KAllocator&,
+    const UNICODE_STRING& Source
     )
     : KWString()
 {
@@ -68,8 +68,8 @@ KWString::KWString(
 }
 
 KWString::KWString(
-    __in KAllocator&,
-    __in_z const WCHAR* Source
+    KAllocator&,
+    /* null-terminated */ const wchar_t* Source
     )
     : KWString()
 {
@@ -77,8 +77,8 @@ KWString::KWString(
 }
 
 KWString::KWString(
-    __in KAllocator&,
-    __in const GUID& Guid
+    KAllocator&,
+    const GUID& Guid
     )
     : KWString()
 {
@@ -86,9 +86,9 @@ KWString::KWString(
 }
 
 KWString::KWString(
-    __in KAllocator&,
-    __in ULONGLONG Value,
-    __in ULONG Base
+    KAllocator&,
+    std::uint64_t Value,
+    std::uint32_t Base
     )
     : KWString()
 {
@@ -97,7 +97,7 @@ KWString::KWString(
 
 KWString&
 KWString::operator=(
-    __in const KWString& Source
+    const KWString& Source
     )
 {
     if (NT_SUCCESS(Source.Status())) {
@@ -125,7 +125,7 @@ KWString::operator=(KWString&& source) noexcept
 
 KWString&
 KWString::operator=(
-    __in const UNICODE_STRING& Source
+    const UNICODE_STRING& Source
     )
 {
     SetConstructorStatus(Assign(View(Source)));
@@ -135,7 +135,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator=(
-    __in const KStringView &Src
+    const KStringView &Src
     )
 {
     SetConstructorStatus(Assign(Src.AsView()));
@@ -144,7 +144,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator=(
-    __in_z const WCHAR* Source
+    /* null-terminated */ const wchar_t* Source
     )
 {
     SetConstructorStatus(Assign(Source ? Source : L""));
@@ -154,7 +154,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator=(
-    __in const GUID& Guid
+    const GUID& Guid
     )
 {
     SetConstructorStatus(InitializeFromGuid(Guid));
@@ -164,7 +164,7 @@ KWString::operator=(
 
 KWString&
 KWString::operator+=(
-    __in const KWString& Addend
+    const KWString& Addend
     )
 {
     if (NT_SUCCESS(Status())) {
@@ -180,7 +180,7 @@ KWString::operator+=(
 
 KWString&
 KWString::operator +=(
-    __in const WCHAR c
+    const wchar_t c
     )
 {
     if (_String.Length + 2 < _String.MaximumLength)
@@ -194,7 +194,7 @@ KWString::operator +=(
         // We have to expand the current string in this
         // case as there is not enough room for one more wchar.
 
-        WCHAR Buf[2];
+        wchar_t Buf[2];
         Buf[0] = c;
         Buf[1] = 0;
         *this += Buf;
@@ -204,10 +204,10 @@ KWString::operator +=(
 
 NTSTATUS
 KWString::Reserve(
-    __in USHORT MaxBytes
+    std::uint16_t MaxBytes
     )
 {
-    Storage buffer(new (std::nothrow) WCHAR[(MaxBytes + sizeof(WCHAR) - 1) / sizeof(WCHAR)]{}, Free);
+    Storage buffer(new (std::nothrow) wchar_t[(MaxBytes + sizeof(wchar_t) - 1) / sizeof(wchar_t)]{}, Free);
     if (!buffer)
     {
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -222,7 +222,7 @@ KWString::Reserve(
 
 KWString&
 KWString::operator+=(
-    __in const UNICODE_STRING& Addend
+    const UNICODE_STRING& Addend
     )
 
 /*++
@@ -250,7 +250,7 @@ Return Value:
 
 KWString&
 KWString::operator+=(
-    __in_z const WCHAR* Addend
+    /* null-terminated */ const wchar_t* Addend
     )
 {
     if (NT_SUCCESS(Status()) && Addend && *Addend) {
@@ -261,7 +261,7 @@ KWString::operator+=(
 
 KWString&
 KWString::operator+=(
-    __in const GUID& Guid
+    const GUID& Guid
     )
 {
     auto text = guid_text(Guid);
@@ -281,44 +281,44 @@ KWString::operator UNICODE_STRING&(
     return _String;
 }
 
-KWString::operator WCHAR*(
+KWString::operator wchar_t*(
     ) const
 {
     return _String.Buffer;
 }
 
-LONG
+std::int32_t
 KWString::CompareTo(
-    __in const KWString& Comparand,
-    __in BOOLEAN CaseInsensitive
+    const KWString& Comparand,
+    std::uint8_t CaseInsensitive
     ) const
 {
     return CompareTo(Comparand._String, CaseInsensitive);
 }
 
-static LONG CompareViews(std::wstring_view left, std::wstring_view right, bool caseInsensitive)
+static std::int32_t CompareViews(std::wstring_view left, std::wstring_view right, bool caseInsensitive)
 {
     if (!caseInsensitive) { return left.compare(right); }
     auto upper = KStringView::CharToUpper;
     auto [a, b] = std::mismatch(left.begin(), left.end(), right.begin(), right.end(),
-        [upper](WCHAR x, WCHAR y) { return upper(x) == upper(y); });
-    if (a == left.end() || b == right.end()) { return LONG(left.size()) - LONG(right.size()); }
-    return LONG(upper(*a)) - LONG(upper(*b));
+        [upper](wchar_t x, wchar_t y) { return upper(x) == upper(y); });
+    if (a == left.end() || b == right.end()) { return std::int32_t(left.size()) - std::int32_t(right.size()); }
+    return std::int32_t(upper(*a)) - std::int32_t(upper(*b));
 }
 
-LONG
+std::int32_t
 KWString::CompareTo(
-    __in const UNICODE_STRING& Comparand,
-    __in BOOLEAN CaseInsensitive
+    const UNICODE_STRING& Comparand,
+    std::uint8_t CaseInsensitive
     ) const
 {
     return CompareViews(AsView(), View(Comparand), CaseInsensitive);
 }
 
-LONG
+std::int32_t
 KWString::CompareTo(
-    __in_z const WCHAR* Comparand,
-    __in BOOLEAN CaseInsensitive
+    /* null-terminated */ const wchar_t* Comparand,
+    std::uint8_t CaseInsensitive
     ) const
 {
     return CompareViews(AsView(), Comparand ? Comparand : L"", CaseInsensitive);
@@ -326,7 +326,7 @@ KWString::CompareTo(
 
 NTSTATUS
 KWString::ExtractGuidSuffix(
-    __out GUID& Guid
+    GUID& Guid
     )
 
 /*++
@@ -355,16 +355,16 @@ Return Value:
         ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
 }
 
-VOID
+void
 KWString::Zero(
     )
 {
     _String.Buffer = &gs_Null;
     _String.Length = 0;
-    _String.MaximumLength = sizeof(WCHAR);
+    _String.MaximumLength = sizeof(wchar_t);
 }
 
-VOID
+void
 KWString::Cleanup(
     )
 {
@@ -374,13 +374,13 @@ KWString::Cleanup(
 
 NTSTATUS KWString::Assign(std::wstring_view first, std::wstring_view second)
 {
-    constexpr size_t maxChars = MAXUSHORT / sizeof(WCHAR) - 1;
+    constexpr size_t maxChars = UINT16_MAX / sizeof(wchar_t) - 1;
     if (first.size() > maxChars || second.size() > maxChars - first.size())
     {
         return STATUS_INTEGER_OVERFLOW;
     }
     auto length = first.size() + second.size();
-    Storage buffer(new (std::nothrow) WCHAR[length + 1], Free);
+    Storage buffer(new (std::nothrow) wchar_t[length + 1], Free);
     if (!buffer) { return STATUS_INSUFFICIENT_RESOURCES; }
 
     // Either view can refer to the buffer we are replacing.
@@ -388,15 +388,15 @@ NTSTATUS KWString::Assign(std::wstring_view first, std::wstring_view second)
     *std::copy(second.begin(), second.end(), end) = L'\0';
     _storage = std::move(buffer);
     _String.Buffer = _storage.get();
-    _String.Length = static_cast<USHORT>(length * sizeof(WCHAR));
-    _String.MaximumLength = _String.Length + sizeof(WCHAR);
+    _String.Length = static_cast<std::uint16_t>(length * sizeof(wchar_t));
+    _String.MaximumLength = _String.Length + sizeof(wchar_t);
 
     return STATUS_SUCCESS;
 }
 
 NTSTATUS
 KWString::InitializeFromGuid(
-    __in const GUID& Guid
+    const GUID& Guid
     )
 
 /*++
@@ -422,8 +422,8 @@ Return Value:
 
 NTSTATUS
 KWString::InitializeFromULONGLONG(
-    __in ULONGLONG Value,
-    __in ULONG Base
+    std::uint64_t Value,
+    std::uint32_t Base
     )
 
 /*++
@@ -451,7 +451,7 @@ Return Value:
     {
         return STATUS_INVALID_PARAMETER;
     }
-    std::array<WCHAR, 64> digits;
-    auto length = ktl::detail::format_integer(std::span<WCHAR>(digits), Value, Base);
+    std::array<wchar_t, 64> digits;
+    auto length = ktl::detail::format_integer(std::span<wchar_t>(digits), Value, Base);
     return Assign({digits.data(), length});
 }

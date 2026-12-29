@@ -33,7 +33,7 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
     for (size_t i = 0; i < files.size(); ++i)
     {
         auto name = Utf8To16((directory / std::to_string(i)).native());
-        KInvariant(SyncAwait(File::CreateAsync(name, FALSE, File::eCreateNew, File::eAlwaysUseFileSystem,
+        KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
             files[i], nullptr, allocator)) == STATUS_SUCCESS);
         KInvariant(SyncAwait(files[i]->SetFileSizeAsync(count * block)) == STATUS_SUCCESS);
     }
@@ -76,12 +76,12 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     auto name = Utf8To16(path.native());
     File::SPtr file;
     auto open = [&](File::CreateDisposition disposition, File::CreateOptions options = File::eAlwaysUseFileSystem) {
-        return SyncAwait(File::CreateAsync(name, TRUE, disposition, options, file, nullptr, allocator));
+        return SyncAwait(File::CreateAsync(name, true, disposition, options, file, nullptr, allocator));
     };
     KInvariant(open(File::eTruncateExisting) == STATUS_OBJECT_NAME_NOT_FOUND && !fs::exists(path));
     KSynchronizer sync;
     auto temporary = name + L"-unused";
-    KInvariant(File::Create(std::wstring_view(temporary).substr(0, name.size()), TRUE, File::eCreateNew,
+    KInvariant(File::Create(std::wstring_view(temporary).substr(0, name.size()), true, File::eCreateNew,
         File::eAlwaysUseFileSystem, file, sync, nullptr, allocator) == STATUS_PENDING);
     temporary.assign(temporary.size(), L'?');
     KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS && file->IsWriteThrough());
@@ -100,7 +100,7 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
 
     auto invalid = name;
     invalid.append(L"\0tail", 5);
-    KInvariant(SyncAwait(File::CreateAsync(invalid, FALSE, File::eCreateNew, file, nullptr, allocator))
+    KInvariant(SyncAwait(File::CreateAsync(invalid, false, File::eCreateNew, file, nullptr, allocator))
         == STATUS_OBJECT_PATH_INVALID && !fs::exists(path));
     fs::rename(renamed, path);
     KInvariant(open(File::eCreateNew) == STATUS_OBJECT_NAME_COLLISION);
@@ -118,12 +118,12 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
 {
     auto name = Utf8To16((directory / "fragmented").native());
     File::SPtr file;
-    KInvariant(SyncAwait(File::CreateAsync(name, FALSE, File::eCreateNew, File::eAlwaysUseFileSystem,
+    KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
         file, nullptr, allocator)) == STATUS_SUCCESS);
     constexpr ULONG count = 35;
     constexpr ULONG size = 2 * block * count;
     KInvariant(SyncAwait(file->SetFileSizeAsync(size)) == STATUS_SUCCESS);
-    KInvariant(file->SetSparseFile(TRUE) == STATUS_SUCCESS);
+    KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);
     for (ULONG offset = block; offset < size; offset += 2 * block)
     {
         KInvariant(SyncAwait(file->TrimAsync(offset, offset + block)) == STATUS_SUCCESS);
@@ -142,7 +142,7 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
     auto path = directory / "sparse";
     auto name = Utf8To16(path.native());
     File::SPtr file;
-    KInvariant(SyncAwait(File::CreateSparseFileAsync(name, FALSE, File::eCreateNew, file, nullptr, allocator))
+    KInvariant(SyncAwait(File::CreateSparseFileAsync(name, false, File::eCreateNew, file, nullptr, allocator))
         == STATUS_SUCCESS);
     KInvariant(SyncAwait(file->SetFileSizeAsync(4 * block)) == STATUS_SUCCESS);
     KIoBuffer::SPtr buffers;
@@ -180,10 +180,10 @@ static void CheckSparseTransfers(KAllocator& allocator, const fs::path& director
     KInvariant(ranges[1].Offset == 3 * block && ranges[1].Length == block);
     KInvariant(transfer(File::eRead) == STATUS_SUCCESS && filled(first, 0x25) && filled(second, 0));
 
-    File::NoScatterGather = TRUE;
+    File::NoScatterGather = true;
     KInvariant(SyncAwait(file->TransferAsync(File::eForeground, File::eNotDefined, File::eRead,
         3 * block, second, block)) == STATUS_SUCCESS);
-    File::NoScatterGather = FALSE;
+    File::NoScatterGather = false;
     KInvariant(filled(second, 0x42));
 }
 

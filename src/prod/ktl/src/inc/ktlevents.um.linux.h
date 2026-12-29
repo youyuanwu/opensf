@@ -63,7 +63,7 @@ extern "C" {
     #define KTRACE_TASKNAME_KTL "KTL"
 
     // Only ANSI is supported for now.
-    inline ULONG KTraceWrite(const LttngEventTemplate *event, ...)
+    inline std::uint32_t KTraceWrite(const LttngEventTemplate *event, ...)
     {
         char DestA[1024];
         wchar_t DestW[1024];
@@ -88,29 +88,29 @@ extern "C" {
     }
 
     // Event Descriptors
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_PRINTF = {KTRACE_LEVEL_VERBOSE, "Debug.Printf", "%s"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_FUNCTION_ENTRY = {KTRACE_LEVEL_VERBOSE, "Debug.FunctionEntry", "Entry(Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT = {KTRACE_LEVEL_VERBOSE, "Debug.Checkpoint", "Checkpoint (Id:%d) (Message:=%s) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_FUNCTION_EXIT = {KTRACE_LEVEL_VERBOSE, "Debug.FunctionExit", "Exit (Function:%s) (NTSTATUS=%8.1X) (Message=%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_MY_MODULE_CHECKPOINTEXAMPLE = {KTRACE_LEVEL_VERBOSE, "MyModule.MyCheckpoint", "MyCheckpoint (CHECPOINTID=%d (NTSTATUS=%8.1X) (Message=%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WDATA = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWData", "Checkpoint (Id:%d) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WSTATUS = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWStatus", "Checkpoint (Id:%d) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_ERROR_WDATA = {KTRACE_LEVEL_ERROR, "Debug.ErrorWData", "Error (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_ERROR_WSTATUS = {KTRACE_LEVEL_ERROR, "Debug.ErrorWStatus", "Error (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KThreadHeldTooLong = {KTRACE_LEVEL_ERROR, "Debug.ThreadHeldTooLong", "Work item held thread too long: %16.1llX"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KSecurityNegotiationSucceeded = {KTRACE_LEVEL_INFO, "Debug.SecurityNegotiationSucceeded", "session %16.1llX(inbound:%d): negotiation succeeded: package:%s, capabilities:%8.1X"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KSecurityNegotiationFailed = {KTRACE_LEVEL_WARNING, "Debug.SecurityNegotiationFailed", "session %16.1llX(inbound:%d): negotiation failed: %8.1X"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_AI = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointAI", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WDATA_AI = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWDataAI", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WSTATUS_AI = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWStatusAI", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_PRINTF_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.PrintfInformational", "%s"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.CheckpointInformational", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WDATA_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.CheckpointWDataInformational", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.CheckpointWStatusInformational", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_ERR_OUT_OF_MEMORY = {KTRACE_LEVEL_WARNING, "Error.OutOfMemory", "Out of memory. (Activity Id: %16.1llX) (Status:=%8.1X) (Context:=%16.1llX) (D1:=%16.1llX) (D2:=%16.1llX)(Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_FAILED_ASYNC_REQUEST = {KTRACE_LEVEL_WARNING, "Error.FailedAsyncRequest", "An Async request was failed. (Activity Id: %16.1llX) (Status:=%8.1X) (AsyncContext:=%16.1llX) (D1:=%16.1llX) (D2:=%16.1llX)(Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_TRACE_CANCEL_CALLED = {KTRACE_LEVEL_INFO, "Trace.CancelCalled", "Cancel called (Activity Id: %16.1llX) (AsyncContext:=%16.1llX) (Operation Cancelable:=%d) (Operation Completed:=%d) (D1:=%16.1llX)(Function:%s) (Line:%d) (File:%s)"};
-    EXTERN_C __declspec(selectany) const LttngEventTemplate KEID_TRACE_CONFIG_CHANGE = {KTRACE_LEVEL_INFO, "Trace.ConfigChange", "Configuration parameter changed in class:= %s (Context:=%16.1llX) (Parameter:= %s) (OldValue:=%lld) (NewValue:=%lld)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_PRINTF = {KTRACE_LEVEL_VERBOSE, "Debug.Printf", "%s"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_FUNCTION_ENTRY = {KTRACE_LEVEL_VERBOSE, "Debug.FunctionEntry", "Entry(Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT = {KTRACE_LEVEL_VERBOSE, "Debug.Checkpoint", "Checkpoint (Id:%d) (Message:=%s) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_FUNCTION_EXIT = {KTRACE_LEVEL_VERBOSE, "Debug.FunctionExit", "Exit (Function:%s) (NTSTATUS=%8.1X) (Message=%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_MY_MODULE_CHECKPOINTEXAMPLE = {KTRACE_LEVEL_VERBOSE, "MyModule.MyCheckpoint", "MyCheckpoint (CHECPOINTID=%d (NTSTATUS=%8.1X) (Message=%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WDATA = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWData", "Checkpoint (Id:%d) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WSTATUS = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWStatus", "Checkpoint (Id:%d) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_ERROR_WDATA = {KTRACE_LEVEL_ERROR, "Debug.ErrorWData", "Error (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_ERROR_WSTATUS = {KTRACE_LEVEL_ERROR, "Debug.ErrorWStatus", "Error (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KThreadHeldTooLong = {KTRACE_LEVEL_ERROR, "Debug.ThreadHeldTooLong", "Work item held thread too long: %16.1llX"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KSecurityNegotiationSucceeded = {KTRACE_LEVEL_INFO, "Debug.SecurityNegotiationSucceeded", "session %16.1llX(inbound:%d): negotiation succeeded: package:%s, capabilities:%8.1X"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KSecurityNegotiationFailed = {KTRACE_LEVEL_WARNING, "Debug.SecurityNegotiationFailed", "session %16.1llX(inbound:%d): negotiation failed: %8.1X"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_AI = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointAI", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WDATA_AI = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWDataAI", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WSTATUS_AI = {KTRACE_LEVEL_VERBOSE, "Debug.CheckpointWStatusAI", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_PRINTF_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.PrintfInformational", "%s"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.CheckpointInformational", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WDATA_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.CheckpointWDataInformational", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (D1:=%16.1llX) (D2:=%16.1llX) (D3:=%16.1llX) (D4:=%16.1llX) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL = {KTRACE_LEVEL_INFO, "Debug.CheckpointWStatusInformational", "Checkpoint (Activity Id: %16.1llX) (Message:=%s) (Status:=%8.1X) (Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_ERR_OUT_OF_MEMORY = {KTRACE_LEVEL_WARNING, "Error.OutOfMemory", "Out of memory. (Activity Id: %16.1llX) (Status:=%8.1X) (Context:=%16.1llX) (D1:=%16.1llX) (D2:=%16.1llX)(Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_FAILED_ASYNC_REQUEST = {KTRACE_LEVEL_WARNING, "Error.FailedAsyncRequest", "An Async request was failed. (Activity Id: %16.1llX) (Status:=%8.1X) (AsyncContext:=%16.1llX) (D1:=%16.1llX) (D2:=%16.1llX)(Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_TRACE_CANCEL_CALLED = {KTRACE_LEVEL_INFO, "Trace.CancelCalled", "Cancel called (Activity Id: %16.1llX) (AsyncContext:=%16.1llX) (Operation Cancelable:=%d) (Operation Completed:=%d) (D1:=%16.1llX)(Function:%s) (Line:%d) (File:%s)"};
+    extern "C" __declspec(selectany) const LttngEventTemplate KEID_TRACE_CONFIG_CHANGE = {KTRACE_LEVEL_INFO, "Trace.ConfigChange", "Configuration parameter changed in class:= %s (Context:=%16.1llX) (Parameter:= %s) (OldValue:=%lld) (NewValue:=%lld)"};
 
 
     // Event Macros

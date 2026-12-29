@@ -33,18 +33,18 @@ KtlSysBasePageAlignedAllocator::~KtlSysBasePageAlignedAllocator()
 }
 
 //** KtlSystemBase Implementation
-std::atomic<LONG> KtlSystemBase::CountOfSystemInstances{0};
+std::atomic<std::int32_t> KtlSystemBase::CountOfSystemInstances{0};
 
-KtlSystemBase::KtlSystemBase(const GUID& InstanceId, ULONG ThreadPoolThreadLimit) 
+KtlSystemBase::KtlSystemBase(const GUID& InstanceId, std::uint32_t ThreadPoolThreadLimit)
     :   _InstanceId(InstanceId),
         _ObjectCompare(&ObjectEntryKey::Compare),
         _ObjectTable(FIELD_OFFSET(ObjectEntryKey, TableEntry), _ObjectCompare)
 {
     ++CountOfSystemInstances;
 
-    _IsActive = FALSE;
-    _AllocationChecksOn = TRUE;
-    _IsSystemThreadPoolDefault = TRUE;
+    _IsActive = false;
+    _AllocationChecksOn = true;
+    _IsSystemThreadPoolDefault = true;
 
     _NonPagedThreadPoolAllocator = _new(KTL_TAG_BASE, _SystemHeap) KtlSysBaseNonPageAlignedAllocator(this);
     if (_NonPagedThreadPoolAllocator == nullptr)
@@ -150,13 +150,13 @@ void KtlSystemBase::SetEnableAllocationCounters(bool ToEnabled)
 }
 
 
-VOID
-KtlSystemBase::Activate(__in ULONG MaxActiveDurationInMsecs)
+void
+KtlSystemBase::Activate(std::uint32_t MaxActiveDurationInMsecs)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         KFatal(!_IsActive);
-        _IsActive = TRUE;
+        _IsActive = true;
     }
 
     // Inform the derivation that it is time to start it's internal services; it only returns success when
@@ -165,15 +165,15 @@ KtlSystemBase::Activate(__in ULONG MaxActiveDurationInMsecs)
     SetStatus(status);
 }
 
-VOID
-KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
+void
+KtlSystemBase::Deactivate(std::uint32_t MaxDeactiveDurationInMsecs)
 {
         KInvariant(!IsCurrentThreadOwned());        // NOTE: Deactivate() can't be called on a KTL thread - will deadlock/fail
 
     K_LOCK_BLOCK(_ThisLock)
     {
         KFatal(_IsActive);
-        _IsActive = FALSE;
+        _IsActive = false;
     }
 
     // Tell the derivation to start its shutdown process
@@ -202,7 +202,7 @@ KtlSystemBase::Deactivate(__in ULONG MaxDeactiveDurationInMsecs)
             ? steady_clock::time_point::max()
             : steady_clock::now() + milliseconds(MaxDeactiveDurationInMsecs);
 
-        KEvent          heapEmptyEvent(FALSE, FALSE);
+        KEvent          heapEmptyEvent(false, false);
         KFatal(NT_SUCCESS(heapEmptyEvent.Status()));
         auto waitForEmpty = [&] {
             return steady_clock::now() < deadline && heapEmptyEvent.WaitUntil(deadline);
@@ -316,13 +316,13 @@ KtlSystemBase::DefaultSystemThreadPool()
 
 NTSTATUS
 KtlSystemBase::RegisterGlobalObject(
-    __in_z const WCHAR* ObjectName,
-    __inout KSharedBase& Object
+    /* null-terminated */ const wchar_t* ObjectName,
+    KSharedBase& Object
     )
 {
     ObjectEntry* objectEntry;
     NTSTATUS status;
-    BOOLEAN b = FALSE;
+    std::uint8_t b = false;
 
     objectEntry = _new(KTL_TAG_BASE, NonPagedAllocator()) ObjectEntry(NonPagedAllocator());
 
@@ -358,9 +358,9 @@ KtlSystemBase::RegisterGlobalObject(
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KtlSystemBase::UnregisterGlobalObject(
-    __in_z const WCHAR* ObjectName
+    /* null-terminated */ const wchar_t* ObjectName
     )
 {
     ObjectEntry* p = NULL;
@@ -386,7 +386,7 @@ KtlSystemBase::UnregisterGlobalObject(
 
 KSharedBase::SPtr
 KtlSystemBase::GetGlobalObjectSharedBase(
-    __in_z const WCHAR* ObjectName
+    /* null-terminated */ const wchar_t* ObjectName
     )
 {
     ObjectEntry* p = NULL;
@@ -411,39 +411,39 @@ KtlSystemBase::GetGlobalObjectSharedBase(
 }
 
 void
-KtlSystemBase::SetStrictAllocationChecks(BOOLEAN AllocationChecksOn)
+KtlSystemBase::SetStrictAllocationChecks(std::uint8_t AllocationChecksOn)
 {
     _AllocationChecksOn = AllocationChecksOn;
 }
 
-BOOLEAN
+std::uint8_t
 KtlSystemBase::GetStrictAllocationChecks()
 {
     return _AllocationChecksOn;
 }
 
 void
-KtlSystemBase::SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff)
+KtlSystemBase::SetDefaultSystemThreadPoolUsage(std::uint8_t OnOrOff)
 {
     _IsSystemThreadPoolDefault = OnOrOff;
 }
 
-BOOLEAN
+std::uint8_t
 KtlSystemBase::GetDefaultSystemThreadPoolUsage()
 {
     return _IsSystemThreadPoolDefault;
 }
 
 // Debug support
-VOID
+void
 KtlSystemBase::DumpDebugInfo()
 {
-    UCHAR           asciiIdStr[SizeOfAsciiGUIDStr];
+    std::uint8_t           asciiIdStr[SizeOfAsciiGUIDStr];
     DumpDebugInstanceId(&asciiIdStr[0]);
     struct Boolean
     {
-        static UCHAR
-        ToUCHAR(BOOLEAN Value)
+        static std::uint8_t
+        ToUCHAR(std::uint8_t Value)
         {
             return Value ? 'T' : 'F';
         }
@@ -462,7 +462,7 @@ KtlSystemBase::DumpDebugInfo()
         const char*       _Description;
         KtlCoreAllocator* _Allocator;
 
-        AllocatorDesc(__in const char* Description, __in KtlCoreAllocator* Allocator)
+        AllocatorDesc(const char* Description, KtlCoreAllocator* Allocator)
             :   _Description(Description),
                 _Allocator(Allocator)
         {
@@ -495,15 +495,15 @@ KtlSystemBase::DumpDebugInfo()
     DumpSystemInstanceDebugInfo();
 }
 
-VOID
-KtlSystemBase::DumpDebugInstanceId(UCHAR* Result)
+void
+KtlSystemBase::DumpDebugInstanceId(std::uint8_t* Result)
 {
     struct HexPair
     {
-        static VOID
-        ToAscii(UCHAR Value, UCHAR* OutputPtr)
+        static void
+        ToAscii(std::uint8_t Value, std::uint8_t* OutputPtr)
         {
-            static UCHAR        printableChars[] = "0123456789ABCDEF";
+            static std::uint8_t        printableChars[] = "0123456789ABCDEF";
 
             OutputPtr[0] = printableChars[((Value & 0xF0) >> 4)];
             OutputPtr[1] = printableChars[(Value & 0x0F)];
@@ -512,18 +512,18 @@ KtlSystemBase::DumpDebugInstanceId(UCHAR* Result)
 
     Result[0] = '{';
 
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data1 >> 24), &Result[1+0]);
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data1 >> 16), &Result[1+2]);
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data1 >> 8), &Result[1+4]);
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data1 >> 0), &Result[1+6]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data1 >> 24), &Result[1+0]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data1 >> 16), &Result[1+2]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data1 >> 8), &Result[1+4]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data1 >> 0), &Result[1+6]);
     Result[1+8] = '-';
 
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data2 >> 8), &Result[10+0]);
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data2 >> 0), &Result[10+2]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data2 >> 8), &Result[10+0]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data2 >> 0), &Result[10+2]);
     Result[10+4] = '-';
 
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data3 >> 8), &Result[15+0]);
-    HexPair::ToAscii((UCHAR)(_InstanceId.Data3 >> 0), &Result[15+2]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data3 >> 8), &Result[15+0]);
+    HexPair::ToAscii((std::uint8_t)(_InstanceId.Data3 >> 0), &Result[15+2]);
     Result[15+4] = '-';
 
     HexPair::ToAscii(_InstanceId.Data4[0], &Result[20+0]);
@@ -543,9 +543,9 @@ KtlSystemBase::DumpDebugInstanceId(UCHAR* Result)
 
 // Default derivation implementation
 NTSTATUS
-KtlSystemBase::StartSystemInstance(__in ULONG MaxActiveDurationInMsecs)
+KtlSystemBase::StartSystemInstance(std::uint32_t MaxActiveDurationInMsecs)
 {
-    UNREFERENCED_PARAMETER(MaxActiveDurationInMsecs);
+    static_cast<void>(MaxActiveDurationInMsecs);
     return STATUS_SUCCESS;
 }
 
@@ -555,16 +555,16 @@ KtlSystemBase::StartSystemInstanceShutdown()
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 KtlSystemBase::DumpSystemInstanceDebugInfo()
 {
 }
 
-VOID
+void
 KtlSystemBase::TimeoutDuringDeactivation()
 {
     DebugOutputKtlSystemBases();
-    KFatal(FALSE);
+    KFatal(false);
 }
 
 
@@ -575,14 +575,14 @@ KtlSystemBase::TimeoutDuringDeactivation()
 ktl::TrackedMutex    KtlSystemBase::gs_GlobalLock;
 
 
-UCHAR KtlSystemListStorage[sizeof(KNodeList<KtlSystemBase>)];
+std::uint8_t KtlSystemListStorage[sizeof(KNodeList<KtlSystemBase>)];
 
 KNodeList<KtlSystemBase>*
 KtlSystemBase::UnsafeGetKtlSystemBases()
 {
     KAssert(gs_GlobalLock.owned_by_current_thread());
 
-    static BOOLEAN volatile     isInitialized = FALSE;
+    static std::uint8_t volatile     isInitialized = false;
 
     KNodeList<KtlSystemBase>*   result = (KNodeList<KtlSystemBase>*)&KtlSystemListStorage[0];
 
@@ -590,7 +590,7 @@ KtlSystemBase::UnsafeGetKtlSystemBases()
     {
         // Ctor in-place the list header first time thru
         result-> KNodeList<KtlSystemBase>::KNodeList(FIELD_OFFSET(KtlSystemBase, _KtlSystemsListEntry));
-        isInitialized = TRUE;
+        isInitialized = true;
     }
 
     return result;
@@ -609,7 +609,7 @@ KtlSystemBase::GetKtlSystemBases()
     return *result;
 }
 
-KtlSystemBase* KtlSystemBase::TryFindKtlSystem(__in GUID& ForId)
+KtlSystemBase* KtlSystemBase::TryFindKtlSystem(GUID& ForId)
 {
     K_LOCK_BLOCK(gs_GlobalLock)
     {
@@ -629,7 +629,7 @@ KtlSystemBase* KtlSystemBase::TryFindKtlSystem(__in GUID& ForId)
     return nullptr;
 }
 
-VOID
+void
 KtlSystemBase::DebugOutputKtlSystemBases()
 {
     K_LOCK_BLOCK(gs_GlobalLock)
@@ -647,10 +647,10 @@ KtlSystemBase::DebugOutputKtlSystemBases()
     }
 }
 
-LONG
+std::int32_t
 KtlSystemBase::ObjectEntryKey::Compare(
-    __in ObjectEntryKey& First,
-    __in ObjectEntryKey& Second
+    ObjectEntryKey& First,
+    ObjectEntryKey& Second
     )
 {
     return wcscmp(First.String, Second.String);
@@ -677,7 +677,7 @@ KtlSystem::GlobalPagedAllocator()
     return GetDefaultKtlSystem().PagedAllocator();
 }
 
-BOOLEAN
+std::uint8_t
 KtlSystem::IsCurrentThreadOwned()
 {
 	K_LOCK_BLOCK(KtlSystemBase::gs_GlobalLock)
@@ -696,7 +696,7 @@ KtlSystem::IsCurrentThreadOwned()
 					KInvariant(tp->IsCurrentThreadOwnedSupported());
 					if (tp->IsCurrentThreadOwned())
 					{
-						return TRUE;
+						return true;
 					}
 				}
 
@@ -706,7 +706,7 @@ KtlSystem::IsCurrentThreadOwned()
 					KInvariant(tp->IsCurrentThreadOwnedSupported());
 					if (tp->IsCurrentThreadOwned())
 					{
-						return TRUE;
+						return true;
 					}
 				}
 			}
@@ -714,7 +714,7 @@ KtlSystem::IsCurrentThreadOwned()
 		}
 	}
 
-	return FALSE;
+	return false;
 }
 
 //
@@ -722,7 +722,7 @@ KtlSystem::IsCurrentThreadOwned()
 //
 
 KtlSystemChildCleanup::KtlSystemChildCleanup(
-    __in KtlSystem& ParentKtlSystem
+    KtlSystem& ParentKtlSystem
     ) : _ParentKtlSystem(ParentKtlSystem), _ChildKtlSystem(nullptr)
 {
 }
@@ -731,10 +731,10 @@ KtlSystemChildCleanup::~KtlSystemChildCleanup()
 {
 }
 
-VOID
+void
 KtlSystemChildCleanup::RunCleanup(
-    __in KtlSystemChild& ChildKtlSystem,
-    __in ULONG MaxDeactiveDurationInMsecs
+    KtlSystemChild& ChildKtlSystem,
+    std::uint32_t MaxDeactiveDurationInMsecs
     )
 {
     //
@@ -744,7 +744,7 @@ KtlSystemChildCleanup::RunCleanup(
     auto p = std::atomic_ref(_ChildKtlSystem).exchange(&ChildKtlSystem);
     KAssert(!p);
 #if !DBG
-    UNREFERENCED_PARAMETER(p);
+    static_cast<void>(p);
 #endif
 
     _ChildDeactivateTimeInMsecs = MaxDeactiveDurationInMsecs;
@@ -755,7 +755,7 @@ KtlSystemChildCleanup::RunCleanup(
     _ParentKtlSystem.DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID KtlSystemChildCleanup::Execute()
+void KtlSystemChildCleanup::Execute()
 {
     KAssert(_ChildKtlSystem != nullptr);
 

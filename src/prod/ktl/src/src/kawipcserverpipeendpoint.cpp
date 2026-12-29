@@ -39,7 +39,7 @@ Revision History:
 
 
 NTSTATUS KAWIpcServerPipeEndpoint::CreateServerPipe(
-    __out KSharedPtr<KAWIpcServerPipe>& Context
+    KSharedPtr<KAWIpcServerPipe>& Context
 )
 {
     KAWIpcServerPipe::SPtr context;
@@ -67,7 +67,7 @@ NTSTATUS KAWIpcServerPipeEndpoint::CreateServerPipe(
 // Server's OnIncomingConnection. 
 //
 Task KAWIpcServerPipeEndpoint::ProcessIncomingConnection(
-    __in SOCKETHANDLEFD SocketHandleFd
+    SOCKETHANDLEFD SocketHandleFd
     )
 {
     //
@@ -76,17 +76,17 @@ Task KAWIpcServerPipeEndpoint::ProcessIncomingConnection(
     //
     KAWIpcServerPipeEndpoint::SPtr thisPtr = this;
 
-    BOOLEAN b = TryAcquireServiceActivity();
+    std::uint8_t b = TryAcquireServiceActivity();
     if (!b) co_return;
     KFinally([&] { ReleaseServiceActivity(); });
     
     NTSTATUS status;
     KAWIpcServerPipe::SPtr pipe;
     KAWIpcServerClientConnection::SPtr connection;
-    BOOLEAN pipeStarted, connectionStarted;
+    std::uint8_t pipeStarted, connectionStarted;
 
-    pipeStarted = FALSE;
-    connectionStarted = FALSE;
+    pipeStarted = false;
+    connectionStarted = false;
 
     //
     // Create and start the ServerPipe object
@@ -94,26 +94,26 @@ Task KAWIpcServerPipeEndpoint::ProcessIncomingConnection(
     status = CreateServerPipe(pipe);
     if (! NT_SUCCESS(status))
     {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)SocketHandleFd.Get(), 0);
+        KTraceFailedAsyncRequest(status, this, (std::uint64_t)SocketHandleFd.Get(), 0);
         goto done;
     }
 
     status = co_await pipe->OpenAsync(*_Server, SocketHandleFd);
     if (! NT_SUCCESS(status))
     {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)SocketHandleFd.Get(), (ULONGLONG)pipe.RawPtr());
+        KTraceFailedAsyncRequest(status, this, (std::uint64_t)SocketHandleFd.Get(), (std::uint64_t)pipe.RawPtr());
         goto done;
     }
-    pipeStarted = TRUE;
+    pipeStarted = true;
 
     status = co_await _Server->OnIncomingConnection(*pipe,
                                                     connection);
     if (! NT_SUCCESS(status))
     {
-        KTraceFailedAsyncRequest(status, this, (ULONGLONG)SocketHandleFd.Get(), (ULONGLONG)connection.RawPtr());
+        KTraceFailedAsyncRequest(status, this, (std::uint64_t)SocketHandleFd.Get(), (std::uint64_t)connection.RawPtr());
         goto done;
     }
-    connectionStarted = TRUE;
+    connectionStarted = true;
 
     _Server->AddServerClientConnection(*connection);
 
@@ -131,9 +131,9 @@ done:
                 statusDontCare = co_await connection->CloseAsync();
                 if (! NT_SUCCESS(statusDontCare))
                 {
-                    KTraceFailedAsyncRequest(statusDontCare, this, (ULONGLONG)SocketHandleFd.Get(), (ULONGLONG)connection.RawPtr());
+                    KTraceFailedAsyncRequest(statusDontCare, this, (std::uint64_t)SocketHandleFd.Get(), (std::uint64_t)connection.RawPtr());
                 }
-                pipeStarted = FALSE;
+                pipeStarted = false;
             }
 
             if (pipeStarted)
@@ -141,7 +141,7 @@ done:
                 statusDontCare = co_await pipe->CloseAsync();
                 if (! NT_SUCCESS(statusDontCare))
                 {
-                    KTraceFailedAsyncRequest(statusDontCare, this, (ULONGLONG)SocketHandleFd.Get(), (ULONGLONG)pipe.RawPtr());
+                    KTraceFailedAsyncRequest(statusDontCare, this, (std::uint64_t)SocketHandleFd.Get(), (std::uint64_t)pipe.RawPtr());
                 }
                 SocketHandleFd = (SOCKETHANDLEFD)0;
             }
@@ -156,7 +156,7 @@ done:
 }
 
 // A dedicated thread waits for incoming Unix socket connections or cancellation.
-VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
+void KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
 {
     NTSTATUS status;
 
@@ -205,7 +205,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
 
@@ -219,7 +219,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, _SocketAddress, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
 
@@ -235,7 +235,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, sfd, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
 
@@ -246,7 +246,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, sfd, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
         flags |= O_NONBLOCK;
@@ -257,7 +257,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, sfd, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
         
@@ -268,7 +268,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, sfd, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
 
@@ -284,7 +284,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, sfd, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
 
@@ -297,7 +297,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, sfd, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
 
@@ -310,7 +310,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             status = LinuxError::LinuxErrorToNTStatus(error);
             KTraceFailedAsyncRequest(status, this, sfd, error);
             // Fatal error - bring down whole process in debug
-            KAssert(FALSE);
+            KAssert(false);
             return;
         }
         
@@ -320,7 +320,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
     //
     // Main loop waiting for incoming connections
     //
-    while(TRUE)
+    while(true)
     {
         count = epoll_wait(epollFileDescriptor, evnts, 1, -1);
         if (count == -1)
@@ -330,7 +330,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             {
                 status = LinuxError::LinuxErrorToNTStatus(error);
                 KTraceFailedAsyncRequest(status, this, sfd, error);
-                KAssert(FALSE);
+                KAssert(false);
             }
 
             //
@@ -362,7 +362,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
                 {
                     status = LinuxError::LinuxErrorToNTStatus(error);
                     KTraceFailedAsyncRequest(status, this, sfd, error);
-                    KAssert(FALSE);
+                    KAssert(false);
                 }
                 continue;
             }
@@ -374,7 +374,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
             // Whose FD woke us ?
             //
             KTraceFailedAsyncRequest(status, this, _SocketAddress, evnts[0].data.fd);
-            KInvariant(FALSE);
+            KInvariant(false);
         }       
     }
 
@@ -386,7 +386,7 @@ VOID KAWIpcServerPipeEndpoint::ServerWorkerRoutine()
     _WorkerThreadExit.SetEvent();
 }
 
-ktl::Awaitable<VOID> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
+ktl::Awaitable<void> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
 {
     NTSTATUS status;
     
@@ -398,7 +398,7 @@ ktl::Awaitable<VOID> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
         KTraceFailedAsyncRequest(status, this, 0, error);
 
         // Bring down whole process on error
-        KInvariant(FALSE);
+        KInvariant(false);
     }
     
 
@@ -412,10 +412,10 @@ ktl::Awaitable<VOID> KAWIpcServerPipeEndpoint::ShutdownServerWorker()
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcServerPipeEndpoint::OpenAsync(
-    __in KAWIpcServer& Server,
-    __in ULONGLONG SocketAddress,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+    KAWIpcServer& Server,
+    std::uint64_t SocketAddress,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
     KDbgCheckpointInformational(PtrToActivityId(this), "OpenAsync");
 
@@ -443,7 +443,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerPipeEndpoint::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerPipeEndpoint::OnServiceOpen()
+void KAWIpcServerPipeEndpoint::OnServiceOpen()
 {
     KDbgCheckpointInformational(PtrToActivityId(this), "OnServiceOpen");
     SetDeferredCloseBehavior();
@@ -544,7 +544,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerPipeEndpoint::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerPipeEndpoint::OnServiceClose()
+void KAWIpcServerPipeEndpoint::OnServiceClose()
 {
     CloseTask();
 }
@@ -596,7 +596,7 @@ KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::~AsyncWaitForIncomingC
 }
 
 NTSTATUS KAWIpcServerPipeEndpoint::CreateAsyncWaitForIncomingConnection(
-    __out AsyncWaitForIncomingConnection::SPtr& Context)
+    AsyncWaitForIncomingConnection::SPtr& Context)
 {
     KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::SPtr context;
     
@@ -618,12 +618,12 @@ NTSTATUS KAWIpcServerPipeEndpoint::CreateAsyncWaitForIncomingConnection(
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcServerPipeEndpoint::WaitForIncomingConnectionAsync(
-    __in SOCKETHANDLEFD ListeningSocketHandleFd,
-    __out SOCKETHANDLEFD& SocketHandleFd,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+    SOCKETHANDLEFD ListeningSocketHandleFd,
+    SOCKETHANDLEFD& SocketHandleFd,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
     
     NTSTATUS status;
     KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::SPtr context;
@@ -656,7 +656,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerPipeEndpoint::WaitForIncomingConnectionAsyn
     co_return status;       
 }
 
-VOID KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::Execute(
+void KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::Execute(
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -674,12 +674,12 @@ VOID KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::Execute(
 }
 
 
-VOID KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::OnReuse(
+void KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::OnReuse(
     )
 {
 }
 
-VOID KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::OnCancel(
+void KAWIpcServerPipeEndpoint::AsyncWaitForIncomingConnection::OnCancel(
     )
 {
 }

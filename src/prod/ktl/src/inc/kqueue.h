@@ -10,7 +10,7 @@ class KQueue : public KObject<KQueue<T>>
 {
 public:
     bool IsEmpty() const { return _items.empty(); }
-    ULONG Count() const { return static_cast<ULONG>(_items.size()); }
+    std::uint32_t Count() const { return static_cast<std::uint32_t>(_items.size()); }
     T& Peek() { return _items.front(); }
     T& PeekTail() { return _items.back(); }
 

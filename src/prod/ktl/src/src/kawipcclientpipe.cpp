@@ -36,9 +36,9 @@ Revision History:
 
 
 ktl::Awaitable<NTSTATUS> KAWIpcClientPipe::OpenAsync(
-    __in ULONGLONG SocketAddress,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+    std::uint64_t SocketAddress,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
     NTSTATUS status;
     
@@ -62,7 +62,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcClientPipe::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcClientPipe::OnServiceOpen()
+void KAWIpcClientPipe::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -87,8 +87,8 @@ Task KAWIpcClientPipe::OpenTask()
     } else {
         KDbgCheckpointWDataInformational(0,
                             "KAWIpcClientPipe::OpenTask", status,
-                            (ULONGLONG)this,
-                            (ULONGLONG)_SocketHandleFd.Get(),
+                            (std::uint64_t)this,
+                            (std::uint64_t)_SocketHandleFd.Get(),
                             0,
                             0);
     }
@@ -119,13 +119,13 @@ ktl::Awaitable<NTSTATUS> KAWIpcClientPipe::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcClientPipe::OnDeferredClosing()
+void KAWIpcClientPipe::OnDeferredClosing()
 {
     RundownAllOperations();
 }
 
 
-VOID KAWIpcClientPipe::OnServiceClose()
+void KAWIpcClientPipe::OnServiceClose()
 {
     CloseTask();
 }
@@ -145,7 +145,7 @@ Task KAWIpcClientPipe::CloseTask()
     }
     
     KDbgCheckpointWDataInformational(0, "KAWIpcClientPipe::CloseTask",
-                                     STATUS_SUCCESS, (ULONGLONG)this, (ULONGLONG)_SocketHandleFd.Get(), 0, 0);
+                                     STATUS_SUCCESS, (std::uint64_t)this, (std::uint64_t)_SocketHandleFd.Get(), 0, 0);
 
     CompleteClose(STATUS_SUCCESS);
     co_return;
@@ -153,10 +153,10 @@ Task KAWIpcClientPipe::CloseTask()
 
 KAWIpcClientPipe::KAWIpcClientPipe()
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
-KAWIpcClientPipe::KAWIpcClientPipe(__in KAWIpcClient& Client)
+KAWIpcClientPipe::KAWIpcClientPipe(KAWIpcClient& Client)
 {
     _Client = &Client;
 }
@@ -168,12 +168,12 @@ KAWIpcClientPipe::~KAWIpcClientPipe()
 
 KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer()
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
-KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer(__in KAWIpcClientPipe& Pipe)
+KAWIpcClientPipe::AsyncConnectToServer::AsyncConnectToServer(KAWIpcClientPipe& Pipe)
 {
-    _Cancelled = FALSE;
+    _Cancelled = false;
     _Pipe = &Pipe;
 }
 
@@ -182,7 +182,7 @@ KAWIpcClientPipe::AsyncConnectToServer::~AsyncConnectToServer()
 }
 
 NTSTATUS KAWIpcClientPipe::CreateAsyncConnectToServer(
-    __out AsyncConnectToServer::SPtr& Context)
+    AsyncConnectToServer::SPtr& Context)
 {
     KAWIpcClientPipe::AsyncConnectToServer::SPtr context;
     
@@ -204,9 +204,9 @@ NTSTATUS KAWIpcClientPipe::CreateAsyncConnectToServer(
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcClientPipe::ConnectToServerAsync(
-    __in ULONGLONG SocketAddress,
-    __out SOCKETHANDLEFD& SocketHandleFd,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+    std::uint64_t SocketAddress,
+    SOCKETHANDLEFD& SocketHandleFd,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
     //
@@ -246,7 +246,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcClientPipe::ConnectToServerAsync(
 }
 
 
-VOID KAWIpcClientPipe::AsyncConnectToServer::Execute(
+void KAWIpcClientPipe::AsyncConnectToServer::Execute(
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -372,14 +372,14 @@ done:
 }
 
 
-VOID KAWIpcClientPipe::AsyncConnectToServer::OnReuse(
+void KAWIpcClientPipe::AsyncConnectToServer::OnReuse(
     )
 {
-    _Cancelled = FALSE;
+    _Cancelled = false;
 }
 
-VOID KAWIpcClientPipe::AsyncConnectToServer::OnCancel(
+void KAWIpcClientPipe::AsyncConnectToServer::OnCancel(
     )
 {
-    _Cancelled = TRUE;
+    _Cancelled = true;
 }

@@ -61,9 +61,9 @@ public:
     //
     static NTSTATUS
     Create(
-        __in ULONG AllocationTag,
-        __in KAllocator& Allocator,
-        __out KSharedPtr<KQuotaGate>& Context);
+        std::uint32_t AllocationTag,
+        KAllocator& Allocator,
+        KSharedPtr<KQuotaGate>& Context);
 
     //* Activate an instance of a KQuotaGate Service.
     //
@@ -79,9 +79,9 @@ public:
     //
     NTSTATUS
     Activate(
-        __in ULONGLONG InitialFreeQuanta,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback Callback);
+        std::uint64_t InitialFreeQuanta,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback Callback);
 
     //* Trigger shutdown on an active KQuotaGate Service instance.
     //
@@ -89,18 +89,18 @@ public:
     // a Status or result of K_STATUS_SHUTDOWN_PENDING. Any existing queued AcquireContext will be completed
     // with a status of K_STATUS_SHUTDOWN_PENDING.
     //
-    VOID
+    void
     Deactivate();
 
     //* Increment the FreeQuanta value of the KQuotaGate by QuantaToRelease; releasing (completing)
     //  as many AcquireContext's as possible in the order in which they were queued via their
     //  StartAcquire() method.
     //
-    VOID
-    ReleaseQuanta(__in ULONGLONG QuantaToRelease);
+    void
+    ReleaseQuanta(std::uint64_t QuantaToRelease);
 
     //* Current Quanta value accessor
-    ULONGLONG
+    std::uint64_t
     GetFreeQuanta()
     {
         return _FreeQuanta;
@@ -120,11 +120,11 @@ public:
         // Status() to indicate the completion is a result of that cancel. If the
         // parent KQuotaGate is dtor'd, K_STATUS_SHUTDOWN_PENDING will be returned.
         // Otherwise STATUS_SUCCESS is always returned.
-        VOID
+        void
         StartAcquire(
-            __in ULONGLONG DesiredQuanta,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+            std::uint64_t DesiredQuanta,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr);
 
         #if defined(K_UseResumable)
         // Start an awaitable AcquireContext operation
@@ -136,15 +136,15 @@ public:
         //			NTSTATUS status = co_await myAcquireCtx->StartAcquireAsync(qToAcquire, nullptr)
         //
         ktl::Awaitable<NTSTATUS> StartAcquireAsync(
-            __in ULONGLONG DesiredQuanta,
-            __in_opt KAsyncContextBase* const Parent) noexcept
+            std::uint64_t DesiredQuanta,
+            KAsyncContextBase* const Parent) noexcept
         {
             _DesiredQuanta = DesiredQuanta;
             co_return co_await ktl::kasync::InplaceStartAwaiter(*this, Parent, nullptr);
         }
         #endif
 
-        __inline ULONGLONG
+        __inline std::uint64_t
         GetDesiredQuanta()
         {
             return _DesiredQuanta;
@@ -152,24 +152,24 @@ public:
 
     protected:
         friend class KQuotaGate;
-        AcquireContext(KQuotaGate& Owner, ULONG const OwnerVersion);
+        AcquireContext(KQuotaGate& Owner, std::uint32_t const OwnerVersion);
 
-        VOID
+        void
         OnStart();
 
-        VOID
+        void
         OnCancel();
 
     protected:
         KListEntry          _Links;
         KQuotaGate::SPtr    _OwningQuotaGate;
-        ULONG               _OwnerVersion;
-        ULONGLONG           _DesiredQuanta;
+        std::uint32_t               _OwnerVersion;
+        std::uint64_t           _DesiredQuanta;
     };
 
     //* Factory method for creating instances of AcquireContext
     virtual NTSTATUS
-    CreateAcquireContext(__out AcquireContext::SPtr& Context);
+    CreateAcquireContext(AcquireContext::SPtr& Context);
 
     #if defined(K_UseResumable)
     // Start an awaitable AcquireContext operation
@@ -181,8 +181,8 @@ public:
     //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
     //
     ktl::Awaitable<NTSTATUS> StartAcquireAsync(
-        __in ULONGLONG DesiredQuanta,
-        __in_opt KAsyncContextBase* const Parent) noexcept
+        std::uint64_t DesiredQuanta,
+        KAsyncContextBase* const Parent) noexcept
     {
         AcquireContext::SPtr    ctx;
         NTSTATUS    status = CreateAcquireContext(ctx);
@@ -198,34 +198,34 @@ protected:
     friend class AcquireContext;
     using KAsyncContextBase::Cancel;
 
-    VOID
+    void
     StartWait(AcquireContext& Waiter);
 
-    VOID
+    void
     CancelWait(AcquireContext& Waiter);
 
-    VOID
+    void
     OnStart() override;
 
-    VOID
+    void
     OnCancel() override;
 
-    VOID
+    void
     OnReuse() override;
 
-    VOID
-    UnsafeReleaseActivity(ULONG ByCountOf = 1);
+    void
+    UnsafeReleaseActivity(std::uint32_t ByCountOf = 1);
 
-    VOID
+    void
     UnsafeAcquireActivity();
 
 protected:
     ktl::TrackedMutex                       _ThisLock;          // Protects:
-        ULONG                           _ThisVersion;   // Incremented on each Completion
-        BOOLEAN                         _IsActive;
+        std::uint32_t                           _ThisVersion;   // Incremented on each Completion
+        std::uint8_t                         _IsActive;
         KNodeList<AcquireContext>       _Waiters;
-        __declspec(align(8))ULONGLONG   _FreeQuanta;
-        ULONG                           _ActivityCount;
+        __declspec(align(8))std::uint64_t   _FreeQuanta;
+        std::uint32_t                           _ActivityCount;
 };
 
 #if defined(K_UseResumable)
@@ -245,13 +245,13 @@ public:
     //      STATUS_SUCCESS                  - Context points to an allocated KQuotaGate instance
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
-    static NTSTATUS Create(__in ULONG AllocationTag, __in KAllocator& Allocator, __out KSharedPtr<KCoQuotaGate>& Context);
+    static NTSTATUS Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedPtr<KCoQuotaGate>& Context);
 
-    ktl::Awaitable<NTSTATUS> ActivateAsync(__in ULONGLONG InitialFreeQuanta)
+    ktl::Awaitable<NTSTATUS> ActivateAsync(std::uint64_t InitialFreeQuanta)
     {
         // Prime our internal start awaiter
         _awaiter.Reuse(*this, nullptr, nullptr);
-        _awaiter.SetDoStart(FALSE);
+        _awaiter.SetDoStart(false);
         co_return Activate(InitialFreeQuanta, nullptr, _awaiter.GetInternalCallback());
     }
 

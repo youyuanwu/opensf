@@ -23,8 +23,8 @@
 //
 NTSTATUS
 KLocalTaskManager::Create(
-    __in KAllocator& Alloc,
-    __out KITaskManager::SPtr& TaskMgr
+    KAllocator& Alloc,
+    KITaskManager::SPtr& TaskMgr
     )
 {
     TaskMgr = _new(KTL_TAG_TASK, Alloc) KLocalTaskManager();
@@ -40,22 +40,22 @@ KLocalTaskManager::Create(
 //
 NTSTATUS
 KLocalTaskManager::RegisterTaskFactory(
-    __in   KUri& TaskTypeId,
-    __in   ULONG Flags,
-    __in   KITaskFactory::SPtr& TaskFactory
+      KUri& TaskTypeId,
+      std::uint32_t Flags,
+      KITaskFactory::SPtr& TaskFactory
     )
 {
     NTSTATUS Res;
     KITaskFactory::SPtr Existing;
 
-    UNREFERENCED_PARAMETER(Flags);
+    static_cast<void>(Flags);
 
     if (!TaskTypeId.IsValid() || !TaskFactory)
     {
         return STATUS_INVALID_PARAMETER;
     }
 
-    BOOLEAN BRes = Find(TaskTypeId, Existing);
+    std::uint8_t BRes = Find(TaskTypeId, Existing);
     if (BRes)
     {
         return STATUS_OBJECT_NAME_EXISTS;
@@ -80,12 +80,12 @@ KLocalTaskManager::RegisterTaskFactory(
 //
 NTSTATUS
 KLocalTaskManager::NewTask(
-    __in  KUri& TaskTypeId,
-    __out KITask::SPtr& NewInstance
+     KUri& TaskTypeId,
+    KITask::SPtr& NewInstance
     )
 {
     KITaskFactory::SPtr Factory;
-    BOOLEAN BRes = Find(TaskTypeId, Factory);
+    std::uint8_t BRes = Find(TaskTypeId, Factory);
     if (!BRes)
     {
         return STATUS_OBJECT_NAME_NOT_FOUND;
@@ -100,7 +100,7 @@ KLocalTaskManager::NewTask(
 //
 NTSTATUS
 KLocalTaskManager::GetTaskDb(
-    __out KIDb::SPtr& Database
+    KIDb::SPtr& Database
     )
 {
     std::lock_guard guard(_DbLock);
@@ -129,27 +129,27 @@ KLocalTaskManager::GetTaskDb(
 //
 // KLocalTaskManager::Find
 //
-BOOLEAN
+std::uint8_t
 KLocalTaskManager::Find(
-    __in  KUri& TaskUri,
-    __out KITaskFactory::SPtr& _Factory
+     KUri& TaskUri,
+    KITaskFactory::SPtr& _Factory
     )
 {
     if (!TaskUri.IsValid())
     {
-        return FALSE;
+        return false;
     }
 
     for (auto const& current : _TaskRegs)
     {
-        if (current._TaskUri->Compare(TaskUri) == TRUE)
+        if (current._TaskUri->Compare(TaskUri) == true)
         {
             _Factory = current._Factory;
-            return TRUE;
+            return true;
         }
     }
 
-    return FALSE;
+    return false;
 }
 
 
@@ -158,9 +158,9 @@ KLocalTaskManager::Find(
 //
 NTSTATUS
 KInMemoryDb::CreateTable(
-    __in  KUri& TableId,
-    __in  ULONG Flags,
-    __out KITable::SPtr& Table
+     KUri& TableId,
+     std::uint32_t Flags,
+    KITable::SPtr& Table
     )
 {
     NTSTATUS Res;
@@ -201,7 +201,7 @@ KInMemoryDb::CreateTable(
 //
 NTSTATUS
 KInMemoryDb::DeleteTable(
-    __in KUri& TableId
+    KUri& TableId
     )
 {
     std::lock_guard guard(_TableLock);
@@ -223,8 +223,8 @@ KInMemoryDb::DeleteTable(
 //
 NTSTATUS
 KInMemoryDb::GetTable(
-    __in KUri& TableId,
-    __in KITable::SPtr& Table
+    KUri& TableId,
+    KITable::SPtr& Table
     )
 {
     std::lock_guard guard(_TableLock);
@@ -248,9 +248,9 @@ KInMemoryDb::GetTable(
 //
 NTSTATUS
 KInMemoryDb::Table::Get(
-     __in  const KStringView& Key,
-     __out KIMutableDomNode::SPtr& Row,
-     __out RowMetadata* Metadata
+      const KStringView& Key,
+     KIMutableDomNode::SPtr& Row,
+     RowMetadata* Metadata
      )
 {
     NTSTATUS Res;
@@ -281,7 +281,7 @@ KInMemoryDb::Table::Get(
 //
 NTSTATUS
 KInMemoryDb::Table::Delete(
-     __in  KStringView& Key
+      KStringView& Key
      )
 {
     std::lock_guard guard(_RowLock);
@@ -304,10 +304,10 @@ KInMemoryDb::Table::Delete(
 //
 NTSTATUS
 KInMemoryDb::Table::Update(
-    __in    const KStringView& Key,
-    __in    KIMutableDomNode::SPtr& Row,
-    __in    ULONGLONG ProposedRowVersion,
-    __out   RowMetadata* Metadata
+       const KStringView& Key,
+       KIMutableDomNode::SPtr& Row,
+       std::uint64_t ProposedRowVersion,
+      RowMetadata* Metadata
     )
 {
     NTSTATUS Res;
@@ -352,12 +352,12 @@ KInMemoryDb::Table::Update(
 //
 NTSTATUS
 KInMemoryDb::Table::Insert(
-     __in  const KStringView& Key,
-     __out KIMutableDomNode::SPtr& Row,
-     __out RowMetadata* Metadata
+      const KStringView& Key,
+     KIMutableDomNode::SPtr& Row,
+     RowMetadata* Metadata
      )
 {
-    UNREFERENCED_PARAMETER(Metadata);
+    static_cast<void>(Metadata);
 
     NTSTATUS Res;
     std::lock_guard guard(_RowLock);
@@ -383,7 +383,7 @@ KInMemoryDb::Table::Insert(
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    BOOLEAN bRes = NewRow->_Key.Resize(Key.Length() + 1);
+    std::uint8_t bRes = NewRow->_Key.Resize(Key.Length() + 1);
     if (!bRes)
     {
         return STATUS_INSUFFICIENT_RESOURCES;

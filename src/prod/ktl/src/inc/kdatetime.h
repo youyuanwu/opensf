@@ -9,17 +9,17 @@ class KDuration
 {
 public:
     constexpr KDuration() = default;
-    constexpr KDuration(LONGLONG ticks) : _duration(ticks) {}
-    constexpr operator LONGLONG() const { return _duration.count(); }
+    constexpr KDuration(std::int64_t ticks) : _duration(ticks) {}
+    constexpr operator std::int64_t() const { return _duration.count(); }
     constexpr bool IsValid() const { return _duration != ktl::time::ticks::zero(); }
     constexpr auto operator<=>(KDuration const&) const = default;
     constexpr KDuration operator+(KDuration other) const { return (_duration + other._duration).count(); }
     constexpr KDuration& operator+=(KDuration other) { _duration += other._duration; return *this; }
 
-    void SetSeconds(LONG seconds) { _duration = std::chrono::seconds(seconds); }
-    void SetMilliseconds(LONG milliseconds) { _duration = std::chrono::milliseconds(milliseconds); }
-    LONGLONG Seconds() const { return std::chrono::duration_cast<std::chrono::seconds>(_duration).count(); }
-    LONGLONG Milliseconds() const { return std::chrono::duration_cast<std::chrono::milliseconds>(_duration).count(); }
+    void SetSeconds(std::int32_t seconds) { _duration = std::chrono::seconds(seconds); }
+    void SetMilliseconds(std::int32_t milliseconds) { _duration = std::chrono::milliseconds(milliseconds); }
+    std::int64_t Seconds() const { return std::chrono::duration_cast<std::chrono::seconds>(_duration).count(); }
+    std::int64_t Milliseconds() const { return std::chrono::duration_cast<std::chrono::milliseconds>(_duration).count(); }
 
     NTSTATUS ToString(KAllocator& allocator, KString::SPtr& result) const
     {
@@ -32,7 +32,7 @@ public:
 
     bool FromString(KStringView const& text)
     {
-        LONGLONG ticks;
+        std::int64_t ticks;
         if (!text.ToTimeFromDuration(ticks)) { return false; }
         _duration = ktl::time::ticks(ticks);
         return true;
@@ -47,14 +47,14 @@ class KDateTime
 {
 public:
     constexpr KDateTime() = default;
-    constexpr KDateTime(LONGLONG ticks) : _value(ktl::time::epoch + ktl::time::ticks(ticks)) {}
+    constexpr KDateTime(std::int64_t ticks) : _value(ktl::time::epoch + ktl::time::ticks(ticks)) {}
     static KDateTime Now()
     {
         KDateTime now;
         now._value = std::chrono::floor<ktl::time::ticks>(std::chrono::system_clock::now());
         return now;
     }
-    constexpr operator LONGLONG() const { return (_value - ktl::time::epoch).count(); }
+    constexpr operator std::int64_t() const { return (_value - ktl::time::epoch).count(); }
     constexpr bool IsValid() const { return _value != ktl::time::epoch; }
     constexpr auto operator<=>(KDateTime const&) const = default;
     constexpr KDuration operator-(KDateTime other) const { return (_value - other._value).count(); }

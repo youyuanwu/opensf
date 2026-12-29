@@ -25,10 +25,10 @@ static void CheckUnicode()
     KInvariant(!ktl::utf::decode("\xf0\x9f\x8c\x8d", {small, 1}) && small[1] == L'!');
     for (auto invalid : {"\xc0\x80", "\xed\xa0\x80", "\xf0\x9f\x8c"})
     {
-        try { Utf8To16(invalid); KInvariant(FALSE); }
+        try { Utf8To16(invalid); KInvariant(false); }
         catch (std::range_error const&) {}
     }
-    try { Utf16To8(L"\xd800"); KInvariant(FALSE); }
+    try { Utf16To8(L"\xd800"); KInvariant(false); }
     catch (std::range_error const&) {}
 }
 

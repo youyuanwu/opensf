@@ -15,7 +15,7 @@ namespace
     constexpr auto maxOffset = std::numeric_limits<off_t>::max();
 
     template<class Visitor>
-    NTSTATUS ForEachExtent(int fd, ULONGLONG start, ULONGLONG length, Visitor visit)
+    NTSTATUS ForEachExtent(int fd, std::uint64_t start, std::uint64_t length, Visitor visit)
     {
         if (start > maxOffset || length > maxOffset - start) { return STATUS_INVALID_PARAMETER; }
         const auto end = start + length;
@@ -57,7 +57,7 @@ namespace
 namespace ktl
 {
     NTSTATUS LinuxBlockFile::Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
-                                  KBlockFile::CreateOptions options, bool sparse, bool writeThrough, ULONGLONG& size)
+                                  KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size)
     {
         std::filesystem::path path;
         auto status = file::native_path(name, path);
@@ -82,9 +82,9 @@ namespace ktl
         if (fd_ < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
 
         writeThrough_ = writeThrough;
-        ULONG mode = sparse || (options & KBlockFile::eAlwaysUseFileSystem) ? KXMFLAG_USE_FILESYSTEM_ONLY : 0;
+        std::uint32_t mode = sparse || (options & KBlockFile::eAlwaysUseFileSystem) ? KXMFLAG_USE_FILESYSTEM_ONLY : 0;
         if (!mode && (options & KBlockFile::eAvoidUseFileSystem)) { mode = KXMFLAG_AVOID_FILESYSTEM; }
-        auto handle = KXMCreateFile(device_.Get(), fd_, path.c_str(), nullptr, FALSE,
+        auto handle = KXMCreateFile(device_.Get(), fd_, path.c_str(), nullptr, false,
                                     writeThrough ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
         if (handle == INVALID_HANDLE_VALUE)
         {
@@ -95,11 +95,11 @@ namespace ktl
         file_ = handle;
         // KXM can fall back to filesystem I/O when the block device is inaccessible.
         filesystem_ = (mode & KXMFLAG_USE_FILESYSTEM_ONLY) != 0;
-        LONGLONG eof;
+        std::int64_t eof;
         status = GetEndOfFile(eof);
         if (!NT_SUCCESS(status)) { return status; }
-        const ULONGLONG page = ::getpagesize();
-        size = (static_cast<ULONGLONG>(eof) + page - 1) & ~(page - 1);
+        const std::uint64_t page = ::getpagesize();
+        size = (static_cast<std::uint64_t>(eof) + page - 1) & ~(page - 1);
         return RefreshMapping(size);
     }
 
@@ -121,10 +121,10 @@ namespace ktl
 
         HANDLE port;
         ULONG_PTR key;
-        ULONG threads;
+        std::uint32_t threads;
         KXMGetCompletionPortInfo(old, port, key, threads);
-        ULONG mode = KXMFLAG_USE_FILESYSTEM_ONLY;
-        auto replacement = KXMCreateFile(device_.Get(), fd_, nullptr, nullptr, FALSE,
+        std::uint32_t mode = KXMFLAG_USE_FILESYSTEM_ONLY;
+        auto replacement = KXMCreateFile(device_.Get(), fd_, nullptr, nullptr, false,
                                          writeThrough_ ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
         if (replacement == INVALID_HANDLE_VALUE) { return STATUS_UNSUCCESSFUL; }
         auto registered = KXMCreateIoCompletionPort(device_.Get(), replacement, port, key, threads);
@@ -139,7 +139,7 @@ namespace ktl
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS LinuxBlockFile::GetEndOfFile(LONGLONG& size)
+    NTSTATUS LinuxBlockFile::GetEndOfFile(std::int64_t& size)
     {
         struct stat info;
         if (fstat(fd_, &info) < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
@@ -147,15 +147,15 @@ namespace ktl
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS LinuxBlockFile::SetEndOfFile(LONGLONG size)
+    NTSTATUS LinuxBlockFile::SetEndOfFile(std::int64_t size)
     {
         if (ftruncate(fd_, size) < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
         return RefreshMapping(size);
     }
 
-    NTSTATUS LinuxBlockFile::Resize(ULONGLONG oldSize, ULONGLONG newSize, bool sparse, KAllocator& allocator)
+    NTSTATUS LinuxBlockFile::Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator)
     {
-        constexpr ULONGLONG block = KBlockFile::BlockSize;
+        constexpr std::uint64_t block = KBlockFile::BlockSize;
         if (newSize > maxOffset - (block - 1)) { return STATUS_FILE_TOO_LARGE; }
         const auto end = (newSize + block - 1) & ~(block - 1);
         if (!sparse && newSize > oldSize)
@@ -170,7 +170,7 @@ namespace ktl
             std::memset(data, 0, chunk);
             for (auto offset = (oldSize + block - 1) & ~(block - 1); offset < end;)
             {
-                auto count = std::min<ULONGLONG>(chunk, end - offset);
+                auto count = std::min<std::uint64_t>(chunk, end - offset);
                 auto written = pwrite(fd_, data, count, offset);
                 if (written < 0 && errno == EINTR) { continue; }
                 if (written < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
@@ -188,7 +188,7 @@ namespace ktl
         return handle ? KXMFlushBuffersFile(device_.Get(), handle) : STATUS_INVALID_HANDLE;
     }
 
-    NTSTATUS LinuxBlockFile::Trim(ULONGLONG start, ULONGLONG end)
+    NTSTATUS LinuxBlockFile::Trim(std::uint64_t start, std::uint64_t end)
     {
         if (start >= end || end > maxOffset) { return STATUS_INVALID_PARAMETER; }
         if (fallocate(fd_, FALLOC_FL_KEEP_SIZE | FALLOC_FL_PUNCH_HOLE, start, end - start) < 0)
@@ -198,7 +198,7 @@ namespace ktl
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS LinuxBlockFile::QueryAllocations(ULONGLONG start, ULONGLONG length,
+    NTSTATUS LinuxBlockFile::QueryAllocations(std::uint64_t start, std::uint64_t length,
                                               std::vector<KBlockFile::AllocatedRange>& results)
     {
         auto initial = results.size();
@@ -218,7 +218,7 @@ namespace ktl
         });
     }
 
-    NTSTATUS LinuxBlockFile::RefreshMapping(ULONGLONG size)
+    NTSTATUS LinuxBlockFile::RefreshMapping(std::uint64_t size)
     {
         if (filesystem_) { return STATUS_SUCCESS; }
         std::vector<fiemap_extent> extents;
@@ -247,7 +247,7 @@ namespace ktl
         return STATUS_SUCCESS;
     }
 
-    NTSTATUS LinuxBlockFile::SubmitDirect(HANDLE handle, KBlockFile::TransferType type, ULONGLONG offset,
+    NTSTATUS LinuxBlockFile::SubmitDirect(HANDLE handle, KBlockFile::TransferType type, std::uint64_t offset,
                                          std::span<KXMFileOffset> buffers, OVERLAPPED& completion)
     {
         std::array<KXMFileOffset, KXM_MAX_FILE_SG> fragments;
@@ -276,14 +276,14 @@ namespace ktl
         return SubmitFragments(device_.Get(), handle, type, std::span(fragments).first(used), completion);
     }
 
-    NTSTATUS LinuxBlockFile::Submit(KBlockFile::TransferType type, ULONGLONG offset,
+    NTSTATUS LinuxBlockFile::Submit(KBlockFile::TransferType type, std::uint64_t offset,
                                    std::span<KXMFileOffset> buffers, OVERLAPPED& completion)
     {
         auto handle = CompletionHandle();
         if (!handle) { return STATUS_INVALID_HANDLE; }
         if (buffers.empty() || buffers.size() > KXM_MAX_FILE_SG) { return STATUS_INVALID_PARAMETER; }
-        completion.Offset = static_cast<DWORD>(offset);
-        completion.OffsetHigh = static_cast<DWORD>(offset >> 32);
+        completion.Offset = static_cast<std::uint32_t>(offset);
+        completion.OffsetHigh = static_cast<std::uint32_t>(offset >> 32);
         if (filesystem_) { return SubmitFragments(device_.Get(), handle, type, buffers, completion); }
         return SubmitDirect(handle, type, offset, buffers, completion);
     }

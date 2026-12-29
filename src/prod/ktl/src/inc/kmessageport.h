@@ -32,7 +32,7 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         // A list of the different types of KMessage objects with possibly different on wire representations.
         //
 
-        enum MessageEncodingType : ULONG {
+        enum MessageEncodingType : std::uint32_t {
             eStandard = 1
         };
 
@@ -40,7 +40,7 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         // The different types of buffers.
         //
 
-        enum BufferType : ULONG {
+        enum BufferType : std::uint32_t {
             eNormal = 0,
             ePageAligned = 1
         };
@@ -48,10 +48,10 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         static
         NTSTATUS
         Create(
-            __in MessageEncodingType EncodingType,
-            __out KMessage::SPtr& Message,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_MESSAGE_PORT
+            MessageEncodingType EncodingType,
+            KMessage::SPtr& Message,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             );
 
         virtual
@@ -64,7 +64,7 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         //
 
         virtual
-        VOID
+        void
         Clear(
             ) = 0;
 
@@ -76,8 +76,8 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         virtual
         NTSTATUS
         AddPageAlignedBuffer(
-            __in VOID* Buffer,
-            __in ULONG Size
+            void* Buffer,
+            std::uint32_t Size
             ) = 0;
 
         //
@@ -85,41 +85,41 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         //
 
         virtual
-        ULONG
+        std::uint32_t
         QueryNumberOfBuffers(
             ) = 0;
 
         virtual
         BufferType
         QueryBufferType(
-            __in ULONG Index
+            std::uint32_t Index
             ) = 0;
 
         virtual
         KBuffer*
         GetNormalBuffer(
-            __in ULONG Index
+            std::uint32_t Index
             ) = 0;
 
         virtual
-        VOID*
+        void*
         GetPageAlignedBuffer(
-            __in ULONG Index,
-            __out ULONG& Size
+            std::uint32_t Index,
+            std::uint32_t& Size
             ) = 0;
 
         virtual
-        VOID
+        void
         SetPageAlignedBuffer(
-            __in ULONG Index,
-            __in VOID* Buffer,
-            __in ULONG Size
+            std::uint32_t Index,
+            void* Buffer,
+            std::uint32_t Size
             ) = 0;
 
         virtual
         NTSTATUS
         RemoveBuffer(
-            __in ULONG Index
+            std::uint32_t Index
             ) = 0;
 
         //
@@ -144,7 +144,7 @@ class KMessageEndpointAddress : public KObject<KMessageEndpointAddress>, public 
 
     public:
 
-        enum AddressType : ULONG {
+        enum AddressType : std::uint32_t {
             eTcp = 1,
             eSmbDirect = 2
         };
@@ -152,34 +152,34 @@ class KMessageEndpointAddress : public KObject<KMessageEndpointAddress>, public 
         static
         NTSTATUS
         Create(
-            __in_z const WCHAR* Uri,
-            __out KMessageEndpointAddress::SPtr& MessageEndpointAddress,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_MESSAGE_PORT
+            /* null-terminated */ const wchar_t* Uri,
+            KMessageEndpointAddress::SPtr& MessageEndpointAddress,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             );
 
         virtual
-        BOOLEAN
+        std::uint8_t
         IsType(
-            __in AddressType Type
+            AddressType Type
             ) = 0;
 
         virtual
         NTSTATUS
         Serialize(
-            __out KBuffer::SPtr& Buffer,
-            __in ULONG AllocationTag = KTL_TAG_MESSAGE_PORT
+            KBuffer::SPtr& Buffer,
+            std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             ) = 0;
 
         virtual
         NTSTATUS
         Deserialize(
-            __in_bcount(Size) VOID* Buffer,
-            __in ULONG Size
+            /* Size bytes */ void* Buffer,
+            std::uint32_t Size
             ) = 0;
 
         virtual
-        const WCHAR*
+        const wchar_t*
         GetString(
             ) = 0;
 
@@ -198,17 +198,17 @@ class KMessageSocket : public KObject<KMessageSocket>, public KShared<KMessageSo
         virtual
         NTSTATUS
         AllocateSend(
-            __out SendContext::SPtr& Async,
-            __in ULONG AllocationTag = KTL_TAG_MESSAGE_PORT
+            SendContext::SPtr& Async,
+            std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             ) = 0;
 
         virtual
-        VOID
+        void
         Send(
-            __in SendContext& Async,
-            __in KMessage& Message,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL
+            SendContext& Async,
+            KMessage& Message,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL
             ) = 0;
 
         virtual
@@ -222,7 +222,7 @@ class KMessageSocket : public KObject<KMessageSocket>, public KShared<KMessageSo
             ) = 0;
 
         virtual
-        VOID
+        void
         Close(
             ) = 0;
 
@@ -260,9 +260,9 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         typedef
         KDelegate<
         NTSTATUS (
-            __in KMessageSocket& MessageSocket,
-            __inout KMessage& Message,
-            __out_opt VOID*& ContextFromAllocate
+            KMessageSocket& MessageSocket,
+            KMessage& Message,
+            void*& ContextFromAllocate
             )> MessageReceiveAllocationCallback;
 
         //
@@ -276,11 +276,11 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
 
         typedef
         KDelegate<
-        VOID (
-            __in NTSTATUS Status,
-            __in KMessageSocket& MessageSocket,
-            __inout KMessage& Message,
-            __in_opt VOID* ContextFromAllocate
+        void (
+            NTSTATUS Status,
+            KMessageSocket& MessageSocket,
+            KMessage& Message,
+            void* ContextFromAllocate
             )> MessageReceiveCompletedCallback;
 
         //
@@ -292,18 +292,18 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         static
         NTSTATUS
         Create(
-            __in_z const WCHAR* LocalUri,
-            __in BOOLEAN EnableInboundConnections,
-            __out KMessagePort::SPtr& MessagePort,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_MESSAGE_PORT
+            /* null-terminated */ const wchar_t* LocalUri,
+            std::uint8_t EnableInboundConnections,
+            KMessagePort::SPtr& MessagePort,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             );
 
         virtual
         NTSTATUS
         AllocateSetMessageReceiveCallbacks(
-            __out SetMessageReceiveCallbackContext::SPtr& Async,
-            __in ULONG AllocationTag = KTL_TAG_MESSAGE_PORT
+            SetMessageReceiveCallbackContext::SPtr& Async,
+            std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             ) = 0;
 
         //
@@ -314,11 +314,11 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         virtual
         NTSTATUS
         SetMessageReceiveCallbacks(
-            __in SetMessageReceiveCallbackContext& Async,
-            __in MessageReceiveAllocationCallback ReceiveAllocationCallback,
-            __in MessageReceiveCompletedCallback ReceiveCompletedCallback,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL
+            SetMessageReceiveCallbackContext& Async,
+            MessageReceiveAllocationCallback ReceiveAllocationCallback,
+            MessageReceiveCompletedCallback ReceiveCompletedCallback,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL
             ) = 0;
 
         //
@@ -329,15 +329,15 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         virtual
         NTSTATUS
         CreateMessageSocket(
-            __in KMessageEndpointAddress& MessageEndpointAddress,
-            __out KMessageSocket::SPtr& MessageSocket
+            KMessageEndpointAddress& MessageEndpointAddress,
+            KMessageSocket::SPtr& MessageSocket
             ) = 0;
 
         virtual
         NTSTATUS
         AllocateClose(
-            __out CloseContext::SPtr& Async,
-            __in ULONG AllocationTag = KTL_TAG_MESSAGE_PORT
+            CloseContext::SPtr& Async,
+            std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             ) = 0;
 
         //
@@ -346,11 +346,11 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         //
 
         virtual
-        VOID
+        void
         Close(
-            __in CloseContext& Async,
-            __in KAsyncContextBase::CompletionCallback Completion,
-            __in_opt KAsyncContextBase* const ParentAsync = NULL
+            CloseContext& Async,
+            KAsyncContextBase::CompletionCallback Completion,
+            KAsyncContextBase* const ParentAsync = NULL
             ) = 0;
 
 };

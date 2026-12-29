@@ -7,7 +7,7 @@
 
 const KTagType KTextFile::TagName = "TextFile";
 
-KTextFile::KTextFile(std::wstring buffer, ULONG maxLineLength)
+KTextFile::KTextFile(std::wstring buffer, std::uint32_t maxLineLength)
     : _Buffer(std::move(buffer)), _Remaining(_Buffer), _MaxLength(maxLineLength)
 {
     SetTypeTag(TagName);
@@ -16,8 +16,8 @@ KTextFile::KTextFile(std::wstring buffer, ULONG maxLineLength)
 
 KTextFile::~KTextFile() = default;
 
-NTSTATUS KTextFile::OpenSynchronous(std::wstring_view name, ULONG maxLineLength, SPtr& file,
-    ULONG allocationTag, KAllocator* allocator)
+NTSTATUS KTextFile::OpenSynchronous(std::wstring_view name, std::uint32_t maxLineLength, SPtr& file,
+    std::uint32_t allocationTag, KAllocator* allocator)
 {
     file = nullptr;
     std::filesystem::path path;
@@ -34,14 +34,14 @@ NTSTATUS KTextFile::OpenSynchronous(std::wstring_view name, ULONG maxLineLength,
     try
     {
         // Read directly into the final buffer for BOM-tagged UTF-16.
-        std::wstring buffer((bytes + sizeof(WCHAR) - 1) / sizeof(WCHAR), L'\0');
+        std::wstring buffer((bytes + sizeof(wchar_t) - 1) / sizeof(wchar_t), L'\0');
         if (std::fread(buffer.data(), 1, bytes, input.get()) != bytes)
         {
             return std::ferror(input.get()) ? LinuxError::LinuxErrorToNTStatus(errno) : STATUS_FILE_INVALID;
         }
         if (buffer.front() == UnicodeBom)
         {
-            if (bytes % sizeof(WCHAR)) { return STATUS_FILE_INVALID; }
+            if (bytes % sizeof(wchar_t)) { return STATUS_FILE_INVALID; }
         }
         else
         {
@@ -59,9 +59,9 @@ class KTextFile::OpenContext final : public KAsyncContextBase, public KThreadPoo
     K_FORCE_SHARED(OpenContext);
 
     std::wstring name_;
-    ULONG maxLineLength_;
+    std::uint32_t maxLineLength_;
     KTextFile::SPtr& file_;
-    ULONG allocationTag_;
+    std::uint32_t allocationTag_;
 
     void OnStart() override
     {
@@ -74,7 +74,7 @@ class KTextFile::OpenContext final : public KAsyncContextBase, public KThreadPoo
     }
 
 public:
-    OpenContext(ULONG maxLineLength, KTextFile::SPtr& file, ULONG allocationTag)
+    OpenContext(std::uint32_t maxLineLength, KTextFile::SPtr& file, std::uint32_t allocationTag)
         : maxLineLength_(maxLineLength), file_(file), allocationTag_(allocationTag) {}
 
     NTSTATUS start(std::wstring_view name, CompletionCallback completion, KAsyncContextBase* parent)
@@ -88,8 +88,8 @@ public:
 
 KTextFile::OpenContext::~OpenContext() = default;
 
-NTSTATUS KTextFile::OpenAsynchronous(std::wstring_view name, ULONG maxLineLength, SPtr& file,
-    ULONG allocationTag, KAllocator* allocator, KAsyncContextBase::CompletionCallback completion,
+NTSTATUS KTextFile::OpenAsynchronous(std::wstring_view name, std::uint32_t maxLineLength, SPtr& file,
+    std::uint32_t allocationTag, KAllocator* allocator, KAsyncContextBase::CompletionCallback completion,
     KAsyncContextBase* parent)
 {
     OpenContext::SPtr op = _new(allocationTag, *allocator) OpenContext(maxLineLength, file, allocationTag);

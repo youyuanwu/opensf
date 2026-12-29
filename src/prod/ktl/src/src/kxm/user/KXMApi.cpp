@@ -76,14 +76,14 @@ namespace
     }
 
     // Only the legacy BOOL/HANDLE APIs publish an SF error for the caller.
-    BOOL Report(std::error_code error)
+    int Report(std::error_code error)
     {
-        if (!error) { return TRUE; }
+        if (!error) { return true; }
         auto code = error.category() == std::generic_category()
             ? LinuxError::LinuxErrorToWinError(error.value())
-            : static_cast<DWORD>(error.value());
+            : static_cast<std::uint32_t>(error.value());
         opensf::os::set_last_error(code);
-        return FALSE;
+        return false;
     }
 }
 
@@ -115,7 +115,7 @@ ktl::KxmDevice::~KxmDevice()
 
 HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle, 
                         HANDLE CompHandle, ULONG_PTR CompletionKey, 
-                        DWORD MaxConcurrentThreads)
+                        std::uint32_t MaxConcurrentThreads)
 {
     if (DevFD == KXM_USER_EMULATION_FD && FileHandle == INVALID_HANDLE_VALUE)
     {
@@ -156,7 +156,7 @@ HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle,
 }
 
 
-std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(HANDLE device, HANDLE port, DWORD timeout)
+std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(HANDLE device, HANDLE port, std::uint32_t timeout)
 {
     if (device == KXM_USER_EMULATION_FD)
     {
@@ -170,7 +170,7 @@ std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(HANDLE device, 
     return io;
 }
 
-std::error_code ktl::kxm::Post(HANDLE device, HANDLE port, DWORD bytes, ULONG_PTR key, OVERLAPPED* request)
+std::error_code ktl::kxm::Post(HANDLE device, HANDLE port, std::uint32_t bytes, ULONG_PTR key, OVERLAPPED* request)
 {
     if (device == KXM_USER_EMULATION_FD)
     {
@@ -181,10 +181,10 @@ std::error_code ktl::kxm::Post(HANDLE device, HANDLE port, DWORD bytes, ULONG_PT
     return PostQueuedCompletionStatusK(device, port, bytes, key, request);
 }
 
-BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
+int KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
                         LPDWORD DataXfred,
                         PULONG_PTR CompletionKey, 
-                        LPOVERLAPPED *Poverlapped, DWORD MilliSecondsTimeout)
+                        LPOVERLAPPED *Poverlapped, std::uint32_t MilliSecondsTimeout)
 {
     auto io = ktl::kxm::Take(DevFD, CompHandle, MilliSecondsTimeout);
     if (!io)
@@ -199,29 +199,29 @@ BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
     return io->Error == NO_ERROR;
 }
 
-BOOL KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
-                        DWORD DataXfred, ULONG_PTR CompletionKey, 
+int KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
+                        std::uint32_t DataXfred, ULONG_PTR CompletionKey,
                         LPOVERLAPPED Overlapped)
 {
     return Report(ktl::kxm::Post(DevFD, CompHandle, DataXfred, CompletionKey, Overlapped));
 }
 
-BOOL KXMRegisterCompletionThread(HANDLE DevFD, HANDLE CompHandle)
+int KXMRegisterCompletionThread(HANDLE DevFD, HANDLE CompHandle)
 {
     return DevFD == KXM_USER_EMULATION_FD || Report(SetCompletionThreadK(DevFD, CompHandle, RegisterThread));
 }
 
-BOOL KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle)
+int KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle)
 {
     return DevFD == KXM_USER_EMULATION_FD || Report(SetCompletionThreadK(DevFD, CompHandle, UnregisterThread));
 }
 
-BOOL KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle)
+int KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle)
 {
     if (DevFD == KXM_USER_EMULATION_FD)
     {
         _delete(static_cast<ktl::UserCompletionQueue*>(CompHandle));
-        return TRUE;
+        return true;
     }
     return Report(CloseIoCompletionPortK(DevFD, CompHandle));
 }
@@ -236,7 +236,7 @@ BOOL KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle)
 KXMFileHandle::KXMFileHandle()
 {
     _IsOpen = 0;
-    _UseFileSystemOnly = FALSE;
+    _UseFileSystemOnly = false;
     _KxmHandle = NULL;
     _CompletionPort = NULL;
     _CompletionKey = 0;
@@ -252,11 +252,11 @@ KXMFileHandle::SPtr KXMFileHandle::Create()
     return _new(KXM_FILEHANDLE_TAG, KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator()) KXMFileHandle();
 }
 
-BOOL KXMFileHandle::Close()
+int KXMFileHandle::Close()
 {
     if (!_IsOpen.exchange(0))
     {
-        return FALSE;
+        return false;
     }
 
     //
@@ -265,14 +265,14 @@ BOOL KXMFileHandle::Close()
     //
     Release();
     
-    return TRUE;
+    return true;
 }
 
-VOID KXMGetCompletionPortInfo(
+void KXMGetCompletionPortInfo(
     HANDLE FileHandle,
     HANDLE& CompletionPort,
     ULONG_PTR& CompletionKey,
-    ULONG& MaxConcurrentThreads
+    std::uint32_t& MaxConcurrentThreads
     )
 {
     auto handle = ResolveFile(FileHandle);
@@ -286,10 +286,10 @@ HANDLE KXMCreateFile(
     int FileFD,
     const char *FileName,
     unsigned long *NumCacheEntries,
-    BOOLEAN IsEventFile,
+    std::uint8_t IsEventFile,
     FileMode Mode,
     pid_t RemotePID,
-    ULONG& Flags
+    std::uint32_t& Flags
     )
 {
     auto handle = KXMFileHandle::Create();

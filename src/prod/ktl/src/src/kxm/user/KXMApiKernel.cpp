@@ -69,7 +69,7 @@ namespace
 }
 
 std::expected<HANDLE, std::error_code> CreateIoCompletionPortK(
-    HANDLE device, HANDLE file, HANDLE port, ULONG_PTR key, DWORD workers)
+    HANDLE device, HANDLE file, HANDLE port, ULONG_PTR key, std::uint32_t workers)
 {
     if (file == INVALID_HANDLE_VALUE && port)
     {
@@ -98,7 +98,7 @@ std::expected<HANDLE, std::error_code> CreateIoCompletionPortK(
 }
 
 std::expected<KXMCompletionEvent, std::error_code> GetQueuedCompletionStatusK(
-    HANDLE device, HANDLE port, DWORD timeout)
+    HANDLE device, HANDLE port, std::uint32_t timeout)
 {
     KXMCompletionPortExecute args{GetCompletedEvent, timeout, {}};
     if (auto error = ExecutePort(device, port, args)) { return std::unexpected(error); }
@@ -112,7 +112,7 @@ std::expected<KXMCompletionEvent, std::error_code> GetQueuedCompletionStatusK(
 }
 
 std::error_code PostQueuedCompletionStatusK(
-    HANDLE device, HANDLE port, DWORD bytes, ULONG_PTR key, LPOVERLAPPED request)
+    HANDLE device, HANDLE port, std::uint32_t bytes, ULONG_PTR key, LPOVERLAPPED request)
 {
     auto status = request ? static_cast<NTSTATUS>(request->Internal) : STATUS_SUCCESS;
     KXMCompletionPortExecute args{PostCompletionEvent, 0, {status, key, bytes, request}};
@@ -134,8 +134,8 @@ std::error_code CloseIoCompletionPortK(HANDLE device, HANDLE port)
 }
 
 std::expected<HANDLE, std::error_code> KXMCreateFileK(
-    HANDLE device, const char* name, unsigned long* cacheEntries, BOOLEAN eventFile,
-    FileMode mode, pid_t remotePid, ULONG)
+    HANDLE device, const char* name, unsigned long* cacheEntries, std::uint8_t eventFile,
+    FileMode mode, pid_t remotePid, std::uint32_t)
 {
     if (!name || strnlen(name, MAX_FILE_NAME_LEN) >= MAX_FILE_NAME_LEN ||
         (eventFile ? mode != EVENT_PRODUCER && mode != EVENT_CONSUMER
@@ -169,8 +169,8 @@ namespace
                             void* address, int pages, LPOVERLAPPED request)
     {
         if (!request) { return STATUS_INVALID_PARAMETER; }
-        auto offset = (static_cast<ULONGLONG>(request->OffsetHigh) << 32) | request->Offset;
-        KXMFileOffset fragment{reinterpret_cast<uintptr_t>(address), offset, static_cast<ULONGLONG>(pages)};
+        auto offset = (static_cast<std::uint64_t>(request->OffsetHigh) << 32) | request->Offset;
+        KXMFileOffset fragment{reinterpret_cast<uintptr_t>(address), offset, static_cast<std::uint64_t>(pages)};
         return Transfer(device, file, command, &fragment, 1, request);
     }
 }

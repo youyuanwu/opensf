@@ -37,7 +37,7 @@ import opensf.os.error;
 
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)
 
-ULONG pageSize = sysconf(_SC_PAGESIZE);
+std::uint32_t pageSize = sysconf(_SC_PAGESIZE);
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -192,7 +192,7 @@ class KXMFileOperation : public KShared<KXMFileOperation>
         KXMFileOffset _Frags[KXM_MAX_FILE_SG];
 
     private:
-        VOID Execute();
+        void Execute();
 };
 
 KXMFileOperation::KXMFileOperation()
@@ -231,27 +231,27 @@ NTSTATUS KXMFileOperation::Submit(SPtr operation)
     }
 }
 
-VOID KXMFileOperation::Execute()
+void KXMFileOperation::Execute()
 {
     NTSTATUS status;
     ssize_t bytes = 0;
     // A zero-byte transfer must not inherit errno from a previous request.
     errno = 0;
     int fd;
-    ULONGLONG offset = (((unsigned long long)_Overlapped->OffsetHigh) << 32) |
+    std::uint64_t offset = (((unsigned long long)_Overlapped->OffsetHigh) << 32) |
                         ((unsigned long long)_Overlapped->Offset & 0xffffffffU);
     
     fd = (int)_FileHandle->GetKxmHandle();
     if (! _FileHandle->IsOpen())
     {
         status = STATUS_INVALID_HANDLE;
-        KTraceFailedAsyncRequest(status, NULL, 0, (ULONGLONG)_FileHandle.RawPtr());
+        KTraceFailedAsyncRequest(status, NULL, 0, (std::uint64_t)_FileHandle.RawPtr());
     } else {    
         switch(_Operation)
         {
             case KXMFileOperation::WriteFileAsync:
             {
-                ULONG length = _NumPages * pageSize;
+                std::uint32_t length = _NumPages * pageSize;
 
                 bytes = ReadWriteHelpers::PWriteFile(fd, _UserAddress, length, offset);
 
@@ -259,10 +259,10 @@ VOID KXMFileOperation::Execute()
                 {
                     status = LinuxError::LinuxErrorToNTStatus(errno);
                     KDbgCheckpointWDataInformational(0, "KXMFileOperation::WriteFileAsync", status,
-                                        (ULONGLONG)_FileHandle.RawPtr(),
-                                        (ULONGLONG)_UserAddress,
-                                        (ULONGLONG)length,
-                                        (ULONGLONG)offset);                                
+                                        (std::uint64_t)_FileHandle.RawPtr(),
+                                        (std::uint64_t)_UserAddress,
+                                        (std::uint64_t)length,
+                                        (std::uint64_t)offset);
                 } else {
                     status = STATUS_SUCCESS;
                     _Overlapped->InternalHigh = bytes;
@@ -273,7 +273,7 @@ VOID KXMFileOperation::Execute()
 
             case KXMFileOperation::ReadFileAsync:
             {
-                ULONG length = _NumPages * pageSize;
+                std::uint32_t length = _NumPages * pageSize;
 
                 bytes = ReadWriteHelpers::PReadFile(fd, _UserAddress, length, offset);
 
@@ -281,10 +281,10 @@ VOID KXMFileOperation::Execute()
                 {
                     status = LinuxError::LinuxErrorToNTStatus(errno);
                     KDbgCheckpointWDataInformational(0, "KXMFileOperation::ReadFileAsync", status,
-                                        (ULONGLONG)_FileHandle.RawPtr(),
-                                        (ULONGLONG)_UserAddress,
-                                        (ULONGLONG)length,
-                                        (ULONGLONG)offset);                                
+                                        (std::uint64_t)_FileHandle.RawPtr(),
+                                        (std::uint64_t)_UserAddress,
+                                        (std::uint64_t)length,
+                                        (std::uint64_t)offset);
                 } else {
                     status = STATUS_SUCCESS;
                     _Overlapped->InternalHigh = bytes;
@@ -295,7 +295,7 @@ VOID KXMFileOperation::Execute()
 
             case KXMFileOperation::ReadFileScatterAsync:
             {
-                BOOLEAN isDirectRead;
+                std::uint8_t isDirectRead;
 
                 isDirectRead = ! _FileHandle->UseFileSystemOnly();
 
@@ -306,7 +306,7 @@ VOID KXMFileOperation::Execute()
                     ssize_t bytes1;
                     
                     bytes = 0;
-                    for (ULONG i = 0; i < _NumEntries; i++)
+                    for (std::uint32_t i = 0; i < _NumEntries; i++)
                     {
                         bytes1 = ReadWriteHelpers::PReadFile(fd,
                                                              (void*)_Frags[i].UserAddress,
@@ -316,10 +316,10 @@ VOID KXMFileOperation::Execute()
                         {
                             status = LinuxError::LinuxErrorToNTStatus(errno);
                             KDbgCheckpointWDataInformational(0, "KXMFileOperation::ReadFileScatterAsync", status,
-                                                (ULONGLONG)_FileHandle.RawPtr(),
-                                                (ULONGLONG)_Frags[i].UserAddress,
-                                                (ULONGLONG)_Frags[i].NumPages * pageSize,
-                                                (ULONGLONG)_Frags[i].PhysicalAddress);                                
+                                                (std::uint64_t)_FileHandle.RawPtr(),
+                                                (std::uint64_t)_Frags[i].UserAddress,
+                                                (std::uint64_t)_Frags[i].NumPages * pageSize,
+                                                (std::uint64_t)_Frags[i].PhysicalAddress);
                             break;
                         }
                         
@@ -329,7 +329,7 @@ VOID KXMFileOperation::Execute()
                     struct iovec* iov = _Iov;
                     int iovCount = _NumEntries;
                     
-                    for (ULONG i = 0; i < iovCount; i++)
+                    for (std::uint32_t i = 0; i < iovCount; i++)
                     {
                         iov[i].iov_base = (void *)_Frags[i].UserAddress;
                         iov[i].iov_len = _Frags[i].NumPages * pageSize;
@@ -340,18 +340,18 @@ VOID KXMFileOperation::Execute()
                     {
                         status = LinuxError::LinuxErrorToNTStatus(errno);
                         KDbgCheckpointWDataInformational(0, "KXMFileOperation::ReadFileScatterAsync", status,
-                                            (ULONGLONG)_FileHandle.RawPtr(),
-                                            (ULONGLONG)iov,
-                                            (ULONGLONG)iovCount,
-                                            (ULONGLONG)offset);
+                                            (std::uint64_t)_FileHandle.RawPtr(),
+                                            (std::uint64_t)iov,
+                                            (std::uint64_t)iovCount,
+                                            (std::uint64_t)offset);
                         
-                        for (ULONG i = 0; i < iovCount; i++)
+                        for (std::uint32_t i = 0; i < iovCount; i++)
                         {
                             KDbgCheckpointWDataInformational(0, "KXMFileOperation::ReadFileScatterAsync", status,
-                                                (ULONGLONG)_FileHandle.RawPtr(),
-                                                (ULONGLONG)iov[i].iov_base,
-                                                (ULONGLONG)iov[i].iov_len,
-                                                (ULONGLONG)0);
+                                                (std::uint64_t)_FileHandle.RawPtr(),
+                                                (std::uint64_t)iov[i].iov_base,
+                                                (std::uint64_t)iov[i].iov_len,
+                                                (std::uint64_t)0);
                         }
                         
                     } else {
@@ -365,7 +365,7 @@ VOID KXMFileOperation::Execute()
 
             case KXMFileOperation::WriteFileGatherAsync:
             {
-                BOOLEAN isDirectWrite;
+                std::uint8_t isDirectWrite;
 
                 isDirectWrite = ! _FileHandle->UseFileSystemOnly();
 
@@ -376,7 +376,7 @@ VOID KXMFileOperation::Execute()
                     ssize_t bytes1;
                     
                     bytes = 0;
-                    for (ULONG i = 0; i < _NumEntries; i++)
+                    for (std::uint32_t i = 0; i < _NumEntries; i++)
                     {
                         bytes1 = ReadWriteHelpers::PWriteFile(fd,
                                                              (void*)_Frags[i].UserAddress,
@@ -386,10 +386,10 @@ VOID KXMFileOperation::Execute()
                         {
                             status = LinuxError::LinuxErrorToNTStatus(errno);
                             KDbgCheckpointWDataInformational(0, "KXMFileOperation::WriteFileGatherAsync", status,
-                                                (ULONGLONG)_FileHandle.RawPtr(),
-                                                (ULONGLONG)_Frags[i].UserAddress,
-                                                (ULONGLONG)_Frags[i].NumPages * pageSize,
-                                                (ULONGLONG)_Frags[i].PhysicalAddress);                                
+                                                (std::uint64_t)_FileHandle.RawPtr(),
+                                                (std::uint64_t)_Frags[i].UserAddress,
+                                                (std::uint64_t)_Frags[i].NumPages * pageSize,
+                                                (std::uint64_t)_Frags[i].PhysicalAddress);
                             break;
                         }
                         
@@ -399,7 +399,7 @@ VOID KXMFileOperation::Execute()
                     struct iovec* iov = _Iov;
                     int iovCount = _NumEntries;
 
-                    for (ULONG i = 0; i < iovCount; i++)
+                    for (std::uint32_t i = 0; i < iovCount; i++)
                     {
                         iov[i].iov_base = (void *)_Frags[i].UserAddress;
                         iov[i].iov_len = _Frags[i].NumPages * pageSize;
@@ -410,18 +410,18 @@ VOID KXMFileOperation::Execute()
                     {
                         status = LinuxError::LinuxErrorToNTStatus(errno);
                         KDbgCheckpointWDataInformational(0, "KXMFileOperation::WriteFileGatherAsync", status,
-                                            (ULONGLONG)_FileHandle.RawPtr(),
-                                            (ULONGLONG)iov,
-                                            (ULONGLONG)iovCount,
-                                            (ULONGLONG)offset);
+                                            (std::uint64_t)_FileHandle.RawPtr(),
+                                            (std::uint64_t)iov,
+                                            (std::uint64_t)iovCount,
+                                            (std::uint64_t)offset);
                         
-                        for (ULONG i = 0; i < iovCount; i++)
+                        for (std::uint32_t i = 0; i < iovCount; i++)
                         {
                             KDbgCheckpointWDataInformational(0, "KXMFileOperation::WriteFileGatherAsync", status,
-                                                (ULONGLONG)_FileHandle.RawPtr(),
-                                                (ULONGLONG)iov[i].iov_base,
-                                                (ULONGLONG)iov[i].iov_len,
-                                                (ULONGLONG)0);
+                                                (std::uint64_t)_FileHandle.RawPtr(),
+                                                (std::uint64_t)iov[i].iov_base,
+                                                (std::uint64_t)iov[i].iov_len,
+                                                (std::uint64_t)0);
                         }
                     } else {
                         status = STATUS_SUCCESS;
@@ -433,7 +433,7 @@ VOID KXMFileOperation::Execute()
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
         }
     }
@@ -443,8 +443,8 @@ VOID KXMFileOperation::Execute()
     //
     if (! NT_SUCCESS(status))
     {
-        KTraceFailedAsyncRequest(status, NULL, _Operation, (ULONGLONG)_FileHandle.RawPtr());
-        KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)_FileHandle.RawPtr());
+        KTraceFailedAsyncRequest(status, NULL, _Operation, (std::uint64_t)_FileHandle.RawPtr());
+        KTraceFailedAsyncRequest(status, NULL, errno, (std::uint64_t)_FileHandle.RawPtr());
         KInvariant(status != STATUS_INVALID_PARAMETER);
     }
     
@@ -453,7 +453,7 @@ VOID KXMFileOperation::Execute()
                                 _FileHandle->GetCompletionKey(), _Overlapped);
     if (error)
     {
-        KTraceFailedAsyncRequest(status, nullptr, error.value(), (ULONGLONG)_FileHandle.RawPtr());
+        KTraceFailedAsyncRequest(status, nullptr, error.value(), (std::uint64_t)_FileHandle.RawPtr());
         KInvariant(!error);
     }
 }
@@ -464,7 +464,7 @@ NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAd
     auto operation = KXMFileOperation::Create();
     if (! operation)
     {
-        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
+        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (std::uint64_t)&FileHandle);
         return(STATUS_INSUFFICIENT_RESOURCES);
     }
     
@@ -485,7 +485,7 @@ NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserA
     auto operation = KXMFileOperation::Create();
     if (! operation)
     {
-        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
+        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (std::uint64_t)&FileHandle);
         return(STATUS_INSUFFICIENT_RESOURCES);
     }
     
@@ -507,7 +507,7 @@ NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
     auto operation = KXMFileOperation::Create();
     if (! operation)
     {
-        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
+        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (std::uint64_t)&FileHandle);
         return(STATUS_INSUFFICIENT_RESOURCES);
     }
 
@@ -529,7 +529,7 @@ NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
     auto operation = KXMFileOperation::Create();
     if (! operation)
     {
-        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (ULONGLONG)&FileHandle);
+        KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, 0, (std::uint64_t)&FileHandle);
         return(STATUS_INSUFFICIENT_RESOURCES);
     }
 
@@ -557,13 +557,13 @@ NTSTATUS KXMFlushBuffersFileU(HANDLE DevFD, KXMFileHandle& FileHandle)
     if (! FileHandle.IsOpen())
     {
         status = STATUS_INVALID_HANDLE;
-        KTraceFailedAsyncRequest(status, NULL, 0, (ULONGLONG)&FileHandle);
+        KTraceFailedAsyncRequest(status, NULL, 0, (std::uint64_t)&FileHandle);
     } else {
         ret = fsync(fd);
         if (ret == -1)
         {
             status = LinuxError::LinuxErrorToNTStatus(errno);
-            KTraceFailedAsyncRequest(status, NULL, errno, (ULONGLONG)&FileHandle);
+            KTraceFailedAsyncRequest(status, NULL, errno, (std::uint64_t)&FileHandle);
         } else {
             status = STATUS_SUCCESS;
         }
@@ -579,9 +579,9 @@ NTSTATUS KXMCloseFileU(HANDLE DevFD, KXMFileHandle& FileHandle)
     if (! FileHandle.IsOpen())
     {
         status = STATUS_INVALID_HANDLE;
-        KTraceFailedAsyncRequest(status, NULL, 0, (ULONGLONG)&FileHandle);
+        KTraceFailedAsyncRequest(status, NULL, 0, (std::uint64_t)&FileHandle);
     } else {
-        BOOLEAN isDirectRead;
+        std::uint8_t isDirectRead;
         isDirectRead = ! FileHandle.UseFileSystemOnly();
         if (isDirectRead)
         {

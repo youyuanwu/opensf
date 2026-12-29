@@ -29,9 +29,9 @@ Revision History:
 
 
 ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::OpenAsync(
-    __in KAWIpcServerPipe& ServerPipe,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+    KAWIpcServerPipe& ServerPipe,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
     NTSTATUS status;
     KAWIpcServerPipe::SPtr serverPipe = &ServerPipe;
@@ -56,7 +56,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerClientConnection::OnServiceOpen()
+void KAWIpcServerClientConnection::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -98,7 +98,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerClientConnection::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerClientConnection::OnServiceClose()
+void KAWIpcServerClientConnection::OnServiceClose()
 {
     CloseTask();
 }

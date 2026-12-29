@@ -13,10 +13,10 @@ using namespace DNS;
 
 /*static*/
 void DnsMessage::Create(
-    __out DnsMessage::SPtr& spMessage,
-    __in KAllocator& allocator,
-    __in USHORT id,
-    __in USHORT flags
+    DnsMessage::SPtr& spMessage,
+    KAllocator& allocator,
+    USHORT id,
+    USHORT flags
 )
 {
     spMessage = _new(TAG, allocator) DnsMessage(id, flags);
@@ -24,8 +24,8 @@ void DnsMessage::Create(
 }
 
 DnsMessage::DnsMessage(
-    __in USHORT id,
-    __in USHORT flags
+    USHORT id,
+    USHORT flags
 ) : _id(id),
 _flags(flags),
 _arrQuestions(GetThisAllocator()),
@@ -45,9 +45,9 @@ class AnswersForSingleQuestion :
 
 public:
     static void Create(
-        __out AnswersForSingleQuestion::SPtr& spAnswers,
-        __in KAllocator& allocator,
-        __in IDnsRecord& question
+        AnswersForSingleQuestion::SPtr& spAnswers,
+        KAllocator& allocator,
+        IDnsRecord& question
     )
     {
         spAnswers = _new(TAG, allocator) AnswersForSingleQuestion(question);
@@ -56,7 +56,7 @@ public:
 
 private:
     AnswersForSingleQuestion(
-        __in IDnsRecord& question
+        IDnsRecord& question
     );
 
 public:
@@ -67,7 +67,7 @@ public:
 };
 
 AnswersForSingleQuestion::AnswersForSingleQuestion(
-    __in IDnsRecord& question
+    IDnsRecord& question
 ) : Question(question),
     A(GetThisAllocator()),
     Srv(GetThisAllocator()),

@@ -34,12 +34,12 @@ namespace Testability
         Common::ErrorCode AddUnreliableLeaseBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode RemoveUnreliableLeaseBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
       
     };
 }

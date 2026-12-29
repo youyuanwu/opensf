@@ -34,41 +34,41 @@ public:
     virtual ~KtlCoreAllocator();
 
     PVOID
-    Alloc(__in size_t Size);
+    Alloc(size_t Size);
 
     KtlSystem&
     GetKtlSystem();
 
 		#if DBG
-			ULONGLONG 
+			std::uint64_t
 			GetTotalAllocations() override { return _TotalAllocations.load(); }
 		#endif
 
 protected:
-    VOID
+    void
     HeapWentEmptyNotification();
 
 protected:
     std::mutex           _ThisLock;
     std::atomic<bool>   _IsLocked{false};
 		#if defined(TRACK_ALLOCATIONS)
-			std::atomic<ULONGLONG> _TotalAllocations{0};
+			std::atomic<std::uint64_t> _TotalAllocations{0};
 		#endif
 
 private:
     // API for KtlSystemBase
     friend class KtlSystemBase;
 
-    VOID
+    void
     SignalWhenEmpty(KEvent& HeapEmptyEvent);
 
-    VOID
+    void
     ClearHeapEmptyEvent();
 
-    BOOLEAN
+    std::uint8_t
     GetIsLocked();
 
-    virtual VOID
+    virtual void
     DebugDump() = 0;
 
 private:
@@ -84,18 +84,18 @@ public:
     explicit KtlCoreNonPageAlignedAllocator(KtlSystemBase* system) : KtlCoreAllocator(system) {}
 
     PVOID
-    AllocWithTag(__in size_t Size, __in ULONG Tag);
+    AllocWithTag(size_t Size, std::uint32_t Tag);
 
-    VOID
-    Free(__in PVOID Mem);
+    void
+    Free(PVOID Mem);
 
-    ULONGLONG
+    std::uint64_t
     GetAllocsRemaining();
 
     void SetEnableAllocationCounters(bool enabled) { _AllocationCountsEnabled = enabled; }
 
 protected:
-    VOID
+    void
     DebugDump();
 
 private:
@@ -109,9 +109,9 @@ private:
     std::atomic<size_t> _TrackedCount{0};
 #else
     static constexpr size_t BucketCount = 64;
-    alignas(16) std::atomic<LONG> _AllocationCounts[BucketCount]{};
+    alignas(16) std::atomic<std::int32_t> _AllocationCounts[BucketCount]{};
 
-    std::atomic<LONG>& Counter(void* address)
+    std::atomic<std::int32_t>& Counter(void* address)
     {
         return _AllocationCounts[(reinterpret_cast<uintptr_t>(address) >> 4) & (BucketCount - 1)];
     }
@@ -119,7 +119,7 @@ private:
 
 };
 
-inline VOID
+inline void
 KtlCoreNonPageAlignedAllocator::DebugDump()
 {
 }
@@ -133,19 +133,19 @@ public:
     virtual ~KtlCorePageAlignedAllocator();
 
     PVOID
-    AllocWithTag(__in size_t Size, __in ULONG Tag);
+    AllocWithTag(size_t Size, std::uint32_t Tag);
 
-    VOID
-    Free(__in PVOID Mem);
+    void
+    Free(PVOID Mem);
 
-    ULONGLONG
+    std::uint64_t
     GetAllocsRemaining();
 
 protected:
-    VOID
+    void
     DebugDump();
 
 protected:
-    std::atomic<LONGLONG> _AllocationCount{0};
+    std::atomic<std::int64_t> _AllocationCount{0};
 };
 

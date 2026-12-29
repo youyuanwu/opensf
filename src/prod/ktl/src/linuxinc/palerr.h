@@ -18,11 +18,11 @@ class LinuxError {
   public:
     static NTSTATUS LinuxErrorToNTStatus(int LinuxError);
     static int NTStatusToLinuxError(NTSTATUS Status);
-    static DWORD LinuxErrorToWinError(int error);
+    static std::uint32_t LinuxErrorToWinError(int error);
 };
 
 class WinError {
 
   public:
-    static DWORD NTStatusToWinError(NTSTATUS Status);
+    static std::uint32_t NTStatusToWinError(NTSTATUS Status);
 };

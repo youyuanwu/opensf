@@ -37,8 +37,8 @@ struct Node {
 
 LONG
 Compare(
-    __in Node& First,
-    __in Node& Second
+    Node& First,
+    Node& Second
     )
 {
     if (First.Number < Second.Number) {
@@ -57,8 +57,8 @@ KNodeTableTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = STATUS_SUCCESS;
     NumberTable::CompareFunction compare(&Compare);
@@ -342,8 +342,8 @@ KNodeTableTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KNodeTableTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

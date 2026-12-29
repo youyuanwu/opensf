@@ -21,7 +21,7 @@
 namespace opensf::timer_service { struct timer; }
 
 //** KTimer Definitions
-static const ULONGLONG KTimerTypeName = K_MAKE_TYPE_TAG('  re', 'miTK');
+static const std::uint64_t KTimerTypeName = K_MAKE_TYPE_TAG('  re', 'miTK');
 
 class KTimer : public KAsyncContextBase, public KTagBase<KTimer, KTimerTypeName>
 {
@@ -30,7 +30,7 @@ class KTimer : public KAsyncContextBase, public KTagBase<KTimer, KTimerTypeName>
 public:
     // Factory's for KTimer instances
     static NTSTATUS
-    Create(KTimer::SPtr& Result, KAllocator& Allocator, ULONG Tag);
+    Create(KTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
 
     // Start a timer operation
     //
@@ -43,9 +43,9 @@ public:
     // Notes:
     //      A current operation may be aborted via a call to Cancel(). In that case a completion
     //      status of STATUS_CANCELLED could occur.
-    VOID
+    void
     StartTimer(
-        ULONG MSecsToWait,
+        std::uint32_t MSecsToWait,
         KAsyncContextBase* const Parent,
         KAsyncContextBase::CompletionCallback Callback);
 
@@ -69,9 +69,9 @@ public:
 	//
 
     ktl::Awaitable<NTSTATUS> StartTimerAsync(
-        __in ULONG MSecsToWait, 
-        __in_opt KAsyncContextBase* const Parent, 
-        __in_opt KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
+        std::uint32_t MSecsToWait,
+        KAsyncContextBase* const Parent,
+        KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
     {
         // DEBUG: Trap promise corruption
         auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<NTSTATUS>::promise_type>();
@@ -98,11 +98,11 @@ public:
     }
 
     static ktl::Awaitable<NTSTATUS> StartTimerAsync(
-        __in KAllocator& Allocator,
-        __in ULONG Tag,
-        __in ULONG MSecsToWait,
-        __in_opt KAsyncContextBase* const Parent,
-        __in_opt KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
+        KAllocator& Allocator,
+        std::uint32_t Tag,
+        std::uint32_t MSecsToWait,
+        KAsyncContextBase* const Parent,
+        KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
     {
         // DEBUG: Trap promise corruption
         auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<NTSTATUS>::promise_type>();
@@ -142,28 +142,28 @@ public:
     //
     // Notes:
     //      Reset will only succeed if a current operation is in progress and hasn't fired.
-    BOOLEAN
-    ResetTimer(ULONG MSecsToWait);
+    std::uint8_t
+    ResetTimer(std::uint32_t MSecsToWait);
 
 protected:
     //** Derivation extension interface
     // Default behavior: ScheduleTimer() is called. It is the responsibility of the overridden implementation
     //                   to start the underlying timer - see ScheduleTimer().
-    virtual VOID
+    virtual void
     OnStart() override;
 
     // Default behavior: CancelTimerAndComplete(STATUS_CANCELLED) is called. It is the responsibility of
     //                   the overridden implementation to cancel the underlying timer - see CancelTimer()
     //                   and CancelTimerAndComplete().
-    virtual VOID
+    virtual void
     OnCancel() override;
 
     // Default behavior: Ensures the underlying timer is cancelled, so the timer can be safely reused.
-    virtual VOID
+    virtual void
     OnCompleted() override;
 
     // Default behavior: Prepares the timer for reuse.
-    virtual VOID
+    virtual void
     OnReuse() override;
 
     // Overridable derivation method that is called each time the underlying system timer associated
@@ -174,26 +174,26 @@ protected:
     //
     // Default behavior: Complete(STATUS_SUCCESS) is called. It is the responsibility of the overridden
     //                   implementation to call Complete().
-    virtual VOID
+    virtual void
     UnsafeOnTimerFiring();
 
 protected:
     //** Derivation support interface
 
     // Starts the underlying system timer with _MSecsToWait being the duration.
-    VOID
+    void
     ScheduleTimer();
 
     // Cancels the underlying system timer and will attempt to complete the current
     // operation with the passed Status value.
-    VOID
+    void
     CancelTimerAndComplete(NTSTATUS Status);
 
     // The caller must call Complete() only if it claimed the pending expiry.
-    BOOLEAN
+    std::uint8_t
     CancelTimer();
 
-    ULONG               _MSecsToWait;
+    std::uint32_t               _MSecsToWait;
 
 private:
     std::shared_ptr<opensf::timer_service::timer> _Timer;
@@ -240,7 +240,7 @@ private:
 //  by command line strings.
 //
 
-static const ULONGLONG KAdaptiveTimerRootTypeName = K_MAKE_TYPE_TAG('tRmi', 'TpdA');
+static const std::uint64_t KAdaptiveTimerRootTypeName = K_MAKE_TYPE_TAG('tRmi', 'TpdA');
 
 class KAdaptiveTimerRoot :
     public KShared<KAdaptiveTimerRoot>,
@@ -253,12 +253,12 @@ public:
 
     class Parameters
     {
-        ULONG _MaximumTimeout;
-        ULONG _MinimumTimeout;
-        ULONG _InitialTimeInterval;
-        ULONG _WeightOfExistingTime;
-        ULONG _TimeToTimeoutMultipler;
-        ULONG _BackoffMultipler;
+        std::uint32_t _MaximumTimeout;
+        std::uint32_t _MinimumTimeout;
+        std::uint32_t _InitialTimeInterval;
+        std::uint32_t _WeightOfExistingTime;
+        std::uint32_t _TimeToTimeoutMultipler;
+        std::uint32_t _BackoffMultipler;
 
         friend class KAdaptiveTimerRoot;
 
@@ -270,16 +270,16 @@ public:
         // global.
         //
 
-        VOID InitializeParameters();
+        void InitializeParameters();
 
-        VOID
+        void
         ModifyParameters(
-            __in ULONG Count,
-            __in_ecount(Count) LPCWSTR ModifyStrings[]
+            std::uint32_t Count,
+            /* Count elements */ LPCWSTR ModifyStrings[]
             );
     };
 
-    static const ULONGLONG AdaptiveTimerInstanceTypeName = K_MAKE_TYPE_TAG('nImi', 'TpdA');
+    static const std::uint64_t AdaptiveTimerInstanceTypeName = K_MAKE_TYPE_TAG('nImi', 'TpdA');
 
     class TimerInstance : public KTimer, public KTagBase<TimerInstance, AdaptiveTimerInstanceTypeName>
     {
@@ -299,9 +299,9 @@ public:
         // the timer.
         //
 
-        VOID StartTimer(
-            __in_opt KAsyncContextBase* const Parent,
-            __in KAsyncContextBase::CompletionCallback Callback
+        void StartTimer(
+            KAsyncContextBase* const Parent,
+            KAsyncContextBase::CompletionCallback Callback
             );
 
         //
@@ -309,24 +309,24 @@ public:
         // started again or freed.
         //
 
-        VOID StopTimer();
+        void StopTimer();
 
         bool IsTimeIntervalStarted() const { return _StartTime.load() != Clock::time_point{}; }
 
-        VOID SetTimerRoot(
-            __in KAdaptiveTimerRoot::SPtr NewTimerRoot
+        void SetTimerRoot(
+            KAdaptiveTimerRoot::SPtr NewTimerRoot
             );
 
     private:
         friend class KAdaptiveTimerRoot;
 
         TimerInstance(
-            __in KAdaptiveTimerRoot* TimerRoot
+            KAdaptiveTimerRoot* TimerRoot
             );
 
         using Clock = std::chrono::steady_clock;
         std::atomic<Clock::time_point> _StartTime{};
-        ULONG _PreviousTimeout;
+        std::uint32_t _PreviousTimeout;
 
         KSharedPtr<KAdaptiveTimerRoot> _TimerRoot;
 
@@ -338,10 +338,10 @@ public:
 
     static NTSTATUS
     Create(
-        __out KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
-        __in Parameters const& InitialParameters,
-        __in KAllocator& Allocator,
-        __in ULONG Tag
+        KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
+        Parameters const& InitialParameters,
+        KAllocator& Allocator,
+        std::uint32_t Tag
         );
 
     //
@@ -350,38 +350,38 @@ public:
 
     NTSTATUS
     AllocateTimerInstance(
-        __out KSharedPtr<TimerInstance>& Timer
+        KSharedPtr<TimerInstance>& Timer
         );
 
-    ULONG GetCurrentTimeInterval() { return(_CurrentTimeInterval); };
+    std::uint32_t GetCurrentTimeInterval() { return(_CurrentTimeInterval); };
 
-    static const ULONG Denominator = 256;
+    static const std::uint32_t Denominator = 256;
 
 private:
 
     KAdaptiveTimerRoot(
         Parameters const& InitialParamers,
         KAllocator& Allocator,
-        ULONG Tag
+        std::uint32_t Tag
         );
 
-    VOID
+    void
     ApplyNewTime(
-        ULONG TimeInterval
+        std::uint32_t TimeInterval
         );
 
-    ULONG
+    std::uint32_t
     GetTimeout(
-       ULONG PreviousTimeout
+       std::uint32_t PreviousTimeout
         );
 
-    std::atomic<ULONG> _CurrentTimeInterval;
+    std::atomic<std::uint32_t> _CurrentTimeInterval;
 
-    const ULONG _MaximumTimeout;
-    const ULONG _MinimumTimeout;
-    const ULONG _WeightOfExistingTime;
-    const ULONG _TimeToTimeoutMultipler;
-    const ULONG _BackoffMultipler;
+    const std::uint32_t _MaximumTimeout;
+    const std::uint32_t _MinimumTimeout;
+    const std::uint32_t _WeightOfExistingTime;
+    const std::uint32_t _TimeToTimeoutMultipler;
+    const std::uint32_t _BackoffMultipler;
 
-    const ULONG _Tag;
+    const std::uint32_t _Tag;
 };

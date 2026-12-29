@@ -102,7 +102,7 @@ TestWorkItem::Execute(
             break;
 
         default:
-            KFatal(FALSE);
+            KFatal(false);
             break;
 
     }
@@ -122,8 +122,8 @@ KThreadPoolTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS status = STATUS_SUCCESS;
     TestWorkItem testWorkItem;
@@ -209,7 +209,7 @@ public:
                 NestedWorkItem(_ThreadPool, _DepthToDo, _DepthDone + 1, _CompEvent);
 
             // Keep ref on child for itself
-            _ThreadPool.QueueWorkItem((NestedWorkItem&)*child.Detach(), TRUE);
+            _ThreadPool.QueueWorkItem((NestedWorkItem&)*child.Detach(), true);
         }
         else
         {
@@ -235,13 +235,13 @@ TestNestedWorkItems()
     {
         KTestPrintf("Starting: %s\n", TestName);
         LONG const          depthToTest = 1024;
-        KEvent              childrenPending(FALSE);   
+        KEvent              childrenPending(false);
 
         NestedWorkItem::g_NumberDone = 0;
 
         NestedWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) NestedWorkItem(ThreadPool, (ULONG)depthToTest, 1, childrenPending);
 
-        ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), TRUE);
+        ThreadPool.QueueWorkItem(*(NestedWorkItem*)child.Detach(), true);
         childrenPending.WaitUntilSet();
         KInvariant(NestedWorkItem::g_NumberDone == depthToTest);
     };
@@ -295,7 +295,7 @@ public:
             DetachingWorkItem(_ThreadPool, childDone, _LastDoneEvent);
 
         // Keep ref on child for itself
-        _ThreadPool.QueueWorkItem((DetachingWorkItem&)*child.Detach(), TRUE);
+        _ThreadPool.QueueWorkItem((DetachingWorkItem&)*child.Detach(), true);
 
         if ((myOrder & 0x01) == 0)
         {
@@ -343,7 +343,7 @@ TestDetachThread()
 
     DetachingWorkItem::SPtr    child = _new(KTL_TAG_TEST, allocator) DetachingWorkItem(threadPool, childrenPending, lastDone);
 
-    threadPool.QueueWorkItem(*(DetachingWorkItem*)child.Detach(), TRUE);
+    threadPool.QueueWorkItem(*(DetachingWorkItem*)child.Detach(), true);
     childrenPending.acquire();
     KInvariant(DetachingWorkItem::g_NumberDone ==  DetachingWorkItem::g_NumberToDo);
 
@@ -440,7 +440,7 @@ void TestCoreLoading()
             else
             {
                 // Not stopping - reprime workitem
-                TestCoreLoadingThreadPool->QueueWorkItem(*this, FALSE);
+                TestCoreLoadingThreadPool->QueueWorkItem(*this, false);
             }
         }
     };
@@ -450,7 +450,7 @@ void TestCoreLoading()
     // Prime 1 WI / Core
     for (int ix = 0; ix < TestCoreLoadingThreadCount; ix++)
     {
-        TestCoreLoadingThreadPool->QueueWorkItem(workItems[ix], FALSE);
+        TestCoreLoadingThreadPool->QueueWorkItem(workItems[ix], false);
     }
 
     std::this_thread::sleep_for(std::chrono::seconds(1));               // let all threads display their entre'
@@ -500,8 +500,8 @@ KThreadPoolTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KThreadPoolTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

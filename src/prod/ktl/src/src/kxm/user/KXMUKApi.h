@@ -29,19 +29,19 @@ class KXMFileHandle final : public KRTT, public KShared<KXMFileHandle>, public K
 public:
     static KXMFileHandle::SPtr Create();
 
-    BOOL Close();
+    int Close();
 
-    inline VOID SetOpen()
+    inline void SetOpen()
     {
         _IsOpen = 1;
     }
     
-    inline BOOLEAN IsOpen()
+    inline std::uint8_t IsOpen()
     {
         return(_IsOpen == 1);
     }
     
-    inline VOID SetKxmHandle(HANDLE KxmHandle)
+    inline void SetKxmHandle(HANDLE KxmHandle)
     {
         _KxmHandle = KxmHandle;
     }
@@ -51,25 +51,25 @@ public:
         return(_KxmHandle);
     }
 
-    inline VOID SetUseFileSystemOnly()
+    inline void SetUseFileSystemOnly()
     {
-        _UseFileSystemOnly = TRUE;
+        _UseFileSystemOnly = true;
     }
     
-    inline BOOLEAN UseFileSystemOnly()
+    inline std::uint8_t UseFileSystemOnly()
     {
         return(_UseFileSystemOnly);
     }
 
-    inline BOOLEAN SetCompletionPort(HANDLE CompletionPortHandle)
+    inline std::uint8_t SetCompletionPort(HANDLE CompletionPortHandle)
     {
         if (_CompletionPort != NULL)
         {
-            return(TRUE);
+            return(true);
         }
         _CompletionPort = CompletionPortHandle;
         
-        return(FALSE);
+        return(false);
     }
     
     inline HANDLE GetCompletionPort()
@@ -77,7 +77,7 @@ public:
         return(_CompletionPort);
     }
 
-    inline VOID SetCompletionKey(ULONG_PTR CompletionKey)
+    inline void SetCompletionKey(ULONG_PTR CompletionKey)
     {
         _CompletionKey = CompletionKey;
     }
@@ -87,23 +87,23 @@ public:
         return(_CompletionKey);
     }
 
-    inline VOID SetMaxConcurrentThreads(ULONG MaxConcurrentThreads)
+    inline void SetMaxConcurrentThreads(std::uint32_t MaxConcurrentThreads)
     {
         _MaxConcurrentThreads = MaxConcurrentThreads;
     }
 
-    inline ULONG GetMaxConcurrentThreads()
+    inline std::uint32_t GetMaxConcurrentThreads()
     {
         return(_MaxConcurrentThreads);
     }
     
 private:
-    std::atomic<LONG> _IsOpen;
-    BOOLEAN _UseFileSystemOnly;
+    std::atomic<std::int32_t> _IsOpen;
+    std::uint8_t _UseFileSystemOnly;
     HANDLE _KxmHandle;
     HANDLE _CompletionPort;
     ULONG_PTR _CompletionKey;
-    ULONG _MaxConcurrentThreads;
+    std::uint32_t _MaxConcurrentThreads;
 };
 
 

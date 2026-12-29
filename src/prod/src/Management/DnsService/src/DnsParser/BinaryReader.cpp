@@ -11,8 +11,8 @@ import std;
 using namespace DNS;
 
 BinaryReader::BinaryReader(
-    __in KBuffer& buffer,
-    __in ULONG size
+    KBuffer& buffer,
+    ULONG size
 ) : _buffer(buffer),
 _size(size),
 _readPosition(0)
@@ -20,9 +20,9 @@ _readPosition(0)
 }
 
 BinaryReader::BinaryReader(
-    __in KBuffer& buffer,
-    __in ULONG size,
-    __in ULONG position
+    KBuffer& buffer,
+    ULONG size,
+    ULONG position
 ) : _buffer(buffer),
 _size(size),
 _readPosition(position)
@@ -40,7 +40,7 @@ bool BinaryReader::CanRead(ULONG length) const
 }
 
 template<class T>
-bool BinaryReader::Peek(__out T& value) const
+bool BinaryReader::Peek(T& value) const
 {
     if (!CanRead(sizeof(T))) return false;
     std::memcpy(&value, GetReadBuffer(), sizeof(T));
@@ -50,36 +50,36 @@ bool BinaryReader::Peek(__out T& value) const
 }
 
 bool BinaryReader::PeekByte(
-    __out char& value
+    char& value
 ) const
 {
     return Peek(/*out*/value);
 }
 
 bool BinaryReader::ReadByte(
-    __out char& value
+    char& value
 )
 {
     return Read(/*out*/value);
 }
 
 bool BinaryReader::ReadUInt16(
-    __out USHORT& value
+    USHORT& value
 )
 {
     return Read(value);
 }
 
 bool BinaryReader::ReadUInt32(
-    __out ULONG& value
+    ULONG& value
 )
 {
     return Read(value);
 }
 
 bool BinaryReader::ReadBytes(
-    __out KBuffer& outBuffer,
-    __in ULONG readLength
+    KBuffer& outBuffer,
+    ULONG readLength
 )
 {
     if (readLength > outBuffer.QuerySize() || !CanRead(readLength))
@@ -94,7 +94,7 @@ bool BinaryReader::ReadBytes(
 }
 
 bool BinaryReader::Skip(
-    __in ULONG length
+    ULONG length
 )
 {
     if (!CanRead(length))
@@ -108,7 +108,7 @@ bool BinaryReader::Skip(
 }
 
 void BinaryReader::SetReadPosition(
-    __in ULONG value
+    ULONG value
 )
 {
     _readPosition = value;
@@ -116,7 +116,7 @@ void BinaryReader::SetReadPosition(
 }
 
 void BinaryReader::IncrementReadPositionBy(
-    __in ULONG value
+    ULONG value
 )
 {
     _readPosition += value;

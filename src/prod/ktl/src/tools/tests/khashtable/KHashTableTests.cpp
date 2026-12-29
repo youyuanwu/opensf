@@ -426,7 +426,7 @@ NodeResizeTest()
             item->ItemNumber = ix;
             item->Key = key;
 
-            status = ht1.Put(item.release(), FALSE, &prevValue);
+            status = ht1.Put(item.release(), false, &prevValue);
             KInvariant(NT_SUCCESS(status));
             KInvariant(prevValue == nullptr);
         }
@@ -493,7 +493,7 @@ NodeResizeTest()
             item->ItemNumber = ix;
             item->Key = key;
 
-            status = ht2.Put(item.release(), FALSE, &prevValue);
+            status = ht2.Put(item.release(), false, &prevValue);
             KInvariant(NT_SUCCESS(status));
             KInvariant(prevValue == nullptr);
         }
@@ -553,16 +553,16 @@ Scenario_KUriView_Test()
     // Setup
     KHashTable<KUriView, KUriView> hashTable(17, K_DefaultHashFunction, *gp_Allocator);
 
-    Result = hashTable.Put(uriA1, uriA1, FALSE);
+    Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(NT_SUCCESS(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
-    Result = hashTable.Put(uriA1, uriB, TRUE);
+    Result = hashTable.Put(uriA1, uriB, true);
     KInvariant(NT_SUCCESS(Result));
 
     KUriView uriResult;
@@ -609,16 +609,16 @@ Scenario_KUriSPtr_Test()
     KInvariant(NT_SUCCESS(hashTable.Status()));
 
     // Test
-    Result = hashTable.Put(uriA1, uriA1, FALSE);
+    Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(NT_SUCCESS(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
-    Result = hashTable.Put(uriA1, uriB, TRUE);
+    Result = hashTable.Put(uriA1, uriB, true);
     KInvariant(NT_SUCCESS(Result));
 
     KUri::SPtr uriResult;
@@ -655,16 +655,16 @@ Scenario_KUriCSPtr_Test()
     KInvariant(NT_SUCCESS(hashTable.Status()));
 
     // Test
-    Result = hashTable.Put(uriA1, uriA1, FALSE);
+    Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(NT_SUCCESS(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
-    Result = hashTable.Put(uriA1, uriB, TRUE);
+    Result = hashTable.Put(uriA1, uriB, true);
     KInvariant(NT_SUCCESS(Result));
 
     KUri::CSPtr uriResult;
@@ -703,16 +703,16 @@ Scenario_KUriCSPtr_MovedHashTable_Test()
     KInvariant(NT_SUCCESS(hashTable.Status()));
 
     // Test
-    Result = hashTable.Put(uriA1, uriA1, FALSE);
+    Result = hashTable.Put(uriA1, uriA1, false);
     KInvariant(NT_SUCCESS(Result));
 
     BOOLEAN isSuccess = hashTable.ContainsKey(uriA1);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
     isSuccess = hashTable.ContainsKey(uriA2);
-    KInvariant(isSuccess == TRUE);
+    KInvariant(isSuccess == true);
 
-    Result = hashTable.Put(uriA1, uriB, TRUE);
+    Result = hashTable.Put(uriA1, uriB, true);
     KInvariant(NT_SUCCESS(Result));
 
     KUri::CSPtr uriResult;
@@ -980,11 +980,11 @@ TestBody()
 
 NTSTATUS
 KHashTableTest(
-    __in int argc, __in_ecount(argc) WCHAR* args[]
+    int argc, /* argc elements */ WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     NTSTATUS Status;
     

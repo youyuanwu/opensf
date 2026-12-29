@@ -13,8 +13,8 @@
 // Streams table
 //
 GlobalStreamsTable::GlobalStreamsTable(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    KAllocator& Allocator,
+    ULONG AllocationTag
     ) :
         GlobalTable<OverlayStreamFreeService, KtlLogStreamId>(Allocator, AllocationTag)
 {
@@ -26,23 +26,23 @@ GlobalStreamsTable::~GlobalStreamsTable()
 
 NTSTATUS
 GlobalStreamsTable::CreateOrGetOverlayStream(
-    __in BOOLEAN ReadOnly,                                           
-    __in KtlLogStreamId& StreamId,
-    __in KGuid& DiskId,
-    __in_opt KString const * const Path,
-    __in ULONG MaxRecordSize,
-    __in LONGLONG StreamSize,
-    __in ULONG StreamMetadataSize,
-    __out OverlayStreamFreeService::SPtr& OS,
-    __out BOOLEAN& StreamCreated
+    BOOLEAN ReadOnly,
+    KtlLogStreamId& StreamId,
+    KGuid& DiskId,
+    KString const * const Path,
+    ULONG MaxRecordSize,
+    LONGLONG StreamSize,
+    ULONG StreamMetadataSize,
+    OverlayStreamFreeService::SPtr& OS,
+    BOOLEAN& StreamCreated
     )
 {
-    UNREFERENCED_PARAMETER(ReadOnly);
+    static_cast<void>(ReadOnly);
     
     NTSTATUS status;
     OverlayStreamFreeService::SPtr os;
 
-    StreamCreated = FALSE;
+    StreamCreated = false;
     
     K_LOCK_BLOCK(GetLock())
     {
@@ -130,7 +130,7 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
             //
             os->IncrementOnListCount();
             
-            StreamCreated = TRUE;
+            StreamCreated = true;
         } else {
             return(status);
         }
@@ -143,8 +143,8 @@ GlobalStreamsTable::CreateOrGetOverlayStream(
 
 NTSTATUS
 GlobalStreamsTable::FindOverlayStream(
-    __in const KtlLogStreamId& StreamId,
-    __out OverlayStreamFreeService::SPtr& OS
+    const KtlLogStreamId& StreamId,
+    OverlayStreamFreeService::SPtr& OS
     )
 {
     NTSTATUS status;
@@ -173,10 +173,10 @@ GlobalStreamsTable::FindOverlayStream(
 
 BOOLEAN
 GlobalStreamsTable::ReleaseOverlayStream(
-    __in OverlayStreamFreeService& OS
+    OverlayStreamFreeService& OS
     )
 {
-    BOOLEAN RemoveFromList = FALSE;
+    BOOLEAN RemoveFromList = false;
     OverlayStreamFreeService::SPtr overlayStream = &OS;
     
     K_LOCK_BLOCK(GetLock())
@@ -192,7 +192,7 @@ GlobalStreamsTable::ReleaseOverlayStream(
             KAssert(NT_SUCCESS(status));
             KAssert(os.RawPtr() == overlayStream.RawPtr());
 #else
-            UNREFERENCED_PARAMETER(status);
+            static_cast<void>(status);
 #endif
         }
     }
@@ -202,7 +202,7 @@ GlobalStreamsTable::ReleaseOverlayStream(
 
 NTSTATUS
 GlobalStreamsTable::GetFirstStream(
-    __out OverlayStreamFreeService::SPtr& OS
+    OverlayStreamFreeService::SPtr& OS
     )
 {
     NTSTATUS status = STATUS_NOT_FOUND;
@@ -223,9 +223,9 @@ GlobalStreamsTable::GetFirstStream(
 // Containers table
 //
 GlobalContainersTable::GlobalContainersTable(
-    __in OverlayManager& OM,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    OverlayManager& OM,
+    KAllocator& Allocator,
+    ULONG AllocationTag
     ) :
         GlobalTable<OverlayLogFreeService, KtlLogContainerId>(Allocator, AllocationTag),
         _OverlayManager(OM)
@@ -238,16 +238,16 @@ GlobalContainersTable::~GlobalContainersTable()
 
 NTSTATUS
 GlobalContainersTable::CreateOrGetOverlayContainer(
-    __in const KGuid& DiskId,
-    __in const KtlLogContainerId& ContainerId,
-    __out OverlayLogFreeService::SPtr& OC,
-    __out BOOLEAN& ContainerCreated
+    const KGuid& DiskId,
+    const KtlLogContainerId& ContainerId,
+    OverlayLogFreeService::SPtr& OC,
+    BOOLEAN& ContainerCreated
     )
 {
     NTSTATUS status;
     OverlayLogFreeService::SPtr oc;
 
-    ContainerCreated = FALSE;
+    ContainerCreated = false;
     
     K_LOCK_BLOCK(GetLock())
     {
@@ -329,7 +329,7 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
             //
             oc->IncrementOnListCount();
 
-            ContainerCreated = TRUE;
+            ContainerCreated = true;
         } else {
             return(status);
         }
@@ -342,10 +342,10 @@ GlobalContainersTable::CreateOrGetOverlayContainer(
 
 BOOLEAN
 GlobalContainersTable::ReleaseOverlayContainer(
-    __in OverlayLogFreeService& OC
+    OverlayLogFreeService& OC
     )
 {
-    BOOLEAN RemoveFromList = FALSE;
+    BOOLEAN RemoveFromList = false;
     OverlayLogFreeService::SPtr overlayContainer = &OC;
     
     K_LOCK_BLOCK(GetLock())
@@ -361,7 +361,7 @@ GlobalContainersTable::ReleaseOverlayContainer(
             KAssert(NT_SUCCESS(status));
             KAssert(oc.RawPtr() == overlayContainer.RawPtr());
 #else
-            UNREFERENCED_PARAMETER(status);
+            static_cast<void>(status);
 #endif
         }
     }
@@ -371,7 +371,7 @@ GlobalContainersTable::ReleaseOverlayContainer(
 
 NTSTATUS
 GlobalContainersTable::GetFirstContainer(
-    __out OverlayLogFreeService::SPtr& OC
+    OverlayLogFreeService::SPtr& OC
     )
 {
     NTSTATUS status = STATUS_NOT_FOUND;
@@ -396,8 +396,8 @@ const ULONG ActiveContext::_LinkOffset = FIELD_OFFSET(ActiveContext, _ListEntry)
 ActiveContext::ActiveContext(
     ) :
     _Marshaller(NULL),
-    _IsCancelled(FALSE),
-    _IsStarted(FALSE),
+    _IsCancelled(false),
+    _IsStarted(false),
     _Parent(NULL)
 {
 }

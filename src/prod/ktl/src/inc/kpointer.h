@@ -60,12 +60,12 @@ struct isSharedInterface<T, decltype((void)T::KIsSharedInterface, 0)>
 template <typename T, typename = void>
 struct SharedForwarder
 {
-    static LONG AddRef(T& t)
+    static std::int32_t AddRef(T& t)
     {
         return t.AddRef();
     }
 
-    static LONG Release(T& t)
+    static std::int32_t Release(T& t)
     {
         return t.Release();
     }
@@ -87,12 +87,12 @@ struct SharedForwarder
 template <typename T>
 struct SharedForwarder<T, std::enable_if_t<isSharedInterface<T>::value && !isSharedClassImp<T>::value>>
 {
-    static LONG AddRef(T& t)
+    static std::int32_t AddRef(T& t)
     {
         return t.KIfAddRef();
     }
 
-    static LONG Release(T& t)
+    static std::int32_t Release(T& t)
     {
         return t.KIfRelease();
     }
@@ -129,7 +129,7 @@ public:
     //  Obj    A pointer to the object to be bound.  This must support AddRef and Release.
     //
     NOFAIL KSharedPtr(
-        __in_opt T* Obj
+        T* Obj
         );
 
     //
@@ -138,7 +138,7 @@ public:
     // This cannot fail, since it doesn't allocate
     //
     NOFAIL KSharedPtr(
-        __in KSharedPtr const & Src
+        KSharedPtr const & Src
         );
 
     //
@@ -147,7 +147,7 @@ public:
     // This cannot fail, since it doesn't allocate
     //
     NOFAIL KSharedPtr(
-        __in KSharedPtr&& Src
+        KSharedPtr&& Src
         );
 
     //
@@ -159,21 +159,21 @@ public:
     // Assignment operator
     //
     NOFAIL KSharedPtr& operator=(
-        __in KSharedPtr const & Src
+        KSharedPtr const & Src
         );
 
     //
     // Move assignment operator
     //
     NOFAIL KSharedPtr& operator=(
-        __in KSharedPtr&& Src
+        KSharedPtr&& Src
         );
 
     //
     // Assignment operator from a raw pointer
     //
     NOFAIL KSharedPtr& operator=(
-        __in_opt T* Src
+        T* Src
         );
 
     //
@@ -197,7 +197,7 @@ public:
     //
     //  Returns: TRUE iif the Reset() resulted in the underlying object being destructed.
     //
-    BOOLEAN Reset();
+    std::uint8_t Reset();
 
     //  Detach
     //
@@ -214,7 +214,7 @@ public:
     // does an AddRef() at construct-time.
     //
     void Attach(
-        __in T* Src
+        T* Src
         );
 
     // Operator ==
@@ -222,8 +222,8 @@ public:
     // Tests two pointers for equality.  This tests to see if the address of the underlying object
     // is the same.
     //
-    BOOLEAN operator ==(
-        __in KSharedPtr const & Comparand
+    std::uint8_t operator ==(
+        KSharedPtr const & Comparand
         )  const;
 
     // Operator ==
@@ -231,8 +231,8 @@ public:
     // Tests this smart pointer against a raw pointer for equality.  This tests to see if the address of
     // the underlying object is the same.
     //
-    BOOLEAN operator ==(
-        __in_opt T* const Comparand
+    std::uint8_t operator ==(
+        T* const Comparand
         ) const;
 
     // Operator !=
@@ -240,8 +240,8 @@ public:
     // Tests two pointers for inequality.  This tests to see if the address of the underlying object
     // is different.
     //
-    BOOLEAN operator !=(
-        __in KSharedPtr const & Comparand
+    std::uint8_t operator !=(
+        KSharedPtr const & Comparand
         ) const;
 
     // Operator !=
@@ -249,15 +249,15 @@ public:
     // Tests this smart pointer against a raw pointer for inequality.  This tests to see if the address of
     // the underlying object is different.
     //
-    BOOLEAN operator !=(
-        __in_opt T* const Comparand
+    std::uint8_t operator !=(
+        T* const Comparand
         ) const;
 
     // Operator BOOLEAN
     //
     // Used to test for an empty/NULL shared pointer.
     //
-    operator BOOLEAN() const;
+    operator std::uint8_t() const;
 
     // DownCast
     //
@@ -280,26 +280,26 @@ protected:
 private:
     //* Inline wrapper methods to support shared-interfaces
 
-    __forceinline LONG AddRef()
+    inline std::int32_t AddRef()
     {
         using NonConstT = std::remove_const_t<T>;
         return SharedForwarder<NonConstT>::AddRef((NonConstT&)*_Proxy);
     }
 
-    __forceinline LONG Release()
+    inline std::int32_t Release()
     {
         using NonConstT = std::remove_const_t<T>;
         return SharedForwarder<NonConstT>::Release((NonConstT&)*_Proxy);
     }
 
 #if DBG
-    __forceinline void AddTrackedSPtr(LinkListEntry* Linkage)
+    inline void AddTrackedSPtr(LinkListEntry* Linkage)
     {
         using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::AddTrackedSPtr((NonConstT&)*_Proxy, Linkage);
     }
 
-    __forceinline void RemoveTrackedSPtr(LinkListEntry* Linkage)
+    inline void RemoveTrackedSPtr(LinkListEntry* Linkage)
     {
         using NonConstT = std::remove_const_t<T>;
         SharedForwarder<NonConstT>::RemoveTrackedSPtr((NonConstT&)*_Proxy, Linkage);
@@ -347,7 +347,7 @@ KSharedPtr<T>::KSharedPtr()
 
 template <class T> inline
 KSharedPtr<T>::KSharedPtr(
-    __in_opt T* Obj
+    T* Obj
     )
 {
     _Proxy = Obj;
@@ -359,7 +359,7 @@ KSharedPtr<T>::KSharedPtr(
 
 template <class T> inline
 KSharedPtr<T>::KSharedPtr(
-    __in KSharedPtr const & Src
+    KSharedPtr const & Src
     )
 {
     _Proxy = Src._Proxy;
@@ -372,7 +372,7 @@ KSharedPtr<T>::KSharedPtr(
 // Move constructor
 template <class T> inline
 KSharedPtr<T>::KSharedPtr(
-    __in KSharedPtr&& Src
+    KSharedPtr&& Src
     )
 {
 
@@ -400,7 +400,7 @@ KSharedPtr<T>::~KSharedPtr()
 
 template <class T> inline
 KSharedPtr<typename T>& KSharedPtr<T>::operator=(
-    __in KSharedPtr const & Src
+    KSharedPtr const & Src
     )
 {
     if (&Src != this)
@@ -421,7 +421,7 @@ KSharedPtr<typename T>& KSharedPtr<T>::operator=(
 
 template <class T> inline
 KSharedPtr<typename T>& KSharedPtr<T>::operator=(
-    __in_opt T* Src
+    T* Src
     )
 {
   if (_Proxy != Src)
@@ -443,7 +443,7 @@ KSharedPtr<typename T>& KSharedPtr<T>::operator=(
 // Move assignment
 template <class T> inline
 KSharedPtr<typename T>& KSharedPtr<T>::operator=(
-    __in KSharedPtr&& Src
+    KSharedPtr&& Src
     )
 {
     if (&Src != this)
@@ -486,7 +486,7 @@ T* KSharedPtr<T>::RawPtr() const
 
 template <class T> inline
 void KSharedPtr<T>::Attach(
-    __in T* Src
+    T* Src
     )
 {
     if (_Proxy)
@@ -522,9 +522,9 @@ T* KSharedPtr<T>::Detach()
 }
 
 template <class T> inline
-BOOLEAN KSharedPtr<T>::Reset()
+std::uint8_t KSharedPtr<T>::Reset()
 {
-    BOOLEAN wasDestructed = FALSE;
+    std::uint8_t wasDestructed = false;
 
     if (_Proxy)
     {
@@ -535,41 +535,41 @@ BOOLEAN KSharedPtr<T>::Reset()
 }
 
 template <class T> inline
-BOOLEAN KSharedPtr<T>::operator==(
-    __in KSharedPtr const & Comparand
+std::uint8_t KSharedPtr<T>::operator==(
+    KSharedPtr const & Comparand
     ) const
 {
-    return Comparand._Proxy == _Proxy ? TRUE: FALSE;
+    return Comparand._Proxy == _Proxy ? true: false;
 }
 
 template <class T> inline
-BOOLEAN KSharedPtr<T>::operator==(
-    __in_opt T* const Comparand
+std::uint8_t KSharedPtr<T>::operator==(
+    T* const Comparand
     ) const
 {
-    return Comparand == _Proxy ? TRUE: FALSE;
+    return Comparand == _Proxy ? true: false;
 }
 
 template <class T> inline
-BOOLEAN KSharedPtr<T>::operator!=(
-    __in KSharedPtr const & Comparand
-    ) const
-{
-    return !(*this == Comparand);
-}
-
-template <class T> inline
-BOOLEAN KSharedPtr<T>::operator!=(
-    __in_opt T* const Comparand
+std::uint8_t KSharedPtr<T>::operator!=(
+    KSharedPtr const & Comparand
     ) const
 {
     return !(*this == Comparand);
 }
 
 template <class T> inline
-KSharedPtr<T>::operator BOOLEAN() const
+std::uint8_t KSharedPtr<T>::operator!=(
+    T* const Comparand
+    ) const
 {
-    return _Proxy ? TRUE : FALSE;
+    return !(*this == Comparand);
+}
+
+template <class T> inline
+KSharedPtr<T>::operator std::uint8_t() const
+{
+    return _Proxy ? true : false;
 }
 
 template <class T> template <class DerivedType> inline
@@ -664,14 +664,14 @@ public:
     typedef KSharedPtr<KSharedBase> SPtr;
     typedef KSharedPtr<KSharedBase const> CSPtr;
 
-    LONG AddRef()
+    std::int32_t AddRef()
     {
         return ++_RefCount;
     }
 
-    LONG Release()
+    std::int32_t Release()
     {
-        LONG result = --_RefCount;
+        std::int32_t result = --_RefCount;
         KAssert(result >= 0);
         if (result == 0)
         {
@@ -680,26 +680,26 @@ public:
         return result;
     }
 
-    LONG AddRefs(ULONG ToAdd)
+    std::int32_t AddRefs(std::uint32_t ToAdd)
     {
-        LONG oldValue = _RefCount.load();
-        LONG newValue;
+        std::int32_t oldValue = _RefCount.load();
+        std::int32_t newValue;
         do
         {
-            KInvariant(ToAdd <= MAXULONG - static_cast<ULONG>(oldValue));
+            KInvariant(ToAdd <= UINT32_MAX - static_cast<std::uint32_t>(oldValue));
             newValue = oldValue + ToAdd;
         } while (!_RefCount.compare_exchange_weak(oldValue, newValue));
 
         return newValue;
     }
 
-    LONG ReleaseRefs(ULONG ToRelease)
+    std::int32_t ReleaseRefs(std::uint32_t ToRelease)
     {
-        LONG oldValue = _RefCount.load();
-        LONG newValue;
+        std::int32_t oldValue = _RefCount.load();
+        std::int32_t newValue;
         do
         {
-            KInvariant(static_cast<ULONG>(oldValue) >= ToRelease);
+            KInvariant(static_cast<std::uint32_t>(oldValue) >= ToRelease);
             newValue = oldValue - ToRelease;
         } while (!_RefCount.compare_exchange_weak(oldValue, newValue));
 
@@ -710,22 +710,22 @@ public:
         return newValue;
     }
 
-    BOOLEAN IsUnique() const
+    std::uint8_t IsUnique() const
     {
         return (_RefCount <= 1);
     }
 
-    LONG GetRefCount() { return _RefCount; }
+    std::int32_t GetRefCount() { return _RefCount; }
 
 #if DBG
 
-    VOID AddTrackedSPtr(__inout LinkListEntry* SptrLinkage)
+    void AddTrackedSPtr(LinkListEntry* SptrLinkage)
     {
         std::lock_guard guard(_ListLock);
         _SharedPtrList.InsertBottom(*SptrLinkage);
     }
 
-    VOID RemoveTrackedSPtr(__inout LinkListEntry* SptrLinkage)
+    void RemoveTrackedSPtr(LinkListEntry* SptrLinkage)
     {
         std::lock_guard guard(_ListLock);
         SptrLinkage->Remove();
@@ -742,10 +742,10 @@ protected:
 
     ~KSharedBase() { KAssert(!_RefCount); }
 
-    virtual VOID OnDelete() = 0;
+    virtual void OnDelete() = 0;
 
     template <class T> friend class KWeakRefType;
-    std::atomic<LONG> _RefCount;
+    std::atomic<std::int32_t> _RefCount;
 
     #if DBG
 
@@ -788,7 +788,7 @@ public:
         return KAllocatorSupport::GetAllocator(static_cast<T const *>(this)).GetKtlSystem();
     }
 
-    ULONG
+    std::uint32_t
     GetThisAllocationTag() const
     {
         return KAllocatorSupport::GetAllocationTag(static_cast<T const *>(this));
@@ -810,7 +810,7 @@ protected:
 
 private:
 
-    VOID OnDelete()
+    void OnDelete()
     {
         ::_delete<T>(static_cast<T*>(this));
     }
@@ -837,7 +837,7 @@ private:
         class_name& operator = (class_name const&); \
         ~class_name(); \
     public: \
-        const static BOOLEAN KIsSharedClassImp = TRUE;\
+        const static std::uint8_t KIsSharedClassImp = true;\
         typedef KSharedPtr<class_name> SPtr; \
         typedef KSharedPtr<class_name const> CSPtr; \
     private:
@@ -856,7 +856,7 @@ private:
         class_name& operator = (class_name const&); \
         virtual ~class_name(); \
     public: \
-        const static BOOLEAN KIsSharedClassImp = TRUE;\
+        const static std::uint8_t KIsSharedClassImp = true;\
         typedef KSharedPtr<class_name> SPtr; \
         typedef KSharedPtr<class_name const> CSPtr; \
     private:
@@ -867,9 +867,9 @@ private:
 #define KDeclareDefaultCreate(className, outputArgName, defaultTag) \
     static NTSTATUS \
     Create( \
-        __out className::SPtr& outputArgName, \
-        __in KAllocator& Allocator, \
-        __in ULONG AllocationTag = defaultTag \
+        className::SPtr& outputArgName, \
+        KAllocator& Allocator, \
+        std::uint32_t AllocationTag = defaultTag \
         );
 
 //
@@ -878,9 +878,9 @@ private:
 #define KDefineDefaultCreate(className, outputArgName) \
     NTSTATUS \
     className::Create( \
-        __out className::SPtr& outputArgName, \
-        __in KAllocator& Allocator, \
-        __in ULONG AllocationTag \
+        className::SPtr& outputArgName, \
+        KAllocator& Allocator, \
+        std::uint32_t AllocationTag \
         ) \
     { \
         NTSTATUS status; \
@@ -912,10 +912,10 @@ private:
 #define KDeclareSingleArgumentCreate(outputClassName, implementationClassName, outputArgName, defaultTag, argType, argName) \
     static NTSTATUS \
     Create( \
-        __out outputClassName##::SPtr& outputArgName, \
-        __in argType argName, \
-        __in KAllocator& Allocator, \
-        __in ULONG AllocationTag = defaultTag \
+        outputClassName##::SPtr& outputArgName, \
+        argType argName, \
+        KAllocator& Allocator, \
+        std::uint32_t AllocationTag = defaultTag \
         );
 
 //
@@ -924,10 +924,10 @@ private:
 #define KDefineSingleArgumentCreate(outputClassName, implementationClassName, outputArgName, argType, argName) \
     NTSTATUS \
     implementationClassName##::Create( \
-        __out outputClassName##::SPtr& outputArgName, \
-        __in argType argName, \
-        __in KAllocator& Allocator, \
-        __in ULONG AllocationTag\
+        outputClassName##::SPtr& outputArgName, \
+        argType argName, \
+        KAllocator& Allocator, \
+        std::uint32_t AllocationTag\
         ) \
     { \
         NTSTATUS status; \
@@ -957,13 +957,13 @@ private:
 class KSPtrBrokerBase
 {
 protected:
-    void Store(KSharedBase* object, LONG blockSize, bool transfer);
-    KSharedBase* Take(LONG blockSize);
+    void Store(KSharedBase* object, std::int32_t blockSize, bool transfer);
+    KSharedBase* Take(std::int32_t blockSize);
 
 private:
     struct Batch
     {
-        ULONG64 ownedRefs;
+        std::uint64_t ownedRefs;
         KSharedBase* object;
     };
     static_assert(sizeof(Batch) == 16);
@@ -989,24 +989,24 @@ public:
     }
 
     // Publish a batch of at least two references, or clear the broker with nullptr.
-    void Put(__in_opt TShared* const NewCurrent, __in_opt LONG AllocBlkSize = 100)
+    void Put(TShared* const NewCurrent, std::int32_t AllocBlkSize = 100)
     {
         Store(NewCurrent, AllocBlkSize, false);
     }
 
-    void Put(__in KSharedPtr<TShared>& NewCurrent, __in_opt LONG AllocBlkSize = 100)
+    void Put(KSharedPtr<TShared>& NewCurrent, std::int32_t AllocBlkSize = 100)
     {
         Put(NewCurrent.RawPtr(), AllocBlkSize);
     }
 
-    void Put(__in KSharedPtr<TShared>&& NewCurrent, __in_opt LONG AllocBlkSize = 100)
+    void Put(KSharedPtr<TShared>&& NewCurrent, std::int32_t AllocBlkSize = 100)
     {
         Store(NewCurrent.Detach(), AllocBlkSize, true);
     }
 
     // Return a snapshot that stays alive across racing Put calls. AllocBlkSize
     // controls the number of new references to acquire when the batch runs low.
-    KSharedPtr<TShared> Get(__in_opt LONG AllocBlkSize = 100)
+    KSharedPtr<TShared> Get(std::int32_t AllocBlkSize = 100)
     {
         KSharedPtr<TShared> result;
         result.Attach(static_cast<TShared*>(Take(AllocBlkSize)));
@@ -1131,19 +1131,19 @@ private:
             template <typename, typename>\
             friend struct SharedForwarder;\
         /*protected:*/public:\
-            virtual LONG if_name##_KIfAddRef() = 0;\
-            __forceinline LONG KIfAddRef() {return if_name##_KIfAddRef();} \
+            virtual std::int32_t if_name##_KIfAddRef() = 0;\
+            inline std::int32_t KIfAddRef() {return if_name##_KIfAddRef();} \
             \
-            virtual LONG if_name##_KIfRelease() = 0; \
-            __forceinline LONG KIfRelease() {return if_name##_KIfRelease();} \
+            virtual std::int32_t if_name##_KIfRelease() = 0; \
+            inline std::int32_t KIfRelease() {return if_name##_KIfRelease();} \
             \
-            virtual VOID if_name##_KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) = 0; \
-            __forceinline VOID KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) {if_name##_KIfAddTrackedSPtr(SptrLinkage);} \
+            virtual void if_name##_KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) = 0; \
+            inline void KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) {if_name##_KIfAddTrackedSPtr(SptrLinkage);} \
             \
-            virtual VOID if_name##_KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) = 0; \
-            __forceinline VOID KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) {if_name##_KIfRemoveTrackedSPtr(SptrLinkage);} \
+            virtual void if_name##_KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) = 0; \
+            inline void KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) {if_name##_KIfRemoveTrackedSPtr(SptrLinkage);} \
         public: \
-            const static BOOLEAN KIsSharedInterface = TRUE;\
+            const static std::uint8_t KIsSharedInterface = true;\
             typedef KSharedPtr<if_name> SPtr; \
             typedef KSharedPtr<if_name const> CSPtr; \
         private:
@@ -1156,14 +1156,14 @@ private:
             template <typename, typename>\
             friend struct SharedForwarder;\
         /*protected:*/public:\
-            virtual LONG if_name##_KIfAddRef() = 0;\
-            __forceinline LONG KIfAddRef() {return if_name##_KIfAddRef();} \
+            virtual std::int32_t if_name##_KIfAddRef() = 0;\
+            inline std::int32_t KIfAddRef() {return if_name##_KIfAddRef();} \
             \
             \
-            virtual LONG if_name##_KIfRelease() = 0; \
-            __forceinline LONG KIfRelease() {return if_name##_KIfRelease();} \
+            virtual std::int32_t if_name##_KIfRelease() = 0; \
+            inline std::int32_t KIfRelease() {return if_name##_KIfRelease();} \
         public: \
-            const static BOOLEAN KIsSharedInterface = TRUE;\
+            const static std::uint8_t KIsSharedInterface = true;\
             typedef KSharedPtr<if_name> SPtr; \
             typedef KSharedPtr<if_name const> CSPtr; \
         private:
@@ -1174,19 +1174,19 @@ private:
 #define K_SHARED_INTERFACE_IMP(IfName) \
         private: \
             \
-            LONG IfName##_KIfAddRef() override \
+            std::int32_t IfName##_KIfAddRef() override \
             { \
                 return KSharedBase::AddRef(); \
             } \
-            LONG IfName##_KIfRelease() override \
+            std::int32_t IfName##_KIfRelease() override \
             { \
                 return KSharedBase::Release(); \
             } \
-            VOID IfName##_KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) override \
+            void IfName##_KIfAddTrackedSPtr(LinkListEntry* SptrLinkage) override \
             { \
                 return KSharedBase::AddTrackedSPtr(SptrLinkage); \
             } \
-            VOID IfName##_KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) override \
+            void IfName##_KIfRemoveTrackedSPtr(LinkListEntry* SptrLinkage) override \
             { \
                 return KSharedBase::RemoveTrackedSPtr(SptrLinkage); \
             } \
@@ -1196,11 +1196,11 @@ private:
 #define K_SHARED_INTERFACE_IMP(IfName) \
         private: \
             \
-            LONG IfName##_KIfAddRef() override \
+            std::int32_t IfName##_KIfAddRef() override \
             { \
                 return KSharedBase::AddRef(); \
             } \
-            LONG IfName##_KIfRelease() override \
+            std::int32_t IfName##_KIfRelease() override \
             { \
                 return KSharedBase::Release(); \
             } \
@@ -1275,13 +1275,13 @@ private:
 //
 
 #define K_WEAKREF_INTERFACE(IType) \
-    public:  virtual NTSTATUS IType##_GetWeakIfRef(__out KSharedPtr<KWeakRef<IType>>& Result) = 0; \
-             __forceinline NTSTATUS GetWeakIfRef(__out KSharedPtr<KWeakRef<IType>>& Result) {return IType##_GetWeakIfRef(Result); }
+    public:  virtual NTSTATUS IType##_GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) = 0; \
+             inline NTSTATUS GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) {return IType##_GetWeakIfRef(Result); }
 
 
 #define K_WEAKREF_INTERFACE_IMP(IfType,ImpType) \
     private: \
-        NTSTATUS IfType##_GetWeakIfRef(__out KSharedPtr<KWeakRef<IfType>>& Result) override \
+        NTSTATUS IfType##_GetWeakIfRef(KSharedPtr<KWeakRef<IfType>>& Result) override \
         { \
             KSharedPtr<KWeakRef<ImpType>>    realWeakRefSPtr = GetWeakRef(); \
             \
@@ -1308,7 +1308,7 @@ public:
     // Returns: TRUE    - Target is associated and alive
     //          FALSE   - Target has expired
     //
-    BOOLEAN
+    std::uint8_t
     IsAlive();
 
     // Attempt to bind a KSharedPtr to an associated target instance of type T
@@ -1326,9 +1326,9 @@ private:
     friend class KWeakRefType<T>;
 
     NOFAIL
-    KWeakRef(__in KWeakRefType<T>* TargetObj);
+    KWeakRef(KWeakRefType<T>* TargetObj);
 
-    __inline VOID
+    __inline void
     TargetIsDestructing(KWeakRefType<T>* Target);
 
 private:
@@ -1337,9 +1337,9 @@ private:
 
 #if EnableKWeakRefUnitTest
 private:
-    std::atomic<LONG>       _TargetIsDestructing;
+    std::atomic<std::int32_t>       _TargetIsDestructing;
 public:
-    volatile BOOLEAN    _TargetDestructingRaceDetected;
+    volatile std::uint8_t    _TargetDestructingRaceDetected;
 #endif
 };
 
@@ -1349,7 +1349,7 @@ class KWeakInterfaceRef : public KObject<KWeakInterfaceRef>, public KShared<KWea
     K_FORCE_SHARED_WITH_INHERITANCE(KWeakInterfaceRef);
 
 public:
-    virtual BOOLEAN IsAlive() = 0;
+    virtual std::uint8_t IsAlive() = 0;
     virtual void* TryGetTarget() = 0;       // returns i/f ptr or nullptr
 };
 
@@ -1371,7 +1371,7 @@ public:
     }
 
 private:
-    BOOLEAN IsAlive() override
+    std::uint8_t IsAlive() override
     {
         return _WeakRef->IsAlive();
     }
@@ -1427,10 +1427,10 @@ protected:
 private:        // private "API" for KWeakRef<>
     friend class KWeakRef<T>;
 
-    __forceinline BOOLEAN
+    inline std::uint8_t
     TryTakeRef();
 
-    __forceinline VOID
+    inline void
     DetachWeakRef(KWeakRef<T>* WeakRef);
 
 private:
@@ -1438,7 +1438,7 @@ private:
 
 #if EnableKWeakRefUnitTest
 public:
-    std::atomic<LONG>           _TryTakeRefRaceDetected;
+    std::atomic<std::int32_t>           _TryTakeRefRaceDetected;
 #endif
 };
 
@@ -1506,7 +1506,7 @@ KWeakRef<T>& KWeakRefType<T>::GetWeakRefInternal()
 }
 
 template <class T> __inline
-BOOLEAN
+std::uint8_t
 KWeakRefType<T>::TryTakeRef()
 //
 // Returns: FALSE  - instance's refcount == 0 (and latched there)
@@ -1516,13 +1516,13 @@ KWeakRefType<T>::TryTakeRef()
     static_assert(isSharedClassImp<T>::value, "Only KShared<> derivations are supported");
 
     auto& refCount = static_cast<T*>(this)->_RefCount;
-    LONG refCountValue = refCount.load();
+    std::int32_t refCountValue = refCount.load();
 
     while (refCountValue > 0)
     {
         // Try and increment ref count; allowing for the count to go to 0 under us. We must never allow
         // the ref count to go above 0 once it goes to 0.
-        LONG newRefCount = refCountValue + 1;
+        std::int32_t newRefCount = refCountValue + 1;
 
         #if EnableKWeakRefUnitTest
                 //
@@ -1536,7 +1536,7 @@ KWeakRefType<T>::TryTakeRef()
 
         if (refCount.compare_exchange_strong(refCountValue, newRefCount))
         {
-            return TRUE;
+            return true;
         }
 
         #if EnableKWeakRefUnitTest
@@ -1544,11 +1544,11 @@ KWeakRefType<T>::TryTakeRef()
         #endif
     }
 
-    return FALSE;
+    return false;
 }
 
 template <class T> __inline
-VOID
+void
 KWeakRefType<T>::DetachWeakRef(KWeakRef<T>* WeakRef)
 //
 // NOTE: Only "called" (inlined) by an associated WeakRef that has locked access (including
@@ -1557,7 +1557,7 @@ KWeakRefType<T>::DetachWeakRef(KWeakRef<T>* WeakRef)
 {
     KAssert(_WeakRef.RawPtr() == WeakRef);  // must be associated to the referencing (calling) WeakRef
     #if !DBG
-    UNREFERENCED_PARAMETER(WeakRef);
+    static_cast<void>(WeakRef);
     #endif
 
     _WeakRef.Reset();
@@ -1566,7 +1566,7 @@ KWeakRefType<T>::DetachWeakRef(KWeakRef<T>* WeakRef)
 
 //* KWeakRef<T> Implementation
 template <class T>
-KWeakRef<T>::KWeakRef(__in KWeakRefType<T>* TargetObj)
+KWeakRef<T>::KWeakRef(KWeakRefType<T>* TargetObj)
     :   _TargetObj(TargetObj)
 {
     // Can't use static_assert as instantiation needs to occur but call should not occur.
@@ -1575,14 +1575,14 @@ KWeakRef<T>::KWeakRef(__in KWeakRefType<T>* TargetObj)
         if (isSharedInterface<T>::value)
         {
             // Only KShared<> derivations can be actually referenced via weak references
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
     else
     {
         #if EnableKWeakRefUnitTest
             _TargetIsDestructing = 0;
-            _TargetDestructingRaceDetected = FALSE;
+            _TargetDestructingRaceDetected = false;
         #endif
     }
 }
@@ -1596,7 +1596,7 @@ KWeakRef<T>::~KWeakRef()
         if (isSharedInterface<T>::value)
         {
             // Only KShared<> derivations can be actually referenced via weak references
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
     else
@@ -1606,7 +1606,7 @@ KWeakRef<T>::~KWeakRef()
 }
 
 template <class T>
-BOOLEAN
+std::uint8_t
 KWeakRef<T>::IsAlive()
 {
     // Can't use static_assert as instantiation needs to occur but call should not occur.
@@ -1628,7 +1628,7 @@ KWeakRef<T>::IsAlive()
             {
                 if (_TargetIsDestructing > 0)
                 {
-                    _TargetDestructingRaceDetected = TRUE;
+                    _TargetDestructingRaceDetected = true;
                 }
             }
         #endif
@@ -1646,14 +1646,14 @@ KWeakRef<T>::TryGetTarget(std::enable_if_t<isSharedClassImp<U>::value>*)
 
     static_assert(isSharedClassImp<T>::value, "Only KShared<> derivations are supported");
 
-    BOOLEAN         haveReference = FALSE;
+    std::uint8_t         haveReference = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
         #if EnableKWeakRefUnitTest
             if (_TargetIsDestructing > 0)
             {
-                _TargetDestructingRaceDetected = TRUE;
+                _TargetDestructingRaceDetected = true;
             }
         #endif
         haveReference = (_TargetObj != nullptr) && _TargetObj->TryTakeRef();
@@ -1689,7 +1689,7 @@ KWeakRef<T>::TryGetTarget(std::enable_if_t<isSharedInterface<U>::value && !isSha
 }
 
 template <class T> __inline
-VOID
+void
 KWeakRef<T>::TargetIsDestructing(KWeakRefType<T>* Target)
 //
 // Lock the API (and hold KWeakRefType dtor completion) until the issuing Target is detached from the
@@ -1700,7 +1700,7 @@ KWeakRef<T>::TargetIsDestructing(KWeakRefType<T>* Target)
     {
         if (isSharedInterface<T>::value)
         {
-            KInvariant(FALSE);          // Should never be called in terms of this type
+            KInvariant(false);          // Should never be called in terms of this type
         }
     }
     else

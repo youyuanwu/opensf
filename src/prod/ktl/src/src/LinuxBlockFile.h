@@ -19,22 +19,22 @@ namespace ktl
         ~LinuxBlockFile() { Close(); }
 
         NTSTATUS Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
-                      KBlockFile::CreateOptions options, bool sparse, bool writeThrough, ULONGLONG& size);
+                      KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size);
         void Close();
         HANDLE CompletionHandle() const { return file_.load(); }
         NTSTATUS UseFileSystem();
-        NTSTATUS Submit(KBlockFile::TransferType type, ULONGLONG offset, std::span<KXMFileOffset> buffers,
+        NTSTATUS Submit(KBlockFile::TransferType type, std::uint64_t offset, std::span<KXMFileOffset> buffers,
                         OVERLAPPED& completion);
         NTSTATUS Flush();
-        NTSTATUS Resize(ULONGLONG oldSize, ULONGLONG newSize, bool sparse, KAllocator& allocator);
-        NTSTATUS GetEndOfFile(LONGLONG& size);
-        NTSTATUS SetEndOfFile(LONGLONG size);
-        NTSTATUS Trim(ULONGLONG start, ULONGLONG end);
-        NTSTATUS QueryAllocations(ULONGLONG start, ULONGLONG length, std::vector<KBlockFile::AllocatedRange>& results);
+        NTSTATUS Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator);
+        NTSTATUS GetEndOfFile(std::int64_t& size);
+        NTSTATUS SetEndOfFile(std::int64_t size);
+        NTSTATUS Trim(std::uint64_t start, std::uint64_t end);
+        NTSTATUS QueryAllocations(std::uint64_t start, std::uint64_t length, std::vector<KBlockFile::AllocatedRange>& results);
 
     private:
-        NTSTATUS RefreshMapping(ULONGLONG size);
-        NTSTATUS SubmitDirect(HANDLE file, KBlockFile::TransferType type, ULONGLONG offset,
+        NTSTATUS RefreshMapping(std::uint64_t size);
+        NTSTATUS SubmitDirect(HANDLE file, KBlockFile::TransferType type, std::uint64_t offset,
                               std::span<KXMFileOffset> buffers, OVERLAPPED& completion);
 
         int fd_ = -1;

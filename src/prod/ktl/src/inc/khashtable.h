@@ -10,15 +10,15 @@ template<class Key, class Value>
 class KHashTable : public KObject<KHashTable<Key, Value>>
 {
 public:
-    using HashFunctionType = KDelegate<ULONG(Key const&)>;
-    using EqualityComparisonFunctionType = KDelegate<BOOLEAN(Key const&, Key const&)>;
+    using HashFunctionType = KDelegate<std::uint32_t(Key const&)>;
+    using EqualityComparisonFunctionType = KDelegate<std::uint8_t(Key const&, Key const&)>;
 
     explicit KHashTable(KAllocator&) {}
-    KHashTable(ULONG size, HashFunctionType hash, KAllocator&)
+    KHashTable(std::uint32_t size, HashFunctionType hash, KAllocator&)
     {
         this->SetConstructorStatus(Initialize(size, std::move(hash)));
     }
-    KHashTable(ULONG size, HashFunctionType hash, EqualityComparisonFunctionType equal, KAllocator&)
+    KHashTable(std::uint32_t size, HashFunctionType hash, EqualityComparisonFunctionType equal, KAllocator&)
     {
         this->SetConstructorStatus(Initialize(size, std::move(hash), std::move(equal)));
     }
@@ -40,8 +40,8 @@ public:
         return *this;
     }
 
-    NTSTATUS Initialize(ULONG size, HashFunctionType hash,
-                        EqualityComparisonFunctionType equal = +[](Key const& a, Key const& b) -> BOOLEAN { return a == b; })
+    NTSTATUS Initialize(std::uint32_t size, HashFunctionType hash,
+                        EqualityComparisonFunctionType equal = +[](Key const& a, Key const& b) -> std::uint8_t { return a == b; })
     {
         try
         {
@@ -99,12 +99,12 @@ public:
     }
 
     bool ContainsKey(Key const& key) const { return _items.contains(key); }
-    ULONG Count() const { return static_cast<ULONG>(_items.size()); }
-    ULONG Size() const { return static_cast<ULONG>(_items.bucket_count()); }
-    ULONG Saturation() const { return Saturation(Size()); }
-    ULONG Saturation(ULONG size) const { return size ? static_cast<ULONG>(_items.size() * 100 / size) : 0; }
+    std::uint32_t Count() const { return static_cast<std::uint32_t>(_items.size()); }
+    std::uint32_t Size() const { return static_cast<std::uint32_t>(_items.bucket_count()); }
+    std::uint32_t Saturation() const { return Saturation(Size()); }
+    std::uint32_t Saturation(std::uint32_t size) const { return size ? static_cast<std::uint32_t>(_items.size() * 100 / size) : 0; }
 
-    NTSTATUS Resize(ULONG size)
+    NTSTATUS Resize(std::uint32_t size)
     {
         try
         {
@@ -154,16 +154,16 @@ template <class KeyType, class ItemType>
 class KNodeHashTable : public KObject<KNodeHashTable<KeyType, ItemType>>
 {
 public:
-    typedef KDelegate<ULONG(const KeyType& Key)> HashFunctionType;
+    typedef KDelegate<std::uint32_t(const KeyType& Key)> HashFunctionType;
 
     // KNodeHashTable constructor
     FAILABLE
     KNodeHashTable(
-        __in ULONG Size,
-        __in HashFunctionType Func,
-        __in ULONG KeyOffset,
-        __in ULONG LinkOffset,
-        __in KAllocator& Alloc
+        std::uint32_t Size,
+        HashFunctionType Func,
+        std::uint32_t KeyOffset,
+        std::uint32_t LinkOffset,
+        KAllocator& Alloc
         )
         :   _Table(nullptr)
     {
@@ -189,11 +189,11 @@ public:
     //
     NTSTATUS
     Initialize(
-        __in ULONG Size,
-        __in HashFunctionType Func,
-        __in ULONG KeyOffset,
-        __in ULONG LinkOffset,
-        __in KAllocator&
+        std::uint32_t Size,
+        HashFunctionType Func,
+        std::uint32_t KeyOffset,
+        std::uint32_t LinkOffset,
+        KAllocator&
         )
     {
         ClearAndZero();
@@ -240,14 +240,14 @@ public:
     //
     //  Helper to get/set hash in an ItemType link entry.
     //
-    inline ULONG GetHashValue(KListEntry* ForLink) const
+    inline std::uint32_t GetHashValue(KListEntry* ForLink) const
     {
-        return (ULONG)((ULONGLONG)(ForLink->Blink));
+        return (std::uint32_t)((std::uint64_t)(ForLink->Blink));
     }
 
-    inline void SetHashValue(KListEntry* ForLink, ULONG HashValue)
+    inline void SetHashValue(KListEntry* ForLink, std::uint32_t HashValue)
     {
-        ForLink->Blink = (KListEntry*)((ULONGLONG)HashValue);
+        ForLink->Blink = (KListEntry*)((std::uint64_t)HashValue);
     }
 
     // Get
@@ -264,14 +264,14 @@ public:
     //    STATUS_NOT_FOUND      The item was not present.
     //
     NTSTATUS
-    Get(__in   KeyType& Key,
-        __out  ItemType*& Item
+    Get(  KeyType& Key,
+         ItemType*& Item
         ) const
     {
 #ifdef KTL_HASH_STATS
-        ULONG SearchCount = 0;
+        std::uint32_t SearchCount = 0;
 #endif
-        ULONG Locus = _HashFunction(Key) % _Size;
+        std::uint32_t Locus = _HashFunction(Key) % _Size;
         for (KListEntry* Link = &_Table[Locus]; Link; Link = (KListEntry*)Link->Flink)
         {
             if (Link->Flink)
@@ -330,14 +330,14 @@ public:
     //      STATUS_OBJECT_NAME_EXISTS - Item replaced a previous item.
     //
     NTSTATUS
-    Put(__in  ItemType*  Item,
-        __in  BOOLEAN    ForceUpdate = TRUE,
-        __out_opt ItemType** PreviousValue = nullptr
+    Put( ItemType*  Item,
+         std::uint8_t    ForceUpdate = true,
+        ItemType** PreviousValue = nullptr
         )
     {
         KeyType* PutKey = GetKeyPtr(Item);
-        ULONG HashValue = _HashFunction(*PutKey);
-        ULONG Locus =  HashValue % _Size;
+        std::uint32_t HashValue = _HashFunction(*PutKey);
+        std::uint32_t Locus =  HashValue % _Size;
         KListEntry* Link = &_Table[Locus];
 
         for ( ; Link->Flink; Link = (KListEntry *)Link->Flink)
@@ -399,10 +399,10 @@ public:
     //      STATUS_NOT_FOUND
     //
     NTSTATUS
-    Remove(__in ItemType* Item)
+    Remove(ItemType* Item)
     {
         KeyType* PutKey = GetKeyPtr(Item);
-        ULONG Locus = _HashFunction(*PutKey) % _Size;
+        std::uint32_t Locus = _HashFunction(*PutKey) % _Size;
         KListEntry* Link = &_Table[Locus];
         KListEntry* OldLink = GetLinkPtr(Item);
 
@@ -428,14 +428,14 @@ public:
     //
     // Remove all entries from the table.
     //
-    VOID
+    void
     Clear()
     {
         KListLink* Entry;
 
         if (_Table)
         {
-            for (ULONG i = 0; i < _Size; i++)
+            for (std::uint32_t i = 0; i < _Size; i++)
             {
                 //
                 // Null out the list entries for the items on the list.
@@ -464,7 +464,7 @@ public:
     //
     // Returns a value that indicates whether the specified key is in the hashtable.
     //
-    BOOLEAN ContainsKey(__in KeyType & Key) const
+    std::uint8_t ContainsKey(KeyType & Key) const
     {
         ItemType* Item = nullptr;
 
@@ -477,7 +477,7 @@ public:
     //
     // Returns the total population of the table.
     //
-    ULONG
+    std::uint32_t
     Count() const
     {
         return _Count;
@@ -487,7 +487,7 @@ public:
     //
     // Returns true if the hashtable is empty (Count() == 0), false otherwise.
     //
-    BOOLEAN
+    std::uint8_t
     IsEmpty() const
     {
         return _Count == 0;
@@ -496,7 +496,7 @@ public:
     // Size
     //
     // Returns the current total hash table size (not population or overflow chain records)
-    ULONG
+    std::uint32_t
     Size() const
     {
         return _Size;
@@ -507,20 +507,20 @@ public:
     // Returns the saturation of the table in percent.  This should not rise above 60%,
     // or the table is sized too small.
     //
-    ULONG
+    std::uint32_t
     Saturation() const
     {
-		ULONGLONG ReturnValue = ULONGLONG(_Count) * ULONGLONG(100);
-		ReturnValue /= (ULONGLONG(_Size));
-		return ULONG(ReturnValue);
+		std::uint64_t ReturnValue = std::uint64_t(_Count) * std::uint64_t(100);
+		ReturnValue /= (std::uint64_t(_Size));
+		return std::uint32_t(ReturnValue);
 	}
 
-	ULONG
-	Saturation(ULONG WouldBeSize) const
+	std::uint32_t
+	Saturation(std::uint32_t WouldBeSize) const
 	{
-		ULONGLONG ReturnValue = ULONGLONG(_Count) * ULONGLONG(100);
-		ReturnValue /= (ULONGLONG(WouldBeSize));
-		return ULONG(ReturnValue);
+		std::uint64_t ReturnValue = std::uint64_t(_Count) * std::uint64_t(100);
+		ReturnValue /= (std::uint64_t(WouldBeSize));
+		return std::uint32_t(ReturnValue);
 	}
 
     // GetStatistics
@@ -536,10 +536,10 @@ public:
 #ifdef KTL_HASH_STATS
     void
     GetStatistics(
-        __out ULONG& Search1,
-        __out ULONG& Search2,
-        __out ULONG& Search3,
-        __out ULONG& Worst
+        std::uint32_t& Search1,
+        std::uint32_t& Search2,
+        std::uint32_t& Search3,
+        std::uint32_t& Worst
         ) const
     {
         Search1 = _Search1;
@@ -558,7 +558,7 @@ public:
     //
     //
     NTSTATUS
-    Resize(__in ULONG NewSize)
+    Resize(std::uint32_t NewSize)
     {
         // Create the new hash bucket table
         if (!NewSize) { return STATUS_INVALID_PARAMETER; }
@@ -569,7 +569,7 @@ public:
         }
 
         // Redistribute all elements to the new hash bucket table
-        for (ULONG ix = 0; ix < _Size; ix++)
+        for (std::uint32_t ix = 0; ix < _Size; ix++)
         {
             KListEntry*    nextElement = (KListEntry*)(_Table[ix].Flink);
             while (nextElement != nullptr)
@@ -577,7 +577,7 @@ public:
                 KListEntry&     currentElement = *nextElement;
                 nextElement = (KListEntry*)(currentElement.Flink);
 
-                ULONG   newLocus = GetHashValue(&currentElement) % NewSize;
+                std::uint32_t   newLocus = GetHashValue(&currentElement) % NewSize;
                 currentElement.Flink = tmpTable[newLocus].Flink;
                 tmpTable[newLocus].Flink = &currentElement;
             }
@@ -600,7 +600,7 @@ public:
     // Begins an iteration sequence over the hash table. Note that the elements are unordered
     // by key value due to the nature of hash tables.
     //
-    VOID
+    void
     Reset()
     {
         _NodeCursor = nullptr;
@@ -612,11 +612,11 @@ public:
     // Retrieves the next key/data pair in the table during an enumeration started by Reset().
     //
     NTSTATUS
-    Next(__out ItemType*& Item)
+    Next(ItemType*& Item)
     {
         if (!_NodeCursor)
         {
-            while ((ULONG)(++_TableCursor) < _Size)
+            while ((std::uint32_t)(++_TableCursor) < _Size)
             {
                 _NodeCursor = (KListEntry*) _Table[_TableCursor].Flink;
                 if (_NodeCursor)
@@ -637,7 +637,7 @@ public:
     }
 
 private:
-    VOID
+    void
     ClearAndZero()
     {
         Clear();
@@ -656,20 +656,20 @@ private:
     std::unique_ptr<KListEntry[]> _Table;
     HashFunctionType _HashFunction;
 
-    ULONG        _Size;
-    ULONG        _Count;
-    ULONG        _KeyOffset;
-    ULONG        _LinkOffset;
+    std::uint32_t        _Size;
+    std::uint32_t        _Count;
+    std::uint32_t        _KeyOffset;
+    std::uint32_t        _LinkOffset;
 
-    LONG         _TableCursor;
+    std::int32_t         _TableCursor;
     KListEntry*  _NodeCursor;
 
     // Statistics
 #ifdef KTL_HASH_STATS
-    mutable ULONG        _Search1;
-	mutable ULONG        _Search2;
-	mutable ULONG        _Search3;
-	mutable ULONG        _WorstSearch;
+    mutable std::uint32_t        _Search1;
+	mutable std::uint32_t        _Search2;
+	mutable std::uint32_t        _Search3;
+	mutable std::uint32_t        _WorstSearch;
 #endif
 };
 
@@ -678,29 +678,29 @@ private:
 
 // Default hash functions for various item types.
 //
-inline ULONG
-K_DefaultHashFunction(const ULONG& Key)
+inline std::uint32_t
+K_DefaultHashFunction(const std::uint32_t& Key)
 {
     return Key;
 }
 
-inline ULONG
-K_DefaultHashFunction(const ULONGLONG& Key)
+inline std::uint32_t
+K_DefaultHashFunction(const std::uint64_t& Key)
 {
-    return ULONG(Key ^ (Key >> 32));
+    return std::uint32_t(Key ^ (Key >> 32));
 }
 
-inline ULONG
-K_DefaultHashFunction(__in const LONGLONG& Key)
+inline std::uint32_t
+K_DefaultHashFunction(const std::int64_t& Key)
 {
-    return K_DefaultHashFunction((const ULONGLONG&)Key);
+    return K_DefaultHashFunction((const std::uint64_t&)Key);
 }
 
-inline ULONG
+inline std::uint32_t
 K_DefaultHashFunction(const GUID& Key)
 {
-    ULONG* Ptr = PULONG(&Key);
-    ULONG Hash = *Ptr++;
+    std::uint32_t* Ptr = PULONG(&Key);
+    std::uint32_t Hash = *Ptr++;
     Hash ^= *Ptr++;
     Hash ^= *Ptr++;
     Hash ^= *Ptr;
@@ -711,14 +711,14 @@ K_DefaultHashFunction(const GUID& Key)
 // For long keys, usually the whole key is not
 // required to make a good hash.
 //
-inline ULONG
-K_DefaultHashFunction(__in const KMemRef& Mem)
+inline std::uint32_t
+K_DefaultHashFunction(const KMemRef& Mem)
 {
     return KChecksum::Crc32(Mem._Address, Mem._Size, 0);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in const KWString& Str)
+inline std::uint32_t
+K_DefaultHashFunction(const KWString& Str)
 {
     KMemRef Mem;
     Mem._Address = PWSTR((KWString&)Str);
@@ -727,8 +727,8 @@ K_DefaultHashFunction(__in const KWString& Str)
 }
 
 
-inline ULONG
-K_DefaultHashFunction(__in KStringView& StrView)
+inline std::uint32_t
+K_DefaultHashFunction(KStringView& StrView)
 {
     KMemRef Mem;
     Mem._Address = PWSTR(StrView);
@@ -736,8 +736,8 @@ K_DefaultHashFunction(__in KStringView& StrView)
     return K_DefaultHashFunction(Mem);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in const KStringView& StrView)
+inline std::uint32_t
+K_DefaultHashFunction(const KStringView& StrView)
 {
     KMemRef Mem;
     Mem._Address = PWSTR(StrView);
@@ -745,41 +745,41 @@ K_DefaultHashFunction(__in const KStringView& StrView)
     return K_DefaultHashFunction(Mem);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in KString::SPtr const & StrSPtr)
+inline std::uint32_t
+K_DefaultHashFunction(KString::SPtr const & StrSPtr)
 {
     return K_DefaultHashFunction(*StrSPtr);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in KString::CSPtr const & StrCSPtr)
+inline std::uint32_t
+K_DefaultHashFunction(KString::CSPtr const & StrCSPtr)
 {
     return K_DefaultHashFunction(*StrCSPtr);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in KUriView& UriView)
+inline std::uint32_t
+K_DefaultHashFunction(KUriView& UriView)
 {
     KStringView strView = UriView;
     return K_DefaultHashFunction(strView);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in const KUriView& UriView)
+inline std::uint32_t
+K_DefaultHashFunction(const KUriView& UriView)
 {
     KStringView strView = UriView.Get(KUriView::eRaw);
     return K_DefaultHashFunction(strView);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in KUri::SPtr const & UriView)
+inline std::uint32_t
+K_DefaultHashFunction(KUri::SPtr const & UriView)
 {
     KStringView strView = *UriView;
     return K_DefaultHashFunction(strView);
 }
 
-inline ULONG
-K_DefaultHashFunction(__in KUri::CSPtr const & UriView)
+inline std::uint32_t
+K_DefaultHashFunction(KUri::CSPtr const & UriView)
 {
     return K_DefaultHashFunction(*UriView);
 }

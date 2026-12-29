@@ -21,38 +21,38 @@ class AsyncCreateLogStreamContextImp : public RvdLog::AsyncCreateLogStreamContex
     K_FORCE_SHARED(AsyncCreateLogStreamContextImp);
 
 public:
-    VOID
+    void
     StartCreateLogStream(
-        __in const RvdLogStreamId& LogStreamId,
-        __in const RvdLogStreamType& LogStreamType,
-        __out RvdLogStream::SPtr& LogStream,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr);
+        const RvdLogStreamId& LogStreamId,
+        const RvdLogStreamType& LogStreamType,
+        RvdLogStream::SPtr& LogStream,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr);
 
     AsyncCreateLogStreamContextImp(RvdLogManagerImp::RvdOnDiskLog* const Log);
 
 private:
-    VOID
+    void
     OnStart();
 
-    VOID
+    void
     DoComplete(NTSTATUS Status);
 
-    VOID
-    GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLock& Lock);
+    void
+    GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& Lock);
 
-    VOID
+    void
     FinishStreamCreate();
 
-    VOID
+    void
     RevertStreamCreate(NTSTATUS Status);
 
-    VOID
+    void
     CheckpointWriteCompletion(
         KAsyncContextBase* const Parent,
         KAsyncContextBase& CompletingSubOp);
 
-    VOID
+    void
     ContinueAfterStreamUse();
 
 private:
@@ -69,7 +69,7 @@ private:
 };
 
 NTSTATUS
-RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLogStreamContext(__out AsyncCreateLogStreamContext::SPtr& Result)
+RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogStreamContextImp(this);
     if (Result == nullptr)
@@ -104,13 +104,13 @@ AsyncCreateLogStreamContextImp::~AsyncCreateLogStreamContextImp()
 {
 }
 
-VOID
+void
 AsyncCreateLogStreamContextImp::StartCreateLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __in const RvdLogStreamType& LogStreamType,
-    __out RvdLogStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    const RvdLogStreamId& LogStreamId,
+    const RvdLogStreamType& LogStreamType,
+    RvdLogStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _LogStreamId = LogStreamId;
     _LogStreamType = LogStreamType;
@@ -119,7 +119,7 @@ AsyncCreateLogStreamContextImp::StartCreateLogStream(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 AsyncCreateLogStreamContextImp::DoComplete(NTSTATUS Status)
 {
     ReleaseLock(_StreamInfoPtr->OpenCloseDeleteLock);
@@ -131,7 +131,7 @@ AsyncCreateLogStreamContextImp::DoComplete(NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 AsyncCreateLogStreamContextImp::OnStart()
 //
 // Continued from StartCreateLogStream
@@ -144,7 +144,7 @@ AsyncCreateLogStreamContextImp::OnStart()
         return;
     }
 
-    NTSTATUS status = _Log->FindOrCreateStream(TRUE, _LogStreamId, _LogStreamType, _LogStream, _StreamInfoPtr);
+    NTSTATUS status = _Log->FindOrCreateStream(true, _LogStreamId, _LogStreamType, _LogStream, _StreamInfoPtr);
     if (!NT_SUCCESS(status))
     {
         Complete(status);
@@ -160,10 +160,10 @@ AsyncCreateLogStreamContextImp::OnStart()
     // Continued @GateAcquireComplete
 }
 
-VOID
-AsyncCreateLogStreamContextImp::GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLock& Lock)
+void
+AsyncCreateLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& Lock)
 {
-   UNREFERENCED_PARAMETER(Lock);
+   static_cast<void>(Lock);
 
     if (!IsAcquired)
     {
@@ -222,13 +222,13 @@ AsyncCreateLogStreamContextImp::GateAcquireComplete(BOOLEAN IsAcquired, KAsyncLo
     // Continued @ FinishStreamCreate();
 }
 
-VOID
+void
 AsyncCreateLogStreamContextImp::CheckpointWriteCompletion(
     KAsyncContextBase* const Parent,
     KAsyncContextBase& CompletingSubOp)
 //  Continued from GateAcquireComplete()
 {
-   UNREFERENCED_PARAMETER(Parent);
+   static_cast<void>(Parent);
 
     NTSTATUS status = CompletingSubOp.Status();
     if (!NT_SUCCESS(status))
@@ -244,7 +244,7 @@ AsyncCreateLogStreamContextImp::CheckpointWriteCompletion(
     // Continued @ FinishStreamCreate();
 }
 
-VOID
+void
 AsyncCreateLogStreamContextImp::FinishStreamCreate()
 //  Continued from CheckpointWriteCompletion() or GateAcquireComplete()
 {
@@ -252,7 +252,7 @@ AsyncCreateLogStreamContextImp::FinishStreamCreate()
     DoComplete(STATUS_SUCCESS);
 }
 
-VOID
+void
 AsyncCreateLogStreamContextImp::RevertStreamCreate(NTSTATUS Status)
 {
     _CheckpointWriteOpStatus = Status;
@@ -276,7 +276,7 @@ AsyncCreateLogStreamContextImp::RevertStreamCreate(NTSTATUS Status)
     // Continued @ContinueAfterStreamUse
 }
 
-VOID
+void
 AsyncCreateLogStreamContextImp::ContinueAfterStreamUse()
 //
 // Continued from RevertStreamCreate() - can be called by the RvdLogStreamImp::dtor

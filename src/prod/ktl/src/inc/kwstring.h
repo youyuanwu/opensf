@@ -25,12 +25,12 @@ class KWString : public KObject<KWString> {
 
         NOFAIL
         KWString(
-            __in KAllocator& Allocator
+            KAllocator& Allocator
             );
 
         FAILABLE
         KWString(
-            __in const KWString& Source
+            const KWString& Source
             );
 
         FAILABLE
@@ -38,33 +38,33 @@ class KWString : public KObject<KWString> {
 
         FAILABLE
         KWString(
-            __in KAllocator& Allocator,
-            __in const UNICODE_STRING& Source
+            KAllocator& Allocator,
+            const UNICODE_STRING& Source
             );
 
         FAILABLE
         KWString(
-            __in KAllocator& Allocator,
-            __in_z const WCHAR* Source
+            KAllocator& Allocator,
+            /* null-terminated */ const wchar_t* Source
             );
 
         FAILABLE
         KWString(
-            __in KAllocator& Allocator,
-            __in const GUID& Guid
+            KAllocator& Allocator,
+            const GUID& Guid
             );
 
         FAILABLE
         KWString(
-            __in KAllocator& Allocator,
-            __in ULONGLONG Value,
-            __in ULONG Base
+            KAllocator& Allocator,
+            std::uint64_t Value,
+            std::uint32_t Base
             );
 
         FAILABLE
         KWString&
         operator=(
-            __in const KWString& Source
+            const KWString& Source
             );
 
         NOFAIL
@@ -74,14 +74,14 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString&
         operator=(
-            __in const UNICODE_STRING& Source
+            const UNICODE_STRING& Source
             );
 
 
         FAILABLE
         KWString&
         operator=(
-            __in const PUNICODE_STRING Source
+            const PUNICODE_STRING Source
             )
         {
             *this = *Source;
@@ -91,13 +91,13 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString&
         operator=(
-            __in_z const WCHAR* Source
+            /* null-terminated */ const wchar_t* Source
             );
 
 
         KWString&
         operator=(
-            __in const KStringView& View
+            const KStringView& View
             );
 
         KWString& operator=(std::wstring_view source)
@@ -109,37 +109,37 @@ class KWString : public KObject<KWString> {
         FAILABLE
         KWString&
         operator=(
-            __in const GUID& Guid
+            const GUID& Guid
             );
 
         FAILABLE
         KWString&
         operator+=(
-            __in const KWString& Addend
+            const KWString& Addend
             );
 
         FAILABLE
         KWString&
         operator+=(
-            __in const UNICODE_STRING& Addend
+            const UNICODE_STRING& Addend
             );
 
         FAILABLE
         KWString&
         operator +=(
-            __in WCHAR c
+            wchar_t c
             );
 
         FAILABLE
         KWString&
         operator+=(
-            __in_z const WCHAR* Addend
+            /* null-terminated */ const wchar_t* Addend
             );
 
         FAILABLE
         KWString&
         operator+=(
-            __in const GUID& Guid
+            const GUID& Guid
             );
 
         operator UNICODE_STRING*(
@@ -148,25 +148,25 @@ class KWString : public KObject<KWString> {
         operator UNICODE_STRING&(
             );
 
-        operator WCHAR*(
+        operator wchar_t*(
             ) const;
 
-        LONG
+        std::int32_t
         CompareTo(
-            __in const KWString& Comparand,
-            __in BOOLEAN CaseInsensitive = FALSE
+            const KWString& Comparand,
+            std::uint8_t CaseInsensitive = false
             ) const;
 
-        LONG
+        std::int32_t
         CompareTo(
-            __in const UNICODE_STRING& Comparand,
-            __in BOOLEAN CaseInsensitive = FALSE
+            const UNICODE_STRING& Comparand,
+            std::uint8_t CaseInsensitive = false
             ) const;
 
-        LONG
+        std::int32_t
         CompareTo(
-            __in_z const WCHAR* Comparand,
-            __in BOOLEAN CaseInsensitive = FALSE
+            /* null-terminated */ const wchar_t* Comparand,
+            std::uint8_t CaseInsensitive = false
             ) const;
 
 
@@ -174,10 +174,9 @@ class KWString : public KObject<KWString> {
         //
         // This is a case-sensitive comparison that can rut at IRQL <= DPC.
         //
-        __drv_maxIRQL(DISPATCH_LEVEL)
-        LONG
+        std::int32_t
         Compare(
-            __in const UNICODE_STRING& Comparand
+            const UNICODE_STRING& Comparand
             ) const
         {
             if (!Comparand.Buffer) { return _String.Buffer ? 1 : 0; }
@@ -190,35 +189,34 @@ class KWString : public KObject<KWString> {
         // This is a case-sensitive comparison that can rut at IRQL <= DPC.
         // Implemented as a pass-through to the other overload.
         //
-        __drv_maxIRQL(DISPATCH_LEVEL)
-        LONG
+        std::int32_t
         Compare(
-            __in const KWString& Comparand
+            const KWString& Comparand
             ) const
         {
             return Compare(Comparand._String);
         }
 
-        BOOLEAN
+        std::uint8_t
         operator == (const KWString& Other) const
         {
-            return Compare(Other) == 0 ? TRUE : FALSE;
+            return Compare(Other) == 0 ? true : false;
         }
 
-        BOOLEAN
+        std::uint8_t
         operator != (KWString& Other) const
         {
-            return Compare(Other) == 0 ? FALSE : TRUE;
+            return Compare(Other) == 0 ? false : true;
         }
 
         NTSTATUS
         ExtractGuidSuffix(
-            __out GUID& Guid
+            GUID& Guid
             );
 
         // Serialization/Deserialization Helpers
 
-        USHORT
+        std::uint16_t
         Length() const
         {
             return _String.Length;
@@ -237,14 +235,14 @@ class KWString : public KObject<KWString> {
             return _String.Buffer;
         }
 
-        VOID
+        void
         Acquire(
-            __in UNICODE_STRING& Src
+            UNICODE_STRING& Src
             )
         {
             Cleanup();
             _String = Src;
-            _storage = Storage(Src.Buffer, _deleteArray<WCHAR>);
+            _storage = Storage(Src.Buffer, _deleteArray<wchar_t>);
         }
 
         // Reserves a buffer of arbitrary size.
@@ -255,11 +253,11 @@ class KWString : public KObject<KWString> {
         //
         NTSTATUS
         Reserve(
-            __in USHORT BufferSizeInBytes
+            std::uint16_t BufferSizeInBytes
             );
 
         // Null out an instance of a KWString
-        VOID
+        void
         Reset()
         {
             Cleanup();
@@ -270,32 +268,32 @@ class KWString : public KObject<KWString> {
         static std::wstring_view View(UNICODE_STRING const& value)
         {
             if (!value.Length) { return {}; }
-            return {value.Buffer, value.Length / sizeof(WCHAR)};
+            return {value.Buffer, value.Length / sizeof(wchar_t)};
         }
 
         NTSTATUS Assign(std::wstring_view first, std::wstring_view second = {});
 
-        VOID
+        void
         Zero(
             );
 
-        VOID
+        void
         Cleanup(
             );
 
         NTSTATUS
         InitializeFromGuid(
-            __in const GUID& Guid
+            const GUID& Guid
             );
 
         NTSTATUS
         InitializeFromULONGLONG(
-            __in ULONGLONG Value,
-            __in ULONG Base
+            std::uint64_t Value,
+            std::uint32_t Base
             );
 
-        using Storage = std::unique_ptr<WCHAR[], void (*)(WCHAR*)>;
-        static void Free(WCHAR* data) { delete[] data; }
+        using Storage = std::unique_ptr<wchar_t[], void (*)(wchar_t*)>;
+        static void Free(wchar_t* data) { delete[] data; }
         UNICODE_STRING _String;
         Storage _storage{nullptr, Free};
 };

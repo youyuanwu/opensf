@@ -53,7 +53,7 @@ class KUriView
 public:
     // Bit fields for identifying various fields of the URI.
     //
-    enum UriFieldType : ULONG
+    enum UriFieldType : std::uint32_t
     {
             eScheme = 0x1,              // The scheme portion
 
@@ -74,19 +74,19 @@ public:
     {
         _PortVal = 0;
         _ErrorPos = 0;
-        _IsValid = FALSE;
-        _StandardQueryString = FALSE;
+        _IsValid = false;
+        _StandardQueryString = false;
     }
 
     KUriView(
-        __in const KUriView& Src
+        const KUriView& Src
         )
     {
         *this = Src;
     }
 
     KUriView& operator=(
-        __in const KUriView& Src
+        const KUriView& Src
         )
     {
         _Scheme = Src._Scheme;
@@ -103,9 +103,9 @@ public:
         return *this;
     }
 
-    VOID
+    void
     Parse(
-        __in KStringView Src
+        KStringView Src
         )
     {
         Initialize(Src);
@@ -119,7 +119,7 @@ public:
     //
     //      if (MyUri.IsValid() && MyUri.Has(eScheme)) ...  // ensure a scheme is present
     //
-    BOOLEAN
+    std::uint8_t
     IsValid() const
     {
         return _IsValid;
@@ -129,7 +129,7 @@ public:
     //
     // Returns TRUE if the URI is empty.
     //
-    BOOLEAN
+    std::uint8_t
     IsEmpty() const
     {
         return _Raw.IsEmpty();
@@ -141,7 +141,7 @@ public:
     // Returns TRUE if the authority is a 'wildcard', i.e., * or +
     // This type of authority logically matches any other authority when comparing URIs.
     //
-    BOOLEAN
+    std::uint8_t
     HostIsWildcard() const;
 
     // Has
@@ -156,9 +156,9 @@ public:
     //  TRUE if all of the fields in the mask are present
     //  FALSE if any one of the specified fields is missing.
     //
-    BOOLEAN
+    std::uint8_t
     Has(
-        __in ULONG Fields
+        std::uint32_t Fields
         ) const;
 
     // IsRelative
@@ -166,14 +166,14 @@ public:
     // Retursn TRUE if the URI is a path-only/'relative' URI
     // FALSE if not.
     //
-    BOOLEAN
+    std::uint8_t
     IsRelative() const
     {
         if (_Scheme.IsEmpty() && _Authority.IsEmpty() && _Host.IsEmpty() && _PortVal == 0)
         {
-            return TRUE;
+            return true;
         }
-        return FALSE;
+        return false;
     }
 
     // Compare
@@ -187,9 +187,9 @@ public:
     //
     // Returns TRUE if all fields are identical, FALSE if not.
     //
-    BOOLEAN
+    std::uint8_t
     Compare(
-        __in KUriView const & Comparand
+        KUriView const & Comparand
         ) const
     {
         return Compare(eRaw, Comparand);
@@ -206,18 +206,18 @@ public:
     //
     // Returns TRUE if the specified fields are the same, FALSE if not.
     //
-    BOOLEAN
+    std::uint8_t
     Compare(
-        __in ULONG FieldsToCompare,     // UriFieldType mask
-        __in KUriView const & Comparand
+        std::uint32_t FieldsToCompare,     // UriFieldType mask
+        KUriView const & Comparand
         ) const;
 
     // operator==
     //
     // Tests two URIs for precise identity. All fields are checked, including
     // query string, port, etc.
-    BOOLEAN operator==(
-        __in KUriView const & Other
+    std::uint8_t operator==(
+        KUriView const & Other
         ) const
     {
         return Compare(Other);
@@ -227,11 +227,11 @@ public:
     //
     // Tests two URIs for precise identity. All fields are checked, including
     // query string, port, etc.
-    BOOLEAN operator!=(
-        __in KUriView const & Other
+    std::uint8_t operator!=(
+        KUriView const & Other
         ) const
     {
-        return Compare(Other) == FALSE;
+        return Compare(Other) == false;
     }
 
     // KUriView constructor overload
@@ -239,7 +239,7 @@ public:
     // Takes a raw string.  Parsing occurs during construction, so verify the URI, call IsValid() afterwards.
     //
     KUriView(
-        __in LPCWSTR RawUri
+        LPCWSTR RawUri
         )
         {
             KStringView StrView(RawUri);
@@ -251,7 +251,7 @@ public:
     // Takes KStringView.  Parsing occurs during construction, so verify the URI, call IsValid() afterwards.
     //
     KUriView(
-        __in KStringView RawUri
+        KStringView RawUri
         )
         {
             Initialize(RawUri);
@@ -270,7 +270,7 @@ public:
     //
     KStringView&
         Get(
-            __in UriFieldType Field
+            UriFieldType Field
         );
 
     // Get const
@@ -286,7 +286,7 @@ public:
     //
     const KStringView&
     Get(
-        __in UriFieldType Field
+        UriFieldType Field
         ) const;
 
     // GetPort
@@ -294,7 +294,7 @@ public:
     // Returns the port value converted to a number.  Since 0 is not a valid port number,
     // a return value of zero indicates that no port was specified.
     //
-    ULONG
+    std::uint32_t
     GetPort() const
     {
         return _PortVal;
@@ -304,7 +304,7 @@ public:
     //
     //  Returns the offset at which the parser encountered the error in the URI if it is not valid.
     //
-    ULONG
+    std::uint32_t
     GetErrorPosition() const
     {
         return _ErrorPos;
@@ -334,7 +334,7 @@ public:
     // Returns TRUE if the query string is one of the standardized name/value pairs, FALSE if it is an ad-hoc
     // query string.
     //
-    BOOLEAN
+    std::uint8_t
     HasStandardQueryString() const
     {
         return _StandardQueryString;
@@ -352,14 +352,14 @@ protected:
     KStringView _Scheme;
     KStringView _Authority;
     KStringView _Host;
-    ULONG       _PortVal;
-    ULONG       _ErrorPos;
+    std::uint32_t       _PortVal;
+    std::uint32_t       _ErrorPos;
     KStringView _Path;
     KStringView _QueryString;
     KStringView _Fragment;
     KStringView _Raw;
-    BOOLEAN     _IsValid;
-    BOOLEAN     _StandardQueryString;
+    std::uint8_t     _IsValid;
+    std::uint8_t     _StandardQueryString;
 };
 
 // class KDynUri
@@ -379,13 +379,13 @@ public:
     void Clear();
     NTSTATUS Set(KStringView source);
     void Parse(KStringView source) { Set(source); }
-    BOOLEAN IsPrefixFor(KDynUri& candidate);
+    std::uint8_t IsPrefixFor(KDynUri& candidate);
     NTSTATUS GetSuffix(KDynUri& candidate, KDynUri& suffix);
     NTSTATUS Clone(KDynUri& copy) { return copy.Set(_Raw); }
-    ULONG GetSegmentCount() const { return static_cast<ULONG>(_Segments.size()); }
-    BOOLEAN GetSegment(ULONG index, KStringView& segment) const;
-    ULONG GetQueryStringParamCount() const { return static_cast<ULONG>(_QueryStrParams.size()); }
-    BOOLEAN GetQueryStringParam(ULONG index, KStringView& name, KStringView& value) const;
+    std::uint32_t GetSegmentCount() const { return static_cast<std::uint32_t>(_Segments.size()); }
+    std::uint8_t GetSegment(std::uint32_t index, KStringView& segment) const;
+    std::uint32_t GetQueryStringParamCount() const { return static_cast<std::uint32_t>(_QueryStrParams.size()); }
+    std::uint8_t GetQueryStringParam(std::uint32_t index, KStringView& name, KStringView& value) const;
 
 private:
     // All parsed fields borrow slices of this single, stable owner.
@@ -403,30 +403,30 @@ public:
 
     static NTSTATUS
     Create(
-        __in  const KStringView& RawString,
-        __in  KAllocator& Alloc,
-        __out KUri::SPtr& Uri
+         const KStringView& RawString,
+         KAllocator& Alloc,
+        KUri::SPtr& Uri
         );
 
     static NTSTATUS
     Create(
-        __in  const KStringView& RawString,
-        __in  KAllocator& Alloc,
-        __out KUri::CSPtr& Uri
+         const KStringView& RawString,
+         KAllocator& Alloc,
+        KUri::CSPtr& Uri
         );
 
     static NTSTATUS
     Create(
-        __in  KUriView& ExistingUri,
-        __in  KAllocator& Alloc,
-        __out KUri::SPtr& Uri
+         KUriView& ExistingUri,
+         KAllocator& Alloc,
+        KUri::SPtr& Uri
         );
 
     static NTSTATUS
     Create(
-        __in  KUriView& ExistingUri,
-        __in  KAllocator& Alloc,
-        __out KUri::CSPtr& Uri
+         KUriView& ExistingUri,
+         KAllocator& Alloc,
+        KUri::CSPtr& Uri
         );
 
     //  Create (overload)
@@ -436,16 +436,16 @@ public:
     //
     static NTSTATUS
     Create(
-        __in KUriView& PrefixUri,
-        __in KUriView& RelativeUri,
-        __in KAllocator& Alloc,
-        __out KUri::SPtr& NewCompositeUri
+        KUriView& PrefixUri,
+        KUriView& RelativeUri,
+        KAllocator& Alloc,
+        KUri::SPtr& NewCompositeUri
         );
 
     NTSTATUS
     Clone(
-        __in  KAllocator& Alloc,
-        __out KUri::SPtr& Uri
+         KAllocator& Alloc,
+        KUri::SPtr& Uri
         )
     {
          return Create(*this, Alloc, Uri);
@@ -454,8 +454,8 @@ public:
 
     static NTSTATUS
     Create(
-        __in  KAllocator& Alloc,
-        __out KUri::SPtr& Uri
+         KAllocator& Alloc,
+        KUri::SPtr& Uri
         );
 
     // Clone
@@ -464,51 +464,51 @@ public:
     //
     NTSTATUS
     Clone(
-        __out KUri::SPtr& NewCopy
+        KUri::SPtr& NewCopy
         );
 
-    friend BOOLEAN operator< (const KUri& lhs, const KUri& rhs);
-    friend BOOLEAN operator> (const KUri& lhs, const KUri& rhs);
-    friend BOOLEAN operator== (const KUri& lhs, const KUri& rhs);
+    friend std::uint8_t operator< (const KUri& lhs, const KUri& rhs);
+    friend std::uint8_t operator> (const KUri& lhs, const KUri& rhs);
+    friend std::uint8_t operator== (const KUri& lhs, const KUri& rhs);
 
 private:
-    KUri(__in KAllocator&);
-    KUri(__in const KStringView& Src, __in KAllocator&);
-    KUri(__in KUriView& Src, KAllocator&);
+    KUri(KAllocator&);
+    KUri(const KStringView& Src, KAllocator&);
+    KUri(KUriView& Src, KAllocator&);
 };
 
 inline
-BOOLEAN operator< (const KUri& lhs, const KUri& rhs)
+std::uint8_t operator< (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) < 0;
 }
 
 inline
-BOOLEAN operator>= (const KUri& lhs, const KUri& rhs)
+std::uint8_t operator>= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs < rhs);
 }
 
 inline
-BOOLEAN operator> (const KUri& lhs, const KUri& rhs)
+std::uint8_t operator> (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) > 0;
 }
 
 inline
-BOOLEAN operator<= (const KUri& lhs, const KUri& rhs)
+std::uint8_t operator<= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs > rhs);
 }
 
 inline
-BOOLEAN operator== (const KUri& lhs, const KUri& rhs)
+std::uint8_t operator== (const KUri& lhs, const KUri& rhs)
 {
     return lhs._Raw.Compare(rhs._Raw) == 0;
 }
 
 inline
-BOOLEAN operator!= (const KUri& lhs, const KUri& rhs)
+std::uint8_t operator!= (const KUri& lhs, const KUri& rhs)
 {
     return !(lhs == rhs);
 }

@@ -25,9 +25,9 @@ RequestMarshallerKernel::~RequestMarshallerKernel()
 
 NTSTATUS
 RequestMarshallerKernel::Create(
-    __out RequestMarshallerKernel::SPtr& Result,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    RequestMarshallerKernel::SPtr& Result,
+    KAllocator& Allocator,
+    ULONG AllocationTag
     )
 {
     NTSTATUS status;
@@ -50,7 +50,7 @@ RequestMarshallerKernel::Create(
     }
 
     requestMarshaller->_AllocationTag = AllocationTag;
-    requestMarshaller->_ExtendBuffer = FALSE;
+    requestMarshaller->_ExtendBuffer = false;
     
     Result = std::move(requestMarshaller);
     return(status); 
@@ -58,7 +58,7 @@ RequestMarshallerKernel::Create(
 
 NTSTATUS
 RequestMarshallerKernel::VerifyOutBufferSize(
-    __in ULONG OutBufferSizeNeeded
+    ULONG OutBufferSizeNeeded
     )
 {
     //
@@ -77,8 +77,8 @@ RequestMarshallerKernel::VerifyOutBufferSize(
 
 NTSTATUS
 RequestMarshallerKernel::InitializeRequestFromUser(
-    __in FileObjectTable::SPtr& FOT,                                           
-    __out KtlLogObjectHolder& Object
+    FileObjectTable::SPtr& FOT,
+    KtlLogObjectHolder& Object
     )
 {
     NTSTATUS status;
@@ -146,8 +146,8 @@ RequestMarshallerKernel::InitializeRequestFromUser(
 
 NTSTATUS
 RequestMarshallerKernel::WriteObject(
-    __in OBJECT_TYPE ObjectType,
-    __in ULONGLONG ObjectId
+    OBJECT_TYPE ObjectType,
+    ULONGLONG ObjectId
 )
 {
     NTSTATUS status;
@@ -167,8 +167,8 @@ RequestMarshallerKernel::WriteObject(
 
 NTSTATUS
 RequestMarshallerKernel::WriteKIoBufferPreAlloc(
-    __in KIoBuffer& IoBuffer,
-    __in KIoBuffer& UserIoBuffer
+    KIoBuffer& IoBuffer,
+    KIoBuffer& UserIoBuffer
 )
 {
     NTSTATUS status;
@@ -213,7 +213,7 @@ RequestMarshallerKernel::WriteKIoBufferPreAlloc(
             //
             // Assume only a single element for the UserIoBuffer
             //
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
 
@@ -231,8 +231,8 @@ RequestMarshallerKernel::WriteKIoBufferPreAlloc(
 
 NTSTATUS
 RequestMarshallerKernel::ReadKIoBufferElement(
-    __out KIoBufferElement::SPtr& IoBufferElement,
-    __in BOOLEAN IsReadOnly
+    KIoBufferElement::SPtr& IoBufferElement,
+    BOOLEAN IsReadOnly
     )
 {
     NTSTATUS status;
@@ -285,8 +285,8 @@ RequestMarshallerKernel::ReadKIoBufferElement(
 
 NTSTATUS
 RequestMarshallerKernel::ReadKIoBuffer(
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in BOOLEAN IsReadOnly
+    KIoBuffer::SPtr& IoBuffer,
+    BOOLEAN IsReadOnly
 )
 {
     NTSTATUS status;
@@ -358,8 +358,8 @@ RequestMarshallerKernel::FormatResponseToUser(
 
 VOID
 RequestMarshallerKernel::FormatCreateObjectResponseToUser(
-    __in OBJECT_TYPE ObjectType,
-    __in ULONGLONG ObjectId
+    OBJECT_TYPE ObjectType,
+    ULONGLONG ObjectId
     )
 {
     NTSTATUS status;
@@ -373,13 +373,13 @@ RequestMarshallerKernel::FormatCreateObjectResponseToUser(
 
 VOID
 RequestMarshallerKernel::CreateLogManagerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncServiceBase& Async,
-    __in NTSTATUS Status
+    KAsyncContextBase* const ParentAsync,
+    KAsyncServiceBase& Async,
+    NTSTATUS Status
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
-    UNREFERENCED_PARAMETER(Async);
+    static_cast<void>(ParentAsync);
+    static_cast<void>(Async);
     
     NTSTATUS status;
     ULONGLONG objectId;
@@ -404,7 +404,7 @@ RequestMarshallerKernel::CreateLogManagerCompletion(
 
     // TODO: REMOVE AFTER DEBUGGING
     _LogManager->_FileObjectTable = _FOT.RawPtr();
-    _LogManager->_CleanupCalled = FALSE;
+    _LogManager->_CleanupCalled = false;
     // TODO: REMOVE AFTER DEBUGGING
     
     FormatCreateObjectResponseToUser(_LogManager->GetObjectType(),
@@ -578,11 +578,11 @@ RequestMarshallerKernel::SingleContextCancel(
 
 VOID
 RequestMarshallerKernel::CreateLogContainerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     ULONGLONG objectId;
@@ -765,11 +765,11 @@ RequestMarshallerKernel::CreateLogContainerMarshall(
 
 VOID
 RequestMarshallerKernel::OpenLogContainerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     ULONGLONG objectId;
@@ -915,11 +915,11 @@ RequestMarshallerKernel::OpenLogContainerMarshall(
 
 VOID
 RequestMarshallerKernel::DeleteLogContainerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -1022,11 +1022,11 @@ RequestMarshallerKernel::DeleteLogContainerMarshall(
 
 VOID
 RequestMarshallerKernel::EnumerateLogContainersCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -1114,11 +1114,11 @@ RequestMarshallerKernel::EnumerateLogContainersMarshall(
 
 VOID
 RequestMarshallerKernel::ConfigureLogManagerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -1231,7 +1231,7 @@ RequestMarshallerKernel::ConfigureLogManagerMarshall(
    
 NTSTATUS
 RequestMarshallerKernel::LogManagerObjectMethodRequest(
-    __in OBJECT_METHOD ObjectMethod
+    OBJECT_METHOD ObjectMethod
     )
 {
     NTSTATUS status;
@@ -1284,11 +1284,11 @@ RequestMarshallerKernel::LogManagerObjectMethodRequest(
 
 VOID
 RequestMarshallerKernel::CreateLogStreamCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     ULONGLONG objectId;
@@ -1335,7 +1335,7 @@ RequestMarshallerKernel::CreateLogStreamCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif  
     
     CompleteRequest(STATUS_SUCCESS);
@@ -1511,11 +1511,11 @@ RequestMarshallerKernel::CreateLogStreamMarshall()
 
 VOID
 RequestMarshallerKernel::DeleteLogStreamCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -1619,11 +1619,11 @@ RequestMarshallerKernel::DeleteLogStreamMarshall(
 
 VOID
 RequestMarshallerKernel::OpenLogStreamCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     ULONGLONG objectId;
@@ -1669,7 +1669,7 @@ RequestMarshallerKernel::OpenLogStreamCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
 
     status = WriteData(_LogStream->_CoreLoggerMetadataOverhead);
@@ -1787,11 +1787,11 @@ RequestMarshallerKernel::OpenLogStreamMarshall(
 
 VOID
 RequestMarshallerKernel::AssignAliasCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -1903,11 +1903,11 @@ RequestMarshallerKernel::AssignAliasMarshall(
 
 VOID
 RequestMarshallerKernel::RemoveAliasCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -2009,11 +2009,11 @@ RequestMarshallerKernel::RemoveAliasMarshall(
 
 VOID
 RequestMarshallerKernel::ResolveAliasCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -2034,7 +2034,7 @@ RequestMarshallerKernel::ResolveAliasCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     CompleteRequest(STATUS_SUCCESS);
@@ -2133,11 +2133,11 @@ RequestMarshallerKernel::ResolveAliasMarshall(
 
 VOID
 RequestMarshallerKernel::EnumerateStreamsCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -2159,7 +2159,7 @@ RequestMarshallerKernel::EnumerateStreamsCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     CompleteRequest(STATUS_SUCCESS);
@@ -2239,11 +2239,11 @@ RequestMarshallerKernel::EnumerateStreamsMarshall(
 
 VOID
 RequestMarshallerKernel::CloseContainerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -2259,7 +2259,7 @@ RequestMarshallerKernel::CloseContainerCompletion(
         NTSTATUS statusDontCare;
         
         statusDontCare = DeleteObjectMethod();
-        UNREFERENCED_PARAMETER(statusDontCare);
+        static_cast<void>(statusDontCare);
     }
     CompleteRequest(status);
 }
@@ -2319,10 +2319,10 @@ RequestMarshallerKernel::CloseContainerMarshall(
 
 NTSTATUS
 RequestMarshallerKernel::LogContainerObjectMethodRequest(
-    __in OBJECT_METHOD ObjectMethod
+    OBJECT_METHOD ObjectMethod
     )
 {
-    UNREFERENCED_PARAMETER(ObjectMethod);
+    static_cast<void>(ObjectMethod);
     
     NTSTATUS status = STATUS_NOT_IMPLEMENTED;
 
@@ -2391,11 +2391,11 @@ RequestMarshallerKernel::LogContainerObjectMethodRequest(
 
 VOID
 RequestMarshallerKernel::QueryRecordRangeCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -2417,21 +2417,21 @@ RequestMarshallerKernel::QueryRecordRangeCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     status = WriteData(_HighestAsn);
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     status = WriteData(_LogTruncationAsn);
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     CompleteRequest(STATUS_SUCCESS);
@@ -2524,11 +2524,11 @@ RequestMarshallerKernel::QueryRecordRangeMarshall(
 
 VOID
 RequestMarshallerKernel::QueryRecordCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -2550,28 +2550,28 @@ RequestMarshallerKernel::QueryRecordCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     status = WriteData(_Disposition);
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     status = WriteData(_IoBufferSize);
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     status = WriteData(_DebugInfo);
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
             
     CompleteRequest(STATUS_SUCCESS);
@@ -2682,11 +2682,11 @@ RequestMarshallerKernel::QueryRecordMarshall(
 
 VOID
 RequestMarshallerKernel::QueryRecordsCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -2708,7 +2708,7 @@ RequestMarshallerKernel::QueryRecordsCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
     
     CompleteRequest(STATUS_SUCCESS);
@@ -2813,11 +2813,11 @@ RequestMarshallerKernel::QueryRecordsMarshall(
 
 VOID
 RequestMarshallerKernel::WriteCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     KtlLogStreamKernel::AsyncWriteContextKernel::SPtr contextKernel;
 
     contextKernel = reinterpret_cast<KtlLogStreamKernel::AsyncWriteContextKernel*>(&Async);
@@ -2963,7 +2963,7 @@ RequestMarshallerKernel::WriteMarshall(
     }
 
     status = ReadKIoBuffer(_MetaDataBuffer,
-                           TRUE);           // IsReadOnly
+                           true);           // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
@@ -2971,7 +2971,7 @@ RequestMarshallerKernel::WriteMarshall(
     }
 
     status = ReadKIoBuffer(_IoBuffer,
-                           TRUE);           // IsReadOnly
+                           true);           // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, GetRequestId(), _ParentObject.GetObjectId());
@@ -2988,11 +2988,11 @@ RequestMarshallerKernel::WriteMarshall(
 
 VOID
 RequestMarshallerKernel::ReservationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -3095,11 +3095,11 @@ RequestMarshallerKernel::ReservationMarshall(
 
 VOID
 RequestMarshallerKernel::ReadCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -3121,21 +3121,21 @@ RequestMarshallerKernel::ReadCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
 
     status = WriteData(_Version);
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
 
     status = WriteData(_MetaDataLength);
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
 
     status = WriteKIoBufferPreAlloc(*_MetaDataBuffer,
@@ -3143,7 +3143,7 @@ RequestMarshallerKernel::ReadCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
 
     status = WriteKIoBufferPreAlloc(*_IoBuffer,
@@ -3151,7 +3151,7 @@ RequestMarshallerKernel::ReadCompletion(
 #if DBG
     KAssert(NT_SUCCESS(status));
 #else
-    UNREFERENCED_PARAMETER(status);
+    static_cast<void>(status);
 #endif
 
     CompleteRequest(STATUS_SUCCESS);
@@ -3312,7 +3312,7 @@ RequestMarshallerKernel::ReadMarshall(
     }
 
     status = ReadKIoBuffer(_PreAllocMetaDataBuffer,
-                           FALSE);                     // IsReadOnly
+                           false);                     // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
@@ -3320,7 +3320,7 @@ RequestMarshallerKernel::ReadMarshall(
     }
 
     status = ReadKIoBuffer(_PreAllocIoBuffer,
-                           FALSE);                      // IsReadOnly
+                           false);                      // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
@@ -3337,11 +3337,11 @@ RequestMarshallerKernel::ReadMarshall(
 
 VOID
 RequestMarshallerKernel::MultiRecordReadCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -3452,7 +3452,7 @@ RequestMarshallerKernel::MultiRecordReadMarshall(
     }
 
     status = ReadKIoBuffer(_MetaDataBuffer,
-                           FALSE);                     // IsReadOnly
+                           false);                     // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
@@ -3460,7 +3460,7 @@ RequestMarshallerKernel::MultiRecordReadMarshall(
     }
 
     status = ReadKIoBuffer(_IoBuffer,
-                           FALSE);                      // IsReadOnly
+                           false);                      // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
@@ -3477,11 +3477,11 @@ RequestMarshallerKernel::MultiRecordReadMarshall(
 
 VOID
 RequestMarshallerKernel::TruncateCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -3590,11 +3590,11 @@ RequestMarshallerKernel::TruncateMarshall(
 
 VOID
 RequestMarshallerKernel::WriteMetadataCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -3678,7 +3678,7 @@ RequestMarshallerKernel::WriteMetadataMarshall(
     NTSTATUS status;
     
     status = ReadKIoBuffer(_MetaDataBuffer,
-                           TRUE);              // IsReadOnly
+                           true);              // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
@@ -3695,11 +3695,11 @@ RequestMarshallerKernel::WriteMetadataMarshall(
 
 VOID
 RequestMarshallerKernel::ReadMetadataCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -3805,7 +3805,7 @@ RequestMarshallerKernel::ReadMetadataMarshall(
     }
 
     status = ReadKIoBuffer(_PreAllocMetaDataBuffer,
-                           FALSE);                  // IsReadOnly
+                           false);                  // IsReadOnly
     if (! NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, _ParentObject.GetObjectId(), reinterpret_cast<ULONGLONG>(this));
@@ -3822,11 +3822,11 @@ RequestMarshallerKernel::ReadMetadataMarshall(
 
 VOID
 RequestMarshallerKernel::IoctlCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -3966,11 +3966,11 @@ RequestMarshallerKernel::IoctlMarshall(
 
 VOID
 RequestMarshallerKernel::CloseStreamCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -3986,7 +3986,7 @@ RequestMarshallerKernel::CloseStreamCompletion(
         NTSTATUS statusDontCare;
         
         statusDontCare = DeleteObjectMethod();
-        UNREFERENCED_PARAMETER(statusDontCare);
+        static_cast<void>(statusDontCare);
     }
     CompleteRequest(status);
 }
@@ -4041,11 +4041,11 @@ RequestMarshallerKernel::CloseStreamMarshall(
 
 VOID
 RequestMarshallerKernel::StreamNotificationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -4142,10 +4142,10 @@ RequestMarshallerKernel::StreamNotificationMarshall(
 
 NTSTATUS
 RequestMarshallerKernel::LogStreamObjectMethodRequest(
-    __in OBJECT_METHOD ObjectMethod
+    OBJECT_METHOD ObjectMethod
     )
 {
-    UNREFERENCED_PARAMETER(ObjectMethod);
+    static_cast<void>(ObjectMethod);
     
     NTSTATUS status = STATUS_NOT_IMPLEMENTED;
     
@@ -4300,7 +4300,7 @@ RequestMarshallerKernel::ObjectMethodRequest(
         case NullObject:
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
     
@@ -4338,8 +4338,8 @@ RequestMarshallerKernel::Reset(
 }
 
 VOID RequestMarshallerKernel::FormatOutputBuffer(
-    __out ULONG& OutBufferSize,
-    __inout NTSTATUS& Status    
+    ULONG& OutBufferSize,
+    NTSTATUS& Status
 )
 {
     REQUEST_BUFFER* requestBuffer;
@@ -4402,7 +4402,7 @@ VOID RequestMarshallerKernel::FormatOutputBuffer(
 
 VOID
 RequestMarshallerKernel::CompleteRequest(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     ULONG outBufferSize;
@@ -4455,12 +4455,12 @@ RequestMarshallerKernel::CompleteRequest(
 
 NTSTATUS
 RequestMarshallerKernel::PerformRequest(
-    __in FileObjectTable::SPtr& FOT,
-    __in DevIoControlKernel::SPtr& DevIoCtl
+    FileObjectTable::SPtr& FOT,
+    DevIoControlKernel::SPtr& DevIoCtl
     )
 {
-    UNREFERENCED_PARAMETER(FOT);
-    UNREFERENCED_PARAMETER(DevIoCtl);
+    static_cast<void>(FOT);
+    static_cast<void>(DevIoCtl);
     
     NTSTATUS status;
     
@@ -4496,11 +4496,11 @@ RequestMarshallerKernel::PerformRequest(
 
 NTSTATUS
 RequestMarshallerKernel::MarshallRequest(
-    __in PVOID WdfRequest,
-    __in FileObjectTable::SPtr& FOT,
-    __in DevIoControlKernel::SPtr& DevIoCtl,
-    __out BOOLEAN* CompleteRequest,
-    __out ULONG* OutBufferSize                                       
+    PVOID WdfRequest,
+    FileObjectTable::SPtr& FOT,
+    DevIoControlKernel::SPtr& DevIoCtl,
+    BOOLEAN* CompleteRequest,
+    ULONG* OutBufferSize
     )
 {
     NTSTATUS status;
@@ -4514,7 +4514,7 @@ RequestMarshallerKernel::MarshallRequest(
 
     _WdfRequest = WdfRequest;
 
-    *CompleteRequest = FALSE;
+    *CompleteRequest = false;
     *OutBufferSize = 0;
     
     status = InitializeRequestFromUser(_FOT,
@@ -4544,7 +4544,7 @@ RequestMarshallerKernel::MarshallRequest(
 
             default:
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
         }
     } else {
@@ -4563,7 +4563,7 @@ RequestMarshallerKernel::MarshallRequest(
         // On failure here just cause the request to be completed on
         // return.
         //
-        *CompleteRequest = TRUE;
+        *CompleteRequest = true;
         
         FormatResponseToUser();
         FormatOutputBuffer(*OutBufferSize,
@@ -4577,9 +4577,9 @@ RequestMarshallerKernel::MarshallRequest(
 
 VOID
 RequestMarshallerKernel::Cleanup(
-    __in FileObjectTable& FOT
+    FileObjectTable& FOT
 #ifdef UDRIVER
-    , __in KAllocator& Allocator
+    , KAllocator& Allocator
 #endif
     )
 {
@@ -4642,7 +4642,7 @@ RequestMarshallerKernel::Cleanup(
     if (logManager)
     {
         // TODO: REMOVE WHEN DEBUGGED
-        logManager->_CleanupCalled = TRUE;
+        logManager->_CleanupCalled = true;
         // TODO: REMOVE WHEN DEBUGGED
 
 #ifdef UDRIVER
@@ -4718,16 +4718,16 @@ KIoBufferElementKernel::~KIoBufferElementKernel()
 }
 
 NTSTATUS KIoBufferElementKernel::Create(
-    __in FileObjectTable& FOT,
-    __in BOOLEAN IsReadOnly,
+    FileObjectTable& FOT,
+    BOOLEAN IsReadOnly,
 #ifdef UDRIVER
-    __in KIoBufferElement& IoBufferElementUser,
+    KIoBufferElement& IoBufferElementUser,
 #endif
-    __in PVOID Src,
-    __in ULONG Size,
-    __out KIoBufferElement::SPtr& IoBufferElement,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag
+    PVOID Src,
+    ULONG Size,
+    KIoBufferElement::SPtr& IoBufferElement,
+    KAllocator& Allocator,
+    ULONG AllocationTag
 )
 {
     NTSTATUS status;
@@ -4756,7 +4756,7 @@ NTSTATUS KIoBufferElementKernel::Create(
     }
 
     ioBufferElement->_Size = Size;
-    ioBufferElement->_FreeBuffer = FALSE;
+    ioBufferElement->_FreeBuffer = false;
 
 #ifdef UDRIVER
     //
@@ -4765,7 +4765,7 @@ NTSTATUS KIoBufferElementKernel::Create(
     // kernel side processing.
     //
 
-    UNREFERENCED_PARAMETER(IsReadOnly);
+    static_cast<void>(IsReadOnly);
     
     ioBufferElement->_IoBufferElementUser = &IoBufferElementUser;
     ioBufferElement->_Buffer = Src;
@@ -4789,7 +4789,7 @@ NTSTATUS KIoBufferElementKernel::Create(
         return(status);     
     }
     
-    ioBufferElement->_Mdl = IoAllocateMdl(Src, Size,  FALSE, TRUE, NULL);
+    ioBufferElement->_Mdl = IoAllocateMdl(Src, Size,  false, true, NULL);
     if (! ioBufferElement->_Mdl)
     {
         KTraceOutOfMemory( 0, status, NULL, AllocationTag, ioBufferElement->_Size);
@@ -4864,7 +4864,7 @@ NTSTATUS KIoBufferElementKernel::Create(
     FOT.IncrementPinnedIoBufferUsage(Size);
 #endif
             
-    ioBufferElement->_IsReference = FALSE;
+    ioBufferElement->_IsReference = false;
     
     IoBufferElement = up_cast<KIoBufferElement>(ioBufferElement);
     return(status); 

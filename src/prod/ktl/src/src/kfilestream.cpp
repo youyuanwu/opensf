@@ -13,28 +13,28 @@ using namespace ktl::io;
 using namespace ktl::kasync;
 using namespace ktl::kservice;
 
-KActivityId PtrToActivityId(VOID* ptr)
+KActivityId PtrToActivityId(void* ptr)
 {
-    return static_cast<KActivityId>(reinterpret_cast<ULONGLONG>(ptr));
+    return static_cast<KActivityId>(reinterpret_cast<std::uint64_t>(ptr));
 }
 
-ULONGLONG SafeCastToULONGLONG(__in LONGLONG l)
+std::uint64_t SafeCastToULONGLONG(std::int64_t l)
 {
     KInvariant(l >= 0);
-    return static_cast<ULONGLONG>(l);
+    return static_cast<std::uint64_t>(l);
 }
 
-ULONG SafeCastToULONG(__in LONGLONG l)
+std::uint32_t SafeCastToULONG(std::int64_t l)
 {
     KInvariant(l >= 0);
     KInvariant(l <= UINT32_MAX);
-    return static_cast<ULONG>(l);
+    return static_cast<std::uint32_t>(l);
 }
 
-KFileStream::BufferState::BufferState(__in ULONG BufferSize, __in KAllocator& Allocator)
-  : _IsInitialized(FALSE),
-    _IsValid(TRUE),
-    _IsFlushNeeded(FALSE),
+KFileStream::BufferState::BufferState(std::uint32_t BufferSize, KAllocator& Allocator)
+  : _IsInitialized(false),
+    _IsValid(true),
+    _IsFlushNeeded(false),
     _FilePositionBase(0),
     _LowestWrittenOffset(0),
     _HighestWrittenOffset(0)
@@ -56,12 +56,12 @@ KFileStream::BufferState::BufferState(__in ULONG BufferSize, __in KAllocator& Al
         return;
     }
 
-    ULONG numBlocks = BufferSize / KBlockFile::BlockSize;
+    std::uint32_t numBlocks = BufferSize / KBlockFile::BlockSize;
 
-    for(ULONG block = 0; block < numBlocks; block++)
+    for(std::uint32_t block = 0; block < numBlocks; block++)
     {
         KIoBufferElement::SPtr element;
-        VOID* buffer;
+        void* buffer;
 
         status = KIoBufferElement::CreateNew(KBlockFile::BlockSize, element, buffer, Allocator);
 
@@ -88,10 +88,10 @@ KFileStream::BufferState::BufferState(__in ULONG BufferSize, __in KAllocator& Al
 
 NTSTATUS
 KFileStream::BufferState::Create(
-    __out BufferState::UPtr& readerWriter,
-    __in ULONG BufferSize,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag)
+    BufferState::UPtr& readerWriter,
+    std::uint32_t BufferSize,
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag)
 {
     NTSTATUS status;
     BufferState* output;
@@ -118,7 +118,7 @@ KFileStream::BufferState::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(__in LONGLONG FileOffset)
+Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(std::int64_t FileOffset)
 {
     KInvariant(FileOffset >= 0);
     KInvariant(_BufferState != nullptr);
@@ -146,15 +146,15 @@ Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(__in LONGLONG FileOffset)
     {
         _BufferState->_HighestWrittenOffset = 0;
         _BufferState->_LowestWrittenOffset = 0;
-        _BufferState->_IsValid = TRUE;
-        _BufferState->_IsInitialized = TRUE;
+        _BufferState->_IsValid = true;
+        _BufferState->_IsInitialized = true;
 
         co_return STATUS_SUCCESS;
     }
     
     KInvariant(_BufferState->_FilePositionBase < _CachedEOF);
 
-    LONGLONG eofRoundedUpToBlock;
+    std::int64_t eofRoundedUpToBlock;
     if (_CachedEOF % KBlockFile::BlockSize == 0)
     {
         eofRoundedUpToBlock = _CachedEOF;
@@ -164,7 +164,7 @@ Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(__in LONGLONG FileOffset)
         eofRoundedUpToBlock = _CachedEOF + (KBlockFile::BlockSize - _CachedEOF % KBlockFile::BlockSize);
     }
 
-    LONGLONG readSize = __min(_BufferState->_IoBuffer->QuerySize(), eofRoundedUpToBlock - _BufferState->_FilePositionBase);
+    std::int64_t readSize = __min(_BufferState->_IoBuffer->QuerySize(), eofRoundedUpToBlock - _BufferState->_FilePositionBase);
     _BufferState->_IoView->SetView(*_BufferState->_IoBuffer, 0, SafeCastToULONG(readSize));
 
     KDbgPrintfInformational(
@@ -193,7 +193,7 @@ Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(__in LONGLONG FileOffset)
             _Position,
             _BufferState->_FilePositionBase);
 
-        LONGLONG actualEOF = -1;
+        std::int64_t actualEOF = -1;
         co_await _File->GetEndOfFileAsync(actualEOF, nullptr, nullptr);
         KDbgErrorWData(PtrToActivityId(this), "", 0, _File->QueryFileSize(), actualEOF, 0, 0);
 
@@ -204,17 +204,17 @@ Awaitable<NTSTATUS> KFileStream::MoveBufferAsync(__in LONGLONG FileOffset)
 
     _BufferState->_HighestWrittenOffset = 0;
     _BufferState->_LowestWrittenOffset = 0;
-    _BufferState->_IsInitialized = TRUE;
-    _BufferState->_IsValid = TRUE;
+    _BufferState->_IsInitialized = true;
+    _BufferState->_IsValid = true;
 
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> KFileStream::ExtendFileSizeAndEOF(__in LONGLONG potentialEOF)
+Awaitable<NTSTATUS> KFileStream::ExtendFileSizeAndEOF(std::int64_t potentialEOF)
 {
-    ULONGLONG fileSize = _File->QueryFileSize();
-    KAssert(fileSize <= std::numeric_limits<LONGLONG>::max());
-    if (_CachedFileMetadataEOF < potentialEOF || static_cast<LONGLONG>(_File->QueryFileSize()) < potentialEOF)
+    std::uint64_t fileSize = _File->QueryFileSize();
+    KAssert(fileSize <= std::numeric_limits<std::int64_t>::max());
+    if (_CachedFileMetadataEOF < potentialEOF || static_cast<std::int64_t>(_File->QueryFileSize()) < potentialEOF)
     {
         // KBlockFile will handle rounding to a block boundary
         NTSTATUS status = co_await _File->SetFileSizeAsync(potentialEOF + _FileLengthPadSize);
@@ -225,8 +225,8 @@ Awaitable<NTSTATUS> KFileStream::ExtendFileSizeAndEOF(__in LONGLONG potentialEOF
         }
 
         fileSize = _File->QueryFileSize();
-        KAssert(fileSize <= std::numeric_limits<LONGLONG>::max());
-        _CachedFileMetadataEOF = static_cast<LONGLONG>(_File->QueryFileSize()); // get the rounded value
+        KAssert(fileSize <= std::numeric_limits<std::int64_t>::max());
+        _CachedFileMetadataEOF = static_cast<std::int64_t>(_File->QueryFileSize()); // get the rounded value
     }
 
     co_return STATUS_SUCCESS;
@@ -252,8 +252,8 @@ Awaitable<NTSTATUS> KFileStream::FlushBufferAsync()
     KInvariant(_BufferState->_HighestWrittenOffset >= _BufferState->_LowestWrittenOffset);
     
     // round the written offsets to the nearest block
-    ULONG lowestBlockOffset = _BufferState->_LowestWrittenOffset - _BufferState->_LowestWrittenOffset % KBlockFile::BlockSize;
-    ULONG highestBlockOffset = _BufferState->_HighestWrittenOffset + (KBlockFile::BlockSize - _BufferState->_HighestWrittenOffset % KBlockFile::BlockSize);
+    std::uint32_t lowestBlockOffset = _BufferState->_LowestWrittenOffset - _BufferState->_LowestWrittenOffset % KBlockFile::BlockSize;
+    std::uint32_t highestBlockOffset = _BufferState->_HighestWrittenOffset + (KBlockFile::BlockSize - _BufferState->_HighestWrittenOffset % KBlockFile::BlockSize);
     _BufferState->_IoView->SetView(*_BufferState->_IoBuffer, lowestBlockOffset, highestBlockOffset - lowestBlockOffset);
 
     status = co_await _File->TransferAsync(
@@ -265,19 +265,19 @@ Awaitable<NTSTATUS> KFileStream::FlushBufferAsync()
 
     if (!NT_SUCCESS(status))
     {
-        _IsFaulted = TRUE;
+        _IsFaulted = true;
         KDbgErrorWStatus(PtrToActivityId(this), "TransferAsync", status);
         co_return status;
     }
 
-    _BufferState->_IsFlushNeeded = FALSE;
+    _BufferState->_IsFlushNeeded = false;
 
     co_return STATUS_SUCCESS;
 }
 
 KFileStream::KFileStream()
     : _Position(0),
-      _IsFaulted(FALSE)
+      _IsFaulted(false)
 {
 }
 
@@ -290,11 +290,11 @@ KFileStream::~KFileStream()
 KDefineDefaultCreate(KFileStream, FileStream);
 
 Awaitable<NTSTATUS> KFileStream::OpenAsync(
-    __in KBlockFile& File,
-    __in_opt ULONG BufferSize,
-    __in_opt ULONG FileLengthPadSize,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+    KBlockFile& File,
+    std::uint32_t BufferSize,
+    std::uint32_t FileLengthPadSize,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
     KDbgCheckpointInformational(PtrToActivityId(this), "OpenAsync");
 
@@ -328,7 +328,7 @@ Awaitable<NTSTATUS> KFileStream::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KFileStream::OnServiceOpen()
+void KFileStream::OnServiceOpen()
 {
     KDbgCheckpointInformational(PtrToActivityId(this), "OnServiceOpen");
     SetDeferredCloseBehavior();
@@ -350,7 +350,7 @@ Task KFileStream::OpenTask()
         PtrToActivityId(fileHandle),
         Utf16To8(_File->GetFileName()).c_str());
 
-    LONGLONG eof;
+    std::int64_t eof;
     status = co_await _File->GetEndOfFileAsync(eof);
     if (!NT_SUCCESS(status))
     {
@@ -389,7 +389,7 @@ Awaitable<NTSTATUS> KFileStream::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KFileStream::OnServiceClose()
+void KFileStream::OnServiceClose()
 {
     KDbgCheckpointInformational(PtrToActivityId(this), "OnServiceClose");
     CloseTask();
@@ -417,27 +417,27 @@ Task KFileStream::CloseTask()
     CompleteClose(STATUS_SUCCESS);
 }
 
-LONGLONG KFileStream::GetPosition() const
+std::int64_t KFileStream::GetPosition() const
 {
     KInvariant(_Position >= 0);
     return _Position;
 }
 
-VOID KFileStream::SetPosition(__in LONGLONG Position)
+void KFileStream::SetPosition(std::int64_t Position)
 {
     KInvariant(Position >= 0);
     KInvariant(_Position >= 0);
     _Position = Position;
 }
 
-LONGLONG KFileStream::GetLength() const
+std::int64_t KFileStream::GetLength() const
 {
     return _CachedEOF;
 }
 
-NTSTATUS KFileStream::InvalidateForTruncate(__in LONGLONG EndOfFile)
+NTSTATUS KFileStream::InvalidateForTruncate(std::int64_t EndOfFile)
 {
-    KService$ApiEntry(TRUE);
+    KService$ApiEntry(true);
 
     if (_IsFaulted)
     {
@@ -476,13 +476,13 @@ NTSTATUS KFileStream::InvalidateForTruncate(__in LONGLONG EndOfFile)
 
     if (_BufferState != nullptr)
     {
-        LONGLONG bufferFilePosition = _BufferState->_FilePositionBase;
-        LONGLONG bufferFilePositionEnd = bufferFilePosition + _BufferState->_IoBuffer->QuerySize();
+        std::int64_t bufferFilePosition = _BufferState->_FilePositionBase;
+        std::int64_t bufferFilePositionEnd = bufferFilePosition + _BufferState->_IoBuffer->QuerySize();
 
         if ((EndOfFile >= bufferFilePosition && EndOfFile < bufferFilePositionEnd) // EndOfFile intersects with buffer
             || (EndOfFile < bufferFilePosition)) // EndOfFile is less than buffer
         {
-            _BufferState->_IsValid = FALSE;
+            _BufferState->_IsValid = false;
         }
     }
 
@@ -492,9 +492,9 @@ NTSTATUS KFileStream::InvalidateForTruncate(__in LONGLONG EndOfFile)
     return STATUS_SUCCESS;
 }
 
-NTSTATUS KFileStream::InvalidateForWrite(__in LONGLONG FilePosition, __in LONGLONG Count)
+NTSTATUS KFileStream::InvalidateForWrite(std::int64_t FilePosition, std::int64_t Count)
 {
-    KService$ApiEntry(TRUE);
+    KService$ApiEntry(true);
 
     if (_IsFaulted)
     {
@@ -547,7 +547,7 @@ NTSTATUS KFileStream::InvalidateForWrite(__in LONGLONG FilePosition, __in LONGLO
 
     // assumption: Invalidate is only called after a successful EXPLICITLY flushed 
     // (via Flush or Close) write to the file, which (if it went past EOF) would have updated the file's metadata with the exact (correct) EOF
-    LONGLONG potentialNewEof = FilePosition + Count;
+    std::int64_t potentialNewEof = FilePosition + Count;
     if (potentialNewEof > _CachedEOF)
     {
         _CachedEOF = potentialNewEof;
@@ -559,15 +559,15 @@ NTSTATUS KFileStream::InvalidateForWrite(__in LONGLONG FilePosition, __in LONGLO
 
     if (_BufferState != nullptr)
     {
-        LONGLONG filePositionEnd = FilePosition + Count;
-        LONGLONG bufferFilePosition = _BufferState->_FilePositionBase;
-        LONGLONG bufferFilePositionEnd = bufferFilePosition + _BufferState->_IoBuffer->QuerySize();
+        std::int64_t filePositionEnd = FilePosition + Count;
+        std::int64_t bufferFilePosition = _BufferState->_FilePositionBase;
+        std::int64_t bufferFilePositionEnd = bufferFilePosition + _BufferState->_IoBuffer->QuerySize();
 
         if ((FilePosition >= bufferFilePosition && FilePosition < bufferFilePositionEnd) // FilePosition intersects with buffer
             || (filePositionEnd >= bufferFilePosition && filePositionEnd < bufferFilePositionEnd) // filePositionEnd intersects with buffer
             || (FilePosition <= bufferFilePosition && filePositionEnd >= bufferFilePositionEnd)) // write spans buffer
         {
-            _BufferState->_IsValid = FALSE;
+            _BufferState->_IsValid = false;
         }
     }
 
@@ -575,12 +575,12 @@ NTSTATUS KFileStream::InvalidateForWrite(__in LONGLONG FilePosition, __in LONGLO
 }
 
 Awaitable<NTSTATUS> KFileStream::ReadAsync(
-    __in KBuffer& Buffer,
-    __out ULONG& BytesRead,
-    __in ULONG OffsetIntoBuffer,
-    __in ULONG Count)
+    KBuffer& Buffer,
+    std::uint32_t& BytesRead,
+    std::uint32_t OffsetIntoBuffer,
+    std::uint32_t Count)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     KDbgPrintfInformational("ReadAsync offset=%lu count=%lu position=%lld", OffsetIntoBuffer, Count, _Position);
 
@@ -631,7 +631,7 @@ Awaitable<NTSTATUS> KFileStream::ReadAsync(
     // if read would extend past EOF, only read until EOF
     if (_CachedEOF < _Position + Count)
     {
-        ULONG oldCount = Count;
+        std::uint32_t oldCount = Count;
         KInvariant(_Position < _CachedEOF);
         Count = SafeCastToULONG(_CachedEOF - _Position);
         KDbgPrintf(
@@ -682,9 +682,9 @@ Awaitable<NTSTATUS> KFileStream::ReadAsync(
         }
     }
 
-    LONGLONG potentialBufferOffset;
-    ULONG actualBufferOffset;
-    ULONG bytesRead = 0;
+    std::int64_t potentialBufferOffset;
+    std::uint32_t actualBufferOffset;
+    std::uint32_t bytesRead = 0;
     PUCHAR outPtr = static_cast<PUCHAR>(Buffer.GetBuffer()) + OffsetIntoBuffer;
 
     while (bytesRead < Count)
@@ -718,10 +718,10 @@ Awaitable<NTSTATUS> KFileStream::ReadAsync(
         KInvariant(actualBufferOffset < _BufferState->_IoBuffer->QuerySize());
 
         // File size was checked above, so we won't be reading invalid data (Count - bytesRead will hit 0 before a filePosition >= EOF will be reached in the buffer)
-        ULONG toRead = __min(_BufferState->_IoBuffer->QuerySize() - actualBufferOffset, Count - bytesRead);
+        std::uint32_t toRead = __min(_BufferState->_IoBuffer->QuerySize() - actualBufferOffset, Count - bytesRead);
         KInvariant(toRead > 0);
 
-        BOOL res = KIoBufferStream::CopyFrom(*_BufferState->_IoBuffer, actualBufferOffset, toRead, outPtr + bytesRead);
+        int res = KIoBufferStream::CopyFrom(*_BufferState->_IoBuffer, actualBufferOffset, toRead, outPtr + bytesRead);
 
         if (!res)
         {
@@ -738,9 +738,9 @@ Awaitable<NTSTATUS> KFileStream::ReadAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> KFileStream::ReadAsync(__out KIoBuffer& Buffer)
+Awaitable<NTSTATUS> KFileStream::ReadAsync(KIoBuffer& Buffer)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     NTSTATUS status;
 
@@ -797,11 +797,11 @@ Awaitable<NTSTATUS> KFileStream::ReadAsync(__out KIoBuffer& Buffer)
 }
 
 Awaitable<NTSTATUS> KFileStream::WriteAsync(
-    __in KBuffer const & Buffer,
-    __in ULONG OffsetIntoBuffer,
-    __in ULONG Count)
+    KBuffer const & Buffer,
+    std::uint32_t OffsetIntoBuffer,
+    std::uint32_t Count)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     KDbgPrintfInformational("WriteAsync offset=%lu count=%lu position=%lld", OffsetIntoBuffer, Count, _Position);
 
@@ -872,7 +872,7 @@ Awaitable<NTSTATUS> KFileStream::WriteAsync(
     }
 
     // Extend filesize/eof if necessary
-    LONGLONG potentialEOF = _Position + Count;
+    std::int64_t potentialEOF = _Position + Count;
     status = co_await ExtendFileSizeAndEOF(potentialEOF);
     if (!NT_SUCCESS(status))
     {
@@ -880,11 +880,11 @@ Awaitable<NTSTATUS> KFileStream::WriteAsync(
         co_return status;
     }
 
-    LONGLONG oldEOF = _CachedEOF;
+    std::int64_t oldEOF = _CachedEOF;
     _CachedEOF = __max(_CachedEOF, _Position + Count); // Optimistically update the cached EOF since the new value is needed in MoveBufferAsync.  If there is a failure, set back to the previous value
 
-    ULONG myBufferOffset;
-    ULONG bytesWritten = 0;
+    std::uint32_t myBufferOffset;
+    std::uint32_t bytesWritten = 0;
     PCUCHAR inPtr = static_cast<PCUCHAR>(Buffer.GetBuffer()) + OffsetIntoBuffer;
 
     while (bytesWritten < Count)
@@ -909,10 +909,10 @@ Awaitable<NTSTATUS> KFileStream::WriteAsync(
         
         KInvariant(myBufferOffset < _BufferState->_IoBuffer->QuerySize());
 
-        ULONG toWrite = __min(_BufferState->_IoBuffer->QuerySize() - myBufferOffset, Count - bytesWritten);
+        std::uint32_t toWrite = __min(_BufferState->_IoBuffer->QuerySize() - myBufferOffset, Count - bytesWritten);
         KInvariant(toWrite > 0);
 
-        BOOL res = KIoBufferStream::CopyTo(*_BufferState->_IoBuffer, myBufferOffset, toWrite, inPtr + bytesWritten);
+        int res = KIoBufferStream::CopyTo(*_BufferState->_IoBuffer, myBufferOffset, toWrite, inPtr + bytesWritten);
 
         if (!res)
         {
@@ -933,7 +933,7 @@ Awaitable<NTSTATUS> KFileStream::WriteAsync(
         }
 
         bytesWritten += toWrite;
-        _BufferState->_IsFlushNeeded = TRUE;
+        _BufferState->_IsFlushNeeded = true;
     }
 
     _Position += Count;
@@ -941,9 +941,9 @@ Awaitable<NTSTATUS> KFileStream::WriteAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> KFileStream::WriteAsync(__in KIoBuffer& Buffer)
+Awaitable<NTSTATUS> KFileStream::WriteAsync(KIoBuffer& Buffer)
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     NTSTATUS status = STATUS_SUCCESS;
 
@@ -967,7 +967,7 @@ Awaitable<NTSTATUS> KFileStream::WriteAsync(__in KIoBuffer& Buffer)
     }
 
     // Extend filesize/eof if necessary
-    LONGLONG potentialEOF = _Position + Buffer.QuerySize();
+    std::int64_t potentialEOF = _Position + Buffer.QuerySize();
     status = co_await ExtendFileSizeAndEOF(potentialEOF);
     if (!NT_SUCCESS(status))
     {
@@ -1005,7 +1005,7 @@ Awaitable<NTSTATUS> KFileStream::WriteAsync(__in KIoBuffer& Buffer)
 
 Awaitable<NTSTATUS> KFileStream::FlushAsync()
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     KDbgPrintfInformational("FlushAsync");
 
@@ -1031,7 +1031,7 @@ Awaitable<NTSTATUS> KFileStream::InternalFlushAsync()
 
         if (!NT_SUCCESS(status))
         {
-            KAssert(_IsFaulted == TRUE);
+            KAssert(_IsFaulted == true);
             KDbgErrorWStatus(PtrToActivityId(this), "FlushBufferAsync", status);
             co_return status;
         }
@@ -1045,7 +1045,7 @@ Awaitable<NTSTATUS> KFileStream::InternalFlushAsync()
         status = co_await _File->FlushAsync();
         if (!NT_SUCCESS(status))
         {
-            _IsFaulted = TRUE;
+            _IsFaulted = true;
             KDbgErrorWStatus(PtrToActivityId(this), "KBlockFile::FlushAsync", status);
             co_return status;
         }
@@ -1057,7 +1057,7 @@ Awaitable<NTSTATUS> KFileStream::InternalFlushAsync()
 
         if (!NT_SUCCESS(status))
         {
-            _IsFaulted = TRUE;
+            _IsFaulted = true;
             KDbgErrorWStatus(PtrToActivityId(this), "SetEndOfFileAsync", status);
             co_return status;
         }

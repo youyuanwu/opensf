@@ -8,7 +8,7 @@ public:
     // Factory for creation of RvdLogManager Service instances.
     //
     static NTSTATUS
-    Create(__in ULONG AllocationTag, __in KAllocator& Allocator, __out RvdLogManager::SPtr& Result);
+    Create(std::uint32_t AllocationTag, KAllocator& Allocator, RvdLogManager::SPtr& Result);
 
     //
     // Activate an instance of a RvdLogManager Service.
@@ -22,8 +22,8 @@ public:
     //
     virtual NTSTATUS
     Activate(
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
     //
     // Trigger shutdown on an active RvdLogManager Service instance.
@@ -36,7 +36,7 @@ public:
     // (i.e. SPtrs) are released to those RvdLogStream and RvdLogManager instances. In other words the application
     // is responsible for shutting down its use of these Log sub-components.
     //
-    virtual VOID
+    virtual void
     Deactivate() = 0;
 
     class AsyncEnumerateLogs abstract : public KAsyncContextBase
@@ -57,16 +57,16 @@ public:
         // Completion status:
         //      STATUS_SUCCESS      - The operation completed successfully.
         //
-        virtual VOID
+        virtual void
         StartEnumerateLogs(
-            __in const KGuid& DiskId,
-            __out KArray<RvdLogId>& LogIdArray,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            const KGuid& DiskId,
+            KArray<RvdLogId>& LogIdArray,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
     virtual NTSTATUS
-    CreateAsyncEnumerateLogsContext(__out AsyncEnumerateLogs::SPtr& Context)= 0;
+    CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context)= 0;
 
     class AsyncCreateLog abstract : public KAsyncContextBase
     {
@@ -78,7 +78,7 @@ public:
         //
         // Log creation flags
         //
-        static const DWORD FlagSparseFile = 1;
+        static const std::uint32_t FlagSparseFile = 1;
         
         //
         // This method asynchronously create a new log.
@@ -121,70 +121,70 @@ public:
         //      STATUS_OBJECT_NAME_COLLISION    - A log with the same {DiskId, LogId} already exists.
         //      STATUS_INVALID_PARAMETER        - One of the supplied parameters is invalid
         //
-        virtual VOID
+        virtual void
         StartCreateLog(
-            __in KGuid const& DiskId,
-            __in RvdLogId const& LogId,
-            __in std::wstring_view LogType,
-            __in LONGLONG LogSize,
-            __out RvdLog::SPtr& Log,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            KGuid const& DiskId,
+            RvdLogId const& LogId,
+            std::wstring_view LogType,
+            std::int64_t LogSize,
+            RvdLog::SPtr& Log,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
-        virtual VOID
+        virtual void
         StartCreateLog(
-            __in KGuid const& DiskId,
-            __in RvdLogId const& LogId,
-            __in std::wstring_view LogType,
-            __in LONGLONG LogSize,
-            __in ULONG MaxAllowedStreams,
-            __in ULONG MaxRecordSize,
-            __out RvdLog::SPtr& Log,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            KGuid const& DiskId,
+            RvdLogId const& LogId,
+            std::wstring_view LogType,
+            std::int64_t LogSize,
+            std::uint32_t MaxAllowedStreams,
+            std::uint32_t MaxRecordSize,
+            RvdLog::SPtr& Log,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
-        virtual VOID
+        virtual void
         StartCreateLog(
-            __in std::wstring_view FullyQualifiedLogFilePath,
-            __in RvdLogId const& LogId,
-            __in std::wstring_view LogType,
-            __in LONGLONG LogSize,
-            __in ULONG MaxAllowedStreams,
-            __in ULONG MaxRecordSize,
-            __out RvdLog::SPtr& Log,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::wstring_view FullyQualifiedLogFilePath,
+            RvdLogId const& LogId,
+            std::wstring_view LogType,
+            std::int64_t LogSize,
+            std::uint32_t MaxAllowedStreams,
+            std::uint32_t MaxRecordSize,
+            RvdLog::SPtr& Log,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
-        virtual VOID
+        virtual void
         StartCreateLog(
-            __in KGuid const& DiskId,
-            __in RvdLogId const& LogId,
-            __in std::wstring_view LogType,
-            __in LONGLONG LogSize,
-            __in ULONG MaxAllowedStreams,
-            __in ULONG MaxRecordSize,
-            __in DWORD Flags,
-            __out RvdLog::SPtr& Log,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            KGuid const& DiskId,
+            RvdLogId const& LogId,
+            std::wstring_view LogType,
+            std::int64_t LogSize,
+            std::uint32_t MaxAllowedStreams,
+            std::uint32_t MaxRecordSize,
+            std::uint32_t Flags,
+            RvdLog::SPtr& Log,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
-        virtual VOID
+        virtual void
         StartCreateLog(
-            __in std::wstring_view FullyQualifiedLogFilePath,
-            __in RvdLogId const& LogId,
-            __in std::wstring_view LogType,
-            __in LONGLONG LogSize,
-            __in ULONG MaxAllowedStreams,
-            __in ULONG MaxRecordSize,
-            __in DWORD Flags,
-            __out RvdLog::SPtr& Log,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::wstring_view FullyQualifiedLogFilePath,
+            RvdLogId const& LogId,
+            std::wstring_view LogType,
+            std::int64_t LogSize,
+            std::uint32_t MaxAllowedStreams,
+            std::uint32_t MaxRecordSize,
+            std::uint32_t Flags,
+            RvdLog::SPtr& Log,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
     };
 
     virtual NTSTATUS
-    CreateAsyncCreateLogContext(__out AsyncCreateLog::SPtr& Context) = 0;
+    CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context) = 0;
 
     class AsyncOpenLog abstract : public KAsyncContextBase
     {
@@ -212,13 +212,13 @@ public:
         //      K_STATUS_LOG_STRUCTURE_FAULT    - The log file's structure is incorrect
         //      K_STATUS_LOG_INVALID_LOGID      - The log file's structure's log id is incorrect
         //
-        virtual VOID
+        virtual void
         StartOpenLog(
-            __in const KGuid& DiskId,
-            __in const RvdLogId& LogId,
-            __out RvdLog::SPtr& Log,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            const KGuid& DiskId,
+            const RvdLogId& LogId,
+            RvdLog::SPtr& Log,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
         // This method asynchronously opens an existing log via a fully qualified path and file name.
         // Once this operation completes, the returned log object has finished its crash recovery 
@@ -239,17 +239,17 @@ public:
         //      K_STATUS_LOG_STRUCTURE_FAULT    - The log file's structure is incorrect
         //      K_STATUS_LOG_INVALID_LOGID      - The log file's structure's log id is incorrect
         //
-        virtual VOID
+        virtual void
         StartOpenLog(
-            __in std::wstring_view FullyQualifiedLogFilePath,
-            __out RvdLog::SPtr& Log,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::wstring_view FullyQualifiedLogFilePath,
+            RvdLog::SPtr& Log,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
     };
 		
     virtual NTSTATUS
-    CreateAsyncOpenLogContext(__out AsyncOpenLog::SPtr& Context) = 0;
+    CreateAsyncOpenLogContext(AsyncOpenLog::SPtr& Context) = 0;
 
     class AsyncQueryLogId abstract : public KAsyncContextBase
     {
@@ -273,17 +273,17 @@ public:
         //      K_STATUS_LOG_STRUCTURE_FAULT    - The log file's structure is incorrect
         //      K_STATUS_LOG_INVALID_LOGID      - The log file's structure's log id is incorrect
         //
-        virtual VOID
+        virtual void
         StartQueryLogId(
-            __in std::wstring_view FullyQualifiedLogFilePath,
-            __out RvdLogId& LogId,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::wstring_view FullyQualifiedLogFilePath,
+            RvdLogId& LogId,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 		
     };
 		
     virtual NTSTATUS
-    CreateAsyncQueryLogIdContext(__out AsyncQueryLogId::SPtr& Context) = 0;
+    CreateAsyncQueryLogIdContext(AsyncQueryLogId::SPtr& Context) = 0;
 	
     class AsyncDeleteLog abstract : public KAsyncContextBase
     {
@@ -306,12 +306,12 @@ public:
         //      STATUS_NOT_FOUND    - The speficied log does not exist.
         //
 
-        virtual VOID
+        virtual void
         StartDeleteLog(
-            __in const KGuid& DiskId,
-            __in const RvdLogId& LogId,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            const KGuid& DiskId,
+            const RvdLogId& LogId,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
         // This method asynchronously deletes an existing log.
         //
@@ -329,15 +329,15 @@ public:
         //      K_STATUS_LOG_STRUCTURE_FAULT    - The log file's structure is incorrect
         //      K_STATUS_LOG_INVALID_LOGID      - The log file's structure's log id is incorrect
         //
-        virtual VOID
+        virtual void
         StartDeleteLog(
-            __in std::wstring_view FullyQualifiedLogFilePath,
-            __in_opt KAsyncContextBase* const ParentAsyncContext,
-            __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+            std::wstring_view FullyQualifiedLogFilePath,
+            KAsyncContextBase* const ParentAsyncContext,
+            KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
     virtual NTSTATUS
-    CreateAsyncDeleteLogContext(__out AsyncDeleteLog::SPtr& Context) = 0;
+    CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context) = 0;
 
     //
     // Callback routine for verifying data integrity of a log record that has an IoBuffer.
@@ -357,9 +357,9 @@ public:
     //                                        this returned status.
     //
 typedef KDelegate<NTSTATUS(
-    __in UCHAR const *const MetaDataBuffer,
-    __in ULONG MetaDataBufferSize,
-    __in const KIoBuffer::SPtr& IoBuffer
+    std::uint8_t const *const MetaDataBuffer,
+    std::uint32_t MetaDataBufferSize,
+    const KIoBuffer::SPtr& IoBuffer
 )> VerificationCallback;
 
 
@@ -372,8 +372,8 @@ typedef KDelegate<NTSTATUS(
     //
     virtual NTSTATUS
     RegisterVerificationCallback(
-        __in const RvdLogStreamType& LogStreamType,
-        __in VerificationCallback Callback) = 0;
+        const RvdLogStreamType& LogStreamType,
+        VerificationCallback Callback) = 0;
 
     //
     // This method unregisters a log record verification callback for a type of log stream.
@@ -383,7 +383,7 @@ typedef KDelegate<NTSTATUS(
     //      LogStreamType - Supplies the type of the log stream.
     //
     virtual VerificationCallback
-    UnRegisterVerificationCallback(__in const RvdLogStreamType& LogStreamType) = 0;
+    UnRegisterVerificationCallback(const RvdLogStreamType& LogStreamType) = 0;
 
     //
     // This method queries the log record verification callback for a type of log stream.
@@ -393,4 +393,4 @@ typedef KDelegate<NTSTATUS(
     //      LogStreamType - Supplies the type of the log stream.
     //
     virtual VerificationCallback
-    QueryVerificationCallback(__in const RvdLogStreamType& LogStreamType) = 0;
+    QueryVerificationCallback(const RvdLogStreamType& LogStreamType) = 0;

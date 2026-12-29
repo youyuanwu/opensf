@@ -20,11 +20,11 @@ public:
     static ULONG CompressValue(T value, UCHAR * buffer, bool isSigned);
     
     template <class T>
-    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, __out T& value, bool signedRead);
+    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead);
 };
 
 template <class T>
-ULONG ByteCompressor::CompressValue(T value, __out_bcount(MAX_COMPRESSION_SIZE(sizeof(T))) UCHAR * buffer, bool isSigned)
+ULONG ByteCompressor::CompressValue(T value, /* MAX_COMPRESSION_SIZE(sizeof(T)) bytes */ UCHAR * buffer, bool isSigned)
 {
     const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(T));
     ULONG index = Size - 1;
@@ -71,7 +71,7 @@ ULONG ByteCompressor::CompressValue(T value, __out_bcount(MAX_COMPRESSION_SIZE(s
 }           
 
 template <class T>
-NTSTATUS ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStream* stream, __out T& value, bool signedRead)
+NTSTATUS ByteCompressor::ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value, bool signedRead)
 {       
     NTSTATUS status = STATUS_SUCCESS;
     const ULONG maxSize = MAX_COMPRESSION_SIZE(sizeof(T));
@@ -134,7 +134,7 @@ public:
     }
 
     template <class T>
-    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, __out T& value)
+    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
     {
         return ByteCompressor::ReadAndUncompress<T>(stream, value, true);
     }    
@@ -154,7 +154,7 @@ public:
     }
 
     template <class T>
-    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, __out T& value)
+    static NTSTATUS ReadAndUncompress(Serialization::FabricSerializableStream* stream, T& value)
     {
         return ByteCompressor::ReadAndUncompress<T>(stream, value, false);
     }

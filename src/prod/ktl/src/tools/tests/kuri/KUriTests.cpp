@@ -129,7 +129,7 @@ VOID PrintStr(KStringView& v)
 }
 
 VOID DumpUri(
-    __in KDynUri& Uri
+    KDynUri& Uri
     )
 {
     KTestPrintf("\n---Uri Parse Result:---\n");
@@ -336,10 +336,10 @@ ComparisonOperatorTests()
     KUriView uri3(L"fabric:/b");
 
     KInvariant(uri1 == uri2);
-    KInvariant((uri1 == uri3) == FALSE);
+    KInvariant((uri1 == uri3) == false);
 
     KInvariant(uri1 != uri3);
-    KInvariant((uri1 != uri2) == FALSE);
+    KInvariant((uri1 != uri2) == false);
 }
 
 
@@ -410,12 +410,12 @@ NTSTATUS KUriViewTest2()
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (v3.Compare(v1) == TRUE)
+    if (v3.Compare(v1) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (v3.Compare(KUriView(L"http://foo:82/c/b")) == FALSE)
+    if (v3.Compare(KUriView(L"http://foo:82/c/b")) == false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -567,7 +567,7 @@ KUriTest()
         return Res;
     }
 
-    if (PUri->Compare(*Copy) != TRUE)
+    if (PUri->Compare(*Copy) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -581,12 +581,12 @@ KUriTest()
 
     // Only differs by port
     //
-    if (PUri->Compare(*Uri2) == TRUE)
+    if (PUri->Compare(*Uri2) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (PUri->Compare(KUriView::eScheme | KUriView::eHost | KUriView::ePath | KUriView::eQueryString, *Uri2) != TRUE)
+    if (PUri->Compare(KUriView::eScheme | KUriView::eHost | KUriView::ePath | KUriView::eQueryString, *Uri2) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -627,44 +627,44 @@ PrefixTests()
     KDynUri Candidate8(KStringView(L"fox://a/b/c"), *g_Allocator);
 
 
-    if (Base.IsPrefixFor(Candidate1) != TRUE)
+    if (Base.IsPrefixFor(Candidate1) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate2) != TRUE)
+    if (Base.IsPrefixFor(Candidate2) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate3) != TRUE)
+    if (Base.IsPrefixFor(Candidate3) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate4) != TRUE)
+    if (Base.IsPrefixFor(Candidate4) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate5) != TRUE)
+    if (Base.IsPrefixFor(Candidate5) != true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
     // These should not match
 
-    if (Base.IsPrefixFor(Candidate6) == TRUE)
+    if (Base.IsPrefixFor(Candidate6) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate7) == TRUE)
+    if (Base.IsPrefixFor(Candidate7) == true)
     {
         return STATUS_UNSUCCESSFUL;
     }
 
-    if (Base.IsPrefixFor(Candidate8) == TRUE)
+    if (Base.IsPrefixFor(Candidate8) == true)
     {
         return STATUS_UNSUCCESSFUL;
 
@@ -675,7 +675,7 @@ PrefixTests()
     KDynUri RvdTestBase(KStringView(L"rvd://343659C03-01:5005"), *g_Allocator);
     KDynUri Other(KStringView(L"rvd://343659C03-01:5005/csi/{c43c8c05-0648-3d30-8d70-2b075e3092f0}"), *g_Allocator);
 
-    if (RvdTestBase.IsPrefixFor(Other) == FALSE)
+    if (RvdTestBase.IsPrefixFor(Other) == false)
     {
         return STATUS_UNSUCCESSFUL;
     }
@@ -705,7 +705,7 @@ ComposeTests()
 
 VOID
 DumpOutput(
-    __in std::vector<KDomPath::PToken>& Output
+    std::vector<KDomPath::PToken>& Output
     )
 {
     KTestPrintf("\n-------------------------\n");
@@ -1066,7 +1066,7 @@ TestSequence()
 
 
 VOID TestCommandLineUri(
-    __in LPCWSTR Test
+    LPCWSTR Test
     )
 {
     KDynUri v(*g_Allocator);

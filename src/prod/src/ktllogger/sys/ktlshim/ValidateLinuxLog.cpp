@@ -25,9 +25,9 @@
 #include "ValidateLinuxLog.h"
 
 NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
-	__out AsyncValidateLinuxLogForDDContext::SPtr& Context,
-	__in KAllocator& Allocator,
-	__in ULONG AllocationTag
+	AsyncValidateLinuxLogForDDContext::SPtr& Context,
+	KAllocator& Allocator,
+	ULONG AllocationTag
 	)
 {
 	NTSTATUS status;
@@ -58,9 +58,9 @@ NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
 
 VOID
 AsyncValidateLinuxLogForDDContext::StartValidate(
-	__in LPCWSTR LogFile,
-	__in_opt KAsyncContextBase* const ParentAsyncContext,
-	__in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+	LPCWSTR LogFile,
+	KAsyncContextBase* const ParentAsyncContext,
+	KAsyncContextBase::CompletionCallback CallbackPtr)
 {
 	_LogFile = LogFile;
 	Start(ParentAsyncContext, CallbackPtr);

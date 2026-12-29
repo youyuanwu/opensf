@@ -30,22 +30,22 @@ namespace ktl
                 typedef KUniquePtr<BufferState> UPtr;
 
                 FAILABLE
-                BufferState(__in ULONG BufferSize, __in KAllocator& Allocator);
+                BufferState(std::uint32_t BufferSize, KAllocator& Allocator);
                 
                 static NTSTATUS Create(
-                    __out BufferState::UPtr& bufferState,
-                    __in ULONG BufferSize,
-                    __in KAllocator& Allocator,
-                    __in ULONG AllocationTag);
+                    BufferState::UPtr& bufferState,
+                    std::uint32_t BufferSize,
+                    KAllocator& Allocator,
+                    std::uint32_t AllocationTag);
 
-                BOOL _IsInitialized; // False until buffer has been filled with data from disk for the first time.
-                BOOL _IsValid; // True iff InvalidateForWrite has been called with a write intersecting the current buffer.  Set to FALSE once the buffer is re-read from disk.
-                BOOL _IsFlushNeeded; // True iff unflushed writes are present in _IoBuffer.  Set to FALSE by a successful flush.
+                int _IsInitialized; // False until buffer has been filled with data from disk for the first time.
+                int _IsValid; // True iff InvalidateForWrite has been called with a write intersecting the current buffer.  Set to FALSE once the buffer is re-read from disk.
+                int _IsFlushNeeded; // True iff unflushed writes are present in _IoBuffer.  Set to FALSE by a successful flush.
                 KIoBuffer::SPtr _IoBuffer; // Buffer used to accumulate unaligned writes prior to flush, and to read from the file
                 KIoBufferView::SPtr _IoView; // View used to only write a portion of the buffer to the file (only the modified span)
-                LONGLONG _FilePositionBase; // The position in the file that buffer offset 0 corresponds to.  Will always be block-aligned and positive.
-                ULONG _LowestWrittenOffset; // The lowest offset of user data which has been written to the buffer since the last flush.
-                ULONG _HighestWrittenOffset; // The highest offset of user data which has been written to the buffer since the last flush.
+                std::int64_t _FilePositionBase; // The position in the file that buffer offset 0 corresponds to.  Will always be block-aligned and positive.
+                std::uint32_t _LowestWrittenOffset; // The lowest offset of user data which has been written to the buffer since the last flush.
+                std::uint32_t _HighestWrittenOffset; // The highest offset of user data which has been written to the buffer since the last flush.
             };
 
         public:
@@ -53,12 +53,12 @@ namespace ktl
             //
             //  The default size of buffer to allocate for unaligned IO
             //
-            static const ULONG DefaultBufferSize = KBlockFile::BlockSize * 32;
+            static const std::uint32_t DefaultBufferSize = KBlockFile::BlockSize * 32;
 
             //
             //  The default number of bytes to pad the filesize by when extending the file size to accomodate a write
             //
-            static const ULONG DefaultFileLengthPadSize = KBlockFile::BlockSize * 32;
+            static const std::uint32_t DefaultFileLengthPadSize = KBlockFile::BlockSize * 32;
 
             //
             //  Create a KFileStream instance
@@ -69,11 +69,11 @@ namespace ktl
             //  Open the file stream.
             //
             Awaitable<NTSTATUS> OpenAsync(
-                __in KBlockFile& File,
-                __in_opt ULONG BufferSize = DefaultBufferSize,
-                __in_opt ULONG FileLengthPadSize = DefaultFileLengthPadSize,
-                __in_opt KAsyncContextBase* const ParentAsync = nullptr,
-                __in_opt KAsyncGlobalContext* const GlobalContextOverride = nullptr);
+                KBlockFile& File,
+                std::uint32_t BufferSize = DefaultBufferSize,
+                std::uint32_t FileLengthPadSize = DefaultFileLengthPadSize,
+                KAsyncContextBase* const ParentAsync = nullptr,
+                KAsyncGlobalContext* const GlobalContextOverride = nullptr);
 
             //
             //  Close and flush the file stream.
@@ -100,10 +100,10 @@ namespace ktl
             //      Count - The number of bytes to read.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
             //      
             Awaitable<NTSTATUS> ReadAsync(
-                __out KBuffer& Buffer,
-                __out ULONG& BytesRead,
-                __in ULONG OffsetIntoBuffer = 0,
-                __in ULONG Count = 0) override;
+                KBuffer& Buffer,
+                std::uint32_t& BytesRead,
+                std::uint32_t OffsetIntoBuffer = 0,
+                std::uint32_t Count = 0) override;
 
             //
             //  Read __min(EOF - Buffer.QuerySize(), Buffer.QuerySize()) bytes from the stream into "Buffer"
@@ -119,7 +119,7 @@ namespace ktl
             //  Parameters:
             //      Buffer - The buffer to read into.
             //
-            Awaitable<NTSTATUS> ReadAsync(__out KIoBuffer& Buffer);
+            Awaitable<NTSTATUS> ReadAsync(KIoBuffer& Buffer);
             
             //
             //  Write "Count" bytes to the stream from "Buffer" starting at buffer offset "OffsetIntoBuffer"
@@ -141,9 +141,9 @@ namespace ktl
             //      Count - The number of bytes to write.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
             // 
             Awaitable<NTSTATUS> WriteAsync(
-                __in KBuffer const & Buffer, 
-                __in ULONG OffsetIntoBuffer = 0,
-                __in ULONG Count = 0) override;
+                KBuffer const & Buffer,
+                std::uint32_t OffsetIntoBuffer = 0,
+                std::uint32_t Count = 0) override;
 
             //
             //  Write the contents of "Buffer" to the stream.
@@ -160,7 +160,7 @@ namespace ktl
             //
             //  Parameters:
             //      Buffer - The buffer to write from.
-            Awaitable<NTSTATUS> WriteAsync(__in KIoBuffer & Buffer);
+            Awaitable<NTSTATUS> WriteAsync(KIoBuffer & Buffer);
 
             //
             //  If necessary, flush any buffered writes to disk, and update the disk metadata to reflect the cached EOF.
@@ -182,7 +182,7 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            NTSTATUS InvalidateForTruncate(__in LONGLONG EndOfFile);
+            NTSTATUS InvalidateForTruncate(std::int64_t EndOfFile);
 
             //
             //  Invalidate the buffer for reads if a write at "FilePosition" with length "Count" would intersect.
@@ -192,12 +192,12 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            NTSTATUS InvalidateForWrite(__in LONGLONG FilePosition, __in LONGLONG Count);
+            NTSTATUS InvalidateForWrite(std::int64_t FilePosition, std::int64_t Count);
 
             //
             //  Get the current file offset that the stream will read from and/or write to.
             //
-            LONGLONG GetPosition() const override;
+            std::int64_t GetPosition() const override;
 
             //
             //  Set the file offset that the stream will read from and/or write to.
@@ -205,18 +205,18 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            void SetPosition(__in LONGLONG Position) override;
+            void SetPosition(std::int64_t Position) override;
 
             //
             //  Get the cached EOF.  Will not reflect modifications to the file not performed by this stream unless InvalidateForWrite
             //  was called.
             //
-            LONGLONG GetLength() const override;
+            std::int64_t GetLength() const override;
 
         protected:
 
-            VOID OnServiceOpen() override;
-            VOID OnServiceClose() override;
+            void OnServiceOpen() override;
+            void OnServiceClose() override;
 
         private:
 
@@ -244,21 +244,21 @@ namespace ktl
             //
             // Move the buffer window to start with the block containing fileOffset
             //
-            Awaitable<NTSTATUS> MoveBufferAsync(LONGLONG fileOffset);  
+            Awaitable<NTSTATUS> MoveBufferAsync(std::int64_t fileOffset);
 
             //
             // Extend filesize + EOF (with padding) if potentialEOF > _CachedFileMetadataEOF or potentialEOF > filesize
             //
-            Awaitable<NTSTATUS> ExtendFileSizeAndEOF(LONGLONG potentialEOF); 
+            Awaitable<NTSTATUS> ExtendFileSizeAndEOF(std::int64_t potentialEOF);
 
-            BOOLEAN _IsFaulted; // If the filestream is in a faulted state (e.g. a flush failed), this will be set to TRUE and will guard against future API calls.
-            LONGLONG _CachedEOF; // The known end of file, including unflushed writes.  May be increased by calls to WriteAsync and/or InvalidateForWrite.
-            LONGLONG _CachedFileMetadataEOF; // The last known value written to the file metadata via SetEndOfFile.  May be less than CachedEOF if there are any unflushed writes
-            LONGLONG _Position; // Stream position into the file.  always positive
+            std::uint8_t _IsFaulted; // If the filestream is in a faulted state (e.g. a flush failed), this will be set to TRUE and will guard against future API calls.
+            std::int64_t _CachedEOF; // The known end of file, including unflushed writes.  May be increased by calls to WriteAsync and/or InvalidateForWrite.
+            std::int64_t _CachedFileMetadataEOF; // The last known value written to the file metadata via SetEndOfFile.  May be less than CachedEOF if there are any unflushed writes
+            std::int64_t _Position; // Stream position into the file.  always positive
             KBlockFile::SPtr _File;  // The underlying file
-            ULONG _BufferSize; // Size of unaligned IO buffer to allocate
+            std::uint32_t _BufferSize; // Size of unaligned IO buffer to allocate
             KUniquePtr<BufferState> _BufferState;  // lazily-initialized state for handling unaligned writes
-            ULONG _FileLengthPadSize;  // When increasing the file length on a write, pad the extension by this amount to avoid frequent length increases
+            std::uint32_t _FileLengthPadSize;  // When increasing the file length on a write, pad the extension by this amount to avoid frequent length increases
         };
     }
 }

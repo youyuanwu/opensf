@@ -5,20 +5,23 @@
 #include <FabricAbi.h>
 #include <GuidComparison.h>
 #include <HandleValues.h>
-#include <SdkMacros.h>
 #include <sal.h>
 #include <winerror.h>
 #include <string.h>
 
 #ifdef __cplusplus
+#define EXTERN_C extern "C"
 #define REFIID const IID &
 #define REFCLSID const CLSID &
 #else
+#define EXTERN_C extern
 #define REFIID const IID *
 #define REFCLSID const CLSID *
 #endif
 
 #define CONST const
+#define TRUE 1
+#define FALSE 0
 #define IN
 #define OUT
 #define OPTIONAL
@@ -28,10 +31,13 @@
 #define CALLBACK __cdecl
 #define WINBASEAPI EXTERN_C
 #define WINADVAPI EXTERN_C
+#define FORCEINLINE inline
+#define __forceinline inline
 #define DECLSPEC_NOINLINE
 #define DECLSPEC_CACHEALIGN __declspec(align(64))
 #define __int64 long
 #define _int64 long
+#define UNREFERENCED_PARAMETER(p) (void)(p)
 #define FIELD_OFFSET(type, member) offsetof(type, member)
 #define C_ASSERT(expr) static_assert(expr, #expr)
 

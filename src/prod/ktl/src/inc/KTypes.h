@@ -96,7 +96,7 @@ public:
         return _Value;
     }
 
-    VOID Set(base_type Value)
+    void Set(base_type Value)
     {
         _Value = Value;
     }
@@ -126,34 +126,34 @@ public:
     // };
     //
 
-    BOOLEAN operator==(const derived_type& Right) const
+    std::uint8_t operator==(const derived_type& Right) const
     {
-        return _Value == Right._Value ? TRUE : FALSE;
+        return _Value == Right._Value ? true : false;
     }
 
-    BOOLEAN operator!=(const derived_type& Right) const
+    std::uint8_t operator!=(const derived_type& Right) const
     {
         return !(*this == Right);
     }
 
-    BOOLEAN operator<(const derived_type& Right) const
+    std::uint8_t operator<(const derived_type& Right) const
     {
-        return _Value < Right._Value ? TRUE : FALSE;
+        return _Value < Right._Value ? true : false;
     }
 
-    BOOLEAN operator<=(const derived_type& Right) const
+    std::uint8_t operator<=(const derived_type& Right) const
     {
-        return _Value <= Right._Value ? TRUE : FALSE;
+        return _Value <= Right._Value ? true : false;
     }
 
-    BOOLEAN operator>(const derived_type& Right) const
+    std::uint8_t operator>(const derived_type& Right) const
     {
-        return _Value > Right._Value ? TRUE : FALSE;
+        return _Value > Right._Value ? true : false;
     }
 
-    BOOLEAN operator>=(const derived_type& Right) const
+    std::uint8_t operator>=(const derived_type& Right) const
     {
-        return _Value >= Right._Value ? TRUE : FALSE;
+        return _Value >= Right._Value ? true : false;
     }
 
 protected:

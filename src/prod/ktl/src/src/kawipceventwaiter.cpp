@@ -32,11 +32,11 @@ Revision History:
 #include <sys/eventfd.h>
 
 NTSTATUS KAWIpcEventWaiter::CreateEventWaiter(
-    __in_opt PWCHAR Name,
-    __out EVENTHANDLEFD& EventHandleFd
+    PWCHAR Name,
+    EVENTHANDLEFD& EventHandleFd
     )
 {
-    UNREFERENCED_PARAMETER(Name);
+    static_cast<void>(Name);
 
     NTSTATUS status = STATUS_SUCCESS;
     
@@ -50,7 +50,7 @@ NTSTATUS KAWIpcEventWaiter::CreateEventWaiter(
 }
 
 NTSTATUS KAWIpcEventWaiter::CleanupEventWaiter(
-    __in EVENTHANDLEFD EventHandleFd
+    EVENTHANDLEFD EventHandleFd
     )
 {
     close(EventHandleFd.Get());
@@ -69,9 +69,9 @@ KAWIpcEventWaiter::~KAWIpcEventWaiter()
 }
 
 NTSTATUS KAWIpcEventWaiter::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __out KAWIpcEventWaiter::SPtr& Context
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    KAWIpcEventWaiter::SPtr& Context
 )
 {
     KAWIpcEventWaiter::SPtr context;
@@ -93,8 +93,8 @@ NTSTATUS KAWIpcEventWaiter::Create(
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcEventWaiter::WaitAsync(
-    __in EVENTHANDLEFD EventHandleFd,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+    EVENTHANDLEFD EventHandleFd,
+    KAsyncContextBase* const ParentAsyncContext
 
     )
 {   
@@ -103,7 +103,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcEventWaiter::WaitAsync(
     Reuse();
     
     _EventHandleFd = EventHandleFd;
-    _Cancel = FALSE;
+    _Cancel = false;
     _LastError = 0;
 
     StartAwaiter::SPtr awaiter;
@@ -125,7 +125,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcEventWaiter::WaitAsync(
     co_return status;   
 }
 
-VOID KAWIpcEventWaiter::Execute(
+void KAWIpcEventWaiter::Execute(
     )
 {
     //
@@ -151,7 +151,7 @@ VOID KAWIpcEventWaiter::Execute(
     {
         _LastError = errno;
         status = LinuxError::LinuxErrorToNTStatus(_LastError);
-        KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)_LastError, (ULONGLONG)_EventHandleFd.Get());
+        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
         Complete(status);
         return;
     }
@@ -164,12 +164,12 @@ VOID KAWIpcEventWaiter::Execute(
     {
         _LastError = errno;
         status = LinuxError::LinuxErrorToNTStatus(_LastError);
-        KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)_LastError, (ULONGLONG)_EventHandleFd.Get());
+        KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
         Complete(status);
         return;
     }
     
-    while (TRUE)
+    while (true)
     {
         if (_Cancel)
         {
@@ -191,7 +191,7 @@ VOID KAWIpcEventWaiter::Execute(
                 continue;
             }
             status = LinuxError::LinuxErrorToNTStatus(_LastError);
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)_LastError, (ULONGLONG)_EventHandleFd.Get());
+            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
             Complete(status);
             return;
         }
@@ -202,7 +202,7 @@ VOID KAWIpcEventWaiter::Execute(
         {
             _LastError = errno;
             status = LinuxError::LinuxErrorToNTStatus(_LastError);
-            KTraceFailedAsyncRequest(status, nullptr, (ULONGLONG)_LastError, (ULONGLONG)_EventHandleFd.Get());
+            KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)_LastError, (std::uint64_t)_EventHandleFd.Get());
             Complete(status);
             return;
         }
@@ -213,24 +213,24 @@ VOID KAWIpcEventWaiter::Execute(
     }
 }
 
-VOID KAWIpcEventWaiter::OnReuse(
+void KAWIpcEventWaiter::OnReuse(
     )
 {
     _EventHandleFd = 0;
-    _Cancel = FALSE;
+    _Cancel = false;
 }
 
-VOID KAWIpcEventWaiter::OnCancel(
+void KAWIpcEventWaiter::OnCancel(
     )
 {
-    _Cancel = TRUE;
+    _Cancel = true;
 }
 
 
-VOID KAWIpcEventWaiter::StartWait(
-    __in EVENTHANDLEFD EventHandleFd,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt CompletionCallback CallbackPtr
+void KAWIpcEventWaiter::StartWait(
+    EVENTHANDLEFD EventHandleFd,
+    KAsyncContextBase* const ParentAsyncContext,
+    CompletionCallback CallbackPtr
 )
 {
     _EventHandleFd = EventHandleFd;
@@ -242,11 +242,11 @@ KAWIpcEventKicker::KAWIpcEventKicker(
     )
 {
     // Should not be used
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 KAWIpcEventKicker::KAWIpcEventKicker(
-    __in EVENTHANDLEFD EventHandleFd
+    EVENTHANDLEFD EventHandleFd
     )
 {
     _EventHandleFd = EventHandleFd;
@@ -257,10 +257,10 @@ KAWIpcEventKicker::~KAWIpcEventKicker()
 }
 
 NTSTATUS KAWIpcEventKicker::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in EVENTHANDLEFD EventHandleFd,
-    __out KAWIpcEventKicker::SPtr& Context
+    KAllocator& Allocator,
+    std::uint32_t AllocationTag,
+    EVENTHANDLEFD EventHandleFd,
+    KAWIpcEventKicker::SPtr& Context
 )
 {
     KAWIpcEventKicker::SPtr context;

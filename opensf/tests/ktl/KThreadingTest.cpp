@@ -57,7 +57,7 @@ static void CheckEvents()
     manual.ResetEvent();
     KInvariant(!manual.WaitUntilSet(1));
 
-    KAsyncEvent async(TRUE, TRUE);
+    KAsyncEvent async(true, true);
     async.ResetEvent();
     KInvariant(!async.IsSignaled());
     async.SetEvent();
@@ -162,7 +162,7 @@ static void CheckQueueDrain()
         void Execute() override
         {
             pool->QueueWorkItem(global);
-            pool->QueueWorkItem(local, TRUE);
+            pool->QueueWorkItem(local, true);
             submitted.SetEvent();
         }
     } batch;

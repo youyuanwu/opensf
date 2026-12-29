@@ -32,9 +32,9 @@ Abstract:
 
 NTSTATUS
 SlowCrc32(
-    __in_bcount(Size) VOID* Buffer,
-    __in ULONG Size,
-    __out ULONG& Crc
+    /* Size bytes */ VOID* Buffer,
+    ULONG Size,
+    ULONG& Crc
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -83,9 +83,9 @@ Finish:
 
 NTSTATUS
 SlowCrc64(
-    __in_bcount(Size) VOID* Buffer,
-    __in ULONG Size,
-    __out ULONGLONG& Crc
+    /* Size bytes */ VOID* Buffer,
+    ULONG Size,
+    ULONGLONG& Crc
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -137,8 +137,8 @@ KChecksumTestX(
     int argc, WCHAR* args[]
     )
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     const ULONG TestSize = 0x1000;
     NTSTATUS status = STATUS_SUCCESS;
@@ -293,8 +293,8 @@ KChecksumTest(
 int
 main(int argc, char* args[])
 {
-    UNREFERENCED_PARAMETER(argc);
-    UNREFERENCED_PARAMETER(args);
+    static_cast<void>(argc);
+    static_cast<void>(args);
 
     return KChecksumTest(0, NULL) == STATUS_SUCCESS ? 0 : 1;
 }

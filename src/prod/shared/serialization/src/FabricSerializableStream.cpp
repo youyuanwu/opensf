@@ -45,7 +45,7 @@ struct BlittableValueTester<GUID>
 {
     static bool IsEmpty(GUID field, FabricSerializationTypes::Enum &)
     {
-        return ((KGuid() == field) == TRUE);
+        return ((KGuid() == field) == true);
     }
 
     static void MakeEmpty(GUID & field, FabricSerializationTypes::Enum)
@@ -54,7 +54,7 @@ struct BlittableValueTester<GUID>
     }
 };
 
-NTSTATUS FabricSerializableStream::Create(__out IFabricSerializableStream ** outPtr, __in_opt IFabricStreamUPtr && stream)
+NTSTATUS FabricSerializableStream::Create(IFabricSerializableStream ** outPtr, IFabricStreamUPtr && stream)
 {
     FabricSerializableStream * ptr = nullptr;
     *outPtr = nullptr;
@@ -132,8 +132,8 @@ FabricSerializableStream::~FabricSerializableStream()
 }
 
 NTSTATUS FabricSerializableStream::QueryInterface(
-    __in  GUID &,
-    __out VOID **Interface
+     GUID &,
+    VOID **Interface
     )
 {
     *Interface = nullptr;
@@ -170,7 +170,7 @@ NTSTATUS FabricSerializableStream::WriteStartType()
     return this->WriteMetadata(FabricSerializationTypes::ScopeBegin);
 }
 
-NTSTATUS FabricSerializableStream::WriteEndType(__in_opt FabricCompletionCallback completionCallback, __in_opt VOID * state)
+NTSTATUS FabricSerializableStream::WriteEndType(FabricCompletionCallback completionCallback, VOID * state)
 {
     NTSTATUS status = STATUS_SUCCESS;
 
@@ -315,7 +315,7 @@ NTSTATUS FabricSerializableStream::ReadEndType()
     return K_STATUS_SCOPE_END;
 }
 
-NTSTATUS FabricSerializableStream::WriteSerializable(__in IFabricSerializable * object)
+NTSTATUS FabricSerializableStream::WriteSerializable(IFabricSerializable * object)
 {
     NTSTATUS status;
 
@@ -447,7 +447,7 @@ NTSTATUS FabricSerializableStream::WriteSerializable(__in IFabricSerializable * 
     return this->_stream->SeekToEnd();
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializable(__in IFabricSerializable * object)
+NTSTATUS FabricSerializableStream::ReadSerializable(IFabricSerializable * object)
 {
     NTSTATUS status;
 
@@ -527,7 +527,7 @@ NTSTATUS FabricSerializableStream::ReadSerializable(__in IFabricSerializable * o
     return this->ReadSerializableInternal(object, context);
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(__out IFabricSerializable ** pointer, __in FabricActivatorFunction activator)
+NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(IFabricSerializable ** pointer, FabricActivatorFunction activator)
 {
     if (pointer == nullptr)
     {
@@ -649,7 +649,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableAsPointer(__out IFabricSerial
     return this->ReadSerializableInternal(object, context);
 }
 
-NTSTATUS FabricSerializableStream::ReadSerializableInternal(__in IFabricSerializable * object,  __in ObjectContext context)
+NTSTATUS FabricSerializableStream::ReadSerializableInternal(IFabricSerializable * object,  ObjectContext context)
 {
     NTSTATUS status;
 
@@ -726,7 +726,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableInternal(__in IFabricSerializ
     return status;
 }
 
-NTSTATUS FabricSerializableStream::WriteSerializableArray(__in_ecount(count) IFabricSerializable ** field, __in ULONG count)
+NTSTATUS FabricSerializableStream::WriteSerializableArray(/* count elements */ IFabricSerializable ** field, ULONG count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(FabricSerializationTypes::Object);
 
@@ -762,13 +762,11 @@ NTSTATUS FabricSerializableStream::WriteSerializableArray(__in_ecount(count) IFa
     return status;
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadSerializableArray(IFabricSerializable ** field, ULONG & count)
 {
     return this->ReadSerializableArrayInternal(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializable ** field, ULONG & count, bool noRead)
 {
     size_t typeSize = sizeof(ULONG) + 1; // size of length field + 1
@@ -875,7 +873,7 @@ NTSTATUS FabricSerializableStream::ReadSerializableArrayInternal(IFabricSerializ
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadRawBytes(__in ULONG size, _Out_writes_(size) VOID * destination)
+NTSTATUS FabricSerializableStream::ReadRawBytes(ULONG size, /* size elements */ VOID * destination)
 {
     return this->_stream->ReadBytes(size, destination);
 }
@@ -885,259 +883,237 @@ NTSTATUS FabricSerializableStream::WriteRawBytes(ULONG size, void const* source)
     return _stream->WriteBytes(size, source);
 }
 
-NTSTATUS FabricSerializableStream::WriteBool(__in bool field)
+NTSTATUS FabricSerializableStream::WriteBool(bool field)
 {
     return this->WriteBlittableValue<bool, FabricSerializationTypes::Bool>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadBool(__out bool & field)
+NTSTATUS FabricSerializableStream::ReadBool(bool & field)
 {
     return this->ReadBlittableValue<bool, FabricSerializationTypes::Bool>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteBoolArray(bool * field, ULONG count)
 {
     return this->WriteBlittableArray<bool, FabricSerializationTypes::Bool>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadBoolArray(bool * field, ULONG & count)
 {
     return this->ReadBlittableArray<bool, FabricSerializationTypes::Bool>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteChar(__in CHAR field)
+NTSTATUS FabricSerializableStream::WriteChar(CHAR field)
 {
     return this->WriteBlittableValue<CHAR, FabricSerializationTypes::Char>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadChar(__out CHAR & field)
+NTSTATUS FabricSerializableStream::ReadChar(CHAR & field)
 {
     return this->ReadBlittableValue<CHAR, FabricSerializationTypes::Char>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteCharArray(CHAR * field, ULONG count)
 {
     return this->WriteBlittableArray<CHAR, FabricSerializationTypes::Char>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadCharArray(CHAR * field, ULONG & count)
 {
     return this->ReadBlittableArray<CHAR, FabricSerializationTypes::Char>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUChar(__in UCHAR field)
+NTSTATUS FabricSerializableStream::WriteUChar(UCHAR field)
 {
     return this->WriteBlittableValue<UCHAR, FabricSerializationTypes::UChar>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUChar(__out UCHAR & field)
+NTSTATUS FabricSerializableStream::ReadUChar(UCHAR & field)
 {
     return this->ReadBlittableValue<UCHAR, FabricSerializationTypes::UChar>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteUCharArray(UCHAR * field, ULONG count)
 {
     return this->WriteBlittableArray<UCHAR, FabricSerializationTypes::UChar>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadUCharArray(UCHAR * field, ULONG & count)
 {
     return this->ReadBlittableArray<UCHAR, FabricSerializationTypes::UChar>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteShort(__in SHORT field)
+NTSTATUS FabricSerializableStream::WriteShort(SHORT field)
 {
     return this->WriteCompressableValue<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadShort(__out SHORT & field)
+NTSTATUS FabricSerializableStream::ReadShort(SHORT & field)
 {
     return this->ReadCompressableValue<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteShortArray(SHORT * field, ULONG count)
 {
     return this->WriteCompressableArray<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadShortArray(SHORT * field, ULONG & count)
 {
     return this->ReadCompressableArray<SHORT, FabricSerializationTypes::Short, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUShort(__in USHORT field)
+NTSTATUS FabricSerializableStream::WriteUShort(USHORT field)
 {
     return this->WriteCompressableValue<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUShort(__out USHORT & field)
+NTSTATUS FabricSerializableStream::ReadUShort(USHORT & field)
 {
     return this->ReadCompressableValue<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteUShortArray(USHORT * field, ULONG count)
 {
     return this->WriteCompressableArray<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadUShortArray(USHORT * field, ULONG & count)
 {
     return this->ReadCompressableArray<USHORT, FabricSerializationTypes::UShort, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteInt32(__in LONG field)
+NTSTATUS FabricSerializableStream::WriteInt32(LONG field)
 {
     return this->WriteCompressableValue<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadInt32(__out LONG & field)
+NTSTATUS FabricSerializableStream::ReadInt32(LONG & field)
 {
     return this->ReadCompressableValue<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteInt32Array(LONG * field, ULONG count)
 {
     return this->WriteCompressableArray<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadInt32Array(LONG * field, ULONG & count)
 {
     return this->ReadCompressableArray<LONG, FabricSerializationTypes::Int32, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt32(__in ULONG field)
+NTSTATUS FabricSerializableStream::WriteUInt32(ULONG field)
 {
     return this->WriteCompressableValue<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt32(__out ULONG & field)
+NTSTATUS FabricSerializableStream::ReadUInt32(ULONG & field)
 {
     return this->ReadCompressableValue<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteUInt32Array(ULONG * field, ULONG count)
 {
     return this->WriteCompressableArray<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadUInt32Array(ULONG * field, ULONG & count)
 {
     return this->ReadCompressableArray<ULONG, FabricSerializationTypes::UInt32, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteInt64(__in LONG64 field)
+NTSTATUS FabricSerializableStream::WriteInt64(LONG64 field)
 {
     return this->WriteCompressableValue<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadInt64(__out LONG64 & field)
+NTSTATUS FabricSerializableStream::ReadInt64(LONG64 & field)
 {
     return this->ReadCompressableValue<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteInt64Array(LONG64 * field, ULONG count)
 {
     return this->WriteCompressableArray<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadInt64Array(LONG64 * field, ULONG & count)
 {
     return this->ReadCompressableArray<LONG64, FabricSerializationTypes::Int64, SignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt64(__in ULONG64 field)
+NTSTATUS FabricSerializableStream::WriteUInt64(ULONG64 field)
 {
     return this->WriteCompressableValue<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt64(__out ULONG64 & field)
+NTSTATUS FabricSerializableStream::ReadUInt64(ULONG64 & field)
 {
     return this->ReadCompressableValue<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteUInt64Array(ULONG64 * field, ULONG count)
 {
     return this->WriteCompressableArray<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadUInt64Array(ULONG64 * field, ULONG & count)
 {
     return this->ReadCompressableArray<ULONG64, FabricSerializationTypes::UInt64, UnsignedByteCompressor>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteGuid(__in GUID field)
+NTSTATUS FabricSerializableStream::WriteGuid(GUID field)
 {
     return this->WriteBlittableValue<GUID, FabricSerializationTypes::Guid>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadGuid(__out GUID & field)
+NTSTATUS FabricSerializableStream::ReadGuid(GUID & field)
 {
     return this->ReadBlittableValue<GUID, FabricSerializationTypes::Guid>(field);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteGuidArray(GUID * field, ULONG count)
 {
     return this->WriteBlittableArray<GUID, FabricSerializationTypes::Guid>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadGuidArray(GUID * field, ULONG & count)
 {
     return this->ReadBlittableArray<GUID, FabricSerializationTypes::Guid>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteDouble(__in DOUBLE field)
+NTSTATUS FabricSerializableStream::WriteDouble(DOUBLE field)
 {
     return this->WriteBlittableValue<DOUBLE, FabricSerializationTypes::Double>(field);
 }
 
-NTSTATUS FabricSerializableStream::ReadDouble(__out DOUBLE & field)
+NTSTATUS FabricSerializableStream::ReadDouble(DOUBLE & field)
 {
     return this->ReadBlittableValue<DOUBLE, FabricSerializationTypes::Double>(field);
 }
 
-NTSTATUS FabricSerializableStream::WriteDoubleArray(__in DOUBLE * field, __in ULONG count)
+NTSTATUS FabricSerializableStream::WriteDoubleArray(DOUBLE * field, ULONG count)
 {
     return this->WriteBlittableArray<DOUBLE, FabricSerializationTypes::Double>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadDoubleArray(DOUBLE * field, ULONG & count)
 {
     return this->ReadBlittableArray<DOUBLE, FabricSerializationTypes::Double>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WriteString(__in WCHAR * field, __in ULONG count)
+NTSTATUS FabricSerializableStream::WriteString(WCHAR * field, ULONG count)
 {
     return this->WriteBlittableArray<WCHAR, FabricSerializationTypes::WString>(field, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadString(WCHAR * field, ULONG & count)
 {
     return this->ReadBlittableArray<WCHAR, FabricSerializationTypes::WString>(field, count);
 }
 
-NTSTATUS FabricSerializableStream::WritePointer(__in IFabricSerializable * field)
+NTSTATUS FabricSerializableStream::WritePointer(IFabricSerializable * field)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::Pointer;
 
@@ -1158,7 +1134,7 @@ NTSTATUS FabricSerializableStream::WritePointer(__in IFabricSerializable * field
     return status;
 }
 
-NTSTATUS FabricSerializableStream::ReadPointer(IFabricSerializable ** field, __in FabricActivatorFunction activator)
+NTSTATUS FabricSerializableStream::ReadPointer(IFabricSerializable ** field, FabricActivatorFunction activator)
 {
     FabricSerializationTypes::Enum baseMetadata = FabricSerializationTypes::Pointer;
     FabricSerializationTypes::Enum readMetadata = FabricSerializationTypes::Pointer;
@@ -1204,7 +1180,7 @@ NTSTATUS FabricSerializableStream::ReadPointer(IFabricSerializable ** field, __i
     return status;
 }
 
-NTSTATUS FabricSerializableStream::WritePointerArray(__in_ecount(count) IFabricSerializable ** field, __in ULONG count)
+NTSTATUS FabricSerializableStream::WritePointerArray(/* count elements */ IFabricSerializable ** field, ULONG count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(FabricSerializationTypes::Pointer);
 
@@ -1254,13 +1230,11 @@ NTSTATUS FabricSerializableStream::WritePointerArray(__in_ecount(count) IFabricS
     return status;
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadPointerArray(IFabricSerializable ** field, FabricActivatorFunction activator, ULONG & count)
 {
     return this->ReadPointerArrayInternal(field, activator, count);
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable ** field, FabricActivatorFunction activator, ULONG & count, bool noRead)
 {
     if ((0 < _stream->Size()) && (_stream->Size() < (sizeof(void*) * count)))
@@ -1372,7 +1346,7 @@ NTSTATUS FabricSerializableStream::ReadPointerArrayInternal(IFabricSerializable 
     return status;
 }
 
-NTSTATUS FabricSerializableStream::WriteByteArrayNoCopy(__in FabricIOBuffer const * buffers, __in ULONG count, __in ULONG)
+NTSTATUS FabricSerializableStream::WriteByteArrayNoCopy(FabricIOBuffer const * buffers, ULONG count, ULONG)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::ByteArrayNoCopy;
 
@@ -1434,7 +1408,6 @@ NTSTATUS FabricSerializableStream::WriteByteArrayNoCopy(__in FabricIOBuffer cons
     return status;
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadByteArrayNoCopy(FabricIOBuffer * bytes, ULONG & count)
 {
     FabricSerializationTypes::Enum readMetadata;
@@ -1534,13 +1507,12 @@ ULONG FabricSerializableStream::Position() const
     return _stream->get_Position();
 }
 
-NTSTATUS FabricSerializableStream::GetNextBuffer(__out FabricIOBuffer & buffer, __out bool & isExtensionData)
+NTSTATUS FabricSerializableStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData)
 {
     return this->_stream->GetNextBuffer(buffer, isExtensionData);
 }
 
-_Use_decl_annotations_
-NTSTATUS FabricSerializableStream::GetAllBuffers(_Out_ FabricIOBuffer* bufferArray, _Inout_ size_t & count) const
+NTSTATUS FabricSerializableStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const
 {
     return _stream->GetAllBuffers(bufferArray, count);
 }
@@ -1550,7 +1522,7 @@ NTSTATUS FabricSerializableStream::InvokeCallbacks()
     return this->_stream->InvokeCompletionCallbacks();
 }
 
-NTSTATUS FabricSerializableStream::WriteUInt32WithNoMetaData(__in ULONG value)
+NTSTATUS FabricSerializableStream::WriteUInt32WithNoMetaData(ULONG value)
 {
     const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(ULONG));
     UCHAR buffer[Size];
@@ -1567,17 +1539,17 @@ NTSTATUS FabricSerializableStream::WriteUInt32WithNoMetaData(__in ULONG value)
     return this->_stream->WriteBytes(compressedBytesCount, buffer + Size - compressedBytesCount);
 }
 
-NTSTATUS FabricSerializableStream::ReadUInt32WithNoMetaData(__out ULONG & value)
+NTSTATUS FabricSerializableStream::ReadUInt32WithNoMetaData(ULONG & value)
 { 
     return UnsignedByteCompressor::ReadAndUncompress<ULONG>(this, value);     
 }
 
-NTSTATUS FabricSerializableStream::WriteMetadata(__in FabricSerializationTypes::Enum value)
+NTSTATUS FabricSerializableStream::WriteMetadata(FabricSerializationTypes::Enum value)
 {
     return this->_stream->WriteBytes(sizeof(value), &value);
 }
 
-NTSTATUS FabricSerializableStream::ReadMetadata(__out FabricSerializationTypes::Enum & value)
+NTSTATUS FabricSerializableStream::ReadMetadata(FabricSerializationTypes::Enum & value)
 {
     ULONG position = this->_stream->get_Position();
 
@@ -1601,7 +1573,7 @@ NTSTATUS FabricSerializableStream::SeekToLastMetadataPosition()
     return this->_stream->Seek(this->_lastMetadataPosition);
 }
 
-NTSTATUS FabricSerializableStream::SkipCompressedValue(__in ULONG maxedSkippedBytes)
+NTSTATUS FabricSerializableStream::SkipCompressedValue(ULONG maxedSkippedBytes)
 {       
     UCHAR byteTemp = 0;
 
@@ -1916,7 +1888,7 @@ NTSTATUS FabricSerializableStream::ReadUnknownObject()
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-NTSTATUS FabricSerializableStream::WriteBlittableValue(__in T field)
+NTSTATUS FabricSerializableStream::WriteBlittableValue(T field)
 {
     FabricSerializationTypes::Enum metadata = ST;
 
@@ -1982,7 +1954,7 @@ NTSTATUS FabricSerializableStream::ReadBlittableValue(T & field)
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-NTSTATUS FabricSerializableStream::WriteBlittableArray(__in T * field, __in ULONG count)
+NTSTATUS FabricSerializableStream::WriteBlittableArray(T * field, ULONG count)
 {
     FabricSerializationTypes::Enum metadata = FabricSerializationTypes::MakeArray(ST);
 
@@ -2010,7 +1982,6 @@ NTSTATUS FabricSerializableStream::WriteBlittableArray(__in T * field, __in ULON
 }
 
 template <class T, FabricSerializationTypes::Enum ST>
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadBlittableArray(T * field, ULONG & count, bool noRead)
 {
     if ((0 < _stream->Size()) && (_stream->Size() < (sizeof(T) * count)))
@@ -2097,7 +2068,7 @@ NTSTATUS FabricSerializableStream::ReadBlittableArray(T * field, ULONG & count, 
 }
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-NTSTATUS FabricSerializableStream::WriteCompressableValue(__in T field)
+NTSTATUS FabricSerializableStream::WriteCompressableValue(T field)
 {
     const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(T));
 
@@ -2175,7 +2146,6 @@ NTSTATUS FabricSerializableStream::ReadCompressableValue(T & field)
 }
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::WriteCompressableArray(T * field, ULONG count)
 {
     const ULONG Size = MAX_COMPRESSION_SIZE(sizeof(T));
@@ -2235,7 +2205,6 @@ NTSTATUS FabricSerializableStream::WriteCompressableArray(T * field, ULONG count
 #pragma warning (disable : 6001) // "field" may not be set with some successful return values
 
 template <class T, FabricSerializationTypes::Enum ST, class Compressor>
-_Use_decl_annotations_
 NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & count, bool noRead)
 {
     // The following checking is NOT as strict as "(0 < _stream->Size()) && (_stream->Size() < (sizeof(T)*count))",
@@ -2341,14 +2310,14 @@ NTSTATUS FabricSerializableStream::ReadCompressableArray(T * field, ULONG & coun
 
 #pragma pop
 
-NTSTATUS FabricSerializableStream::PushObject(__in IFabricSerializable * object)
+NTSTATUS FabricSerializableStream::PushObject(IFabricSerializable * object)
 {
     try { _objectStack.emplace_back(object); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricSerializableStream::PopObject(__out IFabricSerializable ** object)
+NTSTATUS FabricSerializableStream::PopObject(IFabricSerializable ** object)
 {
     if (_objectStack.empty())
     {
@@ -2361,7 +2330,7 @@ NTSTATUS FabricSerializableStream::PopObject(__out IFabricSerializable ** object
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricSerializableStream::CurrentObjectContext(__out ObjectContext ** context)
+NTSTATUS FabricSerializableStream::CurrentObjectContext(ObjectContext ** context)
 {
     if (_objectStack.empty())
     {

@@ -69,7 +69,7 @@ NTSTATUS KXMCloseDev(HANDLE DeviceFD);
 // On Failure, returns NULL.
 HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle, 
                         HANDLE ExistingCompHandle, ULONG_PTR CompletionKey,
-                        DWORD NumberOfConcurrentThreads);
+                        std::uint32_t NumberOfConcurrentThreads);
 
 
 //Attempts to dequeue an I/O completion packet from the specified CompHandle.
@@ -82,11 +82,11 @@ HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle,
 //             Overlappaed are updated based on the event completed. 
 // On failure, returns false and publishes the SF error via opensf::os::last_error().
 // A non-null request indicates that the I/O failed, not the wait.
-BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
+int KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
                         LPDWORD NumberOfBytes,
                         PULONG_PTR CompletionKey, 
                         LPOVERLAPPED *Overlapped,
-                        DWORD MilliSecondsTimeout);
+                        std::uint32_t MilliSecondsTimeout);
 
 
 //Blocking call to post the completion event on IOCompletionPort specified by
@@ -95,8 +95,8 @@ BOOL KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
 //Return:
 // On Success, returns true.
 // On failure, returns false and publishes the SF error via opensf::os::last_error().
-BOOL KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle, 
-                        DWORD NumberOfBytesXfred, ULONG_PTR CompletionKey, 
+int KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
+                        std::uint32_t NumberOfBytesXfred, ULONG_PTR CompletionKey,
                         LPOVERLAPPED Overlapped);
 
 //Closes completion port specified by CompHandle. This call would fail if there
@@ -111,10 +111,10 @@ NTSTATUS KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle);
 
 //All threads calling GetQueuedCompletionStatus must call this API to enable
 //thread monitoring. 
-BOOL KXMRegisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
+int KXMRegisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
 
 //Unregisters thread from monitoring.
-BOOL KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
+int KXMUnregisterCompletionThread(HANDLE DevFD, HANDLE CompHandle);
 
 /////////////////////////////////////
 /////////BLOCK FILE APIs/////////////
@@ -182,10 +182,10 @@ HANDLE KXMCreateFile(
     int FileFD,
 	const char *FileName,
 	unsigned long *NumCacheEntries,
-    BOOLEAN IsEventFile,
+    std::uint8_t IsEventFile,
 	FileMode Mode,
     pid_t RemotePID,
-    ULONG& Flags
+    std::uint32_t& Flags
 	);
 
 
@@ -202,7 +202,7 @@ void KXMGetCompletionPortInfo(
 	HANDLE FileHandle,
 	HANDLE& CompletionPort,
 	ULONG_PTR& CompletionKey,
-	ULONG& MaxConcurrentThreads
+	std::uint32_t& MaxConcurrentThreads
 	);
 
 //

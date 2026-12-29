@@ -30,9 +30,9 @@
 // Facility codes.  Define KTL to be Facility 0xFF.  Other components that use KTL will use other facility codes.
 //
 
-const USHORT FacilityKtl = 0xFF;
-const USHORT FacilityLogger = 0xFC;
-const USHORT FacilityBtree = 0xBB;
+const std::uint16_t FacilityKtl = 0xFF;
+const std::uint16_t FacilityLogger = 0xFC;
+const std::uint16_t FacilityBtree = 0xBB;
 
 //
 // Macro for defining NTSTATUS codes.

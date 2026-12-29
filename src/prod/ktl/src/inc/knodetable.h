@@ -38,7 +38,7 @@ class KTableEntry {
         KTableEntry(
             );
 
-        BOOLEAN
+        std::uint8_t
         IsInserted(
             );
 
@@ -46,64 +46,64 @@ class KTableEntry {
 
         friend class KNodeTableBase;
 
-        ULONGLONG _ParentOffset;
-        ULONGLONG _LeftOffset;
-        ULONGLONG _RightOffset;
-        ULONG _SubtreeHeight;
-        ULONG _Reserved;
+        std::uint64_t _ParentOffset;
+        std::uint64_t _LeftOffset;
+        std::uint64_t _RightOffset;
+        std::uint32_t _SubtreeHeight;
+        std::uint32_t _Reserved;
 
 };
 
-static_assert(sizeof(KTableEntry) == 4*sizeof(ULONGLONG));
+static_assert(sizeof(KTableEntry) == 4*sizeof(std::uint64_t));
 
 class KNodeTableBase {
 
     public:
 
-        typedef KDelegate<LONG (__in const VOID* FirstRecord, __in const VOID* SecondRecord)> BaseCompareFunction;
+        typedef KDelegate<std::int32_t (const void* FirstRecord, const void* SecondRecord)> BaseCompareFunction;
 
         ~KNodeTableBase(
             );
 
         NOFAIL
         KNodeTableBase(
-            __in ULONG LinksOffset,
-            __in BaseCompareFunction Compare,
-            __in_opt VOID* BaseAddress = NULL,
-            __in_opt ULONGLONG RootOffset = 0,
-            __in_opt ULONG Count = 0
+            std::uint32_t LinksOffset,
+            BaseCompareFunction Compare,
+            void* BaseAddress = NULL,
+            std::uint64_t RootOffset = 0,
+            std::uint32_t Count = 0
             );
 
-        VOID
+        void
         SetRoot(
-            __in VOID* BaseAddress,
-            __in ULONGLONG RootOffset,
-            __in ULONG Count
+            void* BaseAddress,
+            std::uint64_t RootOffset,
+            std::uint32_t Count
             );
 
         KTableEntry*
         Lookup(
-            __in const VOID* SearchRecord
+            const void* SearchRecord
             );
 
         KTableEntry*
         LookupEqualOrNext(
-            __in const VOID* SearchRecord
+            const void* SearchRecord
             );
 
         KTableEntry*
         LookupEqualOrPrevious(
-            __in const VOID* SearchRecord
+            const void* SearchRecord
             );
 
-        BOOLEAN
+        std::uint8_t
         Insert(
-            __inout KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        VOID
+        void
         Remove(
-            __inout KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
         KTableEntry*
@@ -116,23 +116,23 @@ class KNodeTableBase {
 
         KTableEntry*
         Next(
-            __in KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
         KTableEntry*
         Previous(
-            __in KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        ULONG
+        std::uint32_t
         Count(
             );
 
-        ULONGLONG
+        std::uint64_t
         QueryRootOffset(
             );
 
-        BOOLEAN
+        std::uint8_t
         VerifyTable(
             );
 
@@ -142,60 +142,60 @@ class KNodeTableBase {
 
         KTableEntry*
         TableEntryFromOffset(
-            __in ULONGLONG Offset
+            std::uint64_t Offset
             );
 
-        ULONGLONG
+        std::uint64_t
         OffsetFromTableEntry(
-            __in KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        LONG
+        std::int32_t
         Compare(
-            __in const VOID* SearchRecord,
-            __in KTableEntry* TableEntry
+            const void* SearchRecord,
+            KTableEntry* TableEntry
             );
 
-        LONG
+        std::int32_t
         Compare(
-            __in KTableEntry* First,
-            __in KTableEntry* Second
+            KTableEntry* First,
+            KTableEntry* Second
             );
 
-        VOID
+        void
         BalanceUp(
-            __inout_opt KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        VOID
+        void
         SetHeight(
-            __inout KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        VOID
+        void
         Rebalance(
-            __inout KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        LONG
+        std::int32_t
         QueryBalance(
-            __in_opt KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        VOID
+        void
         RotateRight(
-            __inout KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        VOID
+        void
         RotateLeft(
-            __inout KTableEntry* TableEntry
+            KTableEntry* TableEntry
             );
 
-        VOID* _BaseAddress;
+        void* _BaseAddress;
         KTableEntry* _Root;
-        ULONG _Count;
-        ULONG _LinksOffset;
+        std::uint32_t _Count;
+        std::uint32_t _LinksOffset;
         BaseCompareFunction _Compare;
 
 };
@@ -207,29 +207,29 @@ class KNodeTable {
 
     public:
 
-        typedef KDelegate<LONG (__in KT& First, __in KT& Second)> CompareFunction;
+        typedef KDelegate<std::int32_t (KT& First, KT& Second)> CompareFunction;
 
         NOFAIL
         KNodeTable(
-            __in ULONG LinksOffset,
-            __in CompareFunction Compare,
-            __in_opt VOID* BaseAddress = NULL,
-            __in_opt ULONGLONG RootOffset = 0,
-            __in_opt ULONG Count = 0
+            std::uint32_t LinksOffset,
+            CompareFunction Compare,
+            void* BaseAddress = NULL,
+            std::uint64_t RootOffset = 0,
+            std::uint32_t Count = 0
             ) :
             _CompareProxy(Compare),
             _Compare(&_CompareProxy, &BaseCompareProxy::Compare),
             _BaseTable(LinksOffset, _Compare, BaseAddress, RootOffset, Count)
         {
-            _KeyOffset = (ULONG) (((ULONG_PTR) static_cast<KT*>(reinterpret_cast<T*>(1))) - 1);
+            _KeyOffset = (std::uint32_t) (((ULONG_PTR) static_cast<KT*>(reinterpret_cast<T*>(1))) - 1);
             _LinksOffset = LinksOffset;
         }
 
-        VOID
+        void
         SetRoot(
-            __in VOID* BaseAddress,
-            __in ULONGLONG RootOffset,
-            __in ULONG Count
+            void* BaseAddress,
+            std::uint64_t RootOffset,
+            std::uint32_t Count
             )
         {
             _BaseTable.SetRoot(BaseAddress, RootOffset, Count);
@@ -237,39 +237,39 @@ class KNodeTable {
 
         T*
         Lookup(
-            __in KT& SearchKey
+            KT& SearchKey
             )
         {
-            return RecordFromTableEntry(_BaseTable.Lookup((VOID*) &SearchKey));
+            return RecordFromTableEntry(_BaseTable.Lookup((void*) &SearchKey));
         }
 
         T*
         LookupEqualOrNext(
-            __in KT& SearchKey
+            KT& SearchKey
             )
         {
-            return RecordFromTableEntry(_BaseTable.LookupEqualOrNext((VOID*) &SearchKey));
+            return RecordFromTableEntry(_BaseTable.LookupEqualOrNext((void*) &SearchKey));
         }
 
         T*
         LookupEqualOrPrevious(
-            __in KT& SearchKey
+            KT& SearchKey
             )
         {
-            return RecordFromTableEntry(_BaseTable.LookupEqualOrPrevious((VOID*) &SearchKey));
+            return RecordFromTableEntry(_BaseTable.LookupEqualOrPrevious((void*) &SearchKey));
         }
 
-        BOOLEAN
+        std::uint8_t
         Insert(
-            __inout T& Record
+            T& Record
             )
         {
             return _BaseTable.Insert(TableEntryFromRecord(Record));
         }
 
-        VOID
+        void
         Remove(
-            __inout T& Record
+            T& Record
             )
         {
             _BaseTable.Remove(TableEntryFromRecord(Record));
@@ -291,7 +291,7 @@ class KNodeTable {
 
         T*
         Next(
-            __in T& Record
+            T& Record
             )
         {
             return RecordFromTableEntry(_BaseTable.Next(TableEntryFromRecord(Record)));
@@ -299,27 +299,27 @@ class KNodeTable {
 
         T*
         Previous(
-            __in T& Record
+            T& Record
             )
         {
             return RecordFromTableEntry(_BaseTable.Previous(TableEntryFromRecord(Record)));
         }
 
-        ULONG
+        std::uint32_t
         Count(
             )
         {
             return _BaseTable.Count();
         }
 
-        ULONGLONG
+        std::uint64_t
         QueryRootOffset(
             )
         {
             return _BaseTable.QueryRootOffset();
         }
 
-        BOOLEAN
+        std::uint8_t
         VerifyTable(
             )
         {
@@ -333,16 +333,16 @@ class KNodeTable {
             public:
 
                 BaseCompareProxy(
-                    __in CompareFunction Compare
+                    CompareFunction Compare
                     )
                 {
                     _Compare = Compare;
                 }
 
-                LONG
+                std::int32_t
                 Compare(
-                    __in const VOID* First,
-                    __in const VOID* Second
+                    const void* First,
+                    const void* Second
                     )
                 {
                     return _Compare(*((KT*) First), *((KT*) Second));
@@ -356,25 +356,25 @@ class KNodeTable {
 
         KTableEntry*
         TableEntryFromRecord(
-            __in const T& Record
+            const T& Record
             )
         {
-            return (KTableEntry*) (((UCHAR*) &Record) + _KeyOffset + _LinksOffset);
+            return (KTableEntry*) (((std::uint8_t*) &Record) + _KeyOffset + _LinksOffset);
         }
 
         T*
         RecordFromTableEntry(
-            __in const KTableEntry* TableEntry
+            const KTableEntry* TableEntry
             )
         {
             if (!TableEntry) {
                 return NULL;
             }
-            return (T*) ((UCHAR*) TableEntry - _LinksOffset - _KeyOffset);
+            return (T*) ((std::uint8_t*) TableEntry - _LinksOffset - _KeyOffset);
         }
 
-        ULONG _KeyOffset;
-        ULONG _LinksOffset;
+        std::uint32_t _KeyOffset;
+        std::uint32_t _LinksOffset;
         BaseCompareProxy _CompareProxy;
         KNodeTableBase::BaseCompareFunction _Compare;
         KNodeTableBase _BaseTable;

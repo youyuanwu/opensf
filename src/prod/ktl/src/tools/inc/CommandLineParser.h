@@ -8,7 +8,7 @@
 
 #include "string.h"
 #if !defined(PLATFORM_UNIX)
-extern "C" _Check_return_ _CRTIMP int __cdecl _wtoi(_In_z_ const wchar_t *_Str);
+extern "C" _CRTIMP int __cdecl _wtoi(/* null-terminated */ const wchar_t *_Str);
 #endif
 
 
@@ -70,10 +70,10 @@ class CmdLineParser
 public:
     CmdLineParser(KAllocator& Allocator);
     ~CmdLineParser();
-    BOOLEAN Parse(int Argc, __in_ecount(Argc ) wchar_t* Argv[]);
-    BOOLEAN Parse(__in_opt LPWSTR RawString);
+    BOOLEAN Parse(int Argc, /* Argc elements */ wchar_t* Argv[]);
+    BOOLEAN Parse(LPWSTR RawString);
     void Reset();
-    BOOLEAN GetErrorInfo(ULONG *CharPos, __out LPWSTR* Message);
+    BOOLEAN GetErrorInfo(ULONG *CharPos, LPWSTR* Message);
     ULONG ParameterCount();
     Parameter* GetParam(ULONG Index);
 

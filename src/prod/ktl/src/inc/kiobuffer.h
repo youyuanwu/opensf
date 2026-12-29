@@ -35,37 +35,37 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         static
         NTSTATUS
         CreateNew(
-            __in ULONG Size,
-            __out KIoBufferElement::SPtr& IoBufferElement,
-            _Outref_result_bytebuffer_(Size) VOID*& Buffer,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            std::uint32_t Size,
+            KIoBufferElement::SPtr& IoBufferElement,
+            /* Size bytes */ void*& Buffer,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
         static
         NTSTATUS
         CreateReference(
-            __inout KIoBufferElement& SourceIoBufferElement,
-            __in ULONG Offset,
-            __in ULONG Size,
-            __out KIoBufferElement::SPtr& IoBufferElement,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            KIoBufferElement& SourceIoBufferElement,
+            std::uint32_t Offset,
+            std::uint32_t Size,
+            KIoBufferElement::SPtr& IoBufferElement,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
         
-        const VOID*
+        const void*
         GetBuffer(
             );
 
-        ULONG
+        std::uint32_t
         QuerySize(
             ) const;
 
-        BOOLEAN
+        std::uint8_t
         IsReference(
             );
 
-        enum PageAccess : DWORD
+        enum PageAccess : std::uint32_t
         {
             NoAccess = 0x01,
             ReadOnly = 0x02,
@@ -77,42 +77,42 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
 
         NTSTATUS
         SetPageAccess(
-            __in DWORD ProtectFlag
+            std::uint32_t ProtectFlag
         );
         
     protected:
 
         FAILABLE
         KIoBufferElement(
-            __in ULONG Size,
-            __in ULONG AllocationTag
+            std::uint32_t Size,
+            std::uint32_t AllocationTag
             );
 
         NOFAIL
         KIoBufferElement(
-            __inout KIoBufferElement& SourceIoBufferElement,
-            __in ULONG Offset,
-            __in ULONG Size
+            KIoBufferElement& SourceIoBufferElement,
+            std::uint32_t Offset,
+            std::uint32_t Size
             );
 
         NOFAIL
         KIoBufferElement(
-            __in PVOID Source,
-            __in ULONG Size
+            PVOID Source,
+            std::uint32_t Size
             );          
         
         virtual
-        VOID*
+        void*
         PageAlignedAllocate(
-            __in ULONG Size,
-            __in ULONG AllocationTag
+            std::uint32_t Size,
+            std::uint32_t AllocationTag
             );
 
         virtual
-        VOID
+        void
         PageAlignedFree(
-            __in VOID* Buffer,
-            __in ULONG Size
+            void* Buffer,
+            std::uint32_t Size
             );
 
     private:
@@ -120,37 +120,37 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
         static
         NTSTATUS
         CreateEmptyReference(
-            __out KIoBufferElement::SPtr& IoBufferElement,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            KIoBufferElement::SPtr& IoBufferElement,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
         NTSTATUS
         InitializeNew(
-            __in ULONG Size,
-            __in ULONG AllocationTag
+            std::uint32_t Size,
+            std::uint32_t AllocationTag
             );
 
-        VOID
+        void
         InitializeReference(
-            __inout KIoBufferElement& SourceIoBufferElement,
-            __in ULONG Offset,
-            __in ULONG Size,
-            __in BOOLEAN IsViewMode
+            KIoBufferElement& SourceIoBufferElement,
+            std::uint32_t Offset,
+            std::uint32_t Size,
+            std::uint8_t IsViewMode
             );
 
-        VOID
+        void
         InitializeEmptyReference(
             );
 
-        VOID
+        void
         SetReference(
-            __in KIoBufferElement& SourceIoBufferElement,
-            __in ULONG Offset,
-            __in ULONG Size
+            KIoBufferElement& SourceIoBufferElement,
+            std::uint32_t Offset,
+            std::uint32_t Size
             );
 
-        VOID
+        void
         ClearReference(
             );
 
@@ -160,13 +160,13 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
 
         KIoBufferElement::SPtr _SourceIoBufferElement;
         KIoBufferElement::SPtr _Link;
-        BOOLEAN _InIoBuffer;
+        std::uint8_t _InIoBuffer;
 
     protected:
-        VOID* _Buffer;
-        ULONG _Size;
-        BOOLEAN _FreeBuffer;
-        BOOLEAN _IsReference;
+        void* _Buffer;
+        std::uint32_t _Size;
+        std::uint8_t _FreeBuffer;
+        std::uint8_t _IsReference;
         bool _PageAccessChanged = false;
 };
 
@@ -179,46 +179,46 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
         static
         NTSTATUS
         CreateEmpty(
-            __out KIoBuffer::SPtr& IoBuffer,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            KIoBuffer::SPtr& IoBuffer,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
         static
         NTSTATUS
         CreateSimple(
-            __in ULONG Size,
-            __out KIoBuffer::SPtr& IoBuffer,
-            _Outref_result_bytebuffer_(Size) VOID*& Buffer,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            std::uint32_t Size,
+            KIoBuffer::SPtr& IoBuffer,
+            /* Size bytes */ void*& Buffer,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
         virtual
         NTSTATUS
         CreateAlias(
-            __out KIoBuffer::SPtr& IoBuffer
+            KIoBuffer::SPtr& IoBuffer
             );
 
         virtual
-        VOID
+        void
         AddIoBufferElement(
-            __in KIoBufferElement& IoBufferElement
+            KIoBufferElement& IoBufferElement
             ) = 0;
 
         virtual
-        BOOLEAN
+        std::uint8_t
         RemoveIoBufferElement(
-            __out KIoBufferElement::SPtr& IoBufferElement
+            KIoBufferElement::SPtr& IoBufferElement
             ) = 0;
 
         virtual
-        ULONG
+        std::uint32_t
         QueryNumberOfIoBufferElements(
             ) = 0;
 
         virtual
-        ULONG
+        std::uint32_t
         QuerySize(
             ) const = 0;
 
@@ -230,40 +230,40 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
         virtual
         KIoBufferElement*
         Next(
-            __in KIoBufferElement& IoBufferElement
+            KIoBufferElement& IoBufferElement
             ) = 0;
 
         virtual
-        VOID
+        void
         Clear(
             ) = 0;
 
         NTSTATUS
         AddIoBufferElementReference(
-            __in KIoBufferElement& SourceIoBufferElement,
-            __in ULONG SourceStartingOffset,
-            __in ULONG Size,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            KIoBufferElement& SourceIoBufferElement,
+            std::uint32_t SourceStartingOffset,
+            std::uint32_t Size,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
         NTSTATUS
         AddIoBufferReference(
-            __inout KIoBuffer& SourceIoBuffer,
-            __in ULONG SourceStartingOffset,
-            __in ULONG Size,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            KIoBuffer& SourceIoBuffer,
+            std::uint32_t SourceStartingOffset,
+            std::uint32_t Size,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
-        VOID
+        void
         AddIoBuffer(
-            __inout KIoBuffer& IoBuffer
+            KIoBuffer& IoBuffer
             );
 
         PVOID GetContiguousPointer(
-            __inout KIoBufferElement::SPtr& ElementHint,
-            __inout ULONG& PositionHint,
-            __in ULONG Offset,
-            __in ULONG Size
+            KIoBufferElement::SPtr& ElementHint,
+            std::uint32_t& PositionHint,
+            std::uint32_t Offset,
+            std::uint32_t Size
             );              
 };
 
@@ -273,7 +273,7 @@ class KIoBufferView : public KIoBuffer {
 
     FAILABLE
     KIoBufferView(
-        __in ULONG AllocationTag
+        std::uint32_t AllocationTag
         );
 
     public:
@@ -281,33 +281,33 @@ class KIoBufferView : public KIoBuffer {
         static
         NTSTATUS
         Create(
-            __out KIoBufferView::SPtr& IoBufferView,
-            __in KAllocator& Allocator,
-            __in ULONG AllocationTag = KTL_TAG_IO_BUFFER
+            KIoBufferView::SPtr& IoBufferView,
+            KAllocator& Allocator,
+            std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
-        VOID
+        void
         SetView(
-            __in KIoBuffer& IoBuffer,
-            __in ULONG Offset,
-            __in ULONG Length
+            KIoBuffer& IoBuffer,
+            std::uint32_t Offset,
+            std::uint32_t Length
             );
 
-        VOID
+        void
         AddIoBufferElement(
-            __in KIoBufferElement& IoBufferElement
+            KIoBufferElement& IoBufferElement
             );
 
-        BOOLEAN
+        std::uint8_t
         RemoveIoBufferElement(
-            __out KIoBufferElement::SPtr& IoBufferElement
+            KIoBufferElement::SPtr& IoBufferElement
             );
 
-        ULONG
+        std::uint32_t
         QueryNumberOfIoBufferElements(
             );
 
-        ULONG
+        std::uint32_t
         QuerySize(
             ) const;
 
@@ -317,10 +317,10 @@ class KIoBufferView : public KIoBuffer {
 
         KIoBufferElement*
         Next(
-            __in KIoBufferElement& IoBufferElement
+            KIoBufferElement& IoBufferElement
             );
 
-        VOID
+        void
         Clear(
             );
 
@@ -328,15 +328,15 @@ class KIoBufferView : public KIoBuffer {
 
         NTSTATUS
         Initialize(
-            __in ULONG AllocationTag
+            std::uint32_t AllocationTag
             );
 
         KIoBuffer::SPtr _IoBuffer;
         KIoBufferElement::SPtr _First;
         KIoBufferElement::SPtr _Last;
 
-        ULONG _NumberOfIoBufferElements;
-        ULONG _Size;
+        std::uint32_t _NumberOfIoBufferElements;
+        std::uint32_t _Size;
 
 };
 
@@ -362,21 +362,21 @@ class KIoBufferView : public KIoBuffer {
 class KIoBufferStream
 {
 public:
-    __forceinline
+    inline
     KIoBufferStream()
     {
         Reset();
     }
 
-    __forceinline
-    KIoBufferStream(KIoBuffer& IoBuffer, ULONG InitialOffset = 0, ULONG IoBufferLimit = MAXULONG)
+    inline
+    KIoBufferStream(KIoBuffer& IoBuffer, std::uint32_t InitialOffset = 0, std::uint32_t IoBufferLimit = UINT32_MAX)
     {
         KInvariant(Reuse(IoBuffer, InitialOffset, IoBufferLimit));
     }
 
     //** Disassocate a KIoBufferStream with a KIoBuffer
-    __forceinline
-    VOID
+    inline
+    void
     Reset()
     {
         _Buffer.Reset();
@@ -384,20 +384,20 @@ public:
     }
 
     //** Associate a KIoBufferStream with a KIoBuffer (and optionally set its cursor - defaulted to 0)
-    BOOLEAN
-    Reuse(KIoBuffer& IoBuffer, ULONG InitialOffset = 0, ULONG IoBufferLimit = MAXULONG);
+    std::uint8_t
+    Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset = 0, std::uint32_t IoBufferLimit = UINT32_MAX);
 
     //** Position the cursor of a KIoBufferStream to a specific offset in the assocated KIoBuffer.
     //
     //   Returns: FALSE  - If the location is out of range for the KIoBuffer OR there is not an assocated
     //                     KIoBuffer.
     //
-    BOOLEAN
-    PositionTo(ULONG Offset);
+    std::uint8_t
+    PositionTo(std::uint32_t Offset);
 
     //** Return the current position of a KIoBufferStream
-    __forceinline 
-    ULONG
+    inline
+    std::uint32_t
     GetPosition() const
     {
         return _Position;
@@ -418,8 +418,8 @@ public:
     //                            Iterate() caller.
     //
     typedef KDelegate<NTSTATUS(
-        __in void* IoBufferFragment,
-        __inout ULONG& FragmentSize
+        void* IoBufferFragment,
+        std::uint32_t& FragmentSize
     )> InterationCallback;
 
     //** Iterate over the underlying KIoBuffer contents from the current position to the
@@ -436,14 +436,14 @@ public:
     //      <any failure from Callback invocations>
     //
     NTSTATUS
-    Iterate(InterationCallback Callback, ULONG InterationSize);
+    Iterate(InterationCallback Callback, std::uint32_t InterationSize);
 
     //** Advance the KIoBufferStream cursor by a specifc (LengthToSkip) amount
     //
     //  Returns:    FALSE - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
-    BOOLEAN
-    Skip(ULONG LengthToSkip);
+    std::uint8_t
+    Skip(std::uint32_t LengthToSkip);
 
     //** Pull an intance of type-T from the stream; copying it to a given location (Result).
     //
@@ -452,8 +452,8 @@ public:
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
     template<typename T>
-    BOOLEAN
-    Pull(__out T& Result)
+    std::uint8_t
+    Pull(T& Result)
     {
         return Pull(&Result, sizeof(T));
     }
@@ -467,8 +467,8 @@ public:
     //
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
-    BOOLEAN
-    Pull(__out void *const ResultPtr, __in ULONG ResultSize);
+    std::uint8_t
+    Pull(void *const ResultPtr, std::uint32_t ResultSize);
 
     //** Store an intance of type-T into the stream; copying it from a given location (Src).
     //
@@ -477,8 +477,8 @@ public:
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
     template<typename T>
-    BOOLEAN
-    Put(__in T& Src)
+    std::uint8_t
+    Put(T& Src)
     {
         return Put(&Src, sizeof(T));
     }
@@ -491,15 +491,15 @@ public:
     //
     //      FALSE   - Out of range OR no KIoBuffer assocated with the KIoBufferStream.
     //
-    BOOLEAN
-    Put(__in void const *const SrcPtr, __in ULONG Size);
+    std::uint8_t
+    Put(void const *const SrcPtr, std::uint32_t Size);
 
     //** Get access to the memory in a KIoBufferStream's current position.
     //
     //  Returns:
     //      nullptr - No KIoBuffer assocated with the KIoBufferStream.
     //
-    __forceinline
+    inline
     void*
     GetBufferPointer()
     {
@@ -511,8 +511,8 @@ public:
     //  Returns:
     //      0 - No KIoBuffer assocated with the KIoBufferStream.
     //
-    __forceinline
-    ULONG
+    inline
+    std::uint32_t
     GetBufferPointerRange() const
     {
         return _CurrentElementSize - _CurrentElementOffset;
@@ -526,8 +526,8 @@ public:
     //      FALSE   - Out of range
     //
     static
-    BOOLEAN
-    CopyFrom(__in KIoBuffer const & IoBuffer, __in ULONG SrcOffset, __in ULONG Size, __out_bcount(Size) void *const ResultPtr);
+    std::uint8_t
+    CopyFrom(KIoBuffer const & IoBuffer, std::uint32_t SrcOffset, std::uint32_t Size, /* Size bytes */ void *const ResultPtr);
 
     //** Utility function to copy a block of a given size (Size) to a KIoBuffer (IoBuffer) at
     //   a specified offset (DestOffset) to a provided memory location (SrcPtr)
@@ -536,32 +536,32 @@ public:
     //      FALSE   - Out of range
     //
     static
-    BOOLEAN
-    CopyTo(__in KIoBuffer& IoBuffer, __in ULONG DestOffset, __in ULONG Size, __in_bcount(Size) void const *const SrcPtr);
+    std::uint8_t
+    CopyTo(KIoBuffer& IoBuffer, std::uint32_t DestOffset, std::uint32_t Size, /* Size bytes */ void const *const SrcPtr);
 
 private:
     NTSTATUS
-    MoveToBufferIterator(void* IoBufferFragment, ULONG& FragmentSize);
+    MoveToBufferIterator(void* IoBufferFragment, std::uint32_t& FragmentSize);
 
     NTSTATUS
-    MoveFromBufferIterator(void* IoBufferFragment, ULONG& FragmentSize);
+    MoveFromBufferIterator(void* IoBufferFragment, std::uint32_t& FragmentSize);
 
-    VOID
+    void
     InternalClear();
 
 private:
     KIoBuffer::SPtr         _Buffer;
     KIoBufferElement::SPtr  _CurrentElement;
-    ULONG                   _CurrentElementOffset;
-    ULONG                   _CurrentElementSize;
-    UCHAR*                  _CurrentElementBufferBase;
-    ULONG                   _Position;
-    ULONG                   _MaxPosition;
+    std::uint32_t                   _CurrentElementOffset;
+    std::uint32_t                   _CurrentElementSize;
+    std::uint8_t*                  _CurrentElementBufferBase;
+    std::uint32_t                   _Position;
+    std::uint32_t                   _MaxPosition;
 
-    UCHAR*                  _MoveInteratorState;
+    std::uint8_t*                  _MoveInteratorState;
 };
 
-VOID __inline
+void __inline
 KIoBufferStream::InternalClear()
 {
     _CurrentElement.Reset();
@@ -571,12 +571,12 @@ KIoBufferStream::InternalClear()
     _CurrentElementSize = 0;
 }
 
-BOOLEAN __forceinline
-KIoBufferStream::Reuse(KIoBuffer& IoBuffer, ULONG InitialOffset, ULONG IoBufferLimit)
+std::uint8_t inline
+KIoBufferStream::Reuse(KIoBuffer& IoBuffer, std::uint32_t InitialOffset, std::uint32_t IoBufferLimit)
 {
     if (InitialOffset > IoBufferLimit)
     {
-        return FALSE;
+        return false;
     }
 
     if (IoBuffer.QueryNumberOfIoBufferElements() == 1)
@@ -585,9 +585,9 @@ KIoBufferStream::Reuse(KIoBuffer& IoBuffer, ULONG InitialOffset, ULONG IoBufferL
         _Buffer = &IoBuffer;
         _CurrentElement = IoBuffer.First();
         _CurrentElementOffset = InitialOffset;
-        _CurrentElementSize = __min(_CurrentElement->QuerySize(), ((IoBufferLimit == MAXULONG) ? MAXULONG : IoBufferLimit + 1));
+        _CurrentElementSize = __min(_CurrentElement->QuerySize(), ((IoBufferLimit == UINT32_MAX) ? UINT32_MAX : IoBufferLimit + 1));
         _MaxPosition = _CurrentElementSize - 1;
-        _CurrentElementBufferBase = (UCHAR*)_CurrentElement->GetBuffer();
+        _CurrentElementBufferBase = (std::uint8_t*)_CurrentElement->GetBuffer();
         _Position = InitialOffset;
         return (InitialOffset < _CurrentElementSize);
     }

@@ -13,11 +13,11 @@ using namespace DNS;
 
 /*static*/
 void DnsAnswerRecordSrv::Create(
-    __out DnsAnswerRecordSrv::SPtr& spRecord,
-    __in KAllocator& allocator,
-    __in IDnsRecord& question,
-    __in KString& strHost,
-    __in USHORT port
+    DnsAnswerRecordSrv::SPtr& spRecord,
+    KAllocator& allocator,
+    IDnsRecord& question,
+    KString& strHost,
+    USHORT port
 )
 {
     spRecord = _new(TAG, allocator) DnsAnswerRecordSrv(question, strHost, port);
@@ -25,9 +25,9 @@ void DnsAnswerRecordSrv::Create(
 }
 
 DnsAnswerRecordSrv::DnsAnswerRecordSrv(
-    __in IDnsRecord& question,
-    __in KString& strHost,
-    __in USHORT port
+    IDnsRecord& question,
+    KString& strHost,
+    USHORT port
 ) : DnsAnswerRecordBase(DnsRecordTypeSrv, question),
 _port(port),
 _spHost(&strHost)
@@ -39,8 +39,8 @@ DnsAnswerRecordSrv::~DnsAnswerRecordSrv()
 }
 
 bool DnsAnswerRecordSrv::Serialize(
-    __in BinaryWriter& writer,
-    __in ULONG ttl
+    BinaryWriter& writer,
+    ULONG ttl
 ) const
 {
     if (!__super::Serialize(writer, ttl))

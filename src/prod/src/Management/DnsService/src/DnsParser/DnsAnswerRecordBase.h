@@ -20,15 +20,15 @@ namespace DNS
 
     protected:
         DnsAnswerRecordBase(
-            __in USHORT type,
-            __in IDnsRecord& question
+            USHORT type,
+            IDnsRecord& question
         );
 
     public:
         static bool DeserializeHeader(
-            __out USHORT& type,
-            __out USHORT& rdLength,
-            __in BinaryReader& reader
+            USHORT& type,
+            USHORT& rdLength,
+            BinaryReader& reader
         );
 
     public:
@@ -39,9 +39,9 @@ namespace DNS
 
     protected:
         bool Serialize(
-            __in BinaryWriter& writer,
-            __in ULONG ttl,
-            __in USHORT nClass = 1
+            BinaryWriter& writer,
+            ULONG ttl,
+            USHORT nClass = 1
         ) const;
 
     protected:
@@ -56,16 +56,16 @@ namespace DNS
 
     public:
         static void Create(
-            __out DnsAnswerUnsupportedRecord::SPtr& spRecord,
-            __in KAllocator& allocator,
-            __in IDnsRecord& question,
-            __in USHORT type
+            DnsAnswerUnsupportedRecord::SPtr& spRecord,
+            KAllocator& allocator,
+            IDnsRecord& question,
+            USHORT type
         );
 
     private:
         DnsAnswerUnsupportedRecord(
-            __in IDnsRecord& question,
-            __in USHORT type
+            IDnsRecord& question,
+            USHORT type
         );
 
     public:

@@ -24,77 +24,77 @@ class RvdLogManagerImp::AsyncCreateLogImp : public RvdLogManager::AsyncCreateLog
 public:
     AsyncCreateLogImp(RvdLogManagerImp* Owner);
 
-    VOID
+    void
     StartCreateLog(
-        __in KGuid const& DiskId,
-        __in RvdLogId const& LogId,
-        __in std::wstring_view LogType,
-        __in LONGLONG LogSize,
-        __out RvdLog::SPtr& Result,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        KGuid const& DiskId,
+        RvdLogId const& LogId,
+        std::wstring_view LogType,
+        std::int64_t LogSize,
+        RvdLog::SPtr& Result,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) override;
     
-    VOID
+    void
     StartCreateLog(
-        __in KGuid const& DiskId,
-        __in RvdLogId const& LogId,
-        __in std::wstring_view LogType,
-        __in LONGLONG LogSize,
-        __in ULONG MaxAllowedStreams,
-        __in ULONG MaxRecordSize,
-        __out RvdLog::SPtr& Log,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        KGuid const& DiskId,
+        RvdLogId const& LogId,
+        std::wstring_view LogType,
+        std::int64_t LogSize,
+        std::uint32_t MaxAllowedStreams,
+        std::uint32_t MaxRecordSize,
+        RvdLog::SPtr& Log,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-    VOID
+    void
     StartCreateLog(
-        __in std::wstring_view FullyQualifiedLogFilePath,
-        __in RvdLogId const& LogId,
-        __in std::wstring_view LogType,
-        __in LONGLONG LogSize,
-        __in ULONG MaxAllowedStreams,
-        __in ULONG MaxRecordSize,
-        __out RvdLog::SPtr& Log,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        std::wstring_view FullyQualifiedLogFilePath,
+        RvdLogId const& LogId,
+        std::wstring_view LogType,
+        std::int64_t LogSize,
+        std::uint32_t MaxAllowedStreams,
+        std::uint32_t MaxRecordSize,
+        RvdLog::SPtr& Log,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
-    VOID
+    void
     StartCreateLog(
-        __in KGuid const& DiskId,
-        __in RvdLogId const& LogId,
-        __in std::wstring_view LogType,
-        __in LONGLONG LogSize,
-        __in ULONG MaxAllowedStreams,
-        __in ULONG MaxRecordSize,
-        __in DWORD CreationFlags,
-        __out RvdLog::SPtr& Log,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        KGuid const& DiskId,
+        RvdLogId const& LogId,
+        std::wstring_view LogType,
+        std::int64_t LogSize,
+        std::uint32_t MaxAllowedStreams,
+        std::uint32_t MaxRecordSize,
+        std::uint32_t CreationFlags,
+        RvdLog::SPtr& Log,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) override;
     
-    VOID
+    void
     StartCreateLog(
-        __in std::wstring_view FullyQualifiedLogFilePath,
-        __in RvdLogId const& LogId,
-        __in std::wstring_view LogType,
-        __in LONGLONG LogSize,
-        __in ULONG MaxAllowedStreams,
-        __in ULONG MaxRecordSize,
-        __in DWORD CreationFlags,
-        __out RvdLog::SPtr& Log,
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) override;
+        std::wstring_view FullyQualifiedLogFilePath,
+        RvdLogId const& LogId,
+        std::wstring_view LogType,
+        std::int64_t LogSize,
+        std::uint32_t MaxAllowedStreams,
+        std::uint32_t MaxRecordSize,
+        std::uint32_t CreationFlags,
+        RvdLog::SPtr& Log,
+        KAsyncContextBase* const ParentAsyncContext,
+        KAsyncContextBase::CompletionCallback CallbackPtr) override;
 
 private:
-    VOID
+    void
     DoComplete(NTSTATUS Status);
 
-    VOID
+    void
     OnStart() override;
 
-    VOID
+    void
     OnStartContinue();
 
-    VOID
+    void
     CreateCompletionCallback(
         KAsyncContextBase* const Parent,
         KAsyncContextBase& CompletingSubOp);
@@ -104,19 +104,19 @@ private:
     NTSTATUS                                _StartStatus;
 
     // Per operation state
-    DWORD                                   _CreationFlags;
+    std::uint32_t                                   _CreationFlags;
     RvdLogConfig                            _Config;
     KGuid                                   _DiskId;
     RvdLogId                                _LogId;
     ktl::log::LogType _LogType;
-    LONGLONG                                _LogSize;
+    std::int64_t                                _LogSize;
     std::wstring                            _FilePath;
     RvdLog::SPtr*                           _ResultLogPtr;
     RvdLogManagerImp::RvdOnDiskLog::SPtr    _OnDiskLog;
 };
 
 NTSTATUS
-RvdLogManagerImp::CreateAsyncCreateLogContext(__out AsyncCreateLog::SPtr& Context)
+RvdLogManagerImp::CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context)
 //
 // Public Factory
 {
@@ -151,32 +151,32 @@ RvdLogManagerImp::AsyncCreateLogImp::~AsyncCreateLogImp()
 {
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
-    __in KGuid const& DiskId,
-    __in RvdLogId const& LogId,
-    __in std::wstring_view LogType,
-    __in LONGLONG LogSize,
-    __out RvdLog::SPtr& Result,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KGuid const& DiskId,
+    RvdLogId const& LogId,
+    std::wstring_view LogType,
+    std::int64_t LogSize,
+    RvdLog::SPtr& Result,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 
 {
     StartCreateLog(DiskId, LogId, LogType, LogSize, 0, 0, Result, ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
-    __in KGuid const& DiskId,
-    __in RvdLogId const& LogId,
-    __in std::wstring_view LogType,
-    __in LONGLONG LogSize,
-    __in ULONG MaxAllowedStreams,
-    __in ULONG MaxRecordSize,
-    __in DWORD CreationFlags,
-    __out RvdLog::SPtr& Result,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KGuid const& DiskId,
+    RvdLogId const& LogId,
+    std::wstring_view LogType,
+    std::int64_t LogSize,
+    std::uint32_t MaxAllowedStreams,
+    std::uint32_t MaxRecordSize,
+    std::uint32_t CreationFlags,
+    RvdLog::SPtr& Result,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
     _StartStatus = STATUS_SUCCESS;
@@ -209,17 +209,17 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
-    __in KGuid const& DiskId,
-    __in RvdLogId const& LogId,
-    __in std::wstring_view LogType,
-    __in LONGLONG LogSize,
-    __in ULONG MaxAllowedStreams,
-    __in ULONG MaxRecordSize,
-    __out RvdLog::SPtr& Result,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KGuid const& DiskId,
+    RvdLogId const& LogId,
+    std::wstring_view LogType,
+    std::int64_t LogSize,
+    std::uint32_t MaxAllowedStreams,
+    std::uint32_t MaxRecordSize,
+    RvdLog::SPtr& Result,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
     _StartStatus = STATUS_SUCCESS;
@@ -236,7 +236,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
 
     RvdLogConfig    config(MaxAllowedStreams, MaxRecordSize);
 
-    DWORD creationFlags = 0;
+    std::uint32_t creationFlags = 0;
 #ifdef ALWAYS_SPARSE_FILES
     creationFlags |= FlagSparseFile;
 #endif
@@ -253,17 +253,17 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
-    __in std::wstring_view FullyQualifiedLogFilePath,
-    __in RvdLogId const& LogId,
-    __in std::wstring_view LogType,
-    __in LONGLONG LogSize,
-    __in ULONG MaxAllowedStreams,
-    __in ULONG MaxRecordSize,
-    __out RvdLog::SPtr& Result,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    std::wstring_view FullyQualifiedLogFilePath,
+    RvdLogId const& LogId,
+    std::wstring_view LogType,
+    std::int64_t LogSize,
+    std::uint32_t MaxAllowedStreams,
+    std::uint32_t MaxRecordSize,
+    RvdLog::SPtr& Result,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
     _StartStatus = STATUS_SUCCESS;
@@ -282,7 +282,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
 
     _StartStatus = ktl::log::copy_path(FullyQualifiedLogFilePath, _FilePath);
 
-    DWORD creationFlags = 0;
+    std::uint32_t creationFlags = 0;
 #ifdef ALWAYS_SPARSE_FILES
     creationFlags |= FlagSparseFile;
 #endif
@@ -298,18 +298,18 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
-    __in std::wstring_view FullyQualifiedLogFilePath,
-    __in RvdLogId const& LogId,
-    __in std::wstring_view LogType,
-    __in LONGLONG LogSize,
-    __in ULONG MaxAllowedStreams,
-    __in ULONG MaxRecordSize,
-    __in DWORD CreationFlags,
-    __out RvdLog::SPtr& Result,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    std::wstring_view FullyQualifiedLogFilePath,
+    RvdLogId const& LogId,
+    std::wstring_view LogType,
+    std::int64_t LogSize,
+    std::uint32_t MaxAllowedStreams,
+    std::uint32_t MaxRecordSize,
+    std::uint32_t CreationFlags,
+    RvdLog::SPtr& Result,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
     _StartStatus = STATUS_SUCCESS;
@@ -345,7 +345,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
 }
 
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::DoComplete(NTSTATUS Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
@@ -354,7 +354,7 @@ RvdLogManagerImp::AsyncCreateLogImp::DoComplete(NTSTATUS Status)
     Complete(Status);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::OnStart()
 {
     if (!NT_SUCCESS(_StartStatus))
@@ -394,11 +394,11 @@ RvdLogManagerImp::AsyncCreateLogImp::OnStart()
     OnStartContinue();
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::OnStartContinue()
 {
     RvdOnDiskLog::SPtr logObject;
-    NTSTATUS status = _LogManager->FindOrCreateLog(TRUE, _DiskId, _LogId, _FilePath, logObject);
+    NTSTATUS status = _LogManager->FindOrCreateLog(true, _DiskId, _LogId, _FilePath, logObject);
     if (!NT_SUCCESS(status))
     {
         DoComplete(status);
@@ -423,12 +423,12 @@ RvdLogManagerImp::AsyncCreateLogImp::OnStartContinue()
     createContext->StartCreateLog(_Config, _LogType.data(), _LogSize, !_FilePath.empty(), _CreationFlags, this, callback);
 }
 
-VOID
+void
 RvdLogManagerImp::AsyncCreateLogImp::CreateCompletionCallback(
     KAsyncContextBase* const Parent,
     KAsyncContextBase& CompletingSubOp)
 {
-    UNREFERENCED_PARAMETER(Parent);
+    static_cast<void>(Parent);
 
     NTSTATUS status = CompletingSubOp.Status();     // capture completion status locally
     if (NT_SUCCESS(status))

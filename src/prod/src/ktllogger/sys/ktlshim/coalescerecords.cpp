@@ -32,13 +32,13 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OperationCompletion);
@@ -78,7 +78,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -87,13 +87,13 @@ VOID
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, _RecordAsn.Get());
+    KTraceCancelCalled(this, false, false, _RecordAsn.Get());
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -107,7 +107,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnStart(
 {
     KInvariant(_State == Initial);
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -115,7 +115,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnStart(
         Complete(status);
         return;
     }
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
 
     //
     // Do not go directly to the FSMContinue() but instead wait on this
@@ -131,40 +131,40 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnStart(
 
 VOID
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
-    __in RvdLogAsn,
-    __out_opt ULONGLONG* const ,
-    __out KBuffer::SPtr& ,
-    __out KIoBuffer::SPtr& ,
-    __in_opt KAsyncContextBase* const ,
-    __in_opt KAsyncContextBase::CompletionCallback )
+    RvdLogAsn,
+    ULONGLONG* const ,
+    KBuffer::SPtr& ,
+    KIoBuffer::SPtr& ,
+    KAsyncContextBase* const ,
+    KAsyncContextBase::CompletionCallback )
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
-    __in RvdLogAsn ,
-    __in RvdLogStream::AsyncReadContext::ReadType ,
-    __out_opt RvdLogAsn* const ,
-    __out_opt ULONGLONG* const ,
-    __out KBuffer::SPtr& ,
-    __out KIoBuffer::SPtr& ,
-    __in_opt KAsyncContextBase* const ,
-    __in_opt KAsyncContextBase::CompletionCallback )
+    RvdLogAsn ,
+    RvdLogStream::AsyncReadContext::ReadType ,
+    RvdLogAsn* const ,
+    ULONGLONG* const ,
+    KBuffer::SPtr& ,
+    KIoBuffer::SPtr& ,
+    KAsyncContextBase* const ,
+    KAsyncContextBase::CompletionCallback )
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::StartRead(
-    __in RvdLogAsn RecordAsn,
-    __in RvdLogStream::AsyncReadContext::ReadType Type,
-    __out_opt RvdLogAsn* const ActualRecordAsn,
-    __out_opt ULONGLONG* const Version,
-    __out KBuffer::SPtr& MetaDataBuffer,
-    __out KIoBuffer::SPtr& IoBuffer,
+    RvdLogAsn RecordAsn,
+    RvdLogStream::AsyncReadContext::ReadType Type,
+    RvdLogAsn* const ActualRecordAsn,
+    ULONGLONG* const Version,
+    KBuffer::SPtr& MetaDataBuffer,
+    KIoBuffer::SPtr& IoBuffer,
     // ParentAsync is always OverlayStream object to ensure proper ordering
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
     
@@ -203,8 +203,8 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::OnReuse(
 }
 
 OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::AsyncReadContextCoalesce(
-    __in OverlayStream& OS,
-    __in CoalesceRecords& CR
+    OverlayStream& OS,
+    CoalesceRecords& CR
     )
 {
     NTSTATUS status;
@@ -223,7 +223,7 @@ OverlayStream::CoalesceRecords::AsyncReadContextCoalesce::AsyncReadContextCoales
 
 NTSTATUS
 OverlayStream::CoalesceRecords::CreateAsyncReadContext(
-    __out AsyncReadContextCoalesce::SPtr& Context
+    AsyncReadContextCoalesce::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -263,7 +263,7 @@ OverlayStream::CoalesceRecords::CreateAsyncReadContext(
 //
 VOID
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::CompleteRequest(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     Complete(Status);
@@ -288,13 +288,13 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
 )
 {
     OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::SPtr flushingRecordsContext = _CoalesceRecords->GetFlushingRecordsContext();
@@ -350,7 +350,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
             //
             ULONG coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
             _LLSource.Initialize(coreLoggerOffset, coreLoggerOffset, *_RecordMetadataBuffer, _RecordIoBuffer.RawPtr());
-            Status = _LLSource.InitializeExisting(FALSE);
+            Status = _LLSource.InitializeExisting(false);
 
             if (! NT_SUCCESS(Status))
             {
@@ -691,7 +691,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
                     //
                     _LLSource.Clear();
                     _CoalesceRecords->RemoveWriteFromWaitingList(*this);
-                    _DestagingWriteContext->SetOrResetTruncateOnCompletion(FALSE);                  
+                    _DestagingWriteContext->SetOrResetTruncateOnCompletion(false);
                     flushingRecordsContext->AppendCoalescingWrite(this);
                 }
 
@@ -767,7 +767,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
 
                 _LLSource.Clear();
                 _CoalesceRecords->RemoveWriteFromWaitingList(*this);
-                _DestagingWriteContext->SetOrResetTruncateOnCompletion(FALSE);                  
+                _DestagingWriteContext->SetOrResetTruncateOnCompletion(false);
                 flushingRecordsContext->AppendCoalescingWrite(this);
 
                 _CoalesceRecords->StartNextWrite();
@@ -782,7 +782,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AppendFSMContinue(
             //
             // Should never get here
             //
-            KInvariant(FALSE);
+            KInvariant(false);
             break;
         }
 
@@ -836,14 +836,14 @@ PerformDirectWrite:
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
 )
 {
     OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::SPtr flushingRecordsContext = _CoalesceRecords->GetFlushingRecordsContext();
@@ -982,7 +982,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
             //
             // Should never get here
             //
-            KInvariant(FALSE);
+            KInvariant(false);
         }
 
         case FlushState::FlushWaitForReservationRelease:
@@ -998,7 +998,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::FlushFSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
 }
@@ -1007,13 +1007,13 @@ VOID
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnCancel(
 )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
 )
 {
     NTSTATUS status = Async.Status();
@@ -1069,7 +1069,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
     NTSTATUS status = STATUS_SUCCESS;
 
     KInvariant((_AppendState == AppendState::AppendInitial) || (_FlushState == FlushState::FlushInitial));
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     KFinally([&] {
         if (! NT_SUCCESS(status))
         {
@@ -1088,7 +1088,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
         //
         ULONG coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
         _LLSource.Initialize(coreLoggerOffset, coreLoggerOffset, *_RecordMetadataBuffer, _RecordIoBuffer.RawPtr());
-        status = _LLSource.InitializeExisting(FALSE);
+        status = _LLSource.InitializeExisting(false);
 
         if (! NT_SUCCESS(status))
         {
@@ -1118,7 +1118,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
         {
             return;
         }
-        _RequestRefAcquired = TRUE;     
+        _RequestRefAcquired = true;
     }
     
     WaitToRunContext();
@@ -1127,14 +1127,14 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnStart(
 
 VOID
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::StartAppend(
-    __in KBuffer& RecordMetadataBuffer,
-    __in KIoBuffer& RecordIoBuffer,
-    __in ULONGLONG ReserveToUse,
-    __in BOOLEAN ForceFlush,
-    __in_opt KIoBuffer* CoalesceIoBuffer,
-    __in AsyncDestagingWriteContextOverlay& DestagingWriteContext,
+    KBuffer& RecordMetadataBuffer,
+    KIoBuffer& RecordIoBuffer,
+    ULONGLONG ReserveToUse,
+    BOOLEAN ForceFlush,
+    KIoBuffer* CoalesceIoBuffer,
+    AsyncDestagingWriteContextOverlay& DestagingWriteContext,
     // ParentAsync is always OverlayStream object to ensure proper ordering
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _AppendState = AppendState::AppendInitial;
     _FlushState = FlushState::FlushUnassigned;
@@ -1146,7 +1146,7 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::StartAppend(
     _DestagingWriteContext = &DestagingWriteContext;
     if (_OverlayStream->IsDisableCoalescing())
     {
-        _ForceFlush = TRUE;
+        _ForceFlush = true;
     }
     else 
     {
@@ -1158,9 +1158,9 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::StartAppend(
 
 VOID
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::StartFlush(
-    __in BOOLEAN IsClosing,
+    BOOLEAN IsClosing,
     // ParentAsync is always OverlayStream object to ensure proper ordering
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FlushState = FlushState::FlushInitial;
     _AppendState = AppendState::AppendUnassigned;
@@ -1189,19 +1189,19 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::OnReuse(
 }
 
 OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AsyncAppendOrFlushContext(
-    __in OverlayStream& OS,
-    __in CoalesceRecords& CR,   
-    __in RvdLog& DedicatedLogContainer,
-    __in RvdLogStream& DedicatedLogStream,
-    __in ThrottledKIoBufferAllocator& ThrottledAllocator
+    OverlayStream& OS,
+    CoalesceRecords& CR,
+    RvdLog& DedicatedLogContainer,
+    RvdLogStream& DedicatedLogStream,
+    ThrottledKIoBufferAllocator& ThrottledAllocator
     ) :
         _OverlayStream(&OS),
         _CoalesceRecords(&CR),
         _DedicatedLogContainer(&DedicatedLogContainer),
         _DedicatedLogStream(&DedicatedLogStream),
         _ThrottledAllocator(&ThrottledAllocator),
-        _AsyncEvent(FALSE,    // IsManualReset
-                    FALSE)    // Initial state
+        _AsyncEvent(false,    // IsManualReset
+                    false)    // Initial state
 
 {
     NTSTATUS status;
@@ -1233,12 +1233,12 @@ OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::AsyncAppendOrFlushCon
     _FlushState = FlushState::FlushUnassigned;
    
     _ReserveToUse = 0;
-    _IsClosing = FALSE;
+    _IsClosing = false;
 }
 
 NTSTATUS
 OverlayStream::CoalesceRecords::CreateAsyncAppendOrFlushContext(
-    __out AsyncAppendOrFlushContext::SPtr& Context
+    AsyncAppendOrFlushContext::SPtr& Context
 )
 {
     NTSTATUS status;
@@ -1271,7 +1271,7 @@ OverlayStream::CoalesceRecords::CreateAsyncAppendOrFlushContext(
 
 
 ULONG OverlayStream::CoalesceRecords::ComputeIoBufferNeeded(
-    __in ULONG RecordDataSize
+    ULONG RecordDataSize
 )
 {
     ULONG ioBufferNeeded = 0;
@@ -1289,7 +1289,7 @@ ULONG OverlayStream::CoalesceRecords::ComputeIoBufferNeeded(
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
 VOID
 OverlayStream::CoalesceRecords::ForcePeriodicFlush(
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     //
@@ -1298,7 +1298,7 @@ OverlayStream::CoalesceRecords::ForcePeriodicFlush(
     KInvariant(_PeriodicFlushInProgress == -1);
 
     _PeriodicFlushContext->Reuse();
-    _PeriodicFlushContext->StartFlush(FALSE, CallbackPtr);
+    _PeriodicFlushContext->StartFlush(false, CallbackPtr);
 }
 #endif
 
@@ -1331,7 +1331,7 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
         // Only one periodic flush should be in progress at one time
         //
         _PeriodicFlushContext->Reuse();         
-        _PeriodicFlushContext->StartFlush(FALSE, periodicFlushCompletion);
+        _PeriodicFlushContext->StartFlush(false, periodicFlushCompletion);
     } else {
         //
         // Since there is currently a periodic flush in progress,
@@ -1357,8 +1357,8 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
 
 VOID
 OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {       
     //
@@ -1399,8 +1399,8 @@ OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
 
 VOID 
 OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
 )
 {
     NTSTATUS status = Async.Status();
@@ -1429,7 +1429,7 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
     KAsyncContextBase::CompletionCallback periodicTimerCompletion(this,
                                             &OverlayStream::CoalesceRecords::PeriodicTimerCompletion);
     
-    _IsFlushTimerActive = FALSE;
+    _IsFlushTimerActive = false;
     
     if (_IsClosing)
     {
@@ -1456,8 +1456,8 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
             //
             // Restart timer if need be
             //
-            _IsFlushTimerActive = TRUE;
-            _RestartPeriodicFlushTimer = FALSE;
+            _IsFlushTimerActive = true;
+            _RestartPeriodicFlushTimer = false;
             _PeriodicFlushCounter = 0;
 #ifdef UDRIVER
             KDbgCheckpointWData(_OverlayStream->GetActivityId(),
@@ -1471,7 +1471,7 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
             _FlushTimer->StartTimer(_OverlayStream->GetPeriodicTimerIntervalInSec() * 1000,
                                     _OverlayStream.RawPtr(), periodicTimerCompletion);
         } else {
-            KTraceCancelCalled(NULL, FALSE, FALSE, (ULONGLONG)this);
+            KTraceCancelCalled(NULL, false, false, (ULONGLONG)this);
         }
         return;
     }
@@ -1521,8 +1521,8 @@ OverlayStream::CoalesceRecords::PeriodicTimerCompletion(
                             (ULONGLONG)0,
                             (ULONGLONG)0);
 #endif
-        _IsFlushTimerActive = TRUE;
-        _RestartPeriodicFlushTimer = FALSE;
+        _IsFlushTimerActive = true;
+        _RestartPeriodicFlushTimer = false;
         _FlushTimer->Reuse();
         _FlushTimer->StartTimer(_OverlayStream->GetPeriodicTimerIntervalInSec() * 1000,
                                 _OverlayStream.RawPtr(), periodicTimerCompletion);
@@ -1548,8 +1548,8 @@ OverlayStream::CoalesceRecords::RestartPeriodicTimer(
             //
             // If the timer is not running then start it up
             //
-            _IsFlushTimerActive = TRUE;
-            _RestartPeriodicFlushTimer = FALSE;
+            _IsFlushTimerActive = true;
+            _RestartPeriodicFlushTimer = false;
             
 #ifdef UDRIVER
             KDbgCheckpointWData(_OverlayStream->GetActivityId(),
@@ -1586,7 +1586,7 @@ OverlayStream::CoalesceRecords::RestartPeriodicTimer(
                                                  (ULONGLONG)_OverlayStream->GetPeriodicFlushTimeInSec(),
                                                  (ULONGLONG)0,
                                                  (ULONGLONG)0);
-                _RestartPeriodicFlushTimer = TRUE;
+                _RestartPeriodicFlushTimer = true;
                 _FlushTimer->Cancel();
             }
         }
@@ -1603,13 +1603,13 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OperationCompletion);
@@ -1675,7 +1675,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -1684,13 +1684,13 @@ VOID
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -1704,7 +1704,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnStart(
 {
     _State = Initial;
 
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
     
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -1712,7 +1712,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnStart(
         Complete(status);
         return;
     }
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
 
     FSMContinue(STATUS_SUCCESS);
 }
@@ -1725,12 +1725,12 @@ VOID
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::OnReuse(
     )
 {
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::AsyncFlushAllRecordsForClose(
-    __in OverlayStream& OS,
-    __in CoalesceRecords& CR
+    OverlayStream& OS,
+    CoalesceRecords& CR
     )
 {
     NTSTATUS status;
@@ -1748,7 +1748,7 @@ OverlayStream::CoalesceRecords::AsyncFlushAllRecordsForClose::AsyncFlushAllRecor
 
 NTSTATUS
 OverlayStream::CoalesceRecords::CreateAsyncFlushAllRecordsForClose(
-    __out AsyncFlushAllRecordsForClose::SPtr& Context
+    AsyncFlushAllRecordsForClose::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -1778,7 +1778,7 @@ OverlayStream::CoalesceRecords::CreateAsyncFlushAllRecordsForClose(
 VOID 
 OverlayStream::CoalesceRecords::FlushAllRecordsForClose(
     // ParentAsync is always OverlayStream object to ensure proper ordering
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     KDbgCheckpointWDataInformational(_OverlayStream->GetActivityId(),
                         "OverlayStream::CoalesceRecords::FlushAllRecordsForClose", STATUS_SUCCESS,
@@ -1792,7 +1792,7 @@ OverlayStream::CoalesceRecords::FlushAllRecordsForClose(
 }
 
 VOID OverlayStream::CoalesceRecords::AddWriteToWaitingList(
-    __in OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+    OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr appendContext = &AppendContext;
@@ -1826,7 +1826,7 @@ VOID OverlayStream::CoalesceRecords::AddWriteToWaitingList(
 }
 
 VOID OverlayStream::CoalesceRecords::RemoveWriteFromWaitingList(
-    __in OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+    OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr appendContext = &AppendContext;
@@ -1846,7 +1846,7 @@ VOID OverlayStream::CoalesceRecords::RemoveWriteFromWaitingList(
 
 
 VOID OverlayStream::CoalesceRecords::AddWriteToIndependentList(
-    __in OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+    OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
     K_LOCK_BLOCK(_ListLock)
@@ -1861,7 +1861,7 @@ VOID OverlayStream::CoalesceRecords::AddWriteToIndependentList(
 }
 
 VOID OverlayStream::CoalesceRecords::RemoveWriteFromIndependentList(
-    __in OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
+    OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext& AppendContext
     )
 {
     K_LOCK_BLOCK(_ListLock)
@@ -2000,20 +2000,20 @@ OverlayStream::CoalesceRecords::~CoalesceRecords()
 }
 
 OverlayStream::CoalesceRecords::CoalesceRecords(
-    __in OverlayStream& OS,
-    __in RvdLog& DedicatedLogContainer,
-    __in RvdLogStream& DedicatedLogStream,
-    __in ThrottledKIoBufferAllocator& ThrottledAllocator,
-    __in KActivityId ActivityId,
-    __in ULONG IoBufferSize,
-    __in ULONG MetadataBufferSize,
-    __in ULONG ReservedMetadataSize
+    OverlayStream& OS,
+    RvdLog& DedicatedLogContainer,
+    RvdLogStream& DedicatedLogStream,
+    ThrottledKIoBufferAllocator& ThrottledAllocator,
+    KActivityId ActivityId,
+    ULONG IoBufferSize,
+    ULONG MetadataBufferSize,
+    ULONG ReservedMetadataSize
     ) :
     _WaitingCoalescingWrites(_CoalescingLinkageOffset),
     _IndependentWrites(_CoalescingLinkageOffset),
     _FlushingRecords(_FlushingRecordsLinkageOffset),
-    _FlushingRecordsFlushed(TRUE, FALSE),
-    _AlwaysSetEvent(TRUE, TRUE)
+    _FlushingRecordsFlushed(true, false),
+    _AlwaysSetEvent(true, true)
 {
     NTSTATUS status;
 
@@ -2025,15 +2025,15 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
     _MetadataBufferSize = MetadataBufferSize;
     _ReservedMetadataSize = ReservedMetadataSize;
     _ReserveToUse = 0;
-    _IsClosing = FALSE;
+    _IsClosing = false;
 
     _CurrentlyExecuting = NULL;
 
     _FlushingRecordsContext = nullptr;
     _FailedFlushingRecordCount = 0;
 
-    _RestartPeriodicFlushTimer = FALSE;
-    _IsFlushTimerActive = FALSE;
+    _RestartPeriodicFlushTimer = false;
+    _IsFlushTimerActive = false;
     _PeriodicFlushCounter = 0;
 
     //
@@ -2079,10 +2079,10 @@ OverlayStream::CoalesceRecords::CoalesceRecords(
 
 NTSTATUS
 OverlayStream::CreateCoalesceRecords(
-    __out CoalesceRecords::SPtr& Context,
-    __in ULONG IoBufferSize,
-    __in ULONG MetadataBufferSize,
-    __in ULONG ReservedMetadataSize
+    CoalesceRecords::SPtr& Context,
+    ULONG IoBufferSize,
+    ULONG MetadataBufferSize,
+    ULONG ReservedMetadataSize
     )
 {
     NTSTATUS status;
@@ -2130,13 +2130,13 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnCompleted(
     if (_RequestRefAcquired)
     {
         _OverlayStream->ReleaseRequestRef();
-        _RequestRefAcquired = FALSE;
+        _RequestRefAcquired = false;
     }    
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OperationCompletion);
@@ -2187,7 +2187,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -2196,13 +2196,13 @@ VOID
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OperationCompletion(
-    __in_opt KAsyncContextBase* const,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const,
+    KAsyncContextBase& Async
     )
 {
     NTSTATUS status = Async.Status();
@@ -2216,7 +2216,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnStart(
 {
     KInvariant(_State == Initial);
     
-    _RequestRefAcquired = FALSE;
+    _RequestRefAcquired = false;
 
     NTSTATUS status = _OverlayStream->TryAcquireRequestRef();
     if (! NT_SUCCESS(status))
@@ -2226,16 +2226,16 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnStart(
         return;
     }
 
-    _RequestRefAcquired = TRUE;
+    _RequestRefAcquired = true;
 
     FSMContinue(STATUS_SUCCESS);   
 }
 
 VOID
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::StartFlushRecords(
-    __in ULONGLONG ReserveToUse,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
+    ULONGLONG ReserveToUse,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _State = Initial;
 
@@ -2252,9 +2252,9 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::OnReuse(
 }
 
 OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::AsyncFlushingRecordsContext(
-    __in OverlayStream& OS,
-    __in OverlayStream::CoalesceRecords& CR,
-    __in RvdLogStream& DedicatedLogStream
+    OverlayStream& OS,
+    OverlayStream::CoalesceRecords& CR,
+    RvdLogStream& DedicatedLogStream
     ) :
     _OverlayStream(&OS),
     _CoalesceRecords(&CR),
@@ -2277,7 +2277,7 @@ OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::~AsyncFlushingRecor
 }
 
 VOID OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::CompleteFlushingAsyncs(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr appendContext;
@@ -2294,7 +2294,7 @@ VOID OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::CompleteFlushi
     
     if (appendContext)
     {
-        appendContext->_DestagingWriteContext->SetOrResetTruncateOnCompletion(TRUE);
+        appendContext->_DestagingWriteContext->SetOrResetTruncateOnCompletion(true);
     }
     
     while (!_CoalescingWrites.IsEmpty())
@@ -2305,7 +2305,7 @@ VOID OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext::CompleteFlushi
 }
 
 NTSTATUS OverlayStream::CoalesceRecords::CreateAsyncFlushingRecordsContext(
-    __out AsyncFlushingRecordsContext::SPtr& Context
+    AsyncFlushingRecordsContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -2354,8 +2354,8 @@ void OverlayStream::CoalesceRecords::InsertCurrentFlushingRecordsContext()
 }
 
 void OverlayStream::CoalesceRecords::RemoveFlushingRecordsContext(
-    __in NTSTATUS ,
-    __in AsyncFlushingRecordsContext& FlushingRecordsContext
+    NTSTATUS ,
+    AsyncFlushingRecordsContext& FlushingRecordsContext
     )
 {
     OverlayStream::CoalesceRecords::AsyncFlushingRecordsContext* p;
@@ -2411,11 +2411,11 @@ void OverlayStream::CoalesceRecords::RemoveAllFailedFlushingRecordsContext(
 
 
 NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
-    __inout RvdLogAsn& RecordAsn,
-    __in RvdLogStream::AsyncReadContext::ReadType Type,
-    __out ULONGLONG& Version,
-    __out KBuffer::SPtr& MetaDataBuffer,
-    __out KIoBuffer::SPtr& IoBuffer
+    RvdLogAsn& RecordAsn,
+    RvdLogStream::AsyncReadContext::ReadType Type,
+    ULONGLONG& Version,
+    KBuffer::SPtr& MetaDataBuffer,
+    KIoBuffer::SPtr& IoBuffer
     )
 {
     NTSTATUS status;
@@ -2537,7 +2537,7 @@ NTSTATUS OverlayStream::CoalesceRecords::FindDataInFlushingRecords(
 
             llCopy.Initialize(_LLDestination.GetHeaderSkipOffset(), _LLDestination.GetHeaderSkipOffset(),
                               metadataBuffer->GetBuffer(), metadataBuffer->QuerySize(), ioBuffer.RawPtr());
-            llCopy.InitializeExisting(FALSE);
+            llCopy.InitializeExisting(false);
             llCopy.SetCoreLoggerOverhead(0);  // This converts the LLRecord from a 'read' record to a 'write' record
             llCopy.SetDataSize(_LLDestination.GetDataSize());
             llCopy.UpdateValidationInformation();

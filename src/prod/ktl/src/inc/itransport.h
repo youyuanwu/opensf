@@ -30,23 +30,23 @@ public:
 
     virtual sockaddr* Get() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     GetFormat() = 0;
 
     virtual PVOID
     GetUserData() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Data
+        PVOID Data
         ) = 0;
 
     virtual size_t
     Size() = 0;
 
-    virtual NTSTATUS ToStringW(__out_ecount(len) PWSTR buf, __inout ULONG & len) const = 0;
+    virtual NTSTATUS ToStringW(/* len elements */ PWSTR buf, std::uint32_t & len) const = 0;
 
-    virtual NTSTATUS ToStringA(__out_ecount(len) PSTR buf, __inout ULONG & len) const = 0;
+    virtual NTSTATUS ToStringA(/* len elements */ PSTR buf, std::uint32_t & len) const = 0;
 
     virtual ~INetAddress(){}
 };
@@ -59,17 +59,17 @@ public:
     KIoTimestamps();
     void Reset();
 
-    ULONGLONG IoStartTime() const;
+    std::uint64_t IoStartTime() const;
     void RecordIoStart();
 
-    ULONGLONG IoCompleteTime() const;
+    std::uint64_t IoCompleteTime() const;
     void RecordIoComplete();
 
-    static void RecordCurrentTime(_Out_ ULONGLONG & timestamp);
+    static void RecordCurrentTime(std::uint64_t & timestamp);
 
 private:
-    ULONGLONG _ioStartTime;
-    ULONGLONG _ioCompleteTime;
+    std::uint64_t _ioStartTime;
+    std::uint64_t _ioCompleteTime;
 };
 
 class KSspiTimestamps
@@ -80,25 +80,25 @@ public:
     void Reset();
     
     // encryption here means encryption or decryption
-    ULONGLONG EncryptStartTime() const;
+    std::uint64_t EncryptStartTime() const;
     void RecordEncryptStart();
 
-    ULONGLONG EncryptCompleteTime() const;
+    std::uint64_t EncryptCompleteTime() const;
     void RecordEncryptComplete();
 
-    ULONGLONG NegotiateStartTime() const;
+    std::uint64_t NegotiateStartTime() const;
     void RecordNegotiateStart();
 
-    ULONGLONG NegotiateCompleteTime() const;
+    std::uint64_t NegotiateCompleteTime() const;
     void RecordNegotiateComplete();
 
 private:
     // Only the first send leads to negotiate operations, _negotiateStartTime and _negotiateCompleteTime are set to zero after the first send.
-    ULONGLONG _negotiateStartTime;
-    ULONGLONG _negotiateCompleteTime;
+    std::uint64_t _negotiateStartTime;
+    std::uint64_t _negotiateCompleteTime;
 
-    ULONGLONG _encryptStartTime;
-    ULONGLONG _encryptCompleteTime;
+    std::uint64_t _encryptStartTime;
+    std::uint64_t _encryptCompleteTime;
 };
 
 #endif
@@ -118,29 +118,29 @@ public:
 
     virtual NTSTATUS
     StartWrite(
-        __in       ULONG BufferCount,
-        __in       KMemRef* Buffers,
-        __in       ULONG Priority,
-        __in_opt   KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt   KAsyncContextBase* const ParentContext = nullptr
+              std::uint32_t BufferCount,
+              KMemRef* Buffers,
+              std::uint32_t Priority,
+          KAsyncContextBase::CompletionCallback Callback = 0,
+          KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesToTransfer() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesTransferred() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
@@ -167,28 +167,28 @@ public:
 
     virtual NTSTATUS
     StartRead(
-        __in       ULONG BufferCount,
-        __in       KMemRef* Buffers,
-        __in       ULONG Flags,
-        __in_opt   KAsyncContextBase::CompletionCallback Callback,
-        __in_opt   KAsyncContextBase* const ParentContext = nullptr
+              std::uint32_t BufferCount,
+              KMemRef* Buffers,
+              std::uint32_t Flags,
+          KAsyncContextBase::CompletionCallback Callback,
+          KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesToTransfer() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     BytesTransferred() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
@@ -214,53 +214,53 @@ public:
 
     virtual ~ISocket(){}
 
-    virtual VOID
+    virtual void
     Close() = 0;
 
     virtual NTSTATUS
     CreateReadOp(
-        __out ISocketReadOp::SPtr& NewOp
+        ISocketReadOp::SPtr& NewOp
         ) = 0;
 
     virtual NTSTATUS
     CreateWriteOp(
-        __out ISocketWriteOp::SPtr& NewOp
+        ISocketWriteOp::SPtr& NewOp
         ) = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     GetMaxMessageSize() = 0;
 
     virtual NTSTATUS
     GetLocalAddress(
-        __out INetAddress::SPtr& Addr
+        INetAddress::SPtr& Addr
         ) = 0;
 
     virtual NTSTATUS
     GetRemoteAddress(
-        __out INetAddress::SPtr& Addr
+        INetAddress::SPtr& Addr
         ) = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     PendingOps() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
     GetUserData() = 0;
 
-    virtual BOOLEAN
+    virtual std::uint8_t
     Ok() = 0;
 
     virtual PVOID
     GetSocketId() = 0;
 
-    virtual BOOLEAN
+    virtual std::uint8_t
     Lock() = 0;
 
-    virtual VOID
+    virtual void
     Unlock() = 0;
 };
 
@@ -277,21 +277,21 @@ public:
 
     virtual NTSTATUS
     StartConnect(
-        __in      INetAddress::SPtr& ConnectFrom,
-        __in      INetAddress::SPtr& ConnectTo,
-        __in_opt  KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt  KAsyncContextBase* const ParentContext = nullptr
+             INetAddress::SPtr& ConnectFrom,
+             INetAddress::SPtr& ConnectTo,
+         KAsyncContextBase::CompletionCallback Callback = 0,
+         KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
@@ -313,19 +313,19 @@ public:
 
     virtual NTSTATUS
     StartAccept(
-        __in_opt  KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt  KAsyncContextBase* const ParentContext = nullptr
+         KAsyncContextBase::CompletionCallback Callback = 0,
+         KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
     virtual KSharedPtr<ISocket>
     GetSocket() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
@@ -347,16 +347,16 @@ public:
 
     virtual NTSTATUS
     StartListen(
-        __in_opt  KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt  KAsyncContextBase* const ParentContext = nullptr
+         KAsyncContextBase::CompletionCallback Callback = 0,
+         KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual void
     OnStart() = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
@@ -379,29 +379,29 @@ public:
 
     virtual NTSTATUS
     CreateAcceptOp(
-        __out ISocketAcceptOp::SPtr& Accept
+        ISocketAcceptOp::SPtr& Accept
         ) = 0;
 
     virtual NTSTATUS
     CreateListenOp(
-        __out ISocketListenOp::SPtr& Accept
+        ISocketListenOp::SPtr& Accept
         ) = 0;
 
-    virtual VOID
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
     GetUserData() = 0;
 
-    virtual VOID
+    virtual void
     Shutdown() = 0;
 
-    virtual VOID
+    virtual void
     SetAcceptTerminated() = 0;
 
-    virtual BOOLEAN
+    virtual std::uint8_t
     AcceptTerminated() = 0;
 };
 
@@ -417,34 +417,34 @@ public:
 
     virtual NTSTATUS
     StartBind(
-        __in PWSTR  StringAddress,
-        __in USHORT Port,
-        __in_opt    KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt    KAsyncContextBase* const ParentContext = nullptr
+        PWSTR  StringAddress,
+        std::uint16_t Port,
+           KAsyncContextBase::CompletionCallback Callback = 0,
+           KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
     virtual NTSTATUS
     StartBind(
-        __in PWSTR  StringAddress,
-        __in sa_family_t addressFamily,
-        __in USHORT Port,
-        __in_opt    KAsyncContextBase::CompletionCallback Callback = 0,
-        __in_opt    KAsyncContextBase* const ParentContext = nullptr
-        ) = 0;
-
-    virtual NTSTATUS
-    StartBind(
-        _In_ PWSTR  StringAddress,
+        PWSTR  StringAddress,
         sa_family_t addressFamily,
-        USHORT Port,
-        PCWSTR sspiTarget,
-        _In_opt_ KAsyncContextBase::CompletionCallback Callback = 0,
-        _In_opt_ KAsyncContextBase* const ParentContext = nullptr
+        std::uint16_t Port,
+           KAsyncContextBase::CompletionCallback Callback = 0,
+           KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual VOID
+    virtual NTSTATUS
+    StartBind(
+        PWSTR  StringAddress,
+        sa_family_t addressFamily,
+        std::uint16_t Port,
+        PCWSTR sspiTarget,
+        KAsyncContextBase::CompletionCallback Callback = 0,
+        KAsyncContextBase* const ParentContext = nullptr
+        ) = 0;
+
+    virtual void
     SetUserData(
-        __in PVOID Ptr
+        PVOID Ptr
     ) = 0;
 
     virtual PVOID
@@ -467,35 +467,35 @@ public:
 
     virtual NTSTATUS CreateNetAddress(
         sockaddr_storage const * address,
-        __out INetAddress::SPtr & netAddress) = 0;
+        INetAddress::SPtr & netAddress) = 0;
 
     virtual NTSTATUS
     CreateBindAddressOp(
-        __out IBindAddressOp::SPtr& Bind
+        IBindAddressOp::SPtr& Bind
         ) = 0;
 
     virtual NTSTATUS
     CreateConnectOp(
-        __out ISocketConnectOp::SPtr& Connect
+        ISocketConnectOp::SPtr& Connect
         ) = 0;
 
     virtual NTSTATUS
     CreateListener(
-        __in  INetAddress::SPtr& Address,
-        __out ISocketListener::SPtr& Listener
+         INetAddress::SPtr& Address,
+        ISocketListener::SPtr& Listener
         ) = 0;
 
     virtual NTSTATUS
     SpawnDefaultClientAddress(
-        __out INetAddress::SPtr& Address
+        INetAddress::SPtr& Address
         ) = 0;
 
     virtual NTSTATUS
     SpawnDefaultListenerAddresses(
-        __inout KArray<INetAddress::SPtr>& Addresses
+        KArray<INetAddress::SPtr>& Addresses
         ) = 0;
 
-    virtual VOID
+    virtual void
     Shutdown() = 0;
 };
 

@@ -52,7 +52,7 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
         // This method returns the log stream id for the stream
         //
         virtual VOID
-        QueryLogStreamId(__out KtlLogStreamId& LogStreamId) = 0;
+        QueryLogStreamId(KtlLogStreamId& LogStreamId) = 0;
 
 
         //
@@ -93,15 +93,15 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartQueryRecordRange(
-                __out_opt KtlLogAsn* const LowestAsn,
-                __out_opt KtlLogAsn* const HighestAsn,
-                __out_opt KtlLogAsn* const LogTruncationAsn,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn* const LowestAsn,
+                KtlLogAsn* const HighestAsn,
+                KtlLogAsn* const LogTruncationAsn,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
         };
 
         virtual NTSTATUS
-        CreateAsyncQueryRecordRangeContext(__out AsyncQueryRecordRangeContext::SPtr& Context) = 0;        
+        CreateAsyncQueryRecordRangeContext(AsyncQueryRecordRangeContext::SPtr& Context) = 0;
 
 
 
@@ -131,9 +131,9 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartExtendReservation(
-                __in ULONGLONG ReservationSize,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                ULONGLONG ReservationSize,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
             //
             // This method asynchronously releases log
@@ -158,13 +158,13 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartContractReservation(
-                __in ULONGLONG ReservationSize,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                ULONGLONG ReservationSize,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
         };
 
         virtual NTSTATUS
-        CreateAsyncReservationContext(__out AsyncReservationContext::SPtr& Context) = 0;        
+        CreateAsyncReservationContext(AsyncReservationContext::SPtr& Context) = 0;
 
         virtual ULONGLONG
         QueryReservationSpace( ) = 0;
@@ -234,55 +234,55 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartWrite(
-                __in KtlLogAsn RecordAsn,
-                __in ULONGLONG Version,
-                __in ULONG MetaDataLength,
-                __in const KIoBuffer::SPtr& MetaDataBuffer,
-                __in const KIoBuffer::SPtr& IoBuffer,
-                __in ULONGLONG ReservationSpace,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn RecordAsn,
+                ULONGLONG Version,
+                ULONG MetaDataLength,
+                const KIoBuffer::SPtr& MetaDataBuffer,
+                const KIoBuffer::SPtr& IoBuffer,
+                ULONGLONG ReservationSpace,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
             virtual VOID
             StartWrite(
-                __in KtlLogAsn RecordAsn,
-                __in ULONGLONG Version,
-                __in ULONG MetaDataLength,
-                __in const KIoBuffer::SPtr& MetaDataBuffer,
-                __in const KIoBuffer::SPtr& IoBuffer,
-                __in ULONGLONG ReservationSpace,
-                __out ULONGLONG& LogSize,
-                __out ULONGLONG& LogSpaceRemaining,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn RecordAsn,
+                ULONGLONG Version,
+                ULONG MetaDataLength,
+                const KIoBuffer::SPtr& MetaDataBuffer,
+                const KIoBuffer::SPtr& IoBuffer,
+                ULONGLONG ReservationSpace,
+                ULONGLONG& LogSize,
+                ULONGLONG& LogSpaceRemaining,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             WriteAsync(
-                __in KtlLogAsn RecordAsn,
-                __in ULONGLONG Version,
-                __in ULONG MetaDataLength,
-                __in const KIoBuffer::SPtr& MetaDataBuffer,
-                __in const KIoBuffer::SPtr& IoBuffer,
-                __in ULONGLONG ReservationSpace,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                KtlLogAsn RecordAsn,
+                ULONGLONG Version,
+                ULONG MetaDataLength,
+                const KIoBuffer::SPtr& MetaDataBuffer,
+                const KIoBuffer::SPtr& IoBuffer,
+                ULONGLONG ReservationSpace,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 
             virtual ktl::Awaitable<NTSTATUS>
             WriteAsync(
-                __in KtlLogAsn RecordAsn,
-                __in ULONGLONG Version,
-                __in ULONG MetaDataLength,
-                __in const KIoBuffer::SPtr& MetaDataBuffer,
-                __in const KIoBuffer::SPtr& IoBuffer,
-                __in ULONGLONG ReservationSpace,
-                __out ULONGLONG& LogSize,
-                __out ULONGLONG& LogSpaceRemaining,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                KtlLogAsn RecordAsn,
+                ULONGLONG Version,
+                ULONG MetaDataLength,
+                const KIoBuffer::SPtr& MetaDataBuffer,
+                const KIoBuffer::SPtr& IoBuffer,
+                ULONGLONG ReservationSpace,
+                ULONGLONG& LogSize,
+                ULONGLONG& LogSpaceRemaining,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncWriteContext(__out AsyncWriteContext::SPtr& Context) = 0;
+        CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context) = 0;
 
         
         class AsyncReadContext abstract : public KAsyncContextBase
@@ -327,13 +327,13 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartRead(
-                __in KtlLogAsn RecordAsn,
-                __out_opt ULONGLONG* const Version,
-                __out ULONG& MetaDataLength,
-                __out KIoBuffer::SPtr& MetaDataBuffer,
-                __out KIoBuffer::SPtr& IoBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn RecordAsn,
+                ULONGLONG* const Version,
+                ULONG& MetaDataLength,
+                KIoBuffer::SPtr& MetaDataBuffer,
+                KIoBuffer::SPtr& IoBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 
             //
@@ -377,14 +377,14 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartReadPrevious(
-                __in KtlLogAsn NextRecordAsn,
-                __out_opt KtlLogAsn* RecordAsn,
-                __out_opt ULONGLONG* const Version,
-                __out ULONG& MetaDataLength,
-                __out KIoBuffer::SPtr& MetaDataBuffer,
-                __out KIoBuffer::SPtr& IoBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn NextRecordAsn,
+                KtlLogAsn* RecordAsn,
+                ULONGLONG* const Version,
+                ULONG& MetaDataLength,
+                KIoBuffer::SPtr& MetaDataBuffer,
+                KIoBuffer::SPtr& IoBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
             //
             // This method asynchronously reads an existing log record
@@ -427,14 +427,14 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartReadNext(
-                __in KtlLogAsn PreviousRecordAsn,
-                __out_opt KtlLogAsn* RecordAsn,
-                __out_opt ULONGLONG* const Version,
-                __out ULONG& MetaDataLength,
-                __out KIoBuffer::SPtr& MetaDataBuffer,
-                __out KIoBuffer::SPtr& IoBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn PreviousRecordAsn,
+                KtlLogAsn* RecordAsn,
+                ULONGLONG* const Version,
+                ULONG& MetaDataLength,
+                KIoBuffer::SPtr& MetaDataBuffer,
+                KIoBuffer::SPtr& IoBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             
             //
             // This method asynchronously reads an existing log record
@@ -478,30 +478,30 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartReadContaining(
-                __in KtlLogAsn SpecifiedRecordAsn,
-                __out_opt KtlLogAsn* RecordAsn,
-                __out_opt ULONGLONG* const Version,
-                __out ULONG& MetaDataLength,
-                __out KIoBuffer::SPtr& MetaDataBuffer,
-                __out KIoBuffer::SPtr& IoBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn SpecifiedRecordAsn,
+                KtlLogAsn* RecordAsn,
+                ULONGLONG* const Version,
+                ULONG& MetaDataLength,
+                KIoBuffer::SPtr& MetaDataBuffer,
+                KIoBuffer::SPtr& IoBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             ReadContainingAsync(
-                __in KtlLogAsn SpecifiedRecordAsn,
-                __out_opt KtlLogAsn* RecordAsn,
-                __out_opt ULONGLONG* const Version,
-                __out ULONG& MetaDataLength,
-                __out KIoBuffer::SPtr& MetaDataBuffer,
-                __out KIoBuffer::SPtr& IoBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                KtlLogAsn SpecifiedRecordAsn,
+                KtlLogAsn* RecordAsn,
+                ULONGLONG* const Version,
+                ULONG& MetaDataLength,
+                KIoBuffer::SPtr& MetaDataBuffer,
+                KIoBuffer::SPtr& IoBuffer,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncReadContext(__out AsyncReadContext::SPtr& Context) = 0;
+        CreateAsyncReadContext(AsyncReadContext::SPtr& Context) = 0;
 
         class AsyncMultiRecordReadContext abstract : public KAsyncContextBase
         {
@@ -541,24 +541,24 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartRead(
-                __in KtlLogAsn RecordAsn,
-                __inout KIoBuffer& MetaDataBuffer,
-                __inout KIoBuffer& IoBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KtlLogAsn RecordAsn,
+                KIoBuffer& MetaDataBuffer,
+                KIoBuffer& IoBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             ReadAsync(
-                __in KtlLogAsn RecordAsn,
-                __inout KIoBuffer& MetaDataBuffer,
-                __inout KIoBuffer& IoBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                KtlLogAsn RecordAsn,
+                KIoBuffer& MetaDataBuffer,
+                KIoBuffer& IoBuffer,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
         
         virtual NTSTATUS
-        CreateAsyncMultiRecordReadContext(__out AsyncMultiRecordReadContext::SPtr& Context) = 0;
+        CreateAsyncMultiRecordReadContext(AsyncMultiRecordReadContext::SPtr& Context) = 0;
         
         enum RecordDisposition : ULONG
         {
@@ -597,21 +597,21 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartQueryRecord(
-                __in KtlLogAsn RecordAsn,
-                __out_opt ULONGLONG* const Version,
+                KtlLogAsn RecordAsn,
+                ULONGLONG* const Version,
 #ifdef USE_RVDLOGGER_OBJECTS
-                __out_opt RvdLogStream::RecordDisposition* const Disposition,
+                RvdLogStream::RecordDisposition* const Disposition,
 #else
-                __out_opt KtlLogStream::RecordDisposition* const Disposition,
+                KtlLogStream::RecordDisposition* const Disposition,
 #endif
-                __out_opt ULONG* const IoBufferSize,
-                __out_opt ULONGLONG* const DebugInfo,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                ULONG* const IoBufferSize,
+                ULONGLONG* const DebugInfo,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             };
 
         virtual NTSTATUS
-        CreateAsyncQueryRecordContext(__out AsyncQueryRecordContext::SPtr& Context) = 0;        
+        CreateAsyncQueryRecordContext(AsyncQueryRecordContext::SPtr& Context) = 0;
                 
 
         struct RecordMetadata;
@@ -643,19 +643,19 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartQueryRecords(
-                __in KtlLogAsn LowestAsn,
-                __in KtlLogAsn HighestAsn,
+                KtlLogAsn LowestAsn,
+                KtlLogAsn HighestAsn,
 #ifdef USE_RVDLOGGER_OBJECTS
-                __in KArray<RvdLogStream::RecordMetadata>& ResultsArray,
+                KArray<RvdLogStream::RecordMetadata>& ResultsArray,
 #else
-                __in KArray<RecordMetadata>& ResultsArray,     
+                KArray<RecordMetadata>& ResultsArray,
 #endif
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             };
 
         virtual NTSTATUS
-        CreateAsyncQueryRecordsContext(__out AsyncQueryRecordsContext::SPtr& Context) = 0;        
+        CreateAsyncQueryRecordsContext(AsyncQueryRecordsContext::SPtr& Context) = 0;
 
 
         class AsyncTruncateContext abstract : public KAsyncContextBase
@@ -686,13 +686,13 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             Truncate(
-                __in KtlLogAsn TruncationPoint,
-                __in KtlLogAsn PreferredTruncationPoint
+                KtlLogAsn TruncationPoint,
+                KtlLogAsn PreferredTruncationPoint
             ) = 0;          
         };
 
         virtual NTSTATUS
-        CreateAsyncTruncateContext(__out AsyncTruncateContext::SPtr& Context) = 0;
+        CreateAsyncTruncateContext(AsyncTruncateContext::SPtr& Context) = 0;
 
         
         class AsyncStreamNotificationContext abstract : public KAsyncContextBase
@@ -742,14 +742,14 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             
             virtual VOID
             StartWaitForNotification(
-                __in ThresholdTypeEnum ThresholdType,
-                __in ULONGLONG ThresholdValue,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                ThresholdTypeEnum ThresholdType,
+                ULONGLONG ThresholdValue,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             };
 
         virtual NTSTATUS
-        CreateAsyncStreamNotificationContext(__out AsyncStreamNotificationContext::SPtr& Context) = 0;        
+        CreateAsyncStreamNotificationContext(AsyncStreamNotificationContext::SPtr& Context) = 0;
 
         
         class AsyncWriteMetadataContext abstract : public KAsyncContextBase
@@ -779,13 +779,13 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartWriteMetadata(
-                __in const KIoBuffer::SPtr& MetaDataBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KIoBuffer::SPtr& MetaDataBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
         };
 
         virtual NTSTATUS
-        CreateAsyncWriteMetadataContext(__out AsyncWriteMetadataContext::SPtr& Context) = 0;
+        CreateAsyncWriteMetadataContext(AsyncWriteMetadataContext::SPtr& Context) = 0;
 
         class AsyncReadMetadataContext abstract : public KAsyncContextBase
         {
@@ -817,13 +817,13 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartReadMetadata(
-                __out KIoBuffer::SPtr& MetaDataBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KIoBuffer::SPtr& MetaDataBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
         };
 
         virtual NTSTATUS
-        CreateAsyncReadMetadataContext(__out AsyncReadMetadataContext::SPtr& Context) = 0;
+        CreateAsyncReadMetadataContext(AsyncReadMetadataContext::SPtr& Context) = 0;
         
 
         class AsyncIoctlContext abstract : public KAsyncContextBase
@@ -869,26 +869,26 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             //
             virtual VOID
             StartIoctl(
-                __in ULONG ControlCode,
-                __in_opt KBuffer* const InBuffer,
-                __out ULONG& Result,
-                __out KBuffer::SPtr& OutBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                ULONG ControlCode,
+                KBuffer* const InBuffer,
+                ULONG& Result,
+                KBuffer::SPtr& OutBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             IoctlAsync(
-                __in ULONG ControlCode,
-                __in_opt KBuffer* const InBuffer,
-                __out ULONG& Result,
-                __out KBuffer::SPtr& OutBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                ULONG ControlCode,
+                KBuffer* const InBuffer,
+                ULONG& Result,
+                KBuffer::SPtr& OutBuffer,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncIoctlContext(__out AsyncIoctlContext::SPtr& Context) = 0;                
+        CreateAsyncIoctlContext(AsyncIoctlContext::SPtr& Context) = 0;
 
         typedef KDelegate<VOID(
             KAsyncContextBase* const,           // Parent; can be nullptr
@@ -897,13 +897,13 @@ class KtlLogStream abstract : public KObject<KtlLogStream>, public KShared<KtlLo
             )> CloseCompletionCallback;
         
         virtual NTSTATUS StartClose(
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt CloseCompletionCallback CloseCallbackPtr
+                KAsyncContextBase* const ParentAsyncContext,
+                CloseCompletionCallback CloseCallbackPtr
         ) = 0;
         
 #if defined(K_UseResumable)
         virtual ktl::Awaitable<NTSTATUS>
-        CloseAsync(__in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+        CloseAsync(KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
 };
 
@@ -1001,65 +1001,65 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
             //
             virtual VOID
             StartCreateLogStream(
-                __in const KtlLogStreamId& LogStreamId,
-                __in_opt const KString::CSPtr& LogStreamAlias,
-                __in_opt const KString::CSPtr& Path,
-                __in_opt KBuffer::SPtr& SecurityDescriptor,
-                __in ULONG MaximumMetaDataLength,
-                __in LONGLONG MaximumStreamSize,
-                __in ULONG MaximumRecordSize,
-                __out KtlLogStream::SPtr& LogStream,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KtlLogStreamId& LogStreamId,
+                const KString::CSPtr& LogStreamAlias,
+                const KString::CSPtr& Path,
+                KBuffer::SPtr& SecurityDescriptor,
+                ULONG MaximumMetaDataLength,
+                LONGLONG MaximumStreamSize,
+                ULONG MaximumRecordSize,
+                KtlLogStream::SPtr& LogStream,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             
             virtual VOID
             StartCreateLogStream(
-                __in const KtlLogStreamId& LogStreamId,
-                __in const KtlLogStreamType& LogStreamType,
-                __in_opt const KString::CSPtr& LogStreamAlias,
-                __in_opt const KString::CSPtr& Path,
-                __in_opt KBuffer::SPtr& SecurityDescriptor,
-                __in ULONG MaximumMetaDataLength,
-                __in LONGLONG MaximumStreamSize,
-                __in ULONG MaximumRecordSize,
-                __out KtlLogStream::SPtr& LogStream,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KtlLogStreamId& LogStreamId,
+                const KtlLogStreamType& LogStreamType,
+                const KString::CSPtr& LogStreamAlias,
+                const KString::CSPtr& Path,
+                KBuffer::SPtr& SecurityDescriptor,
+                ULONG MaximumMetaDataLength,
+                LONGLONG MaximumStreamSize,
+                ULONG MaximumRecordSize,
+                KtlLogStream::SPtr& LogStream,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             
             virtual VOID
             StartCreateLogStream(
-                __in const KtlLogStreamId& LogStreamId,
-                __in const KtlLogStreamType& LogStreamType,
-                __in_opt const KString::CSPtr& LogStreamAlias,
-                __in_opt const KString::CSPtr& Path,
-                __in_opt KBuffer::SPtr& SecurityDescriptor,
-                __in ULONG MaximumMetaDataLength,
-                __in LONGLONG MaximumStreamSize,
-                __in ULONG MaximumRecordSize,
-                __in DWORD Flags,
-                __out KtlLogStream::SPtr& LogStream,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KtlLogStreamId& LogStreamId,
+                const KtlLogStreamType& LogStreamType,
+                const KString::CSPtr& LogStreamAlias,
+                const KString::CSPtr& Path,
+                KBuffer::SPtr& SecurityDescriptor,
+                ULONG MaximumMetaDataLength,
+                LONGLONG MaximumStreamSize,
+                ULONG MaximumRecordSize,
+                DWORD Flags,
+                KtlLogStream::SPtr& LogStream,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
                 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             CreateLogStreamAsync(
-                __in const KtlLogStreamId& LogStreamId,
-                __in const KtlLogStreamType& LogStreamType,
-                __in_opt const KString::CSPtr& LogStreamAlias,
-                __in_opt const KString::CSPtr& Path,
-                __in_opt KBuffer::SPtr& SecurityDescriptor,
-                __in ULONG MaximumMetaDataLength,
-                __in LONGLONG MaximumStreamSize,
-                __in ULONG MaximumRecordSize,
-                __in DWORD Flags,
-                __out KtlLogStream::SPtr& LogStream,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                const KtlLogStreamId& LogStreamId,
+                const KtlLogStreamType& LogStreamType,
+                const KString::CSPtr& LogStreamAlias,
+                const KString::CSPtr& Path,
+                KBuffer::SPtr& SecurityDescriptor,
+                ULONG MaximumMetaDataLength,
+                LONGLONG MaximumStreamSize,
+                ULONG MaximumRecordSize,
+                DWORD Flags,
+                KtlLogStream::SPtr& LogStream,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncCreateLogStreamContext(__out AsyncCreateLogStreamContext::SPtr& Context) = 0;
+        CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Context) = 0;
 
         class AsyncDeleteLogStreamContext abstract : public KAsyncContextBase
         {
@@ -1095,20 +1095,20 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
             //
             virtual VOID
             StartDeleteLogStream(
-                __in const KtlLogStreamId& LogStreamId,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KtlLogStreamId& LogStreamId,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             DeleteLogStreamAsync(
-                __in const KtlLogStreamId& LogStreamId,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                const KtlLogStreamId& LogStreamId,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncDeleteLogStreamContext(__out AsyncDeleteLogStreamContext::SPtr& Context) = 0;
+        CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Context) = 0;
 
         class AsyncOpenLogStreamContext abstract : public KAsyncContextBase
         {
@@ -1141,24 +1141,24 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
             //
             virtual VOID
             StartOpenLogStream(
-                __in const KtlLogStreamId& LogStreamId,
-                __out ULONG* MaximumMetaDataSize,
-                __out KtlLogStream::SPtr& LogStream,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KtlLogStreamId& LogStreamId,
+                ULONG* MaximumMetaDataSize,
+                KtlLogStream::SPtr& LogStream,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             OpenLogStreamAsync(
-                __in const KtlLogStreamId& LogStreamId,
-                __out ULONG* MaximumMetaDataSize,
-                __out KtlLogStream::SPtr& LogStream,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                const KtlLogStreamId& LogStreamId,
+                ULONG* MaximumMetaDataSize,
+                KtlLogStream::SPtr& LogStream,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncOpenLogStreamContext(__out AsyncOpenLogStreamContext::SPtr& Context) = 0;
+        CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context) = 0;
 
 
         //
@@ -1196,22 +1196,22 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
                 //
                 virtual VOID
                 StartAssignAlias(
-                    __in KString::CSPtr& Alias,
-                    __in KtlLogStreamId LogStreamId,                             
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KString::CSPtr& Alias,
+                    KtlLogStreamId LogStreamId,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
                     
 #if defined(K_UseResumable)
                 virtual ktl::Awaitable<NTSTATUS>
                 AssignAliasAsync(
-                    __in KString::CSPtr& Alias,
-                    __in KtlLogStreamId LogStreamId,                             
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KString::CSPtr& Alias,
+                    KtlLogStreamId LogStreamId,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncAssignAliasContext(__out AsyncAssignAliasContext::SPtr& Context) = 0;
+        CreateAsyncAssignAliasContext(AsyncAssignAliasContext::SPtr& Context) = 0;
 
         class AsyncRemoveAliasContext abstract : public KAsyncContextBase
         {
@@ -1238,20 +1238,20 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
                 //
                 virtual VOID
                 StartRemoveAlias(
-                    __in KString::CSPtr& Alias,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KString::CSPtr& Alias,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
                     
 #if defined(K_UseResumable)
                 virtual ktl::Awaitable<NTSTATUS>
                 RemoveAliasAsync(
-                    __in KString::CSPtr& Alias,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KString::CSPtr& Alias,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncRemoveAliasContext(__out AsyncRemoveAliasContext::SPtr& Context) = 0;
+        CreateAsyncRemoveAliasContext(AsyncRemoveAliasContext::SPtr& Context) = 0;
         
         class AsyncResolveAliasContext abstract : public KAsyncContextBase
         {
@@ -1281,22 +1281,22 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
                 //
                 virtual VOID
                 StartResolveAlias(
-                    __in KString::CSPtr& Alias,
-                    __out KtlLogStreamId* LogStreamId,                           
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KString::CSPtr& Alias,
+                    KtlLogStreamId* LogStreamId,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
                 virtual ktl::Awaitable<NTSTATUS>
                 ResolveAliasAsync(
-                    __in KString::CSPtr& Alias,
-                    __out KtlLogStreamId* LogStreamId,                           
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KString::CSPtr& Alias,
+                    KtlLogStreamId* LogStreamId,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncResolveAliasContext(__out AsyncResolveAliasContext::SPtr& Context) = 0;
+        CreateAsyncResolveAliasContext(AsyncResolveAliasContext::SPtr& Context) = 0;
 
 
         class AsyncEnumerateStreamsContext abstract : public KAsyncContextBase
@@ -1326,20 +1326,20 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
                 //
                 virtual VOID
                 StartEnumerateStreams(
-                    __out KArray<KtlLogStreamId>& LogStreamIds,                           
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KArray<KtlLogStreamId>& LogStreamIds,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
                 virtual ktl::Awaitable<NTSTATUS>
                 EnumerateStreamsAsync(
-                    __out KArray<KtlLogStreamId>& LogStreamIds,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KArray<KtlLogStreamId>& LogStreamIds,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncEnumerateStreamsContext(__out AsyncEnumerateStreamsContext::SPtr& Context) = 0;
+        CreateAsyncEnumerateStreamsContext(AsyncEnumerateStreamsContext::SPtr& Context) = 0;
         
         
         typedef KDelegate<VOID(
@@ -1349,13 +1349,13 @@ class KtlLogContainer abstract : public KObject<KtlLogContainer>, public KShared
             )> CloseCompletionCallback;
         
         virtual NTSTATUS StartClose(
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt CloseCompletionCallback CloseCallbackPtr
+                KAsyncContextBase* const ParentAsyncContext,
+                CloseCompletionCallback CloseCallbackPtr
         ) = 0;
 
 #if defined(K_UseResumable)
         virtual ktl::Awaitable<NTSTATUS>
-        CloseAsync(__in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+        CloseAsync(KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
 };
 
@@ -1403,33 +1403,33 @@ class KtlLogManager abstract : public KAsyncServiceBase
         //        log operations are shutdown.
         //
         static NTSTATUS
-        CreateInproc(__in ULONG AllocationTag, __in KAllocator& Allocator, __out KtlLogManager::SPtr& Result);
+        CreateInproc(ULONG AllocationTag, KAllocator& Allocator, KtlLogManager::SPtr& Result);
 
         static NTSTATUS
-        CreateDriver(__in ULONG AllocationTag, __in KAllocator& Allocator, __out KtlLogManager::SPtr& Result);
+        CreateDriver(ULONG AllocationTag, KAllocator& Allocator, KtlLogManager::SPtr& Result);
 
         virtual NTSTATUS
         StartOpenLogManager(
-            __in_opt KAsyncContextBase* const ParentAsync, 
-            __in_opt OpenCompletionCallback OpenCallbackPtr,
-            __in_opt KAsyncGlobalContext* const GlobalContextOverride = nullptr) = 0;
+            KAsyncContextBase* const ParentAsync,
+            OpenCompletionCallback OpenCallbackPtr,
+            KAsyncGlobalContext* const GlobalContextOverride = nullptr) = 0;
 
 #if defined(K_UseResumable)
         virtual ktl::Awaitable<NTSTATUS>
         OpenLogManagerAsync(
-            __in_opt KAsyncContextBase* const ParentAsync,
-            __in_opt KAsyncGlobalContext* const GlobalContextOverride = nullptr) = 0;
+            KAsyncContextBase* const ParentAsync,
+            KAsyncGlobalContext* const GlobalContextOverride = nullptr) = 0;
 #endif
 
         virtual NTSTATUS
         StartCloseLogManager(
-            __in_opt KAsyncContextBase* const ParentAsync, 
-            __in_opt CloseCompletionCallback CloseCallbackPtr) = 0;
+            KAsyncContextBase* const ParentAsync,
+            CloseCompletionCallback CloseCallbackPtr) = 0;
 
 #if defined(K_UseResumable)
         virtual ktl::Awaitable<NTSTATUS>
         CloseLogManagerAsync(
-            __in_opt KAsyncContextBase* const ParentAsync) = 0;
+            KAsyncContextBase* const ParentAsync) = 0;
 #endif
         
         class AsyncCreateLogContainer abstract : public KAsyncContextBase
@@ -1466,97 +1466,97 @@ class KtlLogManager abstract : public KAsyncServiceBase
                 //
                 virtual VOID
                 StartCreateLogContainer(
-                    __in KGuid const& DiskId,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KGuid const& DiskId,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
                 virtual VOID
                 StartCreateLogContainer(
-                    __in KString const & Path,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KString const & Path,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
                 
                 virtual VOID
                 StartCreateLogContainer(
-                    __in KGuid const& DiskId,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __in DWORD Flags,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KGuid const& DiskId,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    DWORD Flags,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
                 virtual VOID
                 StartCreateLogContainer(
-                    __in KString const & Path,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __in DWORD Flags,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                    KString const & Path,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    DWORD Flags,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext,
+                    KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
             
 #if defined(K_UseResumable)
                 virtual ktl::Awaitable<NTSTATUS>
                 CreateLogContainerAsync(
-                    __in KGuid const& DiskId,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KGuid const& DiskId,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 
                 virtual ktl::Awaitable<NTSTATUS>
                 CreateLogContainerAsync(
-                    __in KString const & Path,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KString const & Path,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 
                 virtual ktl::Awaitable<NTSTATUS>
                 CreateLogContainerAsync(
-                    __in KGuid const& DiskId,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __in DWORD Flags,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KGuid const& DiskId,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    DWORD Flags,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 
                 virtual ktl::Awaitable<NTSTATUS>
                 CreateLogContainerAsync(
-                    __in KString const & Path,
-                    __in KtlLogContainerId const& LogContainerId,
-                    __in LONGLONG LogSize,
-                    __in ULONG MaximumNumberStreams,
-                    __in ULONG MaximumRecordSize,
-                    __in DWORD Flags,
-                    __out KtlLogContainer::SPtr& LogContainer,
-                    __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                    KString const & Path,
+                    KtlLogContainerId const& LogContainerId,
+                    LONGLONG LogSize,
+                    ULONG MaximumNumberStreams,
+                    ULONG MaximumRecordSize,
+                    DWORD Flags,
+                    KtlLogContainer::SPtr& LogContainer,
+                    KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncCreateLogContainerContext(__out AsyncCreateLogContainer::SPtr& Context) = 0;
+        CreateAsyncCreateLogContainerContext(AsyncCreateLogContainer::SPtr& Context) = 0;
 
         class AsyncOpenLogContainer abstract : public KAsyncContextBase
         {
@@ -1587,41 +1587,41 @@ class KtlLogManager abstract : public KAsyncServiceBase
             //
             virtual VOID
             StartOpenLogContainer(
-                __in const KGuid& DiskId,
-                __in const KtlLogContainerId& LogContainerId,
-                __out KtlLogContainer::SPtr& LogContainer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KGuid& DiskId,
+                const KtlLogContainerId& LogContainerId,
+                KtlLogContainer::SPtr& LogContainer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             OpenLogContainerAsync(
-                __in const KGuid& DiskId,
-                __in const KtlLogContainerId& LogId,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __out KtlLogContainer::SPtr& LogContainer) = 0;
+                const KGuid& DiskId,
+                const KtlLogContainerId& LogId,
+                KAsyncContextBase* const ParentAsyncContext,
+                KtlLogContainer::SPtr& LogContainer) = 0;
 #endif
             
             virtual VOID
             StartOpenLogContainer(
-                __in KString const & Path,
-                __in const KtlLogContainerId& LogContainerId,
-                __out KtlLogContainer::SPtr& LogContainer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KString const & Path,
+                const KtlLogContainerId& LogContainerId,
+                KtlLogContainer::SPtr& LogContainer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             OpenLogContainerAsync(
-                __in KString const & Path,
-                __in const KtlLogContainerId& LogId,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __out KtlLogContainer::SPtr& LogContainer) = 0;
+                KString const & Path,
+                const KtlLogContainerId& LogId,
+                KAsyncContextBase* const ParentAsyncContext,
+                KtlLogContainer::SPtr& LogContainer) = 0;
 #endif
         };
 
         virtual NTSTATUS
-        CreateAsyncOpenLogContainerContext(__out AsyncOpenLogContainer::SPtr& Context) = 0;
+        CreateAsyncOpenLogContainerContext(AsyncOpenLogContainer::SPtr& Context) = 0;
 
         class AsyncDeleteLogContainer abstract : public KAsyncContextBase
         {
@@ -1647,29 +1647,29 @@ class KtlLogManager abstract : public KAsyncServiceBase
 
             virtual VOID
             StartDeleteLogContainer(
-                __in const KGuid& DiskId,
-                __in const KtlLogContainerId& LogContainerId,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KGuid& DiskId,
+                const KtlLogContainerId& LogContainerId,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
             virtual VOID
             StartDeleteLogContainer(
-                __in KString const & Path,
-                __in const KtlLogContainerId& LogContainerId,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                KString const & Path,
+                const KtlLogContainerId& LogContainerId,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
 
 #if defined(K_UseResumable)
             virtual ktl::Awaitable<NTSTATUS>
             DeleteLogContainerAsync(
-                __in KString const & Path,
-                __in const KtlLogContainerId& LogContainerId,
-                __in_opt KAsyncContextBase* const ParentAsyncContext) = 0;
+                KString const & Path,
+                const KtlLogContainerId& LogContainerId,
+                KAsyncContextBase* const ParentAsyncContext) = 0;
 #endif      
         };
 
         virtual NTSTATUS
-        CreateAsyncDeleteLogContainerContext(__out AsyncDeleteLogContainer::SPtr& Context) = 0;
+        CreateAsyncDeleteLogContainerContext(AsyncDeleteLogContainer::SPtr& Context) = 0;
 
         class AsyncEnumerateLogContainers abstract : public KAsyncContextBase
         {
@@ -1695,14 +1695,14 @@ class KtlLogManager abstract : public KAsyncServiceBase
             //
             virtual VOID
             StartEnumerateLogContainers(
-                __in const KGuid& DiskId,
-                __out KArray<KtlLogContainerId>& LogIdArray,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                const KGuid& DiskId,
+                KArray<KtlLogContainerId>& LogIdArray,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
         };
 
         virtual NTSTATUS
-        CreateAsyncEnumerateLogContainersContext(__out AsyncEnumerateLogContainers::SPtr& Context)= 0;
+        CreateAsyncEnumerateLogContainersContext(AsyncEnumerateLogContainers::SPtr& Context)= 0;
 
 
         typedef enum
@@ -1954,16 +1954,16 @@ class KtlLogManager abstract : public KAsyncServiceBase
             //
             virtual VOID
             StartConfigure(
-                __in ULONG Code,
-                __in_opt KBuffer* const InBuffer,
-                __out ULONG& Result,
-                __out KBuffer::SPtr& OutBuffer,
-                __in_opt KAsyncContextBase* const ParentAsyncContext,
-                __in_opt KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
+                ULONG Code,
+                KBuffer* const InBuffer,
+                ULONG& Result,
+                KBuffer::SPtr& OutBuffer,
+                KAsyncContextBase* const ParentAsyncContext,
+                KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
         };
 
         virtual NTSTATUS
-        CreateAsyncConfigureContext(__out AsyncConfigureContext::SPtr& Context) = 0;                
+        CreateAsyncConfigureContext(AsyncConfigureContext::SPtr& Context) = 0;
 
     protected:
         using KAsyncContextBase::Cancel;
@@ -2061,11 +2061,11 @@ public:
         {
             if (__atomic_compare_exchange_n(&_Value, &oldValue, newValue, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             {
-                return TRUE;
+                return true;
             }
         }
 
-        return FALSE;
+        return false;
     }
 
     __inline BOOLEAN

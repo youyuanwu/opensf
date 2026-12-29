@@ -27,9 +27,9 @@ class KAsyncLock;
 // events accross components.
 //
 
-class KActivityId : public KStrongType<KActivityId, ULONGLONG>
+class KActivityId : public KStrongType<KActivityId, std::uint64_t>
 {
-    K_STRONG_TYPE(KActivityId, ULONGLONG);
+    K_STRONG_TYPE(KActivityId, std::uint64_t);
 
 public:
 
@@ -41,7 +41,7 @@ public:
 
 //** KAsyncContextBase related definitions
 
-const ULONGLONG KAsyncGlobalContextTypeName = K_MAKE_TYPE_TAG('txtG', 'nysA');
+const std::uint64_t KAsyncGlobalContextTypeName = K_MAKE_TYPE_TAG('txtG', 'nysA');
 
 class KAsyncGlobalContext abstract: public KObject<KAsyncGlobalContext>, public KShared<KAsyncGlobalContext>, public KTagBase<KAsyncGlobalContext, KAsyncGlobalContextTypeName>
 {
@@ -61,11 +61,11 @@ public:
     //
 
     static KActivityId
-    GetActivityId( __in_opt KAsyncGlobalContext::SPtr const GlobalContext );
+    GetActivityId( KAsyncGlobalContext::SPtr const GlobalContext );
 
 };
 
-const ULONGLONG KAsyncContextBaseTypeName = K_MAKE_TYPE_TAG('esaB', 'nysA');
+const std::uint64_t KAsyncContextBaseTypeName = K_MAKE_TYPE_TAG('esaB', 'nysA');
 
 class KAsyncContextBase : public KObject<KAsyncContextBase>, public KShared<KAsyncContextBase>, public KTagBase<KAsyncContextBase, KAsyncContextBaseTypeName>
 {
@@ -92,7 +92,7 @@ public:
     //
     // Can be called from any thread
     //
-    BOOLEAN
+    std::uint8_t
     Cancel();
 
     // Reset the instance for another operation
@@ -101,10 +101,10 @@ public:
     //
     // Can be called from any thread
     //
-    VOID
+    void
     Reuse();
 
-    typedef KDelegate<VOID(
+    typedef KDelegate<void(
         KAsyncContextBase* const,           // Parent; can be nullptr
         KAsyncContextBase&                  // CompletingSubOp
         )> CompletionCallback;
@@ -119,7 +119,7 @@ public:
     GetGlobalContext();
 
     // Override the KAsyncGlobalContext associated with a KAsyncContextBase instance
-    VOID
+    void
     SetGlobalContext(KAsyncGlobalContext::SPtr GlobalContext);
 
     // Return the activity id from the KAsyncGlobalContext if there is one.
@@ -127,12 +127,12 @@ public:
     GetActivityId();
 
     // Determine if calling thread is executing within the current KAsyncContextBase apartment
-    BOOLEAN
+    std::uint8_t
     IsInApartment();
 
     // Generate a callback in the current KAsyncContextBase apartment.
     NTSTATUS
-    CallbackAsyncContext(__in ULONG AllocationTag, __in CompletionCallback Completion);
+    CallbackAsyncContext(std::uint32_t AllocationTag, CompletionCallback Completion);
 
 
     //* Advanced threading behavior control API
@@ -147,10 +147,10 @@ public:
     //
     //  NOTE: Only valid while in a Initialized state - failfast in all other states.
     //
-    VOID
-    SetDefaultSystemThreadPoolUsage(BOOLEAN OnOrOff);
+    void
+    SetDefaultSystemThreadPoolUsage(std::uint8_t OnOrOff);
 
-    BOOLEAN
+    std::uint8_t
     GetDefaultSystemThreadPoolUsage();
 
     // Control the detachment behavior of the completion callback thread
@@ -170,22 +170,22 @@ public:
     //        See: KThreadPool::DetachCurrentThread()
     //      - Can only be set while in a Initialized or Operating states - failfast in all other states
     //
-    VOID
-    SetDetachThreadOnCompletion(BOOLEAN OnOrOff);
+    void
+    SetDetachThreadOnCompletion(std::uint8_t OnOrOff);
 
-    BOOLEAN
+    std::uint8_t
     GetDetachThreadOnCompletion();
 
 
 protected:
     // Derivation support API
 
-    typedef KDelegate<VOID(
-        BOOLEAN,                            // IsAcquired
+    typedef KDelegate<void(
+        std::uint8_t,                            // IsAcquired
         KAsyncLock&                         // LockAttempted
         )> LockAcquiredCallback;
 
-    typedef KDelegate<VOID(
+    typedef KDelegate<void(
         void*                               // Context
         )> CompletingCallback;
 
@@ -213,11 +213,11 @@ protected:
     // Can be called from any thread. The object is Addref()'d to support an independent instance model. This self ref-count is
     // released immediately after parent (or independent) completion callback is called.
     //
-    VOID
+    void
     Start(
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in_opt CompletionCallback CallbackPtr,
-        __in_opt KAsyncGlobalContext* const GlobalContextOverride = nullptr);
+        KAsyncContextBase* const ParentAsyncContext,
+        CompletionCallback CallbackPtr,
+        KAsyncGlobalContext* const GlobalContextOverride = nullptr);
 
     // Signal current operation completion
     //
@@ -235,8 +235,8 @@ protected:
     //
     // Can be called from any thread
     //
-    BOOLEAN
-    Complete(__in NTSTATUS Status);
+    std::uint8_t
+    Complete(NTSTATUS Status);
 
     // Additional Parameters:
     //      Callback - called iif a TRUE would be returned
@@ -244,8 +244,8 @@ protected:
     //
     //      NOTE: When Callback is invoked, an internal spinlock is being held within the Complete() logic - use at your own risk
     //
-    BOOLEAN
-    Complete(__in_opt CompletingCallback Callback, __in_opt void* CallbackContext, __in NTSTATUS Status);
+    std::uint8_t
+    Complete(CompletingCallback Callback, void* CallbackContext, NTSTATUS Status);
 
     // Attempt to acquire ownership of an KAsyncLock instance
     //
@@ -260,8 +260,8 @@ protected:
     //
     // Can be called from any thread BUT from within the apartment of the current KAsyncContextBase instance.
     //
-    VOID
-    AcquireLock(__in KAsyncLock& LockRef, __in LockAcquiredCallback AcquiredCallback);
+    void
+    AcquireLock(KAsyncLock& LockRef, LockAcquiredCallback AcquiredCallback);
 
     // Release ownership of an KAsyncLock instance
     //
@@ -270,8 +270,8 @@ protected:
     //
     // Can be called from any thread
     //
-    VOID
-    ReleaseLock(__in KAsyncLock& LockRef);
+    void
+    ReleaseLock(KAsyncLock& LockRef);
 
     // Test if this KAsyncContextBase instance is the owner of a KAsyncLock instance
     //
@@ -284,8 +284,8 @@ protected:
     //
     // Can be called from any thread
     //
-    BOOLEAN
-    IsLockOwner(__in KAsyncLock& LockRef);
+    std::uint8_t
+    IsLockOwner(KAsyncLock& LockRef);
 
     // Try to increment the outstanding Activity Count for the instance
     //
@@ -297,8 +297,8 @@ protected:
     //
     // Can be called from any thread
     //
-    BOOLEAN
-    TryAcquireActivities(ULONG NumberToAcquire = 1);
+    std::uint8_t
+    TryAcquireActivities(std::uint32_t NumberToAcquire = 1);
 
     // Increment the outstanding Activity Count for the instance
     //
@@ -309,8 +309,8 @@ protected:
     //
     // Can be called from any thread
     //
-    VOID
-    AcquireActivities(ULONG NumberToAcquire = 1);
+    void
+    AcquireActivities(std::uint32_t NumberToAcquire = 1);
 
     // Decrement the outstanding Activity Count for the instance
     //
@@ -324,11 +324,11 @@ protected:
     //
     // Can be called from any thread
     //
-    BOOLEAN
-    ReleaseActivities(ULONG NumberToRelease = 1);
+    std::uint8_t
+    ReleaseActivities(std::uint32_t NumberToRelease = 1);
 
     // Return the current value of the outstanding Activity Count for the instance
-    ULONG
+    std::uint32_t
     QueryActivityCount();
 
     // Release the current KAsync's apartment.
@@ -346,7 +346,7 @@ protected:
     //        states (e.g. OnStart(), OnCancel(), LockAcquiredCallback, or sub-op completion) or
     //        a FAILFAST will occur.
     //
-    VOID
+    void
     ReleaseApartment();
 
 protected:
@@ -357,14 +357,14 @@ protected:
     //
     // Default Behavior: Complete(STATUS_SUCCESS) is called.
     //
-    virtual VOID
+    virtual void
     OnStart();
 
     // Derivation should stop and complete its current operational activity at fast as possible.
     //
     // Default Behavior: None.
     //
-    virtual VOID
+    virtual void
     OnCancel();
 
     // Reuse() has been called.
@@ -375,7 +375,7 @@ protected:
     //
     // Default Behavior: none.
     //
-    virtual VOID
+    virtual void
     OnReuse();
 
     // Inform the derivation that the current instance has entered its Completed state.
@@ -388,7 +388,7 @@ protected:
     // NOTE: This method is called in the Apartment of the parent if one was supplied and the
     //       current instance. In either case it is safe to access the current instance's state.
     //
-    virtual VOID
+    virtual void
     OnCompleted();
 
 private:
@@ -400,13 +400,13 @@ private:
     friend class KAsyncContextTestDerivation;
     friend class KAsyncContextInterceptor;
 
-    virtual VOID
+    virtual void
     FailFast();
 
-    virtual VOID
+    virtual void
     HandleOutstandingLocksHeldAtComplete();
 
-    virtual VOID
+    virtual void
     PrivateOnFinalize();
 
 private:
@@ -415,7 +415,7 @@ private:
     using KObject<KAsyncContextBase>::SetStatus;        // Disallow derivation use of SetStatus() - must use Complete()
 
     // The KAsyncContextBase state machine defines the following event types:
-    enum EventType : UCHAR
+    enum EventType : std::uint8_t
     {
         NoEvent,
         StartEvent,                 // Start() is called
@@ -428,7 +428,7 @@ private:
     };
 
     // At any moment the instance level dispatcher is in one of the following states:
-    enum DispatcherState : UCHAR
+    enum DispatcherState : std::uint8_t
     {
         WaitingOnAcquireLock,       // The instance is queued waiting for ownership of one (only) KAsyncLock
         Runnable,                   // The instance is waiting for thread assignment by the ThreadPool
@@ -440,17 +440,17 @@ private:
     struct EventFlags
     {
     public:
-        BOOLEAN _StartPending           : 1;
-        BOOLEAN _CompletePending        : 1;
-        BOOLEAN _CancelPending          : 1;
-        BOOLEAN _WaitCompletePending    : 1;
-        BOOLEAN _AlertCompletePending   : 1;
-        BOOLEAN _CompletionDonePending  : 1;
+        std::uint8_t _StartPending           : 1;
+        std::uint8_t _CompletePending        : 1;
+        std::uint8_t _CancelPending          : 1;
+        std::uint8_t _WaitCompletePending    : 1;
+        std::uint8_t _AlertCompletePending   : 1;
+        std::uint8_t _CompletionDonePending  : 1;
 
-        inline BOOLEAN
+        inline std::uint8_t
         IsClear();
 
-        inline BOOLEAN
+        inline std::uint8_t
         IsWorkPending()
         {
             return _StartPending ||
@@ -472,21 +472,21 @@ private:
     public:
         ExecutionState();
 
-        inline BOOLEAN
+        inline std::uint8_t
         IsClear();
 
         DispatcherState _DispatcherState : 8;
-        BOOLEAN         _AcquireLockRequested : 1;
-        BOOLEAN         _DetachThreadOnCompletion : 1;              // Thread will be detached before completion callback
-        BOOLEAN         _UsingSystemThreadPool : 1;                 // Captures the default thread pool for this instance
-        BOOLEAN         _KtlUsingSystemThreadPool : 1;              // Captures the default thread pool for ThisKtlSystem
+        std::uint8_t         _AcquireLockRequested : 1;
+        std::uint8_t         _DetachThreadOnCompletion : 1;              // Thread will be detached before completion callback
+        std::uint8_t         _UsingSystemThreadPool : 1;                 // Captures the default thread pool for this instance
+        std::uint8_t         _KtlUsingSystemThreadPool : 1;              // Captures the default thread pool for ThisKtlSystem
     };
 
     // Data structure types for the overloaded _WaitListEntrySpace storage space
     class WorkItem : public KThreadPool::WorkItem
     {
     public:
-        VOID Execute() override;
+        void Execute() override;
     };
 
     // Routines to schedule various events from ANY thread - does not cause direct dispatch. Intutative view: Each of these
@@ -499,13 +499,13 @@ private:
 
     // BUG, richhas, xxxxx, Consider: if running at PASSIVE_LEVEL - hyjack calling thread for dispatch; else schedule at
     //                                hiPri if thread not scheduled already for the current context.
-    VOID
+    void
     ScheduleStart(
-        __in_opt KAsyncContextBase* const ParentAsyncContext,
-        __in CompletionCallback CallbackPtr,
-        __in_opt KAsyncGlobalContext* const GlobalContext);
+        KAsyncContextBase* const ParentAsyncContext,
+        CompletionCallback CallbackPtr,
+        KAsyncGlobalContext* const GlobalContext);
 
-    BOOLEAN
+    std::uint8_t
     ScheduleCancel();
 
     // BUG, richhas, xxxxx, Consider: If not running at PASSIVE_LEVEL, hyjack calling thread for dispatch; else
@@ -513,33 +513,33 @@ private:
     //                                current context.
     //
     // TRUE returned if completion actually scheduled
-    BOOLEAN
+    std::uint8_t
     ScheduleComplete(
-        __in NTSTATUS CompletionStatus,
-        __in_opt CompletingCallback Callback,
-        __in void* CallbackContext);
+        NTSTATUS CompletionStatus,
+        CompletingCallback Callback,
+        void* CallbackContext);
 
-    BOOLEAN
+    std::uint8_t
     ScheduleCompletionDone();                               // TRUE - if completion executed (not just scheduled)
 
-    VOID
+    void
     ScheduleLockAcquireCompletion();
 
-    VOID
-    ScheduleSubOpCompletion(__in KAsyncContextBase& CompletedSubOpContext);
+    void
+    ScheduleSubOpCompletion(KAsyncContextBase& CompletedSubOpContext);
 
-    inline BOOLEAN
+    inline std::uint8_t
     UnsafeEnsureThread();
 
     inline KThreadPool& GetThreadPool();
 
-    VOID
+    void
     ScheduleThreadPoolThread();
 
     // Instance Level Dispatcher and State Machine.
     //
     // The Instance Level State Machine is made of a set of state specific dispatchers; each with the following signature:
-    typedef BOOLEAN (KAsyncContextBase::* StateSpecificDispatcher)(__in BOOLEAN Continued); // returns true to continue
+    typedef std::uint8_t (KAsyncContextBase::* StateSpecificDispatcher)(std::uint8_t Continued); // returns true to continue
                                                                                             // dispatching - allows for
                                                                                             // change-state-and-continue
                                                                                             // semantics
@@ -560,68 +560,68 @@ private:
     //  *  - Only way to change to Initalized state is via Reuse() call
 
     // Entry point for ThreadPool dispatch
-    VOID
+    void
     Dispatcher();
 
     // Dispatchers for each possible state.
-    BOOLEAN
-    InitializedStateDispatcher(__in BOOLEAN Continued);
+    std::uint8_t
+    InitializedStateDispatcher(std::uint8_t Continued);
 
-    BOOLEAN
-    OperatingStateDispatcher(__in BOOLEAN Continued);
+    std::uint8_t
+    OperatingStateDispatcher(std::uint8_t Continued);
 
-    BOOLEAN
-    CompletingStateDispatcher(__in BOOLEAN Continued);
+    std::uint8_t
+    CompletingStateDispatcher(std::uint8_t Continued);
 
-    BOOLEAN
-    CompletionPendingStateDispatcher(__in BOOLEAN Continued);
+    std::uint8_t
+    CompletionPendingStateDispatcher(std::uint8_t Continued);
 
-    BOOLEAN
-    CompletedStateDispatcher(__in BOOLEAN Continued);
+    std::uint8_t
+    CompletedStateDispatcher(std::uint8_t Continued);
 
     EventType
     UnsafeGetNextEvent();
 
-    inline VOID
+    inline void
     SubOpStarted();
 
-    BOOLEAN
+    std::uint8_t
     UnsafeCancelPendingAcquireLock();
 
-    inline BOOLEAN
-    UnsafeIsPendingLockAcquire(__in KAsyncLock& ForLock);
+    inline std::uint8_t
+    UnsafeIsPendingLockAcquire(KAsyncLock& ForLock);
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsInitializedState();
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsOperatingState();
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsStarting();
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsCompletingState();
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsCompletionPendingState();
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsCompletedState();
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsReusable();
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsWorkPending();
 
     inline static KAsyncContextBase*
-    KAsyncContextBasePtrFromWaitListEntry(__in LinkListEntry* WaitListEntryPtr);
+    KAsyncContextBasePtrFromWaitListEntry(LinkListEntry* WaitListEntryPtr);
 
     inline static KAsyncContextBase*
-    KAsyncContextBasePtrFromWorkItemEntry(__in WorkItem* WorkItemEntryPtr);
+    KAsyncContextBasePtrFromWorkItemEntry(WorkItem* WorkItemEntryPtr);
 
-    inline BOOLEAN
+    inline std::uint8_t
     IsAcquiringLock();
 
     inline LinkListEntry&
@@ -630,26 +630,26 @@ private:
     inline WorkItem&
     WorkItemEntry();
 
-    inline VOID
+    inline void
     InitializeWaitListEntry();
 
-    inline VOID
+    inline void
     FreeWaitListEntry();
 
-    inline VOID
+    inline void
     InitializeWorkItemEntry();
 
-    inline VOID
+    inline void
     FreeWorkItemEntry();
 
 private:
     std::mutex                   _ThisLock;
     ExecutionState              _ExecutionState;
     LinkListHeader              _CompletionQueue;   // BUG, richhas, xxxxx, consider only fwd link - saves 8 bytes
-    ULONG                       _PendingWorkCount;  // Includes all sub-ops that are not complete;
+    std::uint32_t                       _PendingWorkCount;  // Includes all sub-ops that are not complete;
                                                     // a pending lock acquire (if outstanding); and additionally
                                                     // includes count events via AcquireActivity()/ReleaseActivities()
-    std::atomic<LONG>           _LocksHeld;
+    std::atomic<std::int32_t>           _LocksHeld;
     std::atomic<std::thread::id> _CurrentDispatchThreadId{};
 
     // State to support ReleaseApartment() behavior
@@ -688,7 +688,7 @@ private:
 };
 
 // inline method implementations
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::EventFlags::IsClear()
 {
     return !(_StartPending
@@ -699,23 +699,23 @@ KAsyncContextBase::EventFlags::IsClear()
         || _CompletionDonePending);
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::ExecutionState::IsClear()
 {
     return !_AcquireLockRequested && EventFlags::IsClear();
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsWorkPending()
 {
     return _ExecutionState.IsWorkPending() || !_CompletionQueue.IsEmpty();
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::UnsafeEnsureThread()
 {
     // KAssert(_ThisLock.IsHeld());
-    BOOLEAN threadNeeded = (_ExecutionState._DispatcherState != Runnable)
+    std::uint8_t threadNeeded = (_ExecutionState._DispatcherState != Runnable)
                         && (_ExecutionState._DispatcherState != Running);
 
     if (threadNeeded)
@@ -723,7 +723,7 @@ KAsyncContextBase::UnsafeEnsureThread()
         if ((_ExecutionState._DispatcherState == WaitingOnAcquireLock) && UnsafeCancelPendingAcquireLock())
         {
             KInvariant(!_ExecutionState._AlertCompletePending);
-            _ExecutionState._AlertCompletePending = TRUE;
+            _ExecutionState._AlertCompletePending = true;
         }
 
         KInvariant(!WaitListEntry().IsLinked());    // Must not be linked
@@ -734,7 +734,7 @@ KAsyncContextBase::UnsafeEnsureThread()
 }
 
 // SubOps report in here as they Start()
-inline VOID
+inline void
 KAsyncContextBase::SubOpStarted()
 {
     _ThisLock.lock();
@@ -748,70 +748,70 @@ KAsyncContextBase::SubOpStarted()
 
 // NOTE: This is "called" (inlined) only by KAsyncLock::CancelAcquire to which is ONLY called by
 //       UnsafeCancelPendingAcquireLock(). This is done for the sake of modularity and lock order.
-inline BOOLEAN
-KAsyncContextBase::UnsafeIsPendingLockAcquire(__in KAsyncLock& ForLock)
+inline std::uint8_t
+KAsyncContextBase::UnsafeIsPendingLockAcquire(KAsyncLock& ForLock)
 {
     // KAssert(_ThisLock.IsHeld());
     return IsAcquiringLock() && !_ExecutionState._WaitCompletePending && (_LockPtr == &ForLock);
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsInitializedState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::InitializedStateDispatcher;
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsStarting()
 {
     return (IsInitializedState() && _ExecutionState._StartPending);
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsOperatingState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::OperatingStateDispatcher;
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsCompletingState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::CompletingStateDispatcher;
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsCompletionPendingState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::CompletionPendingStateDispatcher;
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsCompletedState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::CompletedStateDispatcher;
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsReusable()
 {
     return IsInitializedState() || IsCompletedState();
 }
 
 inline KAsyncContextBase*
-KAsyncContextBase::KAsyncContextBasePtrFromWaitListEntry(__in LinkListEntry* WaitListEntryPtr)
+KAsyncContextBase::KAsyncContextBasePtrFromWaitListEntry(LinkListEntry* WaitListEntryPtr)
 {
-    static const SIZE_T offsetOfWaitListEntry = (SIZE_T)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
-    return (KAsyncContextBase*)(((UCHAR*)WaitListEntryPtr) - offsetOfWaitListEntry);
+    static const std::size_t offsetOfWaitListEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
+    return (KAsyncContextBase*)(((std::uint8_t*)WaitListEntryPtr) - offsetOfWaitListEntry);
 }
 
 inline KAsyncContextBase*
-KAsyncContextBase::KAsyncContextBasePtrFromWorkItemEntry(__in WorkItem* WorkItemEntryPtr)
+KAsyncContextBase::KAsyncContextBasePtrFromWorkItemEntry(WorkItem* WorkItemEntryPtr)
 {
-    static const SIZE_T offsetOfWorkItemEntry = (SIZE_T)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
-    return (KAsyncContextBase*)(((UCHAR*)WorkItemEntryPtr) - offsetOfWorkItemEntry);
+    static const std::size_t offsetOfWorkItemEntry = (std::size_t)&(((KAsyncContextBase*)nullptr)->_WaitListEntrySpace);
+    return (KAsyncContextBase*)(((std::uint8_t*)WorkItemEntryPtr) - offsetOfWorkItemEntry);
 }
 
-inline BOOLEAN
+inline std::uint8_t
 KAsyncContextBase::IsAcquiringLock()
 {
     return _LockPtr != nullptr;
@@ -829,25 +829,25 @@ KAsyncContextBase::WorkItemEntry()
     return (*reinterpret_cast<KAsyncContextBase::WorkItem*>(&_WaitListEntrySpace[0]));
 }
 
-inline VOID
+inline void
 KAsyncContextBase::InitializeWaitListEntry()
 {
     new(&_WaitListEntrySpace[0]) LinkListEntry();
 }
 
-inline VOID
+inline void
 KAsyncContextBase::FreeWaitListEntry()
 {
     WaitListEntry().~LinkListEntry();
 }
 
-inline VOID
+inline void
 KAsyncContextBase::InitializeWorkItemEntry()
 {
     new(&_WaitListEntrySpace[0]) WorkItem();
 }
 
-inline VOID
+inline void
 KAsyncContextBase::FreeWorkItemEntry()
 {
     WorkItemEntry().~WorkItem();
@@ -880,9 +880,9 @@ public:
     //* KAsyncContextInterceptor factory
     static NTSTATUS
     Create(
-        __in ULONG AllocationTag,
-        __in KAllocator& Allocator,
-        __out KSharedPtr<KAsyncContextInterceptor>& Context);
+        std::uint32_t AllocationTag,
+        KAllocator& Allocator,
+        KSharedPtr<KAsyncContextInterceptor>& Context);
 
     //* Start interception of a subject KAsyncContextBase instance derivation behavior.
     //
@@ -894,13 +894,13 @@ public:
     //  calling any virtual methods on the intercepted instance directly while it is intercepted
     //  is not supported and will cause bad things to happen.
     //
-    VOID EnableIntercept(KAsyncContextBase& OnAsync);
+    void EnableIntercept(KAsyncContextBase& OnAsync);
 
     //* Disable interception of KAsyncContextBase instance derivation behavior.
     //
     //  NOTE: the intercepted instance can't be in a STATUS_PENDING state or a fail fast will occur.
     //
-    VOID DisableIntercept();
+    void DisableIntercept();
 
     //* Return a reference to the current intercepted instance
     inline KAsyncContextBase&
@@ -911,10 +911,10 @@ public:
         return *result;
     }
 
-    VOID ForwardOnStart();
-    VOID ForwardOnCancel();
-    VOID ForwardOnReuse();
-    VOID ForwardOnCompleted();
+    void ForwardOnStart();
+    void ForwardOnCancel();
+    void ForwardOnReuse();
+    void ForwardOnCompleted();
 
 protected:
     virtual void OnStartIntercepted() {}
@@ -922,19 +922,19 @@ protected:
     virtual void OnCompletedIntercepted() {}
     virtual void OnReuseIntercepted() {}
 
-    static const ULONG OnStartVtableOffset = 3;
+    static const std::uint32_t OnStartVtableOffset = 3;
     typedef void(*OnStartCallback)(PVOID);
     OnStartCallback _OnStartCallback;
 
-    static const ULONG OnCancelVtableOffset = 4;
+    static const std::uint32_t OnCancelVtableOffset = 4;
     typedef void(*OnCancelCallback)(PVOID);
     OnCancelCallback _OnCancelCallback;
 
-    static const ULONG OnReuseVtableOffset = 5;
+    static const std::uint32_t OnReuseVtableOffset = 5;
     typedef void(*OnReuseCallback)(PVOID);
     OnReuseCallback _OnReuseCallback;
 
-    static const ULONG OnCompletedVtableOffset = 6;
+    static const std::uint32_t OnCompletedVtableOffset = 6;
     typedef void(*OnCompletedCallback)(PVOID);
     OnCompletedCallback _OnCompletedCallback;
 
@@ -947,12 +947,12 @@ private:
     using KAsyncContextBase::OnCompleted;
     using KAsyncContextBase::OnReuse;
 
-    VOID OnStart();
-    VOID OnCancel();
-    VOID OnCompleted();
-    VOID OnReuse();
-    VOID HandleOutstandingLocksHeldAtComplete();
-    VOID PrivateOnFinalize();
+    void OnStart();
+    void OnCancel();
+    void OnCompleted();
+    void OnReuse();
+    void HandleOutstandingLocksHeldAtComplete();
+    void PrivateOnFinalize();
 
 private:
 
@@ -988,7 +988,7 @@ private:
 // as the macro parameter.
 //
 
-#define K_ASYNC_SUCCESS(Status) (NT_SUCCESS(Status) ? KFatal(Status == STATUS_PENDING), TRUE : FALSE)
+#define K_ASYNC_SUCCESS(Status) (NT_SUCCESS(Status) ? KFatal(Status == STATUS_PENDING), true : false)
 
 // KTL++    Support for C++ co-routine support (co_await and co_yield)
 //
@@ -1086,7 +1086,7 @@ namespace ktl
     {
         struct promise_type
         {
-            void *operator new(__in size_t sz) noexcept
+            void *operator new(size_t sz) noexcept
             {
 #if defined(KCo$ForceTaskFrameAllocationFailure)
                 {
@@ -1103,7 +1103,7 @@ namespace ktl
                 return frame;
             }
 
-            void operator delete(__in void* p) noexcept
+            void operator delete(void* p) noexcept
             {
 #if defined(KCo$IncludeAllocationCounting)
                 KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
@@ -1119,10 +1119,10 @@ namespace ktl
 #if defined(CLANG_5_0_1_PLUS)
             void unhandled_exception() noexcept
 #else
-            void set_exception(__in std::exception_ptr)
+            void set_exception(std::exception_ptr)
 #endif
             {
-                KInvariant(FALSE);
+                KInvariant(false);
             }
 
             promise_type(promise_type const&) noexcept = delete;
@@ -1167,7 +1167,7 @@ namespace ktl
         friend promise_type;
         bool        _AllocationFailureTask = false;
 
-        Task(__in bool FailedAllocation) : _AllocationFailureTask(FailedAllocation) {}
+        Task(bool FailedAllocation) : _AllocationFailureTask(FailedAllocation) {}
     };
 
     // Alias for typeless exception state variable
@@ -1234,39 +1234,39 @@ namespace ktl
             return *this;
         }
 
-        __forceinline void Reuse() { _StateValue = 0; }
+        inline void Reuse() { _StateValue = 0; }
 
-        __forceinline void ResultReady()
+        inline void ResultReady()
         {
             // Indicate Ready: Result (void, value, or exception yielded)
             TrySetBitsWhileNot(ReadyBit, 0);
         }
 
-        __forceinline bool TryToSuspend()
+        inline bool TryToSuspend()
         {
             // Set Suspended iif TryToFinalize() has not raced ahead
             return TrySetBitsWhileNot(SuspendedBit, FinalHeldBit);
         }
 
-        __forceinline bool TryToFinalize(AwaitableState* ResultOnTrue = nullptr)
+        inline bool TryToFinalize(AwaitableState* ResultOnTrue = nullptr)
         {
             // Set _FinalHeld iif TryToSuspend() has not raced ahead
             return TrySetBitsWhileNot(FinalHeldBit, SuspendedBit, ResultOnTrue);
         }
 
-        __forceinline bool TryToScheduleCalloutOnFinalHeld()
+        inline bool TryToScheduleCalloutOnFinalHeld()
         {
             // Set _CalloutOnFinalHeld iif TryToFinalize() has not raced ahead
             return TrySetBitsWhileNot(CalloutBit, FinalHeldBit);
         }
 
-        __forceinline void SetAwaitSuspendActive()
+        inline void SetAwaitSuspendActive()
         {
             // Indicate suspend_await (co_await) is active and must be completed before another call to is is valid
             TrySetBitsWhileNot(AwaitSuspendBit, 0);
         }
 
-        __forceinline void SetResumed()
+        inline void SetResumed()
         {
             // Indicate that continuation occured async via resume()
             TrySetBitsWhileNot(ResumedBit, 0);
@@ -1279,7 +1279,7 @@ namespace ktl
         bool IsCalloutOnFinalHeld() const { return GetValue() & CalloutBit; }
         bool IsAwaitSuspendActive() const { return GetValue() & AwaitSuspendBit; }
         bool IsResumed() const { return GetValue() & ResumedBit; }
-        ULONGLONG GetValue() const { return _StateValue.load(); }
+        std::uint64_t GetValue() const { return _StateValue.load(); }
 
         static AwaitableState Make_ResultReady() { return AwaitableState(ReadyBit); }
         static AwaitableState Make_Suspended() { return AwaitableState(SuspendedBit); }
@@ -1319,7 +1319,7 @@ namespace ktl
         std::exception_ptr          _exception = nullptr;
         AwaitableState              _state;
 
-        void *operator new(__in size_t sz) noexcept
+        void *operator new(size_t sz) noexcept
         {
 #if defined(KCo$ForceAwaitableTFrameAllocationFailure)
             if (::_g_ForceAwaitableTFrameAllocationFailure)
@@ -1334,7 +1334,7 @@ namespace ktl
             return frame;
         }
 
-        void operator delete(__in void* p) noexcept
+        void operator delete(void* p) noexcept
         {
 #if defined(KCo$IncludeAllocationCounting)
             KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < UINT64_MAX);
@@ -1351,7 +1351,7 @@ namespace ktl
         {
             _exception = std::current_exception();
 #else
-        void set_exception(__in std::exception_ptr Exception)
+        void set_exception(std::exception_ptr Exception)
         {
             _exception = Exception;
 #endif
@@ -1376,7 +1376,7 @@ namespace ktl
         bool await_ready() noexcept { return false; }
         void await_resume() noexcept {}
 
-        static void await_suspend(__in coroutine_handle<_PromiseT> h) noexcept
+        static void await_suspend(coroutine_handle<_PromiseT> h) noexcept
         {
             KInvariant(h.promise()._state.IsReady());
 
@@ -1423,7 +1423,7 @@ namespace ktl
             return _returnValue;
         }
 
-        void return_value(__in const _RetT& Value)
+        void return_value(const _RetT& Value)
         {
             _returnValue = Value;
             std::atomic_thread_fence(std::memory_order_seq_cst);
@@ -1477,23 +1477,23 @@ namespace ktl
         typedef Promise<_RetT> promise_type;
         coroutine_handle<promise_type> _myHandle = nullptr;          // nullptr indicates allocation failure		
 
-        explicit Awaitable(__in coroutine_handle<promise_type> Handle) noexcept
+        explicit Awaitable(coroutine_handle<promise_type> Handle) noexcept
             :  _myHandle(Handle)
         {
         };
 
         Awaitable() = default;
 
-        Awaitable(__in const Awaitable& Other) = delete;
-        Awaitable& operator=(__in const Awaitable& Other) = delete;
+        Awaitable(const Awaitable& Other) = delete;
+        Awaitable& operator=(const Awaitable& Other) = delete;
 
-        Awaitable(__in Awaitable&& Other) noexcept
+        Awaitable(Awaitable&& Other) noexcept
         {
             _myHandle = Other._myHandle;
             Other._myHandle = nullptr;
         }
 
-        Awaitable& operator=(__in Awaitable&& Other) noexcept
+        Awaitable& operator=(Awaitable&& Other) noexcept
         {
             if (&Other != this)
             {
@@ -1582,7 +1582,7 @@ namespace ktl
             return _myHandle.promise().value();
         }
 
-        bool await_suspend(__in coroutine_handle<> Handle) noexcept
+        bool await_suspend(coroutine_handle<> Handle) noexcept
         {
             if (!_myHandle)
             {
@@ -1724,7 +1724,7 @@ namespace ktl
         }
 
     public:
-        KCoLock(__in KtlSystem& Sys) : _system(Sys) {}
+        KCoLock(KtlSystem& Sys) : _system(Sys) {}
 
         ~KCoLock()
         {
@@ -1769,7 +1769,7 @@ namespace ktl
         //                                         When runing on a KTL thread, there is a very little perf value
         //                                         to be had by passing true.
         //
-        bool Release(__in_opt bool AllowRecursion = false)
+        bool Release(bool AllowRecursion = false)
         {
             LinkListEntry*      nextOwner = nullptr;
             bool                doScheduleOnSysTP = ((!AllowRecursion) && (!_system.IsCurrentThreadOwned()));
@@ -1800,7 +1800,7 @@ namespace ktl
             if (!doScheduleOnSysTP)
             {
                 // Defer to top of this ktl thread stack
-                _system.DefaultSystemThreadPool().QueueWorkItem(*Continuation::FromLinkAddress(*nextOwner), TRUE);
+                _system.DefaultSystemThreadPool().QueueWorkItem(*Continuation::FromLinkAddress(*nextOwner), true);
             }
             else if (!KThreadPool::TrySubmit(Callback, Continuation::FromLinkAddress(*nextOwner)))
             {
@@ -2147,7 +2147,7 @@ namespace ktl
 
             // deferedCallback::Execute() is guaranteeed to NOT to be called until after the currect KTL thread 
             // returns from within the co_await below - in suspension
-            Sys.DefaultSystemThreadPool().QueueWorkItem(deferedCallback, TRUE);
+            Sys.DefaultSystemThreadPool().QueueWorkItem(deferedCallback, true);
             co_await x;
             //* Continued from #1: On TP worker thread
 
@@ -2236,9 +2236,9 @@ namespace ktl
         {
         public:
             InplaceStartAwaiter(
-                __in KAsyncContextBase& Async,
-                __in_opt KAsyncContextBase* const Parent,
-                __in_opt KAsyncGlobalContext* const GlobalContext)
+                KAsyncContextBase& Async,
+                KAsyncContextBase* const Parent,
+                KAsyncGlobalContext* const GlobalContext)
             {
                 Reuse(Async, Parent, GlobalContext);
             }
@@ -2250,27 +2250,27 @@ namespace ktl
                 _parentAsync = nullptr;
                 _globalContext = nullptr;
                 _status = STATUS_SUCCESS;
-                _doStart = TRUE;
+                _doStart = true;
             }
 
             ~InplaceStartAwaiter();
 
-            void SetDoStart(BOOLEAN DoStart)
+            void SetDoStart(std::uint8_t DoStart)
             {
                 _doStart = DoStart;
             }
 
             void Reuse(
-                __in KAsyncContextBase& Async,
-                __in_opt KAsyncContextBase* const Parent,
-                __in_opt KAsyncGlobalContext* const GlobalContext)
+                KAsyncContextBase& Async,
+                KAsyncContextBase* const Parent,
+                KAsyncGlobalContext* const GlobalContext)
             {
                 KInvariant(!_awaiterHandle);
                 _async = &Async;
                 _parentAsync = Parent;
                 _globalContext = GlobalContext;
                 _status = STATUS_SUCCESS;
-                _doStart = TRUE;
+                _doStart = true;
                 _state.Reuse();
             }
 
@@ -2281,7 +2281,7 @@ namespace ktl
                 return _status;
             }
 
-            bool await_suspend(__in coroutine_handle<> CrHandle)
+            bool await_suspend(coroutine_handle<> CrHandle)
             {
                 return DoAwaitSuspend(CrHandle);
             }
@@ -2295,7 +2295,7 @@ namespace ktl
             }
 
         protected:
-            bool DoAwaitSuspend(__in coroutine_handle<> CrHandle)
+            bool DoAwaitSuspend(coroutine_handle<> CrHandle)
             {
                 // Assert if await_suspended has been called and we have reached this point. Protect promise state from a buggy
                 // app with racing co_await.
@@ -2337,8 +2337,8 @@ namespace ktl
 
         private:
             void OnCompletionCallback(
-                __in_opt KAsyncContextBase* const,           // Parent Async Awaiter; can be nullptr
-                __in KAsyncContextBase& CompletingAsync) noexcept
+                KAsyncContextBase* const,           // Parent Async Awaiter; can be nullptr
+                KAsyncContextBase& CompletingAsync) noexcept
             {
                 _status = CompletingAsync.Status();
                 KInvariant((!_doStart) || !_awaiterHandle.done());      // !_doStart can indicate that _awaiterHandle has not been set yet
@@ -2369,7 +2369,7 @@ namespace ktl
             coroutine_handle<>      _awaiterHandle = nullptr;
             AwaitableState          _state;
             NTSTATUS                _status;
-            BOOLEAN                 _doStart;
+            std::uint8_t                 _doStart;
         };
 
         class StartAwaiter : public InplaceStartAwaiter, public KShared<StartAwaiter>
@@ -2379,12 +2379,12 @@ namespace ktl
         public:
             // Add static factory
             static __declspec(noinline)
-            NTSTATUS Create(__in KAllocator& Allocator,
-                    __in ULONG Tag,
-                    __in KAsyncContextBase& Async,
-                    __out StartAwaiter::SPtr& Result,
-                    __in_opt KAsyncContextBase* const Parent = nullptr,
-                    __in_opt KAsyncGlobalContext* const GlobalContext = nullptr)
+            NTSTATUS Create(KAllocator& Allocator,
+                    std::uint32_t Tag,
+                    KAsyncContextBase& Async,
+                    StartAwaiter::SPtr& Result,
+                    KAsyncContextBase* const Parent = nullptr,
+                    KAsyncGlobalContext* const GlobalContext = nullptr)
             {
                 Result = _new(Tag, Allocator) StartAwaiter(Async, Parent, GlobalContext);
                 if (!Result)
@@ -2400,7 +2400,7 @@ namespace ktl
                 return STATUS_SUCCESS;
             }
 
-            bool await_suspend(__in coroutine_handle<> CrHandle)
+            bool await_suspend(coroutine_handle<> CrHandle)
             {
                 StartAwaiter::SPtr      thisPtr = this;         // keep stable until return
                 return DoAwaitSuspend(CrHandle);
@@ -2408,9 +2408,9 @@ namespace ktl
 
         private:
             StartAwaiter(
-                __in KAsyncContextBase& Async,
-                __in_opt KAsyncContextBase* const Parent,
-                __in_opt KAsyncGlobalContext* const GlobalContext)
+                KAsyncContextBase& Async,
+                KAsyncContextBase* const Parent,
+                KAsyncGlobalContext* const GlobalContext)
                 : InplaceStartAwaiter(Async, Parent, GlobalContext)
             {
             }

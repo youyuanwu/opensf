@@ -38,13 +38,13 @@ KAWIpcLIFOList::~KAWIpcLIFOList()
 {
     if (_IsCreator)
     {
-        KInvariant(std::atomic_ref(*_OnListCountPtr).load() == (LONG)((_Count64K + _Count4096 + _Count1024 + _Count64)));
+        KInvariant(std::atomic_ref(*_OnListCountPtr).load() == (std::int32_t)((_Count64K + _Count4096 + _Count1024 + _Count64)));
     }
 }
 
 KAWIpcLIFOList::KAWIpcLIFOList(
-    __in KAWIpcSharedMemory& SharedMemory,
-    __in BOOLEAN Initialize
+    KAWIpcSharedMemory& SharedMemory,
+    std::uint8_t Initialize
     )
 {   
     _SharedMemory = &SharedMemory;
@@ -58,13 +58,13 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         //
         // Compute the number of messages for the different sizes
         //
-        ULONG totalSize;
-        ULONG sizeLeft;
-        ULONG count64K;
-        ULONG count4096;
-        ULONG count1024;
-        ULONG count64;
-        ULONG offset;
+        std::uint32_t totalSize;
+        std::uint32_t sizeLeft;
+        std::uint32_t count64K;
+        std::uint32_t count4096;
+        std::uint32_t count1024;
+        std::uint32_t count64;
+        std::uint32_t offset;
         KAWIpcMessage* message;
         std::memset(_SharedMemory->GetBaseAddress(), 0, _SharedMemory->GetSize());
 
@@ -102,7 +102,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         listHeads->Offset64K = offset;
         _ListHead64K = &listHeads->Head64K.Head;
         _Count64K = count64K;
-        for (ULONG i = 0; i < count64K; i++)
+        for (std::uint32_t i = 0; i < count64K; i++)
         {
             message = (KAWIpcMessage*)_SharedMemory->OffsetToPtr(offset);
             message->SizeIncludingHeader = SixtyFourKb;
@@ -113,7 +113,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         listHeads->Offset4096 = offset;
         _ListHead4096 = &listHeads->Head4096.Head;
         _Count4096 = count4096;
-        for (ULONG i = 0; i < count4096; i++)
+        for (std::uint32_t i = 0; i < count4096; i++)
         {
             message = (KAWIpcMessage*)_SharedMemory->OffsetToPtr(offset);
             message->SizeIncludingHeader = FourKb;
@@ -124,7 +124,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         listHeads->Offset1024 = offset;
         _ListHead1024 = &listHeads->Head1024.Head;
         _Count1024 = count1024;
-        for (ULONG i = 0; i < count1024; i++)
+        for (std::uint32_t i = 0; i < count1024; i++)
         {
             message = (KAWIpcMessage*)_SharedMemory->OffsetToPtr(offset);
             message->SizeIncludingHeader = OneKb;
@@ -135,7 +135,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         listHeads->Offset64 = offset;
         _ListHead64 = &listHeads->Head64.Head;
         _Count64 = count64;        
-        for (ULONG i = 0; i < count64; i++)
+        for (std::uint32_t i = 0; i < count64; i++)
         {
             message = (KAWIpcMessage*)_SharedMemory->OffsetToPtr(offset);
             message->SizeIncludingHeader = SixtyFour;
@@ -155,15 +155,15 @@ KAWIpcLIFOList::KAWIpcLIFOList(
 
    
 NTSTATUS KAWIpcLIFOList::CreateAndInitialize(
-    __in KAWIpcSharedMemory& SharedMemory,
-    __in KAllocator& Allocator,
-    __in ULONG AllocatorTag,
-    __out KAWIpcLIFOList::SPtr& Context
+    KAWIpcSharedMemory& SharedMemory,
+    KAllocator& Allocator,
+    std::uint32_t AllocatorTag,
+    KAWIpcLIFOList::SPtr& Context
 )
 {
     KAWIpcLIFOList::SPtr context;
     
-    context = _new(AllocatorTag, Allocator) KAWIpcLIFOList(SharedMemory, TRUE);
+    context = _new(AllocatorTag, Allocator) KAWIpcLIFOList(SharedMemory, true);
     if (! context)
     {
         KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
@@ -180,15 +180,15 @@ NTSTATUS KAWIpcLIFOList::CreateAndInitialize(
 }
 
 NTSTATUS KAWIpcLIFOList::Create(
-    __in KAWIpcSharedMemory& SharedMemory,
-    __in KAllocator& Allocator,
-    __in ULONG AllocatorTag,
-    __out KAWIpcLIFOList::SPtr& Context
+    KAWIpcSharedMemory& SharedMemory,
+    KAllocator& Allocator,
+    std::uint32_t AllocatorTag,
+    KAWIpcLIFOList::SPtr& Context
 )
 {
     KAWIpcLIFOList::SPtr context;
     
-    context = _new(AllocatorTag, Allocator) KAWIpcLIFOList(SharedMemory, FALSE);
+    context = _new(AllocatorTag, Allocator) KAWIpcLIFOList(SharedMemory, false);
     if (! context)
     {
         KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
@@ -205,13 +205,13 @@ NTSTATUS KAWIpcLIFOList::Create(
 }
 
 KAWIpcMessage* KAWIpcLIFOList::Remove(
-    __in ULONG Size
+    std::uint32_t Size
     )
 {
-    ULONG* listHead = nullptr;
-    ULONG oldHead;
-    ULONG newHead;
-    ULONG entry;
+    std::uint32_t* listHead = nullptr;
+    std::uint32_t oldHead;
+    std::uint32_t newHead;
+    std::uint32_t entry;
     KAWIpcMessage* entryPtr;
 
     if (Size <= SixtyFour)
@@ -224,7 +224,7 @@ KAWIpcMessage* KAWIpcLIFOList::Remove(
     } else if (Size <= SixtyFourKb) {
         listHead = _ListHead64K;
     } else {
-        KInvariant(FALSE);    // Allocation greater than max
+        KInvariant(false);    // Allocation greater than max
     }
     
     auto const deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
@@ -248,8 +248,8 @@ retry:
             // If a lock cannot be acquired within a minute then
             // something is wrong and so we need to just failfast
             //
-            KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (ULONGLONG)this, (ULONGLONG)listHead);
-            KInvariant(FALSE);
+            KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (std::uint64_t)this, (std::uint64_t)listHead);
+            KInvariant(false);
         }
         
         std::this_thread::yield();
@@ -261,15 +261,15 @@ retry:
     return(entryPtr);
 }
 
-VOID KAWIpcLIFOList::Add(
-    __in KAWIpcMessage& Message
+void KAWIpcLIFOList::Add(
+    KAWIpcMessage& Message
     )
 {
-    ULONG* listHead = nullptr;
-    ULONG oldHead;
-    ULONG newHead;
-    ULONG size;
-    ULONG entryOffset;
+    std::uint32_t* listHead = nullptr;
+    std::uint32_t oldHead;
+    std::uint32_t newHead;
+    std::uint32_t size;
+    std::uint32_t entryOffset;
     KAWIpcMessage* message = &Message;
 
     KInvariant(message->Next == 0);
@@ -304,7 +304,7 @@ VOID KAWIpcLIFOList::Add(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }
         
@@ -323,8 +323,8 @@ retry:
             // If a lock cannot be acquired within a minute then
             // something is wrong and so we need to just failfast
             //
-            KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (ULONGLONG)this, (ULONGLONG)listHead);
-            KInvariant(FALSE);
+            KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (std::uint64_t)this, (std::uint64_t)listHead);
+            KInvariant(false);
         }
         
         std::this_thread::yield();
@@ -343,9 +343,9 @@ KAWIpcMessageAllocator::~KAWIpcMessageAllocator()
 }
 
 NTSTATUS KAWIpcMessageAllocator::Create(
-    __in KAllocator& Allocator,
-    __in ULONG AllocatorTag,
-    __out KAWIpcMessageAllocator::SPtr& Context
+    KAllocator& Allocator,
+    std::uint32_t AllocatorTag,
+    KAWIpcMessageAllocator::SPtr& Context
     )
 {
     KAWIpcMessageAllocator::SPtr context;
@@ -367,9 +367,9 @@ NTSTATUS KAWIpcMessageAllocator::Create(
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::OpenAsync(
-    __in KAWIpcLIFOList& Lifo,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+    KAWIpcLIFOList& Lifo,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
     NTSTATUS status;
     
@@ -393,7 +393,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcMessageAllocator::OnServiceOpen()
+void KAWIpcMessageAllocator::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -409,14 +409,14 @@ Task KAWIpcMessageAllocator::OpenTask()
     //
     KAWIpcMessageAllocator::SPtr thisPtr = this;
 
-    _IsCancelled = FALSE;
+    _IsCancelled = false;
     
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcMessageAllocator::OpenTask", status,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_Lifo.RawPtr(),
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);
+                        (std::uint64_t)this,
+                        (std::uint64_t)_Lifo.RawPtr(),
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
 
     CompleteOpen(status);   
     co_return;
@@ -444,15 +444,15 @@ ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcMessageAllocator::OnDeferredClosing()
+void KAWIpcMessageAllocator::OnDeferredClosing()
 {
     //
     // Cancel any waiting operations
     //
-    _IsCancelled = TRUE;
+    _IsCancelled = true;
 }
 
-VOID KAWIpcMessageAllocator::OnServiceClose()
+void KAWIpcMessageAllocator::OnServiceClose()
 {
     CloseTask();
 }
@@ -467,26 +467,26 @@ Task KAWIpcMessageAllocator::CloseTask()
     
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcMessageAllocator::CloseTask", STATUS_SUCCESS,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_Lifo.RawPtr(),
-                        (ULONGLONG)0,
-                        (ULONGLONG)0);
+                        (std::uint64_t)this,
+                        (std::uint64_t)_Lifo.RawPtr(),
+                        (std::uint64_t)0,
+                        (std::uint64_t)0);
     
     CompleteClose(STATUS_SUCCESS);
     co_return;
 }
 
 ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::AllocateAsync(
-    __in ULONG Size,
-    __out KAWIpcMessage*& Message
+    std::uint32_t Size,
+    KAWIpcMessage*& Message
     )
 {
-    KCoService$ApiEntry(TRUE);
+    KCoService$ApiEntry(true);
 
     KAWIpcMessageAllocator::SPtr thisPtr = this;
-    static const ULONG startThrottleDelayInMs = 1;
-    static const ULONG maxThrottleDelayInMs = 256;
-    ULONG throttleDelayInMs = startThrottleDelayInMs;
+    static const std::uint32_t startThrottleDelayInMs = 1;
+    static const std::uint32_t maxThrottleDelayInMs = 256;
+    std::uint32_t throttleDelayInMs = startThrottleDelayInMs;
     NTSTATUS status = STATUS_SUCCESS;
     NTSTATUS statusDontCare;
         
@@ -521,8 +521,8 @@ ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::AllocateAsync(
     co_return(status);
 }
 
-VOID KAWIpcMessageAllocator::Free(
-    __in KAWIpcMessage* Message
+void KAWIpcMessageAllocator::Free(
+    KAWIpcMessage* Message
     )
 {
     _Lifo->Add(*Message);

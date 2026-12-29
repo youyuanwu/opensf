@@ -22,11 +22,11 @@ RequestMarshallerUser::~RequestMarshallerUser()
 
 NTSTATUS
 RequestMarshallerUser::Create(
-    __out RequestMarshallerUser::SPtr& Result,
-    __in KAllocator& Allocator,
-    __in ULONG AllocationTag,
-    __in ULONG InKBufferSize,
-    __in ULONG OutKBufferSize
+    RequestMarshallerUser::SPtr& Result,
+    KAllocator& Allocator,
+    ULONG AllocationTag,
+    ULONG InKBufferSize,
+    ULONG OutKBufferSize
     )
 {
     NTSTATUS status;
@@ -70,7 +70,7 @@ RequestMarshallerUser::Create(
     }
     
     requestMarshaller->_Buffer = NULL;
-    requestMarshaller->_ExtendBuffer = TRUE;
+    requestMarshaller->_ExtendBuffer = true;
     
     requestMarshaller->_AllocationTag = AllocationTag;
     
@@ -85,11 +85,11 @@ RequestMarshallerUser::Create(
 
 NTSTATUS
 RequestMarshallerUser::InitializeRequest(
-    __in REQUEST_TYPE RequestType,
-    __in ULONG RequestVersion,
-    __in ULONGLONG RequestId,
-    __in OBJECT_TYPE ObjectType,
-    __in ULONGLONG ObjectId
+    REQUEST_TYPE RequestType,
+    ULONG RequestVersion,
+    ULONGLONG RequestId,
+    OBJECT_TYPE ObjectType,
+    ULONGLONG ObjectId
 )
 {
     NTSTATUS status;
@@ -159,10 +159,10 @@ RequestMarshallerUser::InitializeForCreateObject(
 
 NTSTATUS
 RequestMarshallerUser::InitializeForObjectMethod(
-    __in OBJECT_TYPE ObjectType,
-    __in ULONGLONG RequestId,
-    __in ULONGLONG ObjectId,
-    __in OBJECT_METHOD ObjectMethod
+    OBJECT_TYPE ObjectType,
+    ULONGLONG RequestId,
+    ULONGLONG ObjectId,
+    OBJECT_METHOD ObjectMethod
     )
 {
     NTSTATUS status;
@@ -201,8 +201,8 @@ RequestMarshallerUser::InitializeForObjectMethod(
 
 NTSTATUS
 RequestMarshallerUser::InitializeForDeleteObject(
-    __in OBJECT_TYPE ObjectType,
-    __in ULONGLONG ObjectId
+    OBJECT_TYPE ObjectType,
+    ULONGLONG ObjectId
     )
 {
     NTSTATUS status;
@@ -229,7 +229,7 @@ RequestMarshallerUser::Reset(
 
 NTSTATUS
 RequestMarshallerUser::InitializeForResponse(
-    __in ULONG OutBufferSize
+    ULONG OutBufferSize
     )
 {
     NTSTATUS status;
@@ -268,8 +268,8 @@ RequestMarshallerUser::InitializeForResponse(
 
 NTSTATUS
 RequestMarshallerUser::ReadObject(
-    __in OBJECT_TYPE ObjectTypeExpected,
-    __out ULONGLONG& ObjectId
+    OBJECT_TYPE ObjectTypeExpected,
+    ULONGLONG& ObjectId
 )
 {
     NTSTATUS status;
@@ -293,9 +293,9 @@ RequestMarshallerUser::ReadObject(
 
 NTSTATUS
 RequestMarshallerUser::ReadKIoBufferPreAlloc(
-    __out KIoBuffer::SPtr& IoBuffer,
-    __in KIoBuffer::SPtr& PreAllocIoBuffer,
-    __out ULONG& Size
+    KIoBuffer::SPtr& IoBuffer,
+    KIoBuffer::SPtr& PreAllocIoBuffer,
+    ULONG& Size
 )
 {
     NTSTATUS status;
@@ -357,8 +357,8 @@ RequestMarshallerUser::ReadKIoBufferPreAlloc(
 
 NTSTATUS
 RequestMarshallerUser::WriteKIoBufferElement(
-    __in KIoBufferElement& IoBufferElement,
-    __in BOOLEAN MakeReadOnly
+    KIoBufferElement& IoBufferElement,
+    BOOLEAN MakeReadOnly
     )
 {
     NTSTATUS status;
@@ -400,8 +400,8 @@ RequestMarshallerUser::WriteKIoBufferElement(
 
 NTSTATUS
 RequestMarshallerUser::WriteKIoBuffer(
-    __in KIoBuffer& IoBuffer,
-    __in BOOLEAN MakeReadOnly
+    KIoBuffer& IoBuffer,
+    BOOLEAN MakeReadOnly
 )
 {
     NTSTATUS status;

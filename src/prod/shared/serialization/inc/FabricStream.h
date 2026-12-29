@@ -14,32 +14,32 @@ namespace Serialization
     public:
         typedef KUniquePtr<IFabricStream, IKBaseDeleter<IFabricStream>> UPtr;
 
-        static NTSTATUS Create(__out IFabricStream ** outPtr, ULONG maxGrowBy = 0);
+        static NTSTATUS Create(IFabricStream ** outPtr, ULONG maxGrowBy = 0);
 
         static NTSTATUS Create(IFabricStream ** outPtr, KMemChannel::UPtr && byteStream, std::vector<FabricIOBuffer> extensionBuffers = {});
 
         virtual NTSTATUS QueryInterface(
-            __in  GUID&  InterfaceId,
-            __out VOID **Interface
+             GUID&  InterfaceId,
+            VOID **Interface
             );
 
         virtual LONG AddRef();
 
         virtual LONG Release();
 
-        virtual NTSTATUS WriteBytes(__in ULONG size, __in VOID const * source);
+        virtual NTSTATUS WriteBytes(ULONG size, VOID const * source);
 
-        virtual NTSTATUS WriteBytesNoCopy(__in ULONG size, __in VOID const * source);
+        virtual NTSTATUS WriteBytesNoCopy(ULONG size, VOID const * source);
 
-        virtual NTSTATUS ReadBytes(__in ULONG size, __out VOID * destination);
+        virtual NTSTATUS ReadBytes(ULONG size, VOID * destination);
 
-        virtual NTSTATUS ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & buffer);
+        virtual NTSTATUS ReadBytesNoCopy(ULONG index, FabricIOBuffer & buffer);
 
-        NTSTATUS GetNextBuffer(__out FabricIOBuffer & buffer, __out bool & isExtensionData) override;
+        NTSTATUS GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData) override;
 
-        NTSTATUS GetAllBuffers(_Out_ FabricIOBuffer* bufferArray, _Inout_ size_t & count) const override;
+        NTSTATUS GetAllBuffers(FabricIOBuffer* bufferArray, size_t & count) const override;
 
-        virtual NTSTATUS Seek(__in ULONG position);
+        virtual NTSTATUS Seek(ULONG position);
 
         virtual NTSTATUS SeekToEnd();
 
@@ -47,7 +47,7 @@ namespace Serialization
 
         ULONG Size() const override;
 
-        virtual NTSTATUS AddCompletionCallback(__in FabricCompletionCallback completionCallback, __in VOID * state);
+        virtual NTSTATUS AddCompletionCallback(FabricCompletionCallback completionCallback, VOID * state);
 
         virtual NTSTATUS InvokeCompletionCallbacks();
 

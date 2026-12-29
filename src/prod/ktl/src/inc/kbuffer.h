@@ -52,10 +52,10 @@ public:
     static
     NTSTATUS
     Create(
-        __in ULONG Size,
-        __out KBuffer::SPtr& Buffer,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        std::uint32_t Size,
+        KBuffer::SPtr& Buffer,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     /*++
@@ -82,10 +82,10 @@ public:
     static
     NTSTATUS
     Create(
-        __in KUniquePtr<UCHAR>& AllocationToUse, 
-        __out KBuffer::SPtr& Buffer,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        KUniquePtr<std::uint8_t>& AllocationToUse,
+        KBuffer::SPtr& Buffer,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
         /*++
@@ -117,12 +117,12 @@ public:
     static
     NTSTATUS
     CreateOrCopyFrom(
-        __inout KBuffer::SPtr& TargetBuffer,        
-        __in KBuffer const & SourceBuffer,
-        __in ULONG SourceOffset,
-        __in ULONG Length,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        KBuffer::SPtr& TargetBuffer,
+        KBuffer const & SourceBuffer,
+        std::uint32_t SourceOffset,
+        std::uint32_t Length,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     /*++
@@ -151,10 +151,10 @@ public:
     static
     NTSTATUS
     CreateOrCopy(
-        __inout KBuffer::SPtr& TargetBuffer,
-        __in_opt KBuffer const * SourceBuffer,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        KBuffer::SPtr& TargetBuffer,
+        KBuffer const * SourceBuffer,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     /*++
@@ -185,66 +185,66 @@ public:
     static
     NTSTATUS
     CreateOrCopy(
-        __inout KBuffer::SPtr& TargetBuffer,
-        __in_bcount(SourceBufferSize) const VOID* SourceBuffer,
-        __in ULONG SourceBufferSize,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        KBuffer::SPtr& TargetBuffer,
+        /* SourceBufferSize bytes */ const void* SourceBuffer,
+        std::uint32_t SourceBufferSize,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
     virtual NTSTATUS
     SetSize(
-        __in ULONG NewSize,
-        __in BOOLEAN PreserveOldContents = FALSE,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        std::uint32_t NewSize,
+        std::uint8_t PreserveOldContents = false,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) = 0;
 
-    virtual VOID const *
+    virtual void const *
     GetBuffer() const = 0;
 
-    virtual VOID*
+    virtual void*
     GetBuffer() = 0;
 
-    virtual ULONG
+    virtual std::uint32_t
     QuerySize() const = 0;
 
-    virtual VOID
+    virtual void
     Zero() = 0;
 
-    virtual VOID
+    virtual void
     Zero(
-        __in ULONG Offset,
-        __in ULONG Length
+        std::uint32_t Offset,
+        std::uint32_t Length
         ) = 0;
 
-    virtual VOID
+    virtual void
     CopyFrom(
-        __in ULONG TargetOffset,
-        __in KBuffer const & SourceBuffer,
-        __in ULONG SourceOffset,
-        __in ULONG Length
+        std::uint32_t TargetOffset,
+        KBuffer const & SourceBuffer,
+        std::uint32_t SourceOffset,
+        std::uint32_t Length
         ) = 0;
 
     virtual NTSTATUS
     CloneFrom(
-        __in KBuffer const & SourceBuffer,
-        __in ULONG AllocationTag = KTL_TAG_BUFFER
+        KBuffer const & SourceBuffer,
+        std::uint32_t AllocationTag = KTL_TAG_BUFFER
         ) = 0;        
 
-    virtual VOID
+    virtual void
     Move(
-        __in ULONG TargetOffset,
-        __in ULONG SourceOffset,
-        __in ULONG Length
+        std::uint32_t TargetOffset,
+        std::uint32_t SourceOffset,
+        std::uint32_t Length
         ) = 0;
 
-    virtual BOOLEAN 
+    virtual std::uint8_t
     operator==(
-        __in KBuffer const& Right
+        KBuffer const& Right
         ) = 0;
         
-    virtual BOOLEAN 
+    virtual std::uint8_t
     operator!=(
-        __in KBuffer const & Right
+        KBuffer const & Right
         ) = 0;
 };

@@ -20,8 +20,8 @@
 
 KtlTraceCallback g_KtlTraceCallback;
 
-VOID RegisterKtlTraceCallback(
-    __in KtlTraceCallback Callback
+void RegisterKtlTraceCallback(
+    KtlTraceCallback Callback
     )
 {
     g_KtlTraceCallback = Callback;

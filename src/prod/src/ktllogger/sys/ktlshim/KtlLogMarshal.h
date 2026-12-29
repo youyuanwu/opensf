@@ -15,7 +15,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
     protected:        
         RequestMarshaller(
-            __in ULONG AllocationTag
+            ULONG AllocationTag
             );
 
     public:
@@ -30,7 +30,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         
     protected:
         inline BOOLEAN IsValidObjectType(
-            __in OBJECT_TYPE ObjectType
+            OBJECT_TYPE ObjectType
         )
         {
             if ((ObjectType != NullObject) &&
@@ -38,9 +38,9 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
                 (ObjectType != LogContainer) &&
                 (ObjectType != LogStream))
             {
-                return(FALSE);
+                return(false);
             }
-            return(TRUE);
+            return(true);
         }
         
         //
@@ -53,13 +53,13 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         static const ULONG REQUEST_VERSION_5 = 5;
 
         inline BOOLEAN IsValidRequestVersion(
-            __in ULONG RequestVersion
+            ULONG RequestVersion
             )
         {
             return ((RequestVersion == REQUEST_VERSION_1)
                 || (RequestVersion == REQUEST_VERSION_2)
                 || (RequestVersion == REQUEST_VERSION_3)
-                || (RequestVersion == REQUEST_VERSION_5)) ? TRUE : FALSE;
+                || (RequestVersion == REQUEST_VERSION_5)) ? true : false;
         }
 
     public:
@@ -77,9 +77,9 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
                 (RequestType != DeleteObjectRequest) &&
                 (RequestType != ObjectMethodRequest))
             {
-                return(FALSE);
+                return(false);
             }
-            return(TRUE);
+            return(true);
         }
 
     public:
@@ -164,8 +164,8 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
     protected:
         __inline ULONG AlignmentNeeded(
-            __in ULONG Value,
-            __in ULONG Alignment
+            ULONG Value,
+            ULONG Alignment
         )
         {
             return(((Value + (Alignment-1)) & (~(Alignment-1))) - Value);
@@ -181,13 +181,13 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         // Methods to write to the buffer
         //
         NTSTATUS SetWriteIndex(
-            __in ULONG WriteIndex
+            ULONG WriteIndex
         );
 
         NTSTATUS WriteBytes(
-            __in_bcount(ByteCount) PUCHAR Bytes,
-            __in ULONG ByteCount,
-            __in ULONG Alignment
+            /* ByteCount bytes */ PUCHAR Bytes,
+            ULONG ByteCount,
+            ULONG Alignment
         );
 
     public:
@@ -202,7 +202,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         NTSTATUS WritePVOID(
-            __in PVOID Pvoid
+            PVOID Pvoid
         )
         {
             ULONGLONG u = (ULONGLONG)Pvoid;
@@ -213,11 +213,11 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         NTSTATUS WriteKBuffer(
-            __in KBuffer::SPtr& Buffer
+            KBuffer::SPtr& Buffer
         );
 
         NTSTATUS WriteGuid(
-            __in KGuid& Guid
+            KGuid& Guid
         )
         {
             return(WriteBytes((PUCHAR)(&Guid),
@@ -226,7 +226,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         NTSTATUS WriteKtlLogContainerId(
-            __in KtlLogContainerId& Id
+            KtlLogContainerId& Id
         )
         {
             return(WriteBytes((PUCHAR)(&Id),
@@ -237,14 +237,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         NTSTATUS
         RequestMarshaller::WriteKtlLogContainerIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            __in KArray<RvdLogId>& Array
+            KArray<RvdLogId>& Array
         #else
-            __in KArray<KtlLogContainerId>& Array
+            KArray<KtlLogContainerId>& Array
         #endif
         );      
         
         NTSTATUS WriteKtlLogStreamId(
-            __in KtlLogStreamId& Id
+            KtlLogStreamId& Id
         )
         {
             return(WriteBytes((PUCHAR)(&Id),
@@ -255,14 +255,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         NTSTATUS
         RequestMarshaller::WriteKtlLogStreamIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            __in KArray<RvdLogStreamId>& Array
+            KArray<RvdLogStreamId>& Array
         #else
-            __in KArray<KtlLogStreamId>& Array
+            KArray<KtlLogStreamId>& Array
         #endif
         );      
         
         NTSTATUS WriteKtlLogStreamType(
-            __in KtlLogStreamType& Type
+            KtlLogStreamType& Type
         )
         {
             return(WriteBytes((PUCHAR)(&Type),
@@ -272,22 +272,22 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         
         NTSTATUS WriteRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-            __in RvdLogStream::RecordMetadata& Record
+            RvdLogStream::RecordMetadata& Record
 #else
-            __in RecordMetadata& Record     
+            RecordMetadata& Record
 #endif
         );
         
         NTSTATUS WriteRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-            __in KArray<RvdLogStream::RecordMetadata>& Array
+            KArray<RvdLogStream::RecordMetadata>& Array
 #else
-            __in KArray<RecordMetadata>& Array
+            KArray<RecordMetadata>& Array
 #endif
         );
         
         NTSTATUS WriteString(
-            __in KString::CSPtr String
+            KString::CSPtr String
             );
         
         //
@@ -296,13 +296,13 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
     protected:
         
         NTSTATUS SetReadIndex(
-            __in ULONG ReadIndex
+            ULONG ReadIndex
         );
 
         NTSTATUS ReadBytes(
-            __in_bcount(ByteCount) PUCHAR Bytes,
-            __in ULONG ByteCount,
-            __in ULONG Alignment
+            /* ByteCount bytes */ PUCHAR Bytes,
+            ULONG ByteCount,
+            ULONG Alignment
         );
 
     public:
@@ -316,11 +316,11 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
 
         NTSTATUS ReadObjectTypeAndId(                              
-            __out OBJECT_TYPEANDID& ObjectTypeAndId 
+            OBJECT_TYPEANDID& ObjectTypeAndId
         );
                 
         NTSTATUS ReadKtlLogContainerId(
-            __out KtlLogContainerId& Id
+            KtlLogContainerId& Id
         )
         {
             return(ReadBytes((PUCHAR)(&Id),
@@ -331,14 +331,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         NTSTATUS
         RequestMarshaller::ReadKtlLogContainerIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            __in KArray<RvdLogId>& Array
+            KArray<RvdLogId>& Array
         #else
-            __in KArray<KtlLogContainerId>& Array
+            KArray<KtlLogContainerId>& Array
         #endif
         );
         
         NTSTATUS ReadKtlLogStreamId(
-            __out KtlLogStreamId& Id
+            KtlLogStreamId& Id
         )
         {
             return(ReadBytes((PUCHAR)(&Id),
@@ -349,15 +349,15 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         NTSTATUS
         RequestMarshaller::ReadKtlLogStreamIdArray(
         #ifdef USE_RVDLOGGER_OBJECTS
-            __in KArray<RvdLogStreamId>& Array
+            KArray<RvdLogStreamId>& Array
         #else
-            __in KArray<KtlLogStreamId>& Array
+            KArray<KtlLogStreamId>& Array
         #endif
         );
         
         
         NTSTATUS ReadKtlLogStreamType(
-            __out KtlLogStreamType& Type
+            KtlLogStreamType& Type
         )
         {
             return(ReadBytes((PUCHAR)(&Type),
@@ -367,7 +367,7 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         
         
         NTSTATUS ReadReadType(
-            __out RvdLogStream::AsyncReadContext::ReadType& ReadType
+            RvdLogStream::AsyncReadContext::ReadType& ReadType
         )
         {
             ReadType = RvdLogStream::AsyncReadContext::ReadTypeNotSpecified;
@@ -377,14 +377,14 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
 
         NTSTATUS ReadKBuffer(
-            __out KBuffer::SPtr& Buffer
+            KBuffer::SPtr& Buffer
         );
         
         NTSTATUS ReadRecordDisposition(
 #ifdef USE_RVDLOGGER_OBJECTS
-            __out RvdLogStream::RecordDisposition& Disposition
+            RvdLogStream::RecordDisposition& Disposition
 #else
-            __out KtlLogStream::RecordDisposition& Disposition
+            KtlLogStream::RecordDisposition& Disposition
 #endif
         )
         {
@@ -400,22 +400,22 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
 
         NTSTATUS ReadRecordMetadata(
 #ifdef USE_RVDLOGGER_OBJECTS
-            __in RvdLogStream::RecordMetadata& Record
+            RvdLogStream::RecordMetadata& Record
 #else
-            __in RecordMetadata& Record     
+            RecordMetadata& Record
 #endif
         );
         
         NTSTATUS ReadRecordMetadataArray(
 #ifdef USE_RVDLOGGER_OBJECTS
-            __in KArray<RvdLogStream::RecordMetadata>& Array
+            KArray<RvdLogStream::RecordMetadata>& Array
 #else
-            __in KArray<RecordMetadata>& Array
+            KArray<RecordMetadata>& Array
 #endif
         );
         
         NTSTATUS ReadGuid(
-            __out KGuid& Guid
+            KGuid& Guid
         )
         {
             return(ReadBytes((PUCHAR)(&Guid),
@@ -424,15 +424,15 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         }
         
         NTSTATUS ReadString(
-            __out KString::CSPtr& String
+            KString::CSPtr& String
         );
         
         NTSTATUS ReadString(
-            __out KString::SPtr& String
+            KString::SPtr& String
         );
 
         NTSTATUS ReadPVOID(
-            __out PVOID& Pvoid
+            PVOID& Pvoid
         )
         {
             NTSTATUS status;

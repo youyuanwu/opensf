@@ -20,7 +20,7 @@
 
 struct KGuid : public GUID
 {
-    KGuid(__in BOOLEAN Zero = TRUE)
+    KGuid(std::uint8_t Zero = true)
     {
         if (Zero)
         {
@@ -29,17 +29,17 @@ struct KGuid : public GUID
     }
 
     KGuid(
-        __in ULONG const    Data1,
-        __in USHORT const   Data2,
-        __in USHORT const   Data3,
-        __in UCHAR const    Data4,
-        __in UCHAR const    Data5,
-        __in UCHAR const    Data6,
-        __in UCHAR const    Data7,
-        __in UCHAR const    Data8,
-        __in UCHAR const    Data9,
-        __in UCHAR const    Data10,
-        __in UCHAR const    Data11)
+        std::uint32_t const    Data1,
+        std::uint16_t const   Data2,
+        std::uint16_t const   Data3,
+        std::uint8_t const    Data4,
+        std::uint8_t const    Data5,
+        std::uint8_t const    Data6,
+        std::uint8_t const    Data7,
+        std::uint8_t const    Data8,
+        std::uint8_t const    Data9,
+        std::uint8_t const    Data10,
+        std::uint8_t const    Data11)
     {
         this->Data1 = Data1;
         this->Data2 = Data2;
@@ -54,17 +54,17 @@ struct KGuid : public GUID
         this->Data4[7] = Data11;
     }
 
-    KGuid(__in const GUID& Right)
+    KGuid(const GUID& Right)
     {
         KMemCpySafe(this, sizeof(KGuid), &Right, sizeof(GUID));
     }
 
-    KGuid(__in const KGuid& Right)
+    KGuid(const KGuid& Right)
     {
         KMemCpySafe(this, sizeof(KGuid), &Right, sizeof(GUID));
     }
 
-    KGuid& operator=(__in const GUID& Right)
+    KGuid& operator=(const GUID& Right)
     {
         if (this != &Right)
         {
@@ -73,7 +73,7 @@ struct KGuid : public GUID
         return *this;
     }
 
-    KGuid& operator=(__in const KGuid& Right)
+    KGuid& operator=(const KGuid& Right)
     {
         if (this != &Right)
         {
@@ -82,37 +82,37 @@ struct KGuid : public GUID
         return *this;
     }
 
-    BOOLEAN operator==(__in const GUID& Right) const
+    std::uint8_t operator==(const GUID& Right) const
     {
         return std::memcmp(this, &Right, sizeof(GUID)) == 0;
     }
 
-    BOOLEAN operator==(__in const KGuid& Right) const
+    std::uint8_t operator==(const KGuid& Right) const
     {
         return *this == static_cast<GUID const&>(Right);
     }
 
-    BOOLEAN operator!=(__in const GUID& Right) const
+    std::uint8_t operator!=(const GUID& Right) const
     {
         return !(*this == Right);
     }
 
-    BOOLEAN operator!=(__in const KGuid& Right) const
+    std::uint8_t operator!=(const KGuid& Right) const
     {
         return !(*this == Right);
     }
 
-    BOOLEAN IsNull() const
+    std::uint8_t IsNull() const
     {
         return *this == GUID{};
     }
 
-    VOID SetToNull()
+    void SetToNull()
     {
         static_cast<GUID&>(*this) = {};
     }
 
-    VOID Set(__in const GUID& Right)
+    void Set(const GUID& Right)
     {
         if (this != &Right)
         {

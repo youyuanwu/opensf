@@ -14,7 +14,7 @@
 //
 VOID
 OverlayLog::AsyncCreateLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    NTSTATUS Status
     )
 {
     ServiceWrapper::DeactivateQueueCallback completion(this, &OverlayLog::AsyncCreateLogStreamContextOverlay::QueueDeactivated);
@@ -28,7 +28,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::DoComplete(
         if (_QueueActivated)
         {
             _FinalStatus = Status;
-            _QueueActivated = FALSE;
+            _QueueActivated = false;
             _State = DeactivateQueue;
             _OverlayStreamFS->DeactivateQueue(completion);
             return;
@@ -46,7 +46,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::DoComplete(
     if (_OwnSyncEvent)
     {
         _OverlayStreamFS->ResetSyncEvent();
-        _OwnSyncEvent = FALSE;
+        _OwnSyncEvent = false;
     }
 
     _OverlayStreamFS = nullptr;
@@ -62,7 +62,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::DoComplete(
 
 VOID
 OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncCreateLogStreamContextOverlay::OperationCompletion);
@@ -93,7 +93,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
             // table for the new stream and then kick off its creation.
             // This will create the stream data structures on disk.
             //
-            Status = _OverlayLog->_StreamsTable.CreateOrGetOverlayStream(FALSE,    // Read Only
+            Status = _OverlayLog->_StreamsTable.CreateOrGetOverlayStream(false,    // Read Only
                                                                          _LogStreamId,
                                                                          _DiskId,
                                                                          _Path.RawPtr(),
@@ -109,7 +109,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
                 return;
             }
 
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
             
             if (! created)
             {
@@ -123,7 +123,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
                 return;
             }
 
-            _QueueActivated = TRUE;
+            _QueueActivated = true;
 
             _FSCreateOperation = _new(GetThisAllocationTag(), GetThisAllocator())
                                     OverlayStreamFreeService::OperationCreate(*_OverlayStreamFS,
@@ -186,7 +186,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
 
         case SyncStreamAccess:
         {
-            _OwnSyncEvent = TRUE;
+            _OwnSyncEvent = true;
 
             _State = CreateOverlayStream;
 
@@ -279,18 +279,18 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::FSMContinue(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
 VOID
 OverlayLog::AsyncCreateLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -299,10 +299,10 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::OperationCompletion(
 
 VOID 
 OverlayLog::AsyncCreateLogStreamContextOverlay::QueueDeactivated(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
-    UNREFERENCED_PARAMETER(Service);
+    static_cast<void>(Service);
     
     FSMContinue(STATUS_SUCCESS);
 }
@@ -311,7 +311,7 @@ VOID
 OverlayLog::AsyncCreateLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
@@ -327,27 +327,27 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::OnStart(
         return;
     }
 
-    _OSRefCountTaken = FALSE;
-    _QueueActivated = FALSE;
-    _OwnSyncEvent = FALSE;
+    _OSRefCountTaken = false;
+    _QueueActivated = false;
+    _OwnSyncEvent = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
 VOID
 OverlayLog::AsyncCreateLogStreamContextOverlay::StartCreateLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __in const RvdLogStreamType& LogStreamType,
-    __in KGuid& DiskId,
-    __in_opt KString const * const Path,
-    __in ULONG MaxRecordSize,
-    __in LONGLONG StreamSize,
-    __in ULONG StreamMetadataSize,                    
-    __in_opt KString const * const Alias,
-    __in DWORD Flags,
-    __out OverlayStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    const RvdLogStreamType& LogStreamType,
+    KGuid& DiskId,
+    KString const * const Path,
+    ULONG MaxRecordSize,
+    LONGLONG StreamSize,
+    ULONG StreamMetadataSize,
+    KString const * const Alias,
+    DWORD Flags,
+    OverlayStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -368,23 +368,23 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::StartCreateLogStream(
 
 VOID
 OverlayLog::AsyncCreateLogStreamContextOverlay::StartCreateLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __in const RvdLogStreamType& LogStreamType,
-    __out RvdLogStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    const RvdLogStreamType& LogStreamType,
+    RvdLogStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    UNREFERENCED_PARAMETER(LogStreamId);
-    UNREFERENCED_PARAMETER(LogStreamType);
-    UNREFERENCED_PARAMETER(LogStream);
-    UNREFERENCED_PARAMETER(ParentAsyncContext);
-    UNREFERENCED_PARAMETER(CallbackPtr);
+    static_cast<void>(LogStreamId);
+    static_cast<void>(LogStreamType);
+    static_cast<void>(LogStream);
+    static_cast<void>(ParentAsyncContext);
+    static_cast<void>(CallbackPtr);
     
     //
     // OverlayStream should be created and not RvdLogStream
     //
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 OverlayLogBase::AsyncCreateLogStreamContext::AsyncCreateLogStreamContext()
@@ -406,7 +406,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::OnReuse(
 }
 
 OverlayLog::AsyncCreateLogStreamContextOverlay::AsyncCreateLogStreamContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     ) 
 {
     _OverlayLog = &OContainer;
@@ -414,7 +414,7 @@ OverlayLog::AsyncCreateLogStreamContextOverlay::AsyncCreateLogStreamContextOverl
 
 NTSTATUS
 OverlayLog::CreateAsyncCreateLogStreamContext(
-    __out AsyncCreateLogStreamContext::SPtr& Context
+    AsyncCreateLogStreamContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -451,7 +451,7 @@ OverlayLog::CreateAsyncCreateLogStreamContext(
 //
 VOID
 OverlayLog::AsyncDeleteLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    NTSTATUS Status
     )
 {
     _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
@@ -464,7 +464,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::DoComplete(
     if (_OwnSyncEvent)
     {
         _OverlayStreamFS->ResetSyncEvent();
-        _OwnSyncEvent = FALSE;
+        _OwnSyncEvent = false;
     }
 
     _FSDeleteOperation = nullptr;
@@ -478,7 +478,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::DoComplete(
 
 VOID
 OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncDeleteLogStreamContextOverlay::OperationCompletion);
@@ -509,7 +509,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
                 return;
             }
 
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
 
             _FSDeleteOperation = _new(GetThisAllocationTag(), GetThisAllocator())
                                     OverlayStreamFreeService::OperationDelete(*_OverlayStreamFS,
@@ -568,7 +568,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
 
         case SyncStreamAccess:
         {
-            _OwnSyncEvent = TRUE;
+            _OwnSyncEvent = true;
             _State = DeleteOnDisk;
 
             _FSDeleteOperation->StartDeleteOperation(this,
@@ -615,18 +615,18 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
 
 VOID
 OverlayLog::AsyncDeleteLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -635,10 +635,10 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::OperationCompletion(
 
 VOID
 OverlayLog::AsyncDeleteLogStreamContextOverlay::QueueDeactivated(
-    __in ServiceWrapper& Service
+    ServiceWrapper& Service
     )
 {
-    UNREFERENCED_PARAMETER(Service);
+    static_cast<void>(Service);
     FSMContinue(STATUS_SUCCESS); 
 }
 
@@ -646,7 +646,7 @@ VOID
 OverlayLog::AsyncDeleteLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
@@ -662,17 +662,17 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::OnStart(
         return;
     }
 
-    _OSRefCountTaken = FALSE;
-    _OwnSyncEvent = FALSE;
+    _OSRefCountTaken = false;
+    _OwnSyncEvent = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
 VOID
 OverlayLog::AsyncDeleteLogStreamContextOverlay::StartDeleteLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -701,7 +701,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::OnReuse(
 }
 
 OverlayLog::AsyncDeleteLogStreamContextOverlay::AsyncDeleteLogStreamContextOverlay(
-    __in OverlayLog& OC
+    OverlayLog& OC
     )
 {
     _OverlayLog = &OC;
@@ -709,7 +709,7 @@ OverlayLog::AsyncDeleteLogStreamContextOverlay::AsyncDeleteLogStreamContextOverl
 
 NTSTATUS
 OverlayLog::CreateAsyncDeleteLogStreamContext(
-    __out AsyncDeleteLogStreamContext::SPtr& Context
+    AsyncDeleteLogStreamContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -746,7 +746,7 @@ OverlayLog::CreateAsyncDeleteLogStreamContext(
 //
 VOID
 OverlayLog::AsyncOpenLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    NTSTATUS Status
     )
 {
     _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
@@ -762,7 +762,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::DoComplete(
     if (_OwnSyncEvent)
     {
         _OverlayStreamFS->ResetSyncEvent();
-        _OwnSyncEvent = FALSE;
+        _OwnSyncEvent = false;
     }
 
     _FSOpenOperation = nullptr;
@@ -776,7 +776,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::DoComplete(
 
 VOID
 OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncOpenLogStreamContextOverlay::OperationCompletion);
@@ -808,7 +808,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
                 return;
             }
 
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
 
             _FSOpenOperation = _new(GetThisAllocationTag(), GetThisAllocator())
                                     OverlayStreamFreeService::OperationOpen(*_OverlayStreamFS,
@@ -867,7 +867,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
 
         case SyncStreamAccess:
         {
-            _OwnSyncEvent = TRUE;
+            _OwnSyncEvent = true;
 
             _State = OpenUp;
             
@@ -886,7 +886,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -895,16 +895,16 @@ VOID
 OverlayLog::AsyncOpenLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayLog::AsyncOpenLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -924,22 +924,22 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::OnStart(
         return;
     }
 
-    _OwnSyncEvent = FALSE;
+    _OwnSyncEvent = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
 VOID
 OverlayLog::AsyncOpenLogStreamContextOverlay::StartOpenLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __out OverlayStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    OverlayStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
 
-    _OSRefCountTaken = FALSE;
+    _OSRefCountTaken = false;
     _LogStreamId = LogStreamId;
     _ResultLogStreamPtr = &LogStream;
 
@@ -948,21 +948,21 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::StartOpenLogStream(
 
 VOID
 OverlayLog::AsyncOpenLogStreamContextOverlay::StartOpenLogStream(
-    __in const RvdLogStreamId& LogStreamId,
-    __out RvdLogStream::SPtr& LogStream,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const RvdLogStreamId& LogStreamId,
+    RvdLogStream::SPtr& LogStream,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
-    UNREFERENCED_PARAMETER(LogStreamId);
-    UNREFERENCED_PARAMETER(LogStream);
-    UNREFERENCED_PARAMETER(ParentAsyncContext);
-    UNREFERENCED_PARAMETER(CallbackPtr);
+    static_cast<void>(LogStreamId);
+    static_cast<void>(LogStream);
+    static_cast<void>(ParentAsyncContext);
+    static_cast<void>(CallbackPtr);
     
     //
     // OverlayStream should be opened not RvdLogStream
     //
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 OverlayLogBase::AsyncOpenLogStreamContext::AsyncOpenLogStreamContext()
@@ -984,7 +984,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::OnReuse(
 }
 
 OverlayLog::AsyncOpenLogStreamContextOverlay::AsyncOpenLogStreamContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     )
 {
     _OverlayLog = &OContainer;
@@ -992,7 +992,7 @@ OverlayLog::AsyncOpenLogStreamContextOverlay::AsyncOpenLogStreamContextOverlay(
 
 NTSTATUS
 OverlayLog::CreateAsyncOpenLogStreamContext(
-    __out AsyncOpenLogStreamContext::SPtr& Context
+    AsyncOpenLogStreamContext::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -1030,7 +1030,7 @@ OverlayLog::CreateAsyncOpenLogStreamContext(
 //
 VOID
 OverlayLog::AsyncCloseLogStreamContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    NTSTATUS Status
     )
 {
     _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
@@ -1051,7 +1051,7 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::DoComplete(
 
 VOID
 OverlayLog::AsyncCloseLogStreamContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncCloseLogStreamContextOverlay::OperationCompletion);
@@ -1084,7 +1084,7 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::FSMContinue(
                 DoComplete(Status);
                 return;
             }
-            _OSRefCountTaken = TRUE;
+            _OSRefCountTaken = true;
 
             Status = ServiceWrapper::Operation::Create(_FSOperation,
                                                      *(static_cast<ServiceWrapper*>(_OverlayStreamFS.RawPtr())),
@@ -1129,7 +1129,7 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -1138,16 +1138,16 @@ VOID
 OverlayLog::AsyncCloseLogStreamContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayLog::AsyncCloseLogStreamContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -1167,16 +1167,16 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::OnStart(
         return;
     }
 
-    _OSRefCountTaken = FALSE;
+    _OSRefCountTaken = false;
     
     FSMContinue(STATUS_SUCCESS);   
 }
 
 VOID
 OverlayLog::AsyncCloseLogStreamContextOverlay::StartCloseLogStream(
-    __in const OverlayStream::SPtr& OS,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const OverlayStream::SPtr& OS,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -1197,7 +1197,7 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::OnReuse(
 }
 
 OverlayLog::AsyncCloseLogStreamContextOverlay::AsyncCloseLogStreamContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     )
 {
     _OverlayLog = &OContainer;
@@ -1205,7 +1205,7 @@ OverlayLog::AsyncCloseLogStreamContextOverlay::AsyncCloseLogStreamContextOverlay
 
 NTSTATUS
 OverlayLog::CreateAsyncCloseLogStreamContext(
-    __out AsyncCloseLogStreamContextOverlay::SPtr& Context
+    AsyncCloseLogStreamContextOverlay::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -1243,7 +1243,7 @@ OverlayLog::CreateAsyncCloseLogStreamContext(
 //
 VOID
 OverlayLog::AsyncEnumerateStreamsContextOverlay::DoComplete(
-    __in NTSTATUS Status 
+    NTSTATUS Status
     )
 {
     _State = NT_SUCCESS(Status) ? Completed : CompletedWithError;
@@ -1255,7 +1255,7 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::DoComplete(
 
 VOID
 OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLog::AsyncEnumerateStreamsContextOverlay::OperationCompletion);
@@ -1338,7 +1338,7 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::FSMContinue(
 
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }    
 }
@@ -1347,16 +1347,16 @@ VOID
 OverlayLog::AsyncEnumerateStreamsContextOverlay::OnCancel(
     )
 {
-    KTraceCancelCalled(this, FALSE, FALSE, 0);
+    KTraceCancelCalled(this, false, false, 0);
 }
 
 VOID
 OverlayLog::AsyncEnumerateStreamsContextOverlay::OperationCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -1381,9 +1381,9 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::OnStart(
 
 VOID
 OverlayLog::AsyncEnumerateStreamsContextOverlay::StartEnumerateStreams(
-    __out KArray<KtlLogStreamId>& LogStreamIds,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KArray<KtlLogStreamId>& LogStreamIds,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _State = Initial;
@@ -1404,7 +1404,7 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::OnReuse(
 }
 
 OverlayLog::AsyncEnumerateStreamsContextOverlay::AsyncEnumerateStreamsContextOverlay(
-    __in OverlayLog& OContainer
+    OverlayLog& OContainer
     )
 {
     _OverlayLog = &OContainer;
@@ -1412,7 +1412,7 @@ OverlayLog::AsyncEnumerateStreamsContextOverlay::AsyncEnumerateStreamsContextOve
 
 NTSTATUS
 OverlayLog::CreateAsyncEnumerateStreamsContext(
-    __out AsyncEnumerateStreamsContextOverlay::SPtr& Context
+    AsyncEnumerateStreamsContextOverlay::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -1458,12 +1458,12 @@ OverlayLog::QueryLogType(std::wstring& LogType)
 }
 
 VOID
-OverlayLog::QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId)
+OverlayLog::QueryLogId(KGuid& DiskId, RvdLogId& LogId)
 {
     NTSTATUS status = TryAcquireRequestRef();
     if (!NT_SUCCESS(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1473,13 +1473,13 @@ OverlayLog::QueryLogId(__out KGuid& DiskId, __out RvdLogId& LogId)
 
 VOID
 OverlayLog::QuerySpaceInformation(
-    __out_opt ULONGLONG* const TotalSpace,
-    __out_opt ULONGLONG* const FreeSpace)
+    ULONGLONG* const TotalSpace,
+    ULONGLONG* const FreeSpace)
 {
     NTSTATUS status = TryAcquireRequestRef();
     if (!NT_SUCCESS(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1494,7 +1494,7 @@ OverlayLog::QueryReservedSpace()
     NTSTATUS status = TryAcquireRequestRef();
     if (!NT_SUCCESS(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return(0);
     }
     
@@ -1508,7 +1508,7 @@ OverlayLog::QueryCurrentReservation()
     NTSTATUS status = TryAcquireRequestRef();
     if (!NT_SUCCESS(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return(0);
     }
     
@@ -1517,12 +1517,12 @@ OverlayLog::QueryCurrentReservation()
 }
 
 VOID
-OverlayLog::QueryCacheSize(__out_opt LONGLONG* const ReadCacheSizeLimit, __out_opt LONGLONG* const ReadCacheUsage)
+OverlayLog::QueryCacheSize(LONGLONG* const ReadCacheSizeLimit, LONGLONG* const ReadCacheUsage)
 {
     NTSTATUS status = TryAcquireRequestRef();
     if (!NT_SUCCESS(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1531,12 +1531,12 @@ OverlayLog::QueryCacheSize(__out_opt LONGLONG* const ReadCacheSizeLimit, __out_o
 }
 
 VOID
-OverlayLog::SetCacheSize(__in LONGLONG CacheSizeLimit)
+OverlayLog::SetCacheSize(LONGLONG CacheSizeLimit)
 {
     NTSTATUS status = TryAcquireRequestRef();
     if (!NT_SUCCESS(status))
     {
-        KInvariant(FALSE);
+        KInvariant(false);
         return;
     }
     
@@ -1547,7 +1547,7 @@ OverlayLog::SetCacheSize(__in LONGLONG CacheSizeLimit)
 
 //** Test support API
 BOOLEAN
-OverlayLog::IsStreamIdValid(__in RvdLogStreamId StreamId)
+OverlayLog::IsStreamIdValid(RvdLogStreamId StreamId)
 {
     // TODO: De-Staging ?
     return(_BaseLogContainer->IsStreamIdValid(StreamId));
@@ -1555,10 +1555,10 @@ OverlayLog::IsStreamIdValid(__in RvdLogStreamId StreamId)
 
 BOOLEAN
 OverlayLog::GetStreamState(
-    __in RvdLogStreamId StreamId,
-    __out_opt BOOLEAN * const IsOpen,
-    __out_opt BOOLEAN * const IsClosed,
-    __out_opt BOOLEAN * const IsDeleted)
+    RvdLogStreamId StreamId,
+    BOOLEAN * const IsOpen,
+    BOOLEAN * const IsClosed,
+    BOOLEAN * const IsDeleted)
 {
     // TODO: De-Staging ?
     return(_BaseLogContainer->GetStreamState(StreamId, IsOpen, IsClosed, IsDeleted));
@@ -1578,22 +1578,22 @@ OverlayLog::GetNumberOfStreams()
 }
 
 ULONG
-OverlayLog::GetStreams(__in ULONG MaxResults, __in RvdLogStreamId* Streams)
+OverlayLog::GetStreams(ULONG MaxResults, RvdLogStreamId* Streams)
 {
     return(_BaseLogContainer->GetStreams(MaxResults, Streams));
 }
 
 NTSTATUS
 OverlayLog::SetShutdownEvent(
-    __in_opt KAsyncEvent* const EventToSignal
+    KAsyncEvent* const EventToSignal
     )
 {
-    UNREFERENCED_PARAMETER(EventToSignal);
+    static_cast<void>(EventToSignal);
     
     //
     // This is used between the overlay and core logger only
     //
-    KInvariant(FALSE);
+    KInvariant(false);
     return(STATUS_UNSUCCESSFUL);
 }
         
@@ -1623,9 +1623,9 @@ OverlayLog::QueryUserRecordSystemMetadataOverhead()
 
 VOID
 OverlayLog::QueryLsnRangeInformation(
-    __out LONGLONG& LowestLsn,
-    __out LONGLONG& HighestLsn,
-    __out RvdLogStreamId& LowestLsnStreamId
+    LONGLONG& LowestLsn,
+    LONGLONG& HighestLsn,
+    RvdLogStreamId& LowestLsnStreamId
     )
 {
     return _BaseLogContainer->QueryLsnRangeInformation(LowestLsn, HighestLsn, LowestLsnStreamId);

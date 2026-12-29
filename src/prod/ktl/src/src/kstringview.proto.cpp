@@ -23,7 +23,7 @@
 #define K$KString KStringA
 #define K$KBufferString KBufferStringA
 #define K$KSharedBufferString KSharedBufferStringA
-#define K$CHAR CHAR
+#define K$CHAR char
 #define K$CHARSIZE 1
 #define K$LPCSTR LPCSTR
 #define K$PCHAR PCHAR
@@ -35,32 +35,32 @@
 #define K$KString KString
 #define K$KBufferString KBufferString
 #define K$KSharedBufferString KSharedBufferString
-#define K$CHAR WCHAR
+#define K$CHAR wchar_t
 #define K$CHARSIZE 2
 #define K$LPCSTR LPCWSTR
 #define K$PCHAR PWCHAR
 #define K$STRING(s) L##s
 #endif
 
-const ULONG K$KStringView::MaxIso8601DateTime;
-const ULONG K$KStringView::MaxIso8601Duration;
-const ULONG K$KStringView::Max64BitNumString;
-const ULONG K$KStringView::Max32BitNumString;
-const ULONG K$KStringView::MaxBooleanString;
-const ULONG K$KStringView::MaxGuidString;
-const ULONG K$KStringView::GuidLengthInChars;
-const ULONG K$KStringView::MaxStandardType; // Largest of the above for properly sized temp work buffers used for conversion
-const ULONG K$KStringView::MaxLength;
+const std::uint32_t K$KStringView::MaxIso8601DateTime;
+const std::uint32_t K$KStringView::MaxIso8601Duration;
+const std::uint32_t K$KStringView::Max64BitNumString;
+const std::uint32_t K$KStringView::Max32BitNumString;
+const std::uint32_t K$KStringView::MaxBooleanString;
+const std::uint32_t K$KStringView::MaxGuidString;
+const std::uint32_t K$KStringView::GuidLengthInChars;
+const std::uint32_t K$KStringView::MaxStandardType; // Largest of the above for properly sized temp work buffers used for conversion
+const std::uint32_t K$KStringView::MaxLength;
 
 //  KStringView::ToGUID
 //
 //
-BOOLEAN
+std::uint8_t
 K$KStringView::ToGUID(
-    __out GUID& Dest
+    GUID& Dest
     ) const
 {
-    if (IsNull() || _LenInChars != GuidLengthInChars) { return FALSE; }
+    if (IsNull() || _LenInChars != GuidLengthInChars) { return false; }
     auto text = AsView();
     Dest = {};
     return text.front() == '{' && text.back() == '}' &&
@@ -73,7 +73,7 @@ K$KStringView::ToGUID(
 // Removes URI-style escapes and replaces
 // them with their normal equivalent characters.
 //
-VOID
+void
 K$KStringView::UnencodeEscapeChars()
 {
     if (IsEmpty())
@@ -81,7 +81,7 @@ K$KStringView::UnencodeEscapeChars()
         return;
     }
 
-    ULONG  NewLength = _LenInChars;
+    std::uint32_t  NewLength = _LenInChars;
     K$PCHAR Src = _Buffer;
     K$PCHAR Dest = _Buffer;
     K$PCHAR Last = _Buffer + _LenInChars;
@@ -109,7 +109,7 @@ K$KStringView::UnencodeEscapeChars()
         }
         K$CHAR digit1 = Src[1];
         K$CHAR digit2 = Src[2];
-        ULONG v1, v2;
+        std::uint32_t v1, v2;
         if (!HexDigitToULONG(digit1, v1) || !HexDigitToULONG(digit2, v2))
         {
             break;
@@ -128,27 +128,27 @@ K$KStringView::UnencodeEscapeChars()
 //  KStringView::FromGUID
 //
 //
-BOOLEAN
+std::uint8_t
 K$KStringView::FromGUID(
-    __in const GUID& Src,
-    __in BOOLEAN DoAppend
+    const GUID& Src,
+    std::uint8_t DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
-    if (_BufLenInChars - _LenInChars < GuidLengthInChars) { return FALSE; }
+    if (_BufLenInChars - _LenInChars < GuidLengthInChars) { return false; }
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(Src);
     std::copy(text.begin(), text.end(), _Buffer + _LenInChars);
     _LenInChars += GuidLengthInChars;
-    return TRUE;
+    return true;
 }
 
 
 //
 //  KStringView::ToULONGLONG
 //
-BOOLEAN
+std::uint8_t
 K$KStringView::ToULONGLONG(
-    __out ULONGLONG& Destination
+    std::uint64_t& Destination
     ) const
 {
     return ktl::detail::parse_integer(AsView(), Destination);
@@ -158,14 +158,14 @@ K$KStringView::ToULONGLONG(
 //
 //  KStringView::FromLONGLONG
 //
-BOOLEAN
+std::uint8_t
 K$KStringView::FromLONGLONG(
-    __in LONGLONG Src,
-    __in BOOLEAN DoAppend
+    std::int64_t Src,
+    std::uint8_t DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
-    if (IsNull()) { return FALSE; }
+    if (IsNull()) { return false; }
     auto length = ktl::detail::format_integer(std::span(_Buffer, _BufLenInChars).subspan(_LenInChars), Src, 10);
     _LenInChars += length;
     return length != 0;
@@ -175,9 +175,9 @@ K$KStringView::FromLONGLONG(
 //
 //  KStringView::ToLONGLONG
 //
-BOOLEAN
+std::uint8_t
 K$KStringView::ToLONGLONG(
-    __out LONGLONG& Destination
+    std::int64_t& Destination
     ) const
 {
     return ktl::detail::parse_integer(AsView(), Destination);
@@ -187,15 +187,15 @@ K$KStringView::ToLONGLONG(
 //
 //  KStringView::FromULONGLONG
 //
-BOOLEAN
+std::uint8_t
 K$KStringView::FromULONGLONG(
-    __in ULONGLONG Src,
-    __in BOOLEAN EncodeAsHex,
-    __in BOOLEAN DoAppend
+    std::uint64_t Src,
+    std::uint8_t EncodeAsHex,
+    std::uint8_t DoAppend
     )
 {
     if (!DoAppend) { Clear(); }
-    if (IsNull()) { return FALSE; }
+    if (IsNull()) { return false; }
     auto length = ktl::detail::format_integer(std::span(_Buffer, _BufLenInChars).subspan(_LenInChars),
         Src, EncodeAsHex ? 16 : 10, EncodeAsHex);
     _LenInChars += length;
@@ -205,12 +205,12 @@ K$KStringView::FromULONGLONG(
 //
 //  KStringView::CompareNoCase
 //
-LONG
+std::int32_t
 K$KStringView::CompareNoCase(
-    __in K$KStringView const & Comparand
+    K$KStringView const & Comparand
     ) const
 {
-    ULONG Temp;
+    std::uint32_t Temp;
     
     return(CompareNoCase(Comparand, Temp));
 }
@@ -218,10 +218,10 @@ K$KStringView::CompareNoCase(
 //
 //  KStringView::CompareNoCase
 //
-LONG
+std::int32_t
 K$KStringView::CompareNoCase(
-    __in K$KStringView const & Comparand,
-    __out ULONG& Index
+    K$KStringView const & Comparand,
+    std::uint32_t& Index
     ) const
 {
     if (Comparand.IsNull())
@@ -243,12 +243,12 @@ K$KStringView::CompareNoCase(
         }
     }
 
-    ULONG Max = _LenInChars > Comparand._LenInChars ? Comparand._LenInChars : _LenInChars;
+    std::uint32_t Max = _LenInChars > Comparand._LenInChars ? Comparand._LenInChars : _LenInChars;
     for (Index = 0; Index < Max; Index++)
     {
         K$CHAR c1 = CharToUpper(_Buffer[Index]);
         K$CHAR c2 = CharToUpper(Comparand._Buffer[Index]);
-        LONG Diff = c1 - c2;
+        std::int32_t Diff = c1 - c2;
         if (Diff > 0)
         {
             return 1;
@@ -274,10 +274,10 @@ K$KStringView::CompareNoCase(
 //
 //  KStringView::CompareNoCaseAnsi
 //
-LONG
+std::int32_t
 KStringView::CompareNoCaseAnsi(
-    __in_ecount_opt(CharsToCompare) CHAR const * TestBuffer,
-    __in ULONG CharsToCompare
+    /* optional, CharsToCompare elements */ char const * TestBuffer,
+    std::uint32_t CharsToCompare
     ) const
 {
     if (IsNull())
@@ -298,11 +298,11 @@ KStringView::CompareNoCaseAnsi(
 
     // If here, we have some stuff to compare.
     //
-    for (ULONG ix = 0; ix < CharsToCompare; ix++)
+    for (std::uint32_t ix = 0; ix < CharsToCompare; ix++)
     {
-        WCHAR c1 = CharToUpper(_Buffer[ix]);
-        WCHAR c2 = CharToUpper(TestBuffer[ix]);
-        LONG Diff = c1 - c2;
+        wchar_t c1 = CharToUpper(_Buffer[ix]);
+        wchar_t c2 = CharToUpper(TestBuffer[ix]);
+        std::int32_t Diff = c1 - c2;
         if (Diff > 0)
         {
             return 1;
@@ -320,119 +320,119 @@ KStringView::CompareNoCaseAnsi(
 
 
 
-BOOLEAN K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStringView& result) const
+std::uint8_t K$KStringView::MatchUntil(const K$KStringView& delimiters, K$KStringView& result) const
 {
-    if (delimiters.IsNull() || IsEmpty()) { result.Zero(); return FALSE; }
+    if (delimiters.IsNull() || IsEmpty()) { result.Zero(); return false; }
     auto text = AsView();
     auto end = text.find_first_of(delimiters.AsView());
     result = *this;
-    result.SetLength(static_cast<ULONG>(text.substr(0, end).size()));
-    return TRUE;
+    result.SetLength(static_cast<std::uint32_t>(text.substr(0, end).size()));
+    return true;
 }
 
-BOOLEAN K$KStringView::MatchWhile(const K$KStringView& accepted, K$KStringView& result) const
+std::uint8_t K$KStringView::MatchWhile(const K$KStringView& accepted, K$KStringView& result) const
 {
-    if (accepted.IsNull() || IsEmpty()) { result.Zero(); return FALSE; }
+    if (accepted.IsNull() || IsEmpty()) { result.Zero(); return false; }
     auto text = AsView();
     auto end = text.find_first_not_of(accepted.AsView());
     result = *this;
-    result.SetLength(static_cast<ULONG>(text.substr(0, end).size()));
-    return TRUE;
+    result.SetLength(static_cast<std::uint32_t>(text.substr(0, end).size()));
+    return true;
 }
 
-BOOLEAN K$KStringView::FromSystemTimeToIso8601(LONGLONG time, BOOLEAN append)
+std::uint8_t K$KStringView::FromSystemTimeToIso8601(std::int64_t time, std::uint8_t append)
 try
 {
-    if (IsNull()) { return FALSE; }
+    if (IsNull()) { return false; }
     auto offset = append ? _LenInChars : 0;
     auto length = format_timestamp(std::span(_Buffer, _BufLenInChars).subspan(offset), time);
-    if (!length) { return FALSE; }
-    _LenInChars = static_cast<ULONG>(offset + length);
-    return TRUE;
+    if (!length) { return false; }
+    _LenInChars = static_cast<std::uint32_t>(offset + length);
+    return true;
 }
-catch (const std::bad_alloc&) { return FALSE; }
+catch (const std::bad_alloc&) { return false; }
 
-BOOLEAN K$KStringView::ToDurationFromTime(LONGLONG time)
+std::uint8_t K$KStringView::ToDurationFromTime(std::int64_t time)
 try
 {
-    if (IsNull()) { return FALSE; }
+    if (IsNull()) { return false; }
     auto length = format_duration(std::span(_Buffer, _BufLenInChars).subspan(_LenInChars), time);
-    if (!length) { return FALSE; }
-    _LenInChars += static_cast<ULONG>(length);
+    if (!length) { return false; }
+    _LenInChars += static_cast<std::uint32_t>(length);
     SetNullTerminator();
-    return TRUE;
+    return true;
 }
-catch (const std::bad_alloc&) { return FALSE; }
+catch (const std::bad_alloc&) { return false; }
 
-BOOLEAN K$KStringView::ToTimeFromDuration(LONGLONG& time) const
+std::uint8_t K$KStringView::ToTimeFromDuration(std::int64_t& time) const
 {
     return parse_duration(AsView(), time);
 }
 
-BOOLEAN
+std::uint8_t
 K$KStringView::Search(
-    __in K$KStringView const & Target,
-    __out ULONG& Pos,
-    __in ULONG  StartPos
+    K$KStringView const & Target,
+    std::uint32_t& Pos,
+    std::uint32_t  StartPos
     ) const
 {
-    if (Target.IsEmpty()) { return FALSE; }
+    if (Target.IsEmpty()) { return false; }
     auto index = AsView().find(Target.AsView(), StartPos);
-    if (index == std::basic_string_view<K$CHAR>::npos) { return FALSE; }
-    Pos = static_cast<ULONG>(index);
-    return TRUE;
+    if (index == std::basic_string_view<K$CHAR>::npos) { return false; }
+    Pos = static_cast<std::uint32_t>(index);
+    return true;
 }
 
-BOOLEAN
+std::uint8_t
 K$KStringView::RSearch(
-    __in K$KStringView const& Target,
-    __in ULONG& Pos,
-    __in ULONG  LimitPos
+    K$KStringView const& Target,
+    std::uint32_t& Pos,
+    std::uint32_t  LimitPos
     ) const
 {
-    if (Target.IsEmpty()) { return FALSE; }
+    if (Target.IsEmpty()) { return false; }
     auto text = AsView();
     if (LimitPos < text.size()) { text = text.substr(0, LimitPos + 1); }
     auto index = text.rfind(Target.AsView());
-    if (index == text.npos) { return FALSE; }
-    Pos = static_cast<ULONG>(index);
-    return TRUE;
+    if (index == text.npos) { return false; }
+    Pos = static_cast<std::uint32_t>(index);
+    return true;
 }
 
 
-BOOLEAN
+std::uint8_t
 K$KStringView::Replace(
-    __in  K$KStringView const & Target,
-    __in  K$KStringView const & Replacement,
-    __out ULONG& ReplacementCount,
-    __in  BOOLEAN ReplaceAll
+     K$KStringView const & Target,
+     K$KStringView const & Replacement,
+    std::uint32_t& ReplacementCount,
+     std::uint8_t ReplaceAll
     )
 {
     ReplacementCount = 0;
-    ULONG StartPos = 0;
+    std::uint32_t StartPos = 0;
 
     if (IsEmpty() || Target.Length() == 0)
     {
-        return FALSE;
+        return false;
     }
 
     for (;;)
     {
-        ULONG Locus;
-        BOOLEAN Res = Search(Target, Locus, StartPos);
+        std::uint32_t Locus;
+        std::uint8_t Res = Search(Target, Locus, StartPos);
         if (!Res)
         {
             // We're done.  The target wasn't present.
             //
-            return TRUE;
+            return true;
         }
 
         // If here, there is an occurrence. First determine if it will fit.
         //
-        ULONG NetChange = Replacement.Length() - Target.Length();
+        std::uint32_t NetChange = Replacement.Length() - Target.Length();
         if (_LenInChars + NetChange > _BufLenInChars)
         {
-            return FALSE;   // Won't fit.
+            return false;   // Won't fit.
         }
 
         // If here, we can do the replacement.
@@ -440,17 +440,17 @@ K$KStringView::Replace(
         Res = Remove(Locus, Target.Length());
         if (!Res)
         {
-            return FALSE;
+            return false;
         }
         if (Replacement.Length())
         {
             Res = Insert(Locus, Replacement);
             if (!Res)
             {
-                return FALSE;
+                return false;
             }
         }
-        if (ReplaceAll == FALSE)
+        if (ReplaceAll == false)
         {
             break;
         }
@@ -459,7 +459,7 @@ K$KStringView::Replace(
         StartPos = (Locus + Replacement.Length());
     }
 
-    return TRUE;
+    return true;
 }
 
 
@@ -468,14 +468,14 @@ K$KStringView::Replace(
 K$KString::K$KString() : K$KDynString(GetThisAllocator()) {}
 K$KString::~K$KString() = default;
 
-NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, ULONG capacity)
+NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, std::uint32_t capacity)
 {
     result = Create(allocator, capacity);
     return result ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
 }
 
 NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
-                          const K$KStringView& source, BOOLEAN terminate)
+                          const K$KStringView& source, std::uint8_t terminate)
 {
     auto copy = Create(allocator);
     if (!copy || (!source.IsNull() && !copy->CopyFrom(source, terminate)))
@@ -488,7 +488,7 @@ NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
     return STATUS_SUCCESS;
 }
 
-NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, K$LPCSTR text, BOOLEAN terminate)
+NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, K$LPCSTR text, std::uint8_t terminate)
 {
     return Create(result, allocator, K$KStringView(text), terminate);
 }
@@ -498,25 +498,25 @@ K$KString::SPtr K$KString::Create(KAllocator& allocator)
     return _new(KTL_TAG_BUFFERED_STRINGVIEW, allocator) K$KString;
 }
 
-K$KString::SPtr K$KString::Create(KAllocator& allocator, ULONG capacity)
+K$KString::SPtr K$KString::Create(KAllocator& allocator, std::uint32_t capacity)
 {
     auto result = Create(allocator);
     if (!result || !result->Resize(capacity)) { return nullptr; }
     return result;
 }
 
-K$KString::SPtr K$KString::Clone(BOOLEAN terminate) const
+K$KString::SPtr K$KString::Clone(std::uint8_t terminate) const
 {
     return Create(*this, GetThisAllocator(), terminate);
 }
 
-K$KString::SPtr K$KString::Create(K$LPCSTR text, KAllocator& allocator, BOOLEAN terminate)
+K$KString::SPtr K$KString::Create(K$LPCSTR text, KAllocator& allocator, std::uint8_t terminate)
 {
     if (!text || !*text) { return nullptr; }
     return Create(K$KStringView(text), allocator, terminate);
 }
 
-K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& allocator, BOOLEAN terminate)
+K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& allocator, std::uint8_t terminate)
 {
     if (source.IsNull()) { return nullptr; }
     K$KString::SPtr result;
@@ -525,12 +525,12 @@ K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& alloc
 }
 
 #if !defined(K$AnsiStringTarget)
-NTSTATUS KString::Create(KString::SPtr& result, KAllocator& allocator, const UNICODE_STRING& source, BOOLEAN terminate)
+NTSTATUS KString::Create(KString::SPtr& result, KAllocator& allocator, const UNICODE_STRING& source, std::uint8_t terminate)
 {
     return Create(result, allocator, KStringView(source), terminate);
 }
 
-KString::SPtr KString::Create(UNICODE_STRING& source, KAllocator& allocator, BOOLEAN terminate)
+KString::SPtr KString::Create(UNICODE_STRING& source, KAllocator& allocator, std::uint8_t terminate)
 {
     if (!source.Length) { return nullptr; }
     return Create(KStringView(source), allocator, terminate);
@@ -539,20 +539,20 @@ KString::SPtr KString::Create(UNICODE_STRING& source, KAllocator& allocator, BOO
 
 NTSTATUS
 K$KBufferString::MapBackingBuffer(
-    __in KBuffer& Buffer,
-    __in ULONG StringLengthInChars,
-    __in ULONG ByteOffset,
-    __in ULONG MaxStringLengthInChars
+    KBuffer& Buffer,
+    std::uint32_t StringLengthInChars,
+    std::uint32_t ByteOffset,
+    std::uint32_t MaxStringLengthInChars
     )
 {
-    ULONG kBufferSize = Buffer.QuerySize();
+    std::uint32_t kBufferSize = Buffer.QuerySize();
     if (kBufferSize < ByteOffset)  //  Offset starts beyond end of buffer
     {
         return STATUS_INVALID_PARAMETER_3;
     }
 
-    ULONG remainingBufferLengthInChars = (kBufferSize - ByteOffset) / K$CHARSIZE;
-    ULONG bufferLengthInChars = __min(remainingBufferLengthInChars, MaxStringLengthInChars);
+    std::uint32_t remainingBufferLengthInChars = (kBufferSize - ByteOffset) / K$CHARSIZE;
+    std::uint32_t bufferLengthInChars = __min(remainingBufferLengthInChars, MaxStringLengthInChars);
     if (bufferLengthInChars < StringLengthInChars)  //  String size is larger than allowed buffer region
     {
         return STATUS_INVALID_PARAMETER_2;
@@ -568,7 +568,7 @@ K$KBufferString::MapBackingBuffer(
     return STATUS_SUCCESS;
 }
 
-VOID
+void
 K$KBufferString::UnMapBackingBuffer()
 {
     Zero();
@@ -593,8 +593,8 @@ K$KBufferString::~K$KBufferString()
 
 FAILABLE
 K$KBufferString::K$KBufferString(
-    __in KAllocator& Allocator,
-    __in K$KStringView const & ToCopy
+    KAllocator& Allocator,
+    K$KStringView const & ToCopy
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
@@ -629,9 +629,9 @@ K$KSharedBufferString::~K$KSharedBufferString()
 
 NTSTATUS
 K$KSharedBufferString::Create(
-    __out K$KSharedBufferString::SPtr& SharedString,
-    __in KAllocator& Alloc,
-    __in ULONG AllocationTag
+    K$KSharedBufferString::SPtr& SharedString,
+    KAllocator& Alloc,
+    std::uint32_t AllocationTag
     )
 {
     K$KSharedBufferString::SPtr sharedString;
@@ -652,8 +652,8 @@ K$KSharedBufferString::Create(
 
 FAILABLE
 K$KSharedBufferString::K$KSharedBufferString(
-    __in KAllocator& Allocator,
-    __in K$KStringView const & ToCopy
+    KAllocator& Allocator,
+    K$KStringView const & ToCopy
     )
     :
         K$KBufferString(Allocator, ToCopy)
@@ -662,10 +662,10 @@ K$KSharedBufferString::K$KSharedBufferString(
 
 NTSTATUS
 K$KSharedBufferString::Create(
-    __out K$KSharedBufferString::SPtr& SharedString,
-    __in K$KStringView const & ToCopy,
-    __in KAllocator& Alloc,
-    __in ULONG AllocationTag
+    K$KSharedBufferString::SPtr& SharedString,
+    K$KStringView const & ToCopy,
+    KAllocator& Alloc,
+    std::uint32_t AllocationTag
     )
 {
     K$KSharedBufferString::SPtr sharedString;

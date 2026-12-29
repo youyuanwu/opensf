@@ -1227,10 +1227,14 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
-directly for NT records, status codes, GUID comparisons and annotations.
-`ntdef.h` depends only on `FabricAbi.h`. Keep `windows.h`, `rpc.h`,
-`winbase.h`, `windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the
-native KTL logger. `KGuid.cpp` still provides the weak `IID_IUnknown` symbol.
+directly for NT records, status codes and GUID comparisons. `ntdef.h`
+depends only on `FabricAbi.h`. Keep `windows.h`, `sal.h`, `rpc.h`, `winbase.h`,
+`windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger.
+Use C++ references and pointers instead of SAL annotations. Document
+non-obvious buffer sizes in bytes or elements. Use `bool` for new predicates,
+but preserve `std::uint8_t` where the existing `BOOLEAN` type is part of an
+overload, callback, record or binary interface. `KGuid.cpp` still provides
+the weak `IID_IUnknown` symbol.
 `KVolumeNamespace::CreateDirectory` forwards to the original `CreateDirectoryW`
 symbol without relying on the SDK's Unicode macro.
 Use standard fixed-width limits instead of adding Windows limit macros.

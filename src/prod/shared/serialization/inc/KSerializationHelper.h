@@ -75,7 +75,7 @@ namespace Serialization
             return this->stream_->WritePointer(object);
         }
 
-        NTSTATUS Read(__out IFabricSerializable ** object, __in FabricActivatorFunction activator)
+        NTSTATUS Read(IFabricSerializable ** object, FabricActivatorFunction activator)
         {
             return this->stream_->ReadPointer(object, activator);
         }
@@ -87,7 +87,7 @@ namespace Serialization
         }
 
         template <class T>
-        NTSTATUS Read(KUniquePtr<T> & object, __in FabricActivatorFunction activator = nullptr)
+        NTSTATUS Read(KUniquePtr<T> & object, FabricActivatorFunction activator = nullptr)
         {
             IFabricSerializable * pointer = nullptr;
 
@@ -185,7 +185,7 @@ namespace Serialization
         }
 
         template <class T>
-        NTSTATUS Read(KArray<KUniquePtr<T>> & field, __in FabricActivatorFunction activator = nullptr)
+        NTSTATUS Read(KArray<KUniquePtr<T>> & field, FabricActivatorFunction activator = nullptr)
         {
             if (activator == nullptr)
             {
@@ -232,9 +232,9 @@ namespace Serialization
             }
             else if (NT_SUCCESS(status))
             {
-                BOOL setCountBool = FALSE;
+                BOOL setCountBool = false;
                 setCountBool = field.SetCount(size);
-                assert(setCountBool == TRUE);
+                assert(setCountBool == true);
 
                 return STATUS_SUCCESS;
             }

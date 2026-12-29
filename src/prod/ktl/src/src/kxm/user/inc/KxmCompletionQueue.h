@@ -16,8 +16,8 @@ namespace ktl
     {
         ULONG_PTR Key;
         OVERLAPPED* Request;
-        DWORD Bytes;
-        DWORD Error = NO_ERROR;
+        std::uint32_t Bytes;
+        std::uint32_t Error = NO_ERROR;
     };
 
     using Completion = std::variant<KThreadPool::WorkItem*, IoCompletion, StopWorker>;
@@ -25,8 +25,8 @@ namespace ktl
     namespace kxm
     {
         // A failed I/O is still a dequeued event. Only a failed wait has no event.
-        std::expected<IoCompletion, std::error_code> Take(HANDLE device, HANDLE port, DWORD timeout);
-        std::error_code Post(HANDLE device, HANDLE port, DWORD bytes, ULONG_PTR key, OVERLAPPED* request);
+        std::expected<IoCompletion, std::error_code> Take(HANDLE device, HANDLE port, std::uint32_t timeout);
+        std::error_code Post(HANDLE device, HANDLE port, std::uint32_t bytes, ULONG_PTR key, OVERLAPPED* request);
     }
 
     class UserCompletionQueue final

@@ -53,7 +53,7 @@ public:
     public:
         WorkItem();
         virtual ~WorkItem();
-        virtual VOID Execute() = 0;
+        virtual void Execute() = 0;
         static void* Dispatch(WorkItem& WI);
 
     private:
@@ -97,20 +97,20 @@ public:
     static
     NTSTATUS
     Create(
-        __out KThreadPool::SPtr& ThreadPool,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_THREAD_POOL,
-        __in ULONG MaximumNumberOfThreads = 0
+        KThreadPool::SPtr& ThreadPool,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_THREAD_POOL,
+        std::uint32_t MaximumNumberOfThreads = 0
         );
 
     // ThreadPool factory: Wrapper for System ThreadPool - does support partial per-thread queuing in UM
     static
     NTSTATUS
     CreateSystem(
-        __out KThreadPool::SPtr& ThreadPool,
-        __in KAllocator& Allocator,
-        __in ULONG AllocationTag = KTL_TAG_THREAD_POOL,
-        __in ULONG MaxActive = 16
+        KThreadPool::SPtr& ThreadPool,
+        KAllocator& Allocator,
+        std::uint32_t AllocationTag = KTL_TAG_THREAD_POOL,
+        std::uint32_t MaxActive = 16
         );
 
     // Post without inheriting the current KTL work queue or thread ownership.
@@ -125,45 +125,45 @@ public:
     //        queues onto a per-thread queue
     //
     virtual
-    VOID
-    QueueWorkItem(__inout WorkItem& WorkItem, __in BOOLEAN UseCurrentThreadQueue = FALSE) = 0;
+    void
+    QueueWorkItem(WorkItem& WorkItem, std::uint8_t UseCurrentThreadQueue = false) = 0;
 
     // Drain and disable the current ThreadPool - automatically done during dtor
     virtual
-    VOID
+    void
     Wait() = 0;
 
         //* IOCompPort Binding API
         typedef
-        VOID
+        void
         (*IoCompletionCallback)(
-            __in_opt VOID* Context,
-            __inout_xcount("varies") OVERLAPPED* Overlapped,
-            __in DWORD Win32ErrorCode,
-            __in ULONG BytesTransferred
+            void* Context,
+            OVERLAPPED* Overlapped,
+            std::uint32_t Win32ErrorCode,
+            std::uint32_t BytesTransferred
             );
 
         virtual
         NTSTATUS
         RegisterIoCompletionCallback(
-            __in HANDLE Handle,
-            __in IoCompletionCallback CompletionCallback,
-            __in_opt VOID* Context,
-            __out VOID** RegistrationContext
+            HANDLE Handle,
+            IoCompletionCallback CompletionCallback,
+            void* Context,
+            void** RegistrationContext
             );
 
         virtual
-        VOID
-        UnregisterIoCompletionCallback(__inout VOID* RegistrationContext);
+        void
+        UnregisterIoCompletionCallback(void* RegistrationContext);
 
     // Detect if current thread belongs is a KTL-dedicated thread pool (non-system thread pool) thread.
     virtual
-    BOOLEAN
-    IsCurrentThreadOwned()              { return FALSE; }
+    std::uint8_t
+    IsCurrentThreadOwned()              { return false; }
 
     virtual
-    BOOLEAN
-    IsCurrentThreadOwnedSupported()     { return FALSE; }
+    std::uint8_t
+    IsCurrentThreadOwnedSupported()     { return false; }
 
 
         // Attempt to detach the current thread from its KThreadPool responsibilities
@@ -171,19 +171,19 @@ public:
         //  Returns: TRUE  - Thread is/was detached
         //           FALSE - Detachment is not supported on this thread or type of thread pool
         virtual
-        BOOLEAN
-        DetachCurrentThread()               { return FALSE; }
+        std::uint8_t
+        DetachCurrentThread()               { return false; }
 
     virtual
-    BOOLEAN
-    SetWorkItemExecutionTimeBound(__in ULONG BoundInMilliSeconds) = 0;
+    std::uint8_t
+    SetWorkItemExecutionTimeBound(std::uint32_t BoundInMilliSeconds) = 0;
 
     virtual
-    LONGLONG
+    std::int64_t
     GetWorkItemExecutionTooLongCount() = 0;
 
     virtual
-    ULONG
+    std::uint32_t
     GetThreadCount() = 0;
 
 protected:
@@ -196,7 +196,7 @@ protected:
         WorkItem*   PeekFront()     { return _Front; }
         void        Reset()         { _Front = nullptr; _Back = nullptr; }
 
-        VOID        Insert(__inout WorkItem& WorkItem);
+        void        Insert(WorkItem& WorkItem);
         WorkItem*   Remove();
 
     private:
@@ -205,9 +205,9 @@ protected:
     };
 
     static
-    WorkItem* GetLink(__in WorkItem& WI);
+    WorkItem* GetLink(WorkItem& WI);
 
     static
-    VOID SetLink(__inout WorkItem& WI, __in_opt WorkItem* Link);
+    void SetLink(WorkItem& WI, WorkItem* Link);
 };
 

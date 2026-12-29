@@ -29,10 +29,10 @@ Revision History:
 
 
 ktl::Awaitable<NTSTATUS> KAWIpcServerPipe::OpenAsync(
-    __in KAWIpcServer& Server,
-    __in SOCKETHANDLEFD SocketHandleFd,
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride)
+    KAWIpcServer& Server,
+    SOCKETHANDLEFD SocketHandleFd,
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride)
 {
     NTSTATUS status;
     KAWIpcServer::SPtr server = &Server;
@@ -58,7 +58,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerPipe::OpenAsync(
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerPipe::OnServiceOpen()
+void KAWIpcServerPipe::OnServiceOpen()
 {
     SetDeferredCloseBehavior();
     OpenTask();
@@ -76,8 +76,8 @@ Task KAWIpcServerPipe::OpenTask()
     
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcServerPipe::OpenTask", status,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_SocketHandleFd.Get(),
+                        (std::uint64_t)this,
+                        (std::uint64_t)_SocketHandleFd.Get(),
                         0,
                         0);
 
@@ -107,12 +107,12 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerPipe::CloseAsync()
     co_return co_await *awaiter;
 }
 
-VOID KAWIpcServerPipe::OnDeferredClosing()
+void KAWIpcServerPipe::OnDeferredClosing()
 {
     RundownAllOperations();
 }
 
-VOID KAWIpcServerPipe::OnServiceClose()
+void KAWIpcServerPipe::OnServiceClose()
 {
     CloseTask();
 }
@@ -127,8 +127,8 @@ Task KAWIpcServerPipe::CloseTask()
     
     KDbgCheckpointWDataInformational(0,
                         "KAWIpcServerPipe::CloseTask", STATUS_SUCCESS,
-                        (ULONGLONG)this,
-                        (ULONGLONG)_SocketHandleFd.Get(),
+                        (std::uint64_t)this,
+                        (std::uint64_t)_SocketHandleFd.Get(),
                         0,
                         0);
 

@@ -22,16 +22,16 @@ namespace DNS
 
     private:
         static void Create(
-            __out UdpReadOp::SPtr& spReadOp,
-            __in KAllocator& allocator,
-            __in UdpHandle socket,
-            __in INetIoManager& netIoManager
+            UdpReadOp::SPtr& spReadOp,
+            KAllocator& allocator,
+            UdpHandle socket,
+            INetIoManager& netIoManager
         );
 
     private:
         UdpReadOp(
-            __in UdpHandle socket,
-            __in INetIoManager& netIoManager
+            UdpHandle socket,
+            INetIoManager& netIoManager
         );
 
     private:
@@ -44,18 +44,18 @@ namespace DNS
 
     private:
         void StartRead(
-            __in_opt KAsyncContextBase* const parent,
-            __out KBuffer& buffer,
-            __out ISocketAddress& address,
-            __in UdpReadOpCompletedCallback callback,
-            __in ULONG timeoutInMs
+            KAsyncContextBase* const parent,
+            KBuffer& buffer,
+            ISocketAddress& address,
+            UdpReadOpCompletedCallback callback,
+            ULONG timeoutInMs
         );
 
     private:
         // IUdpAsyncOp Impl.
         virtual void IOCP_Completion(
-            __in ULONG status,
-            __in ULONG bytesTransferred
+            ULONG status,
+            ULONG bytesTransferred
         ) override;
 
         virtual KBuffer::SPtr GetBuffer() override { return _spBuffer; }
@@ -66,8 +66,8 @@ namespace DNS
 
     private:
         void OnTimer(
-            __in_opt KAsyncContextBase* const,
-            __in KAsyncContextBase&
+            KAsyncContextBase* const,
+            KAsyncContextBase&
         );
 
     private:

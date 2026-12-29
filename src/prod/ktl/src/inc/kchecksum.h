@@ -26,32 +26,32 @@ class KChecksum {
 
     public:
 
-        static const ULONGLONG LargePrime1 = 4002904963;
-        static const ULONGLONG LargePrime2 = 4002900007;
-        static LONG DisableHwCrcAssist;
+        static const std::uint64_t LargePrime1 = 4002904963;
+        static const std::uint64_t LargePrime2 = 4002900007;
+        static std::int32_t DisableHwCrcAssist;
 
         static
-        ULONG
+        std::uint32_t
         Crc32(
-            __in_bcount(Size) const VOID* Source,
-            __in ULONG Size,
-            __in ULONG InitialCrc = 0
+            /* Size bytes */ const void* Source,
+            std::uint32_t Size,
+            std::uint32_t InitialCrc = 0
             );
 
         static
-        ULONGLONG
+        std::uint64_t
         Crc64(
-            __in_bcount(Size) const VOID* Source,
-            __in ULONG Size,
-            __in ULONGLONG InitialCrc = 0
+            /* Size bytes */ const void* Source,
+            std::uint32_t Size,
+            std::uint64_t InitialCrc = 0
             );
 
         static
-        ULONGLONG
+        std::uint64_t
         Hash64(
-            __in_bcount(Size) const VOID* Source,
-            __in ULONG Size,
-            __in ULONGLONG InitialHash = LargePrime1*LargePrime2
+            /* Size bytes */ const void* Source,
+            std::uint32_t Size,
+            std::uint64_t InitialHash = LargePrime1*LargePrime2
             );
 
 };

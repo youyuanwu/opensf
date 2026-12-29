@@ -12,9 +12,9 @@ using namespace DNS;
 
 /*static*/
 void QueueItem::Create(
-    __out QueueItem::SPtr& spItem,
-    __in KAllocator& allocator,
-    __in SmMessage message
+    QueueItem::SPtr& spItem,
+    KAllocator& allocator,
+    SmMessage message
 )
 {
     spItem = _new(TAG, allocator) QueueItem(message);
@@ -22,7 +22,7 @@ void QueueItem::Create(
 }
 
 QueueItem::QueueItem(
-    __in SmMessage msg
+    SmMessage msg
 ) : _msg(msg)
 {
 }
@@ -33,8 +33,8 @@ QueueItem::~QueueItem()
 
 /*static*/
 void StateMachineQueue::Create(
-    __out StateMachineQueue::SPtr& spQueue,
-    __in KAllocator& allocator
+    StateMachineQueue::SPtr& spQueue,
+    KAllocator& allocator
 )
 {
     spQueue = _new(TAG, allocator) StateMachineQueue();
@@ -60,8 +60,8 @@ void StateMachineQueue::DeactivateQueue()
 }
 
 bool StateMachineQueue::Enqueue(
-    __in QueueItem& item,
-    __in Priority priority
+    QueueItem& item,
+    Priority priority
 )
 {
     bool fResult = false;
@@ -83,11 +83,11 @@ bool StateMachineQueue::Enqueue(
 }
 
 void StateMachineQueue::OnDroppedItem(
-    __in SmQueue& deactivatingQueue,
-    __in QueueItem& droppedItem
+    SmQueue& deactivatingQueue,
+    QueueItem& droppedItem
 )
 {
-    UNREFERENCED_PARAMETER(deactivatingQueue);
+    static_cast<void>(deactivatingQueue);
 
     //
     // Undo AddRef that was done by the Enqueue.

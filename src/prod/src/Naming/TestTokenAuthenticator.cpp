@@ -37,8 +37,8 @@ public:
 
     static ErrorCode End(
         Common::AsyncOperationSPtr const & operationSPtr,
-        __out Common::TimeSpan &expirationTime,
-        __out std::vector<Claim> &claimsList)
+        Common::TimeSpan &expirationTime,
+        std::vector<Claim> &claimsList)
     {
         AuthenticateAsyncOperation* thisPtr = AsyncOperation::End<AuthenticateAsyncOperation>(operationSPtr);
         if (thisPtr->Error.IsSuccess())
@@ -99,8 +99,8 @@ AsyncOperationSPtr TestTokenAuthenticator::BeginAuthenticate(
 
 ErrorCode TestTokenAuthenticator::EndAuthenticate(
     Common::AsyncOperationSPtr const& operation,
-    __out Common::TimeSpan &expirationTime,
-    __out std::vector<Claim> &claimsList)
+    Common::TimeSpan &expirationTime,
+    std::vector<Claim> &claimsList)
 {
     return AuthenticateAsyncOperation::End(operation, expirationTime, claimsList);
 }

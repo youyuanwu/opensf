@@ -16,6 +16,6 @@ namespace DNS
     };
 
     DNSNAME_STATUS IsDnsNameValid(
-        __in LPCWSTR wszName
+        LPCWSTR wszName
     );
 }

@@ -26,11 +26,11 @@ KtlLogManagerUser::KtlLogManagerUser(
 #if UINTPTR_MAX == UINT64_MAX
 VOID
 KtlLogManagerUser::DeleteObjectCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
     
@@ -79,9 +79,9 @@ KtlLogManagerUser::~KtlLogManagerUser()
 
 NTSTATUS
 KtlLogManager::CreateDriver(
-    __in ULONG AllocationTag,
-    __in KAllocator& Allocator,
-    __out KtlLogManager::SPtr& Result
+    ULONG AllocationTag,
+    KAllocator& Allocator,
+    KtlLogManager::SPtr& Result
     )
 {
     NTSTATUS status;
@@ -136,11 +136,11 @@ KtlLogManager::CreateDriver(
 
 VOID
 KtlLogManagerUser::CloseLogManagerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -150,7 +150,7 @@ KtlLogManagerUser::CloseLogManagerCompletion(
 
 VOID
 KtlLogManagerUser::CloseLogManagerFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
 )
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogManagerUser::CloseLogManagerCompletion);
@@ -183,7 +183,7 @@ KtlLogManagerUser::CloseLogManagerFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }       
 }
@@ -201,12 +201,12 @@ KtlLogManagerUser::OnServiceReuse(
     )
 {
     // CONSIDER: What should this really do ?
-    KInvariant(FALSE);
+    KInvariant(false);
 }
 
 VOID
 KtlLogManagerUser::DoCompleteOpen(
-    __in NTSTATUS Status
+    NTSTATUS Status
 )
 {
     if (! NT_SUCCESS(Status))
@@ -219,11 +219,11 @@ KtlLogManagerUser::DoCompleteOpen(
 
 VOID
 KtlLogManagerUser::OpenLogManagerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -233,7 +233,7 @@ KtlLogManagerUser::OpenLogManagerCompletion(
 
 VOID
 KtlLogManagerUser::OpenLogManagerFSM(
-    __in NTSTATUS Status
+    NTSTATUS Status
 )
 {
     KAsyncContextBase::CompletionCallback completion(this, &KtlLogManagerUser::OpenLogManagerCompletion);
@@ -331,7 +331,7 @@ KtlLogManagerUser::OpenLogManagerFSM(
         
         default:
         {
-            KInvariant(FALSE);
+            KInvariant(false);
         }
     }       
 }
@@ -348,9 +348,9 @@ KtlLogManagerUser::OnServiceOpen(
 
 NTSTATUS
 KtlLogManagerUser::StartOpenLogManager(  
-    __in_opt KAsyncContextBase* const ParentAsync, 
-    __in_opt OpenCompletionCallback OpenCallbackPtr,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride
+    KAsyncContextBase* const ParentAsync,
+    OpenCompletionCallback OpenCallbackPtr,
+    KAsyncGlobalContext* const GlobalContextOverride
     )
 {
     NTSTATUS status;
@@ -366,8 +366,8 @@ KtlLogManagerUser::StartOpenLogManager(
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::OpenLogManagerAsync(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in_opt KAsyncGlobalContext* const GlobalContextOverride
+    KAsyncContextBase* const ParentAsync,
+    KAsyncGlobalContext* const GlobalContextOverride
     )
 {
     ktl::kservice::OpenAwaiter::SPtr awaiter;
@@ -392,8 +392,8 @@ KtlLogManagerUser::OpenLogManagerAsync(
 
 NTSTATUS
 KtlLogManagerUser::StartCloseLogManager(
-    __in_opt KAsyncContextBase* const ParentAsync, 
-    __in_opt CloseCompletionCallback CloseCallbackPtr
+    KAsyncContextBase* const ParentAsync,
+    CloseCompletionCallback CloseCallbackPtr
     )
 {
     NTSTATUS status;
@@ -408,7 +408,7 @@ KtlLogManagerUser::StartCloseLogManager(
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::CloseLogManagerAsync(
-    __in_opt KAsyncContextBase* const ParentAsync
+    KAsyncContextBase* const ParentAsync
     )
 {
     ktl::kservice::CloseAwaiter::SPtr awaiter;
@@ -444,7 +444,7 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::OnCompleted(
 
 VOID 
 KtlLogManagerUser::AsyncCreateLogContainerUser::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     _LogManager->ReleaseActivities();
@@ -453,11 +453,11 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::DoComplete(
 
 VOID
 KtlLogManagerUser::AsyncCreateLogContainerUser::LogContainerCreated(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
     ULONGLONG objectId;
@@ -663,14 +663,14 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::OnStart(
 
 VOID
 KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
-    __in KGuid const& DiskId,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KGuid const& DiskId,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -687,14 +687,14 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
 
 VOID
 KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
-    __in KString const & Path,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KString const & Path,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     GUID nullGUID = { 0 };
@@ -713,15 +713,15 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
 
 VOID
 KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
-    __in KGuid const& DiskId,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __in DWORD Flags,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KGuid const& DiskId,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    DWORD Flags,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -738,15 +738,15 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
 
 VOID
 KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
-    __in KString const & Path,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __in DWORD Flags,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KString const & Path,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    DWORD Flags,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     GUID nullGUID = { 0 };
@@ -766,13 +766,13 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::StartCreateLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::AsyncCreateLogContainerUser::CreateLogContainerAsync(
-    __in KGuid const& DiskId,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+    KGuid const& DiskId,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
     NTSTATUS status;
@@ -793,13 +793,13 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::CreateLogContainerAsync(
 
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::AsyncCreateLogContainerUser::CreateLogContainerAsync(
-    __in KString const & Path,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+    KString const & Path,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
     NTSTATUS status;
@@ -822,14 +822,14 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::CreateLogContainerAsync(
 
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::AsyncCreateLogContainerUser::CreateLogContainerAsync(
-    __in KGuid const& DiskId,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __in DWORD Flags,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+    KGuid const& DiskId,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    DWORD Flags,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
     NTSTATUS status;
@@ -850,14 +850,14 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::CreateLogContainerAsync(
 
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::AsyncCreateLogContainerUser::CreateLogContainerAsync(
-    __in KString const & Path,
-    __in KtlLogContainerId const& LogContainerId,
-    __in LONGLONG LogSize,
-    __in ULONG MaximumNumberStreams,
-    __in ULONG MaximumRecordSize,
-    __in DWORD Flags,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext
+    KString const & Path,
+    KtlLogContainerId const& LogContainerId,
+    LONGLONG LogSize,
+    ULONG MaximumNumberStreams,
+    ULONG MaximumRecordSize,
+    DWORD Flags,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext
     )
 {
     NTSTATUS status;
@@ -897,7 +897,7 @@ KtlLogManagerUser::AsyncCreateLogContainerUser::~AsyncCreateLogContainerUser()
 
 NTSTATUS
 KtlLogManagerUser::CreateAsyncCreateLogContainerContext(
-    __out AsyncCreateLogContainer::SPtr& Context
+    AsyncCreateLogContainer::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -953,7 +953,7 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::OnCompleted(
 
 VOID 
 KtlLogManagerUser::AsyncOpenLogContainerUser::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     _LogManager->ReleaseActivities();
@@ -962,11 +962,11 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::DoComplete(
 
 VOID
 KtlLogManagerUser::AsyncOpenLogContainerUser::OpenLogContainerCompletion(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
     ULONGLONG objectId;
@@ -1122,11 +1122,11 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::OnStart(
 
 VOID
 KtlLogManagerUser::AsyncOpenLogContainerUser::StartOpenLogContainer(
-    __in const KGuid& DiskId,
-    __in const KtlLogContainerId& LogContainerId,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const KGuid& DiskId,
+    const KtlLogContainerId& LogContainerId,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
 )
 {
     _DiskId = DiskId;
@@ -1140,10 +1140,10 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::StartOpenLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::AsyncOpenLogContainerUser::OpenLogContainerAsync(
-    __in const KGuid& DiskId,
-    __in const KtlLogContainerId& LogContainerId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __out KtlLogContainer::SPtr& LogContainer
+    const KGuid& DiskId,
+    const KtlLogContainerId& LogContainerId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KtlLogContainer::SPtr& LogContainer
 )
 {
     NTSTATUS status;
@@ -1161,11 +1161,11 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::OpenLogContainerAsync(
 
 VOID
 KtlLogManagerUser::AsyncOpenLogContainerUser::StartOpenLogContainer(
-    __in KString const & Path,
-    __in const KtlLogContainerId& LogContainerId,
-    __out KtlLogContainer::SPtr& LogContainer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KString const & Path,
+    const KtlLogContainerId& LogContainerId,
+    KtlLogContainer::SPtr& LogContainer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     GUID nullGUID = { 0 };
@@ -1181,10 +1181,10 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::StartOpenLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::AsyncOpenLogContainerUser::OpenLogContainerAsync(
-    __in KString const & Path,
-    __in const KtlLogContainerId& LogContainerId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __out KtlLogContainer::SPtr& LogContainer
+    KString const & Path,
+    const KtlLogContainerId& LogContainerId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KtlLogContainer::SPtr& LogContainer
 )
 {
     NTSTATUS status;
@@ -1220,7 +1220,7 @@ KtlLogManagerUser::AsyncOpenLogContainerUser::~AsyncOpenLogContainerUser()
 
 NTSTATUS
 KtlLogManagerUser::CreateAsyncOpenLogContainerContext(
-    __out AsyncOpenLogContainer::SPtr& Context
+    AsyncOpenLogContainer::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -1275,7 +1275,7 @@ KtlLogManagerUser::AsyncDeleteLogContainerUser::OnCompleted(
 
 VOID 
 KtlLogManagerUser::AsyncDeleteLogContainerUser::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     _LogManager->ReleaseActivities();
@@ -1284,11 +1284,11 @@ KtlLogManagerUser::AsyncDeleteLogContainerUser::DoComplete(
 
 VOID
 KtlLogManagerUser::AsyncDeleteLogContainerUser::LogContainerDeleted(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -1386,10 +1386,10 @@ KtlLogManagerUser::AsyncDeleteLogContainerUser::OnStart(
 
 VOID
 KtlLogManagerUser::AsyncDeleteLogContainerUser::StartDeleteLogContainer(
-    __in const KGuid& DiskId,
-    __in const KtlLogContainerId& LogContainerId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const KGuid& DiskId,
+    const KtlLogContainerId& LogContainerId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -1401,10 +1401,10 @@ KtlLogManagerUser::AsyncDeleteLogContainerUser::StartDeleteLogContainer(
 
 VOID
 KtlLogManagerUser::AsyncDeleteLogContainerUser::StartDeleteLogContainer(
-    __in KString const & Path,
-    __in const KtlLogContainerId& LogContainerId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    KString const & Path,
+    const KtlLogContainerId& LogContainerId,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     GUID nullGUID = { 0 };
@@ -1419,9 +1419,9 @@ KtlLogManagerUser::AsyncDeleteLogContainerUser::StartDeleteLogContainer(
 #if defined(K_UseResumable)
 ktl::Awaitable<NTSTATUS>
 KtlLogManagerUser::AsyncDeleteLogContainerUser::DeleteLogContainerAsync(
-    __in KString const & Path,
-    __in const KtlLogContainerId& LogContainerId,
-    __in_opt KAsyncContextBase* const ParentAsyncContext)
+    KString const & Path,
+    const KtlLogContainerId& LogContainerId,
+    KAsyncContextBase* const ParentAsyncContext)
 {
     NTSTATUS status;
     ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), ParentAsyncContext, NULL);
@@ -1455,7 +1455,7 @@ KtlLogManagerUser::AsyncDeleteLogContainerUser::~AsyncDeleteLogContainerUser()
 
 NTSTATUS
 KtlLogManagerUser::CreateAsyncDeleteLogContainerContext(
-    __out AsyncDeleteLogContainer::SPtr& Context
+    AsyncDeleteLogContainer::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -1510,7 +1510,7 @@ KtlLogManagerUser::AsyncEnumerateLogContainersUser::OnCompleted(
 
 VOID 
 KtlLogManagerUser::AsyncEnumerateLogContainersUser::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     _LogManager->ReleaseActivities();
@@ -1519,11 +1519,11 @@ KtlLogManagerUser::AsyncEnumerateLogContainersUser::DoComplete(
 
 VOID
 KtlLogManagerUser::AsyncEnumerateLogContainersUser::LogContainersEnumerated(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status = Async.Status();
 
@@ -1610,10 +1610,10 @@ KtlLogManagerUser::AsyncEnumerateLogContainersUser::OnStart(
 
 VOID
 KtlLogManagerUser::AsyncEnumerateLogContainersUser::StartEnumerateLogContainers(
-    __in const KGuid& DiskId,
-    __out KArray<KtlLogContainerId>& LogIdArray,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    const KGuid& DiskId,
+    KArray<KtlLogContainerId>& LogIdArray,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _DiskId = DiskId;
@@ -1640,7 +1640,7 @@ KtlLogManagerUser::AsyncEnumerateLogContainersUser::~AsyncEnumerateLogContainers
 
 NTSTATUS
 KtlLogManagerUser::CreateAsyncEnumerateLogContainersContext(
-    __out AsyncEnumerateLogContainers::SPtr& Context
+    AsyncEnumerateLogContainers::SPtr& Context
     )
 {
     NTSTATUS status;
@@ -1688,7 +1688,7 @@ KtlLogManagerUser::CreateAsyncEnumerateLogContainersContext(
 //
 VOID
 KtlLogManagerUser::AsyncConfigureContextUser::DoComplete(
-    __in NTSTATUS Status
+    NTSTATUS Status
     )
 {
     _InBuffer = nullptr;
@@ -1699,11 +1699,11 @@ KtlLogManagerUser::AsyncConfigureContextUser::DoComplete(
 
 VOID
 KtlLogManagerUser::AsyncConfigureContextUser::ConfigureCompleted(
-    __in_opt KAsyncContextBase* const ParentAsync,
-    __in KAsyncContextBase& Async
+    KAsyncContextBase* const ParentAsync,
+    KAsyncContextBase& Async
     )
 {
-    UNREFERENCED_PARAMETER(ParentAsync);
+    static_cast<void>(ParentAsync);
     
     NTSTATUS status;
 
@@ -1812,12 +1812,12 @@ KtlLogManagerUser::AsyncConfigureContextUser::OnStart(
 
 VOID
 KtlLogManagerUser::AsyncConfigureContextUser::StartConfigure(
-    __in ULONG Code,
-    __in_opt KBuffer* const InBuffer,
-    __out ULONG& Result,
-    __out KBuffer::SPtr& OutBuffer,
-    __in_opt KAsyncContextBase* const ParentAsyncContext,
-    __in_opt KAsyncContextBase::CompletionCallback CallbackPtr
+    ULONG Code,
+    KBuffer* const InBuffer,
+    ULONG& Result,
+    KBuffer::SPtr& OutBuffer,
+    KAsyncContextBase* const ParentAsyncContext,
+    KAsyncContextBase::CompletionCallback CallbackPtr
     )
 {
     _Code = Code;
@@ -1849,7 +1849,7 @@ KtlLogManagerUser::AsyncConfigureContextUser::~AsyncConfigureContextUser()
 
 NTSTATUS
 KtlLogManagerUser::CreateAsyncConfigureContext(
-    __out AsyncConfigureContext::SPtr& Context
+    AsyncConfigureContext::SPtr& Context
     )
 {
     NTSTATUS status;

@@ -166,7 +166,7 @@ static bool CheckTimerReuse()
 
     timer->Reuse();
     timer->StartTimer(60000, nullptr, done);
-    BOOLEAN completed = FALSE;
+    BOOLEAN completed = false;
     if (done.WaitForCompletion(10, &completed) != STATUS_IO_TIMEOUT || completed) { return false; }
     if (!timer->ResetTimer(1))
     {
@@ -234,7 +234,7 @@ static bool CheckIndependentExpirations()
     first->StartTimer(1, nullptr, firstDone);
     bool entered = first->entered.WaitUntilSet(5000);
     second->StartTimer(1, nullptr, secondDone);
-    BOOLEAN completed = FALSE;
+    BOOLEAN completed = false;
     auto status = secondDone.WaitForCompletion(2000, &completed);
     first->release.SetEvent();
     if (!completed) { secondDone.WaitForCompletion(); }

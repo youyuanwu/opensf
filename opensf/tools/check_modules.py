@@ -13,6 +13,8 @@ import sys
 PAL_ROOT = Path(__file__).resolve().parents[2] / "src/prod/src/pal"
 SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
 KTL_TARGETS = {"objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"}
+KTL_CONSUMERS = {"objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
+                 "objects_serialization", "objects_KmUnitUser"}
 SDK_FREE_TARGETS = {"objects_ktlnative", "objects_ktllttng", "SfWideString"}
 
 
@@ -20,6 +22,7 @@ SDK_FREE_TARGETS = {"objects_ktlnative", "objects_ktllttng", "SfWideString"}
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
     *KTL_TARGETS,
+    *KTL_CONSUMERS,
     *SDK_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
     "objects_servicemodel", "ServiceModel.Test", "FabricCommonStatic",
@@ -102,7 +105,7 @@ UMBRELLAS = (
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
-    "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h",
+    "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
     "/ktl/src/inc/knt.h", "/ktl/src/inc/ksemaphore.h", "/ktl/src/inc/kthread.h", "/ktl/src/inc/kspinlock.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
@@ -237,15 +240,15 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
-        if target in KTL_TARGETS:
-            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/rpc.h", "/compat/sdk/winbase.h",
-                          "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
+        if target in KTL_TARGETS or target in KTL_CONSUMERS:
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h",
+                          "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)
         if target == "objects_DnsService":
             if source.parent.name in ("DnsParser", "Transport"):
-                forbidden += ("/SocketRecords.h", "/compat/sdk/windows.h")
+                forbidden += ("/SocketRecords.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h")
             elif source.name in ("wire.cppm", "DnsResolveOp.cpp"):
                 forbidden += ("/SocketRecords.h",)
         if source.as_posix().endswith(NATIVE_VALUES):

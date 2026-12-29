@@ -45,7 +45,7 @@ protected:
     static std::mutex             gs_SingletonLock;
 
     static NTSTATUS
-    Create(__out KtlSystemCoreImp*& ResultSystem);
+    Create(KtlSystemCoreImp*& ResultSystem);
 
     KtlSystemCoreImp();
     virtual ~KtlSystemCoreImp();

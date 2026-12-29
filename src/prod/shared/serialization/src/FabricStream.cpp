@@ -9,7 +9,7 @@
 using namespace Serialization;
 
 
-NTSTATUS FabricStream::Create(__out IFabricStream ** outPtr, ULONG maxGrowBy)
+NTSTATUS FabricStream::Create(IFabricStream ** outPtr, ULONG maxGrowBy)
 {
     FabricStream * ptr = _new (WF_SERIALIZATION_TAG, FabricSerializationCommon::GetPagedKtlAllocator()) FabricStream(maxGrowBy);
     *outPtr = nullptr;
@@ -90,8 +90,8 @@ FabricStream::~FabricStream()
 }
 
 NTSTATUS FabricStream::QueryInterface(
-    __in  GUID &,
-    __out VOID **Interface
+     GUID &,
+    VOID **Interface
     )
 {
     *Interface = nullptr;
@@ -118,7 +118,7 @@ LONG FabricStream::Release()
     return result;
 }
 
-NTSTATUS FabricStream::WriteBytes(__in ULONG size, __in VOID const * source)
+NTSTATUS FabricStream::WriteBytes(ULONG size, VOID const * source)
 {       
     NTSTATUS status = this->byteStream_->Write(size, source);
 
@@ -127,14 +127,14 @@ NTSTATUS FabricStream::WriteBytes(__in ULONG size, __in VOID const * source)
     return status;
 }
 
-NTSTATUS FabricStream::WriteBytesNoCopy(__in ULONG size, __in VOID const * source)
+NTSTATUS FabricStream::WriteBytesNoCopy(ULONG size, VOID const * source)
 {
     try { extensionBuffers_.emplace_back(static_cast<UCHAR*>(const_cast<VOID*>(source)), size); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricStream::ReadBytes(__in ULONG size, __out VOID * destination)
+NTSTATUS FabricStream::ReadBytes(ULONG size, VOID * destination)
 {
     ULONG actuallyRead;
     NTSTATUS status = this->byteStream_->Read(size, destination, &actuallyRead);
@@ -150,7 +150,7 @@ NTSTATUS FabricStream::ReadBytes(__in ULONG size, __out VOID * destination)
     return status;
 }
 
-NTSTATUS FabricStream::ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & buffer)
+NTSTATUS FabricStream::ReadBytesNoCopy(ULONG index, FabricIOBuffer & buffer)
 {
     if (index < extensionBuffers_.size())
     {
@@ -162,7 +162,6 @@ NTSTATUS FabricStream::ReadBytesNoCopy(__in ULONG index, __out FabricIOBuffer & 
     return K_STATUS_NO_MORE_EXTENSION_BUFFERS;
 }
 
-_Use_decl_annotations_
 NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count) const
 {
     auto required = byteStream_->GetBlockCount() + extensionBuffers_.size();
@@ -193,7 +192,7 @@ NTSTATUS FabricStream::GetAllBuffers(FabricIOBuffer* bufferArray, size_t& count)
     return STATUS_SUCCESS;
 }
 
-NTSTATUS FabricStream::GetNextBuffer(__out FabricIOBuffer & buffer, __out bool & isExtensionData)
+NTSTATUS FabricStream::GetNextBuffer(FabricIOBuffer & buffer, bool & isExtensionData)
 {
     buffer.Clear();
 
@@ -238,7 +237,7 @@ NTSTATUS FabricStream::GetNextBuffer(__out FabricIOBuffer & buffer, __out bool &
     return K_STATUS_NO_MORE_EXTENSION_BUFFERS;
 }
 
-NTSTATUS FabricStream::Seek(__in ULONG position)
+NTSTATUS FabricStream::Seek(ULONG position)
 {
     NTSTATUS status = this->byteStream_->SetCursor(position, KMemChannel::eFromBegin);
 
@@ -265,7 +264,7 @@ ULONG FabricStream::Size() const
     return this->byteStream_->Size();
 }
 
-NTSTATUS FabricStream::AddCompletionCallback(__in FabricCompletionCallback completionCallback, __in VOID * state)
+NTSTATUS FabricStream::AddCompletionCallback(FabricCompletionCallback completionCallback, VOID * state)
 {
     try { completionCallbacks_.push_back({completionCallback, state}); }
     catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }

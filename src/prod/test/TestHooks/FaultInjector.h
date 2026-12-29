@@ -30,11 +30,11 @@ namespace TestHooks
 
         void RemoveError(std::wstring const &);
 
-        bool TryReadError(std::wstring const &, __out Common::ErrorCodeValue::Enum &);
+        bool TryReadError(std::wstring const &, Common::ErrorCodeValue::Enum &);
 
-        bool TryReadError(std::wstring const &, std::wstring const & nodeId, std::wstring const & service, __out Common::ErrorCodeValue::Enum &);
+        bool TryReadError(std::wstring const &, std::wstring const & nodeId, std::wstring const & service, Common::ErrorCodeValue::Enum &);
 
-        bool TryReadError(std::wstring const &, TestHookContext const &, __out Common::ErrorCodeValue::Enum &);
+        bool TryReadError(std::wstring const &, TestHookContext const &, Common::ErrorCodeValue::Enum &);
 
     private:
         class ErrorEntry;
