@@ -31,7 +31,7 @@ namespace Naming
     // -------------------------------
     // FabricClient General
     // -------------------------------
-    LONGLONG Constants::CurrentNotificationHandlerId(0L);
+    int64 Constants::CurrentNotificationHandlerId(0L);
 
     // -------------------------------
     // Reliability

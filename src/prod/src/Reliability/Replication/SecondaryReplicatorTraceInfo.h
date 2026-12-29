@@ -20,11 +20,11 @@ namespace Reliability
                 FABRIC_SEQUENCE_NUMBER lowLSN,
                 FABRIC_SEQUENCE_NUMBER highLSN);
 
-            __declspec(property(get = get_LowLsn)) LONG64 LowLsn;
-            LONG64 get_LowLsn() const { return lowLSN_; }
+            __declspec(property(get = get_LowLsn)) FABRIC_SEQUENCE_NUMBER LowLsn;
+            FABRIC_SEQUENCE_NUMBER get_LowLsn() const { return lowLSN_; }
 
-            __declspec(property(get = get_HighLsn)) LONG64 HighLsn;
-            LONG64 get_HighLsn() const { return highLSN_; }
+            __declspec(property(get = get_HighLsn)) FABRIC_SEQUENCE_NUMBER HighLsn;
+            FABRIC_SEQUENCE_NUMBER get_HighLsn() const { return highLSN_; }
 
             // Update the element value
             void Update(

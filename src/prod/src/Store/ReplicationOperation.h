@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #pragma once
+#include "Common/ByteBufferTypes.h"
 #include "Common/DateTimeInterop.h"
 #include <memory>
 
@@ -59,7 +60,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            __in byte const * value,
+            byte const * value,
             size_t valueSizeInBytes,
             FILETIME const & lastModifiedOnPrimaryUtc)
             : operation_(operation)
@@ -79,7 +80,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            __in byte const * value,
+            byte const * value,
             size_t valueSizeInBytes,
             ::FABRIC_SEQUENCE_NUMBER operationLSN,
             FILETIME const & lastModifiedOnPrimaryUtc)
@@ -100,7 +101,7 @@ namespace Store
             ReplicationOperationType::Enum operation,
             std::wstring const & type,
             std::wstring const & key,
-            __in KBuffer & buffer)
+            KBuffer & buffer)
             : operation_(operation)
             , type_(type)
             , key_(key)
@@ -119,7 +120,7 @@ namespace Store
             std::wstring const & type,
             std::wstring const & key,
             std::wstring newKey,
-            __in byte const * value,
+            byte const * value,
             size_t valueSizeInBytes,
             FILETIME const & lastModifiedOnPrimaryUtc)
             : operation_(operation)
@@ -156,7 +157,7 @@ namespace Store
             return sizeof(ReplicationOperationType::Enum) +
                 sizeof(wchar_t) * type_.size() +
                 sizeof(wchar_t) * key_.size() +
-                sizeof(_int64) + 
+                sizeof(sequenceNumber_) +
                 sizeof(::FABRIC_SEQUENCE_NUMBER) + 
                 sizeof(wchar_t) * newKey_.size() +
                 bytes_.size() +
@@ -201,7 +202,7 @@ namespace Store
         ReplicationOperationType::Enum operation_;
         std::wstring type_;
         std::wstring key_;
-        _int64 sequenceNumber_; // only here for back-compat with V1
+        ::FABRIC_SEQUENCE_NUMBER sequenceNumber_; // only here for back-compat with V1
         ::FABRIC_SEQUENCE_NUMBER operationLSN_;
         std::wstring newKey_;
         std::vector<byte> bytes_;

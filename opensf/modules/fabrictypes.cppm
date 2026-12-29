@@ -1,7 +1,5 @@
 module;
 
-// A bare PAL forward declaration can hide IUnknown's UUID when Clang merges imports.
-#include <Unknwn.h>
 #include "Common/HResultValues.h"
 #include "ServiceModel/PublicFabricTypes.h"
 

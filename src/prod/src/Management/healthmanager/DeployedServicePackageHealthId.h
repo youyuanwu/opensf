@@ -50,7 +50,7 @@ namespace Management
             bool operator != (DeployedServicePackageHealthId const & other) const;
             bool operator < (DeployedServicePackageHealthId const & other) const;
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             std::wstring ToString() const;
 
             FABRIC_FIELDS_04(applicationName_, serviceManifestName_, nodeId_, servicePackageActivationId_);
@@ -58,10 +58,10 @@ namespace Management
             // Test only
             static bool TryParse(
                 std::wstring const & entityIdStr,
-                __inout std::wstring & applicationName,
-                __inout std::wstring & serviceManifestName,
-                __inout std::wstring & servicePackageActivationId,
-                __inout NodeHealthId & nodeId);
+                std::wstring & applicationName,
+                std::wstring & serviceManifestName,
+                std::wstring & servicePackageActivationId,
+                NodeHealthId & nodeId);
             
         private:
             std::wstring applicationName_;

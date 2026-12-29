@@ -1,11 +1,11 @@
 #include "Common/NtStatusInterop.h"
 #include "Common/ServicePlacementPolicyHelper.h"
+#include "ServiceModel/PublicFabricTypes.h"
 
 import std;
 import boost.ut;
 import opensf.common.error;
 import opensf.common.formatting;
-import opensf.fabrictypes;
 
 #if defined(FABRIC_INVALID_SEQUENCE_NUMBER) || defined(FAILED) || defined(__fabrictypes_h__)
 #error The SDK module must not leak SDK or PAL macros

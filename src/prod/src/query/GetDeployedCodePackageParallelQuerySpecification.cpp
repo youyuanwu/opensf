@@ -60,7 +60,7 @@ GetDeployedCodePackageParallelQuerySpecification::GetDeployedCodePackageParallel
 ErrorCode GetDeployedCodePackageParallelQuerySpecification::OnParallelQueryExecutionComplete(
     ActivityId const & activityId,
     map<QuerySpecificationSPtr, QueryResult> & queryResults,
-    __out Transport::MessageUPtr & replyMessage)
+    Transport::MessageUPtr & replyMessage)
 {
     WriteInfo(
         DeployedCodePackageParallelQueryTraceType,
@@ -91,8 +91,8 @@ ErrorCode GetDeployedCodePackageParallelQuerySpecification::OnParallelQueryExecu
 
 // Ignore queryProcessingError. This is just the last step of CGS instance sequential query.
 ErrorCode GetDeployedCodePackageParallelQuerySpecification::MergeDeployedCodePackageResults(
-    __inout vector<DeployedCodePackageQueryResult> & mergedQueryResult,
-    __in QueryResult & results)
+    vector<DeployedCodePackageQueryResult> & mergedQueryResult,
+    QueryResult & results)
 {
     if (mergedQueryResult.size() == 0)
     {

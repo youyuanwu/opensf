@@ -79,8 +79,8 @@ bool GetApplicationPagedListDeployedOnNodeQuerySpecification::IsEntityInformatio
 }
 
 Common::ErrorCode GetApplicationPagedListDeployedOnNodeQuerySpecification::AddEntityKeyFromHealthResult(
-    __in ServiceModel::QueryResult & queryResult,
-    __inout std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    ServiceModel::QueryResult & queryResult,
+    std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<DeployedApplicationAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);

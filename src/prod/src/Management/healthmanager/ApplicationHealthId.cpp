@@ -84,7 +84,7 @@ bool ApplicationHealthId::operator < (ApplicationHealthId const & other) const
     return applicationName_ < other.applicationName_;
 }
 
-void ApplicationHealthId::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ApplicationHealthId::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(applicationName_);
 }

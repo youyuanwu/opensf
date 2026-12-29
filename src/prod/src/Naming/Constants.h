@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Naming
 {
     class Constants
@@ -28,7 +30,7 @@ namespace Naming
         // -------------------------------
         // FabricClient General
         // -------------------------------
-        static LONGLONG CurrentNotificationHandlerId;
+        static int64 CurrentNotificationHandlerId;
 
         // -------------------------------
         // Reliability

@@ -44,8 +44,8 @@ ErrorCode NodeImpact::FromPublicApi(FABRIC_REPAIR_NODE_IMPACT const & publicDesc
 {
     if (publicDescription.Reserved != NULL) { return ErrorCodeValue::InvalidArgument; }
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, nodeName_); // ISSUE: max length?
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    auto hr = StringUtility::LpcwstrToWstring(publicDescription.NodeName, false, nodeName_);
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     auto error = NodeImpactLevel::FromPublicApi(publicDescription.ImpactLevel, impactLevel_);
     if (!error.IsSuccess()) { return error; }
@@ -53,7 +53,7 @@ ErrorCode NodeImpact::FromPublicApi(FABRIC_REPAIR_NODE_IMPACT const & publicDesc
     return ErrorCode::Success();
 }
 
-void NodeImpact::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_REPAIR_NODE_IMPACT & result) const
+void NodeImpact::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_NODE_IMPACT & result) const
 {
     result.NodeName = heap.AddString(nodeName_);
     result.ImpactLevel = NodeImpactLevel::ToPublicApi(impactLevel_);

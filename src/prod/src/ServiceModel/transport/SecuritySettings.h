@@ -8,6 +8,7 @@
 #include "Common/SecurityConfig.h"
 #include "Common/ThumbprintSet.h"
 #include "Common/Types.h"
+#include "Common/Win32Types.h"
 #include "Common/X509FindValue.h"
 #include "ServiceModel/transport/SecurityProvider.h"
 #include "ServiceModel/transport/ProtectionLevel.h"
@@ -180,9 +181,9 @@ namespace Transport
         Common::SecurityConfig::X509NameMap const & AdminClientX509Names() const;
         Common::ErrorCode SetAdminClientCertIssuerPublicKeys(Common::X509IdentitySet issuerPublicKeys);
 
-        DWORD X509CertChainFlags() const;
+        Common::Win32ULong X509CertChainFlags() const;
 
-        using X509CertChainFlagCallback = std::function<DWORD(void)>;
+        using X509CertChainFlagCallback = std::function<Common::Win32ULong(void)>;
         void SetX509CertChainFlagCallback(X509CertChainFlagCallback const& callback);
 
         bool ShouldIgnoreCrlOfflineError(bool inbound) const;

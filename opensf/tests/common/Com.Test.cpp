@@ -1,3 +1,4 @@
+#include "ServiceModel/PublicFabricTypes.h"
 #include <FabricCommon.h>
 
 import boost.ut;
@@ -49,6 +50,8 @@ int main()
 
     "QueryAcrossInterfacesPreservesIdentity"_test = []
     {
+        constexpr IID unknownId{0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}};
+        expect(__uuidof(IUnknown) == unknownId);
         int destroyed = 0;
         auto result = opensf::make<Result>(destroyed);
         opensf::com_ptr<IFabricAsyncOperationCallback> callback;

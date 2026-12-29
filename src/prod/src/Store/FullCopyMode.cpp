@@ -20,7 +20,7 @@ namespace Store
     namespace FullCopyMode
     {
         FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE ToPublicApi(
-            __in Enum internalMode)
+            Enum internalMode)
         {
             switch (internalMode)
             {
@@ -39,8 +39,8 @@ namespace Store
         }
 
         ErrorCode FromPublicApi(
-            __in FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE publicMode,
-            __out Enum & internalMode)
+            FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE publicMode,
+            Enum & internalMode)
         {
             switch (publicMode)
             {
@@ -65,7 +65,7 @@ namespace Store
             }
         }
 
-        void WriteToTextWriter(__in TextWriter & w, Enum const & e)
+        void WriteToTextWriter(TextWriter & w, Enum const & e)
         {			
             switch (e)
             {
@@ -73,7 +73,7 @@ namespace Store
             case Physical: w << "Physical"; return;
             case Logical: w << "Logical"; return;
             case Rebuild: w << "Rebuild"; return;
-            default: w << "FullCopyMode(" << static_cast<ULONG>(e) << ')'; return;
+            default: w << "FullCopyMode(" << static_cast<Common::Win32ULong>(e) << ')'; return;
             }
         }
 

@@ -25,8 +25,8 @@ KeyValueStoreQueryResultWrapper::KeyValueStoreQueryResultWrapper(
 }
 
 void KeyValueStoreQueryResultWrapper::GetResult(
-    __inout ScopedHeap & heap, 
-    __out FABRIC_REPLICA_STATUS_QUERY_RESULT & result)
+    ScopedHeap & heap,
+    FABRIC_REPLICA_STATUS_QUERY_RESULT & result)
 {
     queryResult_->ToPublicApi(heap, result);
 }

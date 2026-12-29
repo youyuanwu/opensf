@@ -170,6 +170,11 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/common/ErrorCodeModule.Test.cpp.o", "/serialization/AccessControl.Test.cpp.o",
+    "/replication/diagnostics.cppm.o", "/replication/events.cppm.o", "/store/events.cppm.o",
+    "/store/records.cppm.o", "/ReplicatedStoreEventSource.cpp.o", "/KeyValueStoreItemResult.cpp.o",
+    "/KeyValueStoreItemMetadataResult.cpp.o", "/KeyValueStoreQueryResultWrapper.cpp.o",
+    "/FullCopyMode.cpp.o", "/StoreBackupOption.cpp.o", "/QueryAddressGenerator.cpp.o",
     "/SecurityConfig.cpp.o", "/X509FindType.cpp.o", "/X509Identity.cpp.o", "/X509PubKey.cpp.o",
     "/ThumbprintSet.cpp.o", "/DnsValidateName.cpp.o",
     "/CommonConfig.cpp.o", "/ComponentConfig.cpp.o", "/Config.cpp.o", "/ConfigEntryBase.cpp.o",
@@ -251,6 +256,10 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: file records outside Common file and directory APIs"
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
+            if "/compat/sdk/wtypes.h" in record and not any(
+                    path.endswith(SDK_HEADERS + ("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"))
+                    for path in dependencies):
+                yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
                                or obj.endswith(SDK_HEADER_FREE_OBJECTS))
@@ -384,6 +393,8 @@ def main():
                     errors.append(f"{obj}: native value imports {name}; use a boundary adapter")
         if not args.snapshot_pal_headers and str(PAL_ROOT) + "/" in command:
             errors.append(f"{obj}: PAL source or include directory in native compiler command")
+        if target in ("opensf_fabrictypes_module", "opensf_fabrictypes_internal_module"):
+            forbidden += ("/Unknwn.h",)
         if target == "opensf_fabrictypes_module":
             forbidden += ("/prebuilt/internal/FabricTypes_.h",)
         elif target != "opensf_fabrictypes_internal_module":

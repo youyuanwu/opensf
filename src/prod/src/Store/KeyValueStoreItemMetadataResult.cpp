@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <FabricTypes.h>
+import opensf.win32types;
 #include "Common/ComponentRoot.h"
 #include "api/definitions/IKeyValueStoreItemMetadataResult.h"
 #include "KeyValueStoreItemMetadataResult.h"
@@ -16,7 +17,7 @@ using namespace Store;
 
 KeyValueStoreItemMetadataResult::KeyValueStoreItemMetadataResult(
     wstring const & key,
-    LONG valueSizeInBytes,
+    Win32Long valueSizeInBytes,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     FILETIME lastModifiedUtc,
     FILETIME lastModifiedOnPrimaryUtc)

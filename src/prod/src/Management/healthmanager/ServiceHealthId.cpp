@@ -84,7 +84,7 @@ bool ServiceHealthId::operator < (ServiceHealthId const & other) const
     return serviceName_ < other.serviceName_;
 }
 
-void ServiceHealthId::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ServiceHealthId::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(serviceName_);
 }

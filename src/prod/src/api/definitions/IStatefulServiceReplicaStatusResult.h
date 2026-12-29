@@ -13,7 +13,7 @@ namespace Api
         virtual ~IStatefulServiceReplicaStatusResult() {};
 
         virtual void GetResult(
-            __inout Common::ScopedHeap &, 
-            __out FABRIC_REPLICA_STATUS_QUERY_RESULT &) = 0;
+            Common::ScopedHeap &,
+            FABRIC_REPLICA_STATUS_QUERY_RESULT &) = 0;
     };
 }

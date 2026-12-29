@@ -57,8 +57,8 @@ bool GetSystemServiceListQuerySpecification::IsEntityInformationQuery(Query::Que
 }
 
 Common::ErrorCode GetSystemServiceListQuerySpecification::AddEntityKeyFromHealthResult(
-    __in ServiceModel::QueryResult & queryResult,
-    __inout std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    ServiceModel::QueryResult & queryResult,
+    std::map<std::wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<ServiceAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);

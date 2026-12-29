@@ -128,7 +128,7 @@ bool DeployedServicePackageHealthId::operator < (DeployedServicePackageHealthId 
     return nodeId_ < other.nodeId_;
 }
 
-void DeployedServicePackageHealthId::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void DeployedServicePackageHealthId::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     if (servicePackageActivationId_.empty())
     {
@@ -162,10 +162,10 @@ std::wstring DeployedServicePackageHealthId::ToString() const
 // Test hooks
 bool DeployedServicePackageHealthId::TryParse(
     std::wstring const & entityIdStr,
-    __inout wstring & applicationName,
-    __inout wstring & serviceManifestName,
-    __inout wstring & servicePackageActivationId,
-    __inout NodeHealthId & nodeId)
+    wstring & applicationName,
+    wstring & serviceManifestName,
+    wstring & servicePackageActivationId,
+    NodeHealthId & nodeId)
 {
     std::vector<wstring> tokens;
     StringUtility::Split<wstring>(entityIdStr, tokens, Constants::TokenDelimeter, false); // servicePackageActivationId can be empty.

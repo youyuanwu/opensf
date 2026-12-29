@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
@@ -71,7 +70,7 @@ void HealthCount::AddResult(FABRIC_HEALTH_STATE result)
     ++totalCount_;
 }
 
-bool HealthCount::IsHealthy(BYTE maxPercentUnhealthy) const
+bool HealthCount::IsHealthy(unsigned char maxPercentUnhealthy) const
 {
     float ratio = static_cast<float>(maxPercentUnhealthy) / 100.0f;
     return (static_cast<float>(errorCount_) <= ceil(totalCount_ * ratio));
@@ -94,7 +93,7 @@ bool HealthCount::IsRelevant(
     return false;
 }
 
-FABRIC_HEALTH_STATE HealthCount::GetHealthState(BYTE maxPercentUnhealthy) const
+FABRIC_HEALTH_STATE HealthCount::GetHealthState(unsigned char maxPercentUnhealthy) const
 {
     bool isHealthy = IsHealthy(maxPercentUnhealthy);
 
@@ -113,7 +112,7 @@ FABRIC_HEALTH_STATE HealthCount::GetHealthState(BYTE maxPercentUnhealthy) const
     return FABRIC_HEALTH_STATE_ERROR;
 }
 
-void HealthCount::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void HealthCount::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write("ok:{0}/w:{1}/e:{2}", okCount_, warningCount_, errorCount_);
 }

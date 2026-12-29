@@ -1,5 +1,6 @@
 #pragma once
 
+#include <windows.h>
 #include <FabricTypes.h>
 #include <functional>
 #include <vector>

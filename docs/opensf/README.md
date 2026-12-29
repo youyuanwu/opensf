@@ -776,10 +776,12 @@ headers need only declare `TraceEvent` and `TraceEventContext`.
 In module-enabled implementations, prefer `import opensf.fabrictypes;`
 for the [exported SDK declarations](../../opensf/modules/fabrictypes.cppm).
 For shared headers, use `ServiceModel/PublicFabricTypes.h` or
-`ServiceModel/InternalFabricTypes.h`. On native targets these import the SDK
-modules and retain `<Unknwn.h>` and `<wtypes.h>` for legacy COM, Win32 and
-SAL users. Parse `IUnknown` before the imports so Clang sees its UUID. In the SDK
-providers and non-module builds they include the original MIDL headers.
+`ServiceModel/InternalFabricTypes.h`. On native targets these import only
+the SDK type modules; the internal module re-exports the public types.
+Include COM interfaces and any required Win32 or SAL declarations directly.
+Keep `IUnknown` out of the type providers so Clang can parse its UUID when
+a COM header follows a type import. The providers and non-module builds
+include the original MIDL headers.
 
 Generated COM headers use quoted sibling includes. The native build links
 those headers into `opensf/sdk-imports` in the build tree alongside the two

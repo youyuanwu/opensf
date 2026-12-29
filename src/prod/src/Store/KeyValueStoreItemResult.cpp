@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 #include <FabricTypes.h>
+import opensf.win32types;
+#include "Common/Win32Types.h"
 #include "Common/ComponentRoot.h"
 #include "api/definitions/IKeyValueStoreItemResult.h"
 #include "KeyValueStoreItemResult.h"
@@ -16,7 +18,7 @@ using namespace Store;
 
 KeyValueStoreItemResult::KeyValueStoreItemResult(
     wstring const & key,
-    vector<BYTE> && value,
+    ByteBuffer && value,
     FABRIC_SEQUENCE_NUMBER sequenceNumber,
     FILETIME lastModifiedUtc,
     FILETIME lastModifiedOnPrimaryUtc)
@@ -36,7 +38,7 @@ KeyValueStoreItemResult::KeyValueStoreItemResult(
     itemMetadata_.Key = key_.c_str();
     itemMetadata_.LastModifiedUtc = lastModifiedUtc;
     itemMetadata_.SequenceNumber = sequenceNumber;
-    itemMetadata_.ValueSizeInBytes = static_cast<LONG>(value_.size());
+    itemMetadata_.ValueSizeInBytes = static_cast<Win32Long>(value_.size());
 
     // initialize item
     item_.Reserved = NULL;

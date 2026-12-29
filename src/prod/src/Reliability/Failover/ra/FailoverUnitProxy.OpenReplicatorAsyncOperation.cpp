@@ -78,7 +78,7 @@ void FailoverUnitProxy::OpenReplicatorAsyncOperation::OnStart(AsyncOperationSPtr
     }
 }
 
-ProxyErrorCode FailoverUnitProxy::OpenReplicatorAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, __out std::wstring & replicationEndpoint)
+ProxyErrorCode FailoverUnitProxy::OpenReplicatorAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, std::wstring & replicationEndpoint)
 {
     auto thisPtr = AsyncOperation::End<FailoverUnitProxy::OpenReplicatorAsyncOperation>(asyncOperation);
     replicationEndpoint = thisPtr->replicationEndpoint_;

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ByteBufferTypes.h"
+
 namespace Store
 {
     class KeyValueStoreItemResult : 
@@ -16,7 +18,7 @@ namespace Store
     public:
         KeyValueStoreItemResult(
             std::wstring const & key,
-            std::vector<BYTE> && value,
+            Common::ByteBuffer && value,
             FABRIC_SEQUENCE_NUMBER sequenceNumber,
             FILETIME lastModifiedUtc,
             FILETIME lastModifiedOnPrimaryUtc);
@@ -29,7 +31,7 @@ namespace Store
 
     private:
         std::wstring key_;
-        std::vector<BYTE> value_;
+        Common::ByteBuffer value_;
         FABRIC_KEY_VALUE_STORE_ITEM_METADATA itemMetadata_;
         FABRIC_KEY_VALUE_STORE_ITEM_METADATA_EX1 itemMetadataEx1_;
         FABRIC_KEY_VALUE_STORE_ITEM item_;

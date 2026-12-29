@@ -105,8 +105,8 @@ wstring GetServicePartitionListQuerySpecification::GetInternalSpecificationId(bo
 }
 
 Common::ErrorCode GetServicePartitionListQuerySpecification::AddEntityKeyFromHealthResult(
-    __in ServiceModel::QueryResult & queryResult,
-    __inout std::map<Common::Guid, FABRIC_HEALTH_STATE> & healthStateMap)
+    ServiceModel::QueryResult & queryResult,
+    std::map<Common::Guid, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<PartitionAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);

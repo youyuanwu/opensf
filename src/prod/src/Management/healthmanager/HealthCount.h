@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Management
 {
     namespace HealthManager
@@ -20,27 +22,27 @@ namespace Management
             HealthCount(HealthCount && other);
             HealthCount & operator = (HealthCount && other);
             
-            __declspec(property(get=get_TotalCount)) ULONG TotalCount;
-            ULONG get_TotalCount() const { return static_cast<ULONG>(totalCount_); }
+            __declspec(property(get=get_TotalCount)) Common::Win32ULong TotalCount;
+            Common::Win32ULong get_TotalCount() const { return static_cast<Common::Win32ULong>(totalCount_); }
             
-            __declspec(property(get = get_ErrorCount)) ULONG ErrorCount;
-            ULONG get_ErrorCount() const { return static_cast<ULONG>(errorCount_); }
+            __declspec(property(get = get_ErrorCount)) Common::Win32ULong ErrorCount;
+            Common::Win32ULong get_ErrorCount() const { return static_cast<Common::Win32ULong>(errorCount_); }
 
-            __declspec(property(get = get_OkCount)) ULONG OkCount;
-            ULONG get_OkCount() const { return static_cast<ULONG>(okCount_); }
+            __declspec(property(get = get_OkCount)) Common::Win32ULong OkCount;
+            Common::Win32ULong get_OkCount() const { return static_cast<Common::Win32ULong>(okCount_); }
 
-            __declspec(property(get = get_WarningCount)) ULONG WarningCount;
-            ULONG get_WarningCount() const { return static_cast<ULONG>(warningCount_); }
+            __declspec(property(get = get_WarningCount)) Common::Win32ULong WarningCount;
+            Common::Win32ULong get_WarningCount() const { return static_cast<Common::Win32ULong>(warningCount_); }
 
             void AddResult(FABRIC_HEALTH_STATE result);
 
-            bool IsHealthy(BYTE maxPercentUnhealthy) const;
+            bool IsHealthy(unsigned char maxPercentUnhealthy) const;
 
             HealthStateCount GetHealthStateCount() const { return HealthStateCount(OkCount, WarningCount, ErrorCount); }
 
-            FABRIC_HEALTH_STATE GetHealthState(BYTE maxPercentUnhealthy) const;
+            FABRIC_HEALTH_STATE GetHealthState(unsigned char maxPercentUnhealthy) const;
 
-            void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
             void FillEventData(Common::TraceEventContext & context) const;
             
