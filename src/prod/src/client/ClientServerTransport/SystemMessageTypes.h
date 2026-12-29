@@ -4,7 +4,7 @@
 #ifdef OPENSF_IMPORT_COMPONENTS
 import opensf.servicemodel.management;
 #else
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 #include "ServiceModel/ServiceTypeHealthPolicy.h"
 #include "ServiceModel/ApplicationHealthPolicy.h"
 #include "ServiceModel/ApplicationHealthPolicyMap.h"

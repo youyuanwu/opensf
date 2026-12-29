@@ -16,7 +16,7 @@
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceModel/ServiceModelMacros.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 #include "ServiceModel/ClientServerMessageBody.h"
 #include "ServiceModel/ServiceModelPointers.h"
 #include "ServiceModel/QueryResultMacroDefinitions.h"

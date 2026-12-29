@@ -6,9 +6,8 @@
 #pragma once 
 
 #include <string>
-#include "Common/XmlReader.h"
 #include "Common/ErrorCode.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 
 namespace Common
 {

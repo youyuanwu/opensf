@@ -7,16 +7,16 @@
 
 #include <map>
 #include <string>
-#include <FabricTypes.h>
-#include <sal.h>
 #include "Common/ConfigParameter.h"
-#include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
-#include "Common/XmlReader.h"
+#include "Common/XmlFwd.h"
+
+struct FABRIC_CONFIGURATION_SECTION;
 
 namespace Common
 {
     class FormatOptions;
+    class ScopedHeap;
     class TextWriter;
 
     // <Settings><Section ...>
@@ -36,7 +36,7 @@ namespace Common
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CONFIGURATION_SECTION & section) const;
+        void ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_SECTION & section) const;
         void Merge(ConfigSection const & other);
 
         void Set(ConfigParameter && parameter);

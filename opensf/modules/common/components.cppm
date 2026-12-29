@@ -175,8 +175,6 @@ export namespace Common
     using ::Common::ComPointer;
     using ::Common::ComProxyAsyncOperation;
     using ::Common::ComProxyConfigStore;
-    using ::Common::ComProxyXmlLiteReader;
-    using ::Common::ComProxyXmlLiteReaderUPtr;
     using ::Common::ComSecureStringResult;
     using ::Common::ComStringCollectionResult;
     using ::Common::ComStringResult;

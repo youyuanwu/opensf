@@ -8,8 +8,7 @@
 #include <string>
 #include "Common/ConfigSettingsOverride.h"
 #include "Common/ErrorCode.h"
-#include "Common/XmlReader.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 
 namespace ServiceModel
 {

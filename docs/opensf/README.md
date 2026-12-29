@@ -423,9 +423,13 @@ in multiple module fragments, call its declared getter directly.
 Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for
 application and service manifests, packages, `RolloutVersion`, policies,
 deployment descriptions, schema names, `Parser` and `Serializer`.
-Import `opensf.common.xml` for the
-reader, writer, owning pointers and `XmlException`, and `opensf.common.error`
-for the returned `ErrorCode`. Keep `Common/TextWriter.h` in
+Use [Common/XmlFwd.h](../../src/prod/src/Common/XmlFwd.h) in headers that
+only declare XML methods taking `XmlReaderUPtr` or `XmlWriterUPtr`. Import
+`opensf.common.xml` for reader and writer operations and `XmlException`,
+and `opensf.common.error` for the returned `ErrorCode`. Only the XML module
+and the six Common reader, writer, proxy and Linux implementation files
+include `xmllite.h`. The XML module instantiates the shared attribute
+templates before Clang's delayed parsing in consumers. Keep `Common/TextWriter.h` in
 `ContainerNetworkPolicyDescription.cpp` and `NetworkPoliciesDescription.cpp`
 for Clang's delayed writer templates. The legacy aggregate and
 module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)

@@ -39,10 +39,6 @@ export module opensf.servicemodel.manifest;
 template void Common::TraceEvent::AddEventField<std::wstring>(std::string &, std::string const &, size_t &);
 
 // Parse the shared template bodies here while their dependencies are visible to Clang.
-template bool Common::XmlReader::ReadAttributeValueAs(
-    std::wstring const &, std::wstring const &);
-template Common::ErrorCode Common::XmlWriter::WriteNumericAttribute(
-    std::wstring const &, int &, std::wstring const &, std::wstring const &);
 template void Common::StringUtility::Split(
     std::wstring const &, std::vector<std::wstring> &, std::wstring const &, bool);
 template std::wstring Common::detail::wformat_handler::operator()(

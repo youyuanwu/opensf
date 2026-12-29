@@ -172,7 +172,9 @@ NATIVE_VALUES = (
 SDK_HEADER_FREE_OBJECTS = (
     "/CommonConfig.cpp.o", "/ComponentConfig.cpp.o", "/Config.cpp.o", "/ConfigEntryBase.cpp.o",
     "/ConfigEntryUpgradePolicy.cpp.o", "/ConfigEventSource.cpp.o", "/ConfigStore.cpp.o",
-    "/X509StoreLocation.cpp.o",
+    "/X509StoreLocation.cpp.o", "/ConfigSettingsConfigStore.cpp.o", "/ConfigOverrideDescription.cpp.o",
+    "/ConfigParameter.cpp.o", "/ConfigSection.cpp.o", "/ConfigSettings.cpp.o",
+    "/ConfigParameterOverride.cpp.o", "/ConfigSectionOverride.cpp.o", "/ConfigSettingsOverride.cpp.o",
     "/common/tracing.cppm.o", "/StructuredTrace.Linux.cpp.o", "/TraceEventContext.cpp.o",
     "/TraceKeywords.cpp.o", "/TraceSinkFilter.cpp.o",
     "/data/diagnostics.cppm.o", "/PerformanceCounterAverageTimerData.cpp.o",
@@ -181,6 +183,11 @@ SDK_HEADER_FREE_OBJECTS = (
     "/PerformanceCounterSetInstanceType.cpp.o", "/PerformanceCounterType.cpp.o",
     "/PerformanceProvider.cpp.o", "/PerformanceProviderCollection.cpp.o",
     "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
+)
+XML_IMPLEMENTATIONS = (
+    "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
+    "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
+    "/Common/XmlLiteReader.Linux.cpp", "/Common/XmlLiteWriter.Linux.cpp",
 )
 
 
@@ -302,6 +309,8 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
+            forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
         storage_source = "/src/prod/src/data/" in source.as_posix()
         if target in STORAGE_ADAPTERS and (source.suffix != ".cpp" or source.stem not in STORAGE_ADAPTERS[target]):
             errors.append(f"{obj}: unexpected storage adapter; compile native sources without SDK headers")

@@ -4,14 +4,13 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigParameter.h"
-#include <FabricTypes.h>
-#include <sal.h>
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
-#include "Common/XmlReader.h"
 #include "ServiceModel/SchemaNames.h"
 
 import std;
+import opensf.fabrictypes;
+import opensf.common.xml;
 import opensf.common.strings;
 import opensf.common.formatting;
 
@@ -114,7 +113,7 @@ void ConfigParameter::ReadFromXml(
     xmlReader->ReadElement();
 }
 
-void ConfigParameter::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CONFIGURATION_PARAMETER & publicParameter) const
+void ConfigParameter::ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_PARAMETER & publicParameter) const
 {
     publicParameter.Name = heap.AddString(this->Name);
     publicParameter.Value = heap.AddString(this->Value);    

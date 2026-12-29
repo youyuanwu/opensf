@@ -9,7 +9,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include <sal.h>
 #include "Common/ConfigParameter.h"
 #include "Common/ConfigSection.h"
 #include "Common/ConfigSettings.h"
@@ -34,7 +33,7 @@ namespace Common
         virtual std::wstring ReadString(
             std::wstring const & section,
             std::wstring const & key,
-            __out bool & isEncrypted) const; 
+            bool & isEncrypted) const;
        
         virtual void GetSections(
             Common::StringCollection & sectionNames, 
@@ -54,12 +53,12 @@ namespace Common
     private:
         void ProcessAddedOrRemovedSection(
             ConfigSection const & section,
-            __inout std::vector<std::pair<std::wstring, std::wstring>> & changes);
+            std::vector<std::pair<std::wstring, std::wstring>> & changes);
 
         void ProcessModifiedSection(
             ConfigSection const & existingSection,
             ConfigSection const & updatedSection,
-            __inout std::vector<std::pair<std::wstring, std::wstring>> & changes);
+            std::vector<std::pair<std::wstring, std::wstring>> & changes);
 
         ConfigSettings settings_;
         mutable RwLock lock_;

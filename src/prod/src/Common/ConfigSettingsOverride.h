@@ -10,8 +10,7 @@
 #include "Common/ConfigSectionOverride.h"
 #include "Common/ErrorCode.h"
 #include "Common/StringUtility.h"
-#include "Common/XmlReader.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 
 namespace Common
 {

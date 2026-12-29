@@ -7,14 +7,13 @@
 
 #include <map>
 #include <string>
-#include <FabricTypes.h>
-#include <sal.h>
 #include "Common/ConfigParameter.h"
 #include "Common/ConfigSection.h"
 #include "Common/ConfigSettingsOverride.h"
-#include "Common/ScopedHeap.h"
 #include "Common/StringUtility.h"
-#include "Common/XmlReader.h"
+#include "Common/XmlFwd.h"
+
+struct FABRIC_CONFIGURATION_SETTINGS;
 
 namespace ServiceModel
 {
@@ -24,6 +23,7 @@ namespace ServiceModel
 namespace Common
 {
     class FormatOptions;
+    class ScopedHeap;
     class TextWriter;
 
     // <Settings>
@@ -42,7 +42,7 @@ namespace Common
 
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
-        void ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CONFIGURATION_SETTINGS & publicSettings) const;
+        void ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_SETTINGS & publicSettings) const;
 
         void ApplyOverrides(ConfigSettingsOverride const& configSettingsOverride);
         void Merge(ConfigSettings const & other);

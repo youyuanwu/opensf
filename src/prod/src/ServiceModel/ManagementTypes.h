@@ -14,7 +14,7 @@
 #include "ServiceModel/FabricClientSettings.h"
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 #include "ServiceModel/ClientServerMessageBody.h"
 #include "ServiceModel/Claim.h"
 #include "ServiceModel/ClaimsCollection.h"

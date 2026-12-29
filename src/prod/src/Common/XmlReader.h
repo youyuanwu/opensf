@@ -16,12 +16,10 @@
 #include "Common/StringUtility.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
+#include "Common/XmlFwd.h"
 
 namespace Common
 {
-    class XmlReader;
-    typedef std::unique_ptr<XmlReader> XmlReaderUPtr;
-
     // XmlReader built on top of XmlLite based reader that provides methods 
     // similar to .NET XmlReader to allow easier de-serialization of XML.
     // 

@@ -7,12 +7,10 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
-#include "Common/XmlException.h"
-#include "Common/XmlReader.h"
-#include "Common/XmlWriter.h"
 #include "ServiceModel/SchemaNames.h"
 
 import std;
+import opensf.common.xml;
 import opensf.common.tracing;
 
 using namespace std;

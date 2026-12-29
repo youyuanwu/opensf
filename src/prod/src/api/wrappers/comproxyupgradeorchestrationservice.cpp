@@ -15,7 +15,7 @@ module;
 #include "Common/JsonReaderHelper.h"
 #include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 #include "ServiceModel/Constants.h"
 #include "ServiceModel/ServiceTypeHealthPolicy.h"
 #include "ServiceModel/ApplicationHealthPolicy.h"

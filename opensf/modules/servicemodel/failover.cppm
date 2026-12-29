@@ -38,9 +38,7 @@ export module opensf.servicemodel.failover;
 
 template void Common::TraceEvent::AddEventField<uint64>(std::string &, std::string const &, size_t &);
 
-// Force Clang to parse these delayed bodies with the XML and formatting dependencies.
-template Common::ErrorCode Common::XmlWriter::WriteNumericAttribute(
-    std::wstring const &, int &, std::wstring const &, std::wstring const &);
+// Force Clang to parse these delayed bodies with the formatting dependencies.
 template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, std::wstring const &) const;
 template void Common::TextWriter::WriteLine<std::wstring const &>(

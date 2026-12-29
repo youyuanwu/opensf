@@ -6,14 +6,14 @@
 #pragma once 
 
 #include <string>
-#include <FabricTypes.h>
-#include <sal.h>
-#include "Common/ScopedHeap.h"
-#include "Common/XmlReader.h"
+#include "Common/XmlFwd.h"
+
+struct FABRIC_CONFIGURATION_PARAMETER;
 
 namespace Common
 {
     class FormatOptions;
+    class ScopedHeap;
     class TextWriter;
 
     // <Settings><Section ..><Parameter .../>
@@ -33,7 +33,7 @@ namespace Common
 
         void WriteTo(TextWriter & w, FormatOptions const &) const;
 
-        void ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CONFIGURATION_PARAMETER & publicParameter) const;
+        void ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_PARAMETER & publicParameter) const;
 
         void clear();
     public:

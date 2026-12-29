@@ -19,7 +19,7 @@
 #include "ServiceModel/ServiceModelMacros.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceEventContext.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 #include "ServiceModel/ClientServerMessageBody.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "ServiceModel/VolumeTypeMacros.h"

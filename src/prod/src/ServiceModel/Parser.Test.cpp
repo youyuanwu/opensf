@@ -9,11 +9,13 @@
 #include "Common/Environment.h"
 #include "Common/File.h"
 #include "Common/Path.h"
+#include "Common/ScopedHeap.h"
 #include "ServiceModel/ManifestTypes.h"
 #include "ServiceModel/DeploymentTypes.h"
 #include "ServiceModel/Parser.h"
 
 import boost.ut;
+import opensf.fabrictypes;
 import opensf.common.tracing;
 import opensf.servicemodel.configstores;
 
@@ -558,7 +560,20 @@ namespace ServiceModelTests
         ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-1.xml"));
         ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-2.xml")); 
         ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-3.xml")); 
-        ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-4.xml")); 
+        ConfigSettings settings;
+        auto error = Parser::ParseConfigSettings(GetTestFilePath(L"ConfigSettings-BasicTest-4.xml"), settings);
+        expect(error.IsSuccess()) << fatal;
+
+        ScopedHeap heap;
+        FABRIC_CONFIGURATION_SETTINGS result{};
+        settings.ToPublicApi(heap, result);
+        expect(result.Sections && result.Sections->Count == 2 && result.Sections->Items) << fatal;
+        auto const & section = result.Sections->Items[0];
+        expect(wstring(section.Name) == L"Section1");
+        expect(section.Parameters && section.Parameters->Count == 2 && section.Parameters->Items) << fatal;
+        auto const & parameters = section.Parameters->Items;
+        expect(wstring(parameters[0].Value) == L"Value1");
+        expect(wstring(parameters[1].Name) == L"Param2" && parameters[1].MustOverride);
     }
 
 

@@ -4,18 +4,16 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigSection.h"
-#include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
-#include "Common/XmlException.h"
-#include "Common/XmlReader.h"
 #include "ServiceModel/SchemaNames.h"
 
 import std;
+import opensf.fabrictypes;
+import opensf.common.xml;
 import opensf.common.strings;
 import opensf.common.tracing;
 
@@ -165,7 +163,7 @@ void ConfigSection::ReadFromXml(XmlReaderUPtr const & xmlReader)
     }
 }
 
-void ConfigSection::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CONFIGURATION_SECTION & publicSection) const
+void ConfigSection::ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_SECTION & publicSection) const
 {
     publicSection.Name = heap.AddString(this->Name);
 
@@ -173,7 +171,7 @@ void ConfigSection::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CONFIGURATI
     publicSection.Parameters = publicParameterList.GetRawPointer();
 
     auto parameterCount = this->Parameters.size();
-    publicParameterList->Count = static_cast<ULONG>(parameterCount);
+    publicParameterList->Count = static_cast<decltype(publicParameterList->Count)>(parameterCount);
 
     if (parameterCount > 0)
     {

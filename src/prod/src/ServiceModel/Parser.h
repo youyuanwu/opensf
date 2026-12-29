@@ -9,7 +9,7 @@
 #include "Common/ComPointer.h"
 #include "Common/ErrorCode.h"
 #include "Common/TimeSpan.h"
-#include "Common/XmlReader.h"
+#include "Common/XmlFwd.h"
 
 struct IFabricCodePackageActivationContext;
 struct IFabricConfigurationPackage;

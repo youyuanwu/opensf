@@ -3,7 +3,7 @@
 #include "Common/CommonConfig.h"
 #include "Common/FabricSerializer.h"
 #include "Common/FormatHandler.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 #include "ServiceModel/HealthStateTypes.h"
 #include "ServiceModel/HealthEvaluationTypes.h"
 #include "ServiceModel/HealthFilterTypes.h"

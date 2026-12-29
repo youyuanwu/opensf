@@ -18,13 +18,11 @@
 #include "Common/StringUtility.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
+#include "Common/XmlFwd.h"
 #include "Common/XmlReader.h"
 
 namespace Common
 {
-    class XmlWriter;
-    typedef std::unique_ptr<XmlWriter> XmlWriterUPtr;
-
     // XmlWriter built on top of XmlLite based writer that provides methods 
     // similar to .NET XmlReader to allow easier de-serialization of XML.
     // 

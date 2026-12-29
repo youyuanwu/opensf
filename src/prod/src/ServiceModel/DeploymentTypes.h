@@ -1,7 +1,6 @@
 #pragma once
 
-#include "Common/XmlReader.h"
-#include "Common/XmlWriter.h"
+#include "Common/XmlFwd.h"
 
 #include "ServiceModel/InfrastructureNodeDescription.h"
 #include "ServiceModel/InfrastructureDescription.h"
