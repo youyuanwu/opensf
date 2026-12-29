@@ -180,10 +180,9 @@ private:
 
         vector<BYTE> writeBuffer;
         writeBuffer.reserve(totalBufferSize);
-        for (int i = 0; i < buffers.size(); ++i)
+        for (auto const & buffer : buffers)
         {
-            auto bufLen = buffers[i].len;
-            writeBuffer.insert(writeBuffer.end(), &(buffers[i].buf[0]), &(buffers[i].buf[bufLen]));
+            writeBuffer.insert(writeBuffer.end(), buffer.cbegin(), buffer.cend());
         }
 
         ErrorCode writeError;

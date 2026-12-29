@@ -384,10 +384,9 @@ private:
 
             vector<BYTE> writeBuffer;
             writeBuffer.reserve(totalBufferSize);
-            for (auto i = 0; i < body.size(); ++i)
+            for (auto const & buffer : body)
             {
-                auto bufLen = body[i].len;
-                writeBuffer.insert(writeBuffer.end(), &(body[i].buf[0]), &(body[i].buf[bufLen]));
+                writeBuffer.insert(writeBuffer.end(), buffer.cbegin(), buffer.cend());
             }
 
             wstring tempChunkLocation(wformatString("{0}.{1}", tempFilePath_, sequenceId));

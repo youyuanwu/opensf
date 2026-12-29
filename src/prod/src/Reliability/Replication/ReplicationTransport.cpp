@@ -396,18 +396,18 @@ bool ReplicationTransport::ReadOperationHeaderInBodyBytes(
             ULONG remainingBytes = bodyHeader.ReplicationOperationBodyHeaderSize;
             while (remainingBytes > 0 && msgBuffers.size() > 0)
             {
-                ULONG bufferSize = static_cast<ULONG>(msgBuffers[0].size());
+                auto const bufferSize = msgBuffers[0].size();
 
                 if (remainingBytes >= bufferSize)
                 {
-                    bodyHeaderBytes.insert(bodyHeaderBytes.end(), msgBuffers[0].buf, msgBuffers[0].buf + bufferSize);
+                    bodyHeaderBytes.insert(bodyHeaderBytes.end(), msgBuffers[0].cbegin(), msgBuffers[0].cend());
                     msgBuffers.erase(msgBuffers.begin());
-                    remainingBytes -= bufferSize;
+                    remainingBytes -= static_cast<ULONG>(bufferSize);
                 }
                 else
                 {
-                    bodyHeaderBytes.insert(bodyHeaderBytes.end(), msgBuffers[0].buf, msgBuffers[0].buf + remainingBytes);
-                    msgBuffers[0] = const_buffer(&msgBuffers[0].buf[remainingBytes], msgBuffers[0].size() - remainingBytes);
+                    bodyHeaderBytes.insert(bodyHeaderBytes.end(), msgBuffers[0].cbegin(), msgBuffers[0].cbegin() + remainingBytes);
+                    msgBuffers[0] += remainingBytes;
                     remainingBytes = 0;
                 }
             }
@@ -509,16 +509,17 @@ bool ReplicationTransport::GetReplicationBatchOperationFromMessage(
             vector<BYTE> buffer;
             while (totalSize > 0 && bufferIndex < (int)msgBuffers.size())
             {
-                if ((msgBuffers[bufferIndex].len - bufferStart) > totalSize)
+                auto const & chunk = msgBuffers[bufferIndex];
+                if ((chunk.size() - bufferStart) > totalSize)
                 {
-                    buffer.insert(buffer.end(), msgBuffers[bufferIndex].buf + bufferStart, msgBuffers[bufferIndex].buf + bufferStart + totalSize);
+                    buffer.insert(buffer.end(), chunk.cbegin() + bufferStart, chunk.cbegin() + bufferStart + totalSize);
                     bufferStart += totalSize;
                     totalSize = 0;
                 }
                 else
                 {
-                    buffer.insert(buffer.end(), msgBuffers[bufferIndex].buf + bufferStart, msgBuffers[bufferIndex].buf + msgBuffers[bufferIndex].len);
-                    totalSize -= (msgBuffers[bufferIndex].len - bufferStart);
+                    buffer.insert(buffer.end(), chunk.cbegin() + bufferStart, chunk.cend());
+                    totalSize -= chunk.size() - bufferStart;
                     bufferStart = 0;
                     bufferIndex++;
                 }

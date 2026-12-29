@@ -39,10 +39,9 @@ Common::ErrorCode UploadChunkContentRequest::InitializeBuffer()
             (uploadChunkContentDescription_.EndPosition - uploadChunkContentDescription_.StartPosition + 1) : 0;
 
         chunkContent_.reserve(chunkSize);
-        for (auto i = 0; i < buffers.size(); ++i)
+        for (auto const & buffer : buffers)
         {
-            auto bufLen = buffers[i].len;
-            chunkContent_.insert(chunkContent_.end(), &(buffers[i].buf[0]), &(buffers[i].buf[bufLen]));
+            chunkContent_.insert(chunkContent_.end(), buffer.cbegin(), buffer.cend());
         }
     }
     else

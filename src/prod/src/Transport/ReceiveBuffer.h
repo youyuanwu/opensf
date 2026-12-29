@@ -12,7 +12,7 @@ namespace Transport
         DENY_COPY(ReceiveBuffer);
 
     public:
-        typedef std::vector<MutableBuffer> Buffers;
+        using Buffers = std::vector<ReceiveDescriptor>;
 
         ReceiveBuffer(TcpConnection* connectionPtr);
         virtual ~ReceiveBuffer() = default;

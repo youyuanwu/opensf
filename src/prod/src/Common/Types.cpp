@@ -119,12 +119,12 @@ namespace Common
 
     void const_buffer::WriteTo(Common::TextWriter & w, Common::FormatOptions const & option) const
     {
-        w.Write("ptr=0x{0:x}, size={1}", TextTracePtr(buf), len);
+        w.Write("ptr=0x{0:x}, size={1}", TextTracePtr(data()), size());
 
         if (option.formatString != "l") return;
 
         w.Write(", bytes=");
-        for (auto ptr = (unsigned char*)buf; ptr < ((unsigned char*)buf + len); ++ptr)
+        for (auto ptr = cbegin(); ptr != cend(); ++ptr)
         {
             w.WriteNumber(*ptr, hexByteFormat, false);
         }

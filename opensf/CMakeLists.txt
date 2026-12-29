@@ -75,6 +75,7 @@ target_sources(SfComponentModules PUBLIC FILE_SET CXX_MODULES
 target_compile_options(SfComponentModules PRIVATE -fno-delayed-template-parsing)
 # The legacy network serializer and DDK AVL wrapper require MSVC delayed parsing.
 target_compile_definitions(SfComponentModules PRIVATE OPENSF_KTL_NO_LEGACY_NETWORK)
+target_link_libraries(SfComponentModules PRIVATE opensf::asio_module)
 opensf_import_fabric_types(SfComponentModules)
 
 opensf_sdk_module(async opensf::async opensf::com_module opensf::stdexec_module)

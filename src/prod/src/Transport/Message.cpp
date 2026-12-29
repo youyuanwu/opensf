@@ -31,26 +31,19 @@ Message::Message(Message const & other)
 {
     this->Headers.CopyFrom(((Message&)other).Headers);
 
-    shared_ptr<vector<::byte const*>> bufferRoot = make_shared<vector<::byte const*>>();
+    auto bufferRoot = make_shared<vector<unique_ptr<::byte[]>>>();
     auto bufferList = other.bodyBuffers_->GetBuffers();
-    int i = 0;
-    for (auto const & buffer : other.bodyBuffers_->GetBuffers())
+    for (auto & buffer : bufferList)
     {
-        ::byte* byteBuffer = new ::byte[buffer.len];
-        Common::CopyBuffer(byteBuffer, buffer.len, buffer.buf, buffer.len);
-        bufferList[i++].buf = (char*)byteBuffer;
-        bufferRoot->push_back(byteBuffer);
+        auto bytes = make_unique_for_overwrite<::byte[]>(buffer.size());
+        Common::CopyBuffer(bytes.get(), buffer.size(), buffer.data(), buffer.size());
+        buffer = Common::const_buffer(bytes.get(), buffer.size());
+        bufferRoot->push_back(std::move(bytes));
     }
 
     bodyBuffers_ = make_shared<BodyBuffers>(
         bufferList,
-        [bufferRoot](vector<Common::const_buffer> const &, void *)
-        {
-            for (auto const & buffer : *bufferRoot)
-            {
-                delete buffer;
-            }
-        },
+        [bufferRoot](vector<Common::const_buffer> const &, void *) {},
         nullptr);
 }
 
@@ -145,6 +138,7 @@ uint Message::SerializedBodySize()
     if (bodyBuffers_->size() > numeric_limits<uint>::max())
     {
         Fault(opensf::abi::BufferOverflow);
+        return numeric_limits<uint>::max();
     }
 
     return (uint)bodyBuffers_->size();
@@ -333,7 +327,7 @@ Serialization::IFabricSerializableStreamUPtr Message::GetBodyStream()
 
     for (auto const& buffer : buffers)
     {
-        status = memoryStream->CaptureBorrowed({reinterpret_cast<unsigned char*>(buffer.buf), buffer.len});
+        status = memoryStream->CaptureBorrowed({const_cast<unsigned char*>(buffer.data()), buffer.size()});
 
         if (FabricSerializationStatus::IsError(status))
         {
@@ -484,7 +478,7 @@ Message::BodyBuffers::BodyBuffers(std::vector<Common::const_buffer> const & buff
 
     for(auto & item : buffers_)
     {
-        this->totalSize_ += item.len;
+        this->totalSize_ += item.size();
     }
 }
 

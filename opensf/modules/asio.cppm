@@ -22,9 +22,11 @@ export namespace asio
     using ::asio::async_write;
     using ::asio::bind_allocator;
     using ::asio::buffer;
+    using ::asio::const_buffer;
     using ::asio::dynamic_buffer;
     using ::asio::io_context;
     using ::asio::make_work_guard;
+    using ::asio::mutable_buffer;
     using ::asio::post;
     using ::asio::steady_timer;
 

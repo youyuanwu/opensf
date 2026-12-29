@@ -184,7 +184,7 @@ ErrorCode LTSendBuffer::Frame::PrepareForSending(LTSendBuffer & sendBuffer)
     if (!encrypted_.empty())
     {
         Invariant(shouldEncrypt_);
-        sendBuffer.preparedBuffers_.emplace_back(ConstBuffer(encrypted_.data(), encrypted_.size()));
+        sendBuffer.preparedBuffers_.push_back(ToSendDescriptor({encrypted_.data(), encrypted_.size()}));
         sendBuffer.sendingLength_ += encrypted_.size();
         return error;
     }
@@ -192,7 +192,7 @@ ErrorCode LTSendBuffer::Frame::PrepareForSending(LTSendBuffer & sendBuffer)
     // add frame header
     if (message_->Actor != Actor::SecurityContext)
     {
-        sendBuffer.preparedBuffers_.emplace_back(ConstBuffer(&header_, sizeof(header_)));
+        sendBuffer.preparedBuffers_.push_back(ToSendDescriptor({&header_, sizeof(header_)}));
         sendBuffer.sendingLength_ += sizeof(header_);
     }
 
@@ -201,7 +201,7 @@ ErrorCode LTSendBuffer::Frame::PrepareForSending(LTSendBuffer & sendBuffer)
     {
         if (chunk->size() == 0) continue;
 
-        sendBuffer.preparedBuffers_.emplace_back(ConstBuffer(chunk->cbegin(), chunk->size()));
+        sendBuffer.preparedBuffers_.push_back(ToSendDescriptor(*chunk));
         sendBuffer.sendingLength_ += chunk->size();
     }
 

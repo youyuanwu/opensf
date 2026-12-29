@@ -5,55 +5,51 @@
 
 #pragma once
 
-namespace Transport 
-{
 #ifdef PLATFORM_UNIX
-    struct ConstBuffer : public iovec 
-    {
-        ConstBuffer() { iov_base = nullptr; iov_len = 0; }
-        ConstBuffer(void const * data, size_t size) { iov_base = const_cast<void*>(data); iov_len = size; }
-        ConstBuffer(void const * beg, void const * end)
-        {
-            iov_base = const_cast<void*>(beg);
-            auto const size = reinterpret_cast<byte const*>(end) - reinterpret_cast<byte const*>(beg);
-            CODING_ERROR_ASSERT(size >= 0);
-            iov_len = static_cast<size_t>(size);
-        }
-
-        ConstBuffer & operator += (size_t increment)
-        {
-            CODING_ERROR_ASSERT(increment <= iov_len);
-            iov_base = (byte*)iov_base + increment;
-            iov_len -= increment;
-            return *this;
-        }
-
-        byte const * cbegin() const { return reinterpret_cast<byte const*>(iov_base); }
-        byte const * cend() const { return cbegin() + iov_len; }
-        size_t size() const { return iov_len; }
-    };
-
-    struct MutableBuffer : public ConstBuffer
-    {
-        MutableBuffer() {}
-        MutableBuffer(void * data, size_t size) : ConstBuffer(data, size) {}
-        MutableBuffer(void * beg, void * end) : ConstBuffer(beg, end) {}
-
-        MutableBuffer & operator += (size_t increment)
-        {
-            ConstBuffer::operator +=(increment);
-            return *this;
-        }
-
-        byte * begin() const { return reinterpret_cast<byte*>(iov_base); }
-        byte * end() const { return begin() + iov_len; }
-    };
-
-#else
-    typedef Common::const_buffer ConstBuffer;
-    typedef Common::mutable_buffer MutableBuffer;
+#include <span>
+#include <sys/uio.h>
 #endif
 
-    inline ConstBuffer operator + (ConstBuffer buf, size_t increment) { return buf += increment; }
-    inline MutableBuffer operator + (MutableBuffer buf, size_t increment) { return buf += increment; }
+namespace Transport
+{
+    using ConstBuffer = Common::const_buffer;
+    using MutableBuffer = Common::mutable_buffer;
+
+#ifdef PLATFORM_UNIX
+    using SendDescriptor = iovec;
+    using ReceiveDescriptor = iovec;
+
+    inline iovec ToSendDescriptor(ConstBuffer buffer)
+    {
+        // writev shares iovec with readv but does not modify the payload.
+        return {const_cast<unsigned char*>(buffer.data()), buffer.size()};
+    }
+
+    inline iovec ToReceiveDescriptor(MutableBuffer buffer)
+    {
+        return {buffer.data(), buffer.size()};
+    }
+
+    inline std::span<iovec> ConsumeSentBytes(std::span<iovec> buffers, size_t sent)
+    {
+        while (!buffers.empty() && sent >= buffers.front().iov_len)
+        {
+            sent -= buffers.front().iov_len;
+            buffers = buffers.subspan(1);
+        }
+        if (sent)
+        {
+            CODING_ERROR_ASSERT(!buffers.empty());
+            auto & first = buffers.front();
+            first.iov_base = static_cast<unsigned char*>(first.iov_base) + sent;
+            first.iov_len -= sent;
+        }
+        return buffers;
+    }
+#else
+    using SendDescriptor = ConstBuffer;
+    using ReceiveDescriptor = MutableBuffer;
+    inline ConstBuffer ToSendDescriptor(ConstBuffer buffer) { return buffer; }
+    inline MutableBuffer ToReceiveDescriptor(MutableBuffer buffer) { return buffer; }
+#endif
 }

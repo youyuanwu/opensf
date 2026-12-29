@@ -105,17 +105,8 @@ namespace Transport
     {
         if (!this->IsValid) return;
 
-        buffer.buf = reinterpret_cast<char*>(iter_.fragment_begin());
-
         size_t remaining = end_ - iter_;
-        if (iter_.fragment_size() <= remaining)
-        {
-            buffer.len = static_cast<uint32>(iter_.fragment_size());
-        }
-        else
-        {
-            buffer.len = static_cast<uint32>(remaining);
-        }
+        buffer = Common::const_buffer(iter_.fragment_begin(), std::min(iter_.fragment_size(), remaining));
     }
 
     void BiqueRangeStream::SeekForward(size_t offset)

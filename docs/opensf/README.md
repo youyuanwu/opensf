@@ -1140,10 +1140,13 @@ IP utility and socket implementations. `Common::Endpoint` uses Asio for IP
 parsing and formatting but retains `sockaddr_storage` for SF's native APIs.
 IPv6 scope IDs are separate from the address text. `Common::Socket` owns
 the Linux descriptor used by SF's epoll transport; `GetHandle()` borrows
-it and `DetachHandle()` transfers ownership. Keep
-[socket compatibility records](../../opensf/compat/sdk/SocketRecords.h)
-at SDK boundaries: `WSABUF` and `SOCKET_ADDRESS` contain process-local
-pointers, not wire data. Lease encodes its UTF-16 endpoint address followed
+it and `DetachHandle()` transfers ownership. Common's native I/O views
+use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
+descriptors for `readv` and `writev` without copying payloads. A partial
+write advances only the unsent descriptors. `WSABUF` is Windows-only.
+The SDK [socket address record](../../opensf/compat/sdk/SocketRecords.h)
+contains a borrowed pointer, not wire data. Keep it at the endpoint
+boundary. Lease encodes its UTF-16 endpoint address followed
 by a 16-bit resolve type and a 16-bit port, independent of the socket library.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`

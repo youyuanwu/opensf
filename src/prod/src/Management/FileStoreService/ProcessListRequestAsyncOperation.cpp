@@ -6,8 +6,6 @@
 #include "RequestManagerTypes.h"
 #include "client/ClientServerTransport/ListReply.h"
 #include "ProcessListRequestAsyncOperation.h"
-#include <iostream>
-#include <fstream>
 
 import std;
 import opensf.common.tracing;

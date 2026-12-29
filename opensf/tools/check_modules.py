@@ -98,7 +98,7 @@ UMBRELLAS = (
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
-    "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h",
+    "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
@@ -162,6 +162,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: file records outside Common file and directory APIs"
             if "/compat/sdk/Overlapped.h" in record and "/kxm/common/KUShared.h" not in record:
                 yield f"{obj}: complete OVERLAPPED record outside KXM"
+            if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
+                yield f"{obj}: SDK socket address record outside Common endpoint interop"
             uses_pal = False
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:

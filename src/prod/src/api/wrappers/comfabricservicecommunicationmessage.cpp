@@ -102,12 +102,12 @@ void ComFabricServiceCommunicationMessage::SetBodyBuffer(__in vector<Common::con
     size_t size = 0;
     for (auto const & buffer : body)
     {
-        size += buffer.len;
+        size += buffer.size();
     }
     bodyBytes_.reserve(size);
     for (auto const & buffer : body)
     {
-        bodyBytes_.insert(bodyBytes_.end(), buffer.buf, buffer.buf + buffer.len);
+        bodyBytes_.insert(bodyBytes_.end(), buffer.cbegin(), buffer.cend());
     }
 
     body_ = heap_.AddItem<FABRIC_MESSAGE_BUFFER>();

@@ -92,8 +92,8 @@ NTSTATUS TransportListen(PLEASE_TRANSPORT const & transport, __in TRANSPORT_MESS
         auto ptr = buf;
         for(auto const & buffer : buffers)
         {
-            memcpy(ptr, buffer.buf, buffer.len);
-            ptr += buffer.len;
+            memcpy(ptr, buffer.data(), buffer.size());
+            ptr += buffer.size();
         }
 
         callback(NULL, sender, buf, totalBytes, state);//jc

@@ -215,7 +215,7 @@ ErrorCode TcpSendBuffer::Frame::PrepareForSending(TcpSendBuffer & sendBuffer)
     if (!encrypted_.empty())
     {
         Invariant(shouldEncrypt_);
-        sendBuffer.preparedBuffers_.emplace_back(ConstBuffer(encrypted_.data(), encrypted_.size()));
+        sendBuffer.preparedBuffers_.push_back(ToSendDescriptor({encrypted_.data(), encrypted_.size()}));
         sendBuffer.sendingLength_ += encrypted_.size();
         return error;
     }
@@ -233,14 +233,14 @@ ErrorCode TcpSendBuffer::Frame::PrepareForSending(TcpSendBuffer & sendBuffer)
     }
 
     // add frame header
-    sendBuffer.preparedBuffers_.emplace_back(ConstBuffer(&header_, sizeof(header_)));
+    sendBuffer.preparedBuffers_.push_back(ToSendDescriptor({&header_, sizeof(header_)}));
     sendBuffer.sendingLength_ += sizeof(header_);
 
     // add message header
     Common::crc32 msgCRC; 
     for (BiqueChunkIterator chunk = message_->BeginHeaderChunks(); chunk != message_->EndHeaderChunks(); ++chunk)
     {
-        sendBuffer.preparedBuffers_.emplace_back(ConstBuffer(chunk->cbegin(), chunk->size()));
+        sendBuffer.preparedBuffers_.push_back(ToSendDescriptor(*chunk));
         sendBuffer.sendingLength_ += chunk->size();
         if (!shouldEncrypt_ && sendBuffer.MessageErrorCheckingEnabled())
         {
@@ -253,7 +253,7 @@ ErrorCode TcpSendBuffer::Frame::PrepareForSending(TcpSendBuffer & sendBuffer)
     {
         if (chunk->size() == 0) continue;
 
-        sendBuffer.preparedBuffers_.emplace_back(ConstBuffer(chunk->cbegin(), chunk->size()));
+        sendBuffer.preparedBuffers_.push_back(ToSendDescriptor(*chunk));
         sendBuffer.sendingLength_ += chunk->size();
 
         if (!shouldEncrypt_ && sendBuffer.MessageErrorCheckingEnabled())
