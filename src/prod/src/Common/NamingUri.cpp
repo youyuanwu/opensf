@@ -6,7 +6,6 @@
 #include "Common/NamingUri.h"
 #include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/CommonConfig.h"
 #include "Common/ErrorCodeValue.h"
@@ -92,7 +91,7 @@ namespace Common
         return Uri::IsPrefixOf(other);
     }
 
-    bool NamingUri::TryParse(std::wstring const & input, __out NamingUri & output)
+    bool NamingUri::TryParse(std::wstring const & input, NamingUri & output)
     {
         if (StringUtility::StartsWith<std::wstring>(input, InvalidRootNamingUriString))
         {
@@ -112,7 +111,7 @@ namespace Common
         return false;
     }
 
-    bool NamingUri::TryParse(FABRIC_URI name, __out NamingUri & output)
+    bool NamingUri::TryParse(FABRIC_URI name, NamingUri & output)
     {
         if (name == NULL)
         {
@@ -124,16 +123,16 @@ namespace Common
         return NamingUri::TryParse(tempName, /*out*/output);
     }
 
-    HRESULT NamingUri::TryParse(
+    SfResult NamingUri::TryParse(
         FABRIC_URI name,
         std::wstring const & traceId,
-        __out NamingUri & nameUri)
+        NamingUri & nameUri)
     {
         // Validate and parse the input name pointer
         if (name == NULL)
         {
             Trace.WriteWarning(Uri::TraceCategory, traceId, "Invalid NULL parameter: name.");
-            return E_POINTER;
+            return HResultValues::ArgumentNull;
         }
 
         auto error = ParameterValidator::IsValid(
@@ -158,13 +157,13 @@ namespace Common
             return FABRIC_E_INVALID_NAME_URI;
         }
 
-        return S_OK;
+        return HResultValues::Success;
     }
 
     ErrorCode NamingUri::TryParse(
         FABRIC_URI name,
         StringLiteral const & parameterName,
-        __inout NamingUri & nameUri)
+        NamingUri & nameUri)
     {
         // Validate and parse the input name pointer
         if (name == NULL)
@@ -201,7 +200,7 @@ namespace Common
     ErrorCode NamingUri::TryParse(
         std::wstring const & nameText,
         std::wstring const & traceId,
-        __out NamingUri & nameUri)
+        NamingUri & nameUri)
     {
         auto error = ParameterValidator::IsValid(
             nameText.c_str(),
@@ -320,7 +319,7 @@ namespace Common
         return ErrorCode::Success();
     }
 
-    bool NamingUri::TryCombine(std::wstring const & path, __out NamingUri & result) const
+    bool NamingUri::TryCombine(std::wstring const & path, NamingUri & result) const
     {
         wstring temp(this->ToString());
 
@@ -351,7 +350,7 @@ namespace Common
         return result;
     }
 
-    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, __inout std::wstring &escapedId)
+    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, std::wstring &escapedId)
     {
         std::wstring temp = name;
         StringUtility::TrimLeading<std::wstring>(temp, NamingUri::RootNamingUriString);
@@ -360,7 +359,7 @@ namespace Common
         return EscapeString(temp, escapedId);
     }
 
-    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, bool useDelimiter, __inout std::wstring &escapedId)
+    ErrorCode NamingUri::FabricNameToId(std::wstring const & name, bool useDelimiter, std::wstring &escapedId)
     {
         std::wstring temp = name;
         std::wstring tempId;
@@ -373,7 +372,7 @@ namespace Common
         return EscapeString(tempId, escapedId);
     }
 
-    ErrorCode NamingUri::IdToFabricName(std::wstring const& scheme, std::wstring const& id, __inout std::wstring &name)
+    ErrorCode NamingUri::IdToFabricName(std::wstring const& scheme, std::wstring const& id, std::wstring &name)
     {
         ASSERT_IF(scheme.empty(), "IdToFabricName - scheme cannot be empty");
 
@@ -453,7 +452,7 @@ namespace Common
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode NamingUri::EscapeString(std::wstring const & input, __inout std::wstring &output)
+    ErrorCode NamingUri::EscapeString(std::wstring const & input, std::wstring &output)
     {
 #if defined(PLATFORM_UNIX)
         std::wstring protocol;
@@ -519,7 +518,7 @@ namespace Common
         return ErrorCodeValue::Success;
     }
 
-    ErrorCode NamingUri::UnescapeString(std::wstring const& input, __inout std::wstring& output)
+    ErrorCode NamingUri::UnescapeString(std::wstring const& input, std::wstring& output)
     {
 #if defined(PLATFORM_UNIX)
         std::wstring protocol;

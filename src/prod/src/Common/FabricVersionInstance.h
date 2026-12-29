@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/FabricVersion.h"
@@ -51,7 +50,7 @@ namespace Common
         void WriteTo(TextWriter&, FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static ErrorCode FromString(std::wstring const & fabricVersionInstanceString, __out FabricVersionInstance & fabricVersionInstance);
+        static ErrorCode FromString(std::wstring const & fabricVersionInstanceString, FabricVersionInstance & fabricVersionInstance);
 
         static std::string AddField(TraceEvent & traceEvent, std::string const & name);
         void FillEventData(TraceEventContext & context) const;        

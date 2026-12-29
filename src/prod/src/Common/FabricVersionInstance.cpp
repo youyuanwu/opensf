@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricVersionInstance.h"
-#include <sal.h>
 #include <stddef.h>
 #include "Common/Config.h"
 #include "Common/ErrorCode.h"
@@ -128,7 +127,7 @@ bool Common::Config::TryParse<FabricVersionInstance>(FabricVersionInstance & res
     return FabricVersionInstance::FromString(value, result).IsSuccess();
 }
 
-ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanceString, __out FabricVersionInstance & fabricVersionInstance)
+ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanceString, FabricVersionInstance & fabricVersionInstance)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(fabricVersionInstanceString, tokens, Delimiter);

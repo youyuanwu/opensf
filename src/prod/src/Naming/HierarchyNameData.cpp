@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
+#include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "ServiceModel/naming/UserServiceState.h"
 #include "HierarchyNameState.h"
@@ -24,7 +24,7 @@ namespace Naming
     HierarchyNameData::HierarchyNameData(
         HierarchyNameState::Enum nameState,
         UserServiceState::Enum serviceState,
-        __int64 subnamesVersion)
+        int64 subnamesVersion)
         : nameState_(nameState)
         , serviceState_(serviceState)
         , subnamesVersion_(subnamesVersion)
@@ -61,7 +61,7 @@ namespace Naming
         }
     }
 
-    void HierarchyNameData::Flags::WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const &) const
+    void HierarchyNameData::Flags::WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const
     {
         writer << (IsImplicit() ? "I" : "E");
     }

@@ -23,7 +23,7 @@ namespace Naming
 
         bool CoversEntry(Common::NamingUri const & name, Reliability::ConsistencyUnitId const cuid) const;
 
-        void WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const;
 
         void WriteToEtw(uint16 contextSequenceId) const;
 

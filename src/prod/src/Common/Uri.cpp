@@ -5,10 +5,10 @@
 
 #include "Common/Uri.h"
 #include <stddef.h>
-#include <windows.h>
 #if defined(PLATFORM_UNIX)
 #include <unicode/uchar.h>
 #else
+#include <windows.h>
 #include <winuser.h>
 #endif
 #include "Common/CommonEventSource.h"
@@ -217,7 +217,7 @@ namespace Common
         }
     }
 
-    void Uri::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+    void Uri::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
     {
         switch (type_)
         {
@@ -258,17 +258,17 @@ namespace Common
         }
     }
 
-    bool Uri::TryParse(std::wstring const & input, __out Uri & output)
+    bool Uri::TryParse(std::wstring const & input, Uri & output)
     {
         return TryParse(input, false, output);
     }
 
-    bool Uri::TryParseAndTraceOnFailure(std::wstring const & input, __out Uri & output)
+    bool Uri::TryParseAndTraceOnFailure(std::wstring const & input, Uri & output)
     {
         return TryParse(input, true, output);
     }
 
-    bool Uri::TryParse(std::wstring const & input, bool traceOnFailure, __out Uri & output)
+    bool Uri::TryParse(std::wstring const & input, bool traceOnFailure, Uri & output)
     {
         Uri::Parser parser(traceOnFailure);
 

@@ -258,6 +258,11 @@ and token enum without exposing COM implementation headers. Keep the
 concrete reader and writer in `Common/JsonBackend.cpp` and the low-level
 JSON tests. The reader borrows the input bytes for the duration of parsing;
 the writer publishes bytes only after a complete document is available.
+Keep the visitors and serialization macros independent of Windows headers.
+Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
+negative result means failure. The default `int64` and `uint64` properties
+use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
+opts a field into JSON numbers.
 
 For COM pointer aliases and reference parameters, include
 `Common/ComPointerFwd.h`. Include `Common/ComPointer.h` for owned members

@@ -9,12 +9,12 @@
 #include <string>
 #include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/StringLiteral.h"
 #include "Common/Uri.h"
 #include "Common/VariableArgument.h"
+#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -80,7 +80,7 @@ namespace Common
 
         size_t GetTrimQueryAndFragmentHash() const;
 
-        bool TryCombine(std::wstring const & path, __out NamingUri &) const;
+        bool TryCombine(std::wstring const & path, NamingUri &) const;
 
         // Validates that the name can be created or deleted in naming for user operations.
         // Names can't be root URI, or have reserved characters (?).
@@ -93,29 +93,29 @@ namespace Common
 
         bool IsPrefixOf(NamingUri const &) const;
 
-        static HRESULT TryParse(
+        static SfResult TryParse(
             FABRIC_URI name,
             std::wstring const & traceId,
-            __out NamingUri & nameUri);
+            NamingUri & nameUri);
 
         static ErrorCode TryParse(
             FABRIC_URI name,
             Common::StringLiteral const & parameterName,
-            __inout NamingUri & nameUri);
+            NamingUri & nameUri);
 
         static ErrorCode TryParse(
             std::wstring const & nameText,
             std::wstring const & traceId,
-            __out NamingUri & nameUri);
+            NamingUri & nameUri);
 
-        static bool TryParse(std::wstring const & nameText, __out NamingUri & nameUri);
+        static bool TryParse(std::wstring const & nameText, NamingUri & nameUri);
 
         // wstring has an implicit ctor that will get bound to if FABRIC_URI is nullptr,
         // resulting in an AV. The TryParse() functions that take an additional traceId/parameterName
         // for debugging are preferred, but create this overload to avoid binding to the
         // TryParse(wstring const &, _out NamingUri const &) function above by accident.
         //
-        static bool TryParse(FABRIC_URI name, __out NamingUri & nameUri);
+        static bool TryParse(FABRIC_URI name, NamingUri & nameUri);
 
         static bool IsNamingUri(Common::Uri const & question);
 
@@ -126,13 +126,13 @@ namespace Common
         // removes the scheme portion and replaces / with ~.
         //
 
-        static ErrorCode FabricNameToId(std::wstring const & name, __inout std::wstring & escapedId);
-        static ErrorCode FabricNameToId(std::wstring const & name, bool useDelimiter, __inout std::wstring & escapedId);
+        static ErrorCode FabricNameToId(std::wstring const & name, std::wstring & escapedId);
+        static ErrorCode FabricNameToId(std::wstring const & name, bool useDelimiter, std::wstring & escapedId);
 
-        static ErrorCode IdToFabricName(std::wstring const& scheme, std::wstring const& id, __inout std::wstring &name);
+        static ErrorCode IdToFabricName(std::wstring const& scheme, std::wstring const& id, std::wstring &name);
 
-        static ErrorCode EscapeString(std::wstring const & input, __inout std::wstring & output);
-        static ErrorCode UnescapeString(std::wstring const & input, __inout std::wstring & output);
+        static ErrorCode EscapeString(std::wstring const & input, std::wstring & output);
+        static ErrorCode UnescapeString(std::wstring const & input, std::wstring & output);
 
         // This method calls EscapeString internally
         // Escape string converts all non ascii characters into %xx representations.
@@ -166,7 +166,7 @@ namespace Common
         //
         // To unescape this, use UnescapeString. EscapeString will not encode the characters above, but
         // the matching function will decode.
-        static ErrorCode UrlEscapeString(std::wstring const & input, __out std::wstring & output);
+        static ErrorCode UrlEscapeString(std::wstring const & input, std::wstring & output);
 
     private:
         NamingUri(

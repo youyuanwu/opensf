@@ -16,14 +16,14 @@ namespace Store
 {
     namespace StoreBackupType
     {
-        void WriteToTextWriter(__in TextWriter & w, Enum const & e)
+        void WriteToTextWriter(TextWriter & w, Enum const & e)
         {
             switch (e)
             {
             case StoreBackupType::None: w << "None"; return;
             case StoreBackupType::Full: w << "Full"; return;
             case StoreBackupType::Incremental: w << "Incremental"; return;
-            default: w << "StoreBackupType(" << static_cast<ULONG>(e) << ')'; return;
+            default: w << "StoreBackupType(" << static_cast<Common::Win32ULong>(e) << ')'; return;
             }
         }
     }

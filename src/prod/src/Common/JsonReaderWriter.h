@@ -12,7 +12,6 @@
 #include <vector>
 #include <ktl.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/BoundedString.h"
 #include "Common/ByteBuffer.h"
 #include "Common/DateTime.h"
@@ -30,6 +29,7 @@
 #include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
 #include "Common/Uri.h"
+#include "Common/Win32Types.h"
 #include <utility>
 
 //
@@ -44,7 +44,7 @@ namespace Common
     // This is the mapping between the primitive types of the REST gateway and the Json serialized type.
     // bool  - true/false
     // short - Json Number
-    // LONG  - Json Number
+    // Win32Long  - Json Number
     // byte[] - Array of Json Number
     // all other types - Json string.
     //
@@ -61,53 +61,53 @@ namespace Common
         __declspec(property(get = get_Flags)) JsonSerializerFlags Flags;
         JsonSerializerFlags get_Flags() const { return m_pSerializerFlags; }
 
-#define EVALUATE_CONDITION() if (condition == false) { return S_OK; }
+#define EVALUATE_CONDITION() if (condition == false) { return HResultValues::Success; }
 
 #define WRITE_PROPERTY_NAME()                           \
     if (pszName != nullptr)                             \
         {                                               \
-        HRESULT hr = m_pWriter->PropertyName(pszName);  \
-        if(FAILED(hr)) { return hr; }                   \
+        SfResult hr = m_pWriter->PropertyName(pszName);  \
+        if (hr < 0) { return hr; }                   \
         }                                               
 
 #define WRITE_PROPERTY_VALUE(ValueType, Data)           \
     return m_pWriter->ValueType(Data)                   \
 
-        HRESULT Visit(LPCWSTR pszName, bool bValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, bool bValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(BoolValue, bValue);
         }
 
-        HRESULT Visit(LPCWSTR pszName, __int64 nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, int64 nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
-            std::wstring strValue = StringUtility::ToWString<__int64>(nValue);
+            std::wstring strValue = StringUtility::ToWString<int64>(nValue);
 
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
         }
 
-        HRESULT Visit(LPCWSTR pszName, unsigned __int64 nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, uint64 nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
-            std::wstring strValue = StringUtility::ToWString<unsigned __int64>(nValue);
+            std::wstring strValue = StringUtility::ToWString<uint64>(nValue);
 
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
         }
 
-        HRESULT Visit_Int64AsNum(LPCWSTR pszName, unsigned __int64 nValue, bool condition = true)
+        SfResult Visit_Int64AsNum(wchar_t const * pszName, uint64 nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(UIntValue, nValue);
         }
 
-        HRESULT Visit_Int64AsNum(LPCWSTR pszName, __int64 nValue, bool condition = true)
+        SfResult Visit_Int64AsNum(wchar_t const * pszName, int64 nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -115,14 +115,14 @@ namespace Common
         }
 
 #if !defined(PLATFORM_UNIX)
-        HRESULT Visit(LPCWSTR pszName, ULONG nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, Win32ULong nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(IntValue, nValue);
         }
 
-        HRESULT Visit(LPCWSTR pszName, LONG nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, Win32Long nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -130,77 +130,77 @@ namespace Common
         }
 #endif
 
-        HRESULT Visit(LPCWSTR pszName, unsigned int nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, unsigned int nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(IntValue, nValue);
         }
 
-        HRESULT Visit(LPCWSTR pszName, int nValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, int nValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(IntValue, nValue);
         }
 
-        HRESULT Visit(LPCWSTR pszName, byte value, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, byte value, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(IntValue, value);
         }
                 
-        HRESULT Visit(LPCWSTR pszName, double value, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, double value, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(NumberValue, value);
         }
 
-        HRESULT Visit(LPCWSTR pszName, LPCWSTR& strValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, wchar_t const *& strValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(StringValue, strValue);
         }
 
-        HRESULT Visit(LPCWSTR pszName, std::wstring& strValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::wstring& strValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
         }
 
-        HRESULT Visit(LPCWSTR pszName, LPCWSTR strValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, wchar_t const * strValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(StringValue, strValue);
         }
 
-        HRESULT Visit(LPCWSTR pszName, Uri& uriValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, Uri& uriValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(StringValue, uriValue.ToString().data());
         }
 
-        HRESULT Visit(LPCWSTR pszName, LargeInteger& value, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, LargeInteger& value, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(StringValue, value.ToString().data());
         }
 
-        HRESULT Visit(LPCWSTR pszName, Guid& guidValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, Guid& guidValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
             WRITE_PROPERTY_VALUE(StringValue, guidValue.ToString().data());
         }
         
-        HRESULT Visit(LPCWSTR pszName, DateTime& dateTimeValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, DateTime& dateTimeValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -212,13 +212,13 @@ namespace Common
             }
             else
             {
-                strValue = StringUtility::ToWString<__int64>(dateTimeValue.get_Ticks());
+                strValue = StringUtility::ToWString<int64>(dateTimeValue.get_Ticks());
             }
 
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
         }
 
-        HRESULT Visit(LPCWSTR pszName, TimeSpan& timeSpanValue, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, TimeSpan& timeSpanValue, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -236,18 +236,18 @@ namespace Common
             WRITE_PROPERTY_VALUE(StringValue, strValue.data());
         }
 
-        HRESULT Visit(LPCWSTR pszName, Federation::NodeId &nodeId, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, Federation::NodeId &nodeId, bool condition = true)
         {           
-            HRESULT hr = StartObject(pszName, condition);
-            if (FAILED(hr)) return hr;
+            SfResult hr = StartObject(pszName, condition);
+            if (hr < 0) return hr;
 
             hr = Visit(L"Id", const_cast<LargeInteger&>(nodeId.IdValue), condition);
-            if (FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             return EndObject(condition);
         }
 
-        HRESULT Visit(LPCWSTR pszName, Common::FabricConfigVersion &configVersion, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, Common::FabricConfigVersion &configVersion, bool condition = true)
         {           
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
@@ -258,25 +258,25 @@ namespace Common
         }
 
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, std::vector<T> &objectArray, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::vector<T> &objectArray, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
-            HRESULT hr = m_pWriter->ArrayStart();
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = m_pWriter->ArrayStart();
+            if (hr < 0) { return hr; }
 
             for (size_t i = 0; i < objectArray.size(); i++)
             {
                 __if_exists(IMPLEMENTS(T, IsSerializable))
                 {
                     hr = objectArray[i].ToJson(*this, condition);
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
                 }
                 __if_not_exists(IMPLEMENTS(T, IsSerializable))
                 {
                     hr = Visit(nullptr, objectArray[i], condition);
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
                 }
             }
 
@@ -284,29 +284,29 @@ namespace Common
         }
 
         template<typename TKey, typename TValue>
-        HRESULT Visit(LPCWSTR pszName, std::map<TKey, TValue> &map, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::map<TKey, TValue> &map, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
-            HRESULT hr = m_pWriter->ArrayStart();
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = m_pWriter->ArrayStart();
+            if (hr < 0) { return hr; }
 
             for (typename std::map<TKey, TValue>::iterator item = map.begin(); item != map.end(); ++item)
             {
                 hr = StartObject(nullptr, condition);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 TKey key = item->first;
                 hr = Dispatch(*this, L"Key", key, condition);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 TValue value = item->second;
                 hr = Dispatch(*this, L"Value", value, condition);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 hr = EndObject(condition);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
             }
 
             return m_pWriter->ArrayEnd();
@@ -319,19 +319,19 @@ namespace Common
         // new objects only.
         //
         template<typename TValue>
-        HRESULT VisitSimpleMap(LPCWSTR pszName, std::map<std::wstring, TValue> &map, bool condition = true)
+        SfResult VisitSimpleMap(wchar_t const * pszName, std::map<std::wstring, TValue> &map, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
             auto hr = StartObject(nullptr, condition);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             for (auto & item : map)
             {
                 auto const & key = item.first;
                 hr = Dispatch(*this, WStringLiteral(key.c_str(), key.c_str()+key.size()), item.second, condition);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
             }
 
             return EndObject(condition);
@@ -340,26 +340,26 @@ namespace Common
         //
         // Byte array is serialized as array of Json numbers.
         //
-        HRESULT Visit(LPCWSTR pszName, std::vector<BYTE> &byteArray, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::vector<unsigned char> &byteArray, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME()
 
-            HRESULT hr = m_pWriter->ArrayStart();
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = m_pWriter->ArrayStart();
+            if (hr < 0) { return hr; }
 
             for (size_t i = 0; i < byteArray.size(); i++)
             {
-                LONG value = byteArray[i];
+                Win32Long value = byteArray[i];
                 hr = Visit(nullptr, value, condition);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
             }
 
             return m_pWriter->ArrayEnd();
         }
 
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, std::shared_ptr<T> &objectSPtr, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::shared_ptr<T> &objectSPtr, bool condition = true)
         {
             EVALUATE_CONDITION()
 
@@ -375,29 +375,29 @@ namespace Common
                 }
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
 #if defined(PLATFORM_UNIX)
 #define EXPLICIT_INTRINSIC_VISIT(T) \
         template<>\
-        HRESULT Visit<T>(LPCWSTR pszName, std::shared_ptr<T> &objectSPtr, bool condition)\
+        SfResult Visit<T>(wchar_t const * pszName, std::shared_ptr<T> &objectSPtr, bool condition)\
         {\
             EVALUATE_CONDITION()\
             if (objectSPtr)\
             {\
                 return Visit(pszName, *objectSPtr);\
             }\
-            return S_OK;\
+            return HResultValues::Success;\
         }
 
-        EXPLICIT_INTRINSIC_VISIT(LONG)
+        EXPLICIT_INTRINSIC_VISIT(Win32Long)
         EXPLICIT_INTRINSIC_VISIT(bool)
 #undef EXPLICIT_INTRINSIC_VISIT
 #endif
 
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, std::unique_ptr<T> &objectSPtr, bool condition = true)
+        SfResult Visit(wchar_t const * pszName, std::unique_ptr<T> &objectSPtr, bool condition = true)
         {
             EVALUATE_CONDITION()
 
@@ -413,28 +413,28 @@ namespace Common
                 }
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
 #if defined(PLATFORM_UNIX)
 #define EXPLICIT_INTRINSIC_VISIT(T) \
     template<>\
-    HRESULT Visit<T>(LPCWSTR pszName, std::unique_ptr<T> &objectSPtr, bool condition)\
+    SfResult Visit<T>(wchar_t const * pszName, std::unique_ptr<T> &objectSPtr, bool condition)\
         {\
         EVALUATE_CONDITION()\
         if (objectSPtr)\
         {\
         return Visit(pszName, *objectSPtr); \
         }\
-        return S_OK; \
+        return HResultValues::Success; \
         }
 
-        EXPLICIT_INTRINSIC_VISIT(LONG)
+        EXPLICIT_INTRINSIC_VISIT(Win32Long)
             EXPLICIT_INTRINSIC_VISIT(bool)
 #undef EXPLICIT_INTRINSIC_VISIT
 #endif
 
-        HRESULT StartObject(LPCWSTR pszName, bool condition = true)
+        SfResult StartObject(wchar_t const * pszName, bool condition = true)
         {
             EVALUATE_CONDITION()
             WRITE_PROPERTY_NAME();
@@ -442,7 +442,7 @@ namespace Common
             return m_pWriter->ObjectStart();
         }
 
-        HRESULT EndObject(bool condition = true)
+        SfResult EndObject(bool condition = true)
         {
             EVALUATE_CONDITION()
 
@@ -450,16 +450,16 @@ namespace Common
         }
 
         template<typename T>
-        HRESULT DispatchNamedObject(LPCWSTR name, T const & value)
+        SfResult DispatchNamedObject(wchar_t const * name, T const & value)
         {
             if (!name) return Dispatch(*this, WStringLiteral(), value);
             auto text = BoundedString(name, ParameterValidator::MaxStringSize);
-            if (!text) return E_INVALIDARG;
+            if (!text) return HResultValues::InvalidArgument;
             return Dispatch(*this, WStringLiteral(name, name + text->size()), value);
         }
 
         template<typename T>
-        static __forceinline HRESULT Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T const &value, bool conditional = true)
+        static SfResult Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T const &value, bool conditional = true)
         {
             __if_exists(IMPLEMENTS(T, IsSerializable))
             {
@@ -473,7 +473,7 @@ namespace Common
         }
 
         template<typename T>
-        static __forceinline HRESULT Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T &value, bool conditional = true)
+        static SfResult Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T &value, bool conditional = true)
         {
             __if_exists(IMPLEMENTS(T, IsSerializable))
             {
@@ -487,7 +487,7 @@ namespace Common
         }
 
         template<typename T>
-        static __forceinline HRESULT Dispatch_Int64AsNum(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T &value, bool conditional = true)
+        static SfResult Dispatch_Int64AsNum(JsonWriterVisitor& writer, Common::WStringLiteral pszName, T &value, bool conditional = true)
         {
             __if_not_exists(IMPLEMENTS(T, IsSerializable))
             {
@@ -498,28 +498,28 @@ namespace Common
 #if defined(PLATFORM_UNIX)
 #define INTRINSIC_SPECIALIZATION(type) \
         template<> \
-        static __forceinline HRESULT Dispatch<type>(JsonWriterVisitor& writer, Common::WStringLiteral pszName, type &value, bool conditional) \
+        static SfResult Dispatch<type>(JsonWriterVisitor& writer, Common::WStringLiteral pszName, type &value, bool conditional) \
         { \
             return writer.Visit(pszName.begin(), value, conditional); \
         }
 
         INTRINSIC_SPECIALIZATION(unsigned char)
-        INTRINSIC_SPECIALIZATION(INT64)
+        INTRINSIC_SPECIALIZATION(int64)
         INTRINSIC_SPECIALIZATION(unsigned int)
         INTRINSIC_SPECIALIZATION(bool)
-        INTRINSIC_SPECIALIZATION(UINT64)
+        INTRINSIC_SPECIALIZATION(uint64)
         INTRINSIC_SPECIALIZATION(double)
         INTRINSIC_SPECIALIZATION(int)
 #undef INTRINSIC_SPECIALIZATION
 #endif
 
-        static inline HRESULT Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, IFabricJsonSerializable &value, bool conditional)
+        static inline SfResult Dispatch(JsonWriterVisitor& writer, Common::WStringLiteral pszName, IFabricJsonSerializable &value, bool conditional)
         {
-            HRESULT hr = writer.StartObject(pszName.begin(), conditional);
-            if (FAILED(hr)) return hr;
+            SfResult hr = writer.StartObject(pszName.begin(), conditional);
+            if (hr < 0) return hr;
 
             hr = value.ToJson(writer, false, conditional);
-            if (FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             return writer.EndObject(conditional);
         }
@@ -533,20 +533,20 @@ namespace Common
     {
     public:
         template<typename T>
-        static ErrorCode Serialize(T &object, __out_opt ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Serialize(T &object, ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             JsonOutput output;
             auto bufferUPtr = std::make_unique<ByteBuffer>();
             JsonWriterVisitor visitor(output.Writer(), serializerFlags);
 
-            HRESULT hr = object.ToJson(visitor);
-            if (FAILED(hr))
+            SfResult hr = object.ToJson(visitor);
+            if (hr < 0)
             {
                 return ErrorCodeValue::SerializationError;
             }
 
             hr = output.GetBytes(*bufferUPtr);
-            if (FAILED(hr))
+            if (hr < 0)
             {
                 return ErrorCodeValue::SerializationError;
             }
@@ -556,18 +556,18 @@ namespace Common
         }
 
         template<typename T>
-        static ErrorCode Serialize(std::vector<T> &objectArray, __out_opt ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Serialize(std::vector<T> &objectArray, ByteBufferUPtr &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             JsonOutput output;
             auto bufferUPtr = std::make_unique<ByteBuffer>();
             JsonWriterVisitor visitor(output.Writer(), serializerFlags);
-            HRESULT hr;
+            SfResult hr;
 
             output.Writer()->ArrayStart();
             for (typename std::vector<T>::iterator itr = objectArray.begin(); itr != objectArray.end(); ++itr)
             {
                 hr = itr->ToJson(visitor);
-                if (FAILED(hr))
+                if (hr < 0)
                 {
                     return ErrorCodeValue::SerializationError;
                 }
@@ -575,7 +575,7 @@ namespace Common
             output.Writer()->ArrayEnd();
 
             hr = output.GetBytes(*bufferUPtr);
-            if (FAILED(hr))
+            if (hr < 0)
             {
                 return ErrorCodeValue::SerializationError;
             }
@@ -585,7 +585,7 @@ namespace Common
         }
 
         template<typename T>
-        static ErrorCode Serialize(T &object, __out_opt std::wstring &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Serialize(T &object, std::wstring &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             ByteBufferUPtr bytes;
             auto error = Serialize(object, bytes, serializerFlags);
@@ -609,13 +609,13 @@ namespace Common
         // Deserialize UTF-8 encoded character buffer.
         //
         template<typename T>
-        static ErrorCode Deserialize(T &object, __in ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
+        static ErrorCode Deserialize(T &object, ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
 
         //
-        // Deserialize WCHAR buffer
+        // Deserialize a UTF-16 string.
         //
         template<typename T>
-        static ErrorCode Deserialize(T &object, __in std::wstring const &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
+        static ErrorCode Deserialize(T &object, std::wstring const &jsonString, JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             if (jsonString.empty() || jsonString.find(L'\0') != std::wstring::npos)
             {
@@ -639,14 +639,14 @@ namespace Common
         template<typename T>
         static ErrorCode Deserialize(
             std::vector<T> &object,
-            __in ByteBufferUPtr const &bytesUPtr,
+            ByteBufferUPtr const &bytesUPtr,
             JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default);
 
         // Deserialize vector of objects from json string
         template<typename T>
         static ErrorCode Deserialize(
             std::vector<T> &object,
-            __in std::wstring const &jsonString,
+            std::wstring const &jsonString,
             JsonSerializerFlags serializerFlags = JsonSerializerFlags::Default)
         {
             return Deserialize<std::vector<T>>(object, jsonString, serializerFlags);

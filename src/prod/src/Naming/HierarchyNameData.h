@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Naming
 {
     class HierarchyNameData : public Serialization::FabricSerializable
@@ -15,7 +17,7 @@ namespace Naming
         HierarchyNameData(
             HierarchyNameState::Enum nameState,
             UserServiceState::Enum serviceState,
-            __int64 subnamesVersion);
+            int64 subnamesVersion);
 
         __declspec(property(get=get_NameState, put=set_NameState)) HierarchyNameState::Enum NameState;
         inline HierarchyNameState::Enum get_NameState() const { return nameState_; }
@@ -28,8 +30,8 @@ namespace Naming
         inline UserServiceState::Enum get_ServiceState() const { return serviceState_; }
         inline void set_ServiceState(UserServiceState::Enum value) { serviceState_ = value; }
 
-        __declspec(property(get=get_SubnamesVersion)) __int64 SubnamesVersion;
-        inline __int64 get_SubnamesVersion() const { return subnamesVersion_; }
+        __declspec(property(get=get_SubnamesVersion)) int64 SubnamesVersion;
+        inline int64 get_SubnamesVersion() const { return subnamesVersion_; }
 
         __declspec (property(get=get_IsExplicit, put=set_IsExplicit)) bool IsExplicit;
         inline bool get_IsExplicit() const { return flags_.IsExplicit(); }
@@ -48,7 +50,7 @@ namespace Naming
         {
         public:
             Flags();
-            void WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const;
 
             __declspec (property(get=get_Value)) int Value;
             int get_Value() const { return value_; }
@@ -72,7 +74,7 @@ namespace Naming
 
         HierarchyNameState::Enum nameState_;
         Naming::UserServiceState::Enum serviceState_;
-        __int64 subnamesVersion_;
+        int64 subnamesVersion_;
         Flags flags_;
     };
 }

@@ -8,7 +8,6 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/FabricSerializationHelper.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
@@ -90,11 +89,11 @@ namespace Common
         Uri GetTrimQueryAndFragment() const;
 
         std::wstring ToString() const;
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
-        static bool TryParse(std::wstring const & uriText, __out Uri & uri);
-        static bool TryParseAndTraceOnFailure(std::wstring const & uriText, __out Uri & uri);
+        static bool TryParse(std::wstring const & uriText, Uri & uri);
+        static bool TryParseAndTraceOnFailure(std::wstring const & uriText, Uri & uri);
 
         bool IsPrefixOf(Uri const & other) const;
 
@@ -114,7 +113,7 @@ namespace Common
 
     private:
         class Parser;
-        static bool TryParse(std::wstring const & uriText, bool traceOnFailure, __out Uri & uri);
+        static bool TryParse(std::wstring const & uriText, bool traceOnFailure, Uri & uri);
 
 
         std::vector<std::wstring> GetSegments(std::wstring const & path);

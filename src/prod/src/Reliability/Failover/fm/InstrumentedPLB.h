@@ -29,16 +29,16 @@ namespace Reliability
             LoadBalancingComponent::IPlacementAndLoadBalancing & get_IPlacementAndLoadBalancing() const { return *plb_; }
 
             virtual void SetMovementEnabled(bool constraintCheckEnabled, bool balancingEnabled);                        
-            virtual void UpdateNode(LoadBalancingComponent::NodeDescription && nodeDescription, __out int64 & plbElapsedMilliseconds);
-            virtual void UpdateServiceType(LoadBalancingComponent::ServiceTypeDescription && serviceTypeDescription, __out int64 & plbElapsedMilliseconds);
-            virtual void DeleteServiceType(std::wstring const& serviceTypeName, __out int64 & plbElapsedMilliseconds);                        
-            virtual Common::ErrorCode UpdateApplication(LoadBalancingComponent::ApplicationDescription && applicationDescription, __out int64 & plbElapsedMilliseconds, bool forceUpdate = false);
-            virtual void DeleteApplication(std::wstring const& applicationName, __out int64 & plbElapsedMilliseconds, bool forceUpdate = false);
+            virtual void UpdateNode(LoadBalancingComponent::NodeDescription && nodeDescription, int64 & plbElapsedMilliseconds);
+            virtual void UpdateServiceType(LoadBalancingComponent::ServiceTypeDescription && serviceTypeDescription, int64 & plbElapsedMilliseconds);
+            virtual void DeleteServiceType(std::wstring const& serviceTypeName, int64 & plbElapsedMilliseconds);
+            virtual Common::ErrorCode UpdateApplication(LoadBalancingComponent::ApplicationDescription && applicationDescription, int64 & plbElapsedMilliseconds, bool forceUpdate = false);
+            virtual void DeleteApplication(std::wstring const& applicationName, int64 & plbElapsedMilliseconds, bool forceUpdate = false);
             virtual void UpdateClusterUpgrade(bool isUpgradeInProgress, std::set<std::wstring> && completedUDs);
-            virtual Common::ErrorCode UpdateService(LoadBalancingComponent::ServiceDescription && serviceDescription, __out int64 & plbElapsedMilliseconds, bool forceUpdate = false);
-            virtual void DeleteService(std::wstring const& serviceName, __out int64 & plbElapsedMilliseconds);
-            virtual void UpdateFailoverUnit(LoadBalancingComponent::FailoverUnitDescription && failoverUnitDescription, __out int64 & plbElapsedMilliseconds);
-            virtual void DeleteFailoverUnit(std::wstring && serviceName, Common::Guid failoverUnitId, __out int64 & plbElapsedMilliseconds);
+            virtual Common::ErrorCode UpdateService(LoadBalancingComponent::ServiceDescription && serviceDescription, int64 & plbElapsedMilliseconds, bool forceUpdate = false);
+            virtual void DeleteService(std::wstring const& serviceName, int64 & plbElapsedMilliseconds);
+            virtual void UpdateFailoverUnit(LoadBalancingComponent::FailoverUnitDescription && failoverUnitDescription, int64 & plbElapsedMilliseconds);
+            virtual void DeleteFailoverUnit(std::wstring && serviceName, Common::Guid failoverUnitId, int64 & plbElapsedMilliseconds);
             virtual void UpdateLoadOrMoveCost(LoadBalancingComponent::LoadOrMoveCostDescription && loadOrMoveCost);
             virtual Common::ErrorCode ResetPartitionLoad(FailoverUnitId const & failoverUnitId, std::wstring const & serviceName, bool isStateful);
 

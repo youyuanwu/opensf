@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <windows.h>
 #include "Common/ActivityId.h"
 #include "Common/AsyncOperation.h"
 #include "Common/ComponentRoot.h"

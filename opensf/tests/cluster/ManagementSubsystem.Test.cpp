@@ -1,3 +1,4 @@
+#include "Common/FabricSerializer.h"
 #include "ServiceModel/EntityHealthTypes.h"
 #include "Reliability/Failover/SubsystemTypes.h"
 #include "Hosting2/HostingInterfaceTypes.h"

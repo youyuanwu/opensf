@@ -38,11 +38,11 @@ namespace ServiceModel
         // Note: This should be used only with non empty continuation tokens
         // Otherwise, it will return an error.
         template <class T>
-        static Common::ErrorCode GetContinuationTokenData(std::wstring const & continuationToken, __inout T & data);
+        static Common::ErrorCode GetContinuationTokenData(std::wstring const & continuationToken, T & data);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_PAGING_STATUS & publicPagingStatus) const;
+            Common::ScopedHeap & heap,
+            FABRIC_PAGING_STATUS & publicPagingStatus) const;
         Common::ErrorCode FromPublicApi(FABRIC_PAGING_STATUS const & publicPagingStatus);
 
         FABRIC_FIELDS_01(continuationToken_);

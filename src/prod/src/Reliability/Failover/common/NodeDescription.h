@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Reliability
 {
     class NodeDescription : public Serialization::FabricSerializable
@@ -26,7 +28,7 @@ namespace Reliability
             std::wstring const& nodeName,
             std::wstring const& nodeType,
             std::wstring const& ipAddressOrFQDN,
-            ULONG clusterConnectionPort,
+            Common::Win32ULong clusterConnectionPort,
             unsigned short httpGatewayPort);
 
         NodeDescription(NodeDescription const& other) = default;
@@ -64,8 +66,8 @@ namespace Reliability
         __declspec (property(get=get_ipAddressOrFQDN)) std::wstring const& IpAddressOrFQDN;
         std::wstring const& get_ipAddressOrFQDN() const { return ipAddressOrFQDN_; }
 
-        __declspec (property(get=get_clusterConnectionPort)) ULONG ClusterConnectionPort;
-        ULONG get_clusterConnectionPort() const { return clusterConnectionPort_; }
+        __declspec (property(get=get_clusterConnectionPort)) Common::Win32ULong ClusterConnectionPort;
+        Common::Win32ULong get_clusterConnectionPort() const { return clusterConnectionPort_; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return httpGatewayPort_; }
@@ -85,7 +87,7 @@ namespace Reliability
         std::wstring nodeName_;
         std::wstring nodeType_;
         std::wstring ipAddressOrFQDN_;
-        ULONG clusterConnectionPort_;
+        Common::Win32ULong clusterConnectionPort_;
         unsigned short httpGatewayPort_ = 0;
     };
 }

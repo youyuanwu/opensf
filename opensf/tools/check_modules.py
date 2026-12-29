@@ -172,6 +172,10 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/common/json.cppm.o", "/ExtractedEndpointList.cpp.o", "/BackupRestoreData.cpp.o",
+    "/NamingUri.cpp.o", "/Uri.Parser.cpp.o", "/naming/broadcast.cppm.o", "/naming/hierarchy.cppm.o",
+    "/FabricCodeVersion.cpp.o", "/FabricConfigVersion.cpp.o", "/FabricVersion.cpp.o",
+    "/FabricVersionInstance.cpp.o", "/CallSystemServiceResult.cpp.o",
     "/common/ErrorCodeModule.Test.cpp.o", "/serialization/AccessControl.Test.cpp.o",
     "/replication/diagnostics.cppm.o", "/replication/events.cppm.o", "/store/events.cppm.o",
     "/store/records.cppm.o", "/ReplicatedStoreEventSource.cpp.o", "/KeyValueStoreItemResult.cpp.o",

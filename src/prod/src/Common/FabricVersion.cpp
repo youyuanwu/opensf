@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricVersion.h"
-#include <sal.h>
 #include <stddef.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -115,7 +114,7 @@ wstring FabricVersion::ToString() const
     return result;
 }
 
-ErrorCode FabricVersion::FromString(wstring const & fabricVersionString, __out FabricVersion & fabricVersion)
+ErrorCode FabricVersion::FromString(wstring const & fabricVersionString, FabricVersion & fabricVersion)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(fabricVersionString, tokens, Delimiter);
@@ -143,7 +142,7 @@ ErrorCode FabricVersion::FromString(wstring const & fabricVersionString, __out F
     return ErrorCode(ErrorCodeValue::Success);
 }
 
-bool FabricVersion::TryParse(std::wstring const & input, __out FabricVersion & fabricVersion)
+bool FabricVersion::TryParse(std::wstring const & input, FabricVersion & fabricVersion)
 {
     auto error = FabricVersion::FromString(input, fabricVersion);
     return error.IsSuccess();

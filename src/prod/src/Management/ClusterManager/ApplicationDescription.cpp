@@ -6,6 +6,7 @@
 #include <map>
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/PublicFabricTypes.h"
 #include "ApplicationDescription.h"
 
@@ -61,7 +62,7 @@ Common::ErrorCode ApplicationDescription::FromPublicApi(FABRIC_APPLICATION_DESCR
 
     if (publicDescription.ApplicationParameters != NULL)
     {
-        for (ULONG ix = 0; ix < publicDescription.ApplicationParameters->Count; ++ix)
+        for (Common::Win32ULong ix = 0; ix < publicDescription.ApplicationParameters->Count; ++ix)
         {
             FABRIC_APPLICATION_PARAMETER parameter = publicDescription.ApplicationParameters->Items[ix];
 
@@ -72,7 +73,7 @@ Common::ErrorCode ApplicationDescription::FromPublicApi(FABRIC_APPLICATION_DESCR
     return ErrorCodeValue::Success;
 }
 
-void ApplicationDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_APPLICATION_DESCRIPTION & publicDescription) const
+void ApplicationDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_DESCRIPTION & publicDescription) const
 {
     publicDescription.ApplicationName = heap.AddString(applicationName_.ToString());
     publicDescription.ApplicationTypeName = heap.AddString(applicationTypeName_);
@@ -82,7 +83,7 @@ void ApplicationDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out F
     {
         auto parameterCollection = heap.AddItem<FABRIC_APPLICATION_PARAMETER_LIST>();
         publicDescription.ApplicationParameters = parameterCollection.GetRawPointer();
-        parameterCollection->Count = static_cast<ULONG>(applicationParameters_.size());
+        parameterCollection->Count = static_cast<Common::Win32ULong>(applicationParameters_.size());
 
         auto parameters = heap.AddArray<FABRIC_APPLICATION_PARAMETER>(parameterCollection->Count);
         parameterCollection->Items = &parameters[0];

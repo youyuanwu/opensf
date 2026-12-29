@@ -12,9 +12,9 @@ namespace SystemServices
     public:
         ExtractedEndpointList();       
 
-        static bool FromString(std::wstring const& serializedString, __out ExtractedEndpointList & extractedEndpointList);              
+        static bool FromString(std::wstring const& serializedString, ExtractedEndpointList & extractedEndpointList);
 
-        bool GetFirstEndpoint(__out std::wstring & firstEndpoint) const;
+        bool GetFirstEndpoint(std::wstring & firstEndpoint) const;
         
         BEGIN_JSON_SERIALIZABLE_PROPERTIES()
             SERIALIZABLE_PROPERTY(L"Endpoints", endPointList_)

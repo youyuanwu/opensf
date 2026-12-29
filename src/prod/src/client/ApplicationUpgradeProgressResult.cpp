@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include <windows.h>
 #include "Common/ComponentRoot.h"
 #include "api/definitions/InterfacePointers.h"
 #include "ClientPointers.h"

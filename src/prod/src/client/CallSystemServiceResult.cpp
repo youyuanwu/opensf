@@ -5,7 +5,6 @@
 #include "Common/ComponentRoot.h"
 #include "api/definitions/InterfacePointers.h"
 #include "ClientPointers.h"
-#include "ServiceModel/ClientServerMessageBody.h"
 #include "api/definitions/ISystemServiceApiResult.h"
 #include "CallSystemServiceResult.h"
 

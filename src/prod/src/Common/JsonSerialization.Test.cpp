@@ -2340,6 +2340,21 @@ namespace Common
     static const boost::ut::suite<"JSonSerializationTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "JSonSerializationTestSuite/QuotedIntegersPreservePrecisionAndEmptyDefaults"_test = []
+        {
+            ObjectWithNums value(0, 0, 0, 0, 0, 0, 0);
+            expect(JsonHelper::Deserialize(value,
+                L"{\"Int64\":\"-9007199254740993\",\"UInt64\":\"9007199254740993\"}").IsSuccess()) << fatal;
+            expect(value.int64_ == -9007199254740993LL);
+            expect(value.uint64_ == 9007199254740993ULL);
+
+            std::wstring json;
+            expect(JsonHelper::Serialize(value, json).IsSuccess()) << fatal;
+            expect(json.find(L"\"Int64\":\"-9007199254740993\"") != std::wstring::npos);
+            expect(json.find(L"\"UInt64\":\"9007199254740993\"") != std::wstring::npos);
+            expect(JsonHelper::Deserialize(value, L"{\"Int64\":\"\",\"UInt64\":\"\"}").IsSuccess()) << fatal;
+            expect(value.int64_ == 0 && value.uint64_ == 0);
+        };
         "JSonSerializationTestSuite/IncompleteWriterPreservesOutput"_test = []
         {
             struct IncompleteObject

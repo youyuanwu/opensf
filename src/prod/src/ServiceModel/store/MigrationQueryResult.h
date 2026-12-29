@@ -40,11 +40,11 @@ namespace Store
         MigrationPhase::Enum get_NextPhase() const { return nextPhase_; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT & publicResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT & publicResult) const;
         
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT const & publicResult);
+            FABRIC_KEY_VALUE_STORE_MIGRATION_QUERY_RESULT const & publicResult);
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 

@@ -5,10 +5,10 @@
 
 #include "Common/Uri.Parser.h"
 #include <stddef.h>
-#include <windows.h>
 #if defined(PLATFORM_UNIX)
 #include <unicode/uchar.h>
 #else
+#include <windows.h>
 #include <winuser.h>
 #endif
 #include "Common/Uri.h"
@@ -43,8 +43,8 @@ namespace Common
     //
     const Uri::Parser::UnicodeRange Uri::Parser::NonAsciiRange(0x00FF, 0xD7FF);
 
-    LPCWSTR Uri::Parser::hexDigit_ = L"0123456789abcdefABCDEF";
-    LPCWSTR Uri::Parser::decDigit_ = L"0123456789";
+    wchar_t const * Uri::Parser::hexDigit_ = L"0123456789abcdefABCDEF";
+    wchar_t const * Uri::Parser::decDigit_ = L"0123456789";
 
     // RFC 3986                   URI Generic Syntax               January 2005
     //                   http://www.ietf.org/rfc/rfc3986.txt
@@ -138,10 +138,10 @@ namespace Common
     // (+) IPvFuture is not supported and not implemented.
     //
 
-    LPCWSTR UnreservedChars = L"-._~";
-    LPCWSTR GenDelimsChars = L":/?#[]@";
-    LPCWSTR SubDelimsChars = L"!$&'()*+,;={}";
-    LPCWSTR WhitespaceChars = L" \t\r\n";
+    wchar_t const * UnreservedChars = L"-._~";
+    wchar_t const * GenDelimsChars = L":/?#[]@";
+    wchar_t const * SubDelimsChars = L"!$&'()*+,;={}";
+    wchar_t const * WhitespaceChars = L" \t\r\n";
 
     Uri::Parser::Parser(bool traceOnFailure)
         : traceOnFailure_(traceOnFailure)
@@ -202,14 +202,14 @@ namespace Common
             std::wstring(inputStart_, inputEnd_),
             position - inputStart_,
             c,
-            static_cast<LONG>(c),
+            static_cast<int32>(c),
             tag);
 
         return false;
     }
 
     //    URI           = scheme ":" hier-part [ "?" query ] [ "#" fragment ]
-    bool Uri::Parser::MatchUri(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchUri(iterator cursor, iterator & end)
     {
         if (!MatchScheme(cursor, /*out*/cursor)) { return false; }
         if (!MatchChar(cursor, L':', /*out*/cursor)) { return Fail(cursor, L"Scheme must end with ':'."); }
@@ -226,7 +226,7 @@ namespace Common
     }
 
     //    scheme        = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
-    bool Uri::Parser::MatchScheme(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchScheme(iterator start, iterator & end)
     {
         iterator cursor = start;
         if (!MatchAlpha(start, /*out*/cursor)) { return Fail(cursor, L"Scheme must start with ALPHA."); }
@@ -248,7 +248,7 @@ namespace Common
     //                  / path-absolute
     //                  / path-rootless
     //                  / path-empty
-    bool Uri::Parser::MatchHierPart(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchHierPart(iterator start, iterator & end)
     {
         iterator cursor = start;
 
@@ -264,7 +264,7 @@ namespace Common
     }
 
     //    authority     = [ userinfo "@" ] host [ ":" port ]
-    bool Uri::Parser::MatchAuthority(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchAuthority(iterator start, iterator & end)
     {
         iterator cursor = start;
         iterator atsign;
@@ -289,7 +289,7 @@ namespace Common
     }
 
     //    userinfo      = *( unreserved / pct-encoded / sub-delims / ":" )
-    bool Uri::Parser::MatchUserInfo(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchUserInfo(iterator cursor, iterator & end)
     {
         while (MatchUnreserved(cursor, /*out*/cursor) ||
                MatchPctEncoded(cursor, /*out*/cursor) ||
@@ -303,7 +303,7 @@ namespace Common
     }
 
     //    host          = IP-literal / IPv4address / reg-name
-    bool Uri::Parser::MatchHost(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchHost(iterator start, iterator & end)
     {
         if (!MatchIPLiteral(start, /*out*/end) &&
             !MatchIPv4Address(start, /*out*/end) &&
@@ -319,7 +319,7 @@ namespace Common
     }
 
     //    port          = *DIGIT
-    bool Uri::Parser::MatchPort(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchPort(iterator cursor, iterator & end)
     {
         int port = 0;
         iterator next;
@@ -338,7 +338,7 @@ namespace Common
     }
 
     //    IP-literal    = "[" ( IPv6address / IPvFuture  ) "]"
-    bool Uri::Parser::MatchIPLiteral(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchIPLiteral(iterator cursor, iterator & end)
     {
         if (!MatchChar(cursor, L'[', /*out*/cursor)) { return false; }
         if (!MatchIPv6Address(cursor, /*out*/cursor)) { return Fail(cursor, L"Invalid IPv6 address"); }
@@ -354,7 +354,7 @@ namespace Common
     //                  / [ *4( h16 ":" ) h16 ] "::"              ls32
     //                  / [ *5( h16 ":" ) h16 ] "::"              h16
     //                  / [ *6( h16 ":" ) h16 ] "::"
-    bool Uri::Parser::MatchIPv6Address(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchIPv6Address(iterator start, iterator & end)
     {
         iterator cursor;
 
@@ -413,7 +413,7 @@ namespace Common
         return false;
     }
 
-    bool Uri::Parser::MatchH16ColonH16N(iterator cursor, int maxSepCount, __out iterator & end)
+    bool Uri::Parser::MatchH16ColonH16N(iterator cursor, int maxSepCount, iterator & end)
     {
         if (!MatchH16(cursor, /*out*/cursor)) { return false; }
 
@@ -431,7 +431,7 @@ namespace Common
         return true;
     }
 
-    bool Uri::Parser::MatchH16ColonN(iterator cursor, int count, __out iterator & end)
+    bool Uri::Parser::MatchH16ColonN(iterator cursor, int count, iterator & end)
     {
         for (int i=0; i<count; i++)
         {
@@ -444,7 +444,7 @@ namespace Common
     }
 
     //    h16           = 1*4HEXDIG
-    bool Uri::Parser::MatchH16(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchH16(iterator cursor, iterator & end)
     {
         if (!MatchChar(cursor, hexDigit_, /*out*/cursor)) { return false; }
 
@@ -458,7 +458,7 @@ namespace Common
     }
 
     //    ls32          = ( h16 ":" h16 ) / IPv4address
-    bool Uri::Parser::MatchLs32(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchLs32(iterator start, iterator & end)
     {
         iterator cursor;
         if (MatchH16(start, /*out*/cursor) &&
@@ -474,7 +474,7 @@ namespace Common
     }
 
     //    IPv4address   = dec-octet "." dec-octet "." dec-octet "." dec-octet
-    bool Uri::Parser::MatchIPv4Address(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchIPv4Address(iterator cursor, iterator & end)
     {
         for (int i=0; i<3; i++)
         {
@@ -495,7 +495,7 @@ namespace Common
     //                  / "1" 2DIGIT            ; 100-199
     //                  / "2" %x30-34 DIGIT     ; 200-249
     //                  / "25" %x30-35          ; 250-255
-    bool Uri::Parser::MatchDecOctet(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchDecOctet(iterator start, iterator & end)
     {
         iterator cursor;
 
@@ -529,7 +529,7 @@ namespace Common
     }
 
     //    reg-name      = *( unreserved / pct-encoded / sub-delims )
-    bool Uri::Parser::MatchRegName(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchRegName(iterator cursor, iterator & end)
     {
         while (MatchUnreserved(cursor, /*out*/cursor) ||
                MatchPctEncoded(cursor, /*out*/cursor) ||
@@ -543,7 +543,7 @@ namespace Common
     }
 
     //    path-abempty  = *( "/" segment )
-    bool Uri::Parser::MatchPathAbEmpty(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchPathAbEmpty(iterator start, iterator & end)
     {
         iterator cursor = start;
         iterator segment;
@@ -556,7 +556,7 @@ namespace Common
     }
 
     //    path-absolute = "/" [ segment-nz *( "/" segment ) ]
-    bool Uri::Parser::MatchPathAbsolute(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchPathAbsolute(iterator start, iterator & end)
     {
         iterator cursor = start;
         if (!MatchChar(cursor, L'/', /*out*/cursor)) { return false; }
@@ -572,7 +572,7 @@ namespace Common
     }
 
     //    path-rootless = segment-nz *( "/" segment )
-    bool Uri::Parser::MatchPathRootless(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchPathRootless(iterator start, iterator & end)
     {
         iterator cursor = start;
 
@@ -586,7 +586,7 @@ namespace Common
     }
 
     //    path-empty    = 0<pchar>
-    bool Uri::Parser::MatchPathEmpty(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchPathEmpty(iterator start, iterator & end)
     {
         iterator cursor = start;
         if (MatchPChar(cursor, /*out*/cursor)) { return false; }
@@ -596,7 +596,7 @@ namespace Common
     }
 
     //    segment       = *pchar
-    bool Uri::Parser::MatchSegment(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchSegment(iterator start, iterator & end)
     {
         iterator cursor = start;
         while (MatchPChar(cursor, /*out*/cursor)) { }
@@ -607,7 +607,7 @@ namespace Common
     }
 
     //    segment-nz    = 1*pchar
-    bool Uri::Parser::MatchSegmentNz(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchSegmentNz(iterator start, iterator & end)
     {
         iterator cursor = start;
         if (!MatchPChar(start, /*out*/cursor)) { return false; }
@@ -620,7 +620,7 @@ namespace Common
     }
 
     //    pchar         = unreserved / pct-encoded / sub-delims / ":" / "@"
-    bool Uri::Parser::MatchPChar(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchPChar(iterator start, iterator & end)
     {
         // System.Uri allows inner spaces in the path, so we do too.
         return (MatchUnreserved(start, /*out*/end) ||
@@ -632,7 +632,7 @@ namespace Common
 
     //    query         = *( pchar / "/" / "?" )
     //    fragment      = *( pchar / "/" / "?" )
-    bool Uri::Parser::MatchQueryOrFragment(iterator cursor, __out iterator & end)
+    bool Uri::Parser::MatchQueryOrFragment(iterator cursor, iterator & end)
     {
         while (MatchPChar(cursor, /*out*/cursor) ||
                MatchChar(cursor, L"/?", /*out*/cursor))
@@ -643,7 +643,7 @@ namespace Common
         return true;
     }
 
-    bool Uri::Parser::MatchQuery(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchQuery(iterator start, iterator & end)
     {
         if (!MatchQueryOrFragment(start, /*out*/end)) { return false; }
 
@@ -652,7 +652,7 @@ namespace Common
         return true;
     }
 
-    bool Uri::Parser::MatchFragment(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchFragment(iterator start, iterator & end)
     {
         if (!MatchQueryOrFragment(start, /*out*/end)) { return false; }
 
@@ -662,7 +662,7 @@ namespace Common
     }
 
     //    pct-encoded   = "%" HEXDIG HEXDIG
-    bool Uri::Parser::MatchPctEncoded(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchPctEncoded(iterator start, iterator & end)
     {
         iterator cursor;
         return (MatchChar(start, L'%', /*out*/cursor) &&
@@ -671,7 +671,7 @@ namespace Common
     }
 
     //    unreserved    = ALPHA / DIGIT / "-" / "." / "_" / "~"
-    bool Uri::Parser::MatchUnreserved(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchUnreserved(iterator start, iterator & end)
     {
         return (MatchAlpha(start, /*out*/end) ||
                 MatchChar(start, decDigit_, /*out*/end) ||
@@ -679,33 +679,33 @@ namespace Common
     }
 
     //    reserved      = gen-delims / sub-delims
-    bool Uri::Parser::MatchReserved(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchReserved(iterator start, iterator & end)
     {
         return (MatchGenDelims(start, /*out*/end) ||
                 MatchSubDelims(start, /*out*/end));
     }
 
     //    gen-delims    = ":" / "/" / "?" / "#" / "[" / "]" / "@"
-    bool Uri::Parser::MatchGenDelims(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchGenDelims(iterator start, iterator & end)
     {
         return MatchChar(start, GenDelimsChars, /*out*/end);
     }
 
     //    sub-delims    = "!" / "$" / "&" / "'" / "(" / ")"
     //                  / "*" / "+" / "," / ";" / "=" / "{" / "}"
-    bool Uri::Parser::MatchSubDelims(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchSubDelims(iterator start, iterator & end)
     {
         return MatchChar(start, SubDelimsChars, /*out*/end);
     }
 
     // Matches exactly one Whitespace character.
-    bool Uri::Parser::MatchWhitespace(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchWhitespace(iterator start, iterator & end)
     {
         return MatchChar(start, WhitespaceChars, /*out*/end);
     }
 
     // Matches exactly one ALPHA character.
-    bool Uri::Parser::MatchAlpha(iterator start, __out iterator & end)
+    bool Uri::Parser::MatchAlpha(iterator start, iterator & end)
     {
         if (start == inputEnd_) { return false; }
 
@@ -739,7 +739,7 @@ namespace Common
     }
 
     // Matches a literal string.
-    bool Uri::Parser::MatchLiteral(iterator cursor, wchar_t const * literal, __out iterator & end)
+    bool Uri::Parser::MatchLiteral(iterator cursor, wchar_t const * literal, iterator & end)
     {
         for (size_t i=0; literal[i]; i++)
         {
@@ -751,7 +751,7 @@ namespace Common
     }
 
     // Matches a single specific character
-    bool Uri::Parser::MatchChar(iterator start, wchar_t ch, __out iterator & end)
+    bool Uri::Parser::MatchChar(iterator start, wchar_t ch, iterator & end)
     {
         if ((start == inputEnd_) || (*start != ch)) { return false; }
 
@@ -760,7 +760,7 @@ namespace Common
     }
 
     // Matches a single character that appears in the 'chars' string.
-    bool Uri::Parser::MatchChar(iterator start, LPCWSTR chars, __out iterator & end)
+    bool Uri::Parser::MatchChar(iterator start, wchar_t const * chars, iterator & end)
     {
         if (start < inputEnd_)
         {
