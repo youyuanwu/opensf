@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ConnectionTypes.h"
+#include "Common/ByteBufferTypes.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/JobQueue.h"

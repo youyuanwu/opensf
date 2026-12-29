@@ -790,10 +790,8 @@ ErrorCode TestabilitySubsystem::RemoveUnreliableLeaseBehavior(
 ErrorCode TestabilitySubsystem::StopNode(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult &)
 {
-    UNREFERENCED_PARAMETER(queryResult);
-
     wstring instanceId;
     if (!queryArgument.TryGetValue(QueryResourceProperties::Node::InstanceId, instanceId) ||
         instanceId.empty())

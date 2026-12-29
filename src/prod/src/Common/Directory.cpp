@@ -26,7 +26,6 @@
 #include "Common/TimeSpan.h"
 #include "Common/Zip/Zip_Linux.h"
 #include "resources/Resources.h"
-#include "Common/File.h"
 
 import std;
 import opensf.os.error;
@@ -34,6 +33,7 @@ import opensf.common.strings;
 import opensf.common.tracing;
 
 #if defined(PLATFORM_UNIX)
+#include "Common/File.Linux.h"
 #include <dirent.h>
 #include <sys/stat.h>
 

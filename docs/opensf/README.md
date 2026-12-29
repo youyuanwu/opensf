@@ -1188,12 +1188,15 @@ consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) defines SDK
 types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime.
-Keep `windows.h` independent of file and process records. `Common/Path.h`
-and `Common/Directory.h` work without SDK headers. Both the unsuffixed and
-`W`-suffixed directory and temporary path calls use the existing Unicode
-entry points. `Directory.h` only forward declares the find record; include
-`FileRecords.h` when consuming `FindWithFileProperties` on Linux.
-`Common/File.h` already includes it. Use `Common::FileMode`,
+Keep `windows.h` independent of file and process records. `Common/Path.h`,
+`Common/Directory.h` and `Common/File.h` work without SDK headers in the
+native build. Both the unsuffixed and `W`-suffixed directory and temporary
+path calls use the existing Unicode entry points. Keep raw Linux file calls
+and complete file records in [File.Linux.h](../../src/prod/src/Common/File.Linux.h)
+and its adapters. Prefer `GetCurrentPath()` and `GetCurrentAttributes()` to
+accessing the find record. `File::NativeHandle` preserves the opaque handle
+type; constructing a `File` from an existing handle borrows it.
+Use `Common::FileMode`,
 `FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
 for file operations. File access, sharing and attribute flags use the
 `FABRIC_FILE_*` encodings rather than WinBase macros. Use `KIoBufferElement::PageAccess`

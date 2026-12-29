@@ -178,7 +178,7 @@ private:
             return;
         }
 
-        vector<BYTE> writeBuffer;
+        ByteBuffer writeBuffer;
         writeBuffer.reserve(totalBufferSize);
         for (auto const & buffer : buffers)
         {
@@ -198,7 +198,7 @@ private:
 
             ASSERT_IFNOT(fileUPtr_, "The file handle should be present");
 
-            DWORD bytesWritten;
+            Win32ULong bytesWritten;
             writeError = fileUPtr_->TryWrite2(writeBuffer.data(), static_cast<int>(writeBuffer.size()), bytesWritten);
 
             if (isLast)

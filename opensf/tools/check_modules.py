@@ -179,6 +179,11 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/FileWriter.cpp.o", "/CertDirMonitor.Linux.cpp.o", "/TraceManifestGenerator.cpp.o",
+    "/File.test.cpp.o", "/FileLock.Test.cpp.o", "/LongPath.Test.cpp.o", "/TextTraceWriter.Test.cpp.o",
+    "/FabricClientImpl.CreateContainerAppAsyncOperation.cpp.o", "/FileStreamFullCopyContext.cpp.o",
+    "/FileSender.cpp.o", "/FileReceiver.cpp.o", "/FileTransferClient.cpp.o", "/FileTransferGateway.cpp.o",
+    "/StorageFile.cpp.o",
     "/Path.Test.cpp.o", "/FileLock.Linux.cpp.o", "/CabOperations.cpp.o", "/Storage.LocalStoreAdapter.cpp.o",
     "/BuildLayoutSpecification.cpp.o", "/StoreLayoutSpecification.cpp.o", "/RunLayoutSpecification.cpp.o",
     "/FabricDeploymentSpecification.cpp.o", "/ImageModelUtility.cpp.o",
@@ -239,6 +244,10 @@ SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
     "/PerformanceCounterSetInstanceType.cpp.o", "/PerformanceCounterType.cpp.o",
     "/PerformanceProvider.cpp.o", "/PerformanceProviderCollection.cpp.o",
     "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
+)
+FILE_ADAPTERS = (
+    "/Common/File.cpp", "/Common/Directory.cpp", "/Common/Directory.test.cpp",
+    "/Common/ComXmlFileStream.cpp", "/Common/RealConsole.Linux.cpp",
 )
 XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
@@ -302,9 +311,6 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             target, forbidden = objects[obj]
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
-            if "/compat/sdk/FileRecords.h" in record and not any(
-                    path.endswith(("/Common/File.h", "/Common/Directory.h")) for path in dependencies):
-                yield f"{obj}: file records outside Common file and directory APIs"
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
             if "/compat/sdk/winnt.h" in record and not any(
@@ -403,6 +409,8 @@ def main():
                 forbidden += ("/Common/JsonInterface.h",)
         if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
             forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
+        if not source.as_posix().endswith(FILE_ADAPTERS):
+            forbidden += ("/Common/File.Linux.h", "/compat/sdk/FileRecords.h")
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
         if not source.as_posix().endswith(WINCRYPT_ADAPTERS):

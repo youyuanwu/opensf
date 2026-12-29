@@ -14,6 +14,7 @@
 #include "Common/StringLiteral.h"
 
 #if defined(PLATFORM_UNIX)
+#include "Common/File.Linux.h"
 #include <sys/stat.h>
 #endif
 

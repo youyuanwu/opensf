@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ByteBufferTypes.h"
 #include "Common/File.h"
 #include "MessageTypes.h"
 #include "GatewayClientTypes.h"
@@ -92,7 +93,7 @@ class FileTransferGateway::UploadChunkAsyncOperation
 
 public:
     UploadChunkAsyncOperation(
-        __in FileTransferGateway & owner,
+        FileTransferGateway & owner,
         wstring const & serviceName,
         wstring const & storeRelativePath,
         bool const shouldOverwrite,
@@ -272,7 +273,7 @@ private:
         ReceiverContextUPtr receiverContext_;
     };
 
-    ErrorCode WriteChunkFile(wstring const & chunkFileLocation, vector<BYTE> const & writeBuffer, uint64 const sequenceId)
+    ErrorCode WriteChunkFile(wstring const & chunkFileLocation, ByteBuffer const & writeBuffer, uint64 const sequenceId)
     {
         ErrorCode error = ErrorCodeValue::Success;
         FileWriterLock fileLock(chunkFileLocation);
@@ -307,7 +308,7 @@ private:
             }
 
             ErrorCode writeError;
-            DWORD bytesWritten;
+            Win32ULong bytesWritten;
             writeError = fileUptr->TryWrite2(writeBuffer.data(), static_cast<int>(writeBuffer.size()), bytesWritten);
             if (!writeError.IsSuccess())
             {
@@ -381,7 +382,7 @@ private:
                 return;
             }
 
-            vector<BYTE> writeBuffer;
+            ByteBuffer writeBuffer;
             writeBuffer.reserve(totalBufferSize);
             for (auto const & buffer : body)
             {
@@ -740,10 +741,10 @@ private:
     {
         // Update the max chunk sequence number
         bool done = false;
-        LONG currentSequenceId = static_cast<LONG>(sequenceId);
+        int32 currentSequenceId = static_cast<int32>(sequenceId);
         do
         {
-            LONG currentMaxSequenceId = static_cast<LONG>(fileChunkMaxSequenceId_.load());
+            int32 currentMaxSequenceId = static_cast<int32>(fileChunkMaxSequenceId_.load());
             if (currentMaxSequenceId < currentSequenceId)
             {
                 done = fileChunkMaxSequenceId_.compare_exchange_weak(currentMaxSequenceId, currentSequenceId);

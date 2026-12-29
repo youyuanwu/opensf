@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/ByteBufferTypes.h"
 #include "Common/File.h"
 #include "ClientRequestTypes.h"
 
@@ -156,9 +157,9 @@ ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(F
         return ErrorCodeValue::MessageTooLarge;
     }
 
-    DWORD bytesRead;
+    Win32ULong bytesRead;
     int size = static_cast<int>(composeFileSize);
-    composeFileContents_ = vector<BYTE>(size);
+    composeFileContents_ = ByteBuffer(size);
     auto error = composeFile.TryRead2(composeFileContents_.data(), size, bytesRead);
     if (!error.IsSuccess())
     {
@@ -175,7 +176,7 @@ ErrorCode FabricClientImpl::CreateContainerAppAsyncOperation::ReadFileContents(F
     if (overridesFile.IsValid())
     {
         size = static_cast<int>(overridesFileSize);
-        overridesFileContents_ = vector<BYTE>(static_cast<int>(size));
+        overridesFileContents_ = ByteBuffer(static_cast<int>(size));
         error = overridesFile.TryRead2(overridesFileContents_.data(), size, bytesRead);
         if (!error.IsSuccess())
         {

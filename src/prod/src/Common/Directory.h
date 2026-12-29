@@ -8,12 +8,7 @@
 #include <map>
 #include <string>
 #include <vector>
-#if defined(PLATFORM_UNIX)
-struct _WIN32_FIND_DATAW;
-using WIN32_FIND_DATA = _WIN32_FIND_DATAW;
-#else
-#include <windows.h>
-#endif
+#include "Common/FileRecordsFwd.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
 #include "Common/TimeSpan.h"

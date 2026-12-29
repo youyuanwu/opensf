@@ -36,7 +36,7 @@ namespace Testability
 
     public:
         UnreliableTransportHelper(
-            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
+            std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
 
         void InitializeHealthReportingComponent(
             Client::HealthReportingComponentSPtr const & healthClient);
@@ -48,25 +48,25 @@ namespace Testability
         ~UnreliableTransportHelper();
 
         static UnreliableTransportHelperSPtr CreateSPtr(
-            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
+            std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
 
         static UnreliableTransportHelperUPtr CreateUPtr(
-            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
+            std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
 
         Common::ErrorCode AddUnreliableTransportBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode RemoveUnreliableTransportBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode GetTransportBehaviors(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
     private:
         void StartTimer();

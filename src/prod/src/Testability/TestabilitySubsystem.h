@@ -21,10 +21,10 @@ namespace Testability
 
     public:
         TestabilitySubsystem(
-            __in Common::ComponentRoot const & root,
-            __in Federation::FederationSubsystem & federation,
-            __in Common::FabricNodeConfigSPtr nodeConfig,
-            __in Hosting2::IHostingSubsystemWPtr hostingSubSytem);
+            Common::ComponentRoot const & root,
+            Federation::FederationSubsystem & federation,
+            Common::FabricNodeConfigSPtr nodeConfig,
+            Hosting2::IHostingSubsystemWPtr hostingSubSytem);
 
         virtual ~TestabilitySubsystem() = default;
     protected:
@@ -59,7 +59,7 @@ namespace Testability
 
         virtual Common::ErrorCode EndTestabilityOperation(
             Common::AsyncOperationSPtr const &operation,
-            __out Transport::MessageUPtr & reply) override;
+            Transport::MessageUPtr & reply) override;
 
         void RequestMessageHandler(
             Transport::MessageUPtr & message,
@@ -74,8 +74,8 @@ namespace Testability
 
         Common::ErrorCode EndProcessRequest(
             Common::AsyncOperationSPtr const &,
-            __out Transport::MessageUPtr &,
-            __out Federation::RequestReceiverContextUPtr &);
+            Transport::MessageUPtr &,
+            Federation::RequestReceiverContextUPtr &);
 
         void OnProcessRequestComplete(
             Common::ActivityId const &, 
@@ -84,32 +84,32 @@ namespace Testability
         Common::ErrorCode AddUnreliableTransportBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode RemoveUnreliableTransportBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode GetTransportBehaviors(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode AddUnreliableLeaseBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode RemoveUnreliableLeaseBehavior(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         Common::ErrorCode RestartDeployedCodePackage(
             ServiceModel::QueryArgumentMap const &,
             Common::ActivityId const & activityId_,
-            __out ServiceModel::QueryResult &);
+            ServiceModel::QueryResult &);
 
         Common::ErrorCode OnOpen();
         Common::ErrorCode OnClose();
@@ -117,7 +117,7 @@ namespace Testability
         Common::ErrorCode StopNode(
             ServiceModel::QueryArgumentMap const & queryArgument,
             Common::ActivityId const & activityId,
-            __out ServiceModel::QueryResult & queryResult);
+            ServiceModel::QueryResult & queryResult);
 
         class OpenAsyncOperation;
         friend class OpenAsyncOperation;
