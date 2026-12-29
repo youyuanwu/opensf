@@ -14,7 +14,7 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG InformationLogRecord::DiskSpaceUsed = 2 * sizeof(LONG32);
+const std::uint32_t InformationLogRecord::DiskSpaceUsed = 2 * sizeof(std::int32_t);
 
 InformationLogRecord::InformationLogRecord()
     : PhysicalLogRecord()
@@ -23,10 +23,10 @@ InformationLogRecord::InformationLogRecord()
 }
 
 InformationLogRecord::InformationLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , informationEvent_(InformationEvent::Enum::Invalid)
 {
@@ -34,10 +34,10 @@ InformationLogRecord::InformationLogRecord(
 }
 
 InformationLogRecord::InformationLogRecord(
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in InformationEvent::Enum informationEvent)
+    std::int64_t lsn,
+    PhysicalLogRecord * const linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    InformationEvent::Enum informationEvent)
     : PhysicalLogRecord(LogRecordType::Enum::Information, lsn, linkedPhysicalRecord, invalidPhysicalLogRecord)
     , informationEvent_(informationEvent)
 {
@@ -49,11 +49,11 @@ InformationLogRecord::~InformationLogRecord()
 }
 
 InformationLogRecord::SPtr InformationLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     InformationLogRecord* pointer = _new(INFORMATIONLOGRECORD_TAG, allocator) InformationLogRecord(
         recordType, 
@@ -77,11 +77,11 @@ std::wstring InformationLogRecord::ToString() const
 }
 
 InformationLogRecord::SPtr InformationLogRecord::Create(
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in InformationEvent::Enum informationEvent,
-    __in KAllocator & allocator)
+    std::int64_t lsn,
+    PhysicalLogRecord * const linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    InformationEvent::Enum informationEvent,
+    KAllocator & allocator)
 {
     InformationLogRecord* pointer = _new(INFORMATIONLOGRECORD_TAG, allocator) InformationLogRecord(
         lsn, 
@@ -99,17 +99,17 @@ void InformationLogRecord::UpdateApproximateDiskSize()
 }
 
 void InformationLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
 
-    LONG32 informationEventInt;
+    std::int32_t informationEventInt;
     binaryReader.Read(informationEventInt);
     informationEvent_ = static_cast<InformationEvent::Enum>(informationEventInt);
 
@@ -124,20 +124,20 @@ void InformationLogRecord::Read(
 }
 
 void InformationLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
-    ULONG32 startingPosition = binaryWriter.Position;
-    binaryWriter.Position += sizeof(ULONG32);
+    std::uint32_t startingPosition = binaryWriter.Position;
+    binaryWriter.Position += sizeof(std::uint32_t);
 
-    binaryWriter.Write(static_cast<LONG32>(informationEvent_));
+    binaryWriter.Write(static_cast<std::int32_t>(informationEvent_));
 
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);
     binaryWriter.Position = endPosition;
@@ -146,7 +146,7 @@ void InformationLogRecord::Write(
     operationData.Append(*kBuffer);
 }
 
-bool InformationLogRecord::Test_Equals(__in LogRecord const & other) const
+bool InformationLogRecord::Test_Equals(LogRecord const & other) const
 {
     InformationLogRecord const & otherInformationLogRecord = dynamic_cast<InformationLogRecord const &>(other);
 

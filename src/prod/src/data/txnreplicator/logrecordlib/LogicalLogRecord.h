@@ -25,7 +25,7 @@ namespace Data
             // Returns true if the record can be throttled or not
             // Some records like commit records are never throttled
             // 
-            static bool IsAllowedToThrottle(__in LogicalLogRecord const & logicalRecord);
+            static bool IsAllowedToThrottle(LogicalLogRecord const & logicalRecord);
 
             virtual std::wstring ToString() const override;
 
@@ -39,8 +39,8 @@ namespace Data
                 return replicationTask_->IsCompleted;
             }
 
-            __declspec(property(get = get_ReplicationResult)) NTSTATUS ReplicationResult;
-            NTSTATUS get_ReplicationResult()
+            __declspec(property(get = get_ReplicationResult)) ktl::StatusCode ReplicationResult;
+            ktl::StatusCode get_ReplicationResult()
             {
                 ASSERT_IF(
                     replicationTask_ == nullptr,
@@ -80,46 +80,46 @@ namespace Data
                 replicationTask_ = std::move(replicationTask);
             }
 
-            ktl::Awaitable<NTSTATUS> AwaitReplication();
+            ktl::Awaitable<ktl::StatusCode> AwaitReplication();
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         protected:
 
             LogicalLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             LogicalLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             virtual void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             virtual void ReadLogical(
-                __in Utilities::OperationData const & operationData,
-                __inout INT & index) override;
+                Utilities::OperationData const & operationData,
+                int & index) override;
 
             virtual void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
-            virtual ULONG GetSizeOnWire() const;
+            virtual std::uint32_t GetSizeOnWire() const;
 
         private:
 
             void ReadPrivate(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead);
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead);
 
-            static const ULONG DiskSpaceUsed;
-            static const ULONG SizeOnWire;
+            static const std::uint32_t DiskSpaceUsed;
+            static const std::uint32_t SizeOnWire;
 
             void UpdateApproximateDiskSize();
 

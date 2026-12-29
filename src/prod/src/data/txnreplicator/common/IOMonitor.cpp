@@ -90,6 +90,14 @@ TimeSpan IOMonitor::ComputeRefreshTime(__in Common::TimeSpan const & timeThresho
     return TimeSpan::FromMilliseconds(static_cast<double>(timeThreshold.TotalPositiveMilliseconds()) / 2);
 }
 
+void IOMonitor::OnLogOperation(Common::TimeSpan const& elapsed)
+{
+    if (elapsed > transactionalReplicatorConfig_->SlowLogIODuration)
+    {
+        OnSlowOperation();
+    }
+}
+
 void IOMonitor::OnSlowOperation()
 {
     // Update dynamic configs if necessary

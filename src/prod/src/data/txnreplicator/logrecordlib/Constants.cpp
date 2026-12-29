@@ -15,21 +15,21 @@ using namespace ktl;
 using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 
-ULONG const Constants::InvalidRecordLength = UINT32_MAX;
-ULONG64 const Constants::InvalidRecordPosition = UINT64_MAX;
-ULONG64 const Constants::InvalidPhysicalRecordOffset = UINT64_MAX;
-ULONG64 const Constants::InvalidLogicalRecordOffset = UINT64_MAX;
-ULONG64 const Constants::NumberLogRecordTypes = 14;
-LONG64 const Constants::InvalidLsn = -1;
-LONG64 const Constants::MaxLsn = INT64_MAX;
-LONG64 const Constants::InvalidPsn = -1;
-LONG64 const Constants::OneLsn = 1;
-LONG64 const Constants::ZeroLsn = 0;
-LONG64 const Constants::InvalidReplicaId = -1;
-LONG64 const Constants::UniversalReplicaId = 0;
-LONG64 const Constants::NullOperationDataCode = -1;
-LONG64 const Constants::PhysicalLogWriterSlowFlushDurationInMs = 3000;
-LONG64 const Constants::ProgressVectorMaxStringSizeInKb = 60;
+std::uint32_t const Constants::InvalidRecordLength = UINT32_MAX;
+std::uint64_t const Constants::InvalidRecordPosition = UINT64_MAX;
+std::uint64_t const Constants::InvalidPhysicalRecordOffset = UINT64_MAX;
+std::uint64_t const Constants::InvalidLogicalRecordOffset = UINT64_MAX;
+std::uint64_t const Constants::NumberLogRecordTypes = 14;
+std::int64_t const Constants::InvalidLsn = -1;
+std::int64_t const Constants::MaxLsn = INT64_MAX;
+std::int64_t const Constants::InvalidPsn = -1;
+std::int64_t const Constants::OneLsn = 1;
+std::int64_t const Constants::ZeroLsn = 0;
+std::int64_t const Constants::InvalidReplicaId = -1;
+std::int64_t const Constants::UniversalReplicaId = 0;
+std::int64_t const Constants::NullOperationDataCode = -1;
+std::int64_t const Constants::PhysicalLogWriterSlowFlushDurationInMs = 3000;
+std::int64_t const Constants::ProgressVectorMaxStringSizeInKb = 60;
 
 wstring const Constants::StartingJSON = L"{\n";
 wstring const Constants::Quote = L"\"";
@@ -39,25 +39,25 @@ wstring const Constants::EndlJSON = L"\",\n\"";
 wstring const Constants::CompEndlJSON = L",\n\"";
 wstring const Constants::CloseJSON = L"\n}";
 
-ULONG const Constants::KGuid_KString_Length = 40;
+std::uint32_t const Constants::KGuid_KString_Length = 40;
 
 Common::StringLiteral const Constants::SFLogSuffix(".SFLog");
 Common::StringLiteral const Constants::Test_EmptyString("");
 
 #if !defined(PLATFORM_UNIX) 
-LPCWSTR const Constants::LogPathPrefix = L"\\??\\";
+opensf::utf16::code_unit const* const Constants::LogPathPrefix = L"\\??\\";
 #else
-LPCWSTR const Constants::LogPathPrefix = L"";
+opensf::utf16::code_unit const* const Constants::LogPathPrefix = L"";
 #endif
 
 std::wstring const Constants::Test_Ktl_LoggingEngine(L"ktl");
 std::wstring const Constants::Test_File_LoggingEngine(L"file");
 std::wstring const Constants::SerialDispatchingMode(L"serial");
 
-ULONG const Constants::PhysicalLogWriterMovingAverageHistory = 10;
+std::uint32_t const Constants::PhysicalLogWriterMovingAverageHistory = 10;
 
 std::wstring const Constants::SlowPhysicalLogWriteOperationName = L"Log Write I/O";
 std::wstring const Constants::SlowPhysicalLogReadOperationName = L"Log Read I/O";
-LONG64 const Constants::BytesInKBytes = 1024;
+std::int64_t const Constants::BytesInKBytes = 1024;
 
 std::wstring const Constants::FabricHostApplicationDirectory = L"Fabric_Folder_Application_OnHost";

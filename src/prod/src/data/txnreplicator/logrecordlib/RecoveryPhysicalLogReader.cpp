@@ -14,7 +14,7 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-RecoveryPhysicalLogReader::RecoveryPhysicalLogReader(__in ILogManagerReadOnly & logManager)
+RecoveryPhysicalLogReader::RecoveryPhysicalLogReader(ILogManagerReadOnly & logManager)
     : PhysicalLogReader(logManager)
     , readStream_(logManager.CreateReaderStream())
     , startingRecord_(logManager.InvalidLogRecords->Inv_LogRecord)
@@ -28,8 +28,8 @@ RecoveryPhysicalLogReader::~RecoveryPhysicalLogReader()
 }
  
 RecoveryPhysicalLogReader::SPtr RecoveryPhysicalLogReader::Create(
-    __in ILogManagerReadOnly & logManager,
-    __in KAllocator & allocator)
+    ILogManagerReadOnly & logManager,
+    KAllocator & allocator)
 {
     RecoveryPhysicalLogReader * pointer = _new(PHYSICALLOGREADER_TAG, allocator)RecoveryPhysicalLogReader(logManager);
 
@@ -79,7 +79,7 @@ ktl::Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetLastCompletedBegin
     co_return logRecord;
 }
 
-Awaitable<BeginCheckpointLogRecord::SPtr> RecoveryPhysicalLogReader::GetLastCompletedBeginCheckpointRecord(__inout EndCheckpointLogRecord & record)
+Awaitable<BeginCheckpointLogRecord::SPtr> RecoveryPhysicalLogReader::GetLastCompletedBeginCheckpointRecord(EndCheckpointLogRecord & record)
 {
     EndCheckpointLogRecord::SPtr recordSPtr = &record;
     BeginCheckpointLogRecord::SPtr lastCompletedBeginCheckpointRecord = recordSPtr->LastCompletedBeginCheckpointRecord;
@@ -90,14 +90,14 @@ Awaitable<BeginCheckpointLogRecord::SPtr> RecoveryPhysicalLogReader::GetLastComp
         co_return lastCompletedBeginCheckpointRecord;
     }
 
-    ULONG64 lastCompletedBeginCheckpointRecordOffset = recordSPtr->LastCompletedBeginCheckpointRecordOffset;
+    std::uint64_t lastCompletedBeginCheckpointRecordOffset = recordSPtr->LastCompletedBeginCheckpointRecordOffset;
 
     ASSERT_IFNOT(lastCompletedBeginCheckpointRecordOffset > 0, "Invalid last completed begin checkpoint record offset: {0}", lastCompletedBeginCheckpointRecordOffset);
 
-    ULONG64 recordPosition = recordSPtr->RecordPosition;
+    std::uint64_t recordPosition = recordSPtr->RecordPosition;
     ASSERT_IFNOT(recordPosition != Constants::InvalidRecordPosition, "Invalid record position in getting last completed begin checkpoint record");
 
-    ULONG64 lastCompletedBeginCheckpointRecordPosition = recordPosition - lastCompletedBeginCheckpointRecordOffset;
+    std::uint64_t lastCompletedBeginCheckpointRecordPosition = recordPosition - lastCompletedBeginCheckpointRecordOffset;
 
     ASSERT_IFNOT(
         lastCompletedBeginCheckpointRecordPosition >= startingRecordPosition_, 
@@ -113,14 +113,14 @@ Awaitable<BeginCheckpointLogRecord::SPtr> RecoveryPhysicalLogReader::GetLastComp
     co_return lastCompletedBeginCheckpointRecord;
 }
 
-Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetLinkedPhysicalRecord(__in PhysicalLogRecord & record)
+Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetLinkedPhysicalRecord(PhysicalLogRecord & record)
 {
     PhysicalLogRecord::SPtr recordSPtr = &record;
     PhysicalLogRecord::SPtr linkedPhysicalRecord = recordSPtr->LinkedPhysicalRecord;
 
     if (LogRecord::IsInvalid(linkedPhysicalRecord.RawPtr()))
     {
-        ULONG64 linkedPhysicalRecordOffset = recordSPtr->LinkedPhysicalRecordOffset;
+        std::uint64_t linkedPhysicalRecordOffset = recordSPtr->LinkedPhysicalRecordOffset;
 
         ASSERT_IFNOT(linkedPhysicalRecordOffset != Constants::InvalidPhysicalRecordOffset, "Invalid linked physical record offset");
 
@@ -133,11 +133,11 @@ Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetLinkedPhysicalR
 
         // Read desired linked record
 
-        ULONG64 recordPosition = recordSPtr->RecordPosition;
+        std::uint64_t recordPosition = recordSPtr->RecordPosition;
 
         ASSERT_IFNOT(recordPosition != Constants::InvalidRecordPosition, "Invalid record position getting linked physical record");
 
-        ULONG64 linkedPhysicalRecordPosition = recordPosition - linkedPhysicalRecordOffset;
+        std::uint64_t linkedPhysicalRecordPosition = recordPosition - linkedPhysicalRecordOffset;
 
         ASSERT_IFNOT(
             linkedPhysicalRecordPosition >= startingRecordPosition_,
@@ -156,10 +156,10 @@ Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetLinkedPhysicalR
     co_return linkedPhysicalRecord;
 }
 
-ULONG64 RecoveryPhysicalLogReader::GetNextLogRecordPosition(__in ULONG64 recordPosition)
+std::uint64_t RecoveryPhysicalLogReader::GetNextLogRecordPosition(std::uint64_t recordPosition)
 {   
-    readStream_->SetPosition((LONG64)recordPosition);
-    ULONG64 nextRecordPosition = 0;
+    readStream_->SetPosition((std::int64_t)recordPosition);
+    std::uint64_t nextRecordPosition = 0;
 
     LogRecord::SPtr logRecord = SyncAwait(LogRecord::ReadNextRecordAsync(
         *readStream_,
@@ -170,15 +170,15 @@ ULONG64 RecoveryPhysicalLogReader::GetNextLogRecordPosition(__in ULONG64 recordP
     return nextRecordPosition;
 }
 
-Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetNextLogRecord(__in ULONG64 recordPosition)
+Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetNextLogRecord(std::uint64_t recordPosition)
 {
-    if (recordPosition >= (ULONG64)readStream_->GetLength())
+    if (recordPosition >= (std::uint64_t)readStream_->GetLength())
     {
         co_await suspend_never{};
         co_return nullptr;
     }
 
-    readStream_->SetPosition((LONG64)recordPosition);
+    readStream_->SetPosition((std::int64_t)recordPosition);
 
     LogRecord::SPtr logRecord = co_await LogRecord::ReadNextRecordAsync(
         *readStream_,
@@ -188,7 +188,7 @@ Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetNextLogRecord(__in ULON
     co_return logRecord.RawPtr();
 }
 
-Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousLogRecord(__in ULONG64 recordPosition)
+Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousLogRecord(std::uint64_t recordPosition)
 {
     if (recordPosition == 0)
     {
@@ -196,7 +196,7 @@ Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousLogRecord(__in 
         co_return nullptr;
     }
 
-    readStream_->SetPosition((LONG64)recordPosition);
+    readStream_->SetPosition((std::int64_t)recordPosition);
 
     LogRecord::SPtr logRecord = co_await LogRecord::ReadPreviousRecordAsync(
         *readStream_,
@@ -206,7 +206,7 @@ Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousLogRecord(__in 
     co_return logRecord.RawPtr();
 }
 
-Awaitable<void> RecoveryPhysicalLogReader::IndexPhysicalRecords(__in PhysicalLogRecord::SPtr & physicalRecord)
+Awaitable<void> RecoveryPhysicalLogReader::IndexPhysicalRecords(PhysicalLogRecord::SPtr & physicalRecord)
 {
     while (physicalRecord->RecordPosition > startingRecordPosition_)
     {
@@ -216,14 +216,14 @@ Awaitable<void> RecoveryPhysicalLogReader::IndexPhysicalRecords(__in PhysicalLog
     ASSERT_IFNOT(!LogRecord::IsInvalid(startingRecord_.RawPtr()), "Invalid starting record while indexing physical records");
 }
 
-Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousPhysicalRecord(__in LogRecord & record)
+Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousPhysicalRecord(LogRecord & record)
 {
     LogRecord::SPtr recordSPtr = &record;
     PhysicalLogRecord::SPtr previousPhysicalRecord = recordSPtr->PreviousPhysicalRecord;
 
     if (LogRecord::IsInvalid(previousPhysicalRecord.RawPtr()))
     {
-        ULONG64 previousPhysicalRecordOffset = recordSPtr->PreviousPhysicalRecordOffset;
+        std::uint64_t previousPhysicalRecordOffset = recordSPtr->PreviousPhysicalRecordOffset;
 
         ASSERT_IFNOT(previousPhysicalRecordOffset != Constants::InvalidPhysicalRecordOffset, "Invalid previous physical record offset");
 
@@ -235,10 +235,10 @@ Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousPhysica
         }
 
         // Read previous physical record
-        ULONG64 recordPosition = recordSPtr->RecordPosition;
+        std::uint64_t recordPosition = recordSPtr->RecordPosition;
         ASSERT_IFNOT(recordPosition != Constants::InvalidRecordPosition, "Invalid record position in getting previous physical record");
 
-        ULONG64 previousPhysicalRecordPosition = recordPosition - previousPhysicalRecordOffset;
+        std::uint64_t previousPhysicalRecordPosition = recordPosition - previousPhysicalRecordOffset;
 
         ASSERT_IFNOT(
             previousPhysicalRecordPosition >= startingRecordPosition_,
@@ -271,8 +271,8 @@ Awaitable<PhysicalLogRecord::SPtr> RecoveryPhysicalLogReader::GetPreviousPhysica
 }
 
 void RecoveryPhysicalLogReader::MoveStartingRecordPosition(
-    __in LONG64 startingLsn,
-    __in ULONG64 newStartingRecordPosition)
+    std::int64_t startingLsn,
+    std::uint64_t newStartingRecordPosition)
 {
     if (isValid_)
     {
@@ -312,7 +312,7 @@ Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::SeekToLastRecord()
     co_return endingRecord_;
 }
 
-Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::SeekToFirstRecord(__in ULONG64 headTruncationPosition)
+Awaitable<LogRecord::SPtr> RecoveryPhysicalLogReader::SeekToFirstRecord(std::uint64_t headTruncationPosition)
 {
 	readStream_->SetPosition(headTruncationPosition);
 

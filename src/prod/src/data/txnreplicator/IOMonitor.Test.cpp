@@ -181,10 +181,11 @@ namespace TransactionalReplicatorTests
             // Count = 5, Time Threshold = 1s
             Initialize(allocator);
 
-            // Report 5 slow log io ops w/no delay
-            // Ensures all reports are fired within 1 time threshold
-            SlowIO(5);
-
+            SlowIO(4);
+            auto const threshold = config_->SlowLogIODuration;
+            ioTracker_->OnLogOperation(threshold);
+            ASSERT_IFNOT(healthClient_->NumberofReportsSent == 0, "An operation at the threshold is not slow");
+            ioTracker_->OnLogOperation(threshold + TimeSpan::FromTicks(1));
             ASSERT_IFNOT(healthClient_->NumberofReportsSent == 1, "Expected 1 health report");
 
             // Delay one time threshold + 1

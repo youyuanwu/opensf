@@ -30,7 +30,7 @@ namespace Data
                 return isEnlistedTransaction_;
             }
 
-            void set_IsEnlistedTransaction(__in bool value)
+            void set_IsEnlistedTransaction(bool value)
             {
                 isEnlistedTransaction_ = value;
             }
@@ -42,7 +42,7 @@ namespace Data
                 return strongRef;
             }
 
-            void set_childTransactionRecord(__in TransactionLogRecord & value)
+            void set_childTransactionRecord(TransactionLogRecord & value)
             {
                 childTransactionRecord_ = value.GetWeakRef();
             }
@@ -53,13 +53,13 @@ namespace Data
                 return parentTransactionRecord_;
             }
 
-            void set_parentTransactionRecord(__in_opt TransactionLogRecord * const value)
+            void set_parentTransactionRecord(TransactionLogRecord * const value)
             {
                 parentTransactionRecord_ = value;
             }
 
-            __declspec(property(get = get_parentTransactionRecordOffset)) ULONG64 ParentTransactionRecordOffset;
-            ULONG64 get_parentTransactionRecordOffset() const
+            __declspec(property(get = get_parentTransactionRecordOffset)) std::uint64_t ParentTransactionRecordOffset;
+            std::uint64_t get_parentTransactionRecordOffset() const
             {
                 return parentTransactionRecordOffset_;
             }
@@ -70,47 +70,47 @@ namespace Data
                 return *transactionBase_;
             }
 
-            LONG64 get_TransactionId() const
+            std::int64_t get_TransactionId() const
             {
                 return transactionBase_->get_TransactionId();
             }
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         protected:
 
-            static ULONG CalculateDiskWriteSize(__in_opt Utilities::OperationData const * const data);
-            static ULONG CalculateWireSize(__in_opt Utilities::OperationData const * const data);
+            static std::uint32_t CalculateDiskWriteSize(Utilities::OperationData const * const data);
+            static std::uint32_t CalculateWireSize(Utilities::OperationData const * const data);
 
             TransactionLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in TransactionLogRecord & invalidTransactionLog);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                TransactionLogRecord & invalidTransactionLog);
 
             TransactionLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in TxnReplicator::TransactionBase & transactionBase,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in TransactionLogRecord & invalidTransactionLog,
-                __in_opt TransactionLogRecord * parentTransactionRecord);
+                LogRecordType::Enum recordType,
+                TxnReplicator::TransactionBase & transactionBase,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                TransactionLogRecord & invalidTransactionLog,
+                TransactionLogRecord * parentTransactionRecord);
 
             virtual void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             virtual void ReadLogical(
-                __in Utilities::OperationData const & operationData,
-                __inout INT & index) override;
+                Utilities::OperationData const & operationData,
+                int & index) override;
 
             virtual void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
-            virtual ULONG GetSizeOnWire() const override;
+            virtual std::uint32_t GetSizeOnWire() const override;
 
             TxnReplicator::TransactionBase::SPtr transactionBase_;
             TransactionLogRecord::SPtr parentTransactionRecord_;
@@ -118,13 +118,13 @@ namespace Data
         private:
 
             void ReadPrivate(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead);
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead);
 
             void FreeParentChainProactively();
 
-            static const ULONG DiskSpaceUsed;
-            static const ULONG SizeOnWireIncrement;
+            static const std::uint32_t DiskSpaceUsed;
+            static const std::uint32_t SizeOnWireIncrement;
 
             void UpdateApproximateDiskSize();
 
@@ -132,7 +132,7 @@ namespace Data
 
             // Forward references are always Weak Ref's to avoid circular chains
             KWeakRef<TransactionLogRecord>::SPtr childTransactionRecord_;
-            ULONG64 parentTransactionRecordOffset_;
+            std::uint64_t parentTransactionRecordOffset_;
 
             KBuffer::SPtr replicatedData_;
         };

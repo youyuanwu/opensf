@@ -5,6 +5,7 @@
 
 #include "AllocationTags.h"
 #include "TransactionTypes.h"
+#include "OperationDataStreamContext.h"
 
 import std;
 import opensf.common.tracing;

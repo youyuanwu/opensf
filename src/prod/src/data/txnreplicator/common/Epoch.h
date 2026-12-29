@@ -14,20 +14,20 @@ namespace TxnReplicator
         Epoch();
 
         Epoch(
-            __in LONG64 dataLossVersion,
-            __in LONG64 configurationVersion);
+            std::int64_t dataLossVersion,
+            std::int64_t configurationVersion);
 
         Epoch(
-            __in FABRIC_EPOCH epoch);
+            FABRIC_EPOCH epoch);
 
-        __declspec(property(get = get_ConfigurationVersion, put = set_ConfigurationVersion)) LONG64 ConfigurationVersion;
-        __declspec(property(get = get_DataLossVersion, put = set_DataLossVersion)) LONG64 DataLossVersion;
+        __declspec(property(get = get_ConfigurationVersion, put = set_ConfigurationVersion)) std::int64_t ConfigurationVersion;
+        __declspec(property(get = get_DataLossVersion, put = set_DataLossVersion)) std::int64_t DataLossVersion;
 
-        LONG64 const get_ConfigurationVersion() const;
-        void set_ConfigurationVersion(LONG64 value);
+        std::int64_t const get_ConfigurationVersion() const;
+        void set_ConfigurationVersion(std::int64_t value);
 
-        LONG64 const get_DataLossVersion() const;
-        void set_DataLossVersion(LONG64 value);
+        std::int64_t const get_DataLossVersion() const;
+        void set_DataLossVersion(std::int64_t value);
 
         bool IsInvalid() const;
         bool IsValid() const;
@@ -46,8 +46,8 @@ namespace TxnReplicator
 
     public: // Tracing
         void WriteTo(
-            __in Common::TextWriter& w,
-            __in Common::FormatOptions const&) const;
+            Common::TextWriter& w,
+            Common::FormatOptions const&) const;
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext & context) const;
@@ -56,7 +56,7 @@ namespace TxnReplicator
 
         static const Epoch InvalidEpochValue;
         static const Epoch ZeroEpochValue;
-        LONG64 configurationVersion_;
-        LONG64 dataLossVersion_;
+        std::int64_t configurationVersion_;
+        std::int64_t dataLossVersion_;
     };
 }

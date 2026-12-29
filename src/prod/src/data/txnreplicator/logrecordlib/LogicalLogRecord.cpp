@@ -14,8 +14,8 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG LogicalLogRecord::DiskSpaceUsed = sizeof(LONG32);
-const ULONG LogicalLogRecord::SizeOnWire = sizeof(LONG32) + sizeof(LONG32) + sizeof(ULONG32) + sizeof(LONG64);
+const std::uint32_t LogicalLogRecord::DiskSpaceUsed = sizeof(std::int32_t);
+const std::uint32_t LogicalLogRecord::SizeOnWire = sizeof(std::int32_t) + sizeof(std::int32_t) + sizeof(std::uint32_t) + sizeof(std::int64_t);
 
 LogicalLogRecord::LogicalLogRecord()
     : LogRecord()
@@ -26,8 +26,8 @@ LogicalLogRecord::LogicalLogRecord()
 }
 
 LogicalLogRecord::LogicalLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogRecord(recordType, invalidPhysicalLogRecord)
     , replicationTask_()
     , replicatedData_(nullptr)
@@ -37,10 +37,10 @@ LogicalLogRecord::LogicalLogRecord(
 }
 
 LogicalLogRecord::LogicalLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , replicationTask_()
     , replicatedData_(nullptr)
@@ -59,7 +59,7 @@ LogicalLogRecord::~LogicalLogRecord()
     }
 }
 
-bool LogicalLogRecord::IsAllowedToThrottle(__in LogicalLogRecord const & logicalRecord)
+bool LogicalLogRecord::IsAllowedToThrottle(LogicalLogRecord const & logicalRecord)
 {
     LogRecordType::Enum recordType = logicalRecord.RecordType;
 
@@ -93,25 +93,25 @@ void LogicalLogRecord::ReleaseSerializedLogicalDataBuffers()
     replicatedDataBinaryWriter_.Reset();
 }
 
-Awaitable<NTSTATUS> LogicalLogRecord::AwaitReplication()
+Awaitable<ktl::StatusCode> LogicalLogRecord::AwaitReplication()
 {
     ASSERT_IF(Lsn <= 0, "Invalid Replication Lsn in AwaitReplication")
-    NTSTATUS status = co_await replicationTask_->AwaitCompletion();
+    ktl::StatusCode status = co_await replicationTask_->AwaitCompletion();
 
     co_return status;
 }
 
 void LogicalLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
     ReadPrivate(binaryReader, isPhysicalRead);
 }
 
 void LogicalLogRecord::ReadLogical(
-    __in OperationData const & operationData,
-    __inout INT & index)
+    OperationData const & operationData,
+    int & index)
 {
     __super::ReadLogical(operationData, index);
     
@@ -122,25 +122,25 @@ void LogicalLogRecord::ReadLogical(
 }
 
 void LogicalLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
     if (replicatedData_ == nullptr)
     {
-        ULONG32 startingPosition = binaryWriter.Position;
+        std::uint32_t startingPosition = binaryWriter.Position;
 
         // Metadata Size
-        binaryWriter.Position += sizeof(ULONG32);
+        binaryWriter.Position += sizeof(std::uint32_t);
 
         // Future fields
 
         // End of metadata.
-        ULONG32 endPosition = binaryWriter.Position;
-        ULONG32 sizeOfSection = endPosition - startingPosition;
+        std::uint32_t endPosition = binaryWriter.Position;
+        std::uint32_t sizeOfSection = endPosition - startingPosition;
 
         binaryWriter.Position = startingPosition;
         binaryWriter.Write(sizeOfSection);
@@ -152,22 +152,22 @@ void LogicalLogRecord::Write(
     operationData.Append(*replicatedData_);
 }
 
-ULONG LogicalLogRecord::GetSizeOnWire() const
+std::uint32_t LogicalLogRecord::GetSizeOnWire() const
 {
     return SizeOnWire;
 }
 
 void LogicalLogRecord::ReadPrivate(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
-    UNREFERENCED_PARAMETER(isPhysicalRead);
+    static_cast<void>(isPhysicalRead);
 
     // Read Metadata size
-    ULONG32 logicalStartingPosition = binaryReader.Position;
-    ULONG32 logicalSizeOfSection = 0;
+    std::uint32_t logicalStartingPosition = binaryReader.Position;
+    std::uint32_t logicalSizeOfSection = 0;
     binaryReader.Read(logicalSizeOfSection);
-    ULONG32 logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
+    std::uint32_t logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
 
     // Read Metadata fields (future)
 
@@ -182,7 +182,7 @@ void LogicalLogRecord::ReadPrivate(
     UpdateApproximateDiskSize();
 }
 
-bool LogicalLogRecord::Test_Equals(__in LogRecord const & other) const
+bool LogicalLogRecord::Test_Equals(LogRecord const & other) const
 {
     return __super::Test_Equals(other);
 }

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "AllocationTags.h"
+#include "data/logicallog/LogTypes.h"
+#include "../common/ReplicationTypes.h"
 #include "../logrecordlib/ReaderTypes.h"
 #include "../logrecordlib/CopyTypes.h"
 #include "VersionManager.Public.h"

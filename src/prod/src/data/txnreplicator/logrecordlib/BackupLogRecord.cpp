@@ -14,14 +14,14 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG BackupLogRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(KGuid) + (3 * sizeof(LONG64)) + (2 * sizeof(ULONG32));
-const ULONG BackupLogRecord::SizeOnWireIncrement = sizeof(LONG32) + sizeof(KGuid) + (3 * sizeof(LONG64)) + (2 * sizeof(ULONG32));
+const std::uint32_t BackupLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(KGuid) + (3 * sizeof(std::int64_t)) + (2 * sizeof(std::uint32_t));
+const std::uint32_t BackupLogRecord::SizeOnWireIncrement = sizeof(std::int32_t) + sizeof(KGuid) + (3 * sizeof(std::int64_t)) + (2 * sizeof(std::uint32_t));
 
 BackupLogRecord::BackupLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , backupId_()
     , highestBackedUpEpoch_(Epoch::InvalidEpoch())
@@ -34,12 +34,12 @@ BackupLogRecord::BackupLogRecord(
 }
 
 BackupLogRecord::BackupLogRecord(
-    __in KGuid const & backupId,
-    __in Epoch const & highestBackedupEpoch,
-    __in LONG64 highestBackedupLsn,
-    __in UINT backupLogRecordCount,
-    __in UINT backupLogSize,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    KGuid const & backupId,
+    Epoch const & highestBackedupEpoch,
+    std::int64_t highestBackedupLsn,
+    std::uint32_t backupLogRecordCount,
+    std::uint32_t backupLogSize,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogicalLogRecord(LogRecordType::Enum::Backup, invalidPhysicalLogRecord)
     , backupId_(backupId)
     , highestBackedUpEpoch_(highestBackedupEpoch)
@@ -56,11 +56,11 @@ BackupLogRecord::~BackupLogRecord()
 }
 
 BackupLogRecord::SPtr BackupLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     BackupLogRecord* pointer = _new(BACKUPLOGRECORD_TAG, allocator) BackupLogRecord(
         recordType, 
@@ -73,13 +73,13 @@ BackupLogRecord::SPtr BackupLogRecord::Create(
 }
 
 BackupLogRecord::SPtr BackupLogRecord::Create(
-    __in KGuid const & backupId,
-    __in Epoch const & highestBackedupEpoch,
-    __in LONG64 highestBackedupLsn,
-    __in UINT backupLogRecordCount,
-    __in UINT backupLogSize,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    KGuid const & backupId,
+    Epoch const & highestBackedupEpoch,
+    std::int64_t highestBackedupLsn,
+    std::uint32_t backupLogRecordCount,
+    std::uint32_t backupLogSize,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     BackupLogRecord* pointer = _new(BACKUPLOGRECORD_TAG, allocator) BackupLogRecord(
         backupId, 
@@ -94,10 +94,10 @@ BackupLogRecord::SPtr BackupLogRecord::Create(
 }
 
 BackupLogRecord::SPtr BackupLogRecord::CreateZeroBackupLogRecord(
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator& allocator)
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator& allocator)
 {
-    KGuid emptyGuid(TRUE);
+    KGuid emptyGuid(true);
 
     BackupLogRecord* pointer = _new(BACKUPLOGRECORD_TAG, allocator) BackupLogRecord(
         emptyGuid,
@@ -128,7 +128,7 @@ std::wstring BackupLogRecord::ToString() const
 
 bool BackupLogRecord::IsZeroBackupLogRecord() const
 {
-    KGuid emptyGuid(TRUE);
+    KGuid emptyGuid(true);
 
     if (backupId_ != emptyGuid)
     {
@@ -164,16 +164,16 @@ void BackupLogRecord::UpdateApproximateDiskSize()
 }
 
 void BackupLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
     ReadPrivate(binaryReader, isPhysicalRead);
 }
 
 void BackupLogRecord::ReadLogical(
-    __in OperationData const & operationData,
-    __inout INT & index)
+    OperationData const & operationData,
+    int & index)
 {
     __super::ReadLogical(operationData, index);
     KBuffer::CSPtr buffer = OperationData::IncrementIndexAndGetBuffer(operationData, index);
@@ -183,21 +183,21 @@ void BackupLogRecord::ReadLogical(
 
 
 void BackupLogRecord::ReadPrivate(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
-    UNREFERENCED_PARAMETER(isPhysicalRead);
+    static_cast<void>(isPhysicalRead);
 
     // Read Metadata size
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
 
     binaryReader.Read(backupId_);
 
-    LONG64 backupDataLossNumber;
-    LONG64 backupConfigurationNumber;
+    std::int64_t backupDataLossNumber;
+    std::int64_t backupConfigurationNumber;
     binaryReader.Read(backupDataLossNumber);
     binaryReader.Read(backupConfigurationNumber);
 
@@ -218,19 +218,19 @@ void BackupLogRecord::ReadPrivate(
 }
 
 void BackupLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
     if (replicatedData_ == nullptr)
     {
-        ULONG32 startingPosition = binaryWriter.Position;
+        std::uint32_t startingPosition = binaryWriter.Position;
 
         // Metadata Size
-        binaryWriter.Position += sizeof(ULONG32);
+        binaryWriter.Position += sizeof(std::uint32_t);
 
         // Note that if you change this part, begin checkpoint log record also must be changed.
         binaryWriter.Write(backupId_);
@@ -242,8 +242,8 @@ void BackupLogRecord::Write(
         binaryWriter.Write(backupLogSize_);
 
         // End of metadata.
-        ULONG32 endPosition = binaryWriter.Position;
-        ULONG32 sizeOfSection = endPosition - startingPosition;
+        std::uint32_t endPosition = binaryWriter.Position;
+        std::uint32_t sizeOfSection = endPosition - startingPosition;
 
         binaryWriter.Position = startingPosition;
         binaryWriter.Write(sizeOfSection);
@@ -255,12 +255,12 @@ void BackupLogRecord::Write(
     operationData.Append(*replicatedData_);
 }
 
-ULONG BackupLogRecord::GetSizeOnWire() const
+std::uint32_t BackupLogRecord::GetSizeOnWire() const
 {
     return __super::GetSizeOnWire() + SizeOnWireIncrement;
 }
 
-bool BackupLogRecord::Test_Equals(__in LogRecord const & other) const
+bool BackupLogRecord::Test_Equals(LogRecord const & other) const
 {
     BackupLogRecord const & otherBackupLogRecord = dynamic_cast<BackupLogRecord const &>(other);
 

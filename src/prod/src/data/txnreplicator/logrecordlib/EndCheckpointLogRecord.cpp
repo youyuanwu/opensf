@@ -14,15 +14,15 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG EndCheckpointLogRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(LONG64) + sizeof(ULONG64);
+const std::uint32_t EndCheckpointLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(std::int64_t) + sizeof(std::uint64_t);
 
 EndCheckpointLogRecord::EndCheckpointLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in IndexingLogRecord & invalidIndexLogRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BeginCheckpointLogRecord & invalidBeginCheckpointLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    IndexingLogRecord & invalidIndexLogRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BeginCheckpointLogRecord & invalidBeginCheckpointLogRecord)
     : LogHeadRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidIndexLogRecord)
     , lastStableLsn_(Constants::InvalidLsn)
     , lastCompletedBeginCheckpointRecordOffset_(Constants::InvalidPhysicalRecordOffset)
@@ -35,11 +35,11 @@ EndCheckpointLogRecord::EndCheckpointLogRecord(
 }
 
 EndCheckpointLogRecord::EndCheckpointLogRecord(
-    __in BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-    __in IndexingLogRecord & logHeadRecord,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalRecord)
+    BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+    IndexingLogRecord & logHeadRecord,
+    std::int64_t lsn,
+    PhysicalLogRecord * const linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalRecord)
     : LogHeadRecord(LogRecordType::Enum::EndCheckpoint, logHeadRecord, lsn, linkedPhysicalRecord, invalidPhysicalRecord)
     , lastStableLsn_(lastCompletedBeginCheckpointRecord.LastStableLsn)
     , lastCompletedBeginCheckpointRecordOffset_(Constants::InvalidPhysicalRecordOffset)
@@ -55,9 +55,9 @@ EndCheckpointLogRecord::EndCheckpointLogRecord(
 }
 
 EndCheckpointLogRecord::EndCheckpointLogRecord(
-    __in BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-    __in IndexingLogRecord & logHeadRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+    IndexingLogRecord & logHeadRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : LogHeadRecord(LogRecordType::Enum::EndCheckpoint, logHeadRecord, Constants::OneLsn, nullptr, invalidPhysicalLogRecord)
     , lastStableLsn_(lastCompletedBeginCheckpointRecord.LastStableLsn)
     , lastCompletedBeginCheckpointRecordOffset_(Constants::InvalidPhysicalRecordOffset)
@@ -71,13 +71,13 @@ EndCheckpointLogRecord::~EndCheckpointLogRecord()
 }
 
 EndCheckpointLogRecord::SPtr EndCheckpointLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in IndexingLogRecord & invalidIndexLogRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in BeginCheckpointLogRecord & invalidBeginCheckpointLogRecord,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    IndexingLogRecord & invalidIndexLogRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    BeginCheckpointLogRecord & invalidBeginCheckpointLogRecord,
+    KAllocator & allocator)
 {
     EndCheckpointLogRecord* pointer = _new(ENDCHECKPOINTLOGRECORD_TAG, allocator) EndCheckpointLogRecord(
         recordType, 
@@ -92,12 +92,12 @@ EndCheckpointLogRecord::SPtr EndCheckpointLogRecord::Create(
 }
 
 EndCheckpointLogRecord::SPtr EndCheckpointLogRecord::Create(
-    __in BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-    __in IndexingLogRecord & logHeadRecord,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalRecord,
-    __in KAllocator & allocator)
+    BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+    IndexingLogRecord & logHeadRecord,
+    std::int64_t lsn,
+    PhysicalLogRecord * const linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalRecord,
+    KAllocator & allocator)
 {
     EndCheckpointLogRecord* pointer = _new(ENDCHECKPOINTLOGRECORD_TAG, allocator) EndCheckpointLogRecord(
         lastCompletedBeginCheckpointRecord, 
@@ -111,10 +111,10 @@ EndCheckpointLogRecord::SPtr EndCheckpointLogRecord::Create(
 }
 
 EndCheckpointLogRecord::SPtr EndCheckpointLogRecord::CreateOneEndCheckpointLogRecord(
-    __in BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
-    __in IndexingLogRecord & logHeadRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    BeginCheckpointLogRecord & lastCompletedBeginCheckpointRecord,
+    IndexingLogRecord & logHeadRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     EndCheckpointLogRecord* pointer = _new(ENDCHECKPOINTLOGRECORD_TAG, allocator) EndCheckpointLogRecord(
         lastCompletedBeginCheckpointRecord, 
@@ -138,15 +138,15 @@ void EndCheckpointLogRecord::UpdateApproximateDiskSize()
 }
 
 void EndCheckpointLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0; 
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
 
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
     binaryReader.Read(lastStableLsn_);
 
     if(isPhysicalRead)
@@ -167,14 +167,14 @@ void EndCheckpointLogRecord::Read(
 }
 
 void EndCheckpointLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
-    ULONG32 startingPosition = binaryWriter.Position;
-    binaryWriter.Position += sizeof(ULONG32);
+    std::uint32_t startingPosition = binaryWriter.Position;
+    binaryWriter.Position += sizeof(std::uint32_t);
     binaryWriter.Write(lastStableLsn_);
     
     if(isPhysicalWrite)
@@ -207,8 +207,8 @@ void EndCheckpointLogRecord::Write(
         binaryWriter.Write(lastCompletedBeginCheckpointRecordOffset_);
     }
 
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);
     binaryWriter.Position = endPosition;
@@ -218,8 +218,8 @@ void EndCheckpointLogRecord::Write(
 }
 
 bool EndCheckpointLogRecord::FreePreviousLinksLowerThanPsn(
-    __in LONG64 newHeadPsn,
-    __in InvalidLogRecords & invalidLogRecords)
+    std::int64_t newHeadPsn,
+    InvalidLogRecords & invalidLogRecords)
 {
     bool ret = __super::FreePreviousLinksLowerThanPsn(
         newHeadPsn,
@@ -243,7 +243,7 @@ bool EndCheckpointLogRecord::FreePreviousLinksLowerThanPsn(
     return ret;
 }
 
-bool EndCheckpointLogRecord::Test_Equals(__in LogRecord const & other) const
+bool EndCheckpointLogRecord::Test_Equals(LogRecord const & other) const
 {
     EndCheckpointLogRecord const & otherEndCheckpointRecord = dynamic_cast<EndCheckpointLogRecord const &>(other);
 

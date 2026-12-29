@@ -6,8 +6,13 @@
 #pragma once
 #include <mutex>
 
+namespace LoggingReplicatorTests { class TestTransaction; }
+
 namespace TxnReplicator
 {
+    struct ITransactionManager;
+    class TransactionStateMachine;
+
     //
     // Base class for all types of transactions -
     //  1. Transaction
@@ -28,13 +33,13 @@ namespace TxnReplicator
 
         // Invoked when replicator creates transaction/atomic operation from disk during recovery
         static TransactionBase::SPtr CreateTransaction(
-            __in LONG64 transactionId,
-            __in bool isPrimaryTransaction,
-            __in KAllocator & allocator);
+            std::int64_t transactionId,
+            bool isPrimaryTransaction,
+            KAllocator & allocator);
 
         static bool IsRetriableException(ktl::Exception const & e);
         static bool TransactionBase::IsRetriableNTSTATUS(
-            __in NTSTATUS status) noexcept;
+            ktl::StatusCode status) noexcept;
 
         bool operator==(TransactionBase const & other) const;
         bool operator>(TransactionBase const & other) const;
@@ -52,8 +57,8 @@ namespace TxnReplicator
             return isPrimaryTransaction_;
         }
 
-        __declspec(property(get = get_TransactionId)) LONG64 TransactionId;
-        LONG64 get_TransactionId() const
+        __declspec(property(get = get_TransactionId)) std::int64_t TransactionId;
+        std::int64_t get_TransactionId() const
         {
             return transactionId_;
         }
@@ -76,31 +81,31 @@ namespace TxnReplicator
             return state_;
         }
 
-        __declspec(property(get = get_CommitSequenceNumber, put = set_CommitSequenceNumber)) LONG64 CommitSequenceNumber;
-        FABRIC_SEQUENCE_NUMBER get_CommitSequenceNumber() const
+        __declspec(property(get = get_CommitSequenceNumber, put = set_CommitSequenceNumber)) std::int64_t CommitSequenceNumber;
+        std::int64_t get_CommitSequenceNumber() const
         {
             return commitLsn_;
         }
-        void set_CommitSequenceNumber(__in FABRIC_SEQUENCE_NUMBER value);
+        void set_CommitSequenceNumber(std::int64_t value);
 
         virtual void Dispose() override;
 
-        __checkReturn NTSTATUS AddLockContext(__in LockContext & lockContext) noexcept;
+        ktl::StatusCode AddLockContext(LockContext & lockContext) noexcept;
 
     protected:
 
-        static const ULONG MaxRetryDelayMilliseconds;
-        static LONG64 CreateTransactionId();
-        static NTSTATUS ErrorIfNotPrimaryTransaction(bool isPrimaryTransaction);
+        static const std::uint32_t MaxRetryDelayMilliseconds;
+        static std::int64_t CreateTransactionId();
+        static ktl::StatusCode ErrorIfNotPrimaryTransaction(bool isPrimaryTransaction);
 
         TransactionBase(
-            __in LONG64 transactionId,
-            __in bool isPrimaryTransaction);
+            std::int64_t transactionId,
+            bool isPrimaryTransaction);
 
         TransactionBase(
-            __in ITransactionManager & replicator,
-            __in LONG64 transactionId,
-            __in bool isPrimaryTransaction);
+            ITransactionManager & replicator,
+            std::int64_t transactionId,
+            bool isPrimaryTransaction);
 
         __declspec(property(get = get_IsWriteTransaction, put = set_IsWriteTransaction)) bool IsWriteTransaction;
         bool get_IsWriteTransaction() const
@@ -112,12 +117,12 @@ namespace TxnReplicator
             isWriteTransaction_ = value;
         }
 
-        __declspec(property(get = get_RetryDelay, put = set_RetryDelay)) ULONG RetryDelayMilliseconds;
-        ULONG get_RetryDelay() const
+        __declspec(property(get = get_RetryDelay, put = set_RetryDelay)) std::uint32_t RetryDelayMilliseconds;
+        std::uint32_t get_RetryDelay() const
         {
             return retryDelay_;
         }
-        void set_RetryDelay(ULONG value)
+        void set_RetryDelay(std::uint32_t value)
         {
             if (value > MaxRetryDelayMilliseconds)
             {
@@ -137,7 +142,7 @@ namespace TxnReplicator
         __declspec(property(get = get_State)) TransactionState::Enum State;
         TransactionState::Enum get_State();
 
-        NTSTATUS GetTransactionManager(__out ITransactionManager::SPtr & result);
+        ktl::StatusCode GetTransactionManager(KSharedPtr<ITransactionManager> & result);
 
         void set_State(TransactionState::Enum value)
         {
@@ -145,10 +150,10 @@ namespace TxnReplicator
         }
 
     private:
-        static LONG64 lastTransactionId_;
+        static std::int64_t lastTransactionId_;
         static std::mutex transactionIdLock_;
 
-        LONG64 const transactionId_;
+        std::int64_t const transactionId_;
         bool const isPrimaryTransaction_;
 
         KArray<LockContext::SPtr> lockContexts_;
@@ -158,9 +163,9 @@ namespace TxnReplicator
         Data::Utilities::ThreadSafeSPtrCache<TransactionStateMachine> stateMachine_;
 
         TransactionState::Enum state_;
-        LONG64 commitLsn_;
+        std::int64_t commitLsn_;
         bool isWriteTransaction_;
-        ULONG retryDelay_;
+        std::uint32_t retryDelay_;
 
         // Flag set to true upon Dispose.  Used to make Dispose idempotent.
         bool isDisposed_;

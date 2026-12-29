@@ -17,7 +17,7 @@ namespace Data
 
         public:
 
-            static InvalidLogRecords::SPtr Create(__in KAllocator & allocator);
+            static InvalidLogRecords::SPtr Create(KAllocator & allocator);
 
             __declspec(property(get = get_InvLogRecord)) LogRecord::SPtr Inv_LogRecord;
             LogRecord::SPtr get_InvLogRecord() const
@@ -71,14 +71,14 @@ namespace Data
 
         private:
 
-            static LogRecord::SPtr InvalidLogRecord(__in KAllocator & allocator);
-            static LogicalLogRecord::SPtr InvalidLogicalLogRecord(__in KAllocator & allocator);
-            static PhysicalLogRecord::SPtr InvalidPhysicalLogRecord(__in KAllocator & allocator);
-            static TransactionLogRecord::SPtr InvalidTransactionLogRecord(__in KAllocator & allocator);
-            static BeginTransactionOperationLogRecord::SPtr InvalidBeginTransactionOperationLogRecord(__in KAllocator & allocator);
-            static IndexingLogRecord::SPtr InvalidIndexingLogRecord(__in KAllocator & allocator);
-            static BeginCheckpointLogRecord::SPtr InvalidBeginCheckpointLogRecord(__in KAllocator & allocator);
-            static InformationLogRecord::SPtr InvalidInformationLogRecord(__in KAllocator & allocator);
+            static LogRecord::SPtr InvalidLogRecord(KAllocator & allocator);
+            static LogicalLogRecord::SPtr InvalidLogicalLogRecord(KAllocator & allocator);
+            static PhysicalLogRecord::SPtr InvalidPhysicalLogRecord(KAllocator & allocator);
+            static TransactionLogRecord::SPtr InvalidTransactionLogRecord(KAllocator & allocator);
+            static BeginTransactionOperationLogRecord::SPtr InvalidBeginTransactionOperationLogRecord(KAllocator & allocator);
+            static IndexingLogRecord::SPtr InvalidIndexingLogRecord(KAllocator & allocator);
+            static BeginCheckpointLogRecord::SPtr InvalidBeginCheckpointLogRecord(KAllocator & allocator);
+            static InformationLogRecord::SPtr InvalidInformationLogRecord(KAllocator & allocator);
 
             LogRecord::SPtr invalidLogRecord_;
             LogicalLogRecord::SPtr invalidLogicalLogRecord_;

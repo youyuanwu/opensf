@@ -28,25 +28,25 @@ namespace Data
             //
             // Returns TRUE if record is either nullptr or the type is Invalid
             //
-            static bool IsInvalid(__in_opt LogRecord const * const record);
+            static bool IsInvalid(LogRecord const * const record);
 
             //
             // Returns TRUE if record type is one of the physical log record types
             //
-            static bool IsPhysical(__in LogRecord const & record);
+            static bool IsPhysical(LogRecord const & record);
 
             static bool IsBarrierRecord(
-                __in LogRecord const & record,
-                __in bool considerCommitAsBarrier);
+                LogRecord const & record,
+                bool considerCommitAsBarrier);
 
-            static bool IsTransactionLogRecord(__in LogRecord const & logRecord);
+            static bool IsTransactionLogRecord(LogRecord const & logRecord);
 
-            static bool IsOperationLogRecord(__in LogRecord const & logRecord);
+            static bool IsOperationLogRecord(LogRecord const & logRecord);
 
             //
             // Returns TRUE if the record is a commit record.
             //
-            static bool IsCommitLogRecord(__in LogRecord const & logRecord);
+            static bool IsCommitLogRecord(LogRecord const & logRecord);
 
             //
             // Creates a wstring in json format with the information of the log record 
@@ -59,57 +59,57 @@ namespace Data
             //      binaryWriter - A temporary binary writer that can be used for serializing data
             //
             static Utilities::OperationData::CSPtr WriteRecord(
-                __in LogRecord & record,
-                __in Utilities::BinaryWriter & binaryWriter,
-                __in KAllocator & allocator,
-                __in bool isPhysicalWrite = true,
-                __in bool setRecordLength = true,
-                __in bool forceRecomputeOffsets = false);
+                LogRecord & record,
+                Utilities::BinaryWriter & binaryWriter,
+                KAllocator & allocator,
+                bool isPhysicalWrite = true,
+                bool setRecordLength = true,
+                bool forceRecomputeOffsets = false);
             
             //
             // Invoked by the idle/secondary to deserialize the log record data from the operation data object
             //      operationData - input data to be deserialized into the log record
             //      
             static LogRecord::SPtr ReadFromOperationData(
-                __in Utilities::OperationData const & operationData,
-                __in InvalidLogRecords & invalidLogRecords,
-                __in KAllocator & allocator);
+                Utilities::OperationData const & operationData,
+                InvalidLogRecords & invalidLogRecords,
+                KAllocator & allocator);
 
             static KArray<LogRecord::SPtr> ReadFromOperationDataBatch(
-                __in Utilities::OperationData const & operationData,
-                __in InvalidLogRecords & invalidLogRecords,
-                __in KAllocator & allocator);
+                Utilities::OperationData const & operationData,
+                InvalidLogRecords & invalidLogRecords,
+                KAllocator & allocator);
 
             //
             // Primarily used by the recovery and backup log readers to read the next record in the input file stream
             //
             static ktl::Awaitable<LogRecord::SPtr> ReadNextRecordAsync(
-                __in ktl::io::KStream & stream,
-                __in InvalidLogRecords & invalidLogRecords,
-                __in KAllocator & allocator,
-                __in bool isPhysicalRead = true,
-                __in bool useInvalidRecordPosition = false,
-                __in bool setRecordLength = true);
+                ktl::io::KStream & stream,
+                InvalidLogRecords & invalidLogRecords,
+                KAllocator & allocator,
+                bool isPhysicalRead = true,
+                bool useInvalidRecordPosition = false,
+                bool setRecordLength = true);
 
             //
             // Primarily used by the recovery and backup log readers to read the next record in the input file stream
             //
             static ktl::Awaitable<LogRecord::SPtr> ReadNextRecordAsync(
-                __in ktl::io::KStream & stream,
-                __in InvalidLogRecords & invalidLogRecords,
-                __in KAllocator & allocator,
-                __out ULONG64 & nextRecordPosition,
-                __in bool isPhysicalRead = true,
-                __in bool useInvalidRecordPosition = false,
-                __in bool setRecordLength = true);
+                ktl::io::KStream & stream,
+                InvalidLogRecords & invalidLogRecords,
+                KAllocator & allocator,
+                std::uint64_t & nextRecordPosition,
+                bool isPhysicalRead = true,
+                bool useInvalidRecordPosition = false,
+                bool setRecordLength = true);
 
             //
             // Primarily used by the recovery and backup log readers to read the previous record in the input file stream
             //
             static ktl::Awaitable<LogRecord::SPtr> ReadPreviousRecordAsync(
-                __in Data::Log::ILogicalLogReadStream & stream,
-                __in InvalidLogRecords & invalidLogRecords,
-                __in KAllocator & allocator);
+                Data::Log::ILogicalLogReadStream & stream,
+                InvalidLogRecords & invalidLogRecords,
+                KAllocator & allocator);
 
             __declspec(property(get = get_RecordType)) LogRecordType::Enum RecordType;
             LogRecordType::Enum get_RecordType() const
@@ -147,8 +147,8 @@ namespace Data
                 return processedTask_->IsCompleted;
             }
 
-            __declspec(property(get = get_FlushError)) NTSTATUS FlushError;
-            NTSTATUS get_FlushError() const
+            __declspec(property(get = get_FlushError)) ktl::StatusCode FlushError;
+            ktl::StatusCode get_FlushError() const
             {
                 return flushedTask_->CompletionCode;
             }
@@ -156,12 +156,12 @@ namespace Data
             //
             // Logical Sequence Number of the log record. It is guaranteed to be increasing (Not strictly increasing)
             //
-            __declspec(property(get = get_Lsn, put = set_Lsn)) LONG64 Lsn;
-            LONG64 get_Lsn() const
+            __declspec(property(get = get_Lsn, put = set_Lsn)) std::int64_t Lsn;
+            std::int64_t get_Lsn() const
             {
                 return lsn_;
             }
-            void set_Lsn(LONG64 value)
+            void set_Lsn(std::int64_t value)
             {
                 lsn_ = value;
             }
@@ -169,22 +169,22 @@ namespace Data
             //
             // Physical Sequence Number of the log record. It is guaranteed to be strictly increasing 
             //
-            __declspec(property(get = get_Psn, put = set_Psn)) LONG64 Psn;
-            LONG64 get_Psn() const
+            __declspec(property(get = get_Psn, put = set_Psn)) std::int64_t Psn;
+            std::int64_t get_Psn() const
             {
                 return psn_;
             }
-            void set_Psn(LONG64 value)
+            void set_Psn(std::int64_t value)
             {
                 psn_ = value;
             }
 
-            __declspec(property(get = get_RecordSize)) ULONG RecordSize;
-            ULONG get_RecordSize() const
+            __declspec(property(get = get_RecordSize)) std::uint32_t RecordSize;
+            std::uint32_t get_RecordSize() const
             {
                 ASSERT_IFNOT(recordLength_ > 0, "Invalid record size: {0}", recordLength_);
 
-                return recordLength_ + (2 * sizeof(ULONG));
+                return recordLength_ + (2 * sizeof(std::uint32_t));
             }
 
             // 
@@ -192,8 +192,8 @@ namespace Data
             // This is valid only after a Read() call on recovery code paths
             // This is valid at all times after construction on primary and secondary replicator roles.
             //
-            __declspec(property(get = get_ApproximateSizeOnDisk, put = set_ApproximateSizeOnDisk)) ULONG ApproximateSizeOnDisk;
-            ULONG get_ApproximateSizeOnDisk() const
+            __declspec(property(get = get_ApproximateSizeOnDisk, put = set_ApproximateSizeOnDisk)) std::uint32_t ApproximateSizeOnDisk;
+            std::uint32_t get_ApproximateSizeOnDisk() const
             {
                 return approximateDiskSize_;
             }
@@ -202,12 +202,12 @@ namespace Data
             // Size of the log record without considering the 2 ULONG's that are stored with every log record to store the size itself
             // (1 before and 1 after the record)
             //
-            __declspec(property(get = get_RecordLength, put = set_RecordLength)) ULONG RecordLength;
-            ULONG get_RecordLength() const
+            __declspec(property(get = get_RecordLength, put = set_RecordLength)) std::uint32_t RecordLength;
+            std::uint32_t get_RecordLength() const
             {
                 return recordLength_;
             }
-            void set_RecordLength(ULONG value)
+            void set_RecordLength(std::uint32_t value)
             {
                 if (recordLength_ == Constants::InvalidRecordLength)
                 {
@@ -221,20 +221,20 @@ namespace Data
             // 
             // Offset of the log record in the logical log stream. Always increasing
             //
-            __declspec(property(get = get_RecordPosition, put = set_RecordPosition)) ULONG64 RecordPosition;
-            ULONG64 get_RecordPosition() const
+            __declspec(property(get = get_RecordPosition, put = set_RecordPosition)) std::uint64_t RecordPosition;
+            std::uint64_t get_RecordPosition() const
             {
                 return recordPosition_;
             }
-            void set_RecordPosition(ULONG64 value)
+            void set_RecordPosition(std::uint64_t value)
             {
                 ASSERT_IFNOT(recordPosition_ == Constants::InvalidRecordPosition, "Invalid log record position in setter: {0}", recordPosition_);
 
                 recordPosition_ = value;
             }
 
-            __declspec(property(get = get_previousPhysicalRecordOffset)) ULONG64 PreviousPhysicalRecordOffset;
-            ULONG64 get_previousPhysicalRecordOffset() const
+            __declspec(property(get = get_previousPhysicalRecordOffset)) std::uint64_t PreviousPhysicalRecordOffset;
+            std::uint64_t get_previousPhysicalRecordOffset() const
             {
                 return previousPhysicalRecordOffset_;
             }
@@ -246,7 +246,7 @@ namespace Data
 
             __declspec(property(get = get_previousPhysicalRecord, put = set_previousPhysicalRecord)) KSharedPtr<PhysicalLogRecord> PreviousPhysicalRecord;
             KSharedPtr<PhysicalLogRecord> get_previousPhysicalRecord() const;
-            void set_previousPhysicalRecord(__in_opt PhysicalLogRecord * const value);
+            void set_previousPhysicalRecord(PhysicalLogRecord * const value);
 
             // 
             // Used to avoid dynamic cast and fast casting
@@ -269,38 +269,38 @@ namespace Data
             // Returns true if there were such links that got free'd, else returns false - for trace diag
             //
             virtual bool FreePreviousLinksLowerThanPsn(
-                __in LONG64 newHeadPsn,
-                __in InvalidLogRecords & invalidLogRecords);
+                std::int64_t newHeadPsn,
+                InvalidLogRecords & invalidLogRecords);
 
             TxnReplicator::CompletionTask::SPtr const & GetAppliedTask() const
             {
                 return appliedTask_;
             }
 
-            ktl::Awaitable<NTSTATUS> AwaitApply()
+            ktl::Awaitable<ktl::StatusCode> AwaitApply()
             {
-                NTSTATUS status = co_await appliedTask_->AwaitCompletion();
+                ktl::StatusCode status = co_await appliedTask_->AwaitCompletion();
                 co_return status;
             }
 
-            ktl::Awaitable<NTSTATUS> AwaitFlush()
+            ktl::Awaitable<ktl::StatusCode> AwaitFlush()
             {
-                NTSTATUS status = co_await flushedTask_->AwaitCompletion();
+                ktl::StatusCode status = co_await flushedTask_->AwaitCompletion();
                 co_return status;
             }
 
-            ktl::Awaitable<NTSTATUS> AwaitProcessing()
+            ktl::Awaitable<ktl::StatusCode> AwaitProcessing()
             {
-                NTSTATUS status = co_await processedTask_->AwaitCompletion();
+                ktl::StatusCode status = co_await processedTask_->AwaitCompletion();
                 co_return status;
             }
 
-            void CompletedApply(__in NTSTATUS errorCode)
+            void CompletedApply(ktl::StatusCode errorCode)
             {
                 appliedTask_->CompleteAwaiters(errorCode);
             }
 
-            void CompletedFlush(__in NTSTATUS errorCode)
+            void CompletedFlush(ktl::StatusCode errorCode)
             {
                 flushedTask_->CompleteAwaiters(errorCode);
             }
@@ -315,27 +315,27 @@ namespace Data
         protected:
 
             LogRecord(
-                __in LogRecordType::Enum recordType,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             //
             // Used during recovery
             //
             LogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
             
             //
             // Makes it accessible to the test code
             //
             static LogRecord::SPtr ReadRecord(
-                __in Utilities::BinaryReader & binaryReader,
-                __in ULONG64 recordPosition,
-                __in InvalidLogRecords & invalidLogRecords,
-                __in bool isPhysicalRead,
-                __in KAllocator & allocator);
+                Utilities::BinaryReader & binaryReader,
+                std::uint64_t recordPosition,
+                InvalidLogRecords & invalidLogRecords,
+                bool isPhysicalRead,
+                KAllocator & allocator);
 
             //
             // Populates the contents of the log record from the memory stream backed by the binary reader
@@ -343,28 +343,28 @@ namespace Data
             // A scenario where a read may not be physical is during backup/copy
             //
             virtual void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead);
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead);
 
             //
             // Populates the logical (replicated) contents of the log record from the operation data received
             // This is primarily invoked in the deserialization of the replicated data
             //
             virtual void ReadLogical(
-                __in Utilities::OperationData const & operationData,
-                __inout INT & index);
+                Utilities::OperationData const & operationData,
+                int & index);
 
             //
             // Writes the content of the log record into a buffer and appends the buffer to the operationData parameter
             // The binaryWriter is a temporary object that can be used for serialization of the data
             //
             virtual void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets);
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets);
 
-            void set_ApproximateSizeOnDisk(ULONG value)
+            void set_ApproximateSizeOnDisk(std::uint32_t value)
             {
                 approximateDiskSize_ = value;
             }
@@ -374,36 +374,36 @@ namespace Data
         private:
 
             static LogRecord::SPtr ReadRecordWithHeaders(
-                __in Utilities::BinaryReader & binaryReader,
-                __in ULONG64 recordPosition,
-                __in InvalidLogRecords & invalidLogRecords,
-                __in KAllocator & allocator,
-                __in bool isPhysicalRead = true,
-                __in bool setRecordLength = true);
+                Utilities::BinaryReader & binaryReader,
+                std::uint64_t recordPosition,
+                InvalidLogRecords & invalidLogRecords,
+                KAllocator & allocator,
+                bool isPhysicalRead = true,
+                bool setRecordLength = true);
 
             static LogRecord::SPtr InternalReadFromOperationData(
-                __in Utilities::OperationData const & operationData,
-                __in InvalidLogRecords & invalidLogRecords,
-                __inout int & index,
-                __in KAllocator & allocator);
+                Utilities::OperationData const & operationData,
+                InvalidLogRecords & invalidLogRecords,
+                int & index,
+                KAllocator & allocator);
 
             void UpdateApproximateDiskSize();
 
-            static const ULONG DiskSpaceUsed;
+            static const std::uint32_t DiskSpaceUsed;
 
             LogRecordType::Enum recordType_;
-            LONG64 lsn_;
-            LONG64 psn_;
-            ULONG recordLength_;
-            ULONG64 previousPhysicalRecordOffset_;
+            std::int64_t lsn_;
+            std::int64_t psn_;
+            std::uint32_t recordLength_;
+            std::uint64_t previousPhysicalRecordOffset_;
 
             TxnReplicator::CompletionTask::SPtr appliedTask_;
             TxnReplicator::CompletionTask::SPtr flushedTask_;
             TxnReplicator::CompletionTask::SPtr processedTask_;
 
             // The following fields are not persisted
-            ULONG64 recordPosition_;
-            ULONG32 approximateDiskSize_;
+            std::uint64_t recordPosition_;
+            std::uint32_t approximateDiskSize_;
         };
     }
 }

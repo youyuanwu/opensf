@@ -14,13 +14,13 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG TruncateTailLogRecord::DiskSpaceUsed = sizeof(LONG32);
+const std::uint32_t TruncateTailLogRecord::DiskSpaceUsed = sizeof(std::int32_t);
 
 TruncateTailLogRecord::TruncateTailLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
 {
     ASSERT_IFNOT(
@@ -29,9 +29,9 @@ TruncateTailLogRecord::TruncateTailLogRecord(
 }
 
 TruncateTailLogRecord::TruncateTailLogRecord(
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord)
+    std::int64_t lsn,
+    PhysicalLogRecord & lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord)
     : PhysicalLogRecord(LogRecordType::Enum::TruncateTail, lsn, &lastLinkedPhysicalRecord, invalidPhysicalLogRecord)
 {
     UpdateApproximateDiskSize();
@@ -42,11 +42,11 @@ TruncateTailLogRecord::~TruncateTailLogRecord()
 }
 
 TruncateTailLogRecord::SPtr TruncateTailLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     TruncateTailLogRecord* pointer = _new(TRUNCATETAILLOGRECORD_TAG, allocator) TruncateTailLogRecord(
         recordType, 
@@ -59,10 +59,10 @@ TruncateTailLogRecord::SPtr TruncateTailLogRecord::Create(
 }
 
 TruncateTailLogRecord::SPtr TruncateTailLogRecord::Create(
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & linkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in KAllocator & allocator)
+    std::int64_t lsn,
+    PhysicalLogRecord & linkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    KAllocator & allocator)
 {
     TruncateTailLogRecord* pointer = _new(TRUNCATETAILLOGRECORD_TAG, allocator) TruncateTailLogRecord(
         lsn, 
@@ -79,16 +79,16 @@ void TruncateTailLogRecord::UpdateApproximateDiskSize()
 }
 
 void TruncateTailLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
     // Read Metadata size
-    ULONG32 logicalStartingPosition = binaryReader.Position;
-    ULONG32 logicalSizeOfSection = 0;
+    std::uint32_t logicalStartingPosition = binaryReader.Position;
+    std::uint32_t logicalSizeOfSection = 0;
     binaryReader.Read(logicalSizeOfSection);
-    ULONG32 logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
+    std::uint32_t logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
 
     ASSERT_IFNOT(
         logicalEndPosition >= binaryReader.Position,
@@ -100,18 +100,18 @@ void TruncateTailLogRecord::Read(
 }
 
 void TruncateTailLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
-    ULONG32 logicalStartingPosition = binaryWriter.Position;
+    std::uint32_t logicalStartingPosition = binaryWriter.Position;
     
-    binaryWriter.Position += sizeof(ULONG32);
+    binaryWriter.Position += sizeof(std::uint32_t);
     
-    ULONG32 logicalEndPosition = binaryWriter.Position;
-    ULONG32 logicalSizeOfSection = logicalEndPosition - logicalStartingPosition;
+    std::uint32_t logicalEndPosition = binaryWriter.Position;
+    std::uint32_t logicalSizeOfSection = logicalEndPosition - logicalStartingPosition;
 
     binaryWriter.Position = logicalStartingPosition;
     binaryWriter.Write(logicalSizeOfSection);
@@ -121,7 +121,7 @@ void TruncateTailLogRecord::Write(
     operationData.Append(*kBuffer);
 }
 
-bool TruncateTailLogRecord::Test_Equals(__in LogRecord const & other) const
+bool TruncateTailLogRecord::Test_Equals(LogRecord const & other) const
 {
     return __super::Test_Equals(other);
 }

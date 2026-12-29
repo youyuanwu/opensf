@@ -20,13 +20,13 @@ namespace TxnReplicator
 
     public:
 
-        static CompletionTask::SPtr Create(__in KAllocator & allocator);
+        static CompletionTask::SPtr Create(KAllocator & allocator);
         
         template<typename T>
-        static KSharedPtr<ktl::AwaitableCompletionSource<T>> CreateAwaitableCompletionSource(ULONG tag, __in KAllocator & allocator)
+        static KSharedPtr<ktl::AwaitableCompletionSource<T>> CreateAwaitableCompletionSource(std::uint32_t tag, KAllocator & allocator)
         {
             KSharedPtr<ktl::AwaitableCompletionSource<T>> result;
-            NTSTATUS status = ktl::AwaitableCompletionSource<T>::Create(
+            ktl::StatusCode status = ktl::AwaitableCompletionSource<T>::Create(
                 allocator, 
                 tag, 
                 result);
@@ -48,8 +48,8 @@ namespace TxnReplicator
             return isCompleted_.load();
         }
 
-        __declspec(property(get = get_CompletionCode)) NTSTATUS CompletionCode;
-        NTSTATUS get_CompletionCode() const
+        __declspec(property(get = get_CompletionCode)) ktl::StatusCode CompletionCode;
+        ktl::StatusCode get_CompletionCode() const
         {
             ASSERT_IFNOT(
                 isCompleted_.load() == true, 
@@ -58,18 +58,18 @@ namespace TxnReplicator
             return errorCode_.load();
         }
 
-        ktl::Awaitable<NTSTATUS> AwaitCompletion();
+        ktl::Awaitable<ktl::StatusCode> AwaitCompletion();
 
         //
         // Completes the underlying awaitable with the optional exception.
         // exception can be nullptr
         //
-        void CompleteAwaiters(__in NTSTATUS errorCode);
+        void CompleteAwaiters(ktl::StatusCode errorCode);
 
     private:
 
         mutable std::mutex thisLock_;
-        ktl::AwaitableCompletionSource<NTSTATUS>::SPtr completionTcs_;
+        ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr completionTcs_;
         Common::atomic_bool isCompleted_;
         Common::atomic_long errorCode_;
     };

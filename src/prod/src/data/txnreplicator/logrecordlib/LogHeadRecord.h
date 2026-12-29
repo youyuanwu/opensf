@@ -25,7 +25,7 @@ namespace Data
             {
                 return logHeadRecord_;
             }
-            void set_indexingLogRecord(__in IndexingLogRecord & head)
+            void set_indexingLogRecord(IndexingLogRecord & head)
             {
                 logHeadRecord_ = &head;
             }
@@ -36,35 +36,35 @@ namespace Data
                 return logHeadEpoch_;
             }
 
-            _declspec(property(get = get_currentLogHeadLsn)) LONG64 LogHeadLsn;
-            LONG64 get_currentLogHeadLsn() const
+            _declspec(property(get = get_currentLogHeadLsn)) std::int64_t LogHeadLsn;
+            std::int64_t get_currentLogHeadLsn() const
             {
                 return logHeadLsn_;
             }
 
-            _declspec(property(get = get_currentLogHeadPsn)) LONG64 LogHeadPsn;
-            LONG64 get_currentLogHeadPsn() const
+            _declspec(property(get = get_currentLogHeadPsn)) std::int64_t LogHeadPsn;
+            std::int64_t get_currentLogHeadPsn() const
             {
                 return logHeadPsn_;
             }
 
-            __declspec(property(get = get_currentLogHeadRecordOffset)) ULONG64 LogHeadRecordOffset;
-            ULONG64 get_currentLogHeadRecordOffset() const
+            __declspec(property(get = get_currentLogHeadRecordOffset)) std::uint64_t LogHeadRecordOffset;
+            std::uint64_t get_currentLogHeadRecordOffset() const
             {
                 return logHeadRecordOffset_;
             }
 
-            __declspec(property(get = get_currentLogHeadRecordPosition)) ULONG64 LogHeadRecordPosition;
-            ULONG64 get_currentLogHeadRecordPosition() const
+            __declspec(property(get = get_currentLogHeadRecordPosition)) std::uint64_t LogHeadRecordPosition;
+            std::uint64_t get_currentLogHeadRecordPosition() const
             {
                 return RecordPosition - logHeadRecordOffset_;
             }
 
             virtual bool FreePreviousLinksLowerThanPsn(
-                __in LONG64 newHeadPsn,
-                __in InvalidLogRecords & invalidLogRecords) override;
+                std::int64_t newHeadPsn,
+                InvalidLogRecords & invalidLogRecords) override;
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         protected:
 
@@ -72,38 +72,38 @@ namespace Data
             // Used during recovery
             //
             LogHeadRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in IndexingLogRecord & invalidIndexingLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                IndexingLogRecord & invalidIndexingLogRecord);
 
             LogHeadRecord(
-                __in LogRecordType::Enum recordType,
-                __in IndexingLogRecord & logHeadRecord,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                IndexingLogRecord & logHeadRecord,
+                std::int64_t lsn,
+                PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
             void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite, 
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
         private:
 
-            static const ULONG DiskSpaceUsed;
+            static const std::uint32_t DiskSpaceUsed;
 
             void UpdateApproximateDiskSize();
 
-            LONG64 logHeadLsn_;
-            LONG64 logHeadPsn_;
-            ULONG64 logHeadRecordOffset_;
+            std::int64_t logHeadLsn_;
+            std::int64_t logHeadPsn_;
+            std::uint64_t logHeadRecordOffset_;
             TxnReplicator::Epoch logHeadEpoch_;
 
             // The following fields are not persisted

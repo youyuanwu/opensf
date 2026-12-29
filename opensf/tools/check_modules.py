@@ -22,7 +22,7 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}
-SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting"}
+SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib"}
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS
 
 
@@ -48,7 +48,7 @@ REQUIRED_TARGETS = {
     "objects_Query", "objects_HealthManager", "objects_ClusterManager",
     "objects_kcomadapter", "objects_KtlLoggerNode", "objects_data_utilities",
     "objects_txnreplicator_common", "objects_statemanager",
-    "objects_LogRecordLib", "objects_LoggingReplicator", "objects_TransactionalReplicator",
+    "objects_LoggingReplicator", "objects_TransactionalReplicator",
     "objects_TStore", "objects_ReliableCollectionRuntimeImpl", "objects_data_testcommon",
     "objects_txnreplicator_testcommon", "txnreplicator.test", "tstore.test",
     "objects_Lease", "objects_ApiDefinitions", "objects_SystemServices",
@@ -255,7 +255,10 @@ def main():
                           "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
-        if target in ("objects_data_utilities_native", "objects_data_utilities_formatting"):
+        if target == "objects_LogRecordLib":
+            forbidden += ("/data/logicallog/LogTypes.h", "/txnreplicator/common/ReplicationTypes.h",
+                          "/txnreplicator/common/TransactionTypes.h", "/txnreplicator/common/OperationDataStreamContext.h")
+        if target in ("objects_data_utilities_native", "objects_data_utilities_formatting", "objects_LogRecordLib"):
             forbidden += ("/data/utilities/OperationTypes.h", "/KComAdapter.h", "/Common/ComPointer.h",
                           "/FabricRuntime.h", "/FabricRuntime_.h", "/SfStatus.h")
         if target == "objects_Common" and source.name in (

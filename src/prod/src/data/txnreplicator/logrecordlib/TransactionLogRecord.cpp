@@ -14,8 +14,8 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG TransactionLogRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(LONG32) + sizeof(LONG64) + sizeof(ULONG64);
-const ULONG TransactionLogRecord::SizeOnWireIncrement = sizeof(LONG32) + sizeof(LONG64);
+const std::uint32_t TransactionLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(std::int32_t) + sizeof(std::int64_t) + sizeof(std::uint64_t);
+const std::uint32_t TransactionLogRecord::SizeOnWireIncrement = sizeof(std::int32_t) + sizeof(std::int64_t);
 
 TransactionLogRecord::TransactionLogRecord()
     : LogicalLogRecord()
@@ -30,11 +30,11 @@ TransactionLogRecord::TransactionLogRecord()
 }
 
 TransactionLogRecord::TransactionLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog)
     : LogicalLogRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord)
     , KWeakRefType()
     , transactionBase_(nullptr)
@@ -51,11 +51,11 @@ TransactionLogRecord::TransactionLogRecord(
 }
 
 TransactionLogRecord::TransactionLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in TransactionBase & transactionBase,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in TransactionLogRecord & invalidTransactionLog,
-    __in_opt TransactionLogRecord * parentTransactionRecord)
+    LogRecordType::Enum recordType,
+    TransactionBase & transactionBase,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    TransactionLogRecord & invalidTransactionLog,
+    TransactionLogRecord * parentTransactionRecord)
     : LogicalLogRecord(recordType, invalidPhysicalLogRecord)
     , KWeakRefType()
     , transactionBase_(&transactionBase)
@@ -73,34 +73,34 @@ TransactionLogRecord::~TransactionLogRecord()
     FreeParentChainProactively();
 }
 
-ULONG TransactionLogRecord::CalculateDiskWriteSize(__in_opt OperationData const * const data)
+std::uint32_t TransactionLogRecord::CalculateDiskWriteSize(OperationData const * const data)
 {
-    ULONG size = sizeof(LONG32);
+    std::uint32_t size = sizeof(std::int32_t);
 
     if (data == nullptr)
     {
         return size;
     }
 
-    for (ULONG i = 0; i < data->BufferCount; i++)
+    for (std::uint32_t i = 0; i < data->BufferCount; i++)
     {
-        size += sizeof(LONG32); // We write the size of the buffer
+        size += sizeof(std::int32_t); // We write the size of the buffer
         size += (*data)[i]->QuerySize();
     }
 
     return size;
 }
 
-ULONG TransactionLogRecord::CalculateWireSize(__in_opt OperationData const * const data)
+std::uint32_t TransactionLogRecord::CalculateWireSize(OperationData const * const data)
 {
-    ULONG size = sizeof(LONG32);
+    std::uint32_t size = sizeof(std::int32_t);
 
     if (data == nullptr)
     {
         return size;
     }
 
-    for (ULONG i = 0; i < data->BufferCount; i++)
+    for (std::uint32_t i = 0; i < data->BufferCount; i++)
     {
         size += (*data)[i]->QuerySize();
     }
@@ -114,16 +114,16 @@ void TransactionLogRecord::UpdateApproximateDiskSize()
 }
 
 void TransactionLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
     ReadPrivate(binaryReader, isPhysicalRead);
 }
 
 void TransactionLogRecord::ReadLogical(
-    __in OperationData const & operationData,
-    __inout INT & index)
+    OperationData const & operationData,
+    int & index)
 {
     __super::ReadLogical(operationData, index);
     
@@ -133,31 +133,31 @@ void TransactionLogRecord::ReadLogical(
     ReadPrivate(reader, false);
 }
 
-ULONG TransactionLogRecord::GetSizeOnWire() const
+std::uint32_t TransactionLogRecord::GetSizeOnWire() const
 {
     return __super::GetSizeOnWire() + SizeOnWireIncrement;
 }
 
 void TransactionLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
 
     if (replicatedData_ == nullptr)
     {
-        ULONG32 startingPosition = binaryWriter.Position;
+        std::uint32_t startingPosition = binaryWriter.Position;
 
         // Metadata Size
-        binaryWriter.Position += sizeof(ULONG32);
+        binaryWriter.Position += sizeof(std::uint32_t);
         
         binaryWriter.Write(transactionBase_->TransactionId);
 
         // End of metadata.
-        ULONG32 endPosition = binaryWriter.Position;
-        ULONG32 sizeOfSection = endPosition - startingPosition;
+        std::uint32_t endPosition = binaryWriter.Position;
+        std::uint32_t sizeOfSection = endPosition - startingPosition;
 
         binaryWriter.Position = startingPosition;
         binaryWriter.Write(sizeOfSection);
@@ -171,8 +171,8 @@ void TransactionLogRecord::Write(
     if (isPhysicalWrite)
     {
         // Physical Metadata section
-        ULONG32 physicalStartPosition = binaryWriter.Position;
-        binaryWriter.Position += sizeof(ULONG32);
+        std::uint32_t physicalStartPosition = binaryWriter.Position;
+        binaryWriter.Position += sizeof(std::uint32_t);
         
         if (parentTransactionRecordOffset_ == Constants::InvalidPhysicalRecordOffset || forceRecomputeOffsets == true)
         {
@@ -197,8 +197,8 @@ void TransactionLogRecord::Write(
         binaryWriter.Write(parentTransactionRecordOffset_);
 
         // End Physical Metadata section
-        ULONG32 physicalEndPosition = binaryWriter.Position;
-        ULONG32 physicalSizeOfSection = physicalEndPosition - physicalStartPosition;
+        std::uint32_t physicalEndPosition = binaryWriter.Position;
+        std::uint32_t physicalSizeOfSection = physicalEndPosition - physicalStartPosition;
         binaryWriter.Position = physicalStartPosition;
         binaryWriter.Write(physicalSizeOfSection);
         binaryWriter.Position = physicalEndPosition;
@@ -209,17 +209,17 @@ void TransactionLogRecord::Write(
 }
 
 void TransactionLogRecord::ReadPrivate(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     // Read Metadata size
-    ULONG32 logicalStartingPosition = binaryReader.Position;
-    ULONG32 logicalSizeOfSection = 0;
+    std::uint32_t logicalStartingPosition = binaryReader.Position;
+    std::uint32_t logicalSizeOfSection = 0;
     
     binaryReader.Read(logicalSizeOfSection);
     
-    ULONG32 logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
-    LONG64 transactionId;
+    std::uint32_t logicalEndPosition = logicalStartingPosition + logicalSizeOfSection;
+    std::int64_t transactionId;
     
     binaryReader.Read(transactionId);
     transactionBase_ = TransactionBase::CreateTransaction(transactionId, false, GetThisAllocator());
@@ -234,10 +234,10 @@ void TransactionLogRecord::ReadPrivate(
     if (isPhysicalRead)
     {
         // Metadata section
-        ULONG32 physicalStartPosition = binaryReader.Position;
-        ULONG32 physicalSectionSize = 0;
+        std::uint32_t physicalStartPosition = binaryReader.Position;
+        std::uint32_t physicalSectionSize = 0;
         binaryReader.Read(physicalSectionSize);
-        ULONG32 physicalEndPosition = physicalStartPosition + physicalSectionSize;
+        std::uint32_t physicalEndPosition = physicalStartPosition + physicalSectionSize;
 
         binaryReader.Read(parentTransactionRecordOffset_);
         if (parentTransactionRecordOffset_ == 0)
@@ -291,7 +291,7 @@ void TransactionLogRecord::FreeParentChainProactively()
     }
 }
 
-bool TransactionLogRecord::Test_Equals(__in LogRecord const & other) const
+bool TransactionLogRecord::Test_Equals(LogRecord const & other) const
 {
     TransactionLogRecord const & otherTxLogRecord = dynamic_cast<TransactionLogRecord const &>(other);
 

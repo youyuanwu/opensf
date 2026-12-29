@@ -15,13 +15,13 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 CopyMetadata::CopyMetadata(
-    __in ULONG32 copyStateMetadataVersion,
-    __in ProgressVector & progressVector,
-    __in Epoch & startingEpoch,
-    __in LONG64 startingLogicalSequenceNumber,
-    __in LONG64 checkpointLsn,
-    __in LONG64 uptoLsn,
-    __in LONG64 highestStateProviderCopiedLsn)
+    std::uint32_t copyStateMetadataVersion,
+    ProgressVector & progressVector,
+    Epoch & startingEpoch,
+    std::int64_t startingLogicalSequenceNumber,
+    std::int64_t checkpointLsn,
+    std::int64_t uptoLsn,
+    std::int64_t highestStateProviderCopiedLsn)
     : copyStateMetadataVersion_(copyStateMetadataVersion)
     , progressVector_(&progressVector)
     , startingEpoch_(startingEpoch)
@@ -37,14 +37,14 @@ CopyMetadata::~CopyMetadata()
 }
 
 CopyMetadata::SPtr CopyMetadata::Create(
-    __in ULONG32 copyStateMetadataVersion,
-    __in ProgressVector & progressVector,
-    __in Epoch & startingEpoch,
-    __in LONG64 startingLogicalSequenceNumber,
-    __in LONG64 checkpointLsn,
-    __in LONG64 uptoLsn,
-    __in LONG64 highestStateProviderCopiedLsn,
-    __in KAllocator & allocator)
+    std::uint32_t copyStateMetadataVersion,
+    ProgressVector & progressVector,
+    Epoch & startingEpoch,
+    std::int64_t startingLogicalSequenceNumber,
+    std::int64_t checkpointLsn,
+    std::int64_t uptoLsn,
+    std::int64_t highestStateProviderCopiedLsn,
+    KAllocator & allocator)
 {
     CopyMetadata * pointer = _new(COPYMETADATA_TAG, allocator)CopyMetadata(
         copyStateMetadataVersion, 
@@ -63,22 +63,22 @@ CopyMetadata::SPtr CopyMetadata::Create(
 }
 
 CopyMetadata::SPtr CopyMetadata::Deserialize(
-    __in OperationData const & operationData,
-    __in KAllocator & allocator)
+    OperationData const & operationData,
+    KAllocator & allocator)
 {
     ProgressVector::SPtr copiedProgressVector = ProgressVector::Create(allocator);
 
     KBuffer::CSPtr buffer = operationData[0];
     BinaryReader br(*buffer, allocator);
 
-    ULONG32 copyStateMetadataVersion;
-    LONG64 startingLogicalSequenceNumber;
-    LONG64 checkpointLsn;
-    LONG64 uptoLsn;
-    LONG64 highestStateProviderCopiedLsn;
+    std::uint32_t copyStateMetadataVersion;
+    std::int64_t startingLogicalSequenceNumber;
+    std::int64_t checkpointLsn;
+    std::int64_t uptoLsn;
+    std::int64_t highestStateProviderCopiedLsn;
 
-    LONG64 epochDataLossVersion;
-    LONG64 epochConfigurationVersion;
+    std::int64_t epochDataLossVersion;
+    std::int64_t epochConfigurationVersion;
 
     br.Read(copyStateMetadataVersion);
     copiedProgressVector->Read(br, false);
@@ -111,8 +111,8 @@ CopyMetadata::SPtr CopyMetadata::Deserialize(
 }
 
 KBuffer::SPtr CopyMetadata::Serialize(
-    __in CopyMetadata const & copyMetadata,
-    __in KAllocator & allocator)
+    CopyMetadata const & copyMetadata,
+    KAllocator & allocator)
 {
     BinaryWriter bw(allocator);
 
@@ -126,7 +126,7 @@ KBuffer::SPtr CopyMetadata::Serialize(
     bw.Write(copyMetadata.highestStateProviderCopiedLsn_);
 
     KBuffer::SPtr buffer;
-    NTSTATUS status = KBuffer::Create(bw.Position, buffer, allocator);
+    ktl::StatusCode status = KBuffer::Create(bw.Position, buffer, allocator);
 
     ASSERT_IFNOT(
         status == STATUS_SUCCESS,

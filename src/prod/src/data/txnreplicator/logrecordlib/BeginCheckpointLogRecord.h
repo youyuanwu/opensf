@@ -22,41 +22,41 @@ namespace Data
             // Used during initialization of a brand new log by the logmanager
             //
             static BeginCheckpointLogRecord::SPtr CreateZeroBeginCheckpointLogRecord(
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in BeginTransactionOperationLogRecord & invalidBeginTx,
-                __in KAllocator & allocator);
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                BeginTransactionOperationLogRecord & invalidBeginTx,
+                KAllocator & allocator);
 
             //
             // Used during recovery
             //
             static BeginCheckpointLogRecord::SPtr Create(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in BeginTransactionOperationLogRecord & invalidBeginTx,
-                __in KAllocator & allocator);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                BeginTransactionOperationLogRecord & invalidBeginTx,
+                KAllocator & allocator);
 
             static BeginCheckpointLogRecord::SPtr Create(
-                __in bool isFirstCheckpointOnFullCopy,
-                __in ProgressVector & progressVector,
-                __in_opt BeginTransactionOperationLogRecord * const earliestPendingTransaction,
-                __in TxnReplicator::Epoch const & headEpoch,
-                __in TxnReplicator::Epoch const & epoch,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in BackupLogRecord const & lastCompletedBackupLogRecord,
-                __in ULONG progressVectorMaxEntries,
-                __in LONG64 periodicCheckpointTimeTicks,
-                __in LONG64 periodicTruncationTimeTicks,
-                __in KAllocator & allocator);
+                bool isFirstCheckpointOnFullCopy,
+                ProgressVector & progressVector,
+                BeginTransactionOperationLogRecord * const earliestPendingTransaction,
+                TxnReplicator::Epoch const & headEpoch,
+                TxnReplicator::Epoch const & epoch,
+                std::int64_t lsn,
+                PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                BackupLogRecord const & lastCompletedBackupLogRecord,
+                std::uint32_t progressVectorMaxEntries,
+                std::int64_t periodicCheckpointTimeTicks,
+                std::int64_t periodicTruncationTimeTicks,
+                KAllocator & allocator);
 
-            ktl::Awaitable<NTSTATUS> AwaitCompletionPhase1FirstCheckpointOnFullCopy();
+            ktl::Awaitable<ktl::StatusCode> AwaitCompletionPhase1FirstCheckpointOnFullCopy();
 
             virtual std::wstring ToString() const override;
 
-            void SignalExceptionForPhase1OfFirstCheckpointOnFullCopy(__in NTSTATUS error);
+            void SignalExceptionForPhase1OfFirstCheckpointOnFullCopy(ktl::StatusCode error);
 
             void SignalCompletionPhase1FirstCheckpointOnFullCopy();
 
@@ -64,8 +64,8 @@ namespace Data
             // Number of log records that have been backed up.
             // Used for deciding whether incremental backup can be allowed
             //
-            __declspec(property(get = get_BackupLogRecordCount)) UINT BackupLogRecordCount;
-            UINT get_BackupLogRecordCount() const
+            __declspec(property(get = get_BackupLogRecordCount)) std::uint32_t BackupLogRecordCount;
+            std::uint32_t get_BackupLogRecordCount() const
             {
                 return backupLogRecordCount_;
             }
@@ -73,8 +73,8 @@ namespace Data
             //
             // Current size of the backup log in KB
             //
-            __declspec(property(get = get_BackupLogSize)) UINT BackupLogSize;
-            UINT get_BackupLogSize() const
+            __declspec(property(get = get_BackupLogSize)) std::uint32_t BackupLogSize;
+            std::uint32_t get_BackupLogSize() const
             {
                 return backupLogSize_;
             }
@@ -93,8 +93,8 @@ namespace Data
             // Highest logical sequence number that has been backed up.
             // This will be used to decide whether incremental backup is possible
             //
-            __declspec(property(get = get_HighestBackedUpLsn)) LONG64 HighestBackedUpLsn;
-            LONG64 get_HighestBackedUpLsn() const
+            __declspec(property(get = get_HighestBackedUpLsn)) std::int64_t HighestBackedUpLsn;
+            std::int64_t get_HighestBackedUpLsn() const
             {
                 return highestBackedUpLsn_;
             }
@@ -108,12 +108,12 @@ namespace Data
                 return backupId_;
             }
 
-            __declspec(property(get = get_LastStableLsn, put = set_LastStableLsn)) LONG64 LastStableLsn;
-            LONG64 get_LastStableLsn() const
+            __declspec(property(get = get_LastStableLsn, put = set_LastStableLsn)) std::int64_t LastStableLsn;
+            std::int64_t get_LastStableLsn() const
             {
                 return lastStableLsn_;
             }
-            void set_LastStableLsn(LONG64 lsn)
+            void set_LastStableLsn(std::int64_t lsn)
             {
                 lastStableLsn_ = lsn;
             }
@@ -129,7 +129,7 @@ namespace Data
 
                 return earliestPendingTransaction_;
             }
-            void set_EarliestPendingTransaction(__in_opt BeginTransactionOperationLogRecord * const value)
+            void set_EarliestPendingTransaction(BeginTransactionOperationLogRecord * const value)
             {
                 ASSERT_IFNOT(
                     LogRecord::IsInvalid(earliestPendingTransaction_.RawPtr()), 
@@ -142,8 +142,8 @@ namespace Data
                 }
             }
 
-            __declspec(property(get = get_EarliestPendingTransactionLsn)) LONG64 EarliestPendingTransactionLsn;
-            LONG64 get_EarliestPendingTransactionLsn()
+            __declspec(property(get = get_EarliestPendingTransactionLsn)) std::int64_t EarliestPendingTransactionLsn;
+            std::int64_t get_EarliestPendingTransactionLsn()
             {
                 ASSERT_IF(
                     earliestPendingTransactionInvalidated_.load(),
@@ -174,8 +174,8 @@ namespace Data
                 checkpointState_ = value;
             }
 
-            __declspec(property(get = get_EarliestPendingTransactionOffset)) ULONG64 EarliestPendingTransactionOffest;
-            ULONG64 get_EarliestPendingTransactionOffset() const
+            __declspec(property(get = get_EarliestPendingTransactionOffset)) std::uint64_t EarliestPendingTransactionOffest;
+            std::uint64_t get_EarliestPendingTransactionOffset() const
             {
                 return earliestPendingTransactionOffset_;
             }
@@ -186,8 +186,8 @@ namespace Data
                 return epoch_;
             }
 
-            __declspec(property(get = get_EarliestPendingTransactionRecordPosition)) ULONG64 EarliestPendingTransactionRecordPosition;
-            ULONG64 get_EarliestPendingTransactionRecordPosition() const
+            __declspec(property(get = get_EarliestPendingTransactionRecordPosition)) std::uint64_t EarliestPendingTransactionRecordPosition;
+            std::uint64_t get_EarliestPendingTransactionRecordPosition() const
             {
                 return RecordPosition - earliestPendingTransactionOffset_;
             }
@@ -198,8 +198,8 @@ namespace Data
                 return progressVector_;
             }
 
-            __declspec(property(get = get_FirstCheckpointPhase1CompletionTcs)) ktl::AwaitableCompletionSource<NTSTATUS>::SPtr & FirstCheckpointPhase1CompletionTcs;
-            ktl::AwaitableCompletionSource<NTSTATUS>::SPtr const & get_FirstCheckpointPhase1CompletionTcs() const
+            __declspec(property(get = get_FirstCheckpointPhase1CompletionTcs)) ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr & FirstCheckpointPhase1CompletionTcs;
+            ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr const & get_FirstCheckpointPhase1CompletionTcs() const
             {
                 return firstCheckpointPhase1CompletionTcs_.Get();
             }
@@ -210,65 +210,65 @@ namespace Data
                 return isFirstCheckpointOnFullCopy_;
             }
 
-            __declspec(property(get = get_periodicCheckpointTimeTicks)) LONG64 PeriodicCheckpointTimeTicks;
-            LONG64 get_periodicCheckpointTimeTicks() const
+            __declspec(property(get = get_periodicCheckpointTimeTicks)) std::int64_t PeriodicCheckpointTimeTicks;
+            std::int64_t get_periodicCheckpointTimeTicks() const
             {
                 return periodicCheckpointTimeTicks_;
             }
 
-            __declspec(property(get = get_PeriodicTruncationTimeStamp)) LONG64 PeriodicTruncationTimeStampTicks;
-            LONG64 get_PeriodicTruncationTimeStamp()
+            __declspec(property(get = get_PeriodicTruncationTimeStamp)) std::int64_t PeriodicTruncationTimeStampTicks;
+            std::int64_t get_PeriodicTruncationTimeStamp()
             {
                 return periodicTruncationTimeTicks_;
             }
 
             bool FreePreviousLinksLowerThanPsn(
-                __in LONG64 newHeadPsn,
-                __in InvalidLogRecords & invalidLogRecords) override;
+                std::int64_t newHeadPsn,
+                InvalidLogRecords & invalidLogRecords) override;
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         protected:
 
             void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
         private:
 
             BeginCheckpointLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in BeginTransactionOperationLogRecord & invalidBeginTx);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                BeginTransactionOperationLogRecord & invalidBeginTx);
 
             BeginCheckpointLogRecord(
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in BeginTransactionOperationLogRecord & invalidBeginTx,
-                __in bool dummy);
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                BeginTransactionOperationLogRecord & invalidBeginTx,
+                bool dummy);
 
             BeginCheckpointLogRecord(
-                __in bool isFirstCheckpointOnFullCopy,
-                __in ProgressVector & progressVector,
-                __in_opt BeginTransactionOperationLogRecord * const earliestPendingTransaction,
-                __in TxnReplicator::Epoch const & headEpoch,
-                __in TxnReplicator::Epoch const & epoch,
-                __in LONG64 lsn,
-                __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in BackupLogRecord const & lastCompletedBackupLogRecord,
-                __in ULONG progressVectorMaxEntries,
-                __in LONG64 periodicCheckpointTimeTicks,
-                __in LONG64 periodicTruncationTimeTicks);
+                bool isFirstCheckpointOnFullCopy,
+                ProgressVector & progressVector,
+                BeginTransactionOperationLogRecord * const earliestPendingTransaction,
+                TxnReplicator::Epoch const & headEpoch,
+                TxnReplicator::Epoch const & epoch,
+                std::int64_t lsn,
+                PhysicalLogRecord * const lastLinkedPhysicalRecord,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                BackupLogRecord const & lastCompletedBackupLogRecord,
+                std::uint32_t progressVectorMaxEntries,
+                std::int64_t periodicCheckpointTimeTicks,
+                std::int64_t periodicTruncationTimeTicks);
 
-            static const ULONG DiskSpaceUsed;
+            static const std::uint32_t DiskSpaceUsed;
 
             // Indicates if this is the first checkpoint on a full copy
             const bool isFirstCheckpointOnFullCopy_;
@@ -276,21 +276,21 @@ namespace Data
             void UpdateApproximateDiskSize();
 
             KGuid backupId_;
-            UINT backupLogRecordCount_;
-            UINT backupLogSize_;
+            std::uint32_t backupLogRecordCount_;
+            std::uint32_t backupLogSize_;
             CheckpointState::Enum checkpointState_;
             TxnReplicator::Epoch epoch_;
-            ULONG64 earliestPendingTransactionOffset_;
+            std::uint64_t earliestPendingTransactionOffset_;
             TxnReplicator::Epoch highestBackedUpEpoch_;
-            LONG64 highestBackedUpLsn_;
-            LONG64 lastStableLsn_;
+            std::int64_t highestBackedUpLsn_;
+            std::int64_t lastStableLsn_;
             ProgressVector::SPtr progressVector_;
-            LONG64 periodicCheckpointTimeTicks_;
-            LONG64 periodicTruncationTimeTicks_;
+            std::int64_t periodicCheckpointTimeTicks_;
+            std::int64_t periodicTruncationTimeTicks_;
 
             // Phase1 for first checkpoint on full copy on idle is when prepare and perform checkpoint are completed.
             // Phase2 is when copy pump drains the last lsn from the v1 repl and invokes complete checkpoint along with log rename
-            Data::Utilities::ThreadSafeSPtrCache<ktl::AwaitableCompletionSource<NTSTATUS>> firstCheckpointPhase1CompletionTcs_;
+            Data::Utilities::ThreadSafeSPtrCache<ktl::AwaitableCompletionSource<ktl::StatusCode>> firstCheckpointPhase1CompletionTcs_;
 
             // The following fields are not persisted
             BeginTransactionOperationLogRecord::SPtr earliestPendingTransaction_;

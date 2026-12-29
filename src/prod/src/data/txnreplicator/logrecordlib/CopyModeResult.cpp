@@ -14,11 +14,11 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 
 CopyModeResult::CopyModeResult(
-    __in int copyMode,
-    __in FullCopyReason::Enum fullCopyReason,
-    __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-    __in LONG64 sourceStartingLsn,
-    __in LONG64 targetStartingLsn)
+    int copyMode,
+    FullCopyReason::Enum fullCopyReason,
+    SharedProgressVectorEntry const & sharedProgressVectorEntry,
+    std::int64_t sourceStartingLsn,
+    std::int64_t targetStartingLsn)
     : KObject()
     , copyMode_(copyMode)
     , fullCopyReason_(fullCopyReason)
@@ -28,7 +28,7 @@ CopyModeResult::CopyModeResult(
 {
 }
 
-CopyModeResult::CopyModeResult(__in CopyModeResult const & other)
+CopyModeResult::CopyModeResult(CopyModeResult const & other)
     : copyMode_(other.copyMode_)
     , fullCopyReason_(other.fullCopyReason_)
     , sharedProgressVectorEntry_(other.sharedProgressVectorEntry_)
@@ -37,7 +37,7 @@ CopyModeResult::CopyModeResult(__in CopyModeResult const & other)
 {
 }
 
-CopyModeResult CopyModeResult::CreateCopyNoneResult(__in SharedProgressVectorEntry const & sharedProgressVectorEntry)
+CopyModeResult CopyModeResult::CreateCopyNoneResult(SharedProgressVectorEntry const & sharedProgressVectorEntry)
 {
     return CopyModeResult(
         CopyModeFlag::Enum::None,
@@ -48,8 +48,8 @@ CopyModeResult CopyModeResult::CreateCopyNoneResult(__in SharedProgressVectorEnt
 }
 
 CopyModeResult CopyModeResult::CreateFullCopyResult(
-    __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-    __in FullCopyReason::Enum fullCopyReason)
+    SharedProgressVectorEntry const & sharedProgressVectorEntry,
+    FullCopyReason::Enum fullCopyReason)
 {
     ASSERT_IFNOT(
         fullCopyReason != FullCopyReason::Enum::Invalid, 
@@ -64,9 +64,9 @@ CopyModeResult CopyModeResult::CreateFullCopyResult(
 }
 
 CopyModeResult CopyModeResult::CreatePartialCopyResult(
-    __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-    __in LONG64 sourceStartingLsn,
-    __in LONG64 targetStartingLsn)
+    SharedProgressVectorEntry const & sharedProgressVectorEntry,
+    std::int64_t sourceStartingLsn,
+    std::int64_t targetStartingLsn)
 {
     return CopyModeResult(
         CopyModeFlag::Enum::Partial,
@@ -77,10 +77,10 @@ CopyModeResult CopyModeResult::CreatePartialCopyResult(
 }
 
 CopyModeResult CopyModeResult::CreateFalseProgressCopyResult(
-    __in LONG64 lastRecoveredAtomicRedoOperationLsnAtTarget,
-    __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-    __in LONG64 sourceStartingLsn,
-    __in LONG64 targetStartingLsn)
+    std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget,
+    SharedProgressVectorEntry const & sharedProgressVectorEntry,
+    std::int64_t sourceStartingLsn,
+    std::int64_t targetStartingLsn)
 {
     if (lastRecoveredAtomicRedoOperationLsnAtTarget > sourceStartingLsn)
     {

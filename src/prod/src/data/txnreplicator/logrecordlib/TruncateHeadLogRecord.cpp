@@ -14,14 +14,14 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-const ULONG TruncateHeadLogRecord::DiskSpaceUsed = sizeof(LONG32) + sizeof(bool);
+const std::uint32_t TruncateHeadLogRecord::DiskSpaceUsed = sizeof(std::int32_t) + sizeof(bool);
 
 TruncateHeadLogRecord::TruncateHeadLogRecord(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in IndexingLogRecord & invalidIndexingLogRecord)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    IndexingLogRecord & invalidIndexingLogRecord)
     : LogHeadRecord(recordType, recordPosition, lsn, invalidPhysicalLogRecord, invalidIndexingLogRecord)
     , isStable_(false)
     , truncationState_(TruncationState::Invalid)
@@ -33,12 +33,12 @@ TruncateHeadLogRecord::TruncateHeadLogRecord(
 }
 
 TruncateHeadLogRecord::TruncateHeadLogRecord(
-    __in IndexingLogRecord & logHeadRecord,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in bool isStable,
-    __in LONG64 periodicTruncationTimeStamp)
+    IndexingLogRecord & logHeadRecord,
+    std::int64_t lsn,
+    PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    bool isStable,
+    std::int64_t periodicTruncationTimeStamp)
     : LogHeadRecord(LogRecordType::Enum::TruncateHead, logHeadRecord, lsn, lastLinkedPhysicalRecord, invalidPhysicalLogRecord)
     , isStable_(isStable)
     , truncationState_(TruncationState::Invalid)
@@ -52,13 +52,13 @@ TruncateHeadLogRecord::~TruncateHeadLogRecord()
 }
 
 TruncateHeadLogRecord::SPtr TruncateHeadLogRecord::Create(
-    __in IndexingLogRecord & logHeadRecord,
-    __in LONG64 lsn,
-    __in_opt PhysicalLogRecord * const lastLinkedPhysicalRecord,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in bool isStable,
-    __in LONG64 periodicTruncationTimeStamp,
-    __in KAllocator & allocator)
+    IndexingLogRecord & logHeadRecord,
+    std::int64_t lsn,
+    PhysicalLogRecord * const lastLinkedPhysicalRecord,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    bool isStable,
+    std::int64_t periodicTruncationTimeStamp,
+    KAllocator & allocator)
 {
     TruncateHeadLogRecord* pointer = _new(TRUNCATEHEADLOGRECORD_TAG, allocator) TruncateHeadLogRecord(
         logHeadRecord, 
@@ -73,12 +73,12 @@ TruncateHeadLogRecord::SPtr TruncateHeadLogRecord::Create(
 }
 
 TruncateHeadLogRecord::SPtr TruncateHeadLogRecord::Create(
-    __in LogRecordType::Enum recordType,
-    __in ULONG64 recordPosition,
-    __in LONG64 lsn,
-    __in PhysicalLogRecord & invalidPhysicalLogRecord,
-    __in IndexingLogRecord & invalidIndexingLogRecord,
-    __in KAllocator & allocator)
+    LogRecordType::Enum recordType,
+    std::uint64_t recordPosition,
+    std::int64_t lsn,
+    PhysicalLogRecord & invalidPhysicalLogRecord,
+    IndexingLogRecord & invalidIndexingLogRecord,
+    KAllocator & allocator)
 {
     TruncateHeadLogRecord* pointer = _new(TRUNCATEHEADLOGRECORD_TAG, allocator) TruncateHeadLogRecord(
         recordType, 
@@ -104,15 +104,15 @@ void TruncateHeadLogRecord::UpdateApproximateDiskSize()
 }
 
 void TruncateHeadLogRecord::Read(
-    __in BinaryReader & binaryReader,
-    __in bool isPhysicalRead)
+    BinaryReader & binaryReader,
+    bool isPhysicalRead)
 {
     __super::Read(binaryReader, isPhysicalRead);
 
-    ULONG32 startingPosition = binaryReader.Position;
-    ULONG32 sizeOfSection = 0;
+    std::uint32_t startingPosition = binaryReader.Position;
+    std::uint32_t sizeOfSection = 0;
     binaryReader.Read(sizeOfSection);
-    ULONG32 endPosition = startingPosition + sizeOfSection;
+    std::uint32_t endPosition = startingPosition + sizeOfSection;
 
     binaryReader.Read(isStable_);
 
@@ -133,20 +133,20 @@ void TruncateHeadLogRecord::Read(
 }
 
 void TruncateHeadLogRecord::Write(
-    __in BinaryWriter & binaryWriter,
-    __inout OperationData & operationData,
-    __in bool isPhysicalWrite,
-    __in bool forceRecomputeOffsets)
+    BinaryWriter & binaryWriter,
+    OperationData & operationData,
+    bool isPhysicalWrite,
+    bool forceRecomputeOffsets)
 {
     __super::Write(binaryWriter, operationData, isPhysicalWrite, forceRecomputeOffsets);
-    ULONG32 startingPosition = binaryWriter.Position;
+    std::uint32_t startingPosition = binaryWriter.Position;
     
-    binaryWriter.Position += sizeof(ULONG32);
+    binaryWriter.Position += sizeof(std::uint32_t);
     binaryWriter.Write(isStable_);
     binaryWriter.Write(periodicTruncationTimeTicks_);
 
-    ULONG32 endPosition = binaryWriter.Position;
-    ULONG32 sizeOfSection = endPosition - startingPosition;
+    std::uint32_t endPosition = binaryWriter.Position;
+    std::uint32_t sizeOfSection = endPosition - startingPosition;
 
     binaryWriter.Position = startingPosition;
     binaryWriter.Write(sizeOfSection);
@@ -156,7 +156,7 @@ void TruncateHeadLogRecord::Write(
     operationData.Append(*kBuffer);
 }
 
-bool TruncateHeadLogRecord::Test_Equals(__in LogRecord const & other) const
+bool TruncateHeadLogRecord::Test_Equals(LogRecord const & other) const
 {
     TruncateHeadLogRecord const & otherTruncateHeadLogRecord = dynamic_cast<TruncateHeadLogRecord const &>(other);
 

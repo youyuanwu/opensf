@@ -17,21 +17,21 @@ namespace Data
         public:
 
             static UpdateEpochLogRecord::SPtr Create(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in KAllocator & allocator);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                KAllocator & allocator);
 
             static UpdateEpochLogRecord::SPtr Create(
-                __in TxnReplicator::Epoch const & epoch,
-                __in LONG64 primaryReplicaId,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in KAllocator & allocator);
+                TxnReplicator::Epoch const & epoch,
+                std::int64_t primaryReplicaId,
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                KAllocator & allocator);
 
             static UpdateEpochLogRecord::SPtr CreateZeroUpdateEpochLogRecord(
-                __in PhysicalLogRecord & invalidPhysicalLogRecord,
-                __in KAllocator & allocator);
+                PhysicalLogRecord & invalidPhysicalLogRecord,
+                KAllocator & allocator);
 
             virtual std::wstring ToString() const override;
 
@@ -41,8 +41,8 @@ namespace Data
                 return epoch_;
             }
 
-            __declspec(property(get = get_PrimaryReplicaId)) LONG64 PrimaryReplicaId;
-            LONG64 get_PrimaryReplicaId() const
+            __declspec(property(get = get_PrimaryReplicaId)) std::int64_t PrimaryReplicaId;
+            std::int64_t get_PrimaryReplicaId() const
             {
                 return primaryReplicaId_;
             }
@@ -53,50 +53,50 @@ namespace Data
                 return timeStamp_;
             }
 
-            bool Test_Equals(__in LogRecord const & other) const override;
+            bool Test_Equals(LogRecord const & other) const override;
 
         private:
 
             virtual void Read(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead) override;
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead) override;
 
             virtual void ReadLogical(
-                __in Utilities::OperationData const & operationData,
-                __inout INT & index) override;
+                Utilities::OperationData const & operationData,
+                int & index) override;
 
             virtual void Write(
-                __in Utilities::BinaryWriter & binaryWriter,
-                __inout Utilities::OperationData & operationData,
-                __in bool isPhysicalWrite,
-                __in bool forceRecomputeOffsets) override;
+                Utilities::BinaryWriter & binaryWriter,
+                Utilities::OperationData & operationData,
+                bool isPhysicalWrite,
+                bool forceRecomputeOffsets) override;
 
-            ULONG GetSizeOnWire() const override;
-
-            UpdateEpochLogRecord(
-                __in LogRecordType::Enum recordType,
-                __in ULONG64 recordPosition,
-                __in LONG64 lsn,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+            std::uint32_t GetSizeOnWire() const override;
 
             UpdateEpochLogRecord(
-                __in TxnReplicator::Epoch const & epoch,
-                __in LONG64 primaryReplicaId,
-                __in PhysicalLogRecord & invalidPhysicalLogRecord);
+                LogRecordType::Enum recordType,
+                std::uint64_t recordPosition,
+                std::int64_t lsn,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
-            UpdateEpochLogRecord(__in PhysicalLogRecord & invalidPhysicalLogRecord);
+            UpdateEpochLogRecord(
+                TxnReplicator::Epoch const & epoch,
+                std::int64_t primaryReplicaId,
+                PhysicalLogRecord & invalidPhysicalLogRecord);
 
-            static const ULONG DiskSpaceUsed;
-            static const ULONG SizeOnWireIncrement;
+            UpdateEpochLogRecord(PhysicalLogRecord & invalidPhysicalLogRecord);
+
+            static const std::uint32_t DiskSpaceUsed;
+            static const std::uint32_t SizeOnWireIncrement;
 
             void UpdateApproximateDiskSize();
 
             void ReadPrivate(
-                __in Utilities::BinaryReader & binaryReader,
-                __in bool isPhysicalRead);
+                Utilities::BinaryReader & binaryReader,
+                bool isPhysicalRead);
 
             TxnReplicator::Epoch epoch_;
-            LONG64 primaryReplicaId_;
+            std::int64_t primaryReplicaId_;
             Common::DateTime timeStamp_;
         };
     }

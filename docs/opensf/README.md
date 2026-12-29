@@ -3131,6 +3131,13 @@ formatting live in `KtlLoggerNode`, outside the native log interfaces.
 `OpenSF.LogicalLog.Test` checks the full 512-unit UTF-16 path, GUIDs and
 size fields, plus an append, flush and read through the file-backed log.
 
+`LogRecordLib` also uses `OPENSF_SDK_MODULES_ONLY`. Include `RecordTypes.h`
+for log records, `ReaderTypes.h` for physical readers or `CopyTypes.h` for
+copy streams. Do not pull the replicator configuration or COM headers into
+these entry points. `IOMonitor` checks the current slow I/O threshold.
+Only the async adapters need the complete callback context in
+[OperationDataStreamContext.h](../../src/prod/src/data/txnreplicator/common/OperationDataStreamContext.h).
+
 ```sh
 cmake --build --preset linux-release --target KNodeTableUserTests.exe txnreplicator.test tstore.test
 ctest --preset linux-release -R '^(KNodeTable|txnreplicator\.test|tstore\.test)$'

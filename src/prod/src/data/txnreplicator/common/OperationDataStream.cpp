@@ -5,6 +5,7 @@
 
 #include "AllocationTags.h"
 #include "TransactionTypes.h"
+#include "OperationDataStreamContext.h"
 
 import std;
 import opensf.common.tracing;
@@ -12,6 +13,27 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
+
+class TxnReplicator::OperationDataStream::AsyncGetNextContextImpl
+    : public AsyncGetNextContext
+{
+    friend OperationDataStream;
+    K_FORCE_SHARED(AsyncGetNextContextImpl)
+
+public:
+    HRESULT StartGetNext(
+        KAsyncContextBase * const parentAsyncContext,
+        KAsyncContextBase::CompletionCallback callback) noexcept override;
+    HRESULT GetResult(Data::Utilities::OperationData::CSPtr & result) noexcept override;
+
+protected:
+    void OnStart() noexcept override;
+
+private:
+    ktl::Task DoWork() noexcept;
+    OperationDataStream::SPtr parent_;
+    Data::Utilities::OperationData::CSPtr result_;
+};
 
 OperationDataStream::OperationDataStream()
     : KObject()

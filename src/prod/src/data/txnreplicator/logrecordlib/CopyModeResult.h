@@ -15,24 +15,24 @@ namespace Data
 
         public:
 
-            static CopyModeResult CreateCopyNoneResult(__in SharedProgressVectorEntry const & sharedProgressVectorEntry);
+            static CopyModeResult CreateCopyNoneResult(SharedProgressVectorEntry const & sharedProgressVectorEntry);
 
             static CopyModeResult CreateFullCopyResult(
-                __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                __in FullCopyReason::Enum fullCopyReason);
+                SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                FullCopyReason::Enum fullCopyReason);
 
             static CopyModeResult CreatePartialCopyResult(
-                __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                __in LONG64 sourceStartingLsn,
-                __in LONG64 targetStartingLsn);
+                SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                std::int64_t sourceStartingLsn,
+                std::int64_t targetStartingLsn);
 
             static CopyModeResult CreateFalseProgressCopyResult(
-                __in LONG64 lastRecoveredAtomicRedoOperationLsnAtTarget,
-                __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                __in LONG64 sourceStartingLsn,
-                __in LONG64 targetStartingLsn);
+                std::int64_t lastRecoveredAtomicRedoOperationLsnAtTarget,
+                SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                std::int64_t sourceStartingLsn,
+                std::int64_t targetStartingLsn);
 
-            CopyModeResult(__in CopyModeResult const & other);
+            CopyModeResult(CopyModeResult const & other);
 
             __declspec(property(get = get_CopyMode)) int CopyModeEnum;
             int get_CopyMode() const
@@ -52,14 +52,14 @@ namespace Data
                 return sharedProgressVectorEntry_;
             }
 
-            __declspec(property(get = get_SourceStartingLsn)) LONG64 SourceStartingLsn;
-            LONG64 get_SourceStartingLsn() const
+            __declspec(property(get = get_SourceStartingLsn)) std::int64_t SourceStartingLsn;
+            std::int64_t get_SourceStartingLsn() const
             {
                 return sourceStartingLsn_;
             }
 
-            __declspec(property(get = get_TargetStartingLsn)) LONG64 TargetStartingLsn;
-            LONG64 get_TargetStartingLsn() const
+            __declspec(property(get = get_TargetStartingLsn)) std::int64_t TargetStartingLsn;
+            std::int64_t get_TargetStartingLsn() const
             {
                 return targetStartingLsn_;
             }
@@ -69,17 +69,17 @@ namespace Data
             CopyModeResult();
 
             CopyModeResult(
-                __in int copyMode,
-                __in FullCopyReason::Enum fullCopyReason,
-                __in SharedProgressVectorEntry const & sharedProgressVectorEntry,
-                __in LONG64 sourceStartingLsn,
-                __in LONG64 targetStartingLsn);
+                int copyMode,
+                FullCopyReason::Enum fullCopyReason,
+                SharedProgressVectorEntry const & sharedProgressVectorEntry,
+                std::int64_t sourceStartingLsn,
+                std::int64_t targetStartingLsn);
 
             int const copyMode_;
             FullCopyReason::Enum const fullCopyReason_;
             SharedProgressVectorEntry const sharedProgressVectorEntry_;
-            LONG64 const sourceStartingLsn_;
-            LONG64 const targetStartingLsn_;
+            std::int64_t const sourceStartingLsn_;
+            std::int64_t const targetStartingLsn_;
         };
     }
 }

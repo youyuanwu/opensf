@@ -5,8 +5,22 @@
 
 #pragma once
 
+#include <memory>
+#include "Common/StopwatchTime.h"
+#include "Common/SystemHealthReportCode.h"
+#include "data/utilities/PartitionedReplicaTraceComponent.h"
+
+namespace Reliability::ReplicationComponent
+{
+    class IReplicatorHealthClient;
+    using IReplicatorHealthClientSPtr = std::shared_ptr<IReplicatorHealthClient>;
+}
+
 namespace TxnReplicator
 {
+        class TRInternalSettings;
+        using TRInternalSettingsSPtr = std::shared_ptr<TRInternalSettings>;
+
         //
         // Monitors the duration of a given event and reports health if necessary
         // Reports are initiated when a threshold of slow events is met within a specific time threshold
@@ -20,14 +34,16 @@ namespace TxnReplicator
 
         public:
             static IOMonitor::SPtr Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in std::wstring const & operationName,
-                __in Common::SystemHealthReportCode::Enum healthReportCode,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in KAllocator & allocator);
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                std::wstring const & operationName,
+                Common::SystemHealthReportCode::Enum healthReportCode,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                KAllocator & allocator);
 
-            static Common::TimeSpan ComputeRefreshTime(__in Common::TimeSpan const & timeThreshold);
+            static Common::TimeSpan ComputeRefreshTime(Common::TimeSpan const & timeThreshold);
+
+            void OnLogOperation(Common::TimeSpan const& elapsed);
 
             //
             // Called by classes using the IOMonitor to indicate a slow operation has occurred (ref. PhysicalLogWriter/LogRecords.cpp)
@@ -41,17 +57,17 @@ namespace TxnReplicator
 
         private:
             IOMonitor(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in std::wstring const & operationName,
-                __in Common::SystemHealthReportCode::Enum healthReportCode,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient);
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                std::wstring const & operationName,
+                Common::SystemHealthReportCode::Enum healthReportCode,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient);
 
             // Validate configuration values
             bool IsValidConfiguration();
 
             // Initialize KArray of stopwatch timestamps
-            NTSTATUS InitializeIfNecessary();
+            ktl::StatusCode InitializeIfNecessary();
 
             // Pointer to a config object shared throughout this replicator instance
             // SlowLogIODuration represents the duration after which a log operation is considered 'slow'
@@ -81,6 +97,6 @@ namespace TxnReplicator
             Common::TimeSpan refreshHealthReportTimeThreshold_;
 
             // Current index into the slow operations KArray
-            ULONG currentSlowOpIndex_;
+            std::uint32_t currentSlowOpIndex_;
         };
 }
