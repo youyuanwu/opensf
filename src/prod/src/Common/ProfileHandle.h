@@ -9,13 +9,12 @@
 #include <windows.h>
 #include "Common/HandleBase.h"
 #include "Common/macro.h"
+#include "Common/SecurityFwd.h"
 #include "Common/TokenHandle.h"
 
 namespace Common
 {
-    class ProfileHandle;
     typedef std::unique_ptr<ProfileHandle> ProfileHandleUPtr;
-    typedef std::shared_ptr<ProfileHandle> ProfileHandleSPtr;
 
     class ProfileHandle : public HandleBase<HANDLE>
     {

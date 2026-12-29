@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <windows.h>
+#include <FabricAbi.h>
 
 #define FILE_READ_DATA (0x0001)
 #define GENERIC_READ (0x80000000L)

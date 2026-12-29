@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Common/AccessToken.h"
+#include "Common/SecurityFwd.h"
+#include "Common/SecureString.h"
+#include "Common/Win32Types.h"
 #include "Common/Directory.h"
 #include "Common/File.h"
 #include "Common/Path.h"

@@ -39,11 +39,11 @@ namespace Management
                 auto error = RepairScopeIdentifierBase::CreateSPtrFromPublicApi(*publicDescription.Scope, scope_);
                 if (!error.IsSuccess()) { return error; }
 
-                HRESULT hr = Common::StringUtility::LpcwstrToWstring(
+                auto const hr = Common::StringUtility::LpcwstrToWstring(
                     publicDescription.RepairTaskId,
                     false,
                     taskId_);
-                if (FAILED(hr)) { return Common::ErrorCode::FromHResult(hr); }
+                if (hr < 0) { return Common::ErrorCode::FromHResult(hr); }
 
                 version_ = static_cast<uint64>(publicDescription.Version);
                 requestAbort_ = publicDescription.RequestAbort ? true : false;

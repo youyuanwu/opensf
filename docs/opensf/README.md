@@ -1231,8 +1231,11 @@ Winsock startup declarations in Windows branches. The Linux XML reader
 creates its libxml memory stream through `XmlLiteWriterOutputStream`, not
 through a shell API.
 
-Limit `winnt.h` to security descriptors, SIDs and access rights at the
-security, lease and process boundaries. `Common/ThreadpoolWork.h` declares
+Use `Common/SecurityFwd.h` for shared token and SID pointers. Include
+`Common/AccessToken.h` where token operations are called and `Common/Sid.h`
+where the SID records are needed. The Linux `winnt.h` uses `FabricAbi.h`
+directly. Limit it to security, lease and process access records.
+`Common/ThreadpoolWork.h` declares
 the opaque work handles used by the Linux callback adapter. For bitwise
 operations on flags, declare `DECLARE_ENUM_FLAGS(Enum)` in the enum's
 namespace with `Common/EnumFlags.h`, as in the repair task types.

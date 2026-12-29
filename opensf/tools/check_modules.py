@@ -187,6 +187,10 @@ LINUX_CERTIFICATE_OBJECTS = (
     "/ClientConnectionManager.cpp.o", "/EntreeServiceProxy.cpp.o", "/common/OpenSsl.Test.cpp.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/SecurityPrincipalHelper.cpp.o", "/FabricClientImpl.cpp.o",
+    "/ApplicationUpgradeProgressResult.cpp.o", "/UpgradeProgressResult.cpp.o",
+    "/AzureImageStore.cpp.o", "/FileImageStore.cpp.o", "/ImageStoreAccessDescription.cpp.o",
+    "/NativeImageStoreProgressState.cpp.o", "/ImageStoreUtility.cpp.o", "/ImageStoreUtility.Test.cpp.o",
     "/AccountHelper.cpp.o", "/AccountHelper.Test.cpp.o", "/SecurityConfig.Certificates.cpp.o",
     "/CentralSecretServiceConfig.cpp.o", "/servicemodel/manifest.cppm.o",
     "/FabricEnvironment.cpp.o", "/TraceEvent.cpp.o", "/TraceSession.cpp.o",
@@ -340,7 +344,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
             if "/compat/sdk/winnt.h" in record and not any(
-                    path.endswith(("/Common/Sid.h", "/Common/SecurityUtility.h", "/Lease/linux/leaselayerio.h",
+                    path.endswith(("/Common/Sid.h", "/Lease/linux/leaselayerio.h",
                                    "/Common/ProcessWait.Test.cpp")) for path in dependencies):
                 yield f"{obj}: winnt.h outside security, lease and process access records"
             if "/compat/sdk/rpc.h" in record and not any(
@@ -422,6 +426,16 @@ def main():
         source = Path(entry["directory"]) / entry["file"]
         if target in ("objects_FailoverRA", "RA.Test"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/ProcessWait.h")
+        if (target in ("objects_ImageStore", "ImageStore.Test", "objects_FileStoreService", "objects_Client")
+                or source.as_posix().endswith(("/node/services.cppm", "/ClusterBaselineAsyncOperation.cpp"))):
+            forbidden += ("/Common/SecurityDescriptor.h", "/Common/ProfileHandle.h")
+            if not source.as_posix().endswith("/FileStoreService/Utility.cpp"):
+                forbidden += ("/Common/Sid.h", "/compat/sdk/winnt.h")
+            if not source.as_posix().endswith((
+                    "/ImageStore/FileImageStore.cpp", "/ImageStore/ImageStoreAccessDescription.cpp",
+                    "/ImageStore/ImageStoreFactory.cpp", "/FileStoreService/ImpersonatedSMBCopyContext.cpp",
+                    "/FileStoreService/Utility.cpp")):
+                forbidden += ("/Common/AccessToken.h",)
         if target == "objects_SystemServices":
             forbidden += ("/compat/sdk/windows.h",)
             if source.name != "ServiceDirectMessagingAgentMessage.cpp":
@@ -443,6 +457,9 @@ def main():
         if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):
             forbidden += ("/compat/sdk/SocketRecords.h",)
         if source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp", "/Common/IpUtility.cpp",
+                                       "/Common/Sid.Linux.cpp", "/Common/AccessToken.cpp", "/Common/SecurityUtility.cpp",
+                                       "/Common/SecurityPrincipalHelper.Linux.cpp", "/Common/ProcessWait.Test.cpp",
+                                       "/Common/CryptoUtility.cpp", "/ImageStore/IImageStore.cpp", "/ImageStore/FileImageStore.Test.cpp",
                                        "/Common/RegistryKeyLinux.cpp",
                                        "/Common/Throw.cpp", "/retail/native/FabricGateway/Main.cpp",
                                        "/Common/ProcessUtility.Linux.cpp", "/DnsService/src/Utility.cpp")):

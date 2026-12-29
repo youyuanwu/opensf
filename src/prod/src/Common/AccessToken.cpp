@@ -29,13 +29,13 @@ StringLiteral TraceType_AccessToken = "AccessToken";
 AccessToken::AccessToken() {}
 AccessToken::~AccessToken() {}
 
-ErrorCode AccessToken::Impersonate(__out ImpersonationContextUPtr & impersonationContext)
+ErrorCode AccessToken::Impersonate(ImpersonationContextUPtr & impersonationContext)
 {
     impersonationContext = make_unique<ImpersonationContext>(nullptr);
     return ErrorCode::Success();
 }
 
-ErrorCode AccessToken::GetUserSid(__out SidSPtr & sid)
+ErrorCode AccessToken::GetUserSid(SidSPtr & sid)
 {
     SidUPtr sidUPtr;
     ErrorCode error = BufferedSid::GetCurrentUserSid(sidUPtr);
@@ -46,14 +46,14 @@ ErrorCode AccessToken::GetUserSid(__out SidSPtr & sid)
     return error;
 }
 
-ErrorCode AccessToken::DuplicateToken(DWORD desiredAccess, __out AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::DuplicateToken(Win32ULong desiredAccess, AccessTokenSPtr & accessToken)
 {
     accessToken = make_shared<AccessToken>();
     accessToken->uid_ = this->uid_;
     return ErrorCode::Success();
 }
 
-ErrorCode AccessToken::CreateProcessToken(HANDLE processHandle, DWORD desiredAccess, __out AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::CreateProcessToken(NativeHandle processHandle, Win32ULong desiredAccess, AccessTokenSPtr & accessToken)
 {
     uid_t uid = 0;
     auto processId = reinterpret_cast<uintptr_t>(processHandle);
@@ -87,21 +87,21 @@ ErrorCode AccessToken::CreateProcessToken(HANDLE processHandle, DWORD desiredAcc
     return ErrorCode::Success();
 }
 
-ErrorCode AccessToken::CreateRestrictedToken(PSID sidToDeny, __out AccessTokenSPtr & restrictedToken)
+ErrorCode AccessToken::CreateRestrictedToken(SidPointer sidToDeny, AccessTokenSPtr & restrictedToken)
 {
-    UNREFERENCED_PARAMETER(sidToDeny);
+    (void)sidToDeny;
 
     restrictedToken = make_shared<AccessToken>();
     return ErrorCode::Success();
 }
 
-ErrorCode AccessToken::CreateServiceAccountToken(wstring const & serviceAccountName, wstring const & domain, wstring const & password, bool loadProfile, PSID const & sid, __out AccessTokenSPtr & accessToken)
+ErrorCode AccessToken::CreateServiceAccountToken(wstring const & serviceAccountName, wstring const & domain, wstring const & password, bool loadProfile, SidPointer const & sid, AccessTokenSPtr & accessToken)
 {
-    UNREFERENCED_PARAMETER(serviceAccountName);
-    UNREFERENCED_PARAMETER(domain);
-    UNREFERENCED_PARAMETER(password);
-    UNREFERENCED_PARAMETER(loadProfile);
-    UNREFERENCED_PARAMETER(sid);
+    (void)serviceAccountName;
+    (void)domain;
+    (void)password;
+    (void)loadProfile;
+    (void)sid;
 
     accessToken = make_shared<AccessToken>();
     return ErrorCode::Success();
@@ -113,7 +113,7 @@ ErrorCode AccessToken::CreateDomainUserToken(
     SecureString const & password,
     bool,
     bool loadProfile,
-    PSID const & sid,
+    SidPointer const & sid,
     AccessTokenSPtr & accessToken)
 {
     // The Linux token stores credentials without a Windows logon type or provider.
@@ -124,11 +124,11 @@ ErrorCode AccessToken::CreateUserToken(
     wstring const & accountName,
     wstring const & domain,
     wstring const & password,
-    DWORD logonType,
-    DWORD logonProvider,
+    Win32ULong logonType,
+    Win32ULong logonProvider,
     bool loadProfile,
-    PSID const & sid,
-    __out AccessTokenSPtr & accessToken)
+    SidPointer const & sid,
+    AccessTokenSPtr & accessToken)
 {
     accessToken = make_shared<AccessToken>();
     accessToken->accountName_ = accountName;

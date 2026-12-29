@@ -23,7 +23,7 @@ namespace Management
                 std::wstring const & destinationDirectory,
                 bool applyCompression,
                 std::wstring const & sfPkgName,
-                __out std::wstring & sfPkgFilePath);
+                std::wstring & sfPkgFilePath);
 
             // Expands a given sfpkg file in the specified directory.
             // The sfpkg file must exist and have '.sfpkg' extension.
@@ -42,7 +42,7 @@ namespace Management
             static Common::ErrorCode TryExtractApplicationPackage(
                 std::wstring const & appPackageRootDirectory, 
                 Api::INativeImageStoreProgressEventHandlerPtr const &,
-                __out bool & archiveExists);
+                bool & archiveExists);
 
         private:
 

@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "ImageStoreTypes.h"
+#include <winerror.h>
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "Common/ExclusiveFile.h"
@@ -129,8 +130,8 @@ ErrorCode IImageStore::DownloadToCache(
     bool checkForArchive,
     bool isStaging,
     Common::TimeSpan const timeout,
-    __out std::wstring & cacheObject,
-    __out bool & alreadyInCache)
+    std::wstring & cacheObject,
+    bool & alreadyInCache)
 {
     Trace.WriteInfo(
         ImageStoreLiteral,
@@ -332,7 +333,7 @@ Common::ErrorCode IImageStore::DownloadContent(
     vector<wstring> localObjects;
     vector<shared_ptr<vector<wstring>>> skipFiles;
     vector<CopyFlag::Enum> flags;
-    vector<BOOLEAN> checkMarkFiles;
+    vector<unsigned char> checkMarkFiles;
 
     remoteObjects.push_back(remoteObject);
     localObjects.push_back(localObject);
@@ -770,7 +771,7 @@ ErrorCode IImageStore::UploadContent(
 
 ErrorCode IImageStore::DoesContentExistInCache(
     std::wstring const & object,
-    __out bool & objectExists)
+    bool & objectExists)
 {
     objectExists = false;
 
@@ -809,7 +810,7 @@ ErrorCode IImageStore::DoesContentExistInCache(
 ErrorCode IImageStore::DoesContentExist(
     std::vector<std::wstring> const & remoteObjects, 
     Common::TimeSpan const timeout,
-    __out std::map<std::wstring, bool> & objectExistsMap)
+    std::map<std::wstring, bool> & objectExistsMap)
 {
     return OnDoesContentExistInStore(remoteObjects, timeout, objectExistsMap);
 }
@@ -859,7 +860,7 @@ ErrorCode IImageStore::CopyObjects(
     vector<wstring> const & destinationTags,
     vector<shared_ptr<vector<wstring>>> const & skipFiles,
     vector<CopyFlag::Enum> const & flags, 
-    vector<BOOLEAN> const & checkMarkFiles,
+    vector<unsigned char> const & checkMarkFiles,
     Common::TimeSpan const timeout)
 {
     ASSERT_IFNOT(
@@ -979,7 +980,7 @@ ErrorCode IImageStore::CopyObjects(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, __inout std::wstring & checksumValue)
+ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, std::wstring & checksumValue)
 {
     wstring textW;
     try
@@ -1015,7 +1016,7 @@ ErrorCode IImageStore::ReadChecksumFile(std::wstring const & fileName, __inout s
     return ErrorCodeValue::Success;
 }
 
-ErrorCode IImageStore::GetStoreChecksumValue(wstring const & remoteChecksumFile, __inout wstring & checksum)
+ErrorCode IImageStore::GetStoreChecksumValue(wstring const & remoteChecksumFile, wstring & checksum)
 {
     wstring tempDir = Path::Combine(cacheRoot_, IImageStore::CacheTempDirectory);
     ErrorCode error;
@@ -1093,7 +1094,7 @@ ErrorCode IImageStore::ReplaceErrorCode(ErrorCode const & errorCode)
     return errorCode;
 }
 
-ErrorCode IImageStore::DoesArchiveExistInStore(wstring const & archive, TimeSpan const timeout, __out bool & result)
+ErrorCode IImageStore::DoesArchiveExistInStore(wstring const & archive, TimeSpan const timeout, bool & result)
 {
     result = false;
 

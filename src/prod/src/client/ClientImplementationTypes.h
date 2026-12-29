@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Common/AccessToken.h"
 #include "ClientRequestTypes.h"
 #include "Common/CompletedAsyncOperation.h"
 #include "Common/Socket.h"

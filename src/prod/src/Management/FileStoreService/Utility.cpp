@@ -6,9 +6,11 @@
 #include "Common/StringResource.h"
 #include "inc/resourceids.h"
 #include "FileClientTypes.h"
+#include "Common/AccessToken.h"
 #include "Common/AccountHelper.h"
 #include "Common/Endpoint.h"
 #include "Common/FabricConstants.h"
+#include "Common/Sid.h"
 #if defined(PLATFORM_UNIX)
 #include <pwd.h>
 #include <grp.h>
@@ -215,7 +217,7 @@ ErrorCode Utility::RetriableOperation(std::function<ErrorCode()> const & operati
     return result;
 }
 
-ErrorCode Utility::GetPrimaryAccessToken(__inout Common::AccessTokenSPtr & primaryAccessToken)
+ErrorCode Utility::GetPrimaryAccessToken(Common::AccessTokenSPtr & primaryAccessToken)
 {
     return GetAccessToken(
         Constants::PrimaryFileStoreServiceUser,
@@ -229,7 +231,7 @@ ErrorCode Utility::GetPrimaryAccessToken(__inout Common::AccessTokenSPtr & prima
         primaryAccessToken);
 }
 
-ErrorCode Utility::GetSecondaryAccessToken(__inout Common::AccessTokenSPtr & secondaryAccessToken)
+ErrorCode Utility::GetSecondaryAccessToken(Common::AccessTokenSPtr & secondaryAccessToken)
 {
     return GetAccessToken(
         Constants::SecondaryFileStoreServiceUser,
@@ -244,8 +246,8 @@ ErrorCode Utility::GetSecondaryAccessToken(__inout Common::AccessTokenSPtr & sec
 }
 
 ErrorCode Utility::GetAccessTokens(
-    __inout AccessTokensCollection & tokenMap,
-    __inout AccessTokensList & newTokens)
+    AccessTokensCollection & tokenMap,
+    AccessTokensList & newTokens)
 {
     newTokens.clear();
 
@@ -331,8 +333,8 @@ std::vector<Utility::CommonNameConfig> Utility::GetCommonNamesFromConfig()
 }
 
 ErrorCode Utility::GetCommonNamesAccessTokens(
-    __inout AccessTokensCollection & tokenMap,
-    __inout AccessTokensList & newTokens)
+    AccessTokensCollection & tokenMap,
+    AccessTokensList & newTokens)
 {
     auto error(ErrorCode::Success());
 
@@ -419,7 +421,7 @@ bool Utility::HasThumbprintAccountsConfigured()
 }
 
 ErrorCode Utility::GetPrincipalsDescriptionFromConfigByThumbprint(
-    __inout ServiceModel::PrincipalsDescriptionUPtr & principalDescription)
+    ServiceModel::PrincipalsDescriptionUPtr & principalDescription)
 {
     if (!Utility::HasThumbprintAccountsConfigured())
     {
@@ -491,8 +493,8 @@ ErrorCode Utility::GetPrincipalsDescriptionFromConfigByThumbprint(
 
 Common::ErrorCode Utility::GetPrincipalsDescriptionFromConfigByCommonName(
     std::vector<std::wstring> const & currentThumbprints,
-    __inout ServiceModel::PrincipalsDescriptionUPtr & principalDescription,
-    __inout std::vector<std::wstring> & newThumbprints)
+    ServiceModel::PrincipalsDescriptionUPtr & principalDescription,
+    std::vector<std::wstring> & newThumbprints)
 {
     auto error(ErrorCode::Success());
     newThumbprints.clear();
@@ -560,7 +562,7 @@ Common::ErrorCode Utility::GetPrincipalsDescriptionFromConfigByCommonName(
 }
 
 PrincipalsDescriptionUPtr Utility::CreateFileStoreServicePrincipalDescription(
-    __out std::wstring & defaultUserParentApplicationGroupName)
+    std::wstring & defaultUserParentApplicationGroupName)
 {
     SecurityGroupDescription fileStoreServiceGroupDescription;
     fileStoreServiceGroupDescription.Name = *Constants::FileStoreServiceUserGroup;
@@ -694,7 +696,7 @@ ErrorCode Utility::GetAccessToken(
     wstring const & x509StoreLocationString,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    __inout Common::AccessTokenSPtr & accessToken)
+    Common::AccessTokenSPtr & accessToken)
 {
     ASSERT_IF(accountTypeString.empty(), "GetAccessToken: accountTypeString is empty for {0}", name);
 
@@ -753,7 +755,7 @@ ErrorCode Utility::GetNTLMLocalUserAccessToken(
     wstring const & x509StoreLocationString,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    __inout Common::AccessTokenSPtr & accessToken)
+    Common::AccessTokenSPtr & accessToken)
 {
     X509StoreLocation::Enum storeLocation;
     auto error = X509StoreLocation::Parse(x509StoreLocationString, storeLocation);
@@ -776,7 +778,7 @@ ErrorCode Utility::GetNTLMLocalUserAccessToken(
     X509StoreLocation::Enum x509StoreLocation,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    __inout Common::AccessTokenSPtr & accessToken)
+    Common::AccessTokenSPtr & accessToken)
 {
     wstring ntlmAccountName = AccountHelper::GetAccountName(name, ApplicationIdentifier::FabricSystemAppId->ApplicationNumber, true /*canSkipAddIdentifier*/);
     ErrorCode error;

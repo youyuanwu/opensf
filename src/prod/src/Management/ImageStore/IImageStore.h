@@ -75,22 +75,22 @@ namespace Management
 
             Common::ErrorCode DoesContentExistInCache(
                 std::wstring const & object,
-                __out bool & objectExists);
+                bool & objectExists);
 
             Common::ErrorCode DoesContentExist(
                 std::vector<std::wstring> const & remoteObjects,  
                 Common::TimeSpan const timeout,
-                __out std::map<std::wstring, bool> & objectExistsMap);
+                std::map<std::wstring, bool> & objectExistsMap);
 
             Common::ErrorCode RemoveFromCache(std::wstring const & remoteObject);
 
             Common::ErrorCode GetStoreChecksumValue(
                 std::wstring const & remoteObject,
-                __inout std::wstring & checkSumValue);
+                std::wstring & checkSumValue);
 
             static Common::ErrorCode ReadChecksumFile(
                 std::wstring const & fileName,
-                __inout std::wstring & checksumValue);
+                std::wstring & checksumValue);
 
         protected:
             IImageStore(std::wstring const & localRoot, std::wstring const & cacheRoot);
@@ -114,14 +114,14 @@ namespace Management
             virtual Common::ErrorCode OnDoesContentExistInStore(
                 std::vector<std::wstring> const & remoteObjects,
                 Common::TimeSpan const timeout,
-                __out std::map<std::wstring, bool> & objectExistsMap) = 0;
+                std::map<std::wstring, bool> & objectExistsMap) = 0;
 
             Common::ErrorCode CopyObjects(
                 std::vector<std::wstring> const & remoteObjects,
                 std::vector<std::wstring> const & localObjects,
                 std::vector<std::shared_ptr<std::vector<std::wstring>>> const & skipFiles,
                 std::vector<CopyFlag::Enum> const & flags,
-                std::vector<BOOLEAN> const & checkMarkFiles,
+                std::vector<unsigned char> const & checkMarkFiles,
                 Common::TimeSpan const timeout);
 
             Common::ErrorCode DeleteObjects(
@@ -141,8 +141,8 @@ namespace Management
                 bool checkForArchive,
                 bool isStaging,
                 Common::TimeSpan const timeout,
-                __out std::wstring & cacheObject,
-                __out bool & alreadyInCache);
+                std::wstring & cacheObject,
+                bool & alreadyInCache);
 
             Common::ErrorCode ClearCache(std::vector<std::wstring> const & remoteObjects);
 
@@ -150,7 +150,7 @@ namespace Management
 
             static Common::ErrorCode ReplaceErrorCode(Common::ErrorCode const & errorCode);
 
-            Common::ErrorCode DoesArchiveExistInStore(std::wstring const &, Common::TimeSpan const timeout, __out bool & result);
+            Common::ErrorCode DoesArchiveExistInStore(std::wstring const &, Common::TimeSpan const timeout, bool & result);
             Common::ErrorCode ExtractArchive(
                 std::wstring const & src, 
                 std::wstring const & dest, 

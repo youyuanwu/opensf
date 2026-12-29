@@ -553,7 +553,7 @@ const string AccessDeniedString = "Accessisdenied";
 Common::ErrorCode CryptoUtility::SignMessage(
     wstring const & message,
     CertContextUPtr const & certContext,
-    _Out_ ByteBuffer & signedMessage)
+    ByteBuffer & signedMessage)
 {
     return SignMessage(
         (BYTE const*)message.c_str(),
@@ -737,7 +737,7 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(
 	return succeeded ? error.Success() : ErrorCode::FromHResult(E_FAIL);
 }
 
-ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const & certContext, _Out_ wstring & privateKeyFileName)
+ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const & certContext, wstring & privateKeyFileName)
 {
     ErrorCode error = ErrorCode::Success();
 
@@ -857,7 +857,7 @@ ErrorCode CryptoUtility::GetCertificatePrivateKeyFileName(CertContextUPtr const 
 
 #endif
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateExpiration(
+ErrorCode CryptoUtility::GetCertificateExpiration(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certificateStoreName,
     wstring const & findType,
@@ -881,7 +881,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateExpiration(
     return GetCertificateExpiration(cert, expiration);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateExpiration(
+ErrorCode CryptoUtility::GetCertificateExpiration(
     CertContextUPtr const & cert,
     DateTime & expiration)
 {
@@ -895,7 +895,6 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateExpiration(
 #endif
 }
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::GetCertificateExpiration(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certificateStoreName,
@@ -918,7 +917,6 @@ ErrorCode CryptoUtility::GetCertificateExpiration(
     return GetCertificateExpiration(cert, expiration);
 }
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::GetCertificate(
 X509StoreLocation::Enum certificateStoreLocation,
 wstring const & certificateStoreName,
@@ -952,7 +950,6 @@ CertContextUPtr & certContext)
         certContext);
 }
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certificateStoreName,
@@ -984,7 +981,7 @@ ErrorCode CryptoUtility::GetCertificate(
         certContexts);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
+ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certificateStoreName,
     shared_ptr<X509FindValue> const & findValue,
@@ -998,7 +995,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
         certContext);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
+ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certificateStoreName,
     shared_ptr<X509FindValue> const & findValue,
@@ -1012,7 +1009,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
         certContexts);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
+ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certificateStoreName,
     DWORD storeOpenFlag,
@@ -1034,7 +1031,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
 /// Unix implementation
 #if defined(PLATFORM_UNIX)
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
+ErrorCode CryptoUtility::GetCertificate(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certificateStoreName,
     DWORD storeOpenFlag,
@@ -1088,7 +1085,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
     return ErrorCodeValue::Success;
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetAllCertificates(
+ErrorCode CryptoUtility::GetAllCertificates(
     X509StoreLocation::Enum certificateStoreLocation,
     wstring const & certStorePath,
     DWORD storeOpenFlag,
@@ -1109,7 +1106,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetAllCertificates(
     return ErrorCodeValue::Success;
 }
 
-_Use_decl_annotations_ bool CryptoUtility::IsMatch(
+bool CryptoUtility::IsMatch(
     PCCertContext pcertContext,
     shared_ptr<X509FindValue> const & findValue)
 {
@@ -1331,7 +1328,6 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificate(
 }
 #endif
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, SecureString & decryptedText)
 {
     return DecryptText(encryptedText, X509Default::StoreLocation(), decryptedText);
@@ -1450,7 +1446,6 @@ ErrorCode CryptoUtility::DecryptText(wstring const & encryptedText, X509StoreLoc
 
 #if defined(PLATFORM_UNIX)
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::EncryptText(
 wstring const & plainText,
 PCCertContext certContext,
@@ -1534,7 +1529,6 @@ wstring & encryptedText)
 }
 #endif
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::EncryptText(
     wstring const & plainText,
     wstring const & certThumbPrint,
@@ -1578,7 +1572,6 @@ ErrorCode CryptoUtility::EncryptText(
     return EncryptText(plainText, certContext.get(), algorithmOid, encryptedText);
 }
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::EncryptText(
 wstring const & plainText,
 wstring const & certFilePath,
@@ -1897,7 +1890,6 @@ PCCertContext CryptoUtility::GetCertificateFromStore(
 #endif
 
 #if defined(PLATFORM_UNIX)
-_Use_decl_annotations_
 ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContextUPtr & certContext)
 {
     certContext.reset();
@@ -1912,7 +1904,6 @@ ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContex
     return ErrorCodeValue::Success;
 }
 #else
-_Use_decl_annotations_
 ErrorCode CryptoUtility::GetCertificate(wstring const & certFilePath, CertContextUPtr & certContext)
 {
     certContext.reset();
@@ -2019,7 +2010,6 @@ ErrorCode CryptoUtility::GetCertificateCommonName(
     return GetCertificateCommonName(certContext.get(), commonName);
 }
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, wstring & commonName)
 {
 #if defined(PLATFORM_UNIX)
@@ -2073,7 +2063,6 @@ ErrorCode CryptoUtility::GetCertificateCommonName(PCCertContext certContext, wst
 #endif
 }
 
-_Use_decl_annotations_
 ErrorCode CryptoUtility::GetCertificateCommonName(
 X509StoreLocation::Enum certificateStoreLocation,
 wstring const & certificateStoreName,
@@ -2097,7 +2086,7 @@ wstring & commonName)
     return GetCertificateCommonName(certificate.get(), commonName);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
+ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     wstring const & subjectName,
     CertContextUPtr & cert)
 {
@@ -2107,7 +2096,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         cert);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
+ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     wstring const & subjectName,
     wstring const & keyContainerName,
     CertContextUPtr & cert)
@@ -2119,7 +2108,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         cert);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
+ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     wstring const & subjectName,
     wstring const & keyContainerName,
     bool fMachineKeyset,
@@ -2134,7 +2123,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         cert);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
+ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     wstring const & subjectName,
     DateTime expiration,
     CertContextUPtr & cert)
@@ -2146,7 +2135,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         cert);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
+ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     wstring const & subjectName,
     DateTime expiration,
     wstring const & keyContainerName,
@@ -2160,7 +2149,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         cert);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
+ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     wstring const & subjectName,
     const vector<wstring> * subjectAltNames,
     DateTime expiration,
@@ -2176,7 +2165,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
         cert);
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::CreateSelfSignedCertificate(
+ErrorCode CryptoUtility::CreateSelfSignedCertificate(
     wstring const & subjectName,
     const vector<wstring> * subjectAltNames,
     DateTime expiration,
@@ -2328,7 +2317,6 @@ ErrorCode CryptoUtility::InstallCertificate(
     PLATFORM_VALIDATE(certificateStoreLocation)
 
     ErrorCode error;
-    BOOL added = TRUE;
 
     auto x509Folder = certificateStoreName;
 #if defined(PLATFORM_UNIX)
@@ -2374,13 +2362,12 @@ ErrorCode CryptoUtility::InstallCertificate(
         return error;
     }
 
-    added = ::CertAddCertificateContextToStore(
+    BOOL added = ::CertAddCertificateContextToStore(
         certStore.get(),
         certContext.get(),
         CERT_STORE_ADD_ALWAYS,
         nullptr);
 
-#endif
     if (added == FALSE)
     {
         error = ErrorCode::FromWin32Error();
@@ -2393,6 +2380,7 @@ ErrorCode CryptoUtility::InstallCertificate(
         return error;
     }
 
+#endif
     return error;
 }
 
@@ -2684,7 +2672,7 @@ const char CryptoUtility::alphanum[] = "0123456789"
                                        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                                        "abcdefghijklmnopqrstuvwxyz";
 
-ErrorCode CryptoUtility::GenerateRandomString(_Out_ SecureString & password)
+ErrorCode CryptoUtility::GenerateRandomString(SecureString & password)
 {    
     wstring pass;
     for (auto i = 0; i < RANDOM_STRING_LENGTH; ++i)
@@ -2698,7 +2686,7 @@ ErrorCode CryptoUtility::GenerateRandomString(_Out_ SecureString & password)
 
 #else
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateChain(
+ErrorCode CryptoUtility::GetCertificateChain(
     PCCertContext certContext,
     CertChainContextUPtr & certChain)
 {
@@ -2740,7 +2728,7 @@ _Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateChain(
     return ErrorCodeValue::Success;
 }
 
-_Use_decl_annotations_ ErrorCode CryptoUtility::GetCertificateIssuerPubKey(
+ErrorCode CryptoUtility::GetCertificateIssuerPubKey(
     PCCertContext certContext,
     X509Identity::SPtr & issuerPubKey)
 {
@@ -3022,7 +3010,7 @@ ErrorCode CryptoUtility::VerifyEmbeddedSignature(wstring const & fileName)
     return error;
 }
 
-ErrorCode CryptoUtility::GenerateRandomString(_Out_ SecureString & password)
+ErrorCode CryptoUtility::GenerateRandomString(SecureString & password)
 {
     HCRYPTPROV hCryptProv;
 
@@ -3172,12 +3160,12 @@ ErrorCode CryptoUtility::ImportCertKey(wstring const& keyContainerName, wstring 
 #endif
 }
 
-ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, _Out_ SecureString & key)
+ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, SecureString & key)
 {
     return GenerateExportableKey(keyContainerName, true, key);
 }
 
-ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, bool fMachineKeyset, _Out_ SecureString & key)
+ErrorCode CryptoUtility::GenerateExportableKey(wstring const& keyContainerName, bool fMachineKeyset, SecureString & key)
 {
 #ifdef PLATFORM_UNIX
         return ErrorCodeValue::NotImplemented; // LINUXTODO implement create cert from key.

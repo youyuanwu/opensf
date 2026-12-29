@@ -7,10 +7,9 @@
 
 #include <string>
 #include <vector>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/MutexHandle.h"
-#include "Common/Sid.h"
+#include "Common/SecurityFwd.h"
 #include "Common/TextTraceComponent.h"
 #include "Common/TraceTaskCodes.h"
 
@@ -22,7 +21,7 @@ namespace Common
 
         static Common::ErrorCode AddMemberToLocalGroup(std::wstring const & parentGroupAccountName, std::wstring const & memberToAddAccountName);
         static Common::ErrorCode RemoveMemberFromLocalGroup(std::wstring const & parentGroupAccountName, std::wstring const & memberToAddAccountName);
-        static Common::ErrorCode SetLocalGroupMembers(std::wstring const & parentGroupAccountName, std::vector<PSID> const & membersToSet);
+        static Common::ErrorCode SetLocalGroupMembers(std::wstring const & parentGroupAccountName, std::vector<SidPointer> const & membersToSet);
 
         static Common::ErrorCode CreateUserAccount(std::wstring const & accountName, std::wstring const & password, std::wstring const & comment);
         static Common::ErrorCode CreateGroupAccount(std::wstring const & groupName, std::wstring const & comment);
@@ -37,18 +36,18 @@ namespace Common
         static Common::ErrorCode DeleteUsersWithCommentPrefix(std::wstring const & commentPrefix);
         static Common::ErrorCode DeleteGroupWithCommentPrefix(std::wstring const & commentPrefix);
 
-        static Common::ErrorCode GetMembership(std::wstring const & accountName, __out std::vector<std::wstring> & memberOf);
-        static Common::ErrorCode GetMembers(std::wstring const & accountName, __out std::vector<std::wstring> & members);
+        static Common::ErrorCode GetMembership(std::wstring const & accountName, std::vector<std::wstring> & memberOf);
+        static Common::ErrorCode GetMembers(std::wstring const & accountName, std::vector<std::wstring> & members);
 
-        static Common::ErrorCode GetGroupComment(std::wstring const & accountName, __out std::wstring & comment);
-        static Common::ErrorCode GetUserComment(std::wstring const & accountName, __out std::wstring & comment);
+        static Common::ErrorCode GetGroupComment(std::wstring const & accountName, std::wstring & comment);
+        static Common::ErrorCode GetUserComment(std::wstring const & accountName, std::wstring & comment);
 
         static Common::ErrorCode UpdateGroupComment(std::wstring const & accountName, std::wstring const& comment);
         static Common::ErrorCode UpdateUserComment(std::wstring const & accountName, std::wstring const& comment);
 
         static std::wstring GetMembershipString(std::vector<std::wstring> const& membership);
 
-        static Common::ErrorCode AcquireMutex(std::wstring const& mutexName, __out Common::MutexHandleUPtr & mutex);
+        static Common::ErrorCode AcquireMutex(std::wstring const& mutexName, Common::MutexHandleUPtr & mutex);
 
     private:
         static std::string LookupName(std::wstring const & name);

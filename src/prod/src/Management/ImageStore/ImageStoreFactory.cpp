@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "NativeStoreTypes.h"
+#include "Common/AccessToken.h"
 
 import std;
 import opensf.common.tracing;
@@ -24,7 +25,7 @@ GlobalWString ImageStoreFactory::AccountNameKey = make_global<wstring>(L"Account
 GlobalWString ImageStoreFactory::AccountPasswordKey = make_global<wstring>(L"AccountPassword=");
 
 ErrorCode ImageStoreFactory::CreateImageStore(
-    __out ImageStoreUPtr & imageStoreUPtr,	
+    ImageStoreUPtr & imageStoreUPtr,
     SecureString const & storeUri,
     int minTransferBPS,
     wstring const & localCachePath,
@@ -34,7 +35,7 @@ ErrorCode ImageStoreFactory::CreateImageStore(
 }
 
 ErrorCode ImageStoreFactory::CreateImageStore(
-    __out ImageStoreUPtr & imageStoreUPtr,	
+    ImageStoreUPtr & imageStoreUPtr,
     SecureString const & storeUri,
     int minTransferBPS,
     Api::IClientFactoryPtr const & clientFactory,
@@ -110,7 +111,7 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
     std::wstring const & accountName,
     SecureString const & accountPassword,
     SecurityPrincipalAccountType::Enum const & accountType,
-    __out AccessTokenSPtr & imageStoreAccessToken)
+    AccessTokenSPtr & imageStoreAccessToken)
 {
     // Local file stores use the caller's identity. An unnecessary token forces
     // uploads through a temporary ACL directory in the caller's working directory.
@@ -162,10 +163,10 @@ Common::ErrorCode ImageStoreFactory::GetAccessToken(
 
 bool ImageStoreFactory::TryParseFileImageStoreConnectionString(
     SecureString const & imageStoreConnectionString,
-    __out wstring & rootUri,
-    __out wstring & accountName,
-    __out SecureString & accountPassword,
-    __out SecurityPrincipalAccountType::Enum & accountType)
+    wstring & rootUri,
+    wstring & accountName,
+    SecureString & accountPassword,
+    SecurityPrincipalAccountType::Enum & accountType)
 {    
     vector<wstring> tokens;
     KFinally([&] {

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/SecurityFwd.h"
+
 namespace Management
 {
     namespace ImageStore
@@ -13,7 +15,7 @@ namespace Management
         {
         public:
             static Common::ErrorCode CreateImageStore(
-                __out ImageStoreUPtr & imageStore,				
+                ImageStoreUPtr & imageStore,
                 Common::SecureString const & storeUri,
                 int minTransferBPS,
                 Api::IClientFactoryPtr const &,
@@ -23,7 +25,7 @@ namespace Management
                 std::wstring const & localRoot = L"");
 
             static Common::ErrorCode CreateImageStore(
-                __out ImageStoreUPtr & imageStore,				
+                ImageStoreUPtr & imageStore,
                 Common::SecureString const & storeUri,
                 int minTransferBPS,
                 std::wstring const & localCachePath = L"",
@@ -31,16 +33,16 @@ namespace Management
 
             static bool TryParseFileImageStoreConnectionString(
                 Common::SecureString const & imageStoreConnectionString,
-                __out std::wstring & rootUri,
-                __out std::wstring & accountName,
-                __out Common::SecureString & accountPassword,
-                __out ServiceModel::SecurityPrincipalAccountType::Enum & accountType);
+                std::wstring & rootUri,
+                std::wstring & accountName,
+                Common::SecureString & accountPassword,
+                ServiceModel::SecurityPrincipalAccountType::Enum & accountType);
 
             static Common::ErrorCode GetAccessToken(
                 std::wstring const & accountName,
                 Common::SecureString const & accountPassword,
                 ServiceModel::SecurityPrincipalAccountType::Enum const & accountType,
-                __out Common::AccessTokenSPtr & imageStoreAccessToken);
+                Common::AccessTokenSPtr & imageStoreAccessToken);
 
         private:
             static Common::GlobalWString AccountNameKey;

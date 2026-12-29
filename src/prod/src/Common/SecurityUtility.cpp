@@ -15,7 +15,7 @@
 #include <stddef.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <windows.h>
+#include <winerror.h>
 #include "Common/AssertWF.h"
 #include "Common/CryptoUtility.h"
 #include "Common/Directory.h"

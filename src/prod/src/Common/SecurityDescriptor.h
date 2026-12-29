@@ -12,15 +12,13 @@
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
+#include "Common/SecurityFwd.h"
 #include "Common/Sid.h"
 
 namespace Common
 {
     class FormatOptions;
     class TextWriter;
-
-    class SecurityDescriptor;
-    typedef std::shared_ptr<SecurityDescriptor> SecurityDescriptorSPtr;    
 
     // SecurityDescriptor is used to set DACL on folder and processes
     class SecurityDescriptor

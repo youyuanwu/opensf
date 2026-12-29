@@ -6,8 +6,10 @@
 #include "Common/SecurityPrincipalHelper.h"
 #include "Common/AssertWF.h"
 #include "Common/LinuxAccounts.h"
+#include "Common/Sid.h"
 #include <cerrno>
 #include <pwd.h>
+#include <winerror.h>
 
 import std;
 import opensf.common.strings;
@@ -100,7 +102,7 @@ ErrorCode SecurityPrincipalHelper::DeleteGroupAccount(wstring const & name)
     return Accounts().DeleteGroup(LookupName(name));
 }
 
-ErrorCode SecurityPrincipalHelper::GetGroupComment(wstring const & accountName, __out wstring & comment)
+ErrorCode SecurityPrincipalHelper::GetGroupComment(wstring const & accountName, wstring & comment)
 {
     auto name = LookupName(accountName);
     auto error = CheckGroup(name);

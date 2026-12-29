@@ -41,7 +41,7 @@ namespace Management
             virtual Common::ErrorCode OnDoesContentExistInStore(
                 std::vector<std::wstring> const & remoteObjects,
                 Common::TimeSpan const timeout,
-                __out std::map<std::wstring, bool> & objectExistsMap);
+                std::map<std::wstring, bool> & objectExistsMap);
 
         private:
             std::wstring PrepareCommandLine(

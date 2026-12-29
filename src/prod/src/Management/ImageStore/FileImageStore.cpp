@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/AccessToken.h"
 #include "Common/SecurityUtility.h"
 #include "ImageStoreTypes.h"
 
@@ -71,7 +72,7 @@ ErrorCode FileImageStore::OnDownloadFromStore(
 
     vector<wstring> remoteFileNames;
     vector<wstring> localFileNames;    
-    vector<BOOLEAN> checkMakeFiles;
+    vector<unsigned char> checkMakeFiles;
     vector<shared_ptr<vector<wstring>>> skipFiles;
 
     for(size_t i = 0; i < remoteObjects.size(); i++)
@@ -132,7 +133,7 @@ ErrorCode FileImageStore::OnUploadToStore(
 
     vector<wstring> remoteFileNames;
     vector<wstring> localFileNames;
-    vector<BOOLEAN> checkMakeFiles;
+    vector<unsigned char> checkMakeFiles;
     vector<shared_ptr<vector<wstring>>> skipFiles;
 
     for(size_t i = 0; i < remoteObjects.size(); i++)
@@ -186,7 +187,7 @@ ErrorCode FileImageStore::OnUploadToStore(
 ErrorCode FileImageStore::OnDoesContentExistInStore(
     vector<wstring> const & remoteObjects,
     Common::TimeSpan const timeout,
-    __out map<wstring, bool> & objectExistsMap)
+    map<wstring, bool> & objectExistsMap)
 {
     TimeoutHelper timeoutHelper(timeout);
 
@@ -215,8 +216,8 @@ ErrorCode FileImageStore::OnDoesContentExistInStore(
 
 ErrorCode FileImageStore::CreateAndAclTempDirectory(    
     SidSPtr const & sid,
-    DWORD const accessMask,
-    __out unique_ptr<ResourceHolder<wstring>> & directoryHolder)
+    Common::Win32ULong const accessMask,
+    unique_ptr<ResourceHolder<wstring>> & directoryHolder)
 {
     wstring directoryName = File::GetTempFileNameW();
     if(!Directory::Exists(directoryName))

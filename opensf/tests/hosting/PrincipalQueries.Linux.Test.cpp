@@ -14,6 +14,23 @@ namespace
 
     const suite<"PrincipalQueries"> tests = []
     {
+        "PrincipalQueries/BufferedSidPreservesGroupIdentity"_test = []
+        {
+            SidSPtr original;
+            expect(BufferedSid::CreateSPtr(WinBuiltinAdministratorsSid, original).IsSuccess()) << fatal;
+            SidSPtr copy;
+            expect(BufferedSid::CreateSPtr(original->PSid, copy).IsSuccess()) << fatal;
+            expect(copy->PSid != original->PSid);
+            original.reset();
+
+            expect(copy->GetSubAuthorityCount() == 2);
+            expect(copy->GetSubAuthority(0) == opensf::abi::GroupDomainId);
+            expect(copy->GetSubAuthority(opensf::abi::UserIdIndex) == 0);
+            std::wstring text;
+            expect(copy->ToString(text).IsSuccess()) << fatal;
+            expect(text == L"S-1-2-34-0");
+        };
+
         "PrincipalQueries/PreserveOutputsAndMissingAccountErrors"_test = []
         {
             auto missing = L"os-miss-" + StringUtility::Utf8ToUtf16(std::to_string(::getpid()));
