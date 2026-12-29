@@ -3,13 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "TransactionTypes.h"
+#include <ktl.h>
+#include "OperationContext.h"
 
 import std;
-import opensf.common.tracing;
 
-using namespace ktl;
 using namespace TxnReplicator;
  
 OperationContext::OperationContext()

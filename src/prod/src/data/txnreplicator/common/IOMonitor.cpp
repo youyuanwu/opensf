@@ -4,7 +4,12 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "SettingsTypes.h"
+#include "TRInternalSettings.h"
+#include "IOMonitor.h"
+#include "Reliability/Replication/IReplicatorHealthClient.h"
+#include "TREventSource.h"
 
 import std;
 import opensf.common.tracing;

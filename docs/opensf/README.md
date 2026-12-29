@@ -3054,8 +3054,9 @@ and TStore indices and constants (`opensf.data.tstore`).
 Use `data/utilities/BinaryTypes.h`, `CollectionTypes.h`, `FileTypes.h` or
 `LockTypes.h` for the corresponding KTL utilities. Use `BinaryTypes.h` and
 `OperationData.h` for native operation buffers. `OperationTypes.h` also
-brings in the COM adapters and partition interfaces. For transaction interfaces,
-start with `data/txnreplicator/common/TransactionTypes.h`; `ReplicationTypes.h`
+brings in the COM adapters and partition interfaces. For transactions, start
+with `data/txnreplicator/common/TransactionCore.h`. `TransactionTypes.h` adds
+state providers, streams and the Fabric-facing interfaces; `ReplicationTypes.h`
 adds settings, monitoring and the logging interfaces. Keep allocation tags
 local to their component: logical logging and the logging replicator use
 different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
@@ -3067,6 +3068,15 @@ public type modules for Common diagnostics but no SDK headers. Only
 and HRESULT conversion implementation with SDK headers. Keep the lock
 exceptions `StatusConverter::ObjectClosed` and `StatusConverter::Timeout`
 in the SF status domain; KTL timeout and closed statuses are not equivalent.
+
+`txnreplicator.common` builds completion tasks, lock and operation contexts,
+recovery flags and state provider metadata without SDK headers or modules.
+`objects_txnreplicator_common_transactions` uses only public SDK type modules
+for transactions, atomic operations, state transitions and version records.
+Use `StatusConverter` for SF transaction failures, not KTL equivalents.
+`objects_txnreplicator_common` owns the COM callback bridge, internal backup
+option, settings, monitoring and diagnostics. None of these three groups
+includes `TransactionTypes.h`, `ReplicationTypes.h` or `KComAdapter.h`.
 
 `BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
 conversion. The length prefix counts bytes for UTF-8 and 16-bit code units

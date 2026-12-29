@@ -4,21 +4,25 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "TransactionCore.h"
+#include "data/utilities/StatusConverter.h"
+#include "AbortReason.h"
+#include "TransactionStateMachine.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace ktl;
 using namespace TxnReplicator;
+using Data::Utilities::StatusConverter;
 
-ULONG const TransactionBase::MaxRetryDelayMilliseconds = 4096;
-LONG64 TransactionBase::lastTransactionId_ = KDateTime::Now();
+std::uint32_t const TransactionBase::MaxRetryDelayMilliseconds = 4096;
+std::int64_t TransactionBase::lastTransactionId_ = KDateTime::Now();
 std::mutex TransactionBase::transactionIdLock_;
 
 TransactionBase::TransactionBase(
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : KObject()
     , KShared()
     , transactionId_(transactionId)
@@ -37,9 +41,9 @@ TransactionBase::TransactionBase(
 }
 
 TransactionBase::TransactionBase(
-    __in ITransactionManager & replicator,
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    ITransactionManager & replicator,
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : KObject()
     , KShared()
     , transactionId_(transactionId)
@@ -56,7 +60,7 @@ TransactionBase::TransactionBase(
 {
     THROW_ON_CONSTRUCTOR_FAILURE(lockContexts_);
 
-    NTSTATUS status = replicator.GetWeakIfRef(transactionManager_);
+    ktl::StatusCode status = replicator.GetWeakIfRef(transactionManager_);
     ASSERT_IFNOT(ktl::status::succeeded(status), "Could not get reference to replicator object: {0}", status);
 }
 
@@ -69,7 +73,7 @@ TransactionBase::~TransactionBase()
     
     if (!isDisposed_)
     {
-        for (ULONG i = 0; i < lockContexts_.Count(); i++)
+        for (std::uint32_t i = 0; i < lockContexts_.Count(); i++)
         {
             if (lockContexts_[i]->IsTrackingContext() == false)
             {
@@ -79,9 +83,9 @@ TransactionBase::~TransactionBase()
     }
 }
 
-LONG64 TransactionBase::CreateTransactionId()
+std::int64_t TransactionBase::CreateTransactionId()
 {
-    LONG64 transactionId = KDateTime::Now();
+    std::int64_t transactionId = KDateTime::Now();
 
     K_LOCK_BLOCK(transactionIdLock_)
     {
@@ -100,11 +104,11 @@ LONG64 TransactionBase::CreateTransactionId()
 }
 
 TransactionBase::SPtr TransactionBase::CreateTransaction(
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction,
-    __in KAllocator & allocator)
+    std::int64_t transactionId,
+    bool isPrimaryTransaction,
+    KAllocator & allocator)
 {
-    LONG64 positiveTransactionId;
+    std::int64_t positiveTransactionId;
     TransactionBase::SPtr transaction;
 
     if (transactionId >= 0)
@@ -141,7 +145,7 @@ TransactionStateMachine::SPtr TransactionBase::get_StateMachine()
     return stateMachine_.Get();
 }
 
-NTSTATUS TransactionBase::GetTransactionManager(ITransactionManager::SPtr & result)
+ktl::StatusCode TransactionBase::GetTransactionManager(ITransactionManager::SPtr & result)
 {
     ITransactionManager::SPtr local;
 
@@ -155,7 +159,7 @@ NTSTATUS TransactionBase::GetTransactionManager(ITransactionManager::SPtr & resu
 
     if (local == nullptr)
     {
-        return SF_STATUS_OBJECT_CLOSED;
+        return StatusConverter::ObjectClosed;
     }
 
     result = local;
@@ -171,7 +175,7 @@ void TransactionBase::Dispose()
 
     ASSERT_IFNOT(IsValidTransaction, "Transaction {0} not valid during dispose", transactionId_);
 
-    for (ULONG i = 0; i < lockContexts_.Count(); i++)
+    for (std::uint32_t i = 0; i < lockContexts_.Count(); i++)
     {
         if (lockContexts_[i]->IsTrackingContext() == false)
         {
@@ -199,17 +203,12 @@ bool TransactionBase::IsRetriableException(Exception const & e)
 }
 
 bool TransactionBase::IsRetriableNTSTATUS(
-    __in NTSTATUS status) noexcept
+    ktl::StatusCode status) noexcept
 {
-    if (status == SF_STATUS_NO_WRITE_QUORUM ||
-        status == SF_STATUS_RECONFIGURATION_PENDING ||
-        status == SF_STATUS_REPLICATION_QUEUE_FULL ||
-        status == SF_STATUS_SERVICE_TOO_BUSY)
-    {
-        return true;
-    }
-
-    return false;
+    return status == StatusConverter::NoWriteQuorum ||
+        status == StatusConverter::ReconfigurationPending ||
+        status == StatusConverter::ReplicationQueueFull ||
+        status == StatusConverter::ServiceTooBusy;
 }
 
 bool TransactionBase::operator==(TransactionBase const &other) const
@@ -244,17 +243,17 @@ bool TransactionBase::operator!=(TransactionBase const &other) const
     return !(*this == other);
 }
 
-NTSTATUS TransactionBase::AddLockContext(
-    __in LockContext & lockContext) noexcept
+ktl::StatusCode TransactionBase::AddLockContext(
+    LockContext & lockContext) noexcept
 {
     return lockContexts_.Append(&lockContext);
 }
 
-NTSTATUS TransactionBase::ErrorIfNotPrimaryTransaction(bool isPrimaryTransaction)
+ktl::StatusCode TransactionBase::ErrorIfNotPrimaryTransaction(bool isPrimaryTransaction)
 {
     if (isPrimaryTransaction == false)
     {
-        return SF_STATUS_TRANSACTION_NOT_ACTIVE;
+        return StatusConverter::TransactionNotActive;
     }
 
     return STATUS_SUCCESS;

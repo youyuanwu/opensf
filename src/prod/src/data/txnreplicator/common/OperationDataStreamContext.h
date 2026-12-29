@@ -1,6 +1,8 @@
 #pragma once
 
 #include "IOperationDataStream.h"
+#include "Common/ErrorCode.h"
+#include <FabricCommon.h>
 #include <FabricAsyncContextBase.h>
 
 namespace TxnReplicator

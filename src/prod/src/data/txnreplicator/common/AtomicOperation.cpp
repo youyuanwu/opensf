@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "TransactionCore.h"
+#include "AbortReason.h"
+#include "TransactionStateMachine.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,16 +16,16 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 AtomicOperation::AtomicOperation(
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : TransactionBase(transactionId, isPrimaryTransaction)
 {
 }
 
 AtomicOperation::AtomicOperation(
-    __in ITransactionManager & replicator,
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    ITransactionManager & replicator,
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : TransactionBase(replicator, transactionId, isPrimaryTransaction)
 {
 }
@@ -33,14 +35,12 @@ AtomicOperation::~AtomicOperation()
 }
 
 AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
-    __in ITransactionManager & replicator,
-    __in KAllocator & allocator)
+    ITransactionManager & replicator,
+    KAllocator & allocator)
 {
-    LONG64 id = TransactionBase::CreateTransactionId();
+    std::int64_t id = TransactionBase::CreateTransactionId();
 
-    bool isPrimaryTx = replicator.Role == FABRIC_REPLICA_ROLE_PRIMARY ?
-        true :
-        false;
+    bool isPrimaryTx = replicator.Role == FABRIC_REPLICA_ROLE_PRIMARY;
 
     AtomicOperation* pointer = _new(TRANSACTION_TAG, allocator) AtomicOperation(
         replicator, 
@@ -52,9 +52,9 @@ AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
 }
 
 AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction,
-    __in KAllocator & allocator)
+    std::int64_t transactionId,
+    bool isPrimaryTransaction,
+    KAllocator & allocator)
 {
     AtomicOperation* pointer = _new(TRANSACTION_TAG, allocator) AtomicOperation(
         transactionId,
@@ -64,14 +64,14 @@ AtomicOperation::SPtr AtomicOperation::CreateAtomicOperation(
     return AtomicOperation::SPtr(pointer);
 }
 
-Awaitable<NTSTATUS> AtomicOperation::AddOperationAsync(
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext) noexcept
+Awaitable<ktl::StatusCode> AtomicOperation::AddOperationAsync(
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext) noexcept
 {
-    NTSTATUS status = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
+    ktl::StatusCode status = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 
     if (!ktl::status::succeeded(status))
     {
@@ -93,7 +93,7 @@ Awaitable<NTSTATUS> AtomicOperation::AddOperationAsync(
         co_return status;
     }
 
-    LONG64 lsn;
+    std::int64_t lsn;
     status = co_await txMgr->AddOperationAsync(
         *this,
         metaData,

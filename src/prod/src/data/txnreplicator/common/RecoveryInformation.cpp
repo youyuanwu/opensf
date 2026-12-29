@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include <ktl.h>
+#include "Common/AssertWF.h"
+#include "RecoveryInformation.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace TxnReplicator;
 
@@ -19,7 +19,7 @@ RecoveryInformation::RecoveryInformation()
 {
 }
 
-RecoveryInformation::RecoveryInformation(__in bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
+RecoveryInformation::RecoveryInformation(bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
     : KObject()
     , logCompleteCheckpointAfterRecovery_(false)
     , shouldRemoveLocalStateDueToIncompleteRestore_(shouldRemoveLocalStateDueToIncompleteRestore)
@@ -28,8 +28,8 @@ RecoveryInformation::RecoveryInformation(__in bool shouldRemoveLocalStateDueToIn
 }
 
 RecoveryInformation::RecoveryInformation(
-    __in bool logCompleteCheckpointAfterRecovery,
-    __in bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
+    bool logCompleteCheckpointAfterRecovery,
+    bool shouldRemoveLocalStateDueToIncompleteRestore) noexcept
     : KObject()
     , logCompleteCheckpointAfterRecovery_(logCompleteCheckpointAfterRecovery)
     , shouldRemoveLocalStateDueToIncompleteRestore_(shouldRemoveLocalStateDueToIncompleteRestore)
@@ -40,7 +40,7 @@ RecoveryInformation::RecoveryInformation(
         "RecoveryInformation is instantiated with shouldSkipRecoveryDueToIncompleteChangeRoleNone_ = true");
 }
 
-RecoveryInformation::RecoveryInformation(__in RecoveryInformation const & other)
+RecoveryInformation::RecoveryInformation(RecoveryInformation const & other)
 {
     if (this != &other)
     {
@@ -50,7 +50,7 @@ RecoveryInformation::RecoveryInformation(__in RecoveryInformation const & other)
     }
 }
 
-void RecoveryInformation::operator=(__in RecoveryInformation const & other)
+void RecoveryInformation::operator=(RecoveryInformation const & other)
 {
     if (this != &other)
     {

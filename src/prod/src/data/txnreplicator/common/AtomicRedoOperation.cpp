@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "TransactionCore.h"
+#include "AbortReason.h"
+#include "TransactionStateMachine.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,16 +16,16 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 AtomicRedoOperation::AtomicRedoOperation(
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : TransactionBase(transactionId, isPrimaryTransaction)
 {
 }
 
 AtomicRedoOperation::AtomicRedoOperation(
-    __in ITransactionManager & replicator,
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction)
+    ITransactionManager & replicator,
+    std::int64_t transactionId,
+    bool isPrimaryTransaction)
     : TransactionBase(replicator, transactionId, isPrimaryTransaction)
 {
 }
@@ -33,14 +35,12 @@ AtomicRedoOperation::~AtomicRedoOperation()
 }
 
 AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
-    __in ITransactionManager & replicator,
-    __in KAllocator & allocator)
+    ITransactionManager & replicator,
+    KAllocator & allocator)
 {
-    LONG64 id = TransactionBase::CreateTransactionId();
+    std::int64_t id = TransactionBase::CreateTransactionId();
 
-    bool isPrimaryTx = replicator.Role == FABRIC_REPLICA_ROLE_PRIMARY ?
-        true :
-        false;
+    bool isPrimaryTx = replicator.Role == FABRIC_REPLICA_ROLE_PRIMARY;
 
     AtomicRedoOperation* pointer = _new(TRANSACTION_TAG, allocator) AtomicRedoOperation(
         replicator, 
@@ -52,9 +52,9 @@ AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
 }
 
 AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
-    __in LONG64 transactionId,
-    __in bool isPrimaryTransaction,
-    __in KAllocator & allocator)
+    std::int64_t transactionId,
+    bool isPrimaryTransaction,
+    KAllocator & allocator)
 {
     ASSERT_IFNOT(transactionId < 0, "Invalid xact id creating atomic redo op: {0}", transactionId);
 
@@ -66,13 +66,13 @@ AtomicRedoOperation::SPtr AtomicRedoOperation::CreateAtomicRedoOperation(
     return AtomicRedoOperation::SPtr(pointer);
 }
 
-Awaitable<NTSTATUS> AtomicRedoOperation::AddOperationAsync(
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext) noexcept
+Awaitable<ktl::StatusCode> AtomicRedoOperation::AddOperationAsync(
+    OperationData const * const metaData,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext) noexcept
 {
-    NTSTATUS status = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
+    ktl::StatusCode status = ErrorIfNotPrimaryTransaction(IsPrimaryTransaction);
 
     if (!ktl::status::succeeded(status))
     {
@@ -94,7 +94,7 @@ Awaitable<NTSTATUS> AtomicRedoOperation::AddOperationAsync(
         co_return status;
     }
 
-    LONG64 lsn;
+    std::int64_t lsn;
 
     status = co_await txMgr->AddOperationAsync(
         *this,

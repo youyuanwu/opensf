@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "AllocationTags.h"
-#include "TransactionTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/OperationData.h"
+#include "StateProviderInfo.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace TxnReplicator;
 
@@ -19,9 +19,9 @@ StateProviderInfo::StateProviderInfo() noexcept
 }
 
 StateProviderInfo::StateProviderInfo(
-    __in KString const & typeName,
-    __in KUri const & name,
-    __in_opt Data::Utilities::OperationData const * const initializationParameters) noexcept
+    KString const & typeName,
+    KUri const & name,
+    Data::Utilities::OperationData const * const initializationParameters) noexcept
     : typeName_(&typeName)
     , name_(&name)
     , initializationParameters_(initializationParameters)

@@ -14,6 +14,13 @@ using namespace Data::Utilities;
 
 constinit const ktl::StatusCode StatusConverter::ObjectClosed = SF_STATUS_OBJECT_CLOSED;
 constinit const ktl::StatusCode StatusConverter::Timeout = SF_STATUS_TIMEOUT;
+constinit const ktl::StatusCode StatusConverter::NoWriteQuorum = SF_STATUS_NO_WRITE_QUORUM;
+constinit const ktl::StatusCode StatusConverter::ReconfigurationPending = SF_STATUS_RECONFIGURATION_PENDING;
+constinit const ktl::StatusCode StatusConverter::ReplicationQueueFull = SF_STATUS_REPLICATION_QUEUE_FULL;
+constinit const ktl::StatusCode StatusConverter::ServiceTooBusy = SF_STATUS_SERVICE_TOO_BUSY;
+constinit const ktl::StatusCode StatusConverter::TransactionNotActive = SF_STATUS_TRANSACTION_NOT_ACTIVE;
+constinit const ktl::StatusCode StatusConverter::TransactionAborted = SF_STATUS_TRANSACTION_ABORTED;
+constinit const ktl::StatusCode StatusConverter::MultithreadedTransactionsNotAllowed = SF_STATUS_MULTITHREADED_TRANSACTIONS_NOT_ALLOWED;
 
 // Wrap HRESULT in NTSTATUS by setting the FACILITY_NT_BIT
 #define NT_FROM_HRESULT(x) ((NTSTATUS) ((x) | FACILITY_NT_BIT))

@@ -30,19 +30,19 @@ namespace TxnReplicator
     //      SF_STATUS_MULTITHREADED_TRANSACTIONS_NOT_ALLOWED - If API races with another pending API
     //      SF_STATUS_TRANSACTION_NOT_ACTIVE - Already committed or aborted or user is trying to perform operations on a non-primary transaction
     //
-    interface ITransaction
+    struct ITransaction
     {
         K_SHARED_INTERFACE(ITransaction)
 
     public:
 
-        virtual ktl::Awaitable<NTSTATUS> CommitAsync(
-            __in Common::TimeSpan const & timeout,
-            __in ktl::CancellationToken const & cancellationToken) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> CommitAsync(
+            Common::TimeSpan const & timeout,
+            ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
         // This overload implies timeout is INFINITE
-        virtual ktl::Awaitable<NTSTATUS> CommitAsync() noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> CommitAsync() noexcept = 0;
 
-        virtual NTSTATUS Abort() noexcept = 0;
+        virtual ktl::StatusCode Abort() noexcept = 0;
     };
 }

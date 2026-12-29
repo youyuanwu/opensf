@@ -3,12 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
-
 import std;
-import opensf.common.formatting;
+import opensf.fabrictypes;
 import opensf.data.versions;
 
 using namespace TxnReplicator;
@@ -18,9 +14,9 @@ BackupVersion BackupVersion::Invalid()
     return BackupVersion();
 }
 
-LONG32 BackupVersion::Compare(
-    __in BackupVersion const & itemOne,
-    __in BackupVersion const & itemTwo)
+std::int32_t BackupVersion::Compare(
+    BackupVersion const & itemOne,
+    BackupVersion const & itemTwo)
 {
     if (itemOne == itemTwo)
     {
@@ -44,15 +40,15 @@ BackupVersion::BackupVersion()
 }
 
 BackupVersion::BackupVersion(
-    __in FABRIC_EPOCH epoch,
-    __in FABRIC_SEQUENCE_NUMBER lsn)
+    FABRIC_EPOCH epoch,
+    FABRIC_SEQUENCE_NUMBER lsn)
     : epoch_(epoch)
     , lsn_(lsn)
 {
 }
 
 BackupVersion & BackupVersion::operator=(
-    __in const BackupVersion & other)
+    const BackupVersion & other)
 {
     if (&other == this)
     {

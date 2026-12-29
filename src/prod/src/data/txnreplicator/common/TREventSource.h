@@ -19,25 +19,25 @@ namespace TxnReplicator
     class TREventSource
     {
     public: 
-        DECLARE_TR_STRUCTURED_TRACE(Exception, Common::Guid, LONG64, std::wstring, int, std::wstring);
-        DECLARE_TR_STRUCTURED_TRACE(ExceptionError, Common::Guid, LONG64, std::wstring, int, std::wstring);
-        DECLARE_TR_STRUCTURED_TRACE(Ctor, Common::Guid, LONG64, std::wstring, uintptr_t);
-        DECLARE_TR_STRUCTURED_TRACE(Dtor, Common::Guid, LONG64, std::wstring, uintptr_t);
+        DECLARE_TR_STRUCTURED_TRACE(Exception, Common::Guid, std::int64_t, std::wstring, int, std::wstring);
+        DECLARE_TR_STRUCTURED_TRACE(ExceptionError, Common::Guid, std::int64_t, std::wstring, int, std::wstring);
+        DECLARE_TR_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
+        DECLARE_TR_STRUCTURED_TRACE(Dtor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
 
         // TransactionalReplicator 
-        DECLARE_TR_STRUCTURED_TRACE(SkippingRecovery, Common::Guid, LONG64);
-        DECLARE_TR_STRUCTURED_TRACE(CloseAsync, Common::Guid, LONG64);
-        DECLARE_TR_STRUCTURED_TRACE(Abort, Common::Guid, LONG64);
-        DECLARE_TR_STRUCTURED_TRACE(ChangeRole, Common::Guid, LONG64, int, int);
-        DECLARE_TR_STRUCTURED_TRACE(OnServiceOpenAsync, Common::Guid, LONG64);
-        DECLARE_TR_STRUCTURED_TRACE(OnServiceCloseAsync, Common::Guid, LONG64);
+        DECLARE_TR_STRUCTURED_TRACE(SkippingRecovery, Common::Guid, std::int64_t);
+        DECLARE_TR_STRUCTURED_TRACE(CloseAsync, Common::Guid, std::int64_t);
+        DECLARE_TR_STRUCTURED_TRACE(Abort, Common::Guid, std::int64_t);
+        DECLARE_TR_STRUCTURED_TRACE(ChangeRole, Common::Guid, std::int64_t, int, int);
+        DECLARE_TR_STRUCTURED_TRACE(OnServiceOpenAsync, Common::Guid, std::int64_t);
+        DECLARE_TR_STRUCTURED_TRACE(OnServiceCloseAsync, Common::Guid, std::int64_t);
 
         // ApiMonitoringWrapper
-        DECLARE_TR_STRUCTURED_TRACE(ApiMonitoringWrapperInfo, Common::Guid, LONG64, std::wstring, std::wstring);
-        DECLARE_TR_STRUCTURED_TRACE(ApiMonitoringWrapperWarning, Common::Guid, LONG64, std::wstring, std::wstring);
+        DECLARE_TR_STRUCTURED_TRACE(ApiMonitoringWrapperInfo, Common::Guid, std::int64_t, std::wstring, std::wstring);
+        DECLARE_TR_STRUCTURED_TRACE(ApiMonitoringWrapperWarning, Common::Guid, std::int64_t, std::wstring, std::wstring);
 
         // IOMonitor
-        DECLARE_TR_STRUCTURED_TRACE(TRHealthTrackerWarning, Common::Guid, LONG64, std::wstring, std::wstring, Common::ErrorCode);
+        DECLARE_TR_STRUCTURED_TRACE(TRHealthTrackerWarning, Common::Guid, std::int64_t, std::wstring, std::wstring, Common::ErrorCode);
 
         TREventSource() :
             // Structured Trace reserved areas.

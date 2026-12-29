@@ -38,8 +38,8 @@ namespace TxnReplicator
     public:
 
         static TransactionStateMachine::SPtr Create(
-            __in LONG64 transactionId,
-            __in KAllocator & allocator);
+            std::int64_t transactionId,
+            KAllocator & allocator);
 
         __declspec(property(get = get_State)) TransactionState::Enum State;
         TransactionState::Enum get_State()
@@ -66,9 +66,9 @@ namespace TxnReplicator
         }
         
         template<typename AddOperationAction>
-        NTSTATUS OnAddOperation(__in AddOperationAction addOperationAction) noexcept
+        ktl::StatusCode OnAddOperation(AddOperationAction addOperationAction) noexcept
         {
-            NTSTATUS status = STATUS_SUCCESS;
+            ktl::StatusCode status = STATUS_SUCCESS;
 
             K_LOCK_BLOCK(stateLock_)
             {
@@ -89,9 +89,9 @@ namespace TxnReplicator
         }
 
         template<typename UnregisterAction>
-        NTSTATUS OnUserDisposeBeginAbort(__in UnregisterAction unregisterAction) noexcept
+        ktl::StatusCode OnUserDisposeBeginAbort(UnregisterAction unregisterAction) noexcept
         {
-            NTSTATUS status = STATUS_SUCCESS;
+            ktl::StatusCode status = STATUS_SUCCESS;
 
             K_LOCK_BLOCK(stateLock_)
             {
@@ -120,29 +120,29 @@ namespace TxnReplicator
             return status;
         }
 
-        NTSTATUS OnBeginAtomicOperationAddAsync() noexcept;
+        ktl::StatusCode OnBeginAtomicOperationAddAsync() noexcept;
         void OnAtomicOperationSuccess() noexcept;
         void OnAtomicOperationFaulted() noexcept;
         void OnAtomicOperationRetry() noexcept;
-        NTSTATUS OnBeginRead() noexcept;
+        ktl::StatusCode OnBeginRead() noexcept;
         void OnEndRead() noexcept;
-        NTSTATUS OnBeginCommit() noexcept;
+        ktl::StatusCode OnBeginCommit() noexcept;
         void OnCommitTimedoutOrCancelled() noexcept;
         void OnCommitFaulted() noexcept;
         void OnCommitSuccessful() noexcept;
-        NTSTATUS OnUserBeginAbort() noexcept;
+        ktl::StatusCode OnUserBeginAbort() noexcept;
 
-        NTSTATUS OnSystemInternallyAbort() noexcept;
+        ktl::StatusCode OnSystemInternallyAbort() noexcept;
         void OnAbortFaulted() noexcept;
         void OnAbortSuccessful() noexcept;
 
     private:
 
-        TransactionStateMachine(__in LONG64 transactionId);
+        TransactionStateMachine(std::int64_t transactionId);
 
-        NTSTATUS ValidateStateCallerHoldsLock() noexcept;
+        ktl::StatusCode ValidateStateCallerHoldsLock() noexcept;
 
-        LONG64 const txId_;
+        std::int64_t const txId_;
         std::mutex stateLock_;
         TransactionState::Enum state_;
         AbortReason::Enum abortReason_;

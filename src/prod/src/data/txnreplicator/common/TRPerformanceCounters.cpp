@@ -3,8 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <ktl.h>
-#include "SettingsTypes.h"
+#include "Common/PerformanceCounterSet.h"
+#include "Common/PerformanceProviderDefinition.h"
+#include "Common/SequenceNumber.h"
+#include "Common/TimeSpan.h"
+import opensf.fabrictypes;
+#include "TRPerformanceCounters.h"
 
 import std;
 import opensf.common.tracing;

@@ -23,9 +23,9 @@ namespace TxnReplicator
         NOFAIL StateProviderInfo() noexcept;
 
         NOFAIL StateProviderInfo(
-            __in KString const & typeName,
-            __in KUri const & name,
-            __in_opt Data::Utilities::OperationData const * const initializationParameters) noexcept;
+            KString const & typeName,
+            KUri const & name,
+            Data::Utilities::OperationData const * const initializationParameters) noexcept;
 
         ~StateProviderInfo();
 

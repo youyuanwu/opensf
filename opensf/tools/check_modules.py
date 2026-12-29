@@ -17,13 +17,16 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
                     "KtlLoggerShimUDriverTest", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
-                    "objects_data_utilities_native",
+                    "objects_data_utilities_native", "objects_txnreplicator_common_native",
                     "objects_ktlfile", "objects_ktllttng", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}
-SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib"}
+SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib",
+                           "objects_txnreplicator_common_transactions"}
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS
+TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_common_native",
+                            "objects_txnreplicator_common_transactions"}
 
 
 # Catch incomplete build databases separately from the checks on every object.
@@ -255,12 +258,16 @@ def main():
                           "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
-        if target == "objects_LogRecordLib":
-            forbidden += ("/data/logicallog/LogTypes.h", "/txnreplicator/common/ReplicationTypes.h",
-                          "/txnreplicator/common/TransactionTypes.h", "/txnreplicator/common/OperationDataStreamContext.h")
-        if target in ("objects_data_utilities_native", "objects_data_utilities_formatting", "objects_LogRecordLib"):
-            forbidden += ("/data/utilities/OperationTypes.h", "/KComAdapter.h", "/Common/ComPointer.h",
-                          "/FabricRuntime.h", "/FabricRuntime_.h", "/SfStatus.h")
+        if target in TRANSACTION_CORE_TARGETS or target == "objects_txnreplicator_common":
+            forbidden += ("/txnreplicator/common/ReplicationTypes.h", "/txnreplicator/common/TransactionTypes.h")
+        if target in TRANSACTION_CORE_TARGETS:
+            forbidden += ("/data/logicallog/LogTypes.h", "/txnreplicator/common/OperationDataStreamContext.h",
+                          "/txnreplicator/common/SettingsTypes.h", "/txnreplicator/common/MonitoringTypes.h")
+        if target in TRANSACTION_CORE_TARGETS or target in (
+                "objects_data_utilities_native", "objects_data_utilities_formatting", "objects_txnreplicator_common"):
+            forbidden += ("/data/utilities/OperationTypes.h", "/KComAdapter.h", "/SfStatus.h")
+            if target != "objects_txnreplicator_common":
+                forbidden += ("/Common/ComPointer.h", "/FabricRuntime.h", "/FabricRuntime_.h")
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)

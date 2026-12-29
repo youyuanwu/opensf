@@ -4,11 +4,13 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "TransactionTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/OperationData.h"
+#include "data/utilities/StatusConverter.h"
+#include "OperationDataStream.h"
 #include "OperationDataStreamContext.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace TxnReplicator;

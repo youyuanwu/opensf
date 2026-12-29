@@ -4,18 +4,20 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "TransactionTypes.h"
+#include <ktl.h>
+#include <KTpl.h>
+import opensf.fabrictypes;
+#include "EnumerationCompletionResult.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace TxnReplicator;
 
-NTSTATUS EnumerationCompletionResult::Create(
-    __in FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-    __in ktl::AwaitableCompletionSource<LONG64> & notificationAcs,
-    __in KAllocator & allocator,
-    __out SPtr & result) noexcept
+ktl::StatusCode EnumerationCompletionResult::Create(
+    FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+    ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs,
+    KAllocator & allocator,
+    SPtr & result) noexcept
 {
     result = _new(ENUMERATION_COMPLETION_RESULT_TAG, allocator) EnumerationCompletionResult(visibilitySequenceNumber, notificationAcs);
     if (result == nullptr)
@@ -36,7 +38,7 @@ FABRIC_SEQUENCE_NUMBER EnumerationCompletionResult::get_VisibilitySequenceNumber
     return visibilitySequenceNumber_;
 }
 
-ktl::Awaitable<LONG64> EnumerationCompletionResult::get_Notification() const
+ktl::Awaitable<std::int64_t> EnumerationCompletionResult::get_Notification() const
 {
     return notificationAcsSPtr_->GetAwaitable();
 }
@@ -46,13 +48,13 @@ bool EnumerationCompletionResult::get_IsNotificationCompleted() const
     return notificationAcsSPtr_->IsCompleted();
 }
 
-ULONG EnumerationCompletionResult::GetHashCode() noexcept
+std::uint32_t EnumerationCompletionResult::GetHashCode() noexcept
 {
-    return static_cast<ULONG>(visibilitySequenceNumber_);
+    return static_cast<std::uint32_t>(visibilitySequenceNumber_);
 }
 
 bool EnumerationCompletionResult::operator==(
-    __in EnumerationCompletionResult& other) const
+    EnumerationCompletionResult& other) const
 {
     if (visibilitySequenceNumber_ != other.VisibilitySequenceNumber)
     {
@@ -63,8 +65,8 @@ bool EnumerationCompletionResult::operator==(
 }
 
 EnumerationCompletionResult::EnumerationCompletionResult(
-    __in FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
-    __in ktl::AwaitableCompletionSource<LONG64> & notificationAcs) noexcept
+    FABRIC_SEQUENCE_NUMBER visibilitySequenceNumber,
+    ktl::AwaitableCompletionSource<std::int64_t> & notificationAcs) noexcept
     : KObject<EnumerationCompletionResult>()
     , KShared<EnumerationCompletionResult>()
     , visibilitySequenceNumber_(visibilitySequenceNumber)

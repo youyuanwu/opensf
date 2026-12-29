@@ -4,7 +4,11 @@
 // ------------------------------------------------------------
 
 #include "AllocationTags.h"
-#include "ReplicationTypes.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/PartitionedReplicaTraceComponent.h"
+#include "Common/TraceEventWriter.h"
+#include "MonitoringTypes.h"
+#include "TREventSource.h"
 
 import std;
 import opensf.common.tracing;

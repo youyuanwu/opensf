@@ -15,9 +15,16 @@ namespace Data
         class StatusConverter
         {
         public:
-            // SF lock failures have different encodings from the KTL statuses.
+            // Preserve SF status encodings in native lock and transaction code.
             static const ktl::StatusCode ObjectClosed;
             static const ktl::StatusCode Timeout;
+            static const ktl::StatusCode NoWriteQuorum;
+            static const ktl::StatusCode ReconfigurationPending;
+            static const ktl::StatusCode ReplicationQueueFull;
+            static const ktl::StatusCode ServiceTooBusy;
+            static const ktl::StatusCode TransactionNotActive;
+            static const ktl::StatusCode TransactionAborted;
+            static const ktl::StatusCode MultithreadedTransactionsNotAllowed;
 
             // Summary:
             // This test whether the input HRESULT is an SF HRESULT (ERROR_CODE_VALUE).

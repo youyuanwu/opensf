@@ -2,21 +2,13 @@
 
 #include "data/utilities/OperationTypes.h"
 #include <functional>
-#include "Common/Atomics.h"
-#include "Common/Stopwatch.h"
 #include "Common/WaitHandle.h"
 #include "ServiceModel/federation/NodeId.h"
+#include "TransactionCore.h"
 
 namespace TxnReplicator
 {
     using ::_delete;
-
-    // Used in ITransactionManager.h
-    class Transaction;
-    // Used in ITransactionManager.h
-    class AtomicOperation;
-    // Used in ITransactionManager.h
-    class AtomicRedoOperation;
 
     // Used in IStateProvider2.h
     interface ITransactionalReplicator;
@@ -25,31 +17,21 @@ namespace TxnReplicator
 namespace LoggingReplicatorTests
 {
     using ::_delete;
-
-    // Used in Transaction.h to define a friend
-    class TestTransaction;
 }
 
 #include "Pointers.h"
 
-#include "ITransaction.h"
 #include "IRuntimeFolders.h"
 
 #include "ApplyContext.h"
-#include "OperationContext.h"
-#include "LockContext.h"
 
 #include "EnumerationCompletionResult.h"
 #include "TryRemoveVersionResult.h"
 #include "IVersionProvider.h"
 #include "IVersionManager.h"
-#include "ITransactionVersionManager.h"
-#include "ITransactionManager.h"
 
 #include "IOperationDataStream.h"
 #include "OperationDataStream.h"
-#include "TransactionState.h"
-#include "TransactionBase.h"
 
 #include "IDataLossHandler.h"
 
@@ -65,7 +47,3 @@ namespace LoggingReplicatorTests
 #include "IStateManagerChangeHandler.h"
 #include "IStateProviderMap.h"
 #include "ITransactionalReplicator.h"
-
-#include "Transaction.h"
-#include "AtomicOperation.h"
-#include "AtomicRedoOperation.h"

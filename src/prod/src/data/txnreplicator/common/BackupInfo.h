@@ -33,19 +33,19 @@ namespace TxnReplicator
         BackupInfo() noexcept;
 
         BackupInfo(
-            __in KString const & directoryPath,
-            __in FABRIC_BACKUP_OPTION option,
-            __in BackupVersion version,
-            __in BackupVersion startVersion,
-            __in Common::Guid const & backupId,
-            __in Common::Guid const & parentBackupId,
-            __in KAllocator & allocator) noexcept;
+            KString const & directoryPath,
+            FABRIC_BACKUP_OPTION option,
+            BackupVersion version,
+            BackupVersion startVersion,
+            Common::Guid const & backupId,
+            Common::Guid const & parentBackupId,
+            KAllocator & allocator) noexcept;
 
         BackupInfo(
-            __in BackupInfo const & other) noexcept;
+            BackupInfo const & other) noexcept;
 
         BackupInfo & operator=(
-            __in const BackupInfo & other) noexcept;
+            const BackupInfo & other) noexcept;
 
     private:
         KString::CSPtr directoryPath_;

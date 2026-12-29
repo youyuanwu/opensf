@@ -3,12 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <FabricTypes.h>
-#include "Common/TraceEvent.h"
-#include "Common/TraceEventContext.h"
+#include "Common/TextWriter.h"
 
 import std;
-import opensf.common.formatting;
+import opensf.common.tracing;
+import opensf.fabrictypes;
 import opensf.data.versions;
 
 using namespace TxnReplicator;
@@ -23,15 +22,15 @@ Epoch::Epoch()
 }
 
 Epoch::Epoch(
-    __in LONG64 dataLossVersion,
-    __in LONG64 configurationVersion)
+    std::int64_t dataLossVersion,
+    std::int64_t configurationVersion)
     : dataLossVersion_(dataLossVersion)
     , configurationVersion_(configurationVersion)
 {
 }
 
 Epoch::Epoch(
-    __in FABRIC_EPOCH epoch)
+    FABRIC_EPOCH epoch)
     : dataLossVersion_(epoch.DataLossNumber)
     , configurationVersion_(epoch.ConfigurationNumber)
 {
@@ -47,45 +46,45 @@ Epoch const & Epoch::ZeroEpoch()
     return ZeroEpochValue;
 }
 
-LONG64 const Epoch::get_ConfigurationVersion() const 
+std::int64_t const Epoch::get_ConfigurationVersion() const
 { 
     return configurationVersion_; 
 }
 
-void Epoch::set_ConfigurationVersion(LONG64 value) 
+void Epoch::set_ConfigurationVersion(std::int64_t value)
 { 
     configurationVersion_ = value; 
 }
 
-LONG64 const Epoch::get_DataLossVersion() const 
+std::int64_t const Epoch::get_DataLossVersion() const
 { 
     return dataLossVersion_; 
 }
 
-void Epoch::set_DataLossVersion(LONG64 value) 
+void Epoch::set_DataLossVersion(std::int64_t value)
 { 
     dataLossVersion_ = value; 
 }
 
 void Epoch::WriteTo(
-    __in Common::TextWriter& w, 
-    __in Common::FormatOptions const &) const
+    Common::TextWriter& w,
+    Common::FormatOptions const &) const
 {
     w.Write("{0}:{1:x}", dataLossVersion_, configurationVersion_);
 }
 
 std::string Epoch::AddField(Common::TraceEvent & traceEvent, std::string const & name)
 {
-    traceEvent.AddField<int64>(name + ".dataLossVersion");
-    traceEvent.AddField<int64>(name + ".configVersion");
+    traceEvent.AddField<std::int64_t>(name + ".dataLossVersion");
+    traceEvent.AddField<std::int64_t>(name + ".configVersion");
 
     return "{0}:{1:x}";
 }
 
 void Epoch::FillEventData(Common::TraceEventContext & context) const
 {
-    context.Write<int64>(dataLossVersion_);
-    context.Write<int64>(configurationVersion_);
+    context.Write<std::int64_t>(dataLossVersion_);
+    context.Write<std::int64_t>(configurationVersion_);
 }
 
 FABRIC_EPOCH Epoch::GetFabricEpoch() const
