@@ -8,6 +8,7 @@
 #endif
 
 #include "KtlLogShimUser.h"
+#include <stdint.h>
 
 //************************************************************************************
 //
@@ -51,7 +52,7 @@ KtlLogContainerUser::KtlLogContainerUser(
     _LogContainerId = LogContainerId;
 }
 
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
 VOID
 KtlLogContainerUser::DeleteObjectCompletion(
     __in_opt KAsyncContextBase* const ParentAsync,
@@ -93,7 +94,7 @@ KtlLogContainerUser::~KtlLogContainerUser()
 
         _DevIoCtl->Reuse();
         
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
         KAsyncContextBase::CompletionCallback completion(&KtlLogContainerUser::DeleteObjectCompletion);
 #endif
         _DevIoCtl->StartDeviceIoControl(_DeviceHandle,
@@ -103,7 +104,7 @@ KtlLogContainerUser::~KtlLogContainerUser()
                                         nullptr,
                                         0,
                                         nullptr,    // ParentAsync
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
                                         completion);
 #else
                                         nullptr);

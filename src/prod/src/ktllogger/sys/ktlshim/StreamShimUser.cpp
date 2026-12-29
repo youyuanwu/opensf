@@ -8,6 +8,7 @@
 #endif
 
 #include "KtlLogShimUser.h"
+#include <stdint.h>
 
 //************************************************************************************
 //
@@ -61,7 +62,7 @@ KtlLogStreamUser::KtlLogStreamUser(
     _IsClosed = FALSE;
 }
 
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
 VOID
 KtlLogStreamUser::DeleteObjectCompletion(
     __in_opt KAsyncContextBase* const ParentAsync,
@@ -104,7 +105,7 @@ KtlLogStreamUser::~KtlLogStreamUser()
 
         _DevIoCtl->Reuse();
 
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
         KAsyncContextBase::CompletionCallback completion(&KtlLogStreamUser::DeleteObjectCompletion);
 #endif
         _DevIoCtl->StartDeviceIoControl(_DeviceHandle,
@@ -114,7 +115,7 @@ KtlLogStreamUser::~KtlLogStreamUser()
                                         NULL,
                                         0,
                                         nullptr,
-#ifdef _WIN64
+#if UINTPTR_MAX == UINT64_MAX
                                         completion);
 #else
                                         nullptr);

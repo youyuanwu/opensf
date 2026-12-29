@@ -100,6 +100,7 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
+LEGACY_SOCKET_HEADERS = ("/Common/Endpoint.h", "/Common/IpUtility.h", "/Common/Socket.h")
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h"),
@@ -156,6 +157,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, forbidden = objects[obj]
+            if "/winsock2.h" in record and not any(path.endswith(LEGACY_SOCKET_HEADERS) for path in dependencies):
+                yield f"{obj}: unexpected Winsock dependency outside Common socket code"
             uses_pal = False
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:

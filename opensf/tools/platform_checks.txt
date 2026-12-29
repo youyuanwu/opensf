@@ -232,12 +232,9 @@ src/prod/src/data/txnreplicator/logrecordlib/Constants.cpp 1
 src/prod/src/data/utilities/KPath.cpp 3
 src/prod/src/ktllogger/KtlLoggerNode.cpp 7
 src/prod/src/ktllogger/ktlloggerktl.cpp 1
-src/prod/src/ktllogger/sys/ktlshim/ContainerShimUser.cpp 3
 src/prod/src/ktllogger/sys/ktlshim/ManagerShimKernel.cpp 1
-src/prod/src/ktllogger/sys/ktlshim/ManagerShimUser.cpp 2
 src/prod/src/ktllogger/sys/ktlshim/OverlayContainer.cpp 1
 src/prod/src/ktllogger/sys/ktlshim/OverlayManager.cpp 5
-src/prod/src/ktllogger/sys/ktlshim/StreamShimUser.cpp 3
 src/prod/src/ktllogger/sys/ktlshim/ValidateLinuxLog.cpp 3
 src/prod/src/resources/StringResourceRepo.cpp 2
 src/prod/src/retail/native/FabricCentralSecretService/Main.cpp 2

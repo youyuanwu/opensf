@@ -43,7 +43,9 @@ add_definitions(-DLP64COMPATIBLE=1)
 add_definitions(-DCORECLR=1)
 add_definitions(-DPIC=1)
 add_definitions(-DBIT64=1)
-add_definitions(-D_WIN64=1)
+if(NOT BUILD_SF_NATIVE)
+    add_definitions(-D_WIN64=1)
+endif()
 
 # sriramsh Pre processor definitions used in ServiceModel.props when compiling Windows Fabric.
 add_definitions(-D_STATIC_CPPLIB)

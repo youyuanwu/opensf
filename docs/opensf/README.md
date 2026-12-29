@@ -515,10 +515,12 @@ is exported. IPC and unreliable transport use
 Their constructors are defined in an implementation unit so the interface
 can forward-declare `MessageId` and parse eagerly without KTL.
 
-Use `Transport/OpenSsl.h` for Linux TLS code. It temporarily hides SF's
-`_WIN64` ABI define so OpenSSL selects the system socket headers instead of
-PAL Winsock. Address resolution uses `addrinfo` and UTF-8 on Linux. Keep
-the socket error values returned by Common distinct from POSIX `errno`.
+The native Linux build must not define `_WIN64`: it makes OpenSSL select
+Windows headers and pulls Winsock into `Common/Types.h`. Use pointer width
+for ABI decisions, not an OS macro. `Transport/OpenSsl.h` still hides the
+define for the legacy PAL build. Address resolution uses `addrinfo` and
+UTF-8 on Linux. Keep the socket error values returned by Common distinct
+from POSIX `errno`.
 
 Native `TcpServiceCommunication`, `SfTcpProtocol` and
 `TcpServiceCommunication.Test` have zero PAL-header limits.
@@ -1125,7 +1127,9 @@ fixed 32-bit IOCTL values in the interfaces shared with their callers.
 Keep driver definitions out of `ktl.h`, along with the DDK AVL wrapper and
 Winsock implementation.
 
-Use `import opensf.asio;` for application sockets and endpoints. Keep
+Use `import opensf.asio;` for application sockets and endpoints. Only
+objects using Common's legacy `Endpoint.h`, `IpUtility.h` or `Socket.h`
+may depend on `winsock2.h` in the native build. Keep
 [socket compatibility records](../../opensf/compat/sdk/SocketRecords.h)
 at SDK boundaries: `WSABUF` and `SOCKET_ADDRESS` contain process-local
 pointers, not wire data. Lease encodes its UTF-16 endpoint address followed
