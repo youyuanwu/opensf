@@ -60,7 +60,7 @@ namespace ktl
                                   KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size)
     {
         std::filesystem::path path;
-        auto status = file::native_path(name, path);
+        auto status = file::path_status(name, path);
         if (!NT_SUCCESS(status)) { return status; }
         const bool readOnly = options & KBlockFile::eReadOnly;
         if (readOnly && (disposition == KBlockFile::eCreateAlways || disposition == KBlockFile::eTruncateExisting))

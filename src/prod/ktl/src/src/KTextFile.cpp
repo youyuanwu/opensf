@@ -1,9 +1,6 @@
 // Copyright (c) 2010 Microsoft Corporation
 #include "KtlFile.h"
-#include <cstdio>
-#include <memory>
 #include <span>
-#include <sys/stat.h>
 
 const KTagType KTextFile::TagName = "TextFile";
 
@@ -21,37 +18,22 @@ NTSTATUS KTextFile::OpenSynchronous(std::wstring_view name, std::uint32_t maxLin
 {
     file = nullptr;
     std::filesystem::path path;
-    auto status = ktl::file::native_path(name, path);
+    auto status = ktl::file::path_status(name, path);
     if (!NT_SUCCESS(status)) { return status; }
 
-    std::unique_ptr<std::FILE, decltype(&std::fclose)> input(std::fopen(path.c_str(), "rbe"), &std::fclose);
-    if (!input) { return LinuxError::LinuxErrorToNTStatus(errno); }
-    struct stat info;
-    if (fstat(fileno(input.get()), &info) != 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
-    if (S_ISDIR(info.st_mode)) { return STATUS_FILE_IS_A_DIRECTORY; }
-    if (info.st_size < 2 || info.st_size > MaximumFileSize) { return STATUS_FILE_TOO_LARGE; }
-    auto bytes = static_cast<size_t>(info.st_size);
     try
     {
-        // Read directly into the final buffer for BOM-tagged UTF-16.
-        std::wstring buffer((bytes + sizeof(wchar_t) - 1) / sizeof(wchar_t), L'\0');
-        if (std::fread(buffer.data(), 1, bytes, input.get()) != bytes)
+        auto buffer = ktl::file::read_text(path, MaximumFileSize);
+        if (!buffer)
         {
-            return std::ferror(input.get()) ? LinuxError::LinuxErrorToNTStatus(errno) : STATUS_FILE_INVALID;
+            if (buffer.error() == std::errc::file_too_large) { return STATUS_FILE_TOO_LARGE; }
+            if (buffer.error() == std::errc::bad_message) { return STATUS_FILE_INVALID; }
+            return LinuxError::LinuxErrorToNTStatus(buffer.error().value());
         }
-        if (buffer.front() == UnicodeBom)
-        {
-            if (bytes % sizeof(wchar_t)) { return STATUS_FILE_INVALID; }
-        }
-        else
-        {
-            buffer = Utf8To16(std::string_view(reinterpret_cast<const char*>(buffer.data()), bytes));
-        }
-        file = _new(allocationTag, *allocator) KTextFile(std::move(buffer), maxLineLength);
+        file = _new(allocationTag, *allocator) KTextFile(std::move(*buffer), maxLineLength);
         return file ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
     }
     catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-    catch (const std::range_error&) { return STATUS_FILE_INVALID; }
 }
 
 class KTextFile::OpenContext final : public KAsyncContextBase, public KThreadPool::WorkItem

@@ -15,7 +15,8 @@ SDK_ABI = Path(__file__).resolve().parents[1] / "compat/sdk"
 KTL_TARGETS = {"objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"}
 KTL_CONSUMERS = {"objects_KtlLoggerShimUDriver", "objects_KtlLoggerShimUnify",
                  "objects_serialization", "objects_KmUnitUser"}
-SDK_FREE_TARGETS = {"objects_ktlnative", "objects_ktllttng", "SfWideString"}
+SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
+                    "objects_ktlfile", "objects_ktllttng", "SfWideString"}
 
 
 # Catch incomplete build databases separately from the checks on every object.

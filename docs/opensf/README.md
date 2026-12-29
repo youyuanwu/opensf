@@ -1272,9 +1272,10 @@ mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
 Native KTL targets do not inherit `compat/sdk`. Only targets still consuming
 `ktl.h` opt in through `KtlSdkHeaders`. Put SDK-independent core sources in
-`objects_ktlnative`, shared by both KTL archives. `check_modules.py` rejects
-SDK include paths, headers and module mappings there, in `SfWideString` and
-in the LTTng provider.
+`objects_ktlnative`, shared by both KTL archives, and native file operations
+in `objects_ktlfile`, used only by `ktlfull`. `check_modules.py` rejects SDK
+include paths, headers and module mappings in both targets, `opensf_utf16`,
+its standalone test, `SfWideString` and the LTTng provider.
 
 Use `std::chrono::steady_clock` for elapsed time and deadlines. All allocator
 drains during shutdown share a single deadline. `KDateTime::Now()` uses
@@ -1375,9 +1376,19 @@ descriptors. It owns ordinary buffers with `delete[]`; `Acquire` takes
 ownership of a KTL array and retains its `_deleteArray` deleter across moves.
 Its `AsView()` also counts characters, including embedded nulls.
 
-KTL's [UTF converters](../../src/prod/ktl/src/src/KtlUtf.cpp) use ICU on
-16-bit code units. The string-view overloads preserve embedded nulls and
-throw `std::range_error` for malformed input. `KTextFile` reads a binary
+Link `opensf::utf16` and include [opensf/utf16.h](../../opensf/include/opensf/utf16.h)
+for SDK-free SF text. `opensf::utf16::code_unit`, `string` and `view` retain
+the 16-bit `wchar_t` ABI. `from_utf8` and `to_utf8` preserve embedded nulls
+and return `std::expected` with `std::errc::illegal_byte_sequence` for
+malformed input. Bounded `decode` reports `std::errc::no_buffer_space`
+without writing half a surrogate pair. The [KTL adapters](../../src/prod/ktl/src/src/KtlUtf.cpp)
+retain their throwing string conversions.
+
+[Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
+`std::error_code` for filesystem failures and `std::expected` for fallible
+values. Translate to `NTSTATUS` at the KTL interface, not in the native
+helpers. Nonzero KTL statuses such as `STATUS_PENDING` are not necessarily
+failures. `KTextFile` reads a binary
 file through a scoped `std::FILE`, decodes UTF-8 once or reads BOM-tagged
 UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
 Malformed UTF-8 returns `STATUS_FILE_INVALID`. Binary reads return

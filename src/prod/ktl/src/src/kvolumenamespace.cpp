@@ -2,6 +2,8 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
+import opensf.os.error;
+
 namespace fs = std::filesystem;
 
 namespace
@@ -10,29 +12,10 @@ namespace
     using Completion = KVolumeNamespace::Completion;
     using FileMetadata = KVolumeNamespace::FileMetadata;
 
-    NTSTATUS list(const fs::path& path, fs::file_type type, Names& names)
-    {
-        std::error_code error;
-        fs::directory_iterator entry(path, error);
-        if (error) { return LinuxError::LinuxErrorToNTStatus(error.value()); }
-        names.clear();
-        for (; entry != fs::directory_iterator{}; entry.increment(error))
-        {
-            if (error) { break; }
-            auto status = entry->symlink_status(error);
-            if (error == std::errc::no_such_file_or_directory) { continue; }
-            if (error) { break; }
-            if (status.type() != type) { continue; }
-
-            names.push_back(Utf8To16(entry->path().filename().native()));
-        }
-        return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : STATUS_SUCCESS;
-    }
-
-    NTSTATUS attributes(const fs::path& path, FileMetadata& result)
+    std::error_code attributes(const fs::path& path, FileMetadata& result)
     {
         struct stat info;
-        if (stat(path.c_str(), &info) != 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
+        if (stat(path.c_str(), &info) != 0) { return opensf::os::errno_code(); }
         auto timestamp = [](timespec time)
         {
             using namespace std::chrono;
@@ -46,7 +29,7 @@ namespace
             .sizeBytes = static_cast<std::uint64_t>(info.st_size),
             .isDirectory = S_ISDIR(info.st_mode),
         };
-        return STATUS_SUCCESS;
+        return {};
     }
 
     enum class Action { CreateDirectory, Remove, Files, Directories, Attributes, Rename };
@@ -65,7 +48,7 @@ namespace
         FileOperation(std::wstring_view path, Action action, Names* names = nullptr)
             : action_(action), names_(names)
         {
-            SetConstructorStatus(ktl::file::native_path(path, path_));
+            SetConstructorStatus(ktl::file::path_status(path, path_));
         }
 
         FileOperation(std::wstring_view path, FileMetadata& result)
@@ -77,7 +60,7 @@ namespace
         FileOperation(std::wstring_view from, std::wstring_view to, bool overwrite)
             : FileOperation(from, Action::Rename)
         {
-            if (NT_SUCCESS(Status())) { SetConstructorStatus(ktl::file::native_path(to, destination_)); }
+            if (NT_SUCCESS(Status())) { SetConstructorStatus(ktl::file::path_status(to, destination_)); }
             overwrite_ = overwrite;
         }
 
@@ -86,41 +69,45 @@ namespace
             GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
         }
 
-        NTSTATUS run()
+        std::error_code run()
         {
             std::error_code error;
             switch (action_)
             {
             case Action::CreateDirectory:
                 // Preserve 0775 before umask, without a create-then-chmod race.
-                if (mkdir(path_.c_str(), 0775) != 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
-                return STATUS_SUCCESS;
+                if (mkdir(path_.c_str(), 0775) != 0) { return opensf::os::errno_code(); }
+                return {};
             case Action::Remove:
-                if (fs::remove(path_, error)) { return STATUS_SUCCESS; }
-                return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : STATUS_OBJECT_NAME_NOT_FOUND;
+                if (fs::remove(path_, error)) { return {}; }
+                return error ? error : std::make_error_code(std::errc::no_such_file_or_directory);
             case Action::Files:
-                return list(path_, fs::file_type::regular, *names_);
+                return ktl::file::list(path_, fs::file_type::regular, *names_);
             case Action::Directories:
-                return list(path_, fs::file_type::directory, *names_);
+                return ktl::file::list(path_, fs::file_type::directory, *names_);
             case Action::Attributes:
                 return attributes(path_, *attributes_);
             case Action::Rename:
                 if (renameat2(AT_FDCWD, path_.c_str(), AT_FDCWD, destination_.c_str(),
                               overwrite_ ? 0 : RENAME_NOREPLACE) != 0)
                 {
-                    return LinuxError::LinuxErrorToNTStatus(errno);
+                    return opensf::os::errno_code();
                 }
-                return STATUS_SUCCESS;
+                return {};
             }
-            return STATUS_INVALID_PARAMETER;
+            return std::make_error_code(std::errc::invalid_argument);
         }
 
         void Execute() override
         {
-            NTSTATUS status;
-            try { status = run(); }
+            NTSTATUS status = STATUS_SUCCESS;
+            try
+            {
+                auto error = run();
+                if (error == std::errc::illegal_byte_sequence) { status = STATUS_OBJECT_NAME_INVALID; }
+                else if (error) { status = LinuxError::LinuxErrorToNTStatus(error.value()); }
+            }
             catch (const std::bad_alloc&) { status = STATUS_INSUFFICIENT_RESOURCES; }
-            catch (const std::range_error&) { status = STATUS_OBJECT_NAME_INVALID; }
             Complete(status);
         }
 
