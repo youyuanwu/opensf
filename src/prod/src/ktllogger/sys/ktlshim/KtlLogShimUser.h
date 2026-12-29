@@ -1383,7 +1383,7 @@ class KtlLogContainerUser : public KtlLogContainer
                     KtlLogStream::SPtr& LogStream,
                     KAsyncContextBase* const ParentAsyncContext,
                     KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                
+
                 void
                 StartCreateLogStream(
                     const KtlLogStreamId& LogStreamId,
@@ -1397,7 +1397,7 @@ class KtlLogContainerUser : public KtlLogContainer
                     KtlLogStream::SPtr& LogStream,
                     KAsyncContextBase* const ParentAsyncContext,
                     KAsyncContextBase::CompletionCallback CallbackPtr) override ;
-                
+
                 void
                 StartCreateLogStream(
                     const KtlLogStreamId& LogStreamId,

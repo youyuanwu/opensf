@@ -8,6 +8,7 @@
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/Threadpool.h"
 #include "Common/BoundedString.h"
+#include <winerror.h>
 
 import std;
 import opensf.common.tracing;
@@ -724,4 +725,15 @@ void KtlLoggerNode::WriteTraceInfo(ULONG A, ULONG B, ULONG C)
 void KtlLoggerNode::WriteTraceError(ULONG A, ULONG B, NTSTATUS Status)
 {
     WriteError("KtlLoggerNode", "Ktl: {0}, {1}, Status {2}", A, B, Status);
+}
+
+void KtlLoggerInitializationContext::TraceError(std::uint32_t line, ktl::StatusCode status) const
+{
+    _KtlLoggerNode->WriteTraceError(line, _State, status);
+}
+
+void KtlLoggerInitializationContext::TraceDirectoryError(std::uint32_t line, bool missing) const
+{
+    static_assert(WorkDirectoryCapacity == MAX_PATH);
+    TraceError(line, missing ? E_INVALIDARG : HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER));
 }
