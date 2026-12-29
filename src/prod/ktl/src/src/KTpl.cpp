@@ -15,10 +15,11 @@
 #include "ktl.h"
 #include "KTpl.h"
 #include <algorithm>
-
+#include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <execinfo.h>
+#include <mutex>
+#include <string_view>
 
 import opensf.os.diagnostics;
 import opensf.os.process;
@@ -27,86 +28,31 @@ import opensf.os.process;
 
 using namespace ktl;
 
-//** Default ExceptionDebugInfoProvider implementation
-class Exception::DefaultDebugInfoProvider : public ExceptionDebugInfoProvider
+namespace
 {
-public:
-	void AcquireLock() noexcept override
-	{
-		Exception::g_SymInit.Lock().Acquire();
-	}
-
-	void ReleaseLock() noexcept override
-	{
-		Exception::g_SymInit.Lock().Release();
-	}
-
-	// Assumes AcquireLock() was called
-	BOOL UnsafeSymInitialize(HANDLE, PCSTR, BOOL) noexcept override
-	{
-		return TRUE;
-	}
-
-	BOOL UnsafeSymFromAddr(HANDLE, DWORD64 Address, PDWORD64, PSYMBOL_INFO Symbol) noexcept override
-	{
-		auto frame = reinterpret_cast<void*>(Address);
-		auto names = ::backtrace_symbols(&frame, 1);
-		KFinally([&] { std::free(names); });
-		if (!names || !names[0] || !Symbol->MaxNameLen) return FALSE;
-		auto length = std::min<size_t>(std::strlen(names[0]), Symbol->MaxNameLen - 1);
-		std::memcpy(Symbol->Name, names[0], length);
-		Symbol->Name[length] = '\0';
-		Symbol->NameLen = static_cast<ULONG>(length);
-		return TRUE;
-	}
-
-	// Assumes AcquireLock() was called
-	BOOL UnsafeSymGetLineFromAddr64(HANDLE, DWORD64, PDWORD, PIMAGEHLP_LINE64 Line64) noexcept override
-	{
-		// backtrace_symbols includes the module name but not source locations.
-		Line64->FileName = nullptr;
-		Line64->LineNumber = 0;
-		return TRUE;
-	}
-};
-
-
-//* Exception support
-
-KGlobalSpinLockStorage    Exception::g_SymInit;
-std::atomic<bool>         Exception::g_SymbolsInited = false;
-static_assert((sizeof(CancellationToken) == sizeof(CancellationTokenSource::SPtr)), "Unexpected size difference");
-
-Exception::DefaultDebugInfoProvider defaultKExceptionDebugInfoProvider;
-std::atomic<ExceptionDebugInfoProvider*> Exception::g_InfoProvider{&defaultKExceptionDebugInfoProvider};
-
-
-void Exception::InitSymbols() noexcept
-{
-    if (!g_SymbolsInited)
-    {
-		g_SymbolsInited = true;
-
-		ExceptionDebugInfoProvider*		provider = g_InfoProvider;
-
-		provider->AcquireLock();
-		KFinally([provider]() { provider->ReleaseLock(); });
-
-		auto process = reinterpret_cast<HANDLE>(opensf::os::process_id());
-		provider->UnsafeSymInitialize(process, nullptr, TRUE);
-    }
+    std::mutex providerLock;
+    ExceptionDebugInfoProvider* infoProvider = nullptr;
+    bool providerInitialized = false;
 }
+
+static_assert((sizeof(CancellationToken) == sizeof(CancellationTokenSource::SPtr)), "Unexpected size difference");
 
 void Exception::SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) noexcept
 {
-    ExceptionDebugInfoProvider* expected = &defaultKExceptionDebugInfoProvider;
-    KInvariant(g_InfoProvider.compare_exchange_strong(expected, &NewProvider));
-    g_SymbolsInited = false;
+    std::lock_guard lock(providerLock);
+    if (infoProvider)
+    {
+        KInvariant(false);
+        return;
+    }
+    infoProvider = &NewProvider;
+    providerInitialized = false;
 }
 
 void Exception::ClearDebugInfoProvider() noexcept
 {
-    g_InfoProvider = &defaultKExceptionDebugInfoProvider;
+    std::lock_guard lock(providerLock);
+    infoProvider = nullptr;
 }
 
 void Exception::CaptureStack() noexcept
@@ -126,111 +72,69 @@ void Exception::SaveStackTrace(void* const* frames, USHORT count) noexcept
 bool Exception::ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator) noexcept
 {
     Result.Clear();
-    InitSymbols();
-
-    auto process = reinterpret_cast<HANDLE>(opensf::os::process_id());
-    const int       maxSymbolSize = 256;
-    union
+    std::unique_lock lock(providerLock);
+    auto* provider = infoProvider;
+    if (!provider)
     {
-        SYMBOL_INFO symbol;
-        char        pad[sizeof(SYMBOL_INFO) + (maxSymbolSize * sizeof(char))];
-    }               entry;
-
-    entry.symbol.MaxNameLen = maxSymbolSize - 1;
-    entry.symbol.SizeOfStruct = sizeof(SYMBOL_INFO);
-
-    DWORD               lineDisplacement = 0;
-    IMAGEHLP_LINE64     imageHelp; imageHelp.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
-    Exception           emptyEx;
-    Exception*          currentExcp = this;
-
+        lock.unlock();
+    }
+    else if (!providerInitialized)
     {
-		ExceptionDebugInfoProvider*		provider = g_InfoProvider;
+        provider->Initialize(opensf::os::process_id());
+        providerInitialized = true;
+    }
 
-		provider->AcquireLock();
-		KFinally([provider]() { provider->ReleaseLock(); });
-		
-		// Sym* methods are not thread safe - Perf warning!
-        while (currentExcp != nullptr)
+    Exception nested;
+    auto* current = this;
+    for (;;)
+    {
+        if (!Result.Concat(current == this ? "***** Exception *****" : "***** Nested Exception *****") ||
+            !Result.Concat(EolDelimator))
         {
-            if (!Result.Concat((currentExcp == this) ? "***** Exception *****" : "***** Nested Exception *****"))
+            return false;
+        }
+
+        // backtrace_symbols returns one allocation for the entire stack, without source locations.
+        std::unique_ptr<char*, decltype(&std::free)> names(nullptr, &std::free);
+        if (!provider && current->_stackSize)
+        {
+            names.reset(::backtrace_symbols(current->_stack.get(), current->_stackSize));
+        }
+        for (USHORT i = 0; i < current->_stackSize; ++i)
+        {
+            ExceptionDebugInfoProvider::Frame frame;
+            if (provider) { frame = provider->Resolve(current->_stack[i]); }
+            else if (names) { frame.symbol = names.get()[i]; }
+            if (!frame.symbol || std::string_view(frame.symbol).starts_with("ktl::Exception::Exception"))
             {
-                return false;
-            }
-
-			if (!Result.Concat(EolDelimator))
-			{
-				return false;
-			}
-
-			for (int ix = 0; ix < currentExcp->_stackSize; ix++)
-            {
-                auto address = reinterpret_cast<DWORD64>(currentExcp->_stack[ix]);
-                if (!provider->UnsafeSymFromAddr(process, address, 0, &entry.symbol))
-                {
-                    continue;
-                }
-                if (!provider->UnsafeSymGetLineFromAddr64(process, address, &lineDisplacement, &imageHelp))
-                {
-                    continue;
-                }
-
-                KStringViewA        funcName((LPCSTR)(&entry.symbol.Name[0]));
-                if (funcName.LeftString(25).Compare("ktl::Exception::Exception") == 0)
-                                               // 1234567890123456789012345
-                {
-                    // Drop noise
-                    continue;
-                }
-
-                if (imageHelp.FileName && !Result.Concat(imageHelp.FileName))
-                {
-                    return false;
-                }
-                if (!Result.Concat("!"))
-                {
-                    return false;
-                }
-                if (!Result.Concat((LPCSTR)&entry.symbol.Name))
-                {
-                    return false;
-                }
-                if (!Result.Concat(" Line("))
-                {
-                    return false;
-                }
-
-                char        lineStr[25];
-                snprintf(lineStr, sizeof(lineStr), "%u)%s", imageHelp.LineNumber, EolDelimator);
-                if (!Result.Concat(lineStr))
-                {
-                    return false;
-                }
-            }
-
-            if (!currentExcp->_innerExceptionPtr)
-            {
-                currentExcp = nullptr;
                 continue;
             }
 
-            try
+            char line[24];
+            std::snprintf(line, sizeof(line), " Line(%u)", frame.line);
+            if ((frame.file && !Result.Concat(frame.file)) || !Result.Concat("!") ||
+                !Result.Concat(frame.symbol) || !Result.Concat(line) || !Result.Concat(EolDelimator))
             {
-                rethrow_exception(currentExcp->_innerExceptionPtr);
-            }
-            catch (Exception& Ex)
-            {
-                emptyEx = Ex;
-                currentExcp = &emptyEx;
-            }
-            catch (...)
-            {
-                KInvariant(false);          // All exception must derive from ktl::Exception
+                return false;
             }
         }
-    }
 
-    return true;
+        if (!current->_innerExceptionPtr) { return true; }
+        try
+        {
+            std::rethrow_exception(current->_innerExceptionPtr);
+        }
+        catch (Exception const& ex)
+        {
+            nested = ex;
+            current = &nested;
+        }
+        catch (...)
+        {
+            KInvariant(false); // All nested exceptions must derive from ktl::Exception.
+            return false;
+        }
+    }
 }
 
 //* CancellationToken implementation

@@ -1119,7 +1119,7 @@ The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
 required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
 type identities and layouts. These headers do not provide an OS runtime.
-Keep KTL-specific file metadata, diagnostic records and IOCTL definitions in
+Keep KTL-specific file metadata and IOCTL definitions in
 [KtlRecords.h](../../src/prod/ktl/src/linuxinc/KtlRecords.h). The native KTL
 headers do not expose the DDK AVL wrapper or the Winsock implementation.
 
@@ -1372,8 +1372,13 @@ larger events are dropped. Windows passes the descriptors directly to ETW.
 KTL coroutine frames use nonthrowing C++ allocation so allocation failure
 still produces an unstarted `Task` or an unbound `Awaitable`. Only
 [`KTpl.cpp`](../../src/prod/ktl/src/src/KTpl.cpp) imports
-`opensf.os.diagnostics` for KTL exception capture. Keep capture out of the
-shared headers: SF consumers and KTL itself see different PAL macro mappings.
+`opensf.os.diagnostics` for KTL exception capture. `Exception::ToString`
+resolves each saved stack with one `backtrace_symbols` call on Linux.
+Custom `ExceptionDebugInfoProvider` implementations receive the numeric
+process ID once on first use and return a symbol, optional file and line
+from `Resolve`. A null symbol skips the frame. The strings must remain
+valid until the next lookup. KTL serializes callbacks; clear the provider
+before destroying or replacing it.
 `KTimerAwaitable` checks allocation failure, preservation of nested exception
 stacks across copies and moves, reset and cancellation races, and independent
 timer expiration while another hook is blocked.

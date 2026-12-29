@@ -41,6 +41,9 @@ KtlVirtualProtect
 MemoryBarrier
 PostQueuedCompletionStatus
 RtlNtStatusToDosError
+SymFromAddr
+SymGetLineFromAddr64
+SymInitialize
 TlsGetKxmHandle
 _InterlockedCompareExchange
 _InterlockedDecrement

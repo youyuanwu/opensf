@@ -97,7 +97,7 @@ UMBRELLAS = (
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
-    "/kavltree.h", "/ksocket.h",
+    "/kavltree.h", "/ksocket.h", "/dbghelp.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {

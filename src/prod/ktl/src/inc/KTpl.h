@@ -17,6 +17,7 @@
 #if defined(K_UseResumable)
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <new>
 
@@ -24,15 +25,21 @@ namespace ktl
 {
     using ::_delete;
 
-    // Common User Mode Exceptions for ::ktl
+    // KTL serializes provider calls and initializes once per registration.
+    class ExceptionDebugInfoProvider
+    {
+    public:
+        struct Frame
+        {
+            // Strings are borrowed until the next lookup. A null symbol skips this frame.
+            char const* symbol = nullptr;
+            char const* file = nullptr;
+            std::uint32_t line = 0;
+        };
 
-    #if !defined(OPENSF_KTL_ABI)
-    #include "dbghelp.h"
-    #include <winbase.h>
-    #endif
-
-	// Forward defs
-	class ExceptionDebugInfoProvider;
+        virtual void Initialize(std::uint32_t processId) noexcept {}
+        virtual Frame Resolve(void* address) noexcept = 0;
+    };
 
 	// Common KTL++ Exception base class definition
     class Exception : public KRTT
@@ -42,7 +49,6 @@ namespace ktl
     private:
         void SaveStackTrace(void* const* frames, USHORT count) noexcept;
         void CaptureStack() noexcept;
-        static void InitSymbols() noexcept;
 
         Exception() noexcept
         {
@@ -50,21 +56,12 @@ namespace ktl
             _stackSize = 0;
         }
 
-	public:
-		class DefaultDebugInfoProvider;
-
-	private:
-		friend DefaultDebugInfoProvider;
-		
 		NTSTATUS            _status;
         std::unique_ptr<void*[]> _stack;
         USHORT              _stackSize;
         std::exception_ptr  _innerExceptionPtr;
 
         static const int                _maxStackItems = 50;
-        static KGlobalSpinLockStorage   g_SymInit;
-        static std::atomic<bool> g_SymbolsInited;
-        static std::atomic<ExceptionDebugInfoProvider*> g_InfoProvider;
 
     public:
         template<typename _NestedT>
@@ -166,33 +163,11 @@ namespace ktl
 
         bool ToString(__out KDynStringA& Result, __in_z LPCSTR EolDelimator = "\n") noexcept;
 
-		// NOTE: Vary restricted behavior: Once the default provider has been overriden via this method, only a call to
-		//       ClearDebugInfoProvider() is allowed otherwise a process fault will occur. The purpose of this 
-		//		 facility is to support very controlled overrides (and maybe reversals) to occur managed by some component
-		//       having process-wide visability. That component must provide ordering between calls if needed.
-		static void SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) noexcept;
-		static void ClearDebugInfoProvider() noexcept;
+        // The caller owns the provider until ClearDebugInfoProvider returns.
+        // Clear before replacing it. Do not reenter these methods or ToString from a provider.
+        static void SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) noexcept;
+        static void ClearDebugInfoProvider() noexcept;
     };
-
-	// This interface is for a process wide wrapper over the dbghelp library //
-	//
-	//		By default Exception::DebugInfoProvider is set to a KTL++ provider which assumes minimal
-	//		wrt other non-ktl components that would be using these dbghelp (non-thread safe) facilities.
-	//		For those wishing to mix use of dbghelp, they must provide their own KExceptionDebugInfoProvider 
-	//		implementation and set it via KException::SetDebugInfoProvider() and 
-	//		KException::RestoreDebugInfoProvider().
-	//
-	class ExceptionDebugInfoProvider
-	{
-	public:
-		virtual void AcquireLock() noexcept = 0;
-		virtual void ReleaseLock() noexcept = 0;
-
-		// Assumes AcquireLock() was called
-		virtual BOOL UnsafeSymInitialize(_In_ HANDLE hProcess, _In_opt_ PCSTR UserSearchPath, _In_ BOOL fInvadeProcess) noexcept = 0;
-		virtual BOOL UnsafeSymFromAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol) noexcept = 0;
-		virtual BOOL UnsafeSymGetLineFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64) noexcept = 0;
-	};
 
 
     //** AwaitableCompletionSource - A multi-Awaitable<> completion distributer

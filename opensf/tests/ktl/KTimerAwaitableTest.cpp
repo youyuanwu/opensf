@@ -46,22 +46,20 @@ static bool CheckFrameAllocationFailure()
 // Observe the saved frames without depending on debug symbols in the test binary.
 struct FrameRecorder final : ktl::ExceptionDebugInfoProvider
 {
-    std::vector<DWORD64> frames;
-    void AcquireLock() noexcept override {}
-    void ReleaseLock() noexcept override {}
-    HANDLE process = nullptr;
-    BOOL UnsafeSymInitialize(HANDLE id, PCSTR, BOOL) noexcept override
+    std::vector<void*> frames;
+    std::uint32_t process = 0;
+    unsigned initializations = 0;
+    void Initialize(std::uint32_t id) noexcept override
     {
         process = id;
-        return TRUE;
+        ++initializations;
     }
-    BOOL UnsafeSymFromAddr(HANDLE id, DWORD64 address, PDWORD64, PSYMBOL_INFO) noexcept override
+    Frame Resolve(void* address) noexcept override
     {
-        KInvariant(id == process);
+        KInvariant(process == static_cast<std::uint32_t>(getpid()));
         frames.push_back(address);
-        return FALSE;
+        return {};
     }
-    BOOL UnsafeSymGetLineFromAddr64(HANDLE, DWORD64, PDWORD, PIMAGEHLP_LINE64) noexcept override { return FALSE; }
 };
 
 static bool CheckExceptionCopy()
@@ -71,7 +69,8 @@ static bool CheckExceptionCopy()
     KDynStringA text(KtlSystem::GlobalNonPagedAllocator());
     Exception original(STATUS_CANCELLED, Exception(STATUS_INVALID_PARAMETER));
     Exception::SetDebugInfoProvider(recorder);
-    bool formatted = original.ToString(text);
+    bool formatted = original.ToString(text) &&
+        text.AsView() == "***** Exception *****\n***** Nested Exception *****\n";
     auto frames = std::exchange(recorder.frames, {});
     Exception copy(original);
     original = Exception(STATUS_SUCCESS);
@@ -84,9 +83,50 @@ static bool CheckExceptionCopy()
     ULONG position = 0;
     formatted = formatted && moved.ToString(text) && text.Search(KStringViewA(" Line(0)"), position);
     auto inner = moved.GetInnerException<Exception>();
-    return formatted && recorder.process == reinterpret_cast<HANDLE>(getpid()) &&
+    return formatted && recorder.initializations == 1 &&
         !frames.empty() && recorder.frames == frames &&
         moved.GetStatus() == STATUS_CANCELLED && inner && inner->GetStatus() == STATUS_INVALID_PARAMETER;
+}
+
+static void CheckExceptionFormatting()
+{
+    struct Provider final : ktl::ExceptionDebugInfoProvider
+    {
+        unsigned initializations = 0;
+        unsigned lookups = 0;
+        void Initialize(std::uint32_t) noexcept override { ++initializations; }
+        Frame Resolve(void*) noexcept override
+        {
+            KInvariant(initializations == 1);
+            switch (++lookups)
+            {
+            case 1: return {"ktl::Exception::Exception(int)"};
+            case 2: return {"Read", "store.cpp", 42};
+            default: return {"Worker"};
+            }
+        }
+    } provider;
+
+    ktl::Exception ex(STATUS_CANCELLED);
+    ktl::Exception::SetDebugInfoProvider(provider);
+    std::latch start(2);
+    KDynStringA first, second;
+    auto format = [&](KDynStringA& text)
+    {
+        start.arrive_and_wait();
+        KInvariant(ex.ToString(text, "\r\n"));
+    };
+    std::thread worker([&] { format(first); });
+    format(second);
+    worker.join();
+    ktl::Exception::ClearDebugInfoProvider();
+    KInvariant(provider.initializations == 1);
+    auto a = first.AsView();
+    auto b = second.AsView();
+    if (b.contains("store.cpp")) { std::swap(a, b); }
+    KInvariant(a.starts_with("***** Exception *****\r\nstore.cpp!Read Line(42)\r\n"));
+    KInvariant(b.starts_with("***** Exception *****\r\n!Worker Line(0)\r\n"));
+    KInvariant(!a.contains("ktl::Exception") && !b.contains("store.cpp"));
 }
 
 static bool CheckCompletionSource()
@@ -218,6 +258,7 @@ int main()
     bool completed = CheckCompletionSource();
     bool frames = CheckFrameAllocationFailure();
     bool exceptions = CheckExceptionCopy();
+    CheckExceptionFormatting();
     KtlSystem::Shutdown();
     if (status != STATUS_SUCCESS || !timers || !independent)
     {

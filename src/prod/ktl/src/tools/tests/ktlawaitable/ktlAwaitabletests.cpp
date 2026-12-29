@@ -1144,58 +1144,22 @@ void ProveAwaitableState(KAllocator& Allocator)
 class TestDebugInfoProvider : public ExceptionDebugInfoProvider
 {
 public:
-    static KSpinLock        _g_Lock;
-    static volatile LONG    _g_AcquireCount;
-    static volatile LONG    _g_ReleaseCount;
-    static volatile LONG    _g_UnsafeSymInitializeCount;
-    static volatile LONG    _g_UnsafeSymFromAddrCount;
-    static volatile LONG    _g_UnsafeSymGetLineFromAddr64Count;
+    unsigned initializations = 0;
+    unsigned lookups = 0;
 
-public:
-    void AcquireLock() noexcept override
+    void Initialize(std::uint32_t processId) noexcept override
     {
-        InterlockedIncrement(&_g_AcquireCount);
-        _g_Lock.Acquire();
+        KInvariant(processId != 0);
+        ++initializations;
     }
 
-    void ReleaseLock() noexcept override
+    Frame Resolve(void* address) noexcept override
     {
-        InterlockedIncrement(&_g_ReleaseCount);
-        _g_Lock.Release();
-    }
-
-    // Assumes AcquireLock() was called
-    BOOL UnsafeSymInitialize(_In_ HANDLE hProcess, _In_opt_ PCSTR UserSearchPath, _In_ BOOL fInvadeProcess) noexcept override
-    {
-        KInvariant(_g_Lock.IsOwned());
-        InterlockedIncrement(&_g_UnsafeSymInitializeCount);
-        return ::SymInitialize(hProcess, UserSearchPath, fInvadeProcess);
-    }
-
-    BOOL UnsafeSymFromAddr(_In_ HANDLE hProcess, _In_ DWORD64 Address, _Out_opt_ PDWORD64 Displacement, _Inout_ PSYMBOL_INFO Symbol) noexcept override
-    {
-        KInvariant(_g_Lock.IsOwned());
-        InterlockedIncrement(&_g_UnsafeSymFromAddrCount);
-        return ::SymFromAddr(hProcess, Address, Displacement, Symbol);
-    }
-
-    // Assumes AcquireLock() was called
-    BOOL UnsafeSymGetLineFromAddr64(_In_ HANDLE hProcess, _In_ DWORD64 qwAddr, _Out_ PDWORD pdwDisplacement, _Out_ PIMAGEHLP_LINE64 Line64) noexcept override
-    {
-        KInvariant(_g_Lock.IsOwned());
-        InterlockedIncrement(&_g_UnsafeSymGetLineFromAddr64Count);
-        return ::SymGetLineFromAddr64(hProcess, qwAddr, pdwDisplacement, Line64);
+        KInvariant(initializations == 1 && address != nullptr);
+        ++lookups;
+        return {"TestFrame", __FILE__, __LINE__};
     }
 };
-
-KSpinLock           TestDebugInfoProvider::_g_Lock;
-volatile LONG       TestDebugInfoProvider::_g_AcquireCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_ReleaseCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_UnsafeSymInitializeCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_UnsafeSymFromAddrCount = 0;
-volatile LONG       TestDebugInfoProvider::_g_UnsafeSymGetLineFromAddr64Count = 0;
-
-TestDebugInfoProvider   _g_TestDebugInfoProvider;
 
 void InitAll()
 {
@@ -1631,9 +1595,6 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
 
    LONGLONG     StartingAllocs = KAllocatorSupport::gs_AllocsRemaining;
    KAllocator&  allocator = UnderlyingSystem.NonPagedAllocator();
-
-   //* Cause Exception::InitSymbols()'s call to SymInitialize() to fail - allows secondary callers
-   SymInitialize(GetCurrentProcess(), NULL, TRUE);
 
    //** Prove SyncAwait<T> implemented within an on-demand created KShared<> derivation
    //   instance 
@@ -2071,27 +2032,9 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
             coroutine_handle<Task::promise_type>::_Resumable_frame_prefix* framePreamble = 
             (coroutine_handle<Task::promise_type>::_Resumable_frame_prefix*)coHandle.address();
 
-            const int       maxSymbolSize = 256;
-            union
-            {
-                SYMBOL_INFO symbol;
-                char        pad[sizeof(SYMBOL_INFO) + (maxSymbolSize * sizeof(char))];
-            }               entry;
-
-            entry.symbol.MaxNameLen = maxSymbolSize - 1;
-            entry.symbol.SizeOfStruct = sizeof(SYMBOL_INFO);
-            KInvariant(::SymFromAddr(GetCurrentProcess(), (DWORD64)framePreamble->_Fn, 0, &entry.symbol));
-            KStringViewA        funcName((LPCSTR)(&entry.symbol.Name[0]));
-
-            DWORD               lineDisplacement = 0;
-            IMAGEHLP_LINE64     imageHelp; imageHelp.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
-            ::SymGetLineFromAddr64(GetCurrentProcess(), (DWORD64)framePreamble->_Fn, &lineDisplacement, &imageHelp);
-
-            printf("ActiveTask: Promise: 0x%llX; FramePreamble: 0x%llX; ResumePoint: %s (Line: %u)\n",
-                (ULONGLONG)&Promise, 
-                (ULONGLONG)framePreamble,
-                (char*)funcName,
-                imageHelp.LineNumber);
+            KInvariant(framePreamble->_Fn != nullptr);
+            printf("ActiveTask: Promise: %p; FramePreamble: %p; ResumePoint: %p\n",
+                &Promise, framePreamble, reinterpret_cast<void*>(framePreamble->_Fn));
         });
 
         Task::EnumActiveTasks(callback);
@@ -2104,27 +2047,9 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
 
             void* framePreamble = coHandle.address();
 
-            const int       maxSymbolSize = 256;
-            union
-            {
-                SYMBOL_INFO symbol;
-                char        pad[sizeof(SYMBOL_INFO) + (maxSymbolSize * sizeof(char))];
-            }               entry;
-
-            entry.symbol.MaxNameLen = maxSymbolSize - 1;
-            entry.symbol.SizeOfStruct = sizeof(SYMBOL_INFO);
-            KInvariant(::SymFromAddr(GetCurrentProcess(), (DWORD64)Promise._ReturnAddress, 0, &entry.symbol));
-            KStringViewA        funcName((LPCSTR)(&entry.symbol.Name[0]));
-
-            DWORD               lineDisplacement = 0;
-            IMAGEHLP_LINE64     imageHelp; imageHelp.SizeOfStruct = sizeof(IMAGEHLP_LINE64);
-            ::SymGetLineFromAddr64(GetCurrentProcess(), (DWORD64)Promise._ReturnAddress, &lineDisplacement, &imageHelp);
-
-            printf("SuspendedAwaitable: Promise: 0x%llX; FramePreamble@: 0x%llX; Ret@: %s (Line: %u)\n",
-                (ULONGLONG)&Promise,
-                (ULONGLONG)framePreamble,
-                (char*)funcName,
-                imageHelp.LineNumber);
+            KInvariant(Promise._ReturnAddress != nullptr);
+            printf("SuspendedAwaitable: Promise: %p; FramePreamble: %p; Ret: %p\n",
+                &Promise, framePreamble, Promise._ReturnAddress);
         });
 
         PromiseCommon::EnumActiveAwaitables(callback1);
@@ -2432,7 +2357,8 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
 
    //** Simple Exception propagation (typed) test; custom exception; custom debug info provider
-   Exception::SetDebugInfoProvider(_g_TestDebugInfoProvider);
+   TestDebugInfoProvider provider;
+   Exception::SetDebugInfoProvider(provider);
    {
        char* testStr = "Test typed Exception Timeout Str";
        ktl::Awaitable<int> awaitable = ExpTypedTest1(allocator, testStr);
@@ -2500,17 +2426,7 @@ BasicAwaitableTests(KtlSystem& UnderlyingSystem)
    SleepUntil([&]() {return _g_KCo$TotalObjects == 0;});
 
    Exception::ClearDebugInfoProvider();
-   KInvariant(TestDebugInfoProvider::_g_AcquireCount > 0);
-   KInvariant(TestDebugInfoProvider::_g_ReleaseCount == TestDebugInfoProvider::_g_AcquireCount);
-   KInvariant(TestDebugInfoProvider::_g_UnsafeSymInitializeCount > 0);
-   KInvariant(TestDebugInfoProvider::_g_UnsafeSymFromAddrCount > 0);
-   KInvariant(TestDebugInfoProvider::_g_UnsafeSymGetLineFromAddr64Count > 0);
-
-   TestDebugInfoProvider::_g_AcquireCount = 0;
-   TestDebugInfoProvider::_g_ReleaseCount = 0;
-   TestDebugInfoProvider::_g_UnsafeSymInitializeCount = 0;
-   TestDebugInfoProvider::_g_UnsafeSymFromAddrCount = 0;
-   TestDebugInfoProvider::_g_UnsafeSymGetLineFromAddr64Count = 0;
+   KInvariant(provider.initializations == 1 && provider.lookups > 0);
 
    //** Prove basic kasync::StartAwaiter in a Task behavior
    {
