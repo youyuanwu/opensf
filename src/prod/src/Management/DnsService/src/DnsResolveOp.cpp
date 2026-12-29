@@ -8,6 +8,7 @@
 #include "Common/ThreadRandom.h"
 
 import std;
+import opensf.asio;
 
 using namespace DNS;
 
@@ -528,24 +529,14 @@ _port(0)
         KStringView strLocalhostIP(L"127.0.0.1");
         KStringView strConvert = (strLocalhost.CompareNoCase(*_spHostStr) == 0) ? strLocalhostIP : *_spHostStr;
 
-        IN_ADDR addr;
-#if !defined(PLATFORM_UNIX)
-        int err = InetPton(AF_INET, strConvert, &addr);
-        if (1 == err)
+        if (strConvert.Length() < INET_ADDRSTRLEN)
         {
-            address = addr.S_un.S_addr;
+            char text[INET_ADDRSTRLEN]{};
+            strConvert.CopyToAnsi(text, strConvert.Length());
+            std::error_code error;
+            auto ip = asio::ip::make_address_v4(text, error);
+            if (!error) { address = htonl(ip.to_uint()); }
         }
-#else
-        CHAR tempAscii[INET_ADDRSTRLEN];
-        ULONG length = __min(strConvert.Length(), std::size(tempAscii) - 1);
-        strConvert.CopyToAnsi(tempAscii, length);
-        tempAscii[length] = '\0';
-        int err = inet_pton(AF_INET, tempAscii, &addr);
-        if (1 == err)
-        {
-            address = addr.s_addr;
-        }
-#endif
 
         _hostIpAddress = address;
     }

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Common/Types.h"
 #include <ktl.h>
 #include "IDnsTracer.h"
 
@@ -10,5 +9,4 @@
 namespace DNS
 {
     BOOLEAN CompareKString(KString::SPtr const &, KString::SPtr const &);
-    int WSAAPI closesocket(SOCKET s);
 }

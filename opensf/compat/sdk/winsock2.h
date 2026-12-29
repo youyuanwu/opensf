@@ -6,6 +6,7 @@
 #pragma once
 
 #include <windows.h>
+#include <SocketRecords.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netinet/ip.h>
@@ -31,12 +32,6 @@ typedef struct in_addr IN_ADDR, *PIN_ADDR, *LPIN_ADDR;
 typedef struct in6_addr IN6_ADDR, *PIN6_ADDR, *LPIN6_ADDR;
 
 typedef sa_family_t ADDRESS_FAMILY;
-typedef struct sockaddr SOCKADDR, *PSOCKADDR, *LPSOCKADDR;
-typedef struct _SOCKET_ADDRESS
-{
-    LPSOCKADDR lpSockaddr;
-    INT iSockaddrLength;
-} SOCKET_ADDRESS, *PSOCKET_ADDRESS, *LPSOCKET_ADDRESS;
 typedef sockaddr_storage SOCKADDR_STORAGE;
 typedef SOCKADDR_STORAGE *PSOCKADDR_STORAGE, *LPSOCKADDR_STORAGE;
 typedef enum
@@ -50,11 +45,6 @@ typedef enum
     ScopeLevelGlobal = 14,
     ScopeLevelCount = 16
 } SCOPE_LEVEL;
-typedef struct _WSABUF
-{
-    ULONG len;
-    CHAR *buf;
-} WSABUF, *LPWSABUF;
 
 typedef int SOCKET;
 typedef struct sockaddr_in SOCKADDR_IN, *PSOCKADDR_IN, *LPSOCKADDR_IN;

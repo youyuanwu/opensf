@@ -8,6 +8,7 @@ module;
 #include <asio/io_context.hpp>
 #include <asio/ip/address_v4.hpp>
 #include <asio/ip/tcp.hpp>
+#include <asio/ip/udp.hpp>
 #include <asio/post.hpp>
 #include <asio/read_until.hpp>
 #include <asio/steady_timer.hpp>
@@ -43,5 +44,6 @@ export namespace asio
         using ::asio::ip::address_v4;
         using ::asio::ip::make_address_v4;
         using ::asio::ip::tcp;
+        using ::asio::ip::udp;
     }
 }

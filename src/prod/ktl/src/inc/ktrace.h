@@ -19,7 +19,6 @@ History:
 #include <stdarg.h>
 #include <cstdio>
 #include <format>
-#include <strsafe.h>
 #include <ktlevents.um.linux.h>
 
 extern volatile BOOLEAN KDbgMirrorToDebugger;
@@ -137,7 +136,7 @@ namespace ktl::detail
     {
         auto length = std::vsnprintf(buffer, N, format, args);
         if (length < 0) { buffer[0] = '\0'; }
-        return length < 0 || static_cast<size_t>(length) >= N ? STRSAFE_E_INSUFFICIENT_BUFFER : S_OK;
+        return length < 0 || static_cast<size_t>(length) >= N ? HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER) : S_OK;
     }
 }
 

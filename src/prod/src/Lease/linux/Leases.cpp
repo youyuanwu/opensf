@@ -2585,6 +2585,17 @@ Return Value:
     return remaining.empty() ? STATUS_SUCCESS : STATUS_DATA_ERROR;
 }
 
+namespace
+{
+    // Immediately follows the variable-length UTF-16 address, potentially unaligned.
+    struct ListenEndpointSuffix
+    {
+        std::uint16_t resolveType;
+        std::uint16_t port;
+    };
+    static_assert(sizeof(ListenEndpointSuffix) == 4);
+}
+
 NTSTATUS
 SerializeMessageListenEndPoint(
     __in PTRANSPORT_LISTEN_ENDPOINT RemoteSocketAddress,
@@ -2599,15 +2610,14 @@ Routine description
     - BufferSize is the total length including the resove type and port. 
 --*/
 {
-    constexpr auto suffix = sizeof(ADDRESS_FAMILY) + sizeof(USHORT);
-    if (!RemoteSocketAddress || !StartBuffer || BufferSize <= suffix) return STATUS_DATA_ERROR;
-    auto addressSize = BufferSize - suffix;
+    if (!RemoteSocketAddress || !StartBuffer || BufferSize <= sizeof(ListenEndpointSuffix)) return STATUS_DATA_ERROR;
+    auto addressSize = BufferSize - sizeof(ListenEndpointSuffix);
     if (addressSize > sizeof(RemoteSocketAddress->Address) || addressSize % sizeof(WCHAR))
         return STATUS_DATA_ERROR;
 
     std::memcpy(StartBuffer, RemoteSocketAddress->Address, addressSize);
-    std::memcpy(StartBuffer + addressSize, &RemoteSocketAddress->ResolveType, sizeof(ADDRESS_FAMILY));
-    std::memcpy(StartBuffer + addressSize + sizeof(ADDRESS_FAMILY), &RemoteSocketAddress->Port, sizeof(USHORT));
+    ListenEndpointSuffix suffix{RemoteSocketAddress->ResolveType, RemoteSocketAddress->Port};
+    std::memcpy(StartBuffer + addressSize, &suffix, sizeof(suffix));
     return STATUS_SUCCESS;
 }
 
@@ -3519,9 +3529,8 @@ DeserializeMessageListenEndPoint(
     //
     // Check incoming string.
     //
-    constexpr auto suffix = sizeof(ADDRESS_FAMILY) + sizeof(USHORT);
-    if (!Source || !RemoteSocketAddress || Size <= suffix) return STATUS_INVALID_PARAMETER;
-    ListenEndPointAddressSize = Size - suffix;
+    if (!Source || !RemoteSocketAddress || Size <= sizeof(ListenEndpointSuffix)) return STATUS_INVALID_PARAMETER;
+    ListenEndPointAddressSize = Size - sizeof(ListenEndpointSuffix);
     if (ListenEndPointAddressSize > sizeof(RemoteSocketAddress->Address) || ListenEndPointAddressSize % sizeof(WCHAR))
     {
         EventWriteLeaseDriverTextTraceError(NULL, L"Deserialize end point fail with invalid address size", Size);
@@ -3546,10 +3555,10 @@ DeserializeMessageListenEndPoint(
         EventWriteLeaseDriverTextTraceError(NULL, L"Str copy failed with ", Status);
         return Status;
     }
-    Source = Source + ListenEndPointAddressSize;
-    std::memcpy(&RemoteSocketAddress->ResolveType, Source, sizeof(ADDRESS_FAMILY));
-    Source = Source + sizeof(ADDRESS_FAMILY);
-    std::memcpy(&RemoteSocketAddress->Port, Source, sizeof(USHORT));
+    ListenEndpointSuffix suffix;
+    std::memcpy(&suffix, Source + ListenEndPointAddressSize, sizeof(suffix));
+    RemoteSocketAddress->ResolveType = suffix.resolveType;
+    RemoteSocketAddress->Port = suffix.port;
 
     return Status;
 }
@@ -6292,9 +6301,7 @@ GetListenEndPointSize(
     *ListenEndpointAddressSize += 1;
     *ListenEndpointAddressSize *= sizeof(WCHAR);
 
-    *ListenEndpointSize = (ULONG)(*ListenEndpointAddressSize)
-        + sizeof(ADDRESS_FAMILY) // size of ResolveType
-        + sizeof(USHORT); // size of port 
+    *ListenEndpointSize = static_cast<ULONG>(*ListenEndpointAddressSize + sizeof(ListenEndpointSuffix));
 
     return Status;
 }

@@ -1125,6 +1125,12 @@ fixed 32-bit IOCTL values in the interfaces shared with their callers.
 Keep driver definitions out of `ktl.h`, along with the DDK AVL wrapper and
 Winsock implementation.
 
+Use `import opensf.asio;` for application sockets and endpoints. Keep
+[socket compatibility records](../../opensf/compat/sdk/SocketRecords.h)
+at SDK boundaries: `WSABUF` and `SOCKET_ADDRESS` contain process-local
+pointers, not wire data. Lease encodes its UTF-16 endpoint address followed
+by a 16-bit resolve type and a 16-bit port, independent of the socket library.
+
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
 The Linux `<sal.h>` only describes source annotations. Keep SDK, COM and Windows
@@ -1197,7 +1203,12 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
 directly. Use standard fixed-width limits instead of adding Windows limit
-macros there. Keep the KXM driver interface
+macros there. KTL core, full and logger objects must not depend on `winsock2.h`,
+`strsafe.h` or `intsafe.h`. Use native socket types and checked arithmetic
+at the destination width. SF callers that need the SDK helpers' HRESULT
+and truncation semantics include their headers directly.
+
+Keep the KXM driver interface
 independent of KTL: the user-space side of `KUShared.h` uses the SDK's
 `FileRecords.h` for `OVERLAPPED` and the shared scalar types.
 
@@ -1582,7 +1593,7 @@ import opensf.net;
 | `opensf::fabrictypes_module` | `opensf.fabrictypes` | Public `FabricTypes.h` types, enumerators and constants |
 | `opensf::fabrictypes_internal_module` | `opensf.fabrictypes.internal` | `FabricTypes_.h` declarations and the public SDK module |
 | `opensf::stdexec_module` | `opensf.stdexec` | Sender concepts, algorithms, cancellation, `exec::task` and schedulers |
-| `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP sockets, buffers, async reads and writes, timers and experimental channels |
+| `opensf::asio_module` | `opensf.asio` | IPv4 parsing and formatting, TCP and UDP sockets and endpoints, buffers, async reads and writes, timers and experimental channels |
 | `opensf::async_module` | `opensf.async` | COM Begin/End adapters, re-exporting COM and stdexec |
 | `opensf::client_module` | `opensf.client` | Fabric client and node lists, re-exporting async |
 | `opensf::runtime_module` | `opensf.runtime` | Runtime, service adapters and key-value store, re-exporting async |
@@ -2536,6 +2547,11 @@ boundaries, IDN and UTF-8 questions, diagnostics and TXT records without
 opening a socket. Each TXT chunk carries at most 255 octets, excluding
 its length byte. The reader and writer use `std::byteswap` on little-endian hosts.
 Keep KTL template definitions in the sources that operate on the buffers.
+
+DNS listeners own `asio::ip::udp::socket` instances and share their manager's
+`io_context`. The existing epoll loop borrows descriptors for nonblocking
+I/O; no second event loop is needed. `OpenSF.DnsUdp.Test` exercises UDP
+loopback, address byte order, read timeout and rebinding after close.
 
 Native `Query`, `HealthManager` and `ClusterManager` build without PCHs.
 Query's 27 sources use [`opensf.query.address`](../../opensf/modules/query/address.cppm)

@@ -434,21 +434,21 @@ operator >> (
     {
        // We will superimpose a null terminator.
        //
-       Str->MaximumLength = Length + 2;
+       if (Length > UINT16_MAX - sizeof(WCHAR))
+       {
+            KInvariant(false);
+            *Str = {};
+            return Ch;
+       }
+       Str->MaximumLength = static_cast<USHORT>(Length + sizeof(WCHAR));
        Str->Length = Length;
-
-	   HRESULT hr;
-	   USHORT result;
-	   hr = UShortAdd(Length, 2, &result);
-	   KInvariant(SUCCEEDED(hr));
-	   Str->Buffer = PWSTR(_newArray<UCHAR>(KTL_TAG_SERIAL, Ch.Allocator(), result));
-       std::memset(Str->Buffer, 0, Length + 2);
-
+       Str->Buffer = PWSTR(_newArray<UCHAR>(KTL_TAG_SERIAL, Ch.Allocator(), Str->MaximumLength));
        if (Str->Buffer == nullptr)
        {
             Ch.Log(STATUS_INSUFFICIENT_RESOURCES);
             return Ch;
        }
+       std::memset(Str->Buffer, 0, Str->MaximumLength);
        Ch.Read(Length, Str->Buffer);
     }
     else

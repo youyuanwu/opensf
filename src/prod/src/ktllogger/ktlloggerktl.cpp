@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LoggerNodeTypes.h"
+#include <strsafe.h>
 
 import std;
 import opensf.common.tracing;

@@ -7,6 +7,7 @@
 
 #include "IFabricSerializableStream.h"
 #include <cassert>
+#include <intsafe.h>
 
 template<class T> struct ArrayUtility;
 

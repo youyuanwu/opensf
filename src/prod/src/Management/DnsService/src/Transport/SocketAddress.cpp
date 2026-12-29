@@ -46,7 +46,7 @@ void SocketAddress::Create(
     KInvariant(spAddress != nullptr);
 }
 
-SocketAddress::SocketAddress() : _address{}, _size(sizeof(_address))
+SocketAddress::SocketAddress() : _size(static_cast<socklen_t>(_address.capacity()))
 {
 }
 
@@ -59,10 +59,7 @@ void SocketAddress::Set(
     __in USHORT port
 )
 {
-    SOCKADDR_IN address4{};
-    address4.sin_family = AF_INET;
-    address4.sin_addr.s_addr = address;
-    address4.sin_port = port;
-
-    KMemCpySafe(&_address, sizeof(_address), &address4, sizeof(address4));
+    // The existing DNS interface supplies both fields in network byte order.
+    _address = asio::ip::udp::endpoint(asio::ip::address_v4(ntohl(address)), ntohs(port));
+    _size = static_cast<socklen_t>(_address.size());
 }

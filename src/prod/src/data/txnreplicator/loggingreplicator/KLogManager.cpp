@@ -5,6 +5,7 @@
 
 #include "LogTypes.h"
 #include "Common/Environment.h"
+#include <strsafe.h>
 
 import std;
 import opensf.common.tracing;

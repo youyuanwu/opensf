@@ -18,22 +18,24 @@ void UdpListener::Create(
     __in KAllocator& allocator,
     __in const IDnsTracer::SPtr& spTracer,
     __in const INetIoManager::SPtr& spManager,
+    asio::io_context& context,
     __in bool fEnableSocketAddressReuse
 )
 {
-    spServer = _new(TAG, allocator) UdpListener(spTracer, spManager, fEnableSocketAddressReuse);
+    spServer = _new(TAG, allocator) UdpListener(spTracer, spManager, context, fEnableSocketAddressReuse);
     KInvariant(spServer != nullptr);
 }
 
 UdpListener::UdpListener(
     __in const IDnsTracer::SPtr& spTracer,
     __in const INetIoManager::SPtr& spManager,
+    asio::io_context& context,
     __in bool fEnableSocketAddressReuse
-) : _spTracer(spTracer),
-    _spManager(spManager),
+) : _spManager(spManager),
+    _spTracer(spTracer),
     _port(0),
+    _socket(context),
     _ioRegistrationContext(0),
-    _socket(INVALID_SOCKET),
     _fEnableSocketAddressReuse(fEnableSocketAddressReuse)
 {
 }
@@ -56,7 +58,11 @@ void UdpListener::OnCancel()
 {
     Tracer().Trace(DnsTraceLevel_Info, "DNS UdpListener OnCancel called.");
 
+#if defined(PLATFORM_UNIX)
+    _spManager->UnregisterSocket(_socket.native_handle());
+#else
     Cleanup();
+#endif
 
     Complete(STATUS_CANCELLED);
 }
@@ -71,7 +77,10 @@ void UdpListener::OnCompleted()
         GetThisAllocator().GetKtlSystem().DefaultThreadPool().UnregisterIoCompletionCallback(_ioRegistrationContext);
         _ioRegistrationContext = 0;
     }
-#endif    
+#else
+    // Children borrow the descriptor until their completions have drained.
+    Cleanup();
+#endif
 
     _closeCallback(STATUS_SUCCESS);
 }
@@ -90,86 +99,41 @@ bool UdpListener::StartListener(
 
     Reuse();
 
-    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
-    if (s == INVALID_SOCKET)
+    using asio::ip::udp;
+    udp::socket socket(_socket.get_executor());
+    std::error_code error;
+    socket.open(udp::v4(), error);
+    if (!error && _fEnableSocketAddressReuse)
     {
-        int error = 0;
+        socket.set_option(udp::socket::reuse_address(true), error);
+    }
 #if defined(PLATFORM_UNIX)
-        error = errno;
-#else
-        error = WSAGetLastError();
+    if (!error) { socket.non_blocking(true, error); }
 #endif
-        Tracer().Trace(DnsTraceLevel_Warning, "DNS UdpListener, failed to create socket, error {0}", static_cast<LONG>(error));
+    if (!error) { socket.bind(udp::endpoint(udp::v4(), port), error); }
+    udp::endpoint local;
+    if (!error) { local = socket.local_endpoint(error); }
+    if (error)
+    {
+        Tracer().Trace(DnsTraceLevel_Warning, "DNS UdpListener, failed to open listener, error {0}", error.value());
         return false;
     }
 
-    if (_fEnableSocketAddressReuse)
-    {
-        int enable = 1;
-        if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (const char*)&enable, sizeof(enable)) == SOCKET_ERROR)
-        {
-            int error = 0;
 #if defined(PLATFORM_UNIX)
-            error = errno;
-#else
-            error = WSAGetLastError();
-#endif
-            Tracer().Trace(DnsTraceLevel_Warning,
-                "DNS UdpListener, failed to set socket option SO_REUSEADDR, error {0}",
-                static_cast<LONG>(error));
-
-            return false;
-        }
-    }
-
-    sockaddr_in sin;
-    sin.sin_family = AF_INET;
-    sin.sin_addr.s_addr = htonl(INADDR_ANY);
-    sin.sin_port = htons(port);
-
-#if defined(PLATFORM_UNIX)
-    if (fcntl(s, F_SETFL, O_NONBLOCK) == SOCKET_ERROR)
-    {
-        Tracer().Trace(DnsTraceLevel_Warning, "DNS UdpListener, failed to set socket option, error {0}", errno);
-        return false;
-    }
-#endif
-
-    if (::bind(s, (sockaddr*)&sin, sizeof(sin)) == SOCKET_ERROR)
-    {
-        int error = 0;
-#if defined(PLATFORM_UNIX)
-        error = errno;
-#else
-        error = WSAGetLastError();
-#endif
-        Tracer().Trace(DnsTraceLevel_Warning, "DNS UdpListener, failed to bind socket, error {0}", static_cast<LONG>(error));
-        Cleanup();
-
-        return false;
-    }
-
-    socklen_t addrlen = sizeof(sin);
-    if (getsockname(s, (struct sockaddr *)&sin, &addrlen) == 0)
-    {
-        port = ntohs(sin.sin_port);
-    }
-
-    _port = port;
-    _socket = s;
-
-#if defined(PLATFORM_UNIX)
-    _spManager->RegisterSocket(_socket);
+    if (!_spManager->RegisterSocket(socket.native_handle())) { return false; }
 #else
     // Overlap
     GetThisAllocator().GetKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
-        HANDLE(s),
+        HANDLE(socket.native_handle()),
         UdpListener::Raw_IOCP_Completion,
         nullptr,
         &_ioRegistrationContext
     );
 #endif
 
+    port = local.port();
+    _port = port;
+    _socket = std::move(socket);
     Start(parent, nullptr);
 
     Tracer().Trace(DnsTraceLevel_Noise, "DNS UdpListener StartListener");
@@ -198,7 +162,7 @@ void UdpListener::ReadAsync(
 )
 {
     UdpReadOp::SPtr spReadOp;
-    UdpReadOp::Create(/*out*/spReadOp, GetThisAllocator(), _socket, *_spManager);
+    UdpReadOp::Create(/*out*/spReadOp, GetThisAllocator(), _socket.native_handle(), *_spManager);
     spReadOp->StartRead(this/*parent*/, buffer, addressFrom, readCompletionCallback, timeoutInMs);
 }
 
@@ -210,32 +174,18 @@ void UdpListener::WriteAsync(
 )
 {
     UdpWriteOp::SPtr spWriteOp;
-    UdpWriteOp::Create(/*out*/spWriteOp, GetThisAllocator(), _socket, *_spManager);
+    UdpWriteOp::Create(/*out*/spWriteOp, GetThisAllocator(), _socket.native_handle(), *_spManager);
 
     spWriteOp->StartWrite(this/*parent*/, buffer, numberOfBytesToWrite, addressTo, writeCompletionCallback);
 }
 
 void UdpListener::Cleanup()
 {
-    if (_socket != INVALID_SOCKET)
+    std::error_code error;
+    _socket.close(error);
+    if (error)
     {
-        int error = closesocket(_socket);
-
-        if (error == SOCKET_ERROR)
-        {
-#if !defined(PLATFORM_UNIX)
-            error = WSAGetLastError();
-#else
-            error = errno;
-#endif
-            Tracer().Trace(DnsTraceLevel_Noise, "UdpListener failed to close the socket cleanly, error {0}",
-                static_cast<LONG>(error));
-        }
-        
-#if defined(PLATFORM_UNIX)
-        _spManager->UnregisterSocket(_socket);
-#endif 
-        _socket = INVALID_SOCKET;
+        Tracer().Trace(DnsTraceLevel_Noise, "UdpListener failed to close the socket cleanly, error {0}", error.value());
     }
 }
 

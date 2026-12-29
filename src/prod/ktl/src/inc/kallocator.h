@@ -209,13 +209,14 @@ template<typename T>
 T*
 _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit)
 {
-	ULONG bytes;
-	HRESULT hr;
-
-	hr = ULongMult(sizeof(T), Dim0Limit, &bytes);
-	KInvariant(SUCCEEDED(hr));
-	T*      result = (T*)(KAllocatorSupport::Allocate(Allocator, bytes, Tag, __builtin_return_address(0), Dim0Limit));
-	if (!result)
+    ULONG bytes;
+    if (__builtin_mul_overflow(sizeof(T), Dim0Limit, &bytes))
+    {
+        KInvariant(false);
+        return nullptr;
+    }
+    auto result = static_cast<T*>(KAllocatorSupport::Allocate(Allocator, bytes, Tag, __builtin_return_address(0), Dim0Limit));
+    if (!result)
     {
         return nullptr;
     }
@@ -235,24 +236,26 @@ template<typename T>
 T*
 _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in ULONG Dim1Limit)
 {
-	HRESULT hr;
-	ULONG result;
-	hr = ULongMult(Dim0Limit, Dim1Limit, &result);
-	KInvariant(SUCCEEDED(hr));
-	return _newArray<T>(Tag, Allocator, result);
+    ULONG count;
+    if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
+    {
+        KInvariant(false);
+        return nullptr;
+    }
+    return _newArray<T>(Tag, Allocator, count);
 }
 
 template<typename T>
 T*
 _newArray(__in ULONG Tag, __in KAllocator& Allocator, __in ULONG Dim0Limit, __in ULONG Dim1Limit, __in ULONG Dim2Limit)
 {
-	HRESULT hr;
-	ULONG result;
-	hr = ULongMult(Dim0Limit, Dim1Limit, &result);
-	KInvariant(SUCCEEDED(hr));
-	hr = ULongMult(result, Dim2Limit, &result);
-	KInvariant(SUCCEEDED(hr));
-    return _newArray<T>(Tag, Allocator, result);
+    ULONG count;
+    if (__builtin_mul_overflow(Dim0Limit, Dim1Limit, &count))
+    {
+        KInvariant(false);
+        return nullptr;
+    }
+    return _newArray<T>(Tag, Allocator, count, Dim2Limit);
 }
 
 //* Deallocate an array of objects allocated via _newArray()

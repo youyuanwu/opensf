@@ -2394,12 +2394,7 @@ public:
             Result = K$KStringView::Replace(Target, Replacement, TmpReplacementCount, ReplaceAll);
             if (! Result)
             {
-				HRESULT hr;
-				ULONG result;
-				hr = ULongMult(_BufLenInChars, 2, &result);
-				KInvariant(SUCCEEDED(hr));
-
-				if (!Resize(result))
+                if (_BufLenInChars > MaxLength / 2 || !Resize(_BufLenInChars * 2))
                 {
                     return FALSE;
                 }

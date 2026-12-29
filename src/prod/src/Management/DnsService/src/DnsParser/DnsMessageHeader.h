@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/Types.h"
+#include <cstdint>
 
 namespace DNS
 {
@@ -15,23 +15,23 @@ namespace DNS
     namespace DnsMessageHeader
     {
         bool Deserialize(
-            __out USHORT& id,
-            __out USHORT& flags,
-            __out USHORT& qdCount,
-            __out USHORT& anCount,
-            __out USHORT& nsCount,
-            __out USHORT& adCount,
-            __in BinaryReader& reader
+            std::uint16_t& id,
+            std::uint16_t& flags,
+            std::uint16_t& qdCount,
+            std::uint16_t& anCount,
+            std::uint16_t& nsCount,
+            std::uint16_t& adCount,
+            BinaryReader& reader
         );
 
         bool Serialize(
-            __in BinaryWriter& writer,
-            __in USHORT id,
-            __in USHORT flags,
-            __in USHORT qdCount,
-            __in USHORT anCount,
-            __in USHORT nsCount,
-            __in USHORT adCount
+            BinaryWriter& writer,
+            std::uint16_t id,
+            std::uint16_t flags,
+            std::uint16_t qdCount,
+            std::uint16_t anCount,
+            std::uint16_t nsCount,
+            std::uint16_t adCount
         );
     };
 }

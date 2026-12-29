@@ -611,7 +611,7 @@ bool LeaseAgent::InitializeListenEndpoint(
         }
     }
 
-    listenEndPoint.ResolveType = static_cast<ADDRESS_FAMILY>(resolveType);
+    listenEndPoint.ResolveType = static_cast<USHORT>(resolveType);
 
     Endpoint endpoint;
     ErrorCode error = TcpTransportUtility::TryParseEndpointString(LeaseAgentAddress, endpoint);

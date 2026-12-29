@@ -122,7 +122,7 @@ void NetworkParams::GetDnsServerList(
 
     for (int i = 0; i < state.nscount; i++)
     {
-        SOCKADDR_IN& addr = state.nsaddr_list[i];
+        auto const& addr = state.nsaddr_list[i];
         if (STATUS_SUCCESS != arrDnsServers.Append(addr.sin_addr.s_addr))
         {
             KInvariant(false);

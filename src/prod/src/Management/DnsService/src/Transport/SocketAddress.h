@@ -5,6 +5,8 @@
 
 #pragma once
 
+import opensf.asio;
+
 namespace DNS
 {
     using ::_delete;
@@ -24,7 +26,7 @@ namespace DNS
 
     public:
         // ISocketAddress
-        virtual PVOID Address() override { return reinterpret_cast<PVOID>(&_address); }
+        virtual PVOID Address() override { return _address.data(); }
         virtual socklen_t Size() const override { return _size; }
         virtual socklen_t* SizePtr() override { return &_size; }
 
@@ -35,7 +37,7 @@ namespace DNS
         );
 
     private:
-        SOCKADDR_STORAGE _address;
+        asio::ip::udp::endpoint _address;
         socklen_t _size;
     };
 }

@@ -1946,10 +1946,12 @@ NTSTATUS OverlayStream::CoalesceRecords::Initialize(
 
     ULONG coreLoggerOffset = _DedicatedLogContainer->QueryUserRecordSystemMetadataOverhead();
 
-    HRESULT hr;
     ULONG result;
-    hr = ULongSub(_MetadataBufferSize, coreLoggerOffset, &result);
-    KInvariant(SUCCEEDED(hr));
+    if (__builtin_sub_overflow(_MetadataBufferSize, coreLoggerOffset, &result))
+    {
+        KInvariant(false);
+        return STATUS_INTEGER_OVERFLOW;
+    }
     status = KBuffer::Create(result, metadataBuffer, GetThisAllocator(), GetThisAllocationTag());
     if (! NT_SUCCESS(status))
     {

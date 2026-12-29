@@ -208,6 +208,8 @@ def main():
             continue
         target = match[1]
         seen.add(target)
+        if target in ("objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"):
+            forbidden += ("/winsock2.h", "/strsafe.h", "/intsafe.h")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
         if target == "opensf_win32types_module":
@@ -216,6 +218,9 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports))
         source = Path(entry["directory"]) / entry["file"]
+        if target == "objects_DnsService" and (
+                source.parent.name in ("DnsParser", "Transport") or source.name in ("wire.cppm", "DnsResolveOp.cpp")):
+            forbidden += ("/winsock2.h", "/SocketRecords.h")
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",

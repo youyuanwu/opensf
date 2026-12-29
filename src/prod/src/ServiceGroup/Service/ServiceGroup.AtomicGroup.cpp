@@ -7,6 +7,7 @@
 #include "ServiceGroup.AsyncOperations.h"
 #include "ServiceGroup.ServiceGroupReplicationEventSource.h"
 #include "ServiceGroup.ServiceGroupStatefulEventSource.h"
+#include <intsafe.h>
 
 import opensf.common.tracing;
 

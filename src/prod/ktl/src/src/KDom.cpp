@@ -3715,23 +3715,21 @@ KDom::FromString(
 
     KBuffer::SPtr buf;
 
-    // ULONG allocLength = (Src.Length()+2) * 2; // Room for BOM + NULL
-    HRESULT hr;
+    auto const capacity = 2ULL * Src.Length() + 2; // Include the BOM and terminator.
     ULONG allocLength;
-    
-    hr = ULongAdd(Src.Length() + 2, Src.Length(), &allocLength);
-    KInvariant(SUCCEEDED(hr));
+    if (__builtin_mul_overflow(capacity, sizeof(WCHAR), &allocLength))
+    {
+        KInvariant(false);
+        return STATUS_INTEGER_OVERFLOW;
+    }
 
-    hr = ULongMult(allocLength, 2, &allocLength);
-    KInvariant(SUCCEEDED(hr));
-    
-    status = KBuffer::Create(allocLength, buf,  Allocator);
+    status = KBuffer::Create(allocLength, buf, Allocator);
     if (!NT_SUCCESS(status))
     {
         return status;
     }
 
-    KStringView bufferOverlay(PWCHAR(buf->GetBuffer()), allocLength / 2);
+    KStringView bufferOverlay(PWCHAR(buf->GetBuffer()), allocLength / sizeof(WCHAR));
     bufferOverlay.EnsureBOM();
     bufferOverlay.SkipBOM();
     bufferOverlay.CopyFrom(Src);

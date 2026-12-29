@@ -369,6 +369,39 @@ static void CheckQueues()
     KInvariant(!moved.Pop(value));
 }
 
+static void CheckArrayAndStringSizes(KAllocator& allocator)
+{
+    struct Cell { int value = 42; };
+    auto cells = _newArray<Cell>(KTL_TAG_TEST, allocator, 2, 3, 4);
+    KInvariant(cells && KAllocatorSupport::GetAllocatedSize(cells) == 24 * sizeof(Cell) && cells[23].value == 42);
+    _deleteArray(cells);
+
+    KMemChannel channel(allocator);
+    WCHAR text[] = L"A\U0001f30d";
+    UNICODE_STRING source{sizeof(text) - sizeof(WCHAR), sizeof(text), text};
+    channel << &source;
+    KInvariant(NT_SUCCESS(channel.ResetCursor()));
+    UNICODE_STRING decoded{};
+    channel >> &decoded;
+    KInvariant(decoded.Length == source.Length && decoded.MaximumLength == sizeof(text));
+    KInvariant(decoded.Buffer && std::memcmp(decoded.Buffer, text, sizeof(text)) == 0);
+    _deleteArray(reinterpret_cast<UCHAR*>(decoded.Buffer));
+
+    // An invariant hook can decline to trap. Do not allocate a wrapped size in that case.
+    channel.Reset();
+    USHORT length = UINT16_MAX - 1;
+    KInvariant(NT_SUCCESS(channel.Write(sizeof(length), &length)));
+    KInvariant(NT_SUCCESS(channel.ResetCursor()));
+    static std::atomic<unsigned> failures{0};
+    auto previous = SetKInvariantCallout([](LPCSTR, LPCSTR, ULONG) -> BOOLEAN { ++failures; return FALSE; });
+    auto tooMany = _newArray<Cell>(KTL_TAG_TEST, allocator, 256, 256, 65536);
+    auto tooLarge = _newArray<Cell>(KTL_TAG_TEST, allocator, UINT32_MAX / sizeof(Cell) + 1);
+    UNICODE_STRING oversized{};
+    channel >> &oversized;
+    SetKInvariantCallout(previous);
+    KInvariant(failures == 3 && !tooMany && !tooLarge && !oversized.Buffer && !oversized.Length);
+}
+
 static void CheckAllocators(KtlSystem& system)
 {
     auto& paged = system.PagedAllocator();
@@ -522,6 +555,7 @@ int main()
     CheckParsedText(system.NonPagedAllocator());
     CheckArrayStorage(system.NonPagedAllocator());
     CheckChannelBlocks(system.NonPagedAllocator());
+    CheckArrayAndStringSizes(system.NonPagedAllocator());
     CheckMetadata(system.NonPagedAllocator());
     CheckQueues();
     CheckAllocators(system);

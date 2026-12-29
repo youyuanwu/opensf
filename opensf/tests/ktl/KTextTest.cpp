@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <ktl.h>
 #include <ktrace.h>
+#include <strsafe.h>
 #include <CommandLineParser.h>
 
 import opensf.os.environment;

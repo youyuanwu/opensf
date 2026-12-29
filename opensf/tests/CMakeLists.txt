@@ -57,6 +57,10 @@ add_sf_test(OpenSF.CommonPrimitives.Test CUSTOM_MAIN common/CommonPrimitives.Tes
 add_sf_test(OpenSF.DnsWire.Test CUSTOM_MAIN dns/Wire.Test.cpp
     CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
 target_link_libraries(OpenSF.DnsWire.Test PRIVATE DnsService)
+add_sf_test(OpenSF.DnsUdp.Test CUSTOM_MAIN dns/Udp.Test.cpp
+    CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
+target_link_libraries(OpenSF.DnsUdp.Test PRIVATE DnsService opensf::asio_module)
+set_tests_properties(OpenSF.DnsUdp.Test PROPERTIES TIMEOUT 30)
 foreach(name IN ITEMS OpenSsl TextTraceWriter)
     add_sf_test(OpenSF.${name}.Test CUSTOM_MAIN common/${name}.Test.cpp
         CONFIG "${PROJECT_SOURCE_DIR}/src/Common/test/Common.Test.exe.cfg")
