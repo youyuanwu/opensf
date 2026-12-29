@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "Common/ByteBufferTypes.h"
 #include "Common/CertificateTypes.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
@@ -17,8 +18,6 @@
 #include "Common/TypeTraits.h"
 
 #ifdef PLATFORM_UNIX
-#include <windef.h>
-
 #include <openssl/ssl.h>
 #include <openssl/bio.h>
 #include <openssl/err.h>
@@ -35,25 +34,8 @@ typedef CERT_CHAIN_CONTEXT const * PCCERT_CHAIN_CONTEXT;
 
 typedef std::vector<char> cbuffer;
 
-#ifndef __RPCNDR_H__ // rpcndr.h defines byte
-    typedef unsigned __int8 byte;
-#endif
-
 namespace Common
 {
-    using ::byte;
-
-    typedef std::vector<BYTE> ByteBuffer;
-    typedef std::unique_ptr<std::vector<BYTE>> ByteBufferUPtr;
-    typedef std::shared_ptr<std::vector<BYTE>> ByteBufferSPtr;
-
-    bool operator == (ByteBuffer const & b1, ByteBuffer const & b2);
-    bool operator != (ByteBuffer const & b1, ByteBuffer const & b2);
-    bool operator < (ByteBuffer const & b1, ByteBuffer const & b2);
-
-    ByteBuffer StringToByteBuffer(std::wstring const& str);
-    std::wstring ByteBufferToString(ByteBuffer const & buffer);
-
 #ifdef PLATFORM_UNIX
 
     template <typename T>

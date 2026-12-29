@@ -9,13 +9,12 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <vector>
 #include <openssl/bio.h>
 #include <openssl/types.h>
 #include <stddef.h>
 #include <string.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
+#include "Common/ByteBufferTypes.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 
@@ -23,9 +22,6 @@ namespace Common
 {
     class FormatOptions;
     class TextWriter;
-
-    typedef std::vector<BYTE> ByteBuffer;
-    typedef std::unique_ptr<std::vector<BYTE>> ByteBufferUPtr;
 
     class ByteBuffer2 // avoid std::vector overhead of initializing every new element when resizing
     {
@@ -144,12 +140,6 @@ namespace Common
         unsigned char* appendCursor_ = nullptr;
     };
 
-    bool operator == (ByteBuffer const & b1, ByteBuffer const & b2);
-    bool operator < (ByteBuffer const & b1, ByteBuffer const & b2);
-
-    ByteBuffer StringToByteBuffer(std::wstring const& str);
-    std::wstring ByteBufferToString(ByteBuffer const & buffer);
-
     bool operator == (ByteBuffer2 const & b1, ByteBuffer2 const & b2);
     bool operator < (ByteBuffer2 const & b1, ByteBuffer2 const & b2);
 
@@ -170,7 +160,7 @@ namespace Common
 
     typedef std::unique_ptr<BIO, BioDeleter> BioUPtr;
 
-    BioUPtr CreateBioMemFromBufferAndSize(BYTE const* buffer, size_t size);
+    BioUPtr CreateBioMemFromBufferAndSize(unsigned char const* buffer, size_t size);
 
     ByteBuffer BioMemToByteBuffer(BIO* bio);
     BioUPtr ByteBufferToBioMem(ByteBuffer const & buffer);

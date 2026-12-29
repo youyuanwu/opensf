@@ -3,13 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Types.h"
 #include "DnsValidateName.h"
 
 import std;
 import opensf.dns.text;
 
-DNS::DNSNAME_STATUS DNS::IsDnsNameValid(LPCWSTR name)
+DNS::DNSNAME_STATUS DNS::IsDnsNameValid(wchar_t const * name)
 {
     if (!name) return DNSNAME_INVALID_NAME;
     auto bytes = opensf::dns::to_utf8(name, 255);

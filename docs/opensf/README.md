@@ -184,6 +184,8 @@ for `SECURITY_STATUS` in negotiation and message protection. An informational
 result such as `SEC_I_CONTINUE_NEEDED` does not mean negotiation is complete.
 These are aliases, not distinct C++ types: assigning one to another does
 not convert the error encoding. Keep SDK names in the SDK declarations.
+Use `SecurityProvider::GetSspiProviderName` for package names rather than
+including the Windows SSPI header.
 
 Use `message.GetStatusError()` (or `reply->GetStatusError()`) to propagate
 transport failures. It checks header faults before body faults and returns a
@@ -1193,6 +1195,10 @@ the exact C++ types on LP64 and Windows, not just the 32-bit width. For
 `UINT`, use `uint` from `Common/IntegerTypes.h`. Use `UINT32_MAX` and
 `INT32_MAX` for SDK field limits: the standard `ULONG_MAX` and `LONG_MAX`
 describe 64-bit native `long` on Linux.
+
+Use [ByteBufferTypes.h](../../src/prod/src/Common/ByteBufferTypes.h) for
+`Common::ByteBuffer` and its pointer aliases. Include `Common/ByteBuffer.h`
+for `ByteBuffer2` and OpenSSL BIO conversions. Neither needs Windows headers.
 
 `Common/Guid.h`, `Common/VariableArgument.h` and `Common/DateTimeInterop.h`
 use [opensf.win32types](../../opensf/modules/win32types.cppm)

@@ -6,8 +6,7 @@
 #if !defined(_LEASE_LAYER_PUBLIC_H_)
 #define _LEASE_LAYER_PUBLIC_H_
 
-#include <windef.h>
-#include <winbase.h>
+#include <windows.h>
 
 #include "leaselayerinc.h"
 

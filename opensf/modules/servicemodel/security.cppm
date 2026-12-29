@@ -5,7 +5,6 @@ using std::make_unique;
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
 #include "Common/FabricSerializer.h"
-#include <security.h>
 #include <wincrypt.h>
 #include <FabricRuntime.h>
 #include <FabricRuntime_.h>
@@ -126,10 +125,6 @@ export namespace Transport
         using ::Transport::SecurityProvider::EnumsToMask;
         using ::Transport::SecurityProvider::MaskToEnums;
         using ::Transport::SecurityProvider::GetSspiProviderName;
-
-        inline wchar_t NegotiateName[] = NEGOSSP_NAME;
-        inline wchar_t KerberosName[] = MICROSOFT_KERBEROS_NAME;
-        inline wchar_t SchannelName[] = UNISP_NAME;
 
         inline void RequireSsl(Enum provider)
         {

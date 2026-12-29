@@ -5,9 +5,11 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace DNS
 {
-    enum DNSNAME_STATUS : USHORT
+    enum DNSNAME_STATUS : std::uint16_t
     {
         DNSNAME_VALID,
         DNSNAME_NON_RFC_NAME,
@@ -15,7 +17,5 @@ namespace DNS
         DNSNAME_INVALID_NAME
     };
 
-    DNSNAME_STATUS IsDnsNameValid(
-        LPCWSTR wszName
-    );
+    DNSNAME_STATUS IsDnsNameValid(wchar_t const * name);
 }

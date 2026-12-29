@@ -73,8 +73,8 @@ namespace Transport
             switch (e)
             {
                 case None: w << L"None"; return;
-                case Negotiate: w << NegotiateName; return;
-                case Kerberos: w << KerberosName; return;
+                case Negotiate:
+                case Kerberos: w << GetSspiProviderName(e); return;
                 case Ssl: w << L"SSL"; return;
                 case Claims: w << L"Claims"; return;
             }
@@ -135,13 +135,17 @@ namespace Transport
 
         wchar_t * GetSspiProviderName(Enum e)
         {
+            static wchar_t negotiate[] = L"Negotiate";
+            static wchar_t kerberos[] = L"Kerberos";
+            static wchar_t schannel[] = L"Microsoft Unified Security Protocol Provider";
+
             switch (e)
             {
-                case Negotiate: return NegotiateName;
-                case Kerberos: return KerberosName;
+                case Negotiate: return negotiate;
+                case Kerberos: return kerberos;
                 case Ssl:
                 case Claims:
-                    return SchannelName;
+                    return schannel;
             }
 
             Common::Assert::CodingError("Unknown security provider: {0}", static_cast<int>(e));

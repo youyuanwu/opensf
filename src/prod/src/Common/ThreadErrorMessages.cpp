@@ -7,7 +7,6 @@
 #include "Common/ProcessUtility.h"
 
 #include <string>
-#include <windows.h>
 #include "Common/RwLock.h"
 
 using namespace std;
@@ -26,7 +25,7 @@ ThreadErrorMessages::ThreadErrorMessages()
 {
 }
 
-DWORD ThreadErrorMessages::SetMessage(wstring const & msg)
+Win32ULong ThreadErrorMessages::SetMessage(wstring const & msg)
 {
     auto tid = ProcessUtility::GetThreadId();
 
@@ -52,7 +51,7 @@ wstring ThreadErrorMessages::GetMessage()
     return L"";
 }
 
-void ThreadErrorMessages::ClearMessage(DWORD tid)
+void ThreadErrorMessages::ClearMessage(Win32ULong tid)
 {
     AcquireWriteLock lock(lock_);
 

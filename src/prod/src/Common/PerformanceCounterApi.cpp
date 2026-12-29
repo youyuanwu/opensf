@@ -10,6 +10,7 @@
 #include <memory>
 #include <utility>
 #include <sal.h>
+#include <winerror.h>
 #include "Common/Guid.h"
 #include "Common/ManagedPerformanceCounterSetWrapper.h"
 #include "Common/PerformanceCounter.h"
