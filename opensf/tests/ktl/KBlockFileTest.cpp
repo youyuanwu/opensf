@@ -11,7 +11,7 @@
 namespace fs = std::filesystem;
 using File = KBlockFile;
 using ktl::SyncAwait;
-constexpr ULONG block = File::BlockSize;
+constexpr std::uint32_t block = File::BlockSize;
 
 static std::mutex writerLock;
 static std::set<pid_t> writers;
@@ -28,7 +28,7 @@ extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t
 
 static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& directory)
 {
-    constexpr ULONG count = 48;
+    constexpr std::uint32_t count = 48;
     std::array<File::SPtr, 2> files;
     for (size_t i = 0; i < files.size(); ++i)
     {
@@ -43,7 +43,7 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
     KInvariant(ktl::status::succeeded(KIoBuffer::CreateSimple(count * block, storage, data, allocator)));
     auto bytes = static_cast<unsigned char*>(data);
     std::array<KSynchronizer, count> done;
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         // Leave gaps in each file so the block layer cannot merge adjacent requests.
         std::memset(bytes + i * block, i + 1, block);
@@ -56,12 +56,12 @@ static void CheckSharedFileWorkers(KAllocator& allocator, const fs::path& direct
         KInvariant(!writers.empty() && writers.size() <= 16);
     }
     std::memset(bytes, 0, count * block);
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         KInvariant(files[i % 2]->Transfer(File::eForeground, File::eRead, i * block,
             bytes + i * block, block, done[i]) == STATUS_PENDING);
     }
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         KInvariant(done[i].WaitForCompletion() == STATUS_SUCCESS);
         KInvariant(std::all_of(bytes + i * block, bytes + (i + 1) * block,
@@ -90,7 +90,7 @@ static void CheckOpenAndResize(KAllocator& allocator, const fs::path& directory)
     KInvariant(SyncAwait(file->SetFileSizeAsync(2 * block)) == STATUS_SUCCESS);
     KInvariant(fs::file_size(renamed) == 2 * block && !fs::exists(path));
     KInvariant(SyncAwait(file->SetEndOfFileAsync(block + 3)) == STATUS_SUCCESS);
-    LONGLONG eof;
+    std::int64_t eof;
     KInvariant(SyncAwait(file->GetEndOfFileAsync(eof)) == STATUS_SUCCESS && eof == block + 3);
     KInvariant(SyncAwait(file->FlushAsync()) == STATUS_SUCCESS);
     file->Close();
@@ -120,18 +120,18 @@ static void CheckFragmentedFile(KAllocator& allocator, const fs::path& directory
     File::SPtr file;
     KInvariant(SyncAwait(File::CreateAsync(name, false, File::eCreateNew, File::eAlwaysUseFileSystem,
         file, nullptr, allocator)) == STATUS_SUCCESS);
-    constexpr ULONG count = 35;
-    constexpr ULONG size = 2 * block * count;
+    constexpr std::uint32_t count = 35;
+    constexpr std::uint32_t size = 2 * block * count;
     KInvariant(SyncAwait(file->SetFileSizeAsync(size)) == STATUS_SUCCESS);
     KInvariant(file->SetSparseFile(true) == STATUS_SUCCESS);
-    for (ULONG offset = block; offset < size; offset += 2 * block)
+    for (std::uint32_t offset = block; offset < size; offset += 2 * block)
     {
         KInvariant(SyncAwait(file->TrimAsync(offset, offset + block)) == STATUS_SUCCESS);
     }
     std::vector<File::AllocatedRange> ranges;
     KInvariant(SyncAwait(file->QueryAllocationsAsync(0, size, ranges)) == STATUS_SUCCESS);
     KInvariant(ranges.size() == count);
-    for (ULONG i = 0; i < count; ++i)
+    for (std::uint32_t i = 0; i < count; ++i)
     {
         KInvariant(ranges[i].Offset == 2 * block * i && ranges[i].Length == block);
     }

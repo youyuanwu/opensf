@@ -17,7 +17,7 @@
 #include <span>
 #include "InternalKtlLogger.h"
 
-std::wstring ktl::log::default_path(const GUID& id)
+std::wstring ktl::log::default_path(const opensf::guid& id)
 {
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(id);
     std::wstring path(&RvdDiskLogConstants::DirectoryName());
@@ -2086,7 +2086,7 @@ LogState::~LogState()
 
 // Common global utilities
 void
-RvdLogUtility::GuidToAcsii(const GUID& Guid, /* 38 bytes */ std::uint8_t* ResultArray)
+RvdLogUtility::GuidToAcsii(const opensf::guid& Guid, /* 38 bytes */ std::uint8_t* ResultArray)
 {
     auto text = opensf::guid_text::format<opensf::guid_text::layout::braced>(Guid);
     std::span<std::uint8_t, AsciiGuidLength> output(ResultArray, AsciiGuidLength);
@@ -2098,7 +2098,7 @@ RvdLogUtility::AsciiGuid::AsciiGuid()
     Init();
 }
 
-RvdLogUtility::AsciiGuid::AsciiGuid(const GUID& Guid)
+RvdLogUtility::AsciiGuid::AsciiGuid(const opensf::guid& Guid)
 {
     Init();
     Set(Guid);
@@ -2111,7 +2111,7 @@ RvdLogUtility::AsciiGuid::Get()
 }
 
 void
-RvdLogUtility::AsciiGuid::Set(const GUID& Guid)
+RvdLogUtility::AsciiGuid::Set(const opensf::guid& Guid)
 {
     GuidToAcsii(Guid, &_Value[0]);
 }
@@ -2128,7 +2128,7 @@ RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid()
     Init();
 }
 
-RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid(const GUID& Guid0, const GUID& Guid1)
+RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid(const opensf::guid& Guid0, const opensf::guid& Guid1)
 {
     Init();
     Set(Guid0, Guid1);
@@ -2141,7 +2141,7 @@ RvdLogUtility::AsciiTwinGuid::Get()
 }
 
 void
-RvdLogUtility::AsciiTwinGuid::Set(const GUID& Guid0, const GUID& Guid1)
+RvdLogUtility::AsciiTwinGuid::Set(const opensf::guid& Guid0, const opensf::guid& Guid1)
 {
     GuidToAcsii(Guid0, &_Value[0]);
     GuidToAcsii(Guid1, &_Value[RvdLogUtility::AsciiGuidLength + 1]);

@@ -22,6 +22,8 @@ Abstract:
 #include <malloc.h>
 #include <errno.h>
 #include <pthread.h>
+#include <HandleValues.h>
+#include <winerror.h>
 #include "KUShared.h"
 #include "KXMApi.h"
 #include "strsafe.h"

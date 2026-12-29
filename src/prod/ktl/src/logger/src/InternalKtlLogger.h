@@ -34,19 +34,19 @@ public:
     //* Convert a GUID to an array of ascii characters in the form of:
     //      {12345678-1234-1234-1234-123456789012} - 38 bytes
     //
-    GuidToAcsii(const GUID& Guid, /* 38 bytes */ std::uint8_t* ResultArray);
+    GuidToAcsii(const opensf::guid& Guid, /* 38 bytes */ std::uint8_t* ResultArray);
 
     class AsciiGuid
     {
     public:
         AsciiGuid();
-        AsciiGuid(const GUID& Guid);
+        AsciiGuid(const opensf::guid& Guid);
 
         const char*
         Get();
 
         void
-        Set(const GUID& Guid);
+        Set(const opensf::guid& Guid);
 
     private:
         void
@@ -60,13 +60,13 @@ public:
     {
     public:
         AsciiTwinGuid();
-        AsciiTwinGuid(const GUID& Guid0, const GUID& Guid1);
+        AsciiTwinGuid(const opensf::guid& Guid0, const opensf::guid& Guid1);
 
         const char*
         Get();
 
         void
-        Set(const GUID& Guid0, const GUID& Guid1);
+        Set(const opensf::guid& Guid0, const opensf::guid& Guid1);
 
     private:
         void
@@ -126,28 +126,28 @@ public:
     // Special Free StreamInfo StreamId GUID: {00000000-0000-0000-0000-000000000000}
     static RvdLogStreamId const&    FreeStreamInfoStreamId()
     {
-        static GUID const freeStreamInfoStreamId = {0x00000000, 0x0000, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}};
+        static opensf::guid const freeStreamInfoStreamId = {0x00000000, 0x0000, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}};
         return *(reinterpret_cast<RvdLogStreamId const*>(&freeStreamInfoStreamId));
     }
 
     // Special Invalid StreamId GUID: {00000000-0000-0000-0000-000000000001}
     static RvdLogStreamId const&    InvalidLogStreamId()
     {
-        static GUID const invalidStreamId = {0x00000000, 0x0000, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}};
+        static opensf::guid const invalidStreamId = {0x00000000, 0x0000, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}};
         return *(reinterpret_cast<RvdLogStreamId const*>(&invalidStreamId));
     }
 
     // Special StreamType used to indicate a stream is being deleted: {00000000-0000-0000-0000-000000000002}
     static RvdLogStreamType const&  DeletingStreamType()
     {
-        static GUID const deletingStreamType = {0x00000000, 0x0000, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02}};
+        static opensf::guid const deletingStreamType = {0x00000000, 0x0000, 0x0000, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02}};
         return *(reinterpret_cast<RvdLogStreamType const*>(&deletingStreamType));
     }
 
     // A valid log master block must have this GUID: {1F1B95F3-4563-4530-A26A-8E17436EDE58}
     static LogFormatSignature const&    LogFormatGuid()
     {
-        static GUID const logFormatGuid = {0x1f1b95f3, 0x4563, 0x4530, {0xa2, 0x6a, 0x8e, 0x17, 0x43, 0x6e, 0xde, 0x58}};
+        static opensf::guid const logFormatGuid = {0x1f1b95f3, 0x4563, 0x4530, {0xa2, 0x6a, 0x8e, 0x17, 0x43, 0x6e, 0xde, 0x58}};
         return *(reinterpret_cast<LogFormatSignature const*>(&logFormatGuid));
     }
 
@@ -155,7 +155,7 @@ public:
     // as their LogStreamId.
     static RvdLogStreamId const&    CheckpointStreamId()
     {
-        static GUID const checkpointStreamId = {0xc9dc46e5, 0xb669, 0x4a25, {0xa9, 0xe2, 0xd, 0xff, 0x3d, 0x95, 0xc1, 0x63}};
+        static opensf::guid const checkpointStreamId = {0xc9dc46e5, 0xb669, 0x4a25, {0xa9, 0xe2, 0xd, 0xff, 0x3d, 0x95, 0xc1, 0x63}};
         return *(reinterpret_cast<RvdLogStreamId const*>(&checkpointStreamId));
     }
 
@@ -163,7 +163,7 @@ public:
     // as their LogStreamId.
     static RvdLogStreamType const&    CheckpointStreamType()
     {
-        static GUID const checkpointStreamType = {0x4d92bfd4, 0x169d, 0x4cd7, {0x82, 0x29, 0x9e, 0x9b, 0xa0, 0x10, 0x8d, 0x67}};
+        static opensf::guid const checkpointStreamType = {0x4d92bfd4, 0x169d, 0x4cd7, {0x82, 0x29, 0x9e, 0x9b, 0xa0, 0x10, 0x8d, 0x67}};
         return *(reinterpret_cast<RvdLogStreamType const*>(&checkpointStreamType));
     }
 
@@ -171,14 +171,14 @@ public:
     // They are used to fill holes in the log. GUID: {522A951E-C4CF-409b-A952-6D5C98660476}
     static RvdLogStreamId const&    DummyStreamId()
     {
-        static GUID const dummyStreamId = {0x522a951e, 0xc4cf, 0x409b, {0xa9, 0x52, 0x6d, 0x5c, 0x98, 0x66, 0x4, 0x76}};
+        static opensf::guid const dummyStreamId = {0x522a951e, 0xc4cf, 0x409b, {0xa9, 0x52, 0x6d, 0x5c, 0x98, 0x66, 0x4, 0x76}};
         return *(reinterpret_cast<RvdLogStreamId const*>(&dummyStreamId));
     }
 
     // Dummy stream type. GUID: {EBB58FCA-9D68-498b-A8C9-96C125B7A27}
     static __inline RvdLogStreamType const&    DummyStreamType()
     {
-        static GUID const dummyStreamType = {0xebb58fca, 0x9d68, 0x498b, {0xa8, 0xc9, 0x96, 0xc1, 0x25, 0xb7, 0xa2, 0x71}};
+        static opensf::guid const dummyStreamType = {0xebb58fca, 0x9d68, 0x498b, {0xa8, 0xc9, 0x96, 0xc1, 0x25, 0xb7, 0xa2, 0x71}};
         return *(reinterpret_cast<RvdLogStreamType const*>(&dummyStreamType));
     }
 
@@ -186,10 +186,10 @@ public:
     // RvdOnDiskLog uses the diskId and logId as keys for identifying the logs. As Linux does not have a
     // concept of a diskId, we define a hardcoded disk id used on linux platform.    
     //
-    static __inline GUID const&    HardCodedVolumeGuid()
+    static __inline opensf::guid const&    HardCodedVolumeGuid()
     {
         // {3D88CD76-DE60-43cc-A6DE-D45FFA85D728}
-        static const GUID hardcodedVolumeGuid = 
+        static const opensf::guid hardcodedVolumeGuid =
             { 0x3d88cd76, 0xde60, 0x43cc, { 0xa6, 0xde, 0xd4, 0x5f, 0xfa, 0x85, 0xd7, 0x28 } };
         
         return hardcodedVolumeGuid;
@@ -1987,9 +1987,9 @@ private:
         std::vector<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
         struct StreamTypeHash
         {
-            size_t operator()(GUID const& id) const { return K_DefaultHashFunction(id); }
+            size_t operator()(opensf::guid const& id) const { return K_DefaultHashFunction(id); }
         };
-        std::unordered_map<GUID, VerificationCallback, StreamTypeHash> _callbacks;
+        std::unordered_map<opensf::guid, VerificationCallback, StreamTypeHash> _callbacks;
 };
 
 bool __inline
@@ -2646,7 +2646,7 @@ public:
     ktl::StatusCode
     CreateAsyncDeleteLog(AsyncDeleteLog::SPtr& Context);
 
-    HRESULT
+    ktl::StatusCode
     SetShutdownEvent(KAsyncEvent* const EventToSignal) override;
 
     RvdOnDiskLog(

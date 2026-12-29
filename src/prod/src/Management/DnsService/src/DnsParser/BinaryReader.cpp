@@ -12,7 +12,7 @@ using namespace DNS;
 
 BinaryReader::BinaryReader(
     KBuffer& buffer,
-    ULONG size
+    std::uint32_t size
 ) : _buffer(buffer),
 _size(size),
 _readPosition(0)
@@ -21,8 +21,8 @@ _readPosition(0)
 
 BinaryReader::BinaryReader(
     KBuffer& buffer,
-    ULONG size,
-    ULONG position
+    std::uint32_t size,
+    std::uint32_t position
 ) : _buffer(buffer),
 _size(size),
 _readPosition(position)
@@ -33,7 +33,7 @@ BinaryReader::~BinaryReader()
 {
 }
 
-bool BinaryReader::CanRead(ULONG length) const
+bool BinaryReader::CanRead(std::uint32_t length) const
 {
     auto limit = (std::min)(Size(), _buffer.QuerySize());
     return _readPosition <= limit && length <= limit - _readPosition;
@@ -64,14 +64,14 @@ bool BinaryReader::ReadByte(
 }
 
 bool BinaryReader::ReadUInt16(
-    USHORT& value
+    std::uint16_t& value
 )
 {
     return Read(value);
 }
 
 bool BinaryReader::ReadUInt32(
-    ULONG& value
+    std::uint32_t& value
 )
 {
     return Read(value);
@@ -79,7 +79,7 @@ bool BinaryReader::ReadUInt32(
 
 bool BinaryReader::ReadBytes(
     KBuffer& outBuffer,
-    ULONG readLength
+    std::uint32_t readLength
 )
 {
     if (readLength > outBuffer.QuerySize() || !CanRead(readLength))
@@ -94,7 +94,7 @@ bool BinaryReader::ReadBytes(
 }
 
 bool BinaryReader::Skip(
-    ULONG length
+    std::uint32_t length
 )
 {
     if (!CanRead(length))
@@ -108,7 +108,7 @@ bool BinaryReader::Skip(
 }
 
 void BinaryReader::SetReadPosition(
-    ULONG value
+    std::uint32_t value
 )
 {
     _readPosition = value;
@@ -116,7 +116,7 @@ void BinaryReader::SetReadPosition(
 }
 
 void BinaryReader::IncrementReadPositionBy(
-    ULONG value
+    std::uint32_t value
 )
 {
     _readPosition += value;

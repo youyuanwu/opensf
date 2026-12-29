@@ -1,5 +1,6 @@
 #include <condition_variable>
 #include <cstdarg>
+#include <cstddef>
 #include <cstring>
 #include <deque>
 #include <fcntl.h>
@@ -13,8 +14,17 @@
 #include <KxmCompletionQueue.h>
 #include <KxmDevice.h>
 #include <KxmFile.h>
+#include <HandleValues.h>
+#include <winerror.h>
 
 import opensf.os.error;
+
+// The mock and client share KUShared.h, so the mock alone cannot detect driver ABI drift.
+static_assert(sizeof(KXMOpenCommand) == 24 && sizeof(KXMAssociationCommand) == 24);
+static_assert(sizeof(KXMCloseCommand) == 16 && sizeof(KXMExecuteCommand) == 16);
+static_assert(sizeof(KXMCompletionEvent) == 32 && offsetof(KXMCompletionEvent, CompletionKey) == 8);
+static_assert(offsetof(KXMCompletionEvent, DataXfred) == 16 && offsetof(KXMCompletionEvent, Overlapped) == 24);
+static_assert(sizeof(KXMCompletionPortExecute) == 40 && offsetof(KXMCompletionPortExecute, CompletionEvent) == 8);
 
 namespace
 {
@@ -195,6 +205,8 @@ static void CheckUserTransfers()
     auto file = KXMCreateFile(emulated, device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
     KInvariant(file != INVALID_HANDLE_VALUE && port);
     KInvariant(KXMCreateIoCompletionPort(emulated, file, port, UINTPTR_MAX, 1) == port);
+    KInvariant(!KXMCreateIoCompletionPort(emulated, file, port, 0, 1));
+    KInvariant(opensf::os::last_error() == ERROR_ALREADY_ASSIGNED);
 
     const auto page = getpagesize();
     std::vector<char> data(2 * page);

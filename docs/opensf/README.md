@@ -1219,9 +1219,8 @@ wire format and the SDK's COM types and calling conventions intact.
 ### KTL Windows API cleanup
 
 **Complete for native Linux.** KTL no longer emulates the Windows API at
-runtime. The remaining SDK types, status conversions and driver records
-preserve SF and KXM contracts. Further modernization of those types and
-Common's buffer adapters is separate from this milestone.
+runtime or includes SDK headers. Native types, status conversions and
+driver records preserve SF and KXM contracts.
 
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
 This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
@@ -1233,8 +1232,6 @@ on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h
 for status codes, counted UTF-16 and `opensf::guid`. The native GUID
 retains the `_GUID` tag, 16-byte layout and comparison overloads, so
 `KGuid` and SDK callers share the same base record without conversion.
-Keep `windows.h`, `sal.h`, `rpc.h`, `winbase.h`,
-`windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger.
 Use C++ references and pointers instead of SAL annotations. Document
 non-obvious buffer sizes in bytes or elements. Use `bool` for native predicates,
 flags and completion outputs. `WaitForCompletion` sets its optional `bool*`
@@ -1268,9 +1265,11 @@ SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
 deduces the array capacity, keeps a terminated prefix on truncation and
 returns `false`. Map failures to the caller's error domain at the boundary.
 
-Keep `KXMApi.h`, `KUShared.h` and SDK handle sentinels inside the KXM
-adapter and its driver tests. `KThreadPool` uses `ktl::CompletionQueue` for
-work, stop messages and I/O. Its callback takes an opaque `ktl::IoRequest*`
+Keep `KXMApi.h` and `KUShared.h` inside the KXM adapter and its driver
+tests. `KXMHandle` retains the `void*` ABI. The invalid handle and user
+emulation tokens remain `-1` and `-2`, respectively. `KThreadPool` uses
+`ktl::CompletionQueue` for work, stop messages and I/O. Its callback takes
+an opaque `ktl::IoRequest*`
 with the original C++ type identity. The SDK-free
 [request layout](../../src/prod/ktl/src/src/kxm/common/KxmRequest.h)
 is embedded at the start of each block-file packet, so completion returns
@@ -1294,16 +1293,17 @@ Boolean APIs publish translated errors via `opensf::os::set_last_error()`.
 Read those with `opensf::os::last_error()`, not as POSIX errors.
 
 KTL sends Linux events directly to LTTng using the original event groups.
-The registered trace callback is independent of that filter. Console
+The registered trace callback is independent of that filter. Truncated
+printf traces deliver the terminated prefix and return the original
+insufficient-buffer HRESULT (`0x8007007a`), not a KTL buffer status. Console
 mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
 
-Native KTL targets do not inherit `compat/sdk`. The full library, logger
-and tests still opt in through `KtlSdkHeaders`. Both archives share the
-SDK-free `objects_ktlcore` and `objects_ktlnative` targets. Native file
-operations in `objects_ktlfile` are used only by `ktlfull`.
 `check_modules.py` rejects SDK include paths, headers and module mappings
-in all three targets, `opensf_utf16`, its standalone test, `SfWideString`
-and the LTTng provider.
+in `ktlcore`, `ktlfull` (including KXM), `KtlLoggerUser`, their native
+helpers, `opensf_utf16`, `SfWideString` and the LTTng provider. It also
+guards the standalone UTF-16, timer awaitable, threading, volume namespace,
+block file and log path tests. Only the legacy KTL test harness and SDK
+interop tests use `KtlSdkHeaders`.
 
 The [serializer](../../src/prod/shared/serialization/inc/Serialization.h)
 and [round-trip test](../../opensf/tests/serialization/SerializationRoundTrip.cpp)

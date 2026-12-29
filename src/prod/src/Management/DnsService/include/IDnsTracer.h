@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <FabricAbi.h>
+
 namespace DNS
 {
     #define WSTR(value__) KMemRef(1, (PVOID) ((((LPCWSTR)value__) != nullptr) ? ((LPCWSTR)value__) : L""))

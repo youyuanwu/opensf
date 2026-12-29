@@ -1380,7 +1380,7 @@ RvdLogRecovery::SearchLowChunckRead(bool IsContinuedSplitRead)
                 // always zero and so a non-zero section indicates a corrupted
                 // record
                 //
-                PULONGLONG p = (PULONGLONG)currentChunkRecord;
+                auto p = reinterpret_cast<const std::uint64_t*>(currentChunkRecord);
                 std::uint64_t zero = 0;
                 std::uint32_t count = RvdDiskLogConstants::BlockSize / sizeof(std::uint64_t);
                 for (std::uint32_t i = 0; i < count; i++)

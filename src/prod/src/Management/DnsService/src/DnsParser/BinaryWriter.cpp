@@ -37,23 +37,23 @@ bool BinaryWriter::WriteByte(
 }
 
 bool BinaryWriter::WriteUInt16(
-    USHORT value
+    std::uint16_t value
 )
 {
     return Write(value);
 }
 
 bool BinaryWriter::WriteUInt32(
-    ULONG value
+    std::uint32_t value
 )
 {
     return Write(value);
 }
 
 bool BinaryWriter::WriteBytes(
-    /* bufferSize bytes */ PVOID pBuffer,
-    ULONG bufferSize,
-    ULONG writeLength
+    /* bufferSize bytes */ void* pBuffer,
+    std::uint32_t bufferSize,
+    std::uint32_t writeLength
 )
 {
     if (writeLength > bufferSize || GetWritePosition() > Size() || writeLength > FreeSpace() ||
@@ -69,7 +69,7 @@ bool BinaryWriter::WriteBytes(
 }
 
 void BinaryWriter::IncrementWritePositionBy(
-    ULONG value
+    std::uint32_t value
 )
 {
     _writePosition += value;

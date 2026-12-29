@@ -121,15 +121,15 @@ static void CheckWorkerAffinity()
     };
 
     auto& allocator = KtlSystem::GlobalNonPagedAllocator();
-    for (ULONG limit : {0u, 1u})
+    for (std::uint32_t limit : {0u, 1u})
     {
         KThreadPool::SPtr pool;
         KInvariant(ktl::status::succeeded(KThreadPool::Create(pool, allocator, KTL_TAG_TEST, limit)));
-        ULONG count = (limit || first == last) ? 1 : 2;
+        std::uint32_t count = (limit || first == last) ? 1 : 2;
         KInvariant(pool->GetThreadCount() == count);
         std::latch ready(count);
         Probe probes[2];
-        for (ULONG i = 0; i < count; ++i)
+        for (std::uint32_t i = 0; i < count; ++i)
         {
             probes[i].affinity.resize(mask.size());
             probes[i].ready = &ready;

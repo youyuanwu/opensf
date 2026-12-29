@@ -7,6 +7,7 @@
 #include "Common/ReferencePointer.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
+#include <FabricAbi.h>
 #include "Lease/inc/public/leaselayerinc.h"
 #ifndef PLATFORM_UNIX
 #include "LeaseAgent/LeaseAgent.h"

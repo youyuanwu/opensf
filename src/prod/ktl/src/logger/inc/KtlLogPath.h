@@ -17,7 +17,7 @@ namespace ktl::log
         return result;
     }
 
-    std::wstring default_path(const GUID& id);
+    std::wstring default_path(const opensf::guid& id);
 
     inline ktl::StatusCode copy_path(std::wstring_view source, std::wstring& path)
     {

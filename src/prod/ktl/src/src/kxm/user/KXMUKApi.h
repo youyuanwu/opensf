@@ -42,12 +42,12 @@ public:
         return _IsOpen.load();
     }
     
-    inline void SetKxmHandle(HANDLE KxmHandle)
+    inline void SetKxmHandle(KXMHandle KxmHandle)
     {
         _KxmHandle = KxmHandle;
     }
 
-    inline HANDLE GetKxmHandle()
+    inline KXMHandle GetKxmHandle()
     {
         return(_KxmHandle);
     }
@@ -62,7 +62,7 @@ public:
         return _UseFileSystemOnly;
     }
 
-    inline bool SetCompletionPort(HANDLE CompletionPortHandle)
+    inline bool SetCompletionPort(KXMHandle CompletionPortHandle)
     {
         if (_CompletionPort != NULL)
         {
@@ -73,7 +73,7 @@ public:
         return(false);
     }
     
-    inline HANDLE GetCompletionPort()
+    inline KXMHandle GetCompletionPort()
     {
         return(_CompletionPort);
     }
@@ -101,29 +101,29 @@ public:
 private:
     std::atomic<bool> _IsOpen{false};
     bool _UseFileSystemOnly = false;
-    HANDLE _KxmHandle;
-    HANDLE _CompletionPort;
+    KXMHandle _KxmHandle;
+    KXMHandle _CompletionPort;
     std::uintptr_t _CompletionKey;
     std::uint32_t _MaxConcurrentThreads;
 };
 
 
 // User
-ktl::StatusCode KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
+ktl::StatusCode KXMReadFileAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
-ktl::StatusCode KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
+ktl::StatusCode KXMWriteFileAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
-ktl::StatusCode KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
+ktl::StatusCode KXMReadFileScatterAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
 
-ktl::StatusCode KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
+ktl::StatusCode KXMWriteFileGatherAsyncU(KXMHandle DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
 
-ktl::StatusCode KXMCloseFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
+ktl::StatusCode KXMCloseFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 
-ktl::StatusCode KXMFlushBuffersFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
+ktl::StatusCode KXMFlushBuffersFileU(KXMHandle DevFD, KXMFileHandle& FileHandle);
 

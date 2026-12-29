@@ -219,7 +219,7 @@ int LinuxError::NTStatusToLinuxError(ktl::StatusCode Status)
 
 std::uint32_t LinuxError::LinuxErrorToWinError(int error)
 {
-    std::uint32_t winerror = ERROR_GEN_FAILURE;
+    std::uint32_t winerror = WinError::gen_failure;
 
     switch(error)
     {
@@ -228,107 +228,107 @@ std::uint32_t LinuxError::LinuxErrorToWinError(int error)
         case EPERM:
         case EACCES:
         {
-            winerror = ERROR_ACCESS_DENIED;
+            winerror = WinError::access_denied;
             break;
         }
 
         case EEXIST:
         {
-            winerror = ERROR_ALREADY_EXISTS;
+            winerror = WinError::already_exists;
             break;
         }
 
         case EFAULT:
         {
-            winerror = ERROR_BAD_PATHNAME;
+            winerror = WinError::bad_pathname;
             break;
         }
 
         case EISDIR:
         {
-            winerror = ERROR_ACCESS_DENIED;
+            winerror = WinError::access_denied;
             break;
         }
 
         case ENFILE:
         case EMFILE:
         {
-            winerror = ERROR_NO_SYSTEM_RESOURCES;
+            winerror = WinError::no_system_resources;
             break;
         }
 
         case ENAMETOOLONG:
         {
-            winerror = ERROR_FILENAME_EXCED_RANGE;
+            winerror = WinError::filename_exced_range;
             break;
         }
 
         case ENXIO:
         case ENOENT:
         {
-            winerror = ERROR_FILE_NOT_FOUND;
+            winerror = WinError::file_not_found;
             break;
         }
 
         case ENOMEM:
         case ENOSPC:
         {
-            winerror = ERROR_NO_SYSTEM_RESOURCES;
+            winerror = WinError::no_system_resources;
             break;
         }
 
         case ENOTDIR:
         {
-            winerror = ERROR_DIRECTORY;
+            winerror = WinError::directory;
             break;
         }
 
         case EPIPE:
         case ECONNRESET:
         {
-            winerror = ERROR_BROKEN_PIPE;
+            winerror = WinError::broken_pipe;
             break;
         }
 
         case EBADF:
         {
-            winerror = ERROR_INVALID_HANDLE;
+            winerror = WinError::invalid_handle;
             break;
         }
 
         case ESTALE:
         {
-            winerror = ERROR_ABANDONED_WAIT_0;
+            winerror = WinError::abandoned_wait_0;
             break;
         }
 
         case EINVAL:
         {
-            winerror = ERROR_INVALID_PARAMETER;
+            winerror = WinError::invalid_parameter;
             break;
         }
 
         case ETIMEDOUT:
         {
-            winerror = ERROR_TIMEOUT;
+            winerror = WinError::timeout;
             break;
         }
 
         case EIO:
         {
-            winerror = ERROR_IO_DEVICE;
+            winerror = WinError::io_device;
             break;
         }
 
         case EAGAIN:
         {
-            winerror = ERROR_INTERNAL_ERROR;
+            winerror = WinError::internal_error;
             break;
         }
 
         case ESPIPE:
         {
-            winerror = ERROR_SEEK;
+            winerror = WinError::seek;
         }
 
         default:
@@ -341,103 +341,103 @@ std::uint32_t LinuxError::LinuxErrorToWinError(int error)
 
 std::uint32_t WinError::NTStatusToWinError(ktl::StatusCode Status)
 {
-    std::uint32_t winerror = ERROR_GEN_FAILURE;
+    std::uint32_t winerror = WinError::gen_failure;
 
     switch (Status)
     {
         case ktl::status::success:
         {
-            winerror = NO_ERROR;
+            winerror = 0;
             break;
         }
 
         case ktl::status::timeout:
         {
-            winerror = ERROR_TIMEOUT;
+            winerror = WinError::timeout;
             break;
         }
 
         case ktl::status::unsuccessful:
         {
-            winerror = ERROR_GEN_FAILURE;
+            winerror = WinError::gen_failure;
             break;
         }
 
         case ktl::status::no_memory:
         {
-            winerror = ERROR_NOT_ENOUGH_MEMORY;
+            winerror = WinError::not_enough_memory;
             break;
         }
 
         case ktl::status::insufficient_resources:
         {
-            winerror = ERROR_NO_SYSTEM_RESOURCES;
+            winerror = WinError::no_system_resources;
             break;
         }
 
         case ktl::status::invalid_device_request:
         {
-            winerror = ERROR_INVALID_FUNCTION;
+            winerror = WinError::invalid_function;
             break;
         }
 
         case ktl::status::invalid_parameter:
         {
-            winerror = ERROR_INVALID_PARAMETER;
+            winerror = WinError::invalid_parameter;
             break;
         }
 
         case ktl::status::cancelled:
         {
-            winerror = ERROR_OPERATION_ABORTED;
+            winerror = WinError::operation_aborted;
             break;
         }
 
         case ktl::status::resource_in_use:
         {
-            winerror = ERROR_INTERNAL_ERROR;
+            winerror = WinError::internal_error;
             break;
         }
 
         case ktl::status::invalid_handle:
         {
-            winerror = ERROR_INVALID_HANDLE;
+            winerror = WinError::invalid_handle;
             break;
         }
 
         case ktl::status::file_closed:
         {
-            winerror = ERROR_ABANDONED_WAIT_0;
+            winerror = WinError::abandoned_wait_0;
             break;
         }
 
         case ktl::status::open_failed:
         {
-            winerror = ERROR_NET_OPEN_FAILED;
+            winerror = WinError::net_open_failed;
             break;
         }
 
         case ktl::status::encountered_write_in_progress:
         {
-            winerror = ERROR_BUSY;
+            winerror = WinError::busy;
             break;
         }
 
         case ktl::status::access_denied:
         {
-            winerror = ERROR_ACCESS_DENIED ;
+            winerror = WinError::access_denied ;
             break;
         }
 
         case ktl::status::object_name_not_found:
         {
-            winerror = ERROR_FILE_NOT_FOUND;
+            winerror = WinError::file_not_found;
             break;
         }
 
         case ktl::status::not_found:
         {
-            winerror = ERROR_NOT_FOUND;
+            winerror = WinError::not_found;
             break;
         }
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <FabricAbi.h>
+
 class WrappedServiceBase;
 class ServiceWrapper : public KObject<ServiceWrapper>, public KShared<ServiceWrapper>
 {

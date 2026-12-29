@@ -130,7 +130,7 @@ set_source_files_properties(../KTimer.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/opensf/threadpool")
 set_source_files_properties(../KTpl.cpp ../kvolumenamespace.cpp ../kxm/user/KXMApi.cpp
     ../kxm/user/KXMApiKernel.cpp ../kxm/user/KXMApiUser.cpp PROPERTIES CXX_SCAN_FOR_MODULES ON)
-target_link_libraries(objects_ktlfull PRIVATE KtlSdkHeaders opensf::os_module opensf::utf16)
+target_link_libraries(objects_ktlfull PRIVATE opensf::os_module opensf::utf16)
 # Keep SF's 16-bit wide functions local; system libraries expect 32-bit wchar_t.
 set_source_files_properties(../wc16.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
 add_library(SfWideString STATIC ../WideString.Linux.cpp)

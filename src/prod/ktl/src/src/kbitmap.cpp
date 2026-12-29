@@ -388,7 +388,7 @@ KBitmap::QueryNumberOfSetBits(
 inline
 bool
 AreBitsOkay(
-    PULONGLONG BitMapBuffer,
+    KBitmapChunkType* BitMapBuffer,
     std::uint32_t BitMapSize,
     std::uint32_t StartingIndex,
     std::uint32_t NumberOfBits,
@@ -479,7 +479,7 @@ KBitmap::AreBitsClear(
     std::uint32_t NumberOfBits
     )
 {
-    return AreBitsOkay(reinterpret_cast<PULONGLONG>(_Buffer), _Bits, StartingBit, NumberOfBits, false);
+    return AreBitsOkay(reinterpret_cast<KBitmapChunkType*>(_Buffer), _Bits, StartingBit, NumberOfBits, false);
 }
 
 bool
@@ -488,7 +488,7 @@ KBitmap::AreBitsSet(
     std::uint32_t NumberOfBits
     )
 {
-    return AreBitsOkay(reinterpret_cast<PULONGLONG>(_Buffer), _Bits, StartingBit, NumberOfBits, true);
+    return AreBitsOkay(reinterpret_cast<KBitmapChunkType*>(_Buffer), _Bits, StartingBit, NumberOfBits, true);
 }
 
 std::uint32_t

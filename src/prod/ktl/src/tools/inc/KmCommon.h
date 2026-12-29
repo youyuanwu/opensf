@@ -1,5 +1,6 @@
 #pragma once
 #include <ktl.h>
+#include <winerror.h>
 
 void KTestPrintf(const char *Fmt, ...);
 

@@ -11,7 +11,7 @@ namespace ktl
         if (access == Access::Direct) { mode = KXMFLAG_AVOID_FILESYSTEM; }
         auto file = KXMCreateFile(device_.Get(), fd, path, nullptr, false,
                                   writeThrough ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
-        if (file == INVALID_HANDLE_VALUE) { return false; }
+        if (file == KXM_INVALID_HANDLE_VALUE) { return false; }
         // Direct access can fall back to the supplied filesystem descriptor.
         filesystem_ = (mode & KXMFLAG_USE_FILESYSTEM_ONLY) != 0;
         writeThrough_ = writeThrough;
@@ -33,16 +33,16 @@ namespace ktl
         if (!old) { return ktl::status::invalid_handle; }
         if (filesystem_) { return ktl::status::success; }
 
-        HANDLE port;
+        KXMHandle port;
         std::uintptr_t key;
         std::uint32_t threads;
         KXMGetCompletionPortInfo(old, port, key, threads);
         std::uint32_t mode = KXMFLAG_USE_FILESYSTEM_ONLY;
         auto replacement = KXMCreateFile(device_.Get(), fd, nullptr, nullptr, false,
                                          writeThrough_ ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
-        if (replacement == INVALID_HANDLE_VALUE) { return ktl::status::unsuccessful; }
+        if (replacement == KXM_INVALID_HANDLE_VALUE) { return ktl::status::unsuccessful; }
         auto registered = KXMCreateIoCompletionPort(device_.Get(), replacement, port, key, threads);
-        if (!registered || registered == INVALID_HANDLE_VALUE)
+        if (!registered || registered == KXM_INVALID_HANDLE_VALUE)
         {
             KXMCloseFile(device_.Get(), replacement);
             return ktl::status::unsuccessful;

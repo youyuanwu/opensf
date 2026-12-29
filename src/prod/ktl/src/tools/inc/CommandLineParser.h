@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ktl.h"
+#include <FabricAbi.h>
 
 // 
 // Pull in a few headers that users of CommandLineParer will need.

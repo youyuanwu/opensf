@@ -13,13 +13,13 @@ namespace ktl
             catch (std::system_error const&) { return false; }
             return true;
         }
-        driver_ = KXMCreateIoCompletionPort(device_.Get(), INVALID_HANDLE_VALUE, nullptr, 0, workers);
-        return driver_ && driver_ != INVALID_HANDLE_VALUE;
+        driver_ = KXMCreateIoCompletionPort(device_.Get(), KXM_INVALID_HANDLE_VALUE, nullptr, 0, workers);
+        return driver_ && driver_ != KXM_INVALID_HANDLE_VALUE;
     }
 
     CompletionQueue::~CompletionQueue()
     {
-        if (driver_ && driver_ != INVALID_HANDLE_VALUE)
+        if (driver_ && driver_ != KXM_INVALID_HANDLE_VALUE)
         {
             KInvariant(KXMCloseIoCompletionPort(device_.Get(), driver_));
         }
@@ -59,7 +59,7 @@ namespace ktl
         if (local_) { return local_->Take(); }
 
         // Only the driver encodes work and shutdown in the key of a null request.
-        auto io = kxm::Take(device_.Get(), driver_, INFINITE);
+        auto io = kxm::Take(device_.Get(), driver_, UINT32_MAX);
         KInvariant(io.has_value());
         if (io->Request) { return *io; }
         KInvariant(!io->Error);

@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include <FabricAbi.h>
 #include "KtlPhysicalLog.h"
 #define USE_RVDLOGGER_OBJECTS
 

@@ -33,13 +33,13 @@ class KXMFileOperation : public KShared<KXMFileOperation>
     K_FORCE_SHARED(KXMFileOperation);
 
 public:
-    static ktl::StatusCode Submit(HANDLE device, KXMFileHandle& file, Direction direction,
+    static ktl::StatusCode Submit(KXMHandle device, KXMFileHandle& file, Direction direction,
                            const KXMFileOffset* fragments, int count, OVERLAPPED* request);
 
 private:
     void Execute();
 
-    HANDLE device_;
+    KXMHandle device_;
     KXMFileHandle::SPtr file_;
     Direction direction_;
     OVERLAPPED* request_;
@@ -51,7 +51,7 @@ private:
 KXMFileOperation::KXMFileOperation() = default;
 KXMFileOperation::~KXMFileOperation() = default;
 
-ktl::StatusCode KXMFileOperation::Submit(HANDLE device, KXMFileHandle& file, Direction direction,
+ktl::StatusCode KXMFileOperation::Submit(KXMHandle device, KXMFileHandle& file, Direction direction,
                                   const KXMFileOffset* fragments, int count, OVERLAPPED* request)
 {
     if (!request || !fragments || count <= 0 || count > KXM_MAX_FILE_SG) { return ktl::status::invalid_parameter; }
@@ -145,7 +145,7 @@ void KXMFileOperation::Execute()
 
 namespace
 {
-    ktl::StatusCode SubmitBuffer(HANDLE device, KXMFileHandle& file, Direction direction,
+    ktl::StatusCode SubmitBuffer(KXMHandle device, KXMFileHandle& file, Direction direction,
                           void* address, int pages, OVERLAPPED* request)
     {
         if (!request || pages <= 0) { return ktl::status::invalid_parameter; }
@@ -155,29 +155,29 @@ namespace
     }
 }
 
-ktl::StatusCode KXMReadFileAsyncU(HANDLE device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
+ktl::StatusCode KXMReadFileAsyncU(KXMHandle device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
 {
     return SubmitBuffer(device, file, Direction::Read, address, pages, request);
 }
 
-ktl::StatusCode KXMWriteFileAsyncU(HANDLE device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
+ktl::StatusCode KXMWriteFileAsyncU(KXMHandle device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
 {
     return SubmitBuffer(device, file, Direction::Write, address, pages, request);
 }
 
-ktl::StatusCode KXMReadFileScatterAsyncU(HANDLE device, KXMFileHandle& file, KXMFileOffset fragments[],
+ktl::StatusCode KXMReadFileScatterAsyncU(KXMHandle device, KXMFileHandle& file, KXMFileOffset fragments[],
                                   int count, OVERLAPPED* request)
 {
     return KXMFileOperation::Submit(device, file, Direction::Read, fragments, count, request);
 }
 
-ktl::StatusCode KXMWriteFileGatherAsyncU(HANDLE device, KXMFileHandle& file, KXMFileOffset fragments[],
+ktl::StatusCode KXMWriteFileGatherAsyncU(KXMHandle device, KXMFileHandle& file, KXMFileOffset fragments[],
                                   int count, OVERLAPPED* request)
 {
     return KXMFileOperation::Submit(device, file, Direction::Write, fragments, count, request);
 }
 
-ktl::StatusCode KXMFlushBuffersFileU(HANDLE, KXMFileHandle& file)
+ktl::StatusCode KXMFlushBuffersFileU(KXMHandle, KXMFileHandle& file)
 {
     if (!file.IsOpen()) { return ktl::status::invalid_handle; }
     if (fsync(Descriptor(file)) == 0) { return ktl::status::success; }
@@ -187,7 +187,7 @@ ktl::StatusCode KXMFlushBuffersFileU(HANDLE, KXMFileHandle& file)
     return status;
 }
 
-ktl::StatusCode KXMCloseFileU(HANDLE, KXMFileHandle& file)
+ktl::StatusCode KXMCloseFileU(KXMHandle, KXMFileHandle& file)
 {
     if (!file.IsOpen()) { return ktl::status::invalid_handle; }
     if (!file.UseFileSystemOnly()) { close(Descriptor(file)); }

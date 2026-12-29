@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <deque>
 #include <map>
 #include <memory>
@@ -14,6 +15,7 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+#include <opensf/guid.h>
 #include "serialization/inc/Serialization.h"
 #include "Common/FabricSerializationMacros.h"
 #include "Common/Win32Types.h"
@@ -25,14 +27,14 @@ namespace Serialization
 {
     // The stream overrides and primitive overloads require exact KTL type identities.
     using Status = Common::SfStatus;
-    using Char = CHAR;
-    using UChar = UCHAR;
-    using Int16 = SHORT;
-    using UInt16 = USHORT;
-    using Int32 = LONG;
-    using UInt32 = ULONG;
-    using Int64 = LONG64;
-    using UInt64 = ULONG64;
+    using Char = char;
+    using UChar = std::uint8_t;
+    using Int16 = std::int16_t;
+    using UInt16 = std::uint16_t;
+    using Int32 = Common::Win32Long;
+    using UInt32 = Common::Win32ULong;
+    using Int64 = std::int64_t;
+    using UInt64 = std::uint64_t;
 }
 
 namespace Common
@@ -73,7 +75,7 @@ struct EnumSerializer
     // Implementation is not needed since a bool is specialized for true and false
 };
 
-// We will serialize enums as LONG64
+// We will serialize enums as std::int64_t
 template <class T>
 struct EnumSerializer<true, T>
 {
@@ -105,32 +107,32 @@ struct EnumSerializer<false, T>
 template <class T>
 struct ArrayUtility
 {
-    static Common::SfStatus WriteArray(Serialization::IFabricSerializableStream * stream, T * data, ULONG count)
+    static Common::SfStatus WriteArray(Serialization::IFabricSerializableStream * stream, T * data, Serialization::UInt32 count)
     {
         static_assert(FabricSerializationTraits<T>::IsBlittable, "This type T is not supported in a KArray/std::vector, consider using a DEFINE_USER_ARRAY_UTILITY or DEFINE_AS_BLITTABLE macro.");
 
-        return stream->WriteUCharArray(reinterpret_cast<UCHAR*>(data), static_cast<ULONG>(count * sizeof(T)));
+        return stream->WriteUCharArray(reinterpret_cast<std::uint8_t*>(data), static_cast<Serialization::UInt32>(count * sizeof(T)));
     }
 
-    static Common::SfStatus ReadArray(Serialization::IFabricSerializableStream * stream, T * data, ULONG & count)
+    static Common::SfStatus ReadArray(Serialization::IFabricSerializableStream * stream, T * data, Serialization::UInt32 & count)
     {
         static_assert(FabricSerializationTraits<T>::IsBlittable, "This type T is not supported in a KArray/std::vector, consider using a DEFINE_USER_ARRAY_UTILITY or DEFINE_AS_BLITTABLE macro.");
 
         Common::SfStatus _status;
-        ULONG byteCount = static_cast<ULONG>(count * sizeof(T));
+        Serialization::UInt32 byteCount = static_cast<Serialization::UInt32>(count * sizeof(T));
 
         if (byteCount == 0)
         {
             _status = stream->ReadUCharArray(nullptr, byteCount);
 
-            count = byteCount / static_cast<ULONG>(sizeof(T));
+            count = byteCount / static_cast<Serialization::UInt32>(sizeof(T));
 
             return _status;
         }
 
-        _status = stream->ReadUCharArray(reinterpret_cast<UCHAR*>(data), byteCount);
+        _status = stream->ReadUCharArray(reinterpret_cast<std::uint8_t*>(data), byteCount);
 
-        count = byteCount / static_cast<ULONG>(sizeof(T));
+        count = byteCount / static_cast<Serialization::UInt32>(sizeof(T));
 
         return _status;
     }
@@ -139,28 +141,30 @@ struct ArrayUtility
 #define DEFINE_ARRAY_UTILITY(TYPE, FUNCTIONNAME)                                                                \
 template <> struct ArrayUtility<TYPE>                                                                           \
 {                                                                                                               \
-    static Common::SfStatus WriteArray(Serialization::IFabricSerializableStream * stream, TYPE * data, ULONG count)     \
+    static Common::SfStatus WriteArray(Serialization::IFabricSerializableStream * stream,                       \
+                                       TYPE * data, Serialization::UInt32 count)                               \
     {                                                                                                           \
         return stream->Write##FUNCTIONNAME##Array(data, count);                                                 \
     }                                                                                                           \
                                                                                                                 \
-    static Common::SfStatus ReadArray(Serialization::IFabricSerializableStream * stream, TYPE * data, ULONG & count)\
+    static Common::SfStatus ReadArray(Serialization::IFabricSerializableStream * stream,                        \
+                                      TYPE * data, Serialization::UInt32 & count)                              \
     {                                                                                                           \
         return stream->Read##FUNCTIONNAME##Array(data, count);                                                  \
     }                                                                                                           \
 };                                                                                                              \
 
 DEFINE_ARRAY_UTILITY(bool, Bool);
-DEFINE_ARRAY_UTILITY(CHAR, Char);
-DEFINE_ARRAY_UTILITY(UCHAR, UChar);
-DEFINE_ARRAY_UTILITY(SHORT, Short);
-DEFINE_ARRAY_UTILITY(USHORT, UShort);
-DEFINE_ARRAY_UTILITY(LONG, Int32);
-DEFINE_ARRAY_UTILITY(ULONG, UInt32);
-DEFINE_ARRAY_UTILITY(LONG64, Int64);
-DEFINE_ARRAY_UTILITY(ULONG64, UInt64);
-DEFINE_ARRAY_UTILITY(GUID, Guid);
-DEFINE_ARRAY_UTILITY(DOUBLE, Double);
+DEFINE_ARRAY_UTILITY(char, Char);
+DEFINE_ARRAY_UTILITY(std::uint8_t, UChar);
+DEFINE_ARRAY_UTILITY(std::int16_t, Short);
+DEFINE_ARRAY_UTILITY(std::uint16_t, UShort);
+DEFINE_ARRAY_UTILITY(Serialization::Int32, Int32);
+DEFINE_ARRAY_UTILITY(Serialization::UInt32, UInt32);
+DEFINE_ARRAY_UTILITY(std::int64_t, Int64);
+DEFINE_ARRAY_UTILITY(std::uint64_t, UInt64);
+DEFINE_ARRAY_UTILITY(opensf::guid, Guid);
+DEFINE_ARRAY_UTILITY(double, Double);
 
 template <class T>
 Serialization::IFabricSerializable * DefaultActivator(Serialization::FabricTypeInformation)
@@ -551,14 +555,14 @@ public:
     template <class T>
     Common::SfStatus Write(std::vector<std::shared_ptr<T>> & field)
     {
-        Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
+        Common::SfStatus _status = this->Write(static_cast<Serialization::UInt32>(field.size()));
 
         if (ktl::status::is_error(_status))
         {
             return _status;
         }
 
-        for (ULONG i = 0; i < field.size(); ++i)
+        for (Serialization::UInt32 i = 0; i < field.size(); ++i)
         {
             _status = this->Write(field[i]);
 
@@ -574,14 +578,14 @@ public:
     template <class T>
     Common::SfStatus Write(std::vector<std::unique_ptr<T>> & field)
     {
-        Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
+        Common::SfStatus _status = this->Write(static_cast<Serialization::UInt32>(field.size()));
 
         if (ktl::status::is_error(_status))
         {
             return _status;
         }
 
-        for (ULONG i = 0; i < field.size(); ++i)
+        for (Serialization::UInt32 i = 0; i < field.size(); ++i)
         {
             _status = this->Write(field[i]);
 
@@ -597,7 +601,7 @@ public:
     template <class T>
     Common::SfStatus Read(std::vector<std::shared_ptr<T>> & field)
     {
-        ULONG size = 0;
+        Serialization::UInt32 size = 0;
 
         Common::SfStatus _status = this->Read(size);
 
@@ -605,7 +609,7 @@ public:
 
         field.resize(size);
 
-        for (ULONG i = 0; i < size; ++i)
+        for (Serialization::UInt32 i = 0; i < size; ++i)
         {
             _status = this->Read(field[i]);
 
@@ -621,7 +625,7 @@ public:
     template <class T>
     Common::SfStatus Read(std::vector<std::unique_ptr<T>> & field)
     {
-        ULONG size = 0;
+        Serialization::UInt32 size = 0;
 
         Common::SfStatus _status = this->Read(size);
 
@@ -629,7 +633,7 @@ public:
 
         field.resize(size);
 
-        for (ULONG i = 0; i < size; ++i)
+        for (Serialization::UInt32 i = 0; i < size; ++i)
         {
             _status = this->Read(field[i]);
 
@@ -695,14 +699,14 @@ public:
 
     Common::SfStatus Write(std::vector<std::wstring> & field)
     {
-        Common::SfStatus _status = this->Write(static_cast<ULONG>(field.size()));
+        Common::SfStatus _status = this->Write(static_cast<Serialization::UInt32>(field.size()));
 
         if (ktl::status::is_error(_status))
         {
             return _status;
         }
 
-        for (ULONG i = 0; i < field.size(); ++i)
+        for (Serialization::UInt32 i = 0; i < field.size(); ++i)
         {
             _status = this->Write(field[i]);
 
@@ -717,7 +721,7 @@ public:
 
     Common::SfStatus Read(std::vector<std::wstring> & field)
     {
-        ULONG size = 0;
+        Serialization::UInt32 size = 0;
 
         Common::SfStatus _status = this->Read(size);
 
@@ -725,7 +729,7 @@ public:
 
         field.resize(size);
 
-        for (ULONG i = 0; i < size; ++i)
+        for (Serialization::UInt32 i = 0; i < size; ++i)
         {
             _status = this->Read(field[i]);
 
@@ -741,12 +745,12 @@ public:
 
     Common::SfStatus Write(std::wstring & field)
     {
-        return this->stream_->WriteString(const_cast<wchar_t*>(field.c_str()), static_cast<ULONG>(field.size()));
+        return this->stream_->WriteString(const_cast<wchar_t*>(field.c_str()), static_cast<Serialization::UInt32>(field.size()));
     }
 
     Common::SfStatus Read(std::wstring & field)
     {
-        ULONG size = 0;
+        Serialization::UInt32 size = 0;
 
         Common::SfStatus _status = this->stream_->ReadString(nullptr, size);
 
@@ -767,14 +771,14 @@ public:
         return this->stream_->ReadString(const_cast<wchar_t*>(field.c_str()), size);
     }
 
-    Common::SfStatus WriteByteArray(void * field, ULONG size)
+    Common::SfStatus WriteByteArray(void * field, Serialization::UInt32 size)
     {
-        return this->stream_->WriteUCharArray(static_cast<UCHAR*>(field), size);
+        return this->stream_->WriteUCharArray(static_cast<std::uint8_t*>(field), size);
     }
 
-    Common::SfStatus ReadByteArray(void * field, ULONG size)
+    Common::SfStatus ReadByteArray(void * field, Serialization::UInt32 size)
     {
-        Common::SfStatus _status = this->stream_->ReadUCharArray(static_cast<UCHAR*>(field), size);
+        Common::SfStatus _status = this->stream_->ReadUCharArray(static_cast<std::uint8_t*>(field), size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
         {
@@ -784,14 +788,14 @@ public:
         return _status;
     }
 
-    Common::SfStatus Write(std::vector<byte> & field)
+    Common::SfStatus Write(std::vector<std::uint8_t> & field)
     {
-        return this->stream_->WriteUCharArray(const_cast<UCHAR*>(field.data()), static_cast<ULONG>(field.size()));
+        return this->stream_->WriteUCharArray(const_cast<std::uint8_t*>(field.data()), static_cast<Serialization::UInt32>(field.size()));
     }
 
-    Common::SfStatus Read(std::vector<byte> & field)
+    Common::SfStatus Read(std::vector<std::uint8_t> & field)
     {
-        ULONG size = 0;
+        Serialization::UInt32 size = 0;
 
         Common::SfStatus _status = this->stream_->ReadUCharArray(nullptr, size);
 
@@ -809,13 +813,13 @@ public:
             return _status;
         }
 
-        return this->stream_->ReadUCharArray(const_cast<UCHAR*>(field.data()), size);
+        return this->stream_->ReadUCharArray(const_cast<std::uint8_t*>(field.data()), size);
     }
 
     template <class T>
     Common::SfStatus Write(std::vector<T> & field)
     {
-        ULONG size = static_cast<ULONG>(field.size());
+        Serialization::UInt32 size = static_cast<Serialization::UInt32>(field.size());
         return ArrayUtility<T>::WriteArray(this->stream_, field.data(), size);
     }
 
@@ -823,7 +827,7 @@ public:
     Common::SfStatus Read(std::vector<T> & field)
     {
         field.resize(field.capacity());
-        ULONG size = static_cast<ULONG>(field.capacity());
+        Serialization::UInt32 size = static_cast<Serialization::UInt32>(field.capacity());
         Common::SfStatus _status = ArrayUtility<T>::ReadArray(this->stream_, field.data(), size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
@@ -841,7 +845,7 @@ public:
             return _status;
         }
 
-        size = static_cast<ULONG>(field.size());
+        size = static_cast<Serialization::UInt32>(field.size());
 
         _status = ArrayUtility<T>::ReadArray(this->stream_, field.data(), size);
 
@@ -856,7 +860,7 @@ public:
     template <class T>
     Common::SfStatus Write(KArray<T> & field)
     {
-        ULONG size = field.Count();
+        Serialization::UInt32 size = field.Count();
         return ArrayUtility<T>::WriteArray(this->stream_, field.Data(), size);
     }
 
@@ -864,7 +868,7 @@ public:
     Common::SfStatus Read(KArray<T> & field)
     {
         field.SetCount(field.Max());
-        ULONG size = field.Count();
+        Serialization::UInt32 size = field.Count();
         Common::SfStatus _status = ArrayUtility<T>::ReadArray(this->stream_, field.Data(), size);
 
         if (K_STATUS_BUFFER_TOO_SMALL == _status)
@@ -897,29 +901,29 @@ public:
 
     Common::SfStatus WriteStartType() { return this->stream_->WriteStartType(); };
 
-    Common::SfStatus WriteEndType(Serialization::FabricCompletionCallback callback = nullptr, VOID * state = nullptr) { return this->stream_->WriteEndType(callback, state); };
+    Common::SfStatus WriteEndType(Serialization::FabricCompletionCallback callback = nullptr, void * state = nullptr) { return this->stream_->WriteEndType(callback, state); };
 
     Common::SfStatus Write(bool field) { return this->stream_->WriteBool(field); };
 
-    Common::SfStatus Write(CHAR field) { return this->stream_->WriteChar(field); };
+    Common::SfStatus Write(char field) { return this->stream_->WriteChar(field); };
 
-    Common::SfStatus Write(UCHAR field) { return this->stream_->WriteUChar(field); };
+    Common::SfStatus Write(std::uint8_t field) { return this->stream_->WriteUChar(field); };
 
-    Common::SfStatus Write(SHORT field) { return this->stream_->WriteShort(field); };
+    Common::SfStatus Write(std::int16_t field) { return this->stream_->WriteShort(field); };
 
-    Common::SfStatus Write(USHORT field) { return this->stream_->WriteUShort(field); };
+    Common::SfStatus Write(std::uint16_t field) { return this->stream_->WriteUShort(field); };
 
-    Common::SfStatus Write(LONG field) { return this->stream_->WriteInt32(field); };
+    Common::SfStatus Write(Serialization::Int32 field) { return this->stream_->WriteInt32(field); };
 
-    Common::SfStatus Write(ULONG field) { return this->stream_->WriteUInt32(field); };
+    Common::SfStatus Write(Serialization::UInt32 field) { return this->stream_->WriteUInt32(field); };
 
-    Common::SfStatus Write(LONG64 field) { return this->stream_->WriteInt64(field); };
+    Common::SfStatus Write(std::int64_t field) { return this->stream_->WriteInt64(field); };
 
-    Common::SfStatus Write(ULONG64 field) { return this->stream_->WriteUInt64(field); };
+    Common::SfStatus Write(std::uint64_t field) { return this->stream_->WriteUInt64(field); };
 
-    Common::SfStatus Write(GUID field) { return this->stream_->WriteGuid(field); };
+    Common::SfStatus Write(opensf::guid field) { return this->stream_->WriteGuid(field); };
 
-    Common::SfStatus Write(DOUBLE field) { return this->stream_->WriteDouble(field); };
+    Common::SfStatus Write(double field) { return this->stream_->WriteDouble(field); };
 
     Common::SfStatus ReadStartType() { return this->stream_->ReadStartType(); };
 
@@ -927,30 +931,30 @@ public:
 
     Common::SfStatus Read(bool & field) { return this->stream_->ReadBool(field); };
 
-    Common::SfStatus Read(CHAR & field) { return this->stream_->ReadChar(field); };
+    Common::SfStatus Read(char & field) { return this->stream_->ReadChar(field); };
 
-    Common::SfStatus Read(UCHAR & field) { return this->stream_->ReadUChar(field); };
+    Common::SfStatus Read(std::uint8_t & field) { return this->stream_->ReadUChar(field); };
 
-    Common::SfStatus Read(SHORT & field) { return this->stream_->ReadShort(field); };
+    Common::SfStatus Read(std::int16_t & field) { return this->stream_->ReadShort(field); };
 
-    Common::SfStatus Read(USHORT & field) { return this->stream_->ReadUShort(field); };
+    Common::SfStatus Read(std::uint16_t & field) { return this->stream_->ReadUShort(field); };
 
-    Common::SfStatus Read(LONG & field) { return this->stream_->ReadInt32(field); };
+    Common::SfStatus Read(Serialization::Int32 & field) { return this->stream_->ReadInt32(field); };
 
-    Common::SfStatus Read(ULONG & field) { return this->stream_->ReadUInt32(field); };
+    Common::SfStatus Read(Serialization::UInt32 & field) { return this->stream_->ReadUInt32(field); };
 
-    Common::SfStatus Read(LONG64 & field) { return this->stream_->ReadInt64(field); };
+    Common::SfStatus Read(std::int64_t & field) { return this->stream_->ReadInt64(field); };
 
-    Common::SfStatus Read(ULONG64 & field) { return this->stream_->ReadUInt64(field); };
+    Common::SfStatus Read(std::uint64_t & field) { return this->stream_->ReadUInt64(field); };
 
-    Common::SfStatus Read(GUID & field) { return this->stream_->ReadGuid(field); };
+    Common::SfStatus Read(opensf::guid & field) { return this->stream_->ReadGuid(field); };
 
-    Common::SfStatus Read(DOUBLE & field) { return this->stream_->ReadDouble(field); };
+    Common::SfStatus Read(double & field) { return this->stream_->ReadDouble(field); };
 
     // Other typedefs for things defined in Types.h
 #if !defined(PLATFORM_UNIX)
-    DEFINE_WRITE_READ(int, LONG, Int32);
-    DEFINE_WRITE_READ(uint, ULONG, UInt32);
+    DEFINE_WRITE_READ(int, Serialization::Int32, Int32);
+    DEFINE_WRITE_READ(uint, Serialization::UInt32, UInt32);
 #endif
 
 private:
@@ -980,13 +984,13 @@ private:
 template <class T>
 Common::SfStatus EnumSerializer<true, T>::Serialize(FabricSerializationHelper * helper, T & t)
 {
-    return helper->Write(static_cast<LONG64>(t));
+    return helper->Write(static_cast<std::int64_t>(t));
 }
 
 template <class T>
 Common::SfStatus EnumSerializer<true, T>::Deserialize(FabricSerializationHelper * helper, T & t)
 {
-    LONG64 temp;
+    std::int64_t temp;
     Common::SfStatus status = helper->Read(temp);
     CheckReadFieldSuccess(status);
     t = static_cast<T>(temp);

@@ -24,13 +24,13 @@
 
 #include "ValidateLinuxLog.h"
 
-NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
+ktl::StatusCode AsyncValidateLinuxLogForDDContext::Create(
 	AsyncValidateLinuxLogForDDContext::SPtr& Context,
 	KAllocator& Allocator,
-	ULONG AllocationTag
+	std::uint32_t AllocationTag
 	)
 {
-	NTSTATUS status;
+	ktl::StatusCode status;
 	AsyncValidateLinuxLogForDDContext::SPtr context;
 
 	Context = nullptr;
@@ -56,9 +56,9 @@ NTSTATUS AsyncValidateLinuxLogForDDContext::Create(
 	return(STATUS_SUCCESS);             
 }
 
-VOID
+void
 AsyncValidateLinuxLogForDDContext::StartValidate(
-	LPCWSTR LogFile,
+	const wchar_t* LogFile,
 	KAsyncContextBase* const ParentAsyncContext,
 	KAsyncContextBase::CompletionCallback CallbackPtr)
 {
@@ -66,29 +66,29 @@ AsyncValidateLinuxLogForDDContext::StartValidate(
 	Start(ParentAsyncContext, CallbackPtr);
 }
 
-VOID
+void
 AsyncValidateLinuxLogForDDContext::OnStart(
 	)
 {
 	GetThisKtlSystem().DefaultSystemThreadPool().QueueWorkItem(*this);
 }
 
-VOID
+void
 AsyncValidateLinuxLogForDDContext::Execute()
 {
-	NTSTATUS status = STATUS_SUCCESS;
+	ktl::StatusCode status = STATUS_SUCCESS;
 
 #if defined(PLATFORM_UNIX)
 	int ret;
 	int fd;
 	std::string pathToFile(Utf16To8(_LogFile));
-	ULONGLONG fileSize;
+	std::uint64_t fileSize;
 	size_t fiemap_size;
 	struct fiemap query;
 	struct fiemap* fiemap;
 	struct fiemap_extent *extents = nullptr;
 	struct stat fileStat;
-	ULONGLONG numExtents;
+	std::uint64_t numExtents;
 	KBuffer::SPtr fiemapKBuffer;
 
 	fd = open(pathToFile.c_str(), O_RDWR);
@@ -166,7 +166,7 @@ AsyncValidateLinuxLogForDDContext::Execute()
 
 	extents = fiemap->fm_extents;
 
-	for (ULONG i = 0; i < fiemap->fm_extent_count; i++)
+	for (std::uint32_t i = 0; i < fiemap->fm_extent_count; i++)
 	{
 		if ((extents[i].fe_flags & FIEMAP_EXTENT_UNWRITTEN) != 0)
 		{

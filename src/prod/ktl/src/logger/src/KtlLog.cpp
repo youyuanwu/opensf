@@ -1116,7 +1116,7 @@ RvdLogManagerImp::RvdOnDiskLog::CompletingStreamWriteLsnOrderedGateCallback(
     }
 }
 
-HRESULT
+ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::SetShutdownEvent(KAsyncEvent* const EventToSignal)
 {
     K_LOCK_BLOCK(_ThisLock)

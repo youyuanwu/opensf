@@ -26,6 +26,8 @@ Abstract:
 #include <errno.h>
 #include <pthread.h>
 #include <sys/time.h>
+#include <HandleValues.h>
+#include <winerror.h>
 #include "KUShared.h"
 #include "KXMApi.h"
 #include "KXMKApi.h"

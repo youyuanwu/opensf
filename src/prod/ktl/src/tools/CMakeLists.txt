@@ -1,6 +1,23 @@
 include_directories("./inc")
 add_definitions(-DTESTNAME=L"NA")
 if (BUILD_SF_NATIVE)
+    add_library(KtlSdkHeaders INTERFACE)
+    target_include_directories(KtlSdkHeaders INTERFACE "${CMAKE_SOURCE_DIR}/opensf/compat/sdk")
+
+    foreach(test KTimerAwaitable KThreading KCompletionQueue KCore KText KVolumeNamespace KBlockFile KLogPath)
+        add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
+        set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
+        target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})
+        add_test(NAME ${test} COMMAND ${test}Test)
+        set_tests_properties(${test} PROPERTIES TIMEOUT 30)
+        set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${test}Test)
+    endforeach()
+    # Compare native behavior with SDK types, HRESULTs and KXM sentinels.
+    target_link_libraries(KCoreTest PRIVATE KtlSdkHeaders)
+    target_link_libraries(KTextTest PRIVATE KtlSdkHeaders)
+    target_link_libraries(KCompletionQueueTest PRIVATE KtlSdkHeaders)
+
+    # The legacy test harness still declares its entry points in SDK types.
     link_libraries(KtlSdkHeaders)
     add_subdirectory(tests/userlib)
     add_subdirectory(tests/kbufferuser)
@@ -38,14 +55,6 @@ if (BUILD_SF_NATIVE)
     set_tests_properties(KBuffer KChecksum KNodeTable KStringView KUri KVariant KHashTable KMemChannel KTimer KThreadPool KVolumeNamespaceIntegration
         PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    foreach(test KTimerAwaitable KThreading KCompletionQueue KCore KText KVolumeNamespace KBlockFile KLogPath)
-        add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
-        set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
-        target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})
-        add_test(NAME ${test} COMMAND ${test}Test)
-        set_tests_properties(${test} PROPERTIES TIMEOUT 30)
-        set_property(GLOBAL APPEND PROPERTY SF_TEST_TARGETS ${test}Test)
-    endforeach()
     # Exercise the public thread and event names after ktl.h removes private PAL macros.
     target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
     target_sources(KCoreTest PRIVATE "${OPENSF_TEST_DIR}/ktl/KStatusInterop.cpp")

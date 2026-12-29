@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <FabricAbi.h>
+
 namespace DNS
 {
     enum DnsRecordType : USHORT

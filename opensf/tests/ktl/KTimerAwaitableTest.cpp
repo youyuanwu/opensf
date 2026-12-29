@@ -80,7 +80,7 @@ static bool CheckExceptionCopy()
     Exception moved(std::move(original));
     formatted = formatted && moved.ToString(text);
     Exception::ClearDebugInfoProvider();
-    ULONG position = 0;
+    std::uint32_t position = 0;
     formatted = formatted && moved.ToString(text) && text.Search(KStringViewA(" Line(0)"), position);
     auto inner = moved.GetInnerException<Exception>();
     return formatted && recorder.initializations == 1 &&
@@ -245,10 +245,10 @@ static bool CheckIndependentExpirations()
 
 int main()
 {
-    NTSTATUS status = KtlSystem::Initialize();
+    ktl::StatusCode status = KtlSystem::Initialize();
     if (!ktl::status::succeeded(status))
     {
-        std::fprintf(stderr, "KtlSystem::Initialize failed: %#x\n", static_cast<ULONG>(status));
+        std::fprintf(stderr, "KtlSystem::Initialize failed: %#x\n", static_cast<std::uint32_t>(status));
         return 1;
     }
 
@@ -264,7 +264,7 @@ int main()
     if (status != STATUS_SUCCESS || !timers || !independent)
     {
         std::fprintf(stderr, "KTimer await status: %#x, reset/cancel/reuse: %d, independent expirations: %d\n",
-            static_cast<ULONG>(status), timers, independent);
+            static_cast<std::uint32_t>(status), timers, independent);
         return 1;
     }
     if (!completed)

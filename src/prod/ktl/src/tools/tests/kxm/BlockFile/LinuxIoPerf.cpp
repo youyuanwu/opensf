@@ -53,6 +53,7 @@ Abstract:
 #include <linux/aio_abi.h>
 #include <sys/syscall.h>    /* for __NR_* definitions */
 #include <sys/mman.h>
+#include <HandleValues.h>
 #include "KUShared.h"
 #include "KXMApi.h"
 #include "strsafe.h"
