@@ -33,7 +33,7 @@ StringLiteral const TraceType("UnreliableTransport");
 wstring const TransportBehaviorWarning = L"UnreliableTransportHelper Warning:";
 
 UnreliableTransportHelper::UnreliableTransportHelper(
-    __in FabricNodeConfigSPtr nodeConfig) :
+    FabricNodeConfigSPtr nodeConfig) :
     nodeConfig_(nodeConfig)
     , transportBehaviorsListLock_()
 {
@@ -45,13 +45,13 @@ UnreliableTransportHelper::~UnreliableTransportHelper()
 }
 
 UnreliableTransportHelperSPtr UnreliableTransportHelper::CreateSPtr(
-    __in FabricNodeConfigSPtr nodeConfig)
+    FabricNodeConfigSPtr nodeConfig)
 {
     return make_shared<UnreliableTransportHelper>(nodeConfig);
 }
 
 UnreliableTransportHelperUPtr UnreliableTransportHelper::CreateUPtr(
-    __in FabricNodeConfigSPtr nodeConfig)
+    FabricNodeConfigSPtr nodeConfig)
 {
     return make_unique<UnreliableTransportHelper>(nodeConfig);
 }
@@ -92,10 +92,8 @@ ErrorCode UnreliableTransportHelper::Close()
 ErrorCode UnreliableTransportHelper::AddUnreliableTransportBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult &)
 {
-    UNREFERENCED_PARAMETER(queryResult);
-
     WriteInfo(
         TraceType,
         TraceId,
@@ -194,10 +192,8 @@ ErrorCode UnreliableTransportHelper::AddUnreliableTransportBehavior(
 ErrorCode UnreliableTransportHelper::RemoveUnreliableTransportBehavior(
     QueryArgumentMap const & queryArgument,
     ActivityId const & activityId,
-    __out QueryResult & queryResult)
+    QueryResult &)
 {
-    UNREFERENCED_PARAMETER(queryResult);
-
     WriteInfo(
         TraceType,
         TraceId,
@@ -323,7 +319,7 @@ ErrorCode UnreliableTransportHelper::GetTransportBehaviors(
 ErrorCode UnreliableTransportHelper::GetTransportBehaviors(
     QueryArgumentMap const &,
     ActivityId const &,
-    __out QueryResult & queryResult)
+    QueryResult & queryResult)
 {
     vector <pair<wstring, wstring>> parameters;
     ErrorCode errorCode = GetTransportBehaviors(parameters);

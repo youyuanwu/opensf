@@ -8,7 +8,9 @@
 #include <functional>
 #include <memory>
 #include <string>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#endif
 #include "Common/ErrorCode.h"
 #include "Common/Event.h"
 #include "Common/IntegerTypes.h"
@@ -41,10 +43,10 @@ namespace Common
         typedef FailedEvent::HHandler FailedEventHHandler;
 
         typedef std::function<void (FileChangeMonitor2SPtr const & monitor)> ChangeCallback;
-        static FileChangeMonitor2SPtr Create(std::wstring const & filePath, bool const supportFileDelete = FALSE);
+        static FileChangeMonitor2SPtr Create(std::wstring const & filePath, bool const supportFileDelete = false);
 
     public:
-        FileChangeMonitor2(std::wstring const & filePath, bool const supportFileDelete = FALSE);
+        FileChangeMonitor2(std::wstring const & filePath, bool const supportFileDelete = false);
         virtual ~FileChangeMonitor2();
 
         FailedEventHHandler RegisterFailedEventHandler(FailedEventHandler const & handler);

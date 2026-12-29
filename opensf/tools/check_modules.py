@@ -183,6 +183,9 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/FileChangeMonitor.Linux.cpp.o", "/FileChangeMonitor.Test.cpp.o",
+    "/CachedFile.cpp.o", "/CachedFile.Test.cpp.o", "/MonitoredConfigSettingsConfigStore.cpp.o",
+    "/UnreliableTransportHelper.cpp.o", "/servicemodel/deployment.cppm.o",
     "/Socket.cpp.o", "/IpAddressPrefix.cpp.o", "/IpUtility.Test.cpp.o",
     "/gateway/FabricGateway.Test.cpp.o",
     "/Environment.cpp.o", "/Environment.Linux.cpp.o", "/Environment.Test.cpp.o",
@@ -409,7 +412,7 @@ def main():
                            "ComProxyFabricTransportMessageHandler.cpp"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/Environment.h")
         if source.name in ("ComPointer.Test.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
-                "/servicemodel/events.cppm"):
+                ("/servicemodel/events.cppm", "/testability/TestabilitySubsystem.Test.cpp")):
             forbidden += ("/compat/sdk/windows.h",)
         if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):
             forbidden += ("/compat/sdk/SocketRecords.h",)

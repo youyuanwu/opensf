@@ -109,8 +109,10 @@ surrounding ASCII spaces and a leading `+`. Integer base detection accepts
 `0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
 in seconds (`1.5`, not `1.5s`).
 
-Keep `Config`, `ComponentConfig`, `ConfigStore` and the entry templates
-free of SDK headers on Linux. `ComProxyConfigStore.cpp` owns default COM
+Keep `Config`, `ComponentConfig`, `ConfigStore`, the entry templates and
+their file monitoring code free of SDK headers on Linux. `FileChangeMonitor2`
+monitors modifications by default; pass `true` for delete and move notifications
+as well. `ComProxyConfigStore.cpp` owns default COM
 store creation, and `FabricVersionInstance.cpp` owns its `Config::TryParse`
 specialization. `X509StoreLocation` imports the public Fabric enum without
 `wincrypt.h`. Its native system store flags differ from the public enum;
