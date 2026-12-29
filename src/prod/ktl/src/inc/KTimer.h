@@ -142,7 +142,7 @@ public:
     //
     // Notes:
     //      Reset will only succeed if a current operation is in progress and hasn't fired.
-    std::uint8_t
+    bool
     ResetTimer(std::uint32_t MSecsToWait);
 
 protected:
@@ -190,7 +190,7 @@ protected:
     CancelTimerAndComplete(ktl::StatusCode Status);
 
     // The caller must call Complete() only if it claimed the pending expiry.
-    std::uint8_t
+    bool
     CancelTimer();
 
     std::uint32_t               _MSecsToWait;

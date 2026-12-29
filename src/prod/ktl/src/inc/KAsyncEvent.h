@@ -38,7 +38,7 @@ class KAsyncEvent sealed
     K_DENY_COPY(KAsyncEvent);
 
 public:
-    NOFAIL KAsyncEvent(std::uint8_t IsManualReset = false, std::uint8_t InitialState = false);
+    NOFAIL KAsyncEvent(bool IsManualReset = false, bool InitialState = false);
     ~KAsyncEvent();
 
     // Signal an event.
@@ -56,12 +56,12 @@ public:
     ResetEvent();
 
     void
-    ChangeMode(std::uint8_t IsManualReset);
+    ChangeMode(bool IsManualReset);
 
-    std::uint8_t
+    bool
     IsSignaled() const;
 
-    std::uint8_t
+    bool
     IsManualResetMode();
 
     std::uint32_t
@@ -129,7 +129,7 @@ public:
             co_return status;
         }
 #endif
-        __inline std::uint8_t
+        __inline bool
         IsOwner(KAsyncEvent& WouldBeOwner)	{ return &WouldBeOwner == _OwningAsyncEvent; }
 
     protected:
@@ -167,8 +167,8 @@ private:
 
 private:
     std::mutex                   _ThisLock;
-    std::uint8_t                     _IsSignaled;
-    std::uint8_t                     _IsManualReset;
+    bool                        _IsSignaled;
+    bool                        _IsManualReset;
     KNodeList<WaitContext>      _Waiters;
 };
 

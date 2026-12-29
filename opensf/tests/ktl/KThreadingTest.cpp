@@ -176,7 +176,7 @@ static void CheckQueueDrain()
     KInvariant(batch.completed == 2);
 }
 
-static void CheckDeferredClose()
+static void CheckDeferredClose(ktl::StatusCode closeStatus)
 {
     struct Service final : KAsyncServiceBase
     {
@@ -187,6 +187,7 @@ static void CheckDeferredClose()
 
         KEvent closing;
         std::atomic<unsigned> closes{0};
+        ktl::StatusCode result;
 
         void OnServiceOpen() override
         {
@@ -198,11 +199,12 @@ static void CheckDeferredClose()
         void OnServiceClose() override
         {
             ++closes;
-            CompleteClose(STATUS_SUCCESS);
+            CompleteClose(result);
         }
     };
 
     KSharedPtr<Service> service = _new(KTL_TAG_TEST, KtlSystem::GlobalNonPagedAllocator()) Service();
+    service->result = closeStatus;
     KServiceSynchronizer opened, closed;
     KInvariant(service->StartOpen(nullptr, opened.OpenCompletionCallback()) == STATUS_PENDING);
     KInvariant(opened.WaitForCompletion(5000) == STATUS_SUCCESS);
@@ -211,8 +213,10 @@ static void CheckDeferredClose()
     KInvariant(service->closing.WaitUntilSet(5000));
     KInvariant(!service->TryAcquireServiceActivity());
     KInvariant(!service->ReleaseServiceActivity() && service->closes == 0);
+    bool completed = true;
+    KInvariant(closed.WaitForCompletion(0, &completed) == STATUS_IO_TIMEOUT && !completed);
     KInvariant(service->ReleaseServiceActivity());
-    KInvariant(closed.WaitForCompletion(5000) == STATUS_SUCCESS && service->closes == 1);
+    KInvariant(closed.WaitForCompletion(5000, &completed) == closeStatus && completed && service->closes == 1);
 }
 
 static ktl::Awaitable<void> CheckContinuation(KtlSystem& system)
@@ -246,7 +250,8 @@ int main()
     std::thread(CheckWorkerAffinity).join();
     CheckQueueDrain();
     CheckIpcWorkerShutdown();
-    CheckDeferredClose();
+    CheckDeferredClose(STATUS_SUCCESS);
+    CheckDeferredClose(STATUS_IO_TIMEOUT);
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckLockHandoff(system);
     ktl::SyncAwait(CheckContinuation(system));

@@ -41,7 +41,7 @@ public:
 
     std::uint32_t GetLinkOffset() const { return _LinkOffset; }
     std::uint32_t Count() const { return _Count; }
-    std::uint8_t IsEmpty() const { return _Head.Flink == &_Head; }
+    bool IsEmpty() const { return _Head.Flink == &_Head; }
 
     void InsertHead(T* object) { Insert(object, _Head.Flink); }
     void AppendTail(T* object) { Insert(object, &_Head); }
@@ -67,7 +67,7 @@ public:
     T* Successor(T* target) const { return Object(Link(target)->Flink); }
     T* Predecessor(T* target) const { return Object(Link(target)->Blink); }
 
-    std::uint8_t IsOnList(T* target) const
+    bool IsOnList(T* target) const
     {
         auto link = Link(target);
         if (!link->Flink) return false;

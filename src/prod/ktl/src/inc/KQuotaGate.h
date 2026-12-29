@@ -222,7 +222,7 @@ protected:
 protected:
     ktl::TrackedMutex                       _ThisLock;          // Protects:
         std::uint32_t                           _ThisVersion;   // Incremented on each Completion
-        std::uint8_t                         _IsActive;
+        bool                            _IsActive;
         KNodeList<AcquireContext>       _Waiters;
         __declspec(align(8))std::uint64_t   _FreeQuanta;
         std::uint32_t                           _ActivityCount;

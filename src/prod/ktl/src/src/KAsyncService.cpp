@@ -130,11 +130,11 @@ KAsyncServiceBase::OnServiceOpen()
     CompleteOpen(ktl::status::success);
 }
 
-std::uint8_t
+bool
 KAsyncServiceBase::CompleteOpen(ktl::StatusCode OpenStatus, void* OpenCompleteCtx)
 {
     // May be called multiple times - first wins
-    std::uint8_t     result = false;
+    bool result = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -309,7 +309,7 @@ KAsyncServiceBase::OnServiceClose()             // default
     CompleteClose(ktl::status::success);
 }
 
-std::uint8_t
+bool
 KAsyncServiceBase::CompleteClose(ktl::StatusCode CloseStatus, void* CloseCompleteCtx)
 {
     // Continued from OnCancel() or OnCloseContinuation()
@@ -319,7 +319,7 @@ KAsyncServiceBase::CompleteClose(ktl::StatusCode CloseStatus, void* CloseComplet
                (!state._IsDeferredCloseEnabled || state._IsClosePending));
 
     // Can be called from any thread; also allows for multiple calls - first wins
-    std::uint8_t     result = KAsyncContextBase::Complete(
+    bool result = KAsyncContextBase::Complete(
         CompletingCallback(this, &KAsyncServiceBase::OnUnsafeCloseCompleteCalled), 
         CloseCompleteCtx, 
         CloseStatus);
@@ -409,10 +409,10 @@ KAsyncServiceBase::GetOpenStatus()
     return (!_IsOpenedGate.IsSignaled()) ? ktl::status::pending : _OpenStatus;
 }
 
-std::uint8_t
+bool
 KAsyncServiceBase::IsOpen()
 {
-    std::uint8_t     result = false;
+    bool result = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -441,7 +441,7 @@ KAsyncServiceBase::SetDeferredCloseBehavior()
 #endif
 
 
-std::uint8_t
+bool
 KAsyncServiceBase::TryAcquireServiceActivity()
 {
     KInvariant(_DeferredCloseState.load()._IsDeferredCloseEnabled);
@@ -479,7 +479,7 @@ KAsyncServiceBase::TryAcquireServiceActivity()
     return false;
 }
 
-std::uint8_t
+bool
 KAsyncServiceBase::ReleaseServiceActivity()
 {
     auto currentValue = _DeferredCloseState.load();
@@ -543,7 +543,7 @@ KAsyncServiceBase::ScheduleOnServiceClose()
 //
 // Service open/close synchronization implementation
 //
-KServiceSynchronizer::KServiceSynchronizer(std::uint8_t IsManualReset)
+KServiceSynchronizer::KServiceSynchronizer(bool IsManualReset)
     :   _Event(IsManualReset, false),
         _CompletionStatus(ktl::status::success)
 {
@@ -570,29 +570,12 @@ KServiceSynchronizer::CloseCompletionCallback()
 ktl::StatusCode
 KServiceSynchronizer::WaitForCompletion(
     std::uint32_t TimeoutInMilliseconds,
-    std::uint8_t* IsCompleted
+    bool* IsCompleted
     )
 {
-    std::uint8_t b = _Event.WaitUntilSet(TimeoutInMilliseconds);
-    
-    if (!b)
-    {
-        if (IsCompleted)
-        {
-            *IsCompleted = false;
-        }
-        
-        return ktl::status::io_timeout;
-    }
-    else
-    {        
-        if (IsCompleted)
-        {
-            *IsCompleted = true;
-        }
-        
-        return _CompletionStatus;
-    }
+    bool const completed = _Event.WaitUntilSet(TimeoutInMilliseconds);
+    if (IsCompleted) { *IsCompleted = completed; }
+    return completed ? _CompletionStatus : ktl::status::io_timeout;
 }
 
 void

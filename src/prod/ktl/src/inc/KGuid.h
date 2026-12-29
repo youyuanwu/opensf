@@ -21,7 +21,7 @@
 
 struct KGuid : public opensf::guid
 {
-    KGuid(std::uint8_t Zero = true)
+    KGuid(bool Zero = true)
     {
         if (Zero)
         {
@@ -71,27 +71,27 @@ struct KGuid : public opensf::guid
         return *this;
     }
 
-    std::uint8_t operator==(const opensf::guid& Right) const
+    bool operator==(const opensf::guid& Right) const
     {
         return static_cast<opensf::guid const&>(*this) == Right;
     }
 
-    std::uint8_t operator==(const KGuid& Right) const
+    bool operator==(const KGuid& Right) const
     {
         return *this == static_cast<opensf::guid const&>(Right);
     }
 
-    std::uint8_t operator!=(const opensf::guid& Right) const
+    bool operator!=(const opensf::guid& Right) const
     {
         return !(*this == Right);
     }
 
-    std::uint8_t operator!=(const KGuid& Right) const
+    bool operator!=(const KGuid& Right) const
     {
         return !(*this == Right);
     }
 
-    std::uint8_t IsNull() const
+    bool IsNull() const
     {
         return *this == opensf::guid{};
     }

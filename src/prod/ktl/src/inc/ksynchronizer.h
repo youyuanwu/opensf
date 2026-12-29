@@ -52,7 +52,7 @@ Revision History:
 //      ...
 //      ); 
 //
-// BOOLEAN isCompleted = FALSE;
+// bool isCompleted = false;
 // status = syncObject.WaitForCompletion(5000, &isCompleted);
 //
 // if (!isCompleted)
@@ -99,7 +99,7 @@ public:
 
     FAILABLE
     KSynchronizer(
-        std::uint8_t IsManualReset = false
+        bool IsManualReset = false
         );
     
     virtual ~KSynchronizer();
@@ -132,7 +132,7 @@ public:
     ktl::StatusCode
     WaitForCompletion(
         std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
-        std::uint8_t* IsCompleted = nullptr
+        bool* IsCompleted = nullptr
         );
 
     //

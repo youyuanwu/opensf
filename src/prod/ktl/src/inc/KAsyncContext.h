@@ -92,7 +92,7 @@ public:
     //
     // Can be called from any thread
     //
-    std::uint8_t
+    bool
     Cancel();
 
     // Reset the instance for another operation
@@ -127,7 +127,7 @@ public:
     GetActivityId();
 
     // Determine if calling thread is executing within the current KAsyncContextBase apartment
-    std::uint8_t
+    bool
     IsInApartment();
 
     // Generate a callback in the current KAsyncContextBase apartment.
@@ -148,9 +148,9 @@ public:
     //  NOTE: Only valid while in a Initialized state - failfast in all other states.
     //
     void
-    SetDefaultSystemThreadPoolUsage(std::uint8_t OnOrOff);
+    SetDefaultSystemThreadPoolUsage(bool OnOrOff);
 
-    std::uint8_t
+    bool
     GetDefaultSystemThreadPoolUsage();
 
     // Control the detachment behavior of the completion callback thread
@@ -171,9 +171,9 @@ public:
     //      - Can only be set while in a Initialized or Operating states - failfast in all other states
     //
     void
-    SetDetachThreadOnCompletion(std::uint8_t OnOrOff);
+    SetDetachThreadOnCompletion(bool OnOrOff);
 
-    std::uint8_t
+    bool
     GetDetachThreadOnCompletion();
 
 
@@ -235,7 +235,7 @@ protected:
     //
     // Can be called from any thread
     //
-    std::uint8_t
+    bool
     Complete(ktl::StatusCode Status);
 
     // Additional Parameters:
@@ -244,7 +244,7 @@ protected:
     //
     //      NOTE: When Callback is invoked, an internal spinlock is being held within the Complete() logic - use at your own risk
     //
-    std::uint8_t
+    bool
     Complete(CompletingCallback Callback, void* CallbackContext, ktl::StatusCode Status);
 
     // Attempt to acquire ownership of an KAsyncLock instance
@@ -284,7 +284,7 @@ protected:
     //
     // Can be called from any thread
     //
-    std::uint8_t
+    bool
     IsLockOwner(KAsyncLock& LockRef);
 
     // Try to increment the outstanding Activity Count for the instance
@@ -297,7 +297,7 @@ protected:
     //
     // Can be called from any thread
     //
-    std::uint8_t
+    bool
     TryAcquireActivities(std::uint32_t NumberToAcquire = 1);
 
     // Increment the outstanding Activity Count for the instance
@@ -324,7 +324,7 @@ protected:
     //
     // Can be called from any thread
     //
-    std::uint8_t
+    bool
     ReleaseActivities(std::uint32_t NumberToRelease = 1);
 
     // Return the current value of the outstanding Activity Count for the instance
@@ -447,10 +447,10 @@ private:
         std::uint8_t _AlertCompletePending   : 1;
         std::uint8_t _CompletionDonePending  : 1;
 
-        inline std::uint8_t
+        inline bool
         IsClear();
 
-        inline std::uint8_t
+        inline bool
         IsWorkPending()
         {
             return _StartPending ||
@@ -472,7 +472,7 @@ private:
     public:
         ExecutionState();
 
-        inline std::uint8_t
+        inline bool
         IsClear();
 
         DispatcherState _DispatcherState : 8;
@@ -505,7 +505,7 @@ private:
         CompletionCallback CallbackPtr,
         KAsyncGlobalContext* const GlobalContext);
 
-    std::uint8_t
+    bool
     ScheduleCancel();
 
     // BUG, richhas, xxxxx, Consider: If not running at PASSIVE_LEVEL, hyjack calling thread for dispatch; else
@@ -513,13 +513,13 @@ private:
     //                                current context.
     //
     // TRUE returned if completion actually scheduled
-    std::uint8_t
+    bool
     ScheduleComplete(
         ktl::StatusCode CompletionStatus,
         CompletingCallback Callback,
         void* CallbackContext);
 
-    std::uint8_t
+    bool
     ScheduleCompletionDone();                               // TRUE - if completion executed (not just scheduled)
 
     void
@@ -528,7 +528,7 @@ private:
     void
     ScheduleSubOpCompletion(KAsyncContextBase& CompletedSubOpContext);
 
-    inline std::uint8_t
+    inline bool
     UnsafeEnsureThread();
 
     inline KThreadPool& GetThreadPool();
@@ -538,11 +538,8 @@ private:
 
     // Instance Level Dispatcher and State Machine.
     //
-    // The Instance Level State Machine is made of a set of state specific dispatchers; each with the following signature:
-    typedef std::uint8_t (KAsyncContextBase::* StateSpecificDispatcher)(std::uint8_t Continued); // returns true to continue
-                                                                                            // dispatching - allows for
-                                                                                            // change-state-and-continue
-                                                                                            // semantics
+    // Return true to continue dispatching after a state change.
+    using StateSpecificDispatcher = bool (KAsyncContextBase::*)(bool Continued);
 
     // Concretely there are five formal states with fixed set of allowed event types for each:
     //State: Event-> StartEvent CompleteEvent CancelEvent WaitCompleteEvent SubOpCompleteEvent CompletionDoneEvent WaitAlertEvent
@@ -564,20 +561,20 @@ private:
     Dispatcher();
 
     // Dispatchers for each possible state.
-    std::uint8_t
-    InitializedStateDispatcher(std::uint8_t Continued);
+    bool
+    InitializedStateDispatcher(bool Continued);
 
-    std::uint8_t
-    OperatingStateDispatcher(std::uint8_t Continued);
+    bool
+    OperatingStateDispatcher(bool Continued);
 
-    std::uint8_t
-    CompletingStateDispatcher(std::uint8_t Continued);
+    bool
+    CompletingStateDispatcher(bool Continued);
 
-    std::uint8_t
-    CompletionPendingStateDispatcher(std::uint8_t Continued);
+    bool
+    CompletionPendingStateDispatcher(bool Continued);
 
-    std::uint8_t
-    CompletedStateDispatcher(std::uint8_t Continued);
+    bool
+    CompletedStateDispatcher(bool Continued);
 
     EventType
     UnsafeGetNextEvent();
@@ -585,34 +582,34 @@ private:
     inline void
     SubOpStarted();
 
-    std::uint8_t
+    bool
     UnsafeCancelPendingAcquireLock();
 
-    inline std::uint8_t
+    inline bool
     UnsafeIsPendingLockAcquire(KAsyncLock& ForLock);
 
-    inline std::uint8_t
+    inline bool
     IsInitializedState();
 
-    inline std::uint8_t
+    inline bool
     IsOperatingState();
 
-    inline std::uint8_t
+    inline bool
     IsStarting();
 
-    inline std::uint8_t
+    inline bool
     IsCompletingState();
 
-    inline std::uint8_t
+    inline bool
     IsCompletionPendingState();
 
-    inline std::uint8_t
+    inline bool
     IsCompletedState();
 
-    inline std::uint8_t
+    inline bool
     IsReusable();
 
-    inline std::uint8_t
+    inline bool
     IsWorkPending();
 
     inline static KAsyncContextBase*
@@ -621,7 +618,7 @@ private:
     inline static KAsyncContextBase*
     KAsyncContextBasePtrFromWorkItemEntry(WorkItem* WorkItemEntryPtr);
 
-    inline std::uint8_t
+    inline bool
     IsAcquiringLock();
 
     inline LinkListEntry&
@@ -688,7 +685,7 @@ private:
 };
 
 // inline method implementations
-inline std::uint8_t
+inline bool
 KAsyncContextBase::EventFlags::IsClear()
 {
     return !(_StartPending
@@ -699,23 +696,23 @@ KAsyncContextBase::EventFlags::IsClear()
         || _CompletionDonePending);
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::ExecutionState::IsClear()
 {
     return !_AcquireLockRequested && EventFlags::IsClear();
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsWorkPending()
 {
     return _ExecutionState.IsWorkPending() || !_CompletionQueue.IsEmpty();
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::UnsafeEnsureThread()
 {
     // KAssert(_ThisLock.IsHeld());
-    std::uint8_t threadNeeded = (_ExecutionState._DispatcherState != Runnable)
+    bool threadNeeded = (_ExecutionState._DispatcherState != Runnable)
                         && (_ExecutionState._DispatcherState != Running);
 
     if (threadNeeded)
@@ -748,50 +745,50 @@ KAsyncContextBase::SubOpStarted()
 
 // NOTE: This is "called" (inlined) only by KAsyncLock::CancelAcquire to which is ONLY called by
 //       UnsafeCancelPendingAcquireLock(). This is done for the sake of modularity and lock order.
-inline std::uint8_t
+inline bool
 KAsyncContextBase::UnsafeIsPendingLockAcquire(KAsyncLock& ForLock)
 {
     // KAssert(_ThisLock.IsHeld());
     return IsAcquiringLock() && !_ExecutionState._WaitCompletePending && (_LockPtr == &ForLock);
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsInitializedState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::InitializedStateDispatcher;
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsStarting()
 {
     return (IsInitializedState() && _ExecutionState._StartPending);
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsOperatingState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::OperatingStateDispatcher;
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsCompletingState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::CompletingStateDispatcher;
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsCompletionPendingState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::CompletionPendingStateDispatcher;
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsCompletedState()
 {
     return _CurrentStateDispatcher == &KAsyncContextBase::CompletedStateDispatcher;
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsReusable()
 {
     return IsInitializedState() || IsCompletedState();
@@ -811,7 +808,7 @@ KAsyncContextBase::KAsyncContextBasePtrFromWorkItemEntry(WorkItem* WorkItemEntry
     return (KAsyncContextBase*)(((std::uint8_t*)WorkItemEntryPtr) - offsetOfWorkItemEntry);
 }
 
-inline std::uint8_t
+inline bool
 KAsyncContextBase::IsAcquiringLock()
 {
     return _LockPtr != nullptr;
@@ -2255,7 +2252,7 @@ namespace ktl
 
             ~InplaceStartAwaiter();
 
-            void SetDoStart(std::uint8_t DoStart)
+            void SetDoStart(bool DoStart)
             {
                 _doStart = DoStart;
             }
@@ -2369,7 +2366,7 @@ namespace ktl
             coroutine_handle<>      _awaiterHandle = nullptr;
             AwaitableState          _state;
             ktl::StatusCode                _status;
-            std::uint8_t                 _doStart;
+            bool                    _doStart;
         };
 
         class StartAwaiter : public InplaceStartAwaiter, public KShared<StartAwaiter>

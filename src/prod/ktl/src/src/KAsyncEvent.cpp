@@ -15,7 +15,7 @@
 #include "ktl.h"
 
 //** KAsyncEvent implementation
-KAsyncEvent::KAsyncEvent(std::uint8_t IsManualReset, std::uint8_t InitialState)
+KAsyncEvent::KAsyncEvent(bool IsManualReset, bool InitialState)
     :   _IsManualReset(IsManualReset),
         _IsSignaled(InitialState),
         _Waiters(FIELD_OFFSET(WaitContext, _Links))
@@ -71,13 +71,13 @@ KAsyncEvent::ResetEvent()
     }
 }
 
-std::uint8_t
+bool
 KAsyncEvent::IsSignaled() const
 {
     return _IsSignaled;
 }
 
-std::uint8_t
+bool
 KAsyncEvent::IsManualResetMode()
 {
     return _IsManualReset;
@@ -98,11 +98,12 @@ void
 KAsyncEvent::Wait(WaitContext* const NewWaiter)
 {
     KAssert((NewWaiter->_Links.Blink == nullptr) && (NewWaiter->_Links.Flink == nullptr));  // Not on a list
-    std::uint8_t completeNewWaiter = false;
+    bool completeNewWaiter = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
-        if ((completeNewWaiter = _IsSignaled) == true)
+        completeNewWaiter = _IsSignaled;
+        if (completeNewWaiter)
         {
             if (!_IsManualReset)
             {
@@ -136,13 +137,13 @@ KAsyncEvent::CancelWait(WaitContext* const Waiter)
     if (waiterRemoved != nullptr)
     {
         KAssert(Waiter == waiterRemoved);
-        std::uint8_t completeAccepted =  Waiter->Complete(ktl::status::cancelled);
+        bool completeAccepted = Waiter->Complete(ktl::status::cancelled);
         KFatal(completeAccepted);
     }
 }
 
 void
-KAsyncEvent::ChangeMode(std::uint8_t IsManualReset)
+KAsyncEvent::ChangeMode(bool IsManualReset)
 {
     K_LOCK_BLOCK(_ThisLock)
     {

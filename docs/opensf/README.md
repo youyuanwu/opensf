@@ -1236,9 +1236,11 @@ retains the `_GUID` tag, 16-byte layout and comparison overloads, so
 Keep `windows.h`, `sal.h`, `rpc.h`, `winbase.h`,
 `windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger.
 Use C++ references and pointers instead of SAL annotations. Document
-non-obvious buffer sizes in bytes or elements. Use `bool` for new predicates,
-but preserve `std::uint8_t` where the existing `BOOLEAN` type is part of an
-overload, callback, record or binary interface. `KGuid.cpp` still provides
+non-obvious buffer sizes in bytes or elements. Use `bool` for native predicates,
+flags and completion outputs. `WaitForCompletion` sets its optional `bool*`
+to true when the operation completes, even if the operation itself returns
+`STATUS_IO_TIMEOUT`. Keep `std::uint8_t` for bytes, packed fields and
+byte-based callback or wire contracts. `KGuid.cpp` still provides
 the weak `IID_IUnknown` symbol.
 `KVolumeNamespace::CreateDirectory` forwards to the original `CreateDirectoryW`
 symbol without relying on the SDK's Unicode macro.

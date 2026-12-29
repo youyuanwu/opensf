@@ -102,7 +102,7 @@ public:     // Public API:
     GetOpenStatus();
 
     //* Determine if the state of the service instance is opened
-    std::uint8_t
+    bool
     IsOpen();
 
 protected:  // Derivation Support API:
@@ -176,7 +176,7 @@ protected:  // Derivation Support API:
     //  Returns:
     //      TRUE                  - Completion accepted; else an earlier call was made
     //
-    std::uint8_t
+    bool
     CompleteOpen(ktl::StatusCode OpenStatus, void* OpenCompleteCtx = nullptr);
 
     //* Complete the close process started by an OnServiceClose() call.
@@ -193,7 +193,7 @@ protected:  // Derivation Support API:
     //  Returns:
     //      TRUE                  - Completion accepted; else an earlier call was made
     //
-    std::uint8_t
+    bool
     CompleteClose(ktl::StatusCode CloseStatus, void* CloseCompleteCtx = nullptr);
 
     //* Deferred Service Closure API:
@@ -268,7 +268,7 @@ protected:  // Derivation Support API:
     //
     //  NOTE: Will FailFast if SetDeferredCloseBehavior() was not called.
     //
-    std::uint8_t
+    bool
     TryAcquireServiceActivity();
 
     //* Release service activity count acquired via TryAcquireServiceActivity()
@@ -277,7 +277,7 @@ protected:  // Derivation Support API:
     //
     //  NOTE: Will FailFast if SetDeferredCloseBehavior() was not called.
     //
-    std::uint8_t
+    bool
     ReleaseServiceActivity();
 
 protected:  // Derivation extension API:
@@ -353,8 +353,8 @@ private:
 
     std::atomic<DeferredCloseState> _DeferredCloseState{};
     std::mutex                       _ThisLock;
-        std::uint8_t                     _IsOpen;
-        std::uint8_t                     _OpenCompleted;
+    bool                            _IsOpen;
+    bool                            _OpenCompleted;
 
     KAsyncEvent                     _IsOpenedGate;
         ktl::StatusCode volatile           _OpenStatus;
@@ -408,7 +408,7 @@ class KServiceSynchronizer : public KObject<KServiceSynchronizer>
 public:
 
     FAILABLE
-    KServiceSynchronizer(std::uint8_t IsManualReset = false);
+    KServiceSynchronizer(bool IsManualReset = false);
 
     virtual ~KServiceSynchronizer();
 
@@ -418,7 +418,7 @@ public:
     ktl::StatusCode
     WaitForCompletion(
         std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
-        std::uint8_t* IsCompleted = nullptr);
+        bool* IsCompleted = nullptr);
 
     void
     Reset();
@@ -697,7 +697,7 @@ namespace ktl
 
 // The only code difference between coroutine and non-coroutine versions of this macro is the return expression, so share the code
 #define __KService$ApiEntry(ClosedRetExp, KService$HasDeferredClose) \
-    std::uint8_t  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
+    bool  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
 	if (KService$EntryHasDeferredCloseBehavior) \
 	{ \
 		if (!this->TryAcquireServiceActivity()) \
@@ -716,7 +716,7 @@ namespace ktl
 
 // No code differences between coroutine and non-coroutine versions of this macro, so share the code
 #define __KService$VoidEntry(KService$HasDeferredClose) \
-	std::uint8_t  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
+	bool  KService$EntryHasDeferredCloseBehavior = (KService$HasDeferredClose); \
 	if (KService$EntryHasDeferredCloseBehavior) \
 	{ \
 		KInvariant(this->TryAcquireServiceActivity()); \

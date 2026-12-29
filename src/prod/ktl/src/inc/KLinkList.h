@@ -29,7 +29,7 @@ public:
     inline LinkListEntry& 
     Remove();
 
-    inline std::uint8_t
+    inline bool
     IsLinked();
 
     inline LinkListEntry& 
@@ -57,10 +57,10 @@ public:
 
     operator LinkListEntry const *() { return this; }
 
-    inline std::uint8_t
+    inline bool
     IsEmpty();
 
-    inline std::uint8_t
+    inline bool
     IsEndOfList(LinkListEntry& Entry);
 
     inline LinkListEntry& 
@@ -110,7 +110,7 @@ LinkListEntry::Remove()
     return *this;
 }
 
-inline std::uint8_t
+inline bool
 LinkListEntry::IsLinked() 
 {
     return _Prev != this;
@@ -134,13 +134,13 @@ LinkListHeader::LinkListHeader()
 {
 }
 
-inline std::uint8_t
+inline bool
 LinkListHeader::IsEmpty() 
 {
     return !IsLinked();
 }
 
-inline std::uint8_t
+inline bool
 LinkListHeader::IsEndOfList(LinkListEntry& Entry) 
 {
     return this == &Entry;

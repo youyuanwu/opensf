@@ -96,7 +96,7 @@ public:
         return _count == other.Count() && std::equal(begin(), end(), other.begin());
     }
 
-    std::uint8_t IsEmpty() const { return _count == 0; }
+    bool IsEmpty() const { return _count == 0; }
     std::uint32_t Count() const { return _count; }
     std::uint32_t Max() const { return static_cast<std::uint32_t>(_slots.size()); }
     T* Data() const { return _slots.data(); }
@@ -146,7 +146,7 @@ public:
         return status;
     }
 
-    std::uint8_t RemoveRange(std::uint32_t index, std::uint32_t count)
+    bool RemoveRange(std::uint32_t index, std::uint32_t count)
     {
         if (index >= _count) { return false; }
         if (!count) { return true; }
@@ -155,10 +155,10 @@ public:
         return SetCount(_count - count);
     }
 
-    std::uint8_t Remove(std::uint32_t index) { return RemoveRange(index, 1); }
+    bool Remove(std::uint32_t index) { return RemoveRange(index, 1); }
     void Clear() { SetCount(0); }
 
-    std::uint8_t SetCount(std::uint32_t count)
+    bool SetCount(std::uint32_t count)
     {
         if (count > Max()) { return false; }
         while (_count > count)

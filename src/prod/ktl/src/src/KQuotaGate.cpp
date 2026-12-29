@@ -77,7 +77,7 @@ KQuotaGate::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 
     if (_ActivityCount == 0)
     {
-        std::uint8_t completing = Complete(ktl::status::success);
+        bool completing = Complete(ktl::status::success);
         KFatal(completing);
 
         _ThisVersion++;             // Invalidate the current version of this instance as viewed by 
@@ -165,7 +165,7 @@ KQuotaGate::OnReuse()
 void
 KQuotaGate::StartWait(AcquireContext& Waiter)
 {
-    std::uint8_t         waitSatisfied = false;
+    bool waitSatisfied = false;
     ktl::StatusCode        statusToCompleteWith = ktl::status::success;
     std::uint64_t       quantaAllocated = 0;
 
@@ -194,7 +194,7 @@ KQuotaGate::StartWait(AcquireContext& Waiter)
 
     if (waitSatisfied)
     {
-        std::uint8_t didComplete = Waiter.Complete(statusToCompleteWith);
+        bool didComplete = Waiter.Complete(statusToCompleteWith);
         if (!didComplete && (statusToCompleteWith == ktl::status::success))
         {
             // For some reason another Complete() call raced ahead of this call...
@@ -207,7 +207,7 @@ KQuotaGate::StartWait(AcquireContext& Waiter)
 void
 KQuotaGate::CancelWait(AcquireContext& Waiter)
 {
-    std::uint8_t             cancelSatisfied = false;
+    bool cancelSatisfied = false;
     AcquireContext*     topWaiter = nullptr;
 
     K_LOCK_BLOCK(_ThisLock)
@@ -218,7 +218,7 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
 
     if (cancelSatisfied)
     {
-        std::uint8_t didComplete = Waiter.Complete(ktl::status::cancelled);
+        bool didComplete = Waiter.Complete(ktl::status::cancelled);
         KFatal(didComplete);
 
         _ThisLock.lock();

@@ -42,7 +42,7 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
                 void
                 InitializeForAcquire(
                     KResourceLock& ResourceLock,
-                    std::uint8_t IsExclusiveAcquire
+                    bool IsExclusiveAcquire
                     );
 
                 void
@@ -57,7 +57,7 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
                 OnReuse(
                     );
 
-                std::uint8_t
+                bool
                 DoComplete(
                     ktl::StatusCode Status
                     );
@@ -67,7 +67,7 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
                 KListEntry ListEntry;
 
                 KResourceLock::SPtr _ResourceLock;
-                std::uint8_t _IsExclusiveAcquire;
+                bool _IsExclusiveAcquire;
 
         };
 
@@ -92,7 +92,7 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
             KAsyncContextBase* const ParentAsync = NULL
             );
 
-        std::uint8_t
+        bool
         TryAcquireShared(
             );
 

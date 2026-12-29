@@ -27,7 +27,7 @@ Revision History:
 #include <ktl.h>
     
 KSynchronizer::KSynchronizer(
-    std::uint8_t IsManualReset
+    bool IsManualReset
     ) : 
     _Event(
         IsManualReset,      // IsManualReset
@@ -57,28 +57,12 @@ KSynchronizer::operator KAsyncContextBase::CompletionCallback()
 ktl::StatusCode
 KSynchronizer::WaitForCompletion(
     std::uint32_t TimeoutInMilliseconds,
-    std::uint8_t* IsCompleted
+    bool* IsCompleted
     )
 {
-    std::uint8_t b = _Event.WaitUntilSet(TimeoutInMilliseconds);
-    if (!b)
-    {
-        if (IsCompleted)
-        {
-            *IsCompleted = false;
-        }
-        
-        return ktl::status::io_timeout;
-    }
-    else
-    {        
-        if (IsCompleted)
-        {
-            *IsCompleted = true;
-        }
-        
-        return _CompletionStatus;
-    }
+    bool const completed = _Event.WaitUntilSet(TimeoutInMilliseconds);
+    if (IsCompleted) { *IsCompleted = completed; }
+    return completed ? _CompletionStatus : ktl::status::io_timeout;
 }
 
 void KSynchronizer::Reset()

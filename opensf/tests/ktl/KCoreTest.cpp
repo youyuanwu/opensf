@@ -122,7 +122,8 @@ static void CheckGuidStrings(KAllocator& allocator)
     constexpr opensf::guid unknown{0, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}};
     KInvariant(IID_IUnknown == unknown);
     KGuid copy(IID_IUnknown);
-    static_assert(std::is_same_v<decltype(copy == unknown), std::uint8_t>);
+    static_assert(std::is_same_v<decltype(copy == unknown), bool>);
+    static_assert(std::is_same_v<decltype(copy.IsNull()), bool>);
     KInvariant(copy == unknown && !copy.IsNull());
     copy.Data4[7] ^= 1;
     KInvariant(copy != unknown && static_cast<opensf::guid const&>(copy) != unknown);

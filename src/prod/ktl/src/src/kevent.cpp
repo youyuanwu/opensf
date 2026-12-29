@@ -24,7 +24,7 @@ Revision History:
 
 #include <ktl.h>
 
-KEvent::KEvent(std::uint8_t IsManualReset, std::uint8_t InitialState)
+KEvent::KEvent(bool IsManualReset, bool InitialState)
     : _manual(IsManualReset), _signaled(InitialState)
 {
 }
@@ -54,7 +54,7 @@ void KEvent::ResetEvent()
     _signaled = false;
 }
 
-std::uint8_t KEvent::WaitUntilSet(std::uint32_t TimeoutInMilliseconds)
+bool KEvent::WaitUntilSet(std::uint32_t TimeoutInMilliseconds)
 {
     using namespace std::chrono;
     return WaitUntil(TimeoutInMilliseconds == Infinite

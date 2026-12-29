@@ -333,7 +333,7 @@ public:
     //
     ktl::StatusCode
     Put( ItemType*  Item,
-         std::uint8_t    ForceUpdate = true,
+         bool ForceUpdate = true,
         ItemType** PreviousValue = nullptr
         )
     {
@@ -466,7 +466,7 @@ public:
     //
     // Returns a value that indicates whether the specified key is in the hashtable.
     //
-    std::uint8_t ContainsKey(KeyType & Key) const
+    bool ContainsKey(KeyType & Key) const
     {
         ItemType* Item = nullptr;
 
@@ -489,7 +489,7 @@ public:
     //
     // Returns true if the hashtable is empty (Count() == 0), false otherwise.
     //
-    std::uint8_t
+    bool
     IsEmpty() const
     {
         return _Count == 0;

@@ -67,7 +67,7 @@ KTimer::StartTimer(
     Start(Parent, Callback);
 }
 
-std::uint8_t
+bool
 KTimer::ResetTimer(std::uint32_t MSecsToWait)
 {
     if (TryAcquireActivities())
@@ -132,7 +132,7 @@ KTimer::CancelTimerAndComplete(ktl::StatusCode Status)
     }
 }
 
-std::uint8_t
+bool
 KTimer::CancelTimer()
 {
     return opensf::timer_service::cancel(*_Timer);

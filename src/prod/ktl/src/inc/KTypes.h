@@ -115,7 +115,7 @@ public:
     //      ~UlongType1() {}
     //
     //      // Override operator< on the base class
-    //      BOOLEAN operator<(const UlongType1& Right) const
+    //      bool operator<(const UlongType1& Right) const
     //      {
     //          ...
     //      }
@@ -126,34 +126,34 @@ public:
     // };
     //
 
-    std::uint8_t operator==(const derived_type& Right) const
+    bool operator==(const derived_type& Right) const
     {
-        return _Value == Right._Value ? true : false;
+        return _Value == Right._Value;
     }
 
-    std::uint8_t operator!=(const derived_type& Right) const
+    bool operator!=(const derived_type& Right) const
     {
         return !(*this == Right);
     }
 
-    std::uint8_t operator<(const derived_type& Right) const
+    bool operator<(const derived_type& Right) const
     {
-        return _Value < Right._Value ? true : false;
+        return _Value < Right._Value;
     }
 
-    std::uint8_t operator<=(const derived_type& Right) const
+    bool operator<=(const derived_type& Right) const
     {
-        return _Value <= Right._Value ? true : false;
+        return _Value <= Right._Value;
     }
 
-    std::uint8_t operator>(const derived_type& Right) const
+    bool operator>(const derived_type& Right) const
     {
-        return _Value > Right._Value ? true : false;
+        return _Value > Right._Value;
     }
 
-    std::uint8_t operator>=(const derived_type& Right) const
+    bool operator>=(const derived_type& Right) const
     {
-        return _Value >= Right._Value ? true : false;
+        return _Value >= Right._Value;
     }
 
 protected:

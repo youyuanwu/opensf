@@ -135,7 +135,7 @@ public:
     //                    lost the race with the queue's dequeuing facility OR the KAsyncQueue
     //                    instance is in the process of being shutdown.
     //
-    std::uint8_t
+    bool
     CancelEnqueue(IType& ItemToCancel);
 
     //* Drop any enqueued items; calling a caller provided callback for each item dropped
@@ -311,7 +311,7 @@ protected:
     //* Derivation support interface
     KAsyncQueue(std::uint32_t const AllocationTag, std::uint32_t const ITypeLinkOffset);
 
-    std::uint8_t
+    bool
     UnsafeTryAcquireActivity();
 
     void
@@ -414,14 +414,14 @@ protected:
 
     ktl::TrackedMutex                   _ThisLock;          // Protects:
     std::uint32_t                       _ThisVersion;       // Incremented on each Completion
-    std::uint8_t                     _IsActive;
+    bool                                _IsActive;
 
     // NOTE: Each item on these queues is represented by a count on _ActivityCount
     NodeList                    _EnqueuedItemLists[NPriorities];
     KNodeList<DequeueOperation> _Waiters;
 private:
     std::uint32_t                       _ActivityCount;
-    std::uint8_t                     _IsDequeuePaused;
+    bool                                _IsDequeuePaused;
 };
 
 
@@ -475,7 +475,7 @@ KAsyncQueue<IType, NPriorities>::Create(
 }
 
 template<class IType, std::uint32_t NPriorities>
-std::uint8_t
+bool
 KAsyncQueue<IType, NPriorities>::UnsafeTryAcquireActivity()
 //
 // Try and acquire the right to use this instance. Once _ActivityCount reaches zero, no
@@ -509,7 +509,7 @@ KAsyncQueue<IType, NPriorities>::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 
     if (_ActivityCount == 0)
     {
-        std::uint8_t completing = Complete(ktl::status::success);
+        bool completing = Complete(ktl::status::success);
         KFatal(completing);
 
         _ThisVersion++;             // Invalidate the current version of this instance as viewed by
@@ -648,7 +648,7 @@ typename KAsyncQueue<IType, NPriorities>::DequeueOperation*
     if (nextWaiter == nullptr)
     {
         // No pending waiter - just queue the item - represented as an activity count
-        std::uint8_t acquired = UnsafeTryAcquireActivity();  // #1
+        bool acquired = UnsafeTryAcquireActivity();  // #1
         KAssert(acquired);
 #if !DBG
         static_cast<void>(acquired);
@@ -719,7 +719,7 @@ KAsyncQueue<IType, NPriorities>::UnsafeCancelEnqueuedItem(std::uint32_t ForPrior
     KFatal(ForPriority < NPriorities);
     IType* removedItem = _EnqueuedItemLists[ForPriority].Remove(&ItemToCancel);
 
-    std::uint8_t wasRemoved = (removedItem != nullptr);
+    bool wasRemoved = (removedItem != nullptr);
     KFatal(wasRemoved);
 
     // release corresponding activity count #1 - see UnsafeEnqueueOrGetWaiter()
@@ -727,7 +727,7 @@ KAsyncQueue<IType, NPriorities>::UnsafeCancelEnqueuedItem(std::uint32_t ForPrior
 }
 
 template<class IType, std::uint32_t NPriorities>
-std::uint8_t
+bool
 KAsyncQueue<IType, NPriorities>::CancelEnqueue(IType& ItemToCancel)
 {
     K_LOCK_BLOCK(_ThisLock)
@@ -822,7 +822,7 @@ KAsyncQueue<IType, NPriorities>::UnsafePostWait(DequeueOperation& Waiter)
 {
     IType*  queuedItem = nullptr;
     std::uint32_t   queuedItemPriority = 0;
-    std::uint8_t indicateDoingShutdown = false;
+    bool indicateDoingShutdown = false;
 
     if (Waiter._OwnerVersion != _ThisVersion)
     {
@@ -880,7 +880,7 @@ template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::CancelPostedWait(DequeueOperation& Waiter)
 {
-    std::uint8_t doComplete = false;
+    bool doComplete = false;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -1038,7 +1038,7 @@ KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(IType& ItemDe
 {
     _Result = &ItemDequeued;
 
-    std::uint8_t didComplete = Complete(ktl::status::success);
+    bool didComplete = Complete(ktl::status::success);
     KAssert(didComplete);
 #if !DBG
     static_cast<void>(didComplete);
@@ -1049,7 +1049,7 @@ template<class IType, std::uint32_t NPriorities>
 void
 KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(ktl::StatusCode Status)
 {
-    std::uint8_t didComplete = Complete(Status);
+    bool didComplete = Complete(Status);
     KAssert(didComplete);
 #if !DBG
     static_cast<void>(didComplete);
@@ -1369,7 +1369,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
                 this->_EnqueuedItemLists[0].InsertHead(&ItemToQueue);
             }
 
-            std::uint8_t acquired = this->UnsafeTryAcquireActivity();  // see KAsynQueue #1
+            bool acquired = this->UnsafeTryAcquireActivity();  // see KAsynQueue #1
             KAssert(acquired);
 
             //

@@ -38,8 +38,8 @@ class KEvent : public KObject<KEvent> {
 
         FAILABLE
         KEvent(
-            std::uint8_t IsManualReset = true,
-            std::uint8_t InitialState = false
+            bool IsManualReset = true,
+            bool InitialState = false
             );
 
         void
@@ -50,7 +50,7 @@ class KEvent : public KObject<KEvent> {
         ResetEvent(
             );
 
-        std::uint8_t
+        bool
         WaitUntilSet(
             std::uint32_t TimeoutInMilliseconds = Infinite
             );

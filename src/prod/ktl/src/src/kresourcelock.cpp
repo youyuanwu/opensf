@@ -130,7 +130,7 @@ Return Value:
     Async.Start(ParentAsync, Completion);
 }
 
-std::uint8_t
+bool
 KResourceLock::TryAcquireShared(
     )
 
@@ -209,7 +209,7 @@ void
 KResourceLock::ReleaseExclusive(
     )
 {
-    std::uint8_t exclusiveWaiterSet = false;
+    bool exclusiveWaiterSet = false;
     AcquireContext* context;
 
     //
@@ -312,7 +312,7 @@ KResourceLock::AcquireContext::AcquireContext(
 void
 KResourceLock::AcquireContext::InitializeForAcquire(
     KResourceLock& ResourceLock,
-    std::uint8_t IsExclusiveAcquire
+    bool IsExclusiveAcquire
     )
 {
     _ResourceLock = &ResourceLock;
@@ -397,7 +397,7 @@ void
 KResourceLock::AcquireContext::OnCancel(
     )
 {
-    std::uint8_t b;
+    bool b;
 
     K_LOCK_BLOCK(_ResourceLock->_SpinLock)
     {
@@ -451,7 +451,7 @@ KResourceLock::AcquireContext::OnReuse(
     _ResourceLock = NULL;
 }
 
-std::uint8_t
+bool
 KResourceLock::AcquireContext::DoComplete(
     ktl::StatusCode Status
     )

@@ -55,7 +55,7 @@ Return Value:
     _Reserved = 0;
 }
 
-std::uint8_t
+bool
 KTableEntry::IsInserted(
     )
 
@@ -320,7 +320,7 @@ Return Value:
     return last;
 }
 
-std::uint8_t
+bool
 KNodeTableBase::Insert(
     KTableEntry* TableEntry
     )
@@ -1190,7 +1190,7 @@ Return Value:
     SetHeight(pivot);
 }
 
-std::uint8_t
+bool
 KNodeTableBase::VerifyTable(
     )
 

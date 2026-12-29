@@ -38,7 +38,7 @@ class KTableEntry {
         KTableEntry(
             );
 
-        std::uint8_t
+        bool
         IsInserted(
             );
 
@@ -96,7 +96,7 @@ class KNodeTableBase {
             const void* SearchRecord
             );
 
-        std::uint8_t
+        bool
         Insert(
             KTableEntry* TableEntry
             );
@@ -132,7 +132,7 @@ class KNodeTableBase {
         QueryRootOffset(
             );
 
-        std::uint8_t
+        bool
         VerifyTable(
             );
 
@@ -259,7 +259,7 @@ class KNodeTable {
             return RecordFromTableEntry(_BaseTable.LookupEqualOrPrevious((void*) &SearchKey));
         }
 
-        std::uint8_t
+        bool
         Insert(
             T& Record
             )
@@ -319,7 +319,7 @@ class KNodeTable {
             return _BaseTable.QueryRootOffset();
         }
 
-        std::uint8_t
+        bool
         VerifyTable(
             )
         {

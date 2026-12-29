@@ -23,13 +23,13 @@ public:
     // The allocator is for decoded KTL objects, not channel storage.
     KAllocator& Allocator() { return _allocator; }
     void Log(ktl::StatusCode) const {}
-    void SetReadFullRequired(std::uint8_t required) { _requireFull = required; }
+    void SetReadFullRequired(bool required) { _requireFull = required; }
     void Reset();
     void Reset(std::uint32_t firstBlockSize, std::uint32_t minGrowBy, std::uint32_t maxGrowBy);
     std::uint32_t Size() const { return _size; }
     std::uint32_t GetCursor() const { return _cursor; }
     std::uint32_t Remaining() const { return _size - _cursor; }
-    std::uint8_t Eof() const { return _cursor == _size; }
+    bool Eof() const { return _cursor == _size; }
     ktl::StatusCode SetCursor(std::uint32_t distance, std::uint32_t origin);
     ktl::StatusCode ResetCursor() { return SetCursor(0, eFromBegin); }
     ktl::StatusCode Write(std::uint32_t count, void const* source);

@@ -34,16 +34,16 @@ private:
     friend class KAsyncContextTestDerivation;
     friend class KAsyncLockHandleImp;
 
-    std::uint8_t
+    bool
     AcquireLock(KAsyncContextBase* RequesterPtr);
 
     void
     ReleaseLock(KAsyncContextBase* RequesterPtr);
 
-    std::uint8_t
+    bool
     IsLockOwner(KAsyncContextBase* RequesterPtr);
 
-    std::uint8_t
+    bool
     CancelAcquire(KAsyncContextBase* RequesterPtr);
 
     void
