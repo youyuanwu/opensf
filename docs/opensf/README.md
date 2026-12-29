@@ -1203,6 +1203,13 @@ for SF consumers outside KTL, including Common and serialization. The optional
 Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
+### KTL Windows API cleanup
+
+**Complete for native Linux.** KTL no longer emulates the Windows API at
+runtime. The remaining SDK types, status conversions and driver records
+preserve SF and KXM contracts. Further modernization of those types and
+Common's buffer adapters is separate from this milestone.
+
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
 This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
 backends and checks native objects (including tests) for both references to
