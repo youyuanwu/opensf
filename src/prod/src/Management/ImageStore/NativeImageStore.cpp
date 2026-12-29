@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "NativeStoreTypes.h"
+#include "Common/StringUtility.h"
 #include "Common/WaitHandle.h"
 #include "ServiceModel/ServiceTypeIdentifier.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
@@ -26,7 +27,7 @@ inline static bool AreEqualPaths(std::wstring const & a, std::wstring const & b)
     wstring aa(a), bb(b);
     std::replace(aa.begin(), aa.end(), '\\', '/');
     std::replace(bb.begin(), bb.end(), '\\', '/');
-    return _wcsicmp(aa.c_str(), bb.c_str()) == 0;
+    return StringUtility::AreEqualCaseInsensitive(aa, bb);
 }
 inline static bool StartsWithPaths(wstring const & bigStr, wstring const & smallStr)
 {

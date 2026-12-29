@@ -9,7 +9,6 @@
 #include <winbase.h>
 #include <windef.h>
 #include <winsock2.h>
-#include <evntprov.h>
 #include <strsafe.h>
 #include <intsafe.h>
 #include <IntrusiveLinks.h>
@@ -40,12 +39,10 @@
 #define LONG64_MIN INT64_MIN
 #define LONG64_MAX INT64_MAX
 #define BYTE_MAX UINT8_MAX
-#define EVNTAPI
 #define STRSAFEAPI EXTERN_C HRESULT
 #define LWSTDAPI_(type) type
 #define __reserved
 #define VOID void
-#define DPFLTR_DEFAULT_ID 99
 #define EVENT_ALL_ACCESS (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | 3)
 #define CONTAINING_RECORD(address, type, field) ((type *)((char *)(address) - offsetof(type, field)))
 #define InitializeObjectAttributes(p, n, a, r, s) \

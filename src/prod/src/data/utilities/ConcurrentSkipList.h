@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <mutex>
 
@@ -640,7 +641,7 @@ namespace Data
                         }
 
                         // MCoskun: Ensure that the node is fully initialized before physical linking starts.
-                        MemoryBarrier();
+                        std::atomic_thread_fence(std::memory_order_seq_cst);
 
                         for (int level = 0; level <= insertLevel; level++)
                         {
@@ -649,7 +650,7 @@ namespace Data
                             // Hence we only need to use a MemoryBarrier before linking in the top level.
                             if (level == insertLevel)
                             {
-                                MemoryBarrier();
+                                std::atomic_thread_fence(std::memory_order_seq_cst);
                             }
 
                             searchResult.GetPredecessor(level)->SetNextNode(level, newNode);

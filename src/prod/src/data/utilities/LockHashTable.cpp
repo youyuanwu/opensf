@@ -60,12 +60,12 @@ void LockHashTable::ExitReadLock()
 
 void LockHashTable::IncrementEmptyLocksCount()
 {
-    InterlockedIncrement64(&emptyLocksCount_);
+    ++emptyLocksCount_;
 }
 
 void LockHashTable::DecrementEmptyLocksCount()
 {
-    auto count = InterlockedDecrement64(&emptyLocksCount_);
+    auto count = --emptyLocksCount_;
     ASSERT_IFNOT(count >= 0, "Invalid count={0}", count);
 }
 

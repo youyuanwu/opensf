@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 namespace Data
 {
     namespace LoggingReplicator
@@ -55,7 +57,7 @@ namespace Data
 
 
             // Pointer to a configuration object shared throughout this replicator instance
-            LONG64 numberOfSpawnedTransactions_;
+            std::atomic<LONG64> numberOfSpawnedTransactions_;
             TxnReplicator::TRInternalSettingsSPtr const transactionalReplicatorConfig_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr processingRecords_;
             IOperationProcessor::SPtr recordsProcessor_;

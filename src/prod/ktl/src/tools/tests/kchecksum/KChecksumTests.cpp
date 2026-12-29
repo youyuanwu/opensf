@@ -26,8 +26,9 @@ Abstract:
 #include "KChecksumTests.h"
 #include <CommandLineParser.h>
 
+#if !defined(PLATFORM_UNIX)
 #include <ktlevents.um.h>
-
+#endif
 
 NTSTATUS
 SlowCrc32(

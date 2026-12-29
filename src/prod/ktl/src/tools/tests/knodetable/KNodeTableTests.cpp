@@ -26,8 +26,9 @@ Abstract:
 #include "KNodeTableTests.h"
 #include <CommandLineParser.h>
 
+#if !defined(PLATFORM_UNIX)
 #include <ktlevents.um.h>
-
+#endif
 
 struct Node {
     ULONG Number;

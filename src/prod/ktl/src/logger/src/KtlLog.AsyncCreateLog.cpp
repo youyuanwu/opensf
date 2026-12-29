@@ -15,6 +15,7 @@
 #include "InternalKtlLogger.h"
 
 #include "ktrace.h"
+#include <cstdlib>
 
 
 //** CreateLog Implementation
@@ -337,9 +338,10 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
     ULONG seed = (ULONG)KNt::GetTickCount64();
     for (int i = 0; i < RvdDiskLogConstants::SignatureULongs; i++) 
     {
-        ULONG r = RtlRandomEx(&seed);
-        masterBlk->LogSignature[i] = r;
-        _Owner->_LogSignature[i] = r;
+        std::srand(seed);
+        seed = std::rand() % INT32_MAX;
+        masterBlk->LogSignature[i] = seed;
+        _Owner->_LogSignature[i] = seed;
     }
 
     // Checksum of this header.

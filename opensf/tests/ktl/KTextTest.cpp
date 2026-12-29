@@ -117,10 +117,25 @@ static void CheckBoundedText()
     KInvariant(StringCchLengthW(text, 3, &length) == STRSAFE_E_INVALID_PARAMETER);
     KInvariant(StringCchCopyW(text, 4, L"abcd") == STRSAFE_E_INSUFFICIENT_BUFFER && text == L"abc"sv);
 
+    // Disabled LTTng groups must skip argument evaluation without suppressing callbacks.
+    int evaluations = 0;
+    auto argument = [&] { ++evaluations; return "message"; };
+    TRACE_EID_DBG_PRINTF(argument());
+    KInvariant(evaluations == 0);
+    TRACE_EID_DBG_PRINTF_INFORMATIONAL(argument());
+    KInvariant(evaluations == 1);
+
     static std::string trace;
-    RegisterKtlTraceCallback([](LPCWSTR, USHORT, LPCSTR message) { trace = message; });
+    static USHORT level;
+    RegisterKtlTraceCallback([](LPCWSTR, USHORT severity, LPCSTR message) {
+        trace = message;
+        level = severity;
+    });
     __KDbgCheckpoint(42UL, "text", "fn", 7, "file");
     KInvariant(trace == "Checkpoint Id: 42 Message: text\n  Function: fn Line: 7\n  File: file\n");
+    KInvariant(level == levelNoise);
+    KInvariant(__KDbgPrintfInformational("progress: %d%%", 75) == S_OK);
+    KInvariant(trace == "progress: 75%" && level == levelInfo);
     std::string message(511, 'x');
     KInvariant(__KDbgPrintf("%s", message.c_str()) == S_OK && trace == message);
     KInvariant(__KDbgPrintf("%s!", message.c_str()) == STRSAFE_E_INSUFFICIENT_BUFFER && trace == message);

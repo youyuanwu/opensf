@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #define PARTITIONEDLIST_TAG 'tsLP'
 
 namespace Data
@@ -68,8 +70,7 @@ namespace Data
 
             int Count() const
             {
-                // todo: Interlocked read?
-                return count_;
+                return count_.load();
             }
 
             virtual void Add(__in TKey key, __in TValue value)
@@ -77,7 +78,7 @@ namespace Data
                 GrowIfNecessary();
 
                 currentPartitionSPtr_->Add(key, value);
-                InterlockedIncrement(&count_);
+                ++count_;
             }
 
             TKey GetLastKey() const
@@ -143,7 +144,7 @@ namespace Data
                 currentPartitionSPtr_ = newPartitionSPtr;
             }
 
-            volatile LONG count_;
+            std::atomic<LONG> count_;
             const int MaxNumberOfSubLists_ = MAXINT;
             KSharedPtr<Partition<TKey, TValue>> currentPartitionSPtr_;
         };

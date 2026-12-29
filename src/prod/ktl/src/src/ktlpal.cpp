@@ -1,5 +1,4 @@
 #include <unistd.h>
-#include <uuid/uuid.h>
 #include <time.h>
 #include <sys/time.h>
 #include <sys/types.h>
@@ -9,7 +8,6 @@
 #include <malloc.h>
 #include <errno.h>
 #include <wchar.h>
-#include <stdarg.h>
 #include <string.h>
 #include <execinfo.h>
 #include <cxxabi.h>
@@ -21,40 +19,7 @@
 #include <kinternal.h>
 
 #if defined(__ELF__)
-// Standalone KTL supplies weak definitions for these operations.
-#pragma weak ExitProcess
-#pragma weak EventUnregister
 #pragma weak InterlockedAdd64
-#pragma weak InterlockedCompareExchange16
-#endif
-
-
-
-
-//
-// Default trace level
-// TODO: Add api to enable this dynamically
-//
-ULONG Microsoft_Windows_KTLEnableBits[1] = { 0x1a8 }; 
-
-#define WINBASEAPI extern "C"
-
-#if !__has_builtin(__int2c)
-#ifdef __aarch64__
-WINBASEAPI
-VOID
-WINAPI __int2c(VOID)
-{
-    __builtin_debugtrap();
-}
-#else
-WINBASEAPI
-VOID
-WINAPI __int2c(VOID)
-{
-    __asm__ __volatile__("int $0x2c");
-}
-#endif
 #endif
 
 using namespace std;
@@ -148,46 +113,6 @@ void ReleaseKxmHandle()
     }
 }
 
-// Event APIs
-ULONG EVNTAPI EventRegister(
-        IN LPCGUID ProviderId,
-        PENABLECALLBACK EnableCallback,
-        PVOID CallbackContext,
-        OUT PREGHANDLE RegHandle
-)
-{
-    return 0;
-}
-
-ULONG
-EventUnregister(
-        _In_ REGHANDLE RegHandle
-)
-{
-    return 0;
-}
-
-VOID EventDataDescCreate(
-        PEVENT_DATA_DESCRIPTOR EventDataDescriptor,
-        VOID const* DataPtr,
-        ULONG DataSize
-)
-{
-    return;
-}
-
-ULONG EVNTAPI EventWrite(
-        _In_ REGHANDLE RegHandle,
-        _In_ PCEVENT_DESCRIPTOR EventDescriptor,
-        _In_ ULONG UserDataCount,
-        _In_reads_opt_(UserDataCount) PEVENT_DATA_DESCRIPTOR UserData
-)
-{
-    return 0;
-}
-
-//------------------------------------------------------------------------------
-
 BOOL 
 WINAPI 
 CloseHandle(IN OUT HANDLE hObject)
@@ -205,83 +130,7 @@ SetLastError(IN DWORD dwErrCode)
     tls_Win32LastError = dwErrCode;
 }
 
-VOID WINAPI ExitProcess(
-  _In_ UINT uExitCode
-)
-{
-    exit(uExitCode);
-}
-
-ULONG
-DbgPrintEx (
-    _In_ ULONG ComponentId,
-    _In_ ULONG Level,
-    _In_ PCSTR Format,
-         ...)
-{
-#if DEBUGOUT_TO_CONSOLE
-    //
-    // TODO: Figure out the right place to send all of this output. Is
-    //       it a separate file ? syslog ?  stderr ? Remove this when
-    //       tracing is working ?
-    //
-    va_list args;
-    va_start(args, Format);
-    
-    vprintf(Format, args);
-    va_end(args);
-#endif
-    return 0;
-}
-
 EXTERN_GUID(IID_IUnknown, 0x00000000, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
-
-// declared in pal_missing.h
-extern "C"
-BOOL EventEnabled(
-  _In_ REGHANDLE RegHandle,
-  _In_ PCEVENT_DESCRIPTOR EventDescriptor
-)
-{
-    return TRUE;
-}
-
-errno_t memcpy_s(void *dest, size_t destsz, const void *src, size_t count)
-{
-    // Following the spec: http://en.cppreference.com/w/c/string/byte/memcpy we must check for the following errors:
-    // - dest or src is a null pointer
-    // - destsz or count is greater than RSIZE_MAX (below we don't explictly check for this because no overflows should be possible as no indexing is performed)
-    // - count is greater than destsz (buffer overflow would occur)
-    // - the source and the destination objects overlap
-
-    if (dest == NULL || src == NULL)
-    {
-        return EFAULT;
-    }
-
-    if (destsz < 0 || count < 0)
-    {
-        return EINVAL;
-    }
-
-    if (count > destsz)
-    {
-        return ERANGE;
-    }
-
-    // In the PAL implementation, an assert is used below
-    // IMO (dadmello) the bounds check needs to be present in all compiled versions
-    // And thus instead of aborting we simply return an appropriate error
-    UINT_PTR x = (UINT_PTR)dest, y = (UINT_PTR)src;
-    if ((y + count) > x && (x + count) > y)
-    {
-        return EINVAL;
-    }
-
-    KMemCpySafe(dest, destsz, src, count);
-
-    return 0;
-}
 
 HANDLE WINAPI TlsGetKxmHandle()
 {
@@ -428,37 +277,9 @@ GetLastError(VOID)
     return tls_Win32LastError;
 }
 
-VOID
-DebugBreak(
-       VOID)
-{
-    return;
-}
-
 HANDLE GetCurrentProcess()
 {
     return (HANDLE)getpid();
-}
-
-RPCRTAPI
-_Must_inspect_result_
-RPC_STATUS
-RPC_ENTRY
-UuidCreate (
-    OUT ::GUID __RPC_FAR * Uuid
-    )
-{
-    uuid_generate((unsigned char *)Uuid);
-    return RPC_S_OK;
-}
-
-ULONG RtlRandomEx(
-  _Inout_ PULONG Seed
-)
-{
-    std::srand(*Seed);
-    *Seed = std::rand() % MAXLONG;
-    return *Seed;
 }
 
 BOOL WINAPI VirtualProtect(
@@ -563,21 +384,6 @@ ULONG RtlNtStatusToDosError( __in  NTSTATUS Status )
     return (ULONG) Status;
 }
 
-int _wcsicmp(const WCHAR *s1, const WCHAR*s2)
-{
-    return wcscasecmp(s1, s2);
-}
-
-SHORT
-InterlockedCompareExchange16 (
-    __inout SHORT volatile *Destination,
-    __in SHORT ExChange,
-    __in SHORT Comperand
-    )
-{
-    return ktl::detail::compare_exchange(Destination, ExChange, Comperand);
-}
-
 LONGLONG
 InterlockedAdd64 (
     LONGLONG volatile *lpAddend,
@@ -586,13 +392,6 @@ InterlockedAdd64 (
 {
     return std::atomic_ref(*lpAddend) += addent;
 }
-
-
-CHAR InterlockedExchange8(CHAR volatile *Target, CHAR Value)
-{
-    return ktl::detail::exchange(Target, Value);
-}
-
 
 #define MAXUSHORT   0xffff
 #define MAX_USTRING ( sizeof(WCHAR) * (MAXUSHORT/sizeof(WCHAR)) )

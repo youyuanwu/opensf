@@ -1187,6 +1187,19 @@ for SF consumers outside KTL, including Common and serialization. The optional
 Keep the 16-bit `WCHAR`
 wire format and the SDK's COM types and calling conventions intact.
 
+After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
+This separate check matches undefined symbols in native objects (including
+tests) against functions defined by `ktlpal.cpp` and `KtlEnvironment.cpp`.
+CI rejects new backend functions and new source/function pairs. Compare
+`--snapshot` with [ktl_shims.txt](../../opensf/tools/ktl_shims.txt) and
+remove entries as callers migrate. Check inline helpers separately:
+`KInterlocked.h` calls, including coroutine fences in `KAsyncContext.h`,
+do not create undefined references to either backend.
+
+KTL sends Linux events directly to LTTng using the original event groups.
+The registered trace callback is independent of that filter. Console
+mirroring requires both `DEBUGOUT_TO_CONSOLE` and `KDbgMirrorToDebugger`.
+
 KTL's [clock conversions](../../src/prod/ktl/src/inc/KtlTime.h) use 100 ns
 ticks. `KNt::GetSystemTime()` counts from 1601 UTC for persisted timestamps.
 `GetPerformanceTime()` uses `steady_clock` for elapsed time, as does the

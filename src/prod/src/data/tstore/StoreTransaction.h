@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <vector>
 
 #define STORETRANSACTION_TAG 'nxTS'
@@ -318,7 +319,7 @@ namespace Data
 
             void Close() override
             {
-                if (InterlockedIncrement64(&clearLocks_) == 1)
+                if (++clearLocks_ == 1)
                 {
                     ClearLocks();
                     if (containerSPtr_ != nullptr)
@@ -434,7 +435,7 @@ namespace Data
             std::vector<LockControlBlock::SPtr> keyLockRequests_;
             std::vector<PrimeLockRequest> primeLockRequests_;
             bool status_;
-            LONG64 clearLocks_;
+            std::atomic<LONG64> clearLocks_;
             StoreTransactionReadIsolationLevel::Enum readIsolationLevel_;
             LockingHints::Enum lockingHints_;
             KSharedPtr<ConcurrentDictionary2<LONG64, KSharedPtr<StoreTransaction<TKey, TValue>>>> containerSPtr_;

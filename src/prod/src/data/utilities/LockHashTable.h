@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <unordered_map>
 
 namespace Data
@@ -30,7 +31,7 @@ namespace Data
          __declspec(property(get = get_EmptyLocksCount)) LONG64 EmptyLocksCount;
          LONG64 get_EmptyLocksCount()
          {
-             return emptyLocksCount_;
+             return emptyLocksCount_.load();
          }
 
          void EnterWriteLock();
@@ -47,7 +48,7 @@ namespace Data
          std::unordered_map<ULONG64, LockHashValue::SPtr> entries_;
          KReaderWriterSpinLock lockHashTableLock_;
 
-         LONG64 emptyLocksCount_ = 0;
+         std::atomic<LONG64> emptyLocksCount_{0};
       };
    }
 }

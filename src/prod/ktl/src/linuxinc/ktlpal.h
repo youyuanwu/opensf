@@ -21,11 +21,7 @@
 #include "KInterlocked.h"
 
 extern "C" {
-ULONG EventUnregister(REGHANDLE);
-int _wcsicmp(const WCHAR *, const WCHAR *);
-SHORT InterlockedCompareExchange16(volatile SHORT *, SHORT, SHORT);
 LONGLONG InterlockedAdd64(volatile LONGLONG *, LONGLONG);
-CHAR InterlockedExchange8(volatile CHAR *, CHAR);
 ULONG RtlNtStatusToDosError(NTSTATUS);
 }
 

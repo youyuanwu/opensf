@@ -554,7 +554,7 @@ KAdaptiveTimerRoot::Parameters::ModifyParameters(
 
     for (i = 0; i < Count - 1; i += 2)
     {
-        if (_wcsicmp( ModifyStrings[i], L"MaximumTimeout" ) == 0)
+        if (wcscasecmp(ModifyStrings[i], L"MaximumTimeout") == 0)
         {
             TempParameter = _wtoi( ModifyStrings[i+1] );
             if (TempParameter != 0)
@@ -565,7 +565,7 @@ KAdaptiveTimerRoot::Parameters::ModifyParameters(
             continue;
         }
 
-        if (_wcsicmp( ModifyStrings[i], L"MinimumTimeout" ) == 0)
+        if (wcscasecmp(ModifyStrings[i], L"MinimumTimeout") == 0)
         {
             TempParameter = _wtoi( ModifyStrings[i+1] );
             if (TempParameter != 0)
@@ -575,7 +575,7 @@ KAdaptiveTimerRoot::Parameters::ModifyParameters(
 
             continue;
         }
-        if (_wcsicmp( ModifyStrings[i], L"InitialTimeInterval" ) == 0)
+        if (wcscasecmp(ModifyStrings[i], L"InitialTimeInterval") == 0)
         {
             TempParameter = _wtoi( ModifyStrings[i+1] );
             if (TempParameter != 0)
@@ -585,7 +585,7 @@ KAdaptiveTimerRoot::Parameters::ModifyParameters(
 
             continue;
         }
-        if (_wcsicmp( ModifyStrings[i], L"WeightOfExistingTime" ) == 0)
+        if (wcscasecmp(ModifyStrings[i], L"WeightOfExistingTime") == 0)
         {
             TempParameter = _wtoi( ModifyStrings[i+1] );
             if (TempParameter != 0)
@@ -595,7 +595,7 @@ KAdaptiveTimerRoot::Parameters::ModifyParameters(
 
             continue;
         }
-        if (_wcsicmp( ModifyStrings[i], L"TimeToTimeoutMultipler" ) == 0)
+        if (wcscasecmp(ModifyStrings[i], L"TimeToTimeoutMultipler") == 0)
         {
             TempParameter = _wtoi( ModifyStrings[i+1] );
             if (TempParameter != 0)
@@ -605,7 +605,7 @@ KAdaptiveTimerRoot::Parameters::ModifyParameters(
 
             continue;
         }
-        if (_wcsicmp( ModifyStrings[i], L"BackoffMultipler" ) == 0)
+        if (wcscasecmp(ModifyStrings[i], L"BackoffMultipler") == 0)
         {
             TempParameter = _wtoi( ModifyStrings[i+1] );
             if (TempParameter != 0)

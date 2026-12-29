@@ -9,6 +9,7 @@ set( CORE_SOURCES
     ../kspinlock.cpp
     ../kallocator.cpp
     ../KtlCoreAllocator.cpp
+    ../KGuid.cpp
     ../KtlSystemCoreImp.cpp
     ../KtlUtf.cpp
     ../KtlEnvironment.cpp

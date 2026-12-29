@@ -41,8 +41,8 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireReadLockAsync(
 {
     KCoShared$ApiEntry();
 
-    InterlockedIncrement(&lockWaiterCount_);
-    KFinally([&]() { InterlockedDecrement(&lockWaiterCount_); });
+    ++lockWaiterCount_;
+    KFinally([&]() { --lockWaiterCount_; });
 
     // No exception handling since no need to convert ObjectClosed to ObjectDisposed
     bool lockAcquired = true;
@@ -79,8 +79,8 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireWriteLockAsync(
 {
     KCoShared$ApiEntry();
 
-    InterlockedIncrement(&lockWaiterCount_);
-    KFinally([&]() { InterlockedDecrement(&lockWaiterCount_); });
+    ++lockWaiterCount_;
+    KFinally([&]() { --lockWaiterCount_; });
 
     // No exception handling since no need to convert ObjectClosed to ObjectDisposed
     bool lockAcquired = true;

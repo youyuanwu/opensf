@@ -91,7 +91,6 @@ LogicalLog::LogicalLog(
     , blockMetadataSize_(underlyingStream.QueryReservedMetadataSize())
     , readContext_()
     , randomGenerator_()
-    , internalFlushInProgress_(0)
     , openReason_(OpenReason::Invalid)
     , logSize_(0)
     , logSpaceRemaining_(0)
@@ -1583,9 +1582,8 @@ LogicalLog::InternalFlushAsync(
     __in BOOLEAN isBarrier,
     __in CancellationToken const & cancellationToken)
 {
-    LONG flushInProgress = InterlockedCompareExchange(&internalFlushInProgress_, 1, 0);
-
-    if (flushInProgress == 0)
+    bool expected = false;
+    if (internalFlushInProgress_.compare_exchange_strong(expected, true))
     {
         KInvariant(!writeBuffer_->IsSealed);
 
@@ -1708,7 +1706,7 @@ LogicalLog::InternalFlushAsync(
 
         KInvariant(!writeBuffer_->IsSealed);
 
-        internalFlushInProgress_ = 0;
+        internalFlushInProgress_.store(false);
     }
     else
     {

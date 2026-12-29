@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <vector>
 
 namespace Data
@@ -291,7 +292,7 @@ namespace Data
             std::vector<KWeakRef<LogicalLogStream>::SPtr> streams_;
             KSpinLock streamsLock_;
 
-            volatile LONG internalFlushInProgress_;
+            std::atomic<bool> internalFlushInProgress_{false};
 
             // Recoverable stream state
             LONGLONG nextWritePosition_;

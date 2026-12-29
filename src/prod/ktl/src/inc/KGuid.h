@@ -120,11 +120,7 @@ struct KGuid : public GUID
         }
     }
 
-    VOID CreateNew()
-    {
-        HRESULT r = UuidCreate(this);
-        KFatal(r == RPC_S_OK);
-    }
+    void CreateNew();
 };
 
 typedef KGuid* PKGuid;

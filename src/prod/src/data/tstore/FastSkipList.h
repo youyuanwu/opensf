@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <mutex>
 
@@ -17,13 +18,13 @@ namespace Data
     {
 
 #define FastSkipListConcurrentApi() \
-        InterlockedIncrement64(&numInflightOperations_); \
-        KFinally([&] {InterlockedDecrement64(&numInflightOperations_); })
+        ++numInflightOperations_; \
+        KFinally([&] { --numInflightOperations_; })
 
 #define FastSkipListSerialApi() \
-        LONG64 numInFlight = InterlockedIncrement64(&numInflightOperations_); \
+        LONG64 numInFlight = ++numInflightOperations_; \
         ASSERT_IFNOT(numInFlight == 1, "Unexpected number of inflight operations={0}", numInFlight); \
-        KFinally([&] {InterlockedDecrement64(&numInflightOperations_); }) 
+        KFinally([&] { --numInflightOperations_; })
 
       //
       // This skiplist supports concurrent adds, deletes and updates. Deltes cannot be concurrent. 
@@ -64,7 +65,7 @@ namespace Data
          typename Node::SPtr tail_ = nullptr;
          typename IComparer<TKey>::SPtr keyComparer_;
          RandomGenerator randomGenerator_;
-         mutable LONG64 numInflightOperations_;
+         mutable std::atomic<LONG64> numInflightOperations_;
 
       public:
          static NTSTATUS Create(
@@ -693,7 +694,7 @@ namespace Data
                   }
 
                   // Ensure that the node is fully initialized before physical linking starts.
-                  MemoryBarrier();
+                  std::atomic_thread_fence(std::memory_order_seq_cst);
 
                   for (int level = 0; level <= insertLevel; level++)
                   {
@@ -701,7 +702,7 @@ namespace Data
                      // Hence we only need to use a MemoryBarrier before linking in the top level.
                      if (level == insertLevel)
                      {
-                        MemoryBarrier();
+                        std::atomic_thread_fence(std::memory_order_seq_cst);
                      }
 
                      searchResult.GetPredecessor(level)->SetNextNode(level, newNode);

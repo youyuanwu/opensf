@@ -189,7 +189,7 @@ namespace Data
             __declspec(property(get = get_Count)) LONG64 Count;
             LONG64 get_Count() const override
             {
-                auto countSnap = count_;
+                auto countSnap = count_.load();
                 STORE_ASSERT(countSnap >= 0, "Count {1} cannot be negative", countSnap);
                 return countSnap;
             }
@@ -1861,7 +1861,7 @@ namespace Data
                 ULONG64 diskSize = co_await GetDiskSizeAsync(nextMetadataTableSPtr_);
                 LONG64 memorySize = this->Size;
 
-                perfCounters_->ItemCount.Value = count_;
+                perfCounters_->ItemCount.Value = count_.load();
                 perfCounters_->DiskSize.Value = diskSize;
                 perfCounters_->MemorySize.Value = memorySize;
 
@@ -1869,7 +1869,7 @@ namespace Data
                     traceComponent_->PartitionId, traceComponent_->TraceTag,
                     fileId_,
                     stopwatch.ElapsedMilliseconds,
-                    count_,
+                    count_.load(),
                     diskSize,
                     memorySize);
             }
@@ -4212,14 +4212,14 @@ namespace Data
 
             LONG64 IncrementCount(__in LONG64 txnId, __in LONG64 commitLSN)
             {
-                LONG64 newCount = InterlockedIncrement64(&count_);
+                LONG64 newCount = ++count_;
                 STORE_ASSERT(newCount >= 0, "New count {1} cannot be negative. TxnID: {2}, CommitLSN: {3}", newCount, txnId, commitLSN);
                 return newCount;
             }
 
             LONG64 DecrementCount(__in LONG64 txnId, __in LONG64 commitLSN)
             {
-                LONG64 newCount = InterlockedDecrement64(&count_);
+                LONG64 newCount = --count_;
                 STORE_ASSERT(newCount >= 0, "New count {1} cannot be negative. TxnID: {2}, CommitLSN: {3}", newCount, txnId, commitLSN);
                 return newCount;
             }
@@ -4501,7 +4501,7 @@ namespace Data
 
                 STORE_ASSERT(consolidationManagerSPtr_ != nullptr, "consolidationManagerSPtr_ != nullptr");
 
-                LONG64 oldCount = InterlockedExchange64(&count_, 0);
+                LONG64 oldCount = count_.exchange(0);
                 STORE_ASSERT(oldCount >= 0, "Old count {1} must not be negative", oldCount);
 
                 bool snapEnableSweep = enableSweep_;
@@ -4593,7 +4593,7 @@ namespace Data
 
                     // Introducing a memory barrier since order of the instructions is significant.
                     // We do not want to enable sweep before all load operations have completed.
-                    MemoryBarrier();
+                    std::atomic_thread_fence(std::memory_order_seq_cst);
                     enableSweep_ = snapEnableSweep;
                     StoreEventSource::Events->StorePreloadValues(
                         traceComponent_->PartitionId, traceComponent_->TraceTag,
@@ -5311,7 +5311,7 @@ namespace Data
             bool hasPersistedState_;
 
             FABRIC_STATE_PROVIDER_ID storeId_;
-            LONG64 count_;
+            std::atomic<LONG64> count_;
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_ = nullptr;
             HashFunctionType func_;
             LockManager::SPtr lockManager_ = nullptr;

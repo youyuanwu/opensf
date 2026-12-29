@@ -26,8 +26,9 @@ Abstract:
 #include "KBufferTests.h"
 #include <CommandLineParser.h>
 
+#if !defined(PLATFORM_UNIX)
 #include <ktlevents.um.h>
-
+#endif
 
 NTSTATUS
 KBufferTestX(

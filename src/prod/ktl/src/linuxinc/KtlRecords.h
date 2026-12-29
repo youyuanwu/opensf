@@ -324,8 +324,6 @@ typedef enum _SYSTEM_INFORMATION_CLASS
     MaxSystemInfoClass
 } SYSTEM_INFORMATION_CLASS;
 
-#define DPFLTR_ERROR_LEVEL 0
-#define DPFLTR_TRACE_LEVEL 2
 #define METHOD_BUFFERED 0
 #define METHOD_NEITHER 3
 #define CTL_CODE(DeviceType, Function, Method, Access)                                                       \

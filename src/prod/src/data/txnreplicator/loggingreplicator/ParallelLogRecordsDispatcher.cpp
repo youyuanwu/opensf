@@ -85,7 +85,7 @@ void ParallelLogRecordsDispatcher::ProcessConcurrentAtomicOperations(__in KArray
 
 void ParallelLogRecordsDispatcher::ProcessedSpawnedTransaction()
 {
-    LONG64 remainingTransactions = InterlockedDecrement64(&numberOfSpawnedTransactions_);
+    auto remainingTransactions = --numberOfSpawnedTransactions_;
 
     ASSERT_IFNOT(
         remainingTransactions >= 0,
