@@ -1198,8 +1198,9 @@ shared-memory slots. Keep KTL's sequentially consistent ordering unless a
 weaker ordering has been justified for the whole protocol. Log ASN and LSN
 types retain volatile scalar storage for compatibility; their conditional
 updates use Clang atomics because libc++ cannot compare-exchange through
-`atomic_ref<volatile T>`. The broker's 128-bit compare-exchange is separate
-from the retired scalar helpers.
+`atomic_ref<volatile T>`. `KSPtrBroker` publishes the pointer and its owned
+reference count in one lock-free 16-byte `std::atomic`. On x86-64 only
+`KPointer.cpp` needs `-mcx16`; keep the atomic operations in that file.
 
 KXM uses `std::expected` and `std::error_code` for driver and completion
 results. A failed syscall returns `opensf::os::errno_code()`; a failed driver

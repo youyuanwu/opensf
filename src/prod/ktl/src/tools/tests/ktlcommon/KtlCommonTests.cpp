@@ -18,7 +18,6 @@ Abstract:
 
 --*/
 #pragma once
-#define UnitTest_KSPtrBroker 1
 
 #include <wchar.h>
 #include <string.h>
@@ -3485,18 +3484,8 @@ namespace KSPtrBrokerTest
         KInvariant(testArray1->GetRefCount() == 1);
         KInvariant(testArray2->GetRefCount() == 1);
 
-        // Prove basic non-racing behavior of AtomicRef and KSPtrBroker is correct
         {
-            KInvariant(KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount == 0);
-            KSPtrBroker<KSharedArray<int>>   testBroker;
-            KSPtrBroker<KSharedBase>::AtomicRef a;
-            a._Raw._Value[0] = 0x55;
-            a._Raw._Value[1] = 0xAA;
-            KSPtrBroker<KSharedBase>::AtomicRef b;
-            b = a;
-            KInvariant(KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount == 0);
-
-            KInvariant(KSPtrBroker<KSharedArray<int>>::Test_AtomicRead128SpinCount == 0);
+            KSPtrBroker<KSharedArray<int>> testBroker;
             KInvariant(testBroker.Get() == nullptr);
             testBroker.Put(testArray1, 100);
             KInvariant(testArray1->GetRefCount() == 101);
@@ -3522,169 +3511,9 @@ namespace KSPtrBrokerTest
             KInvariant(testArray1->GetRefCount() == 3);
             (testBroker.Get(100)) = nullptr;
             KInvariant(testArray1->GetRefCount() == 102);
-            KInvariant(KSPtrBroker<KSharedArray<int>>::Test_AtomicRead128SpinCount == 0);
         }
-        
-        //* Prove AtomicRead() will retry in light of racing writes modify the state being atomically read
-        {
-            KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount = 0;
-
-            auto WiProcessor = [](KSPtrBroker<KSharedBase>::AtomicRef* Param) -> void
-            {
-                KSPtrBroker<KSharedBase>::AtomicRef copy;
-
-                do
-                {
-                    KSPtrBroker<KSharedBase>::AtomicRef::AtomicRead128(*Param, copy);
-                } while (KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount < 50);
-            };
-
-            KSPtrBroker<KSharedBase>::AtomicRef a;
-            KThreadPool::ParameterizedWorkItem<KSPtrBroker<KSharedBase>::AtomicRef*> wi(&a, WiProcessor);
-
-            System.DefaultSystemThreadPool().QueueWorkItem(wi, FALSE);
-
-            while (KSPtrBroker<KSharedBase>::Test_AtomicRead128SpinCount < 50)
-            {
-                a._Raw._Value[0] = rand();
-                a._Raw._Value[1] = rand();
-            }
-        }
-
-        //* Prove racing Put()s will retry and settle with a correct value
-        {
-            KSPtrBroker<KSharedBase>::Test_PutSpinCount = 0;
-
-            struct TestParams
-            {
-                KSPtrBroker<KSharedBase>*   _testBroker;
-                KSharedArray<int>*          _testRefCountObj;
-            } testParams;
-
-            auto WiProcessor = [](TestParams* Param) -> void
-            {
-                do
-                {
-                    Param->_testBroker->Put(Param->_testRefCountObj, 100);
-                } while (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 50);
-            };
-
-            KSPtrBroker<KSharedBase> testBroker;
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi(&testParams, WiProcessor);
-
-            testParams._testBroker = &testBroker;
-            testParams._testRefCountObj = testArray1.RawPtr();
-
-            System.DefaultSystemThreadPool().QueueWorkItem(wi, FALSE);
-
-            while (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 50)
-            {
-                testBroker.Put(testArray2.RawPtr(), 100);
-            }
-            KNt::Sleep(500);
-
-            KSharedBase::SPtr result = testBroker.Get(100);
-            KInvariant((result.RawPtr() == testArray1.RawPtr()) || (result.RawPtr() == testArray2.RawPtr()));
-        }
-
-        //* Prove racing Get()s will retry and settle with a correct value
-        {
-            KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount = 0;
-            KSPtrBroker<KSharedBase>::Test_GetSpinCount = 0;
-
-            struct TestParams
-            {
-                KSPtrBroker<KSharedBase>*   _testBroker;
-                KSharedArray<int>*          _testRefCountObj;
-            } testParams;
-
-            auto WiProcessor = [](TestParams* Param) -> void
-            {
-                do
-                {
-                    Param->_testBroker->Get(2);
-                    Param->_testBroker->Get(2);
-                    Param->_testBroker->Get(2);
-                } while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 2) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 2));
-            };
-
-            KSPtrBroker<KSharedBase> testBroker;
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi1(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi2(&testParams, WiProcessor);
-
-            testParams._testBroker = &testBroker;
-            testParams._testRefCountObj = testArray1.RawPtr();
-            testBroker.Put(testArray1.RawPtr(), 2);
-
-            System.DefaultThreadPool().QueueWorkItem(wi, FALSE);
-            System.DefaultThreadPool().QueueWorkItem(wi1, FALSE);
-            System.DefaultThreadPool().QueueWorkItem(wi2, FALSE);
-
-            while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 2) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 2))
-            {
-                KNt::Sleep(10);
-            }
-            KNt::Sleep(500);
-
-            KInvariant(testBroker.Get(5).RawPtr() == testArray1.RawPtr());
-        }
-
         KInvariant(testArray1->GetRefCount() == 1);
         KInvariant(testArray2->GetRefCount() == 1);
-
-        //* Prove racing Get()s and Put()s will retry and settle with a correct value
-        {
-            KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount = 0;
-            KSPtrBroker<KSharedBase>::Test_GetSpinCount = 0;
-            KSPtrBroker<KSharedBase>::Test_GetBackoutCount = 0;
-            KSPtrBroker<KSharedBase>::Test_PutSpinCount = 0;
-
-            struct TestParams
-            {
-                KSPtrBroker<KSharedBase>*   _testBroker;
-                KSharedArray<int>*          _testRefCountObj;
-            } testParams;
-
-            auto WiProcessor = [](TestParams* Param) -> void
-            {
-                do
-                {
-                    Param->_testBroker->Get(2);
-                    Param->_testBroker->Put(Param->_testRefCountObj, 2);
-
-                } while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 10) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 10)
-                    || (KSPtrBroker<KSharedBase>::Test_GetBackoutCount < 10) || (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 10));
-            };
-
-            KSPtrBroker<KSharedBase> testBroker;
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi1(&testParams, WiProcessor);
-            KThreadPool::ParameterizedWorkItem<TestParams*> wi2(&testParams, WiProcessor);
-
-            testParams._testBroker = &testBroker;
-            testParams._testRefCountObj = testArray1.RawPtr();
-            testBroker.Put(testArray1.RawPtr(), 2);
-
-            System.DefaultSystemThreadPool().QueueWorkItem(wi, FALSE);
-            System.DefaultSystemThreadPool().QueueWorkItem(wi1, FALSE);
-            System.DefaultSystemThreadPool().QueueWorkItem(wi2, FALSE);
-
-            while ((KSPtrBroker<KSharedBase>::Test_GetHoldAllocateCount < 10) || (KSPtrBroker<KSharedBase>::Test_GetSpinCount < 10)
-                || (KSPtrBroker<KSharedBase>::Test_GetBackoutCount < 10) || (KSPtrBroker<KSharedBase>::Test_PutSpinCount < 10))
-            {
-                testBroker.Put(testArray1.RawPtr(), 2);
-                testBroker.Put(testArray2.RawPtr(), 2);
-                testBroker.Get(2);
-            }
-            KNt::Sleep(500);
-
-            KInvariant((testBroker.Get(2).RawPtr() == testArray1.RawPtr()) || (testBroker.Get(2).RawPtr() == testArray2.RawPtr()));
-        }
-
-        KInvariant(testArray1->GetRefCount() == 1);
-        KInvariant(testArray2->GetRefCount() == 1);
-
         KTestPrintf("KSPtrBrokerTest: Completed\n");
     }
 }

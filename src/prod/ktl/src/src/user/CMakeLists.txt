@@ -10,6 +10,7 @@ set( CORE_SOURCES
     ../kallocator.cpp
     ../KtlCoreAllocator.cpp
     ../KGuid.cpp
+    ../KPointer.cpp
     ../KtlSystemCoreImp.cpp
     ../KtlUtf.cpp
     ../kmemchannel.cpp
@@ -21,7 +22,6 @@ set( FULL_SOURCES
     ../knodetable.cpp
     ../ktlbase.cpp
     ../KtlSystemBase.cpp
-    ../KPointer.cpp
     ../kwstring.cpp
     ../kchecksum.cpp
     ../kvariant.cpp
@@ -102,6 +102,10 @@ include_directories("../kxm/common/")
 include_directories("../kxm/user/inc")
 
 ################################### KTL CORE ##################################
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    # Keep the broker's 16-byte atomic operations lock-free.
+    set_source_files_properties(../KPointer.cpp PROPERTIES COMPILE_OPTIONS "-mcx16")
+endif()
 add_library(objects_ktlcore OBJECT ${CORE_SOURCES})
 target_link_libraries(objects_ktlcore PRIVATE PkgConfig::ICU_UC)
 target_compile_definitions(objects_ktlcore PUBLIC KTL_CORE_LIB)

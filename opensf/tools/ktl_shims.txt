@@ -2,6 +2,7 @@ CreateIoCompletionPort
 GetQueuedCompletionStatus
 InterlockedAdd64
 InterlockedCompareExchange
+InterlockedCompareExchange128
 InterlockedCompareExchange64
 InterlockedCompareExchangePointer
 InterlockedDecrement

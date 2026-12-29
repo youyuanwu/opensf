@@ -432,6 +432,51 @@ static void CheckBufferAndReferences(KAllocator& allocator)
     KInvariant(buffer->GetRefCount() == 1);
 }
 
+static void CheckSharedPointerBroker(KAllocator& allocator)
+{
+    KBuffer::SPtr first, second;
+    KInvariant(NT_SUCCESS(KBuffer::Create(1, first, allocator)));
+    KInvariant(NT_SUCCESS(KBuffer::Create(2, second, allocator)));
+    {
+        KSPtrBroker<KBuffer> broker;
+        KInvariant(!broker.Get());
+        KBuffer::SPtr moved = first;
+        broker.Put(std::move(moved), 2);
+        KInvariant(!moved);
+        auto held = broker.Get(2);
+        broker.Put(nullptr);
+        KInvariant(held.RawPtr() == first.RawPtr() && first->GetRefCount() == 2);
+        held.Reset();
+
+        broker.Put(first, 1);
+        KInvariant(first->GetRefCount() == 3);
+        KInvariant(broker.Get(2).RawPtr() == first.RawPtr());
+        KInvariant(first->GetRefCount() == 4);
+
+        std::barrier start(4);
+        auto read = [&]
+        {
+            start.arrive_and_wait();
+            for (int i = 0; i < 2000; ++i)
+            {
+                auto value = broker.Get(2);
+                KInvariant(value.RawPtr() == first.RawPtr() || value.RawPtr() == second.RawPtr());
+            }
+        };
+        auto write = [&](KBuffer* value)
+        {
+            start.arrive_and_wait();
+            for (int i = 0; i < 2000; ++i) { broker.Put(value, 2); }
+        };
+        std::thread reader(read), writer1(write, first.RawPtr()), writer2(write, second.RawPtr());
+        read();
+        reader.join();
+        writer1.join();
+        writer2.join();
+    }
+    KInvariant(first->GetRefCount() == 1 && second->GetRefCount() == 1);
+}
+
 static void CheckAwaitableRace()
 {
     ktl::AwaitableState state;
@@ -481,6 +526,7 @@ int main()
     CheckQueues();
     CheckAllocators(system);
     CheckBufferAndReferences(system.NonPagedAllocator());
+    CheckSharedPointerBroker(system.NonPagedAllocator());
     CheckAwaitableRace();
     KtlSystem::Shutdown();
     return 0;

@@ -18,6 +18,7 @@
 #pragma once
 
 #include <kspinlock.h>
+#include <atomic>
 #include <memory>
 
 // isSharedClassImp detects the presence of KIsSharedClassImp in T.
@@ -980,9 +981,25 @@ private:
     }
 
 
-//* KSPtrBroker - Safe SPtr "server" that only uses two ICE128s on fast path
+class KSPtrBrokerBase
+{
+protected:
+    void Store(KSharedBase* object, LONG blockSize, bool transfer);
+    KSharedBase* Take(LONG blockSize);
+
+private:
+    struct Batch
+    {
+        ULONG64 ownedRefs;
+        KSharedBase* object;
+    };
+    static_assert(sizeof(Batch) == 16);
+    std::atomic<Batch> _Current{};
+};
+
+// Publish the pointer and its batch of owned references as one atomic value.
 template<typename TShared>
-class KSPtrBroker
+class KSPtrBroker : private KSPtrBrokerBase
 {
     K_DENY_COPY(KSPtrBroker);
 
@@ -998,294 +1015,31 @@ public:
         Put(nullptr);
     }
 
-    //* Store a thread-safe reference value to the supplied KShared<> derivation. Once 
-    //  set via a Put() method, the Get() method may be used to retrieve safe copies of
-    //  the value set. Racing Put()s and Get()s are guarenteed to be thread safe; Get()s
-    //  will always return a valid SPtr value that was present at some point in time.
-    //
-    //  Parameters:
-    //      NewCurrent - reference to be stored OR nullptr to release the current reference
-    //      AllocBlkSize - optional - defaults to 100. This is the number of batched reference
-    //                     counts to acquire from NewCurrent during the safe store.             
-    //  
-    void Put(__in_opt TShared* const NewCurrent, __in_opt LONG AllocBlkSize = 100);
-    void Put(__in KSharedPtr<TShared>& NewCurrent, __in_opt LONG AllocBlkSize = 100);
-    void Put(__in KSharedPtr<TShared>&& NewCurrent, __in_opt LONG AllocBlkSize = 100);
-
-    //* Retrieve a safe and consistent snapshot SPtr for a currently stored KShared<> derivation object.
-    //  
-    //  Parameters:
-    //      AllocBlkSize - optional - defaults to 100. This is the number of batched reference
-    //                     counts to acquire from the current KShared during the safe Get if the count 
-    //                     runs low.             
-    //
-    KSharedPtr<TShared> Get(__in_opt LONG AllocBlkSize = 100);
-
-public:
-    #if UnitTest_KSPtrBroker
-        static LONG volatile Test_AtomicRead128SpinCount;
-        static LONG volatile Test_PutSpinCount;
-        static LONG volatile Test_GetSpinCount;
-        static LONG volatile Test_GetBackoutCount;
-        static LONG volatile Test_GetHoldAllocateCount;
-    #endif
-
-    struct Int128
+    // Publish a batch of at least two references, or clear the broker with nullptr.
+    void Put(__in_opt TShared* const NewCurrent, __in_opt LONG AllocBlkSize = 100)
     {
-        volatile LONG64 _Value[2];
-    };
+        Store(NewCurrent, AllocBlkSize, false);
+    }
 
-    struct BatchSPtr
+    void Put(__in KSharedPtr<TShared>& NewCurrent, __in_opt LONG AllocBlkSize = 100)
     {
-        ULONG       _OwnedRefs;
-        TShared*    _Obj;
-    };
+        Put(NewCurrent.RawPtr(), AllocBlkSize);
+    }
 
-    union AtomicRef
+    void Put(__in KSharedPtr<TShared>&& NewCurrent, __in_opt LONG AllocBlkSize = 100)
     {
-        Int128      _Raw;
-        BatchSPtr   _BSPtr;
+        Store(NewCurrent.Detach(), AllocBlkSize, true);
+    }
 
-        //* The intel x64 processor only support one atomic 128-bit memory instruction - ICE128.
-        //  This primitive uses that ICE128 to effect an atomic 128 memory read.
-        //
-        __forceinline static void AtomicRead128(__in const AtomicRef& From, __out AtomicRef& Dest)
-        {
-            #if UnitTest_KSPtrBroker
-            int         spinCount = 0;
-            #endif
-
-            do
-            {
-                #if UnitTest_KSPtrBroker
-                    spinCount++;
-                #endif
-
-                // Snap 128 bits - potentially inconsistent read
-                Dest._Raw._Value[0] = From._Raw._Value[0];
-                Dest._Raw._Value[1] = From._Raw._Value[1];
-
-            // Use ICE128 in a non-modifing form to detect inconsistent reads from above
-            } while (InterlockedCompareExchange128(
-                const_cast<volatile LONG64*>(&From._Raw._Value[0]),     // Dest
-                Dest._Raw._Value[1], Dest._Raw._Value[0],               // New value
-                (LONG64*)&Dest._Raw._Value[0]) == 0);                   // Comp / result value
-
-            #if UnitTest_KSPtrBroker
-            if (spinCount > 1)
-            {
-                ++std::atomic_ref(Test_AtomicRead128SpinCount);
-            }
-            #endif
-        }
-
-        __forceinline AtomicRef()
-        {
-            _Raw._Value[0] = 0;
-            _Raw._Value[1] = 0;
-        }
-
-        __forceinline AtomicRef(const AtomicRef& Src)
-        {
-            AtomicRead128(Src, *this);
-        }
-        __forceinline AtomicRef& operator=(const AtomicRef& Src)
-        {
-            AtomicRead128(Src, *this);
-            return *this;
-        }
-
-        __forceinline void UnsafeCopy(const AtomicRef& Src)
-        {
-            _Raw._Value[0] = Src._Raw._Value[0];
-            _Raw._Value[1] = Src._Raw._Value[1];
-        }
-    };
-    static_assert(sizeof(Int128)    == 16, "Int128 size mismatch");
-    static_assert(sizeof(BatchSPtr) == 16, "BatchSPtr size mismatch");
-    static_assert(sizeof(AtomicRef) == 16, "AtomicRef size mismatch");
-
-private:
-    __declspec(align(16))
-    AtomicRef      _Current;
+    // Return a snapshot that stays alive across racing Put calls. AllocBlkSize
+    // controls the number of new references to acquire when the batch runs low.
+    KSharedPtr<TShared> Get(__in_opt LONG AllocBlkSize = 100)
+    {
+        KSharedPtr<TShared> result;
+        result.Attach(static_cast<TShared*>(Take(AllocBlkSize)));
+        return result;
+    }
 };
-
-#if UnitTest_KSPtrBroker
-    template<typename TShared>
-    LONG volatile KSPtrBroker<TShared>::Test_AtomicRead128SpinCount = 0;
-
-    template<typename TShared>
-    LONG volatile KSPtrBroker<TShared>::Test_PutSpinCount = 0;
-
-    template<typename TShared>
-    LONG volatile KSPtrBroker<TShared>::Test_GetSpinCount = 0;
-
-    template<typename TShared>
-    LONG volatile KSPtrBroker<TShared>::Test_GetBackoutCount = 0;
-
-    template<typename TShared>
-    LONG volatile KSPtrBroker<TShared>::Test_GetHoldAllocateCount = 0;
-#endif
-
-
-template<typename TShared>
-void KSPtrBroker<TShared>::Put(__in_opt TShared* const NewCurrent, __in_opt LONG AllocBlkSize)
-{
-    AllocBlkSize = __max(AllocBlkSize, 2);      // deadlock avoidance
-
-    AtomicRef   newValue;
-    AtomicRef   currValue;
-
-    // Compute new current value and batch allocate refs if not clearing current value
-    newValue._BSPtr._OwnedRefs = (NewCurrent == nullptr) ? 0 : AllocBlkSize;
-    newValue._BSPtr._Obj = NewCurrent;
-
-    if (NewCurrent != nullptr)
-    {
-        // Acquire a batch of refs for NewCurrent
-        NewCurrent->AddRefs(AllocBlkSize);
-    }
-
-    #if UnitTest_KSPtrBroker
-    int         spinCount = 0;
-    #endif
-
-    do
-    {
-        AtomicRef::AtomicRead128(_Current, currValue);          // snap consistent current value
-
-        #if UnitTest_KSPtrBroker
-            spinCount++;
-        #endif
-    } while (InterlockedCompareExchange128(
-                const_cast<volatile LONG64*>(&_Current._Raw._Value[0]),     // Dest
-                newValue._Raw._Value[1], newValue._Raw._Value[0],           // New value
-                (LONG64*)&currValue._Raw._Value[0]) == 0);                  // Comp / result value
-
-    if (currValue._BSPtr._Obj != nullptr)
-    {
-        // The old current had refs - give them back
-        currValue._BSPtr._Obj->ReleaseRefs(currValue._BSPtr._OwnedRefs);
-    }
-
-    #if UnitTest_KSPtrBroker
-        if (spinCount > 1)
-        {
-            ++std::atomic_ref(Test_PutSpinCount);
-        }
-    #endif
-}
-
-template<typename TShared>
-void KSPtrBroker<TShared>::Put(__in KSharedPtr<TShared>&& NewCurrent, __in_opt LONG AllocBlkSize)
-{
-    KSharedPtr<TShared>   newCurrent = std::move(NewCurrent);
-    Put(newCurrent.RawPtr(), AllocBlkSize + 1);             // Include any ref-count being Moved in  
-    newCurrent.Detach();
-}
-
-template<typename TShared>
-void KSPtrBroker<TShared>::Put(__in KSharedPtr<TShared>& NewCurrent, __in_opt LONG AllocBlkSize)
-{
-    Put(NewCurrent.RawPtr(), AllocBlkSize);
-}
-
-template<typename TShared>
-KSharedPtr<TShared> KSPtrBroker<TShared>::Get(__in_opt LONG AllocBlkSize)
-{
-    AllocBlkSize = __max(AllocBlkSize, 2);      // deadlock avoidance
-
-    AtomicRef   currValue;
-    AtomicRef   newValue;
-
-    #if UnitTest_KSPtrBroker
-        int     holdCount = 0;
-        int     spinCount = 0;
-    #endif
-
-    do
-    {
-        // Wait while valid ptr and other Get() thread is rechanging _OwnedRefs
-        #if UnitTest_KSPtrBroker
-        holdCount = 0;
-        #endif
-
-        do
-        {
-            AtomicRef::AtomicRead128(_Current, currValue);          // snap consistent current value
-            KAssert((currValue._BSPtr._Obj == nullptr) || (currValue._BSPtr._OwnedRefs != 0));
-
-            #if UnitTest_KSPtrBroker
-                holdCount++;
-            #endif
-        } while ((currValue._BSPtr._Obj != nullptr) && (currValue._BSPtr._OwnedRefs == 1));
-
-        #if UnitTest_KSPtrBroker
-            spinCount++;
-            if (holdCount > 1)
-            {
-                ++std::atomic_ref(Test_GetHoldAllocateCount);
-            }
-        #endif
-
-        // currValue holds atomic read of _Current
-        if (currValue._BSPtr._Obj == nullptr)
-        {
-            KAssert(currValue._BSPtr._OwnedRefs == 0);
-
-            // Current state is not ref'ing an KShared<TShared>
-            return {};      // return SPtr(nullptr)
-        }
-
-        // compute new value
-        newValue.UnsafeCopy(currValue);     // NOTE: Extra read in debug build - retail fixes it
-        newValue._BSPtr._OwnedRefs--;       // The ref we want to take
-
-    } while (InterlockedCompareExchange128(
-        const_cast<volatile LONG64*>(&_Current._Raw._Value[0]),     // Dest
-        newValue._Raw._Value[1], newValue._Raw._Value[0],           // New value
-        (LONG64*)&currValue._Raw._Value[0]) == 0);                  // Comp / result value))
-
-    #if UnitTest_KSPtrBroker
-        if (spinCount > 1)
-        {
-            ++std::atomic_ref(Test_GetSpinCount);
-        }
-    #endif
-
-    // We took a ref count from the current value - that will be the result
-    if (newValue._BSPtr._OwnedRefs == 1)
-    {
-        // The thread that takes current ref count to 1 must 
-        // refresh the current allocation of ref counts
-        KAssert(currValue._BSPtr._OwnedRefs == 2);      // if at this point, _Current ref count must have been 2
-        currValue._BSPtr._OwnedRefs = 1;                // and now ang other Get() threads must be stuck at 1 if 
-                                                        // until this thread rechanges the count or changing puts 
-                                                        // occured
-
-        newValue._BSPtr._OwnedRefs = 1 + AllocBlkSize;  // Optimistic: Allocate a new block of ref counts
-        newValue._BSPtr._Obj->AddRefs(AllocBlkSize);
-
-        // Try and apply (add in) the new ref counts
-        if (InterlockedCompareExchange128(
-            const_cast<volatile LONG64*>(&_Current._Raw._Value[0]), // Dest
-            newValue._Raw._Value[1], newValue._Raw._Value[0],       // New value
-            (LONG64*)&currValue._Raw._Value[0]) == 0)               // Comp / result value)))
-        {
-            #if UnitTest_KSPtrBroker
-                ++std::atomic_ref(Test_GetBackoutCount);
-            #endif
-
-            // Something changed under us - Give back the newly allocated block of ref counts
-            newValue._BSPtr._Obj->ReleaseRefs(AllocBlkSize);
-        }
-    }
-
-    // Return acquired sptr using the ref count we hold implicitly
-    KSharedPtr<TShared> result;
-    result.Attach(newValue._BSPtr._Obj);
-    return result;
-}
 
 //
 // This template converts a class T that is not derived from KShared<T>
