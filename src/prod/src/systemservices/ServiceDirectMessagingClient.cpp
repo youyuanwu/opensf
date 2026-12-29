@@ -3,20 +3,24 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ResolverTypes.h"
 #include "ServiceDirectMessagingClient.h"
+#include "Common/ActivityId.h"
+#include "Common/AsyncOperation.h"
+#include "Common/RootedObject.h"
+#include "Common/RwLock.h"
+#include "Common/TextTraceComponent.h"
+#include "Common/TimeoutHelper.h"
+#include "ServiceModel/federation/NodeInstance.h"
+#include "Transport/IDatagramTransport.h"
+#include "SystemServiceLocation.h"
+#include "SystemServiceResolver.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace std;
 using namespace Common;
-using namespace ServiceModel;
 using namespace Transport;
-using namespace Reliability;
-using namespace Query;
-using namespace Naming;
-
 using namespace SystemServices;
 
 // *** Private ServiceDirectMessagingClient::Impl
@@ -28,8 +32,8 @@ class ServiceDirectMessagingClient::Impl
 {
 public:
     Impl(
-        __in IDatagramTransport & transport,
-        __in SystemServiceResolver & resolver,
+        IDatagramTransport & transport,
+        SystemServiceResolver & resolver,
         ComponentRoot const & root)
         : RootedObject(root)
         , transport_(transport)
@@ -48,8 +52,8 @@ public:
 
     ErrorCode EndResolve(
         AsyncOperationSPtr const & operation, 
-        __out SystemServiceLocation & primaryLocation,
-        __out ISendTarget::SPtr & primaryTarget);
+        SystemServiceLocation & primaryLocation,
+        ISendTarget::SPtr & primaryTarget);
 
     ISendTarget::SPtr UpdateAndGetTransportTarget(wstring const & svcName, wstring const & hostAddress)
     {
@@ -116,7 +120,7 @@ class ServiceDirectMessagingClient::Impl::ResolveAsyncOperation
 {
 public:
     ResolveAsyncOperation(
-        __in ServiceDirectMessagingClient::Impl & owner,
+        ServiceDirectMessagingClient::Impl & owner,
         wstring const & serviceName,
         ActivityId const & activityId,
         TimeSpan const timeout,
@@ -135,8 +139,8 @@ public:
 
     static ErrorCode End(
         AsyncOperationSPtr const & operation, 
-        __out SystemServiceLocation & primaryLocation,
-        __out ISendTarget::SPtr & primaryTarget)
+        SystemServiceLocation & primaryLocation,
+        ISendTarget::SPtr & primaryTarget)
     {
         auto casted = AsyncOperation::End<ResolveAsyncOperation>(operation);
 
@@ -228,8 +232,8 @@ AsyncOperationSPtr ServiceDirectMessagingClient::Impl::BeginResolve(
 
 ErrorCode ServiceDirectMessagingClient::Impl::EndResolve(
     AsyncOperationSPtr const & operation, 
-    __out SystemServiceLocation & primaryLocation,
-    __out ISendTarget::SPtr & primaryTarget)
+    SystemServiceLocation & primaryLocation,
+    ISendTarget::SPtr & primaryTarget)
 {
     return ResolveAsyncOperation::End(operation, primaryLocation, primaryTarget);
 }
@@ -237,16 +241,16 @@ ErrorCode ServiceDirectMessagingClient::Impl::EndResolve(
 // *** Public ServiceDirectMessagingClient
 
 ServiceDirectMessagingClientSPtr ServiceDirectMessagingClient::Create(
-    __in Transport::IDatagramTransport & transport,
-    __in SystemServiceResolver & resolver,
+    Transport::IDatagramTransport & transport,
+    SystemServiceResolver & resolver,
     Common::ComponentRoot const & root)
 {
     return shared_ptr<ServiceDirectMessagingClient>(new ServiceDirectMessagingClient(transport, resolver, root));
 }
 
 ServiceDirectMessagingClient::ServiceDirectMessagingClient(
-    __in Transport::IDatagramTransport & transport,
-    __in SystemServiceResolver & resolver,
+    Transport::IDatagramTransport & transport,
+    SystemServiceResolver & resolver,
     Common::ComponentRoot const & root)
     : implUPtr_(make_unique<Impl>(transport, resolver, root))
 {
@@ -264,8 +268,8 @@ Common::AsyncOperationSPtr ServiceDirectMessagingClient::BeginResolve(
 
 Common::ErrorCode ServiceDirectMessagingClient::EndResolve(
     Common::AsyncOperationSPtr const & operation, 
-    __out SystemServiceLocation & primaryLocation,
-    __out ISendTarget::SPtr & primaryTarget)
+    SystemServiceLocation & primaryLocation,
+    ISendTarget::SPtr & primaryTarget)
 {
     return implUPtr_->EndResolve(operation, primaryLocation, primaryTarget);
 }

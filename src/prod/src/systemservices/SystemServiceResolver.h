@@ -5,8 +5,32 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+#include <vector>
+#include "Common/AsyncOperationFwd.h"
+
+namespace Common
+{
+    class ActivityId;
+    class ComponentRoot;
+    class ErrorCode;
+    class TimeSpan;
+}
+
+namespace Naming { class PartitionInfo; }
+namespace Query { class QueryGateway; }
+namespace Reliability
+{
+    struct ConsistencyUnitId;
+    class GenerationNumber;
+    class ServiceResolver;
+    class ServiceTableEntry;
+}
+
 namespace SystemServices
 {
+    class SystemServiceLocation;
     class SystemServiceResolver;
     typedef std::shared_ptr<SystemServiceResolver> SystemServiceResolverSPtr;
 
@@ -14,8 +38,8 @@ namespace SystemServices
     {
     public:
         static SystemServiceResolverSPtr Create(
-            __in Query::QueryGateway & query,
-            __in Reliability::ServiceResolver & resolver,
+            Query::QueryGateway & query,
+            Reliability::ServiceResolver & resolver,
             Common::ComponentRoot const &);
 
         Common::AsyncOperationSPtr BeginResolve(
@@ -34,14 +58,14 @@ namespace SystemServices
 
         Common::ErrorCode EndResolve(
             Common::AsyncOperationSPtr const &, 
-            __out SystemServiceLocation & primaryLocation,
-            __out std::vector<std::wstring> & secondaryLocations);
+            SystemServiceLocation & primaryLocation,
+            std::vector<std::wstring> & secondaryLocations);
 
         Common::ErrorCode EndResolve(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<Reliability::ServiceTableEntry> & serviceEntries,
-            __out Naming::PartitionInfo & partitionInfo,
-            __out Reliability::GenerationNumber & generation);
+            std::vector<Reliability::ServiceTableEntry> & serviceEntries,
+            Naming::PartitionInfo & partitionInfo,
+            Reliability::GenerationNumber & generation);
 
         void MarkLocationStale(std::wstring const & serviceName);
 
@@ -49,8 +73,8 @@ namespace SystemServices
 
     private:
         SystemServiceResolver(
-            __in Query::QueryGateway & query,
-            __in Reliability::ServiceResolver & resolver,
+            Query::QueryGateway & query,
+            Reliability::ServiceResolver & resolver,
             Common::ComponentRoot const &);
 
         class Impl;

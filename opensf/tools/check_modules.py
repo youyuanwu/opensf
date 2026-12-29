@@ -183,6 +183,7 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/ErrorCodeDetails.cpp.o",
     "/FileChangeMonitor.Linux.cpp.o", "/FileChangeMonitor.Test.cpp.o",
     "/CachedFile.cpp.o", "/CachedFile.Test.cpp.o", "/MonitoredConfigSettingsConfigStore.cpp.o",
     "/UnreliableTransportHelper.cpp.o", "/servicemodel/deployment.cppm.o",
@@ -233,7 +234,7 @@ SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
     "/VersionRange.cpp.o", "/VersionRangeCollection.cpp.o", "/MigrationInitData.cpp.o",
     "/servicemodel/faultanalysis.cppm.o", "/servicemodel/chaos.cppm.o",
     "/servicemodel/health.cppm.o", "/servicemodel/query.cppm.o", "/servicemodel/modelv2.cppm.o",
-    "/common/json.cppm.o", "/ExtractedEndpointList.cpp.o", "/BackupRestoreData.cpp.o",
+    "/common/json.cppm.o", "/BackupRestoreData.cpp.o",
     "/NamingUri.cpp.o", "/Uri.Parser.cpp.o", "/naming/broadcast.cppm.o", "/naming/hierarchy.cppm.o",
     "/FabricCodeVersion.cpp.o", "/FabricConfigVersion.cpp.o", "/FabricVersion.cpp.o",
     "/FabricVersionInstance.cpp.o", "/CallSystemServiceResult.cpp.o",
@@ -340,6 +341,9 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
                                or obj.endswith(SDK_HEADER_FREE_OBJECTS) or target in SDK_HEADER_FREE_CONSUMERS)
+            if target == "objects_SystemServices":
+                # Only the routing agent and resolver use Federation's lease ABI.
+                sdk_header_free = not obj.endswith(("/ServiceRoutingAgent.cpp.o", "/SystemServiceResolver.cpp.o"))
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
@@ -404,6 +408,10 @@ def main():
         source = Path(entry["directory"]) / entry["file"]
         if target in ("objects_FailoverRA", "RA.Test"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/ProcessWait.h")
+        if target == "objects_SystemServices":
+            forbidden += ("/compat/sdk/windows.h",)
+            if source.name != "ServiceDirectMessagingAgentMessage.cpp":
+                forbidden += ("/Common/ErrorCodeDetails.h", "/systemservices/DirectMessagingFailureBody.h")
         if obj.endswith(DATAGRAM_INTERFACE_OBJECTS):
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):

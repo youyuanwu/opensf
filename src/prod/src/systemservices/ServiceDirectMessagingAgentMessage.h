@@ -4,37 +4,40 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include <memory>
+
+#include "Common/GlobalFwd.h"
+#include "Transport/TransportFwd.h"
+
+namespace Client
+{
+    class ClientServerReplyMessage;
+    class ClientServerRequestMessage;
+}
+
+namespace Common
+{
+    class ActivityId;
+    class ErrorCode;
+}
 
 namespace SystemServices
-{    
+{
+    class SystemServiceLocation;
+
     class ServiceDirectMessagingAgentMessage
     {
     public:
         static Common::GlobalWString DirectMessagingFailureAction;
         static Common::GlobalWString DirectMessagingAction;
 
-        static Transport::MessageUPtr CreateFailureMessage(Common::ErrorCode const & error, Common::ActivityId const & activityId)
-        { 
-            auto message = std::make_unique<Transport::Message>(DirectMessagingFailureBody(error));
+        static Transport::MessageUPtr CreateFailureMessage(Common::ErrorCode const & error, Common::ActivityId const & activityId);
 
-            message->Headers.Add(Transport::ActorHeader(Transport::Actor::DirectMessagingAgent));
-            message->Headers.Add(Transport::ActionHeader(DirectMessagingFailureAction));
+        static void WrapServiceRequest(Transport::Message &, SystemServiceLocation const &);
+        static void WrapServiceRequest(Client::ClientServerRequestMessage &, SystemServiceLocation const &);
 
-            if (activityId.Guid != Common::Guid::Empty())
-            {
-                message->Headers.Add(Transport::FabricActivityHeader(activityId));
-            }
+        static Common::ErrorCode UnwrapFromTransport(Transport::Message &);
 
-            return message;
-        }
-
-        static void WrapServiceRequest(__inout Transport::Message &, SystemServiceLocation const &);
-        static void WrapServiceRequest(__inout Client::ClientServerRequestMessage &, SystemServiceLocation const &);
-
-        static Common::ErrorCode UnwrapFromTransport(__inout Transport::Message &);
-
-        static Common::ErrorCode UnwrapServiceReply(__inout Transport::Message &);
-        static Common::ErrorCode UnwrapServiceReply(__inout Client::ClientServerReplyMessage &);
+        static Common::ErrorCode UnwrapServiceReply(Transport::Message &);
+        static Common::ErrorCode UnwrapServiceReply(Client::ClientServerReplyMessage &);
     };
 }

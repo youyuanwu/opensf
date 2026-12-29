@@ -49,7 +49,7 @@ public:
     void UnregisterMessageHandler(SystemServiceLocation const &);
 
     AsyncOperationSPtr BeginSendRequest(MessageUPtr &&, TimeSpan const, AsyncCallback const &, AsyncOperationSPtr const &);
-    ErrorCode EndSendRequest(AsyncOperationSPtr const &, __out MessageUPtr &);
+    ErrorCode EndSendRequest(AsyncOperationSPtr const &, MessageUPtr &);
 
     void SendIpcReply(MessageUPtr &&, IpcReceiverContext const &);
     void OnIpcFailure(ErrorCode const &, IpcReceiverContext const &, ActivityId const & activityId);    
@@ -171,7 +171,7 @@ AsyncOperationSPtr ServiceRoutingAgentProxy::Impl::BeginSendRequest(
     return ipcClient_.BeginRequest(move(request), timeout, callback, root);
 }
 
-ErrorCode ServiceRoutingAgentProxy::Impl::EndSendRequest(AsyncOperationSPtr const & operation, __out MessageUPtr & result)
+ErrorCode ServiceRoutingAgentProxy::Impl::EndSendRequest(AsyncOperationSPtr const & operation, MessageUPtr & result)
 {
     MessageUPtr reply;
     ErrorCode error = ipcClient_.EndRequest(operation, reply);
@@ -204,7 +204,7 @@ void ServiceRoutingAgentProxy::Impl::OnIpcFailure(ErrorCode const & error, IpcRe
 
 ServiceRoutingAgentProxy::ServiceRoutingAgentProxy(
     Federation::NodeInstance const & nodeInstance,
-    __in IpcClient & ipcClient,
+    IpcClient & ipcClient,
     ComponentRoot const & root)
     : implUPtr_(make_unique<Impl>(
         nodeInstance,
@@ -217,7 +217,7 @@ ServiceRoutingAgentProxy::~ServiceRoutingAgentProxy() = default;
 
 ServiceRoutingAgentProxyUPtr ServiceRoutingAgentProxy::Create(
     Federation::NodeInstance const & nodeInstance,
-    __in IpcClient & ipcClient,
+    IpcClient & ipcClient,
     ComponentRoot const & root)
 {
     return unique_ptr<ServiceRoutingAgentProxy>(new ServiceRoutingAgentProxy(nodeInstance, ipcClient, root));
@@ -225,7 +225,7 @@ ServiceRoutingAgentProxyUPtr ServiceRoutingAgentProxy::Create(
 
 ServiceRoutingAgentProxySPtr ServiceRoutingAgentProxy::CreateShared(
     Federation::NodeInstance const & nodeInstance,
-    __in IpcClient & ipcClient,
+    IpcClient & ipcClient,
     ComponentRoot const & root)
 {
     return shared_ptr<ServiceRoutingAgentProxy>(new ServiceRoutingAgentProxy(nodeInstance, ipcClient, root));
@@ -274,7 +274,7 @@ AsyncOperationSPtr ServiceRoutingAgentProxy::BeginSendRequest(
     return implUPtr_->BeginSendRequest(move(request), timeout, callback, root);
 }
 
-ErrorCode ServiceRoutingAgentProxy::EndSendRequest(AsyncOperationSPtr const & operation, __out MessageUPtr & reply)
+ErrorCode ServiceRoutingAgentProxy::EndSendRequest(AsyncOperationSPtr const & operation, MessageUPtr & reply)
 {
     return implUPtr_->EndSendRequest(operation, reply);
 }

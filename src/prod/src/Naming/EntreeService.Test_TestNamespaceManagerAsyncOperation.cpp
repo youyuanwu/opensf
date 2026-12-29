@@ -4,12 +4,10 @@
 // ------------------------------------------------------------
 
 #include "GatewayRequestTypes.h"
-#include "Common/ErrorCodeDetails.h"
 #include "client/ClientServerTransport/ServiceTargetHeader.h"
 #include "ServiceModel/SystemServiceApplicationNameHelper.h"
 #include "NotificationTypes.h"
 #include "client/ClientServerTransport/ClientServerReplyMessage.h"
-#include "systemservices/DirectMessagingFailureBody.h"
 #include "systemservices/ServiceDirectMessagingAgentMessage.h"
 #include "systemservices/ServiceDirectMessagingClient.h"
 #include "api/definitions/InterfacePointers.h"

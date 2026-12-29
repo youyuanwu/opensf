@@ -21,7 +21,7 @@ namespace SystemServices
 
         void RemoveHandler(SystemServiceLocation const &);
 
-        TMessageHandler GetHandler(__in Transport::MessageUPtr &);
+        TMessageHandler GetHandler(Transport::MessageUPtr &);
 
     private:
         std::map<SystemServiceMessageFilter, TMessageHandler> handlers_;

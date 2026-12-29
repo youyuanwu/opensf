@@ -2756,6 +2756,12 @@ in-process gateway.
 Native `SystemServices`, `FileStoreService`, `ImageStore`, `ImageStore.Test`,
 `RepairManager`, `NetworkInventoryManager`, `ResourceManager`,
 `CentralSecretService` and `DnsService` scan for modules target-wide.
+Keep `windows.h` out of `SystemServices`. Only the routing agent and
+resolver implementations need Federation's lease ABI headers. The direct
+messaging client uses `SystemServiceResolver.h` without the federation
+implementation. Keep `DirectMessagingFailureBody` and `ErrorCodeDetails`
+in `ServiceDirectMessagingAgentMessage.cpp`, not in `ServiceMessageTypes.h`.
+
 Use `Management/Common/ServiceReplicaTypes.h` for stateful replicas and
 `ServiceFactoryTypes.h` for the COM runtime and local client factory.
 Keep factory dependencies out of record and request headers.
