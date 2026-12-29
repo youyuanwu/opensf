@@ -3,10 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Endpoint.h"
-#include "Common/Environment.h"
-#include "ServiceModel/transport/SecuritySettings.h"
 #include "LeaseLayerTestCommon.h"
+#include "Common/Environment.h"
 
 import std;
 import opensf.asio;
@@ -67,7 +65,7 @@ namespace LeaseLayerTestCommon
             if (text.size() >= std::size(first.Address)) return false;
             first = {};
             std::ranges::copy(text, first.Address);
-            first.ResolveType = ipv4 ? AF_INET : AF_INET6;
+            first.ResolveType = entry.endpoint().protocol().family();
             first.Port = 20018;
             second = first;
             second.Port = 20019;

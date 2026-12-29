@@ -414,7 +414,7 @@ string TestPortHelper::GetTcpPortOwnerInfo(USHORT port)
     return owner;
 }
 
-_Use_decl_annotations_ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(USHORT port, string & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(uint16 port, string & ownerInfo)
 {
     ownerInfo.clear();
 
@@ -439,12 +439,12 @@ _Use_decl_annotations_ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(USHORT port
 
 #else
 
-_Use_decl_annotations_ ErrorCode TestPortHelper::GetTcpPortOwnerInfo(USHORT port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcpPortOwnerInfo(uint16 port, wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCPTABLE2, MIB_TCPROW2>(::GetTcpTable2, port, ownerInfo);
 }
 
-_Use_decl_annotations_ ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(USHORT port, wstring & ownerInfo)
+ErrorCode TestPortHelper::GetTcp6PortOwnerInfo(uint16 port, wstring & ownerInfo)
 {
     return GetTcpPortOwnerInfoImpl<MIB_TCP6TABLE2, MIB_TCP6ROW2>(::GetTcp6Table2, port, ownerInfo);
 }

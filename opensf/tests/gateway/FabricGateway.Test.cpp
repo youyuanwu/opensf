@@ -71,7 +71,7 @@ int main()
         auto const timeout = TimeSpan::FromSeconds(10);
         auto root = std::make_shared<ComponentRoot>();
         auto config = std::make_shared<FabricNodeConfig>();
-        USHORT port;
+        uint16 port;
         TestPortHelper::GetPorts(1, port);
         auto const address = wformatString("127.0.0.1:{0}", port);
         config->ClientConnectionAddress = address;

@@ -183,6 +183,8 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/Socket.cpp.o", "/IpAddressPrefix.cpp.o", "/IpUtility.Test.cpp.o",
+    "/gateway/FabricGateway.Test.cpp.o",
     "/Environment.cpp.o", "/Environment.Linux.cpp.o", "/Environment.Test.cpp.o",
     "/ContainerEnvironment.cpp.o", "/FileConfigStore.cpp.o", "/FileReaderWriterLock.Linux.cpp.o",
     "/EventLoop.cpp.o", "/MutexHandle.cpp.o", "/NamingUri.Test.cpp.o",
@@ -319,8 +321,6 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             target, forbidden = objects[obj]
             if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
                 yield f"{obj}: SAL annotations outside an SDK ABI boundary"
-            if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
-                yield f"{obj}: SDK socket address record outside Common endpoint interop"
             if "/compat/sdk/winnt.h" in record and not any(
                     path.endswith(("/Common/Sid.h", "/Common/SecurityUtility.h", "/Lease/linux/leaselayerio.h",
                                    "/Common/ProcessWait.Test.cpp")) for path in dependencies):
@@ -408,9 +408,15 @@ def main():
         if source.name in ("JobQueue.Test.cpp", "AsyncWorkJobQueue.Test.cpp", "JobQueueConfigSettingsHolder.cpp",
                            "ComProxyFabricTransportMessageHandler.cpp"):
             forbidden += ("/Common/ProcessUtility.h", "/Common/Environment.h")
-        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
+        if source.name in ("ComPointer.Test.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
                 "/servicemodel/events.cppm"):
             forbidden += ("/compat/sdk/windows.h",)
+        if not source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp")):
+            forbidden += ("/compat/sdk/SocketRecords.h",)
+        if source.as_posix().endswith(("/Common/Endpoint.cpp", "/Common/Endpoint.Test.cpp", "/Common/IpUtility.cpp")):
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
+        if target == "Lease.Test":
+            forbidden += ("/Common/Endpoint.h",)
         if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
             forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
             if target != "opensf_common_json_interfaces_module":
@@ -470,11 +476,8 @@ def main():
         if target == "objects_Common" and source.name in (
                 "Endpoint.cpp", "IpAddressPrefix.cpp", "IpUtility.cpp", "Socket.cpp"):
             forbidden += ("/ktl.h",)
-        if target == "objects_DnsService":
-            if source.parent.name in ("DnsParser", "Transport"):
-                forbidden += ("/SocketRecords.h", "/compat/sdk/windows.h", "/compat/sdk/sal.h")
-            elif source.name in ("wire.cppm", "DnsResolveOp.cpp"):
-                forbidden += ("/SocketRecords.h",)
+        if target == "objects_DnsService" and source.parent.name in ("DnsParser", "Transport"):
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         if source.as_posix().endswith(NATIVE_VALUES):
             native_values.add(obj)
             forbidden += ("/Common/NtStatusInterop.h", "/Common/FabricSerialization.h",

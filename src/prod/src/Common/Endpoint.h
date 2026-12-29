@@ -6,14 +6,14 @@
 #pragma once
 
 #include <string>
-#include <netinet/in.h>
 #include <stddef.h>
-#include <string.h>
-#include <sys/socket.h>
 #if defined(PLATFORM_UNIX)
 #include <netdb.h>
-#include <sal.h>
-#include <SocketRecords.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+
+struct _SOCKET_ADDRESS;
+using SOCKET_ADDRESS = _SOCKET_ADDRESS;
 #else
 #include <windows.h>
 #include <winsock2.h>
@@ -25,6 +25,7 @@
 #include "Common/IntegerTypes.h"
 #include "Common/StringLiteral.h"
 #include "Common/Throw.h"
+#include "Common/Win32Types.h"
 #if !defined(PLATFORM_UNIX)
 #include <ws2ipdef.h>
 #include <mstcpip.h>
@@ -90,8 +91,8 @@ namespace Common
         __declspec(property(get=get_AddressFamily)) AddressFamily::Enum AddressFamily;
         __declspec(property(get=get_AsSockAddr))    ::sockaddr*         AsSockAddr;
         __declspec(property(get=get_AddressLength)) int                 AddressLength;
-        __declspec(property(get=get_Port,put=put_Port)) ::USHORT        Port;
-        __declspec(property(get=get_ScopeId,put=put_ScopeId)) ULONG ScopeId;
+        __declspec(property(get=get_Port,put=put_Port)) uint16          Port;
+        __declspec(property(get=get_ScopeId,put=put_ScopeId)) Win32ULong ScopeId;
 
     public:
 
@@ -116,7 +117,7 @@ namespace Common
 
         explicit Endpoint(Socket const & socket);
 
-        static ErrorCode GetSockName(Socket const & socket, _Out_ Endpoint & localEndpoint);
+        static ErrorCode GetSockName(Socket const & socket, Endpoint & localEndpoint);
 
         void ToString( std::wstring & result) const;
 
@@ -135,7 +136,7 @@ namespace Common
             return ( address.ss_family == AF_INET ) ? sizeof( sockaddr_in ) : sizeof ( sockaddr_in6 );
         }
 
-        ULONG get_ScopeId() const
+        Win32ULong get_ScopeId() const
         {
             ASSERT_IFNOT(address.ss_family == AF_INET6, "scoped id is supported only for IPv6 address");
             return as_sockaddr_in6()->sin6_scope_id;
@@ -144,20 +145,20 @@ namespace Common
         //
         // Do not complain if the family is not AF_INET6
         //
-        void put_ScopeId(ULONG scopeId)
+        void put_ScopeId(Win32ULong scopeId)
         {
             if ( address.ss_family == AF_INET6 ) {
                 as_sockaddr_in6()->sin6_scope_id = scopeId;
             }
         }
 
-        ::USHORT get_Port() const
+        uint16 get_Port() const
         {
             // note that this works also for sockaddr_in6
             return ntohs(reinterpret_cast<const struct ::sockaddr_in*>(&address)->sin_port);
         }
 
-        void put_Port( ::USHORT value )
+        void put_Port(uint16 value)
         {
             // note that this works also for sockaddr_in6
             reinterpret_cast<struct ::sockaddr_in*>(&address)->sin_port = htons(value);
@@ -197,8 +198,12 @@ namespace Common
         }
 
         // ipString must be large enough to hold INET_ADDRSTRLEN/INET6_ADDRSTRLEN characters, depending on address type
+#if defined(PLATFORM_UNIX)
+        void GetIpString(wchar_t * ipString, socklen_t size = INET6_ADDRSTRLEN) const;
+#else
         void GetIpString(_Out_writes_(size) WCHAR * ipString, socklen_t size = INET6_ADDRSTRLEN) const;
-        void GetIpString(_Out_ std::wstring & ipString) const;
+#endif
+        void GetIpString(std::wstring & ipString) const;
         std::wstring GetIpString() const;
         std::wstring GetIpString2() const; // [] enclosure is added if IPv6
 

@@ -16,7 +16,9 @@
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "Transport/TcpTransportUtility.h"
 #include "Transport/TransportFwd.h"
-#if !defined(PLATFORM_UNIX)
+#if defined(PLATFORM_UNIX)
+#include <sal.h>
+#else
 #include <schannel.h>
 #endif
 #include "LeaseAgentInstance.h"

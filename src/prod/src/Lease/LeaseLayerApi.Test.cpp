@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/Endpoint.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 #include "LeaseLayerTestCommon.h"
 #include "leaselayerpublic.h"

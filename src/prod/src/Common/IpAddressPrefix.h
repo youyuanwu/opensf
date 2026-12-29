@@ -7,12 +7,12 @@
 
 #include <set>
 #include <string>
-#include <windows.h>
 #include "Common/Endpoint.h"
 #include "Common/Parse.h"
 #include "Common/Socket.h"
 #include "Common/TextWriter.h"
 #include "Common/VariableArgument.h"
+#include "Common/Win32Types.h"
 
 namespace Common {
     class FormatOptions;
@@ -32,7 +32,7 @@ namespace Common {
 
         explicit IPPrefix(
             Common::Endpoint const & address, 
-            ULONG prefixLength
+            Win32ULong prefixLength
             ) :
             address( address ),
             prefixLength( prefixLength ),
@@ -88,7 +88,7 @@ namespace Common {
             return address.IsIPV6();
         }
 
-        ULONG GetPrefixLength() const
+        Win32ULong GetPrefixLength() const
         {
             return prefixLength;
         }
@@ -162,7 +162,7 @@ namespace Common {
         }
         
         Endpoint address;
-        ULONG prefixLength;
+        Win32ULong prefixLength;
         std::wstring temp_str_;
 
     }; // end class IPPrefix

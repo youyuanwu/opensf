@@ -31,7 +31,7 @@ int main()
         expect(Directory::Create2(workDir).IsSuccess()) << fatal;
         KFinally([&] { expect(Directory::Delete(workDir, true).IsSuccess()); });
 
-        USHORT port;
+        uint16 port;
         TestPortHelper::GetPorts(2, port);
         auto const address = wformatString("127.0.0.1:{0}", port);
         auto const nodeId = NodeId::MinNodeId;

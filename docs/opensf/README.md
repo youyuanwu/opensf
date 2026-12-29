@@ -1233,9 +1233,12 @@ it and `DetachHandle()` transfers ownership. Common's native I/O views
 use `opensf.asio` buffers with `size_t` lengths. TCP prepares `iovec`
 descriptors for `readv` and `writev` without copying payloads. A partial
 write advances only the unsent descriptors. `WSABUF` is Windows-only.
-The SDK [socket address record](../../opensf/compat/sdk/SocketRecords.h)
-contains a borrowed pointer, not wire data. Keep it at the endpoint
-boundary. Lease encodes its UTF-16 endpoint address followed
+The Linux endpoint, socket, IP prefix, IP utility and test port headers
+do not require SDK headers. `Endpoint.h` forward-declares `SOCKET_ADDRESS`;
+only `Endpoint.cpp` and its test include the complete
+[SDK record](../../opensf/compat/sdk/SocketRecords.h). The constructor
+copies the address from the borrowed pointer. Lease declares its own ABI
+records using `FabricAbi.h` and encodes its UTF-16 endpoint address followed
 by a 16-bit resolve type and a 16-bit port, independent of the socket library.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
