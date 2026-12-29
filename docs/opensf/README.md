@@ -1189,8 +1189,8 @@ wire format and the SDK's COM types and calling conventions intact.
 
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
 This separate check matches undefined symbols in native objects (including
-tests) against functions defined by `ktlpal.cpp`. The remaining backend
-supports the KXM device, completion ports and their per-thread state.
+tests) against functions defined by `ktlpal.cpp`. Its only remaining functions
+store and retrieve the calling thread's KXM error code.
 CI rejects new backend functions and new source/function pairs, as well as
 new aliases and inline helpers in `paldef.h` and `KInterlocked.h`. Compare
 `--snapshot` with [ktl_shims.txt](../../opensf/tools/ktl_shims.txt) and
@@ -1326,8 +1326,8 @@ use vectors; direct I/O still needs page-aligned `KIoBuffer` storage.
 Its `O_DIRECT` descriptor stays open across renames. Sizing, preallocation,
 hole punching and batched FIEMAP queries run on KTL workers, without NT
 events. KXM handles asynchronous vectored transfers and flushes, using
-filesystem offsets or mapped physical extents. The thread pool registers
-the KXM file on its existing completion port. User-space reads and writes,
+filesystem offsets or mapped physical extents. The thread pool binds each
+KXM file to its completion queue. User-space reads and writes,
 including scatter/gather, share a separate process-lifetime `opensf::worker_pool`.
 It starts with 4 workers and can grow to 16 when progress stalls. The limit
 applies to concurrent blocking calls, not queued requests. Completions still
@@ -1396,7 +1396,15 @@ The [work adapter](../../opensf/threadpool/Work.cpp) supports Common callers
 that need reusable work handles. KTL posts directly to its own pool without
 Win32 work handles. Its system and dedicated I/O workers use `thread_local`
 state for nested work. Detaching a system worker requeues pending local work
-before the caller can block. KXM registration remains tied to thread lifetime.
+before the caller can block.
+
+Each dedicated KTL pool owns a queue of work items, I/O completions and
+worker-stop messages. Workers drain nested work before taking the next
+global message. Without `/dev/sfkxm`, the queue is an in-process FIFO.
+With the driver, files and pools share the same open device. Workers
+register before reporting ready and unregister before the pool closes
+the driver queue. `KCompletionQueue` exercises the ioctl path with a
+simulated device, including registration failure and I/O errors.
 
 On Linux, the dedicated KTL pool pins one worker per CPU in the creating
 thread's affinity mask, up to 32 workers or a lower caller-supplied limit.
@@ -1412,8 +1420,8 @@ condition variables. The native pool suite exercises nested work, ownership,
 detachment and coroutine dispatch without the CPU saturation benchmark.
 
 ```sh
-cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest
-ctest --preset linux-dev -R '^(KThreadPool|KThreading)$'
+cmake --build --preset linux-dev --target KThreadPoolTest KThreadingTest KCompletionQueueTest
+ctest --preset linux-dev -R '^(KThreadPool|KThreading|KCompletionQueue)$'
 ```
 
 Delayed posts use a one-shot SF timer. Only nonpositive delays can run inline

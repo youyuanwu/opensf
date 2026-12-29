@@ -62,7 +62,7 @@ BOOL CloseIoCompletionPortU(HANDLE CompHandle);
 //////////////////////////////////////
 
 #define KXM_FILEHANDLE_TAG 'KXFH'
-class KXMFileHandle : public IHandleObject
+class KXMFileHandle final : public KRTT, public KShared<KXMFileHandle>, public KObject<KXMFileHandle>
 {
     K_RUNTIME_TYPED(KXMFileHandle);
     K_FORCE_SHARED(KXMFileHandle);
@@ -70,7 +70,7 @@ class KXMFileHandle : public IHandleObject
 public:
     static KXMFileHandle::SPtr Create();
 
-    BOOL Close() override;
+    BOOL Close();
 
     inline VOID SetOpen()
     {

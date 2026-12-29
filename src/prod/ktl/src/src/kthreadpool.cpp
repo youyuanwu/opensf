@@ -29,11 +29,13 @@ Revision History:
 #include <cerrno>
 #include <climits>
 #include <memory>
+#include <optional>
 #include <ktl.h>
 #include <ktrace.h>
 
 #include <sched.h>
-#include <kinternal.h>
+#include <KxmCompletionQueue.h>
+#include <KxmDevice.h>
 
 #pragma region ** KThreadPool common and default implementation
 KThreadPool::KThreadPool()
@@ -49,11 +51,7 @@ bool KThreadPool::TrySubmit(void (*callback)(void*), void* context)
     try
     {
         static auto pool = Common::make_global<opensf::worker_pool>(400);
-        pool->post([callback, context]
-        {
-            KtlAttachThread();
-            callback(context);
-        });
+        pool->post([callback, context] { callback(context); });
         return true;
     }
     catch (std::bad_alloc const&)
@@ -232,6 +230,86 @@ Return Value:
 #pragma region ** Standard KTL ThreadPool implementation - Used by KAsyncContextBase
 namespace
 {
+    class CompletionQueue
+    {
+    public:
+        bool Open(ULONG workers)
+        {
+            workers_ = workers;
+            if (device_.Get() == KXM_USER_EMULATION_FD)
+            {
+                try { local_.emplace(); }
+                catch (std::bad_alloc const&) { return false; }
+                catch (std::system_error const&) { return false; }
+                return true;
+            }
+            driver_ = KXMCreateIoCompletionPort(device_.Get(), INVALID_HANDLE_VALUE, nullptr, 0, workers);
+            return driver_ && driver_ != INVALID_HANDLE_VALUE;
+        }
+
+        ~CompletionQueue()
+        {
+            if (driver_ && driver_ != INVALID_HANDLE_VALUE)
+            {
+                KInvariant(KXMCloseIoCompletionPort(device_.Get(), driver_));
+            }
+        }
+
+        bool Bind(HANDLE file, void* registration)
+        {
+            HANDLE port = local_ ? &*local_ : driver_;
+            return KXMCreateIoCompletionPort(device_.Get(), file, port,
+                reinterpret_cast<ULONG_PTR>(registration), workers_) == port;
+        }
+
+        bool RegisterWorker()
+        {
+            return local_ || KXMRegisterCompletionThread(device_.Get(), driver_);
+        }
+
+        void UnregisterWorker()
+        {
+            if (!local_) { KXMUnregisterCompletionThread(device_.Get(), driver_); }
+        }
+
+        bool Post(KThreadPool::WorkItem& work)
+        {
+            if (local_) { return local_->Post(&work); }
+            return KXMPostQueuedCompletionStatus(device_.Get(), driver_, 0,
+                reinterpret_cast<ULONG_PTR>(&work), nullptr);
+        }
+
+        bool StopWorker()
+        {
+            if (local_) { return local_->Post(ktl::StopWorker{}); }
+            return KXMPostQueuedCompletionStatus(device_.Get(), driver_, 0, 0, nullptr);
+        }
+
+        ktl::Completion Take()
+        {
+            if (local_) { return local_->Take(); }
+
+            // Only the driver encodes work and shutdown in the key of a null request.
+            ktl::IoCompletion io{};
+            auto ok = KXMGetQueuedCompletionStatus(device_.Get(), driver_, &io.Bytes, &io.Key,
+                                                    &io.Request, INFINITE);
+            if (io.Request)
+            {
+                if (!ok) { io.Error = GetLastError(); }
+                return io;
+            }
+            KInvariant(ok);
+            if (!io.Key) { return ktl::StopWorker{}; }
+            return reinterpret_cast<KThreadPool::WorkItem*>(io.Key);
+        }
+
+    private:
+        ktl::KxmDevice device_;
+        std::optional<ktl::UserCompletionQueue> local_;
+        HANDLE driver_ = nullptr;
+        ULONG workers_ = 0;
+    };
+
     class WorkerAffinity
     {
     public:
@@ -345,7 +423,7 @@ private:
         KEvent*                 ReadyEvent;
         WorkerAffinity&         Affinity;
         ULONG                   Processor;
-        bool                    Pinned = false;
+        bool                    Ready = false;
     };
 
     friend KThreadPool;
@@ -357,15 +435,15 @@ private:
     std::atomic<ULONGLONG> _WorkItemExecutionTimeBoundInMilliseconds;
     std::atomic<LONGLONG>  _WorkItemExecutionTooLongCount;
 
-        struct HandleRegistrationContext
-        {
-            KListEntry           ListEntry;
-            IoCompletionCallback Callback;
-            VOID*                Context;
-        };
+    struct HandleRegistrationContext
+    {
+        KListEntry           ListEntry;
+        IoCompletionCallback Callback;
+        VOID*                Context;
+    };
 
-        HANDLE                               _CompletionPort;
-        KNodeList<HandleRegistrationContext> _HandleRegistrationList;
+    CompletionQueue _Completions;
+    KNodeList<HandleRegistrationContext> _HandleRegistrationList;
 };
 
 NTSTATUS
@@ -442,7 +520,6 @@ KThreadPoolStandard::Zero()
     _WaitPerformed = FALSE;
     _WorkItemExecutionTimeBoundInMilliseconds = 0;
     _WorkItemExecutionTooLongCount = 0;
-        _CompletionPort = NULL;
 }
  
 VOID
@@ -467,17 +544,10 @@ Return Value:
 {
     Wait();
 
+    while (_HandleRegistrationList.Count())
     {
-        if (_CompletionPort)
-        {
-            CloseHandle(_CompletionPort);
-        }
-
-        while (_HandleRegistrationList.Count())
-        {
-            HandleRegistrationContext* registrationContext = _HandleRegistrationList.RemoveHead();
-            _delete(registrationContext);
-        }
+        HandleRegistrationContext* registrationContext = _HandleRegistrationList.RemoveHead();
+        _delete(registrationContext);
     }
 }
 
@@ -520,12 +590,7 @@ Return Value:
     }
 
     if (!_NumberOfThreads) { return STATUS_UNSUCCESSFUL; }
-    _CompletionPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE, nullptr, 0, _NumberOfThreads);
-    if (!_CompletionPort || _CompletionPort == INVALID_HANDLE_VALUE)
-    {
-        _CompletionPort = nullptr;
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
+    if (!_Completions.Open(_NumberOfThreads)) { return STATUS_INSUFFICIENT_RESOURCES; }
 
     KAutoResetEvent threadReadySignal;
     for (ULONG i = 0; i < _NumberOfThreads; ++i)
@@ -540,7 +605,7 @@ Return Value:
 
         // The worker must finish using the shared mask before it can be reused.
         KInvariant(threadReadySignal.WaitUntilSet());
-        if (!startupInfo.Pinned) { return STATUS_UNSUCCESSFUL; }
+        if (!startupInfo.Ready) { return STATUS_UNSUCCESSFUL; }
         _Threads[i] = std::move(thread);
     }
 
@@ -559,7 +624,7 @@ KThreadPoolStandard::QueueWorkItem(__inout KThreadPool::WorkItem& WorkItem, __in
         currentWorker->PerThreadQueue.Insert(WorkItem);
         return;
     }
-    KInvariant(PostQueuedCompletionStatus(_CompletionPort, 0, reinterpret_cast<ULONG_PTR>(&WorkItem), nullptr));
+    KInvariant(_Completions.Post(WorkItem));
 }
 
 VOID
@@ -592,7 +657,7 @@ Return Value:
     for (auto& thread : _Threads)
     {
         if (!thread) { break; }
-        KInvariant(PostQueuedCompletionStatus(_CompletionPort, 0, 0, nullptr));
+        KInvariant(_Completions.StopWorker());
     }
     for (auto& thread : _Threads)
     {
@@ -640,8 +705,7 @@ Return Value:
     registrationContext->Callback = CompletionCallback;
     registrationContext->Context = Context;
 
-    HANDLE h = CreateIoCompletionPort(Handle, _CompletionPort, (ULONG_PTR) registrationContext, _NumberOfThreads);
-    if (!h)
+    if (!_Completions.Bind(Handle, registrationContext))
     {
         _delete(registrationContext);
         return STATUS_INSUFFICIENT_RESOURCES;
@@ -713,13 +777,12 @@ Return Value:
 {
     auto& startup = *static_cast<WorkerThreadStartupInfo*>(Parameter);
     auto threadPool = startup.ThreadPool;
-    KThreadPool::WorkItem*  workItem = nullptr;
-    KtlSystemBase* volatile system = (KtlSystemBase*)(&threadPool->GetThisKtlSystem());
-
-    bool pinned = startup.Affinity.Pin(startup.Processor);
-    startup.Pinned = pinned;
+    auto& queue = threadPool->_Completions;
+    bool ready = startup.Affinity.Pin(startup.Processor) && queue.RegisterWorker();
+    startup.Ready = ready;
     startup.ReadyEvent->SetEvent();
-    if (!pinned) { return; }
+    if (!ready) { return; }
+    KFinally([&] { queue.UnregisterWorker(); });
 
     KPerWorkerThreadState state{threadPool, {}};
     currentWorker = &state;
@@ -727,50 +790,26 @@ Return Value:
     //** Main thread loop.
     for (;;)
     {
+        auto message = queue.Take();
+        if (auto work = std::get_if<WorkItem*>(&message))
         {
-            DWORD       numBytes = 0;
-            ULONG_PTR   completionKey = 0;
-            OVERLAPPED* overlapped = nullptr;
-
-            BOOL    b = GetQueuedCompletionStatus(threadPool->_CompletionPort, &numBytes, &completionKey, &overlapped, INFINITE);
-            if (overlapped != nullptr)
-            {
-                // We have an overlapped structure as the result of an IO completion.  So, call the completion callback registered
-                // on the handle on which the IO completed.
-                HandleRegistrationContext* registrationContext = (HandleRegistrationContext*) completionKey;
-                registrationContext->Callback(registrationContext->Context, overlapped, b ? NO_ERROR : GetLastError(), numBytes);
-
-            } else {
-
-                KInvariant(b);
-                workItem = (WorkItem*)completionKey;
-                if (!workItem)
-                {
-                    // If the workItem is empty then this indicates the signal to exit the thread.
-                    break;
-                }
-
-                // Call the work item that was on the global queue.
-                threadPool->ExecuteWorkItem(*workItem);
-            }
+            threadPool->ExecuteWorkItem(**work);
         }
-
-        // The work item might have generated more per-thread-queue work, continue to process this work until complete.
-        for (;;)
+        else if (auto io = std::get_if<ktl::IoCompletion>(&message))
         {
-            workItem = state.PerThreadQueue.Remove();
-            if (!workItem)
-            {
-                break;
-            }
+            auto registration = reinterpret_cast<HandleRegistrationContext*>(io->Key);
+            registration->Callback(registration->Context, io->Request, io->Error, io->Bytes);
+        }
+        else { break; }
 
-            // Call the induced work item.
+        // Drain nested work before taking another global message.
+        while (auto workItem = state.PerThreadQueue.Remove())
+        {
             threadPool->ExecuteWorkItem(*workItem);
         }
     }
 
     currentWorker = nullptr;
-    KInvariant(system != nullptr);
 }
  
 BOOLEAN

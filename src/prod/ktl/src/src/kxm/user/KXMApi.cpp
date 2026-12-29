@@ -25,8 +25,7 @@ Abstract:
 #include "KXMApi.h"
 #include <ktrace.h>
 
-#include <palhandle.h>
-
+#include "KxmDevice.h"
 #include "KXMUKApi.h"
 
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)
@@ -60,6 +59,39 @@ NTSTATUS KXMCloseDev(HANDLE DevFD)
     return STATUS_SUCCESS;
 }
 
+namespace
+{
+    KSpinLock deviceLock;
+    HANDLE sharedDevice = INVALID_HANDLE_VALUE;
+    size_t deviceUsers = 0;
+
+    KXMFileHandle::SPtr ResolveFile(HANDLE file)
+    {
+        auto handle = static_cast<KXMFileHandle*>(file);
+        KInvariant(is_type<KXMFileHandle>(handle));
+        return handle;
+    }
+}
+
+ktl::KxmDevice::KxmDevice()
+{
+    K_LOCK_BLOCK(deviceLock)
+    {
+        if (deviceUsers++ == 0) { sharedDevice = KXMOpenDev(); }
+        handle_ = sharedDevice;
+    }
+}
+
+ktl::KxmDevice::~KxmDevice()
+{
+    K_LOCK_BLOCK(deviceLock)
+    {
+        if (--deviceUsers != 0) { return; }
+        sharedDevice = INVALID_HANDLE_VALUE;
+    }
+    KInvariant(KXMCloseDev(handle_) == STATUS_SUCCESS);
+}
+
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -78,7 +110,7 @@ HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle,
             : CreateIoCompletionPortK(DevFD, FileHandle, CompHandle, CompletionKey, MaxConcurrentThreads);
     }
 
-    auto handle = ResolveHandle<KXMFileHandle>(FileHandle);
+    auto handle = ResolveFile(FileHandle);
     if (!handle->UseFileSystemOnly() && DevFD != KXM_USER_EMULATION_FD)
     {
         CompHandle = CreateIoCompletionPortK(DevFD, handle->GetKxmHandle(), CompHandle,
@@ -198,9 +230,7 @@ VOID KXMGetCompletionPortInfo(
     ULONG& MaxConcurrentThreads
     )
 {
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     CompletionPort = handle->GetCompletionPort();
     CompletionKey = handle->GetCompletionKey();
     MaxConcurrentThreads = handle->GetMaxConcurrentThreads();
@@ -278,9 +308,7 @@ NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -296,9 +324,7 @@ NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -315,9 +341,7 @@ NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
                         LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -334,9 +358,7 @@ NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle,
                         LPOVERLAPPED Overlapped)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -354,9 +376,7 @@ NTSTATUS KXMFlushBuffersFile(
 )
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {
@@ -371,9 +391,7 @@ NTSTATUS KXMFlushBuffersFile(
 NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle)
 {
     NTSTATUS status;
-    KXMFileHandle::SPtr handle;
-
-    handle = ResolveHandle<KXMFileHandle>(FileHandle);  
+    auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
     {

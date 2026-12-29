@@ -37,7 +37,7 @@ if (BUILD_SF_NATIVE)
     set_tests_properties(KBuffer KChecksum KNodeTable KStringView KUri KVariant KHashTable KMemChannel KTimer KThreadPool KVolumeNamespaceIntegration
         PROPERTIES RESOURCE_LOCK ktl_trace TIMEOUT 30)
 
-    foreach(test KTimerAwaitable KThreading KCore KText KVolumeNamespace KBlockFile KLogPath)
+    foreach(test KTimerAwaitable KThreading KCompletionQueue KCore KText KVolumeNamespace KBlockFile KLogPath)
         add_executable(${test}Test "${OPENSF_TEST_DIR}/ktl/${test}Test.cpp")
         set_target_properties(${test}Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
         target_link_libraries(${test}Test PRIVATE ${lib_ktlfull})
@@ -47,6 +47,8 @@ if (BUILD_SF_NATIVE)
     endforeach()
     # Exercise the public thread and event names after ktl.h removes private PAL macros.
     target_compile_options(KThreadingTest PRIVATE -UKTL_BUILD)
+    target_include_directories(KCompletionQueueTest PRIVATE ../src/kxm/common ../src/kxm/user/inc)
+    target_link_options(KCompletionQueueTest PRIVATE "LINKER:--wrap=open" "LINKER:--wrap=ioctl")
     set_target_properties(KTextTest PROPERTIES CXX_SCAN_FOR_MODULES ON)
     target_link_libraries(KTextTest PRIVATE ${lib_KmUnitUser} opensf::os_module)
     target_link_options(KBlockFileTest PRIVATE "LINKER:--wrap=pwritev")

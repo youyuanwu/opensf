@@ -1,35 +1,15 @@
-CreateIoCompletionPort src/prod/ktl/src/src/kthreadpool.cpp
-GetQueuedCompletionStatus src/prod/ktl/src/src/kthreadpool.cpp
-IHandleObject::IHandleObject src/prod/ktl/src/src/kxm/user/KXMApi.cpp
-IHandleObject::~IHandleObject src/prod/ktl/src/src/kxm/user/KXMApi.cpp
-KtlAttachThread src/prod/ktl/src/src/kthread.cpp
-KtlAttachThread src/prod/ktl/src/src/kthreadpool.cpp
-KtlCloseHandle src/prod/ktl/src/src/kthreadpool.cpp
 KtlGetLastError src/prod/ktl/src/src/kthreadpool.cpp
 KtlGetLastError src/prod/ktl/src/src/kxm/user/KXMApiUser.cpp
 KtlSetLastError src/prod/ktl/src/src/kxm/user/KXMApi.cpp
 KtlSetLastError src/prod/ktl/src/src/kxm/user/KXMApiKernel.cpp
 KtlSetLastError src/prod/ktl/src/src/kxm/user/KXMApiUser.cpp
-PostQueuedCompletionStatus src/prod/ktl/src/src/kthreadpool.cpp
-TlsGetKxmHandle src/prod/ktl/src/src/LinuxBlockFile.cpp
-alias CloseHandle KtlCloseHandle
 alias GetLastError KtlGetLastError
 alias SetLastError KtlSetLastError
 alias _InterlockedCompareExchange InterlockedCompareExchange
 alias _InterlockedDecrement InterlockedDecrement
 alias _InterlockedIncrement InterlockedIncrement
-export CreateIoCompletionPort
-export GetQueuedCompletionStatus
-export IHandleObject::IHandleObject
-export IHandleObject::~IHandleObject
-export IocpHandle::IocpHandle
-export IocpHandle::~IocpHandle
-export KtlAttachThread
-export KtlCloseHandle
 export KtlGetLastError
 export KtlSetLastError
-export PostQueuedCompletionStatus
-export TlsGetKxmHandle
 inline InterlockedCompareExchange
 inline InterlockedCompareExchange64
 inline InterlockedCompareExchangePointer

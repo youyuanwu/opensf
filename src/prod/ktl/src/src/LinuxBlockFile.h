@@ -6,7 +6,7 @@
 #include <span>
 #include <vector>
 #include <ktl.h>
-#include <KXMApi.h>
+#include <KxmDevice.h>
 
 namespace ktl
 {
@@ -38,7 +38,7 @@ namespace ktl
                               std::span<KXMFileOffset> buffers, OVERLAPPED& completion);
 
         int fd_ = -1;
-        HANDLE device_ = INVALID_HANDLE_VALUE;
+        KxmDevice device_;
         std::atomic<HANDLE> file_{nullptr};
         bool filesystem_ = false;
         bool writeThrough_ = false;

@@ -25,7 +25,6 @@ Abstract:
 #include <palerr.h>
 #include <ktrace.h>
 
-#include <palhandle.h>
 #include "KXMUKApi.h"
 
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)

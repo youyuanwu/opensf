@@ -464,30 +464,3 @@ typedef struct _FILE_ZERO_DATA_INFORMATION {
 #define STATUS_BUFFER_ALL_ZEROS          ((NTSTATUS)0x00000117L)
 
 #define LONGLONG_MAX    9223372036854775807i64
-
-HANDLE
-CreateIoCompletionPort(
-    _In_ HANDLE FileHandle,
-    _In_opt_ HANDLE ExistingCompletionPort,
-    _In_ ULONG_PTR CompletionKey,
-    _In_ DWORD NumberOfConcurrentThreads
-    );
-
-BOOL
-WINAPI
-PostQueuedCompletionStatus(
-    _In_ HANDLE CompletionPort,
-    _In_ DWORD dwNumberOfBytesTransferred,
-    _In_ ULONG_PTR dwCompletionKey,
-    _In_opt_ LPOVERLAPPED lpOverlapped
-    );
-
-BOOL
-WINAPI
-GetQueuedCompletionStatus(
-    _In_ HANDLE CompletionPort,
-    _Out_ LPDWORD lpNumberOfBytesTransferred,
-    _Out_ PULONG_PTR lpCompletionKey,
-    _Out_ LPOVERLAPPED * lpOverlapped,
-    _In_ DWORD dwMilliseconds
-    );

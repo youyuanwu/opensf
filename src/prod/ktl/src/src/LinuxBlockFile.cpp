@@ -8,7 +8,6 @@
 #include <sys/stat.h>
 #include "LinuxBlockFile.h"
 #include "KtlFile.h"
-#include <kinternal.h>
 
 namespace
 {
@@ -81,11 +80,10 @@ namespace ktl
         fd_ = open(path.c_str(), flags, S_IRWXU);
         if (fd_ < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
 
-        device_ = TlsGetKxmHandle();
         writeThrough_ = writeThrough;
         ULONG mode = sparse || (options & KBlockFile::eAlwaysUseFileSystem) ? KXMFLAG_USE_FILESYSTEM_ONLY : 0;
         if (!mode && (options & KBlockFile::eAvoidUseFileSystem)) { mode = KXMFLAG_AVOID_FILESYSTEM; }
-        auto handle = KXMCreateFile(device_, fd_, path.c_str(), nullptr, FALSE,
+        auto handle = KXMCreateFile(device_.Get(), fd_, path.c_str(), nullptr, FALSE,
                                     writeThrough ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
         if (handle == INVALID_HANDLE_VALUE)
         {
@@ -108,7 +106,7 @@ namespace ktl
     {
         if (auto handle = file_.exchange(nullptr))
         {
-            KXMCloseFile(device_, handle);
+            KXMCloseFile(device_.Get(), handle);
             close(fd_);
             fd_ = -1;
         }
@@ -125,18 +123,18 @@ namespace ktl
         ULONG threads;
         KXMGetCompletionPortInfo(old, port, key, threads);
         ULONG mode = KXMFLAG_USE_FILESYSTEM_ONLY;
-        auto replacement = KXMCreateFile(device_, fd_, nullptr, nullptr, FALSE,
+        auto replacement = KXMCreateFile(device_.Get(), fd_, nullptr, nullptr, FALSE,
                                          writeThrough_ ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
         if (replacement == INVALID_HANDLE_VALUE) { return STATUS_UNSUCCESSFUL; }
-        auto registered = KXMCreateIoCompletionPort(device_, replacement, port, key, threads);
+        auto registered = KXMCreateIoCompletionPort(device_.Get(), replacement, port, key, threads);
         if (!registered || registered == INVALID_HANDLE_VALUE)
         {
-            KXMCloseFile(device_, replacement);
+            KXMCloseFile(device_.Get(), replacement);
             return STATUS_UNSUCCESSFUL;
         }
         file_ = replacement;
         filesystem_ = true;
-        KXMCloseFile(device_, old);
+        KXMCloseFile(device_.Get(), old);
         return STATUS_SUCCESS;
     }
 
@@ -186,7 +184,7 @@ namespace ktl
     NTSTATUS LinuxBlockFile::Flush()
     {
         auto handle = CompletionHandle();
-        return handle ? KXMFlushBuffersFile(device_, handle) : STATUS_INVALID_HANDLE;
+        return handle ? KXMFlushBuffersFile(device_.Get(), handle) : STATUS_INVALID_HANDLE;
     }
 
     NTSTATUS LinuxBlockFile::Trim(ULONGLONG start, ULONGLONG end)
@@ -274,7 +272,7 @@ namespace ktl
             }
         }
         lock.unlock();
-        return SubmitFragments(device_, handle, type, std::span(fragments).first(used), completion);
+        return SubmitFragments(device_.Get(), handle, type, std::span(fragments).first(used), completion);
     }
 
     NTSTATUS LinuxBlockFile::Submit(KBlockFile::TransferType type, ULONGLONG offset,
@@ -285,7 +283,7 @@ namespace ktl
         if (buffers.empty() || buffers.size() > KXM_MAX_FILE_SG) { return STATUS_INVALID_PARAMETER; }
         completion.Offset = static_cast<DWORD>(offset);
         completion.OffsetHigh = static_cast<DWORD>(offset >> 32);
-        if (filesystem_) { return SubmitFragments(device_, handle, type, buffers, completion); }
+        if (filesystem_) { return SubmitFragments(device_.Get(), handle, type, buffers, completion); }
         return SubmitDirect(handle, type, offset, buffers, completion);
     }
 }

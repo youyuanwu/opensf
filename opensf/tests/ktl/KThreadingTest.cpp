@@ -154,6 +154,34 @@ static void CheckWorkerAffinity()
     }
 }
 
+static void CheckQueueDrain()
+{
+    KThreadPool::SPtr pool;
+    KInvariant(NT_SUCCESS(KThreadPool::Create(pool, KtlSystem::GlobalNonPagedAllocator(), KTL_TAG_TEST, 1)));
+
+    struct Batch : KThreadPool::WorkItem
+    {
+        KThreadPool* pool;
+        KAutoResetEvent submitted;
+        int completed = 0;
+        KThreadPool::ParameterizedWorkItem<int&> global{completed, [](int& n) { KInvariant(n == 1); ++n; }};
+        KThreadPool::ParameterizedWorkItem<int&> local{completed, [](int& n) { KInvariant(n == 0); ++n; }};
+
+        void Execute() override
+        {
+            pool->QueueWorkItem(global);
+            pool->QueueWorkItem(local, TRUE);
+            submitted.SetEvent();
+        }
+    } batch;
+    batch.pool = pool.RawPtr();
+    pool->QueueWorkItem(batch);
+    KInvariant(batch.submitted.WaitUntilSet(5000));
+    pool->Wait();
+    pool->Wait();
+    KInvariant(batch.completed == 2);
+}
+
 static ktl::Awaitable<void> CheckContinuation(KtlSystem& system)
 {
     co_await ktl::CorHelper::ThreadPoolThread(system.DefaultThreadPool());
@@ -184,6 +212,7 @@ int main()
     CheckThreadLifetime();
     // Change only the affinity of a temporary pool creator.
     std::thread(CheckWorkerAffinity).join();
+    CheckQueueDrain();
     auto& system = KtlSystem::GetDefaultKtlSystem();
     CheckLockHandoff(system);
     ktl::SyncAwait(CheckContinuation(system));

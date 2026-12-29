@@ -23,7 +23,6 @@ Revision History:
 --*/
 
 #include <ktl.h>
-#include <kinternal.h>
 
 import opensf.os.process;
 
@@ -31,11 +30,7 @@ KThread::KThread(StartRoutine start, void* parameter)
 {
     try
     {
-        _thread = std::thread([start, parameter]
-        {
-            KtlAttachThread();
-            start(parameter);
-        });
+        _thread = std::thread(start, parameter);
     }
     catch (std::system_error const&)
     {

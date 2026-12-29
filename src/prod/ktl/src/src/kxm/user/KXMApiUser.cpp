@@ -16,9 +16,6 @@ Abstract:
 #include "Common/Global.h"
 #include <system_error>
 #include <stdio.h>
-#include <condition_variable>
-#include <deque>
-#include <mutex>
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -33,7 +30,7 @@ Abstract:
 #include "KXMApi.h"
 #include <ktrace.h>
 
-#include <palhandle.h>
+#include "KxmCompletionQueue.h"
 #include "KXMUKApi.h"
 
 #define Message(a, b...) //printf("[%s@%d] "a"\n", __FUNCTION__, __LINE__, ##b)
@@ -47,43 +44,6 @@ ULONG pageSize = sysconf(_SC_PAGESIZE);
 //////////////////////////////////////
 
 const ULONG KTL_TAG_IOCOMPLETION = 'pcoI';
-struct TpIoCompletionMessage
-{
-    DWORD        _NumBytes;
-    ULONG_PTR    _Key;
-    LPOVERLAPPED _LpOverlapped;
-};
-
-class TpIoCompletionPort : public KObject<TpIoCompletionPort>
-{
-public:
-
-    TpIoCompletionMessage Get()
-    {
-        std::unique_lock lock(_Mutex);
-        _Ready.wait(lock, [this] { return !_Msgs.empty(); });
-        auto msg = _Msgs.front();
-        _Msgs.pop_front();
-        return msg;
-    };
-
-    bool Post(TpIoCompletionMessage msg)
-    {
-        try
-        {
-            std::lock_guard lock(_Mutex);
-            _Msgs.push_back(msg);
-        }
-        catch (std::bad_alloc const&) { return false; }
-        _Ready.notify_one();
-        return true;
-    };
-
-private:
-    std::condition_variable       _Ready;
-    std::mutex                    _Mutex;
-    std::deque<TpIoCompletionMessage> _Msgs;
-};
 
 BOOL
 WINAPI
@@ -95,11 +55,11 @@ GetQueuedCompletionStatusU(
     _In_  DWORD        dwMilliseconds
     )
 {
-    TpIoCompletionPort *cp = (TpIoCompletionPort*)CompletionPort;
-    TpIoCompletionMessage msg = cp->Get();
-    *lpNumberOfBytes = msg._NumBytes;
-    *lpCompletionKey = msg._Key;
-    *lpOverlapped = msg._LpOverlapped;
+    auto& queue = *static_cast<ktl::UserCompletionQueue*>(CompletionPort);
+    auto msg = std::get<ktl::IoCompletion>(queue.Take());
+    *lpNumberOfBytes = msg.Bytes;
+    *lpCompletionKey = msg.Key;
+    *lpOverlapped = msg.Request;
     return TRUE;
 }
 
@@ -112,9 +72,8 @@ PostQueuedCompletionStatusU(
     _In_opt_ LPOVERLAPPED lpOverlapped
     )
 {
-    TpIoCompletionPort *cp = (TpIoCompletionPort*)CompletionPort;
-    TpIoCompletionMessage msg {dwNumberOfBytesTransferred, dwCompletionKey, lpOverlapped};
-    return cp->Post(msg);
+    auto& queue = *static_cast<ktl::UserCompletionQueue*>(CompletionPort);
+    return queue.Post(ktl::IoCompletion{dwCompletionKey, lpOverlapped, dwNumberOfBytesTransferred});
 }
 
 HANDLE
@@ -125,13 +84,13 @@ CreateIoCompletionPortU(
     _In_     DWORD       NumberOfConcurrentThreads
     )
 {
-    TpIoCompletionPort *cp = static_cast<TpIoCompletionPort*>(ExistingCompletionPort);
+    auto cp = static_cast<ktl::UserCompletionQueue*>(ExistingCompletionPort);
     KAllocator& allocator = KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->NonPagedAllocator();
     
     if (!cp) {
-        cp = _new(KTL_TAG_IOCOMPLETION, allocator) TpIoCompletionPort();
+        cp = _new(KTL_TAG_IOCOMPLETION, allocator) ktl::UserCompletionQueue();
         if (!cp) {
-            KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, sizeof(TpIoCompletionPort), (ULONGLONG)&allocator);
+            KTraceFailedAsyncRequest(STATUS_INSUFFICIENT_RESOURCES, NULL, sizeof(*cp), (ULONGLONG)&allocator);
             return nullptr;
         }
     }
@@ -151,8 +110,7 @@ BOOL UnregisterCompletionThreadU(HANDLE CompHandle)
 
 BOOL CloseIoCompletionPortU(HANDLE CompHandle)
 {
-    TpIoCompletionPort *cp = static_cast<TpIoCompletionPort*>(CompHandle);   
-    _delete(cp);
+    _delete(static_cast<ktl::UserCompletionQueue*>(CompHandle));
     return true;
 }
 
