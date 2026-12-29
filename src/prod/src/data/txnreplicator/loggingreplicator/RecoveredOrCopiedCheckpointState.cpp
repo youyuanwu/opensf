@@ -3,16 +3,16 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "AllocationTags.h"
+#include "data/utilities/UtilityBase.h"
+#include "../logrecordlib/Constants.h"
+#include "RecoveredOrCopiedCheckpointState.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace ktl;
 using namespace Data::LogRecordLib;
 using namespace Data::LoggingReplicator;
-using namespace TxnReplicator;
-using namespace Data::Utilities;
 
 RecoveredOrCopiedCheckpointState::RecoveredOrCopiedCheckpointState()
     : KObject()
@@ -25,7 +25,7 @@ RecoveredOrCopiedCheckpointState::~RecoveredOrCopiedCheckpointState()
 {
 }
  
-RecoveredOrCopiedCheckpointState::SPtr RecoveredOrCopiedCheckpointState::Create(__in KAllocator & allocator)
+RecoveredOrCopiedCheckpointState::SPtr RecoveredOrCopiedCheckpointState::Create(KAllocator & allocator)
 {
     RecoveredOrCopiedCheckpointState * pointer = _new(LOGGINGREPLICATOR_TAG, allocator)RecoveredOrCopiedCheckpointState();
 
@@ -33,7 +33,7 @@ RecoveredOrCopiedCheckpointState::SPtr RecoveredOrCopiedCheckpointState::Create(
     return RecoveredOrCopiedCheckpointState::SPtr(pointer);
 }
 
-void RecoveredOrCopiedCheckpointState::Update(LONG64 lsn)
+void RecoveredOrCopiedCheckpointState::Update(std::int64_t lsn)
 {
     sequenceNumber_ = lsn;
 }

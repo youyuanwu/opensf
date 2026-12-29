@@ -3,7 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "AllocationTags.h"
+#include "Common/Atomics.h"
+#include "Common/EnumTrace.h"
+#include "Common/VariableArgument.h"
+#include "data/utilities/UtilityBase.h"
+#include "data/utilities/IStatefulPartition.h"
+#include "../common/ApplyContext.h"
+#include "DrainingStream.h"
+#include "RoleContextDrainState.h"
 
 import std;
 import opensf.common.tracing;
@@ -13,7 +21,7 @@ using namespace Data::LoggingReplicator;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-RoleContextDrainState::RoleContextDrainState(__in IStatefulPartition & partition)
+RoleContextDrainState::RoleContextDrainState(IStatefulPartition & partition)
     : KShared()
     , KObject()
     , lock_()
@@ -31,8 +39,8 @@ RoleContextDrainState::~RoleContextDrainState()
 }
 
 RoleContextDrainState::SPtr RoleContextDrainState::Create(
-    __in IStatefulPartition & partition,
-    __in KAllocator & allocator)
+    IStatefulPartition & partition,
+    KAllocator & allocator)
 {
     RoleContextDrainState * pointer = _new(LOGGINGREPLICATOR_TAG, allocator) RoleContextDrainState(partition);
 
@@ -172,7 +180,7 @@ void RoleContextDrainState::BecomeActiveSecondaryCallerholdsLock()
         role_ = FABRIC_REPLICA_ROLE_ACTIVE_SECONDARY;
 }
 
-void RoleContextDrainState::ChangeRole(__in FABRIC_REPLICA_ROLE newRole)
+void RoleContextDrainState::ChangeRole(FABRIC_REPLICA_ROLE newRole)
 {
     {
         std::lock_guard guard(lock_);

@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include "data/logicallog/ILogicalLog.h"
+#include "data/utilities/CollectionTypes.h"
+#include "data/utilities/PartitionedReplicaTraceComponent.h"
+
 namespace Data
 {
     namespace LoggingReplicator
@@ -39,107 +43,107 @@ namespace Data
             class ReadStream;
 
         public:
-            static ULONG ChunkSize; // Exposed for testability, defaults to 64K 
+            static std::uint32_t ChunkSize; // Exposed for testability, defaults to 64K
 
-            static NTSTATUS Create(
-                __in Data::Utilities::PartitionedReplicaId const & traceId,
-                __in KAllocator& allocator,
-                __out MemoryLog::SPtr & memoryLogicalLog);
+            static ktl::StatusCode Create(
+                Data::Utilities::PartitionedReplicaId const & traceId,
+                KAllocator& allocator,
+                MemoryLog::SPtr & memoryLogicalLog);
 
-            VOID Dispose() override;
+            void Dispose() override;
 
-            __declspec(property(get = get_Head)) ULONG64 Head;
-            ULONG64 get_Head() const noexcept
+            __declspec(property(get = get_Head)) std::uint64_t Head;
+            std::uint64_t get_Head() const noexcept
             {
                 return head_;
             }
 
-            __declspec(property(get = get_Tail)) ULONG64 Tail;
-            ULONG64 get_Tail() const noexcept
+            __declspec(property(get = get_Tail)) std::uint64_t Tail;
+            std::uint64_t get_Tail() const noexcept
             {
                 return tail_;
             }
 
             // Exposed for testability
-            __declspec(property(get = get_Chunks)) Utilities::ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr Chunks;
-            Utilities::ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr get_Chunks() const noexcept
+            __declspec(property(get = get_Chunks)) Utilities::ConcurrentHashTable<std::uint32_t, KBuffer::SPtr>::SPtr Chunks;
+            Utilities::ConcurrentHashTable<std::uint32_t, KBuffer::SPtr>::SPtr get_Chunks() const noexcept
             {
                 return chunksSPtr_;
             }
 
         public:
 #pragma region ILogicalLog
-            ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken const & cancellationToken) override;
 
             void Abort() override;
             bool GetIsFunctional() override;
-            LONGLONG GetLength() const override;
-            LONGLONG GetWritePosition() const override;
-            LONGLONG GetReadPosition() const override;
-            LONGLONG GetHeadTruncationPosition() const override;
-            LONGLONG GetMaximumBlockSize() const override;
-            ULONG GetMetadataBlockHeaderSize() const override;
-            ULONGLONG GetSize() const override;
-            ULONGLONG GetSpaceRemaining() const override;
+            std::int64_t GetLength() const override;
+            std::int64_t GetWritePosition() const override;
+            std::int64_t GetReadPosition() const override;
+            std::int64_t GetHeadTruncationPosition() const override;
+            std::int64_t GetMaximumBlockSize() const override;
+            std::uint32_t GetMetadataBlockHeaderSize() const override;
+            std::uint64_t GetSize() const override;
+            std::uint64_t GetSpaceRemaining() const override;
 
-            NTSTATUS CreateReadStream(__out Log::ILogicalLogReadStream::SPtr& Stream, __in LONG SequentialAccessReadSize) override;
-            void SetSequentialAccessReadSize(__in Log::ILogicalLogReadStream& LogStream, __in LONG SequentialAccessReadSize) override;
+            ktl::StatusCode CreateReadStream(Log::ILogicalLogReadStream::SPtr& Stream, std::int32_t SequentialAccessReadSize) override;
+            void SetSequentialAccessReadSize(Log::ILogicalLogReadStream& LogStream, std::int32_t SequentialAccessReadSize) override;
 
-            ktl::Awaitable<NTSTATUS> ReadAsync(
-                __out LONG& BytesRead,
-                __in KBuffer& Buffer,
-                __in ULONG Offset,
-                __in ULONG Count,
-                __in ULONG BytesToRead,
-                __in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                std::int32_t& BytesRead,
+                KBuffer& Buffer,
+                std::uint32_t Offset,
+                std::uint32_t Count,
+                std::uint32_t BytesToRead,
+                ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
 
-            NTSTATUS SeekForRead(__in LONGLONG Offset, __in Common::SeekOrigin::Enum Origin) override;
+            ktl::StatusCode SeekForRead(std::int64_t Offset, Common::SeekOrigin::Enum Origin) override;
 
-            ktl::Awaitable<NTSTATUS> AppendAsync(
-                __in KBuffer const & Buffer,
-                __in LONG OffsetIntoBuffer,
-                __in ULONG Count,
-                __in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> AppendAsync(
+                KBuffer const & Buffer,
+                std::int32_t OffsetIntoBuffer,
+                std::uint32_t Count,
+                ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
 
-            ktl::Awaitable<NTSTATUS> FlushWithMarkerAsync(__in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> FlushWithMarkerAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
 
-            ktl::Awaitable<NTSTATUS> FlushAsync(__in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
-            ktl::Awaitable<NTSTATUS> TruncateHead(__in LONGLONG StreamOffset) override;
-            ktl::Awaitable<NTSTATUS> TruncateTail(__in LONGLONG StreamOffset, __in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
-            ktl::Awaitable<NTSTATUS> WaitCapacityNotificationAsync(__in ULONG PercentOfSpaceUsed, __in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
-            ktl::Awaitable<NTSTATUS> WaitBufferFullNotificationAsync(__in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
-            ktl::Awaitable<NTSTATUS> ConfigureWritesToOnlyDedicatedLogAsync(__in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
-            ktl::Awaitable<NTSTATUS> ConfigureWritesToSharedAndDedicatedLogAsync(__in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
-            ktl::Awaitable<NTSTATUS> QueryLogUsageAsync(__out ULONG& PercentUsage, __in ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> FlushAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> TruncateHead(std::int64_t StreamOffset) override;
+            ktl::Awaitable<ktl::StatusCode> TruncateTail(std::int64_t StreamOffset, ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> WaitCapacityNotificationAsync(std::uint32_t PercentOfSpaceUsed, ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> WaitBufferFullNotificationAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> ConfigureWritesToOnlyDedicatedLogAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> ConfigureWritesToSharedAndDedicatedLogAsync(ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
+            ktl::Awaitable<ktl::StatusCode> QueryLogUsageAsync(std::uint32_t& PercentUsage, ktl::CancellationToken const & cancellationToken = ktl::CancellationToken::None) override;
 #pragma endregion
 
         private:
 
-            MemoryLog(__in Data::Utilities::PartitionedReplicaId const & traceId);
-            ULONG64 head_;
-            ULONG64 tail_;
+            MemoryLog(Data::Utilities::PartitionedReplicaId const & traceId);
+            std::uint64_t head_;
+            std::uint64_t tail_;
 
-            Utilities::ConcurrentHashTable<ULONG, KBuffer::SPtr>::SPtr chunksSPtr_;
+            Utilities::ConcurrentHashTable<std::uint32_t, KBuffer::SPtr>::SPtr chunksSPtr_;
         private:
             // Moves the tail forward by appendSize, allocating a new chunk if necessary. This is not thread-safe
-            NTSTATUS UpdateTail(__in ULONG appendSize);
+            ktl::StatusCode UpdateTail(std::uint32_t appendSize);
 
             // Copies data from the input buffer to the last chunk of the log. Assumes there are no other concurrent writes to the same chunk
-            void CopyFromBufferToTailChunk(__in KBuffer const & buffer, __in ULONG offset, __in ULONG count);
+            void CopyFromBufferToTailChunk(KBuffer const & buffer, std::uint32_t offset, std::uint32_t count);
 
             // Reads data from the log into the input buffer. Assumes there are no concurrent writes to the chunks being read
-            ULONG InternalRead(__in KBuffer & buffer, __in ULONG64 readPosition, __in ULONG offset, __in ULONG count);
+            std::uint32_t InternalRead(KBuffer & buffer, std::uint64_t readPosition, std::uint32_t offset, std::uint32_t count);
 
             // Copies data from a single chunk in the log to the input buffer. Assumes there are no concurrent writes to the same chunk
             void CopyToBufferFromChunk(
-                __in KBuffer & buffer, 
-                __in ULONG offset, 
-                __in ULONG chunkIndex,
-                __in ULONG chunkStartPosition,
-                __in ULONG count);
+                KBuffer & buffer,
+                std::uint32_t offset,
+                std::uint32_t chunkIndex,
+                std::uint32_t chunkStartPosition,
+                std::uint32_t count);
 
             // Gets the end offset for the chunk the given offset is in
-            static ULONG64 GetChunkEndOffset(ULONG64 offset);
+            static std::uint64_t GetChunkEndOffset(std::uint64_t offset);
         };
     }
 }

@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <ktl.h>
+#include "Common/DateTime.h"
+#include "Common/ErrorCode.h"
+#include "Common/TraceEventWriter.h"
 #include "data/txnreplicator/logrecordlib/TracingHeaders.h"
 
 #include "DrainingStream.h"

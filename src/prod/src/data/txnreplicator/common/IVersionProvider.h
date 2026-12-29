@@ -7,12 +7,12 @@
 
 namespace TxnReplicator
 {
-    interface IVersionProvider
+    struct IVersionProvider
     {
         K_SHARED_INTERFACE(IVersionProvider)
         K_WEAKREF_INTERFACE(IVersionProvider)
 
     public:
-        virtual NTSTATUS GetVersion(__out LONG64 & version) const noexcept = 0;
+        virtual ktl::StatusCode GetVersion(std::int64_t & version) const noexcept = 0;
     };
 }

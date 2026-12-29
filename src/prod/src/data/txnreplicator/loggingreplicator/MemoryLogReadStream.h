@@ -20,49 +20,48 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IDisposable)
 
         public:
-            static NTSTATUS Create(
-                __in MemoryLog& parent,
-                __in KAllocator& allocator,
-                __out ReadStream::SPtr & result);
-            
-            LONGLONG GetPosition() const override
+            static ktl::StatusCode Create(
+                MemoryLog& parent,
+                KAllocator& allocator,
+                ReadStream::SPtr & result);
+
+            std::int64_t GetPosition() const override
             {
                 return readPosition_;
             }
 
-            void SetPosition(__in LONGLONG position) override
+            void SetPosition(std::int64_t position) override
             {
                 readPosition_ = position;
             }
 
-            LONGLONG GetLength() const override
+            std::int64_t GetLength() const override
             {
                 return log_->GetLength();
             }
 
-            ktl::Awaitable<NTSTATUS> ReadAsync(
-                __in KBuffer& Buffer,
-                __out ULONG& BytesRead,
-                __in ULONG OffsetIntoBuffer,
-                __in ULONG Count);
-            
+            ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                KBuffer& Buffer,
+                std::uint32_t& BytesRead,
+                std::uint32_t OffsetIntoBuffer,
+                std::uint32_t Count) override;
 
-            ktl::Awaitable<NTSTATUS> WriteAsync(
-                __in KBuffer const & Buffer,
-                __in ULONG OffsetIntoBuffer,
-                __in ULONG Count);
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(
+                KBuffer const & Buffer,
+                std::uint32_t OffsetIntoBuffer,
+                std::uint32_t Count) override;
 
-            ktl::Awaitable<NTSTATUS> FlushAsync();
+            ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
 
-            ktl::Awaitable<NTSTATUS> CloseAsync();
+            ktl::Awaitable<ktl::StatusCode> CloseAsync() override;
 
-            void Dispose();
+            void Dispose() override;
 
         private:
-            ReadStream(__in MemoryLog & parent);
+            ReadStream(MemoryLog & parent);
 
             MemoryLog::SPtr log_;
-            LONG64 readPosition_;
+            std::int64_t readPosition_;
         };
     }
 }

@@ -16,35 +16,35 @@ namespace Data
             K_FORCE_SHARED(NotificationKey)
 
         public:
-            static NTSTATUS Create(
-                __in LONG64 stateProviderId, 
-                __in LONG64 visibilitySequencenNumber,
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                std::int64_t stateProviderId,
+                std::int64_t visibilitySequencenNumber,
+                KAllocator & allocator,
+                SPtr & result) noexcept;
 
-            static ULONG GetHashCode(NotificationKey::SPtr const & notificationKey);
+            static std::uint32_t GetHashCode(NotificationKey::SPtr const & notificationKey);
 
         public:
             /// <summary>
             /// State Provider Id of the state provider for whom the notification is registered.
             /// </summary>
-            __declspec(property(get = get_StateProviderId)) LONG64 StateProviderId;
-            LONG64 get_StateProviderId() const;
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t get_StateProviderId() const;
 
             /// <summary>
             /// Snapshot sequence number of the notification.
             /// </summary>
-            __declspec(property(get = get_VisibilitySequenceNumber)) LONG64 VisibilitySeqeuenceNumber;
-            LONG64 get_VisibilitySequenceNumber() const;
+            __declspec(property(get = get_VisibilitySequenceNumber)) std::int64_t VisibilitySeqeuenceNumber;
+            std::int64_t get_VisibilitySequenceNumber() const;
 
         public:
             NotificationKey(
-                __in LONG64 stateProviderId, 
-                __in LONG64 visibilitySequencenNumber) noexcept;
+                std::int64_t stateProviderId,
+                std::int64_t visibilitySequencenNumber) noexcept;
 
         private:
-            LONG64 stateProviderId_;
-            LONG64 visibilitySequenceNumber_;
+            std::int64_t stateProviderId_;
+            std::int64_t visibilitySequenceNumber_;
         };
     }
 }

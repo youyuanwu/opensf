@@ -22,8 +22,8 @@ namespace Data
         public:
 
             static RoleContextDrainState::SPtr Create(
-                __in Data::Utilities::IStatefulPartition & partition,
-                __in KAllocator & allocator);
+                Data::Utilities::IStatefulPartition & partition,
+                KAllocator & allocator);
 
             __declspec(property(get = get_ApplyRedoContext)) TxnReplicator::ApplyContext::Enum ApplyRedoContext;
             TxnReplicator::ApplyContext::Enum get_ApplyRedoContext() const
@@ -86,11 +86,11 @@ namespace Data
 
             void OnDrainReplication();
 
-            void ChangeRole(__in FABRIC_REPLICA_ROLE newRole);
+            void ChangeRole(FABRIC_REPLICA_ROLE newRole);
 
         private:
 
-            RoleContextDrainState(__in Data::Utilities::IStatefulPartition & partition);
+            RoleContextDrainState(Data::Utilities::IStatefulPartition & partition);
 
             void BecomePrimaryCallerholdsLock();
 

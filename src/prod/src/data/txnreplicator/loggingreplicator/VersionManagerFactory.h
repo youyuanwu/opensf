@@ -14,11 +14,11 @@ namespace Data
         class VersionManagerFactory
         {
         public:
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::IVersionProvider & versionProvider,
-                __in KAllocator & allocator,
-                __out TxnReplicator::IVersionManager::SPtr & versionManager);
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::IVersionProvider & versionProvider,
+                KAllocator & allocator,
+                TxnReplicator::IVersionManager::SPtr & versionManager);
         };
     }
 }

@@ -3158,6 +3158,14 @@ these entry points. `IOMonitor` checks the current slow I/O threshold.
 Only the async adapters need the complete callback context in
 [OperationDataStreamContext.h](../../src/prod/src/data/txnreplicator/common/OperationDataStreamContext.h).
 
+In `loggingreplicator`, use `LogTypes.h` for record batches and transaction
+maps, `MemoryLog.h` for the in-memory log and `VersionManager.h` for version
+tracking. These build with public SDK type modules only. `LogObjectTrace.h`
+keeps map lifetime events in the structured tracing adapter. Notification
+keys, recovered checkpoint state and the file-log test wrapper build without
+SDK headers or modules. Only log managers and higher layers should include
+`LogManagerTypes.h`, which brings in replicator settings and COM interfaces.
+
 ```sh
 cmake --build --preset linux-release --target KNodeTableUserTests.exe txnreplicator.test tstore.test
 ctest --preset linux-release -R '^(KNodeTable|txnreplicator\.test|tstore\.test)$'

@@ -7,7 +7,7 @@
 
 namespace TxnReplicator
 {
-    interface ILoggingReplicatorToVersionManager
+    struct ILoggingReplicatorToVersionManager
     {
         K_SHARED_INTERFACE(ILoggingReplicatorToVersionManager)
 
@@ -15,6 +15,6 @@ namespace TxnReplicator
 
         virtual ~ILoggingReplicatorToVersionManager() {}
 
-        virtual void UpdateDispatchingBarrierTask(__in CompletionTask & barrierTask) = 0;
+        virtual void UpdateDispatchingBarrierTask(CompletionTask & barrierTask) = 0;
     };
 }

@@ -382,6 +382,10 @@ namespace
             expect(first->EnumerationSet.size() == 2 && first->EnumerationSet.contains(10) && first->EnumerationSet.contains(20));
             expect(first->EnumerationCompletionNotifications.size() == 2) << fatal;
             expect(repeated->EnumerationSet == first->EnumerationSet && repeated->EnumerationCompletionNotifications.empty());
+            // A second provider with the same low 32 bits still needs its own notifications.
+            TxnReplicator::TryRemoveVersionResult::SPtr other;
+            expect(ktl::status::succeeded(replicator->TryRemoveVersion((1LL << 40) + 1, 10, 30, other))) << fatal;
+            expect(other->EnumerationCompletionNotifications.size() == 2);
             auto pending = replicator->TryRemoveCheckpointAsync(10, 30);
             expect(!pending.IsComplete());
             expect(ktl::status::succeeded(replicator->UnRegister(20)));

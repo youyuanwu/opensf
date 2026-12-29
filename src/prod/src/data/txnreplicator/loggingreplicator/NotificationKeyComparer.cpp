@@ -3,15 +3,18 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include <ktl.h>
+#include "data/IComparer.h"
+#include "AllocationTags.h"
+#include "NotificationKey.h"
+#include "NotificationKeyComparer.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data::LoggingReplicator;
 using namespace ktl;
 
-NTSTATUS NotificationKeyComparer::Create(__in KAllocator & allocator, __out SPtr & result) noexcept
+ktl::StatusCode NotificationKeyComparer::Create(KAllocator & allocator, SPtr & result) noexcept
 {
     result = _new(NOTIFICATION_KEY_COMPARER_TAG, allocator) NotificationKeyComparer();
 
@@ -28,7 +31,7 @@ NTSTATUS NotificationKeyComparer::Create(__in KAllocator & allocator, __out SPtr
     return STATUS_SUCCESS;
 }
 
-int NotificationKeyComparer::Compare(__in const NotificationKey::SPtr & x, __in const NotificationKey::SPtr & y) const
+int NotificationKeyComparer::Compare(const NotificationKey::SPtr & x, const NotificationKey::SPtr & y) const
 {
     if (x->StateProviderId == y->StateProviderId && x->VisibilitySeqeuenceNumber == y->VisibilitySeqeuenceNumber)
     {

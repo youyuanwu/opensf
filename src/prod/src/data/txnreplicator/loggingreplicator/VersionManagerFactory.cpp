@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "VersionManager.h"
+#include "data/utilities/PartitionedReplicaId.h"
+#include "VersionManagerFactory.h"
 
 import std;
 import opensf.common.tracing;
@@ -11,13 +13,13 @@ import opensf.common.tracing;
 using namespace Data::Utilities;
 using namespace Data::LoggingReplicator;
 
-NTSTATUS VersionManagerFactory::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in TxnReplicator::IVersionProvider & versionProvider,
-    __in KAllocator & allocator,
-    __out TxnReplicator::IVersionManager::SPtr & versionManager)
+ktl::StatusCode VersionManagerFactory::Create(
+    PartitionedReplicaId const & traceId,
+    TxnReplicator::IVersionProvider & versionProvider,
+    KAllocator & allocator,
+    TxnReplicator::IVersionManager::SPtr & versionManager)
 {
-    UNREFERENCED_PARAMETER(traceId);
+    (void)traceId;
 
     VersionManager::SPtr tmpVersionManager = VersionManager::Create(allocator);
 

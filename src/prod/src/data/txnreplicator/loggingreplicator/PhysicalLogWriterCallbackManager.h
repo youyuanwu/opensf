@@ -25,16 +25,16 @@ namespace Data
 
         public:
             static PhysicalLogWriterCallbackManager::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KAllocator & allocator);
+                Utilities::PartitionedReplicaId const & traceId,
+                KAllocator & allocator);
 
-            __declspec(property(get = get_FlushedPsn, put = set_FlushedPsn)) LONG64 FlushedPsn;
-            LONG64 const get_FlushedPsn() const
+            __declspec(property(get = get_FlushedPsn, put = set_FlushedPsn)) std::int64_t FlushedPsn;
+            std::int64_t const get_FlushedPsn() const
             {
                 return flushedPsn_;
             }
 
-            void set_FlushedPsn(LONG64 value)
+            void set_FlushedPsn(std::int64_t value)
             {
                 flushedPsn_ = value;
             }
@@ -47,7 +47,7 @@ namespace Data
             }
             void set_FlushCallbackProcessor(IFlushCallbackProcessor & processor)
             {
-                NTSTATUS status = processor.GetWeakIfRef(flushCallbackProcessor_);
+                ktl::StatusCode status = processor.GetWeakIfRef(flushCallbackProcessor_);
                 ASSERT_IFNOT(ktl::status::succeeded(status), "Failed to get weak ref to flush callback processor in PhysicalLogWriterCallbackManager");
             }
 
@@ -56,18 +56,18 @@ namespace Data
             //
             // Invoked by the physical log writer to process the records that were flushed to disk
             //
-            void ProcessFlushedRecords(__in LoggedRecords const & flushedRecords);
+            void ProcessFlushedRecords(LoggedRecords const & flushedRecords);
 
         private:
 
             PhysicalLogWriterCallbackManager(
-                __in Utilities::PartitionedReplicaId const & traceId);
+                Utilities::PartitionedReplicaId const & traceId);
 
             void Execute();
 
             void TraceLoggingException(
-                __in LogRecordLib::LogRecord const & record,
-                __in NTSTATUS logError);
+                LogRecordLib::LogRecord const & record,
+                ktl::StatusCode logError);
 
             bool isDisposed_;
 
@@ -76,7 +76,7 @@ namespace Data
             KSharedArray<LoggedRecords::CSPtr>::SPtr loggedRecordsArray_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr recordsToCallback_;
             KWeakRef<IFlushCallbackProcessor>::SPtr flushCallbackProcessor_;
-            LONG64 flushedPsn_;
+            std::int64_t flushedPsn_;
         };
     }
 }

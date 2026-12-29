@@ -25,25 +25,25 @@ namespace Data
             LogReaderRange();
 
             LogReaderRange(
-                __in LONG64 fullcopyStartingLsn,
-                __in ULONG64 startingRecordPosition,
-                __in KStringView const & readerName,
-                __in LogRecordLib::LogReaderType::Enum logReaderType);
+                std::int64_t fullcopyStartingLsn,
+                std::uint64_t startingRecordPosition,
+                KStringView const & readerName,
+                LogRecordLib::LogReaderType::Enum logReaderType);
 
-            LogReaderRange(__in LogReaderRange && other);
+            LogReaderRange(LogReaderRange && other);
 
-            LogReaderRange(__in LogReaderRange const & other);
+            LogReaderRange(LogReaderRange const & other);
 
             LogReaderRange & operator=(LogReaderRange const & other);
 
-            __declspec(property(get = get_FullCopyStartingLsn)) LONG64 FullCopyStartingLsn;
-            LONG64 get_FullCopyStartingLsn() const
+            __declspec(property(get = get_FullCopyStartingLsn)) std::int64_t FullCopyStartingLsn;
+            std::int64_t get_FullCopyStartingLsn() const
             {
                 return fullcopyStartingLsn_;
             }
 
-            __declspec(property(get = get_StartingRecordPosition)) ULONG64 StartingRecordPosition;
-            ULONG64 get_StartingRecordPosition() const
+            __declspec(property(get = get_StartingRecordPosition)) std::uint64_t StartingRecordPosition;
+            std::uint64_t get_StartingRecordPosition() const
             {
                 return startingRecordPosition_;
             }
@@ -73,10 +73,10 @@ namespace Data
 
             static const LogReaderRange DefaultLogReaderRangeValue;
             
-            LONG64 fullcopyStartingLsn_;
+            std::int64_t fullcopyStartingLsn_;
             int referenceCount_;
             LogRecordLib::LogReaderType::Enum logReaderType_;
-            ULONG64 startingRecordPosition_;
+            std::uint64_t startingRecordPosition_;
             KLocalString<LogRecordLib::Constants::LogReaderNameMaxLength> readerName_; // Readers are less than 128
         };
     }

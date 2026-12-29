@@ -18,10 +18,10 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(__in KAllocator & allocator, __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(KAllocator & allocator, SPtr & result) noexcept;
 
         public:
-            int Compare(__in const NotificationKey::SPtr & x, __in const NotificationKey::SPtr & y) const override;
+            int Compare(const NotificationKey::SPtr & x, const NotificationKey::SPtr & y) const override;
         };
     }
 }

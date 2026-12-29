@@ -1,6 +1,6 @@
 #pragma once
 
-#include "LogTypes.h"
+#include "LogManagerTypes.h"
 
 #include "IReplicatedLogManager.h"
 #include "ReplicatedLogManager.h"

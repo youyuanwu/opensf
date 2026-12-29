@@ -1,5 +1,7 @@
 #pragma once
 
+#include "data/utilities/StatusConverter.h"
+
 #define LR_TRACE_EXCEPTIONINFORECORD(text, rec, status) \
     EventSource::Events->ExceptionInfo( \
         TracePartitionId, \
@@ -31,7 +33,7 @@
         status); \
 
 #define LR_TRACE_EXCEPTION(text, status) \
-    if (status == SF_STATUS_OBJECT_CLOSED) \
+    if (status == Data::Utilities::StatusConverter::ObjectClosed) \
     { \
         LR_TRACE_EXCEPTIONINFO(text, status) \
     } \
@@ -48,7 +50,7 @@
     } \
 
 #define LR_TRACE_EXCEPTIONRECORD(text, rec, status) \
-    if (status == SF_STATUS_OBJECT_CLOSED) \
+    if (status == Data::Utilities::StatusConverter::ObjectClosed) \
     { \
         LR_TRACE_EXCEPTIONINFORECORD(text, rec, status) \
     } \

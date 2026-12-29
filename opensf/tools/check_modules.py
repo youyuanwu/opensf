@@ -18,17 +18,20 @@ SDK_FREE_TARGETS = {"opensf_utf16", "OpenSF.Utf16.Test", "objects_ktlnative",
                     "KtlLoggerShimUDriverTest", "KtlLoggerShimUnifyTest",
                     "objects_LogicalLogNative", "OpenSF.LogicalLog.Test",
                     "objects_data_utilities_native", "objects_txnreplicator_common_native",
-                    "objects_statemanager_native",
+                    "objects_statemanager_native", "objects_LoggingReplicatorNative",
                     "objects_ktlfile", "objects_ktllttng", "SfWideString",
                     "KTimerAwaitableTest", "KThreadingTest", "KVolumeNamespaceTest",
                     "KBlockFileTest", "KLogPathTest",
                     "objects_serialization", "SerializationRoundTrip"}
 SDK_MODULES_ONLY_TARGETS = {"objects_LogicalLog", "objects_data_utilities_formatting", "objects_LogRecordLib",
-                           "objects_txnreplicator_common_transactions", "objects_statemanager_metadata"}
+                           "objects_txnreplicator_common_transactions", "objects_statemanager_metadata",
+                           "objects_LoggingReplicatorLog"}
 SDK_HEADER_FREE_TARGETS = SDK_FREE_TARGETS | SDK_MODULES_ONLY_TARGETS
 STATE_MANAGER_CORE_TARGETS = {"objects_statemanager_native", "objects_statemanager_metadata"}
+LOGGING_CORE_TARGETS = {"objects_LoggingReplicatorNative", "objects_LoggingReplicatorLog"}
 TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_common_native",
-                            "objects_txnreplicator_common_transactions", *STATE_MANAGER_CORE_TARGETS}
+                            "objects_txnreplicator_common_transactions", *STATE_MANAGER_CORE_TARGETS,
+                            *LOGGING_CORE_TARGETS}
 
 
 # Catch incomplete build databases separately from the checks on every object.
@@ -260,6 +263,13 @@ def main():
                           "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
+        if target in LOGGING_CORE_TARGETS:
+            forbidden += ("/loggingreplicator/EventSource.h", "/loggingreplicator/TracingHeaders.h")
+        if target in LOGGING_CORE_TARGETS or (target == "objects_LoggingReplicator" and source.name in (
+                "EventSource.cpp", "FlushedRecordInfo.cpp", "PhysicalLogWriterCallbackManager.cpp")):
+            forbidden += ("/loggingreplicator/LogManagerTypes.h", "/loggingreplicator/RecoveryTypes.h",
+                          "/loggingreplicator/LoggingReplicator.Internal.h", "/KComAdapter.h",
+                          "/txnreplicator/common/ReplicationTypes.h", "/FabricRuntime_.h")
         if target in STATE_MANAGER_CORE_TARGETS:
             forbidden += ("/statemanager/ManagerTypes.h", "/statemanager/StateManagerEventSource.h",
                           "/statemanager/StateManager.Public.h", "/statemanager/StateManager.Internal.h",

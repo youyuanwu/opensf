@@ -4,6 +4,10 @@
 // ------------------------------------------------------------
 
 #include "LogTypes.h"
+#include "TracingHeaders.h"
+#include "TraceMacros.h"
+#include "IFlushCallbackProcessor.h"
+#include "PhysicalLogWriterCallbackManager.h"
 
 import std;
 import opensf.common.tracing;
@@ -18,7 +22,7 @@ using namespace Common;
 Common::StringLiteral const TraceComponent("PhysicalLogWriterCallbackManager");
 
 PhysicalLogWriterCallbackManager::PhysicalLogWriterCallbackManager(
-    __in PartitionedReplicaId const & traceId)
+    PartitionedReplicaId const & traceId)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -47,8 +51,8 @@ PhysicalLogWriterCallbackManager::~PhysicalLogWriterCallbackManager()
 }
 
 PhysicalLogWriterCallbackManager::SPtr PhysicalLogWriterCallbackManager::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    KAllocator & allocator)
 {
     PhysicalLogWriterCallbackManager * pointer = _new(PHYSICALLOGWRITERCALLBACKMGR_TAG, allocator)PhysicalLogWriterCallbackManager(
         traceId);
@@ -69,7 +73,7 @@ void PhysicalLogWriterCallbackManager::Dispose()
     {
         if (loggedRecordsArray_ != nullptr)
         {
-            for (ULONG i = 0; i < loggedRecordsArray_->Count(); i++)
+            for (std::uint32_t i = 0; i < loggedRecordsArray_->Count(); i++)
             {
                 ASSERT_IF(
                     (*loggedRecordsArray_)[i]->LogError == STATUS_SUCCESS,
@@ -95,13 +99,13 @@ void PhysicalLogWriterCallbackManager::Execute()
 
     while (true)
     {
-        for (ULONG i = 0; i < recordsToCallback_->Count(); i++)
+        for (std::uint32_t i = 0; i < recordsToCallback_->Count(); i++)
         {
             LoggedRecords::CSPtr & loggedRecords = (*recordsToCallback_)[i];
             
             if (!ktl::status::succeeded(loggedRecords->LogError))
             {
-                for (ULONG j = 0; j < loggedRecords->Count; j++)
+                for (std::uint32_t j = 0; j < loggedRecords->Count; j++)
                 {
                     TraceLoggingException(
                         (*(*loggedRecords)[j]), 
@@ -186,9 +190,9 @@ void PhysicalLogWriterCallbackManager::Execute()
     }
 }
 
-void PhysicalLogWriterCallbackManager::ProcessFlushedRecords(__in LoggedRecords const & flushedRecords)
+void PhysicalLogWriterCallbackManager::ProcessFlushedRecords(LoggedRecords const & flushedRecords)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     K_LOCK_BLOCK(callbackLock_)
     {
@@ -236,8 +240,8 @@ void PhysicalLogWriterCallbackManager::ProcessFlushedRecords(__in LoggedRecords 
 }
 
 void PhysicalLogWriterCallbackManager::TraceLoggingException(
-    __in LogRecord const & record,
-    __in NTSTATUS logError)
+    LogRecord const & record,
+    ktl::StatusCode logError)
 {
     LR_TRACE_EXCEPTIONRECORD(
         L"PhysicalLogWriterCallbackManager::TraceLoggingException",

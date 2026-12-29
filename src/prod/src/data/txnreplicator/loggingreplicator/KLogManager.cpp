@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "LogManagerTypes.h"
 #include "data/utilities/KPath.h"
 #include "Common/Environment.h"
 

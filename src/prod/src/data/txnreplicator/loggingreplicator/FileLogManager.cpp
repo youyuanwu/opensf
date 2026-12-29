@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "LogManagerTypes.h"
 #include "Common/Path.h"
 #include "Common/File.h"
 

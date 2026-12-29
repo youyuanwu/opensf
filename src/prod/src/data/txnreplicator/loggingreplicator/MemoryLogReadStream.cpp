@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include "MemoryLog.h"
+#include "MemoryLogReadStream.h"
+#include "AllocationTags.h"
 
 import std;
 import opensf.common.tracing;
@@ -13,7 +15,7 @@ using namespace Data::Log;
 using namespace Data::LoggingReplicator;
 using namespace Data::Utilities;
 
-MemoryLog::ReadStream::ReadStream(__in MemoryLog & parent)
+MemoryLog::ReadStream::ReadStream(MemoryLog & parent)
     : log_(&parent)
     , readPosition_(0)
 {
@@ -24,10 +26,10 @@ MemoryLog::ReadStream::~ReadStream()
     Dispose();
 }
 
-NTSTATUS MemoryLog::ReadStream::Create(
-    __in MemoryLog& parent,
-    __in KAllocator& allocator,
-    __out ReadStream::SPtr & result)
+ktl::StatusCode MemoryLog::ReadStream::Create(
+    MemoryLog& parent,
+    KAllocator& allocator,
+    ReadStream::SPtr & result)
 {
     result = _new(MEMORYLOGMANAGER_TAG, allocator) ReadStream(parent);
 
@@ -39,31 +41,31 @@ NTSTATUS MemoryLog::ReadStream::Create(
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLog::ReadStream::ReadAsync(
-    __in KBuffer& Buffer,
-    __out ULONG& BytesRead,
-    __in ULONG OffsetIntoBuffer,
-    __in ULONG Count)
+Awaitable<ktl::StatusCode> MemoryLog::ReadStream::ReadAsync(
+    KBuffer& Buffer,
+    std::uint32_t& BytesRead,
+    std::uint32_t OffsetIntoBuffer,
+    std::uint32_t Count)
 {
     BytesRead = log_->InternalRead(Buffer, readPosition_, OffsetIntoBuffer, Count);
     readPosition_ += BytesRead;
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLog::ReadStream::WriteAsync(
-    __in KBuffer const & Buffer,
-    __in ULONG OffsetIntoBuffer,
-    __in ULONG Count)
+Awaitable<ktl::StatusCode> MemoryLog::ReadStream::WriteAsync(
+    KBuffer const & Buffer,
+    std::uint32_t OffsetIntoBuffer,
+    std::uint32_t Count)
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryLog::ReadStream::FlushAsync()
+ktl::Awaitable<ktl::StatusCode> MemoryLog::ReadStream::FlushAsync()
 {
     co_return STATUS_NOT_IMPLEMENTED;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryLog::ReadStream::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> MemoryLog::ReadStream::CloseAsync()
 {
     Dispose();
     co_return STATUS_SUCCESS;

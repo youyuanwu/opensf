@@ -3,18 +3,19 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogTypes.h"
+#include <ktl.h>
+#include "AllocationTags.h"
+#include "NotificationKey.h"
 
 import std;
-import opensf.common.tracing;
 
 using namespace Data::LoggingReplicator;
 
-NTSTATUS NotificationKey::Create(
-    __in LONG64 stateProviderId, 
-    __in LONG64 visibilitySequencenNumber, 
-    __in KAllocator& allocator, 
-    __out SPtr& result) noexcept
+ktl::StatusCode NotificationKey::Create(
+    std::int64_t stateProviderId,
+    std::int64_t visibilitySequencenNumber,
+    KAllocator& allocator,
+    SPtr& result) noexcept
 {
     result = _new(NOTIFICATION_KEY_TAG, allocator) NotificationKey(stateProviderId, visibilitySequencenNumber);
     if (result == nullptr)
@@ -30,24 +31,24 @@ NTSTATUS NotificationKey::Create(
     return STATUS_SUCCESS;
 }
 
-ULONG NotificationKey::GetHashCode(NotificationKey::SPtr const& notificationKey)
+std::uint32_t NotificationKey::GetHashCode(NotificationKey::SPtr const& notificationKey)
 {
-    return static_cast<ULONG>(notificationKey->StateProviderId ^ notificationKey->VisibilitySeqeuenceNumber);
+    return static_cast<std::uint32_t>(notificationKey->StateProviderId ^ notificationKey->VisibilitySeqeuenceNumber);
 }
 
-LONG64 NotificationKey::get_StateProviderId() const
+std::int64_t NotificationKey::get_StateProviderId() const
 {
     return stateProviderId_;
 }
 
-LONG64 NotificationKey::get_VisibilitySequenceNumber() const
+std::int64_t NotificationKey::get_VisibilitySequenceNumber() const
 {
     return visibilitySequenceNumber_;
 }
 
 NotificationKey::NotificationKey(
-    __in LONG64 stateProviderId, 
-    __in LONG64 visibilitySequencenNumber) noexcept
+    std::int64_t stateProviderId,
+    std::int64_t visibilitySequencenNumber) noexcept
     : stateProviderId_(stateProviderId)
     , visibilitySequenceNumber_(visibilitySequencenNumber)
 {

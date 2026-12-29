@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LogTypes.h"
+#include "LogObjectTrace.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,12 +15,10 @@ using namespace Data::LogRecordLib;
 using namespace TxnReplicator;
 using namespace Data::Utilities;
 
-Common::StringLiteral const TraceComponent("LogRecordsMap");
-
 LogRecordsMap::LogRecordsMap(
-    __in PartitionedReplicaId const & traceId,
-    __in IndexingLogRecord & indexingLogRecord,
-    __in InvalidLogRecords & invalidLogRecords)
+    PartitionedReplicaId const & traceId,
+    IndexingLogRecord & indexingLogRecord,
+    InvalidLogRecords & invalidLogRecords)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -40,23 +39,19 @@ LogRecordsMap::LogRecordsMap(
     , transactionMap_(TransactionMap::Create(traceId, GetThisAllocator()))
     , lastPeriodicTruncationTimeTicks_(0)
 {
-    EventSource::Events->Ctor(
-        TracePartitionId,
-        ReplicaId,
-        L"LogRecordsMap",
-        reinterpret_cast<uintptr_t>(this));
+    LogObjectTrace::Ctor(TracePartitionId, ReplicaId, L"LogRecordsMap", this);
 }
 
 LogRecordsMap::LogRecordsMap(
-    __in PartitionedReplicaId const & traceId,
-    __in LONG64 startingLogicalSequenceNumber,
-    __in TransactionMap & transactionMap,
-    __in Epoch const & currentLogTailEpoch,
-    __in LONG64 lastStableLsn,
-    __in ProgressVector & progressVector,
-    __in BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
-    __in EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
-    __in InvalidLogRecords & invalidLogRecords)
+    PartitionedReplicaId const & traceId,
+    std::int64_t startingLogicalSequenceNumber,
+    TransactionMap & transactionMap,
+    Epoch const & currentLogTailEpoch,
+    std::int64_t lastStableLsn,
+    ProgressVector & progressVector,
+    BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
+    EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
+    InvalidLogRecords & invalidLogRecords)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -77,27 +72,19 @@ LogRecordsMap::LogRecordsMap(
     , transactionMap_(&transactionMap)
     , lastPeriodicTruncationTimeTicks_(0)
 {
-    EventSource::Events->Ctor(
-        TracePartitionId,
-        ReplicaId,
-        L"LogRecordsMap",
-        reinterpret_cast<uintptr_t>(this));
+    LogObjectTrace::Ctor(TracePartitionId, ReplicaId, L"LogRecordsMap", this);
 }
 
 LogRecordsMap::~LogRecordsMap()
 {
-    EventSource::Events->Dtor(
-        TracePartitionId,
-        ReplicaId,
-        L"LogRecordsMap",
-        reinterpret_cast<uintptr_t>(this));
+    LogObjectTrace::Dtor(TracePartitionId, ReplicaId, L"LogRecordsMap", this);
 }
 
 LogRecordsMap::SPtr LogRecordsMap::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in IndexingLogRecord & indexingLogRecord,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    IndexingLogRecord & indexingLogRecord,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator)
 {
     LogRecordsMap * pointer = _new(LOGRECORDSMAP_TAG, allocator) LogRecordsMap(
         traceId, 
@@ -110,16 +97,16 @@ LogRecordsMap::SPtr LogRecordsMap::Create(
 }
 
 LogRecordsMap::SPtr LogRecordsMap::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in LONG64 startingLogicalSequenceNumber,
-    __in TransactionMap & transactionMap,
-    __in Epoch const & currentLogTailEpoch,
-    __in LONG64 lastStableLsn,
-    __in ProgressVector & progressVector,
-    __in BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
-    __in EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    std::int64_t startingLogicalSequenceNumber,
+    TransactionMap & transactionMap,
+    Epoch const & currentLogTailEpoch,
+    std::int64_t lastStableLsn,
+    ProgressVector & progressVector,
+    BeginCheckpointLogRecord & recoveredLastCompletedBeginCheckpointRecord,
+    EndCheckpointLogRecord & recoveredLastEndCheckpointRecord,
+    InvalidLogRecords & invalidLogRecords,
+    KAllocator & allocator)
 {
     LogRecordsMap * pointer = _new(LOGRECORDSMAP_TAG, allocator) LogRecordsMap(
         traceId, 
@@ -137,7 +124,7 @@ LogRecordsMap::SPtr LogRecordsMap::Create(
     return LogRecordsMap::SPtr(pointer);
 }
 
-void LogRecordsMap::ProcessLogRecord(__in LogRecord & logRecord)
+void LogRecordsMap::ProcessLogRecord(LogRecord & logRecord)
 {
     bool isRecoverableRecord = true;
 
@@ -145,8 +132,8 @@ void LogRecordsMap::ProcessLogRecord(__in LogRecord & logRecord)
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in LogRecord & logRecord,
-    __out bool & isRecoverableRecord)
+    LogRecord & logRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = true;
     LogRecord::SPtr logRecordSPtr = &logRecord;
@@ -270,15 +257,15 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 // Links to the last "Linked Physical Log Record".
-void LogRecordsMap::ProcessLogRecord(__in PhysicalLogRecord & physicalLogRecord)
+void LogRecordsMap::ProcessLogRecord(PhysicalLogRecord & physicalLogRecord)
 {
     lastPhysicalRecord_ = &physicalLogRecord;
     lastPhysicalRecord_->LinkedPhysicalRecord = lastLinkedPhysicalRecord_;
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in BeginTransactionOperationLogRecord & beginTransactionRecord,
-    __out bool & isRecoverableRecord)
+    BeginTransactionOperationLogRecord & beginTransactionRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = true;
 
@@ -296,8 +283,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in OperationLogRecord & operationLogRecord,
-    __out bool & isRecoverableRecord)
+    OperationLogRecord & operationLogRecord,
+    bool & isRecoverableRecord)
 {
     lastLogicalSequenceNumber_++;
 
@@ -339,8 +326,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in EndTransactionLogRecord & endTransactionLogRecord,
-    __out bool & isRecoverableRecord)
+    EndTransactionLogRecord & endTransactionLogRecord,
+    bool & isRecoverableRecord)
 {
     lastLogicalSequenceNumber_++;
 
@@ -377,8 +364,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in BarrierLogRecord & barrierLogRecord,
-    __out bool & isRecoverableRecord)
+    BarrierLogRecord & barrierLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = true;
     
@@ -397,8 +384,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in BackupLogRecord & backupLogRecord,
-    __out bool & isRecoverableRecord)
+    BackupLogRecord & backupLogRecord,
+    bool & isRecoverableRecord)
 {
     // For incremental backup chaining, we need to recover the backup log records.
     isRecoverableRecord = true;
@@ -414,8 +401,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in BeginCheckpointLogRecord & beginCheckpointLogRecord,
-    __out bool & isRecoverableRecord)
+    BeginCheckpointLogRecord & beginCheckpointLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = true;
 
@@ -473,8 +460,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in EndCheckpointLogRecord & endCheckpointLogRecord,
-    __out bool & isRecoverableRecord)
+    EndCheckpointLogRecord & endCheckpointLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = false;
 
@@ -510,8 +497,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in CompleteCheckPointLogRecord & completeCheckpointLogRecord,
-    __out bool & isRecoverableRecord)
+    CompleteCheckPointLogRecord & completeCheckpointLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = false;
 
@@ -524,8 +511,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in TruncateHeadLogRecord & truncateHeadLogRecord,
-    __out bool & isRecoverableRecord)
+    TruncateHeadLogRecord & truncateHeadLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = false;
     
@@ -539,8 +526,8 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in IndexingLogRecord & indexingLogRecord,
-    __out bool & isRecoverableRecord)
+    IndexingLogRecord & indexingLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = false;
     
@@ -555,25 +542,25 @@ void LogRecordsMap::ProcessLogRecord(
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in InformationLogRecord & informationLogRecord,
-    __out bool & isRecoverableRecord)
+    InformationLogRecord & informationLogRecord,
+    bool & isRecoverableRecord)
 {
-    UNREFERENCED_PARAMETER(informationLogRecord);
+    (void)informationLogRecord;
 
     isRecoverableRecord = true;
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in TruncateTailLogRecord & truncateTailLogRecord,
-    __out bool & isRecoverableRecord)
+    TruncateTailLogRecord & truncateTailLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = false;
-    UNREFERENCED_PARAMETER(truncateTailLogRecord);
+    (void)truncateTailLogRecord;
 }
 
 void LogRecordsMap::ProcessLogRecord(
-    __in UpdateEpochLogRecord & updateEpochLogRecord,
-    __out bool & isRecoverableRecord)
+    UpdateEpochLogRecord & updateEpochLogRecord,
+    bool & isRecoverableRecord)
 {
     isRecoverableRecord = true;
 

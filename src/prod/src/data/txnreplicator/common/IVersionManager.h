@@ -12,7 +12,7 @@ namespace TxnReplicator
     /// Interface for the Version Manager.
     /// Used to provide snapshot isolation.
     /// </summary>
-    interface IVersionManager
+    struct IVersionManager
     {
         K_SHARED_INTERFACE(IVersionManager)
 
@@ -27,9 +27,9 @@ namespace TxnReplicator
         /// If immediately, null will be returned.
         /// Otherwise, the task will fire when the checkpoint can be removed.
         /// </returns>
-        virtual ktl::Awaitable<NTSTATUS> TryRemoveCheckpointAsync(
-            __in LONG64 checkpointLsnToBeRemoved,
-            __in LONG64 nextCheckpointLsn) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> TryRemoveCheckpointAsync(
+            std::int64_t checkpointLsnToBeRemoved,
+            std::int64_t nextCheckpointLsn) noexcept = 0;
 
         /// <summary>
         /// Called to determine whether relevant version is currently being referenced by a snapshot transaction.
@@ -39,10 +39,10 @@ namespace TxnReplicator
         /// <param name="commitSequenceNumber"></param>
         /// <param name="nextCommitSequenceNumber"></param>
         /// <returns></returns>
-        virtual NTSTATUS TryRemoveVersion(
-            __in LONG64 stateProviderId,
-            __in LONG64 commitLsn,
-            __in LONG64 nextCommitLsn,
-            __out TryRemoveVersionResult::SPtr & result) noexcept = 0;
+        virtual ktl::StatusCode TryRemoveVersion(
+            std::int64_t stateProviderId,
+            std::int64_t commitLsn,
+            std::int64_t nextCommitLsn,
+            TryRemoveVersionResult::SPtr & result) noexcept = 0;
     };
 }

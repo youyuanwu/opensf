@@ -4,9 +4,20 @@
 // ------------------------------------------------------------
 
 #pragma once
-#include <shared_mutex>
-
 #include <map>
+#include <shared_mutex>
+#include "Common/Atomics.h"
+#include "data/utilities/CollectionTypes.h"
+#include "../common/CompletionTask.h"
+#include "../common/EnumerationCompletionResult.h"
+#include "../common/TryRemoveVersionResult.h"
+#include "../common/IVersionProvider.h"
+#include "../common/IVersionManager.h"
+#include "../common/ITransactionVersionManager.h"
+#include "../common/ILoggingReplicatorToVersionManager.h"
+#include "../common/IInternalVersionManager.h"
+#include "NotificationKey.h"
+#include "NotificationKeyComparer.h"
 
 namespace Data
 {
@@ -24,53 +35,53 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IVersionManager)
 
         public:
-            static SPtr Create(__in KAllocator & allocator);
+            static SPtr Create(KAllocator & allocator);
 
-            void Initialize(__in TxnReplicator::IVersionProvider & versionProvider);
+            void Initialize(TxnReplicator::IVersionProvider & versionProvider) override;
 
-            void Reuse();
+            void Reuse() override;
 
-            void UpdateDispatchingBarrierTask(__in TxnReplicator::CompletionTask & barrierTask) override;
+            void UpdateDispatchingBarrierTask(TxnReplicator::CompletionTask & barrierTask) override;
 
-            ktl::Awaitable<NTSTATUS> TryRemoveCheckpointAsync(
-                __in FABRIC_SEQUENCE_NUMBER checkpointLsnToBeRemoved,
-                __in FABRIC_SEQUENCE_NUMBER nextCheckpointLsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> TryRemoveCheckpointAsync(
+                FABRIC_SEQUENCE_NUMBER checkpointLsnToBeRemoved,
+                FABRIC_SEQUENCE_NUMBER nextCheckpointLsn) noexcept override;
 
-            NTSTATUS TryRemoveVersion(
-                __in LONG64 stateProviderId,
-                __in FABRIC_SEQUENCE_NUMBER commitLsn,
-                __in FABRIC_SEQUENCE_NUMBER nextCommitLsn,
-                __out TxnReplicator::TryRemoveVersionResult::SPtr & result) noexcept override;
+            ktl::StatusCode TryRemoveVersion(
+                std::int64_t stateProviderId,
+                FABRIC_SEQUENCE_NUMBER commitLsn,
+                FABRIC_SEQUENCE_NUMBER nextCommitLsn,
+                TxnReplicator::TryRemoveVersionResult::SPtr & result) noexcept override;
 
-            ktl::Awaitable<NTSTATUS> RegisterAsync(__out FABRIC_SEQUENCE_NUMBER & vsn) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> RegisterAsync(FABRIC_SEQUENCE_NUMBER & vsn) noexcept override;
 
-            NTSTATUS UnRegister(__in FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept override;
+            ktl::StatusCode UnRegister(FABRIC_SEQUENCE_NUMBER visibilityVersionNumber) noexcept override;
 
         public: // Test only methods.
             bool Test_VerifyState(
-                __in LONG32 versionCount,
-                __in LONG32 notificationCount,
-                __in LONG32 registeredNotificationsCount);
+                std::int32_t versionCount,
+                std::int32_t notificationCount,
+                std::int32_t registeredNotificationsCount);
 
         private: // Private methods.
             struct Readers
             {
                 size_t count;
-                ktl::AwaitableCompletionSource<LONG64>::SPtr removed;
+                ktl::AwaitableCompletionSource<std::int64_t>::SPtr removed;
             };
-            using Versions = std::map<LONG64, Readers>;
-            Versions::const_iterator FirstBlockingReader(LONG64 version, LONG64 nextVersion) const;
+            using Versions = std::map<std::int64_t, Readers>;
+            Versions::const_iterator FirstBlockingReader(std::int64_t version, std::int64_t nextVersion) const;
 
             ktl::Task ProcessNotificationTask(
-                __in ktl::AwaitableCompletionSource<LONG64> & acs,
-                __in NotificationKey & key);
+                ktl::AwaitableCompletionSource<std::int64_t> & acs,
+                NotificationKey & key);
 
         private: // Private variables
             Versions versions_;
             std::shared_mutex versionListLock_;
             Utilities::ThreadSafeSPtrCache<TxnReplicator::CompletionTask> lastDispatchingBarrier_;
 
-            Utilities::ConcurrentDictionary<NotificationKey::SPtr, byte>::SPtr registeredNotifications_;
+            Utilities::ConcurrentDictionary<NotificationKey::SPtr, std::uint8_t>::SPtr registeredNotifications_;
 
             KWeakRef<TxnReplicator::IVersionProvider>::SPtr versionProviderSPtr_ = nullptr;
         };

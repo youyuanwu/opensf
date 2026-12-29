@@ -16,13 +16,13 @@ namespace Data
             K_FORCE_SHARED_WITH_INHERITANCE(IStatefulPartition);
 
         public:
-            virtual NTSTATUS GetPartitionInfo(__out const FABRIC_SERVICE_PARTITION_INFORMATION** partitionInfo) = 0;
+            virtual ktl::StatusCode GetPartitionInfo(const FABRIC_SERVICE_PARTITION_INFORMATION** partitionInfo) = 0;
 
-            virtual NTSTATUS GetReadStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* readStatus) = 0;
+            virtual ktl::StatusCode GetReadStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* readStatus) = 0;
 
-            virtual NTSTATUS GetWriteStatus(__out FABRIC_SERVICE_PARTITION_ACCESS_STATUS* writeStatus) = 0;
+            virtual ktl::StatusCode GetWriteStatus(FABRIC_SERVICE_PARTITION_ACCESS_STATUS* writeStatus) = 0;
 
-            virtual NTSTATUS ReportFault(__in FABRIC_FAULT_TYPE faultType) = 0;
+            virtual ktl::StatusCode ReportFault(FABRIC_FAULT_TYPE faultType) = 0;
         };
 
         inline IStatefulPartition::IStatefulPartition() {}
