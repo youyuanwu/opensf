@@ -19,9 +19,9 @@ namespace Hosting2
             LastValidEnum = Health
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
-        Common::ErrorCode FromPublicApi(__in::FABRIC_CONTAINER_EVENT_TYPE, __out Enum &);
+        Common::ErrorCode FromPublicApi(::FABRIC_CONTAINER_EVENT_TYPE, Enum &);
 
         DECLARE_ENUM_STRUCTURED_TRACE(ServicePackageActivationMode)
     }

@@ -7,7 +7,6 @@
 
 #include <functional>
 #include <memory>
-#include <sal.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -47,7 +46,7 @@ namespace Common
         typedef LruCacheWaiterTable<TKey, TEntry> WaiterTableType;
         typedef std::function<TKey(NamingUri const &)> InnerCacheKeyMapper;
 
-        LruPrefixCache(__in InnerCacheType & innerCache)
+        LruPrefixCache(InnerCacheType & innerCache)
             : innerCache_(innerCache)
             , waitersTable_()
             , innerCacheKeyMapper_(DefaultInnerCacheKeyMapper)
@@ -55,7 +54,7 @@ namespace Common
         }
 
         LruPrefixCache(
-            __in InnerCacheType & innerCache,
+            InnerCacheType & innerCache,
             InnerCacheKeyMapper const & func)
             : innerCache_(innerCache)
             , waitersTable_()
@@ -105,13 +104,13 @@ namespace Common
 
         ErrorCode EndTryGet(
             AsyncOperationSPtr const & operation, 
-            __out bool & isFirstWaiter, 
-            __out std::shared_ptr<TEntry> & entry)
+            bool & isFirstWaiter,
+            std::shared_ptr<TEntry> & entry)
         {
             return LruCacheWaiterAsyncOperation<TEntry>::End(operation, isFirstWaiter, entry);
         }
 
-        bool TryPutOrGet(NamingUri const & key, __inout std::shared_ptr<TEntry> & item)
+        bool TryPutOrGet(NamingUri const & key, std::shared_ptr<TEntry> & item)
         {
             bool putResult = innerCache_.TryPutOrGet(item);
 

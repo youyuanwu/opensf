@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StateMachine.h"
-#include <sal.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncOperationWaiter.h"
@@ -101,7 +100,7 @@ namespace Common
         DENY_COPY(OpenAsyncOperation)
     public:
         OpenAsyncOperation(
-            __in MyStateMachine & owner,
+            MyStateMachine & owner,
             TimeSpan const completeAfter,
             bool failOperation,
             AsyncCallback const &callback,
@@ -198,7 +197,7 @@ namespace Common
         DENY_COPY(ModifyAsyncOperation)
     public:
         ModifyAsyncOperation(
-            __in MyStateMachine & owner,
+            MyStateMachine & owner,
             TimeSpan const completeAfter,
             bool failOperation,
             AsyncCallback const &callback,
@@ -287,7 +286,7 @@ namespace Common
         DENY_COPY(CloseAsyncOperation)
     public:
         CloseAsyncOperation(
-            __in MyStateMachine & owner,
+            MyStateMachine & owner,
             TimeSpan const completeAfter,
             bool failOperation,
             AsyncCallback const &callback,

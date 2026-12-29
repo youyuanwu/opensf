@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/IntegerTypes.h"
 #include "ResourceMacros.h"
 #include "RolloutContextType.h"
@@ -383,7 +382,7 @@ bool FabricUpgradeContext::TryUpdateHealthPolicies(FabricUpgradeDescription cons
 
 bool FabricUpgradeContext::TryModifyUpgrade(
     FabricUpgradeUpdateDescription const & update,
-    __out wstring & validationErrorMessage)
+    wstring & validationErrorMessage)
 {
     // Converting from public to internal API already performs these
     // checks, but serializing from JSON does not.

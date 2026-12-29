@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -28,7 +27,7 @@ namespace ServiceModel
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 		
 		::FABRIC_HOST_TYPE ToPublicApi(Enum const & val);
-        Common::ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, __out Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_HOST_TYPE const & publicVal, Enum & val);
 
         Enum FromEntryPointType(EntryPointType::Enum const & entryPointType);
 

@@ -53,8 +53,8 @@ namespace Reliability
         GenerationNumber const & generationNumber,
         VersionRangeCollection const & coveredRanges,
         int64 endVersion,
-        __inout ServiceCuidMap & updatedCuids,
-        __inout ServiceCuidMap & removedCuids)
+        ServiceCuidMap & updatedCuids,
+        ServiceCuidMap & removedCuids)
     {
         updatedCuids.clear();
         removedCuids.clear();
@@ -264,7 +264,7 @@ namespace Reliability
     bool ServiceResolverCache::TryGetEntryWithCacheMode(
         VersionedCuid const & partition, 
         CacheMode::Enum refreshMode,
-        __out ServiceTableEntry & cachedEntry) const
+        ServiceTableEntry & cachedEntry) const
     {
         if (refreshMode == CacheMode::BypassCache || !this->TryGetEntry(partition.Cuid, cachedEntry))
         {            
@@ -326,9 +326,9 @@ namespace Reliability
         std::vector<ServiceNotificationFilterSPtr> const & filters,
         GenerationNumber const & clientGeneration,
         Common::VersionRangeCollectionSPtr const & clientVersions,
-        __out GenerationNumber & cacheGeneration,
-        __out Common::VersionRangeCollectionSPtr & cacheVersions,
-        __out int64 & lastDeletedEmptyPartitionVersion) 
+        GenerationNumber & cacheGeneration,
+        Common::VersionRangeCollectionSPtr & cacheVersions,
+        int64 & lastDeletedEmptyPartitionVersion)
     { 
         auto results = cacheIndex_->GetMatches(
             activityId,
@@ -345,8 +345,8 @@ namespace Reliability
     }
 
     void ServiceResolverCache::GetUpdateMetadata(
-        __out GenerationNumber & cacheGeneration,
-        __out int64 & lastDeletedEmptyPartitionVersion) 
+        GenerationNumber & cacheGeneration,
+        int64 & lastDeletedEmptyPartitionVersion)
     { 
         AcquireReadLock lock(this->ServiceLookupTableLock);
 
@@ -357,8 +357,8 @@ namespace Reliability
     void ServiceResolverCache::GetDeletedVersions(
         GenerationNumber const & clientGeneration,
         std::vector<VersionedConsistencyUnitId> const & partitionsTocheck,
-        __out GenerationNumber & cacheGeneration,
-        __out std::vector<int64> & deletedVersions)
+        GenerationNumber & cacheGeneration,
+        std::vector<int64> & deletedVersions)
     {
         AcquireReadLock lock(this->ServiceLookupTableLock);
 
@@ -375,8 +375,8 @@ namespace Reliability
     }
 
     void ServiceResolverCache::GetCurrentVersions(
-        __out GenerationNumber & cacheGeneration,
-        __out Common::VersionRangeCollectionSPtr & cacheVersions)
+        GenerationNumber & cacheGeneration,
+        Common::VersionRangeCollectionSPtr & cacheVersions)
     {
         AcquireReadLock lock(this->ServiceLookupTableLock);
 

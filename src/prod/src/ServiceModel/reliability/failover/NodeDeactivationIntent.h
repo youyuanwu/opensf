@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 #include "Common/FabricSerialization.h"
 #include "ServiceModel/PublicFabricTypes.h"
@@ -28,7 +27,7 @@ namespace Reliability
             RemoveNode = 4,
         };
 
-        Common::ErrorCode FromPublic(FABRIC_NODE_DEACTIVATION_INTENT pulbicDeactivationIntent, __out Enum & deactivationIntent);
+        Common::ErrorCode FromPublic(FABRIC_NODE_DEACTIVATION_INTENT pulbicDeactivationIntent, Enum & deactivationIntent);
 
         FABRIC_NODE_DEACTIVATION_INTENT ToPublic(Enum deactivationIntent);
 

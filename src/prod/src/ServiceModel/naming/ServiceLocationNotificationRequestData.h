@@ -48,7 +48,7 @@ namespace Naming
 
         NameRangeTupleUPtr GetNameRangeTuple() const;
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void WriteToEtw(uint16 contextSequenceId) const;
 

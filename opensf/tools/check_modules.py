@@ -174,6 +174,9 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/servicemodel/naming.cppm.o", "/servicemodel/failover.cppm.o", "/servicemodel/queryresults.cppm.o",
+    "/servicemodel/management.cppm.o", "/RepairTask.cpp.o", "/Serializer.Test.cpp.o",
+    "/StateMachine.cpp.o", "/StateMachine.Test.cpp.o", "/AsyncOperationWorkJobItem.cpp.o",
     "/FabricNodeConfig.Test.cpp.o", "/LinkableAsyncOperation.Test.cpp.o",
     "/EntityStateFlags.cpp.o", "/HealthEventStoreData.cpp.o", "/ReportRequestContext.cpp.o",
     "/SequenceStreamRequestContext.cpp.o", "/SequenceStreamStoreData.cpp.o",
@@ -284,6 +287,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, forbidden = objects[obj]
+            if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
+                yield f"{obj}: SAL annotations outside an SDK ABI boundary"
             if "/compat/sdk/FileRecords.h" in record and not any(
                     path.endswith(("/Common/File.h", "/Common/Directory.h")) for path in dependencies):
                 yield f"{obj}: file records outside Common file and directory APIs"
@@ -367,9 +372,8 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
-        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith((
-                "/servicemodel/naming.cppm", "/servicemodel/failover.cppm", "/servicemodel/queryresults.cppm",
-                "/servicemodel/management.cppm", "/servicemodel/events.cppm", "/RepairManager/RepairTask.cpp")):
+        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
+                "/servicemodel/events.cppm"):
             forbidden += ("/compat/sdk/windows.h",)
         if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
             forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")

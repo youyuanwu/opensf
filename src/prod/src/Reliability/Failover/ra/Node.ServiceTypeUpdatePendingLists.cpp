@@ -181,7 +181,7 @@ bool ServiceTypeUpdatePendingLists::ShouldIncrementSeqNumForKind(ServiceTypeUpda
     return true;
 }
 
-bool ServiceTypeUpdatePendingLists::TryGetNextMessageKind(__out ServiceTypeUpdateKind::Enum & kind) const
+bool ServiceTypeUpdatePendingLists::TryGetNextMessageKind(ServiceTypeUpdateKind::Enum & kind) const
 {
     if (HasPendingUpdates(ServiceTypeUpdateKind::Disabled))
     {
@@ -204,7 +204,7 @@ bool ServiceTypeUpdatePendingLists::TryGetNextMessageKind(__out ServiceTypeUpdat
     return false;
 }
 
-bool ServiceTypeUpdatePendingLists::TryGetMessage(__out MessageDescription & description)
+bool ServiceTypeUpdatePendingLists::TryGetMessage(MessageDescription & description)
 {
     ServiceTypeUpdateKind::Enum updateEvent;
     bool hasNext = TryGetNextMessageKind(updateEvent);
@@ -239,8 +239,8 @@ bool ServiceTypeUpdatePendingLists::TryGetMessage(__out MessageDescription & des
 
 void ServiceTypeUpdatePendingLists::GetPendingServiceTypes(
     ServiceTypeUpdateKind::Enum updateEvent,
-    __out vector<ServiceTypeIdentifier> & serviceTypes,
-    __out uint64 & sequenceNumber)
+    vector<ServiceTypeIdentifier> & serviceTypes,
+    uint64 & sequenceNumber)
 {
     auto & pendingUpdatesSet = updateEvent == ServiceTypeUpdateKind::Disabled ? pendingDisabledServices_ : pendingEnabledServices_;
     serviceTypes = vector<ServiceTypeIdentifier>(pendingUpdatesSet.cbegin(), pendingUpdatesSet.cend());
@@ -248,8 +248,8 @@ void ServiceTypeUpdatePendingLists::GetPendingServiceTypes(
 }
 
 void ServiceTypeUpdatePendingLists::GetPendingPartitions(
-    __out vector<PartitionId> & partitions,
-    __out uint64 & sequenceNumber)
+    vector<PartitionId> & partitions,
+    uint64 & sequenceNumber)
 {
     partitions = vector<PartitionId>(disabledPartitions_.cbegin(), disabledPartitions_.cend());
     sequenceNumber = ++serviceTypeUpdateMsgSeqNum_;

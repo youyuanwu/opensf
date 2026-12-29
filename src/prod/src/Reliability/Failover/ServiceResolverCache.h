@@ -29,10 +29,10 @@ namespace Reliability
             GenerationNumber const & generationNumber, 
             Common::VersionRangeCollection const & coveredRanges, 
             int64 endVersion,
-            __inout ServiceCuidMap & updatedCuids,
-            __inout ServiceCuidMap & removedCuids);
+            ServiceCuidMap & updatedCuids,
+            ServiceCuidMap & removedCuids);
 
-        bool TryGetEntryWithCacheMode(VersionedCuid const & partition, CacheMode::Enum refreshMode, __out ServiceTableEntry & cachedEntry) const;
+        bool TryGetEntryWithCacheMode(VersionedCuid const & partition, CacheMode::Enum refreshMode, ServiceTableEntry & cachedEntry) const;
 
         bool IsUpdateNeeded_CallerHoldsLock(ServiceTableEntry const & entry, GenerationNumber const & generationNumber) const;
 
@@ -56,23 +56,23 @@ namespace Reliability
             std::vector<ServiceNotificationFilterSPtr> const &,
             GenerationNumber const &,
             Common::VersionRangeCollectionSPtr const &,
-            __out GenerationNumber &,
-            __out Common::VersionRangeCollectionSPtr &,
-            __out int64 &);
+            GenerationNumber &,
+            Common::VersionRangeCollectionSPtr &,
+            int64 &);
 
         virtual void GetUpdateMetadata(
-            __out GenerationNumber &,
-            __out int64 &);
+            GenerationNumber &,
+            int64 &);
 
         virtual void GetDeletedVersions(
             GenerationNumber const &,
             std::vector<VersionedConsistencyUnitId> const &,
-            __out GenerationNumber &,
-            __out std::vector<int64> &);
+            GenerationNumber &,
+            std::vector<int64> &);
 
         virtual void GetCurrentVersions(
-            __out GenerationNumber &,
-            __out Common::VersionRangeCollectionSPtr &);
+            GenerationNumber &,
+            Common::VersionRangeCollectionSPtr &);
 
     private:
         GenerationNumber generationNumber_;

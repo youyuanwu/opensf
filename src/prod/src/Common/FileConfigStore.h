@@ -8,7 +8,6 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <sal.h>
 #include "Common/macro.h"
 #include "Common/StringCollection.h"
 #include "Common/ConfigStore.h"
@@ -40,7 +39,7 @@ namespace Common
         virtual std::wstring ReadString(
             std::wstring const & section,
             std::wstring const & key,
-            __out bool & isEncrypted) const; 
+            bool & isEncrypted) const;
 
         virtual void GetSections(
             Common::StringCollection & sectionNames, 

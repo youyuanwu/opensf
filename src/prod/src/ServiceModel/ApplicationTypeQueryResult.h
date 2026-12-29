@@ -44,8 +44,8 @@ namespace ServiceModel
         std::wstring const & get_StatusDetails() const { return statusDetails_; }
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM & publicApplicationTypeQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_TYPE_QUERY_RESULT_ITEM & publicApplicationTypeQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

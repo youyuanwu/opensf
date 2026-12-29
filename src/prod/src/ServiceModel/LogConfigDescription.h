@@ -28,8 +28,8 @@ namespace ServiceModel
         void clear();
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_CONTAINER_LOG_CONFIG_DESCRIPTION & fabricLogConfigDesc) const;
+            Common::ScopedHeap & heap,
+            FABRIC_CONTAINER_LOG_CONFIG_DESCRIPTION & fabricLogConfigDesc) const;
 
        FABRIC_FIELDS_02(Driver, DriverOpts);
 

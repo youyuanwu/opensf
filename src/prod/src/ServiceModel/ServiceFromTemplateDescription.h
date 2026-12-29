@@ -55,7 +55,7 @@ namespace ServiceModel
         __declspec(property(get = get_InitializationData)) std::vector<byte> const & InitializationData;
         std::vector<byte> const & get_InitializationData() const { return initializationData_; }
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_06(applicationName_, serviceName_, serviceTypeName_, servicePackageActivationMode_, initializationData_, serviceDnsName_);
 

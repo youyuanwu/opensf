@@ -84,7 +84,7 @@ namespace Reliability
 
         static bool CompareForSort(ConsistencyUnitDescription const & left, ConsistencyUnitDescription const & right);
 
-        void WriteTo(__in Common::TextWriter& w, Common::FormatOptions const&) const;
+        void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
         FABRIC_FIELDS_05(consistencyUnitId_, lowKeyInclusive_, highKeyInclusive_, partitionName_, partitionKind_);

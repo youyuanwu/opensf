@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 #include "ServiceModel/PublicFabricTypes.h"
 
@@ -29,8 +28,8 @@ namespace ServiceModel
         };
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-        Common::ErrorCode FromString(std::wstring const & value, __out Enum & val);
-        Common::ErrorCode FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE sharingScope, __out Enum & val);
-        Common::ErrorCode ToPublic(Enum const & val, __out FABRIC_PACKAGE_SHARING_POLICY_SCOPE & sharingScope);
+        Common::ErrorCode FromString(std::wstring const & value, Enum & val);
+        Common::ErrorCode FromPublic(FABRIC_PACKAGE_SHARING_POLICY_SCOPE sharingScope, Enum & val);
+        Common::ErrorCode ToPublic(Enum const & val, FABRIC_PACKAGE_SHARING_POLICY_SCOPE & sharingScope);
     };
 }

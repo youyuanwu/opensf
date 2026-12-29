@@ -22,12 +22,12 @@ namespace Query
         Common::AsyncOperationSPtr const & )> BeginProcessQueryFunction;
     typedef std::function<Common::ErrorCode(
         Common::AsyncOperationSPtr const &, 
-        _Out_ Transport::MessageUPtr & )> EndProcessQueryFunction;
+        Transport::MessageUPtr & )> EndProcessQueryFunction;
     typedef std::function<Common::ErrorCode (
         Query::QueryNames::Enum,
         ServiceModel::QueryArgumentMap const &, 
         Common::ActivityId const &,
-        _Out_ Transport::MessageUPtr & )> ProcessQueryFunction;
+        Transport::MessageUPtr & )> ProcessQueryFunction;
 
     // ForwardQuery function typedefs
     typedef std::function<Common::AsyncOperationSPtr(
@@ -39,12 +39,12 @@ namespace Query
         Common::AsyncOperationSPtr const &)> BeginForwardQueryMessageFunction;
     typedef std::function<Common::ErrorCode(
         Common::AsyncOperationSPtr const & , 
-        _Out_ Transport::MessageUPtr &)> EndForwardQueryMessageFunction;
+        Transport::MessageUPtr &)> EndForwardQueryMessageFunction;
     typedef std::function<Common::ErrorCode(
         std::wstring const & , 
         std::wstring const & , 
         Transport::MessageUPtr & ,
-        _Out_ Transport::MessageUPtr &)> ForwardQueryFunction;
+        Transport::MessageUPtr &)> ForwardQueryFunction;
 
     // QueryMessageHandler class
     class QueryMessageHandler        
@@ -79,7 +79,7 @@ namespace Query
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessQueryMessage(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            _Out_ Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
         Transport::MessageUPtr ProcessQueryMessage(Transport::Message & requestMessage);
 
         // FabricComponent: State management   
@@ -110,7 +110,7 @@ namespace Query
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessParallelQuery(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            _Out_ Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
 
         // Sequential query processing 
         Common::AsyncOperationSPtr BeginProcessSequentialQuery(
@@ -122,7 +122,7 @@ namespace Query
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessSequentialQuery(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            _Out_ Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
 
         // Adapter functions to allow sync query handler
         Common::AsyncOperationSPtr BeginProcessQuerySynchronousCaller(
@@ -135,7 +135,7 @@ namespace Query
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndProcessQuerySynchronousCaller(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            _Out_ Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
 
         // Adapter functions to allow sync query forwarder
         Common::AsyncOperationSPtr BeginForwardMessageSynchronousCaller(
@@ -148,7 +148,7 @@ namespace Query
             Common::AsyncOperationSPtr const & parent);
         Common::ErrorCode EndForwardMessageSynchronousCaller(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            _Out_ Transport::MessageUPtr & reply);
+            Transport::MessageUPtr & reply);
 
         // Remove the registrations
         void UnRegisterAll();

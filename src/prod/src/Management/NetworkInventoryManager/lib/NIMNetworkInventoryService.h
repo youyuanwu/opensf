@@ -41,7 +41,7 @@ namespace Management
                 AsyncCallback const & callback);
 
             ErrorCode EndSendPublishNetworkTablesRequestMessage(AsyncOperationSPtr const & operation,
-                __out NetworkErrorCodeResponseMessage & reply);
+                NetworkErrorCodeResponseMessage & reply);
 
             Common::ErrorCode EnumerateNetworks(
                 ServiceModel::QueryArgumentMap const & queryArgs,
@@ -84,7 +84,7 @@ namespace Management
 
             Common::ErrorCode EndNetworkCreate(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkCreateResponseMessage> & reply);
+                std::shared_ptr<NetworkCreateResponseMessage> & reply);
 
             Common::AsyncOperationSPtr BeginNetworkAssociation(
                 std::wstring const & networkName,
@@ -112,36 +112,36 @@ namespace Management
             void UnregisterRequestHandler();
 
             void ProcessMessage(
-                __in Transport::MessageUPtr & message,
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
 
             void OnNetworkAllocationRequest(
-                __in Transport::MessageUPtr & message, 
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
 
             void OnNetworkCreateRequest(
-                __in Transport::MessageUPtr & message,
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
 
             void OnNetworkRemoveRequest(
-                __in Transport::MessageUPtr & message,
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
 
             void OnNetworkValidateRequest(
-                __in Transport::MessageUPtr & message,
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
             
             void OnNetworkNodeRemoveRequest(
-                __in Transport::MessageUPtr & message,
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
 
             void OnRequestPublishNetworkTablesRequest(
-                __in Transport::MessageUPtr & message,
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
 
             void OnNetworkEnumerationRequest(
-                __in Transport::MessageUPtr & message,
-                __in Federation::RequestReceiverContextUPtr & context);
+                Transport::MessageUPtr & message,
+                Federation::RequestReceiverContextUPtr & context);
             
             ErrorCode InternalStartRefreshProcessing();
             void OnTimeout(AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously);

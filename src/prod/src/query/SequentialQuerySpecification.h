@@ -46,11 +46,11 @@ namespace Query
 
         // Return ErrorCodeValue::EnumerationCompleted to indicate no more inner queries are present
         virtual Common::ErrorCode GetNext(
-            __in Query::QuerySpecificationSPtr const & previousQuerySpecification,
-            __in std::unordered_map<Query::QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
-            __inout ServiceModel::QueryArgumentMap & queryArgs, // on input this contains the original query args.
-            __out Query::QuerySpecificationSPtr & nextQuery,
-            __out Transport::MessageUPtr & replyMessage) = 0;
+            Query::QuerySpecificationSPtr const & previousQuerySpecification,
+            std::unordered_map<Query::QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
+            ServiceModel::QueryArgumentMap & queryArgs, // on input this contains the original query args.
+            Query::QuerySpecificationSPtr & nextQuery,
+            Transport::MessageUPtr & replyMessage) = 0;
 
         virtual bool ShouldContinueSequentialQuery(
             Query::QuerySpecificationSPtr const &,

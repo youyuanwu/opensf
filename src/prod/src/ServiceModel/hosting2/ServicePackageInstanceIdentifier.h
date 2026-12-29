@@ -6,7 +6,6 @@
 #pragma once
 
 #include <memory>
-#include <sal.h>
 #include <string>
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
@@ -73,7 +72,7 @@ namespace Hosting2
 
         static Common::ErrorCode FromString(
             std::wstring const & packageInstanceIdString, 
-            __out ServicePackageInstanceIdentifier & servicePackageInstanceId);
+            ServicePackageInstanceIdentifier & servicePackageInstanceId);
         
         bool IsActivationOf(ServiceModel::ServicePackageIdentifier servicePackageId) const;
 
@@ -84,7 +83,7 @@ namespace Hosting2
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 
-            __out ServicePackageInstanceIdentifier & servicePackageInstanceId);
+            ServicePackageInstanceIdentifier & servicePackageInstanceId);
 
         FABRIC_FIELDS_03(servicePackageId_, activationContext_, servicePackageActivationId_);
 

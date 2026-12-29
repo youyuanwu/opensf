@@ -35,7 +35,7 @@ namespace Reliability
                     std::vector<PartitionId> Partitions;
                 };
 
-                bool TryGetMessage(__out MessageDescription & description);
+                bool TryGetMessage(MessageDescription & description);
 
                 typedef enum { Stale, NoPending, HasPending } ProcessReplyResult;
                 ProcessReplyResult TryProcessReply(ServiceTypeUpdateKind::Enum updateEvent, uint64 sequenceNumber);
@@ -64,17 +64,17 @@ namespace Reliability
 
                 bool HasPendingUpdates(ServiceTypeUpdateKind::Enum updateEvent) const;
 
-                bool TryGetNextMessageKind(__out ServiceTypeUpdateKind::Enum & kind) const;
+                bool TryGetNextMessageKind(ServiceTypeUpdateKind::Enum & kind) const;
 
                 bool ShouldIncrementSeqNumForKind(ServiceTypeUpdateKind::Enum updateEvent) const;
 
                 void GetPendingServiceTypes(
                     ServiceTypeUpdateKind::Enum updateEvent,
-                    __out std::vector<ServiceModel::ServiceTypeIdentifier> & serviceTypes,
-                    __out uint64 & sequenceNumber);
+                    std::vector<ServiceModel::ServiceTypeIdentifier> & serviceTypes,
+                    uint64 & sequenceNumber);
                 void GetPendingPartitions(
-                    __out std::vector<PartitionId> & partitions,
-                    __out uint64 & sequenceNumber);
+                    std::vector<PartitionId> & partitions,
+                    uint64 & sequenceNumber);
 
                 // Message sequence number for service type disabled/enabled processing
                 Common::atomic_uint64 serviceTypeUpdateMsgSeqNum_;

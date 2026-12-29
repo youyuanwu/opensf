@@ -56,7 +56,7 @@ namespace Naming
         bool IsValid() const;
 
         void WriteToEtw(uint16 contextSequenceId) const;
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         FABRIC_FIELDS_02(namingUri_, operations_);

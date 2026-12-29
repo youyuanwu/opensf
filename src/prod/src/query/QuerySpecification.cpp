@@ -1262,7 +1262,7 @@ void QuerySpecification::InitializeArgumentSets()
 Common::ErrorCode QuerySpecification::GenerateAddress(
     Common::ActivityId const & activityId,
     ServiceModel::QueryArgumentMap const & queryArgs,
-    _Out_ wstring & address)
+    wstring & address)
 {
     return queryAddressGenerator_.GenerateQueryAddress(activityId, queryArgs, address);
 }

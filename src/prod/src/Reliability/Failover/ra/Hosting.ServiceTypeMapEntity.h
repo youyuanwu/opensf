@@ -25,11 +25,11 @@ namespace Reliability
                 void OnRegistrationAdded(
                     std::wstring const & activityId,
                     Hosting2::ServiceTypeRegistrationSPtr const & registration,
-                    __out bool & isSendRequired);
+                    bool & isSendRequired);
 
                 void OnRegistrationRemoved(
                     std::wstring const & activityId,
-                    __out bool & isDeleteRequired);
+                    bool & isDeleteRequired);
 
                 void OnReply(ServiceTypeInfo const & info);
 

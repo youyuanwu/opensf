@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 #include "ServiceModel/InternalFabricTypes.h"
 
@@ -26,9 +25,9 @@ namespace ServiceModel
         };
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-        Common::ErrorCode FromString(std::wstring const & value, __out Enum & val);
+        Common::ErrorCode FromString(std::wstring const & value, Enum & val);
         std::wstring EnumToString(ServiceModel::ContainerIsolationMode::Enum val);
 
-        ::FABRIC_CONTAINER_ISOLATION_MODE ToPublicApi(__in Enum);
+        ::FABRIC_CONTAINER_ISOLATION_MODE ToPublicApi(Enum);
     };
 }

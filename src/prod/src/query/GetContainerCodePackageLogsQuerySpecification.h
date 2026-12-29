@@ -15,10 +15,10 @@ namespace Query
 
         virtual Common::ErrorCode GetNext(
             Query::QuerySpecificationSPtr const & previousQuerySpecification,
-            __in std::unordered_map<Query::QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
-            __inout ServiceModel::QueryArgumentMap & queryArgs,
-            __out Query::QuerySpecificationSPtr & nextQuery,
-            __out Transport::MessageUPtr & replyMessage) override;
+            std::unordered_map<Query::QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
+            ServiceModel::QueryArgumentMap & queryArgs,
+            Query::QuerySpecificationSPtr & nextQuery,
+            Transport::MessageUPtr & replyMessage) override;
 
         std::wstring GetRelativeServiceName(std::wstring const & appName, std::wstring const & absoluteServiceName);
     };

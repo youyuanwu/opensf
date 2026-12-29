@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/RwLock.h"
 #include "Common/WaitHandle.h"
@@ -21,7 +20,7 @@ using namespace Management::ClusterManager;
 static StringLiteral const TraceComponent("ImageBuilderAsyncOperationExecutor");
 
 ImageBuilderAsyncOperationExecutor::ImageBuilderAsyncOperationExecutor(
-    __in ProcessRolloutContextAsyncOperationBase & owner)
+    ProcessRolloutContextAsyncOperationBase & owner)
     : owner_(owner)
     , imageBuilderAsyncOperation_()
     , imageBuilderAsyncOperationLock_()

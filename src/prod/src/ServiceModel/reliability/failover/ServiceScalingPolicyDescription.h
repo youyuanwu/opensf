@@ -48,11 +48,11 @@ namespace Reliability
         Common::TimeSpan GetScalingInterval() const;
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_SERVICE_SCALING_POLICY & scalingPolicy) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_SCALING_POLICY & scalingPolicy) const;
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_SERVICE_SCALING_POLICY const & scalingPolicy);
+            FABRIC_SERVICE_SCALING_POLICY const & scalingPolicy);
 
         Common::ErrorCode Validate(bool isStateful) const;
 

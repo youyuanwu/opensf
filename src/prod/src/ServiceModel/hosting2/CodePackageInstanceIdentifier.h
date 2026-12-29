@@ -6,7 +6,6 @@
 #pragma once
 
 #include <memory>
-#include <sal.h>
 #include <string>
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
@@ -58,7 +57,7 @@ namespace Hosting2
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & codePackageInstanceIdStr,
-            __out CodePackageInstanceIdentifier & codePackageInstanceId);
+            CodePackageInstanceIdentifier & codePackageInstanceId);
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
 
@@ -66,7 +65,7 @@ namespace Hosting2
 
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap, 
-            __out CodePackageInstanceIdentifier & CodePackageInstanceIdentifier);
+            CodePackageInstanceIdentifier & CodePackageInstanceIdentifier);
         
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
 

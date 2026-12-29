@@ -19,10 +19,10 @@ namespace ServiceModel
             Common::StringCollection const & optionalArguments);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM & publicQueryResultMetadata) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM & publicQueryResultMetadata) const ;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_QUERY_METADATA_QUERY_RESULT_ITEM const &publicApplicationQueryResult);
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

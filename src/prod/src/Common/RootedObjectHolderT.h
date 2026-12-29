@@ -6,7 +6,6 @@
 #pragma once
 
 #include <utility>
-#include <sal.h>
 #include "Common/ComponentRoot.h"
 #include "Common/macro.h"
 
@@ -19,7 +18,7 @@ namespace Common
 
     public:
         RootedObjectHolder(
-            __in TRootedObject & rootedObject, 
+            TRootedObject & rootedObject,
             ComponentRootSPtr const & root) 
             : root_(root),
             rootedObject_(rootedObject)

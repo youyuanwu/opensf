@@ -58,7 +58,7 @@ namespace ServiceModel
         DECLARE_SYSTEM_SERVICE_NAMES( GatewayResourceManager )
 
     public:
-        static bool TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, __out std::wstring & applicationName);
+        static bool TryGetSystemApplicationName(ServiceTypeIdentifier const & serviceTypeId, std::wstring & applicationName);
         static std::wstring GetPublicServiceName(std::wstring const & internalServiceName);
         static std::wstring GetInternalServiceName(std::wstring const & publicServiceName);
 

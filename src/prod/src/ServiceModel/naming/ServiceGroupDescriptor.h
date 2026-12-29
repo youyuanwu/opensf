@@ -11,10 +11,10 @@ namespace Naming
 
         ServiceGroupDescriptor();
 
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_GROUP_DESCRIPTION & serviceGroupDescription) const;
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_GROUP_DESCRIPTION & serviceGroupDescription) const;
 
-        static Common::ErrorCode Create(__in PartitionedServiceDescriptor const & serviceDescription, __out ServiceGroupDescriptor &);
-        Common::ErrorCode GetServiceDescriptorForMember(__in Common::NamingUri const & name, __out PartitionedServiceDescriptor & memberServiceDescription);
+        static Common::ErrorCode Create(PartitionedServiceDescriptor const & serviceDescription, ServiceGroupDescriptor &);
+        Common::ErrorCode GetServiceDescriptorForMember(Common::NamingUri const & name, PartitionedServiceDescriptor & memberServiceDescription);
         Naming::PartitionedServiceDescriptor get_PartitionedServiceDescriptor() { return serviceDescriptor_; }
         ServiceModel::CServiceGroupDescription get_CServiceGroupDescription() { return serviceGroupDescription_; }
 

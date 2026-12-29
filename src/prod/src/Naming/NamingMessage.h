@@ -240,7 +240,7 @@ namespace Naming
         static Common::ActivityId GetActivityId(Transport::Message & message);
 
         template <class THeader>
-        static bool TryGetNamingHeader(Transport::Message & message, __out THeader & header)
+        static bool TryGetNamingHeader(Transport::Message & message, THeader & header)
         {
             return message.Headers.TryReadFirst(header);
         }

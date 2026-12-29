@@ -36,8 +36,8 @@ namespace Reliability
         bool Equals(UpgradeSafetyCheckWrapper const & other, bool ignoreDynamicContent) const;
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const;
+            Common::ScopedHeap & heap,
+            FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const;
         Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_SAFETY_CHECK const &);
 
@@ -69,8 +69,8 @@ namespace Reliability
         virtual bool Equals(UpgradeSafetyCheck const & other, bool ignoreDynamicContent) const;
 
         virtual void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const;
+            Common::ScopedHeap & heap,
+            FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_SAFETY_CHECK const & safetyCheck);
 
@@ -78,7 +78,7 @@ namespace Reliability
             Serialization::FabricTypeInformation typeInformation);
 
         virtual Common::SfStatus GetTypeInformation(
-            __out Serialization::FabricTypeInformation & typeInformation) const;
+            Serialization::FabricTypeInformation & typeInformation) const;
 
         static UpgradeSafetyCheckSPtr CreateSPtr(UpgradeSafetyCheckKind::Enum kind);
 
@@ -109,8 +109,8 @@ namespace Reliability
         virtual bool Equals(UpgradeSafetyCheck const & other, bool ignoreDynamicContent) const override;
 
         virtual void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const override;
+            Common::ScopedHeap & heap,
+            FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const override;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_SAFETY_CHECK const &) override;
 
@@ -132,8 +132,8 @@ namespace Reliability
         virtual bool Equals(UpgradeSafetyCheck const & other, bool ignoreDynamicContent) const override;
 
         virtual void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const override;
+            Common::ScopedHeap & heap,
+            FABRIC_UPGRADE_SAFETY_CHECK & safetyCheck) const override;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_UPGRADE_SAFETY_CHECK const &) override;
 

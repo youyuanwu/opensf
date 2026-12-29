@@ -14,8 +14,8 @@ namespace ServiceModel
         ApplicationUpgradeDescriptionWrapper();
         virtual ~ApplicationUpgradeDescriptionWrapper() {};
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_APPLICATION_UPGRADE_DESCRIPTION const &appDesc);
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_APPLICATION_UPGRADE_DESCRIPTION &) const;
+        Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_UPGRADE_DESCRIPTION const &appDesc);
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_APPLICATION_UPGRADE_DESCRIPTION &) const;
 
         __declspec(property(get=get_AppName, put=set_AppName)) std::wstring &ApplicationName;
         __declspec(property(get=get_TargetAppTypeVersion, put=set_TargetAppTypeVersion)) std::wstring &TargetApplicationTypeVersion;

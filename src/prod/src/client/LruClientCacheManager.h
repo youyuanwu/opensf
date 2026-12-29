@@ -25,8 +25,8 @@ namespace Client
 
     public:
         LruClientCacheManager(
-            __in FabricClientImpl &,
-            __in FabricClientInternalSettings &);
+            FabricClientImpl &,
+            FabricClientInternalSettings &);
 
         ~LruClientCacheManager();
 
@@ -39,7 +39,7 @@ namespace Client
 
         Common::ErrorCode EndGetPsd(
             Common::AsyncOperationSPtr const &, 
-            __out Naming::PartitionedServiceDescriptor &);
+            Naming::PartitionedServiceDescriptor &);
         
         Common::AsyncOperationSPtr BeginResolveService(
             Common::NamingUri const &,
@@ -52,8 +52,8 @@ namespace Client
 
         Common::ErrorCode EndResolveService(
             Common::AsyncOperationSPtr const &, 
-            __out Naming::ResolvedServicePartitionSPtr &,
-            __out Common::ActivityId &);
+            Naming::ResolvedServicePartitionSPtr &,
+            Common::ActivityId &);
 
         Common::AsyncOperationSPtr BeginPrefixResolveService(
             Common::NamingUri const &,
@@ -67,8 +67,8 @@ namespace Client
 
         Common::ErrorCode EndPrefixResolveService(
             Common::AsyncOperationSPtr const &, 
-            __out Naming::ResolvedServicePartitionSPtr &,
-            __out Common::ActivityId &);
+            Naming::ResolvedServicePartitionSPtr &,
+            Common::ActivityId &);
 
         LruClientCacheCallbackSPtr GetCacheCallback(Common::NamingUri const &);
 
@@ -95,7 +95,7 @@ namespace Client
             Common::NamingUri const &,
             Naming::PartitionedServiceDescriptor const &,
             Common::ActivityId const &,
-            __out LruClientCacheEntrySPtr &);
+            LruClientCacheEntrySPtr &);
 
         virtual Common::AsyncOperationSPtr BeginUpdateCacheEntries(
             std::multimap<Common::NamingUri, Naming::ResolvedServicePartitionSPtr> &&,
@@ -106,16 +106,16 @@ namespace Client
 
         virtual Common::ErrorCode EndUpdateCacheEntries(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<Naming::ResolvedServicePartitionSPtr> &);
+            std::vector<Naming::ResolvedServicePartitionSPtr> &);
 
         virtual bool TryGetEntry(
             Common::NamingUri const &,
             Naming::PartitionKey const &,
-            __out Naming::ResolvedServicePartitionSPtr &);
+            Naming::ResolvedServicePartitionSPtr &);
 
         virtual void GetAllEntriesForName(
             Common::NamingUri const &, 
-            __out std::vector<Naming::ResolvedServicePartitionSPtr> &);
+            std::vector<Naming::ResolvedServicePartitionSPtr> &);
 
         virtual void ClearCacheEntriesWithName(
             Common::NamingUri const &,
@@ -134,13 +134,13 @@ namespace Client
         //
 
         virtual Common::AsyncOperationSPtr BeginUpdateCacheEntries(
-            __in Naming::ServiceNotification &,
+            Naming::ServiceNotification &,
             Common::TimeSpan const,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &);
         virtual Common::ErrorCode EndUpdateCacheEntries(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<ServiceNotificationResultSPtr> &);
+            std::vector<ServiceNotificationResultSPtr> &);
 
     private:
         class CacheAsyncOperationBase;

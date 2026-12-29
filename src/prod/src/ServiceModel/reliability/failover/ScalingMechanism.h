@@ -43,7 +43,7 @@ namespace Reliability
             Serialization::FabricTypeInformation typeInformation);
 
         virtual Common::SfStatus GetTypeInformation(
-            __out Serialization::FabricTypeInformation & typeInformation) const;
+            Serialization::FabricTypeInformation & typeInformation) const;
 
         static Common::SfResult CheckScalingMechanism(std::shared_ptr<ScalingMechanism> *);
 

@@ -7,7 +7,6 @@
 
 #include <functional>
 #include <memory>
-#include <sal.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncWaitHandle.h"
 #include "Common/AsyncWorkJobItemState.h"
@@ -65,7 +64,7 @@ namespace Common
     protected:
         virtual void StartWork(
             AsyncWorkReadyToCompleteCallback const & completeCallback,
-            __out bool & completedSync) = 0;
+            bool & completedSync) = 0;
         virtual void EndWork() = 0;
         virtual void OnStartWorkTimedOut() = 0;
                 

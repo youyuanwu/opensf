@@ -28,7 +28,7 @@ namespace Hosting2
         ServicePackageDownloadSpecification const & operator = (ServicePackageDownloadSpecification const & other);
         ServicePackageDownloadSpecification const & operator = (ServicePackageDownloadSpecification && other);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_02(packageName_, packageRolloutVersion_);
 

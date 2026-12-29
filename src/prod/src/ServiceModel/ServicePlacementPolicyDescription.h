@@ -36,9 +36,9 @@ namespace ServiceModel
 
         void WriteToEtw(uint16 contextSequenceId) const;
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
-        void ToPlacementConstraints(__out std::wstring & placementConstraints) const;
+        void ToPlacementConstraints(std::wstring & placementConstraints) const;
         FABRIC_PLACEMENT_POLICY_TYPE GetType(std::wstring const & val);
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDescription) const;
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_PLACEMENT_POLICY_DESCRIPTION & policyDescription) const;
         std::wstring FabricPlacementPolicyTypeToString() const;
 
         void clear();

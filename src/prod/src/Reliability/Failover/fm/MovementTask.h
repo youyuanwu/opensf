@@ -46,7 +46,7 @@ namespace Reliability
             std::vector<Action> GetActionsForEmptyFT() const;
 
             bool AddPrimary(LockedFailoverUnitPtr & failoverUnit, Federation::NodeId nodeId);
-            bool AddReplica(LockedFailoverUnitPtr & failoverUnit, Federation::NodeId nodeId, bool isToBePromoted, __out bool & reconfigurationNeeded);
+            bool AddReplica(LockedFailoverUnitPtr & failoverUnit, Federation::NodeId nodeId, bool isToBePromoted, bool & reconfigurationNeeded);
             bool AddInstance(LockedFailoverUnitPtr & failoverUnit, Federation::NodeId nodeId);
             bool DropReplica(LockedFailoverUnitPtr & failoverUnit, Federation::NodeId nodeId);
             bool PromoteReplica(LockedFailoverUnitPtr & failoverUnit, Federation::NodeId nodeId);

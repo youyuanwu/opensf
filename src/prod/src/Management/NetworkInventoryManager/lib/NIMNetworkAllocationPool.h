@@ -30,7 +30,7 @@ namespace Management
             ErrorCode InitializeScalar(T low, T high);
 
             ErrorCode ReserveElements(uint count,
-                __out std::vector<T>& elements);
+                std::vector<T>& elements);
 
             ErrorCode ReturnElements(std::vector<T>& elements);
 

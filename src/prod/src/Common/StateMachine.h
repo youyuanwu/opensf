@@ -8,7 +8,6 @@
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include <map>
 #include <string>
-#include <sal.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
@@ -34,7 +33,7 @@ namespace Common
         virtual ~StateMachine();
         void Abort();
         uint64 GetState() const;
-        void GetStateAndRefCount(__out uint64 & state, __out uint64 & refCount) const;
+        void GetStateAndRefCount(uint64 & state, uint64 & refCount) const;
         virtual std::wstring StateToString(uint64 const state) const;
 
         Common::AsyncOperationSPtr BeginWaitForTransition(
@@ -65,7 +64,7 @@ namespace Common
         StateMachine(uint64 initialState);
 
         Common::ErrorCode TransitionTo(uint64 target, uint64 entryMask);
-        Common::ErrorCode TransitionTo(uint64 target, uint64 entryMask, __out uint64 & before);
+        Common::ErrorCode TransitionTo(uint64 target, uint64 entryMask, uint64 & before);
         uint64 GetState_CallerHoldsLock() const;
         uint64 GetRefCount_CallerHoldsLock() const;
         virtual void OnAbort() = 0;

@@ -37,7 +37,7 @@ namespace Hosting2
         ApplicationDownloadSpecification const & operator = (ApplicationDownloadSpecification const & other);
         ApplicationDownloadSpecification const & operator = (ApplicationDownloadSpecification && other);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
     private:
         ServiceModel::ApplicationIdentifier applicationId_;

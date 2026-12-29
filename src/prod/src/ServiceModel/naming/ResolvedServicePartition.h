@@ -37,7 +37,7 @@ namespace Naming
         bool operator == (ResolvedServicePartition const & other) const;
         bool operator != (ResolvedServicePartition const & other) const;
 
-        bool TryGetName(__out Common::NamingUri & name) const;
+        bool TryGetName(Common::NamingUri & name) const;
 
         __declspec(property(get=get_Locations)) Reliability::ServiceTableEntry const & Locations;
         inline Reliability::ServiceTableEntry const & get_Locations() const { return locations_; }
@@ -67,25 +67,25 @@ namespace Naming
 
         Common::ErrorCode CompareVersion(
             std::shared_ptr<ResolvedServicePartition> const & other,
-            __out Common::Win32Long & compareResult) const;
+            Common::Win32Long & compareResult) const;
 
         Common::ErrorCode CompareVersion(
             ResolvedServicePartition const &other,
-            __out Common::Win32Long & compareResult) const;
+            Common::Win32Long & compareResult) const;
 
         Common::ErrorCode CompareVersion(
             ResolvedServicePartitionMetadata const &metadata,
-            __out Common::Win32Long & compareResult) const;
+            Common::Win32Long & compareResult) const;
 
         Common::Win32Long CompareVersionNoValidation(
             ResolvedServicePartition const &other) const;
             
         void ToPublicApi(
-            __inout Common::ScopedHeap & heap, 
-            __out FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const;
+            Common::ScopedHeap & heap,
+            FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) const;
 
         void ToWrapper(
-            __out ResolvedServicePartitionWrapper & rspWrapper);
+            ResolvedServicePartitionWrapper & rspWrapper);
 
         bool IsMoreRecent(ServiceLocationVersion const & prev);
         

@@ -1222,8 +1222,9 @@ by a 16-bit resolve type and a 16-bit port, independent of the socket library.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
-The Linux `<sal.h>` only describes source annotations. Keep SDK, COM and Windows
-contracts intact, including buffer lengths and lock ownership annotations.
+The Linux `<sal.h>` only describes source annotations. `check_modules.py`
+rejects SAL dependencies outside SDK ABI consumers. Keep SDK, COM and
+Windows contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
 Use fixed-width integers and native value types in business logic. For example,

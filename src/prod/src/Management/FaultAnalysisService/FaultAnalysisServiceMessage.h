@@ -36,7 +36,7 @@ namespace Management
            
         private:
 
-            static void WrapForFaultAnalysisService(__inout Transport::Message &);
+            static void WrapForFaultAnalysisService(Transport::Message &);
 
             static Transport::MessageUPtr CreateMessage(std::wstring const & action)
             {

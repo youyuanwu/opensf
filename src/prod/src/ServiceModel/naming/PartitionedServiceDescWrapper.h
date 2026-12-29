@@ -46,11 +46,11 @@ namespace ServiceModel
         PartitionedServiceDescWrapper(PartitionedServiceDescWrapper && other) = default;
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_SERVICE_DESCRIPTION const & serviceDescription);
+            FABRIC_SERVICE_DESCRIPTION const & serviceDescription);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_SERVICE_DESCRIPTION & serviceDescription) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_DESCRIPTION & serviceDescription) const;
 
         __declspec(property(get=get_ServiceKind)) FABRIC_SERVICE_KIND const &ServiceKind;
         __declspec(property(get=get_AppName, put=set_AppName)) std::wstring &ApplicationName;

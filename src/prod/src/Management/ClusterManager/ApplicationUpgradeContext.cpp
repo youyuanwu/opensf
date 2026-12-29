@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
@@ -316,8 +315,8 @@ void ApplicationUpgradeContext::AddTargetServicePackage(
 
 bool ApplicationUpgradeContext::TryGetTargetServicePackage(
     ServiceModelTypeName const & typeName, 
-    __out ServiceModelPackageName & packageName,
-    __out ServiceModelVersion & packageVersion)
+    ServiceModelPackageName & packageName,
+    ServiceModelVersion & packageVersion)
 {
     auto findIt = targetServicePackages_.find(typeName);
 
@@ -508,7 +507,7 @@ bool ApplicationUpgradeContext::TryInterrupt()
 
 bool ApplicationUpgradeContext::TryModifyUpgrade(
     ApplicationUpgradeUpdateDescription const & update,
-    __out wstring & validationErrorMessage)
+    wstring & validationErrorMessage)
 {
     // Converting from public to internal API already performs these
     // checks, but serializing from JSON does not.

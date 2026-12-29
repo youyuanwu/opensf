@@ -24,13 +24,13 @@ namespace ServiceModel
             int64 instanceId);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const; 
+            Common::ScopedHeap & heap,
+            FABRIC_CODE_PACKAGE_ENTRY_POINT & publicCodePackageEntryPoint) const;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicCodePackageEntryPoint);
+        Common::ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT const & publicCodePackageEntryPoint);
 
         __declspec(property(get=get_EntryPointLocation)) std::wstring const & EntryPointLocation;
         std::wstring const& get_EntryPointLocation() const { return entryPointLocation_; }

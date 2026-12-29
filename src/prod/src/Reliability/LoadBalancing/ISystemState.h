@@ -19,7 +19,7 @@ namespace Reliability
             virtual bool HasPartitionWithReplicaInUpgrade() const = 0;
             virtual bool HasExtraReplicas() const = 0;
             virtual bool HasPartitionInAppUpgrade() const = 0;
-            virtual bool IsConstraintSatisfied(__out std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData) const = 0;
+            virtual bool IsConstraintSatisfied(std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData) const = 0;
             virtual bool IsBalanced() const = 0;
             virtual double GetAvgStdDev() const = 0;
             virtual std::set<Common::Guid> GetImbalancedFailoverUnits() const = 0;

@@ -391,8 +391,8 @@ namespace Reliability
             Common::ErrorCode NodeUp(
                 Federation::NodeInstance const& from,
                 NodeUpMessageBody const& body,
-                _Out_ Common::FabricVersionInstance & targetVersionInstance,
-                _Out_ std::vector<UpgradeDescription> & upgrades);
+                Common::FabricVersionInstance & targetVersionInstance,
+                std::vector<UpgradeDescription> & upgrades);
             bool NodeDown(Federation::NodeInstance const & nodeInstance);
 
             void RegisterEvents(Common::EventHandler const & readyEvent, Common::EventHandler const & failureEvent);

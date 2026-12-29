@@ -27,7 +27,7 @@ namespace Client
             Common::NamingUri const &,
             Naming::PartitionedServiceDescriptor const &,
             Common::ActivityId const &,
-            __out LruClientCacheEntrySPtr &) = 0;
+            LruClientCacheEntrySPtr &) = 0;
 
         virtual Common::AsyncOperationSPtr BeginUpdateCacheEntries(
             std::multimap<Common::NamingUri, Naming::ResolvedServicePartitionSPtr> &&,
@@ -38,16 +38,16 @@ namespace Client
 
         virtual Common::ErrorCode EndUpdateCacheEntries(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<Naming::ResolvedServicePartitionSPtr> &) = 0;
+            std::vector<Naming::ResolvedServicePartitionSPtr> &) = 0;
 
         virtual bool TryGetEntry(
             Common::NamingUri const &,
             Naming::PartitionKey const &,
-            __out Naming::ResolvedServicePartitionSPtr &) = 0;
+            Naming::ResolvedServicePartitionSPtr &) = 0;
 
         virtual void GetAllEntriesForName(
             Common::NamingUri const &, 
-            __out std::vector<Naming::ResolvedServicePartitionSPtr> &) = 0;
+            std::vector<Naming::ResolvedServicePartitionSPtr> &) = 0;
 
         virtual void ClearCacheEntriesWithName(
             Common::NamingUri const &,

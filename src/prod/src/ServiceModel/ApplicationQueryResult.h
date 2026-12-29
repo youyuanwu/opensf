@@ -32,8 +32,8 @@ namespace ServiceModel
         ApplicationQueryResult & operator = (ApplicationQueryResult && other) = default;
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_APPLICATION_QUERY_RESULT_ITEM & publicApplicationQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_APPLICATION_QUERY_RESULT_ITEM & publicApplicationQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
@@ -43,7 +43,7 @@ namespace ServiceModel
         //
         std::wstring CreateContinuationToken() const override;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_APPLICATION_QUERY_RESULT_ITEM const &publicApplicationQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_QUERY_RESULT_ITEM const &publicApplicationQueryResult);
 
         __declspec(property(get=get_ApplicationName)) Common::Uri const &ApplicationName;
         Common::Uri const& get_ApplicationName() const { return applicationName_; }

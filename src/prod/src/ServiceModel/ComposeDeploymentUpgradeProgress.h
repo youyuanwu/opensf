@@ -92,7 +92,7 @@ namespace ServiceModel
 
             FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_STATE ToPublicUpgradeState() const;
 
-            void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS &) const;
+            void ToPublicApi(Common::ScopedHeap &, FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS &) const;
 
             FABRIC_FIELDS_21(
                 deploymentName_,

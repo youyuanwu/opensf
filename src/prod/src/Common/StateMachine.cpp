@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/StateMachine.h"
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -36,7 +35,7 @@ class StateMachine::TransitionWaitAsyncOperation
 
 public:
     TransitionWaitAsyncOperation(
-        __in StateMachine const & owner,
+        StateMachine const & owner,
         uint64 const targetStateMask,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -146,7 +145,7 @@ uint64 StateMachine::GetState() const
     }
 }
 
-void StateMachine::GetStateAndRefCount(__out uint64 & state, __out uint64 & refCount) const
+void StateMachine::GetStateAndRefCount(uint64 & state, uint64 & refCount) const
 {
     {
         AcquireReadLock lock(lock_);
@@ -167,7 +166,7 @@ ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask)
     return TransitionTo(target, entryMask, before);
 }
 
-ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask, __out uint64 & before)
+ErrorCode StateMachine::TransitionTo(uint64 target, uint64 entryMask, uint64 & before)
 {
     ASSERT_IF(target == Aborted, "Call Abort method instead.");
 

@@ -56,7 +56,7 @@ HealthReportingComponent::SequenceStreamSPtr HealthReportingComponent::SequenceS
 
 HealthReportingComponent::SequenceStreamSPtr HealthReportingComponent::SequenceStreamMap::GetOrCreateSequenceStream(
     SequenceStreamId && sequenceStreamId,
-    __in HealthReportingComponent & owner)
+    HealthReportingComponent & owner)
 {
     // If the sequence stream is in the map, return it.
     // Otherwise create a new sequence stream.
@@ -71,7 +71,7 @@ HealthReportingComponent::SequenceStreamSPtr HealthReportingComponent::SequenceS
 // HealthReportingComponent class
 // **********************************************
 HealthReportingComponent::HealthReportingComponent(
-    __in HealthReportingTransport & transport,
+    HealthReportingTransport & transport,
     FabricClientInternalSettingsHolder && settingsHolder,
     std::wstring const & traceContext)
     : ComponentRoot()
@@ -94,7 +94,7 @@ HealthReportingComponent::HealthReportingComponent(
 }
 
 HealthReportingComponent::HealthReportingComponent(
-    __in HealthReportingTransport & transport,
+    HealthReportingTransport & transport,
     std::wstring const & traceContext,
     bool enableMaxNumberOfReportThrottle)
     : ComponentRoot()
@@ -764,7 +764,7 @@ ErrorCode HealthReportingComponent::HealthPostInitialize(wstring const & sourceI
 ErrorCode HealthReportingComponent::HealthGetProgress(
     wstring const & sourceId,
     ::FABRIC_HEALTH_REPORT_KIND kind,
-    __out FABRIC_SEQUENCE_NUMBER & progress)
+    FABRIC_SEQUENCE_NUMBER & progress)
 {
     if (!isEnabled_)
     {
@@ -980,7 +980,7 @@ bool HealthReportingComponent::RepresentsHMBusyError(ErrorCodeValue::Enum const 
     }
 }
 
-int HealthReportingComponent::Test_GetCurrentReportCount(__out int & consecutiveServiceTooBusyCount) const
+int HealthReportingComponent::Test_GetCurrentReportCount(int & consecutiveServiceTooBusyCount) const
 {
     { // lock
         AcquireReadLock grab(lock_);

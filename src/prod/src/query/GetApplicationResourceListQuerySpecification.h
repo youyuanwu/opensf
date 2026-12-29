@@ -20,6 +20,6 @@ namespace Query
         virtual Common::ErrorCode OnParallelQueryExecutionComplete(
             Common::ActivityId const & activityId,
             std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-            __out Transport::MessageUPtr & replyMessage) override;
+            Transport::MessageUPtr & replyMessage) override;
     };
 }

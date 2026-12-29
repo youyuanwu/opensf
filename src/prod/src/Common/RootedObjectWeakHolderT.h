@@ -7,7 +7,6 @@
 
 #include <utility>
 #include <memory>
-#include <sal.h>
 #include "Common/ComponentRoot.h"
 #include "Common/macro.h"
 #include "Common/RootedObjectHolderT.h"
@@ -28,7 +27,7 @@ namespace Common
         }
 
         RootedObjectWeakHolder(
-            __in TRootedObject & rootedObject, 
+            TRootedObject & rootedObject,
             ComponentRootSPtr const & root) 
             : root_(root),
             rootedObject_(rootedObject)

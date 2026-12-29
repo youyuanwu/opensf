@@ -126,25 +126,25 @@ namespace Naming
         Common::ErrorCode FromRepartitionDescription(FABRIC_SERVICE_PARTITION_KIND const publicKind, void * publicDescription);
 
         Common::ErrorCode TryUpdateServiceDescription(
-            __inout Reliability::ServiceDescription &,
-            __out bool & isUpdated) const;
+            Reliability::ServiceDescription &,
+            bool & isUpdated) const;
 
         Common::ErrorCode TryUpdateServiceDescription(
-            __inout PartitionedServiceDescriptor & psd, 
-            __out bool & isUpdated,
-            __out std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
-            __out std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const;
+            PartitionedServiceDescriptor & psd,
+            bool & isUpdated,
+            std::vector<Reliability::ConsistencyUnitDescription> & addedCuids,
+            std::vector<Reliability::ConsistencyUnitDescription> & removedCuids) const;
 
         static Common::ErrorCode TryDiffForUpgrade(
-            __in Naming::PartitionedServiceDescriptor & targetPsd,
-            __in Naming::PartitionedServiceDescriptor & activePsd,
-            __out std::shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
-            __out std::shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult);
+            Naming::PartitionedServiceDescriptor & targetPsd,
+            Naming::PartitionedServiceDescriptor & activePsd,
+            std::shared_ptr<ServiceUpdateDescription> & updateDescriptionResult,
+            std::shared_ptr<ServiceUpdateDescription> & rollbackUpdateDescriptionResult);
 
         Common::ErrorCode IsValid() const;
 
         void WriteToEtw(uint16 contextSequenceId) const;
-        void WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const&) const;
+        void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const;
 
         FABRIC_FIELDS_15(
             updateFlags_, 
@@ -215,9 +215,9 @@ namespace Naming
         };
 
         Common::ErrorCode TryUpdateServiceDescription(
-            __inout Reliability::ServiceDescription &,
+            Reliability::ServiceDescription &,
             bool allowRepartition,
-            __out bool & isUpdated) const;
+            bool & isUpdated) const;
 
         Common::ErrorCode TraceAndGetInvalidArgumentError(std::wstring && msg) const;
 

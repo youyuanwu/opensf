@@ -31,15 +31,15 @@ namespace ServiceModel
             FABRIC_HEALTH_STATE healthState = FABRIC_HEALTH_STATE::FABRIC_HEALTH_STATE_UNKNOWN);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM & publicDeployedApplicationQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM & publicDeployedApplicationQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         std::wstring CreateContinuationToken() const override;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM const & publicDeployedApplicationQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_APPLICATION_QUERY_RESULT_ITEM const & publicDeployedApplicationQueryResult);
 
         __declspec(property(get = get_HealthState, put = put_HealthState)) FABRIC_HEALTH_STATE HealthState;
         FABRIC_HEALTH_STATE get_HealthState() const { return healthState_; }

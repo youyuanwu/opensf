@@ -47,8 +47,8 @@ namespace Reliability
         END_JSON_SERIALIZABLE_PROPERTIES()
 
         virtual void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_SCALING_MECHANISM & scalingPolicy) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SCALING_MECHANISM & scalingPolicy) const;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_SCALING_MECHANISM const &);
 

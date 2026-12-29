@@ -28,13 +28,13 @@ namespace ServiceModel
             std::wstring const & serviceNameInternalUseOnly);
 
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedCodePackageQueryResult) const ;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM & publicDeployedCodePackageQueryResult) const ;
 
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedCodePackageQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_DEPLOYED_CODE_PACKAGE_QUERY_RESULT_ITEM const & publicDeployedCodePackageQueryResult);
 
         __declspec(property(get=get_CodePackageName)) std::wstring const &CodePackageName;
         std::wstring const& get_CodePackageName() const { return codePackageName_; }

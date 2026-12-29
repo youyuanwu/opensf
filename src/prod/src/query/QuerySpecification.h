@@ -121,7 +121,7 @@ namespace Query
             ServiceModel::QueryArgumentMap const & queryArgs);
 
         Common::ErrorCode HasRequiredArguments(ServiceModel::QueryArgumentMap const & queryArgs);
-        Common::ErrorCode GenerateAddress(Common::ActivityId const & activityId, ServiceModel::QueryArgumentMap const & queryArgs, _Out_ std::wstring & address);
+        Common::ErrorCode GenerateAddress(Common::ActivityId const & activityId, ServiceModel::QueryArgumentMap const & queryArgs, std::wstring & address);
 
         __declspec(property(get=get_Arguments)) std::vector<Query::QueryArgument> const & SupportedArguments;
         std::vector<Query::QueryArgument> const & get_Arguments() const { return arguments_; }

@@ -23,11 +23,11 @@ namespace ServiceModel
         bool operator == (ApplicationServiceDescription const & other) const;
         bool operator != (ApplicationServiceDescription const & other) const;
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         static void PlacementPoliciesToPlacementConstraints(
-            __in const std::vector<ServicePlacementPolicyDescription> & policies,
-            __out std::wstring & placementConstraints);
+            const std::vector<ServicePlacementPolicyDescription> & policies,
+            std::wstring & placementConstraints);
 
         void clear();
 

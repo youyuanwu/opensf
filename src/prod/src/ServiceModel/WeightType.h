@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -28,10 +27,10 @@ namespace ServiceModel
             High = 3,
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
         WeightType::Enum GetWeightType(std::wstring const & val);
-        FABRIC_SERVICE_LOAD_METRIC_WEIGHT ToPublicApi(__in WeightType::Enum const & weight);
+        FABRIC_SERVICE_LOAD_METRIC_WEIGHT ToPublicApi(WeightType::Enum const & weight);
         WeightType::Enum FromPublicApi(FABRIC_SERVICE_LOAD_METRIC_WEIGHT const &);
 		std::wstring ToString(WeightType::Enum const & val);
 
