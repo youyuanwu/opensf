@@ -14,6 +14,7 @@ namespace Transport
     class SecurityUtil: public Common::TextTraceComponent<Common::TraceTaskCodes::Transport>
     {
     public:
+#ifndef PLATFORM_UNIX
         static SecurityStatus VerifyCertificate(
             PCCERT_CONTEXT certContext,
             Common::ThumbprintSet const & certThumbprintsToMatch,
@@ -21,6 +22,7 @@ namespace Transport
             bool traceCert,
             Common::Win32ULong certChainFlags,
             bool shouldIgnoreCrlOffline);
+#endif
 
         static Common::ErrorCode GetX509SvrCredThumbprint(
             Common::X509StoreLocation::Enum certStoreLocation,

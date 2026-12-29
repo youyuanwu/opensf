@@ -29,8 +29,7 @@ using namespace std;
 
 static const StringLiteral TraceType("X509FindValue");
 
-_Use_decl_annotations_
-ErrorCode X509FindValue::Create(X509FindType::Enum type, LPCWSTR value, SPtr & result)
+ErrorCode X509FindValue::Create(X509FindType::Enum type, wchar_t const * value, SPtr & result)
 {
     result.reset();
 
@@ -60,7 +59,6 @@ ErrorCode X509FindValue::Create(X509FindType::Enum type, LPCWSTR value, SPtr & r
     return Create(type, wstring(value), result);
 }
 
-_Use_decl_annotations_
 ErrorCode X509FindValue::Create(X509FindType::Enum type, std::wstring const & value, SPtr & result)
 {
     result.reset();
@@ -138,7 +136,7 @@ ErrorCode X509FindValue::Create(X509FindType::Enum type, std::wstring const & va
     }
 }
 
-_Use_decl_annotations_ ErrorCode X509FindValue::Create(
+ErrorCode X509FindValue::Create(
     X509FindType::Enum type,
     std::wstring const & value,
     std::wstring const & secondaryValue,
@@ -153,10 +151,10 @@ _Use_decl_annotations_ ErrorCode X509FindValue::Create(
     return error;
 }
 
-_Use_decl_annotations_ ErrorCode X509FindValue::Create(
+ErrorCode X509FindValue::Create(
     FABRIC_X509_FIND_TYPE type,
-    LPCVOID value,
-    LPCVOID secondaryValue,
+    void const * value,
+    void const * secondaryValue,
     SPtr & result)
 {
     result.reset();
@@ -176,7 +174,7 @@ _Use_decl_annotations_ ErrorCode X509FindValue::Create(
     }
     else
     {
-        error = Create(x509FindType, (LPCWSTR)value, result);
+        error = Create(x509FindType, static_cast<wchar_t const *>(value), result);
         if (!error.IsSuccess() || (secondaryValue == nullptr)) return error;
     }
 
@@ -186,7 +184,7 @@ _Use_decl_annotations_ ErrorCode X509FindValue::Create(
     return error;
 }
 
-_Use_decl_annotations_ ErrorCode X509FindValue::Create(
+ErrorCode X509FindValue::Create(
     std::wstring const & type,
     std::wstring const & value,
     std::wstring const & secondaryValue,

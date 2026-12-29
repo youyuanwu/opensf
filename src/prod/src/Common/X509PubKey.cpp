@@ -9,7 +9,6 @@
 #include <openssl/x509.h>
 #include "Common/AssertWF.h"
 #include "Common/IoBuffers.h"
-#include "Common/Types.h"
 #include "Common/X509Identity.h"
 
 import opensf.common.strings;

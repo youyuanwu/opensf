@@ -11,8 +11,12 @@
 #include <string>
 #include <utility>
 #include <vector>
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.fabrictypes;
+#else
 #include <FabricTypes.h>
 #include <windows.h>
+#endif
 #include "Common/Config.h"
 #include "Common/ConfigEntry.h"
 #include "Common/ConfigEntryUpgradePolicy.h"
@@ -34,11 +38,8 @@
 #include "Common/ReferencePointer.h"
 #include "Common/ReferenceArray.h"
 #include "Common/ScopedHeap.h"
-#include "Common/X509FindType.h"
-#include "Common/X509FindValue.h"
+#include "Common/Win32Types.h"
 #include "Common/X509Identity.h"
-#include "Common/Thumbprint.h"
-#include "Common/ThumbprintSet.h"
 
 namespace Common
 {
@@ -75,13 +76,13 @@ namespace Common
             bool Match(
                 std::wstring const & name,
                 X509Identity::SPtr const & issuerId,
-                _Out_ X509NameMap::const_iterator & matched) const;
+                X509NameMap::const_iterator & matched) const;
 
             bool Match(
                 std::wstring const & name,
                 X509Identity::SPtr const & issuerId1,
                 X509Identity::SPtr const & issuerId2,
-                _Out_ X509NameMapBase::const_iterator & matched) const;
+                X509NameMapBase::const_iterator & matched) const;
 
             static bool MatchIssuer(
                 X509Identity::SPtr const & issuerId1,
@@ -102,7 +103,7 @@ namespace Common
             void Add(std::wstring const & name, X509Identity::SPtr const & issuerId);
             void Add(X509NameMap const & rhs);
             Common::ErrorCode AddNames(std::wstring const & names, std::wstring const & issuerCertThumbprints);
-            Common::ErrorCode AddNames(PCFABRIC_X509_NAME x509Names, ULONG count);
+            Common::ErrorCode AddNames(PCFABRIC_X509_NAME x509Names, Win32ULong count);
 
             Common::ErrorCode SetDefaultIssuers(X509IdentitySet const & certIssuers);
             Common::ErrorCode OverwriteIssuers(X509IdentitySet const & certIssuers);
@@ -143,10 +144,10 @@ namespace Common
             static IssuerStoreKeyValueMap Parse(Common::StringMap const & entries);
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 
-            Common::ErrorCode GetPublicKeys(_Out_ X509IdentitySet & publicKeys) const;
+            Common::ErrorCode GetPublicKeys(X509IdentitySet & publicKeys) const;
             void Add(std::wstring const & name, std::set<std::wstring, X509IssuerStoreNameIsLess> const & issuerStores);
             void Add(std::wstring const & name, std::wstring const & issuerStore);
-            void AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, ULONG count);
+            void AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, Win32ULong count);
             void ToPublicApi(Common::ScopedHeap & heap, FABRIC_X509_CREDENTIALS_EX3 & x509Ex3) const;
 
             bool operator == (IssuerStoreKeyValueMap const & rhs) const;
@@ -334,7 +335,7 @@ namespace Common
         // Timeout for retrieving CRL, accumulative when there are multiple CRLs to retrieve for a given chain. For details, refer to 
         // CERT_CHAIN_REVOCATION_ACCUMULATIVE_TIMEOUT in http://msdn.microsoft.com/en-us/library/windows/desktop/aa376078(v=vs.85).aspx
         // Default is zero, which means system default timeout value will be used.
-        INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Security", CrlRetrivalTimeout, Common::TimeSpan::Zero, ConfigEntryUpgradePolicy::Dynamic, Common::InRange<Common::TimeSpan>(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(std::numeric_limits<DWORD>().max())));
+        INTERNAL_CONFIG_ENTRY(Common::TimeSpan, L"Security", CrlRetrivalTimeout, Common::TimeSpan::Zero, ConfigEntryUpgradePolicy::Dynamic, Common::InRange<Common::TimeSpan>(Common::TimeSpan::Zero, Common::TimeSpan::FromMilliseconds(std::numeric_limits<uint32>().max())));
 
         // Whether to ignore CRL offline error when server side verifies incoming client certifiates
         PUBLIC_CONFIG_ENTRY(bool, L"Security", IgnoreCrlOfflineError, false, ConfigEntryUpgradePolicy::Dynamic);

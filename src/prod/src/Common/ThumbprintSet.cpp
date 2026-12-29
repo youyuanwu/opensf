@@ -5,7 +5,6 @@
 
 
 #include "Common/ThumbprintSet.h"
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Thumbprint.h"
@@ -30,11 +29,11 @@ ErrorCode ThumbprintSet::Add(wstring const & thumbprintString)
     return error;
 }
 
-ErrorCode ThumbprintSet::Add(LPCWSTR thumbprintptr)
+ErrorCode ThumbprintSet::Add(wchar_t const * thumbprintptr)
 {
     wstring thumbprintString;
     auto hr = StringUtility::LpcwstrToWstring(thumbprintptr, false, thumbprintString);
-    if (FAILED(hr)) 
+    if (hr < 0)
     {
         return ErrorCode::FromHResult(hr); 
     }

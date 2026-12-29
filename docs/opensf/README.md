@@ -116,6 +116,14 @@ specialization. `X509StoreLocation` imports the public Fabric enum without
 `wincrypt.h`. Its native system store flags differ from the public enum;
 use `FromPublic` and `ToPublic` for conversion.
 
+`SecurityConfig` uses native X.509 identities. Keep certificate-store
+lookup in `SecurityConfig.Certificates.cpp` and use `CertificateTypes.h`
+for borrowed certificate pointers. On Linux these point to OpenSSL `X509`
+objects, not Windows certificate contexts. `X509FindType` also has distinct
+native and public values. The [thumbprint blob](../../opensf/include/opensf/crypto_blob.h)
+borrows its bytes from the owning `Thumbprint`; copies and moves must
+rebind the pointer to the destination's storage.
+
 Use `Common::ThreadRandom` for non-security-sensitive selection, shuffling
 and retry jitter. Its standard engine is local to each thread. Keep
 `Common::Random` when a seed must replay the same sequence, as in placement.

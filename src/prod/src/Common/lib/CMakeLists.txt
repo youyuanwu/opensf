@@ -139,6 +139,7 @@ set( LINUX_SOURCES
   ../ScopedHeap.cpp  #Not supported
   ../SecureString.cpp
   ../SecurityConfig.cpp
+  ../SecurityConfig.Certificates.cpp
   ../SequenceNumber.cpp
   ../ServiceInfoUtility.cpp
   ../ServicePlacementPolicyHelper.cpp
@@ -367,6 +368,7 @@ if(BUILD_SF_NATIVE)
         ../ScopedHeap.cpp
         ../SecureString.cpp
         ../SecurityConfig.cpp
+        ../SecurityConfig.Certificates.cpp
         ../SecurityPrincipalHelper.cpp
         ../SecurityUtility.cpp
         ../ServiceInfoUtility.cpp

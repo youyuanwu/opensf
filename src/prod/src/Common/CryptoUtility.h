@@ -12,8 +12,10 @@
 #include <vector>
 #include <FabricTypes.h>
 #include <stddef.h>
-#include <wincrypt.h>
 #include <windows.h>
+#if !defined(PLATFORM_UNIX)
+#include <wincrypt.h>
+#endif
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"
 #include "Common/IntegerTypes.h"
@@ -147,9 +149,11 @@ namespace Common
             std::shared_ptr<X509FindValue> const & findValue,
             std::vector<std::wstring> & privateKeyFileName);
 
+#if !defined(PLATFORM_UNIX)
         static Common::ErrorCode GetCertificateIssuerThumbprint(
             PCCERT_CONTEXT certContext,
             Thumbprint::SPtr & issuerThumbprint);
+#endif
 
         static Common::ErrorCode CryptoUtility::GenerateExportableKey(
             std::wstring const & keyContainerName,
@@ -280,12 +284,12 @@ namespace Common
         static Common::ErrorCode GetCertificatePrivateKeyFileName(
             CertContextUPtr const & certContext, 
             std::wstring & privateKeyFileName);
-        #endif
         static Common::ErrorCode GetCertificateByExtension(
             HCERTSTORE certStore,
             std::shared_ptr<X509FindValue> const & findValue,
             PCCertContext pPrevCertContext,
             PCCertContext & pCertContext);
+        #endif
 
 
         static const std::string BASE64_CHARS;

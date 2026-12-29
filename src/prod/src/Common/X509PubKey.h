@@ -8,7 +8,9 @@
 #include <memory>
 #include <string>
 #include <openssl/types.h>
-#include "Common/Types.h"
+#if !defined(PLATFORM_UNIX)
+#include "Common/ByteBuffer.h"
+#endif
 #include "Common/X509Identity.h"
 
 namespace Common

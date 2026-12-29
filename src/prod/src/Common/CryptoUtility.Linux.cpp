@@ -302,7 +302,7 @@ bool LinuxCryptUtil::Startup()
 
 ErrorCode LinuxCryptUtil::GetSHA1Thumbprint(PCCertContext x, ByteBuffer & md_valueV) const
 {
-    static_assert(HASH_SIZE_DEFAULT <= EVP_MAX_MD_SIZE);
+    static_assert(Thumbprint::DefaultHashSize <= EVP_MAX_MD_SIZE);
     unsigned int md_len;
     md_valueV = ByteBuffer(EVP_MAX_MD_SIZE);
 
@@ -317,7 +317,7 @@ ErrorCode LinuxCryptUtil::GetSHA1Thumbprint(PCCertContext x, ByteBuffer & md_val
 
     /// resize byte buffer
     md_valueV.resize(md_len);
-    if (md_len < HASH_SIZE_DEFAULT)
+    if (md_len < Thumbprint::DefaultHashSize)
     {
         /// length should be 20 for sha1 hash
         LogInfo(__FUNCTION__, " : Returning thumbprint of length: " + to_string(md_len));

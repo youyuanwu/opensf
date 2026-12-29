@@ -8,10 +8,9 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <FabricTypes.h>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ScopedHeap.h"
+#include "Common/Win32Types.h"
 #include "Common/X509FindType.h"
 
 namespace Common
@@ -24,32 +23,32 @@ namespace Common
     public:
         typedef std::shared_ptr<X509FindValue> SPtr;
 
-        static ErrorCode Create(X509FindType::Enum type, LPCWSTR value, _Out_ SPtr & result);
-        static ErrorCode Create(X509FindType::Enum type, std::wstring const & value, _Out_ SPtr & result);
+        static ErrorCode Create(X509FindType::Enum type, wchar_t const * value, SPtr & result);
+        static ErrorCode Create(X509FindType::Enum type, std::wstring const & value, SPtr & result);
 
         static ErrorCode Create(
             FABRIC_X509_FIND_TYPE type,
-            LPCVOID value,
-            LPCVOID secondaryValue,
-            _Out_ SPtr & result);
+            void const * value,
+            void const * secondaryValue,
+            SPtr & result);
 
         static ErrorCode Create(
             X509FindType::Enum type,
             std::wstring const & value,
             std::wstring const & secondaryValue,
-            _Out_ SPtr & result);
+            SPtr & result);
 
         static ErrorCode Create(
             std::wstring const & type,
             std::wstring const & value,
             std::wstring const & secondaryValue,
-            _Out_ SPtr & result);
+            SPtr & result);
 
         virtual ~X509FindValue() = 0;
 
         virtual X509FindType::Enum Type() const = 0;
         virtual void const * Value() const = 0;
-        virtual DWORD Flag() const { return 0; }
+        virtual Win32ULong Flag() const { return 0; }
 
         virtual void* PrimaryValueToPublicPtr(Common::ScopedHeap & heap) const;
 

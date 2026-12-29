@@ -7,7 +7,6 @@
 
 #include <set>
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/Thumbprint.h"
 
@@ -21,7 +20,7 @@ namespace Common
     public:
         Common::ErrorCode Set(std::wstring const & thumbprints);
         Common::ErrorCode Add(std::wstring const & thumbprintString);
-        Common::ErrorCode Add(LPCWSTR thumbprintString);
+        Common::ErrorCode Add(wchar_t const * thumbprintString);
 
         void Add(Thumbprint const & thumbprint);
         void Add(ThumbprintSet const & other);

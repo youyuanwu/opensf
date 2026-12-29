@@ -32,7 +32,7 @@ static StringLiteral const TraceType = "Security";
 
 Thumbprint::Thumbprint() : value_(), certChainShouldBeVerified_(false)
 {
-    buffer_.reserve(HASH_SIZE_DEFAULT);
+    buffer_.reserve(DefaultHashSize);
 }
 
 Thumbprint::Thumbprint(Thumbprint const & other) : buffer_(other.buffer_), certChainShouldBeVerified_(other.certChainShouldBeVerified_)
@@ -51,7 +51,6 @@ X509Identity::Type Thumbprint::IdType() const
     return X509Identity::Thumbprint;
 }
 
-_Use_decl_annotations_
 ErrorCode Thumbprint::Create(std::wstring const & str, SPtr & result)
 {
     result = make_shared<Thumbprint>();
@@ -64,7 +63,6 @@ ErrorCode Thumbprint::Create(std::wstring const & str, SPtr & result)
     return error;
 }
 
-_Use_decl_annotations_
 ErrorCode Thumbprint::Create(PCCertContext certContext, SPtr & result)
 {
     result = make_shared<Thumbprint>();
@@ -155,7 +153,7 @@ ErrorCode Thumbprint::Initialize(PCCertContext certContext)
         return ErrorCodeValue::ArgumentNull;
     }
 
-    buffer_.resize(HASH_SIZE_DEFAULT, 0);
+    buffer_.resize(DefaultHashSize, 0);
     SetBlobValue();
 
     // Load/calculate hash from certificate context
@@ -166,14 +164,13 @@ ErrorCode Thumbprint::Initialize(PCCertContext certContext)
         return error; 
     }
 
-    value_.pbData = buffer_.data();
-    value_.cbData = buffer_.size();
+    SetBlobValue();
     return ErrorCode::Success();
 }
 #else
 ErrorCode Thumbprint::Initialize(PCCertContext certContext)
 {
-    buffer_.resize(HASH_SIZE_DEFAULT, 0);
+    buffer_.resize(DefaultHashSize, 0);
     SetBlobValue();
 
     // Load/calculate hash from certificate context
@@ -264,7 +261,7 @@ ErrorCode Thumbprint::Initialize(wstring const & inputHashString)
 
 void Thumbprint::SetBlobValue()
 {
-    value_.cbData = (ULONG)buffer_.size();
+    value_.cbData = static_cast<Win32ULong>(buffer_.size());
     value_.pbData = buffer_.data();
 }
 
@@ -272,7 +269,7 @@ static const FormatOptions hexByteFormat(2, true, "x");
 
 void Thumbprint::WriteTo(TextWriter & w, FormatOptions const &) const
 {
-    for (DWORD i = 0; i < value_.cbData; ++i)
+    for (uint32 i = 0; i < value_.cbData; ++i)
     {
         uint64 byteToWrite = value_.pbData[i];
         w.WriteNumber(byteToWrite, hexByteFormat, false);
@@ -294,12 +291,12 @@ void const * Thumbprint::Value() const
     return &value_;
 }
 
-BYTE const * Thumbprint::Hash() const
+unsigned char const * Thumbprint::Hash() const
 {
     return value_.pbData;
 }
 
-DWORD Thumbprint::HashSizeInBytes() const
+Win32ULong Thumbprint::HashSizeInBytes() const
 {
     return value_.cbData;
 }

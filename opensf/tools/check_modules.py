@@ -159,7 +159,7 @@ SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h
 SDK_IMPORTS = {
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
                            "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
-                           "/Common/X509StoreLocation.h"),
+                           "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
@@ -170,6 +170,8 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/SecurityConfig.cpp.o", "/X509FindType.cpp.o", "/X509Identity.cpp.o", "/X509PubKey.cpp.o",
+    "/ThumbprintSet.cpp.o",
     "/CommonConfig.cpp.o", "/ComponentConfig.cpp.o", "/Config.cpp.o", "/ConfigEntryBase.cpp.o",
     "/ConfigEntryUpgradePolicy.cpp.o", "/ConfigEventSource.cpp.o", "/ConfigStore.cpp.o",
     "/X509StoreLocation.cpp.o", "/ConfigSettingsConfigStore.cpp.o", "/ConfigOverrideDescription.cpp.o",
@@ -188,6 +190,11 @@ XML_IMPLEMENTATIONS = (
     "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
     "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
     "/Common/XmlLiteReader.Linux.cpp", "/Common/XmlLiteWriter.Linux.cpp",
+)
+WINCRYPT_ADAPTERS = (
+    "/opensf/modules/servicemodel/security.cppm", "/Common/CommonName.cpp", "/Common/CryptoBitBlob.cpp",
+    "/Common/CryptoUtility.cpp", "/Common/CryptoUtility.Linux.cpp", "/Common/CryptoUtility.Test.cpp",
+    "/Common/X509FindSubjectAltName.cpp", "/Common/X509FindValue.cpp",
 )
 
 
@@ -311,6 +318,8 @@ def main():
         source = Path(entry["directory"]) / entry["file"]
         if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
+        if not source.as_posix().endswith(WINCRYPT_ADAPTERS):
+            forbidden += ("/wincrypt.h",)
         storage_source = "/src/prod/src/data/" in source.as_posix()
         if target in STORAGE_ADAPTERS and (source.suffix != ".cpp" or source.stem not in STORAGE_ADAPTERS[target]):
             errors.append(f"{obj}: unexpected storage adapter; compile native sources without SDK headers")

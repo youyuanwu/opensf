@@ -4,20 +4,14 @@
 // ------------------------------------------------------------
 
 #include "Common/SecurityConfig.h"
-#include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/ComponentConfig.h"
-#include "Common/CryptoUtility.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringLiteral.h"
-#include "Common/Types.h"
-#include "Common/X509FindType.h"
-#include "Common/X509FindValue.h"
+#include "Common/Win32Types.h"
 #include "Common/X509Identity.h"
-#include "Common/X509StoreLocation.h"
 
 import std;
 import opensf.common.strings;
@@ -142,13 +136,13 @@ void SecurityConfig::IssuerStoreKeyValueMap::Add(std::wstring const & name, std:
     return;
 }
 
-void SecurityConfig::IssuerStoreKeyValueMap::AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, ULONG count)
+void SecurityConfig::IssuerStoreKeyValueMap::AddIssuerEntries(PCFABRIC_X509_ISSUER_NAME x509Issuers, Win32ULong count)
 {
-    for (ULONG i = 0; i < count; ++i)
+    for (Win32ULong i = 0; i < count; ++i)
     {
-        for (ULONG j = 0; j < x509Issuers[i].IssuerStoreCount; ++j)
+        for (Win32ULong j = 0; j < x509Issuers[i].IssuerStoreCount; ++j)
         {
-            if (x509Issuers[i].Name == NULL)
+            if (x509Issuers[i].Name == nullptr)
             {
                 Add(L"", x509Issuers[i].IssuerStores[j]);
             }
@@ -163,78 +157,22 @@ void SecurityConfig::IssuerStoreKeyValueMap::AddIssuerEntries(PCFABRIC_X509_ISSU
 void SecurityConfig::IssuerStoreKeyValueMap::ToPublicApi(Common::ScopedHeap & heap, FABRIC_X509_CREDENTIALS_EX3 & x509Ex3) const
 {
     auto remoteCertIssuerArray = heap.AddArray<FABRIC_X509_ISSUER_NAME>(size());
-    x509Ex3.RemoteCertIssuerCount = (ULONG)size();
+    x509Ex3.RemoteCertIssuerCount = static_cast<Win32ULong>(size());
     int i =0, j = 0;
     for (auto const & entry : *this)
     {
         remoteCertIssuerArray[i].Name = heap.AddString(entry.first, true);
-        auto remoteCertIssuerStoresArray = heap.AddArray<LPCWSTR>(entry.second.size());
+        auto remoteCertIssuerStoresArray = heap.AddArray<wchar_t const *>(entry.second.size());
         j = 0;
         for (auto const & issuerStore : entry.second)
         {
             remoteCertIssuerStoresArray[j++] = heap.AddString(issuerStore);
         }
-        remoteCertIssuerArray[i].IssuerStoreCount = (ULONG)entry.second.size();
+        remoteCertIssuerArray[i].IssuerStoreCount = static_cast<Win32ULong>(entry.second.size());
         remoteCertIssuerArray[i].IssuerStores = remoteCertIssuerStoresArray.GetRawArray();
         i++;
     }
     x509Ex3.RemoteCertIssuers = remoteCertIssuerArray.GetRawArray();
-}
-
-ErrorCode SecurityConfig::IssuerStoreKeyValueMap::GetPublicKeys(X509IdentitySet & publicKeys) const
-{
-    for (auto const & entry : *this)
-    {
-        std::shared_ptr<Common::X509FindValue> findValue;
-        if (!entry.first.empty())
-        {
-            wstring commonName(entry.first);
-            StringUtility::TrimWhitespaces(commonName);
-            X509FindValue::Create(X509FindType::FindBySubjectName, commonName, findValue);
-        }
-
-        for (wstring storeName : entry.second)
-        {
-            StringUtility::TrimWhitespaces(storeName);
-            CertContexts certs;
-
-            ErrorCode error(ErrorCodeValue::Success);
-            error = CryptoUtility::GetCertificate(
-                X509StoreLocation::LocalMachine,
-                storeName,
-                findValue,
-                certs);
-
-            if (error.IsSuccess())
-            {
-                for (auto const & cert : certs)
-                {
-                    publicKeys.AddPublicKey(cert.get());
-                }
-            }
-            else if (error.ReadValue() == ErrorCodeValue::CertificateNotFound)
-            {
-                Trace.WriteInfo(
-                    TraceX509NameMap,
-                    "GetPublicKeys for CN {0} was not found in store {1}. Error {2}. Continuing..",
-                    entry.first,
-                    storeName,
-                    error);
-                 continue;
-            }
-            else
-            {
-                 Trace.WriteError(
-                    TraceX509NameMap,
-                    "GetPublicKeys for CN {0} returned error {1}",
-                    entry.first,
-                    error);
-                return error;
-            }
-        }
-    }
-
-    return ErrorCodeValue::Success;
 }
 
 SecurityConfig::X509NameMap::X509NameMap() : parseError_(ErrorCodeValue::Success)
@@ -257,9 +195,9 @@ SecurityConfig::X509NameMap SecurityConfig::X509NameMap::Parse(StringMap const &
     return result;
 }
 
-ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, ULONG count)
+ErrorCode SecurityConfig::X509NameMap::AddNames(PCFABRIC_X509_NAME x509Names, Win32ULong count)
 {
-    for (ULONG i = 0; i < count; ++i)
+    for (Win32ULong i = 0; i < count; ++i)
     {
         if (x509Names[i].Name == nullptr)
             return parseError_ = ErrorCodeValue::InvalidX509NameList;
@@ -453,7 +391,7 @@ bool SecurityConfig::X509NameMap::MatchIssuer(
 }
 
 
-_Use_decl_annotations_ bool SecurityConfig::X509NameMap::Match(
+bool SecurityConfig::X509NameMap::Match(
     wstring const & name,
     X509Identity::SPtr const & issuerId,
     X509NameMapBase::const_iterator & matched) const
@@ -462,7 +400,7 @@ _Use_decl_annotations_ bool SecurityConfig::X509NameMap::Match(
     return (matched != cend()) && MatchIssuer(issuerId, matched);
 }
 
-_Use_decl_annotations_ bool SecurityConfig::X509NameMap::Match(
+bool SecurityConfig::X509NameMap::Match(
     wstring const & name,
     X509Identity::SPtr const & issuerId1,
     X509Identity::SPtr const & issuerId2,

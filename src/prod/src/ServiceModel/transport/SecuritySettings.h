@@ -6,6 +6,9 @@
 #pragma once
 
 #include "Common/SecurityConfig.h"
+#include "Common/ThumbprintSet.h"
+#include "Common/Types.h"
+#include "Common/X509FindValue.h"
 #include "ServiceModel/transport/SecurityProvider.h"
 #include "ServiceModel/transport/ProtectionLevel.h"
 #include "ServiceModel/transport/RoleMask.h"
@@ -198,7 +201,9 @@ namespace Transport
 
         IdentitySet const & RemoteIdentities() const;
         void AddRemoteIdentity(std::wstring const & value);
+#ifndef PLATFORM_UNIX
         Common::ErrorCode AddRemoteX509Name(PCCERT_CONTEXT certContext);
+#endif
 
         bool IsClientRoleInEffect() const;
         RoleMask::Enum DefaultRemoteRole(bool inbound) const;
@@ -214,7 +219,9 @@ namespace Transport
         void AddClientToAdminRole(std::wstring const & clientIdentity);
         void AddAdminClientIdentities(IdentitySet const & identities);
         void AddAdminClientX509Names(Common::SecurityConfig::X509NameMap const & names);
+#ifndef PLATFORM_UNIX
         Common::ErrorCode AddAdminClientX509Name(PCCERT_CONTEXT certContext);
+#endif
 
         // Enable claim based auth on clients automatically enables role based access control on clients
         Common::ErrorCode EnableClaimBasedAuthOnClients(

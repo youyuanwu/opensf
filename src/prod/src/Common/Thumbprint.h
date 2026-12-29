@@ -5,18 +5,20 @@
 
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <string>
-#include <wincrypt.h>
-#include <windows.h>
-#include "Common/ByteBuffer.h"
+#include <vector>
+#if defined(PLATFORM_UNIX)
+#include <opensf/crypto_blob.h>
+#endif
+#include "Common/CertificateTypes.h"
 #include "Common/ErrorCode.h"
-#include "Common/Types.h"
+#include "Common/Win32Types.h"
 #include "Common/X509FindType.h"
 #include "Common/X509FindValue.h"
 #include "Common/X509Identity.h"
 
-#define HASH_SIZE_DEFAULT 20 // default to SHA1
 namespace Common
 {
     class FormatOptions;
@@ -26,9 +28,10 @@ namespace Common
     {
     public:
         typedef std::shared_ptr<Thumbprint> SPtr;
+        static constexpr std::size_t DefaultHashSize = 20;
 
-        static ErrorCode Create(std::wstring const & str, _Out_ SPtr & result);
-        static ErrorCode Create(PCCertContext certContext, _Out_ SPtr & result);
+        static ErrorCode Create(std::wstring const & str, SPtr & result);
+        static ErrorCode Create(PCCertContext certContext, SPtr & result);
 
         Thumbprint();
         Thumbprint(Thumbprint const & other);
@@ -39,8 +42,8 @@ namespace Common
 
         X509FindType::Enum Type() const override;
         void const * Value() const override; // returns address of CRYPT_HASH_BLOB
-        BYTE const * Hash() const; // returns hash value
-        DWORD HashSizeInBytes() const;
+        unsigned char const * Hash() const;
+        Win32ULong HashSizeInBytes() const;
 
         bool CertChainShouldBeVerified() const;
 
@@ -64,8 +67,12 @@ namespace Common
         void OnWriteTo(Common::TextWriter & w, Common::FormatOptions const &) const override;
         bool EqualsTo(X509FindValue const & other) const override; // override X509FindValue
 
-        ByteBuffer buffer_;
+        std::vector<unsigned char> buffer_;
+#if defined(PLATFORM_UNIX)
+        opensf_crypto_blob value_;
+#else
         CRYPT_HASH_BLOB value_;
+#endif
         bool certChainShouldBeVerified_;
     };
 }

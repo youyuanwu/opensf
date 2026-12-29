@@ -6,6 +6,7 @@ using std::make_unique;
 #include "Common/TraceEventContext.h"
 #include "Common/FabricSerializer.h"
 #include <security.h>
+#include <wincrypt.h>
 #include <FabricRuntime.h>
 #include <FabricRuntime_.h>
 #include "Common/ComPointer.h"
@@ -50,7 +51,6 @@ template Common::ComPointer<IFabricSecurityCredentialsResult>
 
 export using ::IFabricSecurityCredentialsResult;
 export using ::IID_IFabricConfigurationPackage2;
-export using ::PCCERT_CONTEXT;
 export using ::CERT_ALT_NAME_ENTRY;
 
 export namespace opensf::abi

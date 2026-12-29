@@ -9,7 +9,6 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"
 #include "Common/Thumbprint.h"
-#include "Common/Types.h"
 #include "Common/X509PubKey.h"
 
 import std;
