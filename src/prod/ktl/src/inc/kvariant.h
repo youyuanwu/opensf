@@ -40,7 +40,7 @@ public:
     KVariant(KString::SPtr value) : _value(std::move(value)) {}
     KVariant(KUri::SPtr value) : _value(std::move(value)) {}
     KVariant(Dom value) : _value(std::move(value)) {}
-    KVariant(LPCWSTR) = delete;
+    KVariant(const wchar_t*) = delete;
 
     KVariantType Type() const
     {
@@ -65,7 +65,7 @@ public:
         return STATUS_SUCCESS;
     }
 
-    static KVariant Create(LPCWSTR text, KAllocator& allocator)
+    static KVariant Create(const wchar_t* text, KAllocator& allocator)
     {
         return Create(KStringView(text), Type_KString_SPtr, allocator);
     }
@@ -102,8 +102,8 @@ public:
     operator GUID() const { return Get<GUID>(); }
     operator GUID*() { return &std::get<GUID>(_value); }
     operator KMemRef() const { return Get<KMemRef>(); }
-    operator PWSTR() const;
-    operator LPCWSTR() const { return operator PWSTR(); }
+    operator wchar_t*() const;
+    operator const wchar_t*() const { return operator wchar_t*(); }
     operator KUriView() const { return *Get<KUri::SPtr>(); }
     operator KStringView&() const;
     operator KString::SPtr() const { return Get<KString::SPtr>(); }

@@ -262,7 +262,7 @@ namespace
         {
             HANDLE port = local_ ? &*local_ : driver_;
             return KXMCreateIoCompletionPort(device_.Get(), file, port,
-                reinterpret_cast<ULONG_PTR>(registration), workers_) == port;
+                reinterpret_cast<std::uintptr_t>(registration), workers_) == port;
         }
 
         bool RegisterWorker()
@@ -278,7 +278,7 @@ namespace
         bool Post(KThreadPool::WorkItem& work)
         {
             if (local_) { return local_->Post(&work); }
-            return !ktl::kxm::Post(device_.Get(), driver_, 0, reinterpret_cast<ULONG_PTR>(&work), nullptr);
+            return !ktl::kxm::Post(device_.Get(), driver_, 0, reinterpret_cast<std::uintptr_t>(&work), nullptr);
         }
 
         bool StopWorker()

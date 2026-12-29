@@ -124,10 +124,10 @@ Return Value:
 --*/
 
 {
-    ULONG_PTR bitmapPointerValue;
+    std::uintptr_t bitmapPointerValue;
     std::uint32_t neededBufferSize;
 
-    bitmapPointerValue = (ULONG_PTR) BitmapBuffer;
+    bitmapPointerValue = (std::uintptr_t) BitmapBuffer;
 
     if (bitmapPointerValue % g_BytesPerChunk) {
 
@@ -146,7 +146,7 @@ Return Value:
         return STATUS_INVALID_PARAMETER;
     }
 
-    _Buffer = reinterpret_cast<PUCHAR>(BitmapBuffer);
+    _Buffer = reinterpret_cast<std::uint8_t*>(BitmapBuffer);
     _BufferSize = BitmapBufferSize;
     _Bits = NumberOfBits;
 
@@ -183,7 +183,7 @@ KBitmap::ClearBits(
     KInvariant(StartingBit < _Bits);
     KInvariant(NumberOfBits <= _Bits - StartingBit);
 
-    PUCHAR CurrentPosition = _Buffer + NumberOfBytes(StartingBit);
+    std::uint8_t* CurrentPosition = _Buffer + NumberOfBytes(StartingBit);
     StartingBit = RemainderBits(StartingBit);
 
     //
@@ -237,7 +237,7 @@ KBitmap::SetBits(
     KInvariant(StartingBit < _Bits);
     KInvariant(NumberOfBits <= _Bits - StartingBit);
 
-    PUCHAR CurrentPosition = _Buffer + (NumberOfBytes(StartingBit));
+    std::uint8_t* CurrentPosition = _Buffer + (NumberOfBytes(StartingBit));
     StartingBit = RemainderBits(StartingBit);
 
     //
@@ -330,8 +330,8 @@ KBitmap::QueryNumberOfSetBits(
         3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
         4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8 };
 
-    volatile PUCHAR CurrentPosition;
-    PUCHAR EndPosition;
+    std::uint8_t* volatile CurrentPosition;
+    std::uint8_t* EndPosition;
     KBitmapChunkType Chunk;
     std::uint32_t NumberOfChunks = _Bits / g_BitsPerChunk;
     std::uint32_t TrailingBytes = NumberOfBytes(_Bits) - (NumberOfChunks * g_BytesPerChunk);

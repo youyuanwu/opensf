@@ -28,9 +28,9 @@ class KtlSystem;
 class KAllocator
 {
 public:
-    virtual PVOID Alloc(size_t Size) = 0;
-    virtual PVOID AllocWithTag(size_t Size, std::uint32_t Tag) = 0;
-    virtual void Free(PVOID Mem) = 0;
+    virtual void* Alloc(size_t Size) = 0;
+    virtual void* AllocWithTag(size_t Size, std::uint32_t Tag) = 0;
+    virtual void Free(void* Mem) = 0;
     virtual KtlSystem& GetKtlSystem() = 0;
     virtual std::uint64_t GetAllocsRemaining() = 0;
 	
@@ -49,10 +49,10 @@ protected:
 class KAllocatorSupport
 {
 public:
-    static PVOID Allocate(KAllocator* Allocator, size_t Size, std::uint32_t Tag);
-    static void Free(PVOID Mem);
-    static size_t GetAllocatedSize(PVOID Mem);
-    static void* GetAllocationCaller(PVOID Mem);
+    static void* Allocate(KAllocator* Allocator, size_t Size, std::uint32_t Tag);
+    static void Free(void* Mem);
+    static size_t GetAllocatedSize(void* Mem);
+    static void* GetAllocationCaller(void* Mem);
     static KAllocator& GetAllocator( void const * ApplicationObject);
     static std::uint32_t GetAllocationTag(void const * ApplicationObject);
 
@@ -67,15 +67,15 @@ private:
 	// BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where
 	//      bogus indexing code is gen'ed when maintaining the gs_AllocCounts[] values - until then it is in kallocator.cpp
 	//
-	static PVOID Allocate(
+	static void* Allocate(
         KAllocator& Allocator,
         size_t Size,
         std::uint32_t Tag,
         void* Caller,
         std::uint32_t NumberOfElements = 0);
 
-    static void AssertValidLength(PVOID Obj, size_t Size);
-    static std::uint32_t GetArrayElementCount(PVOID Obj);
+    static void AssertValidLength(void* Obj, size_t Size);
+    static std::uint32_t GetArrayElementCount(void* Obj);
 
     struct Preamble
     {
@@ -111,7 +111,7 @@ public:
 #define gs_AllocsRemaining AllocsRemaining()             // for backcompat
 
 
-inline PVOID
+inline void*
 KAllocatorSupport::Allocate(
     KAllocator*    Allocator,
     size_t             Size,
@@ -123,20 +123,19 @@ KAllocatorSupport::Allocate(
 }
 
 inline void
-KAllocatorSupport::Free(PVOID Mem)
+KAllocatorSupport::Free(void* Mem)
 {
-    void* base = (void*)((ULONG_PTR)(Mem)-sizeof(Preamble));
-    Preamble* preamble = reinterpret_cast<Preamble*>(base);
+    auto preamble = static_cast<Preamble*>(Mem) - 1;
 
     if (!gs_AllocCountsDisabled)
     {
-        auto& count = gs_AllocCounts[(reinterpret_cast<uintptr_t>(base) >> 4) & (gs_AllocCountsSize - 1)];
+        auto& count = gs_AllocCounts[(reinterpret_cast<std::uintptr_t>(preamble) >> 4) & (gs_AllocCountsSize - 1)];
         KAssert(count.load() > 0);
         --count;
     }
 
     KInvariant(preamble->Allocator != nullptr);
-    preamble->Allocator->Free(base);
+    preamble->Allocator->Free(preamble);
 }
 
 
@@ -293,7 +292,7 @@ _newArray<std::uint8_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t 
     std::uint8_t* ret = _new(Tag, Allocator) std::uint8_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(std::uint8_t));
+        std::memset(static_cast<void*>(ret), 0, Dim0Limit * sizeof(std::uint8_t));
     }
     return ret;
 }
@@ -305,7 +304,7 @@ _newArray<std::uint32_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t
     std::uint32_t* ret =  _new(Tag, Allocator) std::uint32_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(std::uint32_t));
+        std::memset(static_cast<void*>(ret), 0, Dim0Limit * sizeof(std::uint32_t));
     }
     return ret;
 }
@@ -317,7 +316,7 @@ _newArray<std::uint64_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t
     std::uint64_t* ret = _new(Tag, Allocator) std::uint64_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(std::uint64_t));
+        std::memset(static_cast<void*>(ret), 0, Dim0Limit * sizeof(std::uint64_t));
     }
     return ret;
 }
@@ -329,7 +328,7 @@ _newArray<wchar_t>(std::uint32_t Tag, KAllocator& Allocator, std::uint32_t Dim0L
     wchar_t* ret = _new(Tag, Allocator) wchar_t[Dim0Limit];
     if (ret != nullptr)
     {
-        std::memset(static_cast<PVOID>(ret), 0, Dim0Limit * sizeof(wchar_t));
+        std::memset(static_cast<void*>(ret), 0, Dim0Limit * sizeof(wchar_t));
     }
     return ret;
 }

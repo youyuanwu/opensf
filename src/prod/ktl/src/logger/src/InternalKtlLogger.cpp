@@ -2104,10 +2104,10 @@ RvdLogUtility::AsciiGuid::AsciiGuid(const GUID& Guid)
     Set(Guid);
 }
 
-LPCSTR
+const char*
 RvdLogUtility::AsciiGuid::Get()
 {
-    return (LPCSTR)&_Value[0];
+    return (const char*)&_Value[0];
 }
 
 void
@@ -2134,10 +2134,10 @@ RvdLogUtility::AsciiTwinGuid::AsciiTwinGuid(const GUID& Guid0, const GUID& Guid1
     Set(Guid0, Guid1);
 }
 
-LPCSTR
+const char*
 RvdLogUtility::AsciiTwinGuid::Get()
 {
-    return (LPCSTR)&_Value[0];
+    return (const char*)&_Value[0];
 }
 
 void

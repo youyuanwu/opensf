@@ -120,7 +120,7 @@ namespace ktl
         if (filesystem_) { return STATUS_SUCCESS; }
 
         HANDLE port;
-        ULONG_PTR key;
+        std::uintptr_t key;
         std::uint32_t threads;
         KXMGetCompletionPortInfo(old, port, key, threads);
         std::uint32_t mode = KXMFLAG_USE_FILESYSTEM_ONLY;

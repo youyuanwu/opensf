@@ -45,7 +45,7 @@ public:
     //      (b) Namespace prefixes are tested literally as tokens and do not do real-time namespace lookup/matching.
     //
     //
-    KDomPath(LPCWSTR RawPath, std::int32_t Index1 = -1, std::int32_t Index2 = -1, std::int32_t Index3 = -1)
+    KDomPath(const wchar_t* RawPath, std::int32_t Index1 = -1, std::int32_t Index2 = -1, std::int32_t Index3 = -1)
     {
         _RawPath = RawPath;
         _Indices[0] = Index1;
@@ -71,7 +71,7 @@ public:
 
     NTSTATUS Parse(std::vector<PToken>& output) const;
 
-    LPCWSTR _RawPath;
+    const wchar_t* _RawPath;
     std::int32_t    _Indices[MaxIndices];
 
 private:

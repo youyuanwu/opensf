@@ -1238,6 +1238,9 @@ the weak `IID_IUnknown` symbol.
 `KVolumeNamespace::CreateDirectory` forwards to the original `CreateDirectoryW`
 symbol without relying on the SDK's Unicode macro.
 Use standard fixed-width limits instead of adding Windows limit macros.
+Use `void*` for opaque context pointers, typed pointers for buffers and
+`std::uintptr_t` for pointer-sized completion keys. Leave the shared KXM
+kernel records in `KUShared.h` unchanged when updating the user-side APIs.
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
 SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
@@ -1419,7 +1422,12 @@ filesystem offsets or mapped physical extents. The thread pool binds each
 KXM file to its completion queue. User-space reads and writes,
 including scatter/gather, share a separate process-lifetime `opensf::worker_pool`.
 It starts with 4 workers and can grow to 16 when progress stalls. The limit
-applies to concurrent blocking calls, not queued requests. Completions still
+applies to concurrent blocking calls, not queued requests.
+The [native transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp)
+operates on an owned array of `iovec` descriptors without KTL or SDK headers.
+It retries interruptions at the same offset and advances partial transfers
+by bytes, not whole buffers. The KXM adapter maps errors to `NTSTATUS` and
+posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
 borrowed KXM token, not a POSIX descriptor. Use a filesystem supporting
 direct I/O, sparse files and FIEMAP for the block-file tests.

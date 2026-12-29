@@ -33,20 +33,20 @@ public:
     virtual std::uint32_t
     GetFormat() = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
     virtual void
     SetUserData(
-        PVOID Data
+        void* Data
         ) = 0;
 
     virtual size_t
     Size() = 0;
 
-    virtual NTSTATUS ToStringW(/* len elements */ PWSTR buf, std::uint32_t & len) const = 0;
+    virtual NTSTATUS ToStringW(/* len elements */ wchar_t* buf, std::uint32_t & len) const = 0;
 
-    virtual NTSTATUS ToStringA(/* len elements */ PSTR buf, std::uint32_t & len) const = 0;
+    virtual NTSTATUS ToStringA(/* len elements */ char* buf, std::uint32_t & len) const = 0;
 
     virtual ~INetAddress(){}
 };
@@ -140,10 +140,10 @@ public:
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
 #if KTL_IO_TIMESTAMP
@@ -188,10 +188,10 @@ public:
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
 #if KTL_IO_TIMESTAMP
@@ -245,16 +245,16 @@ public:
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
     virtual std::uint8_t
     Ok() = 0;
 
-    virtual PVOID
+    virtual void*
     GetSocketId() = 0;
 
     virtual std::uint8_t
@@ -291,10 +291,10 @@ public:
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 };
 
@@ -325,10 +325,10 @@ public:
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 };
 
@@ -356,10 +356,10 @@ public:
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 };
 
@@ -389,10 +389,10 @@ public:
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
     virtual void
@@ -417,7 +417,7 @@ public:
 
     virtual NTSTATUS
     StartBind(
-        PWSTR  StringAddress,
+        wchar_t*  StringAddress,
         std::uint16_t Port,
            KAsyncContextBase::CompletionCallback Callback = 0,
            KAsyncContextBase* const ParentContext = nullptr
@@ -425,7 +425,7 @@ public:
 
     virtual NTSTATUS
     StartBind(
-        PWSTR  StringAddress,
+        wchar_t*  StringAddress,
         sa_family_t addressFamily,
         std::uint16_t Port,
            KAsyncContextBase::CompletionCallback Callback = 0,
@@ -434,20 +434,20 @@ public:
 
     virtual NTSTATUS
     StartBind(
-        PWSTR  StringAddress,
+        wchar_t*  StringAddress,
         sa_family_t addressFamily,
         std::uint16_t Port,
-        PCWSTR sspiTarget,
+        const wchar_t* sspiTarget,
         KAsyncContextBase::CompletionCallback Callback = 0,
         KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
     virtual void
     SetUserData(
-        PVOID Ptr
+        void* Ptr
     ) = 0;
 
-    virtual PVOID
+    virtual void*
     GetUserData() = 0;
 
     virtual INetAddress::SPtr const & GetAddress() = 0;

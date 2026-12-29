@@ -40,11 +40,11 @@ KVariant::operator KStringView&() const
     return *Get<KString::SPtr>();
 }
 
-KVariant::operator PWSTR() const
+KVariant::operator wchar_t*() const
 {
     auto& text = operator KStringView&();
     KFatal(text.IsNullTerminated());
-    return PWSTR(text);
+    return static_cast<wchar_t*>(text);
 }
 
 KVariant::operator UNICODE_STRING() const
@@ -52,7 +52,7 @@ KVariant::operator UNICODE_STRING() const
     auto& text = *Get<KString::SPtr>();
     KFatal(text.Length() <= UINT16_MAX / sizeof(wchar_t));
     UNICODE_STRING result{};
-    result.Buffer = PWSTR(text);
+    result.Buffer = static_cast<wchar_t*>(text);
     result.Length = static_cast<std::uint16_t>(text.Length() * sizeof(wchar_t));
     result.MaximumLength = static_cast<std::uint16_t>(std::min<size_t>(UINT16_MAX / sizeof(wchar_t),
                                                                text.BufferSizeInChars()) * sizeof(wchar_t));

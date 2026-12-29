@@ -3202,7 +3202,7 @@ try
 catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
 
 NTSTATUS
-KIDomNode::ValidateNamespaceAttribute(/* null-terminated */ LPCWSTR Namespace)
+KIDomNode::ValidateNamespaceAttribute(/* null-terminated */ const wchar_t* Namespace)
 {
     NTSTATUS status = STATUS_SUCCESS;
     KVariant ns;
@@ -3213,7 +3213,7 @@ KIDomNode::ValidateNamespaceAttribute(/* null-terminated */ LPCWSTR Namespace)
         return status;
     }
 
-    if (wcscmp((PWSTR)ns, Namespace) != 0)
+    if (wcscmp((wchar_t*)ns, Namespace) != 0)
     {
         return STATUS_OBJECT_TYPE_MISMATCH;
     }
@@ -3469,7 +3469,7 @@ NTSTATUS
 UnicodeOutputStreamImp::Put(KUri::SPtr Value)
 {
     KStringView view = *Value;
-    return AppendToBuffer(PWCHAR(view), view.Length());
+    return AppendToBuffer(static_cast<wchar_t*>(view), view.Length());
 }
 
 
@@ -3477,7 +3477,7 @@ NTSTATUS
 UnicodeOutputStreamImp::Put(KString::SPtr Value)
 {
     KStringView view = *Value;
-    return AppendToBuffer(PWCHAR(view), view.Length());
+    return AppendToBuffer(static_cast<wchar_t*>(view), view.Length());
 }
 
 NTSTATUS
@@ -3490,7 +3490,7 @@ UnicodeOutputStreamImp::Put(KDateTime Value)
         return status;
     }
 
-    return AppendToBuffer(PWCHAR(*tmp), tmp->Length());
+    return AppendToBuffer(static_cast<wchar_t*>(*tmp), tmp->Length());
 }
 
 NTSTATUS
@@ -3503,7 +3503,7 @@ UnicodeOutputStreamImp::Put(KDuration Value)
         return status;
     }
 
-    return AppendToBuffer(PWCHAR(*tmp), tmp->Length());
+    return AppendToBuffer(static_cast<wchar_t*>(*tmp), tmp->Length());
 }
 
 NTSTATUS
@@ -3517,7 +3517,7 @@ UnicodeOutputStreamImp::Put(std::uint8_t Value)
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
-    return AppendToBuffer(PWCHAR(*tmp), tmp->Length());
+    return AppendToBuffer(static_cast<wchar_t*>(*tmp), tmp->Length());
 }
 
 //*** KDom static class implementation
@@ -3677,7 +3677,7 @@ KDom::ToString(
         return status;
     }
 
-    KStringView xmlStr(PWCHAR(uioStreamBuffer->GetBuffer()), uioStreamBuffer->QuerySize()/2, uioStreamBuffer->QuerySize()/2);
+    KStringView xmlStr(static_cast<wchar_t*>(uioStreamBuffer->GetBuffer()), uioStreamBuffer->QuerySize()/2, uioStreamBuffer->QuerySize()/2);
     xmlStr.SkipBOM();
 
     String = KString::Create(xmlStr, Allocator);
@@ -3728,7 +3728,7 @@ KDom::FromString(
         return status;
     }
 
-    KStringView bufferOverlay(PWCHAR(buf->GetBuffer()), allocLength / sizeof(wchar_t));
+    KStringView bufferOverlay(static_cast<wchar_t*>(buf->GetBuffer()), allocLength / sizeof(wchar_t));
     bufferOverlay.EnsureBOM();
     bufferOverlay.SkipBOM();
     bufferOverlay.CopyFrom(Src);

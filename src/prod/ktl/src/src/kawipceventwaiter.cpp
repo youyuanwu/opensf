@@ -32,7 +32,7 @@ Revision History:
 #include <sys/eventfd.h>
 
 NTSTATUS KAWIpcEventWaiter::CreateEventWaiter(
-    PWCHAR Name,
+    wchar_t* Name,
     EVENTHANDLEFD& EventHandleFd
     )
 {

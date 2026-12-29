@@ -229,7 +229,7 @@ class KWString : public KObject<KWString> {
 
         operator std::wstring_view() const { return AsView(); }
 
-        PVOID
+        void*
         Buffer() const
         {
             return _String.Buffer;

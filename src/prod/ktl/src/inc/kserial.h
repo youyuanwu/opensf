@@ -329,7 +329,7 @@ struct KInChannel : public KObject<KInChannel>
 
     void  Enqueue(KMemRef const & MemRef);
     void  Log(NTSTATUS) const;
-    PVOID UserContext;
+    void* UserContext;
 
     void
     ResetCursors()
@@ -443,7 +443,7 @@ operator >> (
        }
        Str->MaximumLength = static_cast<std::uint16_t>(Length + sizeof(wchar_t));
        Str->Length = Length;
-       Str->Buffer = PWSTR(_newArray<std::uint8_t>(KTL_TAG_SERIAL, Ch.Allocator(), Str->MaximumLength));
+       Str->Buffer = reinterpret_cast<wchar_t*>(_newArray<std::uint8_t>(KTL_TAG_SERIAL, Ch.Allocator(), Str->MaximumLength));
        if (Str->Buffer == nullptr)
        {
             Ch.Log(STATUS_INSUFFICIENT_RESOURCES);
@@ -494,7 +494,7 @@ inline KMemChannel& operator >>(
     const T& Val
     )
 {
-    Ch.Read(sizeof(T), PVOID(&Val));
+    Ch.Read(sizeof(T), const_cast<T*>(&Val));
     return Ch;
 };
 
@@ -871,8 +871,8 @@ KSerializeToBuffer(
     // Copy the Header.
     //
 
-    PUCHAR p = (PUCHAR)SerializedBuffer._Address;
-    std::uint8_t* const endOfBuffer = (PUCHAR)SerializedBuffer._Address + SerializedBuffer._Size;
+    std::uint8_t* p = (std::uint8_t*)SerializedBuffer._Address;
+    std::uint8_t* const endOfBuffer = (std::uint8_t*)SerializedBuffer._Address + SerializedBuffer._Size;
 
     KMemCpySafe(p, (std::uint32_t)(endOfBuffer - p), &Header, sizeof(Header));
     p += sizeof(Header);
@@ -1077,7 +1077,7 @@ public:
     template <class T>
     NTSTATUS
     Deserialize(
-         PVOID UserContext,
+         void* UserContext,
         T*& Object
         )
         {
@@ -1105,7 +1105,7 @@ public:
     //
     NTSTATUS
     UntypedDeserialize(
-        PVOID UserContext,
+        void* UserContext,
         PfnKConstruct   ConstructorPtr,
         PfnKDeserialize DeserializerPtr,
         void*& TheObject
@@ -1171,7 +1171,7 @@ template<class T>
 NTSTATUS
 KDeserializeFromBuffer(
     KMemRef& SerializedBuffer,
-     PVOID UserContext,
+     void* UserContext,
     T*& Object,
     KAllocator& Allocator,
     std::uint32_t AllocationTag
@@ -1216,8 +1216,8 @@ KDeserializeFromBuffer(
     // Load meta data blocks.
     //
 
-    PUCHAR p = (PUCHAR)SerializedBuffer._Address;
-    std::uint8_t* const endOfBuffer = (PUCHAR)SerializedBuffer._Address + SerializedBuffer._Param;
+    std::uint8_t* p = (std::uint8_t*)SerializedBuffer._Address;
+    std::uint8_t* const endOfBuffer = (std::uint8_t*)SerializedBuffer._Address + SerializedBuffer._Param;
 
     p += sizeof(KSerializationBaseHeader);  // Skip the header at the beginning of the buffer
 
@@ -1226,7 +1226,7 @@ KDeserializeFromBuffer(
     BlockRef._Address = p;
     BlockRef._Size = BlockRef._Param = HeaderPtr->_MetaLength;
 
-    if ((PUCHAR)BlockRef._Address + BlockRef._Param <= endOfBuffer)
+    if ((std::uint8_t*)BlockRef._Address + BlockRef._Param <= endOfBuffer)
     {
         status = Dz->LoadBlock(eBlockTypeMeta, BlockRef);
         if (!NT_SUCCESS(status))
@@ -1249,7 +1249,7 @@ KDeserializeFromBuffer(
     BlockRef._Address = p;
     BlockRef._Size = BlockRef._Param = HeaderPtr->_DataLength;
 
-    if ((PUCHAR)BlockRef._Address + BlockRef._Param <= endOfBuffer)
+    if ((std::uint8_t*)BlockRef._Address + BlockRef._Param <= endOfBuffer)
     {
         status = Dz->LoadBlock(eBlockTypeData, BlockRef);
         if (!NT_SUCCESS(status))
@@ -1313,7 +1313,7 @@ template<class T>
 NTSTATUS
 KDeserializeFromBuffer(
     KBuffer& SerializedBuffer,
-     PVOID UserContext,
+     void* UserContext,
     T*& Object,
     KAllocator& Allocator,
     std::uint32_t AllocationTag
@@ -1554,7 +1554,7 @@ public:
     // An opaque user context pointer.
     // This context can be attached to the In channel during construction and deserialization.
     //
-    PVOID _UserContext;
+    void* _UserContext;
 };
 
 //
@@ -1580,7 +1580,7 @@ public:
     NTSTATUS
     Put(
         GUID& MessageTypeId,
-        PVOID UserContext,
+        void* UserContext,
         std::uint8_t ForceUpdate = true
         )
     {
@@ -1603,7 +1603,7 @@ public:
     NTSTATUS
     PutSharedType(
         GUID& MessageTypeId,
-        PVOID UserContext,
+        void* UserContext,
         std::uint8_t ForceUpdate = true
         )
     {

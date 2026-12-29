@@ -221,7 +221,7 @@ class KNodeTable {
             _Compare(&_CompareProxy, &BaseCompareProxy::Compare),
             _BaseTable(LinksOffset, _Compare, BaseAddress, RootOffset, Count)
         {
-            _KeyOffset = (std::uint32_t) (((ULONG_PTR) static_cast<KT*>(reinterpret_cast<T*>(1))) - 1);
+            _KeyOffset = (std::uint32_t) (((std::uintptr_t) static_cast<KT*>(reinterpret_cast<T*>(1))) - 1);
             _LinksOffset = LinksOffset;
         }
 

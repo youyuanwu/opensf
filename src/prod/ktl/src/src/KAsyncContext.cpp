@@ -1769,18 +1769,18 @@ KAsyncContextInterceptor::EnableIntercept(KAsyncContextBase& OnAsync)
 	//
 	// Extract callback addresses for the underlying async so we can forward calls to them
 	//
-	PVOID* vtableArray = (PVOID*)_SavedInterceptedVTablePtr;
+	void** vtableArray = (void**)_SavedInterceptedVTablePtr;
 
-	PVOID onStartCallback = (vtableArray[OnStartVtableOffset]);
+	void* onStartCallback = (vtableArray[OnStartVtableOffset]);
 	_OnStartCallback = (OnStartCallback)onStartCallback;
 
-	PVOID onCancelCallback = (vtableArray[OnCancelVtableOffset]);
+	void* onCancelCallback = (vtableArray[OnCancelVtableOffset]);
 	_OnCancelCallback = (OnCancelCallback)onCancelCallback;
 
-	PVOID onReuseCallback = (vtableArray[OnReuseVtableOffset]);
+	void* onReuseCallback = (vtableArray[OnReuseVtableOffset]);
 	_OnReuseCallback = (OnReuseCallback)onReuseCallback;
 
-	PVOID onCompletedCallback = (vtableArray[OnCompletedVtableOffset]);
+	void* onCompletedCallback = (vtableArray[OnCompletedVtableOffset]);
 	_OnCompletedCallback = (OnStartCallback)onCompletedCallback;
 }
 

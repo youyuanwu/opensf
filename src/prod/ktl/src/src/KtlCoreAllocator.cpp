@@ -33,7 +33,7 @@ KtlCoreAllocator::~KtlCoreAllocator()
     }
 }
 
-PVOID
+void*
 KtlCoreAllocator::Alloc(size_t Size)
 {
     return AllocWithTag(Size, KTL_TAG_BASE);
@@ -163,7 +163,7 @@ KtlCorePageAlignedAllocator::~KtlCorePageAlignedAllocator()
 {
 }
 
-PVOID
+void*
 KtlCorePageAlignedAllocator::AllocWithTag(size_t Size, std::uint32_t)
 {
     auto result = ::operator new(Size, static_cast<std::align_val_t>(::getpagesize()), std::nothrow);
@@ -182,7 +182,7 @@ KtlCorePageAlignedAllocator::AllocWithTag(size_t Size, std::uint32_t)
 }
 
 void
-KtlCorePageAlignedAllocator::Free(PVOID Mem)
+KtlCorePageAlignedAllocator::Free(void* Mem)
 {
     if (Mem != nullptr)
     {
@@ -211,8 +211,8 @@ KtlCorePageAlignedAllocator::DebugDump()
 // KInvariant hook support
 //
 std::uint8_t DefaultKInvariantCallout(
-    LPCSTR Condition,
-    LPCSTR File,
+    const char* Condition,
+    const char* File,
     std::uint32_t Line
     )
 {

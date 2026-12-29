@@ -414,7 +414,7 @@ KIoBufferElement::KIoBufferElement(
 }
 
 KIoBufferElement::KIoBufferElement(
-    PVOID Src,
+    void* Src,
     std::uint32_t Size
     )
 {
@@ -929,7 +929,7 @@ Return Value:
     }
 }
 
-PVOID
+void*
 KIoBuffer::GetContiguousPointer(
     KIoBufferElement::SPtr& ElementHint,
     std::uint32_t& PositionHint,
@@ -991,7 +991,7 @@ Return Value:
             //
             ElementHint = ioBufferElement;
             PositionHint = position;
-            return(((PUCHAR)ioBufferElement->GetBuffer()) + (Offset - position));
+            return(((std::uint8_t*)ioBufferElement->GetBuffer()) + (Offset - position));
         }
 
         position = nextPosition;

@@ -2480,7 +2480,7 @@ Return Value:
 
 {
     NTSTATUS status;
-    PVOID buffer;
+    void* buffer;
 
     KAssert(Offset % KBlockDevice::_BlockSize == 0);
     KAssert(Length % KBlockDevice::_BlockSize == 0);
@@ -2793,7 +2793,7 @@ void KDiskBlockDevice::KReadAheadContextOp::ReadCompleted(
             // If the read with readahead failed then we retry the read for exactly what the caller wanted. It is
             // possible that the file does not actually have the data that the read ahead is looking for
             //
-            PVOID buffer;
+            void* buffer;
 
             _ReadAheadBufferInProgress = nullptr;
             status = KIoBuffer::CreateSimple(_Length, _ReadAheadBufferInProgress, buffer, GetThisAllocator());
@@ -2857,7 +2857,7 @@ KDiskBlockDevice::KReadAheadContextOp::OnStart()
         //
         // This was not in the read ahead buffer so read the buffer needed
         //
-        PVOID buffer;
+        void* buffer;
 
         status = KIoBuffer::CreateSimple(readAheadContextImp->_ReadAheadSize, _ReadAheadBufferInProgress, buffer, GetThisAllocator());
         if (NT_SUCCESS(status))

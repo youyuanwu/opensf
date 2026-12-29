@@ -419,7 +419,7 @@ struct _KMemRef
 {
     std::uint32_t _Size;
     std::uint32_t _Param;           // Generic multi-use parameter for 'Bytes Used', or flag values
-    PVOID _Address;
+    void* _Address;
 };
 
 struct KMemRef : public _KMemRef
@@ -441,7 +441,7 @@ struct KMemRef : public _KMemRef
 
     KMemRef(
         std::uint32_t Sz,
-        PVOID Addr
+        void* Addr
         )
     {
         _Param = 0;
@@ -451,7 +451,7 @@ struct KMemRef : public _KMemRef
 
     KMemRef(
         std::uint32_t Sz,
-        PVOID Addr,
+        void* Addr,
         std::uint32_t ParamVal
         )
     {

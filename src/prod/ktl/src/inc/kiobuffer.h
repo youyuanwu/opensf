@@ -97,7 +97,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
 
         NOFAIL
         KIoBufferElement(
-            PVOID Source,
+            void* Source,
             std::uint32_t Size
             );          
         
@@ -259,7 +259,7 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
             KIoBuffer& IoBuffer
             );
 
-        PVOID GetContiguousPointer(
+        void* GetContiguousPointer(
             KIoBufferElement::SPtr& ElementHint,
             std::uint32_t& PositionHint,
             std::uint32_t Offset,

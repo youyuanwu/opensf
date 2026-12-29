@@ -42,7 +42,7 @@ public:
         AsciiGuid();
         AsciiGuid(const GUID& Guid);
 
-        LPCSTR
+        const char*
         Get();
 
         void
@@ -62,7 +62,7 @@ public:
         AsciiTwinGuid();
         AsciiTwinGuid(const GUID& Guid0, const GUID& Guid1);
 
-        LPCSTR
+        const char*
         Get();
 
         void

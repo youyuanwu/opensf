@@ -118,8 +118,8 @@ extern "C" {
 //
 //
 typedef std::uint8_t (*KInvariantCalloutType)(
-    LPCSTR Condition,
-    LPCSTR File,
+    const char* Condition,
+    const char* File,
     std::uint32_t Line
     );
 
@@ -167,8 +167,8 @@ extern std::atomic<KInvariantCalloutType> KInvariantCallout;
 #pragma intrinsic(memcpy)
 #define KMemCpySafe(destPtr, destSize, srcPtr, srcSize) \
 {\
-    KAssert((reinterpret_cast<uintptr_t>((PVOID)(destPtr)) >= reinterpret_cast<uintptr_t>((PVOID)(srcPtr)) + srcSize) \
-        ||  (reinterpret_cast<uintptr_t>((PVOID)(destPtr)) + srcSize <= reinterpret_cast<uintptr_t>((PVOID)(srcPtr)))); \
+    KAssert((reinterpret_cast<uintptr_t>((void*)(destPtr)) >= reinterpret_cast<uintptr_t>((void*)(srcPtr)) + srcSize) \
+        ||  (reinterpret_cast<uintptr_t>((void*)(destPtr)) + srcSize <= reinterpret_cast<uintptr_t>((void*)(srcPtr)))); \
     KAssert((destSize) >= (srcSize)); \
     (destSize); \
     memcpy((destPtr), (srcPtr), (srcSize)); \

@@ -69,7 +69,7 @@ void Exception::SaveStackTrace(void* const* frames, std::uint16_t count) noexcep
     if (_stack) std::copy_n(frames, count, _stack.get());
 }
 
-bool Exception::ToString(KDynStringA& Result, /* null-terminated */ LPCSTR EolDelimator) noexcept
+bool Exception::ToString(KDynStringA& Result, /* null-terminated */ const char* EolDelimator) noexcept
 {
     Result.Clear();
     std::unique_lock lock(providerLock);

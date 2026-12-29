@@ -504,7 +504,7 @@ KAdaptiveTimerRoot::Parameters::InitializeParameters()
 void
 KAdaptiveTimerRoot::Parameters::ModifyParameters(
     std::uint32_t Count,
-    /* Count elements */ LPCWSTR ModifyStrings[]
+    /* Count elements */ const wchar_t* ModifyStrings[]
     )
 /*++
  *

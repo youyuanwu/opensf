@@ -44,8 +44,6 @@
 #define K$KSharedBufferString KSharedBufferStringA
 #define K$CHAR char
 #define K$CHARSIZE 1
-#define K$LPCSTR LPCSTR
-#define K$PCHAR PCHAR
 #define K$STRING(s) s
 
 
@@ -58,8 +56,6 @@
 #define K$KSharedBufferString KSharedBufferString
 #define K$CHAR wchar_t
 #define K$CHARSIZE 2
-#define K$LPCSTR LPCWSTR
-#define K$PCHAR PWCHAR
 #define K$STRING(s) L##s
 #endif
 
@@ -105,7 +101,7 @@ public:
     // string length.
     //
     K$KStringView(
-        /* BufLenChars elements */ K$PCHAR Buffer,
+        /* BufLenChars elements */ K$CHAR* Buffer,
         std::uint32_t   BufLenChars,
         std::uint32_t   StringLengthInChars = 0
         )
@@ -134,11 +130,11 @@ public:
     //                      The null terminator will be included in the computed buffer length.
     //
     K$KStringView(
-        /* null-terminated */ K$LPCSTR ConstStr
+        /* null-terminated */ const K$CHAR* ConstStr
         )
     {
         Zero();
-        _Buffer = K$PCHAR(ConstStr);
+        _Buffer = const_cast<K$CHAR*>(ConstStr);
         if (_Buffer)
         {
             _BufLenInChars = MaxLength;
@@ -236,7 +232,7 @@ public:
     //
     void
     Set(
-        K$PCHAR Address,
+        K$CHAR* Address,
         std::uint32_t   LengthChars,
         std::uint32_t   BufLengthChars
         )
@@ -662,18 +658,18 @@ public:
         return {_Buffer, _LenInChars};
     }
 
-    // operator K$LPCSTR
+    // operator const K$CHAR*
     //
     //
-    operator K$LPCSTR() const
+    operator const K$CHAR*() const
     {
         return _Buffer;
     }
 
-    // operator K$PCHAR
+    // operator K$CHAR*
     //
     //
-    operator K$PCHAR() const
+    operator K$CHAR*() const
     {
         return _Buffer;
     }
@@ -681,7 +677,7 @@ public:
 
     // operator PVOID
     //
-    operator PVOID() const
+    operator void*() const
     {
         return _Buffer;
     }
@@ -971,7 +967,7 @@ public:
 
     // Concat (overload)
     //
-    // Concatenates an K$LPCSTR, primarily intended for in-line quoted strings.
+    // Concatenates a null-terminated string.
     // If there is insufficient buffer space, a partial copy can occur.
     //
     // Returns TRUE if the source string is zero length or null, as this is
@@ -980,7 +976,7 @@ public:
     //
     std::uint8_t
     Concat(
-        K$LPCSTR Str
+        const K$CHAR* Str
         )
     {
         if (!Str)
@@ -991,7 +987,7 @@ public:
         {
             return false;
         }
-        K$PCHAR Tracer = (K$PCHAR) Str;
+        auto Tracer = Str;
         while (*Tracer)
         {
             if (FreeSpace() == 0)
@@ -1999,7 +1995,7 @@ public:
     //
     NTSTATUS
     ToBase64(
-        PVOID Buffer,
+        void* Buffer,
         std::uint32_t ByteCount
         );
 
@@ -2011,7 +2007,7 @@ public:
 
     NTSTATUS
     FromBase64(
-        /* BufferSize bytes */  PVOID  Buffer,
+        /* BufferSize bytes */  void*  Buffer,
          std::uint32_t  BufferSize,
         std::uint32_t& Used
         );
@@ -2218,7 +2214,7 @@ public:
     //
     void
     SetAddress(
-        K$PCHAR NewAddr
+        K$CHAR* NewAddr
         )
     {
         Zero();
@@ -2226,7 +2222,7 @@ public:
     }
 
 protected:
-    K$PCHAR _Buffer;
+    K$CHAR* _Buffer;
     std::uint32_t   _BufLenInChars;
     std::uint32_t   _LenInChars;
 };
@@ -2293,7 +2289,7 @@ private:
 
     void
     SetAddresss(
-        K$PCHAR NewAddr
+        K$CHAR* NewAddr
         );
 
     std::uint8_t
@@ -2471,7 +2467,7 @@ private:
 
     void
     SetAddresss(
-        K$PCHAR NewAddr
+        K$CHAR* NewAddr
         );
 
     std::uint8_t
@@ -2529,7 +2525,7 @@ public:
     Create(
         K$KString::SPtr& String,
         KAllocator& Alloc,
-        K$LPCSTR ToCopy,
+        const K$CHAR* ToCopy,
         std::uint8_t IncludeNullTerminator = true
         );
 
@@ -2555,7 +2551,7 @@ public:
     //
     static K$KString::SPtr
     Create(
-        K$LPCSTR Str,
+        const K$CHAR* Str,
         KAllocator& Alloc,
         std::uint8_t IncludeNullTerminator = true
         );
@@ -2737,7 +2733,5 @@ private:
 #undef K$KBufferString
 #undef K$KSharedBufferString
 #undef K$CHAR
-#undef K$LPCSTR
-#undef K$PCHAR
 #undef K$CHARSIZE
 #undef K$STRING

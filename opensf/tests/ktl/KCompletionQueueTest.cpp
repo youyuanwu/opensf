@@ -5,7 +5,9 @@
 #include <fcntl.h>
 #include <map>
 #include <mutex>
+#include <sys/uio.h>
 #include <unistd.h>
+#include <vector>
 #include <ktl.h>
 #include <KxmCompletionQueue.h>
 #include <KxmDevice.h>
@@ -28,6 +30,30 @@ namespace
     constexpr int fileDescriptor = 4096;
     thread_local int registeredPort = 0;
     unsigned failRegistration = 0;
+    unsigned writeAttempt = 0;
+}
+
+extern "C" ssize_t __wrap_pwritev(int fd, const iovec* buffers, int count, off_t offset)
+{
+    KInvariant(fd == device);
+    constexpr off_t start = 0x100002000;
+    const auto page = getpagesize();
+    switch (++writeAttempt)
+    {
+    case 1:
+        errno = EINTR;
+        return -1;
+    case 2:
+        KInvariant(offset == start && count == 2);
+        return page + 1;
+    case 3:
+        KInvariant(offset == start + page + 1 && count == 1);
+        KInvariant(buffers[0].iov_len == page - 1 && *static_cast<char*>(buffers[0].iov_base) == 'B');
+        return page - 1;
+    default:
+        errno = ENOSPC;
+        return -1;
+    }
 }
 
 // Exercise the real KXM ioctl adapter without requiring /dev/sfkxm on the host.
@@ -152,6 +178,44 @@ static void CheckStandaloneQueue()
     KInvariant(KXMCloseIoCompletionPort(KXM_USER_EMULATION_FD, port));
 }
 
+static void CheckUserTransfers()
+{
+    auto emulated = KXM_USER_EMULATION_FD;
+    auto port = KXMCreateIoCompletionPort(emulated, INVALID_HANDLE_VALUE, nullptr, 0, 1);
+    std::uint32_t flags = KXMFLAG_USE_FILESYSTEM_ONLY;
+    auto file = KXMCreateFile(emulated, device, nullptr, nullptr, false, BLOCK_NOFLUSH, 0, flags);
+    KInvariant(file != INVALID_HANDLE_VALUE && port);
+    KInvariant(KXMCreateIoCompletionPort(emulated, file, port, UINTPTR_MAX, 1) == port);
+
+    const auto page = getpagesize();
+    std::vector<char> data(2 * page);
+    data[page + 1] = 'B';
+    KXMFileOffset fragments[] = {{reinterpret_cast<std::uintptr_t>(data.data()), 0, 1},
+                                 {reinterpret_cast<std::uintptr_t>(data.data() + page), 0, 1}};
+    OVERLAPPED request{};
+    request.OffsetHigh = 1;
+    request.Offset = 0x2000;
+    KInvariant(KXMWriteFileGatherAsync(emulated, file, fragments, KXM_MAX_FILE_SG + 1, &request)
+        == STATUS_INVALID_PARAMETER);
+    KInvariant(KXMWriteFileGatherAsync(emulated, file, fragments, 2, &request) == STATUS_PENDING);
+    auto result = ktl::kxm::Take(emulated, port, INFINITE);
+    KInvariant(result && result->Request == &request && result->Key == UINTPTR_MAX);
+    KInvariant(request.Internal == STATUS_SUCCESS && request.InternalHigh == 2 * page && result->Bytes == 2 * page);
+
+    KInvariant(KXMWriteFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
+    result = ktl::kxm::Take(emulated, port, INFINITE);
+    KInvariant(result && result->Request == &request && result->Bytes == 0);
+    KInvariant(static_cast<NTSTATUS>(request.Internal) == STATUS_DISK_FULL && request.InternalHigh == 0);
+
+    // The mock device is /dev/null: EOF must not inherit the last write's ENOSPC.
+    KInvariant(KXMReadFileAsync(emulated, file, data.data(), 1, &request) == STATUS_PENDING);
+    result = ktl::kxm::Take(emulated, port, INFINITE);
+    KInvariant(result && result->Request == &request && result->Bytes == 0);
+    KInvariant(static_cast<NTSTATUS>(request.Internal) == STATUS_INTERNAL_ERROR);
+    KInvariant(KXMCloseFile(emulated, file) == STATUS_SUCCESS);
+    KInvariant(KXMCloseIoCompletionPort(emulated, port));
+}
+
 static void CheckCompletionErrors()
 {
     ktl::KxmDevice shared;
@@ -240,6 +304,7 @@ int main()
 {
     KInvariant(NT_SUCCESS(KtlSystem::Initialize()));
     CheckStandaloneQueue();
+    CheckUserTransfers();
     CheckCompletionErrors();
     CheckFileStatus();
     CheckDriverQueue(KtlSystem::GetDefaultKtlSystem());

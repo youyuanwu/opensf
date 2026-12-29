@@ -104,7 +104,7 @@ KOutChannel& operator<<(
         if (Size)
         {
             const void* Address = Elem->GetBuffer();
-            KMemRef Ref(Size, PVOID(Address));
+            KMemRef Ref(Size, const_cast<void*>(Address));
 
             // Enqueue
             //
@@ -219,7 +219,7 @@ KOutChannel& operator<<(
     if (Size)
     {
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
 
         // Enqueue
         //            
@@ -264,7 +264,7 @@ _KSerializeBuffer(
     if (Size)
     {
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
         
         // Copy the data
         //
@@ -312,7 +312,7 @@ KInChannel& operator>>(
             Buf->SetSize(Size);
         }
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
 
         // Enqueue
         //
@@ -361,7 +361,7 @@ _KDeserializeBuffer(
             Buf->SetSize(Size);
         }
         const void* Address = Buf->GetBuffer();
-        KMemRef Ref(Size, PVOID(Address));
+        KMemRef Ref(Size, const_cast<void*>(Address));
 
         // Copy data
         //
@@ -814,7 +814,7 @@ KDeserializer::~KDeserializer()
 
 NTSTATUS
 KDeserializer::UntypedDeserialize(
-    PVOID UserContext,
+    void* UserContext,
     PfnKConstruct   ConstructorPtr,
     PfnKDeserialize DeserializerPtr,
     void*& TheObject

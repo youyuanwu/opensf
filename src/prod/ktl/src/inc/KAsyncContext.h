@@ -669,8 +669,8 @@ private:
     //                                                                     awaiting completion dispatch - see _CompletionQueue
     //
     static const int            _WaitListEntrySpacePVoidCount = 3;
-    PVOID                       _WaitListEntrySpace[_WaitListEntrySpacePVoidCount];
-    static const int            _SizeofWaitListEntry = _WaitListEntrySpacePVoidCount * sizeof(PVOID);
+    void*                       _WaitListEntrySpace[_WaitListEntrySpacePVoidCount];
+    static const int            _SizeofWaitListEntry = _WaitListEntrySpacePVoidCount * sizeof(void*);
 
     static_assert(sizeof(LinkListEntry) <= _SizeofWaitListEntry, "_WaitListEntrySpace too small");
     static_assert(sizeof(WorkItem) <= _SizeofWaitListEntry, "_WaitListEntrySpace too small");
@@ -923,19 +923,19 @@ protected:
     virtual void OnReuseIntercepted() {}
 
     static const std::uint32_t OnStartVtableOffset = 3;
-    typedef void(*OnStartCallback)(PVOID);
+    typedef void(*OnStartCallback)(void*);
     OnStartCallback _OnStartCallback;
 
     static const std::uint32_t OnCancelVtableOffset = 4;
-    typedef void(*OnCancelCallback)(PVOID);
+    typedef void(*OnCancelCallback)(void*);
     OnCancelCallback _OnCancelCallback;
 
     static const std::uint32_t OnReuseVtableOffset = 5;
-    typedef void(*OnReuseCallback)(PVOID);
+    typedef void(*OnReuseCallback)(void*);
     OnReuseCallback _OnReuseCallback;
 
     static const std::uint32_t OnCompletedVtableOffset = 6;
-    typedef void(*OnCompletedCallback)(PVOID);
+    typedef void(*OnCompletedCallback)(void*);
     OnCompletedCallback _OnCompletedCallback;
 
 private:

@@ -4,7 +4,13 @@
 #include <cstring>
 #include <thread>
 #include <unistd.h>
+#include <KtlAbi.h>
+
+// SDK records still define these aliases, but native KTL headers must not use them.
+#pragma GCC poison PVOID PUCHAR PULONG PCHAR PSTR LPCSTR PWSTR PWCHAR LPCWSTR PCWSTR LPWSTR
+#pragma GCC poison ULONG_PTR PULONG_PTR INT_PTR LPDWORD LPOVERLAPPED
 #include <ktl.h>
+#include <ktrace.h>
 #include <kPriorityQueue.h>
 
 static void CheckClocks()
@@ -428,7 +434,7 @@ static void CheckArrayAndStringSizes(KAllocator& allocator)
     KInvariant(NT_SUCCESS(channel.Write(sizeof(length), &length)));
     KInvariant(NT_SUCCESS(channel.ResetCursor()));
     static std::atomic<unsigned> failures{0};
-    auto previous = SetKInvariantCallout([](LPCSTR, LPCSTR, ULONG) -> BOOLEAN { ++failures; return false; });
+    auto previous = SetKInvariantCallout([](const char*, const char*, std::uint32_t) -> std::uint8_t { ++failures; return false; });
     auto tooMany = _newArray<Cell>(KTL_TAG_TEST, allocator, 256, 256, 65536);
     auto tooLarge = _newArray<Cell>(KTL_TAG_TEST, allocator, UINT32_MAX / sizeof(Cell) + 1);
     UNICODE_STRING oversized{};

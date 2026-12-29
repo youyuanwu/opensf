@@ -25,8 +25,6 @@
 #define K$KSharedBufferString KSharedBufferStringA
 #define K$CHAR char
 #define K$CHARSIZE 1
-#define K$LPCSTR LPCSTR
-#define K$PCHAR PCHAR
 #define K$STRING(s) s
 
 #else
@@ -37,8 +35,6 @@
 #define K$KSharedBufferString KSharedBufferString
 #define K$CHAR wchar_t
 #define K$CHARSIZE 2
-#define K$LPCSTR LPCWSTR
-#define K$PCHAR PWCHAR
 #define K$STRING(s) L##s
 #endif
 
@@ -82,9 +78,9 @@ K$KStringView::UnencodeEscapeChars()
     }
 
     std::uint32_t  NewLength = _LenInChars;
-    K$PCHAR Src = _Buffer;
-    K$PCHAR Dest = _Buffer;
-    K$PCHAR Last = _Buffer + _LenInChars;
+    K$CHAR* Src = _Buffer;
+    K$CHAR* Dest = _Buffer;
+    K$CHAR* Last = _Buffer + _LenInChars;
 
     for (;;)
     {
@@ -488,7 +484,7 @@ NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
     return STATUS_SUCCESS;
 }
 
-NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, K$LPCSTR text, std::uint8_t terminate)
+NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, const K$CHAR* text, std::uint8_t terminate)
 {
     return Create(result, allocator, K$KStringView(text), terminate);
 }
@@ -510,7 +506,7 @@ K$KString::SPtr K$KString::Clone(std::uint8_t terminate) const
     return Create(*this, GetThisAllocator(), terminate);
 }
 
-K$KString::SPtr K$KString::Create(K$LPCSTR text, KAllocator& allocator, std::uint8_t terminate)
+K$KString::SPtr K$KString::Create(const K$CHAR* text, KAllocator& allocator, std::uint8_t terminate)
 {
     if (!text || !*text) { return nullptr; }
     return Create(K$KStringView(text), allocator, terminate);
@@ -558,10 +554,10 @@ K$KBufferString::MapBackingBuffer(
         return STATUS_INVALID_PARAMETER_2;
     }
 
-    PVOID stringPtr = static_cast<PCHAR>(Buffer.GetBuffer()) + ByteOffset;
+    void* stringPtr = static_cast<char*>(Buffer.GetBuffer()) + ByteOffset;
 
     _KBuffer = &Buffer;
-    _Buffer = static_cast<K$PCHAR>(stringPtr);
+    _Buffer = static_cast<K$CHAR*>(stringPtr);
     _BufLenInChars = bufferLengthInChars;
     _LenInChars = StringLengthInChars;
 
@@ -613,7 +609,7 @@ K$KBufferString::K$KBufferString(
         return;
     }
 
-    KMemCpySafe(buffer->GetBuffer(), buffer->QuerySize(), (PVOID) ToCopy, ToCopy.LengthInBytes());
+    KMemCpySafe(buffer->GetBuffer(), buffer->QuerySize(), (void*) ToCopy, ToCopy.LengthInBytes());
     status = MapBackingBuffer(*buffer, ToCopy.Length());
 
     SetConstructorStatus(status);
@@ -696,6 +692,4 @@ K$KSharedBufferString::Create(
 #undef K$KSharedBufferString
 #undef K$CHAR 
 #undef K$CHARSIZE 
-#undef K$LPCSTR 
-#undef K$PCHAR 
 #undef K$STRING

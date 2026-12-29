@@ -314,7 +314,7 @@ private:
     // It is useful for tracking ref count leaks.
     //
 
-    PVOID _AllocationAddress = nullptr;
+    void* _AllocationAddress = nullptr;
     LinkListEntry _Linkage;
 
     #define ADD_REF() \

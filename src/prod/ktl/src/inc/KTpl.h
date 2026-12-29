@@ -161,7 +161,7 @@ namespace ktl
             }
         }
 
-        bool ToString(KDynStringA& Result, /* null-terminated */ LPCSTR EolDelimator = "\n") noexcept;
+        bool ToString(KDynStringA& Result, /* null-terminated */ const char* EolDelimator = "\n") noexcept;
 
         // The caller owns the provider until ClearDebugInfoProvider returns.
         // Clear before replacing it. Do not reenter these methods or ToString from a provider.

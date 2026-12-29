@@ -1117,15 +1117,15 @@ RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
     std::uint32_t& ChunkIoBufferPositionHint,
     std::uint32_t& ChunkIoBufferSize,
     std::uint32_t& InElementOffset,
-    PUCHAR& InElementPointer
+    std::uint8_t*& InElementPointer
     )
 {
     if ((InElementOffset + SkipOffset) >= ChunkIoBufferSize)
     {       
-        InElementPointer = (PUCHAR)ChunkIoBuffer.GetContiguousPointer(ChunkIoBufferElementHint,
+        InElementPointer = (std::uint8_t*)ChunkIoBuffer.GetContiguousPointer(ChunkIoBufferElementHint,
                                                                       ChunkIoBufferPositionHint,
                                                                       ChunkOffset, sizeof(RvdLogRecordHeader));
-        InElementOffset = (std::uint32_t)((ULONG_PTR)InElementPointer - (ULONG_PTR)ChunkIoBufferElementHint->GetBuffer());
+        InElementOffset = (std::uint32_t)((std::uintptr_t)InElementPointer - (std::uintptr_t)ChunkIoBufferElementHint->GetBuffer());
         ChunkIoBufferSize = ChunkIoBufferElementHint->QuerySize();
     } else {
         //
@@ -1160,7 +1160,7 @@ RvdLogRecovery::SearchLowChunckRead(std::uint8_t IsContinuedSplitRead)
     std::uint32_t                   currentChunkIoBufferPositionHint = 0;
     std::uint32_t                   chunkIoBufferSize = currentChunkIoBufferElementHint->QuerySize();
     std::uint32_t                   inElementOffset = 0;
-    PUCHAR                  inElementPointer = (PUCHAR)currentChunkIoBufferElementHint->GetBuffer();
+    std::uint8_t*                  inElementPointer = (std::uint8_t*)currentChunkIoBufferElementHint->GetBuffer();
     currentChunkRecord = GetCurrentChunkRecordHeader(*_IoBuffer0, currentChunkOffset, 0,
                                                      currentChunkIoBufferElementHint,
                                                      currentChunkIoBufferPositionHint,

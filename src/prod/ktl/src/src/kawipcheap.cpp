@@ -31,10 +31,10 @@ Revision History:
 
 std::uint32_t KAWIpcKIoBufferElement::GetSharedMemoryOffset()
 {
-    PVOID myPointer;
+    void* myPointer;
     std::uint32_t offset;
 
-    myPointer = (PVOID)GetBuffer();
+    myPointer = (void*)GetBuffer();
     offset = _Heap->GetSharedMemory()->PtrToOffset(myPointer);
     return(offset);
 }
@@ -85,7 +85,7 @@ void KAWIpcKIoBufferElement::OnDelete()
 
 KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
     KAWIpcPageAlignedHeap& Heap,
-    PVOID Buffer,
+    void* Buffer,
     std::uint32_t Size
     )
 {    
@@ -123,7 +123,7 @@ KAWIpcKIoBufferElement::KAWIpcKIoBufferElement(
 
 NTSTATUS KAWIpcKIoBufferElement::Create(
     KAWIpcPageAlignedHeap& Heap,
-    PVOID Buffer,
+    void* Buffer,
     std::uint32_t Size,
     KIoBufferElement::SPtr& Context
 )
@@ -150,7 +150,7 @@ NTSTATUS KAWIpcKIoBufferElement::Create(
         return(status);
     }
 
-    context = new((PUCHAR)(context)) KAWIpcKIoBufferElement(Heap, Buffer, Size);
+    context = new((std::uint8_t*)(context)) KAWIpcKIoBufferElement(Heap, Buffer, Size);
     status = context->Status();
 
     if (! NT_SUCCESS(status))
@@ -180,7 +180,7 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap()
 KAWIpcPageAlignedHeap::~KAWIpcPageAlignedHeap()
 {
     KAWIpcKIoBufferElement* element;
-    PVOID ptr;
+    void* ptr;
 
     KInvariant(_FreeIoBufferElements.Count() == _NumberFreeElements);
 
@@ -192,7 +192,7 @@ KAWIpcPageAlignedHeap::~KAWIpcPageAlignedHeap()
         element = _FreeIoBufferElements.RemoveHead();
         if (element != nullptr)
         {
-            ptr = (PVOID)element;
+            ptr = (void*)element;
             _delete(ptr);
         }       
     } while (element != nullptr);
@@ -236,11 +236,11 @@ KAWIpcPageAlignedHeap::KAWIpcPageAlignedHeap(
     //
     _NumberFreeElements = number4KBlocks;
     
-    PVOID ptr;
+    void* ptr;
     KAWIpcKIoBufferElement* element;
     for (std::uint32_t i = 0; i < number4KBlocks; i++)
     {
-        ptr = (PVOID)_newArray<std::uint8_t>(GetThisAllocationTag(), GetThisAllocator(), sizeof(KAWIpcKIoBufferElement));
+        ptr = (void*)_newArray<std::uint8_t>(GetThisAllocationTag(), GetThisAllocator(), sizeof(KAWIpcKIoBufferElement));
         if (ptr == nullptr)
         {
             SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
@@ -449,8 +449,8 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
 
     NTSTATUS status;
     std::uint8_t b = true;
-    PVOID startAddress;
-    PVOID baseAddress;
+    void* startAddress;
+    void* baseAddress;
     KIoBuffer::SPtr ioBuffer;
     KIoBufferElement::SPtr ioBufferElement;
     std::uint32_t number64K, number4K;
@@ -512,7 +512,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
             break;
         }
 
-        startAddress = (PUCHAR)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+        startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
         status = KAWIpcKIoBufferElement::Create(*this,
                                                 startAddress,
                                                 KAWIpcPageAlignedHeap::SixtyFourKB,
@@ -564,7 +564,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
             return(status);
         }
 
-        startAddress = (PUCHAR)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+        startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
         status = KAWIpcKIoBufferElement::Create(*this,
                                                 startAddress,
                                                 KAWIpcPageAlignedHeap::FourKB,
@@ -651,8 +651,8 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
 {
     NTSTATUS status;
     std::uint8_t b = true;
-    PVOID startAddress;
-    PVOID baseAddress;
+    void* startAddress;
+    void* baseAddress;
     KIoBufferElement::SPtr ioBufferElement;
     std::uint32_t startBit = 0;
     std::uint32_t number4K = Size / KAWIpcPageAlignedHeap::FourKB;
@@ -687,7 +687,7 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
         return(status);
     }
 
-    startAddress = (PUCHAR)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
+    startAddress = (std::uint8_t*)baseAddress + (startBit * KAWIpcPageAlignedHeap::FourKB);
     status = KAWIpcKIoBufferElement::Create(*this,
                                             startAddress,
                                             Size,
@@ -724,18 +724,18 @@ NTSTATUS KAWIpcPageAlignedHeap::Allocate(
 
 void KAWIpcPageAlignedHeap::Free(
     std::uint32_t Size,
-    PVOID AllocationPtr
+    void* AllocationPtr
   )
 {
     std::uint32_t offset;
-    PVOID baseAddress = _SharedMemory->GetBaseAddress();
+    void* baseAddress = _SharedMemory->GetBaseAddress();
 
-    KInvariant((ULONG_PTR)(AllocationPtr) >= (ULONG_PTR)(baseAddress));
+    KInvariant((std::uintptr_t)(AllocationPtr) >= (std::uintptr_t)(baseAddress));
 
     //
     // Return bits back to the bitmap to indicate free memory
     //
-    offset = (std::uint32_t)((ULONG_PTR)AllocationPtr - (ULONG_PTR)baseAddress);
+    offset = (std::uint32_t)((std::uintptr_t)AllocationPtr - (std::uintptr_t)baseAddress);
     K_LOCK_BLOCK(_Lock)
     {
         _Bitmap->Free(offset / KAWIpcPageAlignedHeap::FourKB,

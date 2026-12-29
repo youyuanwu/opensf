@@ -39,9 +39,9 @@ extern volatile std::uint8_t KDbgMirrorToDebugger;
 // Function prototype for the trace callback into the trace provider
 //
 typedef void (*KtlTraceCallback)(
-    LPCWSTR TypeText,
+    const wchar_t* TypeText,
     std::uint16_t Level,
-    LPCSTR Text
+    const char* Text
    );
 
 extern void RegisterKtlTraceCallback(
@@ -57,9 +57,9 @@ inline std::uint8_t IsKtlTraceCallbackEnabled()
 }
 
 inline void InvokeKtlTraceCallback(
-    LPCWSTR TypeText,
+    const wchar_t* TypeText,
     std::uint16_t Level,
-    LPCSTR Text
+    const char* Text
     )
 {
     (*g_KtlTraceCallback)(TypeText, Level, Text);
@@ -100,7 +100,7 @@ public:
          _Message = "";
      }
 
-     void SetStatus(NTSTATUS Code, LPCSTR Message)
+     void SetStatus(NTSTATUS Code, const char* Message)
      {
           _ExitCode = Code;
           _Message = Message;
@@ -207,7 +207,7 @@ inline NTSTATUS __KDbgPrintfInformational(const char *Fmt, ...)
 }
 
 
-inline void __KDbgCheckpoint(std::uint32_t Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
+inline void __KDbgCheckpoint(std::uint32_t Id, const char* Message, const char* Func, int Line, const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT(Id, Message, Func, Line, File);
 
@@ -230,7 +230,7 @@ inline void __KDbgCheckpoint(std::uint32_t Id, LPCSTR Message, LPCSTR Func, int 
     }
 }
 
-inline void __KDbgCheckpoint(KActivityId Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
+inline void __KDbgCheckpoint(KActivityId Id, const char* Message, const char* Func, int Line, const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_AI(Id.Get(), Message, Func, Line, File);
 
@@ -254,7 +254,7 @@ inline void __KDbgCheckpoint(KActivityId Id, LPCSTR Message, LPCSTR Func, int Li
     }
 }
 
-inline void __KDbgCheckpointInformational(KActivityId Id, LPCSTR Message, LPCSTR Func, int Line, LPCSTR File)
+inline void __KDbgCheckpointInformational(KActivityId Id, const char* Message, const char* Func, int Line, const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_INFORMATIONAL(Id.Get(), Message, Func, Line, File);
 
@@ -280,15 +280,15 @@ inline void __KDbgCheckpointInformational(KActivityId Id, LPCSTR Message, LPCSTR
 
 inline void __KDbgCheckpointWData(
                     std::uint32_t Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
                     std::uint64_t D4,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WDATA(Id, Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -319,15 +319,15 @@ inline void __KDbgCheckpointWData(
 
 inline void __KDbgCheckpointWData(
                     KActivityId Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
                     std::uint64_t D4,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WDATA_AI(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -358,15 +358,15 @@ inline void __KDbgCheckpointWData(
 
 inline void __KDbgCheckpointWDataInformational(
                     KActivityId Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
                     std::uint64_t D4,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WDATA_INFORMATIONAL(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -397,11 +397,11 @@ inline void __KDbgCheckpointWDataInformational(
 
 inline void __KDbgCheckpointWStatus(
                     std::uint32_t Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WSTATUS(Id, Message, Status, Func, Line, File);
 
@@ -428,11 +428,11 @@ inline void __KDbgCheckpointWStatus(
 
 inline void __KDbgCheckpointWStatus(
                     KActivityId Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WSTATUS_AI(Id.Get(), Message, Status, Func, Line, File);
 
@@ -459,11 +459,11 @@ inline void __KDbgCheckpointWStatus(
 
 inline void __KDbgCheckpointWStatusInformational(
                     KActivityId Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_CHECKPOINT_WSTATUS_INFORMATIONAL(Id.Get(), Message, Status, Func, Line, File);
 
@@ -491,15 +491,15 @@ inline void __KDbgCheckpointWStatusInformational(
 
 inline void __KDbgErrorWData(
                     KActivityId Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
                     std::uint64_t D4,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_ERROR_WDATA(Id.Get(), Message, Status, D1, D2, D3, D4, Func, Line, File);
 
@@ -530,11 +530,11 @@ inline void __KDbgErrorWData(
 
 inline void __KDbgErrorWStatus(
                     KActivityId Id,
-                    LPCSTR Message,
+                    const char* Message,
                     NTSTATUS Status,
-                    LPCSTR Func,
+                    const char* Func,
                     int Line,
-                    LPCSTR File)
+                    const char* File)
 {
     TRACE_EID_DBG_ERROR_WSTATUS(Id.Get(), Message, Status, 0, 0, 0, 0, Func, Line, File);
 
@@ -608,12 +608,12 @@ inline void
 __KTraceOutOfMemory(
     KActivityId ActivityId,
     NTSTATUS Status,
-    PVOID ContextPointer,
+    void* ContextPointer,
     std::uint64_t D1,
     std::uint64_t D2,
-    LPCSTR Function,
+    const char* Function,
     int Line,
-    LPCSTR File
+    const char* File
 )
 {
     TRACE_EID_ERR_OUT_OF_MEMORY(ActivityId.Get(), Status, ContextPointer, D1, D2, Function, Line, File);
@@ -674,9 +674,9 @@ __KTraceFailedAsyncRequest(
     KAsyncContextBase *AsyncContext,
     std::uint64_t D1,
     std::uint64_t D2,
-    LPCSTR Function,
+    const char* Function,
     int Line,
-    LPCSTR File
+    const char* File
 )
 {
     std::uint64_t ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
@@ -733,9 +733,9 @@ __KTraceCancelCalled(
     std::uint8_t Cancelable,
     std::uint8_t Completed,
     std::uint64_t D1,
-    LPCSTR Function,
+    const char* Function,
     int Line,
-    LPCSTR File
+    const char* File
 )
 {
     std::uint64_t ActivityId = AsyncContext == nullptr ? 0 : AsyncContext->GetActivityId().Get();
@@ -790,9 +790,9 @@ __KTraceCancelCalled(
 
 inline void
 KTraceConfigurationChange(
-    LPCSTR ClassName,
-    PVOID Context,
-    LPCSTR ParameterName,
+    const char* ClassName,
+    void* Context,
+    const char* ParameterName,
     std::uint64_t OldValue,
     std::uint64_t NewValue
     )

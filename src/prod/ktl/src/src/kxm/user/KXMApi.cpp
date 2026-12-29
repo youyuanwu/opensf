@@ -114,7 +114,7 @@ ktl::KxmDevice::~KxmDevice()
 //////////////////////////////////////
 
 HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle, 
-                        HANDLE CompHandle, ULONG_PTR CompletionKey, 
+                        HANDLE CompHandle, std::uintptr_t CompletionKey,
                         std::uint32_t MaxConcurrentThreads)
 {
     if (DevFD == KXM_USER_EMULATION_FD && FileHandle == INVALID_HANDLE_VALUE)
@@ -170,7 +170,7 @@ std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(HANDLE device, 
     return io;
 }
 
-std::error_code ktl::kxm::Post(HANDLE device, HANDLE port, std::uint32_t bytes, ULONG_PTR key, OVERLAPPED* request)
+std::error_code ktl::kxm::Post(HANDLE device, HANDLE port, std::uint32_t bytes, std::uintptr_t key, OVERLAPPED* request)
 {
     if (device == KXM_USER_EMULATION_FD)
     {
@@ -182,9 +182,9 @@ std::error_code ktl::kxm::Post(HANDLE device, HANDLE port, std::uint32_t bytes, 
 }
 
 int KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
-                        LPDWORD DataXfred,
-                        PULONG_PTR CompletionKey, 
-                        LPOVERLAPPED *Poverlapped, std::uint32_t MilliSecondsTimeout)
+                        std::uint32_t* DataXfred,
+                        std::uintptr_t* CompletionKey,
+                        OVERLAPPED** Poverlapped, std::uint32_t MilliSecondsTimeout)
 {
     auto io = ktl::kxm::Take(DevFD, CompHandle, MilliSecondsTimeout);
     if (!io)
@@ -200,8 +200,8 @@ int KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
 }
 
 int KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
-                        std::uint32_t DataXfred, ULONG_PTR CompletionKey,
-                        LPOVERLAPPED Overlapped)
+                        std::uint32_t DataXfred, std::uintptr_t CompletionKey,
+                        OVERLAPPED* Overlapped)
 {
     return Report(ktl::kxm::Post(DevFD, CompHandle, DataXfred, CompletionKey, Overlapped));
 }
@@ -271,7 +271,7 @@ int KXMFileHandle::Close()
 void KXMGetCompletionPortInfo(
     HANDLE FileHandle,
     HANDLE& CompletionPort,
-    ULONG_PTR& CompletionKey,
+    std::uintptr_t& CompletionKey,
     std::uint32_t& MaxConcurrentThreads
     )
 {
@@ -341,7 +341,7 @@ HANDLE KXMCreateFile(
 }
 
 NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped)
+                        int NumPages, OVERLAPPED* Overlapped)
 {
     NTSTATUS status;
     auto handle = ResolveFile(FileHandle);
@@ -357,7 +357,7 @@ NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
 }
 
 NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped)
+                        int NumPages, OVERLAPPED* Overlapped)
 {
     NTSTATUS status;
     auto handle = ResolveFile(FileHandle);
@@ -374,7 +374,7 @@ NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
 
 NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped)
+                        OVERLAPPED* Overlapped)
 {
     NTSTATUS status;
     auto handle = ResolveFile(FileHandle);
@@ -391,7 +391,7 @@ NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
 
 NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped)
+                        OVERLAPPED* Overlapped)
 {
     NTSTATUS status;
     auto handle = ResolveFile(FileHandle);

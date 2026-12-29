@@ -69,7 +69,7 @@ namespace
 }
 
 std::expected<HANDLE, std::error_code> CreateIoCompletionPortK(
-    HANDLE device, HANDLE file, HANDLE port, ULONG_PTR key, std::uint32_t workers)
+    HANDLE device, HANDLE file, HANDLE port, std::uintptr_t key, std::uint32_t workers)
 {
     if (file == INVALID_HANDLE_VALUE && port)
     {
@@ -112,7 +112,7 @@ std::expected<KXMCompletionEvent, std::error_code> GetQueuedCompletionStatusK(
 }
 
 std::error_code PostQueuedCompletionStatusK(
-    HANDLE device, HANDLE port, std::uint32_t bytes, ULONG_PTR key, LPOVERLAPPED request)
+    HANDLE device, HANDLE port, std::uint32_t bytes, std::uintptr_t key, OVERLAPPED* request)
 {
     auto status = request ? static_cast<NTSTATUS>(request->Internal) : STATUS_SUCCESS;
     KXMCompletionPortExecute args{PostCompletionEvent, 0, {status, key, bytes, request}};
@@ -157,7 +157,7 @@ std::expected<HANDLE, std::error_code> KXMCreateFileK(
 namespace
 {
     NTSTATUS Transfer(HANDLE device, HANDLE file, FileExecuteCommand command, KXMFileOffset* fragments,
-                      int count, LPOVERLAPPED request)
+                      int count, OVERLAPPED* request)
     {
         if (!request || count <= 0 || count > KXM_MAX_FILE_SG) { return STATUS_INVALID_PARAMETER; }
         KXMFileExecute args{command, request, count, fragments};
@@ -166,7 +166,7 @@ namespace
     }
 
     NTSTATUS TransferBuffer(HANDLE device, HANDLE file, FileExecuteCommand command,
-                            void* address, int pages, LPOVERLAPPED request)
+                            void* address, int pages, OVERLAPPED* request)
     {
         if (!request) { return STATUS_INVALID_PARAMETER; }
         auto offset = (static_cast<std::uint64_t>(request->OffsetHigh) << 32) | request->Offset;
@@ -175,25 +175,25 @@ namespace
     }
 }
 
-NTSTATUS KXMReadFileAsyncK(HANDLE device, HANDLE file, void* address, int pages, LPOVERLAPPED request)
+NTSTATUS KXMReadFileAsyncK(HANDLE device, HANDLE file, void* address, int pages, OVERLAPPED* request)
 {
     return TransferBuffer(device, file, ReadKXMFile, address, pages, request);
 }
 
-NTSTATUS KXMWriteFileAsyncK(HANDLE device, HANDLE file, void* address, int pages, LPOVERLAPPED request)
+NTSTATUS KXMWriteFileAsyncK(HANDLE device, HANDLE file, void* address, int pages, OVERLAPPED* request)
 {
     return TransferBuffer(device, file, WriteKXMFile, address, pages, request);
 }
 
 NTSTATUS KXMReadFileScatterAsyncK(HANDLE device, HANDLE file, KXMFileOffset fragments[],
-                                  int count, LPOVERLAPPED request)
+                                  int count, OVERLAPPED* request)
 {
     auto status = Transfer(device, file, ReadKXMFile, fragments, count, request);
     return status == STATUS_SUCCESS ? STATUS_PENDING : status;
 }
 
 NTSTATUS KXMWriteFileGatherAsyncK(HANDLE device, HANDLE file, KXMFileOffset fragments[],
-                                  int count, LPOVERLAPPED request)
+                                  int count, OVERLAPPED* request)
 {
     auto status = Transfer(device, file, WriteKXMFile, fragments, count, request);
     return status == STATUS_SUCCESS ? STATUS_PENDING : status;

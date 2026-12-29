@@ -14,7 +14,7 @@ namespace ktl
 
     struct IoCompletion
     {
-        ULONG_PTR Key;
+        std::uintptr_t Key;
         OVERLAPPED* Request;
         std::uint32_t Bytes;
         std::uint32_t Error = NO_ERROR;
@@ -26,7 +26,7 @@ namespace ktl
     {
         // A failed I/O is still a dequeued event. Only a failed wait has no event.
         std::expected<IoCompletion, std::error_code> Take(HANDLE device, HANDLE port, std::uint32_t timeout);
-        std::error_code Post(HANDLE device, HANDLE port, std::uint32_t bytes, ULONG_PTR key, OVERLAPPED* request);
+        std::error_code Post(HANDLE device, HANDLE port, std::uint32_t bytes, std::uintptr_t key, OVERLAPPED* request);
     }
 
     class UserCompletionQueue final

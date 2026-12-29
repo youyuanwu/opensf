@@ -34,7 +34,7 @@ inline uint64_t RotateRight64(uint64_t Value, int Shift)
 typedef std::uint8_t UInt8;
 typedef std::uint32_t UInt32;
 typedef std::uint64_t UInt64;
-typedef ULONG_PTR Size_t;
+typedef std::uintptr_t Size_t;
 
 std::int32_t KChecksum::DisableHwCrcAssist = false;
 
@@ -1739,7 +1739,7 @@ struct CsCrc64
         // align data on UInt64 boundary
         //
 
-        uStop = ((Size_t)(- (INT_PTR) pData)) & (sizeof (UInt64) - 1);
+        uStop = ((Size_t)(- (std::intptr_t) pData)) & (sizeof (UInt64) - 1);
         if (uStop != 0)
         {
             if (uStop > uSize)

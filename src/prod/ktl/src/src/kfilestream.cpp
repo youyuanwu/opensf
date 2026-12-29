@@ -685,7 +685,7 @@ Awaitable<NTSTATUS> KFileStream::ReadAsync(
     std::int64_t potentialBufferOffset;
     std::uint32_t actualBufferOffset;
     std::uint32_t bytesRead = 0;
-    PUCHAR outPtr = static_cast<PUCHAR>(Buffer.GetBuffer()) + OffsetIntoBuffer;
+    std::uint8_t* outPtr = static_cast<std::uint8_t*>(Buffer.GetBuffer()) + OffsetIntoBuffer;
 
     while (bytesRead < Count)
     {

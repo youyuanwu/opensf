@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <array>
+#include <bit>
 #include <optional>
 #include <unordered_map>
 
@@ -218,7 +220,7 @@ public:
     //
     inline ItemType* GetItemPtr(KListEntry* Link) const
     {
-        return reinterpret_cast<ItemType*>(PUCHAR(Link) - _LinkOffset);
+        return reinterpret_cast<ItemType*>(reinterpret_cast<std::byte*>(Link) - _LinkOffset);
     }
 
     //
@@ -226,7 +228,7 @@ public:
     //
     inline KeyType* GetKeyPtr(ItemType* Item) const
     {
-        return reinterpret_cast<KeyType*>(PUCHAR(Item) + _KeyOffset);
+        return reinterpret_cast<KeyType*>(reinterpret_cast<std::byte*>(Item) + _KeyOffset);
     }
 
     //
@@ -234,7 +236,7 @@ public:
     //
     inline KListEntry* GetLinkPtr(ItemType* Item) const
     {
-        return reinterpret_cast<KListEntry*>(PUCHAR(Item) + _LinkOffset);
+        return reinterpret_cast<KListEntry*>(reinterpret_cast<std::byte*>(Item) + _LinkOffset);
     }
 
     //
@@ -699,12 +701,8 @@ K_DefaultHashFunction(const std::int64_t& Key)
 inline std::uint32_t
 K_DefaultHashFunction(const GUID& Key)
 {
-    std::uint32_t* Ptr = PULONG(&Key);
-    std::uint32_t Hash = *Ptr++;
-    Hash ^= *Ptr++;
-    Hash ^= *Ptr++;
-    Hash ^= *Ptr;
-    return Hash;
+    auto words = std::bit_cast<std::array<std::uint32_t, 4>>(Key);
+    return words[0] ^ words[1] ^ words[2] ^ words[3];
 }
 
 // Custom hash function can be mapped to this.
@@ -721,7 +719,7 @@ inline std::uint32_t
 K_DefaultHashFunction(const KWString& Str)
 {
     KMemRef Mem;
-    Mem._Address = PWSTR((KWString&)Str);
+    Mem._Address = static_cast<wchar_t*>(Str);
     Mem._Size = Str.Length();
     return K_DefaultHashFunction(Mem);
 }
@@ -731,7 +729,7 @@ inline std::uint32_t
 K_DefaultHashFunction(KStringView& StrView)
 {
     KMemRef Mem;
-    Mem._Address = PWSTR(StrView);
+    Mem._Address = static_cast<wchar_t*>(StrView);
     Mem._Size = StrView.Length() * 2;
     return K_DefaultHashFunction(Mem);
 }
@@ -740,7 +738,7 @@ inline std::uint32_t
 K_DefaultHashFunction(const KStringView& StrView)
 {
     KMemRef Mem;
-    Mem._Address = PWSTR(StrView);
+    Mem._Address = static_cast<wchar_t*>(StrView);
     Mem._Size = StrView.Length() * 2;
     return K_DefaultHashFunction(Mem);
 }

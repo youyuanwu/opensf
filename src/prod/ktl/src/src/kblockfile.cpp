@@ -3795,7 +3795,7 @@ Return Value:
     // Determine if the new stuff is aligned ok.
     //
 
-    ULONG_PTR alignment = ((ULONG_PTR) Buffer)%_PageSize;
+    std::uintptr_t alignment = ((std::uintptr_t) Buffer)%_PageSize;
 
     if (alignment || Length%_PageSize || NoScatterGather) {
 
@@ -4687,7 +4687,7 @@ Return Value:
 --*/
 
 {
-    ULONG_PTR memPtr;
+    std::uintptr_t memPtr;
 
     if (_Offset%BlockSize) {
         KAssert(false);
@@ -4705,7 +4705,7 @@ Return Value:
     }
 
     if (_Buffer) {
-        memPtr = (ULONG_PTR) _Buffer;
+        memPtr = (std::uintptr_t) _Buffer;
 
         if (memPtr%BlockSize) {
             KAssert(false);
@@ -4718,7 +4718,7 @@ Return Value:
 
         for (elem = _IoBuffer->First(); elem; elem = _IoBuffer->Next(*elem)) {
 
-            memPtr = (ULONG_PTR) elem->GetBuffer();
+            memPtr = (std::uintptr_t) elem->GetBuffer();
 
             if (memPtr%BlockSize) {
                 KAssert(false);

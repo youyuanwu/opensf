@@ -593,7 +593,7 @@ private:
         std::uint32_t& ChunkIoBufferPositionHint,
         std::uint32_t& ChunkIoBufferSize,
         std::uint32_t& InElementOffset,
-        PUCHAR& InElementPointer
+        std::uint8_t*& InElementPointer
         );
         
     void

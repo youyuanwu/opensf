@@ -18,27 +18,21 @@ std::atomic<bool> KAllocatorSupport::gs_AllocCountsDisabled{false};
 alignas(16) std::atomic<std::int32_t> KAllocatorSupport::gs_AllocCounts[gs_AllocCountsSize]{};
 
 size_t
-KAllocatorSupport::GetAllocatedSize(PVOID Mem)
+KAllocatorSupport::GetAllocatedSize(void* Mem)
 {
-    void* base = (void*)((ULONG_PTR)(Mem) - sizeof(Preamble));
-    Preamble* preamble = reinterpret_cast<Preamble*>(base);
-
-    return preamble->AllocatedSize;
+    return (static_cast<Preamble*>(Mem) - 1)->AllocatedSize;
 }
 
 void*
-KAllocatorSupport::GetAllocationCaller(PVOID Mem)
+KAllocatorSupport::GetAllocationCaller(void* Mem)
 {
-    void* base = (void*)((ULONG_PTR)(Mem) - sizeof(Preamble));
-    Preamble* preamble = reinterpret_cast<Preamble*>(base);
-
-    return preamble->AllocationCaller;
+    return (static_cast<Preamble*>(Mem) - 1)->AllocationCaller;
 }
 
 KAllocator&
 KAllocatorSupport::GetAllocator(void const * ApplicationObject)
 {
-    KAllocator*     result = reinterpret_cast<Preamble const *>((reinterpret_cast<std::uint8_t const *>(ApplicationObject)) - sizeof(Preamble))->Allocator;
+    auto result = (static_cast<const Preamble*>(ApplicationObject) - 1)->Allocator;
     KInvariant(result != nullptr);
     return *result;
 }
@@ -46,21 +40,19 @@ KAllocatorSupport::GetAllocator(void const * ApplicationObject)
 std::uint32_t
 KAllocatorSupport::GetAllocationTag(void const * ApplicationObject)
 {
-    Preamble* preamble = reinterpret_cast<Preamble*>((void*)((ULONG_PTR)(ApplicationObject) - sizeof(Preamble)));
-
-    return preamble->Tag;
+    return (static_cast<const Preamble*>(ApplicationObject) - 1)->Tag;
 }
 
 void
-KAllocatorSupport::AssertValidLength(PVOID Obj, size_t Size)
+KAllocatorSupport::AssertValidLength(void* Obj, size_t Size)
 {
-    KInvariant(((reinterpret_cast<Preamble*>((reinterpret_cast<std::uint8_t*>(Obj)) - sizeof(Preamble)))->AllocatedSize) == Size);
+    KInvariant(GetAllocatedSize(Obj) == Size);
 }
 
 std::uint32_t
-KAllocatorSupport::GetArrayElementCount(PVOID Obj)
+KAllocatorSupport::GetArrayElementCount(void* Obj)
 {
-    Preamble*   preamble = reinterpret_cast<Preamble*>((reinterpret_cast<std::uint8_t*>(Obj)) - sizeof(Preamble));
+    auto preamble = static_cast<Preamble*>(Obj) - 1;
     std::uint32_t result = preamble->ArrayElementCount;
     KInvariant(result > 0);
 
@@ -77,7 +69,7 @@ operator delete(void *, std::uint32_t, KAllocator&)
 // BUG: This method s/b be forced inline for perf reasons in retail build BUT there is a bug in the VS c++ where
 //      bogus indexing code is gen'ed when maintaining the gs_AllocCounts[] values - until then it is here
 //
-PVOID
+void*
 KAllocatorSupport::Allocate(
 	KAllocator& Allocator,
 	size_t Size,

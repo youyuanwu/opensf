@@ -309,22 +309,22 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         
         __inline SHAREDMEMORYID GetId() { return(_Id); };
         __inline std::uint32_t GetSize() { return(_Size); };
-        __inline PVOID GetBaseAddress() { return(_BaseAddress); };
+        __inline void* GetBaseAddress() { return(_BaseAddress); };
 
         //
         // Map the offset of an object in the shared memory section to
         // a pointer that is valid relative to the processing owning
         // this KAWIpcSharedMemory.
         //
-        __inline PVOID OffsetToPtr(
+        __inline void* OffsetToPtr(
             std::uint32_t Offset
         )
         {
-            PUCHAR p;
+            std::uint8_t* p;
 
-            p = (PUCHAR)_BaseAddress + (Offset - _ClientBaseOffset); 
+            p = (std::uint8_t*)_BaseAddress + (Offset - _ClientBaseOffset);
 
-            return((PVOID)p);
+            return((void*)p);
         }
 
         //
@@ -334,14 +334,14 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         // storing in the shared memory.
         //
         __inline std::uint32_t PtrToOffset(
-            PVOID Pointer
+            void* Pointer
         )
         {
             std::uint32_t o;
-            KInvariant(((ULONG_PTR)Pointer >= (ULONG_PTR)_BaseAddress) &&
-                       ((ULONG_PTR)Pointer < ((ULONG_PTR)_BaseAddress + _Size)));
+            KInvariant(((std::uintptr_t)Pointer >= (std::uintptr_t)_BaseAddress) &&
+                       ((std::uintptr_t)Pointer < ((std::uintptr_t)_BaseAddress + _Size)));
             
-            o = (std::uint32_t)((ULONG_PTR)Pointer - (ULONG_PTR)_BaseAddress) + _ClientBaseOffset;
+            o = (std::uint32_t)((std::uintptr_t)Pointer - (std::uintptr_t)_BaseAddress) + _ClientBaseOffset;
             return(o);
         }
 
@@ -358,7 +358,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         
         // This is the base address that the shared memory is mapped
         // into this process.
-        PVOID _BaseAddress;
+        void* _BaseAddress;
         int _SectionFd;
 };
 
@@ -395,7 +395,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         //     Name must be a unique name for the event
         //
         static NTSTATUS CreateEventWaiter(
-            PWCHAR Name,
+            wchar_t* Name,
             EVENTHANDLEFD& EventHandleFd
             );
 
@@ -1392,7 +1392,7 @@ class KAWIpcPageAlignedHeap : public KAsyncServiceBase
         
         void Free(
             std::uint32_t Size,
-            PVOID AllocationPtr
+            void* AllocationPtr
           );
 
         ktl::Task OpenTask();
@@ -1425,7 +1425,7 @@ class KAWIpcKIoBufferElement : public KIoBufferElement
     public:
         static NTSTATUS Create(
             KAWIpcPageAlignedHeap& Heap,
-            PVOID Buffer,
+            void* Buffer,
             std::uint32_t Size,
             KIoBufferElement::SPtr& Context
         );
@@ -1444,7 +1444,7 @@ class KAWIpcKIoBufferElement : public KIoBufferElement
     private:
         KAWIpcKIoBufferElement(
             KAWIpcPageAlignedHeap& Heap,
-            PVOID Buffer,
+            void* Buffer,
             std::uint32_t Size
             );
 

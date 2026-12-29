@@ -13,6 +13,7 @@ Abstract:
 --*/
 
 #pragma once
+#include <cstdint>
 #include <sys/ioctl.h>
 #include <sys/types.h>
 #include <ntdef.h>
@@ -68,7 +69,7 @@ NTSTATUS KXMCloseDev(HANDLE DeviceFD);
 //    same handle.
 // On Failure, returns NULL.
 HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle, 
-                        HANDLE ExistingCompHandle, ULONG_PTR CompletionKey,
+                        HANDLE ExistingCompHandle, std::uintptr_t CompletionKey,
                         std::uint32_t NumberOfConcurrentThreads);
 
 
@@ -83,9 +84,9 @@ HANDLE KXMCreateIoCompletionPort(HANDLE DevFD, HANDLE FileHandle,
 // On failure, returns false and publishes the SF error via opensf::os::last_error().
 // A non-null request indicates that the I/O failed, not the wait.
 int KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
-                        LPDWORD NumberOfBytes,
-                        PULONG_PTR CompletionKey, 
-                        LPOVERLAPPED *Overlapped,
+                        std::uint32_t* NumberOfBytes,
+                        std::uintptr_t* CompletionKey,
+                        OVERLAPPED** Overlapped,
                         std::uint32_t MilliSecondsTimeout);
 
 
@@ -96,8 +97,8 @@ int KXMGetQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
 // On Success, returns true.
 // On failure, returns false and publishes the SF error via opensf::os::last_error().
 int KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
-                        std::uint32_t NumberOfBytesXfred, ULONG_PTR CompletionKey,
-                        LPOVERLAPPED Overlapped);
+                        std::uint32_t NumberOfBytesXfred, std::uintptr_t CompletionKey,
+                        OVERLAPPED* Overlapped);
 
 //Closes completion port specified by CompHandle. This call would fail if there
 //are BlockFiles/EventFiles descriptors using this completion port open. User
@@ -201,7 +202,7 @@ HANDLE KXMCreateFile(
 void KXMGetCompletionPortInfo(
 	HANDLE FileHandle,
 	HANDLE& CompletionPort,
-	ULONG_PTR& CompletionKey,
+	std::uintptr_t& CompletionKey,
 	std::uint32_t& MaxConcurrentThreads
 	);
 
@@ -246,7 +247,7 @@ NTSTATUS KXMFlushBuffersFile(
 // On Success, returns STATUS_SUCCESS
 // On Failure, returns NTSTATUS failure code based on the type of error.
 NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+                        int NumPages, OVERLAPPED* Overlapped);
 
 //For BlockFile, 
 //This function is used to asynchronously write certain number 
@@ -281,7 +282,7 @@ NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
 // On Success, returns STATUS_SUCCESS
 // On Failure, returns NTSTATUS failure code based on the type of error.
 NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+                        int NumPages, OVERLAPPED* Overlapped);
 
 //Closes file opend using CreateBlockFile. This function blocks until all
 //in-flight read/write requests are completed.
@@ -304,7 +305,7 @@ NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle);
 //  4. Kernel couldn't allocate memory to submit the request.
 NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle, 
                         KXMFileOffset Frags[], int NumEntries,
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 //For BlockFile, 
 //This API takes multiple fragements of user space address and writes data at
@@ -316,7 +317,7 @@ NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
 //  4. Kernel couldn't allocate memory to submit the request.
 NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle, 
                         KXMFileOffset Frags[], int NumEntries,
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 /////////////////////////////////////
 /////////////////////////////////////

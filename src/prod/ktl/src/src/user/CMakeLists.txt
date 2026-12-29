@@ -114,7 +114,7 @@ set_target_properties(${lib_ktlcore} PROPERTIES
     ARCHIVE_OUTPUT_DIRECTORY ${LIBRARY_OUTPUT_DIR})
 
 ################################### KTL FULL ##################################
-add_library(objects_ktlfile OBJECT ../KtlNativeFile.cpp)
+add_library(objects_ktlfile OBJECT ../KtlNativeFile.cpp ../kxm/user/KxmIo.cpp)
 set_target_properties(objects_ktlfile PROPERTIES CXX_SCAN_FOR_MODULES ON)
 target_link_libraries(objects_ktlfile PRIVATE opensf::utf16 opensf::os_module)
 add_library(objects_ktlfull OBJECT ${FULL_SOURCES})

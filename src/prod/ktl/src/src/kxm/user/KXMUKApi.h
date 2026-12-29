@@ -13,6 +13,7 @@ Abstract:
 --*/
 
 #include "KXMKApi.h"
+#include "KxmIo.h"
 
 //////////////////////////////////////
 //////////////////////////////////////
@@ -77,12 +78,12 @@ public:
         return(_CompletionPort);
     }
 
-    inline void SetCompletionKey(ULONG_PTR CompletionKey)
+    inline void SetCompletionKey(std::uintptr_t CompletionKey)
     {
         _CompletionKey = CompletionKey;
     }
     
-    inline ULONG_PTR GetCompletionKey()
+    inline std::uintptr_t GetCompletionKey()
     {
         return(_CompletionKey);
     }
@@ -102,27 +103,25 @@ private:
     std::uint8_t _UseFileSystemOnly;
     HANDLE _KxmHandle;
     HANDLE _CompletionPort;
-    ULONG_PTR _CompletionKey;
+    std::uintptr_t _CompletionKey;
     std::uint32_t _MaxConcurrentThreads;
 };
 
 
 // User
-std::expected<int, std::error_code> GetDirectDiskDeviceFD(const char* fileName);
-
 NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+                        int NumPages, OVERLAPPED* Overlapped);
 
 NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+                        int NumPages, OVERLAPPED* Overlapped);
 
 NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 NTSTATUS KXMCloseFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
 

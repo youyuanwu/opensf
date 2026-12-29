@@ -33,7 +33,7 @@ public:
     KtlCoreAllocator(KtlSystemBase* const System);
     virtual ~KtlCoreAllocator();
 
-    PVOID
+    void*
     Alloc(size_t Size);
 
     KtlSystem&
@@ -83,11 +83,11 @@ class KtlCoreNonPageAlignedAllocator : public KtlCoreAllocator
 public:
     explicit KtlCoreNonPageAlignedAllocator(KtlSystemBase* system) : KtlCoreAllocator(system) {}
 
-    PVOID
+    void*
     AllocWithTag(size_t Size, std::uint32_t Tag);
 
     void
-    Free(PVOID Mem);
+    Free(void* Mem);
 
     std::uint64_t
     GetAllocsRemaining();
@@ -132,11 +132,11 @@ public:
     KtlCorePageAlignedAllocator(KtlSystemBase* const system);
     virtual ~KtlCorePageAlignedAllocator();
 
-    PVOID
+    void*
     AllocWithTag(size_t Size, std::uint32_t Tag);
 
     void
-    Free(PVOID Mem);
+    Free(void* Mem);
 
     std::uint64_t
     GetAllocsRemaining();

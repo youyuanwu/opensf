@@ -42,16 +42,16 @@ public:
     //* Fully qualified KIDomNode name (FQN)
     struct QName
     {
-        LPCWSTR     Namespace;
-        LPCWSTR     Name;
+        const wchar_t*     Namespace;
+        const wchar_t*     Name;
 
-        __inline QName(LPCWSTR Namespace, LPCWSTR Name)
+        __inline QName(const wchar_t* Namespace, const wchar_t* Name)
         {
             this->Namespace = Namespace;
             this->Name = Name;
         }
 
-        __inline QName(LPCWSTR Name)
+        __inline QName(const wchar_t* Name)
         {
             // Allow for a the defaulted namespace prefix
             this->Namespace = L"";
@@ -164,7 +164,7 @@ public:
 
     //* Validate the the Dom has the expected xnlns attribute.
     NTSTATUS
-    ValidateNamespaceAttribute(/* null-terminated */ LPCWSTR Namespace);
+    ValidateNamespaceAttribute(/* null-terminated */ const wchar_t* Namespace);
 
     // Path-based functions
     //

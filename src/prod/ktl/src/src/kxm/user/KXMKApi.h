@@ -26,15 +26,15 @@ Abstract:
 
 // Kernel
 std::expected<HANDLE, std::error_code> CreateIoCompletionPortK(HANDLE DevFD, HANDLE FileHandle,
-                        HANDLE CompHandle, ULONG_PTR CompletionKey, 
+                        HANDLE CompHandle, std::uintptr_t CompletionKey,
                         std::uint32_t MaxConcurrentThreads);
 
 std::expected<KXMCompletionEvent, std::error_code> GetQueuedCompletionStatusK(
     HANDLE DevFD, HANDLE CompHandle, std::uint32_t MilliSecondsTimeout);
 
 std::error_code PostQueuedCompletionStatusK(HANDLE DevFD, HANDLE CompHandle,
-                        std::uint32_t DataXfred, ULONG_PTR CompletionKey,
-                        LPOVERLAPPED Overlapped);
+                        std::uint32_t DataXfred, std::uintptr_t CompletionKey,
+                        OVERLAPPED* Overlapped);
 
 std::error_code SetCompletionThreadK(HANDLE DevFD, HANDLE CompHandle, CPortExecuteCommand Command);
 
@@ -53,18 +53,18 @@ std::expected<HANDLE, std::error_code> KXMCreateFileK(HANDLE DevFD, const char *
                             pid_t RemotePID, std::uint32_t Flags);
 
 NTSTATUS KXMReadFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+                        int NumPages, OVERLAPPED* Overlapped);
 
 NTSTATUS KXMWriteFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
-                        int NumPages, LPOVERLAPPED Overlapped);
+                        int NumPages, OVERLAPPED* Overlapped);
 
 NTSTATUS KXMReadFileScatterAsyncK(HANDLE DevFD, HANDLE FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 NTSTATUS KXMWriteFileGatherAsyncK(HANDLE DevFD, HANDLE FileHandle, 
                         KXMFileOffset Frag[], int NumEntries, 
-                        LPOVERLAPPED Overlapped);
+                        OVERLAPPED* Overlapped);
 
 NTSTATUS KXMCloseFileK(HANDLE DevFD, HANDLE FileHandle);
 

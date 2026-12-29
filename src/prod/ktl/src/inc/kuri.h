@@ -239,7 +239,7 @@ public:
     // Takes a raw string.  Parsing occurs during construction, so verify the URI, call IsValid() afterwards.
     //
     KUriView(
-        LPCWSTR RawUri
+        const wchar_t* RawUri
         )
         {
             KStringView StrView(RawUri);
@@ -318,15 +318,15 @@ public:
         return _Raw;
     }
 
-    operator LPCWSTR()
+    operator const wchar_t*()
     {
-        return LPCWSTR(_Raw);
+        return static_cast<const wchar_t*>(_Raw);
     }
 
 
-    operator PWSTR()
+    operator wchar_t*()
     {
-        return PWSTR(_Raw);
+        return static_cast<wchar_t*>(_Raw);
     }
 
     // HasStandardQueryString
