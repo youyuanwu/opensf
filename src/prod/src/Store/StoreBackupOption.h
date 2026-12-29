@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Store
 {
     namespace StoreBackupOption
@@ -12,7 +14,7 @@ namespace Store
         /// <summary>
         /// Backup options for the store.
         /// </summary>		
-        enum Enum : ULONG
+        enum Enum : Common::Win32ULong
         {
             Full = 1,
             Incremental = 2,
@@ -22,14 +24,14 @@ namespace Store
         };
 
         Common::ErrorCode ToPublicApi(
-            __in StoreBackupOption::Enum storeBackupOption,
-            __out FABRIC_STORE_BACKUP_OPTION & backupOption);
+            StoreBackupOption::Enum storeBackupOption,
+            FABRIC_STORE_BACKUP_OPTION & backupOption);
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_STORE_BACKUP_OPTION backupOption,
-            __out StoreBackupOption::Enum & storeBackupOption);
+            FABRIC_STORE_BACKUP_OPTION backupOption,
+            StoreBackupOption::Enum & storeBackupOption);
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
         DECLARE_ENUM_STRUCTURED_TRACE(StoreBackupOption)
     };

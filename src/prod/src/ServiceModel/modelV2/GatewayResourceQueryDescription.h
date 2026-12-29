@@ -16,7 +16,7 @@ namespace ServiceModel
         public:
             GatewayResourceQueryDescription() = default;
 
-            void GetQueryArgumentMap(__out ServiceModel::QueryArgumentMap & argMap) const;
+            void GetQueryArgumentMap(ServiceModel::QueryArgumentMap & argMap) const;
             Common::ErrorCode GetDescriptionFromQueryArgumentMap(ServiceModel::QueryArgumentMap const & queryArgs);
 
             __declspec(property(get = get_GatewayNameFilter, put = set_GatewayNameFilter)) std::wstring const & GatewayNameFilter;
@@ -30,7 +30,7 @@ namespace ServiceModel
             void set_GatewayNameFilter(std::wstring && value) { gatewayNameFilter_ = move(value); }
             void set_QueryPagingDescriptionUPtr(std::unique_ptr<ServiceModel::QueryPagingDescription> && queryPagingDescription) { queryPagingDescriptionUPtr_ = std::move(queryPagingDescription); }
 
-            void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_GATEWAY_RESOURCE_QUERY_DESCRIPTION &) const;
+            void ToPublicApi(Common::ScopedHeap & heap, FABRIC_GATEWAY_RESOURCE_QUERY_DESCRIPTION &) const;
 
         private:
             std::wstring gatewayNameFilter_;

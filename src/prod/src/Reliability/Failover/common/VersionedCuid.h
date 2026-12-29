@@ -24,7 +24,7 @@ namespace Reliability
         {
         }
 
-        VersionedCuid(ConsistencyUnitId const & cuid, __int64 version, GenerationNumber const & generation)
+        VersionedCuid(ConsistencyUnitId const & cuid, int64 version, GenerationNumber const & generation)
           : consistencyUnitVersion_(version)
           , cuid_(cuid)
           , generation_(generation)
@@ -34,8 +34,8 @@ namespace Reliability
         __declspec(property(get=get_Cuid)) ConsistencyUnitId const & Cuid;
         ConsistencyUnitId const get_Cuid() const { return cuid_; }
 
-        __declspec(property(get=get_ConsistencyUnitVersion)) __int64 const & Version;
-        __int64 const & get_ConsistencyUnitVersion() const { return consistencyUnitVersion_; }
+        __declspec(property(get=get_ConsistencyUnitVersion)) int64 const & Version;
+        int64 const & get_ConsistencyUnitVersion() const { return consistencyUnitVersion_; }
         
         __declspec(property(get=get_Generation)) GenerationNumber const & Generation;
         GenerationNumber const & get_Generation() const { return generation_; }

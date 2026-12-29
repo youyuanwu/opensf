@@ -19,15 +19,15 @@ namespace ServiceModel
             FABRIC_HEALTH_STATE aggregatedHealthState,
             HealthEvaluationList && unhealthyEvaluations,
             uint32 totalCount,
-            BYTE maxPercentUnhealthyReplicasPerPartition);
+            unsigned char maxPercentUnhealthyReplicasPerPartition);
 
         ReplicasHealthEvaluation(ReplicasHealthEvaluation && other) = default;
         ReplicasHealthEvaluation & operator = (ReplicasHealthEvaluation && other) = default;
 
         virtual ~ReplicasHealthEvaluation();
 
-        __declspec(property(get=get_MaxPercentUnhealthyReplicasPerPartition)) BYTE MaxPercentUnhealthyReplicasPerPartition;
-        BYTE get_MaxPercentUnhealthyReplicasPerPartition() const { return maxPercentUnhealthyReplicasPerPartition_; }
+        __declspec(property(get=get_MaxPercentUnhealthyReplicasPerPartition)) unsigned char MaxPercentUnhealthyReplicasPerPartition;
+        unsigned char get_MaxPercentUnhealthyReplicasPerPartition() const { return maxPercentUnhealthyReplicasPerPartition_; }
 
         __declspec(property(get=get_TotalCount)) uint32 TotalCount;
         uint32 get_TotalCount() const { return totalCount_; }
@@ -56,7 +56,7 @@ namespace ServiceModel
         END_DYNAMIC_SIZE_ESTIMATION()
 
     private:
-        BYTE maxPercentUnhealthyReplicasPerPartition_;
+        unsigned char maxPercentUnhealthyReplicasPerPartition_;
         uint32 totalCount_;
     };
 

@@ -20,13 +20,13 @@ namespace ServiceModel
             std::wstring const & upgradeDomainName,
             HealthEvaluationList && unhealthyEvaluations,
             uint32 totalCount,
-            BYTE maxPercentUnhealthyDeployedApplications);
+            unsigned char maxPercentUnhealthyDeployedApplications);
 
         UDDeployedApplicationsHealthEvaluation(UDDeployedApplicationsHealthEvaluation && other) = default;
         UDDeployedApplicationsHealthEvaluation & operator = (UDDeployedApplicationsHealthEvaluation && other) = default;
 
-        __declspec(property(get=get_MaxPercentUnhealthyDeployedApplications)) BYTE MaxPercentUnhealthyDeployedApplications;
-        BYTE get_MaxPercentUnhealthyDeployedApplications() const { return maxPercentUnhealthyDeployedApplications_; }
+        __declspec(property(get=get_MaxPercentUnhealthyDeployedApplications)) unsigned char MaxPercentUnhealthyDeployedApplications;
+        unsigned char get_MaxPercentUnhealthyDeployedApplications() const { return maxPercentUnhealthyDeployedApplications_; }
 
          __declspec(property(get=get_UpgradeDomainName)) std::wstring const & UpgradeDomainName;
         std::wstring const & get_UpgradeDomainName() const { return upgradeDomainName_; }
@@ -61,7 +61,7 @@ namespace ServiceModel
 
     private:
         std::wstring upgradeDomainName_;
-        BYTE maxPercentUnhealthyDeployedApplications_;
+        unsigned char maxPercentUnhealthyDeployedApplications_;
         uint32 totalCount_;
     };
 

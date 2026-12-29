@@ -33,10 +33,10 @@ GetReplicaResourceListQuerySpecification::GetReplicaResourceListQuerySpecificati
 
 ErrorCode GetReplicaResourceListQuerySpecification::GetNext(
     QuerySpecificationSPtr const & previousQuerySpecification,
-    __in std::unordered_map<QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
-    __inout QueryArgumentMap & queryArgs,
-    __out Query::QuerySpecificationSPtr & nextQuery,
-    __out Transport::MessageUPtr & replyMessage)
+    std::unordered_map<QueryNames::Enum, ServiceModel::QueryResult> & queryResults,
+    QueryArgumentMap & queryArgs,
+    Query::QuerySpecificationSPtr & nextQuery,
+    Transport::MessageUPtr & replyMessage)
 {
     switch (previousQuerySpecification->QueryName)
     {

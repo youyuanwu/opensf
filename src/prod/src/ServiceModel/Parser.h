@@ -6,10 +6,10 @@
 #pragma once
 
 #include <map>
-#include "Common/ComPointer.h"
+#include "Common/ComPointerFwd.h"
 #include "Common/ErrorCode.h"
 #include "Common/TimeSpan.h"
-#include "Common/XmlReader.h"
+#include "Common/XmlFwd.h"
 
 struct IFabricCodePackageActivationContext;
 struct IFabricConfigurationPackage;
@@ -36,35 +36,35 @@ namespace ServiceModel
     public:
         static Common::ErrorCode ParseServicePackage(
             std::wstring const & fileName,
-            __out ServicePackageDescription & servicePackage);
+            ServicePackageDescription & servicePackage);
 
         static Common::ErrorCode ParseServiceManifest(
             std::wstring const & fileName,
-            __out ServiceManifestDescription & serviceManifest);
+            ServiceManifestDescription & serviceManifest);
 
         static Common::ErrorCode ParseConfigSettings(
             std::wstring const & fileName,
-            __out Common::ConfigSettings & configSettings);
+            Common::ConfigSettings & configSettings);
 
         static Common::ErrorCode ParseApplicationManifest(
             std::wstring const & fileName,
-            __out ApplicationManifestDescription & applicationManifest);
+            ApplicationManifestDescription & applicationManifest);
 
         static Common::ErrorCode ParseApplicationPackage(
             std::wstring const & fileName,
-            __out ApplicationPackageDescription & applicationPackage);
+            ApplicationPackageDescription & applicationPackage);
 
         static Common::ErrorCode ParseApplicationInstance(
             std::wstring const & fileName,
-            __out ApplicationInstanceDescription & applicationInstance);
+            ApplicationInstanceDescription & applicationInstance);
 
         static Common::ErrorCode ParseInfrastructureDescription(
             std::wstring const & fileName,
-            __out InfrastructureDescription & infrastructureDescription);
+            InfrastructureDescription & infrastructureDescription);
 
         static Common::ErrorCode ParseTargetInformationFileDescription(
             std::wstring const & fileName,
-            __out TargetInformationFileDescription & targetInformationFileDescription);
+            TargetInformationFileDescription & targetInformationFileDescription);
 
         static void ThrowInvalidContent(
             Common::XmlReaderUPtr const & xmlReader,
@@ -77,57 +77,57 @@ namespace ServiceModel
             std::wstring const & actualContent,
             std::wstring const & reason);
 
-        static HRESULT ReadFromConfigurationPackage(
-            __in Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __in std::wstring const & hostName);
+        static Common::SfResult ReadFromConfigurationPackage(
+            Common::ComPointer<IFabricCodePackageActivationContext> codePackageActivationContextCPtr,
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            std::wstring const & hostName);
 
         static Common::ErrorCode ReadSettingsValue(
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __in std::wstring const & paramName,
-            __out std::wstring & value,
-            __out bool & hasValue);
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            std::wstring const & paramName,
+            std::wstring & value,
+            bool & hasValue);
 
         static Common::ErrorCode ReadSettingsValue(
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __in std::wstring const & paramName,
-            __out Common::TimeSpan & value,
-            __out bool & hasValue);
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            std::wstring const & paramName,
+            Common::TimeSpan & value,
+            bool & hasValue);
 
         static Common::ErrorCode ReadSettingsValue(
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __in std::wstring const & paramName,
-            __out int64 & value,
-            __out bool & hasValue);
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            std::wstring const & paramName,
+            int64 & value,
+            bool & hasValue);
 
         static Common::ErrorCode ReadSettingsValue(
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __in std::wstring const & paramName,
-            __out int & value,
-            __out bool & hasValue);
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            std::wstring const & paramName,
+            int & value,
+            bool & hasValue);
 
         static Common::ErrorCode ReadSettingsValue(
-            __in Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __in std::wstring const & paramName,
-            __out bool & value,
-            __out bool & hasValue);
+            Common::ComPointer<IFabricConfigurationPackage> configPackageCPtr,
+            std::wstring const & sectionName,
+            std::wstring const & paramName,
+            bool & value,
+            bool & hasValue);
 
         static Common::ErrorCode ReadSettingsValue(
-            __in Common::ComPointer<IFabricConfigurationPackage2> configPackageCPtr,
-            __in std::wstring const & sectionName,
-            __in std::wstring const & paramPrefix,
-            __out std::map<std::wstring, std::wstring> & values,
-            __out bool & hasValue);
+            Common::ComPointer<IFabricConfigurationPackage2> configPackageCPtr,
+            std::wstring const & sectionName,
+            std::wstring const & paramPrefix,
+            std::map<std::wstring, std::wstring> & values,
+            bool & hasValue);
 
         static Common::ErrorCode IsServiceManifestFile(
             std::wstring const & fileName,
-            __out bool & result);
+            bool & result);
 
         // Continuation tokens are string values passed into Service Fabric subsystems in order to aid with paging.
         // There are situations where continuationTokens are a compilation of different components, but are still passed
@@ -140,7 +140,7 @@ namespace ServiceModel
         template <class T>
         static Common::ErrorCode ParseContinuationToken(
             std::wstring const & continuationToken,
-            __out T & continuationTokenObj);
+            T & continuationTokenObj);
 
     public:
         struct Utility
@@ -156,6 +156,6 @@ namespace ServiceModel
         static Common::ErrorCode ParseElement(
             std::wstring const & fileName,
             std::wstring const & elementTypeName,
-            __out ElementType & element);
+            ElementType & element);
     };
 }

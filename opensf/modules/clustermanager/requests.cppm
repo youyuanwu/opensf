@@ -1,10 +1,12 @@
 module;
 
+#include "Common/TextTraceWriter.h"
 #include "Management/ClusterManager/ClusterReplicaTypes.h"
 
 export module opensf.clustermanager.requests;
 
 // Force Clang to parse these delayed template bodies before writing the module.
+template void Common::TextTraceWriter::operator()(Common::StringLiteral, Common::StringLiteral, Common::ErrorCode const &) const;
 template bool Transport::Message::GetBody(Common::NamingUri &);
 template bool Transport::MessageHeaders::TryGetAndRemoveHeader(
     ClientServerTransport::CreateComposeDeploymentRequestHeader &);

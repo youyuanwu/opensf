@@ -51,7 +51,7 @@ namespace ServiceModel
         
         static Common::ErrorCode FromPublicApiList(
             FABRIC_REPLICA_HEALTH_STATE_LIST const & publicReplicaHealthList,
-            __out std::vector<ReplicaAggregatedHealthState> & replicasAggregatedHealthStates);
+            std::vector<ReplicaAggregatedHealthState> & replicasAggregatedHealthStates);
         
         void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;

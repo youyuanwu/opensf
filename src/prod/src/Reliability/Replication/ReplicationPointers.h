@@ -5,9 +5,10 @@
 
 #pragma once
 
+#include "Common/ComPointerFwd.h"
+
 // This header file contains all shared, unique, weak pointer types well-known in replication
 // as well as forward declarations of corresponding types
-
 namespace Reliability
 {
     namespace ReplicationComponent

@@ -28,15 +28,15 @@ namespace Naming
         bool TryAcceptRequest(
             Common::ActivityId const &,
             TKey const &, 
-            __int64 requestInstance,
-            __out Transport::MessageUPtr & failureReply);
+            int64 requestInstance,
+            Transport::MessageUPtr & failureReply);
 
         void Stop();
 
     private:
         struct InstanceEntry
         {
-            __int64 RequestInstance;
+            int64 RequestInstance;
             Common::DateTime ReceiveTimestamp;
         };
 
@@ -57,7 +57,7 @@ namespace Naming
 
     namespace RequestInstanceTrackerHelper
     {
-        Common::ErrorCode UpdateInstanceOnStaleRequestFailureReply(Transport::MessageUPtr const &, __in RequestInstance &);
+        Common::ErrorCode UpdateInstanceOnStaleRequestFailureReply(Transport::MessageUPtr const &, RequestInstance &);
     };
 
     typedef RequestInstanceTracker<std::wstring> StringRequestInstanceTracker;

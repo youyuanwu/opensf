@@ -11,13 +11,13 @@ namespace Client
     {
     public:
         virtual Common::AsyncOperationSPtr BeginUpdateCacheEntries(
-            __in Naming::ServiceNotification &,
+            Naming::ServiceNotification &,
             Common::TimeSpan const,
             Common::AsyncCallback const &,
             Common::AsyncOperationSPtr const &) = 0;
         virtual Common::ErrorCode EndUpdateCacheEntries(
             Common::AsyncOperationSPtr const &,
-            __out std::vector<ServiceNotificationResultSPtr> &) = 0;
+            std::vector<ServiceNotificationResultSPtr> &) = 0;
 
         virtual ~INotificationClientCache() { }
     };

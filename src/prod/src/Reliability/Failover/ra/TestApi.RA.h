@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/ComPointerFwd.h"
 #include "Reliability/Failover/common/FailoverConfig.h"
 #include "Reliability/Failover/ra/FailoverUnitStates.h"
 #include "Reliability/Failover/common/ReplicaRole.h"

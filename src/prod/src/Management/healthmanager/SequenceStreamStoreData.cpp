@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 #include "ServiceModel/PublicFabricTypes.h"
@@ -105,7 +104,7 @@ SequenceStreamStoreData::~SequenceStreamStoreData()
 {
 }
 
-void SequenceStreamStoreData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void SequenceStreamStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:{2}=[0,{3})) invalidate: {4}@{5}, highest: {6}",

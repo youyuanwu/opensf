@@ -13,8 +13,8 @@ namespace Api
         virtual ~IServiceNotification() {};
 
         virtual void GetNotification(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_SERVICE_NOTIFICATION & notification) const = 0;
+            Common::ScopedHeap & heap,
+            FABRIC_SERVICE_NOTIFICATION & notification) const = 0;
 
         virtual Common::RootedObjectPointer<IServiceEndpointsVersion> GetVersion() const = 0;
 

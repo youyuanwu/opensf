@@ -7,6 +7,8 @@
 
 namespace AccessControl
 {
+    using TokenHandle = void *;
+
     namespace SecurityPrincipalType
     {
         enum Enum
@@ -33,17 +35,17 @@ namespace AccessControl
 
         static Common::ErrorCode FromPublic(
             FABRIC_SECURITY_PRINCIPAL_IDENTIFIER const * input,
-            _Out_ SPtr & result);
+            SPtr & result);
 
         virtual void ToPublic(
             Common::ScopedHeap & heap,
-            _Out_ FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) = 0;
+            FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) = 0;
 
         Common::ErrorCode Status() const;
 
         virtual bool CheckCommonName(std::wstring const & commonName) const;
         virtual bool CheckClaim(Transport::SecuritySettings::RoleClaims const & claims) const;
-        virtual bool CheckTokenMembership(HANDLE token) const;
+        virtual bool CheckTokenMembership(TokenHandle token) const;
 
         virtual SecurityPrincipalType::Enum Type() const = 0;
         static Serialization::IFabricSerializable * FabricSerializerActivator(
@@ -64,9 +66,9 @@ namespace AccessControl
 public: \
     void ToPublic( \
         Common::ScopedHeap & heap, \
-        _Out_ FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) override; \
+        FABRIC_SECURITY_PRINCIPAL_IDENTIFIER & securityPrincipal) override; \
     SecurityPrincipalType::Enum Type() const override; \
-    Common::SfStatus GetTypeInformation(_Out_ Serialization::FabricTypeInformation & typeInformation) const override; \
+    Common::SfStatus GetTypeInformation(Serialization::FabricTypeInformation & typeInformation) const override; \
 private: \
     const static SecurityPrincipalType::Enum type_ = TypeEnum;
 
@@ -115,8 +117,8 @@ private: \
         SecurityPrincipalWindows();
         SecurityPrincipalWindows(std::wstring const & accountName);
 
-        bool CheckTokenMembership(HANDLE token) const override;
-        Common::ErrorCode GetAccountName(_Out_ std::wstring & accountName) const;
+        bool CheckTokenMembership(TokenHandle token) const override;
+        Common::ErrorCode GetAccountName(std::wstring & accountName) const;
 
         FABRIC_FIELDS_01(sid_);
         DECLARE_PRINCIPAL_IDENTIFIER_TYPE(SecurityPrincipalType::Windows)

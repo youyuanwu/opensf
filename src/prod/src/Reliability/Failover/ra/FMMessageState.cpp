@@ -240,7 +240,7 @@ void FMMessageState::OnReplicaDroppedReply(
 
 bool FMMessageState::ShouldRetry(
     Common::StopwatchTime now,
-    __out int64 & sequenceNumber) const
+    int64 & sequenceNumber) const
 {
     return retryState_.ShouldRetry(now, sequenceNumber);
 }

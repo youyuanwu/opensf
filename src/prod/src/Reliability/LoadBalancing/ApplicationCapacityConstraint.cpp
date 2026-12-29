@@ -32,8 +32,8 @@ void ApplicationCapacitySubspace::GetTargetNodesForReplicas(
     bool useNodeBufferCapacity,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)useNodeBufferCapacity;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     ASSERT_IF(replicas.size() == 0, "Replica empty.");
 
@@ -218,9 +218,9 @@ bool ApplicationCapacitySubspace::FilterByNodeCapacity(
     size_t globalMetricIndex,
     IConstraintDiagnosticsDataSPtr const constraintDiagnosticsDataSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(constraintDiagnosticsDataSPtr);
-    UNREFERENCED_PARAMETER(globalMetricIndex);
+    (void)useNodeBufferCapacity;
+    (void)constraintDiagnosticsDataSPtr;
+    (void)globalMetricIndex;
 
     // All replicas in the array will belong to the same application
     if (replicas.size() == 0)
@@ -369,7 +369,7 @@ ApplicationCapacityConstraint::ApplicationCapacityConstraint(int priority)
 
 void ApplicationCapacityConstraint::CorrectViolations(TempSolution & solution, std::vector<ISubspaceUPtr> const& subspaces, Common::Random & random) const
 {
-    UNREFERENCED_PARAMETER(subspaces);
+    (void)subspaces;
 
     ConstraintCheckResult result = CheckSolutionAndGenerateSubspace(solution, false, false, false, random);
 
@@ -412,9 +412,9 @@ IViolationUPtr ApplicationCapacityConstraint::GetViolations(
     bool useNodeBufferCapacity,
     Random& random) const
 {
-    UNREFERENCED_PARAMETER(changedOnly);
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(random);
+    (void)changedOnly;
+    (void)useNodeBufferCapacity;
+    (void)random;
     size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
     map<NodeEntry const*, LoadEntry> nodeLoadOverCapacity;
     int64 totalLoadOverCapacity = 0;
@@ -474,7 +474,7 @@ ConstraintCheckResult ApplicationCapacityConstraint::CheckSolutionAndGenerateSub
     Random & random,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)useNodeBufferCapacity;
 
     PlacementReplicaSet invalidReplicas;
     size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;

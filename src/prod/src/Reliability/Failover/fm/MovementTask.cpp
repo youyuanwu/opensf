@@ -208,7 +208,7 @@ bool MovementTask::AddPrimary(LockedFailoverUnitPtr & failoverUnit, NodeId nodeI
     return false;
 }
 
-bool MovementTask::AddReplica(LockedFailoverUnitPtr & failoverUnit, NodeId nodeId, bool isToBePromoted, __out bool & reconfigurationNeeded)
+bool MovementTask::AddReplica(LockedFailoverUnitPtr & failoverUnit, NodeId nodeId, bool isToBePromoted, bool & reconfigurationNeeded)
 {
     if (failoverUnit->CurrentConfiguration.IsEmpty)
     {

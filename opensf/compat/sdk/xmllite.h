@@ -6,6 +6,7 @@
 #pragma once
 
 #include <objidl.h>
+#include <rpcndr.h>
 #include <xmlnodetype.h>
 
 typedef IUnknown IXmlReaderInput;

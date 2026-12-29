@@ -1,5 +1,4 @@
 #include <windows.h>
-#include <winbase.h>
 #include "Common/Bique.h"
 #include "Common/BoundedString.h"
 #include "Common/ComUnknownBase.h"

@@ -32,7 +32,7 @@ public:
     {
     }
 
-    static ErrorCode End(AsyncOperationSPtr const & operation, _Out_ MessageUPtr & reply)
+    static ErrorCode End(AsyncOperationSPtr const & operation, MessageUPtr & reply)
     {
         auto casted = AsyncOperation::End<QueryMessageHandlerAsyncOperation>(operation);
         auto error = casted->Error;
@@ -99,7 +99,7 @@ public:
             return;
         }
 
-        LONG operationSize = static_cast<LONG>(parallelQuerySpecification_->ParallelQuerySpecifications.size());
+        int32 operationSize = static_cast<int32>(parallelQuerySpecification_->ParallelQuerySpecifications.size());
         if (operationSize == 0L)
         {
             WriteWarning(
@@ -351,7 +351,7 @@ public:
             activityHeader_.ActivityId,
             owner_.addressSegment_,
             sequentialQuerySpecification_->QueryName,
-            static_cast<LONGLONG>(innerQueriesProgressCount_),
+            static_cast<int64>(innerQueriesProgressCount_),
             currentQuerySpecSptr->QueryName);
 
         wstring queryAddress;
@@ -440,7 +440,7 @@ private:
     QueryNames::Enum queryName_;
     QueryArgumentMap queryArgs_;
     Query::SequentialQuerySpecificationSPtr sequentialQuerySpecification_;
-    LONG innerQueriesProgressCount_;
+    int32 innerQueriesProgressCount_;
     Transport::MessageHeaders & headers_;
     Transport::FabricActivityHeader activityHeader_;
     std::unordered_map<QueryNames::Enum, QueryResult> queryResults_;
@@ -744,7 +744,7 @@ AsyncOperationSPtr QueryMessageHandler::BeginProcessQueryMessage(
 
 ErrorCode QueryMessageHandler::EndProcessQueryMessage(
     AsyncOperationSPtr const & asyncOperation,
-    _Out_ MessageUPtr & reply)
+    MessageUPtr & reply)
 {
     return QueryMessageHandlerAsyncOperation::End(asyncOperation, reply);
 }
@@ -772,7 +772,7 @@ AsyncOperationSPtr QueryMessageHandler::BeginProcessParallelQuery(
 
 ErrorCode QueryMessageHandler::EndProcessParallelQuery(
     Common::AsyncOperationSPtr const & asyncOperation,
-    _Out_ Transport::MessageUPtr & reply)
+    Transport::MessageUPtr & reply)
 {
     return QueryMessageHandlerAsyncOperation::End(asyncOperation, reply);
 }
@@ -798,7 +798,7 @@ AsyncOperationSPtr QueryMessageHandler::BeginProcessSequentialQuery(
 
 ErrorCode QueryMessageHandler::EndProcessSequentialQuery(
     Common::AsyncOperationSPtr const & asyncOperation,
-    _Out_ Transport::MessageUPtr & reply)
+    Transport::MessageUPtr & reply)
 {
     return QueryMessageHandlerAsyncOperation::End(asyncOperation, reply);
 }
@@ -822,7 +822,7 @@ ErrorCode QueryMessageHandler::RegisterQueryHandler(ProcessQueryFunction const &
     return RegisterQueryHandler(
         [processQuery, this](QueryNames::Enum queryName, QueryArgumentMap const & queryArgs, Common::ActivityId const & activityId, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
             { return BeginProcessQuerySynchronousCaller(processQuery, queryName, queryArgs, activityId, timeout, callback, parent); },
-        [this](AsyncOperationSPtr const & asyncOperation, _Out_ MessageUPtr & reply)
+        [this](AsyncOperationSPtr const & asyncOperation, MessageUPtr & reply)
             { return EndProcessQuerySynchronousCaller(asyncOperation, reply); });
 }
 
@@ -844,7 +844,7 @@ ErrorCode QueryMessageHandler::RegisterQueryForwardHandler(ForwardQueryFunction 
     return RegisterQueryForwardHandler(
         [forwardQuery, this] (wstring const & childAddressSegment, wstring const & childAddressSegmentMetadata, MessageUPtr & message, TimeSpan timeout, AsyncCallback const & callback, AsyncOperationSPtr const & parent)
             { return BeginForwardMessageSynchronousCaller(forwardQuery, childAddressSegment, childAddressSegmentMetadata, message, timeout, callback, parent); },
-        [this](AsyncOperationSPtr const & asyncOperation, _Out_ MessageUPtr & reply)
+        [this](AsyncOperationSPtr const & asyncOperation, MessageUPtr & reply)
             { return EndForwardMessageSynchronousCaller(asyncOperation, reply); });
 }
 
@@ -882,7 +882,7 @@ AsyncOperationSPtr QueryMessageHandler::BeginProcessQuerySynchronousCaller(
 
 ErrorCode QueryMessageHandler::EndProcessQuerySynchronousCaller(
     AsyncOperationSPtr const & asyncOperation,
-    _Out_ MessageUPtr & reply)
+    MessageUPtr & reply)
 {
     return QueryMessageHandlerAsyncOperation::End(asyncOperation, reply);
 }
@@ -908,7 +908,7 @@ ErrorCode QueryMessageHandler::EndProcessQuerySynchronousCaller(
 
  ErrorCode QueryMessageHandler::EndForwardMessageSynchronousCaller(
     AsyncOperationSPtr const & asyncOperation,
-    _Out_ MessageUPtr & reply)
+    MessageUPtr & reply)
  {
      return QueryMessageHandlerAsyncOperation::End(asyncOperation, reply);
  }

@@ -34,9 +34,9 @@ namespace ServiceModel
         void set_MaxResults(int64 maxResults) { if (maxResults > 0) { maxResults_ = maxResults; } } // Do not allow setting of negative numbers
 
         Common::ErrorCode FromPublicApi(FABRIC_QUERY_PAGING_DESCRIPTION const & pagingDescription);
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_QUERY_PAGING_DESCRIPTION &) const;
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_QUERY_PAGING_DESCRIPTION &) const;
 
-        void SetQueryArguments(__inout QueryArgumentMap & argMap) const;
+        void SetQueryArguments(QueryArgumentMap & argMap) const;
 
         // Fills out this object with values from argMap
         Common::ErrorCode GetFromArgumentMap(QueryArgumentMap const & argMap);
@@ -46,7 +46,7 @@ namespace ServiceModel
         // If a maxResults has been found and successfully parsed, then add an entry into argMap.
         static Common::ErrorCode TryGetMaxResultsFromArgumentMap(
             QueryArgumentMap const & argMap,
-            __out int64 & maxResultsOut,
+            int64 & maxResultsOut,
             std::wstring const & activityId = std::wstring(),
             std::wstring const & operationName = std::wstring());
 

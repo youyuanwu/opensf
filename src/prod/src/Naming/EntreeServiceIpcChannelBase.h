@@ -26,7 +26,7 @@ namespace Naming
 
         typedef std::function<Common::ErrorCode(
             Common::AsyncOperationSPtr const &,
-            _Out_ Transport::MessageUPtr & )> EndFunction;
+            Transport::MessageUPtr & )> EndFunction;
 
         bool RegisterHandler(
             Transport::Actor::Enum actor, 

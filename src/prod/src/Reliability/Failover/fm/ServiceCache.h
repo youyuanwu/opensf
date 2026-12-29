@@ -30,15 +30,15 @@ namespace Reliability
 
             void StartPeriodicTask();
 
-            Common::ErrorCode GetServiceDescription(std::wstring const& serviceName, __out ServiceDescription & serviceDescription) const;
+            Common::ErrorCode GetServiceDescription(std::wstring const& serviceName, ServiceDescription & serviceDescription) const;
 
-            Common::ErrorCode GetFMServiceForGFUMTransfer(__out ServiceInfoSPtr & serviceInfo) const;
+            Common::ErrorCode GetFMServiceForGFUMTransfer(ServiceInfoSPtr & serviceInfo) const;
 
             void GetServices(std::vector<ServiceInfoSPtr> & services) const;
             ServiceInfoSPtr GetService(std::wstring const& serviceName) const;
             bool ServiceExists(std::wstring const& serviceName) const;
-            void GetServiceQueryResults(ServiceCacheFilter const & filter, __out std::vector<ServiceModel::ServiceQueryResult> & serviceResults) const;
-            void GetServiceGroupMemberQueryResults(ServiceCacheFilter const & filter, __out std::vector<ServiceModel::ServiceGroupMemberQueryResult> & serviceGroupResults) const;
+            void GetServiceQueryResults(ServiceCacheFilter const & filter, std::vector<ServiceModel::ServiceQueryResult> & serviceResults) const;
+            void GetServiceGroupMemberQueryResults(ServiceCacheFilter const & filter, std::vector<ServiceModel::ServiceGroupMemberQueryResult> & serviceGroupResults) const;
 
             void GetServiceTypes(std::vector<ServiceTypeSPtr> & serviceTypes) const;
             ServiceTypeSPtr GetServiceType(ServiceModel::ServiceTypeIdentifier const& serviceTypeId) const;
@@ -116,7 +116,7 @@ namespace Reliability
                 Common::AsyncOperationSPtr const& state);
             Common::ErrorCode EndProcessServiceTypeNotification(
                 Common::AsyncOperationSPtr const& operation,
-                __out std::vector<ServiceTypeInfo> & processedInfos);
+                std::vector<ServiceTypeInfo> & processedInfos);
 
             Common::AsyncOperationSPtr BeginUpdateService(
                 ServiceDescription && serviceDescription,
@@ -176,7 +176,7 @@ namespace Reliability
                 Common::AsyncOperationSPtr const& state);
             Common::ErrorCode EndProcessUpgrade(
                 Common::AsyncOperationSPtr const& operation,
-                __out UpgradeApplicationReplyMessageBody & replyBody);
+                UpgradeApplicationReplyMessageBody & replyBody);
 
             void UpdateUpgradeProgressAsync(
                 ApplicationInfo const& appInfo,
@@ -277,23 +277,23 @@ namespace Reliability
                 Common::AsyncOperationSPtr const& state);
             Common::ErrorCode EndUpdateServiceType(Common::AsyncOperationSPtr const& operation);
 
-            Common::ErrorCode GetLockedService(std::wstring const& serviceName, __out LockedServiceInfo & lockedServiceInfo) const;
+            Common::ErrorCode GetLockedService(std::wstring const& serviceName, LockedServiceInfo & lockedServiceInfo) const;
             Common::ErrorCode CreateOrGetLockedService(
                 ServiceDescription const& serviceDescription,
                 ServiceTypeSPtr const& serviceType,
                 FABRIC_SEQUENCE_NUMBER healthSequence,
                 bool isServiceUpdateNeeded,
-                __out LockedServiceInfo & lockedServiceInfo,
-                __out bool & isNewService);
+                LockedServiceInfo & lockedServiceInfo,
+                bool & isNewService);
 
-            Common::ErrorCode GetLockedServiceType(ServiceModel::ServiceTypeIdentifier const& serviceTypeId, __out LockedServiceType & lockedServiceType) const;
+            Common::ErrorCode GetLockedServiceType(ServiceModel::ServiceTypeIdentifier const& serviceTypeId, LockedServiceType & lockedServiceType) const;
             Common::ErrorCode CreateOrGetLockedServiceType(
                 ServiceModel::ServiceTypeIdentifier const& serviceTypeId,
                 ApplicationEntrySPtr const& applicationEntry,
-                __out LockedServiceType & lockedServiceType,
-                __out bool & isNewServiceType);
+                LockedServiceType & lockedServiceType,
+                bool & isNewServiceType);
 
-            Common::ErrorCode GetLockedApplication(ServiceModel::ApplicationIdentifier const& applicationId, __out LockedApplicationInfo & lockedApplication) const;
+            Common::ErrorCode GetLockedApplication(ServiceModel::ApplicationIdentifier const& applicationId, LockedApplicationInfo & lockedApplication) const;
             Common::ErrorCode CreateOrGetLockedApplication(
                 ServiceModel::ApplicationIdentifier const& applicationId,
                 Common::NamingUri const& applicationName,
@@ -302,17 +302,17 @@ namespace Reliability
                 ApplicationCapacityDescription const& capacityDescription,
                 ServiceModel::ServicePackageResourceGovernanceMap const& rgDescription,
                 ServiceModel::CodePackageContainersImagesMap const& cpContainersImages,
-                __out LockedApplicationInfo & lockedApplication,
-                __out bool & isNewApplication);
+                LockedApplicationInfo & lockedApplication,
+                bool & isNewApplication);
 
-            Common::ErrorCode PLBUpdateService(ServiceInfo const& serviceInfo, __out int64 & plbElapsedMilliseconds, bool forceUpdate = false);
-            void PLBDeleteService(std::wstring const& serviceName, __out int64 & plbElapsedMilliseconds);
+            Common::ErrorCode PLBUpdateService(ServiceInfo const& serviceInfo, int64 & plbElapsedMilliseconds, bool forceUpdate = false);
+            void PLBDeleteService(std::wstring const& serviceName, int64 & plbElapsedMilliseconds);
 
-            void PLBUpdateServiceType(ServiceType const& serviceType, __out int64 & plbElapsedMilliseconds);
-            void PLBDeleteServiceType(std::wstring const& serviceTypeName, __out int64 & plbElapsedMilliseconds);
+            void PLBUpdateServiceType(ServiceType const& serviceType, int64 & plbElapsedMilliseconds);
+            void PLBDeleteServiceType(std::wstring const& serviceTypeName, int64 & plbElapsedMilliseconds);
 
-            Common::ErrorCode PLBUpdateApplication(ApplicationInfo & applicationInfo, __out int64 & plbElapsedMilliseconds, bool forceUpdate = false);
-            void PLBDeleteApplication(Common::NamingUri const& applicationName, __out int64 & plbElapsedMilliseconds, bool forceUpdate = false);
+            Common::ErrorCode PLBUpdateApplication(ApplicationInfo & applicationInfo, int64 & plbElapsedMilliseconds, bool forceUpdate = false);
+            void PLBDeleteApplication(Common::NamingUri const& applicationName, int64 & plbElapsedMilliseconds, bool forceUpdate = false);
 
             void InitializeHealthState();
             void ReportServiceHealth(ServiceInfoSPtr const & serviceInfo, Common::ErrorCode error, FABRIC_SEQUENCE_NUMBER healthSequence = FABRIC_INVALID_SEQUENCE_NUMBER);

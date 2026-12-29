@@ -18,9 +18,9 @@ namespace Management
             //
             template <class TUpgradeDescription, class TUpdateDescription>
             static bool TryModifyUpgrade(
-                __in TUpgradeDescription & upgrade,
+                TUpgradeDescription & upgrade,
                 TUpdateDescription const & update,
-                __out std::wstring & validationErrorMessage);
+                std::wstring & validationErrorMessage);
 
             template <
                 class TInternalDescription, 
@@ -28,7 +28,7 @@ namespace Management
                 class TInternalHealthPolicy, 
                 class TPublicHealthPolicy>
             static Common::ErrorCode FromPublicUpdateDescription(
-                __in TInternalDescription & internalDescription,
+                TInternalDescription & internalDescription,
                 TPublicDescription const & publicDescription);
         };
     }

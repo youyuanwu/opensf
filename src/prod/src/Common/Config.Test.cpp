@@ -24,6 +24,7 @@
 #include "Common/StringCollection.h"
 #include "Common/TimeSpan.h"
 #include "Common/WaitHandle.h"
+#include "Common/X509StoreLocation.h"
 
 import boost.ut;
 import opensf.common.tracing;
@@ -92,6 +93,12 @@ static void ParseStringBackedValues()
     StringCollection values;
     expect(Config::TryParse(values, L"one,,two,")) << fatal;
     expect((values == StringCollection{L"one", L"two"}));
+
+    auto location = X509StoreLocation::CurrentUser;
+    expect(Config::TryParse(location, L"localmachine")) << fatal;
+    expect(location == X509StoreLocation::LocalMachine);
+    expect(X509StoreLocation::ToPublic(location) == FABRIC_X509_STORE_LOCATION_LOCALMACHINE);
+    expect(!Config::TryParse(location, L"unknown"));
 }
 
 static void ParseNumericFields()

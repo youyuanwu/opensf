@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"
 #include "ResourceMacros.h"
@@ -22,8 +21,8 @@ using namespace ServiceModel;
 using namespace Management::ClusterManager;
 
 ProcessProvisionContextAsyncOperationBase::ProcessProvisionContextAsyncOperationBase(
-    __in RolloutManager & rolloutManager,
-    __in ApplicationTypeContext & context,
+    RolloutManager & rolloutManager,
+    ApplicationTypeContext & context,
     StringLiteral const traceComponent,
     TimeSpan const timeout,
     AsyncCallback const & callback,

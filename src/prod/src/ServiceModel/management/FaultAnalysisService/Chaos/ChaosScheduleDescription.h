@@ -20,8 +20,8 @@ namespace Management
             ChaosScheduleDescription(ChaosScheduleDescription &&) = default;
             ChaosScheduleDescription & operator = (ChaosScheduleDescription && other) = default;
 
-            __declspec(property(get = get_Version)) ULONG const& Version;
-            ULONG const& get_Version() const { return version_; }
+            __declspec(property(get = get_Version)) Common::Win32ULong const& Version;
+            Common::Win32ULong const& get_Version() const { return version_; }
 
             _declspec(property(get = get_Schedule)) std::unique_ptr<ChaosSchedule> const& Schedule;
             std::unique_ptr<ChaosSchedule> const& get_Schedule() const { return scheduleUPtr_; }
@@ -40,7 +40,7 @@ namespace Management
 
         private:
 
-            ULONG version_;
+            Common::Win32ULong version_;
             std::unique_ptr<ChaosSchedule> scheduleUPtr_;
         };
     }

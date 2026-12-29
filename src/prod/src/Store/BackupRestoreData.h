@@ -5,18 +5,20 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Store
 {
     namespace StoreBackupType
     {
-        enum Enum : ULONG
+        enum Enum : Common::Win32ULong
         {
             None = 0,
             Full = 1,
             Incremental = 2
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
     };
 
     class BackupRestoreData : public Serialization::FabricSerializable
@@ -40,7 +42,7 @@ namespace Store
             ::FABRIC_REPLICA_ID replicaId,
             StoreBackupType::Enum backupType,
             Common::Guid backupChainGuid,
-            ULONG backupIndex,
+            Common::Win32ULong backupIndex,
 			std::unordered_set<std::wstring> && backupFiles)
             : partitionInfo_(partitionInfo)
             , backupType_(backupType)
@@ -58,8 +60,8 @@ namespace Store
         __declspec(property(get = get_BackupType)) StoreBackupType::Enum const & BackupType;
         StoreBackupType::Enum const & get_BackupType() const { return backupType_; }
 
-        __declspec(property(get = get_BackupIndex)) ULONG const & BackupIndex;
-        ULONG const & get_BackupIndex() const { return backupIndex_; }
+        __declspec(property(get = get_BackupIndex)) Common::Win32ULong const & BackupIndex;
+        Common::Win32ULong const & get_BackupIndex() const { return backupIndex_; }
 
         __declspec(property(get = get_BackupChainGuid)) Common::Guid const & BackupChainGuid;
         Common::Guid const & get_BackupChainGuid() const { return backupChainGuid_; }
@@ -81,7 +83,7 @@ namespace Store
         ServiceModel::ServicePartitionInformation partitionInfo_;
         StoreBackupType::Enum backupType_;
         Common::Guid backupChainGuid_;
-        ULONG backupIndex_;
+        Common::Win32ULong backupIndex_;
 		std::unordered_set<std::wstring> backupFiles_;
 
         // For debugging purposes

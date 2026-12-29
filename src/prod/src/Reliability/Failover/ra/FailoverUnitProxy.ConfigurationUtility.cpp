@@ -199,9 +199,9 @@ void ReplicaConfiguration::CreateReplicatorConfigurationList(
     bool isPrimaryChangeBetweenPCAndCC,
     bool isUpdateCatchupConfiguration,
     Common::ScopedHeap & heap,
-    __out std::vector<::FABRIC_REPLICA_INFORMATION> & cc,
-    __out std::vector<::FABRIC_REPLICA_INFORMATION> & pc,
-    __out std::vector<Reliability::ReplicaDescription const *> & tombstoneReplicas) const
+    std::vector<::FABRIC_REPLICA_INFORMATION> & cc,
+    std::vector<::FABRIC_REPLICA_INFORMATION> & pc,
+    std::vector<Reliability::ReplicaDescription const *> & tombstoneReplicas) const
 {
     for (auto const & iter : configurationReplicas)
     {
@@ -229,9 +229,9 @@ bool ReplicaConfiguration::TryAddCCReplicaToList(
     Reliability::ReplicaDescription const & description,
     bool isPrimaryChangeBetweenPCAndCC,
     bool setMustCatchupFlagIfRoleIsPrimary,
-    __inout std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
+    std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
 {
-    UNREFERENCED_PARAMETER(isPrimaryChangeBetweenPCAndCC);
+    (void)isPrimaryChangeBetweenPCAndCC;
     return TryAddReplicaToList(heap, description, description.CurrentConfigurationRole, setMustCatchupFlagIfRoleIsPrimary, v);
 }
 
@@ -240,7 +240,7 @@ bool ReplicaConfiguration::TryAddPCReplicaToList(
     Reliability::ReplicaDescription const & description,
     bool isPrimaryChangeBetweenPCAndCC,
     bool setMustCatchupFlagIfRoleIsPrimary,
-    __inout std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
+    std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
 {
     /*
         Consider the following case:
@@ -269,7 +269,7 @@ bool ReplicaConfiguration::TryAddReplicaToList(
     Reliability::ReplicaDescription const & replicaDesc,
     ReplicaRole::Enum role,
     bool setMustCatchupFlagIfRoleIsPrimary,
-    __inout std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
+    std::vector<::FABRIC_REPLICA_INFORMATION> & v) const
 {
     /*
         Only give Up, READY replicas in the configuration
@@ -317,7 +317,7 @@ FABRIC_REPLICA_INFORMATION ReplicaConfiguration::CreateReplicaInformation(
     replicaInfo.Status = FABRIC_REPLICA_STATUS_UP;
 
     auto ex1 = heap.AddItem<FABRIC_REPLICA_INFORMATION_EX1>();
-    ex1->MustCatchup = mustCatchup ? TRUE : FALSE;
+    ex1->MustCatchup = mustCatchup;
     ex1->Reserved = NULL;
     replicaInfo.Reserved = ex1.GetRawPointer();
 

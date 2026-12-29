@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/Threadpool.h"
 #include "Common/macro.h"
@@ -24,8 +23,8 @@ using namespace Management::ClusterManager;
 static StringLiteral const ApplicationTypeContextTraceComponent("ApplicationTypeContextAsyncOperation");
 
 ProcessApplicationTypeContextAsyncOperation::ProcessApplicationTypeContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ApplicationTypeContext & context,
+    RolloutManager & rolloutManager,
+    ApplicationTypeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

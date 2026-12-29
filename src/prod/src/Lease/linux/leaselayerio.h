@@ -8,6 +8,7 @@
 #if !defined(_LEASELAYERIO_H_)
 #define _LEASELAYERIO_H_
 
+#include <winnt.h>
 #include "leaselayerinc.h"
 
 

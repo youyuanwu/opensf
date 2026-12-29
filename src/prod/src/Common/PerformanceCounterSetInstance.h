@@ -9,10 +9,14 @@
 #include <map>
 #include <memory>
 #include <vector>
+#if !defined(PLATFORM_UNIX)
+#include <windows.h>
 #include <perflib.h>
+#endif
 #include "Common/macro.h"
 #include "Common/PerformanceCounter.h"
 #include "Common/PerformanceCounterData.h"
+#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -28,11 +32,13 @@ namespace Common
 
         PerformanceCounterData & GetCounter(PerformanceCounterId id);
 
-        HRESULT SetCounterRefValue(PerformanceCounterId id, void *addr);
+        SfResult SetCounterRefValue(PerformanceCounterId id, void *addr);
 
     private:
 
-        PPERF_COUNTERSET_INSTANCE counterSetInstance_;
+#if !defined(PLATFORM_UNIX)
+        PPERF_COUNTERSET_INSTANCE counterSetInstance_ = nullptr;
+#endif
 
         std::shared_ptr<PerformanceCounterSet> counterSet_;
         

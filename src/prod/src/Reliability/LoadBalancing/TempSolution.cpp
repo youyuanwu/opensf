@@ -309,7 +309,7 @@ void TempSolution::PromoteSecondaryForPartitions(std::vector<PartitionEntry cons
 
 size_t TempSolution::PromoteSecondary(PartitionEntry const* partition, Random & random, NodeEntry const* targetNode)
 {
-    UNREFERENCED_PARAMETER(random);
+    (void)random;
 
     size_t movementUpgradeIndex = SIZE_MAX;
     ASSERT_IF(partition == nullptr || targetNode == nullptr, "Replica invalid or node invalid");
@@ -333,7 +333,7 @@ size_t TempSolution::PromoteSecondary(PartitionEntry const* partition, Random & 
 
 void TempSolution::AddVoidMovement(PartitionEntry const* partition, Random & random, NodeEntry const* sourceNode)
 {
-    UNREFERENCED_PARAMETER(random);
+    (void)random;
     // The preferred location cannot be used, set the partition movement to VOID so that FM can clear the flag
     Movement newMove = Movement::CreateVoidMovement(partition, sourceNode);
     if (partition->UpgradeIndex != SIZE_MAX)
@@ -349,7 +349,7 @@ bool TempSolution::TrySwapMovement(
     Random & random,
     bool forUpgrade)
 {
-    UNREFERENCED_PARAMETER(random);
+    (void)random;
 
     // Initial parameter check
     if (sourceReplica == nullptr || targetNode == nullptr)

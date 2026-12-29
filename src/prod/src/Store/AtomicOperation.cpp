@@ -45,7 +45,7 @@ AtomicOperation::AtomicOperation(
 {
 }
 
-ErrorCode AtomicOperation::TakeReplicationOperations(__out std::vector<ReplicationOperation> & operations)
+ErrorCode AtomicOperation::TakeReplicationOperations(std::vector<ReplicationOperation> & operations)
 {
     operations = move(replicationOperations_);
     return ErrorCodeValue::Success;

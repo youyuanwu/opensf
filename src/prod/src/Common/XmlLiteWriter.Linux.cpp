@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/XmlLiteWriter.Linux.h"
+#include "Common/ComProxyXmlLiteWriter.h"
 #include <cassert>
 #include <cstring>
 #include <locale>
@@ -13,7 +14,6 @@
 #include <libxml/xmlwriter.h>
 #include <objidl.h>
 #include <rpc.h>
-#include <Shlwapi.h>
 #include <stddef.h>
 #include <Unknwn.h>
 #include <windows.h>
@@ -74,14 +74,10 @@ STDAPI CreateMemoryXmlWriter(_In_ REFIID riid, _In_ IUnknown* output, _Outptr_ v
     return (xmlWriter != NULL ? S_OK : E_FAIL);
 }
 
-extern "C" IStream * SHCreateMemStream(
-    _In_reads_bytes_opt_(cbInit) const BYTE *pInit,
-    _In_ UINT cbInit
-    )
+IStream * ComProxyXmlLiteWriter::CreateMemoryStream()
 {
-    xmlBufferPtr buf = xmlBufferCreate();
-    IStream *writerOutputStream = new XmlLiteWriterOutputStream(buf);
-    return writerOutputStream;
+    auto buffer = xmlBufferCreate();
+    return buffer ? new XmlLiteWriterOutputStream(buffer) : nullptr;
 }
 
 STDAPI CreateXmlWriterOutputWithEncodingName (

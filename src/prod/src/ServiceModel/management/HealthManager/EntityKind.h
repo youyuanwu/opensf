@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -32,7 +31,7 @@ namespace Management
                 LAST_STATE = Cluster,
             };
 
-            void WriteToTextWriter(__in Common::TextWriter & w, Enum e);
+            void WriteToTextWriter(Common::TextWriter & w, Enum e);
 
             Enum FromPublicApi(FABRIC_HEALTH_ENTITY_KIND entityKind);
             FABRIC_HEALTH_ENTITY_KIND ToPublicApi(Enum const);

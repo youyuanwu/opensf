@@ -230,7 +230,7 @@ namespace Naming
     void EntreeService::StartNodeAsyncOperation::MakeRequest(
         AsyncOperationSPtr const& thisSPtr,
         std::wstring const &ipAddressOrFQDN,
-        ULONG port)
+        Common::Win32ULong port)
     {
         auto error = InitializeClient(ipAddressOrFQDN, port);
         if (!error.IsSuccess())
@@ -298,7 +298,7 @@ namespace Naming
 
     Common::ErrorCode EntreeService::StartNodeAsyncOperation::InitializeClient(
         wstring const &ipAddressOrFQDN,
-        ULONG port)
+        Common::Win32ULong port)
     {
         // Format the address and port together into a string   
         wstring addressTemp = TcpTransportUtility::ConstructAddressString(ipAddressOrFQDN, port);

@@ -34,7 +34,7 @@ namespace ServiceModel
 
         Common::ErrorCode FromPublicApi(FABRIC_SERVICE_QUERY_DESCRIPTION const & svcQueryDesc);
 
-        void TakePagingDescription(__out QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
+        void TakePagingDescription(QueryPagingDescriptionUPtr & pagingDescription) { pagingDescription = std::move(queryPagingDescription_); }
 
     private:
         Common::NamingUri applicationName_;

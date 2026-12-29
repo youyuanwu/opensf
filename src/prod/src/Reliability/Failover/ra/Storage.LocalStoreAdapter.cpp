@@ -299,7 +299,7 @@ void LocalStoreAdapter::Close()
 
 ErrorCode LocalStoreAdapter::Enumerate(
     RowType::Enum type,
-    __out std::vector<Row>& rows)
+    std::vector<Row>& rows)
 {
     std::vector<Row> inner;
     Store::IStoreBase::TransactionSPtr txPtr;

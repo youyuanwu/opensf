@@ -22,7 +22,7 @@ namespace ServiceModel
         bool operator == (SecretsCertificateDescription const & other) const;
         bool operator != (SecretsCertificateDescription const & other) const;
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         
         void clear();
 

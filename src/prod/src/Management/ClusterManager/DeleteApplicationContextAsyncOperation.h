@@ -14,16 +14,16 @@ namespace Management
         {
         public:
             DeleteApplicationContextAsyncOperation(
-                __in RolloutManager &,
-                __in ApplicationContext &,
+                RolloutManager &,
+                ApplicationContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
 
             DeleteApplicationContextAsyncOperation(
-                __in RolloutManager &,
-                __in ApplicationContext &,
-                __in bool keepContextAlive,
+                RolloutManager &,
+                ApplicationContext &,
+                bool keepContextAlive,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);
@@ -36,7 +36,7 @@ namespace Management
             void OnCommitDeleteApplicationComplete(Common::AsyncOperationSPtr const &, bool expectedCompletedSynchronously);
 
         private:
-            Common::ErrorCode ReadServiceContexts(__inout std::vector<ServiceContext> & serviceContexts);
+            Common::ErrorCode ReadServiceContexts(std::vector<ServiceContext> & serviceContexts);
             
             void DeleteAllServices(Common::AsyncOperationSPtr const &);
 

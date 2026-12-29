@@ -66,8 +66,8 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_PROCESS_DEBUG_PARAMETERS & publicDeployedCodePackageQueryResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_PROCESS_DEBUG_PARAMETERS & publicDeployedCodePackageQueryResult) const;
 
         FABRIC_FIELDS_10(exePath_, arguments_, environmentBlock_,
             lockFile_, workingFolder_, debugParametersFile_,

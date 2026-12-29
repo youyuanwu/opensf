@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace TxnReplicator
 {
 
@@ -85,23 +87,23 @@ namespace TxnReplicator
 
 #define GET_TR_CONFIG_METHOD_BODY() \
                     { \
-                config.CheckpointThresholdInMB = static_cast<DWORD>(this->CheckpointThresholdInMB); \
+                config.CheckpointThresholdInMB = static_cast<uint32>(this->CheckpointThresholdInMB); \
                 config.SlowApiMonitoringDuration = this->SlowApiMonitoringDuration; \
-                config.MaxAccumulatedBackupLogSizeInMB = static_cast<DWORD>(this->MaxAccumulatedBackupLogSizeInMB); \
-                config.MinLogSizeInMB = static_cast<DWORD>(this->MinLogSizeInMB); \
-                config.TruncationThresholdFactor = static_cast<DWORD>(this->TruncationThresholdFactor); \
-                config.ThrottlingThresholdFactor = static_cast<DWORD>(this->ThrottlingThresholdFactor); \
-                config.MaxRecordSizeInKB = static_cast<DWORD>(this->MaxRecordSizeInKB); \
-                config.MaxStreamSizeInMB = static_cast<DWORD>(this->MaxStreamSizeInMB); \
-                config.MaxWriteQueueDepthInKB = static_cast<DWORD>(this->MaxWriteQueueDepthInKB); \
-                config.MaxMetadataSizeInKB = static_cast<DWORD>(this->MaxMetadataSizeInKB); \
-                config.SerializationVersion = static_cast<DWORD>(this->SerializationVersion); \
+                config.MaxAccumulatedBackupLogSizeInMB = static_cast<uint32>(this->MaxAccumulatedBackupLogSizeInMB); \
+                config.MinLogSizeInMB = static_cast<uint32>(this->MinLogSizeInMB); \
+                config.TruncationThresholdFactor = static_cast<uint32>(this->TruncationThresholdFactor); \
+                config.ThrottlingThresholdFactor = static_cast<uint32>(this->ThrottlingThresholdFactor); \
+                config.MaxRecordSizeInKB = static_cast<uint32>(this->MaxRecordSizeInKB); \
+                config.MaxStreamSizeInMB = static_cast<uint32>(this->MaxStreamSizeInMB); \
+                config.MaxWriteQueueDepthInKB = static_cast<uint32>(this->MaxWriteQueueDepthInKB); \
+                config.MaxMetadataSizeInKB = static_cast<uint32>(this->MaxMetadataSizeInKB); \
+                config.SerializationVersion = static_cast<uint32>(this->SerializationVersion); \
                 config.EnableIncrementalBackupsAcrossReplicas = this->EnableIncrementalBackupsAcrossReplicas; \
                 config.OptimizeForLocalSSD = this->OptimizeForLocalSSD; \
                 config.OptimizeLogForLowerDiskUsage = this->OptimizeLogForLowerDiskUsage; \
                 config.EnableSecondaryCommitApplyAcknowledgement = this->EnableSecondaryCommitApplyAcknowledgement; \
                 config.SlowLogIODuration = this->SlowLogIODuration; \
-                config.SlowLogIOCountThreshold = static_cast<DWORD>(this->SlowLogIOCountThreshold); \
+                config.SlowLogIOCountThreshold = static_cast<uint32>(this->SlowLogIOCountThreshold); \
                 config.SlowLogIOTimeThreshold = this->SlowLogIOTimeThreshold; \
                 config.SlowLogIOHealthReportTTL = this->SlowLogIOHealthReportTTL; \
                 config.TruncationInterval = this->TruncationInterval; \

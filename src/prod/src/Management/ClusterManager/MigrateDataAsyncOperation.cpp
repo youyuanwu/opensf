@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
@@ -33,7 +32,7 @@ StringLiteral const TraceComponent("MigrateDataAsyncOperation");
 //    and persisted by the HM during application creation.
 //
 MigrateDataAsyncOperation::MigrateDataAsyncOperation(
-    __in RolloutManager & rolloutManager,
+    RolloutManager & rolloutManager,
     Common::ActivityId const & activityId,
     vector<ApplicationTypeContext> && recoveredApplicationTypeContexts,
     vector<ApplicationContext> && recoveredApplicationContexts,
@@ -219,7 +218,7 @@ void MigrateDataAsyncOperation::MigrateApplications(AsyncOperationSPtr const & t
     }
 }
 
-void MigrateDataAsyncOperation::OnReportApplicationPolicyComplete(__in ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
+void MigrateDataAsyncOperation::OnReportApplicationPolicyComplete(ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
 {
     if (error.IsSuccess())
     {
@@ -242,7 +241,7 @@ void MigrateDataAsyncOperation::OnReportApplicationPolicyComplete(__in Applicati
     }
 }
 
-void MigrateDataAsyncOperation::OnCommitApplicationContextComplete(__in ApplicationContext & context, AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
+void MigrateDataAsyncOperation::OnCommitApplicationContextComplete(ApplicationContext & context, AsyncOperationSPtr const & operation, bool expectedCompletedSynchronously)
 {
     if (operation->CompletedSynchronously != expectedCompletedSynchronously) { return; }
 
@@ -251,7 +250,7 @@ void MigrateDataAsyncOperation::OnCommitApplicationContextComplete(__in Applicat
     this->FinishMigrateApplications(context, operation->Parent, error);
 }
 
-void MigrateDataAsyncOperation::FinishMigrateApplications(__in ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
+void MigrateDataAsyncOperation::FinishMigrateApplications(ApplicationContext & context, AsyncOperationSPtr const & thisSPtr, ErrorCode const & error)
 {
     WriteInfo(TraceComponent, "{0} migration of '{1}' completed with {2}", this->TraceId, context.ApplicationName, error);
 

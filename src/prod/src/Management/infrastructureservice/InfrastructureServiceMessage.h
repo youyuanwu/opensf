@@ -31,7 +31,7 @@ namespace Management
 
         private:
 
-            static void WrapForInfrastructureService(__inout Transport::Message &);
+            static void WrapForInfrastructureService(Transport::Message &);
 
             static Transport::MessageUPtr CreateMessage(std::wstring const & action)
             {

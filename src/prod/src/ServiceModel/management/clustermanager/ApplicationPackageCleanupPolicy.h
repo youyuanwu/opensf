@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -27,7 +26,7 @@ namespace Management
 
             FABRIC_APPLICATION_PACKAGE_CLEANUP_POLICY ToPublicApi(Enum const&);
             Enum FromPublicApi(FABRIC_APPLICATION_PACKAGE_CLEANUP_POLICY toConvert);
-            void WriteToTextWriter(__in Common::TextWriter & w, Enum e);
+            void WriteToTextWriter(Common::TextWriter & w, Enum e);
 
             DECLARE_ENUM_STRUCTURED_TRACE( ApplicationPackageCleanupPolicy )
 

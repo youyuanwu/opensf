@@ -7,10 +7,10 @@
 #include <list>
 #include "Common/FormatHandler.h"
 #include "Common/StringUtility.h"
-#include "Common/XmlException.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.common.xml;
 import opensf.hosting.addresses;
 import opensf.hosting.network;
 import opensf.win32types;

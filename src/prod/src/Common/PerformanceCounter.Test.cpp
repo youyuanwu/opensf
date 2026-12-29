@@ -10,7 +10,6 @@
 #include <utility>
 #include <vector>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/Guid.h"
 #include "Common/macro.h"
 
@@ -101,14 +100,15 @@ namespace Common
         expect(8999 == data.Value) << fatal;
         expect(data.Value == data.RawValue) << fatal;
 
-        data.Value = (LONGLONG)0xFF << 32;
+        constexpr auto largeValue = PerformanceCounterValue{0xFF} << 32;
+        data.Value = largeValue;
         
-        expect((LONGLONG)0xFF << 32 == data.Value) << fatal;
+        expect(largeValue == data.Value) << fatal;
         expect(data.Value == data.RawValue) << fatal;
 
         data.Increment();
 
-        expect(((LONGLONG)0xFF << 32) + 1 == data.Value) << fatal;
+        expect(largeValue + 1 == data.Value) << fatal;
         expect(data.Value == data.RawValue) << fatal;
     }
 
@@ -266,7 +266,8 @@ namespace Common
         counter1.Value = 54;
         counter2.Value = 111;
 
-        counter3.Value = ((LONGLONG)(0xFF) << 32) + 1;
+        constexpr auto largeValue = (PerformanceCounterValue{0xFF} << 32) + 1;
+        counter3.Value = largeValue;
 
         PerformanceCounterData & counterA = instance->GetCounter(1);
         PerformanceCounterData & counterB = instance->GetCounter(2);
@@ -274,7 +275,7 @@ namespace Common
 
         expect(54 == counterA.Value) << fatal;
         expect(111 == counterB.Value) << fatal;
-        expect(((LONGLONG)(0xFF) << 32) + 1 == counterC.Value) << fatal;
+        expect(largeValue == counterC.Value) << fatal;
 
         expect(counter1.Value == counterA.Value) << fatal;
         expect(counter2.Value == counterB.Value) << fatal;

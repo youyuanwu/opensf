@@ -4,8 +4,8 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricVersionInstance.h"
-#include <sal.h>
 #include <stddef.h>
+#include "Common/Config.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/FabricCodeVersion.h"
@@ -121,7 +121,13 @@ wstring FabricVersionInstance::ToString() const
     return wformatString("{0}{1}{2}", version_.ToString(), Delimiter, instanceId_); 
 }
 
-ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanceString, __out FabricVersionInstance & fabricVersionInstance)
+template<>
+bool Common::Config::TryParse<FabricVersionInstance>(FabricVersionInstance & result, std::wstring const & value)
+{
+    return FabricVersionInstance::FromString(value, result).IsSuccess();
+}
+
+ErrorCode FabricVersionInstance::FromString(wstring const & fabricVersionInstanceString, FabricVersionInstance & fabricVersionInstance)
 {
     vector<wstring> tokens;  
     StringUtility::Split<wstring>(fabricVersionInstanceString, tokens, Delimiter);

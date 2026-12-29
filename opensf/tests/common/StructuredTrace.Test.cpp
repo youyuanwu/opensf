@@ -1,4 +1,5 @@
 #include <FabricCommon_.h>
+#include "Common/TraceDescriptors.h"
 #include "Common/TraceEvent.h"
 #include "Common/TraceSinkFilter.h"
 
@@ -9,7 +10,7 @@ namespace
 {
     struct Record
     {
-        EVENT_DESCRIPTOR event;
+        Common::TraceEventDescriptor event;
         std::vector<unsigned char> bytes;
     };
 
@@ -31,22 +32,25 @@ int main()
 
     "ManagedTracePreservesMetadataAndFull64KiBPayload"_test = []
     {
-        EVENT_DESCRIPTOR event{17, 2, 3, 4, 5, 6, 0x100000001ULL};
-        std::vector<unsigned char> bytes(MAX_LTTNG_EVENT_DATA_SIZE, 0x5a);
+        // GenericEventDescriptor.cs uses explicit field offsets, not the C++ declaration.
+        std::array<unsigned char, 16> managed{17, 0, 2, 3, 4, 5, 6, 0, 1, 0, 0, 0, 1, 0, 0, 0x80};
+        auto event = std::bit_cast<TraceEventDescriptor>(managed);
+        constexpr uint32 maxPayload = 64 * 1024;
+        std::vector<unsigned char> bytes(maxPayload, 0x5a);
         bytes.front() = 0;
         bytes.back() = 0xff;
-        EVENT_DATA_DESCRIPTOR fields[] = {
-            {reinterpret_cast<ULONGLONG>(bytes.data()), 1, 0},
+        TraceDataDescriptor fields[] = {
+            {reinterpret_cast<uintptr_t>(bytes.data()), 1, 0},
             {},
-            {reinterpret_cast<ULONGLONG>(bytes.data() + 1), MAX_LTTNG_EVENT_DATA_SIZE - 1, 0}};
+            {reinterpret_cast<uintptr_t>(bytes.data() + 1), maxPayload - 1, 0}};
         FABRIC_ETW_TRACE_EVENT_PAYLOAD payload{&event, {3, fields}, nullptr};
         records.clear();
         expect(WriteManagedStructuredTrace(&payload) == S_OK) << fatal;
         expect(records.size() == 1u) << fatal;
         auto const & actual = records.front().event;
-        expect(actual.Id == event.Id && actual.Version == event.Version && actual.Channel == event.Channel);
-        expect(actual.Level == event.Level && actual.Opcode == event.Opcode && actual.Task == event.Task);
-        expect(actual.Keyword == event.Keyword && records.front().bytes == bytes);
+        expect(actual.Id == 17 && actual.Version == 2 && actual.Channel == 3);
+        expect(actual.Level == 4 && actual.Opcode == 5 && actual.Task == 6);
+        expect(actual.Keyword == 0x8000000100000001ULL && records.front().bytes == bytes);
 
         ++fields[2].Size;
         expect(WriteManagedStructuredTrace(&payload) == S_OK);
@@ -55,7 +59,7 @@ int main()
 
     "ManagedTraceDistinguishesEmptyAndMissingDescriptors"_test = []
     {
-        EVENT_DESCRIPTOR event{};
+        TraceEventDescriptor event{};
         FABRIC_ETW_TRACE_EVENT_PAYLOAD payload{};
         expect(WriteManagedStructuredTrace(nullptr) == E_POINTER);
         expect(WriteManagedStructuredTrace(&payload) == E_POINTER);
@@ -74,7 +78,7 @@ int main()
             TraceChannelType::Debug, TRACE_KEYWORDS2(Default, ForQuery), "{0}", 0, filter};
         event.AddField<std::string>("value");
         unsigned char text[]{'a', 0};
-        EVENT_DATA_DESCRIPTOR field{reinterpret_cast<ULONGLONG>(text), sizeof(text), 0};
+        TraceDataDescriptor field{reinterpret_cast<uintptr_t>(text), sizeof(text), 0};
         records.clear();
         event.Write(&field);
         expect(records.size() == 2u) << fatal;

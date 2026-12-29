@@ -25,8 +25,8 @@ namespace Management
         {
         public:
             DeleteComposeDeploymentContextAsyncOperation(
-                __in RolloutManager &,
-                __in ComposeDeploymentContext &,
+                RolloutManager &,
+                ComposeDeploymentContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

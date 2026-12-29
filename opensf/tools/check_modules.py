@@ -43,7 +43,7 @@ STORAGE_ADAPTERS = {
     "objects_data_utilities": {"ComOperationData", "ComProxyOperationData", "Partition",
                                "StatusConverter", "StorageFile"},
     "objects_txnreplicator_common": {"IOperationDataStream", "OperationDataStream", "SLInternalSettings",
-                                     "TRInternalSettings", "TRPerformanceCounters"},
+                                     "TRInternalSettings"},
     "objects_LoggingReplicator": {"IStateProvider", "StateProvider"},
     "objects_TransactionalReplicator": {
         "ComOperationDataStream", "ComProxyDataLossHandler", "ComProxyOperation", "ComProxyOperationDataStream",
@@ -51,7 +51,6 @@ STORAGE_ADAPTERS = {
         "ComTransactionalReplicator", "ComTransactionalReplicatorFactory", "ITransactionalReplicatorFactory",
         "RuntimeFolders",
     },
-    "objects_TStore": {"StorePerformanceCounters"},
     "objects_ReliableCollectionRuntimeImpl": {
         "BackupCallbackHandler", "ConfigurationPackageChangeHandler", "DictionaryChangeHandler",
         "StateManagerChangeHandler", "ComStateProviderFactory", "CancellationTokenSourceCExports",
@@ -69,6 +68,7 @@ TRANSACTION_CORE_TARGETS = {"objects_LogRecordLib", "objects_txnreplicator_commo
 # Catch incomplete build databases separately from the checks on every object.
 REQUIRED_TARGETS = {
     "opensf_fabrictypes_module", "opensf_fabrictypes_internal_module", "opensf_win32types_module",
+    "opensf_common_json_interfaces_module",
     "objects_KmUnitUser",
     *SDK_HEADER_FREE_TARGETS,
     "objects_Common", "objects_Common_Threadpool", "Common.Test",
@@ -148,6 +148,9 @@ UMBRELLAS = (
     "/Management/TokenValidationService/TokenValidationService.h",
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
+    "/evntprov.h", "/perflib.h", "/winperf.h", "/compat/sdk/security.h", "/windef.h",
+    "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",
+    "/compat/sdk/winbase.h", "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
@@ -157,8 +160,10 @@ FORBIDDEN = PCH_FILES + UMBRELLAS + (
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
+    "opensf.common.json.interfaces": ("/Common/JsonBackend.h",),
     "opensf.fabrictypes": ("/ServiceModel/PublicFabricTypes.h", "/sdk-imports/FabricTypes.h",
-                           "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h"),
+                           "/ServiceModel/NodeIdInterop.h", "/Common/VariableArgument.h",
+                           "/Common/X509StoreLocation.h", "/Common/X509FindType.h", "/Common/SecurityConfig.h"),
     "opensf.fabrictypes.internal": ("/ServiceModel/InternalFabricTypes.h", "/sdk-imports/FabricTypes_.h"),
     "opensf.win32types": ("/Common/DateTimeInterop.h", "/Common/Guid.h", "/Common/VariableArgument.h"),
 }
@@ -167,6 +172,70 @@ NATIVE_VALUES = (
     "/Common/LargeInteger.cpp", "/Common/Random.cpp", "/Common/SequenceNumber.cpp",
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
+)
+SDK_HEADER_FREE_OBJECTS = (
+    "/servicemodel/naming.cppm.o", "/servicemodel/failover.cppm.o", "/servicemodel/queryresults.cppm.o",
+    "/servicemodel/management.cppm.o", "/RepairTask.cpp.o", "/Serializer.Test.cpp.o",
+    "/StateMachine.cpp.o", "/StateMachine.Test.cpp.o", "/AsyncOperationWorkJobItem.cpp.o",
+    "/FabricNodeConfig.Test.cpp.o", "/LinkableAsyncOperation.Test.cpp.o",
+    "/EntityStateFlags.cpp.o", "/HealthEventStoreData.cpp.o", "/ReportRequestContext.cpp.o",
+    "/SequenceStreamRequestContext.cpp.o", "/SequenceStreamStoreData.cpp.o",
+    "/ClusterAttributesStoreData.cpp.o", "/DeployedApplicationAttributesStoreData.cpp.o",
+    "/DeployedServicePackageAttributesStoreData.cpp.o", "/NodeAttributesStoreData.cpp.o",
+    "/PartitionAttributesStoreData.cpp.o", "/ReplicaAttributesStoreData.cpp.o", "/ServiceAttributesStoreData.cpp.o",
+    "/ClearComposeDeploymentUpgradeContextAsyncOperation.cpp.o", "/ClearSingleInstanceDeploymentUpgradeContextAsyncOperation.cpp.o",
+    "/ContainerGroupAppTypeNameVersionGenerator.cpp.o", "/DockerComposeAppTypeNameVersionGenerator.cpp.o",
+    "/DeleteSingleInstanceDeploymentContextAsyncOperation.cpp.o", "/ReplaceSingleInstanceDeploymentContextAsyncOperation.cpp.o",
+    "/InfrastructureTaskContext.cpp.o", "/MigrateDataAsyncOperation.cpp.o",
+    "/ProcessApplicationTypeContextAsyncOperation.cpp.o", "/ServiceContext.cpp.o",
+    "/ApiMonitoring.ApiNameDescription.cpp.o", "/AsyncFabricComponent.cpp.o",
+    "/FabricComponent.cpp.o", "/FabricComponentState.cpp.o", "/threadpool/Work.cpp.o",
+    "/repair/records.cppm.o", "/RepairImpactDescriptionBase.cpp.o",
+    "/RepairResourceIdentifierBase.cpp.o", "/RepairTargetDescriptionBase.cpp.o",
+    "/NodeRepairImpactDescription.cpp.o", "/NodeRepairTargetDescription.cpp.o",
+    "/KeyValueStoreTransaction.cpp.o", "/KeyValueStoreEnumeratorBase.cpp.o",
+    "/KeyValueStoreItemEnumerator.cpp.o", "/KeyValueStoreItemMetadataEnumerator.cpp.o",
+    "/Guid.cpp.o", "/WaitHandle.cpp.o", "/TraceConsoleSink.cpp.o", "/NamingServiceCuidCollection.cpp.o",
+    "/ManagementConfig.cpp.o", "/Bique.Test.cpp.o", "/IntrusivePtr.Test.cpp.o",
+    "/ServiceLookupTable.cpp.o", "/CachedServiceTableEntry.cpp.o", "/MatchedServiceTableEntry.cpp.o",
+    "/common/serialization.cppm.o", "/FabricSerializer.cpp.o", "/Uri.cpp.o",
+    "/VersionRange.cpp.o", "/VersionRangeCollection.cpp.o", "/MigrationInitData.cpp.o",
+    "/servicemodel/faultanalysis.cppm.o", "/servicemodel/chaos.cppm.o",
+    "/servicemodel/health.cppm.o", "/servicemodel/query.cppm.o", "/servicemodel/modelv2.cppm.o",
+    "/common/json.cppm.o", "/ExtractedEndpointList.cpp.o", "/BackupRestoreData.cpp.o",
+    "/NamingUri.cpp.o", "/Uri.Parser.cpp.o", "/naming/broadcast.cppm.o", "/naming/hierarchy.cppm.o",
+    "/FabricCodeVersion.cpp.o", "/FabricConfigVersion.cpp.o", "/FabricVersion.cpp.o",
+    "/FabricVersionInstance.cpp.o", "/CallSystemServiceResult.cpp.o",
+    "/common/ErrorCodeModule.Test.cpp.o", "/serialization/AccessControl.Test.cpp.o",
+    "/replication/diagnostics.cppm.o", "/replication/events.cppm.o", "/store/events.cppm.o",
+    "/store/records.cppm.o", "/ReplicatedStoreEventSource.cpp.o", "/KeyValueStoreItemResult.cpp.o",
+    "/KeyValueStoreItemMetadataResult.cpp.o", "/KeyValueStoreQueryResultWrapper.cpp.o",
+    "/FullCopyMode.cpp.o", "/StoreBackupOption.cpp.o", "/QueryAddressGenerator.cpp.o",
+    "/SecurityConfig.cpp.o", "/X509FindType.cpp.o", "/X509Identity.cpp.o", "/X509PubKey.cpp.o",
+    "/ThumbprintSet.cpp.o", "/DnsValidateName.cpp.o",
+    "/CommonConfig.cpp.o", "/ComponentConfig.cpp.o", "/Config.cpp.o", "/ConfigEntryBase.cpp.o",
+    "/ConfigEntryUpgradePolicy.cpp.o", "/ConfigEventSource.cpp.o", "/ConfigStore.cpp.o",
+    "/X509StoreLocation.cpp.o", "/ConfigSettingsConfigStore.cpp.o", "/ConfigOverrideDescription.cpp.o",
+    "/ConfigParameter.cpp.o", "/ConfigSection.cpp.o", "/ConfigSettings.cpp.o",
+    "/ConfigParameterOverride.cpp.o", "/ConfigSectionOverride.cpp.o", "/ConfigSettingsOverride.cpp.o",
+    "/common/tracing.cppm.o", "/StructuredTrace.Linux.cpp.o", "/TraceEventContext.cpp.o",
+    "/TraceKeywords.cpp.o", "/TraceSinkFilter.cpp.o",
+    "/data/diagnostics.cppm.o", "/PerformanceCounterAverageTimerData.cpp.o",
+    "/PerformanceCounterDefinition.cpp.o", "/PerformanceCounterSet.cpp.o",
+    "/PerformanceCounterSetDefinition.cpp.o", "/PerformanceCounterSetInstance.cpp.o",
+    "/PerformanceCounterSetInstanceType.cpp.o", "/PerformanceCounterType.cpp.o",
+    "/PerformanceProvider.cpp.o", "/PerformanceProviderCollection.cpp.o",
+    "/PerformanceProviderDefinition.cpp.o", "/PerformanceCounter.Test.cpp.o",
+)
+XML_IMPLEMENTATIONS = (
+    "/opensf/modules/common/xml.cppm", "/Common/XmlReader.cpp", "/Common/XmlWriter.cpp",
+    "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
+    "/Common/XmlLiteReader.Linux.cpp", "/Common/XmlLiteWriter.Linux.cpp",
+)
+WINCRYPT_ADAPTERS = (
+    "/opensf/modules/servicemodel/security.cppm", "/Common/CommonName.cpp", "/Common/CryptoBitBlob.cpp",
+    "/Common/CryptoUtility.cpp", "/Common/CryptoUtility.Linux.cpp", "/Common/CryptoUtility.Test.cpp",
+    "/Common/X509FindSubjectAltName.cpp", "/Common/X509FindValue.cpp",
 )
 
 
@@ -218,12 +287,29 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
             if not header.endswith("(VALID)"):
                 yield f"{obj}: missing or stale Ninja dependencies"
             target, forbidden = objects[obj]
+            if "/compat/sdk/sal.h" in record and "/compat/sdk/FabricAbi.h" not in record:
+                yield f"{obj}: SAL annotations outside an SDK ABI boundary"
             if "/compat/sdk/FileRecords.h" in record and not any(
                     path.endswith(("/Common/File.h", "/Common/Directory.h")) for path in dependencies):
                 yield f"{obj}: file records outside Common file and directory APIs"
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
+            if "/compat/sdk/winnt.h" in record and not any(
+                    path.endswith(("/Common/Sid.h", "/Common/SecurityUtility.h", "/Lease/linux/leaselayerio.h",
+                                   "/Common/ProcessWait.Test.cpp")) for path in dependencies):
+                yield f"{obj}: winnt.h outside security, lease and process access records"
+            if "/compat/sdk/rpc.h" in record and not any(
+                    path.endswith(("/compat/sdk/xmllite.h", "/Common/JsonInterface.h") + SDK_HEADERS)
+                    or ("/sdk-imports/" in path and not path.endswith(("/FabricTypes.h", "/FabricTypes_.h")))
+                    or path.endswith("_i.c") for path in dependencies):
+                yield f"{obj}: RPC headers outside generated SDK and MIDL interfaces"
+            if "/compat/sdk/wtypes.h" in record and not any(
+                    path.endswith(SDK_HEADERS + ("/Common/DesktopHandle.h", "/Common/WorkstationHandle.h"))
+                    for path in dependencies):
+                yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
             uses_pal = False
+            sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
+                               or obj.endswith(SDK_HEADER_FREE_OBJECTS))
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
@@ -232,7 +318,7 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
-                if (obj in native_values or target in SDK_HEADER_FREE_TARGETS) and path.lstrip().startswith(abi_prefixes):
+                if sdk_header_free and path.lstrip().startswith(abi_prefixes):
                     yield f"{obj}: unexpected SDK ABI dependency on {path.strip()}"
                 if not uses_pal and path.lstrip().startswith(pal_prefixes):
                     uses_pal = True
@@ -286,6 +372,19 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith(
+                "/servicemodel/events.cppm"):
+            forbidden += ("/compat/sdk/windows.h",)
+        if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
+            forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
+            if target != "opensf_common_json_interfaces_module":
+                forbidden += ("/Common/JsonInterface.h",)
+        if source.as_posix().endswith(("/common/json.cppm", "/common/json/interfaces.cppm")):
+            forbidden += ("/Common/ComPointer.h", "/Common/ComUnknownBase.h")
+        if not source.as_posix().endswith(XML_IMPLEMENTATIONS):
+            forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
+        if not source.as_posix().endswith(WINCRYPT_ADAPTERS):
+            forbidden += ("/wincrypt.h",)
         storage_source = "/src/prod/src/data/" in source.as_posix()
         if target in STORAGE_ADAPTERS and (source.suffix != ".cpp" or source.stem not in STORAGE_ADAPTERS[target]):
             errors.append(f"{obj}: unexpected storage adapter; compile native sources without SDK headers")
@@ -304,8 +403,7 @@ def main():
             if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):
                 forbidden += ("/kxm/common/KxmRequest.h",)
         if target == "objects_KmUnitUser":
-            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h",
-                          "/compat/sdk/winbase.h", "/compat/sdk/windef.h", "/compat/sdk/winnt.h")
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h", "/compat/sdk/winnt.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
         if target in LOGGING_CORE_TARGETS:
@@ -350,6 +448,8 @@ def main():
                     errors.append(f"{obj}: native value imports {name}; use a boundary adapter")
         if not args.snapshot_pal_headers and str(PAL_ROOT) + "/" in command:
             errors.append(f"{obj}: PAL source or include directory in native compiler command")
+        if target in ("opensf_fabrictypes_module", "opensf_fabrictypes_internal_module"):
+            forbidden += ("/Unknwn.h",)
         if target == "opensf_fabrictypes_module":
             forbidden += ("/prebuilt/internal/FabricTypes_.h",)
         elif target != "opensf_fabrictypes_internal_module":

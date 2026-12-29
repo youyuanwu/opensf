@@ -6,7 +6,6 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/FabricCodeVersion.h"
 #include "Common/FabricConfigVersion.h"
@@ -57,8 +56,8 @@ namespace Common
         void WriteTo(TextWriter&, FormatOptions const &) const;
 
         std::wstring ToString() const;
-        static ErrorCode FromString(std::wstring const & fabricVersionString, __out FabricVersion & fabricVersion);
-        static bool TryParse(std::wstring const & input, __out FabricVersion & fabricVersion);
+        static ErrorCode FromString(std::wstring const & fabricVersionString, FabricVersion & fabricVersion);
+        static bool TryParse(std::wstring const & input, FabricVersion & fabricVersion);
 
         FABRIC_FIELDS_02(codeVersion_, configVersion_);
 

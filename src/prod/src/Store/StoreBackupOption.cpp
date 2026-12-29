@@ -19,8 +19,8 @@ namespace Store
     namespace StoreBackupOption
     {
         Common::ErrorCode ToPublicApi(
-            __in StoreBackupOption::Enum storeBackupOption,
-            __out FABRIC_STORE_BACKUP_OPTION & backupOption)
+            StoreBackupOption::Enum storeBackupOption,
+            FABRIC_STORE_BACKUP_OPTION & backupOption)
         {
             switch (storeBackupOption)
             {
@@ -43,8 +43,8 @@ namespace Store
         }
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_STORE_BACKUP_OPTION backupOption,
-            __out StoreBackupOption::Enum & storeBackupOption)
+            FABRIC_STORE_BACKUP_OPTION backupOption,
+            StoreBackupOption::Enum & storeBackupOption)
         {
             switch (backupOption)
             {
@@ -66,7 +66,7 @@ namespace Store
             }
         }
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e)
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e)
         {			
             // not very foolproof, but sufficient since developers usually update the enum 
             // correctly but may forget to update this method.
@@ -83,7 +83,7 @@ namespace Store
             default: 
                 // we should never hit this line. Not prefering to do an Assert::CodingError
                 // since this is just an enum-to-string dumping method				
-                w << "StoreBackupOption(" << static_cast<ULONG>(e) << ')';
+                w << "StoreBackupOption(" << static_cast<Common::Win32ULong>(e) << ')';
             }			
         }
 

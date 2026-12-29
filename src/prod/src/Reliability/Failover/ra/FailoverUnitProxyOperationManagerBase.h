@@ -43,7 +43,7 @@ namespace Reliability
                 Common::ApiMonitoring::ApiName::Enum apiName,
                 std::wstring const & metadata,
                 Reliability::ReplicaDescription const & replicaDescription,
-                __out ExecutingOperation & storage);
+                ExecutingOperation & storage);
 
             bool TryContinueMultiInstanceOperation(
                 Common::ApiMonitoring::ApiName::Enum operation,
@@ -78,14 +78,14 @@ namespace Reliability
         private:
             virtual void GetApiCallDescriptionProperties(
                 Common::ApiMonitoring::ApiName::Enum operation,
-                __out bool & isSlowHealthReportRequired,
-                __out bool & traceServiceType) const
+                bool & isSlowHealthReportRequired,
+                bool & traceServiceType) const
             {
                 // by default -> for each op slow health report and service type trace is required
                 // derived class can override if needed
-                UNREFERENCED_PARAMETER(operation);
-                UNREFERENCED_PARAMETER(isSlowHealthReportRequired);
-                UNREFERENCED_PARAMETER(traceServiceType);
+                (void)operation;
+                (void)isSlowHealthReportRequired;
+                (void)traceServiceType;
             }
 
             Common::ApiMonitoring::InterfaceName::Enum interface_;

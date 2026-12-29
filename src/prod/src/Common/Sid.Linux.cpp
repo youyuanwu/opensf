@@ -7,7 +7,6 @@
 #include <cerrno>
 #include <cstring>
 #include <stddef.h>
-#include <winbase.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
 #include "Common/ErrorCode.h"

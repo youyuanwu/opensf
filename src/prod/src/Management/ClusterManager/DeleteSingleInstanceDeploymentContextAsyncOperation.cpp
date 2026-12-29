@@ -3,7 +3,6 @@
 //------------------------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Timer.h"
@@ -35,9 +34,9 @@ class DeleteSingleInstanceDeploymentContextAsyncOperation::InnerDeleteApplicatio
 
 public:
     InnerDeleteApplicationTypeContextAsyncOperation(
-        __in DeleteSingleInstanceDeploymentContextAsyncOperation &owner,
-        __in RolloutManager &rolloutManager,
-        __in ApplicationTypeContext &appTypeContext,
+        DeleteSingleInstanceDeploymentContextAsyncOperation &owner,
+        RolloutManager &rolloutManager,
+        ApplicationTypeContext &appTypeContext,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent)
@@ -75,8 +74,8 @@ private:
 };
 
 DeleteSingleInstanceDeploymentContextAsyncOperation::DeleteSingleInstanceDeploymentContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in SingleInstanceDeploymentContext & context,
+    RolloutManager & rolloutManager,
+    SingleInstanceDeploymentContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

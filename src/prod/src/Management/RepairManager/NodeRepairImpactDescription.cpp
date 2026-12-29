@@ -60,7 +60,7 @@ ErrorCode NodeRepairImpactDescription::FromPublicApi(FABRIC_REPAIR_IMPACT_DESCRI
     return ErrorCode::Success();
 }
 
-void NodeRepairImpactDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
+void NodeRepairImpactDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
 {
     auto impactList = heap.AddItem<FABRIC_REPAIR_NODE_IMPACT_LIST>();
     auto impactCount = nodeImpactList_.size();
@@ -71,7 +71,7 @@ void NodeRepairImpactDescription::ToPublicApi(__in Common::ScopedHeap & heap, __
         nodeImpactList_[ix].ToPublicApi(heap, items[ix]);
     }
 
-    impactList->Count = static_cast<ULONG>(impactCount);
+    impactList->Count = static_cast<Common::Win32ULong>(impactCount);
     impactList->Items = items.GetRawArray();
 
     result.Kind = RepairImpactKind::ToPublicApi(kind_);

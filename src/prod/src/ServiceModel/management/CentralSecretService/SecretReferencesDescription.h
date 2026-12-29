@@ -22,8 +22,8 @@ namespace Management
             __declspec(property(get = get_SecretReferences)) std::vector<SecretReference> const & SecretReferences;
             std::vector<SecretReference> const & get_SecretReferences() const { return secretReferences_; }
 
-            Common::ErrorCode FromPublicApi(__in FABRIC_SECRET_REFERENCE_LIST const * referenceList);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SECRET_REFERENCE_LIST & referenceList) const;
+            Common::ErrorCode FromPublicApi(FABRIC_SECRET_REFERENCE_LIST const * referenceList);
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECRET_REFERENCE_LIST & referenceList) const;
             Common::ErrorCode Validate() const;
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()

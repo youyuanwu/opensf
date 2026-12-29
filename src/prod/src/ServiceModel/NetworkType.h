@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 #include "ServiceModel/InternalFabricTypes.h"
 #include "ServiceModel/NetworkTypeEnum.h"
@@ -32,7 +31,7 @@ namespace ServiceModel
         }
 
         std::wstring EnumToString(ServiceModel::NetworkType::Enum val);
-        Common::ErrorCode FromString(std::wstring const & value, __out Enum & val);
+        Common::ErrorCode FromString(std::wstring const & value, Enum & val);
         FABRIC_CONTAINER_NETWORK_TYPE ToPublicApi(Enum networkType);
         bool IsMultiNetwork(std::wstring const & networkingMode);
     };

@@ -6,7 +6,6 @@
 #include "Common/Environment.h"
 #include <cwchar>
 #include <stddef.h>
-#include <winbase.h>
 
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"

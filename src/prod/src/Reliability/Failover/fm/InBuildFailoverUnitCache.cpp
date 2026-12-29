@@ -52,7 +52,7 @@ InBuildFailoverUnitCache::InBuildFailoverUnitCache(
     }
 }
 
-void InBuildFailoverUnitCache::InitializeHealthSequence(__inout FABRIC_SEQUENCE_NUMBER & healthSequence) const
+void InBuildFailoverUnitCache::InitializeHealthSequence(FABRIC_SEQUENCE_NUMBER & healthSequence) const
 {
     AcquireReadLock grab(lock_);
 

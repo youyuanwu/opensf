@@ -6,6 +6,7 @@
 #include "Common/FabricSerializer.h"
 #include "Common/AssertWF.h"
 #include "Common/VariableArgument.h"
+#include <windows.h>
 #include <SfStatus.h>
 
 import opensf.data.status;

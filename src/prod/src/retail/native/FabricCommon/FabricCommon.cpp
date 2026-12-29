@@ -1120,8 +1120,8 @@ void EnsureDllModule()
     if (fields.Count && !fields.UserDataDescriptor)
         return ComUtility::OnPublicApiReturn(E_POINTER);
 
-    WriteStructuredTrace(0, {static_cast<EVENT_DESCRIPTOR const *>(eventPayload->EventDescriptor), 1},
-        {static_cast<EVENT_DATA_DESCRIPTOR *>(fields.UserDataDescriptor), fields.Count});
+    WriteStructuredTrace(0, {static_cast<TraceEventDescriptor const *>(eventPayload->EventDescriptor), 1},
+        {static_cast<TraceDataDescriptor *>(fields.UserDataDescriptor), fields.Count});
     return ComUtility::OnPublicApiReturn(S_OK);
 }
 

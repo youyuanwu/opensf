@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ComPointerFwd.h"
+
 namespace Naming
 {
     typedef Common::ComPointer<IFabricServicePartitionResolutionChangeHandler> IFabricServicePartitionResolutionChangeHandlerCPtr;

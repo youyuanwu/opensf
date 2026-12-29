@@ -45,13 +45,13 @@ bool RepairScopeIdentifierBase::operator != (RepairScopeIdentifierBase const & o
 
 ErrorCode RepairScopeIdentifierBase::FromPublicApi(FABRIC_REPAIR_SCOPE_IDENTIFIER const & publicDescription)
 {
-    UNREFERENCED_PARAMETER(publicDescription);
+    (void)publicDescription;
     return ErrorCodeValue::InvalidArgument;
 }
 
-void RepairScopeIdentifierBase::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_REPAIR_SCOPE_IDENTIFIER & result) const
+void RepairScopeIdentifierBase::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_SCOPE_IDENTIFIER & result) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     result.Kind = RepairScopeIdentifierKind::ToPublicApi(kind_);
     result.Value = NULL;
 }
@@ -74,10 +74,10 @@ Serialization::IFabricSerializable * RepairScopeIdentifierBase::FabricSerializer
     return CreateNew(kind);
 }
 
-NTSTATUS RepairScopeIdentifierBase::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Common::SfStatus RepairScopeIdentifierBase::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return STATUS_SUCCESS;
 }

@@ -148,7 +148,7 @@ namespace Naming
             serviceInitData[i] = (byte)i;
         }
 
-        groupServiceDescriptionStateful.InitializationDataSize = static_cast<ULONG>(serviceInitData.size());
+        groupServiceDescriptionStateful.InitializationDataSize = static_cast<Common::Win32ULong>(serviceInitData.size());
         groupServiceDescriptionStateful.InitializationData = serviceInitData.data();
 
         members[0].ServiceName = L"fabric:/application/servicegroup#a";
@@ -169,7 +169,7 @@ namespace Naming
         members[1].ServiceName = L"fabric:/application/servicegroup#b";
         members[1].ServiceType = L"BType";
         members[1].InitializationData = memberInitData.data();
-        members[1].InitializationDataSize = static_cast<ULONG>(memberInitData.size());
+        members[1].InitializationDataSize = static_cast<Common::Win32ULong>(memberInitData.size());
         members[1].Metrics = NULL;
         members[1].MetricCount = 0;
         members[1].Reserved = 0;
@@ -288,7 +288,7 @@ namespace Naming
         ServiceGroupServiceDescription description;
 
         auto hr = description.FromServiceGroupDescription(groupDescription);
-        expect(SUCCEEDED(hr)) << fatal;
+        expect(hr >= 0) << fatal;
 
         auto serviceDescription = description.GetRawPointer();
 
@@ -302,7 +302,7 @@ namespace Naming
         expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
         map<wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
-        for (ULONG i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
+        for (Common::Win32ULong i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
         {
             metrics[wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }
@@ -418,7 +418,7 @@ namespace Naming
         expect(NULL != serviceDescriptionStateful->Metrics) << fatal;
 
         map<wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> metrics;
-        for (ULONG i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
+        for (Common::Win32ULong i = 0; i < serviceDescriptionStateful->MetricCount; ++i)
         {
             metrics[wstring(serviceDescriptionStateful->Metrics[i].Name)] = serviceDescriptionStateful->Metrics[i];
         }

@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 #include "ServiceModel/InternalFabricTypes.h"
 
@@ -26,7 +25,7 @@ namespace ServiceModel
         FABRIC_PROGRESS_UNIT_TYPE ToPublicApi(Enum val);
         Enum FromPublicApi(FABRIC_PROGRESS_UNIT_TYPE val);
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum val);
+        void WriteToTextWriter(Common::TextWriter & w, Enum val);
 
         DECLARE_ENUM_STRUCTURED_TRACE( ProgressUnitType )
     };

@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "Common/Serializable.h"
 #include "Common/macro.h"
 
@@ -25,7 +24,7 @@ namespace Reliability
             AverageServiceLoad = 2
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
         BEGIN_DECLARE_ENUM_JSON_SERIALIZER(Enum)
             ADD_ENUM_VALUE(Invalid)

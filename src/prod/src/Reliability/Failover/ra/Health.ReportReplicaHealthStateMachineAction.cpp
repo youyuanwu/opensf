@@ -40,11 +40,9 @@ ReportReplicaHealthStateMachineAction::ReportReplicaHealthStateMachineAction(
 
 void ReportReplicaHealthStateMachineAction::OnPerformAction(
     std::wstring const &, 
-    Infrastructure::EntityEntryBaseSPtr const & entity, 
+    Infrastructure::EntityEntryBaseSPtr const &,
     ReconfigurationAgent & ra)
 {
-    UNREFERENCED_PARAMETER(entity);                                                   
-
     auto error = ra.HealthSubsystem.ReportReplicaEvent(type_, ftId_, isStateful_, replicaId_, instanceId_, *reportDescriptor_);
 
     RAEventSource::Events->ReplicaHealth(

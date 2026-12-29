@@ -21,7 +21,7 @@ namespace ServiceModel
             uint32 baselineErrorCount,
             uint32 baselineTotalCount,
             uint32 totalCount,
-            BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes,
+            unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes,
             HealthEvaluationList && unhealthyEvaluations);
 
         UpgradeDomainDeltaNodesCheckHealthEvaluation(UpgradeDomainDeltaNodesCheckHealthEvaluation && other) = default;
@@ -41,8 +41,8 @@ namespace ServiceModel
         __declspec(property(get = get_TotalCount)) uint32 TotalCount;
         uint32 get_TotalCount() const { return totalCount_; }
 
-        __declspec(property(get = get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) BYTE MaxPercentUpgradeDomainDeltaUnhealthyNodes;
-        BYTE get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
+        __declspec(property(get = get_MaxPercentUpgradeDomainDeltaUnhealthyNodes)) unsigned char MaxPercentUpgradeDomainDeltaUnhealthyNodes;
+        unsigned char get_MaxPercentUpgradeDomainDeltaUnhealthyNodes() const { return maxPercentUpgradeDomainDeltaUnhealthyNodes_; }
 
         virtual void SetDescription() override;
 
@@ -76,7 +76,7 @@ namespace ServiceModel
         uint32 baselineErrorCount_;
         uint32 baselineTotalCount_;
         uint32 totalCount_;
-        BYTE maxPercentUpgradeDomainDeltaUnhealthyNodes_;
+        unsigned char maxPercentUpgradeDomainDeltaUnhealthyNodes_;
     };
 
     DEFINE_HEALTH_EVALUATION_ACTIVATOR( UpgradeDomainDeltaNodesCheckHealthEvaluation, FABRIC_HEALTH_EVALUATION_KIND_UPGRADE_DOMAIN_DELTA_NODES_CHECK )

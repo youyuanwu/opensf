@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigSettingsConfigStore.h"
-#include <sal.h>
 #include "Common/ConfigSettings.h"
 #include "Common/ConfigStore.h"
 #include "Common/RwLock.h"
@@ -73,7 +72,7 @@ void ConfigSettingsConfigStore::GetKeys(wstring const & sectionName, StringColle
     }
 }
 
-wstring ConfigSettingsConfigStore::ReadString(wstring const & section, wstring const & key, __out bool & isEncrypted) const
+wstring ConfigSettingsConfigStore::ReadString(wstring const & section, wstring const & key, bool & isEncrypted) const
 {
     AcquireReadLock lock(lock_);
 
@@ -158,7 +157,7 @@ bool ConfigSettingsConfigStore::Update(ConfigSettings const & updatedSettings)
 
 void ConfigSettingsConfigStore::ProcessAddedOrRemovedSection(
     ConfigSection const & section,
-    __inout vector<pair<wstring, wstring>> & changes)
+    vector<pair<wstring, wstring>> & changes)
 {
     for(auto paramIter = section.Parameters.begin(); 
         paramIter != section.Parameters.end(); 
@@ -171,7 +170,7 @@ void ConfigSettingsConfigStore::ProcessAddedOrRemovedSection(
 void ConfigSettingsConfigStore::ProcessModifiedSection(
     ConfigSection const & existingSection,
     ConfigSection const & updatedSection,
-    __inout vector<pair<wstring, wstring>> & changes)
+    vector<pair<wstring, wstring>> & changes)
 {
     for(auto existingParamIter = existingSection.Parameters.begin(); 
         existingParamIter != existingSection.Parameters.end(); 

@@ -107,11 +107,9 @@ export using ::KMemRef;
 export using ::KSharedPtr;
 export using ::KtlSystem;
 export using ::KtlSystemBase;
-export using ::PEVENT_TRACE_PROPERTIES;
 export using ::PSID;
 export using ::PSECURITY_DESCRIPTOR;
 export using ::LARGE_INTEGER;
-export using ::TRACEHANDLE;
 export using ::Trace;
 export using ::WELL_KNOWN_SID_TYPE;
 export using ::WinAnonymousSid;
@@ -177,8 +175,6 @@ export namespace Common
     using ::Common::ComPointer;
     using ::Common::ComProxyAsyncOperation;
     using ::Common::ComProxyConfigStore;
-    using ::Common::ComProxyXmlLiteReader;
-    using ::Common::ComProxyXmlLiteReaderUPtr;
     using ::Common::ComSecureStringResult;
     using ::Common::ComStringCollectionResult;
     using ::Common::ComStringResult;
@@ -584,7 +580,7 @@ export namespace opensf::abi
     inline constexpr auto ControlCError = ERROR_CONTROL_C_EXIT;
     inline constexpr auto ControlCStatus = STATUS_CONTROL_C_EXIT;
     inline constexpr auto Synchronize = SYNCHRONIZE;
-    inline constexpr auto DirectoryLink = SYMBOLIC_LINK_FLAG_DIRECTORY;
+    inline constexpr int DirectoryLink = 0x1;
     inline constexpr auto GroupDomainId = SECURITY_LINUX_DOMAIN_GROUP_RID;
     inline constexpr auto UserDomainId = SECURITY_LINUX_DOMAIN_RID;
     inline constexpr auto Infinite = INFINITE;
@@ -596,5 +592,5 @@ export namespace opensf::abi
     inline constexpr auto ErrorFileNotFound = ERROR_FILE_NOT_FOUND;
     inline constexpr auto ErrorPathNotFound = ERROR_PATH_NOT_FOUND;
     inline constexpr auto ErrorInvalidName = ERROR_INVALID_NAME;
-    inline constexpr auto DetachedProcess = DETACHED_PROCESS;
+    inline constexpr int DetachedProcess = 0x00000008;
 }

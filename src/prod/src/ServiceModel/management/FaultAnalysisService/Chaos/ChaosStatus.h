@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include <string>
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -31,7 +30,7 @@ namespace Management
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-            Common::ErrorCode FromPublicApi(__in FABRIC_CHAOS_STATUS const & publicStatus, __out Enum & status);
+            Common::ErrorCode FromPublicApi(FABRIC_CHAOS_STATUS const & publicStatus, Enum & status);
             FABRIC_CHAOS_STATUS ToPublicApi(Enum const & status);
             std::wstring ToString(ChaosStatus::Enum const & val);
 

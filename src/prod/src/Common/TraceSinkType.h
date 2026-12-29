@@ -5,13 +5,13 @@
 
 #pragma once
 
-#include <windef.h>
+#include <stdint.h>
 
 namespace Common
 {
     namespace TraceSinkType
     {
-        enum Enum : UCHAR
+        enum Enum : uint8_t
         {
             ETW = 0,
             TextFile = 1,

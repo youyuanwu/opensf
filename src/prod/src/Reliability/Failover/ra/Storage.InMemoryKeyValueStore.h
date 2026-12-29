@@ -27,7 +27,7 @@ namespace Reliability
 
                 Common::ErrorCode Enumerate(
                     Storage::Api::RowType::Enum type,
-                    __out std::vector<Storage::Api::Row>&  rows) override
+                    std::vector<Storage::Api::Row>&  rows) override
                 {
                     Common::AcquireExclusiveLock grab(lock_);
                     return state_->Enumerate(type, rows);
@@ -41,7 +41,7 @@ namespace Reliability
                     Common::AsyncCallback const & callback,
                     Common::AsyncOperationSPtr const & parent) override
                 {
-                    UNREFERENCED_PARAMETER(timeout);
+                    (void)timeout;
 
                     Common::ErrorCode error;
 

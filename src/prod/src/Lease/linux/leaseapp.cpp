@@ -287,9 +287,9 @@ Return Value:
     //
     LeasingApplicationContext->ProcessHandle = ProcessHandle;
 
-    LeasingApplicationContext->GlobalLeaseExpireTime.QuadPart = MAXLONGLONG;
+    LeasingApplicationContext->GlobalLeaseExpireTime.QuadPart = INT64_MAX;
 
-    LeasingApplicationContext->LastGrantExpireTime.QuadPart = MAXLONGLONG;
+    LeasingApplicationContext->LastGrantExpireTime.QuadPart = INT64_MAX;
 
     //
     // Initialize hash tables.

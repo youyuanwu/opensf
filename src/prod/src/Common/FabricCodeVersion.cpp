@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricCodeVersion.h"
-#include <sal.h>
 #include <stddef.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -163,7 +162,7 @@ bool FabricCodeVersion::operator != (FabricCodeVersion const & other) const
     return !(*this == other);
 }
 
-void FabricCodeVersion::WriteTo(__in Common::TextWriter& w, Common::FormatOptions const &) const
+void FabricCodeVersion::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
 {
     w.Write(ToString());
 }    
@@ -173,7 +172,7 @@ wstring FabricCodeVersion::ToString() const
     return wformatString("{0}.{1}.{2}.{3}", majorVersion_, minorVersion_, buildVersion_, hotfixVersion_);
 }
 
-ErrorCode FabricCodeVersion::FromString(wstring const & fabricCodeVersionString, __out FabricCodeVersion & fabricCodeVersion)
+ErrorCode FabricCodeVersion::FromString(wstring const & fabricCodeVersionString, FabricCodeVersion & fabricCodeVersion)
 {
     std::vector<wstring> tokens;
     StringUtility::Split<wstring>(fabricCodeVersionString, tokens, Delimiter);
@@ -194,7 +193,7 @@ ErrorCode FabricCodeVersion::FromString(wstring const & fabricCodeVersionString,
     }
 }
 
-bool FabricCodeVersion::TryParse(std::wstring const & input, __out FabricCodeVersion & result)
+bool FabricCodeVersion::TryParse(std::wstring const & input, FabricCodeVersion & result)
 {
     auto error = FabricCodeVersion::FromString(input, result);
     return error.IsSuccess();

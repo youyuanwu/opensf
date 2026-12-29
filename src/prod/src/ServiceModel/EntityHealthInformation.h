@@ -46,7 +46,7 @@ namespace ServiceModel
 
         __declspec(property(get = get_EntityInstance, put = set_EntityInstance)) FABRIC_INSTANCE_ID EntityInstance;
         virtual FABRIC_INSTANCE_ID get_EntityInstance() const { return FABRIC_INVALID_INSTANCE_ID; }
-        virtual void set_EntityInstance(FABRIC_INSTANCE_ID value) { UNREFERENCED_PARAMETER(value); Common::Assert::CodingError("EntityHealthInformation base or derived object does not have implementation of set_EntityInstance"); }
+        virtual void set_EntityInstance(FABRIC_INSTANCE_ID value) { (void)value; Common::Assert::CodingError("EntityHealthInformation base or derived object does not have implementation of set_EntityInstance"); }
 
         // Should be overridden by all entities with instance
         virtual bool HasUnknownInstance() const { return false; }
@@ -54,7 +54,7 @@ namespace ServiceModel
         Common::ErrorCode CheckAgainstInstance(
             FABRIC_INSTANCE_ID currentInstance,
             bool isDeleteReport,
-            __out bool & cleanPreviousReports) const;
+            bool & cleanPreviousReports) const;
 
         // kind_ is always initialized in derived classes, do not add dynamic size
         BEGIN_BASE_DYNAMIC_SIZE_ESTIMATION()
@@ -102,25 +102,25 @@ namespace ServiceModel
             std::wstring const & applicationName,
             FABRIC_INSTANCE_ID applicationInstanceId);
 
-        virtual void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         virtual Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __in FABRIC_HEALTH_INFORMATION * commonHealthInformation,
-            __out FABRIC_HEALTH_REPORT & healthReport) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_INFORMATION * commonHealthInformation,
+            FABRIC_HEALTH_REPORT & healthReport) const;
 
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_HEALTH_REPORT const & healthReport,
-            __inout HealthInformation & commonHealthInformation,
-            __out AttributeList & attributes);
+            HealthInformation & commonHealthInformation,
+            AttributeList & attributes);
 
         // Needed for serialization activation feature
         static Serialization::IFabricSerializable * FabricSerializerActivator(
             Serialization::FabricTypeInformation typeInformation);
 
         virtual Common::SfStatus GetTypeInformation(
-            __out Serialization::FabricTypeInformation & typeInformation) const;
+            Serialization::FabricTypeInformation & typeInformation) const;
 
         static EntityHealthInformation * CreateNew(FABRIC_HEALTH_REPORT_KIND kind);
         static EntityHealthInformationSPtr CreateSPtr(FABRIC_HEALTH_REPORT_KIND kind);

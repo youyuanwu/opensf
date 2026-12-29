@@ -303,7 +303,7 @@ void Score::UpdateMetricScores(NodeMetrics const& newNodeChanges, NodeMetrics co
 
             ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
             {
-                UNREFERENCED_PARAMETER(isScopedDefragMetric);
+                (void)isScopedDefragMetric;
 
                 int64 loadLevelOld = node->GetLoadLevel(totalMetricIndex);
                 int64 loadLevelNew = node->GetLoadLevel(totalMetricIndex, oldChanges.Values[totalMetricIndex]);
@@ -397,7 +397,7 @@ void Score::UndoMetricScoresForDynamicLoads(NodeMetrics const& newNodeChanges, N
 
         ForEachValidMetric(node, [&](size_t totalMetricIndex, size_t globalMetricIndex, bool isDefragMetric, bool isScopedDefragMetric)
         {
-            UNREFERENCED_PARAMETER(globalMetricIndex);
+            (void)globalMetricIndex;
             if (isDefragMetric && isScopedDefragMetric)
             {
                 // Restore old dynamic load state

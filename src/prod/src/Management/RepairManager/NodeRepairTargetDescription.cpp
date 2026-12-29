@@ -50,12 +50,12 @@ ErrorCode NodeRepairTargetDescription::FromPublicApi(FABRIC_REPAIR_TARGET_DESCRI
 
     vector<wstring> nodeList;
 
-    for (ULONG ix = 0; ix < publicNodeList->Count; ++ix)
+    for (Common::Win32ULong ix = 0; ix < publicNodeList->Count; ++ix)
     {
         wstring targetName;
 
-        HRESULT hr = StringUtility::LpcwstrToWstring(publicNodeList->Items[ix], false, targetName);
-        if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+        Common::SfResult hr = StringUtility::LpcwstrToWstring(publicNodeList->Items[ix], false, targetName);
+        if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
         nodeList.push_back(move(targetName));
     }
@@ -65,7 +65,7 @@ ErrorCode NodeRepairTargetDescription::FromPublicApi(FABRIC_REPAIR_TARGET_DESCRI
     return ErrorCode::Success();
 }
 
-void NodeRepairTargetDescription::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_REPAIR_TARGET_DESCRIPTION & result) const
+void NodeRepairTargetDescription::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_TARGET_DESCRIPTION & result) const
 {
     auto publicNodeList = heap.AddItem<FABRIC_STRING_LIST>();
     StringList::ToPublicAPI(heap, nodeList_, publicNodeList);

@@ -24,10 +24,8 @@ TraceMovementAction::TraceMovementAction(LoadBalancingComponent::FailoverUnitMov
 {
 }
 
-int TraceMovementAction::OnPerformAction(FailoverManager & fm)
+int TraceMovementAction::OnPerformAction(FailoverManager &)
 {
-    UNREFERENCED_PARAMETER(fm);
-
     return 0;
 }
 
@@ -72,10 +70,8 @@ TraceAutoScaleAction::TraceAutoScaleAction(int targetReplicaSetSize)
 {
 }
 
-int TraceAutoScaleAction::OnPerformAction(FailoverManager & fm)
+int TraceAutoScaleAction::OnPerformAction(FailoverManager &)
 {
-    UNREFERENCED_PARAMETER(fm);
-
     return 0;
 }
 

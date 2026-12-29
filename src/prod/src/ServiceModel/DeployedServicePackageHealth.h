@@ -41,8 +41,8 @@ namespace ServiceModel
         std::wstring const& get_NodeName() const { return nodeName_; }
          
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH & publicDeployedServicePackageHealth) const;
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH & publicDeployedServicePackageHealth) const;
 
         Common::ErrorCode FromPublicApi(
             FABRIC_DEPLOYED_SERVICE_PACKAGE_HEALTH const & publicDeployedServicePackageHealth);

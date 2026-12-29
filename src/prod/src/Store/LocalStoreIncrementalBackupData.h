@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Store
 {
 	class LocalStoreIncrementalBackupData : public Serialization::FabricSerializable
@@ -20,7 +22,7 @@ namespace Store
         LocalStoreIncrementalBackupData(
             bool allowIncrementalBackup, 
             Common::Guid backupChainGuid,
-            ULONG prevBackupIndex)
+            Common::Win32ULong prevBackupIndex)
             : allowIncrementalBackup_(allowIncrementalBackup)
             , backupChainGuid_(backupChainGuid)
             , prevBackupIndex_(prevBackupIndex)
@@ -33,8 +35,8 @@ namespace Store
         __declspec(property(get = get_BackupChainGuid)) Common::Guid const & BackupChainGuid;
         Common::Guid const & get_BackupChainGuid() const { return backupChainGuid_; }
 
-        __declspec(property(get = get_PreviousBackupIndex)) ULONG const & PreviousBackupIndex;
-        ULONG const & get_PreviousBackupIndex() const { return prevBackupIndex_; }
+        __declspec(property(get = get_PreviousBackupIndex)) Common::Win32ULong const & PreviousBackupIndex;
+        Common::Win32ULong const & get_PreviousBackupIndex() const { return prevBackupIndex_; }
 
 		void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
@@ -43,7 +45,7 @@ namespace Store
 	private:
 		bool allowIncrementalBackup_;
         Common::Guid backupChainGuid_;
-        ULONG prevBackupIndex_;
+        Common::Win32ULong prevBackupIndex_;
 	};
 }
 

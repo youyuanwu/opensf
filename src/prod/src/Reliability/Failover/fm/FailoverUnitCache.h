@@ -36,14 +36,14 @@ namespace Reliability
                 Visitor(FailoverUnitCache const& cache, bool randomAccess, Common::TimeSpan timeout, bool executeStateMachine);
 
                 LockedFailoverUnitPtr MoveNext();
-                LockedFailoverUnitPtr MoveNext(__out bool & result, FailoverUnitId & failoverUnitId);
+                LockedFailoverUnitPtr MoveNext(bool & result, FailoverUnitId & failoverUnitId);
 
                 void Reset();
 
             private:
                 FailoverUnitCache const& cache_;
                 std::vector<FailoverUnitId> shuffleTable_;
-                std::atomic<LONG> index_;
+                std::atomic<int32> index_;
                 Common::TimeSpan timeout_;
                 bool executeStateMachine_;
             };
@@ -90,10 +90,10 @@ namespace Reliability
 
             bool TryGetLockedFailoverUnit(
                 FailoverUnitId const& failoverUnitId,
-                __out LockedFailoverUnitPtr & failoverUnit) const;
+                LockedFailoverUnitPtr & failoverUnit) const;
             bool TryGetLockedFailoverUnit(
                 FailoverUnitId const& failoverUnitId,
-                __out LockedFailoverUnitPtr & failoverUnit,
+                LockedFailoverUnitPtr & failoverUnit,
                 Common::TimeSpan timeout,
                 bool executeStateMachine = false) const;
 
@@ -104,7 +104,7 @@ namespace Reliability
             bool IsSafeToRemove(FailoverUnit const& failoverUnit) const;
             void SaveLookupVersion(int64 lookupVersion);
 
-            Common::ErrorCode GetConsistencyUnitDescriptions(std::wstring const& serviceName, __out std::vector<ConsistencyUnitDescription> & consistencyUnitDescriptions) const;
+            Common::ErrorCode GetConsistencyUnitDescriptions(std::wstring const& serviceName, std::vector<ConsistencyUnitDescription> & consistencyUnitDescriptions) const;
 
             void AddThreadContexts();
 
@@ -120,17 +120,17 @@ namespace Reliability
                 bool shouldUpdateLookupVersion,
                 bool shouldReportHealth,
                 Common::ErrorCode error,
-                __out int64 & plbDuration);
+                int64 & plbDuration);
 
         private:
 
             void PreUpdateFailoverUnit(
                 LockedFailoverUnitPtr & failoverUnit,
-                __out PersistenceState::Enum & persistenceState,
-                __out bool & shouldUpdateLookupVersion,
-                __out bool & shouldReportHealth);
+                PersistenceState::Enum & persistenceState,
+                bool & shouldUpdateLookupVersion,
+                bool & shouldReportHealth);
 
-            void UpdatePlacementAndLoadBalancer(LockedFailoverUnitPtr & failoverUnit, PersistenceState::Enum pstate, __out int64 & plbDuration) const;
+            void UpdatePlacementAndLoadBalancer(LockedFailoverUnitPtr & failoverUnit, PersistenceState::Enum pstate, int64 & plbDuration) const;
 
             FailoverManager& fm_;
             FailoverManagerStore& fmStore_;

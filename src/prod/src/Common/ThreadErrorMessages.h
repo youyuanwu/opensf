@@ -7,8 +7,8 @@
 
 #include <map>
 #include <string>
-#include <windef.h>
 #include "Common/RwLock.h"
+#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -17,12 +17,12 @@ namespace Common
     public:
         ThreadErrorMessages();
 
-        DWORD SetMessage(std::wstring const &);
+        Win32ULong SetMessage(std::wstring const &);
         std::wstring GetMessage();
-        void ClearMessage(DWORD tid);
+        void ClearMessage(Win32ULong tid);
 
     private:
-        std::map<DWORD, std::wstring> tidMessages_;
+        std::map<Win32ULong, std::wstring> tidMessages_;
         RwLock lock_;
     };
 }

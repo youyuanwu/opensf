@@ -62,7 +62,7 @@ namespace ServiceModel
 
             Common::ErrorCode TryValidate(std::wstring const & traceId) const override;
 
-            void WriteTo(__in Common::TextWriter &, Common::FormatOptions const &) const;
+            void WriteTo(Common::TextWriter &, Common::FormatOptions const &) const;
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY_CHAIN()

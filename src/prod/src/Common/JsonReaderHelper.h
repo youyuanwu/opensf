@@ -12,15 +12,12 @@
 #include <vector>
 #include <ktl.h>
 #include <limits.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricConfigVersion.h"
 #include "Common/Guid.h"
 #include "Common/IntegerTypes.h"
-#include "Common/JsonInterface.h"
-#include "Common/JsonReader.h"
 #include "Common/JsonReaderWriter.h"
 #include "Common/LargeInteger.h"
 #include "Common/NamingUri.h"
@@ -31,6 +28,7 @@
 #include "Common/TimeSpan.h"
 #include "Common/Uri.h"
 #include "Common/Utility.h"
+#include "Common/Win32Types.h"
 #include "ServiceModel/federation/NodeId.h"
 #include <utility>
 
@@ -65,41 +63,41 @@ namespace Common
         JsonSerializerFlags get_Flags() const { return m_pSerializerFlags; }
 
         template<class T>
-        static HRESULT Set(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set(JsonReaderVisitor* pVisitor, void* pData)
         {
             static_assert(false, "Unknown object format");
         }
         template<class T>
-        static HRESULT SetInt64AsNumber(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult SetInt64AsNumber(JsonReaderVisitor* pVisitor, void* pData)
         {
             static_assert(false, "Unknown object format");
         }
         template<>
-        static HRESULT Set<bool>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<bool>(JsonReaderVisitor* pVisitor, void* pData)
         {
             JsonTokenType tokenType = JsonTokenType_NotStarted;
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
             bool *pbData = (bool*)(pData);
             switch(tokenType)
             {
-            case JsonTokenType_True: *pbData = true; return S_OK;
-            case JsonTokenType_False: *pbData = false; return S_OK;
+            case JsonTokenType_True: *pbData = true; return HResultValues::Success;
+            case JsonTokenType_False: *pbData = false; return HResultValues::Success;
             default: 
-                return E_FAIL; // expected bool value
+                return HResultValues::OperationFailed; // expected bool value
             }
         }
 
         template<>
-        static HRESULT Set<byte>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<byte>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
-            if (dblValue < 0) { return E_FAIL; }
-            if (dblValue > UCHAR_MAX) { return E_FAIL; }
+            if (dblValue < 0) { return HResultValues::OperationFailed; }
+            if (dblValue > UCHAR_MAX) { return HResultValues::OperationFailed; }
 
             byte* pnData = (byte*)pData;
             *pnData = (byte)dblValue;
@@ -107,11 +105,11 @@ namespace Common
         }
                 
         template<>
-        static HRESULT Set<double>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<double>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
             double* pnData = (double*)pData;
             *pnData = (double)dblValue;
@@ -120,75 +118,45 @@ namespace Common
 
 #if !defined(PLATFORM_UNIX)
         template<>
-        static HRESULT Set<LONG>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<Win32Long>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
-            if (dblValue < LONG_MIN) { return E_FAIL; }
-            if (dblValue > LONG_MAX) { return E_FAIL; }
+            if (dblValue < LONG_MIN) { return HResultValues::OperationFailed; }
+            if (dblValue > LONG_MAX) { return HResultValues::OperationFailed; }
 
-            LONG* pnData = (LONG*)pData;
-            *pnData = (LONG)dblValue;
+            Win32Long* pnData = (Win32Long*)pData;
+            *pnData = (Win32Long)dblValue;
             return hr;
         }
 
         template<>
-        static HRESULT Set<ULONG>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<Win32ULong>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
-            if (dblValue < 0) { return E_FAIL; }
-            if (dblValue > ULONG_MAX) { return E_FAIL; }
+            if (dblValue < 0) { return HResultValues::OperationFailed; }
+            if (dblValue > ULONG_MAX) { return HResultValues::OperationFailed; }
 
-            ULONG* pnData = (ULONG*)pData;
-            *pnData = (ULONG)dblValue;
+            Win32ULong* pnData = (Win32ULong*)pData;
+            *pnData = (Win32ULong)dblValue;
             return hr;
-        }
-#else
-        template<>
-        static HRESULT Set<INT64>(JsonReaderVisitor* pVisitor, void* pData)
-        {
-            std::wstring strValue;
-            HRESULT hr = Set<std::wstring>(pVisitor, &strValue);
-            if (FAILED(hr)) { return hr; }
-
-            INT64 *nValue = (INT64*) pData;
-            *nValue = 0;
-            if (strValue.empty()) { return S_OK; }
-            if (!StringUtility::TryFromWString<INT64>(strValue, *nValue)) return E_FAIL;
-
-            return S_OK;
-        }
-
-        template<>
-        static HRESULT Set<UINT64>(JsonReaderVisitor* pVisitor, void* pData)
-        {
-            std::wstring strValue;
-            HRESULT hr = Set<std::wstring>(pVisitor, &strValue);
-            if (FAILED(hr)) { return hr; }
-
-            UINT64 *nValue = (UINT64*) pData;
-            *nValue = 0;
-            if (strValue.empty()) { return S_OK; }
-            if (!StringUtility::TryFromWString<UINT64>(strValue, *nValue)) return E_FAIL;
-
-            return S_OK;
         }
 #endif
 
         template<>
-        static HRESULT Set<int>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<int>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
-            if (dblValue < INT_MIN) { return E_FAIL; }
-            if (dblValue > INT_MAX) { return E_FAIL; }
+            if (dblValue < INT_MIN) { return HResultValues::OperationFailed; }
+            if (dblValue > INT_MAX) { return HResultValues::OperationFailed; }
 
             int* pnData = (int*)pData;
             *pnData = (int)dblValue;
@@ -196,14 +164,14 @@ namespace Common
         }
 
         template<>
-        static HRESULT Set<unsigned int>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<unsigned int>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
-            if (dblValue < 0) { return E_FAIL; }
-            if (dblValue > UINT_MAX) { return E_FAIL; }
+            if (dblValue < 0) { return HResultValues::OperationFailed; }
+            if (dblValue > UINT_MAX) { return HResultValues::OperationFailed; }
 
             unsigned int* pnData = (unsigned int*)pData;
             *pnData = (unsigned int)dblValue;
@@ -211,102 +179,102 @@ namespace Common
         }
 
         template<>
-        static HRESULT SetInt64AsNumber<INT64>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult SetInt64AsNumber<int64>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
-            if (dblValue < LLONG_MIN) { return E_FAIL; }
-            if (dblValue > LLONG_MAX) { return E_FAIL; }
+            if (dblValue < LLONG_MIN) { return HResultValues::OperationFailed; }
+            if (dblValue > LLONG_MAX) { return HResultValues::OperationFailed; }
 
-            INT64* pnData = (INT64*)pData;
-            *pnData = (INT64)dblValue;
+            int64* pnData = (int64*)pData;
+            *pnData = (int64)dblValue;
             return hr;
         }
 
         template<>
-        static HRESULT SetInt64AsNumber<UINT64>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult SetInt64AsNumber<uint64>(JsonReaderVisitor* pVisitor, void* pData)
         {
             double dblValue = 0.0;
-            HRESULT hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetNumberValue(&dblValue);
+            if (hr < 0) { return hr; }
 
-            if (dblValue < 0) { return E_FAIL; }
-            if (dblValue > ULLONG_MAX) { return E_FAIL; }
+            if (dblValue < 0) { return HResultValues::OperationFailed; }
+            if (dblValue > ULLONG_MAX) { return HResultValues::OperationFailed; }
 
-            UINT64* pnData = (UINT64*)pData;
-            *pnData = (UINT64)dblValue;
+            uint64* pnData = (uint64*)pData;
+            *pnData = (uint64)dblValue;
             return hr;
         }
 
         template<>
-        static HRESULT Set<Guid>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<Guid>(JsonReaderVisitor* pVisitor, void* pData)
         {
             std::wstring buffer;
             auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
-            if (FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             Guid* pGuid = (Guid*)pData;
             *pGuid = Guid(buffer);
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<>
-        static HRESULT Set<DateTime>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<DateTime>(JsonReaderVisitor* pVisitor, void* pData)
         {
             std::wstring strValue;
-            HRESULT hr = Set<std::wstring>(pVisitor, &strValue);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = Set<std::wstring>(pVisitor, &strValue);
+            if (hr < 0) { return hr; }
 
             DateTime *pDateTime = (DateTime *)pData;
             if (strValue.empty()) 
             {
                 *pDateTime = DateTime(0); 
-                return S_OK;
+                return HResultValues::Success;
             }
 
             if (!DateTime::TryParse(strValue, *pDateTime))
             {
-                __int64 ticks = 0;
-                if (!StringUtility::TryFromWString<__int64>(strValue, ticks)) return E_FAIL;
+                int64 ticks = 0;
+                if (!StringUtility::TryFromWString<int64>(strValue, ticks)) return HResultValues::OperationFailed;
                 *pDateTime = DateTime(ticks);
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
         
         template<>
-        static HRESULT Set<TimeSpan>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<TimeSpan>(JsonReaderVisitor* pVisitor, void* pData)
         {
             std::wstring strValue;
-            HRESULT hr = Set<std::wstring>(pVisitor, &strValue);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = Set<std::wstring>(pVisitor, &strValue);
+            if (hr < 0) { return hr; }
 
             TimeSpan* pTimeSpan = (TimeSpan *)pData;
-            if (strValue.empty()) { return S_OK; }
+            if (strValue.empty()) { return HResultValues::Success; }
             if (!TimeSpan::TryFromIsoString(strValue, *pTimeSpan))
             {
                 int64 millis = 0;
-                if (!StringUtility::TryFromWString<int64>(strValue, millis)) return E_FAIL;
+                if (!StringUtility::TryFromWString<int64>(strValue, millis)) return HResultValues::OperationFailed;
 
                 *pTimeSpan = TimeSpan::FromMilliseconds(static_cast<double>(millis));
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<>
-        static HRESULT Set<std::wstring>(JsonReaderVisitor* pVisitor, void* pData)
+        static SfResult Set<std::wstring>(JsonReaderVisitor* pVisitor, void* pData)
         {
             //
             // This code to read numbers as wstring exists only to support deserializing enum's given as
             // string. This can be improved.
             //
             JsonTokenType tokenType;
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
             std::wstring* pstrData = (std::wstring *)pData;
             if (tokenType == JsonTokenType_String)
@@ -315,62 +283,62 @@ namespace Common
             }
             else if (tokenType == JsonTokenType_Number)
             {
-                DOUBLE number;
+                double number;
                 hr = pVisitor->m_pReader->GetNumberValue(&number);
-                if (FAILED(hr)) { return hr; }
-                *pstrData = StringUtility::ToWString<DOUBLE>(number);
+                if (hr < 0) { return hr; }
+                *pstrData = StringUtility::ToWString<double>(number);
 
-                return S_OK;
+                return HResultValues::Success;
             }
 
-            return E_FAIL;
+            return HResultValues::OperationFailed;
         }
 
         template<>
-        static HRESULT Set<LargeInteger>(JsonReaderVisitor* pVisitor, void *pData)
+        static SfResult Set<LargeInteger>(JsonReaderVisitor* pVisitor, void *pData)
         {
             std::wstring buffer;
             auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
-            if (FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             LargeInteger* plargeInt = (LargeInteger *)pData;
-            if (!LargeInteger::TryParse(buffer, *plargeInt)) return E_FAIL;
+            if (!LargeInteger::TryParse(buffer, *plargeInt)) return HResultValues::OperationFailed;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<>
-        static HRESULT Set<Uri>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<Uri>(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::wstring buffer;
             auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
-            if (FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             Uri *uri = (Uri *)pData;
-            if (!Uri::TryParse(buffer, *uri)) return E_FAIL;
+            if (!Uri::TryParse(buffer, *uri)) return HResultValues::OperationFailed;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<>
-        static HRESULT Set<NamingUri>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<NamingUri>(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::wstring buffer;
             auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
-            if (FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             NamingUri *nuri = (NamingUri *)pData;
-            if (!NamingUri::TryParse(buffer, *nuri)) return E_FAIL;
+            if (!NamingUri::TryParse(buffer, *nuri)) return HResultValues::OperationFailed;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<>
-        static HRESULT Set<FabricConfigVersion>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<FabricConfigVersion>(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::wstring buffer;
             auto hr = ReadJsonString(*pVisitor->m_pReader, buffer);
-            if (FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             FabricConfigVersion *pVersion = (FabricConfigVersion *)pData;
             auto error = FabricConfigVersion::FromString(buffer, *pVersion);
@@ -378,89 +346,87 @@ namespace Common
             return error.ToHResult();
         }
 
-#if !defined(PLATFORM_UNIX) 
         template<>
-        static HRESULT Set<__int64>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<int64>(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::wstring strValue;
-            HRESULT hr = Set<std::wstring>(pVisitor, &strValue);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = Set<std::wstring>(pVisitor, &strValue);
+            if (hr < 0) { return hr; }
 
-            __int64 *nValue = (__int64*) pData;
+            int64 *nValue = (int64*) pData;
             *nValue = 0;
-            if (strValue.empty()) { return S_OK; }
-            if (!StringUtility::TryFromWString<__int64>(strValue, *nValue)) return E_FAIL;
+            if (strValue.empty()) { return HResultValues::Success; }
+            if (!StringUtility::TryFromWString<int64>(strValue, *nValue)) return HResultValues::OperationFailed;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<>
-        static HRESULT Set<unsigned __int64>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<uint64>(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::wstring strValue;
-            HRESULT hr = Set<std::wstring>(pVisitor, &strValue);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = Set<std::wstring>(pVisitor, &strValue);
+            if (hr < 0) { return hr; }
 
-            unsigned __int64 *nValue = (unsigned __int64*) pData;
+            uint64 *nValue = (uint64*) pData;
             *nValue = 0;
-            if (strValue.empty()) { return S_OK; }
-            if (!StringUtility::TryFromWString<unsigned __int64>(strValue, *nValue)) return E_FAIL;
+            if (strValue.empty()) { return HResultValues::Success; }
+            if (!StringUtility::TryFromWString<uint64>(strValue, *nValue)) return HResultValues::OperationFailed;
 
-            return S_OK;
+            return HResultValues::Success;
         }
-#endif
 
         // Specialcasing NodeId since vftable cannot be added to nodeid without breaking compat.
         template<>
-        static HRESULT Set<Federation::NodeId>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult Set<Federation::NodeId>(JsonReaderVisitor *pVisitor, void *pData)
         {
             InternalNodeId nodeIdInternal;
             
             // The current token should already be begin object.
             JsonTokenType tokenType;
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
-            if(tokenType != JsonTokenType_BeginObject) { return E_FAIL; }
+            if(tokenType != JsonTokenType_BeginObject) { return HResultValues::OperationFailed; }
 
             hr = nodeIdInternal.FromJson(*pVisitor);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             hr = pVisitor->ParseJsonObject();
 
             Federation::NodeId *nodeId = (Federation::NodeId*)pData;
             *nodeId = Federation::NodeId(nodeIdInternal.id_);
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<class T>
-        static HRESULT SetEnum(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetEnum(JsonReaderVisitor *pVisitor, void *pData)
         {
             T * enumVal = (T*)pData;
 
             JsonTokenType tokenType;
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
             if (tokenType == JsonTokenType_Number)
             {
                 hr = Set<int>(pVisitor, pData);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
             }
             else
             {
                 std::wstring strValue;
                 hr = Set<std::wstring>(pVisitor, &strValue);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 Common::ErrorCode error = Common::WStringToEnum(strValue, *enumVal);
-                if (error.IsSuccess()) { return S_OK; }
+                if (error.IsSuccess()) { return HResultValues::Success; }
 
-                if (!StringUtility::TryFromWString<int>(strValue, (int &)*enumVal)) { return E_FAIL; }
+                if (!StringUtility::TryFromWString<int>(strValue, (int &)*enumVal)) { return HResultValues::OperationFailed; }
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         //
@@ -474,15 +440,15 @@ namespace Common
         //
         //
         template<typename TKey, typename TValue>
-        static HRESULT SetMap(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetMap(JsonReaderVisitor *pVisitor, void *pData)
         {
             JsonTokenType tokenType;
 
             //
             // Read start token
             //
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
             if (tokenType == JsonTokenType_BeginArray) 
             { 
@@ -493,14 +459,14 @@ namespace Common
                     MapItem<TKey, TValue> item;
                     hr = pVisitor->Deserialize(item);
 
-                    if (FAILED(hr)) 
+                    if (hr < 0)
                     {
                         hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                        if(FAILED(hr)) { return hr; }
+                        if (hr < 0) { return hr; }
 
                         if (tokenType != JsonTokenType_EndArray)
                         {
-                            return E_FAIL;
+                            return HResultValues::OperationFailed;
                         }
 
                         //
@@ -515,7 +481,7 @@ namespace Common
                     map->insert(std::make_pair(std::move(item.key_), std::move(item.value_)));
                 }
 
-                return S_OK;
+                return HResultValues::Success;
             }
             else if (tokenType == JsonTokenType_BeginObject)
             {
@@ -523,26 +489,26 @@ namespace Common
             }
             else
             {
-                return E_FAIL;
+                return HResultValues::OperationFailed;
             }
         }
 
         template<typename TValue>
-        static HRESULT SetSimpleMap(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetSimpleMap(JsonReaderVisitor *pVisitor, void *pData)
         {
             JsonTokenType tokenType;
 
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
             ASSERT_IF(tokenType != JsonTokenType_BeginObject, "Object not in valid SimpleMap format");
 
             pVisitor->m_pReader->SaveContext();
 
             hr = pVisitor->m_pReader->Read();
-            if(FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
             hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             std::map<std::wstring, TValue> *map = static_cast<std::map<std::wstring, TValue> *>(pData);
 
@@ -553,16 +519,16 @@ namespace Common
             {
                 MapItem<std::wstring, TValue> item;
 
-                if (tokenType != JsonTokenType_FieldName) { return E_FAIL; }
+                if (tokenType != JsonTokenType_FieldName) { return HResultValues::OperationFailed; }
 
                 //
                 // For Simple Map Items the key is the fieldName
                 //
                 hr = pVisitor->GetFieldName(item.key_);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 hr = pVisitor->m_pReader->Read();
-                if(FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 //
                 // Deserialize the value item
@@ -570,33 +536,33 @@ namespace Common
                 __if_exists(IMPLEMENTS(TValue, VisitSerializable))
                 {
                     hr = item.value_.FromJson(*pVisitor);
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
 
                     hr = pVisitor->ParseJsonObject();
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
                 }
 
                 __if_not_exists(IMPLEMENTS(TValue, VisitSerializable))
                 {
                     hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                    if (FAILED(hr)){ return hr; }
+                    if (hr < 0){ return hr; }
 
                     if (tokenType == JsonTokenType_BeginArray)
                     {
-                        hr = E_NOTIMPL;
+                        hr = HResultValues::NotImplemented;
                     }
                     else
                     {
                         hr = Set<TValue>(pVisitor, &(item.value_));
                     }
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
                 }
 
                 hr = pVisitor->m_pReader->Read();
-                if(FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 map->insert(std::make_pair(std::move(item.key_), std::move(item.value_)));
             }
@@ -613,21 +579,21 @@ namespace Common
 
         //only support vector as value in the map
         template<typename TCollection, typename = std::enable_if<is_std_vector<TCollection>::value, int>>
-        static HRESULT SetSimpleMap1(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetSimpleMap1(JsonReaderVisitor *pVisitor, void *pData)
         {
             JsonTokenType tokenType;
 
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
             ASSERT_IF(tokenType != JsonTokenType_BeginObject, "Object not in valid SimpleMap format");
 
             pVisitor->m_pReader->SaveContext();
 
             hr = pVisitor->m_pReader->Read();
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
             hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             std::map<std::wstring, TCollection> *map = static_cast<std::map<std::wstring, TCollection> *>(pData);
 
@@ -638,37 +604,37 @@ namespace Common
             {
                 MapItem<std::wstring, TCollection> item;
 
-                if (tokenType != JsonTokenType_FieldName) { return E_FAIL; }
+                if (tokenType != JsonTokenType_FieldName) { return HResultValues::OperationFailed; }
 
                 //
                 // For Simple Map Items the key is the fieldName
                 //
                 hr = pVisitor->GetFieldName(item.key_);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 hr = pVisitor->m_pReader->Read();
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 //this is only for maps of vectors
                 if (tokenType != JsonTokenType_BeginArray)
                 {
-                    hr = E_NOTIMPL;
+                    hr = HResultValues::NotImplemented;
                 }
                 else
                 {
                     hr = SetArray<typename TCollection::value_type>(pVisitor, &(item.value_));
                 }
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
 
                 hr = pVisitor->m_pReader->Read();
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 map->insert(std::make_pair(std::move(item.key_), std::move(item.value_)));
             }
@@ -678,57 +644,57 @@ namespace Common
         }
 
         template<typename TKey, typename TValue>
-        static HRESULT SetSimpleMap(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetSimpleMap(JsonReaderVisitor *pVisitor, void *pData)
         {
             static_assert(false, "Only 'wstring' keys are supported for SimpleMap types");
-            return E_FAIL;
+            return HResultValues::OperationFailed;
         }
 
         template<typename T>
-        static HRESULT SetSharedPointerArray(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetSharedPointerArray(JsonReaderVisitor *pVisitor, void *pData)
         {
             JsonTokenType tokenType;
 
             //
             // Read array start token
             //       
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
-            if(tokenType != JsonTokenType_BeginArray) { return E_FAIL; }
+            if(tokenType != JsonTokenType_BeginArray) { return HResultValues::OperationFailed; }
 
             std::vector<std::shared_ptr<T>> *objectArray = static_cast<std::vector<std::shared_ptr<T>> *>(pData);
             pVisitor->m_pReader->Read();
             hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             while (tokenType != JsonTokenType_EndArray)
             {
                 std::shared_ptr<T> item;
                 hr = SetSharedPointer<T>(pVisitor, (void*)&item);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 objectArray->push_back(std::move(item));
                 pVisitor->m_pReader->Read();
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
             }           
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        static HRESULT SetArray(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetArray(JsonReaderVisitor *pVisitor, void *pData)
         {
             JsonTokenType tokenType;
 
             //
             // Read array start token
             //       
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
-            if(tokenType != JsonTokenType_BeginArray) { return E_FAIL; }
+            if(tokenType != JsonTokenType_BeginArray) { return HResultValues::OperationFailed; }
 
             std::vector<T> *objectArray = static_cast<std::vector<T> *>(pData);
 
@@ -739,19 +705,19 @@ namespace Common
             {
                 pVisitor->m_pReader->Read();
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                if(FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 while (tokenType != JsonTokenType_EndArray)
                 {
                     T item;
                     // Read the primitive type
                     hr = Set<T>(pVisitor, (void*)&item);
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
 
                     objectArray->push_back(std::move(item));
                     pVisitor->m_pReader->Read();
                     hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
                 }           
             }
 
@@ -762,14 +728,14 @@ namespace Common
                     T item;
 
                     hr = pVisitor->Deserialize(item);
-                    if (FAILED(hr)) 
+                    if (hr < 0)
                     {
                         hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                        if(FAILED(hr)) { return hr; }
+                        if (hr < 0) { return hr; }
 
                         if (tokenType != JsonTokenType_EndArray)
                         {
-                            return E_FAIL;
+                            return HResultValues::OperationFailed;
                         }
 
                         //
@@ -784,7 +750,7 @@ namespace Common
                 }
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         //
@@ -792,44 +758,42 @@ namespace Common
         // array deserialization for it.
         //
         template<>
-        static HRESULT SetArray<BYTE>(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetArray<unsigned char>(JsonReaderVisitor *pVisitor, void *pData)
         {
             JsonTokenType tokenType;
 
             //
             // Read array start token
             //       
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return hr; }
 
-            if(tokenType != JsonTokenType_BeginArray) { return E_FAIL; }
+            if(tokenType != JsonTokenType_BeginArray) { return HResultValues::OperationFailed; }
 
-            std::vector<BYTE> *objectArray = static_cast<std::vector<BYTE> *>(pData);
+            std::vector<unsigned char> *objectArray = static_cast<std::vector<unsigned char> *>(pData);
 
             pVisitor->m_pReader->Read();
             hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             while (tokenType != JsonTokenType_EndArray)
             {
-                BYTE byte;
-                LONG value;
+                Win32Long value;
 
-                hr = Set<LONG>(pVisitor, (void*)&value);
-                if (FAILED(hr)) { return hr; }
+                hr = Set<Win32Long>(pVisitor, (void*)&value);
+                if (hr < 0) { return hr; }
 
-                byte = (BYTE)value;
-                objectArray->push_back(byte);
+                objectArray->push_back(static_cast<unsigned char>(value));
                 pVisitor->m_pReader->Read();
                 hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
             }  
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        static HRESULT ActivateSharedPointer(JsonReaderVisitor & pVisitor, std::shared_ptr<T> & sharedPtr)
+        static SfResult ActivateSharedPointer(JsonReaderVisitor & pVisitor, std::shared_ptr<T> & sharedPtr)
         {
             //
             // Call the type activation method if the object contains a KIND field
@@ -840,7 +804,7 @@ namespace Common
                 if (GetBaseTypeIfDynamicType(pVisitor, baseObject))
                 {
                     sharedPtr = std::dynamic_pointer_cast<T>(T::JsonTypeActivator(baseObject.GetActivatorDiscriminatorValue()));
-                    if (!sharedPtr) { return E_FAIL; }
+                    if (!sharedPtr) { return HResultValues::OperationFailed; }
                 }
                 else
                 {
@@ -850,29 +814,29 @@ namespace Common
 
             __if_not_exists(IMPLEMENTS(T, JsonTypeActivator))
             {
-                UNREFERENCED_PARAMETER(pVisitor);
+                static_cast<void>(pVisitor);
                 sharedPtr = std::make_shared<T>();
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        static HRESULT SetSharedPointer(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetSharedPointer(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::shared_ptr<T> *sharedPtr = static_cast<std::shared_ptr<T>*>(pData);
 
             __if_exists(IMPLEMENTS(T, VisitSerializable))
             {
-                HRESULT hr = ActivateSharedPointer(*pVisitor, *sharedPtr);
-                if (FAILED(hr)) { return hr; }
+                SfResult hr = ActivateSharedPointer(*pVisitor, *sharedPtr);
+                if (hr < 0) { return hr; }
 
                 //
                 // Set* is called after reading the initial token,
                 // Gather the object information, and start parsing the object
                 //
                 hr = (*sharedPtr)->FromJson(*pVisitor);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 //
                 // Deserialize the object.
@@ -890,20 +854,20 @@ namespace Common
 #if defined(PLATFORM_UNIX)
 #define EXPLICIT_INTRINSIC_SETSHAREDPOINTER(T) \
         template<>\
-        static HRESULT SetSharedPointer<T>(JsonReaderVisitor *pVisitor, void *pData)\
+        static SfResult SetSharedPointer<T>(JsonReaderVisitor *pVisitor, void *pData)\
         {\
             std::shared_ptr<T> *sharedPtr = static_cast<std::shared_ptr<T>*>(pData);\
             *sharedPtr = std::make_shared<T>();\
             return Set<T>(pVisitor, (*sharedPtr).get());\
         }\
 
-        EXPLICIT_INTRINSIC_SETSHAREDPOINTER(LONG)
+        EXPLICIT_INTRINSIC_SETSHAREDPOINTER(Win32Long)
         EXPLICIT_INTRINSIC_SETSHAREDPOINTER(bool)
 #undef EXPLICIT_INTRINSIC_SETSHAREDPOINTER^M
 #endif
 
         template<typename T>
-        static HRESULT SetUniquePointer(JsonReaderVisitor *pVisitor, void *pData)
+        static SfResult SetUniquePointer(JsonReaderVisitor *pVisitor, void *pData)
         {
             std::unique_ptr<T> *uniquePtr = static_cast<std::unique_ptr<T>*>(pData);
 
@@ -916,7 +880,7 @@ namespace Common
                 // Gather the object information, and start parsing the object
                 //
                 auto hr = (*uniquePtr)->FromJson(*pVisitor);
-                if (FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 //
                 // Deserialize the object.
@@ -934,22 +898,21 @@ namespace Common
 #if defined(PLATFORM_UNIX)
 #define EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(T) \
     template<>\
-    static HRESULT SetUniquePointer<T>(JsonReaderVisitor *pVisitor, void *pData)\
+    static SfResult SetUniquePointer<T>(JsonReaderVisitor *pVisitor, void *pData)\
         {\
         std::unique_ptr<T> *uniquePtr = static_cast<std::unique_ptr<T>*>(pData); \
         *uniquePtr = std::make_unique_for_overwrite<T>(); \
         return Set<T>(pVisitor, (*uniquePtr).get()); \
         }\
 
-        EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(LONG)
+        EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(Win32Long)
             EXPLICIT_INTRINSIC_SETUNIQUEPOINTER(bool)
 #undef EXPLICIT_INTRINSIC_SETUNIQUEPOINTER^M
 #endif
         
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, T& value, bool conditional = true)
+        SfResult Visit(wchar_t const * pszName, T& value, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             void* pData = &value;
             std::wstring fieldName = pszName;
@@ -966,13 +929,12 @@ namespace Common
                 currentObject_->map.count(fieldName) != 0,
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        HRESULT VisitInt64AsNumber(LPCWSTR pszName, T& value, bool conditional = true)
+        SfResult VisitInt64AsNumber(wchar_t const * pszName, T& value, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             void* pData = &value;
             std::wstring fieldName = pszName;
@@ -989,13 +951,12 @@ namespace Common
                 currentObject_->map.count(fieldName) != 0,
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, std::vector<T> &objectArray, bool conditional = true)
+        SfResult Visit(wchar_t const * pszName, std::vector<T> &objectArray, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             Setter setter = &SetArray<T>;
             void* pData = &objectArray;
@@ -1007,13 +968,12 @@ namespace Common
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, std::vector<std::shared_ptr<T>> &objectArray, bool conditional = true)
+        SfResult Visit(wchar_t const * pszName, std::vector<std::shared_ptr<T>> &objectArray, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             Setter setter = &SetSharedPointerArray<T>;
             void* pData = &objectArray;
@@ -1025,13 +985,12 @@ namespace Common
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename TKey, typename TValue>
-        HRESULT Visit(LPCWSTR pszName, std::map<TKey, TValue> &map, bool conditional = true)
+        SfResult Visit(wchar_t const * pszName, std::map<TKey, TValue> &map, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             Setter setter = &SetMap<TKey, TValue>;
             void* pData = &map;
@@ -1043,13 +1002,12 @@ namespace Common
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, std::shared_ptr<T> &sptr, bool conditional = true)
+        SfResult Visit(wchar_t const * pszName, std::shared_ptr<T> &sptr, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             Setter setter = &SetSharedPointer<T>;
             void* pData = &sptr;
@@ -1061,13 +1019,12 @@ namespace Common
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename TKey, typename TValue>
-        HRESULT Visit(LPCWSTR pszName, std::map<TKey, std::vector<TValue>> &map, bool conditional = true)
+        SfResult Visit(wchar_t const * pszName, std::map<TKey, std::vector<TValue>> &map, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
             Setter setter = &SetSimpleMap1<std::vector<TValue>>;
             void* pData = &map;
             ValueFiller valueFiller(std::make_pair(setter, pData));
@@ -1078,13 +1035,12 @@ namespace Common
                 objectStack_.back()->map.count(fieldName) != 0,
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        HRESULT Visit(LPCWSTR pszName, std::unique_ptr<T> &sptr, bool conditional = true)
+        SfResult Visit(wchar_t const * pszName, std::unique_ptr<T> &sptr, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             Setter setter = &SetUniquePointer<T>;
             void* pData = &sptr;
@@ -1096,12 +1052,11 @@ namespace Common
                 "Object having multiple values with the same fieldname");
             currentObject_->map[fieldName] = valueFiller;
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
-        HRESULT StartObject(LPCWSTR pszName, bool conditional = true)
+        SfResult StartObject(wchar_t const * pszName, [[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);
 
             if(pszName != nullptr) 
             { 
@@ -1132,12 +1087,11 @@ namespace Common
                 currentObject_ = object;
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
-        HRESULT EndObject(bool conditional = true)
+        SfResult EndObject([[maybe_unused]] bool conditional = true)
         {
-            UNREFERENCED_PARAMETER(conditional);   
 
             //
             // If the current object is a nested object, set the currentObject to the 
@@ -1155,14 +1109,14 @@ namespace Common
                 }
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
         template<typename T>
-        HRESULT Deserialize(std::shared_ptr<T>& sharedPtr)
+        SfResult Deserialize(std::shared_ptr<T>& sharedPtr)
         {
-            HRESULT hr = ActivateSharedPointer(*this, sharedPtr);
-            if (SUCCEEDED(hr))
+            SfResult hr = ActivateSharedPointer(*this, sharedPtr);
+            if (hr >= 0)
             {
                 hr = Deserialize(*sharedPtr);
             }
@@ -1170,42 +1124,42 @@ namespace Common
         }
 
         template<typename T>
-        HRESULT Deserialize(std::unique_ptr<T>& uniquePtr)
+        SfResult Deserialize(std::unique_ptr<T>& uniquePtr)
         {
             uniquePtr = std::make_unique_for_overwrite<T>();
             return Deserialize(*uniquePtr);
         }
 
-        HRESULT Deserialize(IFabricJsonSerializable &object)
+        SfResult Deserialize(IFabricJsonSerializable &object)
         {
             //
             // Gather the object information.
             //
-            HRESULT hr = object.FromJson(*this);
-            if (FAILED(hr)) { return hr; }
+            SfResult hr = object.FromJson(*this);
+            if (hr < 0) { return hr; }
 
             //
             // Deserialize the bytestream.
             //
             hr = Expect(JsonTokenType_BeginObject);
-            if (FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             return ParseJsonObject();
         }
 
-        static HRESULT Dispatch(JsonReaderVisitor &reader, Common::WStringLiteral pszName, IFabricJsonSerializable &value, bool conditional = true)
+        static SfResult Dispatch(JsonReaderVisitor &reader, Common::WStringLiteral pszName, IFabricJsonSerializable &value, bool conditional = true)
         {
-            HRESULT hr = reader.StartObject(pszName.begin(), conditional);
-            if(FAILED(hr)) return hr;
+            SfResult hr = reader.StartObject(pszName.begin(), conditional);
+            if (hr < 0) return hr;
 
             hr = value.FromJson(reader, false, conditional);
-            if(FAILED(hr)) return hr;
+            if (hr < 0) return hr;
 
             return reader.EndObject(conditional);
         }
 
         template<typename T>
-        static __forceinline HRESULT Dispatch(JsonReaderVisitor& reader, Common::WStringLiteral pszName, T &value, bool conditional = true)
+        static SfResult Dispatch(JsonReaderVisitor& reader, Common::WStringLiteral pszName, T &value, bool conditional = true)
         {
             __if_exists(IMPLEMENTS(T, IsSerializable))
             {
@@ -1219,7 +1173,7 @@ namespace Common
         }
 
         template<typename T>
-        static __forceinline HRESULT Dispatch_Int64AsNum(JsonReaderVisitor& reader, Common::WStringLiteral pszName, T &value, bool conditional = true)
+        static SfResult Dispatch_Int64AsNum(JsonReaderVisitor& reader, Common::WStringLiteral pszName, T &value, bool conditional = true)
         {
             return reader.VisitInt64AsNumber(pszName.begin(), value, conditional);
         }
@@ -1227,16 +1181,16 @@ namespace Common
 #if defined(PLATFORM_UNIX)
 #define INTRINSIC_SPECIALIZATION(type) \
         template<> \
-        static __forceinline HRESULT Dispatch<type>(JsonReaderVisitor& reader, Common::WStringLiteral pszName, type &value, bool conditional) \
+        static SfResult Dispatch<type>(JsonReaderVisitor& reader, Common::WStringLiteral pszName, type &value, bool conditional) \
         { \
             return reader.Visit(pszName.begin(), value, conditional); \
         }
 
         INTRINSIC_SPECIALIZATION(unsigned char)
-        INTRINSIC_SPECIALIZATION(INT64)
+        INTRINSIC_SPECIALIZATION(int64)
         INTRINSIC_SPECIALIZATION(unsigned int)
         INTRINSIC_SPECIALIZATION(bool)
-        INTRINSIC_SPECIALIZATION(UINT64)
+        INTRINSIC_SPECIALIZATION(uint64)
         INTRINSIC_SPECIALIZATION(double)
         INTRINSIC_SPECIALIZATION(int)
 #undef INTRINSIC_SPECIALIZATION
@@ -1247,40 +1201,40 @@ namespace Common
         //
         // This routine tries to populate the object on the top of the stack using the Json stream 
         //
-        HRESULT ParseJsonObject()
+        SfResult ParseJsonObject()
         {
             if (objectStack_.empty()) 
             { 
-                return E_FAIL;
+                return HResultValues::OperationFailed;
             }
 
             for ( ; ; )
             {
-                HRESULT hr = m_pReader->Read();
-                if(FAILED(hr)) { return hr; }
+                SfResult hr = m_pReader->Read();
+                if (hr < 0) { return hr; }
 
                 JsonTokenType tokenType = JsonTokenType_NotStarted;
                 hr = m_pReader->GetTokenType(&tokenType);
-                if(FAILED(hr)) return hr;
+                if (hr < 0) return hr;
 
                 if(tokenType == JsonTokenType_EndObject) 
                 {
                     objectStack_.pop_back();
                     break;
                 }
-                if(tokenType != JsonTokenType_FieldName) { return E_FAIL; }
+                if(tokenType != JsonTokenType_FieldName) { return HResultValues::OperationFailed; }
 
                 std::wstring fieldName;
                 hr = GetFieldName(fieldName);
-                if(FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 hr = m_pReader->Read();
-                if(FAILED(hr)) { return hr; }
+                if (hr < 0) { return hr; }
 
                 if(objectStack_.back()->map.count(fieldName) != 0)
                 {
                     hr = m_pReader->GetTokenType(&tokenType);
-                    if (FAILED(hr)) { return hr; }
+                    if (hr < 0) { return hr; }
                     //null is fine here - it means the value is undefined
                     if (tokenType == JsonTokenType_Null)
                     {
@@ -1296,17 +1250,17 @@ namespace Common
                     {
                         ASSERT_IF(filler.setter_.first != nullptr, "Both object and setter cannot be non null");
                         ASSERT_IF(filler.object_->map.empty(), "Object without members cannot be deserialized");
-                        if (tokenType != JsonTokenType_BeginObject) { return E_FAIL; }
+                        if (tokenType != JsonTokenType_BeginObject) { return HResultValues::OperationFailed; }
                         
                         objectStack_.push_back(filler.object_);
                         hr = ParseJsonObject();
-                        if (FAILED(hr)) { return hr; }
+                        if (hr < 0) { return hr; }
                     }
                     else
                     {
                         std::pair<Setter, void*> entry = filler.setter_;
                         hr = entry.first(this, entry.second);
-                        if (FAILED(hr)) { return hr; }
+                        if (hr < 0) { return hr; }
                     }
                 }
                 else
@@ -1318,7 +1272,7 @@ namespace Common
                         tokenType == JsonTokenType_BeginObject)
                     {
                         hr = m_pReader->SkipObject();
-                        if (FAILED(hr)) { return hr; }
+                        if (hr < 0) { return hr; }
                     }
                     else
                     {
@@ -1328,38 +1282,38 @@ namespace Common
                 }
             }
 
-            return S_OK;
+            return HResultValues::Success;
         }
 
-        HRESULT GetFieldName(std::wstring &fieldName)
+        SfResult GetFieldName(std::wstring &fieldName)
         {
             JsonTokenType tokenType = JsonTokenType_NotStarted;
-            HRESULT hr = m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) return hr;
+            SfResult hr = m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) return hr;
 
             if(tokenType == JsonTokenType_EndObject) { return hr; }
 
-            if(tokenType != JsonTokenType_FieldName) { return E_FAIL; }
+            if(tokenType != JsonTokenType_FieldName) { return HResultValues::OperationFailed; }
 
-            ULONG nLength = 0;
+            Win32ULong nLength = 0;
             hr = m_pReader->GetFieldNameLength(&nLength);
-            if(FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
             fieldName.resize(nLength);
             hr = m_pReader->GetFieldName(const_cast<wchar_t*>(fieldName.c_str()), nLength+1);
             return hr;
         }
 
-        HRESULT Expect(JsonTokenType expected)
+        SfResult Expect(JsonTokenType expected)
         {
-            HRESULT hr = m_pReader->Read();
-            if(FAILED(hr)) { return hr; }
+            SfResult hr = m_pReader->Read();
+            if (hr < 0) { return hr; }
 
             JsonTokenType tokenType = JsonTokenType_NotStarted;
             hr = m_pReader->GetTokenType(&tokenType);
-            if(FAILED(hr)) { return hr; }
+            if (hr < 0) { return hr; }
 
-            if(tokenType != expected) { return E_FAIL; }
+            if(tokenType != expected) { return HResultValues::OperationFailed; }
 
             return hr;
         }
@@ -1375,8 +1329,8 @@ namespace Common
         static bool GetBaseTypeIfDynamicType(JsonReaderVisitor &pVisitor, T &baseobject)
         {
             JsonTokenType tokenType = JsonTokenType_NotStarted;
-            HRESULT hr = pVisitor.m_pReader->GetTokenType(&tokenType);
-            if (FAILED(hr)) { return false; }
+            SfResult hr = pVisitor.m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return false; }
 
             // Is Dynamic Type
             {
@@ -1388,7 +1342,7 @@ namespace Common
                     hr = pVisitor.Expect(JsonTokenType_BeginObject);
                 }
 
-                if (FAILED(hr) || !IsDynamicType(&pVisitor))
+                if (hr < 0 || !IsDynamicType(&pVisitor))
                 {
                     pVisitor.m_pReader->RestoreContext();
                     return false;
@@ -1406,15 +1360,15 @@ namespace Common
                     hr = pVisitor.Expect(JsonTokenType_BeginObject);
                 }
 
-                if (!FAILED(hr))
+                if (hr >= 0)
                 {
                     hr = baseobject.FromJson(pVisitor);
-                    if (!FAILED(hr)) { hr = pVisitor.ParseJsonObject(); }
+                    if (hr >= 0) { hr = pVisitor.ParseJsonObject(); }
                 }
                 pVisitor.m_pReader->RestoreContext();
             }
 
-            return !FAILED(hr);
+            return hr >= 0;
         }
 
         //
@@ -1424,21 +1378,21 @@ namespace Common
         {
             // Skip past the begin object token
             JsonTokenType tokenType = JsonTokenType_NotStarted;
-            HRESULT hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if (FAILED(hr)) { return false; }
+            SfResult hr = pVisitor->m_pReader->GetTokenType(&tokenType);
+            if (hr < 0) { return false; }
         
             if (tokenType != JsonTokenType_BeginObject) { return false; }
 
             hr = pVisitor->m_pReader->Read();
-            if(FAILED(hr)) { return false; }
+            if (hr < 0) { return false; }
             hr = pVisitor->m_pReader->GetTokenType(&tokenType);
-            if (FAILED(hr)) { return false; }
+            if (hr < 0) { return false; }
 
             if (tokenType != JsonTokenType_FieldName) { return false; }
 
             std::wstring fieldName;
             hr = pVisitor->GetFieldName(fieldName);
-            if (FAILED(hr)) { return false; }
+            if (hr < 0) { return false; }
 
             if ((fieldName == L"Kind") || (fieldName == L"kind"))
             {
@@ -1450,7 +1404,7 @@ namespace Common
 
         class ValueFiller;
         class Object;
-        typedef HRESULT (*Setter)(JsonReaderVisitor* pVisitor, void* pData);
+        typedef SfResult (*Setter)(JsonReaderVisitor* pVisitor, void* pData);
         typedef std::shared_ptr<Object> ObjectSPtr;
 
         class Object
@@ -1517,7 +1471,7 @@ namespace Common
             // Implementation is not needed since a bool is specialized for true and false
         };
 
-        // We will de-serialize enums given as string or ULONG
+        // We will de-serialize enums given as string or Win32ULong
         template <class T>
         struct SetterLookup<true, T>
         {
@@ -1544,14 +1498,13 @@ namespace Common
     };
 
     template<typename T>
-    ErrorCode JsonHelper::Deserialize(T &object, __in ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags)
+    ErrorCode JsonHelper::Deserialize(T &object, ByteBufferUPtr const &bytesUPtr, JsonSerializerFlags serializerFlags)
     {
-        JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
-        ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-        JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
+        auto jsonReader = CreateJsonReader(*bytesUPtr);
+        JsonReaderVisitor readerVisitor(jsonReader.get(), serializerFlags);
 
-        HRESULT hr = readerVisitor.Deserialize(object);
-        if (FAILED(hr))
+        SfResult hr = readerVisitor.Deserialize(object);
+        if (hr < 0)
         {
             return ErrorCodeValue::SerializationError;
         }
@@ -1562,27 +1515,26 @@ namespace Common
     template<typename T>
     ErrorCode JsonHelper::Deserialize(
         std::vector<T> &object,
-        __in ByteBufferUPtr const &bytesUPtr,
+        ByteBufferUPtr const &bytesUPtr,
         JsonSerializerFlags serializerFlags)
     {
-        JsonReader::InitParams initParams((char*)(bytesUPtr->data()), static_cast<ULONG>(bytesUPtr->size()));
-        ComPointer<JsonReader> jsonReader = make_com<JsonReader>(initParams);
-        JsonReaderVisitor readerVisitor(jsonReader.GetRawPointer(), serializerFlags);
+        auto jsonReader = CreateJsonReader(*bytesUPtr);
+        JsonReaderVisitor readerVisitor(jsonReader.get(), serializerFlags);
 
-        HRESULT hr = jsonReader->Read();
-        if (FAILED(hr))
+        SfResult hr = jsonReader->Read();
+        if (hr < 0)
         {
             return ErrorCodeValue::SerializationError;
         }
 
         hr = readerVisitor.StartObject(nullptr);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             return ErrorCodeValue::SerializationError;
         }
 
         hr = JsonReaderVisitor::SetArray<T>(&readerVisitor, &object);
-        if (FAILED(hr))
+        if (hr < 0)
         {
             return ErrorCodeValue::SerializationError;
         }

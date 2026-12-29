@@ -8,7 +8,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include <windows.h>
 #include "Common/Uri.h"
 
 namespace Common
@@ -74,42 +73,42 @@ namespace Common
         //
         // These methods are also all aware of the end of the input string and do not read
         // beyond it.
-        bool MatchUri(iterator cursor, __out iterator & end);
-        bool MatchScheme(iterator start, __out iterator & end);
-        bool MatchHierPart(iterator start, __out iterator & end);
-        bool MatchAuthority(iterator start, __out iterator & end);
-        bool MatchUserInfo(iterator cursor, __out iterator & end);
-        bool MatchHost(iterator start, __out iterator & end);
-        bool MatchPort(iterator cursor, __out iterator & end);
-        bool MatchIPLiteral(iterator cursor, __out iterator & end);
-        bool MatchIPv6Address(iterator start, __out iterator & end);
-        bool MatchH16ColonH16N(iterator cursor, int maxSepCount, __out iterator & end);
-        bool MatchH16ColonN(iterator cursor, int count, __out iterator & end);
-        bool MatchH16(iterator cursor, __out iterator & end);
-        bool MatchLs32(iterator start, __out iterator & end);
-        bool MatchIPv4Address(iterator cursor, __out iterator & end);
-        bool MatchDecOctet(iterator start, __out iterator & end);
-        bool MatchRegName(iterator cursor, __out iterator & end);
-        bool MatchPathAbEmpty(iterator start, __out iterator & end);
-        bool MatchPathAbsolute(iterator start, __out iterator & end);
-        bool MatchPathRootless(iterator start, __out iterator & end);
-        bool MatchPathEmpty(iterator start, __out iterator & end);
-        bool MatchSegment(iterator start, __out iterator & end);
-        bool MatchSegmentNz(iterator start, __out iterator & end);
-        bool MatchPChar(iterator start, __out iterator & end);
-        bool MatchQueryOrFragment(iterator cursor, __out iterator & end);
-        bool MatchQuery(iterator start, __out iterator & end);
-        bool MatchFragment(iterator start, __out iterator & end);
-        bool MatchPctEncoded(iterator start, __out iterator & end);
-        bool MatchUnreserved(iterator start, __out iterator & end);
-        bool MatchReserved(iterator start, __out iterator & end);
-        bool MatchGenDelims(iterator start, __out iterator & end);
-        bool MatchSubDelims(iterator start, __out iterator & end);
-        bool MatchWhitespace(iterator start, __out iterator & end);
-        bool MatchAlpha(iterator start, __out iterator & end);
-        bool MatchLiteral(iterator cursor, wchar_t const * literal, __out iterator & end);
-        bool MatchChar(iterator start, wchar_t ch, __out iterator & end);
-        bool MatchChar(iterator start, LPCWSTR chars, __out iterator & end);
+        bool MatchUri(iterator cursor, iterator & end);
+        bool MatchScheme(iterator start, iterator & end);
+        bool MatchHierPart(iterator start, iterator & end);
+        bool MatchAuthority(iterator start, iterator & end);
+        bool MatchUserInfo(iterator cursor, iterator & end);
+        bool MatchHost(iterator start, iterator & end);
+        bool MatchPort(iterator cursor, iterator & end);
+        bool MatchIPLiteral(iterator cursor, iterator & end);
+        bool MatchIPv6Address(iterator start, iterator & end);
+        bool MatchH16ColonH16N(iterator cursor, int maxSepCount, iterator & end);
+        bool MatchH16ColonN(iterator cursor, int count, iterator & end);
+        bool MatchH16(iterator cursor, iterator & end);
+        bool MatchLs32(iterator start, iterator & end);
+        bool MatchIPv4Address(iterator cursor, iterator & end);
+        bool MatchDecOctet(iterator start, iterator & end);
+        bool MatchRegName(iterator cursor, iterator & end);
+        bool MatchPathAbEmpty(iterator start, iterator & end);
+        bool MatchPathAbsolute(iterator start, iterator & end);
+        bool MatchPathRootless(iterator start, iterator & end);
+        bool MatchPathEmpty(iterator start, iterator & end);
+        bool MatchSegment(iterator start, iterator & end);
+        bool MatchSegmentNz(iterator start, iterator & end);
+        bool MatchPChar(iterator start, iterator & end);
+        bool MatchQueryOrFragment(iterator cursor, iterator & end);
+        bool MatchQuery(iterator start, iterator & end);
+        bool MatchFragment(iterator start, iterator & end);
+        bool MatchPctEncoded(iterator start, iterator & end);
+        bool MatchUnreserved(iterator start, iterator & end);
+        bool MatchReserved(iterator start, iterator & end);
+        bool MatchGenDelims(iterator start, iterator & end);
+        bool MatchSubDelims(iterator start, iterator & end);
+        bool MatchWhitespace(iterator start, iterator & end);
+        bool MatchAlpha(iterator start, iterator & end);
+        bool MatchLiteral(iterator cursor, wchar_t const * literal, iterator & end);
+        bool MatchChar(iterator start, wchar_t ch, iterator & end);
+        bool MatchChar(iterator start, wchar_t const * chars, iterator & end);
 
         bool IsSurrogatePair(wchar_t leading, wchar_t trailing);
         bool IsDiacriticalMark(wchar_t ch);
@@ -141,7 +140,7 @@ namespace Common
 
         bool traceOnFailure_;
 
-        static LPCWSTR hexDigit_;
-        static LPCWSTR decDigit_;
+        static wchar_t const * hexDigit_;
+        static wchar_t const * decDigit_;
     };
 }

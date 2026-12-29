@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
@@ -24,7 +23,7 @@ using namespace Management::HealthManager;
 ReportRequestContext::ReportRequestContext(
     Store::ReplicaActivityId const & replicaActivityId,
     Common::AsyncOperationSPtr const & owner,
-    __in IReportRequestContextProcessor & requestProcessor,
+    IReportRequestContextProcessor & requestProcessor,
     uint64 requestId,
     HealthReport && report,
     FABRIC_SEQUENCE_NUMBER sequenceStreamFromLsn,
@@ -91,7 +90,7 @@ void ReportRequestContext::OnRequestCompleted()
     requestProcessor_.OnReportProcessed(this->Owner, *this, this->Error);
 }
 
-void ReportRequestContext::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ReportRequestContext::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}:{1}",

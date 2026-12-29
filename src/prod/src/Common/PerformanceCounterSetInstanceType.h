@@ -5,8 +5,6 @@
 
 #pragma once
 
-#include <perflib.h>
-
 namespace Common
 {
     class TextWriter;
@@ -15,12 +13,12 @@ namespace Common
     {
         enum Enum
         {
-            Single = PERF_COUNTERSET_SINGLE_INSTANCE,
-            Multiple = PERF_COUNTERSET_MULTI_INSTANCES,
-            GlobalAggregate = PERF_COUNTERSET_SINGLE_AGGREGATE,
-            GlobalAggregateWithHistory = PERF_COUNTERSET_SINGLE_AGGREGATE_HISTORY,
-            MultipleAggregate = PERF_COUNTERSET_MULTI_AGGREGATE,
-            InstanceAggregate = PERF_COUNTERSET_INSTANCE_AGGREGATE
+            Single = 0,
+            Multiple = 2,
+            GlobalAggregate = 4,
+            GlobalAggregateWithHistory = GlobalAggregate | 8,
+            MultipleAggregate = GlobalAggregate | Multiple,
+            InstanceAggregate = MultipleAggregate | 16
         };
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);

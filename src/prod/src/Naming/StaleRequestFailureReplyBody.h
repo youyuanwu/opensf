@@ -12,15 +12,15 @@ namespace Naming
     public:
         StaleRequestFailureReplyBody() : instance_(0) { }
 
-        explicit StaleRequestFailureReplyBody(__int64 instance) : instance_(instance) { }
+        explicit StaleRequestFailureReplyBody(int64 instance) : instance_(instance) { }
 
-        __declspec(property(get=get_Instance)) __int64 Instance;
-        __int64 get_Instance() const { return instance_; }
+        __declspec(property(get=get_Instance)) int64 Instance;
+        int64 get_Instance() const { return instance_; }
 
         FABRIC_FIELDS_01(instance_);
 
     private:
-        __int64 instance_;
+        int64 instance_;
     };
 }
 

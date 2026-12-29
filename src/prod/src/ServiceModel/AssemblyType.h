@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "ServiceModel/PublicFabricTypes.h"
 
 namespace Common
@@ -27,7 +26,7 @@ namespace ServiceModel
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
-        Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND const & publicVal, __out Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_HOSTED_DLL_KIND const & publicVal, Enum & val);
         FABRIC_DLLHOST_HOSTED_DLL_KIND ToPublicApi(Enum const & val);
     };
 }

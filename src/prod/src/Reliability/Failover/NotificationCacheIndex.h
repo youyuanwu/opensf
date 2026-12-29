@@ -63,19 +63,19 @@ namespace Reliability
             Common::ActivityId const &,
             ServiceNotificationFilterSPtr const &,
             Common::VersionRangeCollectionSPtr const & clientVersions,
-            __inout MatchedServiceTableEntryMap &);
+            MatchedServiceTableEntryMap &);
 
         void GetPrefixMatches(
             Common::ActivityId const &,
             IClientRegistration const &,
             ServiceNotificationFilterSPtr const &,
             Common::VersionRangeCollectionSPtr const & clientVersions,
-            __inout MatchedServiceTableEntryMap &);
+            MatchedServiceTableEntryMap &);
 
         void AddMatchedEntryResult(
             CachedServiceTableEntrySPtr const &,
             bool matchedPrimaryOnly,
-            __in MatchedServiceTableEntryMap &);
+            MatchedServiceTableEntryMap &);
 
         std::wstring traceId_;
         NameEntriesMap indexEntriesByName_;

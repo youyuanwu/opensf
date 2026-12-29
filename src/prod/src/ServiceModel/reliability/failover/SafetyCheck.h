@@ -37,8 +37,8 @@ namespace Reliability
         bool Equals(SafetyCheckWrapper const & other, bool ignoreDynamicContent) const;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_SAFETY_CHECK & safetyCheck) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SAFETY_CHECK & safetyCheck) const;
         Common::ErrorCode FromPublicApi(
             FABRIC_SAFETY_CHECK const &);
 
@@ -77,8 +77,8 @@ namespace Reliability
         virtual bool Equals(SafetyCheck const & other, bool ignoreDynamicContent) const;
 
         virtual Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_SAFETY_CHECK & safetyCheck) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SAFETY_CHECK & safetyCheck) const;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_SAFETY_CHECK const & safetyCheck);
 
@@ -86,7 +86,7 @@ namespace Reliability
             Serialization::FabricTypeInformation typeInformation);
 
         virtual Common::SfStatus GetTypeInformation(
-            __out Serialization::FabricTypeInformation & typeInformation) const;
+            Serialization::FabricTypeInformation & typeInformation) const;
 
         static SafetyCheckSPtr CreateSPtr(SafetyCheckKind::Enum kind);
 
@@ -121,8 +121,8 @@ namespace Reliability
         virtual bool Equals(SafetyCheck const & other, bool ignoreDynamicContent) const override;
 
         virtual Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_SAFETY_CHECK & safetyCheck) const override;
+            Common::ScopedHeap & heap,
+            FABRIC_SAFETY_CHECK & safetyCheck) const override;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_SAFETY_CHECK const &) override;
 
@@ -148,8 +148,8 @@ namespace Reliability
         virtual bool Equals(SafetyCheck const & other, bool ignoreDynamicContent) const override;
 
         virtual Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_SAFETY_CHECK & safetyCheck) const override;
+            Common::ScopedHeap & heap,
+            FABRIC_SAFETY_CHECK & safetyCheck) const override;
         virtual Common::ErrorCode FromPublicApi(
             FABRIC_SAFETY_CHECK const &) override;
 

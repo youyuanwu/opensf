@@ -13,7 +13,6 @@
 #include <openssl/types.h>
 #include <openssl/x509.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/Atomics.h"
 #include "Common/ByteBuffer.h"
@@ -163,7 +162,7 @@ namespace Common
         return bio; 
     }
 
-    BioUPtr CreateBioMemFromBufferAndSize(BYTE const* buffer, size_t size)
+    BioUPtr CreateBioMemFromBufferAndSize(unsigned char const* buffer, size_t size)
     {
         BioUPtr bio(BIO_new(BIO_s_mem()));
         if (!bio)

@@ -24,8 +24,8 @@ namespace Management
         {
         public:
             DeleteSingleInstanceDeploymentContextAsyncOperation(
-                __in RolloutManager &,
-                __in SingleInstanceDeploymentContext &,
+                RolloutManager &,
+                SingleInstanceDeploymentContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

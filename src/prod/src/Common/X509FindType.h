@@ -6,9 +6,11 @@
 #pragma once
 
 #include <string>
+#if defined(OPENSF_IMPORT_FABRIC_TYPES)
+import opensf.fabrictypes;
+#else
 #include <FabricTypes.h>
-#include <sal.h>
-#include <wincrypt.h>
+#endif
 #include "Common/ErrorCode.h"
 
 namespace Common
@@ -19,13 +21,14 @@ namespace Common
     {
         enum Enum
         {
-            FindByThumbprint = CERT_FIND_SHA1_HASH,
-            FindBySubjectName = CERT_FIND_SUBJECT_NAME,
-            FindByCommonName = CERT_FIND_SUBJECT_ATTR,
+            // Native certificate search flags, distinct from the public Fabric enum.
+            FindByThumbprint = 0x00010000,
+            FindBySubjectName = 0x00020007,
+            FindByCommonName = 0x00030007,
             FindByExtension = FABRIC_X509_FIND_TYPE_FINDBYEXTENSION,
         };
 
-        Common::ErrorCode Parse(std::wstring const & providerString, __out Enum & result);
+        Common::ErrorCode Parse(std::wstring const & providerString, Enum & result);
         Common::ErrorCode FromPublic(::FABRIC_X509_FIND_TYPE publicEnum, X509FindType::Enum & internalEnum);
         ::FABRIC_X509_FIND_TYPE ToPublic(X509FindType::Enum internalEnum);
 		std::wstring EnumToString(Common::X509FindType::Enum value);

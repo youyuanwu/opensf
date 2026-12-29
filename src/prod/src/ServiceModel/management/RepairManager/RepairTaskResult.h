@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <winnt.h>
+#include "Common/EnumFlags.h"
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -27,7 +27,7 @@ namespace Management
                 Pending = FABRIC_REPAIR_TASK_RESULT_PENDING,
             };
 
-            DEFINE_ENUM_FLAG_OPERATORS(Enum);
+            DECLARE_ENUM_FLAGS(Enum);
             DECLARE_ENUM_STRUCTURED_TRACE( RepairTaskResult )
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & e);

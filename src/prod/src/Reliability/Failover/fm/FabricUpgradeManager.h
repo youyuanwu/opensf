@@ -47,7 +47,7 @@ namespace Reliability
             bool IsFabricUpgradeNeeded(
                 Common::FabricVersionInstance const& incomingVersionInstance,
                 std::wstring const& upgradeDomain,
-                __out Common::FabricVersionInstance & targetVersionInstance);
+                Common::FabricVersionInstance & targetVersionInstance);
 
             Common::ErrorCode UpdateCurrentVersionInstance(Common::FabricVersionInstance const& currentVersionInstance);
 

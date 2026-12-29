@@ -31,7 +31,7 @@ namespace ServiceModel
         FABRIC_FIELDS_02(ContainerPort, EndpointResourceRef);
 
     public:
-        ULONG ContainerPort;
+        Common::Win32ULong ContainerPort;
         std::wstring EndpointResourceRef;
 
     private:

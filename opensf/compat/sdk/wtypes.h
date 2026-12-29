@@ -5,7 +5,5 @@
 
 #pragma once
 
-#include <rpcndr.h>
-
 typedef void *HDESK;
 typedef void *HWINSTA;

@@ -25,8 +25,6 @@
 #include <ktllogger.h>
 #include <KLogicalLog.h>
 
-#include <bldver.h>
-
 #include "KtlLoggerTests.h"
 
 #include "RWTStress.h"
@@ -11353,7 +11351,7 @@ VOID VersionTest(
 
 
 
-    printf("Test Build Number: %d - ", VER_PRODUCTBUILD);
+    printf("Test Build Number: %u - ", KLogicalLogInformation::CurrentBuildInformation::ProductBuild);
 #if DBG
     printf("CHK\n");
 #else
@@ -11362,7 +11360,7 @@ VOID VersionTest(
 
     printf("Driver Build Number %d - %s\n", currentBuildInfo->BuildNumber, currentBuildInfo->IsFreeBuild ? "FRE" : "CHK");
 
-    VERIFY_IS_TRUE(currentBuildInfo->BuildNumber == VER_PRODUCTBUILD);
+    VERIFY_IS_TRUE(currentBuildInfo->BuildNumber == KLogicalLogInformation::CurrentBuildInformation::ProductBuild);
 #if DBG
     VERIFY_IS_TRUE(currentBuildInfo->IsFreeBuild == FALSE);
 #else

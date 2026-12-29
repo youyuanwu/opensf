@@ -24,7 +24,7 @@ namespace Naming
         __declspec(property(get=get_NamesToRemove)) std::vector<std::wstring> const & NamesToRemove;
         std::vector<std::wstring> const & get_NamesToRemove() const { return namesToRemove_; }
 
-        void WriteTo(__in Common::TextWriter& writer, Common::FormatOptions const&) const override;
+        void WriteTo(Common::TextWriter& writer, Common::FormatOptions const&) const override;
 
         FABRIC_FIELDS_02(
             namesToAdd_,

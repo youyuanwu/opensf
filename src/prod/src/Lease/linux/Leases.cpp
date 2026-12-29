@@ -1116,7 +1116,7 @@ Return Value:
             // Set the subject expire time back to default MaxLongLong.
             // The lease is not established, the GetTTL would report wrong value without this.
             //
-            SubjectExpiration.QuadPart = MAXLONGLONG;
+            SubjectExpiration.QuadPart = INT64_MAX;
 
             SetSubjectExpireTime(
                 RemoteLeaseAgentContext->LeaseRelationshipContext,
@@ -1395,7 +1395,7 @@ Return Value:
 
     NTSTATUS status;
 
-    TerminateExpiration.QuadPart = MAXLONGLONG;
+    TerminateExpiration.QuadPart = INT64_MAX;
     OutgoingMsgId.QuadPart = 0;
 
     UNREFERENCED_PARAMETER(Dpc);
@@ -2051,9 +2051,9 @@ Return Value:
     //
     // Set subject times.
     //
-    LeaseRelationshipContext->SubjectExpireTime.QuadPart = MAXLONGLONG;
-    LeaseRelationshipContext->SubjectSuspendTime.QuadPart = MAXLONGLONG;
-    LeaseRelationshipContext->SubjectFailTime.QuadPart = MAXLONGLONG;
+    LeaseRelationshipContext->SubjectExpireTime.QuadPart = INT64_MAX;
+    LeaseRelationshipContext->SubjectSuspendTime.QuadPart = INT64_MAX;
+    LeaseRelationshipContext->SubjectFailTime.QuadPart = INT64_MAX;
     
     //
     // Initialize monitor information.
@@ -2067,7 +2067,7 @@ Return Value:
     //
     // Set monitor times.
     //
-    LeaseRelationshipContext->MonitorExpireTime.QuadPart = MAXLONGLONG;
+    LeaseRelationshipContext->MonitorExpireTime.QuadPart = INT64_MAX;
 
     //
     // Initialize common to both subject and monitor.
@@ -4410,7 +4410,7 @@ Return Value:
     // Set subject fail time.
     //
     LARGE_INTEGER Now;
-    if (MAXLONGLONG != Expiration.QuadPart) {
+    if (INT64_MAX != Expiration.QuadPart) {
 
         //
         // Set the subject expire time.
@@ -4449,9 +4449,9 @@ Return Value:
             LeaseRelationshipContext->SubjectIdentifier.QuadPart,
             GetLeaseState(LeaseRelationshipContext->SubjectState));
 
-        LeaseRelationshipContext->SubjectExpireTime.QuadPart = MAXLONGLONG;
-        LeaseRelationshipContext->SubjectFailTime.QuadPart = MAXLONGLONG; 
-        LeaseRelationshipContext->SubjectSuspendTime.QuadPart = MAXLONGLONG; 
+        LeaseRelationshipContext->SubjectExpireTime.QuadPart = INT64_MAX;
+        LeaseRelationshipContext->SubjectFailTime.QuadPart = INT64_MAX;
+        LeaseRelationshipContext->SubjectSuspendTime.QuadPart = INT64_MAX;
     }
 }
 
@@ -5017,7 +5017,7 @@ AbortPingProcess(
     // Set the subject expire time back to default MaxLongLong.
     // The lease is not established, the GetTTL would report wrong value without this.
     //
-    SubjectExpiration.QuadPart = MAXLONGLONG;
+    SubjectExpiration.QuadPart = INT64_MAX;
 
     SetSubjectExpireTime(
         RemoteLeaseAgentContext->LeaseRelationshipContext,
@@ -5445,7 +5445,7 @@ Return Value:
 
     if (LastRequest)
     {
-        Expiration.QuadPart = MAXLONGLONG;
+        Expiration.QuadPart = INT64_MAX;
     }
     else
     {
@@ -5983,7 +5983,7 @@ Return Value:
         //
         // Allow ping immediately
         //
-        RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectSuspendTime.QuadPart = MAXLONGLONG;
+        RemoteLeaseAgentContext->LeaseRelationshipContext->SubjectSuspendTime.QuadPart = INT64_MAX;
         
         //
         // Set the IsInArbitrationNeutral back, we could have neutral arbitration result earlier
@@ -6102,7 +6102,7 @@ Description:
     LARGE_INTEGER TerminateExpiration;
     LARGE_INTEGER OutgoingMsgId;
 
-    TerminateExpiration.QuadPart = MAXLONGLONG;
+    TerminateExpiration.QuadPart = INT64_MAX;
     OutgoingMsgId.QuadPart = 0;
 
     EventWriteLeaseRenewRetry(

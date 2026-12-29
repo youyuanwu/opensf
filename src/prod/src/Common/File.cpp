@@ -205,12 +205,12 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
 
     if (lstat(pathA.c_str(), &lstat_data) == 0)
     {
-        attr |= FILE_ATTRIBUTE_REPARSE_POINT;
+        attr |= Common::FileAttributes::ReparsePoint;
     }
 
     if ((stat_data.st_mode & S_IFMT) == S_IFDIR)
     {
-        attr |= FILE_ATTRIBUTE_DIRECTORY;
+        attr |= Common::FileAttributes::Directory;
     }
     else if ((stat_data.st_mode & S_IFMT) != S_IFREG)
     {
@@ -220,12 +220,12 @@ DWORD GetFileAttributesW(LPCWSTR lpFileName)
 
     if (attr == 0)
     {
-        attr = FILE_ATTRIBUTE_NORMAL;
+        attr = Common::FileAttributes::Normal;
     }
 
     if ((stat_data.st_mode & S_IRUSR) && !(stat_data.st_mode & S_IWUSR))
     {
-        attr |= FILE_ATTRIBUTE_READONLY;
+        attr |= Common::FileAttributes::ReadOnly;
     }
 
     return attr;
@@ -254,7 +254,7 @@ BOOL SetFileAttributesW(LPCWSTR lpFileName, IN DWORD dwFileAttributes)
         return FALSE;
     }
 
-    if (dwFileAttributes & FILE_ATTRIBUTE_READONLY)
+    if (dwFileAttributes & Common::FileAttributes::ReadOnly)
     {
         mode &= ~(S_IWUSR | S_IWGRP | S_IWOTH);
     }
@@ -367,7 +367,7 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
         return FALSE;
     }
 
-    if (!(dwFlags & MOVEFILE_REPLACE_EXISTING))
+    if (!(dwFlags & Common::MoveFileMode::ReplaceExisting))
     {
         if (srcA.compare(destA) != 0 && access(destA.c_str(), F_OK) == 0)
         {
@@ -376,7 +376,7 @@ BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlag
         }
     }
     int result = rename(srcA.c_str(), destA.c_str());
-    if ((result != 0) && (dwFlags & MOVEFILE_REPLACE_EXISTING))
+    if ((result != 0) && (dwFlags & Common::MoveFileMode::ReplaceExisting))
     {
         auto error = opensf::os::errno_code();
         if ((error == std::errc::not_a_directory || error == std::errc::file_exists) && unlink(destA.c_str()) == 0)
@@ -445,9 +445,9 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
 
     std::map<DWORD, int> FlagMap = {
             {0, 0},
-            {GENERIC_READ, O_RDONLY},
-            {GENERIC_WRITE, O_WRONLY},
-            {GENERIC_READ | GENERIC_WRITE, O_RDWR}
+            {Common::FileAccess::Read, O_RDONLY},
+            {Common::FileAccess::Write, O_WRONLY},
+            {Common::FileAccess::ReadWrite, O_RDWR}
     };
     std::map<DWORD, int> FlagMapEx = {
             {Common::FileMode::Create, O_CREAT | O_TRUNC},
@@ -463,7 +463,7 @@ HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode,
     }
     int oflags = FlagMap[dwDesiredAccess] | FlagMapEx[dwCreationDisposition] | O_CLOEXEC;
 
-    if (dwFlagsAndAttributes & FILE_FLAG_NO_BUFFERING )
+    if (dwFlagsAndAttributes & Common::FileAttributes::NoBuffering )
     {
         oflags |= O_DIRECT;
     }
@@ -853,7 +853,7 @@ namespace Common
                         memcpy(findData.cFileName, currentNameW.c_str(), (currentNameW.length() + 1) * sizeof(wchar_t));
                         struct stat stat_data;
                         if (stat(currentPath.c_str(), &stat_data) == 0) {
-                            findData.dwFileAttributes = S_ISDIR(stat_data.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+                            findData.dwFileAttributes = S_ISDIR(stat_data.st_mode) ? Common::FileAttributes::Directory : Common::FileAttributes::Normal;
                             findData.ftCreationTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_ctime, stat_data.st_ctim.tv_nsec));
                             findData.ftLastAccessTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_atime, stat_data.st_atim.tv_nsec));
                             findData.ftLastWriteTime = Common::DateTimeInterop::ToFileTime(Common::DateTime::FromUnixTime(stat_data.st_mtime, stat_data.st_mtim.tv_nsec));
@@ -1590,7 +1590,7 @@ namespace Common
         ::DWORD result = ::GetFileAttributesW(ntPath.c_str());
 
         if (result != INVALID_FILE_ATTRIBUTES) {
-            return (result & FILE_ATTRIBUTE_DIRECTORY) == 0; // not a directory
+            return (result & Common::FileAttributes::Directory) == 0; // not a directory
         }
         if (result == ERROR_FILE_NOT_FOUND)
             return false;
@@ -1607,14 +1607,14 @@ namespace Common
 #if defined(PLATFORM_UNIX)
         auto flag = 0;
 #else
-        auto flag = MOVEFILE_WRITE_THROUGH;
+        auto flag = Common::MoveFileMode::WriteThrough;
 #endif
         auto ntPathSourceFile = Path::ConvertToNtPath(SourceFile);
         auto ntPathDestFile = Path::ConvertToNtPath(DestFile);
         auto retval =  ::MoveFileExW(
             ntPathSourceFile.c_str(),
             ntPathDestFile.c_str(),
-            MOVEFILE_REPLACE_EXISTING | flag);
+            Common::MoveFileMode::ReplaceExisting | flag);
 
         if (throwIfFail) CHK_WBOOL(retval);
 
@@ -1636,7 +1636,7 @@ namespace Common
         //
         auto ntPath = Path::ConvertToNtPath(fileName);
         file_handle_
-            = CreateFile(ntPath.c_str(), GENERIC_ALL, Common::FileShare::ReadWriteDelete, NULL, Common::FileMode::OpenOrCreate, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+            = CreateFile(ntPath.c_str(), Common::FileAccess::All, Common::FileShare::ReadWriteDelete, NULL, Common::FileMode::OpenOrCreate, Common::FileAttributes::Temporary | Common::FileAttributes::DeleteOnClose, NULL);
         std::error_code err = opensf::os::last_error_code();
         system_error_if(file_handle_ == INVALID_HANDLE_VALUE, err, "Cannot create temporary file at {0}", fileName);
     }
@@ -2157,7 +2157,7 @@ namespace Common
 #if defined(PLATFORM_UNIX)
         DWORD flag = 0;
 #else
-        DWORD flag = MOVEFILE_WRITE_THROUGH;
+        DWORD flag = Common::MoveFileMode::WriteThrough;
 #endif
         DWORD fileAttributes = INVALID_FILE_ATTRIBUTES;
         std::wstring srcUncPath = Path::ConvertToNtPath(source);
@@ -2171,10 +2171,10 @@ namespace Common
                 {
                     return ErrorCode::FromWin32Error(fileAttributes);
                 }
-                if (fileAttributes & FILE_ATTRIBUTE_READONLY)
+                if (fileAttributes & Common::FileAttributes::ReadOnly)
                 {
                     isReadOnly = true;
-                    if (!::SetFileAttributes(destUncPath.c_str(), fileAttributes & !FILE_ATTRIBUTE_READONLY))
+                    if (!::SetFileAttributes(destUncPath.c_str(), fileAttributes & !Common::FileAttributes::ReadOnly))
                     {
                         return ErrorCode::FromWin32Error();
                     }
@@ -2185,7 +2185,7 @@ namespace Common
                 }
             }
 
-            flag = flag | MOVEFILE_REPLACE_EXISTING;
+            flag = flag | Common::MoveFileMode::ReplaceExisting;
         }
 
         if (!::MoveFileExW(srcUncPath.c_str(), destUncPath.c_str(), flag))
@@ -2195,7 +2195,7 @@ namespace Common
 
         if (isReadOnly)
         {
-            if (!::SetFileAttributes(destUncPath.c_str(), fileAttributes | FILE_ATTRIBUTE_READONLY))
+            if (!::SetFileAttributes(destUncPath.c_str(), fileAttributes | Common::FileAttributes::ReadOnly))
             {
                 return ErrorCode::FromWin32Error();
             }

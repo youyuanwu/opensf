@@ -73,9 +73,9 @@ void ISubspace::GetTargetNodesForReplicas(
 
 bool ISubspace::PromoteSecondary(TempSolution const& tempSolution, PartitionEntry const* partition, NodeSet & candidateNodes) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(partition);
-    UNREFERENCED_PARAMETER(candidateNodes);
+    (void)tempSolution;
+    (void)partition;
+    (void)candidateNodes;
 
     return false;
 }
@@ -94,25 +94,25 @@ void ISubspace::PromoteSecondary(
     NodeSet & candidateNodes,
     ISubspace::Enum filter) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(partition);
-    UNREFERENCED_PARAMETER(candidateNodes);
-    UNREFERENCED_PARAMETER(filter);
+    (void)tempSolution;
+    (void)partition;
+    (void)candidateNodes;
+    (void)filter;
 }
 
 void ISubspace::PrimarySwapback(TempSolution const& tempSolution, PartitionEntry const* partition, NodeSet & candidateNodes) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(partition);
-    UNREFERENCED_PARAMETER(candidateNodes);
+    (void)tempSolution;
+    (void)partition;
+    (void)candidateNodes;
 }
 
 void ISubspace::GetNodesForReplicaDrop(TempSolution const& tempSolution, PartitionEntry const& partition, NodeSet & candidateNodes) const
 {
     // In general case, subspaces will not object to dropping replicas, the ones that will should implement this method.
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(partition);
-    UNREFERENCED_PARAMETER(candidateNodes);
+    (void)tempSolution;
+    (void)partition;
+    (void)candidateNodes;
 }
 
 bool ISubspace::FilterCandidateNodesForCapacityConstraints(
@@ -294,21 +294,21 @@ bool ISubspace::FilterByNodeCapacity(
     size_t globalMetricIndex,
     IConstraintDiagnosticsDataSPtr const constraintDiagnosticsDataSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(node);
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(replicas);
-    UNREFERENCED_PARAMETER(replicaLoadValue);
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(capacityIndex);
-    UNREFERENCED_PARAMETER(globalMetricIndex);
-    UNREFERENCED_PARAMETER(constraintDiagnosticsDataSPtr);
+    (void)node;
+    (void)tempSolution;
+    (void)replicas;
+    (void)replicaLoadValue;
+    (void)useNodeBufferCapacity;
+    (void)capacityIndex;
+    (void)globalMetricIndex;
+    (void)constraintDiagnosticsDataSPtr;
 
     return true;
 }
 
 void IConstraint::CorrectViolations(TempSolution & solution, std::vector<ISubspaceUPtr> const& subspaces, Common::Random & random) const
 {
-    UNREFERENCED_PARAMETER(subspaces);
+    (void)subspaces;
 
     //all constraints other than AppCapacity,NodeCapacity,Affinity do not benefit from correcting violations using swaps
     //therefore do not try to fix other violations
@@ -342,8 +342,8 @@ IViolationUPtr IStaticConstraint::GetViolations(
     bool useNodeBufferCapacity,
     Random& random) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(random);
+    (void)useNodeBufferCapacity;
+    (void)random;
     return make_unique<ReplicaSetViolation>(GetInvalidReplicas(tempSolution, changedOnly, relaxed));
 }
 
@@ -355,8 +355,8 @@ ConstraintCheckResult IStaticConstraint::CheckSolutionAndGenerateSubspace(
     Random & random,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(random);
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)random;
+    (void)useNodeBufferCapacity;
 
     auto invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed, diagnosticsDataPtr);
 
@@ -513,8 +513,8 @@ void StaticSubspace::GetTargetNodes(
     bool useNodeBufferCapacity,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)useNodeBufferCapacity;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     // NodeBlocklistConstraint should allow the replica to return to original node when relaxed.
     // If this is not done, then we can fix either all violations or none.
@@ -561,7 +561,7 @@ void StaticSubspace::GetTargetNodes(
 
 bool StaticSubspace::PromoteSecondary(TempSolution const& tempSolution, PartitionEntry const* partition, NodeSet & candidateNodes) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
+    (void)tempSolution;
 
     size_t secondaryCandidates = 0;
     size_t deactivatedReplicas = 0;
@@ -596,7 +596,7 @@ void StaticSubspace::PromoteSecondary(
     NodeSet & candidateNodes,
     ISubspace::Enum filter) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
+    (void)tempSolution;
 
     switch(filter)
     {
@@ -646,7 +646,7 @@ void StaticSubspace::PrimarySwapback(TempSolution const& tempSolution,
     PartitionEntry const* partition,
     NodeSet & candidateNodes) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
+    (void)tempSolution;
     candidateNodes.Filter([&](NodeEntry const *node) -> bool
     {
         if (partition->Service->IsNodeInBlockList(node))

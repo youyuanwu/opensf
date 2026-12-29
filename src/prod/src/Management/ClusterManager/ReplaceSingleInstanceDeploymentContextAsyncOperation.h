@@ -17,8 +17,8 @@ namespace Management
         {
         public:
             ReplaceSingleInstanceDeploymentContextAsyncOperation(
-                __in RolloutManager &,
-                __in SingleInstanceDeploymentContext &,
+                RolloutManager &,
+                SingleInstanceDeploymentContext &,
                 Common::TimeSpan const,
                 Common::AsyncCallback const &,
                 Common::AsyncOperationSPtr const &);

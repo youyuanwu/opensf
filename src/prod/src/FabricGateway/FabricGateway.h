@@ -41,22 +41,22 @@ namespace FabricGateway
         static Common::ErrorCode Create(
             std::shared_ptr<Common::FabricNodeConfig> const &,
             std::wstring const &,
-            __out GatewaySPtr &fabricGatewaySPtr);
+            GatewaySPtr &fabricGatewaySPtr);
 
         static Common::AsyncOperationSPtr BeginCreateAndOpen(
             std::wstring const &,
             std::shared_ptr<Common::FabricNodeConfig> &&,
-            __in Common::AsyncCallback const & callback);
+            Common::AsyncCallback const & callback);
 
         typedef Common::EventT<Common::ErrorCode> FailedEvent;
         static Common::AsyncOperationSPtr BeginCreateAndOpen(
             std::wstring const &,
             FailedEvent::EventHandler const & failedEventHandler,
-            __in Common::AsyncCallback const & callback);
+            Common::AsyncCallback const & callback);
 
         static Common::ErrorCode EndCreateAndOpen(
-            __in Common::AsyncOperationSPtr const & operation, 
-            __out GatewaySPtr & server);
+            Common::AsyncOperationSPtr const & operation,
+            GatewaySPtr & server);
 
         FailedEvent::HHandler RegisterFailedEvent(FailedEvent::EventHandler const & handler);
         bool UnRegisterFailedEvent(FailedEvent::HHandler hHandler);
@@ -68,18 +68,18 @@ namespace FabricGateway
         //
 
         Common::AsyncOperationSPtr OnBeginOpen(
-            __in Common::TimeSpan timeout,
+            Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) override;
 
-        Common::ErrorCode OnEndOpen(__in Common::AsyncOperationSPtr const & asyncOperation) override;
+        Common::ErrorCode OnEndOpen(Common::AsyncOperationSPtr const & asyncOperation) override;
 
         Common::AsyncOperationSPtr OnBeginClose(
-            __in Common::TimeSpan timeout,
+            Common::TimeSpan timeout,
             Common::AsyncCallback const & callback,
             Common::AsyncOperationSPtr const & parent) override;
 
-        Common::ErrorCode OnEndClose(__in Common::AsyncOperationSPtr const & asyncOperation) override;
+        Common::ErrorCode OnEndClose(Common::AsyncOperationSPtr const & asyncOperation) override;
 
         void OnAbort() override;
 
@@ -90,7 +90,7 @@ namespace FabricGateway
         class OpenAsyncOperation;
         class CloseAsyncOperation;
 
-        Common::ErrorCode CreateSecuritySettings(__out Transport::SecuritySettings &);
+        Common::ErrorCode CreateSecuritySettings(Transport::SecuritySettings &);
         void EnableTransportHealthReporting();
         void ReportTransportHealth(
             Common::SystemHealthReportCode::Enum reportCode,

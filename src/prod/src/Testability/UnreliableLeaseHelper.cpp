@@ -4,20 +4,19 @@
 // ------------------------------------------------------------
 
 #include "UnreliableLeaseHelper.h"
-#include "Common/ReferencePointer.h"
-#include "Common/ReferenceArray.h"
-#include "Common/ScopedHeap.h"
+#include "Common/Global.h"
+#include "Common/StringUtility.h"
 #include <FabricAbi.h>
 #include "Lease/inc/public/leaselayerinc.h"
 #ifndef PLATFORM_UNIX
 #include "LeaseAgent/LeaseAgent.h"
 #include "Lease/inc/public/leaselayerpublic.h"
 #endif
-#include "ServiceModel/QueryTypes.h"
 #include "ServiceModel/Query/QueryResourceProperties.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.servicemodel.query;
 
 using namespace Common;
 using namespace Query;
@@ -38,12 +37,9 @@ UnreliableLeaseHelper::~UnreliableLeaseHelper()
 
 ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
-    ActivityId const & activityId,
-    QueryResult & queryResult)
+    ActivityId const &,
+    QueryResult &)
 {
-    UNREFERENCED_PARAMETER(activityId);
-    UNREFERENCED_PARAMETER(queryResult);
-
     wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableLeaseBehavior::Alias, name) ||
         name.empty())
@@ -124,11 +120,9 @@ ErrorCode UnreliableLeaseHelper::AddUnreliableLeaseBehavior(
 
 ErrorCode UnreliableLeaseHelper::RemoveUnreliableLeaseBehavior(
     QueryArgumentMap const & queryArgument,
-    ActivityId const & activityId,
-    QueryResult & queryResult)
+    ActivityId const &,
+    QueryResult &)
 {
-    UNREFERENCED_PARAMETER(activityId);
-    UNREFERENCED_PARAMETER(queryResult);
     wstring name;
     if (!queryArgument.TryGetValue(QueryResourceProperties::UnreliableLeaseBehavior::Alias, name) ||
         name.empty())

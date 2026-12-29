@@ -28,8 +28,8 @@ namespace AccessControl
         , public Common::TextTraceComponent<Common::TraceTaskCodes::AccessControl>
     {
     public:
-        static Common::ErrorCode FromPublic(const FABRIC_SECURITY_ACE & ace, _Out_ FabricAce & result);
-        void ToPublic(Common::ScopedHeap & heap, _Out_ FABRIC_SECURITY_ACE & fabricAce) const;
+        static Common::ErrorCode FromPublic(const FABRIC_SECURITY_ACE & ace, FabricAce & result);
+        void ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_ACE & fabricAce) const;
 
         FabricAce();
 
@@ -54,14 +54,14 @@ namespace AccessControl
         , public Common::TextTraceComponent<Common::TraceTaskCodes::AccessControl>
     {
     public:
-        static Common::ErrorCode FromPublic(const FABRIC_SECURITY_ACL * acl, _Out_ FabricAcl & result);
-        void ToPublic(Common::ScopedHeap & heap, _Out_ FABRIC_SECURITY_ACL & fabricAcl) const;
+        static Common::ErrorCode FromPublic(const FABRIC_SECURITY_ACL * acl, FabricAcl & result);
+        void ToPublic(Common::ScopedHeap & heap, FABRIC_SECURITY_ACL & fabricAcl) const;
 
         FabricAcl();
 
         bool AccessCheckX509(std::wstring const & commonName, uint32 desiredAccess) const;
         bool AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, uint32 desiredAccess) const;
-        bool AccessCheckWindows(HANDLE token, uint32 desiredAccess) const;
+        bool AccessCheckWindows(TokenHandle token, uint32 desiredAccess) const;
 
         std::vector<FabricAce> const & AceList() const;
 

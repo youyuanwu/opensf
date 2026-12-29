@@ -39,10 +39,8 @@ void ServiceToPartitionMapContext::Merge(BackgroundThreadContext const & context
     failoverUnitIds_.insert(other.failoverUnitIds_.begin(), other.failoverUnitIds_.end());
 }
 
-void ServiceToPartitionMapContext::Process(FailoverManager const& fm, FailoverUnit const & failoverUnit)
+void ServiceToPartitionMapContext::Process(FailoverManager const&, FailoverUnit const & failoverUnit)
 {
-    UNREFERENCED_PARAMETER(fm);
-
     if (!failoverUnit.IsOrphaned &&
         failoverUnit.ServiceInfoObj->Name == serviceName_)
     {
@@ -55,10 +53,8 @@ bool ServiceToPartitionMapContext::ReadyToComplete()
     return true;
 }
 
-void ServiceToPartitionMapContext::Complete(FailoverManager & fm, bool isContextCompleted, bool isEnumerationAborted)
+void ServiceToPartitionMapContext::Complete(FailoverManager & fm, bool isContextCompleted, bool)
 {
-    UNREFERENCED_PARAMETER(isEnumerationAborted);
-
     fm.WriteInfo(
         Constants::ServiceSource, serviceName_,
         "ServiceToPartitionMap: Name={0}, Instance={1}, IsContextCompleted={2}",

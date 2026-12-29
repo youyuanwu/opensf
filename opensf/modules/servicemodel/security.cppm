@@ -5,7 +5,7 @@ using std::make_unique;
 #include "Common/AssertWF.h"
 #include "Common/TraceEventContext.h"
 #include "Common/FabricSerializer.h"
-#include <security.h>
+#include <wincrypt.h>
 #include <FabricRuntime.h>
 #include <FabricRuntime_.h>
 #include "Common/ComPointer.h"
@@ -17,7 +17,6 @@ using std::make_unique;
 #include "Common/FabricSerialization.h"
 #include "Common/Global.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/ScopedHeap.h"
 #include "Common/Sid.h"
 #include "Common/SecurityConfig.h"
@@ -50,7 +49,6 @@ template Common::ComPointer<IFabricSecurityCredentialsResult>
 
 export using ::IFabricSecurityCredentialsResult;
 export using ::IID_IFabricConfigurationPackage2;
-export using ::PCCERT_CONTEXT;
 export using ::CERT_ALT_NAME_ENTRY;
 
 export namespace opensf::abi
@@ -127,10 +125,6 @@ export namespace Transport
         using ::Transport::SecurityProvider::MaskToEnums;
         using ::Transport::SecurityProvider::GetSspiProviderName;
 
-        inline wchar_t NegotiateName[] = NEGOSSP_NAME;
-        inline wchar_t KerberosName[] = MICROSOFT_KERBEROS_NAME;
-        inline wchar_t SchannelName[] = UNISP_NAME;
-
         inline void RequireSsl(Enum provider)
         {
             KInvariant(provider == Ssl);
@@ -140,7 +134,7 @@ export namespace Transport
 
 export namespace AccessControl
 {
-    using TokenHandle = ::HANDLE;
+    using ::AccessControl::TokenHandle;
     using SidPointer = ::PSID;
     using ::AccessControl::FabricAce;
     using ::AccessControl::FabricAcl;

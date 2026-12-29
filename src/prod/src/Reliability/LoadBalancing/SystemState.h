@@ -72,7 +72,7 @@ namespace Reliability
             //this returns true if the partition is in upgrade, nevermind if there is a replica in upgrade
             virtual bool HasPartitionInAppUpgrade() const;
 
-            virtual bool IsConstraintSatisfied(__out std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData) const;
+            virtual bool IsConstraintSatisfied(std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData) const;
             virtual bool IsBalanced() const;
             virtual std::set<Common::Guid> GetImbalancedFailoverUnits() const;
             virtual double GetAvgStdDev() const;

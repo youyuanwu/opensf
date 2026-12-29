@@ -41,9 +41,9 @@ namespace ServiceModel
         Common::TimeSpan const get_UpgradeDomainTimeout() const { return upgradeDomainTimeout_; }
 
         Common::ErrorCode FromPublicApi(FABRIC_ROLLING_UPGRADE_MONITORING_POLICY const &);
-        void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_ROLLING_UPGRADE_MONITORING_POLICY &) const;
+        void ToPublicApi(Common::ScopedHeap &, FABRIC_ROLLING_UPGRADE_MONITORING_POLICY &) const;
 
-        bool TryValidate(__out std::wstring & validationErrorMessage) const;
+        bool TryValidate(std::wstring & validationErrorMessage) const;
 
         void Modify(RollingUpgradeUpdateDescription const &);
 
@@ -71,8 +71,8 @@ namespace ServiceModel
             healthCheckStableDuration_);
 
     private:
-        static DWORD ToPublicTimeInSeconds(Common::TimeSpan const & time);
-        static Common::TimeSpan FromPublicTimeInSeconds(DWORD time);
+        static Common::Win32ULong ToPublicTimeInSeconds(Common::TimeSpan const & time);
+        static Common::TimeSpan FromPublicTimeInSeconds(Common::Win32ULong time);
 
         MonitoredUpgradeFailureAction::Enum failureAction_;
         Common::TimeSpan healthCheckWaitDuration_;

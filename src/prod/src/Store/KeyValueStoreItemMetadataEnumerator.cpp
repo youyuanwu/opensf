@@ -70,7 +70,7 @@ ErrorCode KeyValueStoreItemMetadataEnumerator::InitializeCurrent(
     auto error = enumeration->CurrentValueSize(valueSize);
     if (!error.IsSuccess()) { return error; }
 
-    auto itemImpl = make_shared<KeyValueStoreItemMetadataResult>(key, static_cast<LONG>(valueSize), sequenceNumber, lastModifiedUtc, lastModifiedOnPrimaryUtc);
+    auto itemImpl = make_shared<KeyValueStoreItemMetadataResult>(key, static_cast<Win32Long>(valueSize), sequenceNumber, lastModifiedUtc, lastModifiedOnPrimaryUtc);
 
     {
         AcquireWriteLock lock(lock_);

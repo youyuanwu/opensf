@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/AsyncOperationWorkJobItem.h"
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/AsyncWorkJobItem.h"
 
@@ -75,7 +74,7 @@ AsyncOperationWorkJobItem & AsyncOperationWorkJobItem::operator=(AsyncOperationW
 
 void AsyncOperationWorkJobItem::StartWork(
     AsyncWorkReadyToCompleteCallback const & completeCallback,
-    __out bool & completedSync)
+    bool & completedSync)
 {
     ASSERT_IFNOT(beginCallback_, "BeginWork callback should be set, sequence number {0}, state {1}", this->SequenceNumber, this->State);
 

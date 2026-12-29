@@ -6,6 +6,7 @@
 #include <queue>
 #include "Common/IntegerTypes.h"
 #include "Common/RwLock.h"
+#include "Common/TextTraceWriter.h"
 #include "Common/Threadpool.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/macro.h"

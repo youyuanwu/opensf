@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 #include "Common/FabricSerialization.h"
 #include "Common/GlobalFwd.h"
@@ -77,7 +76,7 @@ namespace ServiceModel
         std::wstring ToString() const;
         static Common::ErrorCode FromString(
             std::wstring const & qualifiedServiceTypeName, 
-            __out ServiceTypeIdentifier & serviceTypeIdentifier);
+            ServiceTypeIdentifier & serviceTypeIdentifier);
 
         static std::wstring GetQualifiedServiceTypeName(
             ServicePackageIdentifier const & packageIdentifier, 

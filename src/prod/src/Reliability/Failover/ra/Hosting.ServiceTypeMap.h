@@ -63,7 +63,7 @@ namespace Reliability
                 void Add(
                     std::wstring const & activityId,
                     Hosting2::ServiceTypeRegistrationSPtr const & registration,
-                    __out bool & isSendRequired);
+                    bool & isSendRequired);
 
                 ServiceTypeEntityMap map_;
                 mutable Common::RwLock lock_;

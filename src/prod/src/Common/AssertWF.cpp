@@ -6,7 +6,6 @@
 #include "Common/AssertWF.h"
 #include <FabricCommon_.h>
 #include <stddef.h>
-#include <winbase.h>
 #include <winerror.h>
 #include "Common/Config.h"
 #include "Common/GeneralEventSource.h"

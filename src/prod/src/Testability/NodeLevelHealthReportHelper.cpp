@@ -25,7 +25,7 @@ StringLiteral const TraceType("TestabilitySubsystemSubsystem");
 NodeHealthReportManager::NodeHealthReportManager(
     Common::ComponentRoot const & root,
     Client::HealthReportingComponentSPtr const & healthClient,
-    __in Common::FabricNodeConfigSPtr nodeConfig)
+    Common::FabricNodeConfigSPtr nodeConfig)
     : RootedObject(root),
     nodeConfig_(nodeConfig),
     healthClient_(healthClient),

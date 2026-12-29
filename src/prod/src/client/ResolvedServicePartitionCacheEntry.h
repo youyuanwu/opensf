@@ -27,7 +27,7 @@ namespace Client
         //
         bool TryGetParsedRsp(
             Common::NamingUri const & fullName,
-            __out Naming::ResolvedServicePartitionSPtr &);
+            Naming::ResolvedServicePartitionSPtr &);
 
     private:
         Naming::ResolvedServicePartitionSPtr rsp_;

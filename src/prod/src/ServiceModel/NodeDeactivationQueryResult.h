@@ -32,10 +32,10 @@ namespace ServiceModel
         virtual ~NodeDeactivationTaskId();
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_NODE_DEACTIVATION_TASK_ID & publicNodeDeactivationTaskId) const;
+            Common::ScopedHeap & heap,
+            FABRIC_NODE_DEACTIVATION_TASK_ID & publicNodeDeactivationTaskId) const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_NODE_DEACTIVATION_TASK_ID const& publicNodeDeactivationTaskId);
+        Common::ErrorCode FromPublicApi(FABRIC_NODE_DEACTIVATION_TASK_ID const& publicNodeDeactivationTaskId);
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
@@ -83,10 +83,10 @@ namespace ServiceModel
         virtual ~NodeDeactivationTask();
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_NODE_DEACTIVATION_TASK & publicNodeDeactivationTask) const;
+            Common::ScopedHeap & heap,
+            FABRIC_NODE_DEACTIVATION_TASK & publicNodeDeactivationTask) const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_NODE_DEACTIVATION_TASK const& publicNodeDeactivationTask);
+        Common::ErrorCode FromPublicApi(FABRIC_NODE_DEACTIVATION_TASK const& publicNodeDeactivationTask);
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 
@@ -135,10 +135,10 @@ namespace ServiceModel
         virtual ~NodeDeactivationQueryResult();
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM & publicNodeDeactivationQueryResult) const;
+            Common::ScopedHeap & heap,
+            FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM & publicNodeDeactivationQueryResult) const;
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM const& publicNodeDeactivationQueryResult);
+        Common::ErrorCode FromPublicApi(FABRIC_NODE_DEACTIVATION_QUERY_RESULT_ITEM const& publicNodeDeactivationQueryResult);
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 

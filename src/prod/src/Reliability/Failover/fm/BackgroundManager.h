@@ -83,7 +83,7 @@ namespace Reliability
             Common::TimerSPtr timer_;
 
             // Number of active threads for the current periodic run.
-            LONG activeThreadCount_;
+            int32 activeThreadCount_;
 
             Common::ExclusiveLock throttleLock_;
             bool volatile isThrottled_;

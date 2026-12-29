@@ -2,11 +2,11 @@
 #include <ostream>
 #include <vector>
 #include "Common/ScopedHeap.h"
+#include "ServiceModel/InternalFabricTypes.h"
 
 import boost.ut;
 import opensf.common.error;
 import opensf.common.serialization;
-import opensf.fabrictypes.internal;
 import opensf.servicemodel.security;
 
 extern template class boost::ut::reporter_junit<boost::ut::printer>;

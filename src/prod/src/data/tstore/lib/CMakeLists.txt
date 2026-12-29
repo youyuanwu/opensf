@@ -34,6 +34,7 @@ set(STORE_SOURCES
     ../ValueCheckpointFileProperties.cpp
     ../KBufferSerializer.cpp
     ../StoreEventSource.cpp
+    ../StorePerformanceCounters.cpp
     ../StoreInitializationParameters.cpp
     ../FileMetaDataComparer.cpp
     ../PerformanceCounterWriter.cpp
@@ -43,26 +44,19 @@ set(STORE_SOURCES
 
 include_directories("..")
 
-add_library(objects_TStore OBJECT ../StorePerformanceCounters.cpp)
-
 if(BUILD_SF_NATIVE)
-    set_target_properties(objects_TStore PROPERTIES
-        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
     opensf_storage_objects(objects_TStoreCore ${STORE_SOURCES})
     opensf_storage_policy_objects(objects_TStoreProvider ../StoreStateProviderFactory.cpp)
     target_sources(objects_TStoreCore PRIVATE FILE_SET CXX_MODULES
         BASE_DIRS "${CMAKE_SOURCE_DIR}/opensf/modules"
         FILES "${CMAKE_SOURCE_DIR}/opensf/modules/data/tstore.cppm")
-else()
-    target_sources(objects_TStore PRIVATE ${STORE_SOURCES} ../StoreStateProviderFactory.cpp)
-    add_precompiled_header(objects_TStore ../stdafx.h)
-endif()
-
-add_library(${lib_TStore} STATIC $<TARGET_OBJECTS:objects_TStore>)
-if(BUILD_SF_NATIVE)
-    target_sources(${lib_TStore} PRIVATE
+    add_library(${lib_TStore} STATIC
         $<TARGET_OBJECTS:objects_TStoreCore>
         $<TARGET_OBJECTS:objects_TStoreProvider>)
+else()
+    add_library(objects_TStore OBJECT ${STORE_SOURCES} ../StoreStateProviderFactory.cpp)
+    add_precompiled_header(objects_TStore ../stdafx.h)
+    add_library(${lib_TStore} STATIC $<TARGET_OBJECTS:objects_TStore>)
 endif()
 target_link_libraries(${lib_TStore}
     ${lib_TransactionalReplicator}

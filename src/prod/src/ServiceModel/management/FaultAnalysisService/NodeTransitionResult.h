@@ -19,8 +19,8 @@ namespace Management
 
             NodeTransitionResult(NodeTransitionResult &&);
 
-            __declspec(property(get = get_ErrorCode)) HRESULT ErrorCode;
-            HRESULT const & get_ErrorCode() const { return errorCode_; }
+            __declspec(property(get = get_ErrorCode)) Common::SfResult ErrorCode;
+            Common::SfResult const & get_ErrorCode() const { return errorCode_; }
 
             __declspec(property(get = get_NodeResult)) std::shared_ptr<Management::FaultAnalysisService::NodeResult> const& NodeResult;
             std::shared_ptr<Management::FaultAnalysisService::NodeResult> const& get_NodeResult() const { return nodeResult_; }
@@ -40,7 +40,7 @@ namespace Management
             END_JSON_SERIALIZABLE_PROPERTIES()
 
         private:
-            HRESULT errorCode_;
+            Common::SfResult errorCode_;
             std::shared_ptr<Management::FaultAnalysisService::NodeResult> nodeResult_;
         };
     }

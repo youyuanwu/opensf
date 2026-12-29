@@ -6,7 +6,6 @@
 #pragma once
 
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/IntegerTypes.h"

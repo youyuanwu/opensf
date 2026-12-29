@@ -5,7 +5,6 @@
 
 #include "ServiceMessageTypes.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "ExtractedEndpointList.h"
 
 import std;
@@ -18,7 +17,7 @@ using namespace Transport;
 using namespace SystemServices;
 
 FABRIC_REPLICA_ID const SystemServiceLocation::ReplicaId_AnyReplica = 0;
-__int64 const SystemServiceLocation::ReplicaInstance_AnyReplica = 0;
+int64 const SystemServiceLocation::ReplicaInstance_AnyReplica = 0;
 
 StringLiteral const TraceComponent("SystemServiceLocation");
 StringLiteral const LocationFormat("{0}+{1}+{2}+{3}+{4}");
@@ -39,7 +38,7 @@ SystemServiceLocation::SystemServiceLocation(
     Federation::NodeInstance const & nodeInstance, 
     Common::Guid const & partitionId, 
     ::FABRIC_REPLICA_ID replicaId,
-    __int64 replicaInstance)
+    int64 replicaInstance)
     : nodeInstance_(nodeInstance)
     , partitionId_(partitionId)
     , replicaId_(replicaId)
@@ -54,7 +53,7 @@ SystemServiceLocation::SystemServiceLocation(
     Federation::NodeInstance const & nodeInstance, 
     Common::Guid const & partitionId, 
     ::FABRIC_REPLICA_ID replicaId,
-    __int64 replicaInstance,
+    int64 replicaInstance,
     wstring const & hostAddress)
     : nodeInstance_(nodeInstance)
     , partitionId_(partitionId)
@@ -77,7 +76,7 @@ void SystemServiceLocation::InitializeLocation()
         LocationFormat,
         nodeInstance_,
         partitionId_,
-        static_cast<__int64>(replicaId_),
+        static_cast<int64>(replicaId_),
         replicaInstance_,
         hostAddress_);
 }
@@ -86,7 +85,7 @@ ErrorCode SystemServiceLocation::Create(
     Federation::NodeInstance const & nodeInstance, 
     Common::Guid const & partitionId, 
     ::FABRIC_REPLICA_ID replicaId,
-    __int64 replicaInstance,
+    int64 replicaInstance,
     std::wstring const & hostAddress,
     __out SystemServiceLocation & result)
 {
@@ -190,7 +189,7 @@ bool SystemServiceLocation::TryParse(
     Guid partitionId(tokens[1]);
 
     ::FABRIC_REPLICA_ID replicaId;
-    if (!StringUtility::TryFromWString<__int64>(tokens[2], replicaId))
+    if (!StringUtility::TryFromWString<int64>(tokens[2], replicaId))
     {
         Assert::TestAssert(
             "Could not parse '{0}' as a replica Id",
@@ -198,8 +197,8 @@ bool SystemServiceLocation::TryParse(
         return false;
     }
 
-    __int64 replicaInstance;
-    if (!StringUtility::TryFromWString<__int64>(tokens[3], replicaInstance))
+    int64 replicaInstance;
+    if (!StringUtility::TryFromWString<int64>(tokens[3], replicaInstance))
     {
         Assert::TestAssert(
             "Could not parse '{0}' as a replica Instance",
@@ -230,8 +229,8 @@ string SystemServiceLocation::AddField(Common::TraceEvent & traceEvent, string c
 
     traceEvent.AddEventField<Federation::NodeInstance>(locationFormat, name + ".node", index);
     traceEvent.AddEventField<Guid>(locationFormat, name + ".partitionId", index);
-    traceEvent.AddEventField<__int64>(locationFormat, name + ".replicaId", index);
-    traceEvent.AddEventField<__int64>(locationFormat, name + ".replicaInstance", index);
+    traceEvent.AddEventField<int64>(locationFormat, name + ".replicaId", index);
+    traceEvent.AddEventField<int64>(locationFormat, name + ".replicaInstance", index);
     traceEvent.AddEventField<wstring>(locationFormat, name + ".hostAddress", index);
 
     return locationFormat;
@@ -241,7 +240,7 @@ void SystemServiceLocation::FillEventData(Common::TraceEventContext & context) c
 {
     context.Write<Federation::NodeInstance>(nodeInstance_);
     context.Write<Guid>(partitionId_);
-    context.Write<__int64>(static_cast<__int64>(replicaId_));
-    context.Write<__int64>(replicaInstance_);
+    context.Write<int64>(static_cast<int64>(replicaId_));
+    context.Write<int64>(replicaInstance_);
     context.Write<wstring>(hostAddress_);
 }

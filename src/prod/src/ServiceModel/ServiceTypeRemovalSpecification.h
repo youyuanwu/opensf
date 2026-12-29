@@ -34,7 +34,7 @@ namespace ServiceModel
 
         ServiceTypeRemovalSpecification const & operator = (ServiceTypeRemovalSpecification && other);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void AddServiceTypeName(std::wstring const & typeName);
 

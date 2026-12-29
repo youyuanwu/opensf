@@ -6,6 +6,10 @@
 #pragma once
 
 #include "Common/SecurityConfig.h"
+#include "Common/ThumbprintSet.h"
+#include "Common/Types.h"
+#include "Common/Win32Types.h"
+#include "Common/X509FindValue.h"
 #include "ServiceModel/transport/SecurityProvider.h"
 #include "ServiceModel/transport/ProtectionLevel.h"
 #include "ServiceModel/transport/RoleMask.h"
@@ -74,7 +78,7 @@ namespace Transport
 
         static Common::ErrorCode StringToRoleClaims(std::wstring const & inputString, RoleClaims & roleClaims);
         static Common::ErrorCode StringToRoleClaimsOrList(std::wstring const & inputString, RoleClaimsOrList & roleClaimsOrList);
-        static bool ClaimListToRoleClaim(std::vector<ServiceModel::Claim> const& claimList, _Out_ RoleClaims &roleClaims);
+        static bool ClaimListToRoleClaim(std::vector<ServiceModel::Claim> const& claimList, RoleClaims &roleClaims);
 
         static Common::ErrorCode FromConfiguration(
             std::wstring const & credentialType,
@@ -91,43 +95,43 @@ namespace Transport
             std::wstring const & defaultRemoteCertIssuers,
             std::wstring const & remoteSpn,
             std::wstring const & clientIdentities,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode FromPublicApi(
             FABRIC_SECURITY_CREDENTIALS const& securityCredentials,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateNegotiateServer(
             std::wstring const & clientIdentity,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateNegotiateClient(
             std::wstring const & serverIdentity,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateNegotiate(
             std::wstring const & serverIdentity,
             std::wstring const & clientIdentities,
             std::wstring const & protectionLevel,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateSelfGeneratedCertSslServer(
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateSslClient(
             Common::CertContextUPtr & certContext,
             std::wstring const & serverThumbprint,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateSslClient(
             std::wstring const & serverThumbprint,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateKerberos(
             std::wstring const & remoteSpn,
             std::wstring const & clientIdentities,
             std::wstring const & protectionLevel,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         static Common::ErrorCode CreateClaimTokenClient(
             std::wstring const & localClaimToken,
@@ -135,17 +139,17 @@ namespace Transport
             std::wstring const & serverCertCommonNames,
             std::wstring const & serverCertIssuers,
             std::wstring const & protectionLevel,
-            _Out_ SecuritySettings & object);
+            SecuritySettings & object);
 
         SecuritySettings();
 
         Common::ErrorCode GenerateClientCert(
-            _Out_ Common::SecureString & certKey,
-            _Out_ Common::CertContextUPtr & cert) const;
+            Common::SecureString & certKey,
+            Common::CertContextUPtr & cert) const;
 
         void ToPublicApi(
-            _In_ Common::ScopedHeap & heap,
-            _Out_ FABRIC_SECURITY_CREDENTIALS & securityCredentials) const;
+            Common::ScopedHeap & heap,
+            FABRIC_SECURITY_CREDENTIALS & securityCredentials) const;
 
         bool operator == (SecuritySettings const & rhs) const;
         bool operator != (SecuritySettings const & rhs) const;
@@ -177,9 +181,9 @@ namespace Transport
         Common::SecurityConfig::X509NameMap const & AdminClientX509Names() const;
         Common::ErrorCode SetAdminClientCertIssuerPublicKeys(Common::X509IdentitySet issuerPublicKeys);
 
-        DWORD X509CertChainFlags() const;
+        Common::Win32ULong X509CertChainFlags() const;
 
-        using X509CertChainFlagCallback = std::function<DWORD(void)>;
+        using X509CertChainFlagCallback = std::function<Common::Win32ULong(void)>;
         void SetX509CertChainFlagCallback(X509CertChainFlagCallback const& callback);
 
         bool ShouldIgnoreCrlOfflineError(bool inbound) const;
@@ -198,7 +202,9 @@ namespace Transport
 
         IdentitySet const & RemoteIdentities() const;
         void AddRemoteIdentity(std::wstring const & value);
+#ifndef PLATFORM_UNIX
         Common::ErrorCode AddRemoteX509Name(PCCERT_CONTEXT certContext);
+#endif
 
         bool IsClientRoleInEffect() const;
         RoleMask::Enum DefaultRemoteRole(bool inbound) const;
@@ -214,7 +220,9 @@ namespace Transport
         void AddClientToAdminRole(std::wstring const & clientIdentity);
         void AddAdminClientIdentities(IdentitySet const & identities);
         void AddAdminClientX509Names(Common::SecurityConfig::X509NameMap const & names);
+#ifndef PLATFORM_UNIX
         Common::ErrorCode AddAdminClientX509Name(PCCERT_CONTEXT certContext);
+#endif
 
         // Enable claim based auth on clients automatically enables role based access control on clients
         Common::ErrorCode EnableClaimBasedAuthOnClients(

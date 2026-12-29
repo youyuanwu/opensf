@@ -44,8 +44,8 @@ namespace Reliability
 
             void GetProgress(
                 size_t upgradeDomainIndex,
-                _Out_ std::vector<std::wstring> & completedUDs,
-                _Out_ std::vector<std::wstring> & pendingUDs) const;
+                std::vector<std::wstring> & completedUDs,
+                std::vector<std::wstring> & pendingUDs) const;
 
             void WriteTo(Common::TextWriter & w, Common::FormatOptions const&) const;
 

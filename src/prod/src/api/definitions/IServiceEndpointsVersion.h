@@ -12,7 +12,7 @@ namespace Api
     public:
         virtual ~IServiceEndpointsVersion() {};
 
-        virtual LONG Compare(IServiceEndpointsVersion const & other) const = 0; 
+        virtual Common::Win32Long Compare(IServiceEndpointsVersion const & other) const = 0;
 
         virtual Reliability::GenerationNumber GetGeneration() const = 0; 
 

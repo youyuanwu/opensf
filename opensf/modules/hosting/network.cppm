@@ -13,8 +13,6 @@ export module opensf.hosting.network;
 
 export namespace Common
 {
-    using ::Common::ComProxyXmlLiteReader;
-    using ::Common::ComProxyXmlLiteReaderUPtr;
     using ::Common::FabricComponentState;
     using ::Common::Threadpool;
     using ::Common::Timer;

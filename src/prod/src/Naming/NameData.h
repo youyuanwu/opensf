@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Naming
 {
     class NameData : public Serialization::FabricSerializable
@@ -18,7 +20,7 @@ namespace Naming
 
         NameData(
             UserServiceState::Enum userServiceState,
-            __int64 propertiesVersion)
+            int64 propertiesVersion)
           : serviceState_(userServiceState)
           , propertiesVersion_(propertiesVersion)
         {
@@ -28,8 +30,8 @@ namespace Naming
         inline UserServiceState::Enum get_ServiceState() const { return serviceState_; }
         inline void put_ServiceState(UserServiceState::Enum value) { serviceState_ = value; }
 
-        __declspec(property(get=get_PropertiesVersion)) __int64 PropertiesVersion;
-        inline __int64 get_PropertiesVersion() const { return propertiesVersion_; }
+        __declspec(property(get=get_PropertiesVersion)) int64 PropertiesVersion;
+        inline int64 get_PropertiesVersion() const { return propertiesVersion_; }
 
         void IncrementPropertiesVersion() { ++propertiesVersion_; }
 
@@ -37,6 +39,6 @@ namespace Naming
 
     private:        
         UserServiceState::Enum serviceState_;
-        __int64 propertiesVersion_;
+        int64 propertiesVersion_;
     };
 }

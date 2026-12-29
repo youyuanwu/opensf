@@ -54,8 +54,8 @@ class NetworkInventoryService::NIMRequestAsyncOperation : public AsyncOperation
 public:
 
     NIMRequestAsyncOperation(
-        __in NetworkInventoryService & owner,
-        __in const NodeInstance nodeInstance,
+        NetworkInventoryService & owner,
+        const NodeInstance nodeInstance,
         TRequest const & requestMessageBody,
         TimeSpan const timeout,
         AsyncCallback const & callback,
@@ -69,7 +69,7 @@ public:
     }
 
     static ErrorCode End(AsyncOperationSPtr const & operation,
-        __out TReply & reply)
+        TReply & reply)
     {
         auto thisPtr = AsyncOperation::End<NIMRequestAsyncOperation>(operation);
         reply = move(thisPtr->reply_);
@@ -240,8 +240,8 @@ void NetworkInventoryService::UnregisterRequestHandler()
 }
 
 void NetworkInventoryService::ProcessMessage(
-    __in Transport::MessageUPtr & message,
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 {
     wstring const & action = message->Action;
     if (action == Management::NetworkInventoryManager::NetworkAllocationRequestMessage::ActionName)
@@ -285,8 +285,8 @@ void NetworkInventoryService::ProcessMessage(
 #pragma region Message Processing
 
 void NetworkInventoryService::OnNetworkAllocationRequest(
-    __in Transport::MessageUPtr & message, 
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -337,8 +337,8 @@ void NetworkInventoryService::OnNetworkAllocationRequest(
 
 
 void NetworkInventoryService::OnNetworkCreateRequest(
-    __in Transport::MessageUPtr & message,
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 
 {
     ErrorCode error = ErrorCodeValue::Success;
@@ -440,7 +440,7 @@ Common::AsyncOperationSPtr NetworkInventoryService::BeginNetworkCreate(
 
 Common::ErrorCode NetworkInventoryService::EndNetworkCreate(
     Common::AsyncOperationSPtr const & operation,
-    __out std::shared_ptr<NetworkCreateResponseMessage> & reply)
+    std::shared_ptr<NetworkCreateResponseMessage> & reply)
 {
     auto error = operation->Error;
     if (error.IsSuccess())
@@ -482,8 +482,8 @@ Common::ErrorCode NetworkInventoryService::EndNetworkDissociation(
 }
 
 void NetworkInventoryService::OnNetworkRemoveRequest(
-    __in Transport::MessageUPtr & message,
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -527,8 +527,8 @@ void NetworkInventoryService::OnNetworkRemoveRequest(
 
 
 void NetworkInventoryService::OnNetworkValidateRequest(
-    __in Transport::MessageUPtr & message,
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -559,8 +559,8 @@ void NetworkInventoryService::OnNetworkValidateRequest(
 
 
 void NetworkInventoryService::OnNetworkNodeRemoveRequest(
-    __in Transport::MessageUPtr & message,
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -598,8 +598,8 @@ void NetworkInventoryService::OnNetworkNodeRemoveRequest(
 }
 
 void NetworkInventoryService::OnRequestPublishNetworkTablesRequest(
-    __in Transport::MessageUPtr & message,
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -632,8 +632,8 @@ void NetworkInventoryService::OnRequestPublishNetworkTablesRequest(
 }
 
 void NetworkInventoryService::OnNetworkEnumerationRequest(
-    __in Transport::MessageUPtr & message,
-    __in Federation::RequestReceiverContextUPtr & context)
+    Transport::MessageUPtr & message,
+    Federation::RequestReceiverContextUPtr & context)
 {
     ErrorCode error = ErrorCodeValue::Success;
 
@@ -812,7 +812,7 @@ AsyncOperationSPtr NetworkInventoryService::BeginSendPublishNetworkTablesRequest
 }
 
 ErrorCode NetworkInventoryService::EndSendPublishNetworkTablesRequestMessage(AsyncOperationSPtr const & operation,
-    __out NetworkErrorCodeResponseMessage & reply)
+    NetworkErrorCodeResponseMessage & reply)
 {
     return NetworkInventoryService::NIMRequestAsyncOperation<PublishNetworkTablesRequestMessage, NetworkErrorCodeResponseMessage>::End(
         operation,

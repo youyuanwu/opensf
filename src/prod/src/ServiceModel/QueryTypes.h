@@ -6,7 +6,6 @@
 #include "Common/Global.h"
 #include "Common/ISizeEstimator.h"
 #include "Common/JsonReaderHelper.h"
-#include "Common/JsonWriter.h"
 #include "Common/NamingUri.h"
 #include "Common/ScopedHeap.h"
 #include "Common/StringCollection.h"

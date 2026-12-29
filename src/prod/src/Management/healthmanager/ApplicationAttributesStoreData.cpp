@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
@@ -91,7 +90,7 @@ void ApplicationAttributesStoreData::OnCompleteLoadFromStore()
     }
 }
 
-Common::ErrorCode ApplicationAttributesStoreData::GetAppHealthPolicy(__inout ServiceModel::ApplicationHealthPolicySPtr & policy) const
+Common::ErrorCode ApplicationAttributesStoreData::GetAppHealthPolicy(ServiceModel::ApplicationHealthPolicySPtr & policy) const
 {
     if (!this->AttributeSetFlags.IsAppHealthPolicySet())
     {
@@ -181,7 +180,7 @@ void ApplicationAttributesStoreData::SetAttributes(
 Common::ErrorCode ApplicationAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    __out bool & isMatch) const
+    bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ApplicationHealthPolicy)
@@ -203,9 +202,9 @@ Common::ErrorCode ApplicationAttributesStoreData::HasAttributeMatch(
     }
     else if (attributeName == HealthAttributeNames::ApplicationDefinitionKind)
     {
-        DWORD applicationDefinitionKindFilter = static_cast<DWORD>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
+        uint32 applicationDefinitionKindFilter = static_cast<uint32>(FABRIC_APPLICATION_DEFINITION_KIND_FILTER_DEFAULT);
         int applicationDefinitionKind = 0;
-        if (StringUtility::TryFromWString<DWORD>(attributeValue, applicationDefinitionKindFilter)
+        if (StringUtility::TryFromWString<uint32>(attributeValue, applicationDefinitionKindFilter)
          && StringUtility::TryFromWString<int>(this->ApplicationDefinitionKind, applicationDefinitionKind))
         {
             isMatch = Management::ClusterManager::ApplicationDefinitionKind::IsMatch(
@@ -227,7 +226,7 @@ Common::ErrorCode ApplicationAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ApplicationAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    __inout std::wstring & attributeValue) const
+    std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ApplicationHealthPolicy)
     {
@@ -293,7 +292,7 @@ std::wstring const & ApplicationAttributesStoreData::get_Type() const
     return Constants::StoreType_ApplicationHealthAttributes; 
 }
 
-void ApplicationAttributesStoreData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ApplicationAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:instance={2},policy={3},{4},{5},{6})",

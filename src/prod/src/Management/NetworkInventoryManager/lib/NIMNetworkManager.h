@@ -61,26 +61,26 @@ namespace Management
             // Acquire a pool of IP/MACs for the requesting node.
             ErrorCode AcquireIPBlockAsync(
                 const Management::NetworkInventoryManager::NetworkAllocationRequestMessage & request,
-                __out std::shared_ptr<NetworkAllocationResponseMessage> & reply,
+                std::shared_ptr<NetworkAllocationResponseMessage> & reply,
                 Common::AsyncOperationSPtr const & operation);
 
             //--------
             // Remove the network and its allocations.
             ErrorCode NetworkRemoveAsync(
                 const Management::NetworkInventoryManager::NetworkRemoveRequestMessage & request,
-                __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
+                std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
                 Common::AsyncOperationSPtr const & operation);
 
             //--------
             // Remove the node from the network and its allocations.
             ErrorCode NetworkNodeRemoveAsync(
                 const Management::NetworkInventoryManager::NetworkRemoveRequestMessage & request,
-                __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
+                std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
                 Common::AsyncOperationSPtr const & operation);
 
             ErrorCode CleanUpAsync(
                 const std::vector<NodeInfoSPtr> & request,
-                __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
+                std::shared_ptr<NetworkErrorCodeResponseMessage> & reply,
                 Common::AsyncOperationSPtr const & operation);
 
 
@@ -95,7 +95,7 @@ namespace Management
             // Complete invoke request and get the reply.
             Common::ErrorCode EndAcquireEntryBlock(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkAllocationResponseMessage> & reply);
+                std::shared_ptr<NetworkAllocationResponseMessage> & reply);
 
             //--------
             // Start the BeginRemoveNetwork invoke async operation.
@@ -108,7 +108,7 @@ namespace Management
             // Complete invoke request and get the reply.
             Common::ErrorCode EndNetworkRemove(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
+                std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
             
             //--------
             // Start the BeginNetworkNodeRemove invoke async operation.
@@ -121,13 +121,13 @@ namespace Management
             // Complete the invoke request and get the reply.
             Common::ErrorCode EndNetworkNodeRemove(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
+                std::shared_ptr<NetworkErrorCodeResponseMessage> & reply);
 
             //Release all ips assigned to a node.
             Common::ErrorCode ReleaseAllIpsForNodeAsync(
                 NodeInfoSPtr & nodeInfo,
                 bool releaseAllInstances,
-                __out std::shared_ptr<InternalError> & response,
+                std::shared_ptr<InternalError> & response,
                 Common::AsyncOperationSPtr const & operation);
 
             //--------
@@ -142,7 +142,7 @@ namespace Management
             // Complete invoke request and get the reply.
             Common::ErrorCode EndReleaseAllIpsForNode(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<InternalError> & reply);
+                std::shared_ptr<InternalError> & reply);
 
             ErrorCode UpdatePersistentDataAsync(
                 const std::vector<NIMNetworkNodeAllocationStoreDataSPtr> & nodeEntries,
@@ -160,13 +160,13 @@ namespace Management
             // Complete invoke request and get the reply.
             Common::ErrorCode EndUpdatePersistentData(
                 Common::AsyncOperationSPtr const & operation,
-                __out std::shared_ptr<ErrorCode> & reply);
+                std::shared_ptr<ErrorCode> & reply);
 
 
             //--------
             // Get the network mapping table to distribute to every node that belongs to the network
             ErrorCode GetNetworkMappingTable(std::vector<Federation::NodeInstance>& nodeInstances,
-                __out std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr>& networkMappingTable);
+                std::vector<Management::NetworkInventoryManager::NetworkAllocationEntrySPtr>& networkMappingTable);
 
             //--------
             // Persist the network data to the store

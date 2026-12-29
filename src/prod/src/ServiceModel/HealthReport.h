@@ -172,12 +172,12 @@ namespace ServiceModel
             Common::LargeInteger const & nodeId,
             std::wstring const & nodeName);
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
         std::wstring ToString() const;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_HEALTH_REPORT & healthReport) const;
+            Common::ScopedHeap & heap,
+            FABRIC_HEALTH_REPORT & healthReport) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_HEALTH_REPORT const & healthReport);
 

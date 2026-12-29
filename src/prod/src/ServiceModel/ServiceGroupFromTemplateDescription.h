@@ -32,9 +32,9 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(
             FABRIC_URI applicationName,
             FABRIC_URI serviceName,
-            LPCWSTR serviceTypeName,
-            ULONG initializationDataSize,
-            BYTE *initializationData);
+            wchar_t const * serviceTypeName,
+            Common::Win32ULong initializationDataSize,
+            unsigned char *initializationData);
 
         __declspec(property(get = get_ApplicationName)) Common::NamingUri const & ApplicationName;
         Common::NamingUri const & get_ApplicationName() const { return applicationName_; }
@@ -51,7 +51,7 @@ namespace ServiceModel
         __declspec(property(get = get_InitializationData)) std::vector<byte> const & InitializationData;
         std::vector<byte> const & get_InitializationData() const { return initializationData_; }
 
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_05(applicationName_, serviceName_, serviceTypeName_, servicePackageActivationMode_, initializationData_);
 
@@ -67,10 +67,10 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApiInternal(
             FABRIC_URI applicationName,
             FABRIC_URI serviceName,
-            LPCWSTR serviceTypeName,
+            wchar_t const * serviceTypeName,
             FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE servicePackageActivationMode,
-            ULONG initializationDataSize,
-            BYTE *initializationData);
+            Common::Win32ULong initializationDataSize,
+            unsigned char *initializationData);
 
         Common::NamingUri applicationName_;
         Common::NamingUri serviceName_;

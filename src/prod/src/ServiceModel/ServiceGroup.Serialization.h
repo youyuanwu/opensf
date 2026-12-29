@@ -94,7 +94,7 @@ namespace ServiceModel
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceLoadMetrics, Metrics)
         END_JSON_SERIALIZABLE_PROPERTIES()
 
-        static Common::ErrorCode Equals(CServiceGroupMemberDescription const & first, CServiceGroupMemberDescription const & second, BOOLEAN ignoreMemberIdentifier)
+        static Common::ErrorCode Equals(CServiceGroupMemberDescription const & first, CServiceGroupMemberDescription const & second, unsigned char ignoreMemberIdentifier)
         {
             if (!ignoreMemberIdentifier)
             {
@@ -170,7 +170,7 @@ namespace ServiceModel
     class CServiceGroupDescription : public Serialization::FabricSerializable
     {
     public:
-        BOOLEAN HasPersistedState;
+        unsigned char HasPersistedState;
         std::vector<byte> ServiceGroupInitializationData;
         std::vector<CServiceGroupMemberDescription> ServiceGroupMemberData;
     
@@ -179,7 +179,7 @@ namespace ServiceModel
             ServiceGroupInitializationData, 
             ServiceGroupMemberData);
 
-        static Common::ErrorCode Equals(CServiceGroupDescription const & first, CServiceGroupDescription const & second, BOOLEAN ignoreMemberIdentifier)
+        static Common::ErrorCode Equals(CServiceGroupDescription const & first, CServiceGroupDescription const & second, unsigned char ignoreMemberIdentifier)
         {
             if (first.HasPersistedState != second.HasPersistedState)
             {
@@ -236,7 +236,7 @@ namespace ServiceModel
             return Common::ErrorCode::Success();
         }
 
-        static Common::ErrorCode Equals(std::vector<byte> const & first, std::vector<byte> const & second, BOOLEAN ignoreMemberIdentifier)
+        static Common::ErrorCode Equals(std::vector<byte> const & first, std::vector<byte> const & second, unsigned char ignoreMemberIdentifier)
         {
             CServiceGroupDescription deserializedFirst;
             CServiceGroupDescription deserializedSecond;

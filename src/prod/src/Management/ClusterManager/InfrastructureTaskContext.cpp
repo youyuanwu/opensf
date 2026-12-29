@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "RolloutContextType.h"
 #include "ServiceModel/management/clustermanager/InfrastructureTaskState.h"
@@ -94,8 +93,8 @@ InfrastructureTaskContext::~InfrastructureTaskContext()
 
 ErrorCode InfrastructureTaskContext::TryAcceptStartTask(
     InfrastructureTaskDescription const & incomingDescription, 
-    __out bool & taskComplete,
-    __out bool & shouldCommit)
+    bool & taskComplete,
+    bool & shouldCommit)
 {
     taskComplete = false;
 
@@ -214,8 +213,8 @@ ErrorCode InfrastructureTaskContext::TryAcceptStartTask(
 
 ErrorCode InfrastructureTaskContext::TryAcceptFinishTask(
     TaskInstance const & taskInstance, 
-    __out bool & taskComplete,
-    __out bool & shouldCommit)
+    bool & taskComplete,
+    bool & shouldCommit)
 {
     taskComplete = false;
 

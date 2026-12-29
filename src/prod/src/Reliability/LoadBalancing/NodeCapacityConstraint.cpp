@@ -345,7 +345,7 @@ NodeCapacityConstraint::NodeCapacityConstraint(int priority)
 
 void NodeCapacityConstraint::CorrectViolations(TempSolution & solution, std::vector<ISubspaceUPtr> const& subspaces, Common::Random & random) const
 {
-    UNREFERENCED_PARAMETER(subspaces);
+    (void)subspaces;
 
     ConstraintCheckResult result = CheckSolutionAndGenerateSubspace(solution, false, false, false, random);
 
@@ -388,7 +388,7 @@ IViolationUPtr NodeCapacityConstraint::GetViolations(
     bool useNodeBufferCapacity,
     Random& random) const
 {
-    UNREFERENCED_PARAMETER(random);
+    (void)random;
     size_t globalMetricCount = tempSolution.OriginalPlacement->GlobalMetricCount;
     size_t totalMetricCount = tempSolution.OriginalPlacement->TotalMetricCount;
     ASSERT_IFNOT(totalMetricCount >= globalMetricCount, "Invalid metric count");

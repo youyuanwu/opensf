@@ -59,7 +59,7 @@ bool GetServiceResourceListQuerySpecification::IsEntityInformationQuery(Query::Q
 ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComplete(
     Common::ActivityId const & activityId,
     map<QuerySpecificationSPtr, QueryResult> & queryResults,
-    __out Transport::MessageUPtr & replyMessage)
+    Transport::MessageUPtr & replyMessage)
 {
     vector<ServiceQueryResult> fmResultList;
     vector<ContainerServiceQueryResult> cmResultList;
@@ -171,8 +171,8 @@ ErrorCode GetServiceResourceListQuerySpecification::OnParallelQueryExecutionComp
 }
 
 ErrorCode GetServiceResourceListQuerySpecification::AddEntityKeyFromHealthResult(
-    __in ServiceModel::QueryResult & queryResult,
-    __inout std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    ServiceModel::QueryResult & queryResult,
+    std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<ServiceAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);

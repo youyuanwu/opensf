@@ -47,7 +47,7 @@ namespace ServiceModel
         std::unique_ptr<QueryPagingDescription> const & get_QueryPagingDescription() const { return queryPagingDescription_; }
         void set_QueryPagingDescription(std::unique_ptr<QueryPagingDescription> && queryPagingDescription) { queryPagingDescription_ = std::move(queryPagingDescription); }
 
-        void GetQueryArgumentMap(__out QueryArgumentMap & argMap) const;
+        void GetQueryArgumentMap(QueryArgumentMap & argMap) const;
 
     private:
         std::wstring nodeName_;

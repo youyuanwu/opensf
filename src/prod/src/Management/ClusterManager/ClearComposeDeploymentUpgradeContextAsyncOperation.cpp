@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "ResourceMacros.h"
 #include "RolloutStatus.h"
@@ -25,8 +24,8 @@ using namespace Management::ClusterManager;
 StringLiteral const TraceComponent("ClearComposeDeploymentUpgradeContextAsyncOperation");
 
 ClearComposeDeploymentUpgradeContextAsyncOperation::ClearComposeDeploymentUpgradeContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ComposeDeploymentUpgradeContext & context,
+    RolloutManager & rolloutManager,
+    ComposeDeploymentUpgradeContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

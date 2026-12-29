@@ -82,6 +82,8 @@ namespace Common
         static void TerminateProcess(HANDLE processHandle);
         static Common::ErrorCode TryTerminateProcess(HANDLE processHandle, UINT exitCode);
         
+        static constexpr DWORD CreateUnicodeEnvironment = 0x00000400;
+        static constexpr DWORD CreateNoWindow = 0x08000000;
         static DWORD CreationFlags_SuspendedProcessWithJobBreakaway;
         static DWORD CreationFlags_SuspendedProcessWithJobBreakawayNoWindow;
 

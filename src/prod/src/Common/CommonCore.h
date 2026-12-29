@@ -92,10 +92,9 @@ using std::wstring;
 #include <Softpub.h>
 #include <wincrypt.h>
 #include <wintrust.h>
-#endif
 #include <evntprov.h>
-#if !defined(PLATFORM_UNIX)
 #include <evntrace.h>
+#include <perflib.h>
 #include <lm.h>
 #include <pdh.h>
 #include <pla.h>
@@ -109,15 +108,14 @@ using std::wstring;
 #include <fwpmu.h>
 #include <fwpmtypes.h>
 #include <shlobj.h>
+#include <Shlwapi.h>
 #endif
 #include <xmllite.h>
-#include <Shlwapi.h>
 #include <system_error>
 #include <limits>
 #include <tuple>
 #include <locale>
 
-#include <perflib.h>
 #include "FabricTypes.h"
 #include "resources/Resources.h"
 #include "Common/macro.h"

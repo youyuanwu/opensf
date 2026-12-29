@@ -9,7 +9,7 @@ namespace Hosting2
 {
     namespace CodePackageEventType
     {
-        enum Enum : ULONG
+        enum Enum : Common::Win32ULong
         {
             Invalid = 0,
             StartFailed = 1,
@@ -22,10 +22,10 @@ namespace Hosting2
             LastValidEnum = Terminated
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
-        ::FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(__in Enum);
-        Common::ErrorCode FromPublicApi(__in::FABRIC_CODE_PACKAGE_EVENT_TYPE, __out Enum &);
+        ::FABRIC_CODE_PACKAGE_EVENT_TYPE ToPublicApi(Enum);
+        Common::ErrorCode FromPublicApi(::FABRIC_CODE_PACKAGE_EVENT_TYPE, Enum &);
 
         DECLARE_ENUM_STRUCTURED_TRACE(CodePackageEventType)
     };
@@ -83,8 +83,8 @@ namespace Hosting2
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out ::FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const;
+            Common::ScopedHeap & heap,
+            ::FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION & eventDesc) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_EVENT_DESCRIPTION const & eventDesc);
 

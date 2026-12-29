@@ -4,13 +4,9 @@
 // ------------------------------------------------------------
 
 #include "Common/Config.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
-#include "Common/ComProxyConfigStore.h"
 #include "Common/ConfigStore.h"
-#include "Common/Environment.h"
 #include "Common/StringCollection.h"
-#include "Common/FabricVersionInstance.h"
 
 import std;
 import opensf.common.strings;
@@ -19,7 +15,6 @@ import opensf.common.tracing;
 namespace Common
 {
     using namespace std;
-    using Common::Environment;
     using Common::StringUtility;
 
     template<>
@@ -43,14 +38,7 @@ namespace Common
         return true;
     }
 
-    template<>
-    bool Config::TryParse<FabricVersionInstance>(FabricVersionInstance & result, std::wstring const & value)
-    {
-        auto error = FabricVersionInstance::FromString(value, result);
-        return error.IsSuccess();
-    }
-
-    shared_ptr<Config> Config::Create(HMODULE dllModule)
+    shared_ptr<Config> Config::Create(ModuleHandle dllModule)
     {
         shared_ptr<Config> result(new Config(dllModule));
         return result;
@@ -70,11 +58,9 @@ namespace Common
         } 
     }
 
-    Config::Config(HMODULE dllModule)
+    Config::Config(ModuleHandle)
         : store_()
     {
-        UNREFERENCED_PARAMETER(dllModule);
-
         try
         {
             store_ = InitConfigStore();
@@ -111,18 +97,6 @@ namespace Common
             Assert::LoadConfiguration(*this);
             TraceProvider::LoadConfiguration(*this);
         }
-    }
-
-    ConfigStoreSPtr Config::InitConfigStore()
-    {
-        ConfigStoreSPtr store = defaultStore_;
-
-        if (!store)
-        {
-            store = ComProxyConfigStore::Create();
-        }
-
-        return store;
     }
 
     ConfigStoreSPtr Config::defaultStore_ = nullptr;

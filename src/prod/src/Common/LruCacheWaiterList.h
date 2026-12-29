@@ -7,7 +7,6 @@
 
 #include <memory>
 #include <utility>
-#include <sal.h>
 #include <stddef.h>
 #include "Common/AsyncOperation.h"
 #include "Common/AsyncOperationFwd.h"
@@ -69,8 +68,8 @@ namespace Common
 
         static ErrorCode End(
             AsyncOperationSPtr const& operation,
-            __out bool & isFirstWaiter,
-            __out std::shared_ptr<TWaitEntry> & entry)
+            bool & isFirstWaiter,
+            std::shared_ptr<TWaitEntry> & entry)
         {
             auto casted = AsyncOperation::End<LruCacheWaiterAsyncOperation>(operation);
 

@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Reliability
 {
     namespace ReplicationComponent
@@ -110,19 +112,19 @@ namespace Reliability
 #define DEFINE_GETCONFIG_METHOD() \
             void GetReplicatorSettingsStructValues(Reliability::ReplicationComponent::REConfigValues & config) const \
                     { \
-                config.InitialReplicationQueueSize = static_cast<DWORD>(this->InitialReplicationQueueSize); \
-                config.MaxReplicationQueueSize = static_cast<DWORD>(this->MaxReplicationQueueSize); \
-                config.MaxReplicationQueueMemorySize = static_cast<DWORD>(this->MaxReplicationQueueMemorySize); \
-                config.InitialPrimaryReplicationQueueSize = static_cast<DWORD>(this->InitialPrimaryReplicationQueueSize); \
-                config.MaxPrimaryReplicationQueueSize = static_cast<DWORD>(this->MaxPrimaryReplicationQueueSize); \
-                config.MaxPrimaryReplicationQueueMemorySize = static_cast<DWORD>(this->MaxPrimaryReplicationQueueMemorySize); \
-                config.InitialSecondaryReplicationQueueSize = static_cast<DWORD>(this->InitialSecondaryReplicationQueueSize); \
-                config.MaxSecondaryReplicationQueueSize = static_cast<DWORD>(this->MaxSecondaryReplicationQueueSize); \
-                config.MaxSecondaryReplicationQueueMemorySize = static_cast<DWORD>(this->MaxSecondaryReplicationQueueMemorySize); \
-                config.InitialCopyQueueSize = static_cast<DWORD>(this->InitialCopyQueueSize); \
-                config.MaxCopyQueueSize = static_cast<DWORD>(this->MaxCopyQueueSize); \
+                config.InitialReplicationQueueSize = static_cast<uint32>(this->InitialReplicationQueueSize); \
+                config.MaxReplicationQueueSize = static_cast<uint32>(this->MaxReplicationQueueSize); \
+                config.MaxReplicationQueueMemorySize = static_cast<uint32>(this->MaxReplicationQueueMemorySize); \
+                config.InitialPrimaryReplicationQueueSize = static_cast<uint32>(this->InitialPrimaryReplicationQueueSize); \
+                config.MaxPrimaryReplicationQueueSize = static_cast<uint32>(this->MaxPrimaryReplicationQueueSize); \
+                config.MaxPrimaryReplicationQueueMemorySize = static_cast<uint32>(this->MaxPrimaryReplicationQueueMemorySize); \
+                config.InitialSecondaryReplicationQueueSize = static_cast<uint32>(this->InitialSecondaryReplicationQueueSize); \
+                config.MaxSecondaryReplicationQueueSize = static_cast<uint32>(this->MaxSecondaryReplicationQueueSize); \
+                config.MaxSecondaryReplicationQueueMemorySize = static_cast<uint32>(this->MaxSecondaryReplicationQueueMemorySize); \
+                config.InitialCopyQueueSize = static_cast<uint32>(this->InitialCopyQueueSize); \
+                config.MaxCopyQueueSize = static_cast<uint32>(this->MaxCopyQueueSize); \
                 config.BatchAcknowledgementInterval = this->BatchAcknowledgementInterval; \
-                config.MaxReplicationMessageSize = static_cast<DWORD>(this->MaxReplicationMessageSize); \
+                config.MaxReplicationMessageSize = static_cast<uint32>(this->MaxReplicationMessageSize); \
                 config.RequireServiceAck = this->RequireServiceAck; \
                 config.ReplicatorAddress = this->ReplicatorAddress; \
                 config.ReplicatorListenAddress = this->ReplicatorListenAddress; \

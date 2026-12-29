@@ -6,8 +6,6 @@
 
 #include "Common/X509FindType.h"
 #include <string>
-#include <FabricTypes.h>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -76,7 +74,7 @@ namespace Common
             }
         }
 
-        Common::ErrorCode Parse(std::wstring const & inputString, __out Enum & result)
+        Common::ErrorCode Parse(std::wstring const & inputString, Enum & result)
         {
             if (Common::StringUtility::AreEqualCaseInsensitive(inputString, L"FindByThumbprint"))
             {

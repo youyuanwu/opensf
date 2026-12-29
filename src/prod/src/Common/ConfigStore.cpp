@@ -4,16 +4,29 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigStore.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ConfigEventSource.h"
 #include "Common/ConfigStoreType.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/IConfigUpdateSink.h"
-#include "Common/ProcessHandle.h"
-#include "Common/ProcessTerminationService.h"
 #include "Common/RwLock.h"
 #include "Common/TracePointer.h"
+
+#if defined(PLATFORM_UNIX)
+#include "Common/ProcessTerminationService.h"
+static void ExitOnConfigUpdateFailure()
+{
+    Common::ProcessTerminationService::ExitWithCode(Common::ErrorCodeValue::UpgradeFailed & 0xffff);
+}
+#else
+#include "Common/ProcessHandle.h"
+static void ExitOnConfigUpdateFailure()
+{
+    // ExitProcess can cause the process to stop responding on Windows.
+    Common::ProcessHandle thisProcess(::GetCurrentProcess(), false);
+    ::TerminateProcess(thisProcess.Value, Common::ErrorCodeValue::UpgradeFailed & 0xffff);
+}
+#endif
 
 import std;
 import opensf.common.tracing;
@@ -121,13 +134,7 @@ bool ConfigStore::OnUpdate(std::wstring const & section, std::wstring const & ke
             WriteError(TraceType, traceId_, "Configuration can not be updated dynamically for {0}/{1}", section, key);
             WriteError(TraceType, traceId_, "Exiting the process as configuration can not be updated dynamically.");
 
-#if defined(PLATFORM_UNIX)
-            ProcessTerminationService::ExitWithCode(ErrorCodeValue::UpgradeFailed & 0xffff);
-#else
-            // Calling TerminateProcess since ExitProcess can cause the process to stop responding
-            ProcessHandle thisProcess(::GetCurrentProcess(), false);
-            ::TerminateProcess(thisProcess.Value, ErrorCodeValue::UpgradeFailed & 0x0000FFFF);
-#endif
+            ExitOnConfigUpdateFailure();
         }
     }
 

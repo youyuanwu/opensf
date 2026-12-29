@@ -24,7 +24,7 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         Common::ErrorCode FromPublicApi(FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION const & publicDescription);
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION & publicDescription) const;
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_CODE_PACKAGE_ENTRY_POINT_DESCRIPTION & publicDescription) const;
 
         void clear();
 

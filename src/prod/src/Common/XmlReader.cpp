@@ -5,7 +5,6 @@
 
 #include "Common/XmlReader.h"
 #include <objidl.h>
-#include <Shlwapi.h>
 #include <stddef.h>
 #include <Unknwn.h>
 #include <windows.h>
@@ -285,10 +284,10 @@ wstring XmlReader::ReadOuterXml()
     }
 
     ComPointer<IStream> memoryStream;
-    memoryStream.SetNoAddRef(::SHCreateMemStream(NULL, 0));
+    memoryStream.SetNoAddRef(ComProxyXmlLiteWriter::CreateMemoryStream());
     if (!memoryStream)
     {
-        ThrowIfNotSuccess(E_FAIL, L"::SHCreateMemStream");
+        ThrowIfNotSuccess(E_FAIL, L"Create XML memory stream");
     }
 
     ComPointer<IXmlWriterOutput> writerOutput;

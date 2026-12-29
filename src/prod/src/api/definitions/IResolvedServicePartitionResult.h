@@ -13,12 +13,12 @@ namespace Api
         ~IResolvedServicePartitionResult() {};
 
         virtual Common::ErrorCode GetPartition(
-            __inout Common::ScopedHeap & heap, 
-            __out FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) = 0;
+            Common::ScopedHeap & heap,
+            FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition) = 0;
 
         virtual Reliability::ServiceReplicaSet const& GetServiceReplicaSet() = 0;
-        virtual Common::ErrorCode CompareVersion(IResolvedServicePartitionResultPtr other, LONG *result) = 0;
-        virtual Common::ErrorCode GetFMVersion(LONGLONG *value) = 0;
-        virtual Common::ErrorCode GetGeneration(LONGLONG *value) = 0;
+        virtual Common::ErrorCode CompareVersion(IResolvedServicePartitionResultPtr other, Common::Win32Long *result) = 0;
+        virtual Common::ErrorCode GetFMVersion(int64 *value) = 0;
+        virtual Common::ErrorCode GetGeneration(int64 *value) = 0;
     };
 }

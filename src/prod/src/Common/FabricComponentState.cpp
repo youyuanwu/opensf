@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricComponentState.h"
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -28,7 +27,7 @@ FabricComponentState::~FabricComponentState()
 ErrorCode FabricComponentState::TransitionToOpening()
 {
     AcquireWriteLock grab(stateLock_);
-    LONG desired = FabricComponentState::Opening;
+    Win32Long desired = FabricComponentState::Opening;
     if(state_ != FabricComponentState::Created)
     {
         if(abortCalled_ || closeCalled_)
@@ -48,7 +47,7 @@ ErrorCode FabricComponentState::TransitionToOpening()
 ErrorCode FabricComponentState::TransitionToOpened()
 {
     AcquireWriteLock grab(stateLock_);
-    LONG desired = FabricComponentState::Opened;
+    Win32Long desired = FabricComponentState::Opened;
 
     ASSERT_IFNOT(
         state_ == FabricComponentState::Opening, 
@@ -71,7 +70,7 @@ ErrorCode FabricComponentState::TransitionToOpened()
 ErrorCode FabricComponentState::TransitionToClosing()
 {
     AcquireWriteLock grab(stateLock_);
-    LONG desired = FabricComponentState::Closing;
+    Win32Long desired = FabricComponentState::Closing;
     ErrorCode error;
     if(state_ == FabricComponentState::Opened)
     {
@@ -97,7 +96,7 @@ ErrorCode FabricComponentState::TransitionToClosing()
 ErrorCode FabricComponentState::TransitionToClosed()
 {
     AcquireWriteLock grab(stateLock_);
-    LONG desired = FabricComponentState::Closed;
+    Win32Long desired = FabricComponentState::Closed;
 
     ASSERT_IFNOT(
         state_ == FabricComponentState::Closing, 
@@ -124,7 +123,7 @@ ErrorCode FabricComponentState::TransitionToClosed()
 void FabricComponentState::TransitionToFailed()
 {
     AcquireWriteLock grab(stateLock_);
-    LONG desired = FabricComponentState::Failed;
+    Win32Long desired = FabricComponentState::Failed;
     ASSERT_IF(
         (state_ & FabricComponentState::FailedEntryMask) == 0, 
         "Invalid state transition. Current {0}, Desired {1}",
@@ -136,7 +135,7 @@ void FabricComponentState::TransitionToFailed()
 void FabricComponentState::TransitionToAborted(bool & shouldCallOnAbort)
 {
     AcquireWriteLock grab(stateLock_);
-    LONG desired = FabricComponentState::Aborted;
+    Win32Long desired = FabricComponentState::Aborted;
     abortCalled_ = true;
 
     switch (static_cast<int>(state_))
@@ -178,7 +177,7 @@ void FabricComponentState::SetStateToAborted()
     state_ = FabricComponentState::Aborted;
 }
 
-std::wstring FabricComponentState::ToString(LONG state)
+std::wstring FabricComponentState::ToString(Win32Long state)
 {
     switch (static_cast<int>(state))
     {
@@ -204,7 +203,7 @@ std::wstring FabricComponentState::ToString(LONG state)
     }
 }
 
-void FabricComponentState::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void FabricComponentState::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     AcquireReadLock grab(stateLock_);
     w << ToString(state_);

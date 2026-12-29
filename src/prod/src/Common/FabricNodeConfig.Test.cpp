@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricNodeConfig.h"
-#include <sal.h>
 #include "Common/ConfigParameter.h"
 #include "Common/ConfigSection.h"
 #include "Common/ConfigSettings.h"
@@ -32,7 +31,7 @@ namespace Common
         FabricNodeConfigTest() { expect(Setup()) << fatal; }
         bool Setup();
 
-        void CreateConfigSettings(wstring const & nodeVersion, __out ConfigSettings & configSettings);
+        void CreateConfigSettings(wstring const & nodeVersion, ConfigSettings & configSettings);
     };
 
     Common::StringLiteral const TraceType("NodeConfigTests");
@@ -170,7 +169,7 @@ namespace Common
     };
     }
 
-    void FabricNodeConfigTest::CreateConfigSettings(wstring const & nodeVersion, __out ConfigSettings & configSettings)
+    void FabricNodeConfigTest::CreateConfigSettings(wstring const & nodeVersion, ConfigSettings & configSettings)
     {
          // create configuration settings store
         ConfigSection fabricNodeConfigSection;

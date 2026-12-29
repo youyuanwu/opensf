@@ -19,12 +19,12 @@ namespace Client
 
     public:
         HealthReportingComponent(
-            __in HealthReportingTransport & transport,
+            HealthReportingTransport & transport,
             FabricClientInternalSettingsHolder && settingsHolder,
             std::wstring const & traceContext);
 
         HealthReportingComponent(
-            __in HealthReportingTransport & transport,
+            HealthReportingTransport & transport,
             std::wstring const & traceContext,
             bool enableMaxNumberOfReportThrottle);
 
@@ -43,12 +43,12 @@ namespace Client
 
         Common::ErrorCode HealthPreInitialize(std::wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_INSTANCE_ID instance);
         Common::ErrorCode HealthPostInitialize(std::wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_SEQUENCE_NUMBER sequence, FABRIC_SEQUENCE_NUMBER invalidateSequence);
-        Common::ErrorCode HealthGetProgress(std::wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, __out FABRIC_SEQUENCE_NUMBER & progress);
+        Common::ErrorCode HealthGetProgress(std::wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_SEQUENCE_NUMBER & progress);
         Common::ErrorCode HealthSkipSequence(std::wstring const & sourceId, ::FABRIC_HEALTH_REPORT_KIND kind, FABRIC_SEQUENCE_NUMBER sequenceToSkip);
 
         static Common::Global<HealthClientEventSource> Trace;
 
-        int Test_GetCurrentReportCount(__out int & consecutiveHMBusyCount) const;
+        int Test_GetCurrentReportCount(int & consecutiveHMBusyCount) const;
 
         // Manages sequence stream operations. Used by the trace class, so it needs to be public.
         class SequenceStream;
@@ -110,12 +110,12 @@ namespace Client
             SequenceStreamSPtr GetSequenceStream(Management::HealthManager::SequenceStreamId const & sequenceStreamId) const;
             SequenceStreamSPtr GetOrCreateSequenceStream(
                 Management::HealthManager::SequenceStreamId && sequenceStreamId,
-                __in HealthReportingComponent & owner);
+                HealthReportingComponent & owner);
 
             template <class TResult>
             bool TryAppendSequenceStreamWithResult(
                 TResult && result,
-                __inout std::vector<std::pair<SequenceStreamSPtr, TResult>> & sequenceStreamResults) const
+                std::vector<std::pair<SequenceStreamSPtr, TResult>> & sequenceStreamResults) const
             {
                 Management::HealthManager::SequenceStreamId ssId(result.Kind, result.SourceId);
                 auto sequenceStream = GetSequenceStream(ssId);

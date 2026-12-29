@@ -31,7 +31,7 @@ namespace Naming
     bool NamingUtility::ParseServiceGroupAddress(
         std::wstring const & serviceGroupAddress,
         std::wstring const & pattern,
-        __out std::wstring & memberServiceAddress)
+        std::wstring & memberServiceAddress)
     {
         size_t startPos = serviceGroupAddress.find(pattern);
         if (std::wstring::npos == startPos)
@@ -50,7 +50,7 @@ namespace Naming
     bool NamingUtility::ExtractMemberServiceLocation(
         ResolvedServicePartitionSPtr const & serviceGroupLocation,
         wstring const & serviceName,
-        __out ResolvedServicePartitionSPtr & serviceMemberLocation)
+        ResolvedServicePartitionSPtr & serviceMemberLocation)
     {
         if (!serviceGroupLocation->IsServiceGroup)
         {
@@ -244,7 +244,7 @@ namespace Naming
 
     bool NamingUtility::ExtractServiceRoutingAgentHeader(MessageUPtr const & receivedMessage,
         Common::StringLiteral const &traceComponent,
-        __out SystemServices::ServiceRoutingAgentHeader & routingAgentHeader)
+        SystemServices::ServiceRoutingAgentHeader & routingAgentHeader)
     {
         Transport::ForwardMessageHeader forwardMessageHeader;
         if (!receivedMessage->Headers.TryReadFirst(forwardMessageHeader))

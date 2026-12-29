@@ -34,8 +34,8 @@ ResolvedServicePartitionResult::ResolvedServicePartitionResult(
 }
 
 ErrorCode ResolvedServicePartitionResult::GetPartition(
-    __inout Common::ScopedHeap & heap, 
-    __out FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition)
+    Common::ScopedHeap & heap,
+    FABRIC_RESOLVED_SERVICE_PARTITION & resolvedServicePartition)
 {
     rsp_->ToPublicApi(heap, resolvedServicePartition);
     return ErrorCode::Success();
@@ -46,7 +46,7 @@ ServiceReplicaSet const& ResolvedServicePartitionResult::GetServiceReplicaSet()
     return rsp_->Locations.ServiceReplicaSet;
 }
 
-ErrorCode ResolvedServicePartitionResult::CompareVersion(IResolvedServicePartitionResultPtr other, __inout LONG *result)
+ErrorCode ResolvedServicePartitionResult::CompareVersion(IResolvedServicePartitionResultPtr other, Common::Win32Long *result)
 {
     ResolvedServicePartitionResult *otherResult = (ResolvedServicePartitionResult*)(other.get());
     if (otherResult == nullptr)
@@ -57,7 +57,7 @@ ErrorCode ResolvedServicePartitionResult::CompareVersion(IResolvedServicePartiti
     return rsp_->CompareVersion(otherResult->ResolvedServicePartition, *result);
 }
 
-ErrorCode ResolvedServicePartitionResult::GetFMVersion(__inout LONGLONG *value)
+ErrorCode ResolvedServicePartitionResult::GetFMVersion(int64 *value)
 {
     if (value == NULL)
     {
@@ -68,7 +68,7 @@ ErrorCode ResolvedServicePartitionResult::GetFMVersion(__inout LONGLONG *value)
     return ErrorCode::Success();
 }
 
-ErrorCode ResolvedServicePartitionResult::GetGeneration(__inout LONGLONG *value)
+ErrorCode ResolvedServicePartitionResult::GetGeneration(int64 *value)
 {
     if (value == NULL)
     {

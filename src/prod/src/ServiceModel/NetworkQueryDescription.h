@@ -22,21 +22,21 @@ namespace ServiceModel
         std::wstring const& get_NetworkNameFilter() const { return networkNameFilter_; }
         void set_NetworkNameFilter(std::wstring && value) { networkNameFilter_ = std::move(value); }
 
-        __declspec(property(get = get_NetworkStatusFilter, put = set_NetworkStatusFilter)) DWORD const &NetworkStatusFilter;
+        __declspec(property(get = get_NetworkStatusFilter, put = set_NetworkStatusFilter)) Common::Win32ULong const &NetworkStatusFilter;
 
-        DWORD const& get_NetworkStatusFilter() const { return networkStatusFilter_; }
-        void set_NetworkStatusFilter(DWORD const value) { networkStatusFilter_ = value; }
+        Common::Win32ULong const& get_NetworkStatusFilter() const { return networkStatusFilter_; }
+        void set_NetworkStatusFilter(Common::Win32ULong const value) { networkStatusFilter_ = value; }
 
         __declspec(property(get = get_QueryPagingDescription, put = set_QueryPagingDescription)) std::unique_ptr<QueryPagingDescription> const & QueryPagingDescriptionObject;
 
         std::unique_ptr<QueryPagingDescription> const & get_QueryPagingDescription() const { return queryPagingDescription_; }
         void set_QueryPagingDescription(std::unique_ptr<QueryPagingDescription> && queryPagingDescription) { queryPagingDescription_ = std::move(queryPagingDescription); }
 
-        void GetQueryArgumentMap(__out QueryArgumentMap & argMap) const;
+        void GetQueryArgumentMap(QueryArgumentMap & argMap) const;
 
     private:
         std::wstring networkNameFilter_;
-        DWORD networkStatusFilter_;
+        Common::Win32ULong networkStatusFilter_;
         std::unique_ptr<QueryPagingDescription> queryPagingDescription_;
     };
 }

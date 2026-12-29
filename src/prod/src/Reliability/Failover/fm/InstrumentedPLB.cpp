@@ -84,7 +84,7 @@ void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDes
     plb_->UpdateServiceType(move(serviceTypeDescription));
 }
 
-void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDescription, __out int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::UpdateServiceType(ServiceTypeDescription && serviceTypeDescription, int64 & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();
@@ -110,7 +110,7 @@ void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName)
     plb_->DeleteServiceType(serviceTypeName);
 }
 
-void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName, __out int64 & plbElapsedMilliseconds)
+void InstrumentedPLB::DeleteServiceType(wstring const& serviceTypeName, int64 & plbElapsedMilliseconds)
 {
     Stopwatch sw;
     sw.Start();

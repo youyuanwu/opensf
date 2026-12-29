@@ -84,7 +84,7 @@ void FailoverUnitProxy::ChangeReplicaRoleAsyncOperation::OnStart(AsyncOperationS
     }
 }
 
-ProxyErrorCode FailoverUnitProxy::ChangeReplicaRoleAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, __out std::wstring & serviceLocation)
+ProxyErrorCode FailoverUnitProxy::ChangeReplicaRoleAsyncOperation::End(AsyncOperationSPtr const & asyncOperation, std::wstring & serviceLocation)
 {
     auto thisPtr = AsyncOperation::End<FailoverUnitProxy::ChangeReplicaRoleAsyncOperation>(asyncOperation);
     serviceLocation = thisPtr->serviceLocation_;

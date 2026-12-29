@@ -214,7 +214,7 @@ std::pair<AccessStatus::Enum, AccessStatus::Enum> FailoverUnitProxy::ReadWriteSt
 bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetLifeCycleState(
     Common::AcquireExclusiveLock &,
     FailoverUnitProxy const & fup,
-    __out LifeCycleState::Enum & lifeCycleState) const
+    LifeCycleState::Enum & lifeCycleState) const
 {
     switch (fup.State)
     {
@@ -278,7 +278,7 @@ bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetLifeCycleState(
 bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetIdleToActiveReconfigurationState(
     Common::AcquireExclusiveLock &,
     FailoverUnitProxy const & fup,
-    __out ReconfigurationState::Enum & reconfigurationState) const
+    ReconfigurationState::Enum & reconfigurationState) const
 {
     ASSERT_IF(!fup.IsReconfiguring, "should be checked above {0}", fup);
 
@@ -300,7 +300,7 @@ bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetIdleToActiveReconfigura
 bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetPromoteToPrimaryReconfigurationState(
     Common::AcquireExclusiveLock & fupLock,
     FailoverUnitProxy const & fup,
-    __out ReconfigurationState::Enum & reconfigurationState) const
+    ReconfigurationState::Enum & reconfigurationState) const
 {
     ASSERT_IF(!fup.IsReconfiguring, "Should be checked above {0}", fup);
     
@@ -323,7 +323,7 @@ bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetPromoteToPrimaryReconfi
 bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetDemoteToSecondaryReconfigurationState(
     Common::AcquireExclusiveLock &,
     FailoverUnitProxy const & fup,
-    __out ReconfigurationState::Enum & reconfigurationState) const
+    ReconfigurationState::Enum & reconfigurationState) const
 {
     ASSERT_IF(!fup.IsReconfiguring, "Should be checked above {0}", fup);
 
@@ -360,7 +360,7 @@ bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetDemoteToSecondaryReconf
 bool FailoverUnitProxy::ReadWriteStatusCalculator::TryGetNoPrimaryChangeReconfigurationState(
     Common::AcquireExclusiveLock & fupLock,
     FailoverUnitProxy const & fup,
-    __out ReconfigurationState::Enum & reconfigurationState) const
+    ReconfigurationState::Enum & reconfigurationState) const
 {
     ASSERT_IF(!fup.IsReconfiguring, "Should be checked above {0}", fup);
 

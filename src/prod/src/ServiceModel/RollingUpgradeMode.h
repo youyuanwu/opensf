@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -26,7 +25,7 @@ namespace ServiceModel
             LastValidEnum = Monitored
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & val);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
 
         DECLARE_ENUM_STRUCTURED_TRACE( RollingUpgradeMode )
 

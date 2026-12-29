@@ -10,14 +10,14 @@
 #include <utility>
 #include <stddef.h>
 #ifndef OPENSF_IMPORT_COMPONENTS
-#include <windef.h>
+#include "Common/IntegerTypes.h"
 #endif
 
 namespace Common
 {
 #ifndef OPENSF_IMPORT_COMPONENTS
-	typedef LONGLONG PerformanceCounterValue;
-	typedef unsigned __int32 PerformanceCounterId;
+	using PerformanceCounterValue = int64;
+	using PerformanceCounterId = uint32;
 #endif
 
 #define BEGIN_COUNTER_SET_DEFINITION(id, name, description, instanceType) \

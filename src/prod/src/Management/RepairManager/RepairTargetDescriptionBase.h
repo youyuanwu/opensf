@@ -29,7 +29,7 @@ namespace Management
             bool operator != (RepairTargetDescriptionBase const & other) const;
 
             virtual Common::ErrorCode FromPublicApi(FABRIC_REPAIR_TARGET_DESCRIPTION const &);
-            virtual void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_REPAIR_TARGET_DESCRIPTION &) const;
+            virtual void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_TARGET_DESCRIPTION &) const;
 
             virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
@@ -41,8 +41,8 @@ namespace Management
             static Serialization::IFabricSerializable * FabricSerializerActivator(
                 Serialization::FabricTypeInformation typeInformation);
 
-            virtual NTSTATUS GetTypeInformation(
-                __out Serialization::FabricTypeInformation & typeInformation) const;
+            virtual Common::SfStatus GetTypeInformation(
+                Serialization::FabricTypeInformation & typeInformation) const;
 
             static RepairTargetDescriptionBase * CreateNew(FABRIC_REPAIR_TARGET_KIND kind);
             static RepairTargetDescriptionBaseSPtr CreateSPtr(FABRIC_REPAIR_TARGET_KIND kind);

@@ -62,9 +62,9 @@ namespace Naming
         bool get_BoolParam() const { return boolParam_; }
         void set_BoolParam(bool value) { boolParam_ = value; }
 
-        __declspec(property(get=get_Int64Param, put=set_Int64Param)) _int64 Int64Param;
-        _int64 get_Int64Param() const { return int64Param_; }
-        void set_Int64Param(_int64 value) { int64Param_ = value; }
+        __declspec(property(get=get_Int64Param, put=set_Int64Param)) int64 Int64Param;
+        int64 get_Int64Param() const { return int64Param_; }
+        void set_Int64Param(int64 value) { int64Param_ = value; }
 
         __declspec(property(get=get_BytesParam)) std::vector<byte> const & BytesParam;
         std::vector<byte> const & get_BytesParam() const { return bytesParam_; }
@@ -75,7 +75,7 @@ namespace Naming
         bool IsValid() const;
         bool ValidatePropertyName() const;
         void WriteToEtw(uint16 contextSequenceId) const;
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         std::wstring ToString() const;
 
@@ -86,7 +86,7 @@ namespace Naming
         std::wstring propertyName_;
         ::FABRIC_PROPERTY_TYPE_ID propertyTypeId_;
         bool boolParam_;
-        _int64 int64Param_;
+        int64 int64Param_;
 
         // C2621
         std::vector<byte> bytesParam_;

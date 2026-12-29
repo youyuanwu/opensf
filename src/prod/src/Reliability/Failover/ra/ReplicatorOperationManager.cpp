@@ -98,8 +98,8 @@ FABRIC_QUERY_REPLICATOR_OPERATION_NAME ReplicatorOperationManager::GetNameForQue
 
 void ReplicatorOperationManager::GetApiCallDescriptionProperties(
     Common::ApiMonitoring::ApiName::Enum operation,
-    __out bool & isSlowHealthReportRequired,
-    __out bool & traceServiceType) const 
+    bool & isSlowHealthReportRequired,
+    bool & traceServiceType) const
 {
     switch (operation)
     {

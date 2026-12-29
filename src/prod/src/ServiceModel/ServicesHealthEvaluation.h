@@ -20,15 +20,15 @@ namespace ServiceModel
             std::wstring const & serviceTypeName,
             HealthEvaluationList && unhealthyEvaluations,
             uint32 totalCount,
-            BYTE maxPercentUnhealthyServices);
+            unsigned char maxPercentUnhealthyServices);
 
         ServicesHealthEvaluation(ServicesHealthEvaluation && other) = default;
         ServicesHealthEvaluation & operator = (ServicesHealthEvaluation && other) = default;
 
         virtual ~ServicesHealthEvaluation();
 
-        __declspec(property(get=get_MaxPercentUnhealthyServices)) BYTE MaxPercentUnhealthyServices;
-        BYTE get_MaxPercentUnhealthyServices() const { return maxPercentUnhealthyServices_; }
+        __declspec(property(get=get_MaxPercentUnhealthyServices)) unsigned char MaxPercentUnhealthyServices;
+        unsigned char get_MaxPercentUnhealthyServices() const { return maxPercentUnhealthyServices_; }
 
          __declspec(property(get=get_ServiceTypeName)) std::wstring const & ServiceTypeName;
         std::wstring const & get_ServiceTypeName() const { return serviceTypeName_; }
@@ -63,7 +63,7 @@ namespace ServiceModel
 
     private:
         std::wstring serviceTypeName_;
-        BYTE maxPercentUnhealthyServices_;
+        unsigned char maxPercentUnhealthyServices_;
         uint32 totalCount_;
     };
 

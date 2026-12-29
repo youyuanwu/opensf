@@ -23,8 +23,8 @@ namespace ServiceModel
         bool operator == (PrincipalsDescription const & other) const;
         bool operator != (PrincipalsDescription const & other) const;
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
-        void ToPublicApi(__in Common::ScopedHeap & heap, __in std::map<std::wstring, std::wstring> const& sids, __out FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION & publicDescription) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        void ToPublicApi(Common::ScopedHeap & heap, std::map<std::wstring, std::wstring> const& sids, FABRIC_APPLICATION_PRINCIPALS_DESCRIPTION & publicDescription) const;
 
         static bool WriteSIDsToFile(std::wstring const& fileName, std::map<std::wstring, std::wstring> const& sids);
         static bool ReadSIDsFromFile(std::wstring const& fileName, std::map<std::wstring, std::wstring> & sids);        

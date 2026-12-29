@@ -5,6 +5,7 @@ module;
 #include "Common/ActivityId.h"
 #include "Common/CommonConfig.h"
 #include "Common/FormatHandler.h"
+#include "Common/TraceEvent.h"
 #include "Common/flags.h"
 #include "ServiceModel/ServiceModelConfig.h"
 #include "ServiceModel/reliability/failover/ServiceDescriptionTypes.h"
@@ -38,9 +39,7 @@ export module opensf.servicemodel.failover;
 
 template void Common::TraceEvent::AddEventField<uint64>(std::string &, std::string const &, size_t &);
 
-// Force Clang to parse these delayed bodies with the XML and formatting dependencies.
-template Common::ErrorCode Common::XmlWriter::WriteNumericAttribute(
-    std::wstring const &, int &, std::wstring const &, std::wstring const &);
+// Force Clang to parse these delayed bodies with the formatting dependencies.
 template std::wstring Common::detail::wformat_handler::operator()(
     std::wstring const &, std::wstring const &) const;
 template void Common::TextWriter::WriteLine<std::wstring const &>(

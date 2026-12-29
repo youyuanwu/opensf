@@ -386,7 +386,7 @@ namespace Common
                     fullPath.append(Path::GetPathSeparatorWstr());
                     fullPath.append(currentName);
 
-                    if ((find->GetCurrentAttributes() & FILE_ATTRIBUTE_DIRECTORY) != 0)
+                    if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
                     {
                         err = Directory::DeleteInternal(fullPath, recursive, deleteReadOnlyFiles);
 
@@ -437,14 +437,14 @@ namespace Common
     bool Directory::Exists(std::string const & path)
     {
         auto result = ::GetFileAttributesW(Path::ConvertToNtPath(StringUtility::Utf8ToUtf16(path)).c_str());
-        return (result != INVALID_FILE_ATTRIBUTES) && ((result & FILE_ATTRIBUTE_DIRECTORY) != 0);
+        return (result != INVALID_FILE_ATTRIBUTES) && ((result & Common::FileAttributes::Directory) != 0);
     }
 
     bool Directory::Exists(std::wstring const & path)
     {
         auto ntPath = Path::ConvertToNtPath(path);
         auto result = ::GetFileAttributesW(ntPath.c_str());
-        return (result != INVALID_FILE_ATTRIBUTES) && ((result & FILE_ATTRIBUTE_DIRECTORY) != 0);
+        return (result != INVALID_FILE_ATTRIBUTES) && ((result & Common::FileAttributes::Directory) != 0);
     }
 
     ErrorCode Directory::Exists(
@@ -472,7 +472,7 @@ namespace Common
         }
         else
         {
-            exists = (result & FILE_ATTRIBUTE_DIRECTORY) != 0;
+            exists = (result & Common::FileAttributes::Directory) != 0;
         }
 
         return error;
@@ -541,7 +541,7 @@ namespace Common
             destinationPath.append(Path::GetPathSeparatorWstr());
             destinationPath.append(currentName);
 
-            if ((find->GetCurrentAttributes() & FILE_ATTRIBUTE_DIRECTORY) != 0)
+            if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
             {
                 err = Directory::Copy(sourcePath, destinationPath, overwrite);
                 if (!err.IsSuccess())
@@ -589,9 +589,9 @@ namespace Common
         auto uncDest = Path::ConvertToNtPath(destination);
 
 #if defined(PLATFORM_UNIX)
-        DWORD flag = MOVEFILE_COPY_ALLOWED;
+        DWORD flag = Common::MoveFileMode::CopyAllowed;
 #else
-        DWORD flag = MOVEFILE_WRITE_THROUGH;
+        DWORD flag = Common::MoveFileMode::WriteThrough;
 #endif
         if (overwrite)
         {
@@ -623,7 +623,7 @@ namespace Common
                 }
             }
 
-            flag = flag | MOVEFILE_REPLACE_EXISTING;
+            flag = flag | Common::MoveFileMode::ReplaceExisting;
         }
 
         if (!::MoveFileExW(uncSrc.c_str(), uncDest.c_str(), flag))
@@ -823,7 +823,7 @@ namespace Common
             destinationPath.append(Path::GetPathSeparatorWstr());
             destinationPath.append(currentName);
 
-            if ((find->GetCurrentAttributes() & FILE_ATTRIBUTE_DIRECTORY) != 0)
+            if ((find->GetCurrentAttributes() & Common::FileAttributes::Directory) != 0)
             {
                 err = Directory::Echo(sourcePath, destinationPath, timeout);
                 if (!err.IsSuccess())
@@ -910,7 +910,7 @@ namespace Common
                     WIN32_FIND_DATA findData;
                     memset(&findData, 0, sizeof(findData));
                     memcpy(findData.cFileName, currentNameW.c_str(), (currentNameW.length() + 1) * sizeof(wchar_t));
-                    findData.dwFileAttributes = FILE_ATTRIBUTE_REPARSE_POINT;
+                    findData.dwFileAttributes = Common::FileAttributes::ReparsePoint;
                     struct stat stat_data;
                     if(stat(currentPath.c_str(), &stat_data) == 0)
                     {
@@ -954,7 +954,7 @@ namespace Common
                 auto fileProperties = findFiles->GetCurrent();
                 auto currentName = &(fileProperties.cFileName[0]);
 
-                if (!(findFiles->GetCurrentAttributes() & FILE_ATTRIBUTE_DIRECTORY))
+                if (!(findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory))
                 {
                     fileList.insert(
                         make_pair(Path::Combine(currentDirectory, currentName), fileProperties));
@@ -983,7 +983,7 @@ namespace Common
                         continue;
                     }
 
-                    if (findDirectories->GetCurrentAttributes() & FILE_ATTRIBUTE_DIRECTORY)
+                    if (findDirectories->GetCurrentAttributes() & Common::FileAttributes::Directory)
                     {
                         directoriesToSearch.push(Path::Combine(currentDirectory, currentName));
                     }
@@ -1064,7 +1064,7 @@ namespace Common
             auto fileProperties = findFiles->GetCurrent();
             auto currentName = &(fileProperties.cFileName[0]);            
 
-            if (!(findFiles->GetCurrentAttributes() & FILE_ATTRIBUTE_DIRECTORY))            
+            if (!(findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory))
             {
                 if (fullPath)
                 {
@@ -1134,7 +1134,7 @@ namespace Common
                 continue;
             }
 
-            if (findFiles->GetCurrentAttributes() & FILE_ATTRIBUTE_DIRECTORY)             
+            if (findFiles->GetCurrentAttributes() & Common::FileAttributes::Directory)
             {
                 if (fullPath)
                 {
@@ -1187,7 +1187,7 @@ namespace Common
         if(Directory::Exists(path))
         {
             DWORD attribs = ::GetFileAttributes(path.c_str());
-            if(attribs & FILE_ATTRIBUTE_REPARSE_POINT)
+            if(attribs & Common::FileAttributes::ReparsePoint)
             {
                 return true;
             }

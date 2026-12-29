@@ -17,8 +17,6 @@
 #include <ktllogger.h>
 #include <KLogicalLog.h>
 
-#include <bldver.h>
-
 #include "KtlLoggerTests.h"
 
 #if !defined(PLATFORM_UNIX)

@@ -8,9 +8,9 @@
 #ifndef OPENSF_IMPORT_COMPONENTS
 #include <memory>
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
+#include "Common/Win32Types.h"
 
 namespace Common
 {
@@ -29,8 +29,8 @@ namespace Common
     {
     public:
         virtual ~IFabricJsonSerializable() {};
-        virtual HRESULT FromJson(JsonReaderVisitor &reader, bool newObject = true, bool conditional = true) = 0;
-        virtual HRESULT ToJson(JsonWriterVisitor &writer, bool newObject = true, bool conditional = true) = 0;
+        virtual Common::SfResult FromJson(JsonReaderVisitor &reader, bool newObject = true, bool conditional = true) = 0;
+        virtual Common::SfResult ToJson(JsonWriterVisitor &writer, bool newObject = true, bool conditional = true) = 0;
     };
 
     // A const array of these is created for each enum. A sentinel value is used for the end.
@@ -46,7 +46,7 @@ namespace Common
     };
 
     template <typename Enum>
-    inline Common::ErrorCode EnumToWStringHelper(Enum val, __out std::wstring &strVal, const StringEnumPair<Enum>* pairs)
+    inline Common::ErrorCode EnumToWStringHelper(Enum val, std::wstring &strVal, const StringEnumPair<Enum>* pairs)
     {
         for ( ;pairs->string != nullptr; ++pairs)
         {
@@ -60,7 +60,7 @@ namespace Common
     }
 
     template <typename Enum>
-    inline Common::ErrorCode WStringToEnumHelper(std::wstring const &strVal, __out Enum &val, const StringEnumPair<Enum>* pairs)
+    inline Common::ErrorCode WStringToEnumHelper(std::wstring const &strVal, Enum &val, const StringEnumPair<Enum>* pairs)
     {
         for ( ;pairs->string != nullptr; ++pairs)
         {
@@ -88,12 +88,12 @@ namespace Common
     template <class T>
     struct IdlOrServiceModelEnum<true, T>
     {
-        static ErrorCode WStringToEnum(std::wstring const &enumString, __out T &enumVal)
+        static ErrorCode WStringToEnum(std::wstring const &enumString, T &enumVal)
         {
             return WStringToEnumHelper(enumString, enumVal, Common::EnumJsonSerializer<T>::Get());
         }
 
-        static ErrorCode EnumToWString(T &enumVal, __out std::wstring &enumString)
+        static ErrorCode EnumToWString(T &enumVal, std::wstring &enumString)
         {
             return EnumToWStringHelper(enumVal, enumString, Common::EnumJsonSerializer<T>::Get());
         }
@@ -103,12 +103,12 @@ namespace Common
     template <class T>
     struct IdlOrServiceModelEnum<false, T>
     {
-        static ErrorCode WStringToEnum(std::wstring const &enumString, __out T &enumVal)
+        static ErrorCode WStringToEnum(std::wstring const &enumString, T &enumVal)
         {
             return EnumFromString(enumString, enumVal);
         }
 
-        static ErrorCode EnumToWString(T &enumVal, __out std::wstring &enumString)
+        static ErrorCode EnumToWString(T &enumVal, std::wstring &enumString)
         {
             return EnumToString(enumVal, enumString);
         }
@@ -116,7 +116,7 @@ namespace Common
 
     // Enum Helpers
     template<typename T>
-    inline ErrorCode EnumToWString(T &enumVal, __out std::wstring &enumString)
+    inline ErrorCode EnumToWString(T &enumVal, std::wstring &enumString)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 
@@ -124,7 +124,7 @@ namespace Common
     }
 
     template<typename T>
-    inline ErrorCode WStringToEnum(std::wstring const &enumString, __out T &enumVal)
+    inline ErrorCode WStringToEnum(std::wstring const &enumString, T &enumVal)
     {
         const bool isIdlEnum = EnumJsonSerializer<T>::Marker;
 
@@ -139,24 +139,24 @@ namespace Common
 
 #define BEGIN_JSON_SERIALIZABLE_PROPERTIES()                                                                                                        \
     struct IsSerializable { };                                                                                                                      \
-    HRESULT VisitSerializable(Common::JsonWriterVisitor *writer, Common::JsonReaderVisitor *reader, bool newObject = true, bool conditional = true) \
+    Common::SfResult VisitSerializable(Common::JsonWriterVisitor *writer, Common::JsonReaderVisitor *reader, bool newObject = true, bool conditional = true) \
     {                                                                                                                                               \
-        HRESULT hr = S_OK;                                                                                                                          \
+        Common::SfResult hr = Common::HResultValues::Success;                                                                                                                          \
         if(newObject) {                                                                                                                             \
             hr = (writer != nullptr) ? writer->StartObject(nullptr, conditional) : reader->StartObject(nullptr, conditional) ;                      \
-            if(FAILED(hr)) return hr;                                                                                                               \
+            if (hr < 0) return hr;                                                                                                               \
         }
 
 #define SERIALIZABLE_PROPERTY_CHAIN()                                                                           \
         hr = __super::VisitSerializable(writer, reader, false, conditional);                                    \
-        if(FAILED(hr)) return hr; 
+        if (hr < 0) return hr;
 
 #define SERIALIZABLE_PROPERTY_READ(Name, Member)                                                                \
         else                                                                                                    \
         {                                                                                                       \
             hr = Common::JsonReaderVisitor::Dispatch(*reader, Name, (Member), conditional);                     \
         }                                                                                                       \
-        if(FAILED(hr)) return hr;
+        if (hr < 0) return hr;
 
 #define SERIALIZABLE_PROPERTY(Name, Member)                                                                     \
         if (writer != nullptr)                                                                                  \
@@ -185,7 +185,7 @@ namespace Common
         {                                                                                                                      \
             hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, ConstantValue, conditional ? Conditional : conditional);   \
         }                                                                                                                      \
-        if(FAILED(hr)) return hr;
+        if (hr < 0) return hr;
 
 
 #define SERIALIZABLE_PROPERTY_IF(Name, Member, Conditional)                                                             \
@@ -197,7 +197,7 @@ namespace Common
         {                                                                                                               \
             hr = Common::JsonReaderVisitor::Dispatch(*reader, Name, (Member), conditional ? Conditional : conditional); \
         }                                                                                                               \
-        if(FAILED(hr)) return hr;
+        if (hr < 0) return hr;
 
 #define SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF(Name, Member, Conditional)                                                               \
         if (writer != nullptr)                                                                                                         \
@@ -208,7 +208,7 @@ namespace Common
         {                                                                                                                              \
             hr = Common::JsonReaderVisitor::Dispatch_Int64AsNum(*reader, Name, (Member), conditional ? Conditional : conditional);     \
         }                                                                                                                              \
-        if(FAILED(hr)) return hr;
+        if (hr < 0) return hr;
 
 #define SERIALIZABLE_PROPERTY_ENUM(Name, Member)                                                                \
         SERIALIZABLE_PROPERTY_ENUM_IF(Name, Member, true)
@@ -225,29 +225,29 @@ namespace Common
             }                                                                                                   \
             else                                                                                                \
             {                                                                                                   \
-                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, (LONG&)(Member), conditional ? Conditional : conditional); \
+                hr = Common::JsonWriterVisitor::Dispatch(*writer, Name, (Common::Win32Long&)(Member), conditional ? Conditional : conditional); \
             }                                                                                                   \
         }                                                                                                       \
         else                                                                                                    \
         { /* This can deserialize both enum's sent as number and string */                                      \
             hr = Common::JsonReaderVisitor::Dispatch(*reader, Name, Member, conditional ? Conditional : conditional); \
         }                                                                                                       \
-        if (FAILED(hr)) return hr;
+        if (hr < 0) return hr;
 
 #define SERIALIZABLE_PROPERTY_ENUMP(Name, Member)                                                               \
-        SERIALIZABLE_PROPERTY(Name, (std::shared_ptr<LONG>&)Member)                                             \
+        SERIALIZABLE_PROPERTY(Name, (std::shared_ptr<Common::Win32Long>&)Member)                                             \
 
 #define END_JSON_SERIALIZABLE_PROPERTIES()                                                                      \
         if (!newObject) { return hr; }                                                                          \
         return (writer != nullptr) ? writer->EndObject(conditional) : reader->EndObject(conditional) ;          \
     }                                                                                                           \
                                                                                                                 \
-    virtual HRESULT FromJson(Common::JsonReaderVisitor &reader, bool newObject = true, bool conditional = true) \
+    virtual Common::SfResult FromJson(Common::JsonReaderVisitor &reader, bool newObject = true, bool conditional = true) \
     {                                                                                                           \
         return VisitSerializable(nullptr, &reader, newObject, conditional);                                     \
     }                                                                                                           \
                                                                                                                 \
-    virtual HRESULT ToJson(Common::JsonWriterVisitor &writer, bool newObject = true, bool conditional = true)   \
+    virtual Common::SfResult ToJson(Common::JsonWriterVisitor &writer, bool newObject = true, bool conditional = true)   \
     {                                                                                                           \
         return VisitSerializable(&writer, nullptr, newObject, conditional);                                     \
     }
@@ -291,11 +291,11 @@ struct EnumToStringSerializer                           \
 /* Having these as inline functions helps us define these without explicitly \
  * getting the namespace name as input                              \
  */                                                                 \
-inline Common::ErrorCode EnumToString(Enum &enumVal, __out std::wstring &enumString)   \
+inline Common::ErrorCode EnumToString(Enum &enumVal, std::wstring &enumString)   \
 {                                                                       \
     return Common::EnumToWStringHelper(enumVal, enumString, EnumToStringSerializer::Get());       \
 }                                                                       \
-inline Common::ErrorCode EnumFromString(std::wstring const &enumString, __out Enum &enumVal)\
+inline Common::ErrorCode EnumFromString(std::wstring const &enumString, Enum &enumVal)\
 {                                                                                           \
     return Common::WStringToEnumHelper(enumString, enumVal, EnumToStringSerializer::Get());        \
 }
@@ -331,7 +331,7 @@ inline Common::ErrorCode EnumFromString(std::wstring const &enumString, __out En
         BASE_CLASS_NAME(KIND_ENUM_NAME::Enum kind) : kind_(kind) { } \
     public: \
         FABRIC_FIELDS_01(kind_) \
-        virtual Common::SfStatus GetTypeInformation(__out Serialization::FabricTypeInformation &) const; \
+        virtual Common::SfStatus GetTypeInformation(Serialization::FabricTypeInformation &) const; \
         static Serialization::IFabricSerializable * FabricSerializerActivator(Serialization::FabricTypeInformation); \
     public: \
     BEGIN_JSON_SERIALIZABLE_PROPERTIES() \

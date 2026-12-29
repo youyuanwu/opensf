@@ -7,6 +7,7 @@
 
 #include <iosfwd>
 #include "Common/Global.h"
+#include "Common/IntegerTypes.h"
 #include "Common/LogLevel.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
@@ -25,7 +26,7 @@ namespace Common
     public:
         static void Write(LogLevel::Enum level, std::wstring const & data);
 
-        static void Write(DWORD color, std::wstring const & data);
+        static void Write(uint32 color, std::wstring const & data);
 
     private:
         static Global<TraceConsoleSink> Singleton;
@@ -34,10 +35,10 @@ namespace Common
         TraceConsoleSink();
 
         void PrivateWrite(std::wstring const & data);
-        void PrivateWrite(DWORD color, std::wstring const & data);
+        void PrivateWrite(uint32 color, std::wstring const & data);
 
         RealConsole console_;
-        DWORD color_;
+        uint32 color_;
         RwLock lock_;
     };
 }

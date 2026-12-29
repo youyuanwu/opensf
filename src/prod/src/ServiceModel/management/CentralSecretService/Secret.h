@@ -44,8 +44,8 @@ namespace Management
             __declspec (property(get = get_Description)) std::wstring const & Description;
             std::wstring const & get_Description() const { return description_; }
 
-            Common::ErrorCode FromPublicApi(__in FABRIC_SECRET const & secret);
-            Common::ErrorCode ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SECRET & secret) const;
+            Common::ErrorCode FromPublicApi(FABRIC_SECRET const & secret);
+            Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_SECRET & secret) const;
             Common::ErrorCode Validate() const;
 
             ///
@@ -73,7 +73,7 @@ namespace Management
             static bool TryValidateAsVersionedSecretValue(Secret const & secret);
             static Common::ErrorCode ValidateAsVersionedSecretValue(Secret const & secret);
 
-            void WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const & options) const;
+            void WriteTo(Common::TextWriter & writer, Common::FormatOptions const & options) const;
 
             std::wstring ToResourceName() const;
 

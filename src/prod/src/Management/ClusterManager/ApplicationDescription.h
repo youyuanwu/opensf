@@ -34,7 +34,7 @@ namespace Management
             std::map<std::wstring, std::wstring> const & get_ApplicationParameters() const { return applicationParameters_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_APPLICATION_DESCRIPTION const &);
-            void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_APPLICATION_DESCRIPTION &) const;
+            void ToPublicApi(Common::ScopedHeap &, FABRIC_APPLICATION_DESCRIPTION &) const;
 
             bool operator == (ApplicationDescription const & other) const;
             bool operator != (ApplicationDescription const & other) const;

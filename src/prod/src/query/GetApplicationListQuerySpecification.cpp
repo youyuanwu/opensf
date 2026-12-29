@@ -59,8 +59,8 @@ bool GetApplicationListQuerySpecification::IsEntityInformationQuery(Query::Query
 }
 
 Common::ErrorCode GetApplicationListQuerySpecification::AddEntityKeyFromHealthResult(
-    __in ServiceModel::QueryResult & queryResult,
-    __inout std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
+    ServiceModel::QueryResult & queryResult,
+    std::map<wstring, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<ApplicationAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);

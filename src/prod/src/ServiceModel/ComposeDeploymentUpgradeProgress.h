@@ -17,7 +17,7 @@ namespace ServiceModel
                 std::wstring deploymentName,
                 Common::NamingUri && applicationName,
                 RollingUpgradeMode::Enum rollingUpgradeMode,
-                ULONG replicaSetCheckTimeoutInSeconds,
+                Common::Win32ULong replicaSetCheckTimeoutInSeconds,
                 RollingUpgradeMonitoringPolicy const & monitoringPolicy,
                 std::shared_ptr<ApplicationHealthPolicy> healthPolicy,
                 std::wstring const & targetAppTypeVersion,
@@ -29,7 +29,7 @@ namespace ServiceModel
                 Common::NamingUri && applicationName,
                 UpgradeType::Enum const upgradeType,
                 RollingUpgradeMode::Enum const rollingUpgradeMode,
-                ULONG const replicaSetCheckTimeoutInSeconds,
+                Common::Win32ULong const replicaSetCheckTimeoutInSeconds,
                 RollingUpgradeMonitoringPolicy const & monitoringPolicy,
                 std::shared_ptr<ApplicationHealthPolicy> healthPolicy,
                 std::wstring const & targetAppTypeVersion,
@@ -60,8 +60,8 @@ namespace ServiceModel
             __declspec(property(get=get_ForceRestart)) bool ForceRestart;
             bool get_ForceRestart() const { return forceRestart_; }
 
-            __declspec(property(get=get_ReplicaSetCheckTimeoutInSeconds)) ULONG ReplicaSetCheckTimeoutInSeconds;
-            ULONG get_ReplicaSetCheckTimeoutInSeconds() const { return replicaSetCheckTimeoutInSeconds_; }
+            __declspec(property(get=get_ReplicaSetCheckTimeoutInSeconds)) Common::Win32ULong ReplicaSetCheckTimeoutInSeconds;
+            Common::Win32ULong get_ReplicaSetCheckTimeoutInSeconds() const { return replicaSetCheckTimeoutInSeconds_; }
 
             __declspec(property(get=get_HealthPolicy)) std::shared_ptr<ApplicationHealthPolicy> HealthPolicy;
             std::shared_ptr<ApplicationHealthPolicy> get_HealthPolicy() const { return healthPolicy_; }
@@ -92,7 +92,7 @@ namespace ServiceModel
 
             FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_STATE ToPublicUpgradeState() const;
 
-            void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS &) const;
+            void ToPublicApi(Common::ScopedHeap &, FABRIC_COMPOSE_DEPLOYMENT_UPGRADE_PROGRESS &) const;
 
             FABRIC_FIELDS_21(
                 deploymentName_,
@@ -147,7 +147,7 @@ namespace ServiceModel
             // upgrade policy
             RollingUpgradeMode::Enum rollingUpgradeMode_;
             bool forceRestart_;
-            ULONG replicaSetCheckTimeoutInSeconds_;
+            Common::Win32ULong replicaSetCheckTimeoutInSeconds_;
             RollingUpgradeMonitoringPolicy monitoringPolicy_;
             std::shared_ptr<ApplicationHealthPolicy> healthPolicy_;
 

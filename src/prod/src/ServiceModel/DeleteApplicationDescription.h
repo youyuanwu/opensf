@@ -34,7 +34,7 @@ namespace ServiceModel
 
         static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
         void FillEventData(Common::TraceEventContext &) const;
-        void WriteTo(__in Common::TextWriter&, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
 
         FABRIC_FIELDS_02(applicationName_, isForce_);
 

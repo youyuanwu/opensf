@@ -22,14 +22,14 @@ namespace Naming
         DECLARE_STRUCTURED_TRACE( PsdCacheRemove, std::wstring, Common::Uri, bool);
         DECLARE_STRUCTURED_TRACE( StartStoreCommunication, std::wstring, Common::Uri);
         DECLARE_STRUCTURED_TRACE( RetryProcessRequest, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE( NotificationServiceNotFound, std::wstring, Common::Uri, __int64);
+        DECLARE_STRUCTURED_TRACE( NotificationServiceNotFound, std::wstring, Common::Uri, int64);
         DECLARE_STRUCTURED_TRACE( NotificationWaitBroadcast, std::wstring, std::vector<BroadcastRequestEntry>);
         DECLARE_STRUCTURED_TRACE( NotificationOnBroadcast, std::wstring, Common::Uri);
         DECLARE_STRUCTURED_TRACE( NotificationNoPsdAfterBroadcast, std::wstring, Common::Uri);
-        DECLARE_STRUCTURED_TRACE( NotificationAddFailure, std::wstring, std::wstring, AddressDetectionFailure, std::wstring, __int64);
-        DECLARE_STRUCTURED_TRACE( NotificationFailureNotNewer, std::wstring, AddressDetectionFailure, __int64);
+        DECLARE_STRUCTURED_TRACE( NotificationAddFailure, std::wstring, std::wstring, AddressDetectionFailure, std::wstring, int64);
+        DECLARE_STRUCTURED_TRACE( NotificationFailureNotNewer, std::wstring, AddressDetectionFailure, int64);
         DECLARE_STRUCTURED_TRACE( NotificationAddRsp, std::wstring, ResolvedServicePartition, uint64);
-        DECLARE_STRUCTURED_TRACE( NotificationProcessRequest, std::wstring, Common::Uri, std::wstring, Common::Guid, int64, int64, __int64, bool);
+        DECLARE_STRUCTURED_TRACE( NotificationProcessRequest, std::wstring, Common::Uri, std::wstring, Common::Guid, int64, int64, int64, bool);
         DECLARE_STRUCTURED_TRACE( NotificationSendReply, std::wstring, uint64, uint64, uint64, uint64);
         DECLARE_STRUCTURED_TRACE( NotificationUnregisterBroadcast, std::wstring);
         DECLARE_STRUCTURED_TRACE( NotificationMsgSizeLimitRsp, std::wstring, ResolvedServicePartition, uint64, int);

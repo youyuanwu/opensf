@@ -1,5 +1,6 @@
 #pragma once
 
+#include <windows.h>
 #include "ResourceMacros.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/TimedAsyncOperation.h"

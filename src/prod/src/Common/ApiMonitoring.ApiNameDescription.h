@@ -7,7 +7,6 @@
 
 #include <string>
 #include <utility>
-#include <windows.h>
 #include "Common/ApiMonitoring.ApiName.h"
 #include "Common/ApiMonitoring.InterfaceName.h"
 #include "Common/FabricSerializationHelper.h"

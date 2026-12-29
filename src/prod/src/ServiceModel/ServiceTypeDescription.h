@@ -27,12 +27,12 @@ namespace ServiceModel
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         static void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __in std::vector<ServiceTypeDescription> const & serviceTypes,
-            __out FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes);
+            Common::ScopedHeap & heap,
+            std::vector<ServiceTypeDescription> const & serviceTypes,
+            FABRIC_SERVICE_TYPE_DESCRIPTION_LIST & publicServiceTypes);
 
-        void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_SERVICE_TYPE_DESCRIPTION & publicDescription) const;
-        Common::ErrorCode FromPublicApi(__in FABRIC_SERVICE_TYPE_DESCRIPTION const & publicDescription);
+        void ToPublicApi(Common::ScopedHeap & heap, FABRIC_SERVICE_TYPE_DESCRIPTION & publicDescription) const;
+        Common::ErrorCode FromPublicApi(FABRIC_SERVICE_TYPE_DESCRIPTION const & publicDescription);
         void clear();
 
         std::wstring ToString() const;

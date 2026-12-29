@@ -5,6 +5,7 @@
 
 #pragma once
 #include <memory>
+#include "Common/TextTraceWriter.h"
 
 namespace Query
 {
@@ -99,7 +100,7 @@ namespace Query
         virtual Common::ErrorCode OnParallelQueryExecutionComplete(
             Common::ActivityId const & activityId,
             std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-            __out Transport::MessageUPtr & replyMessage)
+            Transport::MessageUPtr & replyMessage)
         {
             std::vector<TEntityResult> entityQueryResult;
             std::map<TEntityKey, FABRIC_HEALTH_STATE> healthStateMap;
@@ -188,8 +189,8 @@ namespace Query
 
     protected:
         virtual Common::ErrorCode MergeEntityInformationQueryResults(
-            __inout std::vector<TEntityResult> & mergedQueryResult,
-            __in ServiceModel::QueryResult & results)
+            std::vector<TEntityResult> & mergedQueryResult,
+            ServiceModel::QueryResult & results)
         {
             if (mergedQueryResult.size() == 0)
             {
@@ -218,7 +219,7 @@ namespace Query
         }
 
         virtual bool IsEntityInformationQuery(Query::QuerySpecificationSPtr const & querySpecification) = 0;
-        virtual Common::ErrorCode AddEntityKeyFromHealthResult(__in ServiceModel::QueryResult & healthQueryResult, __inout std::map<TEntityKey, FABRIC_HEALTH_STATE> & healthStateMap) = 0;
+        virtual Common::ErrorCode AddEntityKeyFromHealthResult(ServiceModel::QueryResult & healthQueryResult, std::map<TEntityKey, FABRIC_HEALTH_STATE> & healthStateMap) = 0;
         virtual TEntityKey GetEntityKeyFromEntityResult(TEntityResult const & entityInformation) = 0;
     };
 }

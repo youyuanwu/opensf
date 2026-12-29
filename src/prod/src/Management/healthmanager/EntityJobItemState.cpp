@@ -18,7 +18,7 @@ namespace Management
     {
         namespace EntityJobItemState 
         {
-            void WriteToTextWriter(__in Common::TextWriter & w, Enum e)
+            void WriteToTextWriter(Common::TextWriter & w, Enum e)
             {
                 switch(e)
                 {

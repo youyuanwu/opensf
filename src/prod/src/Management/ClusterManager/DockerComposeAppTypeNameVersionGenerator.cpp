@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 #include "Common/macro.h"
@@ -21,8 +20,8 @@ using namespace Management::ClusterManager;
 ErrorCode DockerComposeAppTypeNameVersionGenerator::GetTypeNameAndVersion(
     Store::StoreTransaction const &storeTx,
     NamingUri const &,
-    __out ServiceModelTypeName &typeName,
-    __out ServiceModelVersion &typeVersion)
+    ServiceModelTypeName &typeName,
+    ServiceModelVersion &typeVersion)
 {
     StoreDataSingleInstanceDeploymentCounter deploymentInstanceCounter;
 
@@ -33,7 +32,7 @@ ErrorCode DockerComposeAppTypeNameVersionGenerator::GetNextVersion(
     Store::StoreTransaction const &storeTx,
     wstring const & deploymentName,
     ServiceModelVersion const & currentTypeVersion,
-    __out ServiceModelVersion &typeVersion)
+    ServiceModelVersion &typeVersion)
 {
     uint64 currentVersion = 0, previousTargetVersion = 0;
 
@@ -64,7 +63,7 @@ ErrorCode DockerComposeAppTypeNameVersionGenerator::GetNextVersion(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode DockerComposeAppTypeNameVersionGenerator::GetPreviousTargetVersion(Store::StoreTransaction const &storeTx, wstring const &deploymentName, __out ServiceModelVersion &previousTargetVersion)
+ErrorCode DockerComposeAppTypeNameVersionGenerator::GetPreviousTargetVersion(Store::StoreTransaction const &storeTx, wstring const &deploymentName, ServiceModelVersion &previousTargetVersion)
 {
     unique_ptr<ComposeDeploymentUpgradeContext> composeUpgradeContext = make_unique<ComposeDeploymentUpgradeContext>(deploymentName);
 

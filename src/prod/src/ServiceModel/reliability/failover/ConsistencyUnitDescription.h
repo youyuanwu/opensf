@@ -30,8 +30,8 @@ namespace Reliability
 
         ConsistencyUnitDescription(
             Reliability::ConsistencyUnitId const & consistencyUnitId, 
-            __int64 lowKeyInclusive, 
-            __int64 highKeyExclusive)
+            int64 lowKeyInclusive,
+            int64 highKeyExclusive)
             : consistencyUnitId_(consistencyUnitId),
               lowKeyInclusive_(lowKeyInclusive),
               highKeyInclusive_(highKeyExclusive),
@@ -66,11 +66,11 @@ namespace Reliability
         __declspec(property(get=get_ConsistencyUnitId)) Reliability::ConsistencyUnitId ConsistencyUnitId;
         inline Reliability::ConsistencyUnitId get_ConsistencyUnitId() const { return consistencyUnitId_; }
 
-        __declspec(property(get=get_LowKeyInclusive)) __int64 LowKey;
-        inline __int64 get_LowKeyInclusive() const { return lowKeyInclusive_; }
+        __declspec(property(get=get_LowKeyInclusive)) int64 LowKey;
+        inline int64 get_LowKeyInclusive() const { return lowKeyInclusive_; }
 
-        __declspec(property(get=get_HighKeyInclusive)) __int64 HighKey;
-        inline __int64 get_HighKeyInclusive() const { return highKeyInclusive_; }
+        __declspec(property(get=get_HighKeyInclusive)) int64 HighKey;
+        inline int64 get_HighKeyInclusive() const { return highKeyInclusive_; }
         
         __declspec(property(get=get_PartitionName)) std::wstring const & PartitionName;
         inline std::wstring const & get_PartitionName() const { return partitionName_; }
@@ -84,15 +84,15 @@ namespace Reliability
 
         static bool CompareForSort(ConsistencyUnitDescription const & left, ConsistencyUnitDescription const & right);
 
-        void WriteTo(__in Common::TextWriter& w, Common::FormatOptions const&) const;
+        void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
         void WriteToEtw(uint16 contextSequenceId) const;
 
         FABRIC_FIELDS_05(consistencyUnitId_, lowKeyInclusive_, highKeyInclusive_, partitionName_, partitionKind_);
 
     private:
         Reliability::ConsistencyUnitId consistencyUnitId_;
-        __int64 lowKeyInclusive_;
-        __int64 highKeyInclusive_;
+        int64 lowKeyInclusive_;
+        int64 highKeyInclusive_;
         std::wstring partitionName_;
         FABRIC_SERVICE_PARTITION_KIND partitionKind_;
     };

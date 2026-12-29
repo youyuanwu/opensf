@@ -6,7 +6,6 @@
 #pragma once
 
 #include <functional>
-#include <sal.h>
 #include "Common/AsyncOperationFwd.h"
 #include "Common/AsyncWorkJobItem.h"
 #include "Common/macro.h"
@@ -46,7 +45,7 @@ namespace Common
     protected:
         virtual void StartWork(
             AsyncWorkReadyToCompleteCallback const & completeCallback,
-            __out bool & completedSync) override;
+            bool & completedSync) override;
         virtual void EndWork() override;
         virtual void OnStartWorkTimedOut() override;
 

@@ -96,8 +96,8 @@ void FaultDomainSubspace::GetTargetNodes(
     bool useNodeBufferCapacity,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)useNodeBufferCapacity;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     PartitionEntry const* partition = replica->Partition;
     ServiceEntry const* service = partition->Service;
@@ -716,8 +716,8 @@ IViolationUPtr FaultDomainConstraint::GetViolations(
     bool useNodeBufferCapacity,
     Random& random) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(random);
+    (void)useNodeBufferCapacity;
+    (void)random;
     set<PartitionEntry const*> invalidPartitions;
     tempSolution.ForEachPartition(changedOnly, [&](PartitionEntry const* partition) -> bool
     {
@@ -778,8 +778,8 @@ bool FaultDomainConstraint::GetViolations(
             relaxed,
             [&](vector<PlacementReplica const*> const& replicas, size_t extraReplicaCount) -> bool
         {
-            UNREFERENCED_PARAMETER(replicas);
-            UNREFERENCED_PARAMETER(extraReplicaCount);
+            (void)replicas;
+            (void)extraReplicaCount;
             return false;
         }))
         {
@@ -798,7 +798,7 @@ ConstraintCheckResult FaultDomainConstraint::CheckSolutionAndGenerateSubspace(
     Random & random,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)useNodeBufferCapacity;
 
     PlacementReplicaSet invalidReplicas;
 

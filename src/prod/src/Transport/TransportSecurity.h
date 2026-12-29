@@ -7,6 +7,7 @@
 
 #include "Transport/TransportFwd.h"
 #ifndef OPENSF_IMPORT_COMPONENTS
+#include <windows.h>
 #include "Common/StopwatchTime.h"
 #include "ServiceModel/transport/SecuritySettings.h"
 #endif

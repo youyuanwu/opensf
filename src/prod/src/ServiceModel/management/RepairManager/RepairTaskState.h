@@ -6,7 +6,7 @@
 #pragma once
 
 #include <string>
-#include <winnt.h>
+#include "Common/EnumFlags.h"
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -30,7 +30,7 @@ namespace Management
                 Completed = FABRIC_REPAIR_TASK_STATE_COMPLETED,
             };
 
-            DEFINE_ENUM_FLAG_OPERATORS(Enum);
+            DECLARE_ENUM_FLAGS(Enum);
             DECLARE_ENUM_STRUCTURED_TRACE( RepairTaskState )
 
             void WriteToTextWriter(Common::TextWriter & w, Enum const & e);

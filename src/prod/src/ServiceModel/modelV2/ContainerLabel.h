@@ -42,7 +42,7 @@ namespace ServiceModel
 
             virtual Common::ErrorCode TryValidate(std::wstring const &traceId) const override
             {
-                UNREFERENCED_PARAMETER(traceId);
+                (void)traceId;
                 return Common::ErrorCodeValue::Success;
             }
 

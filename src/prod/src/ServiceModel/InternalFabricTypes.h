@@ -1,7 +1,6 @@
 #pragma once
 
 #if defined(OPENSF_IMPORT_FABRIC_TYPES)
-#include "ServiceModel/PublicFabricTypes.h"
 import opensf.fabrictypes.internal;
 #else
 #ifdef __clang__

@@ -6,8 +6,6 @@ module;
 export module opensf.common.serialization;
 
 // Parse delayed template bodies here, while the KTL stream types are visible.
-template Common::ErrorCode Common::FabricSerializer::EstimateSize(
-    Serialization::IFabricSerializable const &, size_t &);
 template Common::SfStatus FabricSerializationHelper::Write<Serialization::FabricSerializable>(
     Serialization::FabricSerializable &);
 template Common::SfStatus FabricSerializationHelper::Read<Serialization::FabricSerializable>(

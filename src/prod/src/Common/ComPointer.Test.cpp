@@ -7,7 +7,7 @@
 #include <utility>
 #include <stddef.h>
 #include <Unknwn.h>
-#include <windows.h>
+#include <winerror.h>
 #include "Common/macro.h"
 
 #include "Common/AssertWF.h"
@@ -18,8 +18,8 @@ namespace Common
     GUID IID_ITest1 = { 0x523db99e, 0xa874, 0x4da2, 0x8d, 0x00, 0x2b, 0x34, 0x1f, 0x3a, 0x1d, 0x24 };
     GUID IID_ITest2 = { 0x80080ad5, 0xe765, 0x4789, 0xbc, 0x76, 0x5e, 0x18, 0x76, 0x87, 0xdc, 0xe9 };
 
-    class ITest1 : public IUnknown { public: STDMETHOD_(int,Method1)() = 0; };
-    class ITest2 : public IUnknown { public: STDMETHOD_(int,Method2)() = 0; };
+    class ITest1 : public IUnknown { public: virtual int Method1() = 0; };
+    class ITest2 : public IUnknown { public: virtual int Method2() = 0; };
     class Component2;
 
     class Component1 : public ITest1
@@ -29,10 +29,10 @@ namespace Common
         Component1() : refCount_(0), test2_(NULL) { }
         ~Component1() { CODING_ERROR_ASSERT(refCount_ == 0); }
 
-        STDMETHOD_(ULONG, AddRef)() { return ++refCount_; }
-        STDMETHOD_(ULONG, Release)() { return --refCount_; }
-        STDMETHOD(QueryInterface)(__in REFIID riid, __out void ** p);
-        STDMETHOD_(int,Method1)() { return 1; }
+        ULONG AddRef() override { return ++refCount_; }
+        ULONG Release() override { return --refCount_; }
+        HRESULT QueryInterface(IID const & riid, void ** p) override;
+        int Method1() override { return 1; }
 
         ULONG refCount_;
         Component2 * test2_;
@@ -49,18 +49,18 @@ namespace Common
         }
         ~Component2() { owner_.Release(); CODING_ERROR_ASSERT(refCount_ == 0); }
 
-        STDMETHOD_(ULONG, AddRef)() { return ++refCount_; }
-        STDMETHOD_(ULONG, Release)() { return --refCount_; }
-        STDMETHOD(QueryInterface)(__in REFIID riid, __out void ** p) { return owner_.QueryInterface(riid, p); }
-        STDMETHOD_(int,Method2)() { return 2; }
+        ULONG AddRef() override { return ++refCount_; }
+        ULONG Release() override { return --refCount_; }
+        HRESULT QueryInterface(IID const & riid, void ** p) override { return owner_.QueryInterface(riid, p); }
+        int Method2() override { return 2; }
 
         ULONG refCount_;
         Component1 & owner_;
     };
 
     HRESULT Component1::QueryInterface(
-        __in REFIID riid,
-        __out void ** p)
+        IID const & riid,
+        void ** p)
     {
         IUnknown * result = NULL;
 
@@ -297,6 +297,24 @@ namespace Common
         "TestComPointerSuite/CopyConstructor"_test = [] { Cases().CopyConstructor(); };
         "TestComPointerSuite/MoveConstructor"_test = [] { Cases().MoveConstructor(); };
         "TestComPointerSuite/UnknownQIConstructor"_test = [] { Cases().UnknownQIConstructor(); };
+        "TestComPointerSuite/FailedQueryDoesNotAdoptOutput"_test = []
+        {
+            struct FailedQuery : Component1
+            {
+                HRESULT QueryInterface(IID const &, void ** result) override
+                {
+                    *result = static_cast<ITest1 *>(this);
+                    return E_NOINTERFACE;
+                }
+            } object;
+
+            ComPointer<ITest1> source;
+            source.SetAndAddRef(&object);
+            ComPointer<ITest1> fromPointer(source, IID_ITest1);
+            ComPointer<ITest1> fromRaw(&object, IID_ITest1);
+            boost::ut::expect(!fromPointer && !fromRaw);
+            boost::ut::expect(object.refCount_ == 1);
+        };
         "TestComPointerSuite/Test1QIConstructor"_test = [] { Cases().Test1QIConstructor(); };
         "TestComPointerSuite/Test2QIConstructor"_test = [] { Cases().Test2QIConstructor(); };
         "TestComPointerSuite/Equality"_test = [] { Cases().Equality(); };

@@ -122,7 +122,7 @@ namespace Naming
 
         void Clear();
 
-        bool TryAddOrGetExistingRegistration(__inout ClientRegistrationSPtr & registration);
+        bool TryAddOrGetExistingRegistration(ClientRegistrationSPtr & registration);
 
         ClientRegistrationSPtr TryGetRegistration(
             ClientIdentityHeader const & clientIdentity, 

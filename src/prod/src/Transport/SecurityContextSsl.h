@@ -36,6 +36,7 @@ namespace Transport
 
         virtual bool AccessCheck(AccessControl::FabricAcl const & acl, Common::Win32ULong desiredAccess) const override;
 
+#ifndef PLATFORM_UNIX
         static void TraceCertificate(
             std::wstring const & traceId,
             PCCERT_CONTEXT certContext,
@@ -54,7 +55,7 @@ namespace Transport
 
         static SecurityStatus Test_VerifyCertificate(PCCERT_CONTEXT certContext, std::wstring const & commonNameToMatch);
 
-#ifdef PLATFORM_UNIX
+#else
         Common::ErrorCode Encrypt(void const* buffer, size_t len);
         Common::ByteBuffer2 EncryptFinal();
 #endif

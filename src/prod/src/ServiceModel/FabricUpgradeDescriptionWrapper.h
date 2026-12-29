@@ -24,7 +24,7 @@ namespace ServiceModel
         __declspec(property(get=get_ConfigVersion, put=set_ConfigVersion)) std::wstring &ConfigVersion;
         __declspec(property(get=get_UpgradeKind, put=set_UpgradeKind)) FABRIC_UPGRADE_KIND &UpgradeKind;
         __declspec(property(get=get_UpgradeMode, put=set_UpgradeMode)) FABRIC_ROLLING_UPGRADE_MODE &UpgradeMode;
-        __declspec(property(get=get_ReplicaChkTimeout, put=set_ReplicaChkTimeout)) ULONG &ReplicaSetTimeoutInSec;
+        __declspec(property(get=get_ReplicaChkTimeout, put=set_ReplicaChkTimeout)) Common::Win32ULong &ReplicaSetTimeoutInSec;
         __declspec(property(get=get_ForceRestart, put=set_ForceRestart)) bool &ForceRestart;
         __declspec(property(get=get_MonitoringPolicy, put=set_MonitoringPolicy)) RollingUpgradeMonitoringPolicy const & MonitoringPolicy;
         __declspec(property(get=get_HealthPolicy, put=set_HealthPolicy)) std::shared_ptr<ClusterHealthPolicy> const & HealthPolicy;
@@ -36,7 +36,7 @@ namespace ServiceModel
         std::wstring const& get_ConfigVersion() const { return configVersion_; }
         FABRIC_UPGRADE_KIND const& get_UpgradeKind() const { return upgradeType_; }
         FABRIC_ROLLING_UPGRADE_MODE const& get_UpgradeMode() const { return rollingUpgradeMode_; }
-        ULONG const& get_ReplicaChkTimeout() const { return replicaSetCheckTimeoutInSeconds_; }
+        Common::Win32ULong const& get_ReplicaChkTimeout() const { return replicaSetCheckTimeoutInSeconds_; }
         bool get_ForceRestart() const { return forceRestart_; }
         RollingUpgradeMonitoringPolicy const& get_MonitoringPolicy() const { return monitoringPolicy_; }
         std::shared_ptr<ClusterHealthPolicy> const& get_HealthPolicy() const { return healthPolicy_; }
@@ -48,7 +48,7 @@ namespace ServiceModel
         void set_ConfigVersion(std::wstring const& value) { configVersion_ = value; }
         void set_UpgradeKind(FABRIC_UPGRADE_KIND const& value) { upgradeType_ = value; }
         void set_UpgradeMode(FABRIC_ROLLING_UPGRADE_MODE const& value) { rollingUpgradeMode_ = value; }
-        void set_ReplicaChkTimeout(ULONG value) { replicaSetCheckTimeoutInSeconds_ = value; }
+        void set_ReplicaChkTimeout(Common::Win32ULong value) { replicaSetCheckTimeoutInSeconds_ = value; }
         void set_ForceRestart(bool value) { forceRestart_ = value; }
         void set_MonitoringPolicy(RollingUpgradeMonitoringPolicy const & value) { monitoringPolicy_ = value; }
         void set_HealthPolicy(std::shared_ptr<ClusterHealthPolicy> const & value) { healthPolicy_ = value; }
@@ -74,7 +74,7 @@ namespace ServiceModel
         std::wstring codeVersion_;
         std::wstring configVersion_;
         FABRIC_UPGRADE_KIND upgradeType_;
-        ULONG replicaSetCheckTimeoutInSeconds_;
+        Common::Win32ULong replicaSetCheckTimeoutInSeconds_;
         FABRIC_ROLLING_UPGRADE_MODE rollingUpgradeMode_;
         bool forceRestart_;
         RollingUpgradeMonitoringPolicy monitoringPolicy_;

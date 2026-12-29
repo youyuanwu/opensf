@@ -3,11 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+#include "Common/File.h"
 #include "MessageTypes.h"
 #include "GatewayClientTypes.h"
 #include "Common/Directory.h"
 #include "Common/FabricComponent.h"
-#include "Common/File.h"
 #include "Common/FileWriterLock.h"
 #include "Common/Path.h"
 #include "Common/RootedObject.h"

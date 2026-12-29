@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
 #include "Common/TraceEventWriter.h"
 #include "Common/Utility.h"
 
@@ -143,7 +144,7 @@ namespace ServiceGroup
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_2_StatefulServiceGroupOnDataLoss, std::wstring, uintptr_t, int64);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Error_2_StatefulServiceGroupOnDataLoss, std::wstring, uintptr_t, int64, int32);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_3_StatefulServiceGroupOnDataLoss, std::wstring, uintptr_t, int64);
-        DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_4_StatefulServiceGroupOnDataLoss, std::wstring, uintptr_t, int64, BOOLEAN);
+        DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_4_StatefulServiceGroupOnDataLoss, std::wstring, uintptr_t, int64, uint8_t);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_7_StatefulServiceGroupUpdateEpoch, std::wstring, uintptr_t, int64, int64);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_8_StatefulServiceGroupUpdateEpoch, std::wstring, uintptr_t, int64, int64);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_9_StatefulServiceGroupUpdateEpoch, std::wstring, uintptr_t, int64, size_t);
@@ -180,8 +181,8 @@ namespace ServiceGroup
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Warning_0_StatefulServiceGroupAbort, std::wstring, uintptr_t, int64, std::wstring);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Warning_4_StatefulReportFault, std::wstring, uintptr_t, int64, Common::Guid);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Warning_1_StatefulServiceGroupAbort, std::wstring, uintptr_t, int64, Common::Guid);
-        DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Warning_5_StatefulReportFault, std::wstring, uintptr_t, Common::Guid, int64, std::wstring, BOOLEAN, BOOLEAN);
-        DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Warning_2_StatefulServiceGroupAbort, std::wstring, uintptr_t, Common::Guid, int64, std::wstring, BOOLEAN, BOOLEAN);
+        DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Warning_5_StatefulReportFault, std::wstring, uintptr_t, Common::Guid, int64, std::wstring, uint8_t, uint8_t);
+        DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Warning_2_StatefulServiceGroupAbort, std::wstring, uintptr_t, Common::Guid, int64, std::wstring, uint8_t, uint8_t);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_0_StatefulCompositeRollback, Common::StringLiteral, uintptr_t, Common::Guid);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Info_1_StatefulCompositeRollback, Common::StringLiteral, uintptr_t, Common::Guid, std::wstring);
         DECLARE_SERVICEGROUPSTATEFUL_STRUCTURED_TRACE(Error_0_StatefulCompositeRollback, Common::StringLiteral, uintptr_t, Common::Guid, std::wstring, int32);

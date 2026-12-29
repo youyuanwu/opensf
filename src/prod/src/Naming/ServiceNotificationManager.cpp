@@ -306,7 +306,7 @@ public:
         return removed;
     }
 
-    bool TryGetFilters(NamingUri const & name, __out NameFilterIndexEntrySPtr & result)
+    bool TryGetFilters(NamingUri const & name, NameFilterIndexEntrySPtr & result)
     {
         auto it = filtersByName_.find(name);
 
@@ -428,7 +428,7 @@ void ServiceNotificationManager::OnAbort()
 
 ErrorCode ServiceNotificationManager::ProcessRequest(
     MessageUPtr const & request,
-    __out MessageUPtr & reply)
+    MessageUPtr & reply)
 {
     ErrorCode error(ErrorCodeValue::Success);
     
@@ -734,8 +734,8 @@ ErrorCode ServiceNotificationManager::ConnectClient(
     GenerationNumber const & clientGeneration,
     VersionRangeCollectionSPtr && clientVersions,
     vector<ServiceNotificationFilterSPtr> && filters,
-    __out GenerationNumber & cacheGeneration,
-    __out int64 & lastDeletedEmptyPartitionVersion)
+    GenerationNumber & cacheGeneration,
+    int64 & lastDeletedEmptyPartitionVersion)
 {
     WriteInfo(
         TraceComponent, 
@@ -834,8 +834,8 @@ ErrorCode ServiceNotificationManager::SynchronizeClient(
     wstring && clientId,
     GenerationNumber const & clientGeneration,
     vector<VersionedConsistencyUnitId> && partitionsToCheck,
-    __out GenerationNumber & cacheGeneration,
-    __out vector<int64> & deletedVersions)
+    GenerationNumber & cacheGeneration,
+    vector<int64> & deletedVersions)
 {
     serviceTableEntryCache_.GetDeletedVersions(
         clientGeneration,
@@ -890,8 +890,6 @@ void ServiceNotificationManager::RemoveClientRegistrationCallerHoldsLock(ClientI
 
 void ServiceNotificationManager::OnConnectionFault(ErrorCode const & error)
 {
-    UNREFERENCED_PARAMETER(error);
-
     WriteInfo(
         TraceComponent,
         TraceId,
@@ -1001,7 +999,7 @@ void ServiceNotificationManager::ProcessServiceTableEntries(
 bool ServiceNotificationManager::TryRegisterNewClient(
     ClientIdentityHeader const &clientIdentity,
     wstring && clientId,
-    __out ClientRegistrationSPtr & registration)
+    ClientRegistrationSPtr & registration)
 {
     registration = make_shared<ClientRegistration>(
         this->TraceId,
@@ -1024,8 +1022,8 @@ void ServiceNotificationManager::ProcessServiceNotificationFilters(
     GenerationNumber const & clientGeneration,
     VersionRangeCollectionSPtr const & clientVersions,
     vector<ServiceNotificationFilterSPtr> const & filters,
-    __out GenerationNumber & cacheGeneration,
-    __out int64 & lastDeletedEmptyPartitionVersion)
+    GenerationNumber & cacheGeneration,
+    int64 & lastDeletedEmptyPartitionVersion)
 {
     {
         // Searching the cache for missed updates and enqueue of any

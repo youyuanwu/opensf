@@ -22,7 +22,7 @@ namespace Store
         // by concrete classes: ReplicatedStore, TSReplicatedStore
         //
 
-        virtual Common::ErrorCode GetQueryStatus(__out Api::IStatefulServiceReplicaStatusResultPtr &) override
+        virtual Common::ErrorCode GetQueryStatus(Api::IStatefulServiceReplicaStatusResultPtr &) override
         {
             Common::Assert::TestAssert("GetQueryStatus not implemented");
             return Common::ErrorCodeValue::NotImplemented;
@@ -41,28 +41,28 @@ namespace Store
         //
 
         virtual Common::ErrorCode CreateTransaction(
-            __in Common::ActivityId const & activityId,
-            __out TransactionSPtr & transactionSPtr)
+            Common::ActivityId const & activityId,
+            TransactionSPtr & transactionSPtr)
         {
-            UNREFERENCED_PARAMETER(activityId);
+            (void)activityId;
             return static_cast<Store::IStoreBase *>(this)->CreateTransaction(transactionSPtr);
         }
 
         virtual Common::ErrorCode CreateTransaction(
-            __in Common::ActivityId const & activityId,
+            Common::ActivityId const & activityId,
             TransactionSettings const &,
-            __out TransactionSPtr & transactionSPtr)
+            TransactionSPtr & transactionSPtr)
         {
             return this->CreateTransaction(activityId, transactionSPtr);
         }
 
-        virtual Common::ErrorCode CreateSimpleTransaction(__out TransactionSPtr & transactionSPtr) = 0;
+        virtual Common::ErrorCode CreateSimpleTransaction(TransactionSPtr & transactionSPtr) = 0;
 
         virtual Common::ErrorCode CreateSimpleTransaction(
-            __in Common::ActivityId const & activityId,
-            __out TransactionSPtr & transactionSPtr)
+            Common::ActivityId const & activityId,
+            TransactionSPtr & transactionSPtr)
         {
-            UNREFERENCED_PARAMETER(activityId);
+            (void)activityId;
             return CreateSimpleTransaction(transactionSPtr);
         }
 
@@ -73,8 +73,8 @@ namespace Store
         // since they are known not to conflict with each other.
         //
         virtual Common::ErrorCode CreateSimpleTransaction(
-            __in ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
-            __out TransactionSPtr & transactionSPtr)
+            ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
+            TransactionSPtr & transactionSPtr)
         {
             return GetDefaultIsolationLevel() == isolationLevel ? CreateSimpleTransaction(transactionSPtr) : Common::ErrorCodeValue::InvalidOperation;
         }
@@ -85,11 +85,11 @@ namespace Store
             ILocalStoreUPtr const &, 
             std::wstring const & typeStart,
             std::wstring const & keyStart,
-            __out TransactionSPtr &,
-            __out EnumerationSPtr &)
+            TransactionSPtr &,
+            EnumerationSPtr &)
         {
-            UNREFERENCED_PARAMETER(typeStart);
-            UNREFERENCED_PARAMETER(keyStart);
+            (void)typeStart;
+            (void)keyStart;
 
             return Common::ErrorCodeValue::NotImplemented;
         }
@@ -104,11 +104,11 @@ namespace Store
         // - SequenceNumberDeferred: Avoids writing the sequence number now because it will be updated
         //   later during this transaction.
         virtual Common::ErrorCode Insert(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in void const * value,
-            __in size_t valueSizeInBytes) = 0;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            void const * value,
+            size_t valueSizeInBytes) = 0;
 
         // Updates an existing row.
         //
@@ -122,22 +122,22 @@ namespace Store
         // - SequenceNumberDeferred: Avoids writing the sequence number now because it will be updated
         //   later during this transaction.
         virtual Common::ErrorCode Update(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in _int64 checkOperationNumber,
-            __in std::wstring const & newKey,
-            __in_opt void const * newValue,
-            __in size_t valueSizeInBytes) = 0;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            FABRIC_SEQUENCE_NUMBER checkOperationNumber,
+            std::wstring const & newKey,
+            void const * newValue,
+            size_t valueSizeInBytes) = 0;
 
         // Deletes an existing row.
         // checkSequenceNumber: If not 0, the update only occurs if the existing sequenceNumber
         //   matches checkSequenceNumber exactly.
         virtual Common::ErrorCode Delete(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in _int64 checkOperationNumber = ILocalStore::SequenceNumberIgnore) = 0;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            FABRIC_SEQUENCE_NUMBER checkOperationNumber = ILocalStore::SequenceNumberIgnore) = 0;
 
         /// <summary>
         /// Creates a full backup of the replicated store to the specified directory.
@@ -146,13 +146,13 @@ namespace Store
         /// <returns>ErrorCode::Success() if the backup was successfully done. An appropriate ErrorCode otherwise.</returns>
         virtual Common::ErrorCode BackupLocal(std::wstring const & dir)
         {
-            UNREFERENCED_PARAMETER(dir);
+            (void)dir;
             return Common::ErrorCodeValue::NotImplemented;
         }
 
         virtual Common::ErrorCode RestoreLocal(std::wstring const & dir)
         {
-            UNREFERENCED_PARAMETER(dir);
+            (void)dir;
             return Common::ErrorCodeValue::NotImplemented;
         }
 
@@ -164,45 +164,45 @@ namespace Store
             Common::AsyncOperationSPtr const &,
             Common::ErrorCode createError = Common::ErrorCodeValue::Success)
         {
-            UNREFERENCED_PARAMETER(backupDirectory);
+            (void)backupDirectory;
 
             return nullptr;
         }
 
         virtual Common::ErrorCode EndBackupLocal(
-            __in Common::AsyncOperationSPtr const & operation)
+            Common::AsyncOperationSPtr const & operation)
         {
-            UNREFERENCED_PARAMETER(operation);
+            (void)operation;
 
             return Common::ErrorCodeValue::NotImplemented;
         }
 
         virtual Common::AsyncOperationSPtr BeginRestoreLocal(
-            __in std::wstring const & backupDirectory,
+            std::wstring const & backupDirectory,
             RestoreSettings const &,
-            __in Common::AsyncCallback const &,
-            __in Common::AsyncOperationSPtr const &)
+            Common::AsyncCallback const &,
+            Common::AsyncOperationSPtr const &)
         {
-            UNREFERENCED_PARAMETER(backupDirectory);
+            (void)backupDirectory;
 
             return nullptr;
         }
 
         virtual Common::ErrorCode EndRestoreLocal(
-            __in Common::AsyncOperationSPtr const & operation)
+            Common::AsyncOperationSPtr const & operation)
         {
-            UNREFERENCED_PARAMETER(operation);
+            (void)operation;
 
             return Common::ErrorCodeValue::NotImplemented;
         }
 
         virtual bool GetIsActivePrimary() const = 0;
 
-        virtual Common::ErrorCode GetLastCommittedSequenceNumber(__out FABRIC_SEQUENCE_NUMBER &) = 0;
+        virtual Common::ErrorCode GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER &) = 0;
 
-        virtual Common::ErrorCode GetCurrentEpoch(__out FABRIC_EPOCH & epoch) const
+        virtual Common::ErrorCode GetCurrentEpoch(FABRIC_EPOCH & epoch) const
         {
-            UNREFERENCED_PARAMETER(epoch);
+            (void)epoch;
 
             return Common::ErrorCodeValue::NotImplemented;
         }
@@ -222,7 +222,7 @@ namespace Store
         //
         virtual Common::ErrorCode SetThrottleCallback(ThrottleCallback const & throttleCallback)
         {
-            UNREFERENCED_PARAMETER(throttleCallback);
+            (void)throttleCallback;
             
             return Common::ErrorCodeValue::NotImplemented;
         }
@@ -234,7 +234,7 @@ namespace Store
         // However, the same concept and design of logical time is used
         // by the KVS and volatile actor state providers (see VolatileLogicalTimeManager.cs).
         //  
-        virtual Common::ErrorCode GetCurrentStoreTime(__out int64 &)
+        virtual Common::ErrorCode GetCurrentStoreTime(int64 &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }
@@ -244,13 +244,13 @@ namespace Store
             std::wstring const &,
             bool allowRepairUpToQuorum)
         {
-            UNREFERENCED_PARAMETER(allowRepairUpToQuorum);
+            (void)allowRepairUpToQuorum;
             return Common::ErrorCodeValue::NotImplemented;
         }
 
         virtual Common::ErrorCode InitializeLocalStoreForUnittests(bool databaseShouldExist = false)
         {
-            UNREFERENCED_PARAMETER(databaseShouldExist);
+            (void)databaseShouldExist;
             return Common::ErrorCodeValue::NotImplemented;
         };
 
@@ -258,8 +258,8 @@ namespace Store
 
         virtual bool ShouldMigrateKey(std::wstring const & type, std::wstring const & key)
         {
-            UNREFERENCED_PARAMETER(type);
-            UNREFERENCED_PARAMETER(key);
+            (void)type;
+            (void)key;
             Common::Assert::CodingError("ShouldMigrateKey not implemented");
         }
 

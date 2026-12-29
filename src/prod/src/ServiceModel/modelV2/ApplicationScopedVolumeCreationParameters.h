@@ -33,7 +33,7 @@ namespace ServiceModel
                 Serialization::FabricTypeInformation typeInformation);
 
             virtual Common::SfStatus GetTypeInformation(
-                __out Serialization::FabricTypeInformation & typeInformation) const;
+                Serialization::FabricTypeInformation & typeInformation) const;
 
             static std::shared_ptr<ServiceModel::ModelV2::ApplicationScopedVolumeCreationParameters> CreateSPtr(ApplicationScopedVolumeProvider::Enum provider);
 

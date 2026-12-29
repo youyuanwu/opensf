@@ -38,6 +38,7 @@ namespace Hosting2
         virtual Common::ErrorCode OnClose();
         virtual void OnAbort();
 
+#if !defined(PLATFORM_UNIX)
     private:
         Common::ErrorCode ComputePropertiesBufferSize(
             std::wstring const & logFileName,
@@ -66,5 +67,6 @@ namespace Hosting2
         static const std::wstring TracesFolderName;
         static const std::wstring LogFileNamePrefix;
         static const std::wstring LogFileNameSuffix;
+#endif
     };
 }

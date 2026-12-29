@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/Global.h"
 #include "Common/TraceEventWriter.h"
@@ -141,7 +140,7 @@ void EntityStateFlags::PrepareCleanup()
     isStale_ = false;
 }
 
-void EntityStateFlags::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void EntityStateFlags::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     if (IsInvalidated)
     {

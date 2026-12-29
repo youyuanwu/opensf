@@ -41,7 +41,7 @@ GetServicePartitionReplicaListQuerySpecification::GetServicePartitionReplicaList
         QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
         QueryArgument(Query::QueryResourceProperties::Replica::ReplicaId, false),
         QueryArgument(Query::QueryResourceProperties::Replica::InstanceId, false),
-        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT),
+        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<uint32>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false))
 {
     querySpecificationId_ = GetInternalSpecificationId(FMMQuery);
@@ -53,7 +53,7 @@ GetServicePartitionReplicaListQuerySpecification::GetServicePartitionReplicaList
         QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
         QueryArgument(Query::QueryResourceProperties::Replica::ReplicaId, false),
         QueryArgument(Query::QueryResourceProperties::Replica::InstanceId, false),
-        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT),
+        QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<uint32>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
         QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false)));
 
     ParallelQuerySpecifications.push_back(
@@ -63,7 +63,7 @@ GetServicePartitionReplicaListQuerySpecification::GetServicePartitionReplicaList
             QueryArgument(Query::QueryResourceProperties::Partition::PartitionId),
             QueryArgument(Query::QueryResourceProperties::Replica::ReplicaId, false),
             QueryArgument(Query::QueryResourceProperties::Replica::InstanceId, false),
-            QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, (DWORD)FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT),
+            QueryArgument(Query::QueryResourceProperties::Replica::ReplicaStatusFilter, static_cast<uint32>(FABRIC_QUERY_SERVICE_REPLICA_STATUS_FILTER_DEFAULT)),
             QueryArgument(Query::QueryResourceProperties::QueryMetadata::ContinuationToken, false)));
 }
 
@@ -103,8 +103,8 @@ bool GetServicePartitionReplicaListQuerySpecification::IsEntityInformationQuery(
 }
 
 Common::ErrorCode GetServicePartitionReplicaListQuerySpecification::AddEntityKeyFromHealthResult(
-    __in ServiceModel::QueryResult & queryResult,
-    __inout std::map<int64, FABRIC_HEALTH_STATE> & healthStateMap)
+    ServiceModel::QueryResult & queryResult,
+    std::map<int64, FABRIC_HEALTH_STATE> & healthStateMap)
 {
     vector<ReplicaAggregatedHealthState> healthQueryResult;
     auto error = queryResult.MoveList(healthQueryResult);

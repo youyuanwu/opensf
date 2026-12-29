@@ -53,8 +53,8 @@ namespace Naming
     bool RequestInstanceTracker<TKey>::TryAcceptRequest(
         ActivityId const & activityId,
         TKey const & key, 
-        __int64 requestInstance,
-        __out MessageUPtr & failureReply)
+        int64 requestInstance,
+        MessageUPtr & failureReply)
     {
         if (requestInstance < 0)
         {
@@ -102,7 +102,7 @@ namespace Naming
 
     ErrorCode RequestInstanceTrackerHelper::UpdateInstanceOnStaleRequestFailureReply(
         MessageUPtr const & reply,
-        __in RequestInstance & requestInstance)
+        RequestInstance & requestInstance)
     {
         if (reply->Action == NamingMessage::NamingStaleRequestFailureReplyAction)
         {

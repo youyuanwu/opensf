@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/IntegerTypes.h"
+
 namespace Client
 {
     class Constants
@@ -19,7 +21,7 @@ namespace Client
         static Common::StringLiteral const HealthClientReportSource;
         static Common::StringLiteral const HealthClientSequenceStreamSource;
 
-        static LONGLONG CurrentNotificationHandlerId;
+        static int64 CurrentNotificationHandlerId;
     };
 }
 

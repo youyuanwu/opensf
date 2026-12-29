@@ -13,7 +13,7 @@ namespace ServiceModel
     {
     public:
         PartitionDescription();
-        PartitionDescription(PartitionSchemeDescription::Enum , int ,__int64 , __int64, std::vector<std::wstring> const&);
+        PartitionDescription(PartitionSchemeDescription::Enum , int ,int64 , int64, std::vector<std::wstring> const&);
         PartitionDescription(PartitionDescription const & other);
         PartitionDescription(PartitionDescription && other);
 
@@ -23,7 +23,7 @@ namespace ServiceModel
         bool operator == (PartitionDescription const & other) const;
         bool operator != (PartitionDescription const & other) const;
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void clear();
 
@@ -42,8 +42,8 @@ namespace ServiceModel
 
         // UniformInt64Partition
         uint PartitionCount;
-        __int64 LowKey;
-        __int64 HighKey;    
+        int64 LowKey;
+        int64 HighKey;
 
         // NamedPartition
         std::vector<std::wstring> PartitionNames;

@@ -43,11 +43,11 @@ namespace Reliability
 
                 virtual Common::ErrorCode EndExecuteJobItem(
                     Common::AsyncOperationSPtr const & op,
-                    __out std::vector<MultipleEntityWorkSPtr> & completedWork) = 0;
+                    std::vector<MultipleEntityWorkSPtr> & completedWork) = 0;
 
                 virtual Common::AsyncOperationSPtr BeginCommit(
                     Storage::Api::OperationType::Enum operationType,
-                    std::vector<byte> && bytes,
+                    std::vector<unsigned char> && bytes,
                     Common::TimeSpan const timeout,
                     Common::AsyncCallback const & callback,
                     Common::AsyncOperationSPtr const & parent) = 0;

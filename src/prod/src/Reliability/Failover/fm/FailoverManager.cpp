@@ -1817,8 +1817,8 @@ MessageUPtr FailoverManager::NodeUpMessageHandler(Message & request, NodeInstanc
 ErrorCode FailoverManager::NodeUp(
     NodeInstance const & from,
     NodeUpMessageBody const & body,
-    _Out_ FabricVersionInstance & targetVersionInstance,
-    _Out_ vector<UpgradeDescription> & upgrades)
+    FabricVersionInstance & targetVersionInstance,
+    vector<UpgradeDescription> & upgrades)
 {
     NodeDescription nodeDescription(
         body.VersionInstance,

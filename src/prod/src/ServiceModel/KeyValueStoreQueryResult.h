@@ -35,11 +35,11 @@ namespace ServiceModel
         std::shared_ptr<Store::MigrationQueryResult> const & get_MigrationDetails() const { return migrationDetails_; }
 
         virtual void ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const override;
+            Common::ScopedHeap & heap,
+            FABRIC_REPLICA_STATUS_QUERY_RESULT & publicResult) const override;
         
         virtual Common::ErrorCode FromPublicApi(
-            __in FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult) override;
+            FABRIC_REPLICA_STATUS_QUERY_RESULT const & publicResult) override;
 
         virtual void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const override;
         virtual std::wstring ToString() const override;

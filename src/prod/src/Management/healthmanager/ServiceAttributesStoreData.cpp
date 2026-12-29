@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/ErrorCodeValue.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringUtility.h"
@@ -111,7 +110,7 @@ void ServiceAttributesStoreData::SetAttributes(
 Common::ErrorCode ServiceAttributesStoreData::HasAttributeMatch(
     std::wstring const & attributeName,
     std::wstring const & attributeValue,
-    __out bool & isMatch) const
+    bool & isMatch) const
 {
     isMatch = false;
     if (attributeName == HealthAttributeNames::ApplicationName)
@@ -146,7 +145,7 @@ Common::ErrorCode ServiceAttributesStoreData::HasAttributeMatch(
 
 Common::ErrorCode ServiceAttributesStoreData::GetAttributeValue(
     std::wstring const & attributeName,
-    __inout std::wstring & attributeValue) const
+    std::wstring & attributeValue) const
 {
     if (attributeName == HealthAttributeNames::ApplicationName)
     {
@@ -200,7 +199,7 @@ std::wstring const & ServiceAttributesStoreData::get_Type() const
     return Constants::StoreType_ServiceHealthAttributes; 
 }
 
-void ServiceAttributesStoreData::WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const
+void ServiceAttributesStoreData::WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const
 {
     w.Write(
         "{0}({1}:instanceId=={2},appName={3},serviceTypeName={4},{5})",

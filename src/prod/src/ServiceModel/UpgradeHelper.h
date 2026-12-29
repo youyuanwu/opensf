@@ -11,9 +11,9 @@ namespace ServiceModel
     {
         public: // special-case TimeSpan::MaxValue handling for rollback
 
-            static Common::TimeSpan GetReplicaSetCheckTimeoutForInitialUpgrade(DWORD wrapperTimeout);
+            static Common::TimeSpan GetReplicaSetCheckTimeoutForInitialUpgrade(Common::Win32ULong wrapperTimeout);
             static Common::TimeSpan GetReplicaSetCheckTimeoutForModify(Common::TimeSpan const);
-            static DWORD ToPublicReplicaSetCheckTimeoutInSeconds(Common::TimeSpan const);
+            static Common::Win32ULong ToPublicReplicaSetCheckTimeoutInSeconds(Common::TimeSpan const);
 
         public: // building upgrade progress results
             
@@ -22,20 +22,20 @@ namespace ServiceModel
                 std::vector<std::wstring> const& currentCompleted,
                 std::wstring const& prevInProgress,
                 std::vector<std::wstring> const& prevCompleted,
-                __out std::wstring &changedInProgressDomain,
-                __out std::vector<std::wstring> &changedCompletedDomains);
+                std::wstring &changedInProgressDomain,
+                std::vector<std::wstring> &changedCompletedDomains);
 
             static void ToPublicUpgradeDomains(
-                __in Common::ScopedHeap &,
+                Common::ScopedHeap &,
                 std::wstring const& inProgress,
                 std::vector<std::wstring> const& pending,
                 std::vector<std::wstring> const& completed,
-                __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
+                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
 
             static void ToPublicChangedUpgradeDomains(
-                __in Common::ScopedHeap &,
+                Common::ScopedHeap &,
                 std::wstring const& changedInProgressDomain,
                 std::vector<std::wstring> const& changedCompletedDomains,
-                __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
+                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &);
     };
 }

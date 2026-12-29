@@ -6,7 +6,6 @@
 #pragma once 
 
 #include <string>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/GlobalFwd.h"
@@ -45,12 +44,12 @@ namespace Common
         bool operator == (FabricConfigVersion const & other) const;
         bool operator != (FabricConfigVersion const & other) const;
 
-        void WriteTo(__in TextWriter&, FormatOptions const &) const;
+        void WriteTo(TextWriter&, FormatOptions const &) const;
         
         std::wstring ToString() const;
         ErrorCode FromString(std::wstring const &);
-        static ErrorCode FromString(std::wstring const &, __out FabricConfigVersion &);
-        static bool TryParse(std::wstring const &, __out FabricConfigVersion &);
+        static ErrorCode FromString(std::wstring const &, FabricConfigVersion &);
+        static bool TryParse(std::wstring const &, FabricConfigVersion &);
         
         FABRIC_FIELDS_01(value_);
 

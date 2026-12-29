@@ -41,7 +41,7 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
-        static bool HasRollingUpgradeUpdateDescriptionFlags(DWORD flags);
+        static bool HasRollingUpgradeUpdateDescriptionFlags(Common::Win32ULong flags);
         bool IsValidForRollback();
 
         Common::ErrorCode FromPublicApi(

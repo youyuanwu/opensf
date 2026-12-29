@@ -21,11 +21,11 @@ namespace Management
 
             __declspec(property(get = get_NodeName)) std::wstring const & NodeName;
             __declspec(property(get = get_NodeInstanceId)) FABRIC_NODE_INSTANCE_ID NodeInstanceId;
-            __declspec(property(get = get_StopDurationInSeconds)) DWORD StopDurationInSeconds;
+            __declspec(property(get = get_StopDurationInSeconds)) Common::Win32ULong StopDurationInSeconds;
 
             std::wstring const & get_NodeName() const { return nodeName_; }
             FABRIC_NODE_INSTANCE_ID get_NodeInstanceId() const { return instanceId_; }
-            DWORD get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
+            Common::Win32ULong get_StopDurationInSeconds() const { return stopDurationInSeconds_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_STOP_NODE_DESCRIPTION_INTERNAL const &);
             void ToPublicApi(Common::ScopedHeap & heap, FABRIC_STOP_NODE_DESCRIPTION_INTERNAL &) const;
@@ -39,7 +39,7 @@ namespace Management
 
             std::wstring nodeName_;
             FABRIC_NODE_INSTANCE_ID instanceId_;
-            DWORD stopDurationInSeconds_;
+            Common::Win32ULong stopDurationInSeconds_;
         };
     }
 }

@@ -49,7 +49,7 @@ ErrorCode ImageStoreAccessDescription::Create(
         error = CheckAccess(
             localRoot,
             imageStoreAccessToken,
-            GENERIC_READ,
+            Common::FileAccess::Read,
             hasReadAccess);
         if(!error.IsSuccess()) { return error; }        
     }
@@ -65,7 +65,7 @@ ErrorCode ImageStoreAccessDescription::Create(
         error = CheckAccess(
             writePath,
             imageStoreAccessToken,
-            GENERIC_WRITE,
+            Common::FileAccess::Write,
             hasWriteAccess);
         if(!error.IsSuccess()) { return error; }        
     }
@@ -93,11 +93,11 @@ ErrorCode ImageStoreAccessDescription::CheckAccess(
     wstring tempFileName = Path::Combine(path, File::GetTempFileNameW());
     HANDLE handle = ::CreateFile(
         tempFileName.c_str(),
-        GENERIC_READ|GENERIC_WRITE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,
+        Common::FileAccess::ReadWrite,
+        Common::FileShare::ReadWrite,
         NULL,
         CREATE_NEW,
-        FILE_ATTRIBUTE_NORMAL,
+        Common::FileAttributes::Normal,
         NULL);    
 
     if(handle == INVALID_HANDLE_VALUE)
@@ -122,10 +122,10 @@ ErrorCode ImageStoreAccessDescription::CheckAccess(
         auto error = accessToken->Impersonate(impersonationContext);
         if(!error.IsSuccess()) { return error; }  
 
-        DWORD shareOption = FILE_SHARE_READ;         
-        if((accessMask & GENERIC_WRITE) == GENERIC_WRITE) 
+        DWORD shareOption = Common::FileShare::Read;
+        if((accessMask & Common::FileAccess::Write) == Common::FileAccess::Write)
         { 
-            shareOption = shareOption | FILE_SHARE_WRITE; 
+            shareOption = shareOption | Common::FileShare::Write;
         }        
 
         HANDLE accessCheckHandle = ::CreateFile(
@@ -134,7 +134,7 @@ ErrorCode ImageStoreAccessDescription::CheckAccess(
             shareOption,
             NULL,
             OPEN_EXISTING,
-            FILE_ATTRIBUTE_NORMAL,
+            Common::FileAttributes::Normal,
             NULL);
 
         if(accessCheckHandle == INVALID_HANDLE_VALUE)

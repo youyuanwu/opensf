@@ -59,7 +59,7 @@ namespace ServiceModel
         FABRIC_FIELDS_06(flags_, applicationName_, removeApplicationCapacity_, minimumNodes_, maximumNodes_, metrics_)
 
     private:
-        LONG flags_;
+        Common::Win32Long flags_;
         std::wstring applicationName_;
         bool removeApplicationCapacity_;
         uint maximumNodes_;

@@ -34,9 +34,9 @@ namespace Client
         void GetContentUpTo(
             size_t maxNumberOfReports,
             FABRIC_SEQUENCE_NUMBER lastAcceptedSN,
-            __out std::vector<ServiceModel::HealthReport> & reports,
-            __out size_t & currentReportCount,
-            __out FABRIC_SEQUENCE_NUMBER & lastLsn) const;
+            std::vector<ServiceModel::HealthReport> & reports,
+            size_t & currentReportCount,
+            FABRIC_SEQUENCE_NUMBER & lastLsn) const;
 
         void Clear();
 

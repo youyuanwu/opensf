@@ -52,8 +52,8 @@ namespace ServiceModel
         void SetDeployedServiceReplicaQueryResult(ServiceModel::DeployedServiceReplicaQueryResultSPtr && result);
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult);
+            Common::ScopedHeap & heap,
+            FABRIC_DEPLOYED_SERVICE_REPLICA_DETAIL_QUERY_RESULT_ITEM & publicResult);
 
         void SetReplicatorStatusQueryResult(ReplicatorStatusQueryResultSPtr && result);
         void SetReplicaStatusQueryResult(ReplicaStatusQueryResultSPtr && result);

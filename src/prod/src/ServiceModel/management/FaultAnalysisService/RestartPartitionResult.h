@@ -19,8 +19,8 @@ namespace Management
 
             RestartPartitionResult(RestartPartitionResult &&);
 
-            __declspec(property(get = get_ErrorCode)) HRESULT ErrorCode;
-            HRESULT const & get_ErrorCode() const { return errorCode_; }
+            __declspec(property(get = get_ErrorCode)) Common::SfResult ErrorCode;
+            Common::SfResult const & get_ErrorCode() const { return errorCode_; }
 
             __declspec(property(get = get_SelectedPartition)) std::shared_ptr<Management::FaultAnalysisService::SelectedPartition> const& Partition;
             std::shared_ptr<Management::FaultAnalysisService::SelectedPartition> const& get_SelectedPartition() const { return selectedPartition_; }
@@ -37,7 +37,7 @@ namespace Management
             END_JSON_SERIALIZABLE_PROPERTIES()
 
         private:
-            HRESULT errorCode_;
+            Common::SfResult errorCode_;
             std::shared_ptr<Management::FaultAnalysisService::SelectedPartition> selectedPartition_;
         };
     }

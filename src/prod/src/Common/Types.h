@@ -10,57 +10,33 @@
 #include <utility>
 #include <vector>
 
+#include "Common/ByteBufferTypes.h"
+#include "Common/CertificateTypes.h"
 #include "Common/IntegerTypes.h"
 #include "Common/StringCollection.h"
 #include "Common/StringLiteral.h"
 #include "Common/TypeTraits.h"
 
 #ifdef PLATFORM_UNIX
-#include <windef.h>
-
 #include <openssl/ssl.h>
 #include <openssl/bio.h>
 #include <openssl/err.h>
 #include <openssl/x509.h>
 #include <openssl/x509v3.h>
 
-typedef X509 CertContext;
 struct CERT_CHAIN_CONTEXT {};
 typedef CERT_CHAIN_CONTEXT * PCERT_CHAIN_CONTEXT;
 typedef CERT_CHAIN_CONTEXT const * PCCERT_CHAIN_CONTEXT;
 
 #define CertFreeCertificateChain(context)
 
-#else
-typedef CERT_CONTEXT CertContext;
 #endif
 
 typedef std::vector<char> cbuffer;
 
-#ifndef __RPCNDR_H__ // rpcndr.h defines byte
-    typedef unsigned __int8 byte;
-#endif
-
 namespace Common
 {
-    using ::byte;
-
-    typedef std::vector<BYTE> ByteBuffer;
-    typedef std::unique_ptr<std::vector<BYTE>> ByteBufferUPtr;
-    typedef std::shared_ptr<std::vector<BYTE>> ByteBufferSPtr;
-
-    bool operator == (ByteBuffer const & b1, ByteBuffer const & b2);
-    bool operator != (ByteBuffer const & b1, ByteBuffer const & b2);
-    bool operator < (ByteBuffer const & b1, ByteBuffer const & b2);
-
-    ByteBuffer StringToByteBuffer(std::wstring const& str);
-    std::wstring ByteBufferToString(ByteBuffer const & buffer);
-
-    typedef CertContext* PCertContext;
-
 #ifdef PLATFORM_UNIX
-
-    typedef PCertContext PCCertContext;
 
     template <typename T>
     class CryptObjContext
@@ -119,8 +95,6 @@ namespace Common
     bool timespec_is_zero(timespec const & ts);
 
 #else
-    typedef CertContext const* PCCertContext;
-
     struct CertContextDeleter
     {
         void operator()(PCCertContext certContext) const

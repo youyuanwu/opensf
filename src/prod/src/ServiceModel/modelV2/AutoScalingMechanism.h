@@ -36,7 +36,7 @@ namespace ServiceModel
                 Serialization::FabricTypeInformation typeInformation);
 
             virtual Common::SfStatus GetTypeInformation(
-                __out Serialization::FabricTypeInformation & typeInformation) const;
+                Serialization::FabricTypeInformation & typeInformation) const;
 
             DEFAULT_MOVE_ASSIGNMENT(AutoScalingMechanism)
             DEFAULT_MOVE_CONSTRUCTOR(AutoScalingMechanism)

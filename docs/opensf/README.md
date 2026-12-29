@@ -109,6 +109,21 @@ surrounding ASCII spaces and a leading `+`. Integer base detection accepts
 `0x` or `0X`; a leading zero alone does not select octal. Specify timeouts
 in seconds (`1.5`, not `1.5s`).
 
+Keep `Config`, `ComponentConfig`, `ConfigStore` and the entry templates
+free of SDK headers on Linux. `ComProxyConfigStore.cpp` owns default COM
+store creation, and `FabricVersionInstance.cpp` owns its `Config::TryParse`
+specialization. `X509StoreLocation` imports the public Fabric enum without
+`wincrypt.h`. Its native system store flags differ from the public enum;
+use `FromPublic` and `ToPublic` for conversion.
+
+`SecurityConfig` uses native X.509 identities. Keep certificate-store
+lookup in `SecurityConfig.Certificates.cpp` and use `CertificateTypes.h`
+for borrowed certificate pointers. On Linux these point to OpenSSL `X509`
+objects, not Windows certificate contexts. `X509FindType` also has distinct
+native and public values. The [thumbprint blob](../../opensf/include/opensf/crypto_blob.h)
+borrows its bytes from the owning `Thumbprint`; copies and moves must
+rebind the pointer to the destination's storage.
+
 Use `Common::ThreadRandom` for non-security-sensitive selection, shuffling
 and retry jitter. Its standard engine is local to each thread. Keep
 `Common::Random` when a seed must replay the same sequence, as in placement.
@@ -169,6 +184,8 @@ for `SECURITY_STATUS` in negotiation and message protection. An informational
 result such as `SEC_I_CONTINUE_NEEDED` does not mean negotiation is complete.
 These are aliases, not distinct C++ types: assigning one to another does
 not convert the error encoding. Keep SDK names in the SDK declarations.
+Use `SecurityProvider::GetSspiProviderName` for package names rather than
+including the Windows SSPI header.
 
 Use `message.GetStatusError()` (or `reply->GetStatusError()`) to propagate
 transport failures. It checks header faults before body faults and returns a
@@ -204,6 +221,10 @@ Header-based consumers still get these macros from `Common/TraceEventWriter.h`.
 
 Use `import opensf.common.serialization;` for `Common::FabricSerializer`.
 Include `Common/SizeEstimationMacros.h` for `INITIALIZE_SIZE_ESTIMATION`.
+`FabricSerializer::EstimateSize` takes `IFabricSerializable` and counts stream
+buffers in `FabricSerializer.cpp`. It does not require a template instantiation
+per record. Keep the serializer and `Common/Serialization.h` byte streams
+independent of Windows and RPC headers.
 Value headers that define `FABRIC_FIELDS_*` should include
 [`Common/FabricSerialization.h`](../../src/prod/src/Common/FabricSerialization.h).
 It defaults to the header implementation. For implementations that do not
@@ -234,6 +255,27 @@ KTL still requires delayed template parsing, so these modules instantiate
 the serializer operations in their interfaces rather than making importers
 parse template bodies with missing declarations. See the
 [endpoint round trip](../../opensf/tests/serialization/ModelV2RoundTrip.cpp).
+
+JSON model headers use `Common/JsonReaderHelper.h` for the visitors.
+`opensf.common.json.interfaces` supplies the reader and writer interfaces
+and token enum without exposing COM implementation headers. Keep the
+concrete reader and writer in `Common/JsonBackend.cpp` and the low-level
+JSON tests. The reader borrows the input bytes for the duration of parsing;
+the writer publishes bytes only after a complete document is available.
+Keep the visitors and serialization macros independent of Windows headers.
+Use `Common::SfResult` and `Common::HResultValues` for JSON results. A
+negative result means failure. The default `int64` and `uint64` properties
+use decimal strings to preserve precision; `SERIALIZABLE_PROPERTY_INT64_AS_NUM_IF`
+opts a field into JSON numbers.
+
+On Linux, `Unknwn.h` declares `IUnknown` directly against `FabricAbi.h`.
+`Common/ComPointer.h` needs neither Windows macros nor RPC. Include the
+MIDL declarations only for generated interfaces and `winerror.h` for SDK
+result constants in adapters.
+
+For COM pointer aliases and reference parameters, include
+`Common/ComPointerFwd.h`. Include `Common/ComPointer.h` for owned members
+and `Common/ComUnknownBase.h` for `make_com` and COM interface lists.
 
 Use `import std;` in implementations, not in headers shared with unscanned
 sources. For instance, [FileState.h](../../src/prod/src/ServiceModel/management/FileStoreService/FileState.h)
@@ -416,9 +458,13 @@ in multiple module fragments, call its declared getter directly.
 Use [opensf.servicemodel.manifest](../../opensf/modules/servicemodel/manifest.cppm) for
 application and service manifests, packages, `RolloutVersion`, policies,
 deployment descriptions, schema names, `Parser` and `Serializer`.
-Import `opensf.common.xml` for the
-reader, writer, owning pointers and `XmlException`, and `opensf.common.error`
-for the returned `ErrorCode`. Keep `Common/TextWriter.h` in
+Use [Common/XmlFwd.h](../../src/prod/src/Common/XmlFwd.h) in headers that
+only declare XML methods taking `XmlReaderUPtr` or `XmlWriterUPtr`. Import
+`opensf.common.xml` for reader and writer operations and `XmlException`,
+and `opensf.common.error` for the returned `ErrorCode`. Only the XML module
+and the six Common reader, writer, proxy and Linux implementation files
+include `xmllite.h`. The XML module instantiates the shared attribute
+templates before Clang's delayed parsing in consumers. Keep `Common/TextWriter.h` in
 `ContainerNetworkPolicyDescription.cpp` and `NetworkPoliciesDescription.cpp`
 for Clang's delayed writer templates. The legacy aggregate and
 module share [ManifestTypes.h](../../src/prod/src/ServiceModel/ManifestTypes.h)
@@ -755,10 +801,12 @@ headers need only declare `TraceEvent` and `TraceEventContext`.
 In module-enabled implementations, prefer `import opensf.fabrictypes;`
 for the [exported SDK declarations](../../opensf/modules/fabrictypes.cppm).
 For shared headers, use `ServiceModel/PublicFabricTypes.h` or
-`ServiceModel/InternalFabricTypes.h`. On native targets these import the SDK
-modules and retain `<Unknwn.h>` and `<wtypes.h>` for legacy COM, Win32 and
-SAL users. Parse `IUnknown` before the imports so Clang sees its UUID. In the SDK
-providers and non-module builds they include the original MIDL headers.
+`ServiceModel/InternalFabricTypes.h`. On native targets these import only
+the SDK type modules; the internal module re-exports the public types.
+Include COM interfaces and any required Win32 or SAL declarations directly.
+Keep `IUnknown` out of the type providers so Clang can parse its UUID when
+a COM header follows a type import. The providers and non-module builds
+include the original MIDL headers.
 
 Generated COM headers use quoted sibling includes. The native build links
 those headers into `opensf/sdk-imports` in the build tree alongside the two
@@ -998,9 +1046,15 @@ intrusive lists use caller-owned hooks. Popping a buffer clears its backward
 link but preserves forward traversal for outstanding `BiqueRange` readers.
 Moving the chain into a range detaches both ends from the list sentinel.
 Common threadpool callbacks count active work with a scope guard so an exception
-also releases the count. Performance counters use `std::atomic_ref` over
-the integer registered with perflib. Use `Value` or the counter methods
-for concurrent access, not `RawValue`.
+also releases the count.
+
+Performance counters use `std::atomic_ref` over signed 64-bit storage. Use
+`Value` or the counter methods for concurrent access, not `RawValue`.
+Linux counters are in-process only. Windows registers the same storage
+with perflib. Preserve the numeric counter and instance type codes shared
+with managed initializers, including the `QueueLengthObjectTime` alias.
+Keep SDK declarations in the managed `PerformanceCounterApi` adapter, not
+the native provider or counter definitions.
 
 For a lazy singleton that must remain alive through process shutdown, use
 `static auto instance = Common::make_global<T>(args...);` inside the getter.
@@ -1128,14 +1182,28 @@ types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime.
 Keep `windows.h` independent of file and process records. Only Common's
-`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`
-and `Common::SeekOrigin` for file operations and `KIoBufferElement::PageAccess`
+`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`,
+`FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
+for file operations. File access, sharing and attribute flags use the
+`FABRIC_FILE_*` encodings rather than WinBase macros. Use `KIoBufferElement::PageAccess`
 for buffer protection instead of global flag macros.
 The [logger](../../src/prod/src/ktllogger/sys/ktlshim/KtlLogMarshal.h) and
 [test driver](../../src/prod/ktl/src/tools/inc/KmUnitDefs.h) define their
 fixed 32-bit IOCTL values in the interfaces shared with their callers.
 Keep driver definitions out of `ktl.h`, along with the DDK AVL wrapper and
 Winsock implementation.
+
+Linux console colors retain the original foreground and background bit
+positions in `Common/RealConsole.Linux.h`. Keep SCM, console control and
+Winsock startup declarations in Windows branches. The Linux XML reader
+creates its libxml memory stream through `XmlLiteWriterOutputStream`, not
+through a shell API.
+
+Limit `winnt.h` to security descriptors, SIDs and access rights at the
+security, lease and process boundaries. `Common/ThreadpoolWork.h` declares
+the opaque work handles used by the Linux callback adapter. For bitwise
+operations on flags, declare `DECLARE_ENUM_FLAGS(Enum)` in the enum's
+namespace with `Common/EnumFlags.h`, as in the repair task types.
 
 Use `import opensf.asio;` for application sockets and endpoints. The native
 build forbids `winsock2.h`. Keep `ktl.h` out of Common's endpoint, prefix,
@@ -1154,8 +1222,9 @@ by a 16-bit resolve type and a 16-bit port, independent of the socket library.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
-The Linux `<sal.h>` only describes source annotations. Keep SDK, COM and Windows
-contracts intact, including buffer lengths and lock ownership annotations.
+The Linux `<sal.h>` only describes source annotations. `check_modules.py`
+rejects SAL dependencies outside SDK ABI consumers. Keep SDK, COM and
+Windows contracts intact, including buffer lengths and lock ownership annotations.
 Use `import std;` in implementations and direct prerequisites in shared headers.
 
 Use fixed-width integers and native value types in business logic. For example,
@@ -1168,6 +1237,10 @@ the exact C++ types on LP64 and Windows, not just the 32-bit width. For
 `UINT`, use `uint` from `Common/IntegerTypes.h`. Use `UINT32_MAX` and
 `INT32_MAX` for SDK field limits: the standard `ULONG_MAX` and `LONG_MAX`
 describe 64-bit native `long` on Linux.
+
+Use [ByteBufferTypes.h](../../src/prod/src/Common/ByteBufferTypes.h) for
+`Common::ByteBuffer` and its pointer aliases. Include `Common/ByteBuffer.h`
+for `ByteBuffer2` and OpenSSL BIO conversions. Neither needs Windows headers.
 
 `Common/Guid.h`, `Common/VariableArgument.h` and `Common/DateTimeInterop.h`
 use [opensf.win32types](../../opensf/modules/win32types.cppm)
@@ -1497,7 +1570,11 @@ ctest --preset linux-dev -R '^K(Core|MemChannel|Text|StringView|Uri|VolumeNamesp
 
 The FabricCommon and FabricRuntime loader callbacks are Windows-only. Native
 and managed structured traces use the same `Common::WriteStructuredTrace`
-backend. Linux packs fields once for LTTng, including when a native event
+backend. On Linux, [TraceDescriptors.h](../../src/prod/src/Common/TraceDescriptors.h)
+defines the two 16-byte records shared with managed `GenericEventDescriptor`
+and `EventDataDescriptor`. Keep the field offsets and 64-bit keyword and
+pointer slots intact. Only Windows uses `evntprov.h` and ETW session handles.
+Linux packs fields once for LTTng, including when a native event
 targets two sessions. Payloads up to and including 64 KiB are supported;
 larger events are dropped. Windows passes the descriptors directly to ETW.
 
@@ -3086,8 +3163,8 @@ recovery flags and state provider metadata without SDK headers or modules.
 `objects_txnreplicator_common_transactions` uses only public SDK type modules
 for transactions, atomic operations, state transitions and version records.
 Use `StatusConverter` for SF transaction failures, not KTL equivalents.
-`objects_txnreplicator_common` owns the COM callback bridge, configuration
-conversion and counter registration. Monitoring uses public type modules;
+`objects_txnreplicator_common` owns the COM callback bridge and configuration
+conversion. Monitoring and counter registration use public type modules;
 `BackupInfo` uses the internal backup option. The settings getters read the
 live configuration, while the conversion to configuration structs stays
 in the settings implementation.
@@ -3111,9 +3188,9 @@ the ID in separate buffers. `MetadataSnapshots` checks both formats.
 and lock contexts. Only manager implementations need `ManagerTypes.h` and
 the replication interfaces. No state manager object includes SDK headers.
 
-TStore collections, versioned items, checkpoints and copying build in
-`objects_TStoreCore`. The store and queue providers instantiate the recovery
-templates separately. Only counter registration needs SDK headers in TStore.
+TStore collections, versioned items, checkpoints, copying and counter
+registration build in `objects_TStoreCore` without SDK headers. The store
+and queue providers instantiate the recovery templates separately.
 `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
 Reliable Collections keeps the C ABI in `RuntimeApiTypes.h` and the callbacks
 in `RuntimeTypes.h`. Its native providers and UTF-16 metadata codec do not

@@ -4,9 +4,7 @@
 // ------------------------------------------------------------
 
 #include "Common/ConfigSettings.h"
-#include <FabricTypes.h>
 #include <stddef.h>
-#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/ConfigParameter.h"
 #include "Common/ConfigSettingsOverride.h"
@@ -14,11 +12,11 @@
 #include "Common/ErrorCodeValue.h"
 #include "Common/Global.h"
 #include "Common/ScopedHeap.h"
-#include "Common/XmlException.h"
-#include "Common/XmlReader.h"
 #include "ServiceModel/SchemaNames.h"
 
 import std;
+import opensf.fabrictypes;
+import opensf.common.xml;
 import opensf.common.tracing;
 
 using namespace std;
@@ -156,13 +154,13 @@ void ConfigSettings::ReadFromXml(XmlReaderUPtr const & xmlReader)
     }
 }
 
-void ConfigSettings::ToPublicApi(__in ScopedHeap & heap, __out FABRIC_CONFIGURATION_SETTINGS & publicSettings) const
+void ConfigSettings::ToPublicApi(ScopedHeap & heap, FABRIC_CONFIGURATION_SETTINGS & publicSettings) const
 {
     auto publicSectionList = heap.AddItem<FABRIC_CONFIGURATION_SECTION_LIST>();
     publicSettings.Sections = publicSectionList.GetRawPointer();
 
     auto sectionCount = this->Sections.size();
-    publicSectionList->Count = static_cast<ULONG>(sectionCount);
+    publicSectionList->Count = static_cast<decltype(publicSectionList->Count)>(sectionCount);
 
     if (sectionCount > 0)
     {

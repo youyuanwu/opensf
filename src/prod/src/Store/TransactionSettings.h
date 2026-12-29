@@ -5,20 +5,22 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Store
 {
     class TransactionSettings
     {
     public:
         TransactionSettings();
-        TransactionSettings(ULONG serializationBlockSize);
+        TransactionSettings(Common::Win32ULong serializationBlockSize);
 
-        __declspec(property(get=get_SerializationBlockSize)) ULONG SerializationBlockSize;
-        ULONG get_SerializationBlockSize() const { return serializationBlockSize_; }
+        __declspec(property(get=get_SerializationBlockSize)) Common::Win32ULong SerializationBlockSize;
+        Common::Win32ULong get_SerializationBlockSize() const { return serializationBlockSize_; }
 
-        Common::ErrorCode FromPublicApi(__in FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const&);
+        Common::ErrorCode FromPublicApi(FABRIC_KEY_VALUE_STORE_TRANSACTION_SETTINGS const&);
 
     private:
-        ULONG serializationBlockSize_;
+        Common::Win32ULong serializationBlockSize_;
     };
 }

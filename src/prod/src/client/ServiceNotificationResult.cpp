@@ -33,7 +33,7 @@ public:
     {
     }
 
-    virtual LONG Compare(IServiceEndpointsVersion const & other) const
+    virtual Common::Win32Long Compare(IServiceEndpointsVersion const & other) const
     {
         if (generation_ < other.GetGeneration())
         {
@@ -101,8 +101,8 @@ ServiceTableEntry const & ServiceNotificationResult::get_Partition() const
 }
 
 void ServiceNotificationResult::GetNotification(
-    __in ScopedHeap & heap, 
-    __out FABRIC_SERVICE_NOTIFICATION & notification) const
+    ScopedHeap & heap,
+    FABRIC_SERVICE_NOTIFICATION & notification) const
 {
     notification.ServiceName = heap.AddString(this->Partition.ServiceName);
 

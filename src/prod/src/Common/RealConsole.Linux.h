@@ -7,7 +7,7 @@
 
 #include <iosfwd>
 #include <span>
-#include <wincon.h>
+#include "Common/IntegerTypes.h"
 #include "Common/TextWriter.h"
 
 namespace Common
@@ -16,33 +16,33 @@ namespace Common
     {
         enum Enum
         {
-            fgBlue    = FOREGROUND_BLUE,
-            fgGreen   = FOREGROUND_GREEN,
-            fgRed     = FOREGROUND_RED,
-            fgYellow  = FOREGROUND_RED | FOREGROUND_GREEN,
-            fgIntense = FOREGROUND_INTENSITY,
+            fgBlue    = 0x01,
+            fgGreen   = 0x02,
+            fgRed     = 0x04,
+            fgYellow  = fgRed | fgGreen,
+            fgIntense = 0x08,
 
-            bgBlue    = BACKGROUND_BLUE,
-            bgGreen   = BACKGROUND_GREEN,
-            bgRed     = BACKGROUND_RED,
-            bgYellow  = BACKGROUND_RED | BACKGROUND_GREEN,
-            bgIntense = BACKGROUND_INTENSITY,
+            bgBlue    = fgBlue << 4,
+            bgGreen   = fgGreen << 4,
+            bgRed     = fgRed << 4,
+            bgYellow  = bgRed | bgGreen,
+            bgIntense = fgIntense << 4,
         };
     };
 
     class RealConsole : public TextWriter
     {
-        ::HANDLE inHandle_;
-        ::HANDLE outHandle_;
-        BOOL consoleOutput_;
-        DWORD currentColor_;
+        void * inHandle_;
+        void * outHandle_;
+        int consoleOutput_;
+        uint32 currentColor_ = 0;
 
     public:
         RealConsole();
 
-        void SetColor(DWORD color);
+        void SetColor(uint32 color);
 
-        DWORD Color() const
+        uint32 Color() const
         {
             return currentColor_;
         }

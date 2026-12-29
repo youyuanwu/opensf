@@ -33,7 +33,7 @@ namespace Reliability
 
             virtual Common::ErrorCode EndOpen(
                 Common::AsyncOperationSPtr const & asyncOperation, 
-                __out Common::ComPointer<::IFabricReplicator> & replicator) override;
+                Common::ComPointer<::IFabricReplicator> & replicator) override;
 
             virtual Common::AsyncOperationSPtr BeginChangeRole(
                 ::FABRIC_REPLICA_ROLE newRole,
@@ -42,7 +42,7 @@ namespace Reliability
 
             virtual Common::ErrorCode EndChangeRole(
                 Common::AsyncOperationSPtr const & asyncOperation, 
-                __out std::wstring & serviceLocation) override;
+                std::wstring & serviceLocation) override;
 
             virtual Common::AsyncOperationSPtr BeginClose(
                 Common::AsyncCallback const & callback, 
@@ -59,7 +59,7 @@ namespace Reliability
             //
             virtual bool GetIsActivePrimary() const override { return true; }
 
-            virtual Common::ErrorCode GetLastCommittedSequenceNumber(__out FABRIC_SEQUENCE_NUMBER &) override { return Common::ErrorCodeValue::NotImplemented; }
+            virtual Common::ErrorCode GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER &) override { return Common::ErrorCodeValue::NotImplemented; }
 
             virtual ::FABRIC_TRANSACTION_ISOLATION_LEVEL GetDefaultIsolationLevel() override
             {
@@ -67,38 +67,38 @@ namespace Reliability
             }
 
             virtual Common::ErrorCode CreateTransaction(
-                __out TransactionSPtr & transactionSPtr) override;
+                TransactionSPtr & transactionSPtr) override;
 
             virtual Common::ErrorCode CreateSimpleTransaction(
-                __out TransactionSPtr & transactionSPtr) override;
+                TransactionSPtr & transactionSPtr) override;
 
             virtual Common::ErrorCode CreateEnumerationByTypeAndKey(
-                __in TransactionSPtr const & transaction,
-                __in std::wstring const & type,
-                __in std::wstring const & keyStart,
-                __out EnumerationSPtr & enumerationSPtr) override;
+                TransactionSPtr const & transaction,
+                std::wstring const & type,
+                std::wstring const & keyStart,
+                EnumerationSPtr & enumerationSPtr) override;
 
             virtual Common::ErrorCode Insert(
                 TransactionSPtr const & transaction,
                 std::wstring const & type,
                 std::wstring const & key,
-                __in void const * value,
+                void const * value,
                 size_t valueSizeInBytes) override;
 
             virtual Common::ErrorCode Update(
                 TransactionSPtr const & transaction,
                 std::wstring const & type,
                 std::wstring const & key,
-                _int64 checkSequenceNumber,
+                FABRIC_SEQUENCE_NUMBER checkSequenceNumber,
                 std::wstring const & newKey,
-                __in_opt void const * newValue,
+                void const * newValue,
                 size_t valueSizeInBytes) override;
 
             virtual Common::ErrorCode Delete(
                 TransactionSPtr const & transaction,
                 std::wstring const & type,
                 std::wstring const & key,
-                _int64 checkOperationNumber = Store::ILocalStore::SequenceNumberIgnore) override;
+                FABRIC_SEQUENCE_NUMBER checkOperationNumber = Store::ILocalStore::SequenceNumberIgnore) override;
 
             virtual FILETIME GetStoreUtcFILETIME() override;
 
@@ -117,7 +117,7 @@ namespace Reliability
                     Common::AsyncOperationSPtr const & state);
                 virtual Common::ErrorCode EndCommit(
                     Common::AsyncOperationSPtr const &,
-                    __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
+                    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber);
 
                 virtual void AcquireLock() {}
                 virtual void ReleaseLock() {}
@@ -136,13 +136,13 @@ namespace Reliability
                 virtual ~Enumeration();
 
                 virtual Common::ErrorCode MoveNext();
-                virtual Common::ErrorCode CurrentOperationLSN(__inout _int64 & operationLSN);
-                virtual Common::ErrorCode CurrentLastModifiedFILETIME(__inout FILETIME & fileTime);
-                virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(__inout FILETIME & fileTime);
-                virtual Common::ErrorCode CurrentType(__inout std::wstring & buffer);
-                virtual Common::ErrorCode CurrentKey(__inout std::wstring & buffer);
-                virtual Common::ErrorCode CurrentValue(__inout std::vector<byte> & buffer);
-                virtual Common::ErrorCode CurrentValueSize(__inout size_t & size);
+                virtual Common::ErrorCode CurrentOperationLSN(FABRIC_SEQUENCE_NUMBER & operationLSN);
+                virtual Common::ErrorCode CurrentLastModifiedFILETIME(FILETIME & fileTime);
+                virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(FILETIME & fileTime);
+                virtual Common::ErrorCode CurrentType(std::wstring & buffer);
+                virtual Common::ErrorCode CurrentKey(std::wstring & buffer);
+                virtual Common::ErrorCode CurrentValue(std::vector<byte> & buffer);
+                virtual Common::ErrorCode CurrentValueSize(size_t & size);
             };
         };
         typedef std::unique_ptr<FauxLocalStore> FauxLocalStoreUPtr;

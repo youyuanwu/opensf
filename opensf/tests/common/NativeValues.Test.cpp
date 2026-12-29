@@ -1,5 +1,6 @@
 #include "Common/Atomics.h"
 #include "Common/BigInteger.h"
+#include "Common/ByteBuffer.h"
 #include "Common/DateTime.h"
 #include "Common/FabricConstants.h"
 #include "Common/Stopwatch.h"
@@ -15,6 +16,12 @@ namespace
     boost::ut::suite<"NativeValues"> const tests = []
     {
         using boost::ut::operator""_test;
+
+        "NativeValues/ByteBufferPreservesUtf16CodeUnits"_test = []
+        {
+            auto bytes = StringToByteBuffer(std::wstring(L"A\0\u20ac", 3));
+            expect(bytes == ByteBuffer{0x41, 0, 0, 0, 0xac, 0x20});
+        };
 
         "NativeValues/UnixEpochRetainsTickPrecision"_test = []
         {

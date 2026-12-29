@@ -41,9 +41,8 @@ namespace PlacementAndLoadBalancingUnitTest
             virtual bool HasPartitionInAppUpgrade() const { return hasPartitionInAppUpgrade_; }
             virtual size_t ExistingReplicaCount() const { return existingReplicaCount_; }
 
-            virtual bool IsConstraintSatisfied(std::vector<std::shared_ptr<IConstraintDiagnosticsData>> & constraintsDiagnosticsData) const 
+            virtual bool IsConstraintSatisfied(std::vector<std::shared_ptr<IConstraintDiagnosticsData>> &) const
             {
-                UNREFERENCED_PARAMETER(constraintsDiagnosticsData);
                 return isConstraintSatisfied_;
             }
 

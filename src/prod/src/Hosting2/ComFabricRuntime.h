@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ComUnknownBase.h"
+
 namespace Hosting2
 {
     // {a069561b-7885-44b1-904a-3f0a3e1b2cd9}

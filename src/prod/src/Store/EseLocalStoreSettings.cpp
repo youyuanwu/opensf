@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include <FabricRuntime.h>
+#include "Common/ComPointer.h"
 #include "Common/ComponentRoot.h"
 #include "Common/Directory.h"
 #include "Common/ScopedHeap.h"

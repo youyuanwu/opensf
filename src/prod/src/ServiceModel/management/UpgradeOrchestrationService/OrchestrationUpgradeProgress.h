@@ -32,8 +32,8 @@ namespace Management
             __declspec(property(get = get_Details)) std::wstring Details;
             std::wstring const & get_Details() const { return details_; }
 
-            Common::ErrorCode FromPublicApi(__in FABRIC_ORCHESTRATION_UPGRADE_PROGRESS const &);
-			void ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_ORCHESTRATION_UPGRADE_PROGRESS &) const;
+            Common::ErrorCode FromPublicApi(FABRIC_ORCHESTRATION_UPGRADE_PROGRESS const &);
+			void ToPublicApi(Common::ScopedHeap & heap, FABRIC_ORCHESTRATION_UPGRADE_PROGRESS &) const;
 
             FABRIC_FIELDS_04(state_, progressStatus_, configVersion_, details_);
 

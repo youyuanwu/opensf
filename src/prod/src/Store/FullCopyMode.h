@@ -5,11 +5,13 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Store
 {
     namespace FullCopyMode
     {
-        enum Enum : ULONG
+        enum Enum : Common::Win32ULong
         {
             Default = 0,
             Physical = 1,
@@ -20,13 +22,13 @@ namespace Store
         };
 
         FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE ToPublicApi(
-            __in FullCopyMode::Enum);
+            FullCopyMode::Enum);
 
         Common::ErrorCode FromPublicApi(
-            __in FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE,
-            __out Enum &);
+            FABRIC_KEY_VALUE_STORE_FULL_COPY_MODE,
+            Enum &);
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
         DECLARE_ENUM_STRUCTURED_TRACE(FullCopyMode)
     };

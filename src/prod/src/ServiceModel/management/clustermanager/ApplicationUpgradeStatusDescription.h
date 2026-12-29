@@ -76,21 +76,21 @@ namespace Management
             FABRIC_APPLICATION_UPGRADE_STATE ToPublicUpgradeState() const;
 
             void ToPublicUpgradeDomains(
-                __in Common::ScopedHeap &,
-                __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+                Common::ScopedHeap &,
+                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
             Common::ErrorCode ToPublicChangedUpgradeDomains(
-                __in Common::ScopedHeap &, 
+                Common::ScopedHeap &,
                 Common::NamingUri const & prevAppName,
                 std::wstring const & prevAppTypeName,
                 std::wstring const & prevTargetAppTypeVersion,
                 std::wstring const & prevInProgress,
                 std::vector<std::wstring> const & prevCompleted,
-                __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
+                Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
-            LPCWSTR ToPublicNextUpgradeDomain() const;
+            wchar_t const * ToPublicNextUpgradeDomain() const;
 
-            void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_APPLICATION_UPGRADE_PROGRESS &) const;
+            void ToPublicApi(Common::ScopedHeap &, FABRIC_APPLICATION_UPGRADE_PROGRESS &) const;
 
         public: // To be called by Api::IApplicationUpgradeProgressResult
 
@@ -100,15 +100,15 @@ namespace Management
              ApplicationUpgradeState::Enum GetUpgradeState() const;
             
              void GetUpgradeDomains(
-                __out std::wstring & inProgressDomain,
-                __out std::vector<std::wstring> & pendingDomains, 
-                __out std::vector<std::wstring> & completedDomains) const;
+                std::wstring & inProgressDomain,
+                std::vector<std::wstring> & pendingDomains,
+                std::vector<std::wstring> & completedDomains) const;
 
              void GetChangedUpgradeDomains(
                 std::wstring const & prevInProgress,
                 std::vector<std::wstring> const & prevCompleted,
-                __out std::wstring & changedInProgressDomain,
-                __out std::vector<std::wstring> & changedCompletedDomains) const;
+                std::wstring & changedInProgressDomain,
+                std::vector<std::wstring> & changedCompletedDomains) const;
 
              ServiceModel::RollingUpgradeMode::Enum GetRollingUpgradeMode() const;
              std::wstring const& GetNextUpgradeDomain() const;

@@ -9,7 +9,7 @@ namespace Hosting2
 {
     namespace ContainerEventType
     {
-        enum Enum : ULONG
+        enum Enum : Common::Win32ULong
         {
             None = 0,
             Stop = 1,
@@ -19,9 +19,9 @@ namespace Hosting2
             LastValidEnum = Health
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
-        Common::ErrorCode FromPublicApi(__in::FABRIC_CONTAINER_EVENT_TYPE, __out Enum &);
+        Common::ErrorCode FromPublicApi(::FABRIC_CONTAINER_EVENT_TYPE, Enum &);
 
         DECLARE_ENUM_STRUCTURED_TRACE(ServicePackageActivationMode)
     }
@@ -49,8 +49,8 @@ namespace Hosting2
         __declspec(property(get = get_IsHealthEvent)) bool IsHealthEvent;
         bool get_IsHealthEvent() const { return (eventType_ == ContainerEventType::Health); }
 
-        __declspec(property(get = get_ExitCode)) DWORD ExitCode;
-        DWORD get_ExitCode() const { return exitCode_; }
+        __declspec(property(get = get_ExitCode)) Common::Win32ULong ExitCode;
+        Common::Win32ULong get_ExitCode() const { return exitCode_; }
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
@@ -65,7 +65,7 @@ namespace Hosting2
         int64 timeStampInSeconds_;
         
         bool isHealthy_; // Applies to health event.
-        DWORD exitCode_; // Applies for die event.
+        Common::Win32ULong exitCode_; // Applies for die event.
     };
 }
 

@@ -17,7 +17,7 @@ namespace Naming
     public:
         PartitionKey();
         
-        explicit PartitionKey(__int64 intKey);
+        explicit PartitionKey(int64 intKey);
         explicit PartitionKey(std::wstring const & stringKey);
         explicit PartitionKey(std::wstring && stringKey);
         PartitionKey(PartitionKey && other);
@@ -25,8 +25,8 @@ namespace Naming
         __declspec(property(get=get_KeyType)) FABRIC_PARTITION_KEY_TYPE KeyType;
         inline FABRIC_PARTITION_KEY_TYPE get_KeyType() const { return keyType_; }
         
-        __declspec(property(get=get_Int64Key)) __int64 Int64Key;
-        inline __int64 get_Int64Key() const 
+        __declspec(property(get=get_Int64Key)) int64 Int64Key;
+        inline int64 get_Int64Key() const
         { 
             ASSERT_IFNOT(keyType_ == FABRIC_PARTITION_KEY_TYPE::FABRIC_PARTITION_KEY_TYPE_INT64, "Wrong key type {0} for the Int64 property.", static_cast<int>(keyType_));
             return intKey_;
@@ -64,10 +64,10 @@ namespace Naming
             FABRIC_PARTITION_KEY_TYPE keyType,
             const void * partitionKey);
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         std::wstring ToString() const;
         static std::string AddField(Common::TraceEvent &traceEvent, std::string const& name);
-        void FillEventData(__in Common::TraceEventContext &) const;
+        void FillEventData(Common::TraceEventContext &) const;
 
         FABRIC_FIELDS_04(keyType_, intKey_, stringKey_, isWholeService_);
 
@@ -81,7 +81,7 @@ namespace Naming
 
     private:
         FABRIC_PARTITION_KEY_TYPE keyType_;
-        __int64 intKey_;
+        int64 intKey_;
         std::wstring stringKey_;
         bool isWholeService_;
     };

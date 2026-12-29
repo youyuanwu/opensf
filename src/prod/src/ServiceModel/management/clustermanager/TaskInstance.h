@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/TraceEvent.h"
+
 namespace Management
 {
     namespace ClusterManager

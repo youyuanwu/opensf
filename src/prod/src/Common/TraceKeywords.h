@@ -6,14 +6,14 @@
 #pragma once
 
 #include <iosfwd>
-#include <windef.h>
+#include "Common/IntegerTypes.h"
 
 namespace Common
 {
     namespace TraceKeywords
     {
         // User-defined ETW keywords. Values must be powers of 2, starting with 0x1.
-        enum Enum : ULONGLONG
+        enum Enum : uint64
         {
             Default           = 0x01,
             AppInstance       = 0x02,
@@ -53,7 +53,7 @@ namespace Common
             All = 0xffffffffffffffff,
         };
 
-        ULONGLONG ParseTestKeyword(std::wstring const& testKeyword);
+        uint64 ParseTestKeyword(std::wstring const& testKeyword);
     }
 
 #define TRACE_KEYWORDS2(x,y) (Common::TraceKeywords::Enum)(Common::TraceKeywords::x | Common::TraceKeywords::y)

@@ -8,7 +8,6 @@
 #include "Common/ComUnknownBase.h"
 #include "Common/JsonReaderHelper.h"
 #include <winerror.h>
-#include "Common/JsonWriter.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
 #include "ServiceGroup.StatefulServiceUnit.h"

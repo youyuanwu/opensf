@@ -61,10 +61,8 @@ void FailoverUnitCountsContext::Merge(BackgroundThreadContext const & context)
     droppedReplicaCount_ += other.droppedReplicaCount_;
 }
 
-void FailoverUnitCountsContext::Process(FailoverManager const& fm, FailoverUnit const& failoverUnit)
+void FailoverUnitCountsContext::Process(FailoverManager const&, FailoverUnit const& failoverUnit)
 {
-    UNREFERENCED_PARAMETER(fm);
-
     if (failoverUnit.IsStateful)
     {
         if (failoverUnit.HasPersistedState)
@@ -113,10 +111,8 @@ bool FailoverUnitCountsContext::ReadyToComplete()
     return true;
 }
 
-void FailoverUnitCountsContext::Complete(FailoverManager & fm, bool isContextCompleted, bool isEnumerationAborted)
+void FailoverUnitCountsContext::Complete(FailoverManager & fm, bool isContextCompleted, bool)
 {
-    UNREFERENCED_PARAMETER(isEnumerationAborted);
-
     size_t failoverUnitCount = fm.FailoverUnitCacheObj.Count;
     size_t inBuildFailoverUnitCount = fm.InBuildFailoverUnitCacheObj.Count;
     

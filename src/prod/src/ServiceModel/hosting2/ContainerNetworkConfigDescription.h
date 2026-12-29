@@ -51,13 +51,13 @@ namespace Hosting2
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
 
         void GetNetworkNames(
-            __in std::vector<std::wstring> & networkTypesToFilter,
-            __out std::vector<std::wstring> & networkNames,
-            __out std::wstring & networkNameList) const;
+            std::vector<std::wstring> & networkTypesToFilter,
+            std::vector<std::wstring> & networkNames,
+            std::wstring & networkNameList) const;
 
         Common::ErrorCode ToPublicApi(
-            __in Common::ScopedHeap & heap,
-            __out FABRIC_CONTAINER_NETWORK_CONFIG_DESCRIPTION & fabricContainerNetworkConfig) const;
+            Common::ScopedHeap & heap,
+            FABRIC_CONTAINER_NETWORK_CONFIG_DESCRIPTION & fabricContainerNetworkConfig) const;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

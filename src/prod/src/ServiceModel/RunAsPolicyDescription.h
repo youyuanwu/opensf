@@ -26,8 +26,8 @@ namespace ServiceModel
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
         void ToPublicApi(
-            __in Common::ScopedHeap & heap, 
-            __out FABRIC_RUNAS_POLICY_DESCRIPTION & publicDescription) const;
+            Common::ScopedHeap & heap,
+            FABRIC_RUNAS_POLICY_DESCRIPTION & publicDescription) const;
 
         void clear();
 

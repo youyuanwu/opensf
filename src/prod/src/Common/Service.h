@@ -6,8 +6,11 @@
 #pragma once
 
 #include <string>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
 #include <winsvc.h>
+#endif
+#include "Common/Win32Types.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
 #include "Common/StringCollection.h"
@@ -71,6 +74,7 @@ namespace Common
         virtual void OnPause() { };
         virtual void OnContinue() { };
 
+#if !defined(PLATFORM_UNIX)
         static void Run( ServiceBase& );
 
         void SetServiceState( DWORD currentState,
@@ -80,9 +84,11 @@ namespace Common
 
         void  SetControlCode( DWORD newControlCode );
         DWORD GetControlCode();
+#endif
 
-        DWORD ServiceTimeout;
+        Win32ULong ServiceTimeout;
 
+#if !defined(PLATFORM_UNIX)
         // Invoked by worker thread. This is where we truly process the SCM control codes.
         DWORD ProcessControlCode( DWORD controlCode );
 
@@ -105,11 +111,16 @@ namespace Common
         static DWORD WINAPI ServiceHandler( DWORD, DWORD, ::LPVOID, ::LPVOID );
 
         static ServiceBase* storedService;
+#endif
 
         std::wstring            serviceName_;
-        DWORD                   checkPoint_;
+        Win32ULong              checkPoint_;
+#if defined(PLATFORM_UNIX)
+        void *                  handle_;
+#else
         ::SERVICE_STATUS_HANDLE handle_;
-        DWORD                   currentState_; 
+#endif
+        Win32ULong              currentState_;
         bool                    serviceStopped_;
 
     private:
@@ -126,8 +137,8 @@ namespace Common
         // Create and start the thread that processes control codes in the background
         void CreateHandlerThread();
 
-        ::HANDLE        controlCodeHandlerThread_;
-        DWORD           controlCode_;
+        void *          controlCodeHandlerThread_;
+        Win32ULong      controlCode_;
         RwLock          controlCodeLock_;
     };
 

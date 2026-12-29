@@ -18,7 +18,7 @@ namespace Naming
         {
         }
 
-        explicit ServiceCheckReplyBody(_int64 storeVersion)
+        explicit ServiceCheckReplyBody(int64 storeVersion)
             : serviceExists_(false)
             , description_()
             , storeVersion_(storeVersion)
@@ -42,8 +42,8 @@ namespace Naming
         __declspec(property(get=get_DoesExist)) bool DoesExist;
         bool get_DoesExist() const { return serviceExists_; }
                 
-        __declspec(property(get=get_StoreVersion)) __int64 StoreVersion;
-        __int64 get_StoreVersion() const { return storeVersion_; }
+        __declspec(property(get=get_StoreVersion)) int64 StoreVersion;
+        int64 get_StoreVersion() const { return storeVersion_; }
 
         __declspec(property(get=get_PartitionedServiceDescriptor)) Naming::PartitionedServiceDescriptor const & PartitionedServiceDescriptor;
         Naming::PartitionedServiceDescriptor const & get_PartitionedServiceDescriptor() const { return description_; }
@@ -55,6 +55,6 @@ namespace Naming
     private:
         bool serviceExists_;
         Naming::PartitionedServiceDescriptor description_;
-        __int64 storeVersion_;
+        int64 storeVersion_;
     };
 }

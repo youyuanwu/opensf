@@ -5,7 +5,6 @@
 
 #pragma once
 
-#include <sal.h>
 #include <string>
 #include "ServiceModel/PublicFabricTypes.h"
 
@@ -26,8 +25,8 @@ namespace Transport
             EncryptAndSign = 2
         };
 
-        Common::ErrorCode Parse(std::wstring const & inputString, _Out_ Enum & result);
-        Common::ErrorCode FromPublic(::FABRIC_PROTECTION_LEVEL publicEnum, _Out_ ProtectionLevel::Enum & internalEnum);
+        Common::ErrorCode Parse(std::wstring const & inputString, Enum & result);
+        Common::ErrorCode FromPublic(::FABRIC_PROTECTION_LEVEL publicEnum, ProtectionLevel::Enum & internalEnum);
         ::FABRIC_PROTECTION_LEVEL ToPublic(ProtectionLevel::Enum internalEnum);
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & e);

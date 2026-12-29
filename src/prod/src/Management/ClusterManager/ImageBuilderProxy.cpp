@@ -23,6 +23,7 @@
 
 import std;
 import opensf.common.tracing;
+import opensf.common.xml;
 
 using namespace Common;
 using namespace std;

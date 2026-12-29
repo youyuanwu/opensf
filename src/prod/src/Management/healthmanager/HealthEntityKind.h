@@ -27,7 +27,7 @@ namespace Management
                 LAST_STATE = Cluster,
             };
 
-            void WriteToTextWriter(__in Common::TextWriter & w, Enum e);
+            void WriteToTextWriter(Common::TextWriter & w, Enum e);
 
             bool CanAccept(FABRIC_HEALTH_REPORT_KIND publicEntityKind);
 

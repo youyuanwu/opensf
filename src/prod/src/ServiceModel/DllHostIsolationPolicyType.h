@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 #include "ServiceModel/PublicFabricTypes.h"
 #include "ServiceModel/CodePackageIsolationPolicyTypeEnum.h"
@@ -21,9 +20,9 @@ namespace ServiceModel
     namespace CodePackageIsolationPolicyType
     {
         std::wstring ToString(Enum const & val);
-        Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, __out Enum & val);
+        Common::ErrorCode FromPublicApi(FABRIC_DLLHOST_ISOLATION_POLICY const & publicVal, Enum & val);
         FABRIC_DLLHOST_ISOLATION_POLICY ToPublicApi(Enum const & val);
 
-        bool TryParseFromString(std::wstring const& string, __out Enum & val);
+        bool TryParseFromString(std::wstring const& string, Enum & val);
     };
 }

@@ -49,7 +49,7 @@ namespace Reliability
             inline FABRIC_SEQUENCE_NUMBER const & get_CatchUpCapability() const { return info_.CatchUpCapability; }
 
             __declspec(property(get=get_MustCatchup)) bool MustCatchup;
-            inline bool get_MustCatchup() const { return ex1Info_.MustCatchup == TRUE; }
+            inline bool get_MustCatchup() const { return ex1Info_.MustCatchup == 1; }
 
             void WriteTo(Common::TextWriter& w, Common::FormatOptions const&) const;
 

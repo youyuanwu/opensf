@@ -3,12 +3,13 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ServiceModel/QueryTypes.h"
 #include "client/ClientServerTransport/ServiceMessageTypes.h"
-#include "FaultAnalysisServiceMessage.h"
 
 import std;
 import opensf.common.tracing;
+import opensf.servicemodel.query;
+
+#include "FaultAnalysisServiceMessage.h"
 
 using namespace std;
 using namespace Common;
@@ -19,7 +20,7 @@ using namespace Management::FaultAnalysisService;
 
 GlobalWString FaultAnalysisServiceMessage::OperationSuccessAction = make_global<wstring>(L"OperationSuccessAction");
 
-void FaultAnalysisServiceMessage::WrapForFaultAnalysisService(__inout Message & message)
+void FaultAnalysisServiceMessage::WrapForFaultAnalysisService(Message & message)
 {
     ServiceRoutingAgentMessage::WrapForRoutingAgent(
         message,

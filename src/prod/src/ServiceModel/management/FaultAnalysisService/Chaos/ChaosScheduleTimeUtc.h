@@ -20,11 +20,11 @@ namespace Management
             ChaosScheduleTimeUtc(ChaosScheduleTimeUtc && other) = default;
             ChaosScheduleTimeUtc & operator = (ChaosScheduleTimeUtc && other) = default;
 
-            __declspec(property(get = get_Hour)) ULONG const & Hour;
-            ULONG const & get_Hour() const { return hour_; }
+            __declspec(property(get = get_Hour)) Common::Win32ULong const & Hour;
+            Common::Win32ULong const & get_Hour() const { return hour_; }
 
-            __declspec(property(get = get_Minute)) ULONG const & Minute;
-            ULONG const & get_Minute() const { return minute_; }
+            __declspec(property(get = get_Minute)) Common::Win32ULong const & Minute;
+            Common::Win32ULong const & get_Minute() const { return minute_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_CHAOS_SCHEDULE_TIME_UTC const &);
             Common::ErrorCode ToPublicApi(Common::ScopedHeap & heap, FABRIC_CHAOS_SCHEDULE_TIME_UTC &) const;
@@ -40,8 +40,8 @@ namespace Management
 
         private:
 
-            ULONG hour_;
-            ULONG minute_;
+            Common::Win32ULong hour_;
+            Common::Win32ULong minute_;
         };
     }
 }

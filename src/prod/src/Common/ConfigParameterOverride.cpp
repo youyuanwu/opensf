@@ -6,11 +6,10 @@
 #include "Common/ConfigParameterOverride.h"
 #include "Common/ErrorCode.h"
 #include "Common/Global.h"
-#include "Common/XmlReader.h"
-#include "Common/XmlWriter.h"
 #include "ServiceModel/SchemaNames.h"
 
 import std;
+import opensf.common.xml;
 import opensf.common.strings;
 import opensf.common.formatting;
 

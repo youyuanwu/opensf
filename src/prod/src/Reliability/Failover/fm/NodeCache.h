@@ -44,7 +44,7 @@ namespace Reliability
 
             void GetNodes(Federation::NodeId continuationToken, std::vector<NodeInfoSPtr> & nodes) const;
 
-            Common::ErrorCode GetNodesForGFUMTransfer(__out std::vector<NodeInfo> & nodeInfos) const;
+            Common::ErrorCode GetNodesForGFUMTransfer(std::vector<NodeInfo> & nodeInfos) const;
 
             void GetNodes(std::vector<NodeInfo> & nodes) const;
 
@@ -55,7 +55,7 @@ namespace Reliability
             Common::ErrorCode NodeUp(
                 NodeInfoSPtr && node,
                 bool isVersionGatekeepingNeeded,
-                _Out_ Common::FabricVersionInstance & targetVersionInstance);
+                Common::FabricVersionInstance & targetVersionInstance);
 
             Common::ErrorCode NodeDown(Federation::NodeInstance const& nodeInstance);
 
@@ -66,8 +66,8 @@ namespace Reliability
 
             Common::ErrorCode GetNodeDeactivationStatus(
                 std::wstring const& batchId,
-                __out NodeDeactivationStatus::Enum & nodeDeactivationStatus,
-                __out std::vector<NodeProgress> & progressDetails) const;
+                NodeDeactivationStatus::Enum & nodeDeactivationStatus,
+                std::vector<NodeProgress> & progressDetails) const;
 
             Common::ErrorCode RemoveNodeDeactivation(std::wstring const& batchId, int64 sequenceNumber);
 
@@ -129,7 +129,7 @@ namespace Reliability
 
             void FinishRemoveNode(LockedNodeInfo & lockedNodeInfo, int64 commitDuration);
 
-            static void SortUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, __inout std::vector<std::wstring> & upgradeDomains);
+            static void SortUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, std::vector<std::wstring> & upgradeDomains);
             static bool CompareUpgradeDomains(UpgradeDomainSortPolicy::Enum sortPolicy, std::wstring const& upgradeDomain1, std::wstring const& upgradeDomain2);
 
             Common::ErrorCode GetLockedNode(
@@ -153,7 +153,7 @@ namespace Reliability
                 LockedNodeInfo & lockedNodeInfo,
                 bool createNewEntry,
                 Common::TimeSpan timeout,
-                __out bool & isNewEntry);
+                bool & isNewEntry);
 
             void ReportHealthAfterNodeUpdate(NodeInfoSPtr const & nodeInfo, Common::ErrorCode error, bool isUpgrade = false);
             void ReportHealthForNodeDeactivation(NodeInfoSPtr const & nodeInfo, Common::ErrorCode error, bool isDeactivationComplete);

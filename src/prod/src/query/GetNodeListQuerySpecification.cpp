@@ -135,7 +135,7 @@ wstring GetNodeListQuerySpecification::GetInternalSpecificationId(bool excludeFa
 Common::ErrorCode GetNodeListQuerySpecification::OnParallelQueryExecutionComplete(
     Common::ActivityId const & activityId,
     std::map<Query::QuerySpecificationSPtr, ServiceModel::QueryResult> & queryResults,
-    __out Transport::MessageUPtr & replyMessage)
+    Transport::MessageUPtr & replyMessage)
 {
     vector<NodeQueryResult> fmResultList;
     vector<NodeQueryResult> cmResultList;

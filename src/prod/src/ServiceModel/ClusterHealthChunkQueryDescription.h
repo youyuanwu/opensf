@@ -38,7 +38,7 @@ namespace ServiceModel
         std::wstring ToJsonString() const;
         static Common::ErrorCode FromJsonString(
             std::wstring const & str,
-            __inout ClusterHealthChunkQueryDescription & queryDescription);
+            ClusterHealthChunkQueryDescription & queryDescription);
 
         Common::ErrorCode FromPublicApi(FABRIC_CLUSTER_HEALTH_CHUNK_QUERY_DESCRIPTION const & publicClusterHealthChunkQueryDescription);
 
@@ -49,7 +49,7 @@ namespace ServiceModel
             SERIALIZABLE_PROPERTY(Constants::ApplicationHealthPolicies, applicationHealthPolicies_)
         END_JSON_SERIALIZABLE_PROPERTIES()
 
-        void MoveToQueryArguments(__inout QueryArgumentMap & argMap);
+        void MoveToQueryArguments(QueryArgumentMap & argMap);
 
         Common::ErrorCode ValidateFilters() const;
 

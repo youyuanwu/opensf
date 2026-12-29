@@ -65,7 +65,7 @@ namespace Reliability
             Common::ActivityId const &,
             Common::VersionRangeCollectionSPtr const & clientVersions,
             bool primaryChangeOnly,
-            __out ServiceTableEntrySPtr &);
+            ServiceTableEntrySPtr &);
 
     private:
         void UpdateLastPrimaryLocation(Common::ActivityId const &);

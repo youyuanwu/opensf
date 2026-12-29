@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/Win32Types.h"
+
 namespace Reliability
 {
     class ServicePackageInfo  : public Serialization::FabricSerializable
@@ -86,8 +88,8 @@ namespace Reliability
         __declspec (property(get=get_IpAddressOrFQDN)) std::wstring const& IpAddressOrFQDN;
         std::wstring const& get_IpAddressOrFQDN() const { return nodeDescription_.IpAddressOrFQDN; }
 
-        __declspec (property(get=get_ClusterConnectionPort)) ULONG ClusterConnectionPort;
-        ULONG get_ClusterConnectionPort() const { return nodeDescription_.ClusterConnectionPort; }
+        __declspec (property(get=get_ClusterConnectionPort)) Common::Win32ULong ClusterConnectionPort;
+        Common::Win32ULong get_ClusterConnectionPort() const { return nodeDescription_.ClusterConnectionPort; }
 
         __declspec (property(get = get_httpGatewayPort)) unsigned short HttpGatewayPort;
         unsigned short get_httpGatewayPort() const { return nodeDescription_.HttpGatewayPort; }

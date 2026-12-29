@@ -29,22 +29,22 @@ namespace Reliability
             std::vector<ServiceNotificationFilterSPtr> const &,
             GenerationNumber const & clientGeneration,
             Common::VersionRangeCollectionSPtr const & clientVersions,
-            __out GenerationNumber & cacheGeneration,
-            __out Common::VersionRangeCollectionSPtr & cacheVersions,
-            __out int64 & lastDeletedEmptyPartitionVersion) = 0;
+            GenerationNumber & cacheGeneration,
+            Common::VersionRangeCollectionSPtr & cacheVersions,
+            int64 & lastDeletedEmptyPartitionVersion) = 0;
 
         virtual void GetUpdateMetadata(
-            __out GenerationNumber & cacheGeneration,
-            __out int64 & lastDeletedEmptyPartitionVersion) = 0;
+            GenerationNumber & cacheGeneration,
+            int64 & lastDeletedEmptyPartitionVersion) = 0;
 
         virtual void GetDeletedVersions(
             GenerationNumber const & clientGeneration,
             std::vector<VersionedConsistencyUnitId> const & partitionsTocheck,
-            __out GenerationNumber & cacheGeneration,
-            __out std::vector<int64> & deletedVersions) = 0;
+            GenerationNumber & cacheGeneration,
+            std::vector<int64> & deletedVersions) = 0;
 
         virtual void GetCurrentVersions(
-            __out GenerationNumber & cacheGeneration,
-            __out Common::VersionRangeCollectionSPtr & cacheVersions) = 0;
+            GenerationNumber & cacheGeneration,
+            Common::VersionRangeCollectionSPtr & cacheVersions) = 0;
     };
 }

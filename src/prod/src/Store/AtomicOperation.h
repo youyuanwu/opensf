@@ -23,7 +23,7 @@ namespace Store
         Common::Guid const & get_ActivityId() const { return activityId_; }
         ::FABRIC_SEQUENCE_NUMBER const get_LastQuorumAcked() const { return lastQuorumAcked_; }
 
-        Common::ErrorCode TakeReplicationOperations(__out std::vector<ReplicationOperation> &);
+        Common::ErrorCode TakeReplicationOperations(std::vector<ReplicationOperation> &);
 
         FABRIC_FIELDS_03(activityId_, replicationOperations_, lastQuorumAcked_);
 

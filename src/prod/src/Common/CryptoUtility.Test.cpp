@@ -178,6 +178,13 @@ namespace Common
         auto error = X509FindValue::Create(X509FindType::FindByThumbprint, thumbprintStr, findValue);
         expect(error.IsSuccess()) << fatal;
         expect(VerfiyCertificateThumbprint(findValue, thumbprintStr)) << fatal;
+
+        Thumbprint copy(*testCert.Thumbprint());
+        Thumbprint moved(std::move(copy));
+        auto const & blob = *static_cast<CRYPT_HASH_BLOB const *>(moved.Value());
+        expect(blob.cbData == testCert.Thumbprint()->HashSizeInBytes());
+        expect(blob.pbData == moved.Hash() && blob.pbData != testCert.Thumbprint()->Hash());
+        expect(moved.PrimaryToString() == thumbprintStr);
     }
 
     void Cases::LoadCertificateBySubjectName()

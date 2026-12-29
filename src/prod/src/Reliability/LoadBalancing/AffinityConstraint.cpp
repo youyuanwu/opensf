@@ -62,8 +62,8 @@ void AffinitySubspace::GetTargetNodes(
     bool useNodeBufferCapacity,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)useNodeBufferCapacity;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     ServiceEntry const* service = replica->Partition->Service;
 
@@ -191,11 +191,11 @@ void AffinitySubspace::GetTargetNodesForReplicas(
 {
     // We don't do anything here: we are moving parent + children replicas so they will stay together.
     // Logic in checker will make sure that all replicas will go to the same node!
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(replicas);
-    UNREFERENCED_PARAMETER(candidateNodes);
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)tempSolution;
+    (void)replicas;
+    (void)candidateNodes;
+    (void)useNodeBufferCapacity;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 }
 
 void AffinitySubspace::GetNodesForReplicaDrop(TempSolution const& tempSolution, PartitionEntry const& partition, NodeSet & candidateNodes) const
@@ -334,14 +334,14 @@ IViolationUPtr AffinityConstraint::GetViolations(
     bool useNodeBufferCapacity,
     Random& random) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(random);
+    (void)useNodeBufferCapacity;
+    (void)random;
     return make_unique<ReplicaSetViolation>(GetInvalidReplicas(tempSolution, changedOnly, relaxed));
 }
 
 void AffinityConstraint::CorrectViolations(TempSolution & solution, std::vector<ISubspaceUPtr> const& subspaces, Common::Random & random) const
 {
-    UNREFERENCED_PARAMETER(subspaces);
+    (void)subspaces;
 
     ConstraintCheckResult result = CheckSolutionAndGenerateSubspace(solution, false, false, false, random);
 
@@ -381,8 +381,8 @@ ConstraintCheckResult AffinityConstraint::CheckSolutionAndGenerateSubspace(
     Random & random,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(random);
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)random;
+    (void)useNodeBufferCapacity;
 
     auto invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed, diagnosticsDataPtr);
 

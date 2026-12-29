@@ -112,7 +112,7 @@ bool OperationManager::TryContinueOperation(ApiName::Enum operation, AsyncOperat
 
 ApiCallDescriptionSPtr OperationManager::FinishOperation(ApiName::Enum operation, Common::ErrorCode const & error)
 {
-    UNREFERENCED_PARAMETER(error);
+    (void)error;
 
     AcquireWriteLock grab(lock_);
 
@@ -199,7 +199,7 @@ ApiCallDescriptionSPtr OperationManager::FinishMultiInstanceOperation(
     ExecutingOperation & storage,
     Common::ErrorCode const & error)
 {
-    UNREFERENCED_PARAMETER(error);
+    (void)error;
 
     AcquireWriteLock grab(lock_);
 
@@ -252,8 +252,8 @@ void OperationManager::WriteTo(TextWriter & writer, FormatOptions const & option
 }
 
 void OperationManager::GetDetailsForQuery(
-    __out std::vector<ApiMonitoring::ApiName::Enum> & operations,
-    __out Common::DateTime & startTime) const
+    std::vector<ApiMonitoring::ApiName::Enum> & operations,
+    Common::DateTime & startTime) const
 {
     startTime = DateTime::Zero;
 

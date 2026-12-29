@@ -17,13 +17,13 @@ namespace ServiceModel
             InstanceState() = default;
             InstanceState(
                 std::wstring const & state,
-                DWORD const exitCode);
+                Common::Win32ULong const exitCode);
 
             __declspec(property(get=get_state)) std::wstring const & state;
             std::wstring const & get_state() const { return state_; }
 
-            __declspec(property(get=get_exitCode)) DWORD exitCode;
-            DWORD get_exitCode() const { return exitCode_; }
+            __declspec(property(get=get_exitCode)) Common::Win32ULong exitCode;
+            Common::Win32ULong get_exitCode() const { return exitCode_; }
 
             BEGIN_JSON_SERIALIZABLE_PROPERTIES()
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::state, state_)
@@ -41,7 +41,7 @@ namespace ServiceModel
 
         private:
             std::wstring state_;
-            DWORD exitCode_;
+            Common::Win32ULong exitCode_;
         };
  
         class CodePackageInstanceView

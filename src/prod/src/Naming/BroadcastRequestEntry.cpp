@@ -30,7 +30,7 @@ namespace Naming
                 (this->Cuid == cuid || this->Cuid.IsInvalid);
     }
 
-    void BroadcastRequestEntry::WriteTo(__in Common::TextWriter & writer, Common::FormatOptions const &) const
+    void BroadcastRequestEntry::WriteTo(Common::TextWriter & writer, Common::FormatOptions const &) const
     {
         if (entry_.second.IsInvalid)
         {

@@ -7,13 +7,13 @@
 
 #include <memory>
 #include <string>
-#include <wincrypt.h>
-#include <windows.h>
 #include "Common/ByteBuffer.h"
+#include "Common/CertificateTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/FabricSerializationHelper.h"
 #include "Common/IntegerTypes.h"
-#include "Common/Types.h"
+
+struct _CRYPT_BIT_BLOB;
 
 namespace Common
 {
@@ -27,7 +27,7 @@ namespace Common
         typedef std::unique_ptr<CryptoBitBlob> UPtr;
 
         CryptoBitBlob(uint unusedBits = 0);
-        CryptoBitBlob(CRYPT_BIT_BLOB const & blob);
+        CryptoBitBlob(_CRYPT_BIT_BLOB const & blob);
         CryptoBitBlob(ByteBuffer && data);
         CryptoBitBlob(CryptoBitBlob const &) = default;
         CryptoBitBlob(CryptoBitBlob &&) = default;

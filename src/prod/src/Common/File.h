@@ -7,7 +7,7 @@
 
 #include <memory>
 #include <string>
-#include <winbase.h>
+#include <windows.h>
 #include "Common/IntegerTypes.h"
 #include "Common/SeekOrigin.h"
 #include "Common/macro.h"
@@ -60,18 +60,20 @@ namespace Common
     namespace FileAccess {
         enum Enum {
             None = 0,
-            Read = GENERIC_READ,
-            ReadAttributes = FILE_READ_ATTRIBUTES,
-            ReadWrite = GENERIC_READ | GENERIC_WRITE,
-            Write = GENERIC_WRITE,
-            Delete = DELETE
+            Read = FABRIC_FILE_ACCESS_READ,
+            ReadAttributes = 0x80,
+            ReadWrite = FABRIC_FILE_ACCESS_READ_WRITE,
+            Write = FABRIC_FILE_ACCESS_WRITE,
+            Delete = 0x00010000,
+            All = 0x10000000
         };
     };
 
     namespace MoveFileMode {
         enum Enum {
-            ReplaceExisting = MOVEFILE_REPLACE_EXISTING,
-            WriteThrough = MOVEFILE_WRITE_THROUGH
+            ReplaceExisting = 0x1,
+            CopyAllowed = 0x2,
+            WriteThrough = 0x8
         };
     };
 
@@ -80,32 +82,32 @@ namespace Common
         {
             None = 0,
 
-            ReadOnly = FILE_ATTRIBUTE_READONLY,
-            Hidden = FILE_ATTRIBUTE_HIDDEN,
-            System = FILE_ATTRIBUTE_SYSTEM,
-            Directory = FILE_ATTRIBUTE_DIRECTORY,
-            Archive = FILE_ATTRIBUTE_ARCHIVE,
-            Device = FILE_ATTRIBUTE_DEVICE,
-            Normal = FILE_ATTRIBUTE_NORMAL,
-            Temporary = FILE_ATTRIBUTE_TEMPORARY,
-            SparseFile = FILE_ATTRIBUTE_SPARSE_FILE,
-            ReparsePoint = FILE_ATTRIBUTE_REPARSE_POINT,
-            Compressed = FILE_ATTRIBUTE_COMPRESSED,
-            Offline = FILE_ATTRIBUTE_OFFLINE,
-            NotContentIndexed = FILE_ATTRIBUTE_NOT_CONTENT_INDEXED,
-            Encrypted = FILE_ATTRIBUTE_ENCRYPTED,
-            FirstPipeInstance = FILE_FLAG_FIRST_PIPE_INSTANCE,
-            OpenNoRecall = FILE_FLAG_OPEN_NO_RECALL,
-            OpenReparsePoint = FILE_FLAG_OPEN_REPARSE_POINT,
-            SessionAware = FILE_FLAG_SESSION_AWARE,
-            PosixSemantics = FILE_FLAG_POSIX_SEMANTICS,
-            BackupSemantics = FILE_FLAG_BACKUP_SEMANTICS,
-            DeleteOnClose = FILE_FLAG_DELETE_ON_CLOSE,
-            SequentialScan = FILE_FLAG_SEQUENTIAL_SCAN,
-            RandomAccess = FILE_FLAG_RANDOM_ACCESS,
-            NoBuffering = FILE_FLAG_NO_BUFFERING,
-            Overlapped = FILE_FLAG_OVERLAPPED,
-            WriteThrough = FILE_FLAG_WRITE_THROUGH,
+            ReadOnly = FABRIC_FILE_ATTRIBUTES_READONLY,
+            Hidden = FABRIC_FILE_ATTRIBUTES_HIDDEN,
+            System = FABRIC_FILE_ATTRIBUTES_SYSTEM,
+            Directory = FABRIC_FILE_ATTRIBUTES_DIRECTORY,
+            Archive = FABRIC_FILE_ATTRIBUTES_ARCHIVE,
+            Device = FABRIC_FILE_ATTRIBUTES_DEVICE,
+            Normal = FABRIC_FILE_ATTRIBUTES_NORMAL,
+            Temporary = FABRIC_FILE_ATTRIBUTES_TEMPORARY,
+            SparseFile = FABRIC_FILE_ATTRIBUTES_SPARSE_FILE,
+            ReparsePoint = FABRIC_FILE_ATTRIBUTES_REPARSE_POINT,
+            Compressed = FABRIC_FILE_ATTRIBUTES_COMPRESSED,
+            Offline = FABRIC_FILE_ATTRIBUTES_OFFLINE,
+            NotContentIndexed = FABRIC_FILE_ATTRIBUTES_NOT_CONTENT_INDEXED,
+            Encrypted = FABRIC_FILE_ATTRIBUTES_ENCRYPTED,
+            FirstPipeInstance = FABRIC_FILE_ATTRIBUTES_FIRST_PIPE_INSTANCE,
+            OpenNoRecall = FABRIC_FILE_ATTRIBUTES_OPEN_NO_RECALL,
+            OpenReparsePoint = FABRIC_FILE_ATTRIBUTES_OPEN_REPARSE_POINT,
+            SessionAware = FABRIC_FILE_ATTRIBUTES_SESSION_AWARE,
+            PosixSemantics = FABRIC_FILE_ATTRIBUTES_POSIX_SEMANTICS,
+            BackupSemantics = FABRIC_FILE_ATTRIBUTES_BACKUP_SEMANTICS,
+            DeleteOnClose = FABRIC_FILE_ATTRIBUTES_DELETE_ON_CLOSE,
+            SequentialScan = FABRIC_FILE_ATTRIBUTES_SEQUENTIAL_SCAN,
+            RandomAccess = FABRIC_FILE_ATTRIBUTES_RANDOM_ACCESS,
+            NoBuffering = FABRIC_FILE_ATTRIBUTES_NO_BUFFERING,
+            Overlapped = FABRIC_FILE_ATTRIBUTES_OVERLAPPED,
+            WriteThrough = FABRIC_FILE_ATTRIBUTES_WRITE_THROUGH,
         };
     };
 
@@ -113,23 +115,23 @@ namespace Common
         enum Enum
         {
             None = 0,
-            Read = FILE_SHARE_READ,
+            Read = FABRIC_FILE_SHARE_READ,
         
             // Allows subsequent opening of the file for writing. If this flag is not
             // specified, any request to open the file for writing (by this process or
             // another process) will fail until the file is closed.
             /// <include file='doc\FileShare.uex' path='docs/doc[@for="FileShare.Write"]/*' />
-            Write = FILE_SHARE_WRITE,
+            Write = FABRIC_FILE_SHARE_WRITE,
         
             // Allows subsequent opening of the file for writing or reading. If this flag
             // is not specified, any request to open the file for writing or reading (by
             // this process or another process) will fail until the file is closed.
-            ReadWrite = FILE_SHARE_READ | FILE_SHARE_WRITE,
+            ReadWrite = FABRIC_FILE_SHARE_READ_WRITE,
 
             // Open the file, but allow someone else to delete the file.
-            Delete = FILE_SHARE_DELETE,
+            Delete = FABRIC_FILE_SHARE_DELETE,
 
-            ReadWriteDelete = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            ReadWriteDelete = ReadWrite | Delete,
         };
     };
 

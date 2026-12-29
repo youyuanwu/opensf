@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include <map>
-#include <sal.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Timer.h"
@@ -36,9 +35,9 @@ class DeleteComposeDeploymentContextAsyncOperation::InnerDeleteApplicationContex
 
 public:
     InnerDeleteApplicationContextAsyncOperation(
-        __in DeleteComposeDeploymentContextAsyncOperation &owner,
-        __in RolloutManager &rolloutManager,
-        __in ApplicationContext &appContext,
+        DeleteComposeDeploymentContextAsyncOperation &owner,
+        RolloutManager &rolloutManager,
+        ApplicationContext &appContext,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent)
@@ -82,9 +81,9 @@ class DeleteComposeDeploymentContextAsyncOperation::InnerDeleteApplicationTypeCo
 
 public:
     InnerDeleteApplicationTypeContextAsyncOperation(
-        __in DeleteComposeDeploymentContextAsyncOperation &owner,
-        __in RolloutManager &rolloutManager,
-        __in ApplicationTypeContext &appTypeContext,
+        DeleteComposeDeploymentContextAsyncOperation &owner,
+        RolloutManager &rolloutManager,
+        ApplicationTypeContext &appTypeContext,
         Common::TimeSpan const timeout,
         Common::AsyncCallback const &callback,
         Common::AsyncOperationSPtr const &parent)
@@ -122,8 +121,8 @@ private:
 };
 
 DeleteComposeDeploymentContextAsyncOperation::DeleteComposeDeploymentContextAsyncOperation(
-    __in RolloutManager & rolloutManager,
-    __in ComposeDeploymentContext & context,
+    RolloutManager & rolloutManager,
+    ComposeDeploymentContext & context,
     TimeSpan const timeout,
     AsyncCallback const & callback,
     AsyncOperationSPtr const & root)

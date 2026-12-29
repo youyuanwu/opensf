@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/FabricConfigVersion.h"
-#include <sal.h>
 #include <stddef.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -90,7 +89,7 @@ bool FabricConfigVersion::operator != (FabricConfigVersion const & other) const
     return !(*this == other);
 }
 
-void FabricConfigVersion::WriteTo(__in Common::TextWriter& w, Common::FormatOptions const &) const
+void FabricConfigVersion::WriteTo(Common::TextWriter& w, Common::FormatOptions const &) const
 {
     w.Write(ToString());
 }
@@ -117,7 +116,7 @@ ErrorCode FabricConfigVersion::FromString(wstring const & input)
     }
 }
 
-ErrorCode FabricConfigVersion::FromString(wstring const & input, __out FabricConfigVersion & result)
+ErrorCode FabricConfigVersion::FromString(wstring const & input, FabricConfigVersion & result)
 {
     FabricConfigVersion configVersion;
     auto error = configVersion.FromString(input);
@@ -129,7 +128,7 @@ ErrorCode FabricConfigVersion::FromString(wstring const & input, __out FabricCon
     return error;
 }
 
-bool FabricConfigVersion::TryParse(std::wstring const & input, __out FabricConfigVersion & result)
+bool FabricConfigVersion::TryParse(std::wstring const & input, FabricConfigVersion & result)
 {
     auto error = FabricConfigVersion::FromString(input, result);
     return error.IsSuccess();
