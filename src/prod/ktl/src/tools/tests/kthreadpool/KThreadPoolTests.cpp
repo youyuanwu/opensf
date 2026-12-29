@@ -44,7 +44,7 @@ class TestWorkItem : public KThreadPool::WorkItem {
     private:
 
         KEvent _Event;
-        LONG _RefCount;
+        std::atomic<LONG> _RefCount;
 
 };
 
@@ -60,7 +60,7 @@ TestWorkItem::Execute(
 {
     LONG r;
 
-    r = InterlockedDecrement(&_RefCount);
+    r = --_RefCount;
 
     KtlSystem& system = KtlSystem::GetDefaultKtlSystem();
 
@@ -178,7 +178,7 @@ public:
         UCHAR       testAddr = 0;
 
 
-        InterlockedIncrement(&g_NumberDone);
+        ++std::atomic_ref(g_NumberDone);
 
         // Level 1 is note one of our thread pool threads - it's the test main thread.
         if (_DepthDone == 2)
@@ -276,11 +276,11 @@ public:
         KSemaphore  mySema4;
         KInvariant(NT_SUCCESS(mySema4.Status()));
 
-        LONG        myOrder = InterlockedIncrement(&g_NumberDone) - 1;
+        LONG        myOrder = ++std::atomic_ref(g_NumberDone) - 1;
 
         if (myOrder == g_NumberToDo)
         {
-            InterlockedDecrement(&g_NumberDone);
+            --std::atomic_ref(g_NumberDone);
             _LastDoneEvent.SetEvent();
             Release();
             return;
@@ -428,7 +428,7 @@ void TestCoreLoading()
                 KTestPrintf("TestCoreLoading: Thread Start: %llu\n", KThread::GetCurrentThreadId());
             }
             tls_TestCoreLoadingCount++;
-            InterlockedIncrement64(&TotalTestCoreLoadingThreadCount);
+            ++std::atomic_ref(TotalTestCoreLoadingThreadCount);
 
             if (TestCoreLoadingDone)
             {

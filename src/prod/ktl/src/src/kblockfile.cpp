@@ -336,8 +336,8 @@ class KBlockFileStandard : public KBlockFile {
                 VOID* _Buffer;
                 ULONG _Length;
                 KIoBuffer::SPtr _IoBuffer;
-                LONG _RefCount;
-                NTSTATUS _Status;
+                std::atomic<LONG> _RefCount;
+                std::atomic<NTSTATUS> _Status;
 
                 KInstrumentedOperation _InstrumentedOperation;
         };
@@ -3507,7 +3507,7 @@ Return Value:
                 // We are leaving this request as the 'current' so we need to add a ref count for the io packet.
                 //
 
-                InterlockedIncrement(&queue->CurrentRequest->_RefCount);
+                ++queue->CurrentRequest->_RefCount;
                 queue->CurrentRequestOffset += Packet->Length;
 
                 KInvariant(queue->CurrentRequest->_Length > queue->CurrentRequestOffset);
@@ -3564,7 +3564,7 @@ Return Value:
 
                         Packet->TransferPackets[Packet->NumTransferPackets++] = queue->CurrentRequest;
 
-                        InterlockedIncrement(&queue->CurrentRequest->_RefCount);
+                        ++queue->CurrentRequest->_RefCount;
                         goto Finish;
                     }
                 }
@@ -3969,7 +3969,7 @@ Return Value:
 
             for (ULONG i = 0; i < ioPacket->NumTransferPackets; i++) {
                 transfer = ioPacket->TransferPackets[i];
-                InterlockedExchange(&transfer->_Status, status);
+                transfer->_Status.store(status);
             }
     }
 
@@ -3998,7 +3998,7 @@ Return Value:
         for (ULONG i = 0; i < numTransferPackets; i++)
         {
             transfer = ioPacket->TransferPackets[i];
-            r = InterlockedDecrement(&transfer->_RefCount);
+            r = --transfer->_RefCount;
             KInvariant(r >= 0);
             if (r == 0) {
                 transferList.AppendTail(transfer);
@@ -4057,13 +4057,14 @@ Return Value:
         BOOLEAN b;
 
         transfer = transferList.RemoveHead();
-        if (!NT_SUCCESS(transfer->_Status)) {
-            KTraceFailedAsyncRequest(transfer->_Status, transfer, transfer->_Offset, transfer->_Length);
-            KTraceFailedAsyncRequest(transfer->_Status, transfer, transfer->_TargetOffset, transfer->_Length);
+        auto transferStatus = transfer->_Status.load();
+        if (!NT_SUCCESS(transferStatus)) {
+            KTraceFailedAsyncRequest(transferStatus, transfer, transfer->_Offset, transfer->_Length);
+            KTraceFailedAsyncRequest(transferStatus, transfer, transfer->_TargetOffset, transfer->_Length);
         }
 
         transfer->_InstrumentedOperation.EndOperation(static_cast<ULONGLONG>(transfer->_Length));
-        b = transfer->Complete(transfer->_Status);
+        b = transfer->Complete(transferStatus);
         KAssert(b);
     }
 

@@ -102,8 +102,7 @@ namespace Data
                  co_return;
              }
 
-             InterlockedIncrement64(&counter);
-             if (counter == tempAwaitables->Count())
+             if (++std::atomic_ref(counter) == tempAwaitables->Count())
              {
                  tempCompletion->SetResult(true);
              }

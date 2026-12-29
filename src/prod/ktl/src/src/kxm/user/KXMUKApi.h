@@ -98,7 +98,7 @@ public:
     }
     
 private:
-    volatile LONG _IsOpen;
+    std::atomic<LONG> _IsOpen;
     BOOLEAN _UseFileSystemOnly;
     HANDLE _KxmHandle;
     HANDLE _CompletionPort;

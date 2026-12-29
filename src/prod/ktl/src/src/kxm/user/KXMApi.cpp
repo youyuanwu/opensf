@@ -254,10 +254,7 @@ KXMFileHandle::SPtr KXMFileHandle::Create()
 
 BOOL KXMFileHandle::Close()
 {
-    LONG wasOpen;
-
-    wasOpen = InterlockedCompareExchange(&_IsOpen, 0, 1);
-    if (wasOpen == 0)
+    if (!_IsOpen.exchange(0))
     {
         return FALSE;
     }

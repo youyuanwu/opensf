@@ -84,7 +84,8 @@ RvdLogManagerImp::Activate(
 
     // A ref count representing that this instance is active; the API is "locked"
     // while _ActivityCount == 0  || !_IsActive. So this also unlocks the API.
-    KInvariant(_InterlockedCompareExchange(&_ActivityCount, 1, 0) == 0);
+    LONG expected = 0;
+    KInvariant(_ActivityCount.compare_exchange_strong(expected, 1));
 
     Start(ParentAsyncContext, CallbackPtr);
     return STATUS_PENDING;

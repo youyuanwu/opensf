@@ -85,7 +85,7 @@ namespace Ktl
 
         private:
             Common::ComPointer<IFabricAsyncOperationContext>    _Context;
-            ULONG                                               _State;
+            std::atomic<ULONG>                                               _State;
         };
     }
 }
@@ -182,7 +182,7 @@ namespace Ktl
             // In either case TryCompleteOperation is called exactly once. 
             // Thus, when the state reaches 2 the operation can complete.
 
-            if (::InterlockedIncrement((volatile LONG*)&_State) != 2)
+            if (++_State != 2)
             {
                 return;
             }

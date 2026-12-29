@@ -36,7 +36,7 @@ KAWIpcLIFOList::~KAWIpcLIFOList()
 {
     if (_IsCreator)
     {
-        KInvariant(*_OnListCountPtr == (LONG)((_Count64K + _Count4096 + _Count1024 + _Count64)));
+        KInvariant(std::atomic_ref(*_OnListCountPtr).load() == (LONG)((_Count64K + _Count4096 + _Count1024 + _Count64)));
     }
 }
 
@@ -94,11 +94,11 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         //
         offset = sizeof(ListHeads);
 
-        _OnListCountPtr = (volatile LONG*)(&listHeads->OnListCount);
+        _OnListCountPtr = &listHeads->OnListCount;
         *_OnListCountPtr = 0;
         
         listHeads->Offset64K = offset;
-        _ListHead64K = (volatile ULONG*)(&listHeads->Head64K.Head);
+        _ListHead64K = &listHeads->Head64K.Head;
         _Count64K = count64K;
         for (ULONG i = 0; i < count64K; i++)
         {
@@ -109,7 +109,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         }
         
         listHeads->Offset4096 = offset;
-        _ListHead4096 = (volatile ULONG*)(&listHeads->Head4096.Head);
+        _ListHead4096 = &listHeads->Head4096.Head;
         _Count4096 = count4096;
         for (ULONG i = 0; i < count4096; i++)
         {
@@ -120,7 +120,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         }
                 
         listHeads->Offset1024 = offset;
-        _ListHead1024 = (volatile ULONG*)(&listHeads->Head1024.Head);
+        _ListHead1024 = &listHeads->Head1024.Head;
         _Count1024 = count1024;
         for (ULONG i = 0; i < count1024; i++)
         {
@@ -131,7 +131,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
         }
 
         listHeads->Offset64 = offset;
-        _ListHead64 = (volatile ULONG*)(&listHeads->Head64.Head);
+        _ListHead64 = &listHeads->Head64.Head;
         _Count64 = count64;        
         for (ULONG i = 0; i < count64; i++)
         {
@@ -143,11 +143,11 @@ KAWIpcLIFOList::KAWIpcLIFOList(
     }
     else 
     {
-        _ListHead64 = (volatile ULONG*)(&listHeads->Head64);
-        _ListHead1024 = (volatile ULONG*)(&listHeads->Head1024);
-        _ListHead4096 = (volatile ULONG*)(&listHeads->Head4096);
-        _ListHead64K = (volatile ULONG*)(&listHeads->Head64K);
-        _OnListCountPtr = (volatile LONG*)(&listHeads->OnListCount);
+        _ListHead64 = &listHeads->Head64.Head;
+        _ListHead1024 = &listHeads->Head1024.Head;
+        _ListHead4096 = &listHeads->Head4096.Head;
+        _ListHead64K = &listHeads->Head64K.Head;
+        _OnListCountPtr = &listHeads->OnListCount;
     }        
 }
 
@@ -206,10 +206,9 @@ KAWIpcMessage* KAWIpcLIFOList::Remove(
     __in ULONG Size
     )
 {
-    volatile ULONG* listHead = nullptr;
+    ULONG* listHead = nullptr;
     ULONG oldHead;
     ULONG newHead;
-    ULONG result;
     ULONG entry;
     KAWIpcMessage* entryPtr;
 
@@ -230,7 +229,7 @@ KAWIpcMessage* KAWIpcLIFOList::Remove(
     ULONGLONG startTicks = KNt::GetTickCount64();
 
 retry:  
-    oldHead = *listHead;
+    oldHead = std::atomic_ref(*listHead).load();
     if (oldHead == 0)
     {
         return nullptr;   // List empty
@@ -240,8 +239,7 @@ retry:
     entryPtr = (KAWIpcMessage*)_SharedMemory->OffsetToPtr(entry);
     newHead = entryPtr->Next;
     
-    result = (ULONG)InterlockedCompareExchange((volatile LONG*)listHead, (LONG)newHead, (LONG)oldHead);
-    if (result != oldHead)
+    if (!std::atomic_ref(*listHead).compare_exchange_strong(oldHead, newHead))
     {
         if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
         {
@@ -257,7 +255,7 @@ retry:
         goto retry;
     }
     entryPtr->Next = 0;
-    InterlockedDecrement(_OnListCountPtr);
+    --std::atomic_ref(*_OnListCountPtr);
     
     return(entryPtr);
 }
@@ -266,10 +264,9 @@ VOID KAWIpcLIFOList::Add(
     __in KAWIpcMessage& Message
     )
 {
-    volatile ULONG* listHead = nullptr;
+    ULONG* listHead = nullptr;
     ULONG oldHead;
     ULONG newHead;
-    ULONG result;
     ULONG size;
     ULONG entryOffset;
     KAWIpcMessage* message = &Message;
@@ -315,12 +312,10 @@ VOID KAWIpcLIFOList::Add(
 
 retry:
     entryOffset =_SharedMemory->PtrToOffset(message);
-    oldHead = *listHead;
+    oldHead = std::atomic_ref(*listHead).load();
     message->Next = oldHead;
     newHead = entryOffset;
-    result = (ULONG)InterlockedCompareExchange((volatile LONG*)listHead, (LONG)newHead, (LONG)oldHead);
-    
-    if (result != oldHead)
+    if (!std::atomic_ref(*listHead).compare_exchange_strong(oldHead, newHead))
     {
         if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
         {
@@ -335,7 +330,7 @@ retry:
         KNt::Sleep(0);
         goto retry;
     }
-    InterlockedIncrement(_OnListCountPtr);
+    ++std::atomic_ref(*_OnListCountPtr);
 }
 
 

@@ -374,7 +374,7 @@ CCompositeAsyncOperation::~CCompositeAsyncOperation(void)
 //
 STDMETHODIMP CCompositeAsyncOperation::set_IsCompleted(void)
 {
-    if (0 == ::InterlockedDecrement64(&count_))
+    if (0 == --count_)
     {
         CBaseAsyncOperation::set_IsCompleted();  
     }
@@ -470,7 +470,7 @@ CCompositeAsyncOperationAsync::~CCompositeAsyncOperationAsync(void)
 //
 STDMETHODIMP CCompositeAsyncOperationAsync::set_IsCompleted(void)
 {
-    if (0 == ::InterlockedDecrement64(&count_))
+    if (0 == --count_)
     {
         if (NULL != parentOperation_)
         {
@@ -2229,7 +2229,7 @@ STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::Begin(void)
 STDMETHODIMP CStatefulCompositeOpenUndoCloseAsyncOperationAsync::set_IsCompleted(void)
 {
     HRESULT hr = S_OK;
-    if (0 == ::InterlockedDecrement64(&count_))
+    if (0 == --count_)
     {
         BOOLEAN fDone = FALSE;
         while (!fDone)
@@ -2539,7 +2539,7 @@ STDMETHODIMP CStatefulCompositeOnDataLossUndoAsyncOperationAsync::set_IsComplete
 {
 
     HRESULT hr = S_OK;
-    if (0 == ::InterlockedDecrement64(&count_))
+    if (0 == --count_)
     {
         BOOLEAN fDone = FALSE;
         while (!fDone)
@@ -2945,7 +2945,7 @@ STDMETHODIMP CStatefulCompositeRollbackWithPostProcessingOperationAsync::set_IsC
     HRESULT hr = S_OK;
     BOOLEAN fDone = FALSE;
 
-    if (0 == ::InterlockedDecrement64(&count_))
+    if (0 == --count_)
     {
         while (!fDone)
         {
@@ -3409,7 +3409,7 @@ STDMETHODIMP CCompositeAtomicGroupCommitRollbackOperationAsync::Begin(void)
     
 STDMETHODIMP CCompositeAtomicGroupCommitRollbackOperationAsync::set_IsCompleted(void)
 {
-    if (0 == ::InterlockedDecrement64(&count_))
+    if (0 == --count_)
     {
         if (isCommit_)
         {

@@ -80,32 +80,25 @@ MetadataTable::Create(
 
 void MetadataTable::AddReference()
 {
-    auto refCount = InterlockedIncrement64(&referenceCount_);
+    auto refCount = ++referenceCount_;
     ASSERT_IFNOT(refCount >= 2, "Unbalanced AddRef-ReleaseRef detected!");
 }
 
 bool MetadataTable::TryAddReference()
 {
-    LONG64 refCount = 0;
-
-    // Spin instead of locking since contention is low
-    do
+    auto refCount = referenceCount_.load();
+    while (refCount != 0)
     {
-        refCount = referenceCount_; // TODO: volatile read?
-        if (refCount == 0)
-        {
-            return false;
-        }
-    } while (InterlockedCompareExchange64(&referenceCount_, refCount + 1, refCount) != refCount);
-
-    return true;
+        if (referenceCount_.compare_exchange_weak(refCount, refCount + 1)) { return true; }
+    }
+    return false;
 }
 
 ktl::Awaitable<void> MetadataTable::ReleaseReferenceAsync()
 {
     KShared$ApiEntry();
 
-    auto refCount = InterlockedDecrement64(&referenceCount_);
+    auto refCount = --referenceCount_;
     ASSERT_IFNOT(refCount >= 0, "Unbalanced AddRef-ReleaseRef detected!");
 
     if (refCount == 0)

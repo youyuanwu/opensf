@@ -80,7 +80,7 @@ namespace Data
 
             LONG64 checkpointLSN_;
             bool isClosed_;
-            LONG64 referenceCount_;
+            std::atomic<LONG64> referenceCount_;
             ULONG64 metadataFileSize_;
 
             IDictionary<ULONG32, FileMetadata::SPtr>::SPtr tableSPtr_;

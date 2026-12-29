@@ -37,7 +37,8 @@ KAWIpcRing::~KAWIpcRing()
 {
     if (_IsCreator)
     {
-        KInvariant((_Ring->Lock == 0) || (_Ring->Lock == _ClosedOwnerId));
+        auto owner = std::atomic_ref(_Ring->Lock).load();
+        KInvariant(owner == 0 || owner == _ClosedOwnerId);
         KInvariant(IsEmpty());
     }
 }
@@ -242,12 +243,9 @@ NTSTATUS KAWIpcRing::Dequeue(
 NTSTATUS KAWIpcRing::LockForClose(
     )
 {
-    NTSTATUS status;
-    LONG result;
-
-    result = InterlockedCompareExchange(&_Ring->LockedForClose, _OwnerId, 0);
-    status = (result != 0)  ? STATUS_FILE_FORCED_CLOSED : STATUS_SUCCESS;
-    return(status);
+    LONG expected = 0;
+    return std::atomic_ref(_Ring->LockedForClose).compare_exchange_strong(expected, _OwnerId)
+        ? STATUS_SUCCESS : STATUS_FILE_FORCED_CLOSED;
 }
 
 NTSTATUS KAWIpcRing::LockInternal(
@@ -261,8 +259,8 @@ NTSTATUS KAWIpcRing::LockInternal(
 
     do
     {
-        result = InterlockedCompareExchange(&_Ring->Lock, OwnerId, 0);
-        if (result != 0) 
+        result = 0;
+        if (!std::atomic_ref(_Ring->Lock).compare_exchange_strong(result, OwnerId))
         {
             if ((KNt::GetTickCount64() - startTicks) > lockAbortThreshold)
             {
@@ -292,9 +290,8 @@ VOID KAWIpcRing::BreakOwner(
     __in LONG OwnerId
 )
 {
-    if (_Ring->Lock == OwnerId)
+    if (std::atomic_ref(_Ring->Lock).compare_exchange_strong(OwnerId, 0))
     {
         KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (ULONGLONG)this, (ULONGLONG)OwnerId);      
-        _Ring->Lock = 0;
     }
 }

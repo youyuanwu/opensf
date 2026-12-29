@@ -299,20 +299,8 @@ namespace Data
             
             void UpdateId(LONG64 newId)
             {
-                while (true)
-                {
-                    LONG64 curId = id_;
-
-                    // We've already past that
-                    if (curId >= newId)
-                        break;
-                    
-                    // Otherwise, increase to that ID
-                    if (InterlockedCompareExchange64(&id_, newId, curId) == curId)
-                    {
-                        break;
-                    }
-                }
+                auto curId = id_.load();
+                while (curId < newId && !id_.compare_exchange_strong(curId, newId)) {}
             }
 
             void OnUnlockedCallback(__in StoreTransaction<LONG64, TValue> &storeTransaction)
@@ -378,7 +366,7 @@ namespace Data
 #pragma endregion
 
         private:
-            LONG64 id_;
+            std::atomic<LONG64> id_;
             typename ConcurrentQueue<LONG64>::SPtr queue_;
             typename DictionaryChangeForwarder::SPtr dictionaryChangeForwarder_;
 
@@ -501,7 +489,7 @@ namespace Data
         template <typename TValue>
         LONG64 ReliableConcurrentQueue<TValue>::GetNextId()
         {
-            return InterlockedIncrement64((LONG64 *)&id_);
+            return ++id_;
         }
 
         template <typename TValue>

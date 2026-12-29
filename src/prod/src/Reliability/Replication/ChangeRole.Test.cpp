@@ -522,7 +522,7 @@ namespace ReplicationUnitTest
         vector<ReplicaInformation> const & replicas)
     {
         ManualResetEvent copyDoneEvent;
-        volatile size_t count = replicas.size();
+        std::atomic<size_t> count = replicas.size();
 
         for(size_t i = 0; i < replicas.size(); ++i)
         {
@@ -537,7 +537,7 @@ namespace ReplicationUnitTest
                     }
 
                     Trace.WriteInfo(ChangeRoleTestSource, "Copy done for replica {0}.", replicaId);
-                    if (0 == InterlockedDecrement64((volatile LONGLONG *)&count))
+                    if (0 == --count)
                     {
                         copyDoneEvent.Set();
                     }

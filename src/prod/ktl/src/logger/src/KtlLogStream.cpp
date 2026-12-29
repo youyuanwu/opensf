@@ -266,7 +266,7 @@ VOID
 RvdLogStreamImp::InitiateTruncationWrite(
 )
 {
-    if (InterlockedIncrement(&_LogStreamDescriptor.StreamTruncateWriteOpsRequested) == 1)
+    if (++_LogStreamDescriptor.StreamTruncateWriteOpsRequested == 1)
     {
         // This thread has responsibility to start a real truncation process
         AddRef();               // #1 used to protect the truncation completion callback
@@ -279,7 +279,7 @@ RvdLogStreamImp::InitiateTruncationWrite(
                             (ULONGLONG)0);        
 #endif
         
-        InterlockedIncrement(&_Log->_CountOfOutstandingWrites);
+        ++_Log->_CountOfOutstandingWrites;
         _LogStreamDescriptor.StreamTruncateWriteOp->StartTruncation(
             FALSE,                         // Truncation may be skipped if not freeing any space
             _LogStreamDescriptor.LsnTruncationPointForStream,
@@ -384,12 +384,11 @@ RvdLogStreamImp::OnTruncationComplete(
     CompletingSubOp.Reuse();
 
     KInvariant(_LogStreamDescriptor.StreamTruncateWriteOpsRequested > 0);
-    if (InterlockedDecrement(&_LogStreamDescriptor.StreamTruncateWriteOpsRequested) > 0)
+    if (--_LogStreamDescriptor.StreamTruncateWriteOpsRequested > 0)
     {
         // More work to to do - reduce StreamTruncateWriteOpsRequested to 1
-        InterlockedExchangeAdd(
-            &_LogStreamDescriptor.StreamTruncateWriteOpsRequested,
-            -(_LogStreamDescriptor.StreamTruncateWriteOpsRequested - 1));
+        auto& pending = _LogStreamDescriptor.StreamTruncateWriteOpsRequested;
+        pending.fetch_sub(pending.load() - 1);
 
         // Start next truncation op on this stream
         _LogStreamDescriptor.StreamTruncateWriteOp->StartTruncation(
@@ -403,7 +402,7 @@ RvdLogStreamImp::OnTruncationComplete(
         return;     
     }
 
-    InterlockedDecrement(&_Log->_CountOfOutstandingWrites);
+    --_Log->_CountOfOutstandingWrites;
     Release();          // Reverse #1 in Truncate() above
 }
 

@@ -155,10 +155,10 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
         {
             ULONGLONG objectIdIndex = 0;
             
-            objectIdIndex = (ULONGLONG)InterlockedIncrement64((LONG64*)&_ObjectIdIndex);
+            objectIdIndex = (ULONGLONG)++_ObjectIdIndex;
             if (objectIdIndex == 0)
             {
-                objectIdIndex = (ULONGLONG)InterlockedIncrement64((LONG64*)&_ObjectIdIndex);
+                objectIdIndex = (ULONGLONG)++_ObjectIdIndex;
                 KInvariant(objectIdIndex != 0);
             }
             
@@ -178,7 +178,7 @@ class FileObjectTable : public KObject<FileObjectTable>, public KShared<FileObje
 
         OverlayManager::SPtr _OverlayManager;
         
-        ULONGLONG _ObjectIdIndex;
+        std::atomic<ULONGLONG> _ObjectIdIndex;
         KtlLogManagerKernel::SPtr _LogManager;
 
         ActiveList<RequestMarshallerKernel, ULONGLONG> _RequestList;

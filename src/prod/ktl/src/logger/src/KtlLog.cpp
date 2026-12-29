@@ -1039,7 +1039,7 @@ RvdLogManagerImp::RvdOnDiskLog::IncomingStreamWriteDequeueCallback(
             KDbgCheckpoint(0, "Log File Failed");
         }
 
-        LONG        refCount = InterlockedDecrement(&_IncomingStreamWriteOpQueueRefCount);
+        LONG        refCount = --_IncomingStreamWriteOpQueueRefCount;
         KInvariant(refCount >= FALSE);
         if (refCount == FALSE)
         {
@@ -1057,13 +1057,13 @@ RvdLogManagerImp::RvdOnDiskLog::IncomingStreamWriteDequeueCallback(
 VOID
 RvdLogManagerImp::RvdOnDiskLog::SuspendIncomingStreamWriteDequeuing()
 {
-    InterlockedIncrement(&_IncomingStreamWriteOpQueueRefCount);
+    ++_IncomingStreamWriteOpQueueRefCount;
 }
 
 VOID
 RvdLogManagerImp::RvdOnDiskLog::ResumeIncomingStreamWriteDequeuing()
 {
-    LONG        refCount = InterlockedDecrement(&_IncomingStreamWriteOpQueueRefCount);
+    LONG        refCount = --_IncomingStreamWriteOpQueueRefCount;
     KInvariant(refCount >= FALSE);
     if (refCount == FALSE)
     {

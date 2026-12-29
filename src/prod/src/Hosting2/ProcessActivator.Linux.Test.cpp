@@ -532,7 +532,7 @@ BOOST_AUTO_TEST_CASE(ProcessRedirectionFileRetention)
         maxSize);
     
     // Activate multiple processes
-    volatile int procNum = 1;
+    std::atomic<int> procNum = 1;
     for (int i = 0 ; i < 5; i++)
     {
         AsyncOperationWaiterSPtr activateWaiter = make_shared<AsyncOperationWaiter>();
@@ -541,7 +541,7 @@ BOOST_AUTO_TEST_CASE(ProcessRedirectionFileRetention)
             nullptr,
             pd, 
             FabricBinFolder,
-            [&procNum](Common::Handle const & , Common::ErrorCode const & ) { InterlockedDecrement(&procNum); printf("Child Process exited.\n"); },
+            [&procNum](Common::Handle const & , Common::ErrorCode const & ) { --procNum; printf("Child Process exited.\n"); },
             TimeSpan::MaxValue,
             [activateWaiter, &pa, &processActivationContext](AsyncOperationSPtr const & operation)
             { activateWaiter->SetError(pa.EndActivate(operation, processActivationContext)); activateWaiter->Set(); },
@@ -553,7 +553,7 @@ BOOST_AUTO_TEST_CASE(ProcessRedirectionFileRetention)
         {
             usleep(100000);
         }
-        InterlockedIncrement(&procNum);
+        ++procNum;
         processActivationContext->TerminateAndCleanup(false, 0);
     }
 

@@ -290,6 +290,6 @@ namespace Serialization
         ULONG _lastMetadataPosition;
         std::vector<ObjectContext> _objectStack;
         volatile LONG _noCopyIndex;
-        volatile LONG _RefCount;
+        std::atomic<LONG> _RefCount;
     };
 }

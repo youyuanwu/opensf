@@ -37,7 +37,7 @@ VOID
 OverlayStreamFreeService::IncrementOnListCount(
     )
 {
-    InterlockedIncrement((LONG*)&_OnListCount);
+    ++_OnListCount;
 }
         
 BOOLEAN
@@ -46,7 +46,7 @@ OverlayStreamFreeService::DecrementOnListCount(
 {
     ULONG count;
 
-    count = InterlockedDecrement((LONG*)&_OnListCount);
+    count = --_OnListCount;
 
     return(count == 0);
 }

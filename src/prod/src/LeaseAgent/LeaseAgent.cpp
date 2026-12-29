@@ -1052,19 +1052,16 @@ bool LeaseAgent::getIsLeaseExpired()
     else
         newExpiryTime = (now + TimeSpan::FromMilliseconds(static_cast<double>(milliseconds))).Ticks;
     
-    LONGLONG initialValue;
-    for (;;)
+    LONGLONG initialValue = oldExpiryTime;
+    while (!expiryTime_.compare_exchange_strong(initialValue, newExpiryTime))
     {
-        initialValue = InterlockedCompareExchange64(&expiryTime_, newExpiryTime, oldExpiryTime);
-        if (initialValue == oldExpiryTime) break;
-        
         // If the current value is greater than me, take the greater value, skip update
         if (newExpiryTime <= initialValue)
         {
             return now.Ticks >= initialValue;
         }
 
-        WriteNoise(TraceReport, "InterlockedCompareExchange64 needs to be retried {0} = {1} -> {2}", initialValue, oldExpiryTime, newExpiryTime);
+        WriteNoise(TraceReport, "Retrying expiry update {0} = {1} -> {2}", initialValue, oldExpiryTime, newExpiryTime);
 
         oldExpiryTime = initialValue;
     }

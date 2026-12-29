@@ -850,7 +850,7 @@ namespace TStoreTests
         KSharedPtr<StoreTransaction<TKey, TValue>> CreateTransaction()
         {
             KAllocator& allocator = GetAllocator();
-            auto transactionId = InterlockedIncrement64(&transactionId_);
+            auto transactionId = ++transactionId_;
             typename StoreTransaction<TKey, TValue>::SPtr storeTxn = nullptr;
 
             // todo: once store id is generated, remove this workaround.
@@ -1180,7 +1180,7 @@ namespace TStoreTests
         KSharedPtr<KSharedArray<KSharedPtr<Data::TStore::Store<TKey, TValue>>>> storesSPtr_ = nullptr;
         KtlSystem* ktlSystem_;
         bool ktlInitialized_ = false;
-        LONG64 transactionId_ = 0;
+        std::atomic<LONG64> transactionId_ = 0;
         KDelegate<ULONG(const TKey & Key)> hashFunction_;
     };
 }

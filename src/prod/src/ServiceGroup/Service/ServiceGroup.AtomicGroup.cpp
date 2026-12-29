@@ -207,7 +207,7 @@ STDMETHODIMP CAtomicGroupCommitRollback::GetData(__out ULONG* count, __out const
 
 STDMETHODIMP CAtomicGroupCommitRollback::Acknowledge(void)
 {
-    if (0 == ::InterlockedDecrement(&count_))
+    if (0 == --count_)
     {
         ASSERT_IF(NULL == innerOperation_, "Unexpected inner operation");
 
@@ -247,12 +247,14 @@ STDMETHODIMP CAtomicGroupCommitRollback::FinalConstruct(
         FABRIC_OPERATION_TYPE_COMMIT_ATOMIC_GROUP == atomicOperationType || FABRIC_OPERATION_TYPE_ROLLBACK_ATOMIC_GROUP == atomicOperationType, 
         "Unexpected operation type");
 
-    HRESULT hr = ::SizeTToLong(count, &count_);
+    LONG operationCount;
+    HRESULT hr = ::SizeTToLong(count, &operationCount);
     if (FAILED(hr))
     {
         return hr;
     }
         
+    count_ = operationCount;
     const FABRIC_OPERATION_METADATA* operationMetadata = operation->get_Metadata();
     ASSERT_IF(NULL == operationMetadata, "Unexpected operation metadata");
 

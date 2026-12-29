@@ -342,23 +342,15 @@ private:
     class OpenCloseContext;
     friend class TestService;
 
-    #pragma warning(disable:4201)
-    union DeferredCloseState
+    struct DeferredCloseState
     {
-        LONG volatile   _Value;
-        struct
-        {
-            unsigned    _PendingActivities : 30;
-            unsigned    _IsDeferredCloseEnabled : 1;
-            unsigned    _IsClosePending : 1;
-        };
-
-        DeferredCloseState();
-        DeferredCloseState(const DeferredCloseState& From);
+        unsigned _PendingActivities : 30;
+        unsigned _IsDeferredCloseEnabled : 1;
+        unsigned _IsClosePending : 1;
     };
-    #pragma warning(default:4201)
+    static_assert(sizeof(DeferredCloseState) == sizeof(LONG));
 
-    DeferredCloseState              _DeferredCloseState;
+    std::atomic<DeferredCloseState> _DeferredCloseState{};
     KSpinLock                       _ThisLock;
         BOOLEAN                     _IsOpen;
         BOOLEAN                     _OpenCompleted;

@@ -323,10 +323,10 @@ public:
     __inline BOOLEAN
     SetIfLarger(__in LONGLONG newValue)
     {
-        LONGLONG volatile   oldValue;
-        while (newValue > (oldValue = _Value))
+        auto oldValue = __atomic_load_n(&_Value, __ATOMIC_SEQ_CST);
+        while (newValue > oldValue)
         {
-            if (InterlockedCompareExchange64(&_Value, newValue, oldValue) == oldValue)
+            if (__atomic_compare_exchange_n(&_Value, &oldValue, newValue, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
             {
                 return TRUE;
             }
@@ -1979,8 +1979,8 @@ private:
     // to be incremented by one for the duration of the activity. All RvdLog making reference to an RvdLogManagerImp
     // also are reflected in this count; which is decremented when such and RvdLog instance destructs. At any point
     // when this value is dec'd to zero, Complete() is called.
-    volatile LONG                       _ActivityCount;
-    volatile BOOLEAN                    _IsActive;
+    std::atomic<LONG>                       _ActivityCount;
+    std::atomic<BOOLEAN>                    _IsActive;
 
     KSemaphore                          _Lock;      // Protects:
         std::vector<KeyedDiskLogWRef>                _OnDiskLogObjectArray;
@@ -2001,11 +2001,11 @@ RvdLogManagerImp::TryAcquireActivity()
 //                  will allow TRUE to be returned beyond that point.
 //          TRUE  - _ActivityCount has been incremented safely and zero was not touched
 {
-    LONG value;
-    while (((value = _ActivityCount) > 0) && _IsActive)
+    auto value = _ActivityCount.load();
+    while (value > 0 && _IsActive)
     {
         LONG newValue = value + 1;
-        if (_InterlockedCompareExchange(&_ActivityCount, newValue, value) == value)
+        if (_ActivityCount.compare_exchange_strong(value, newValue))
         {
             // We did a safe interlocked inc of _ActivityCount
             return TRUE;
@@ -2024,7 +2024,7 @@ RvdLogManagerImp::ReleaseActivity()
 //
 {
     KAssert(_ActivityCount > 0);
-    if (_InterlockedDecrement(&_ActivityCount) == 0)
+    if (--_ActivityCount == 0)
     {
         // API is locked and there is no other activity in this instance - complete the
         // operation cycle started with Activate()
@@ -2266,7 +2266,7 @@ public:
 
     KSharedPtr<RvdLogStreamImp::AsyncWriteStream> CheckPointRecordWriteOp;      // Each Stream can have 1 outstanding CP write op
 
-    LONG volatile                   StreamTruncateWriteOpsRequested;            // > 0 means StreamTruncateWriteOp is active
+    std::atomic<LONG>                   StreamTruncateWriteOpsRequested;            // > 0 means StreamTruncateWriteOp is active
         KSharedPtr<RvdLogStreamImp::AsyncWriteStream> StreamTruncateWriteOp;    // Each Stream can have 1 outstanding truncate op
 
     // Logical Stream Level Asn and Lsn Cursors - NOTE: Physical Log file stream related limits are carried in Info and are
@@ -2813,7 +2813,7 @@ private:
         __declspec(align(8)) ULONGLONG      _LogFileReservedSpace;      // Current reserve (against free space) in the LOG
         __declspec(align(8)) RvdLogLsn      _LowestLsn;                 // All physical space mapped below this may be reclaimed
         __declspec(align(8)) RvdLogLsn      _NextLsnToWrite;            // aka HighestLsn; active space = [_LowestLsn, _NextLsnToWrite)
-                             LONG volatile  _IncomingStreamWriteOpQueueRefCount;    // FALSE or > FALSE
+                             std::atomic<LONG>  _IncomingStreamWriteOpQueueRefCount;    // FALSE or > FALSE
 
     KSharedPtr<AsyncWriteStreamQueue::DequeueOperation> _IncomingStreamWriteDequeueOp;
 
@@ -2827,7 +2827,7 @@ private:
 
 public:
     // State supporting debugging
-    LONG volatile                           _CountOfOutstandingWrites;
+    std::atomic<LONG>                           _CountOfOutstandingWrites;
     BOOLEAN                                 _DebugDisableAutoCheckpointing;
     BOOLEAN                                 _DebugDisableTruncateCheckpointing;
     BOOLEAN                                 _DebugDisableAssertOnLogFull;
@@ -3302,8 +3302,8 @@ private:
     // Common per operation working state
     RvdLogLsn                               _AssignedLsn;
     ULONG                                   _SizeToWrite;
-    LONG volatile                           _AsyncActivitiesLeft;
-    LONG volatile                           _WriteOpFailureCount;
+    std::atomic<LONG>                           _AsyncActivitiesLeft;
+    std::atomic<LONG>                           _WriteOpFailureCount;
 
     // UserWriteOp per operation working state
     RvdAsnIndexEntry::SPtr                  _AsnIndexEntry;

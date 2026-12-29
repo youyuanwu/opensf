@@ -2486,8 +2486,8 @@ class OverlayStream : public OverlayStreamBase
             BOOLEAN _RestartPeriodicFlushTimer;
 
             KTimer::SPtr _FlushTimer;
-            volatile LONG _PeriodicFlushInProgress;
-            volatile LONG _PeriodicFlushOnCompletion;
+            std::atomic<LONG> _PeriodicFlushInProgress;
+            std::atomic<LONG> _PeriodicFlushOnCompletion;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr _PeriodicFlushContext;
             OverlayStream::CoalesceRecords::AsyncAppendOrFlushContext::SPtr _CloseFlushContext;
 
@@ -2762,8 +2762,8 @@ class OverlayStream : public OverlayStreamBase
                 //
                 RvdLogStream::AsyncWriteContext::SPtr _DedicatedWrite;
                 RvdLogStream::AsyncWriteContext::SPtr _SharedWrite;
-                LONG _CompletedToCaller;
-                LONG _AsyncsOutstanding;
+                std::atomic<LONG> _CompletedToCaller;
+                std::atomic<LONG> _AsyncsOutstanding;
                 NTSTATUS _DedicatedCompletionStatus;
                 KSharedPtr<AsyncWriteContextOverlay> _CallerAsync;
                 KTimer::SPtr _SharedLogFullTimer;
@@ -4019,7 +4019,7 @@ class OverlayStreamFreeService : public ServiceWrapper
         //
         // Count of number of times referenced on global streams list
         //
-        LONG _OnListCount;
+        std::atomic<LONG> _OnListCount;
 
         static constexpr std::wstring_view _DedicatedLogContainerType = L"Winfab Dedicated Logical Log";
 
@@ -4520,7 +4520,7 @@ class OverlayLog : public OverlayLogBase
         KAsyncEvent::WaitContext::SPtr _AcceleratedFlushInProgress;
         ULONGLONG _AcceleratedFlushInProgressTimestamp;
         KtlLogStreamId _AcceleratedFlushInProgressStreamId;
-        volatile LONG _ActiveFlushCount;
+        std::atomic<LONG> _ActiveFlushCount;
                 
         
     //
@@ -5389,7 +5389,7 @@ class OverlayLogFreeService : public ServiceWrapper
 
                 KAsyncEvent _DeleteStreamCompletionEvent;
                 KAsyncEvent::WaitContext::SPtr _DeleteStreamCompletionWait;
-                LONG _DeleteStreamAsyncCount;
+                std::atomic<LONG> _DeleteStreamAsyncCount;
         };
 
         NTSTATUS
@@ -5481,7 +5481,7 @@ class OverlayLogFreeService : public ServiceWrapper
         //
         // Members used while running
         //
-        ULONG _OnListCount;
+        std::atomic<ULONG> _OnListCount;
 };
 
 class GlobalContainersTable : public GlobalTable<OverlayLogFreeService, KtlLogContainerId>
@@ -6560,7 +6560,7 @@ class OverlayManager : public OverlayManagerBase
 #if DBG
         inline VOID IncrementPinMemoryFailureCount()
         {
-            InterlockedIncrement(&_PinMemoryFailureCount);
+            ++_PinMemoryFailureCount;
         }
 
         inline LONG GetPinMemoryFailureCount()
@@ -6617,7 +6617,7 @@ class OverlayManager : public OverlayManagerBase
         {
             LONG count;
 
-            count = InterlockedIncrement(&_UsageCount);
+            count = ++_UsageCount;
             return(count);
         }
 
@@ -6625,7 +6625,7 @@ class OverlayManager : public OverlayManagerBase
         {
             LONG count;
 
-            count = InterlockedDecrement(&_UsageCount);
+            count = --_UsageCount;
             return(count);
         }
 #endif
@@ -6657,11 +6657,11 @@ class OverlayManager : public OverlayManagerBase
         
         std::atomic<LONGLONG> _PinnedIoBufferUsage;
 #if DBG
-        volatile LONG _PinMemoryFailureCount;
+        std::atomic<LONG> _PinMemoryFailureCount;
 #endif
 
 #if defined(UDRIVER) || defined(UPASSTHROUGH)
-        volatile LONG _UsageCount;
+        std::atomic<LONG> _UsageCount;
 #endif
 
 #if defined(UPASSTHROUGH)

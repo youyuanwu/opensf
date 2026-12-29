@@ -3882,7 +3882,7 @@ HRESULT CStatefulServiceGroup::CompleteCopyOperation(
                     partitionIdString_,
                     reinterpret_cast<uintptr_t>(this),
                     replicaId_,
-                    sequenceAtomicGroupId_
+                    sequenceAtomicGroupId_.load()
                     );
                 ServiceGroupReplicationEventSource::GetEvents().Info_12_StatefulServiceGroupCopyProcessing(
                     partitionIdString_,
@@ -3999,7 +3999,7 @@ HRESULT CStatefulServiceGroup::CompleteAtomicGroupReplicationOperation(
             partitionIdString_,
             reinterpret_cast<uintptr_t>(this),
             replicaId_,
-            sequenceAtomicGroupId_
+            sequenceAtomicGroupId_.load()
             );
     }
 
@@ -4653,7 +4653,7 @@ STDMETHODIMP CStatefulServiceGroup::CreateAtomicGroup(__out FABRIC_ATOMIC_GROUP_
     {
         return E_POINTER;
     }
-    *atomicGroupId = ::InterlockedIncrement64(&sequenceAtomicGroupId_);
+    *atomicGroupId = ++sequenceAtomicGroupId_;
 
     WriteNoise(
         TraceSubComponentStatefulServiceGroupAtomicGroupReplicationProcessing, 

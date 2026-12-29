@@ -100,12 +100,12 @@ NTSTATUS FabricStream::QueryInterface(
 
 LONG FabricStream::AddRef()
 {
-    return InterlockedIncrement(&RefCount_);
+    return ++RefCount_;
 }
 
 LONG FabricStream::Release()
 {
-    LONG result = InterlockedDecrement(&RefCount_);
+    LONG result = --RefCount_;
 
     ASSERT(result >= 0);
 

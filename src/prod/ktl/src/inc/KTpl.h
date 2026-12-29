@@ -63,8 +63,8 @@ namespace ktl
 
         static const int                _maxStackItems = 50;
         static KGlobalSpinLockStorage   g_SymInit;
-        static volatile bool            g_SymbolsInited;
-		static ExceptionDebugInfoProvider* g_InfoProvider;
+        static std::atomic<bool> g_SymbolsInited;
+        static std::atomic<ExceptionDebugInfoProvider*> g_InfoProvider;
 
     public:
         template<typename _NestedT>

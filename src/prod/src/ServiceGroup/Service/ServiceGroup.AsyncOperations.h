@@ -189,7 +189,7 @@ namespace ServiceGroup
         STDMETHOD(Compose)(__in CBaseAsyncOperation* operation);
     
     protected:
-        LONGLONG count_;
+        std::atomic<LONGLONG> count_;
         std::list<CBaseAsyncOperation*> asyncOperations_;
     };
     

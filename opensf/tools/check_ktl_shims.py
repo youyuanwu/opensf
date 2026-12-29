@@ -1,4 +1,4 @@
-"""Reject retired KTL Linux shims and limit the remaining inline helpers."""
+"""Reject retired KTL Linux compatibility symbols in native objects."""
 
 import argparse
 import json
@@ -9,33 +9,11 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
-KTL = ROOT / "src/prod/ktl/src"
-HEADERS = KTL / "linuxinc"
-BASELINE = Path(__file__).with_name("ktl_shims.txt")
-RETIRED = """
-CreateIoCompletionPort GetQueuedCompletionStatus PostQueuedCompletionStatus
-KtlAttachThread TlsGetKxmHandle KtlCloseHandle KtlGetLastError KtlSetLastError
-KtlExpandEnvironmentStringsA KtlExpandEnvironmentStringsW KtlGetEnvironmentVariableA
-KtlGetEnvironmentVariableW KtlGetModuleFileNameW KtlGetCurrentProcess KtlInitUnicodeString
-KtlCaptureStackBackTrace KtlSymFromAddr KtlSymGetLineFromAddr64 KtlSymInitialize
-KtlVirtualProtect KtlEventRegister KtlEventEnabled KtlEventDataDescCreate KtlEventWrite
-KtlDbgPrintEx KtlDebugBreak KtlRtlRandomEx KtlUuidCreate InterlockedAdd64 RtlNtStatusToDosError
-""".split()
+RETIRED = Path(__file__).with_name("ktl_shims.txt").read_text().split()
 # Match C names and Itanium global functions without demangling unrelated templates.
 MANGLED = [f"_Z{len(name)}{name}" for name in RETIRED]
 MANGLED += ["_ZN13IHandleObjectC", "_ZN13IHandleObjectD", "_ZN10IocpHandleC", "_ZN10IocpHandleD"]
 SYMBOL = re.compile(r": (" + "|".join(RETIRED) + r"|(?:" + "|".join(MANGLED) + r")\S*) ")
-
-
-def header_shims():
-    entries = set()
-    text = (HEADERS / "KInterlocked.h").read_text()
-    for definition in re.findall(r"^[ \t]*#\s*define\s+(.+)", text, re.MULTILINE):
-        entries.add("alias " + " ".join(definition.split()))
-    for name in re.findall(r"\binline\s+[\w\s*]+?\b(\w+)\s*\(", text):
-        if name not in ("compare_exchange", "exchange"):  # ktl::detail implementations
-            entries.add(f"inline {name}")
-    return entries
 
 
 def inventory(build):
@@ -61,13 +39,13 @@ def inventory(build):
             begin = output.rfind("\n", 0, match.start()) + 1
             obj = output[begin:match.start()]
             references.add(f"{match[1]} {objects[obj]}")
-    return references | header_shims(), len(objects)
+    return references, len(objects)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path, default=ROOT / "out/build/linux-dev")
-    parser.add_argument("--snapshot", action="store_true", help="print retired symbols and header shims")
+    parser.add_argument("--snapshot", action="store_true", help="print retired symbols and their sources")
     args = parser.parse_args()
     try:
         current, count = inventory(args.build_dir)
@@ -75,13 +53,10 @@ def main():
             for entry in sorted(current):
                 print(entry)
             return 0
-        unexpected = current - set(BASELINE.read_text().splitlines())
-        for entry in sorted(unexpected):
+        for entry in sorted(current):
             print(f"New KTL shim dependency: {entry}", file=sys.stderr)
-        headers = sum(entry.startswith(("alias ", "inline ")) for entry in current)
-        print(f"Checked {count} native objects: {len(current) - headers} retired symbol/source pairs, "
-              f"{headers} header shims.")
-        return int(bool(unexpected))
+        print(f"Checked {count} native objects: {len(current)} retired KTL symbol/source pairs.")
+        return int(bool(current))
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1

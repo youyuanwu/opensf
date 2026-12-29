@@ -1322,11 +1322,8 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
     KAsyncContextBase::CompletionCallback periodicFlushCompletion(this,
                                                                   &OverlayStream::CoalesceRecords::PeriodicFlushCompletion);
     
-    ULONG flushInProgress;
-
-    flushInProgress = InterlockedCompareExchange(&_PeriodicFlushInProgress, 1, 0);
-
-    if (flushInProgress == 0)
+    LONG flushInProgress = 0;
+    if (_PeriodicFlushInProgress.compare_exchange_strong(flushInProgress, 1))
     {
         //
         // Only one periodic flush should be in progress at one time
@@ -1347,7 +1344,7 @@ OverlayStream::CoalesceRecords::StartPeriodicFlush()
             (ULONGLONG)0,
             (ULONGLONG)0);
 
-        InterlockedIncrement(&_PeriodicFlushOnCompletion);
+        ++_PeriodicFlushOnCompletion;
 
         //
         // Release activity taken in StartPeriodicFlush()
@@ -1373,14 +1370,14 @@ OverlayStream::CoalesceRecords::PeriodicFlushCompletion(
         //
         // If this fails then keep going
         //
-        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (ULONGLONG)this, _PeriodicFlushOnCompletion);
+        KTraceFailedAsyncRequest(status, _OverlayStream.RawPtr(), (ULONGLONG)this, _PeriodicFlushOnCompletion.load());
     }
     
     KInvariant(_PeriodicFlushInProgress == 1);
     _PeriodicFlushInProgress = 0;
 
     LONG flushOnCompletion;
-    flushOnCompletion = InterlockedExchange(&_PeriodicFlushOnCompletion, 0);
+    flushOnCompletion = _PeriodicFlushOnCompletion.exchange(0);
     if (flushOnCompletion != 0)     
     {
         //

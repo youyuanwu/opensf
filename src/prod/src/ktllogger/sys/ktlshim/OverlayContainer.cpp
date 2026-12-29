@@ -31,7 +31,7 @@ VOID
 OverlayLogFreeService::IncrementOnListCount(
     )
 {
-    InterlockedIncrement((LONG*)&_OnListCount);
+    ++_OnListCount;
 }
         
 BOOLEAN
@@ -40,7 +40,7 @@ OverlayLogFreeService::DecrementOnListCount(
 {
     ULONG count;
 
-    count = InterlockedDecrement((LONG*)&_OnListCount);
+    count = --_OnListCount;
 
     return(count == 0);
 }
@@ -598,7 +598,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::DeleteStreamCompletion(
         KTraceFailedAsyncRequest(status, this, _State, 0);
     }
 
-    LONG count = InterlockedDecrement(&_DeleteStreamAsyncCount);
+    LONG count = --_DeleteStreamAsyncCount;
     if ((count == 0) && (_State >= CloseLCMBInfo))
     {
         _DeleteStreamCompletionEvent.SetEvent();
@@ -652,7 +652,7 @@ OverlayLogFreeService::AsyncDeleteContainerContext::LCEntryCallback(
     // then it doesn't effect the returned status of the container
     // deletion.
     //    
-    InterlockedIncrement(&_DeleteStreamAsyncCount);
+    ++_DeleteStreamAsyncCount;
     KAsyncContextBase::CompletionCallback completion(this, &OverlayLogFreeService::AsyncDeleteContainerContext::DeleteStreamCompletion);
     deleteStreamContext->StartDeleteStream(*_BaseLogManager,
                                            NULL,            // No shared rvdlog ptr

@@ -1093,7 +1093,7 @@ namespace ktl
 #endif
                 auto frame = ::operator new(sz, std::nothrow);
 #if defined(KCo$IncludeAllocationCounting)
-                if (frame) InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
+                if (frame) ++std::atomic_ref(_g_KCo$TotalObjects);
 #endif
                 return frame;
             }
@@ -1101,7 +1101,7 @@ namespace ktl
             void operator delete(__in void* p) noexcept
             {
 #if defined(KCo$IncludeAllocationCounting)
-                KInvariant(InterlockedDecrement((volatile LONG*) &_g_KCo$TotalObjects) < MAXULONGLONG);
+                KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < MAXULONGLONG);
 #endif
                 ::operator delete(p);
             }
@@ -1196,7 +1196,7 @@ namespace ktl
                 if (current & excluded) { return false; }
                 if (_StateValue.compare_exchange_strong(current, current | bits)) { break; }
 #if defined(KCo$UnitTest$AwaitableStateRaceTestCount)
-                InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestCount);
+                ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestCount);
                 didSpin = true;
 #endif
             }
@@ -1205,11 +1205,11 @@ namespace ktl
             if (didSpin)
             {
                 if (bits == ReadyBit)
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestResultReadyCount);
+                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestResultReadyCount);
                 else if (bits == SuspendedBit)
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestSuspendedCount);
+                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestSuspendedCount);
                 else if (bits == FinalHeldBit)
-                    InterlockedIncrement((volatile LONG*) &_g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount);
+                    ++std::atomic_ref(_g_K$UnitTest$AwaitableStateRaceTestFinalHeldCount);
             }
 #endif
 
@@ -1324,7 +1324,7 @@ namespace ktl
 #endif
             auto frame = ::operator new(sz, std::nothrow);
 #if defined(KCo$IncludeAllocationCounting)
-            if (frame) InterlockedIncrement((volatile LONG*) &_g_KCo$TotalObjects);
+            if (frame) ++std::atomic_ref(_g_KCo$TotalObjects);
 #endif
             return frame;
         }
@@ -1332,7 +1332,7 @@ namespace ktl
         void operator delete(__in void* p) noexcept
         {
 #if defined(KCo$IncludeAllocationCounting)
-            KInvariant(InterlockedDecrement((volatile LONG*) &_g_KCo$TotalObjects) < MAXULONGLONG);
+            KInvariant(--std::atomic_ref(_g_KCo$TotalObjects) < MAXULONGLONG);
 #endif
             ::operator delete(p);
         }
@@ -1350,7 +1350,7 @@ namespace ktl
         {
             _exception = Exception;
 #endif
-            MemoryBarrier();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
 
             // Safely mark as return value ready
             _state.ResultReady();
@@ -1421,7 +1421,7 @@ namespace ktl
         void return_value(__in const _RetT& Value)
         {
             _returnValue = Value;
-            MemoryBarrier();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
 
             // Safely mark as return value ready
             _state.ResultReady();
@@ -1603,7 +1603,7 @@ namespace ktl
                 PromiseCommon::gs_List.InsertTop(_myHandle.promise()._ListEntry);
             }
 #endif
-            MemoryBarrier();
+            std::atomic_thread_fence(std::memory_order_seq_cst);
 
             KAssert(!_myHandle.promise()._state.IsCalloutOnFinalHeld());     // Application fault: Callout can't be scheduled and co_await issued
             if (_myHandle.promise()._state.TryToSuspend())
@@ -2174,7 +2174,7 @@ namespace ktl
             {
                 coroutine_handle<> handle = _myHandle;
                 _myHandle = nullptr;
-                MemoryBarrier();
+                std::atomic_thread_fence(std::memory_order_seq_cst);
 
                 handle.resume();
             }
@@ -2210,7 +2210,7 @@ namespace ktl
             __declspec(noinline) void await_suspend(coroutine_handle<> h)
             {
                 _myHandle = h;
-                MemoryBarrier();
+                std::atomic_thread_fence(std::memory_order_seq_cst);
 
                 _threadPoolToUse->QueueWorkItem(*this);
             }

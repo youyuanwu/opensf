@@ -74,11 +74,11 @@ public:
 //* Exception support
 
 KGlobalSpinLockStorage    Exception::g_SymInit;
-volatile bool             Exception::g_SymbolsInited = false;
+std::atomic<bool>         Exception::g_SymbolsInited = false;
 static_assert((sizeof(CancellationToken) == sizeof(CancellationTokenSource::SPtr)), "Unexpected size difference");
 
 Exception::DefaultDebugInfoProvider defaultKExceptionDebugInfoProvider;
-ExceptionDebugInfoProvider* Exception::g_InfoProvider = &((ExceptionDebugInfoProvider&)defaultKExceptionDebugInfoProvider);
+std::atomic<ExceptionDebugInfoProvider*> Exception::g_InfoProvider{&defaultKExceptionDebugInfoProvider};
 
 
 void Exception::InitSymbols() noexcept
@@ -99,27 +99,14 @@ void Exception::InitSymbols() noexcept
 
 void Exception::SetDebugInfoProvider(ExceptionDebugInfoProvider& NewProvider) noexcept
 {
-	ExceptionDebugInfoProvider*		currentProvider = nullptr;
-	ExceptionDebugInfoProvider*		newProvider = &NewProvider;
-	ExceptionDebugInfoProvider*		oldProvider = nullptr;
-
-	do
-	{
-		currentProvider = g_InfoProvider;
-		KInvariant(((ExceptionDebugInfoProvider*)&defaultKExceptionDebugInfoProvider) == currentProvider);
-
-		oldProvider = (ExceptionDebugInfoProvider*)InterlockedCompareExchangePointer(
-			(PVOID volatile *)&g_InfoProvider,
-			newProvider,
-			currentProvider);
-	} while (oldProvider != currentProvider);
-
-	Exception::g_SymbolsInited = false;
+    ExceptionDebugInfoProvider* expected = &defaultKExceptionDebugInfoProvider;
+    KInvariant(g_InfoProvider.compare_exchange_strong(expected, &NewProvider));
+    g_SymbolsInited = false;
 }
 
 void Exception::ClearDebugInfoProvider() noexcept
 {
-	g_InfoProvider = &((ExceptionDebugInfoProvider&)defaultKExceptionDebugInfoProvider);
+    g_InfoProvider = &defaultKExceptionDebugInfoProvider;
 }
 
 void Exception::CaptureStack() noexcept

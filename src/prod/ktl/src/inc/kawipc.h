@@ -1552,32 +1552,32 @@ class KAWIpcLIFOList : public KObject<KAWIpcLIFOList>, public KShared<KAWIpcLIFO
         //
         typedef union
         {
-            volatile ULONG Head;
+            ULONG Head;
             LONG OwnerId;
         } SingleListHead;
         
         // TODO: Figure out the right sizes
         typedef struct 
         {
-            volatile SingleListHead Head64;
+            SingleListHead Head64;
             ULONG Offset64;
-            volatile SingleListHead Head1024;
+            SingleListHead Head1024;
             ULONG Offset1024;
-            volatile SingleListHead Head4096;
+            SingleListHead Head4096;
             ULONG Offset4096;
-            volatile SingleListHead Head64K;
+            SingleListHead Head64K;
             ULONG Offset64K;
-            volatile LONG OnListCount;
+            LONG OnListCount;
         } ListHeads;
         
     private:
         BOOLEAN _IsCreator;
         KAWIpcSharedMemory::SPtr _SharedMemory;
-        volatile ULONG* _ListHead64;
-        volatile ULONG* _ListHead1024;       
-        volatile ULONG* _ListHead4096;       
-        volatile ULONG* _ListHead64K;       
-        volatile LONG* _OnListCountPtr;
+        ULONG* _ListHead64;
+        ULONG* _ListHead1024;
+        ULONG* _ListHead4096;
+        ULONG* _ListHead64K;
+        LONG* _OnListCountPtr;
         ULONG _Count64;
         ULONG _Count1024;
         ULONG _Count4096;
@@ -1684,15 +1684,13 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
 
         inline NTSTATUS Lock() { NTSTATUS status = LockInternal(_OwnerId); return(status); };
         NTSTATUS LockForClose();
-        inline BOOLEAN IsLockedForClose() { return(_Ring->LockedForClose != 0); };
+        inline BOOLEAN IsLockedForClose() { return std::atomic_ref(_Ring->LockedForClose).load() != 0; }
 
         inline VOID Unlock(
             )
         {
-            LONG result;
-
-            result = InterlockedCompareExchange(&_Ring->Lock, 0, _OwnerId);
-            KInvariant(result == _OwnerId);
+            LONG expected = _OwnerId;
+            KInvariant(std::atomic_ref(_Ring->Lock).compare_exchange_strong(expected, 0));
         };
 
         ULONG GetNumberEntries() { return(_Ring->NumberEntries); };
@@ -1723,9 +1721,9 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
         typedef struct
         {
             PANDC PC;
-            volatile LONG Lock;
+            LONG Lock;
             volatile LONG WaitingForEvent;
-            volatile LONG LockedForClose;
+            LONG LockedForClose;
             ULONG NumberEntries;
             ULONG Data[1];        // 1018 in first block, 1024 in others
         } RingHead;

@@ -1273,9 +1273,8 @@ OverlayLog::AccelerateFlushesIfNeeded(
     // Only allow a single thread to be actively flushing or starting a
     // flush
     //
-    LONG activeFlushCount = InterlockedCompareExchange(&_ActiveFlushCount, 1, 0);
-
-    if (activeFlushCount == 0)
+    LONG activeFlushCount = 0;
+    if (_ActiveFlushCount.compare_exchange_strong(activeFlushCount, 1))
     {
         //
         // Accelerate flushes when above threshold for shared log usage.
@@ -1386,7 +1385,7 @@ OverlayLog::AccelerateFlushesIfNeeded(
     } else {
         KDbgCheckpointWDataInformational(KLoggerUtilities::ActivityIdFromStreamId(_AcceleratedFlushInProgressStreamId),
                                          "IsTimeToAccelerateFlush Busy", STATUS_SUCCESS,
-                                         (ULONGLONG)_AcceleratedFlushInProgress.RawPtr(), _ActiveFlushCount,
+                                         (ULONGLONG)_AcceleratedFlushInProgress.RawPtr(), _ActiveFlushCount.load(),
                                          0, 0);
     }
 }

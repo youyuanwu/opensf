@@ -1,4 +1,6 @@
 #include "data/tstore/StoreTestTypes.h"
+#include "data/reliableconcurrentqueue/QueueInterfaces.h"
+#include "data/reliableconcurrentqueue/ConcurrentQueue.h"
 
 import std;
 import boost.ut;
@@ -29,6 +31,87 @@ namespace
 
     const suite<"StoreConcurrency"> tests = []
     {
+        "StoreConcurrency/MetadataCannotBeReacquiredAfterLastRelease"_test = []
+        {
+            using namespace Data::TStore;
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            auto& allocator = system->NonPagedAllocator();
+            KGuid id;
+            id.CreateNew();
+            StoreTraceComponent::SPtr trace;
+            expect(NT_SUCCESS(StoreTraceComponent::Create(id, 1, 1, allocator, trace))) << fatal;
+            KString::SPtr name;
+            expect(NT_SUCCESS(KString::Create(name, allocator, L"checkpoint"))) << fatal;
+            FileMetadata::SPtr file;
+            expect(NT_SUCCESS(FileMetadata::Create(1, *name, 1, 1, 0, 0, false, allocator, *trace, file))) << fatal;
+            expect(file->TryAddReference() && file->ReferenceCount == 2) << fatal;
+            ktl::SyncAwait(file->ReleaseReferenceAsync());
+            ktl::SyncAwait(file->ReleaseReferenceAsync());
+            expect(!file->TryAddReference() && file->ReferenceCount == 0);
+
+            MetadataTable::SPtr table;
+            expect(NT_SUCCESS(MetadataTable::Create(allocator, table))) << fatal;
+            expect(table->TryAddReference()) << fatal;
+            ktl::SyncAwait(table->ReleaseReferenceAsync());
+            ktl::SyncAwait(table->ReleaseReferenceAsync());
+            expect(!table->TryAddReference());
+        };
+
+        "StoreConcurrency/OffsetAndCacheFlagsPreserveTheHeldLock"_test = []
+        {
+            using namespace Data::TStore;
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            auto& allocator = system->NonPagedAllocator();
+            KGuid id;
+            id.CreateNew();
+            StoreTraceComponent::SPtr trace;
+            expect(NT_SUCCESS(StoreTraceComponent::Create(id, 1, 1, allocator, trace))) << fatal;
+            InsertedVersionedItem<int>::SPtr item;
+            expect(NT_SUCCESS(InsertedVersionedItem<int>::Create(allocator, item))) << fatal;
+            item->AcquireLock();
+            item->SetInUse(true);
+            item->SetIsInMemory(true);
+            constexpr LONG64 offset = (1LL << 61) - 1;
+            item->SetOffset(offset, *trace);
+            expect(item->GetLockBit() && item->GetInUse() && item->IsInMemory());
+            item->SetIsInMemory(false);
+            expect(item->GetLockBit() && item->GetInUse() && item->GetOffset() == offset);
+            item->ReleaseLock(*trace);
+            expect(!item->GetLockBit() && !item->IsInMemory() && item->GetInUse() && item->GetOffset() == offset);
+        };
+
+        "StoreConcurrency/ConcurrentQueuePublishesValuesAcrossSlotReuse"_test = []
+        {
+            KtlSystem* system = nullptr;
+            expect(NT_SUCCESS(KtlSystem::Initialize(FALSE, &system))) << fatal;
+            KFinally([&] { system->Shutdown(); });
+            using Segment = Data::Collections::ConcurrentQueueSegment<LONG64>;
+            Segment::SPtr queue;
+            expect(NT_SUCCESS(Segment::Create(system->NonPagedAllocator(), 8, queue))) << fatal;
+            constexpr LONG64 count = 2048;
+            auto produce = [&](LONG64 first) {
+                for (auto i = first; i <= count; i += 2)
+                {
+                    while (!queue->TryEnqueue(i)) { std::this_thread::yield(); }
+                }
+            };
+            std::jthread odd(produce, 1);
+            std::jthread even(produce, 2);
+            std::array<bool, count + 1> seen{};
+            for (LONG64 i = 0; i < count; ++i)
+            {
+                LONG64 value = 0;
+                while (!queue->TryDequeue(value)) { std::this_thread::yield(); }
+                expect(value > 0 && value <= count && !seen[value]) << fatal;
+                seen[value] = true;
+            }
+            expect(queue->IsEmpty());
+        };
+
         "StoreConcurrency/UpdateLocksAreDirectionalAndRecomputeOnRelease"_test = []
         {
             using namespace Data::Utilities;

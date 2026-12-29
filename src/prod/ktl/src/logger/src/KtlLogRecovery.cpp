@@ -998,9 +998,10 @@ RvdLogRecovery::SplitRecordReadComplete(__in_opt KAsyncContextBase* const Parent
     
     NTSTATUS status = CompletedContext.Status();
 
-    InterlockedCompareExchange(&_ValidationProcessStatus, status, STATUS_SUCCESS);
+    NTSTATUS expected = STATUS_SUCCESS;
+    _ValidationProcessStatus.compare_exchange_strong(expected, status);
     KAssert(_ReadOpCount > 0);
-    if (InterlockedDecrement(&_ReadOpCount) != 0)
+    if (--_ReadOpCount != 0)
     {
         return;
     }
@@ -1551,9 +1552,10 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(__in_opt KAsyncContextBase* const
     NTSTATUS status = CompletedContext.Status();
 
     // NOTE: Multiple completions could be in flight for this logical read due to file wrap - see StartMultipartRead()
-    InterlockedCompareExchange(&_ValidationProcessStatus, status, STATUS_SUCCESS);
+    NTSTATUS expected = STATUS_SUCCESS;
+    _ValidationProcessStatus.compare_exchange_strong(expected, status);
     KAssert(_ReadOpCount > 0);
-    if (InterlockedDecrement(&_ReadOpCount) != 0)
+    if (--_ReadOpCount != 0)
     {
         // More read ops in this logical read
         return;
@@ -2347,8 +2349,9 @@ RvdLogRecovery::StartMultipartRead(__in RvdLogLsn LsnToRead, __in ULONG SizeToRe
 
         if (!K_ASYNC_SUCCESS(status))
         {
-            InterlockedCompareExchange(&_ValidationProcessStatus, status, STATUS_SUCCESS);
-            if (InterlockedDecrement(&_ReadOpCount) == 0)
+            NTSTATUS expected = STATUS_SUCCESS;
+            _ValidationProcessStatus.compare_exchange_strong(expected, status);
+            if (--_ReadOpCount == 0)
             {
                 DoComplete(status);
                 return;

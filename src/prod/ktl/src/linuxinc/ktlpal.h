@@ -18,7 +18,7 @@
 #pragma once
 
 #include "KtlAbi.h"
-#include "KInterlocked.h"
+#include <atomic>
 
 /* ---- From WTypes.h, or sspicli.h, sspi.h ----*/
 #define SEC_FAR

@@ -587,7 +587,7 @@ namespace ServiceGroup
         //
         // Atomic set id sequence.
         //
-        LONGLONG sequenceAtomicGroupId_;
+        std::atomic<LONGLONG> sequenceAtomicGroupId_;
         //
         // Atomic set volatile state.
         //

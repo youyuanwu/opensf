@@ -2192,7 +2192,7 @@ VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
     // complete this before the  The second completion can race ahead and  
     // first is done. So first completion takes a reference on this to keep it alive until it is done processing.
     //
-    asyncsOutstanding = InterlockedDecrement(&_AsyncsOutstanding);
+    asyncsOutstanding = --_AsyncsOutstanding;
     if (asyncsOutstanding == 1)
     {
         //
@@ -2231,7 +2231,7 @@ VOID OverlayStream::AsyncDestagingWriteContextOverlay::ProcessWriteCompletion(
         goto finish;
     }
 
-    completedToCaller = InterlockedExchange(&_CompletedToCaller, 1);
+    completedToCaller = _CompletedToCaller.exchange(1);
     
     if (NT_SUCCESS(Status))
     {

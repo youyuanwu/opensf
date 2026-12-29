@@ -76,7 +76,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         {
             KDbgPrintfInformational("%s: %d Operations, %lld Total Size, %lld Min Size, %lld Max Size, %lld Total ms, %lld Min ms, %lld Max ms, %lld Between Total ms, %lld Between Min ms, %lld Between Max ms",
                                     _ComponentName.c_str(),
-                                    _OperationCount,
+                                    _OperationCount.load(),
                                     _OperationTotalSize.load(),
                                     _OperationMinSize,
                                     _OperationMaxSize,
@@ -180,7 +180,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
                 return;
             }
 
-            InterlockedIncrement(&_OperationCount);
+            ++_OperationCount;
             
             _OperationTotalTime += OperationTime;
             
@@ -225,7 +225,7 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
         volatile ULONGLONG _OperationMinTime;
         volatile ULONGLONG _OperationMaxTime;
 
-        volatile LONG _OperationCount;
+        std::atomic<LONG> _OperationCount;
         std::atomic<LONGLONG> _OperationTotalSize{0};
         volatile ULONGLONG _OperationMinSize;
         volatile ULONGLONG _OperationMaxSize;

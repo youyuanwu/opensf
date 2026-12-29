@@ -685,7 +685,7 @@ VOID
 RvdLogStreamImp::AsyncWriteStream::RelieveAsyncActivity()
 {
     KInvariant(_AsyncActivitiesLeft >= 1);
-    if (InterlockedDecrement(&_AsyncActivitiesLeft) == 0)
+    if (--_AsyncActivitiesLeft == 0)
     {
         NTSTATUS status = _Log->EnqueueCompletedStreamWriteOp(*this);
         KInvariant(NT_SUCCESS(status));
@@ -708,7 +708,7 @@ RvdLogStreamImp::AsyncWriteStream::LogFileWriteCompletion(
     if (!NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, &CompletingSubOp, (ULONGLONG)Parent, 0);
-        InterlockedIncrement(&_WriteOpFailureCount);
+        ++_WriteOpFailureCount;
     }
 
     RelieveAsyncActivity();             // Allow continuation @ ContinueRecordWriteCompletion()
@@ -979,7 +979,7 @@ RvdLogStreamImp::AsyncWriteStream::StartWrite(
     _CurrentLogSize = nullptr;
     _CurrentLogSpaceRemaining = nullptr;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);     // Test support
+    ++_Log->_CountOfOutstandingWrites;     // Test support
     Start(ParentAsyncContext, CallbackPtr);
     // Continues @ OnStartUserRecordWrite()
 }
@@ -1009,7 +1009,7 @@ RvdLogStreamImp::AsyncWriteStream::StartWrite(
     _CurrentLogSize = nullptr;
     _CurrentLogSpaceRemaining = nullptr;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);     // Test support
+    ++_Log->_CountOfOutstandingWrites;     // Test support
     Start(ParentAsyncContext, CallbackPtr);
     // Continues @ OnStartUserRecordWrite()
 }
@@ -1040,7 +1040,7 @@ RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
     _CurrentLogSize = nullptr;
     _CurrentLogSpaceRemaining = nullptr;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);     // Test support
+    ++_Log->_CountOfOutstandingWrites;     // Test support
     Start(ParentAsyncContext, CallbackPtr);
     // Continues @ OnStartUserRecordWrite()
 }
@@ -1075,7 +1075,7 @@ RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
     _CurrentLogSize = &LogSize;
     _CurrentLogSpaceRemaining = &LogSpaceRemaining;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);     // Test support
+    ++_Log->_CountOfOutstandingWrites;     // Test support
     Start(ParentAsyncContext, CallbackPtr);
     // Continues @ OnStartUserRecordWrite()
 }
@@ -1106,7 +1106,7 @@ RvdLogStreamImp::AsyncWriteStream::StartReservedWrite(
     _CurrentLogSize = nullptr;
     _CurrentLogSpaceRemaining = nullptr;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);     // Test support
+    ++_Log->_CountOfOutstandingWrites;     // Test support
     Start(ParentAsyncContext, CallbackPtr);
     // Continues @ OnStartUserRecordWrite()
 }
@@ -1129,7 +1129,7 @@ RvdLogStreamImp::AsyncWriteStream::StartForcedCheckpointWrite(
     _CurrentLogSize = nullptr;
     _CurrentLogSpaceRemaining = nullptr;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);     // Test support
+    ++_Log->_CountOfOutstandingWrites;     // Test support
     Start(ParentAsyncContext, CallbackPtr);
     // Continues @ OnStartUserRecordWrite()
 }
@@ -1138,7 +1138,7 @@ VOID
 RvdLogStreamImp::AsyncWriteStream::DoUserRecordWriteComplete(__in NTSTATUS Status)
 {
     KInvariant(_Type == AsyncWriteStream::Type::UserWriteOp);
-    InterlockedDecrement(&_Log->_CountOfOutstandingWrites);
+    --_Log->_CountOfOutstandingWrites;
 
     if (_TryDeleteAsnIndexEntryOnCompletion)
     {
@@ -1905,7 +1905,7 @@ RvdLogStreamImp::AsyncWriteStream::OnContinueUserRecordWrite()
         if (!NT_SUCCESS(status1))
         {
             KTraceFailedAsyncRequest(status1, this, 0, 0);
-            InterlockedIncrement(&_WriteOpFailureCount);
+            ++_WriteOpFailureCount;
 
             if (physicalCheckPointWriteOp)
             {
@@ -2144,7 +2144,7 @@ VOID
 RvdLogStreamImp::AsyncWriteStream::ReleaseTruncateActivity()
 {
     KInvariant(_AsyncActivitiesLeft > 0);
-    if (InterlockedDecrement(&_AsyncActivitiesLeft) == 0)
+    if (--_AsyncActivitiesLeft == 0)
     {
         TruncationCompleted();
     }
@@ -2517,7 +2517,7 @@ RvdLogStreamImp::AsyncWriteStream::PrepareForCheckPointRecordWrite(
     _CheckPointLastCheckPointStreamLsn = LastCheckPointStreamLsn;
     _CheckPointPreviousLsnInStream = PreviousLsnInStream;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);     // #1
+    ++_Log->_CountOfOutstandingWrites;     // #1
 
     ULONG       recordIoBufferSize;
     NTSTATUS    status = _StreamDesc.BuildStreamCheckPointRecordTables(
@@ -2559,7 +2559,7 @@ RvdLogStreamImp::AsyncWriteStream::PrepareForCheckPointRecordWrite(
 
     if (!NT_SUCCESS(status))
     {
-        InterlockedDecrement(&_Log->_CountOfOutstandingWrites);     // undo #1
+        --_Log->_CountOfOutstandingWrites;     // undo #1
         ResultingLsnSpace = 0;
         _SizeToWrite = 0;
         _CommonCheckpointRecordIoBuffer->Clear();
@@ -2577,7 +2577,7 @@ RvdLogStreamImp::AsyncWriteStream::CancelPrepareForCheckPointRecordWrite()
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointWriteOp);
     KInvariant(_Log);
 
-    InterlockedDecrement(&_Log->_CountOfOutstandingWrites);
+    --_Log->_CountOfOutstandingWrites;
     _SizeToWrite = 0;
 
     if (_IsInputOpQueueSuspended)
@@ -2622,7 +2622,7 @@ RvdLogStreamImp::AsyncWriteStream::DoCheckPointRecordWriteComplete(__in NTSTATUS
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointWriteOp);
     KInvariant(!_IsInputOpQueueSuspended);
 
-    InterlockedDecrement(&_Log->_CountOfOutstandingWrites);
+    --_Log->_CountOfOutstandingWrites;
 
     if (_SizeToWrite < (_CommonCheckpointRecordIoBuffer->QuerySize() / 2))
     {
@@ -2789,7 +2789,7 @@ RvdLogStreamImp::AsyncWriteStream::StartCheckPointRecordSegmentWrite(
     _CheckPointLastCheckPointStreamLsn = LastCheckPointStreamLsn;
     _CheckPointPreviousLsnInStream = PreviousLsnInStream;
 
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);
+    ++_Log->_CountOfOutstandingWrites;
     Start(ParentAsyncContext, CallbackPtr);
     // Continued: OnCheckPointRecordSegmentWriteStart()
 }
@@ -2799,7 +2799,7 @@ RvdLogStreamImp::AsyncWriteStream::DoCheckPointRecordSegmentWriteComplete(__in N
 {
     KInvariant(_Type == AsyncWriteStream::Type::LogicalCheckPointSegmentWriteOp);
 
-    InterlockedDecrement(&_Log->_CountOfOutstandingWrites);
+    --_Log->_CountOfOutstandingWrites;
     _SegmentView->Clear();
     _CheckpointSegmentWriteIoBuffer.Reset();
 
@@ -2914,7 +2914,7 @@ RvdLogStreamImp::AsyncWriteStream::PrepareForPhysicalCheckPointWrite(
     _Log = &Log;
     _WriteOpFailureCount = 0;
     HighestLsnGenerated = _AssignedLsn;
-    InterlockedIncrement(&_Log->_CountOfOutstandingWrites);
+    ++_Log->_CountOfOutstandingWrites;
 }
 
 VOID
@@ -2923,7 +2923,7 @@ RvdLogStreamImp::AsyncWriteStream::CancelPrepareForPhysicalCheckPointWrite()
     KInvariant(_Type == AsyncWriteStream::Type::PhysicalCheckPointWriteOp);
     KInvariant(_Log);
 
-    InterlockedDecrement(&_Log->_CountOfOutstandingWrites);
+    --_Log->_CountOfOutstandingWrites;
     _AssignedLsn = RvdLogLsn::Null();
     _SizeToWrite = 0;
     _Log.Reset();
@@ -2949,7 +2949,7 @@ RvdLogStreamImp::AsyncWriteStream::DoPhysicalCheckPointWriteComplete(__in NTSTAT
 {
     KInvariant(_Type == AsyncWriteStream::Type::PhysicalCheckPointWriteOp);
 
-    InterlockedDecrement(&_Log->_CountOfOutstandingWrites);
+    --_Log->_CountOfOutstandingWrites;
     _CommonCheckpointRecordIoBuffer->Clear();
 
     _Log.Reset();
@@ -3089,13 +3089,13 @@ RvdLogStreamImp::AsyncWriteStream::CompleteHeaderAndStartWrites(
     if (!NT_SUCCESS(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
-        InterlockedIncrement(&_WriteOpFailureCount);
+        ++_WriteOpFailureCount;
 
         // Allow continuation @ On*WriteCompletion()
         RelieveAsyncActivity();
         if (secondSegmentFileOffset != 0)
         {
-            InterlockedIncrement(&_WriteOpFailureCount);        // Second wrap-around write not started
+            ++_WriteOpFailureCount;        // Second wrap-around write not started
             RelieveAsyncActivity();
         }
 
@@ -3116,7 +3116,7 @@ RvdLogStreamImp::AsyncWriteStream::CompleteHeaderAndStartWrites(
         if (!NT_SUCCESS(status1))
         {
             KTraceFailedAsyncRequest(status1, this, 0, 0);
-            InterlockedIncrement(&_WriteOpFailureCount);
+            ++_WriteOpFailureCount;
             RelieveAsyncActivity();             // Allow continuation @ On*WriteCompletion()
             return;
         }

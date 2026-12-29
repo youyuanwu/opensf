@@ -1188,13 +1188,18 @@ wire format and the SDK's COM types and calling conventions intact.
 
 After the full native build, run `python3 opensf/tools/check_ktl_shims.py`.
 This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
-backends and looks for their retired symbols in native objects (including
-tests), both references and definitions. CI also rejects new aliases and
-inline helpers in `KInterlocked.h`. Compare
-`--snapshot` with [ktl_shims.txt](../../opensf/tools/ktl_shims.txt) and
-remove entries as callers migrate. Review callers of inline helpers separately:
-coroutine fences in `KAsyncContext.h`, for example, do not create undefined
-references to the retired functions.
+backends and checks native objects (including tests) for both references to
+and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
+`--snapshot` should be empty. `check_modules.py` also rejects dependencies
+on the retired headers, including `KInterlocked.h`.
+
+Use `std::atomic` for owned counters and `std::atomic_ref` for existing
+shared-memory slots. Keep KTL's sequentially consistent ordering unless a
+weaker ordering has been justified for the whole protocol. Log ASN and LSN
+types retain volatile scalar storage for compatibility; their conditional
+updates use Clang atomics because libc++ cannot compare-exchange through
+`atomic_ref<volatile T>`. The broker's 128-bit compare-exchange is separate
+from the retired scalar helpers.
 
 KXM uses `std::expected` and `std::error_code` for driver and completion
 results. A failed syscall returns `opensf::os::errno_code()`; a failed driver

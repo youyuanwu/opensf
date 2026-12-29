@@ -766,7 +766,7 @@ KtlSystemChildCleanup::RunCleanup(
     // Each KtlSystemChildCleanup should only be attached to one child KTL system.
     // Otherwise we run the risk of leaking the child KTL system.
     //
-    PVOID p = InterlockedExchangePointer((volatile PVOID*)(&_ChildKtlSystem), &ChildKtlSystem);
+    auto p = std::atomic_ref(_ChildKtlSystem).exchange(&ChildKtlSystem);
     KAssert(!p);
 #if !DBG
     UNREFERENCED_PARAMETER(p);

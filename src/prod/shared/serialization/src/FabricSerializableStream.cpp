@@ -147,12 +147,12 @@ ULONG FabricSerializableStream::Size() const
 
 LONG FabricSerializableStream::AddRef()
 {
-    return InterlockedIncrement(&_RefCount);
+    return ++_RefCount;
 }
 
 LONG FabricSerializableStream::Release()
 {
-    LONG result = InterlockedDecrement(&_RefCount);
+    LONG result = --_RefCount;
 
     ASSERT(result >= 0);
 

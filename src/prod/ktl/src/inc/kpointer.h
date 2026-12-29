@@ -1074,7 +1074,7 @@ public:
             #if UnitTest_KSPtrBroker
             if (spinCount > 1)
             {
-                InterlockedIncrement(&Test_AtomicRead128SpinCount);
+                ++std::atomic_ref(Test_AtomicRead128SpinCount);
             }
             #endif
         }
@@ -1171,7 +1171,7 @@ void KSPtrBroker<TShared>::Put(__in_opt TShared* const NewCurrent, __in_opt LONG
     #if UnitTest_KSPtrBroker
         if (spinCount > 1)
         {
-            InterlockedIncrement(&Test_PutSpinCount);
+            ++std::atomic_ref(Test_PutSpinCount);
         }
     #endif
 }
@@ -1224,7 +1224,7 @@ KSharedPtr<TShared> KSPtrBroker<TShared>::Get(__in_opt LONG AllocBlkSize)
             spinCount++;
             if (holdCount > 1)
             {
-                InterlockedIncrement(&Test_GetHoldAllocateCount);
+                ++std::atomic_ref(Test_GetHoldAllocateCount);
             }
         #endif
 
@@ -1249,7 +1249,7 @@ KSharedPtr<TShared> KSPtrBroker<TShared>::Get(__in_opt LONG AllocBlkSize)
     #if UnitTest_KSPtrBroker
         if (spinCount > 1)
         {
-            InterlockedIncrement(&Test_GetSpinCount);
+            ++std::atomic_ref(Test_GetSpinCount);
         }
     #endif
 
@@ -1273,7 +1273,7 @@ KSharedPtr<TShared> KSPtrBroker<TShared>::Get(__in_opt LONG AllocBlkSize)
             (LONG64*)&currValue._Raw._Value[0]) == 0)               // Comp / result value)))
         {
             #if UnitTest_KSPtrBroker
-                InterlockedIncrement(&Test_GetBackoutCount);
+                ++std::atomic_ref(Test_GetBackoutCount);
             #endif
 
             // Something changed under us - Give back the newly allocated block of ref counts
@@ -1610,7 +1610,7 @@ private:
 
 #if EnableKWeakRefUnitTest
 private:
-    volatile LONG       _TargetIsDestructing;
+    std::atomic<LONG>       _TargetIsDestructing;
 public:
     volatile BOOLEAN    _TargetDestructingRaceDetected;
 #endif
@@ -1711,7 +1711,7 @@ private:
 
 #if EnableKWeakRefUnitTest
 public:
-    volatile LONG           _TryTakeRefRaceDetected;
+    std::atomic<LONG>           _TryTakeRefRaceDetected;
 #endif
 };
 
@@ -1813,7 +1813,7 @@ KWeakRefType<T>::TryTakeRef()
         }
 
         #if EnableKWeakRefUnitTest
-            _InterlockedIncrement(&_TryTakeRefRaceDetected);
+            ++_TryTakeRefRaceDetected;
         #endif
     }
 
@@ -1979,14 +1979,14 @@ KWeakRef<T>::TargetIsDestructing(KWeakRefType<T>* Target)
     else
     {
         #if EnableKWeakRefUnitTest
-            _InterlockedIncrement(&_TargetIsDestructing);
+            ++_TargetIsDestructing;
         #endif
 
         this->AddRef();           // Hold destruction (0); need to keep _ThisLock valid
         K_LOCK_BLOCK(_ThisLock)
         {
             #if EnableKWeakRefUnitTest
-                _InterlockedDecrement(&_TargetIsDestructing);
+                --_TargetIsDestructing;
             #endif
 
             // This instance must point to IssuingTarget if

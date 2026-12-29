@@ -62,7 +62,7 @@ namespace Serialization
         KMemChannel::UPtr byteStream_;
         ULONG regularDataCursor_;
         ULONG extensionDataCursor_;
-        LONG RefCount_;
+        std::atomic<LONG> RefCount_;
         bool cursorOnExtensionData_;
 
         struct _CallbackInfo

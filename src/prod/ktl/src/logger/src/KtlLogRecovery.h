@@ -647,11 +647,11 @@ private:
     BOOLEAN                             _FirstMasterBlockIsValid;
     ULONG                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
     KSharedPtr<RecordReader>            _RecordReader;
-    NTSTATUS volatile                   _ValidationProcessStatus;
+    std::atomic<NTSTATUS>                   _ValidationProcessStatus;
     KIoBuffer::SPtr                     _IoBuffer0;
     KIoBuffer::SPtr                     _IoBuffer1;
     KIoBufferElement::SPtr              _SplitReadBuffer;
-    LONG volatile                       _ReadOpCount;
+    std::atomic<LONG>                       _ReadOpCount;
     ULONGLONG                           _FileOffset;
     ULONGLONG                           _FileOffset1;
     ULONG                               _MultipartReadSize;

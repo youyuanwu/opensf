@@ -145,12 +145,12 @@ namespace Data
          ULONG32 fileId_;
          KString::SPtr fileName_;
          ULONG64 totalNumberOfEntries_;
-         LONG64 numberOfValidEntries_;
+         std::atomic<LONG64> numberOfValidEntries_;
          ULONG64 logicalTimeStamp_;
          ULONG64 numberOfDeletedEntries_;
          bool canBeDeleted_;
          bool isClosed_;
-         LONG64 referenceCount_;
+         std::atomic<LONG64> referenceCount_;
          Data::TStore::CheckpointFile::SPtr checkpointFileSPtr_;
 
          StoreTraceComponent::SPtr traceComponent_;

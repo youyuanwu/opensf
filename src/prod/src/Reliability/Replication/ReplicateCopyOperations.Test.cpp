@@ -2154,7 +2154,7 @@ namespace ReplicationUnitTest
         uint numberOfOperations)
     {
         ManualResetEvent replicateDoneEvent;
-        volatile ULONGLONG count = numberOfOperations;
+        std::atomic<ULONGLONG> count = numberOfOperations;
         FABRIC_SEQUENCE_NUMBER sequenceNumber;
 
         for(FABRIC_SEQUENCE_NUMBER i = 0; i < numberOfOperations; ++i)
@@ -2171,7 +2171,7 @@ namespace ReplicationUnitTest
                         expect(false) << Common::formatString("Replication failed with error {0}.", error) << fatal;
                     }
 
-                    if (0 == InterlockedDecrement64((volatile LONGLONG *)&count))
+                    if (0 == --count)
                     {
                         replicateDoneEvent.Set();
                     }
@@ -2189,7 +2189,7 @@ namespace ReplicationUnitTest
         vector<ReplicaInformation> const & replicas)
     {
         ManualResetEvent copyDoneEvent;
-        volatile size_t count = replicas.size();
+        std::atomic<size_t> count = replicas.size();
 
         for(size_t i = 0; i < replicas.size(); ++i)
         {
@@ -2204,7 +2204,7 @@ namespace ReplicationUnitTest
                     }
 
                     Trace.WriteInfo(ReplCopyTestSource, "Copy done for replica {0}.", replicaId);
-                    if (0 == InterlockedDecrement64((volatile LONGLONG *)&count))
+                    if (0 == --count)
                     {
                         copyDoneEvent.Set();
                     }
