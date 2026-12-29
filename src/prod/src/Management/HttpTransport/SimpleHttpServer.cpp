@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "stdafx.h"
+#include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
 #include "cpprest/json.h"
 #include "cpprest/http_listener.h"

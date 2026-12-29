@@ -121,7 +121,12 @@ use `FromPublic` and `ToPublic` for conversion.
 `SecurityConfig` uses native X.509 identities. Keep certificate-store
 lookup in `SecurityConfig.Certificates.cpp` and use `CertificateTypes.h`
 for borrowed certificate pointers. On Linux these point to OpenSSL `X509`
-objects, not Windows certificate contexts. `X509FindType` also has distinct
+objects, not Windows certificate contexts. Use `Common/X509Default.h` for
+store defaults without importing the certificate utilities. On Linux,
+`CryptoUtility.Linux.h` declares the OpenSSL helpers independently of
+`CryptoUtility.h`. Include both only when using both interfaces. The Linux
+`wincrypt.h` supplies SDK records and constants, not `windows.h` or SAL.
+`X509FindType` also has distinct
 native and public values. The [thumbprint blob](../../opensf/include/opensf/crypto_blob.h)
 borrows its bytes from the owning `Thumbprint`; copies and moves must
 rebind the pointer to the destination's storage.

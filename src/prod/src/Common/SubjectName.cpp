@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 #include "Common/SubjectName.h"
-#include <sal.h>
 #include "Common/CryptoUtility.Linux.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -27,7 +26,6 @@ SubjectName::SubjectName(wstring const & name) : name_(name)
 {
 }
 
-_Use_decl_annotations_
 ErrorCode SubjectName::Create(std::wstring const & name, SPtr & result)
 {
     result = make_shared<SubjectName>(name);

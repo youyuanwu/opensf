@@ -5,9 +5,9 @@
 
 #include "Common/X509FindSubjectAltName.h"
 #include "Common/NtStatusInterop.h"
+#include <cstring>
 #include <KtlStatus.h>
 #include <wincrypt.h>
-#include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/macro.h"
@@ -32,7 +32,6 @@ X509FindSubjectAltName::X509FindSubjectAltName() : certAltName_()
 {
 }
 
-_Use_decl_annotations_
 ErrorCode X509FindSubjectAltName::Create(wstring const & nameTypeAndValue, SPtr & result)
 {
     result = make_shared<X509FindSubjectAltName>();
@@ -45,7 +44,6 @@ ErrorCode X509FindSubjectAltName::Create(wstring const & nameTypeAndValue, SPtr 
     return error;
 }
 
-_Use_decl_annotations_
 ErrorCode X509FindSubjectAltName::Create(CERT_ALT_NAME_ENTRY const & certAltName, SPtr & result)
 {
     result = make_shared<X509FindSubjectAltName>();

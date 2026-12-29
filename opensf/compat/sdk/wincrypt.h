@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <windows.h>
+#include <FabricAbi.h>
 #include <opensf/crypto_blob.h>
 
 #define szOID_RSA_SHA1RSA "1.2.840.113549.1.1.5"

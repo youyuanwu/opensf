@@ -7,9 +7,11 @@
 
 #include <memory>
 #include <string>
-#include <sal.h>
+#if !defined(PLATFORM_UNIX)
+#include <windows.h>
+#endif
 #include <wincrypt.h>
-#include "Common/ByteBuffer.h"
+#include "Common/ByteBufferTypes.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/ScopedHeap.h"
@@ -28,8 +30,8 @@ namespace Common
     public:
         typedef std::shared_ptr<X509FindSubjectAltName> SPtr;
 
-        static ErrorCode Create(std::wstring const & nameTypeAndValue, _Out_ SPtr & result);
-        static ErrorCode Create(CERT_ALT_NAME_ENTRY const & certAltName, _Out_ SPtr & result);
+        static ErrorCode Create(std::wstring const & nameTypeAndValue, SPtr & result);
+        static ErrorCode Create(CERT_ALT_NAME_ENTRY const & certAltName, SPtr & result);
 
         X509FindSubjectAltName();
 

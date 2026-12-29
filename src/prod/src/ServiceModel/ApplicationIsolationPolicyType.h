@@ -5,7 +5,6 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
 
 namespace Common
@@ -26,6 +25,6 @@ namespace ServiceModel
         };
 
         void WriteToTextWriter(Common::TextWriter & w, Enum const & val);
-        Common::ErrorCode FromString(std::wstring const & value, __out Enum & val);
+        Common::ErrorCode FromString(std::wstring const & value, Enum & val);
     };
 }

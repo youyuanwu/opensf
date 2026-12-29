@@ -182,7 +182,13 @@ DATAGRAM_INTERFACE_OBJECTS = (
     "/ClientServerTcpTransport.cpp.o", "/ClientServerPassThroughTransport.cpp.o",
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
-SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+LINUX_CERTIFICATE_OBJECTS = (
+    "/SubjectName.cpp.o", "/Thumbprint.cpp.o", "/objects_Common.dir/__/Types.cpp.o",
+    "/ClientConnectionManager.cpp.o", "/EntreeServiceProxy.cpp.o", "/common/OpenSsl.Test.cpp.o",
+)
+SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + LINUX_CERTIFICATE_OBJECTS + (
+    "/AccountHelper.cpp.o", "/AccountHelper.Test.cpp.o", "/SecurityConfig.Certificates.cpp.o",
+    "/CentralSecretServiceConfig.cpp.o", "/servicemodel/manifest.cppm.o",
     "/FabricEnvironment.cpp.o", "/TraceEvent.cpp.o", "/TraceSession.cpp.o",
     "/WinFabLayoutSpecification.cpp.o", "/WinFabRunLayoutSpecification.cpp.o",
     "/StackTrace.Linux.cpp.o", "/StackTrace.Test.cpp.o", "/componentroot.cpp.o",
@@ -274,10 +280,12 @@ XML_IMPLEMENTATIONS = (
     "/Common/ComProxyXmlLiteReader.cpp", "/Common/ComProxyXmlLiteWriter.cpp",
     "/Common/XmlLiteReader.Linux.cpp", "/Common/XmlLiteWriter.Linux.cpp",
 )
-WINCRYPT_ADAPTERS = (
-    "/opensf/modules/servicemodel/security.cppm", "/Common/CommonName.cpp", "/Common/CryptoBitBlob.cpp",
-    "/Common/CryptoUtility.cpp", "/Common/CryptoUtility.Linux.cpp", "/Common/CryptoUtility.Test.cpp",
+WINCRYPT_RECORD_ADAPTERS = (
+    "/Common/CommonName.cpp", "/Common/CryptoBitBlob.cpp", "/Common/CryptoUtility.Linux.cpp",
     "/Common/X509FindSubjectAltName.cpp", "/Common/X509FindValue.cpp",
+)
+WINCRYPT_ADAPTERS = WINCRYPT_RECORD_ADAPTERS + (
+    "/opensf/modules/servicemodel/security.cppm", "/Common/CryptoUtility.cpp", "/Common/CryptoUtility.Test.cpp",
 )
 
 
@@ -420,6 +428,10 @@ def main():
                 forbidden += ("/Common/ErrorCodeDetails.h", "/systemservices/DirectMessagingFailureBody.h")
         if obj.endswith(DATAGRAM_INTERFACE_OBJECTS):
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
+        if obj.endswith(LINUX_CERTIFICATE_OBJECTS):
+            forbidden += ("/Common/CryptoUtility.h",)
+        if obj.endswith("/servicemodel/manifest.cppm.o"):
+            forbidden += ("/Common/CryptoUtility.h", "/Common/CryptoUtility.Linux.h")
         if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):
             forbidden += ("/Transport/TransportSecurity.h",)
         if source.name in ("JobQueue.Test.cpp", "AsyncWorkJobQueue.Test.cpp", "JobQueueConfigSettingsHolder.cpp",
@@ -449,6 +461,8 @@ def main():
             forbidden += ("/Common/XmlReader.h", "/Common/XmlWriter.h", "/xmllite.h")
         if not source.as_posix().endswith(WINCRYPT_ADAPTERS):
             forbidden += ("/wincrypt.h",)
+        elif source.as_posix().endswith(WINCRYPT_RECORD_ADAPTERS):
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h")
         storage_source = "/src/prod/src/data/" in source.as_posix()
         if target in STORAGE_ADAPTERS and (source.suffix != ".cpp" or source.stem not in STORAGE_ADAPTERS[target]):
             errors.append(f"{obj}: unexpected storage adapter; compile native sources without SDK headers")

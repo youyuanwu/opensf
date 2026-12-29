@@ -8,7 +8,6 @@
 #include <FabricTypes.h>
 #include <KtlStatus.h>
 #include <wincrypt.h>
-#include <windows.h>
 #include "Common/CommonName.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"

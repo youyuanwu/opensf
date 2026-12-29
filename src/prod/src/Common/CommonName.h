@@ -7,8 +7,10 @@
 
 #include <memory>
 #include <string>
-#include <wincrypt.h>
+#if !defined(PLATFORM_UNIX)
 #include <windows.h>
+#endif
+#include <wincrypt.h>
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/X509FindType.h"
@@ -26,7 +28,7 @@ namespace Common
     public:
         typedef std::shared_ptr<CommonName> SPtr;
 
-        static ErrorCode Create(std::wstring const & name, _Out_ SPtr & result);
+        static ErrorCode Create(std::wstring const & name, SPtr & result);
 
         CommonName(std::wstring const & name);
 

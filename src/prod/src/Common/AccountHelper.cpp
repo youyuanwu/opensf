@@ -8,7 +8,7 @@
 #include <string.h>
 #include <stddef.h>
 #include "Common/AssertWF.h"
-#include "Common/ByteBuffer.h"
+#include "Common/ByteBufferTypes.h"
 #include "Common/CryptoUtility.h"
 #include "Common/CryptoUtility.Linux.h"
 #include "Common/DateTime.h"
@@ -41,13 +41,13 @@ GlobalWString AccountHelper::GroupNameLOCAL = make_global<wstring>(L"Local");
 // Use a prefix that contains multiple different characters,
 // so the account password policy doesn't complain
 GlobalWString AccountHelper::PasswordPrefix = make_global<wstring>(L"ABCD!abcd@#$");
-DWORD const AccountHelper::RandomDigitsInPassword = 10;
+Win32ULong const AccountHelper::RandomDigitsInPassword = 10;
 size_t const AccountHelper::MaxCharactersInAccountUsername = 20;
 int64 const AccountHelper::ExpiryBaselineTicks = 131592384000000000; // ticks for January 1st, 2018
 
 StringLiteral TraceType_AccountHelper = "AccountHelper";
 
-ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, __out wstring & userName, __out wstring & domain, __out wstring & dlnFormatName)
+ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, wstring & userName, wstring & domain, wstring & dlnFormatName)
 {
     vector<wstring> names;
     if(StringUtility::Contains<wstring>(accountName, UPNDelimiter))
@@ -90,7 +90,7 @@ ErrorCode AccountHelper::GetDomainUserAccountName(wstring accountName, __out wst
     return ErrorCodeValue::Success;
 }
 
-ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, __out wstring & serviceName, __out wstring & domain, __out wstring & dlnFormatName)
+ErrorCode AccountHelper::GetServiceAccountName(wstring accountName, wstring & serviceName, wstring & domain, wstring & dlnFormatName)
 {
     vector<wstring> names;
     if(StringUtility::Contains<wstring>(accountName, UPNDelimiter))
@@ -146,7 +146,7 @@ bool AccountHelper::GroupAllowsMemberAddition(wstring const & groupName)
     return true;
 }
 
-wstring AccountHelper::GetAccountName(wstring const & name, ULONG applicationPackageCounter, bool canSkipAddCounter)
+wstring AccountHelper::GetAccountName(wstring const & name, Win32ULong applicationPackageCounter, bool canSkipAddCounter)
 {
     if (canSkipAddCounter && name.size() == MaxCharactersInAccountUsername)
     {
@@ -163,7 +163,7 @@ ErrorCode AccountHelper::GetAccountNamesWithCertificateCommonName(
     X509StoreLocation::Enum storeLocation,
     std::wstring const & storeName,
     bool generateV1Account,
-    __inout std::map<std::wstring, std::wstring> & accountNamesMap)
+    std::map<std::wstring, std::wstring> & accountNamesMap)
 {
     TraceInfo(
         TraceTaskCodes::Common,
@@ -273,7 +273,7 @@ ErrorCode AccountHelper::GetAccountNamesWithCertificateCommonName(
     return ErrorCode::Success();
 }
 
-void AccountHelper::ReplaceAccountInvalidChars(__inout std::wstring & accountName)
+void AccountHelper::ReplaceAccountInvalidChars(std::wstring & accountName)
 {
     // Account names invalid characters: " / \ [ ] : ; | = , + * ? < >
     // Base64 encoding returns digits, letters and /, + and =
@@ -306,8 +306,8 @@ std::wstring AccountHelper::GenerateUserAcountName(
     // append a shortened expiration time (4 characters).
     //
 
-    BYTE const * hash = thumbprint->Hash();
-    DWORD hashSizeInBytes = thumbprint->HashSizeInBytes();
+    unsigned char const * hash = thumbprint->Hash();
+    Win32ULong hashSizeInBytes = thumbprint->HashSizeInBytes();
     const unsigned int maxConvertByteCount = 12;
     ASSERT_IFNOT(hashSizeInBytes >= maxConvertByteCount, "GenerateUserAcountName: the certificate thumbprint has less than {0} bytes, can't create account name", maxConvertByteCount);
     
@@ -332,7 +332,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     // The max value before overflow is 0xffffff (16777215).
     // January 1, 2018 + max allowed minutes will cover expiry dates less than 2049.
     // For expiration times greater than this value, the algorithm works but we have less precision.
-    ULONG minSinceBaseline = static_cast<ULONG>(minutes);
+    Win32ULong minSinceBaseline = static_cast<Win32ULong>(minutes);
     if (static_cast<int64>(minSinceBaseline) != minutes)
     {
         TraceWarning(
@@ -346,7 +346,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     }
 
     // Check if first BYTE is not 0, and trace what we lose
-    ULONG reducedMin = minSinceBaseline & 0xFFFFFF;
+    Win32ULong reducedMin = minSinceBaseline & 0xFFFFFF;
     if (reducedMin != minSinceBaseline)
     {
         TraceWarning(
@@ -360,7 +360,7 @@ std::wstring AccountHelper::GenerateUserAcountName(
     }
 
     // Add the chars for the ticks since baseline, using only the last 3 BYTES.
-    BYTE const* expiryBytes = reinterpret_cast<BYTE const*>(&minSinceBaseline);
+    unsigned char const* expiryBytes = reinterpret_cast<unsigned char const*>(&minSinceBaseline);
     wstring expiryStr = CryptoUtility::BytesToBase64String(expiryBytes + 1, 3);
     userName.append(expiryStr);
 
@@ -391,12 +391,12 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
     // for each replaced 0 add another 255 at the end.
     //
 
-    BYTE const * hash = thumbprint->Hash();
-    DWORD hashSizeInBytes = thumbprint->HashSizeInBytes();
+    unsigned char const * hash = thumbprint->Hash();
+    Win32ULong hashSizeInBytes = thumbprint->HashSizeInBytes();
 
     // First, find out how many 0 entries we have in the hash, to know the final size of the BYTE *.
-    DWORD bytesToReplace = 0;
-    for (DWORD i = 0; i < hashSizeInBytes; ++i)
+    Win32ULong bytesToReplace = 0;
+    for (Win32ULong i = 0; i < hashSizeInBytes; ++i)
     {
         if(*(hash + i) == 0)
         {
@@ -404,10 +404,10 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
         }
     }
 
-    DWORD sizeInBytes = hashSizeInBytes + bytesToReplace;
-    DWORD charSize = sizeof(wchar_t);
-    DWORD charCount = sizeInBytes / charSize;
-    DWORD charReminder = sizeInBytes % charSize;
+    Win32ULong sizeInBytes = hashSizeInBytes + bytesToReplace;
+    Win32ULong charSize = sizeof(wchar_t);
+    Win32ULong charCount = sizeInBytes / charSize;
+    Win32ULong charReminder = sizeInBytes % charSize;
     if(charReminder != 0)
     {
         // Round the size to be multiple of wchar_t size
@@ -415,15 +415,15 @@ std::wstring AccountHelper::GenerateUserAcountNameV1(Thumbprint::SPtr const & th
         sizeInBytes += charSize - charReminder;
     }
 
-    auto userNameData = new BYTE[sizeInBytes];
+    auto userNameData = new unsigned char[sizeInBytes];
 
     if (bytesToReplace > 0)
     {
-        static BYTE encodeByte = 255;
+        static unsigned char encodeByte = 255;
 
         memset(userNameData + hashSizeInBytes, encodeByte, bytesToReplace);
         memcpy(userNameData, hash, hashSizeInBytes);
-        for (DWORD i = 0; i < hashSizeInBytes; ++i)
+        for (Win32ULong i = 0; i < hashSizeInBytes; ++i)
         {
             if (*(userNameData + i) == 0)
             {
@@ -455,7 +455,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     X509StoreLocation::Enum storeLocation,
     wstring const & x509StoreName,
     wstring const & x509Thumbprint,
-    __inout SecureString & password)
+    SecureString & password)
 {
     TraceInfo(
         TraceTaskCodes::Common,
@@ -509,12 +509,12 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
         return errorCode;
     }
 
-    ResourceHolder<vector<BYTE>> signedMessageBufferHolder(
+    ResourceHolder<ByteBuffer> signedMessageBufferHolder(
         move(signedMessageBuffer),
-        [](ResourceHolder<vector<BYTE>> * thisPtr)
+        [](ResourceHolder<ByteBuffer> * thisPtr)
     {
 #ifdef PLATFORM_UNIX
-        if (!thisPtr->Value.empty()) ::explicit_bzero(const_cast<BYTE *>(thisPtr->Value.data()), thisPtr->Value.size());
+        if (!thisPtr->Value.empty()) ::explicit_bzero(const_cast<unsigned char *>(thisPtr->Value.data()), thisPtr->Value.size());
 #else
         SecureZeroMemory((void *)thisPtr->Value.data(), thisPtr->Value.size());
 #endif
@@ -697,7 +697,7 @@ ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(
     return ErrorCodeValue::Success;
 }
 
-ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const& accountName, SecureString const & passwordSecret, __inout SecureString & password)
+ErrorCode AccountHelper::GeneratePasswordForNTLMAuthenticatedUser(wstring const& accountName, SecureString const & passwordSecret, SecureString & password)
 {
 #if defined(PLATFORM_UNIX)
 

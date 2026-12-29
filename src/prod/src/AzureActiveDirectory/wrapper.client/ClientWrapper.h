@@ -22,7 +22,7 @@ namespace AzureActiveDirectory
             std::shared_ptr<Transport::ClaimsRetrievalMetadata> const &,
             size_t,
             bool,
-            __out std::wstring &)
+            std::wstring &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }

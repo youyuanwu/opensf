@@ -43,7 +43,7 @@ namespace Transport
         SecurityStatus ConnectionAuthorizationState() const { return connectionAuthorizationState_; }
         bool ConnectionAuthorizationPending() const;
         bool ConnectionAuthorizationSucceeded() const { return connectionAuthorizationState_ == SEC_E_OK; }
-        bool ConnectionAuthorizationFailed() const { return FAILED(connectionAuthorizationState_); }
+        bool ConnectionAuthorizationFailed() const { return connectionAuthorizationState_ < 0; }
 
         virtual SecurityStatus EncodeMessage(MessageUPtr & message) = 0;
         virtual SecurityStatus EncodeMessage(
