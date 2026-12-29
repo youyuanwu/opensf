@@ -5,7 +5,6 @@
 
 #include "LogTypes.h"
 #include "Common/Environment.h"
-#include <strsafe.h>
 
 import std;
 import opensf.common.tracing;
@@ -367,10 +366,7 @@ NTSTATUS KLogManager::StringToGuid(
 )
 {
     bool success = false;
-    size_t len;
-
-    auto hr = StringCchLengthW(guidString.c_str(), MAX_PATH, &len);
-    if (SUCCEEDED(hr))
+    if (guidString.size() < MAX_PATH)
     {
         std::wstring containerId = guidString;
 

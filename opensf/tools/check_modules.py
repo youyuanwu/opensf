@@ -98,6 +98,7 @@ UMBRELLAS = (
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
+    "/strsafe.h", "/intsafe.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
@@ -213,8 +214,6 @@ def main():
             continue
         target = match[1]
         seen.add(target)
-        if target in ("objects_ktlcore", "objects_ktlfull", "objects_KtlLoggerUser"):
-            forbidden += ("/strsafe.h", "/intsafe.h")
         if target == "objects_TestHooks":
             forbidden += ("/TestHooks/TestHooks.h",)
         if target == "opensf_win32types_module":

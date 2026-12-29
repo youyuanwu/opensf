@@ -7,7 +7,7 @@
 #include "Common/NtStatusInterop.h"
 #include "Common/KtlProxyAsyncOperation.h"
 #include "Common/Threadpool.h"
-#include <strsafe.h>
+#include "Common/BoundedString.h"
 
 import std;
 import opensf.common.tracing;
@@ -200,21 +200,17 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
 
     if (sharedLogId != L"")
     {
-        HRESULT hr;
-        LPCWSTR wstr = sharedLogId.c_str();
-        size_t len;
-        hr = StringCchLengthW(wstr, MAX_PATH, &len);
-        if (SUCCEEDED(hr))
+        if (sharedLogId.size() < MAX_PATH)
         {
             //
             // get rid of { and } if present
             //
-            if (wstr[len - 1] == L'}')
+            if (sharedLogId.back() == L'}')
             {
-                sharedLogId.erase(len - 1, 1);
+                sharedLogId.pop_back();
             }
 
-            if (wstr[0] == L'{')
+            if (!sharedLogId.empty() && sharedLogId.front() == L'{')
             {
                 sharedLogId.erase(0, 1);
             }
@@ -269,7 +265,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
     }
 #endif
 
-    StringCchCopyW(applicationSharedLogSettings_->Path, (sizeof(applicationSharedLogSettings_->Path) / 2), sharedLogPath.c_str());
+    CopyToFixedBuffer(applicationSharedLogSettings_->Path, sharedLogPath.c_str());
 
     ::GUID const& gg = g.AsGUID();
     KGuid kg = gg;
@@ -317,7 +313,7 @@ void KtlLoggerNode::OpenAsyncOperation::OnStart(AsyncOperationSPtr const & thisS
             }
 #endif
 
-            StringCchCopyW(systemServicesSharedLogSettings_->Path, (sizeof(systemServicesSharedLogSettings_->Path) / 2), systemServicesSharedLogPath.c_str());
+            CopyToFixedBuffer(systemServicesSharedLogSettings_->Path, systemServicesSharedLogPath.c_str());
         }
 
         // pick a default log container id

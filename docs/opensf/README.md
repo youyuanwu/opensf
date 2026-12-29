@@ -1222,10 +1222,11 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
 directly. Use standard fixed-width limits instead of adding Windows limit
-macros there. KTL core, full and logger objects must not depend on `winsock2.h`,
-`strsafe.h` or `intsafe.h`. Use native socket types and checked arithmetic
-at the destination width. SF callers that need the SDK helpers' HRESULT
-and truncation semantics include their headers directly.
+macros there. The native build rejects `winsock2.h`, `strsafe.h` and
+`intsafe.h`. Check arithmetic at the destination width and use `std::in_range`
+before narrowing SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
+deduces the array capacity, keeps a terminated prefix on truncation and
+returns `false`. Map failures to the caller's error domain at the boundary.
 
 Keep the KXM driver interface
 independent of KTL: the user-space side of `KUShared.h` includes

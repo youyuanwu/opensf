@@ -11,7 +11,7 @@ module;
 #include <FabricInfrastructureService_.h>
 #include <FabricTokenValidationService_.h>
 #include <FabricUpgradeOrchestrationService_.h>
-#include <strsafe.h>
+#include <climits>
 #include "Common/ComProxyAsyncOperation.h"
 #include "Common/StringUtility.h"
 #include "Common/TimeSpan.h"
@@ -185,7 +185,7 @@ ErrorCode Api::ComProxySystemServiceBase<TComInterface>::EndCallSystemServiceInt
             publicOutput->get_String(),
             true,
             0,
-            STRSAFE_MAX_CCH,
+            INT_MAX,
             outputBlob
         );
     }

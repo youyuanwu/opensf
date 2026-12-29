@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include <strsafe.h>
+#include <winerror.h>
+#include "Common/BoundedString.h"
 
 template <> struct FabricSerializableTraits<RvdLogId>
 {
@@ -78,9 +79,9 @@ namespace KtlLogger
 
         Common::ErrorCode FromServiceModel(TxnReplicator::KtlLoggerSharedLogSettings const & settings)
         {
-            auto hr = StringCchCopyW(settings_->Path, sizeof(settings_->Path) / 2, settings.ContainerPath.c_str());
-            if (FAILED(hr)) 
-            { 
+            if (!Common::CopyToFixedBuffer(settings_->Path, settings.ContainerPath.c_str()))
+            {
+                auto const hr = HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
                 Trace.WriteWarning("SharedLogSettings", "Copy container path '{0}' failed: {1}", settings.ContainerPath, hr);
                 return Common::ErrorCode::FromHResult(hr); 
             }

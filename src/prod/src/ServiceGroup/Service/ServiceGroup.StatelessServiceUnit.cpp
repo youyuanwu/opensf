@@ -7,7 +7,7 @@
 #include "Common/ServiceInfoUtility.h"
 #include "Common/ComUnknownBase.h"
 #include "Common/JsonReaderHelper.h"
-#include <intsafe.h>
+#include <winerror.h>
 #include "Common/JsonWriter.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
@@ -63,10 +63,11 @@ STDMETHODIMP CStatelessServiceUnit::FinalConstruct(
         instanceId_
         );
 
-    ULONG initializationDataSize = 0;
-    HRESULT hr = ::SizeTToULong(serviceActivationInfo->ServiceGroupMemberInitializationData.size(), &initializationDataSize);
-    if (FAILED(hr))
+    auto const & initializationData = serviceActivationInfo->ServiceGroupMemberInitializationData;
+    HRESULT hr = S_OK;
+    if (!std::in_range<ULONG>(initializationData.size()))
     {
+        hr = HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
         ServiceGroupStatelessEventSource::GetEvents().Error_0_StatelessServiceGroupMember(
             reinterpret_cast<uintptr_t>(this),
             partitionId_,
@@ -94,8 +95,8 @@ STDMETHODIMP CStatelessServiceUnit::FinalConstruct(
     hr = factory->CreateInstance(
         serviceActivationInfo->ServiceType.c_str(),
         serviceActivationInfo->ServiceName.c_str(),
-        initializationDataSize,
-        serviceActivationInfo->ServiceGroupMemberInitializationData.data(),
+        static_cast<ULONG>(initializationData.size()),
+        initializationData.data(),
         partitionId_.AsGUID(),
         instanceId_,
         &innerStatelessServiceInstance_

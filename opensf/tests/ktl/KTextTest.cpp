@@ -6,7 +6,7 @@
 #include <unistd.h>
 #include <ktl.h>
 #include <ktrace.h>
-#include <strsafe.h>
+#include <winerror.h>
 #include <CommandLineParser.h>
 
 import opensf.os.environment;
@@ -105,13 +105,6 @@ static void CheckEnvironment()
 
 static void CheckBoundedText()
 {
-    WCHAR text[4];
-    size_t length = 0;
-    KInvariant(StringCchCopyW(text, 4, L"abc") == S_OK && text == L"abc"sv);
-    KInvariant(StringCchLengthW(text, 4, &length) == S_OK && length == 3);
-    KInvariant(StringCchLengthW(text, 3, &length) == STRSAFE_E_INVALID_PARAMETER);
-    KInvariant(StringCchCopyW(text, 4, L"abcd") == STRSAFE_E_INSUFFICIENT_BUFFER && text == L"abc"sv);
-
     // Disabled LTTng groups must skip argument evaluation without suppressing callbacks.
     int evaluations = 0;
     auto argument = [&] { ++evaluations; return "message"; };
@@ -133,7 +126,7 @@ static void CheckBoundedText()
     KInvariant(trace == "progress: 75%" && level == levelInfo);
     std::string message(511, 'x');
     KInvariant(__KDbgPrintf("%s", message.c_str()) == S_OK && trace == message);
-    KInvariant(__KDbgPrintf("%s!", message.c_str()) == STRSAFE_E_INSUFFICIENT_BUFFER && trace == message);
+    KInvariant(__KDbgPrintf("%s!", message.c_str()) == HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER) && trace == message);
     RegisterKtlTraceCallback(nullptr);
 }
 

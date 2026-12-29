@@ -6,7 +6,8 @@
 #include "Common/TraceEventContext.h"
 
 #include <stddef.h>
-#include <strsafe.h>
+#include <climits>
+#include "Common/BoundedString.h"
 #include "Common/IntegerTypes.h"
 
 import std;
@@ -22,12 +23,9 @@ uint16 TraceEventContext::GenerateContextSequenceId(size_t count)
 void TraceEventContext::WriteTraits<LPCWSTR>::Write(TraceEventContext & context, LPCWSTR t)
 {
     // Skip invalid strings without asserting: assertions themselves emit traces.
-    if (!t) return;
-    size_t length = 0;
-    while (length < STRSAFE_MAX_CCH && t[length] != L'\0') ++length;
-    if (length < STRSAFE_MAX_CCH)
+    if (auto text = BoundedString(t, INT_MAX))
     {
-        context.SetEventData(t, (length + 1) * sizeof(WCHAR));
+        context.SetEventData(t, (text->size() + 1) * sizeof(WCHAR));
     }
 }
 

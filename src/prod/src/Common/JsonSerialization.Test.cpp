@@ -2340,6 +2340,17 @@ namespace Common
     static const boost::ut::suite<"JSonSerializationTestSuite"> tests = []
     {
         using boost::ut::operator""_test;
+        "JSonSerializationTestSuite/StringTerminatorOverflow"_test = []
+        {
+            struct Reader
+            {
+                HRESULT GetStringLength(ULONG * length) { *length = UINT32_MAX; return S_OK; }
+                HRESULT GetStringValue(WCHAR *, ULONG) { return E_UNEXPECTED; }
+            } reader;
+            std::wstring value = L"unchanged";
+            expect(ReadJsonString(reader, value) == HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW));
+            expect(value == L"unchanged");
+        };
         "JSonSerializationTestSuite/SimpleMapWithVectorTest"_test = [] { Cases().SimpleMapWithVectorTest(); };
         "JSonSerializationTestSuite/JsonTestNull"_test = [] { Cases().JsonTestNull(); };
         "JSonSerializationTestSuite/PSDTest"_test = [] { Cases().PSDTest(); };

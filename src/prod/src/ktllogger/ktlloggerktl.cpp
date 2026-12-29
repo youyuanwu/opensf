@@ -4,7 +4,8 @@
 // ------------------------------------------------------------
 
 #include "LoggerNodeTypes.h"
-#include <strsafe.h>
+#include <winerror.h>
+#include "Common/BoundedString.h"
 
 import std;
 import opensf.common.tracing;
@@ -537,17 +538,14 @@ KtlLoggerInitializationContext::StartInitializeKtlLogger(
     __in_opt KAsyncContextBase* const ParentAsyncContext,
     __in_opt KAsyncContextBase::CompletionCallback CallbackPtr)
 {
-    HRESULT hr;
-
     _UseInprocLogger = UseInprocLogger;
     _MemoryLimits = MemoryLimits;
     _AccelerateFlushLimits = AccelerateFlushLimits;
     _SharedLogSettings = SharedLogSettings;
 
-    hr = StringCchCopyW(_NodeWorkDirectory, MAX_PATH, NodeWorkDirectory);
-
-    if (! SUCCEEDED(hr))
+    if (!Common::CopyToFixedBuffer(_NodeWorkDirectory, NodeWorkDirectory))
     {
+        auto const hr = NodeWorkDirectory ? HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER) : E_INVALIDARG;
         _FinalStatus = STATUS_INVALID_PARAMETER;
         _KtlLoggerNode->WriteTraceError(__LINE__, _State, hr);
     } else {

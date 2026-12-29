@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 #include "LeaseTypes.h"
-#include <strsafe.h>
+#include "Common/BoundedString.h"
 
 import std;
 import opensf.os.error;
@@ -801,7 +801,6 @@ Return Value:
 
 {
     DWORD BytesReturned = 0;
-    HRESULT WcharStringResult = E_FAIL;
 
     CREATE_LEASE_AGENT_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
@@ -1132,8 +1131,6 @@ Return Value:
 --*/
 
 {
-    HRESULT WcharStringResult = E_FAIL;
-    size_t WcharLength = 0;
     BOOL RefCountRegistered = FALSE;
     DWORD BytesReturned = 0;
     HANDLE LeaseAgent = NULL;
@@ -1181,11 +1178,7 @@ Return Value:
         INVALID_HANDLE_VALUE == LeasingApplicationIdentifier ||
         NULL == LeasingApplicationExpired ||
         NULL == RemoteLeasingApplicationExpired ||
-        S_OK != StringCchLengthW(
-            LeasingApplicationIdentifier,
-            MAX_PATH + 1,
-            &WcharLength
-            ))
+        !CopyToFixedBuffer(DeviceIoctlCreateInputBuffer.LeasingApplicationIdentifier, LeasingApplicationIdentifier))
     {
         opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
         return NULL;
@@ -1215,12 +1208,6 @@ Return Value:
     // Populate device IOCTL input buffer.
     //
     DeviceIoctlCreateInputBuffer.LeaseAgentHandle = LeaseAgent;
-    WcharStringResult = StringCchCopyW(
-        DeviceIoctlCreateInputBuffer.LeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        LeasingApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "RegisterLeasingApplication StringCchCopy failed ");
     DeviceIoctlCreateInputBuffer.IsArbitrationEnabled = (NULL != LeasingApplicationArbitrate);
     DeviceIoctlCreateInputBuffer.LeasingAppExpiryTimeoutMilliseconds = LeasingAppExpiryTimeoutMilliseconds;
 
@@ -1435,9 +1422,7 @@ Return Value:
 --*/
 
 {
-    HRESULT WcharStringResult = E_FAIL;
     DWORD BytesReturned = 0;
-    size_t WcharLength = 0;
 
     ESTABLISH_LEASE_INPUT_BUFFER_DEVICE_IOCTL DeviceIoctlEstablishInputBuffer{};
 
@@ -1459,11 +1444,7 @@ Return Value:
         NULL == RemoteSocketAddress ||
         INVALID_HANDLE_VALUE == LeasingApplication ||
         NULL == RemoteApplicationIdentifier ||
-        S_OK != StringCchLengthW(
-            RemoteApplicationIdentifier,
-            MAX_PATH + 1,
-            &WcharLength
-            )
+        !CopyToFixedBuffer(DeviceIoctlEstablishInputBuffer.RemoteLeasingApplicationIdentifier, RemoteApplicationIdentifier)
         ) {
 
         opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
@@ -1477,14 +1458,6 @@ Return Value:
     
     DeviceIoctlEstablishInputBuffer.LeasingApplicationHandle = LeasingApplication;
     DeviceIoctlEstablishInputBuffer.RemoteSocketAddress = *RemoteSocketAddress;
-
-    WcharStringResult = StringCchCopyW(
-        DeviceIoctlEstablishInputBuffer.RemoteLeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        RemoteApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "EstablishLease StringCchCopy failed ");
-    
     DeviceIoctlEstablishInputBuffer.RemoteLeaseAgentInstance = RemoteLeaseAgentInstance;
     DeviceIoctlEstablishInputBuffer.LeaseDurationType = LeaseDurationType;
 
@@ -1550,9 +1523,6 @@ Return Value:
 
 {
     DWORD BytesReturned = 0;
-    HRESULT WcharStringResult = E_FAIL;
-    size_t WcharLength = 0;
-
     TERMINATE_LEASE_BUFFER_DEVICE_IOCTL DeviceIoctlInputBuffer{};
 
     //
@@ -1569,10 +1539,7 @@ Return Value:
     //
     if (NULL == Lease ||
         INVALID_HANDLE_VALUE == Lease ||
-        S_OK != StringCchLengthW(
-            RemoteApplicationIdentifier,
-            MAX_PATH + 1,
-            &WcharLength)
+        !CopyToFixedBuffer(DeviceIoctlInputBuffer.RemoteLeasingApplicationIdentifier, RemoteApplicationIdentifier)
         )
     {
         opensf::os::set_last_error(ERROR_INVALID_PARAMETER);
@@ -1585,13 +1552,6 @@ Return Value:
     DeviceIoctlInputBuffer.LeasingApplicationHandle = LeasingApplication;
     
     DeviceIoctlInputBuffer.LeaseHandle = Lease;
-
-    WcharStringResult = StringCchCopyW(
-        DeviceIoctlInputBuffer.RemoteLeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        RemoteApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "TerminateLease StringCchCopy failed ");
 
     //
     // Create a device IOCTL and send it to the device.
@@ -1797,7 +1757,6 @@ GetRemoteLeaseExpirationTime(
     __out PLONG SubjectExpireTTL
     )
 {
-    HRESULT WcharStringResult = E_FAIL;
     DWORD BytesReturned = 0;
 
     REMOTE_LEASE_EXPIRATION_RESULT_INPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeInputBuffer{};
@@ -1805,12 +1764,10 @@ GetRemoteLeaseExpirationTime(
     REMOTE_LEASE_EXPIRATION_RESULT_OUTPUT_BUFFER DeviceIoctlGetRemoteExpirationTimeOutputBuffer{};
 
     DeviceIoctlGetRemoteExpirationTimeInputBuffer.LeasingApplicationHandle = LeasingApplication;
-    WcharStringResult = StringCchCopyW(
+    auto copied = CopyToFixedBuffer(
         DeviceIoctlGetRemoteExpirationTimeInputBuffer.RemoteLeasingApplicationIdentifier,
-        MAX_PATH + 1,
-        RemoteApplicationIdentifier
-        );
-    ASSERT_IFNOT(S_OK == WcharStringResult, "GetRemoteLeaseExpirationTime StringCchCopy failed ");
+        RemoteApplicationIdentifier);
+    ASSERT_IFNOT(copied, "GetRemoteLeaseExpirationTime invalid remote application identifier");
 
     auto DeviceIoctlReturn = DeviceIoControl(
         IOCTL_GET_REMOTE_LEASE_EXPIRATION_TIME,
@@ -1994,7 +1951,6 @@ UpdateSecuritySettings(
     Transport::SecuritySettings const* securitySettings)
 {
     DWORD BytesReturned = 0;
-    HRESULT WcharStringResult = E_FAIL;
 
     UPDATE_SECURITY_SETTINGS_INPUT_BUFFER updateSecuritySettingsInputBuffer{};
 

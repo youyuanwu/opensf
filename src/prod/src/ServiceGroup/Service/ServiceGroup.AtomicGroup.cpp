@@ -7,8 +7,9 @@
 #include "ServiceGroup.AsyncOperations.h"
 #include "ServiceGroup.ServiceGroupReplicationEventSource.h"
 #include "ServiceGroup.ServiceGroupStatefulEventSource.h"
-#include <intsafe.h>
+#include <winerror.h>
 
+import std;
 import opensf.common.tracing;
 
 using namespace ServiceGroup;
@@ -248,14 +249,12 @@ STDMETHODIMP CAtomicGroupCommitRollback::FinalConstruct(
         FABRIC_OPERATION_TYPE_COMMIT_ATOMIC_GROUP == atomicOperationType || FABRIC_OPERATION_TYPE_ROLLBACK_ATOMIC_GROUP == atomicOperationType, 
         "Unexpected operation type");
 
-    LONG operationCount;
-    HRESULT hr = ::SizeTToLong(count, &operationCount);
-    if (FAILED(hr))
+    if (!std::in_range<LONG>(count))
     {
-        return hr;
+        return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
     }
-        
-    count_ = operationCount;
+
+    count_ = static_cast<LONG>(count);
     const FABRIC_OPERATION_METADATA* operationMetadata = operation->get_Metadata();
     ASSERT_IF(NULL == operationMetadata, "Unexpected operation metadata");
 

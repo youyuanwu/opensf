@@ -7,7 +7,7 @@
 
 #include "IFabricSerializableStream.h"
 #include <cassert>
-#include <intsafe.h>
+#include <winerror.h>
 
 template<class T> struct ArrayUtility;
 
@@ -133,11 +133,9 @@ namespace Serialization
 
             if (K_STATUS_BUFFER_TOO_SMALL == status)
             {
-                ULONG allocSize;
-                status = ULongAdd(size, 1, &allocSize);
-                if (!NT_SUCCESS(status)) return status;
+                if (size == UINT32_MAX) return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
 
-                buffer.reset(new (std::nothrow) WCHAR[allocSize]);
+                buffer.reset(new (std::nothrow) WCHAR[size + 1]);
 
                 if (buffer == nullptr)
                 {
