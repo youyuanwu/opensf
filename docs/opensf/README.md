@@ -1182,8 +1182,10 @@ types, including `GUID`, `IID` and `CLSID` aliases for the native
 [GUID record](../../opensf/include/opensf/guid.h). These headers do not
 provide an OS runtime.
 Keep `windows.h` independent of file and process records. Only Common's
-`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`
-and `Common::SeekOrigin` for file operations and `KIoBufferElement::PageAccess`
+`File.h` and `Directory.h` pull in `FileRecords.h`. Use `Common::FileMode`,
+`FileAccess`, `FileShare`, `FileAttributes`, `MoveFileMode` and `SeekOrigin`
+for file operations. File access, sharing and attribute flags use the
+`FABRIC_FILE_*` encodings rather than WinBase macros. Use `KIoBufferElement::PageAccess`
 for buffer protection instead of global flag macros.
 The [logger](../../src/prod/src/ktllogger/sys/ktlshim/KtlLogMarshal.h) and
 [test driver](../../src/prod/ktl/src/tools/inc/KmUnitDefs.h) define their
@@ -1196,6 +1198,12 @@ positions in `Common/RealConsole.Linux.h`. Keep SCM, console control and
 Winsock startup declarations in Windows branches. The Linux XML reader
 creates its libxml memory stream through `XmlLiteWriterOutputStream`, not
 through a shell API.
+
+Limit `winnt.h` to security descriptors, SIDs and access rights at the
+security, lease and process boundaries. `Common/ThreadpoolWork.h` declares
+the opaque work handles used by the Linux callback adapter. For bitwise
+operations on flags, declare `DECLARE_ENUM_FLAGS(Enum)` in the enum's
+namespace with `Common/EnumFlags.h`, as in the repair task types.
 
 Use `import opensf.asio;` for application sockets and endpoints. The native
 build forbids `winsock2.h`. Keep `ktl.h` out of Common's endpoint, prefix,

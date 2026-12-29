@@ -30,7 +30,7 @@ AsyncOperationSPtr FauxLocalStore::BeginOpen(
 
 ErrorCode FauxLocalStore::EndOpen(
     AsyncOperationSPtr const & asyncOperation, 
-    __out ComPointer<::IFabricReplicator> &)
+    ComPointer<::IFabricReplicator> &)
 {
     return CompletedAsyncOperation::End(asyncOperation);
 }
@@ -45,7 +45,7 @@ AsyncOperationSPtr FauxLocalStore::BeginChangeRole(
 
 ErrorCode FauxLocalStore::EndChangeRole(
     AsyncOperationSPtr const & asyncOperation, 
-    __out std::wstring &)
+    std::wstring &)
 {
     return CompletedAsyncOperation::End(asyncOperation);
 }
@@ -97,7 +97,7 @@ ErrorCode FauxLocalStore::Insert(
     TransactionSPtr const &,
     std::wstring const &,
     std::wstring const &,
-    __in void const *,
+    void const *,
     size_t)
 {
     return ErrorCode::Success();
@@ -107,9 +107,9 @@ ErrorCode FauxLocalStore::Update(
     TransactionSPtr const &,
     std::wstring const &,
     std::wstring const &,
-    _int64,
+    FABRIC_SEQUENCE_NUMBER,
     std::wstring const &,
-    __in_opt void const *,
+    void const *,
     size_t)
 {
     return ErrorCode::Success();
@@ -119,7 +119,7 @@ ErrorCode FauxLocalStore::Delete(
     TransactionSPtr const &,
     std::wstring const &,
     std::wstring const &,
-    _int64)
+    FABRIC_SEQUENCE_NUMBER)
 {
     return ErrorCode::Success();
 }
@@ -145,7 +145,7 @@ ErrorCode FauxLocalStore::Transaction::Commit(
     ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber,
     TimeSpan const timeout)
 {
-    UNREFERENCED_PARAMETER(timeout);
+    (void)timeout;
 
     // No support for commit sequence number, hence set to default value of 0
     commitSequenceNumber = Store::ILocalStore::SequenceNumberIgnore;
@@ -164,7 +164,7 @@ AsyncOperationSPtr FauxLocalStore::Transaction::BeginCommit(
 
 ErrorCode FauxLocalStore::Transaction::EndCommit(
     AsyncOperationSPtr const & operation,
-    __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+    ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
 {
     // No support for commit sequence number, hence set to default value of 0
     commitSequenceNumber = Store::ILocalStore::SequenceNumberIgnore;
@@ -192,7 +192,7 @@ ErrorCode FauxLocalStore::Enumeration::MoveNext()
     return ErrorCode(ErrorCodeValue::EnumerationCompleted);
 }
 
-ErrorCode FauxLocalStore::Enumeration::CurrentOperationLSN(_int64 &)
+ErrorCode FauxLocalStore::Enumeration::CurrentOperationLSN(FABRIC_SEQUENCE_NUMBER &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }
@@ -208,25 +208,25 @@ ErrorCode FauxLocalStore::Enumeration::CurrentLastModifiedOnPrimaryFILETIME(FILE
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentType(
-    __inout std::wstring &)
+    std::wstring &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentKey(
-    __inout std::wstring &)
+    std::wstring &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentValue(
-    __inout std::vector<::byte> &)
+    std::vector<::byte> &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }
 
 ErrorCode FauxLocalStore::Enumeration::CurrentValueSize(
-    __inout size_t &)
+    size_t &)
 {
     Assert::CodingError("Not Supported since MoveNext always fails.");
 }

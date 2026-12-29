@@ -20,21 +20,21 @@ namespace ServiceModel
             Common::ByteBuffer const& initializationData,
             PartitionSchemeDescription::Enum partScheme,
             uint partitionCount_,       
-            __int64 lowKeyInt64_,
-            __int64 highKeyInt64_,
+            int64 lowKeyInt64_,
+            int64 highKeyInt64_,
             std::vector<std::wstring> const& partitionNames,
-            LONG instanceCount,
-            LONG TargetReplicaSize,
-            LONG MinReplicaSize,
+            Common::Win32Long instanceCount,
+            Common::Win32Long TargetReplicaSize,
+            Common::Win32Long MinReplicaSize,
             bool HasPersistedState,
             std::wstring const& placementConstraints,
             std::vector<Reliability::ServiceCorrelationDescription> const& correlations,
             std::vector<Reliability::ServiceLoadMetricDescription> const& metrics,
             std::vector<ServicePlacementPolicyDescription> const& placementPolicies,
             FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS flags,
-            DWORD ReplicaRestartWaitDurationSeconds,
-            DWORD QuorumLossWaitDurationSeconds,
-            DWORD StandByReplicaKeepDurationSeconds,
+            Common::Win32ULong ReplicaRestartWaitDurationSeconds,
+            Common::Win32ULong QuorumLossWaitDurationSeconds,
+            Common::Win32ULong StandByReplicaKeepDurationSeconds,
             FABRIC_MOVE_COST defaultMoveCost,
             ServicePackageActivationMode::Enum const servicePackageActivationMode,
             std::wstring const& serviceDnsName,
@@ -59,21 +59,21 @@ namespace ServiceModel
         __declspec(property(get=get_InitData)) Common::ByteBuffer const &InitializationData;
         __declspec(property(get=get_PartitionScheme)) PartitionSchemeDescription::Enum const &PartitionScheme;
         __declspec(property(get=get_PartitionCount)) uint const &PartitionCount;
-        __declspec(property(get=get_LowKey)) __int64 const &LowKeyInt64;
-        __declspec(property(get=get_HighKey)) __int64 const& HighKeyInt64;
+        __declspec(property(get=get_LowKey)) int64 const &LowKeyInt64;
+        __declspec(property(get=get_HighKey)) int64 const& HighKeyInt64;
         __declspec(property(get=get_PartitionNames)) std::vector<std::wstring> const& PartitionNames;
-        __declspec(property(get=get_InstanceCount)) LONG const& InstanceCount;
-        __declspec(property(get=get_TargetReplicaSize)) LONG const& TargetReplicaSetSize;
-        __declspec(property(get=get_MinReplicaSize)) LONG const& MinReplicaSetSize;
+        __declspec(property(get=get_InstanceCount)) Common::Win32Long const& InstanceCount;
+        __declspec(property(get=get_TargetReplicaSize)) Common::Win32Long const& TargetReplicaSetSize;
+        __declspec(property(get=get_MinReplicaSize)) Common::Win32Long const& MinReplicaSetSize;
         __declspec(property(get=get_HasPersistedState)) bool const& HasPersistedState;
         __declspec(property(get=get_PlacementConstraints)) std::wstring const &PlacementConstraints;
         __declspec(property(get=get_Correlations)) std::vector<Reliability::ServiceCorrelationDescription> const &Correlations;
         __declspec(property(get=get_Metrics)) std::vector<Reliability::ServiceLoadMetricDescription> const &Metrics;
         __declspec(property(get=get_PlacementPolicies)) std::vector<ServicePlacementPolicyDescription> const &PlacementPolicies;
         __declspec(property(get=get_Flags)) FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS Flags;
-        __declspec(property(get=get_ReplicaRestartWaitDurationSeconds)) DWORD ReplicaRestartWaitDurationSeconds;
-        __declspec(property(get=get_QuorumLossWaitDurationSeconds)) DWORD QuorumLossWaitDurationSeconds;
-        __declspec(property(get=get_StandByReplicaKeepDurationSeconds)) DWORD StandByReplicaKeepDurationSeconds;
+        __declspec(property(get=get_ReplicaRestartWaitDurationSeconds)) Common::Win32ULong ReplicaRestartWaitDurationSeconds;
+        __declspec(property(get=get_QuorumLossWaitDurationSeconds)) Common::Win32ULong QuorumLossWaitDurationSeconds;
+        __declspec(property(get=get_StandByReplicaKeepDurationSeconds)) Common::Win32ULong StandByReplicaKeepDurationSeconds;
         __declspec(property(get=get_IsServiceGroup, put=set_IsServiceGroup)) bool IsServiceGroup;
         __declspec(property(get=get_DefaultMoveCost)) FABRIC_MOVE_COST const DefaultMoveCost;
         __declspec(property(get=get_IsDefaultMoveCostSpecified)) bool const IsDefaultMoveCostSpecified;
@@ -88,18 +88,18 @@ namespace ServiceModel
         Common::ByteBuffer const& get_InitData() const { return initializationData_; }
         PartitionSchemeDescription::Enum const& get_PartitionScheme() const { return partitionDescription_.Scheme; }
         uint const& get_PartitionCount() const { return partitionDescription_.PartitionCount; }
-        __int64 const& get_LowKey() const { return partitionDescription_.LowKey; }
-        __int64 const& get_HighKey() const { return partitionDescription_.HighKey; }
+        int64 const& get_LowKey() const { return partitionDescription_.LowKey; }
+        int64 const& get_HighKey() const { return partitionDescription_.HighKey; }
         std::vector<std::wstring> const& get_PartitionNames() const { return partitionDescription_.PartitionNames; }
-        LONG const& get_InstanceCount() const { return instanceCount_; }
-        LONG const& get_TargetReplicaSize() const { return targetReplicaSetSize_; }
-        LONG const& get_MinReplicaSize() const { return minReplicaSetSize_; }
+        Common::Win32Long const& get_InstanceCount() const { return instanceCount_; }
+        Common::Win32Long const& get_TargetReplicaSize() const { return targetReplicaSetSize_; }
+        Common::Win32Long const& get_MinReplicaSize() const { return minReplicaSetSize_; }
         bool const& get_HasPersistedState() const { return hasPersistedState_; }
         std::wstring const & get_PlacementConstraints() const { return placementConstraints_; }
         FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS get_Flags() const { return flags_; }
-        DWORD get_ReplicaRestartWaitDurationSeconds() const { return replicaRestartWaitDurationSeconds_; }
-        DWORD get_QuorumLossWaitDurationSeconds() const { return quorumLossWaitDurationSeconds_; }
-        DWORD get_StandByReplicaKeepDurationSeconds() const { return standByReplicaKeepDurationSeconds_; }
+        Common::Win32ULong get_ReplicaRestartWaitDurationSeconds() const { return replicaRestartWaitDurationSeconds_; }
+        Common::Win32ULong get_QuorumLossWaitDurationSeconds() const { return quorumLossWaitDurationSeconds_; }
+        Common::Win32ULong get_StandByReplicaKeepDurationSeconds() const { return standByReplicaKeepDurationSeconds_; }
         bool get_IsServiceGroup() const { return isServiceGroup_; }
         void set_IsServiceGroup (bool value) { isServiceGroup_ = value; }
         void set_AppName(std::wstring const& appName) { applicationName_ = appName; }
@@ -139,7 +139,7 @@ namespace ServiceModel
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::CorrelationScheme, correlations_)
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServiceLoadMetrics, metrics_)
             SERIALIZABLE_PROPERTY(ServiceModel::Constants::ServicePlacementPolicies, placementPolicies_)
-            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::Flags, (LONG&)flags_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
+            SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::Flags, (Common::Win32Long&)flags_, serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL)
             SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::ReplicaRestartWaitDurationSeconds, replicaRestartWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_REPLICA_RESTART_WAIT_DURATION) != 0)))
             SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::QuorumLossWaitDurationSeconds, quorumLossWaitDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_QUORUM_LOSS_WAIT_DURATION) != 0)))
             SERIALIZABLE_PROPERTY_IF(ServiceModel::Constants::StandByReplicaKeepDurationSeconds, standByReplicaKeepDurationSeconds_, (serviceKind_ == FABRIC_SERVICE_KIND_STATEFUL && hasPersistedState_ && ((flags_ & FABRIC_STATEFUL_SERVICE_SETTINGS_STANDBY_REPLICA_KEEP_DURATION) != 0)))
@@ -162,16 +162,16 @@ namespace ServiceModel
         Common::ByteBuffer initializationData_;
         PartitionDescription partitionDescription_;     
         // stateless
-        LONG instanceCount_;
+        Common::Win32Long instanceCount_;
         // stateful
-        LONG targetReplicaSetSize_;
-        LONG minReplicaSetSize_;
+        Common::Win32Long targetReplicaSetSize_;
+        Common::Win32Long minReplicaSetSize_;
         bool hasPersistedState_;
 
         FABRIC_STATEFUL_SERVICE_FAILOVER_SETTINGS_FLAGS flags_;
-        DWORD replicaRestartWaitDurationSeconds_;
-        DWORD quorumLossWaitDurationSeconds_;
-        DWORD standByReplicaKeepDurationSeconds_;
+        Common::Win32ULong replicaRestartWaitDurationSeconds_;
+        Common::Win32ULong quorumLossWaitDurationSeconds_;
+        Common::Win32ULong standByReplicaKeepDurationSeconds_;
 
         std::wstring placementConstraints_;
         std::vector<Reliability::ServiceCorrelationDescription> correlations_;

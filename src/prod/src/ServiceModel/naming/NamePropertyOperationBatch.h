@@ -44,7 +44,7 @@ namespace Naming
 
         void AddDeletePropertyOperation(std::wstring const &);
         void AddCheckExistenceOperation(std::wstring const &, bool exists);
-        void AddCheckSequenceOperation(std::wstring const &, _int64);
+        void AddCheckSequenceOperation(std::wstring const &, int64);
         void AddGetPropertyOperation(std::wstring const &, bool includeValue = true);
 
         void AddCheckValuePropertyOperation(

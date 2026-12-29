@@ -17,7 +17,6 @@
 #include <openssl/x509_vfy.h>
 #include <stddef.h>
 #include <wincrypt.h>
-#include <winbase.h>
 #include "Common/ByteBuffer.h"
 #include "Common/CommonName.h"
 #include "Common/DateTime.h"

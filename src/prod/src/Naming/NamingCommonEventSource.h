@@ -16,11 +16,11 @@ namespace Naming
     class NamingCommonEventSource
     { 
     public:
-        DECLARE_STRUCTURED_TRACE( ADFTrace, uint16, std::wstring, Common::ErrorCode, __int64);
+        DECLARE_STRUCTURED_TRACE( ADFTrace, uint16, std::wstring, Common::ErrorCode, int64);
         DECLARE_STRUCTURED_TRACE( NamingUriTrace, uint16, std::wstring);
         DECLARE_STRUCTURED_TRACE( CuidTrace, uint16, Common::Guid);
-        DECLARE_STRUCTURED_TRACE( PSDTrace, uint16, Reliability::ServiceDescription, int, __int64, std::wstring, __int64, __int64, std::wstring);
-        DECLARE_STRUCTURED_TRACE( HandlerIdTrace, uint16, LONGLONG);
+        DECLARE_STRUCTURED_TRACE( PSDTrace, uint16, Reliability::ServiceDescription, int, int64, std::wstring, int64, int64, std::wstring);
+        DECLARE_STRUCTURED_TRACE( HandlerIdTrace, uint16, int64);
         DECLARE_STRUCTURED_TRACE( UnknownEnumValue, uint16, int);
         DECLARE_STRUCTURED_TRACE( InvalidEnumValue, uint16);
                         

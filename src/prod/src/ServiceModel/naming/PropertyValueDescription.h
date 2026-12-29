@@ -27,7 +27,7 @@ namespace Naming
 
         virtual Common::ErrorCode GetValueBytes(__out Common::ByteBuffer & buffer)
         {
-            UNREFERENCED_PARAMETER(buffer);
+            (void)buffer;
             return Common::ErrorCodeValue::InvalidArgument;
         }
 

@@ -71,8 +71,8 @@ namespace ServiceModel
             healthCheckStableDuration_);
 
     private:
-        static DWORD ToPublicTimeInSeconds(Common::TimeSpan const & time);
-        static Common::TimeSpan FromPublicTimeInSeconds(DWORD time);
+        static Common::Win32ULong ToPublicTimeInSeconds(Common::TimeSpan const & time);
+        static Common::TimeSpan FromPublicTimeInSeconds(Common::Win32ULong time);
 
         MonitoredUpgradeFailureAction::Enum failureAction_;
         Common::TimeSpan healthCheckWaitDuration_;

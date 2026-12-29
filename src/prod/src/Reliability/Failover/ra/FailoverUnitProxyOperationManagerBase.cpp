@@ -82,7 +82,7 @@ bool FailoverUnitProxyOperationManagerBase::TryStartMultiInstanceOperation(
     Common::ApiMonitoring::ApiName::Enum apiName,
     std::wstring const & metadata,
     Reliability::ReplicaDescription const & replicaDescription,
-    __out ExecutingOperation & storage)
+    ExecutingOperation & storage)
 {
     auto apiCallDescription = CreateApiCallDescription(apiName, metadata, replicaDescription);
 

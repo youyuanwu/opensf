@@ -222,8 +222,8 @@ ConstraintCheckResult PreferredLocationConstraint::CheckSolutionAndGenerateSubsp
     Common::Random & random,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr) const
 {
-    UNREFERENCED_PARAMETER(random);
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)random;
+    (void)useNodeBufferCapacity;
 
     auto invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed);
 
@@ -257,7 +257,7 @@ void PreferredLocationConstraint::GetTargetNodes(
     NodeSet & candidateNodes,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr) const
 {
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     PartitionEntry const* partition = replica->Partition;
     if (partition->Service->OnEveryNode)

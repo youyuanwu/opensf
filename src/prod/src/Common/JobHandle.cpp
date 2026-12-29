@@ -5,7 +5,6 @@
 
 #include "Common/JobHandle.h"
 #include <memory>
-#include <winbase.h>
 #include "Common/HandleBase.h"
 #include "Common/Utility.h"
 

@@ -112,7 +112,7 @@ namespace Naming
 
         Transport::ISendTarget::SPtr entreeServiceProxySendTarget_;
         std::wstring entreeServiceProxyClientId_;
-        DWORD entreeServiceProxyProcessId_;
+        uint32 entreeServiceProxyProcessId_;
         std::unique_ptr<Common::CommonTimedJobQueue<EntreeServiceToProxyIpcChannel>> requestJobQueue_;
     };
 }

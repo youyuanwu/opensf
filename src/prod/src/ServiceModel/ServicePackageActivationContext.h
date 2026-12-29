@@ -5,9 +5,8 @@
 
 #pragma once 
 
-#include <sal.h>
 #include <string>
-#include <windows.h>
+#include "Common/Win32Types.h"
 #include "Common/EnumTrace.h"
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
@@ -21,7 +20,7 @@ namespace ServiceModel
 {
     namespace ServicePackageActivationMode
     {
-        enum Enum : ULONG
+        enum Enum : Common::Win32ULong
         {
             SharedProcess = 0,
             ExclusiveProcess = 1,
@@ -29,10 +28,10 @@ namespace ServiceModel
             LastValidEnum = ExclusiveProcess
         };
 
-        void WriteToTextWriter(__in Common::TextWriter & w, Enum const & e);
+        void WriteToTextWriter(Common::TextWriter & w, Enum const & e);
 
-        ::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(__in Enum);
-        Common::ErrorCode FromPublicApi(__in ::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE, __out Enum &);
+        ::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE ToPublicApi(Enum);
+        Common::ErrorCode FromPublicApi(::FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE, Enum &);
 
         DECLARE_ENUM_STRUCTURED_TRACE(ServicePackageActivationMode)
 
@@ -84,14 +83,14 @@ namespace ServiceModel
         
         static Common::ErrorCode FromString(
             std::wstring const & isolationContextStr, 
-            __out ServicePackageActivationContext & isolationContext);
+            ServicePackageActivationContext & isolationContext);
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
         static Common::ErrorCode FromEnvironmentMap(
             Common::EnvironmentMap const & envMap,
-            __out ServicePackageActivationContext & isolationContext);
+            ServicePackageActivationContext & isolationContext);
 
         FABRIC_FIELDS_02(activationGuid_, activationMode_);
 

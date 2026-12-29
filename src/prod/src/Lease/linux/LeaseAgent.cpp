@@ -2331,7 +2331,7 @@ Return Value:
     NTSTATUS status = STATUS_SUCCESS;
     LEASE_MESSAGE_TYPE ResponseType = LEASE_RESPONSE;
 
-    TerminateExpiration.QuadPart = MAXLONGLONG;
+    TerminateExpiration.QuadPart = INT64_MAX;
     OutgoingMsgId.QuadPart = 0;
 
     if (RELAY_REQUEST == MessageType)
@@ -4312,7 +4312,7 @@ Return Value:
 
 {
     LARGE_INTEGER TerminateExpiration;
-    TerminateExpiration.QuadPart = MAXLONGLONG;
+    TerminateExpiration.QuadPart = INT64_MAX;
 
     //
     // the subject lease is terminated.

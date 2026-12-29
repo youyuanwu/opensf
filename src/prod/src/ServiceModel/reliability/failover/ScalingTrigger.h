@@ -49,7 +49,7 @@ namespace Reliability
         virtual Common::SfStatus GetTypeInformation(
             __out Serialization::FabricTypeInformation & typeInformation) const;
 
-        static HRESULT CheckScalingTrigger(std::shared_ptr<ScalingTrigger> *);
+        static Common::SfResult CheckScalingTrigger(std::shared_ptr<ScalingTrigger> *);
 
         static ScalingTriggerSPtr CreateSPtr(ScalingTriggerKind::Enum kind);
 

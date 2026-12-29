@@ -40,7 +40,7 @@ namespace ServiceModel
 
     private:
         std::wstring packageName_;
-        DWORD sharingScope_;
+        Common::Win32ULong sharingScope_;
     };
  /*   DEFINE_USER_ARRAY_UTILITY(PackageSharingPolicyQueryObject);*/
 }

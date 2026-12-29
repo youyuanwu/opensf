@@ -42,7 +42,7 @@ namespace Naming
         void ProcessPsdForCurrentRequestData(
             Common::AsyncOperationSPtr const &,
             PartitionedServiceDescriptorSPtr const &,
-            __int64 storeVersion,
+            int64 storeVersion,
             Common::ErrorCode const &);
 
         void WaitForNextBroadcast(Common::AsyncOperationSPtr const &);
@@ -66,7 +66,7 @@ namespace Naming
         bool TryAddFailureToReply(
             ServiceLocationNotificationRequestData const &,
             Common::ErrorCodeValue::Enum const,
-            __int64 storeVersion);
+            int64 storeVersion);
 
         void CompleteWithCurrentResultsOrError(
             Common::AsyncOperationSPtr const &,

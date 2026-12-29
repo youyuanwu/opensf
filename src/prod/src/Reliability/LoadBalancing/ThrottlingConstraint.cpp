@@ -22,8 +22,8 @@ void ThrottlingSubspace::GetTargetNodes(TempSolution const & tempSolution,
     bool useNodeBufferCapacity,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)useNodeBufferCapacity;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     if (!replica->CanBeThrottled)
     {
@@ -67,7 +67,7 @@ IViolationUPtr ThrottlingConstraint::GetViolations(TempSolution const & solution
     bool useNodeBufferCapacity,
     Common::Random & random) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)useNodeBufferCapacity;
     PlacementReplicaSet invalidReplicas = GetInvalidReplicas(solution, changedOnly, relaxed, random);
     return make_unique<ReplicaSetViolation> (move(invalidReplicas));
 }
@@ -79,7 +79,7 @@ ConstraintCheckResult ThrottlingConstraint::CheckSolutionAndGenerateSubspace(Tem
     Common::Random & random,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)useNodeBufferCapacity;
 
     auto invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed, random);
     return ConstraintCheckResult(std::make_unique<ThrottlingSubspace>(relaxed), move(invalidReplicas));

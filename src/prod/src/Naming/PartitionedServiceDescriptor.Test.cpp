@@ -604,13 +604,13 @@ namespace Naming
         for (int partitionCount = 1; partitionCount <= 100; ++partitionCount)
         {
             auto description = CreateServiceDescription(L"fabric:/Greenwood", partitionCount);
-            for (__int64 low = 0; low <= 1; ++low)
+            for (int64 low = 0; low <= 1; ++low)
             {
-                for (__int64 high = low + partitionCount - 1; high <= partitionCount + 100U; ++high)
+                for (int64 high = low + partitionCount - 1; high <= partitionCount + 100U; ++high)
                 {
                     PartitionedServiceDescriptor psd;
                     expect(PartitionedServiceDescriptor::Create(description, low, high, psd).IsSuccess()) << fatal;
-                    for (__int64 toTest = low; toTest <= high; ++toTest)
+                    for (int64 toTest = low; toTest <= high; ++toTest)
                     {
                         ConsistencyUnitId cuid;
                         bool success = psd.TryGetCuid(PartitionKey(toTest), cuid);
@@ -630,12 +630,12 @@ namespace Naming
                         }
                     }
 
-                    __int64 negativeLow = low - 150;
-                    __int64 negativeHigh = high - 150;
+                    int64 negativeLow = low - 150;
+                    int64 negativeHigh = high - 150;
 
                     PartitionedServiceDescriptor psd2;
                     expect(PartitionedServiceDescriptor::Create(description, negativeLow, negativeHigh, psd2).IsSuccess()) << fatal;
-                    for (__int64 toTest = negativeLow; toTest <= negativeHigh; ++toTest)
+                    for (int64 toTest = negativeLow; toTest <= negativeHigh; ++toTest)
                     {
                         ConsistencyUnitId cuid;
                         bool success = psd2.TryGetCuid(PartitionKey(toTest), cuid);
@@ -669,13 +669,13 @@ namespace Naming
             CreateServiceGroupDescription(first, true, count, 2 * count);
             CreateServiceGroupDescription(second, true, count, 2 * count);
 
-            expect(CServiceGroupDescription::Equals(first, first, TRUE).IsSuccess()) << fatal;
-            expect(CServiceGroupDescription::Equals(second, second, TRUE).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(first, first, true).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(second, second, true).IsSuccess()) << fatal;
 
-            expect(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess()) << fatal;
-            expect(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess()) << fatal;
-            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
+            expect(CServiceGroupDescription::Equals(first, second, true).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(second, first, true).IsSuccess()) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
@@ -683,13 +683,13 @@ namespace Naming
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            expect(CServiceGroupDescription::Equals(serializedFirst, serializedFirst, TRUE).IsSuccess()) << fatal;
-            expect(CServiceGroupDescription::Equals(serializedSecond, serializedSecond, TRUE).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(serializedFirst, serializedFirst, true).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(serializedSecond, serializedSecond, true).IsSuccess()) << fatal;
 
-            expect(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess()) << fatal;
-            expect(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess()) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
+            expect(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, true).IsSuccess()) << fatal;
+            expect(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, true).IsSuccess()) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, false).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
@@ -719,10 +719,10 @@ namespace Naming
 
             second.ServiceGroupMemberData.erase(begin(second.ServiceGroupMemberData));
 
-            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
@@ -730,10 +730,10 @@ namespace Naming
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, false).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
@@ -763,10 +763,10 @@ namespace Naming
 
             second.ServiceGroupMemberData[0].ServiceName = L"other";
 
-            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
@@ -774,10 +774,10 @@ namespace Naming
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, false).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
@@ -807,10 +807,10 @@ namespace Naming
 
             second.ServiceGroupMemberData[0].Metrics.erase(begin(second.ServiceGroupMemberData[0].Metrics));
 
-            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
@@ -818,10 +818,10 @@ namespace Naming
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, false).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 
@@ -851,10 +851,10 @@ namespace Naming
 
             second.ServiceGroupMemberData[0].Metrics[0].Name = L"other";
 
-            expect(!(CServiceGroupDescription::Equals(first, second, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(first, second, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(second, first, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(first, second, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(second, first, false).IsSuccess())) << fatal;
 
             vector<byte> serializedFirst;
             vector<byte> serializedSecond;
@@ -862,10 +862,10 @@ namespace Naming
             expect(FabricSerializer::Serialize(&first, serializedFirst).IsSuccess()) << fatal;
             expect(FabricSerializer::Serialize(&second, serializedSecond).IsSuccess()) << fatal;
 
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, TRUE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, FALSE).IsSuccess())) << fatal;
-            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, FALSE).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, true).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedFirst, serializedSecond, false).IsSuccess())) << fatal;
+            expect(!(CServiceGroupDescription::Equals(serializedSecond, serializedFirst, false).IsSuccess())) << fatal;
 
             ServiceDescription description = CreateServiceDescription(L"fabric:/application/group", 1);
 

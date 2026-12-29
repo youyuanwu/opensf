@@ -28,7 +28,7 @@ namespace Naming
         bool TryAcceptRequest(
             Common::ActivityId const &,
             TKey const &, 
-            __int64 requestInstance,
+            int64 requestInstance,
             __out Transport::MessageUPtr & failureReply);
 
         void Stop();
@@ -36,7 +36,7 @@ namespace Naming
     private:
         struct InstanceEntry
         {
-            __int64 RequestInstance;
+            int64 RequestInstance;
             Common::DateTime ReceiveTimestamp;
         };
 

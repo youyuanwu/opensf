@@ -45,7 +45,7 @@ namespace Reliability
         virtual Common::SfStatus GetTypeInformation(
             __out Serialization::FabricTypeInformation & typeInformation) const;
 
-        static HRESULT CheckScalingMechanism(std::shared_ptr<ScalingMechanism> *);
+        static Common::SfResult CheckScalingMechanism(std::shared_ptr<ScalingMechanism> *);
 
         static ScalingMechanismSPtr CreateSPtr(ScalingMechanismKind::Enum kind);
 

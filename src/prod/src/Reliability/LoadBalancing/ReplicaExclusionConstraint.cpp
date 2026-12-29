@@ -19,8 +19,8 @@ void ReplicaExclusionStaticConstraint::GetTargetNodes(
     NodeSet & candidateNodes,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)tempSolution;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     replica->Partition->ForEachExistingReplica([&](PlacementReplica const* r)
     {
@@ -33,7 +33,7 @@ void ReplicaExclusionStaticConstraint::GetTargetNodes(
 
 bool ReplicaExclusionStaticConstraint::CheckReplica(TempSolution const& tempSolution, PlacementReplica const* replica, NodeEntry const* target) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
+    (void)tempSolution;
 
     ASSERT_IF(replica == nullptr || target == nullptr, "Replica or target node are empty {0} {1}", replica, target);
 
@@ -60,8 +60,8 @@ void ReplicaExclusionDynamicSubspace::GetTargetNodes(
     bool useNodeBufferCapacity,
 	NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-	UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)useNodeBufferCapacity;
+	(void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     auto const& replicaPlacement = tempSolution.PartitionPlacements[replica->Partition];
 
@@ -81,9 +81,9 @@ IViolationUPtr ReplicaExclusionDynamicConstraint::GetViolations(
     bool useNodeBufferCapacity,
     Random& random) const
 {
-    UNREFERENCED_PARAMETER(relaxed); // this is hard constraint and will never be relaxed
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(random);
+    (void)relaxed; // this is hard constraint and will never be relaxed
+    (void)useNodeBufferCapacity;
+    (void)random;
     set<PartitionEntry const*> invalidPartitions;
 
     tempSolution.ForEachPartition(changedOnly, [&](PartitionEntry const* partition) -> bool
@@ -110,8 +110,8 @@ ConstraintCheckResult ReplicaExclusionDynamicConstraint::CheckSolutionAndGenerat
     Random & random,
 	std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(relaxed); // this is hard constraint and will never be relaxed
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)relaxed; // this is hard constraint and will never be relaxed
+    (void)useNodeBufferCapacity;
 
     PlacementReplicaSet invalidReplicas;
 

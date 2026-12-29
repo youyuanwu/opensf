@@ -41,17 +41,17 @@ namespace ServiceModel
         FABRIC_FIELDS_11(LastExitCode, LastActivationTime, LastExitTime, LastSuccessfulActivationTime, LastSuccessfulExitTime, ActivationFailureCount, ContinuousActivationFailureCount, ExitFailureCount, ContinuousExitFailureCount, ActivationCount, ExitCount)
 
     public:
-        DWORD LastExitCode;
+        Common::Win32ULong LastExitCode;
         Common::DateTime LastActivationTime;
         Common::DateTime LastExitTime;
         Common::DateTime LastSuccessfulActivationTime;
         Common::DateTime LastSuccessfulExitTime;
-        ULONG ActivationFailureCount;
-        ULONG ContinuousActivationFailureCount;
-        ULONG ExitFailureCount;
-        ULONG ContinuousExitFailureCount;
-        ULONG ActivationCount;
-        ULONG ExitCount;
+        Common::Win32ULong ActivationFailureCount;
+        Common::Win32ULong ContinuousActivationFailureCount;
+        Common::Win32ULong ExitFailureCount;
+        Common::Win32ULong ContinuousExitFailureCount;
+        Common::Win32ULong ActivationCount;
+        Common::Win32ULong ExitCount;
 
     };
 }

@@ -19,12 +19,12 @@ namespace Store
         // OperationNumberUnspecified is used to indicate caller is not requesting the operation number
         // to be set to a specific value as part of the DML operation.
         //
-        static const _int64 OperationNumberUnspecified = -1;
+        static const FABRIC_SEQUENCE_NUMBER OperationNumberUnspecified = -1;
         //
         // SequenceNumberIgnore is used to indicate no optimistic concurrency check
         // should to be performed.
         //
-        static const _int64 SequenceNumberIgnore = 0;
+        static const FABRIC_SEQUENCE_NUMBER SequenceNumberIgnore = 0;
                 
         virtual bool StoreExists() { return false; };
 
@@ -55,13 +55,13 @@ namespace Store
         // - SequenceNumberDeferred: Avoids writing the sequence number now because it will be updated
         //   later during this transaction.
         virtual Common::ErrorCode Insert(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in void const * value,
-            __in size_t valueSizeInBytes,
-            __in _int64 operationNumber = ILocalStore::OperationNumberUnspecified,
-            __in FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            void const * value,
+            size_t valueSizeInBytes,
+            FABRIC_SEQUENCE_NUMBER operationNumber = ILocalStore::OperationNumberUnspecified,
+            FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
 
         // Updates an existing row.
         //
@@ -75,35 +75,35 @@ namespace Store
         // - SequenceNumberDeferred: Avoids writing the sequence number now because it will be updated
         //   later during this transaction.
         virtual Common::ErrorCode Update(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in _int64 checkOperationNumber,
-            __in std::wstring const & newKey,
-            __in_opt void const * newValue,
-            __in size_t valueSizeInBytes,
-            __in _int64 operationNumber = ILocalStore::OperationNumberUnspecified,
-            __in FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            FABRIC_SEQUENCE_NUMBER checkOperationNumber,
+            std::wstring const & newKey,
+            void const * newValue,
+            size_t valueSizeInBytes,
+            FABRIC_SEQUENCE_NUMBER operationNumber = ILocalStore::OperationNumberUnspecified,
+            FILETIME const * lastModifiedOnPrimaryUtc = nullptr) = 0;
 
         // Deletes an existing row.
         // checkSequenceNumber: If not 0, the update only occurs if the existing sequenceNumber
         //   matches checkSequenceNumber exactly.
         virtual Common::ErrorCode Delete(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __in _int64 checkOperationNumber = ILocalStore::OperationNumberUnspecified) = 0;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & key,
+            FABRIC_SEQUENCE_NUMBER checkOperationNumber = ILocalStore::OperationNumberUnspecified) = 0;
 
         virtual Common::ErrorCode GetOperationLSN(
             TransactionSPtr const & transaction,
             std::wstring const & type,
             std::wstring const & key,
-            __out ::FABRIC_SEQUENCE_NUMBER & operationLSN)
+            ::FABRIC_SEQUENCE_NUMBER & operationLSN)
         {
-            UNREFERENCED_PARAMETER(transaction);
-            UNREFERENCED_PARAMETER(type);
-            UNREFERENCED_PARAMETER(key);
-            UNREFERENCED_PARAMETER(operationLSN);
+            (void)transaction;
+            (void)type;
+            (void)key;
+            (void)operationLSN;
 
             return Common::ErrorCodeValue::NotImplemented;
         }
@@ -114,9 +114,9 @@ namespace Store
                 std::wstring const & type,
                 std::wstring const & key)
         {
-            UNREFERENCED_PARAMETER(transaction);
-            UNREFERENCED_PARAMETER(type);
-            UNREFERENCED_PARAMETER(key);
+            (void)transaction;
+            (void)type;
+            (void)key;
 
             return Common::ErrorCodeValue::NotImplemented;
         }
@@ -134,16 +134,16 @@ namespace Store
             TransactionSPtr const & transaction,
             std::wstring const & type,
             std::wstring const & key,
-            __in ::FABRIC_SEQUENCE_NUMBER operationLSN) = 0;
+            ::FABRIC_SEQUENCE_NUMBER operationLSN) = 0;
 
         virtual Common::ErrorCode CreateEnumerationByOperationLSN(
-            __in TransactionSPtr const & transaction,
-            __in _int64 fromOperationNumber,
-            __out EnumerationSPtr & enumerationSPtr) = 0;
+            TransactionSPtr const & transaction,
+            FABRIC_SEQUENCE_NUMBER fromOperationNumber,
+            EnumerationSPtr & enumerationSPtr) = 0;
 
         virtual Common::ErrorCode GetLastChangeOperationLSN(
-            __in TransactionSPtr const & transaction,
-            __out ::FABRIC_SEQUENCE_NUMBER & operationLSN) = 0;
+            TransactionSPtr const & transaction,
+            ::FABRIC_SEQUENCE_NUMBER & operationLSN) = 0;
 
         /// <summary>
         /// Backs up the local store to the specified directory.
@@ -153,8 +153,8 @@ namespace Store
         /// <returns>ErrorCode::Success() if the backup was successfully done. An appropriate ErrorCode otherwise.</returns>
 		virtual Common::ErrorCode Backup(std::wstring const & dir, StoreBackupOption::Enum backupOption = StoreBackupOption::Full)
         { 
-            UNREFERENCED_PARAMETER(dir);
-            UNREFERENCED_PARAMETER(backupOption);
+            (void)dir;
+            (void)backupOption;
             return Common::ErrorCodeValue::NotImplemented; 
         }
 
@@ -162,8 +162,8 @@ namespace Store
             std::wstring const & dir, 
             std::wstring const & instanceName)
         { 
-            UNREFERENCED_PARAMETER(dir);
-            UNREFERENCED_PARAMETER(instanceName);
+            (void)dir;
+            (void)instanceName;
             return Common::ErrorCodeValue::NotImplemented; 
         }
 
@@ -172,11 +172,11 @@ namespace Store
         // to avoid extra copying) and return merged directory. Each local store have its own implementation
         // specific backup directory structure for backup and should override this function.
         virtual Common::ErrorCode MergeBackupChain(
-            std::map<ULONG, std::wstring> const & backupChainOrderedDirList,
-            __out std::wstring & mergedBackupDir)
+            std::map<Common::Win32ULong, std::wstring> const & backupChainOrderedDirList,
+            std::wstring & mergedBackupDir)
         {
-            UNREFERENCED_PARAMETER(backupChainOrderedDirList);
-            UNREFERENCED_PARAMETER(mergedBackupDir);
+            (void)backupChainOrderedDirList;
+            (void)mergedBackupDir;
 
             return Common::ErrorCodeValue::NotImplemented;
         }
@@ -200,7 +200,7 @@ namespace Store
 
         virtual Common::ErrorCode PrepareRestore(std::wstring const & dir)
         { 
-            UNREFERENCED_PARAMETER(dir);
+            (void)dir;
             return Common::ErrorCodeValue::NotImplemented; 
         }
         
@@ -208,12 +208,12 @@ namespace Store
         // Query
         //
 
-        virtual Common::ErrorCode EstimateRowCount(__out size_t &)
+        virtual Common::ErrorCode EstimateRowCount(size_t &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }
 
-        virtual Common::ErrorCode EstimateDbSizeBytes(__out size_t &)
+        virtual Common::ErrorCode EstimateDbSizeBytes(size_t &)
         {
             return Common::ErrorCodeValue::NotImplemented;
         }

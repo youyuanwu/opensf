@@ -19,15 +19,15 @@ namespace Hosting2
         {
         }
 
-        PodPortMapping(std::wstring hostIp, Protocol proto, ULONG containerPort, ULONG hostPort)
+        PodPortMapping(std::wstring hostIp, Protocol proto, Common::Win32ULong containerPort, Common::Win32ULong hostPort)
         : HostIp(hostIp), Proto(proto), ContainerPort(containerPort), HostPort(hostPort)
         {
         }
 
         std::wstring HostIp;
         Protocol Proto;
-        ULONG ContainerPort;
-        ULONG HostPort;
+        Common::Win32ULong ContainerPort;
+        Common::Win32ULong HostPort;
 
         void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
 

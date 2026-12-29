@@ -25,8 +25,8 @@ void ScaleoutCountSubspace::GetTargetNodes(
     bool useNodeBufferCapacity,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)useNodeBufferCapacity;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     ApplicationEntry const* application = replica->Partition->Service->Application;
     if (!application || application->ScaleoutCount == 0)
@@ -100,7 +100,7 @@ IViolationUPtr ScaleoutCountConstraint::GetViolations(
     bool useNodeBufferCapacity,
     Random& random) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)useNodeBufferCapacity;
     map<ApplicationEntry const*, set<NodeEntry const *>> appNodes;
     PlacementReplicaSet invalidReplicas  = GetInvalidReplicas(tempSolution, changedOnly, relaxed, random, appNodes);
 
@@ -127,7 +127,7 @@ ConstraintCheckResult ScaleoutCountConstraint::CheckSolutionAndGenerateSubspace(
     Random & random,
     std::shared_ptr<IConstraintDiagnosticsData> const diagnosticsDataPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(useNodeBufferCapacity);
+    (void)useNodeBufferCapacity;
 
     std::map<ApplicationEntry const*, std::set<NodeEntry const *>> appNodes;
     PlacementReplicaSet invalidReplicas = GetInvalidReplicas(tempSolution, changedOnly, relaxed, random, appNodes, diagnosticsDataPtr);

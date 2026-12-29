@@ -21,7 +21,7 @@ namespace Query
             DECLARE_STRUCTURED_TRACE( QueryUnknownArgument, std::wstring, std::wstring);
             DECLARE_STRUCTURED_TRACE( ProcessingParallelQuery, Common::ActivityId, std::wstring, QueryNames::Trace);
             DECLARE_STRUCTURED_TRACE( QueryUnknownArgumentSet, std::wstring);
-            DECLARE_STRUCTURED_TRACE( ProcessingSequentialQuery, Common::ActivityId, std::wstring, QueryNames::Trace, LONGLONG, QueryNames::Trace);
+            DECLARE_STRUCTURED_TRACE( ProcessingSequentialQuery, Common::ActivityId, std::wstring, QueryNames::Trace, int64, QueryNames::Trace);
 
             QueryEventSource()
                 : QUERY_STRUCTURED_TRACE( QueryForward, 5, Noise, "QueryMessageHandler at '{0}' forwarding query to handler at '{1}' with metadata '{2}'", "sourceQueryHandler", "destiationQueryHandler", "destinationQueryHandlerMetadata")

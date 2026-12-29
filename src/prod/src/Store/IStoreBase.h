@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/ByteBufferTypes.h"
+#include "Common/DateTimeInterop.h"
 #include "Store/StoreBase.h"
 
 namespace Store
@@ -37,8 +39,8 @@ namespace Store
         // Create a transaction with the specific isolation level
         //
         virtual Common::ErrorCode CreateTransaction(
-            __in ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
-            __out TransactionSPtr & transactionSPtr)
+            ::FABRIC_TRANSACTION_ISOLATION_LEVEL isolationLevel,
+            TransactionSPtr & transactionSPtr)
         {
             return GetDefaultIsolationLevel() == isolationLevel ? CreateTransaction(transactionSPtr) : Common::ErrorCodeValue::InvalidOperation;
         }
@@ -47,7 +49,7 @@ namespace Store
         // Create a transaction with the default isolation level of the ILocalStore instance
         //
         virtual Common::ErrorCode CreateTransaction(
-            __out TransactionSPtr & transactionSPtr) = 0;
+            TransactionSPtr & transactionSPtr) = 0;
 
         virtual FILETIME GetStoreUtcFILETIME() = 0;
 
@@ -59,50 +61,50 @@ namespace Store
             virtual Common::ErrorCode CheckAborted() { return Common::ErrorCodeValue::Success; }
 
             virtual Common::AsyncOperationSPtr BeginCommit(
-                __in Common::TimeSpan const timeout,
-                __in Common::AsyncCallback const & callback,
-                __in Common::AsyncOperationSPtr const & state)
+                Common::TimeSpan const timeout,
+                Common::AsyncCallback const & callback,
+                Common::AsyncOperationSPtr const & state)
             {
                 auto error = Commit(timeout);
                 return Common::AsyncOperation::CreateAndStart<Common::CompletedAsyncOperation>(error, callback, state);
             }
 
             virtual Common::ErrorCode EndCommit(
-                __in Common::AsyncOperationSPtr const & operation,
-                __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
+                Common::AsyncOperationSPtr const & operation,
+                ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber)
             {
                 commitSequenceNumber = -1;
                 return Common::AsyncOperation::End<Common::CompletedAsyncOperation>(operation)->Error;
             }
 
             virtual Common::ErrorCode EndCommit(
-                __in Common::AsyncOperationSPtr const & operation)
+                Common::AsyncOperationSPtr const & operation)
             {
                 ::FABRIC_SEQUENCE_NUMBER dontCareSequenceNumber;
                 return EndCommit(operation, dontCareSequenceNumber);
             }
 
             virtual Common::ErrorCode Commit(
-                __in Common::TimeSpan const timeout = Common::TimeSpan::MaxValue)
+                Common::TimeSpan const timeout = Common::TimeSpan::MaxValue)
             {
                 ::FABRIC_SEQUENCE_NUMBER dontCareSequenceNumber;
                 return Commit(dontCareSequenceNumber, timeout);
             }
 
             virtual Common::ErrorCode Commit(
-                __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber,
-                __in Common::TimeSpan const timeout = Common::TimeSpan::MaxValue) = 0;
+                ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber,
+                Common::TimeSpan const timeout = Common::TimeSpan::MaxValue) = 0;
 
             virtual Common::AsyncOperationSPtr BeginRollback(
-                __in Common::AsyncCallback const & callback,
-                __in Common::AsyncOperationSPtr const & state)
+                Common::AsyncCallback const & callback,
+                Common::AsyncOperationSPtr const & state)
             {
                 Rollback();
                 return Common::AsyncOperation::CreateAndStart<Common::CompletedAsyncOperation>(Common::ErrorCodeValue::Success, callback, state);
             }
 
             virtual void EndRollback(
-                __in Common::AsyncOperationSPtr const & operation)
+                Common::AsyncOperationSPtr const & operation)
             {
                 Common::AsyncOperation::End<Common::CompletedAsyncOperation>(operation);
             }
@@ -114,10 +116,10 @@ namespace Store
         // optionally starting at a given key.  The type must match exactly, and the order of
         // items must be in sorted key order.
         virtual Common::ErrorCode CreateEnumerationByTypeAndKey(
-            __in TransactionSPtr const & transaction,
-            __in std::wstring const & type,
-            __in std::wstring const & keyStart,
-            __out EnumerationSPtr & enumerationSPtr) = 0;
+            TransactionSPtr const & transaction,
+            std::wstring const & type,
+            std::wstring const & keyStart,
+            EnumerationSPtr & enumerationSPtr) = 0;
 
         // V2 stack enumeration creation has an initialization cost that's
         // linear wrt the amount of data in the store (it will linearly scan to
@@ -125,23 +127,23 @@ namespace Store
         // for V2 stack reads and avoid enumeration where possible.
         //
         virtual Common::ErrorCode ReadExact(
-            __in TransactionSPtr const & tx,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __out std::vector<byte> & value,
-            __out __int64 & operationLsn)
+            TransactionSPtr const & tx,
+            std::wstring const & type,
+            std::wstring const & key,
+            Common::ByteBuffer & value,
+            FABRIC_SEQUENCE_NUMBER & operationLsn)
         {
             FILETIME unusedLastModified;
             return ReadExact(tx, type, key, value, operationLsn, unusedLastModified);
         }
 
         virtual Common::ErrorCode ReadExact(
-            __in TransactionSPtr const & tx,
-            __in std::wstring const & type,
-            __in std::wstring const & key,
-            __out std::vector<byte> & value,
-            __out __int64 & operationLsn,
-            __out __out FILETIME & lastModified)
+            TransactionSPtr const & tx,
+            std::wstring const & type,
+            std::wstring const & key,
+            Common::ByteBuffer & value,
+            FABRIC_SEQUENCE_NUMBER & operationLsn,
+            FILETIME & lastModified)
         {
             EnumerationSPtr enumSPtr;
             auto error = this->CreateEnumerationByTypeAndKey(tx, type, key, enumSPtr);
@@ -183,28 +185,28 @@ namespace Store
         public:
             virtual ~EnumerationBase() { }
             virtual Common::ErrorCode MoveNext() = 0;
-            virtual Common::ErrorCode CurrentOperationLSN(__inout _int64 & operationNumber) = 0;
-            virtual Common::ErrorCode CurrentLastModifiedFILETIME(__inout FILETIME & fileTime) = 0;
-            virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(__inout FILETIME & fileTime) = 0;
+            virtual Common::ErrorCode CurrentOperationLSN(FABRIC_SEQUENCE_NUMBER & operationNumber) = 0;
+            virtual Common::ErrorCode CurrentLastModifiedFILETIME(FILETIME & fileTime) = 0;
+            virtual Common::ErrorCode CurrentLastModifiedOnPrimaryFILETIME(FILETIME & fileTime) = 0;
 
             // Clears current contents and resizes to the size of the value.
-            virtual Common::ErrorCode CurrentType(__inout std::wstring & buffer) = 0;
-            virtual Common::ErrorCode CurrentKey(__inout std::wstring & buffer) = 0;
-            virtual Common::ErrorCode CurrentValue(__inout std::vector<byte> & buffer) = 0;
-            virtual Common::ErrorCode CurrentValueSize(__inout size_t & size) = 0;
+            virtual Common::ErrorCode CurrentType(std::wstring & buffer) = 0;
+            virtual Common::ErrorCode CurrentKey(std::wstring & buffer) = 0;
+            virtual Common::ErrorCode CurrentValue(Common::ByteBuffer & buffer) = 0;
+            virtual Common::ErrorCode CurrentValueSize(size_t & size) = 0;
         };
 
     protected:
         template <class TDerived>
         TDerived & CastTransaction(
-            __in IStoreBase::TransactionSPtr const & transaction)
+            IStoreBase::TransactionSPtr const & transaction)
         {
             return *(static_cast<TDerived *>(transaction.get()));
         }
 
         template <class TDerived>
         std::shared_ptr<TDerived> CastTransactionSPtr(
-            __in IStoreBase::TransactionSPtr const & transaction)
+            IStoreBase::TransactionSPtr const & transaction)
         {
             return std::dynamic_pointer_cast<TDerived>(transaction);
         }

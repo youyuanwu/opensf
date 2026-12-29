@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <windows.h>
+#include "Common/IntegerTypes.h"
 #include "Common/AssertWF.h"
 #include "Common/VariableArgument.h"
 
@@ -17,27 +17,27 @@ namespace Reliability
     class KeyRange
     {
     public:
-        KeyRange(__int64 lowKeyInclusive, __int64 highKeyInclusive) :
+        KeyRange(int64 lowKeyInclusive, int64 highKeyInclusive) :
             highKeyInclusive_(highKeyInclusive),
             lowKeyInclusive_(lowKeyInclusive)
         {
             ASSERT_IF(highKeyInclusive_ < lowKeyInclusive_, "Invalid key range {0} {1}", lowKeyInclusive, highKeyInclusive);
         }
 
-        __declspec(property(get = get_LowKeyInclusive)) __int64 LowKey;
-        inline __int64 get_LowKeyInclusive() const { return lowKeyInclusive_; }
+        __declspec(property(get = get_LowKeyInclusive)) int64 LowKey;
+        inline int64 get_LowKeyInclusive() const { return lowKeyInclusive_; }
 
-        __declspec(property(get = get_HighKeyInclusive)) __int64 HighKey;
-        inline __int64 get_HighKeyInclusive() const { return highKeyInclusive_; }
+        __declspec(property(get = get_HighKeyInclusive)) int64 HighKey;
+        inline int64 get_HighKeyInclusive() const { return highKeyInclusive_; }
 
-        bool ContainsKey(__int64 key) const
+        bool ContainsKey(int64 key) const
         {
             return key >= lowKeyInclusive_ && key <= highKeyInclusive_;
         }
 
     private:
-        __int64 lowKeyInclusive_;
-        __int64 highKeyInclusive_;
+        int64 lowKeyInclusive_;
+        int64 highKeyInclusive_;
     };
 }
 

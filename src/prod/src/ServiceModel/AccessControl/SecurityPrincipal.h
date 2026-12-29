@@ -7,6 +7,8 @@
 
 namespace AccessControl
 {
+    using TokenHandle = void *;
+
     namespace SecurityPrincipalType
     {
         enum Enum
@@ -43,7 +45,7 @@ namespace AccessControl
 
         virtual bool CheckCommonName(std::wstring const & commonName) const;
         virtual bool CheckClaim(Transport::SecuritySettings::RoleClaims const & claims) const;
-        virtual bool CheckTokenMembership(HANDLE token) const;
+        virtual bool CheckTokenMembership(TokenHandle token) const;
 
         virtual SecurityPrincipalType::Enum Type() const = 0;
         static Serialization::IFabricSerializable * FabricSerializerActivator(
@@ -115,7 +117,7 @@ private: \
         SecurityPrincipalWindows();
         SecurityPrincipalWindows(std::wstring const & accountName);
 
-        bool CheckTokenMembership(HANDLE token) const override;
+        bool CheckTokenMembership(TokenHandle token) const override;
         Common::ErrorCode GetAccountName(_Out_ std::wstring & accountName) const;
 
         FABRIC_FIELDS_01(sid_);

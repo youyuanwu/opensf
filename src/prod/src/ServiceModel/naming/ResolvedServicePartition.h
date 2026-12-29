@@ -19,7 +19,7 @@ namespace Naming
             Reliability::ServiceTableEntry const & locations, 
             PartitionInfo const & partitionData,
             Reliability::GenerationNumber const & generation,
-            __int64 storeVersion,
+            int64 storeVersion,
             PartitionedServiceDescriptorSPtr const &);
 
         ResolvedServicePartition(
@@ -45,8 +45,8 @@ namespace Naming
         __declspec(property(get=get_PartitionData)) PartitionInfo PartitionData;
         inline PartitionInfo get_PartitionData() const { return partitionData_; }
 
-        __declspec(property(get=get_FMVersion)) __int64 FMVersion;
-        inline __int64 get_FMVersion() const { return locations_.Version; }
+        __declspec(property(get=get_FMVersion)) int64 FMVersion;
+        inline int64 get_FMVersion() const { return locations_.Version; }
         
         __declspec(property(get=get_Generation)) Reliability::GenerationNumber const & Generation;
         inline Reliability::GenerationNumber get_Generation() const { return generation_; }
@@ -54,8 +54,8 @@ namespace Naming
         __declspec(property(get=get_Psd)) PartitionedServiceDescriptorSPtr const & Psd;
         inline PartitionedServiceDescriptorSPtr const & get_Psd() const { return psd_; }
 
-        __declspec(property(get=get_StoreVersion)) __int64 StoreVersion;
-        inline __int64 get_StoreVersion() const { return storeVersion_; }
+        __declspec(property(get=get_StoreVersion)) int64 StoreVersion;
+        inline int64 get_StoreVersion() const { return storeVersion_; }
 
         __declspec(property(get=get_IsServiceGroup)) bool IsServiceGroup;
         inline bool get_IsServiceGroup() const { return isServiceGroup_; }
@@ -67,17 +67,17 @@ namespace Naming
 
         Common::ErrorCode CompareVersion(
             std::shared_ptr<ResolvedServicePartition> const & other,
-            __out LONG & compareResult) const;
+            __out Common::Win32Long & compareResult) const;
 
         Common::ErrorCode CompareVersion(
             ResolvedServicePartition const &other,
-            __out LONG & compareResult) const;
+            __out Common::Win32Long & compareResult) const;
 
         Common::ErrorCode CompareVersion(
             ResolvedServicePartitionMetadata const &metadata,
-            __out LONG & compareResult) const;
+            __out Common::Win32Long & compareResult) const;
 
-        LONG CompareVersionNoValidation(
+        Common::Win32Long CompareVersionNoValidation(
             ResolvedServicePartition const &other) const;
             
         void ToPublicApi(
@@ -104,14 +104,14 @@ namespace Naming
 
     private:
 
-        LONG CompareVersionNoValidation(
+        Common::Win32Long CompareVersionNoValidation(
             Reliability::GenerationNumber const &generation,
-            __int64 FMVersion) const;
+            int64 FMVersion) const;
 
         bool isServiceGroup_;
         Reliability::ServiceTableEntry locations_;
         PartitionInfo partitionData_;
-        __int64 storeVersion_;
+        int64 storeVersion_;
         Reliability::GenerationNumber generation_;
         PartitionedServiceDescriptorSPtr psd_;
     };

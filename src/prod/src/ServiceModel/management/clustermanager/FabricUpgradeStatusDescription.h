@@ -81,7 +81,7 @@ namespace Management
                 std::vector<std::wstring> const & prevCompleted,
                 __out Common::ReferenceArray<FABRIC_UPGRADE_DOMAIN_STATUS_DESCRIPTION> &) const;
 
-            LPCWSTR ToPublicNextUpgradeDomain() const;
+            wchar_t const * ToPublicNextUpgradeDomain() const;
 
             void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_UPGRADE_PROGRESS &) const;
 

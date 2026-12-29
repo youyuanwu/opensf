@@ -25,10 +25,10 @@ namespace Client
         DECLARE_STRUCTURED_TRACE( ProcessReply, std::wstring, Common::ActivityId, uint64, uint64, int, Common::DateTime);
         DECLARE_STRUCTURED_TRACE( SequenceStreamCtor, std::wstring, HealthReportingComponent::SequenceStream);
         DECLARE_STRUCTURED_TRACE( SequenceStreamDtor, std::wstring, HealthReportingComponent::SequenceStream);
-        DECLARE_STRUCTURED_TRACE( SequenceStream, uint16, std::wstring, FABRIC_INSTANCE_ID, SequenceStreamState::Trace, LONGLONG, std::wstring, uint64);
-        DECLARE_STRUCTURED_TRACE( AddReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, LONGLONG, bool);
-        DECLARE_STRUCTURED_TRACE( IgnoredReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, LONGLONG, LONGLONG);
-        DECLARE_STRUCTURED_TRACE( CompleteReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, LONGLONG, Common::ErrorCodeValue::Trace);
+        DECLARE_STRUCTURED_TRACE( SequenceStream, uint16, std::wstring, FABRIC_INSTANCE_ID, SequenceStreamState::Trace, FABRIC_SEQUENCE_NUMBER, std::wstring, uint64);
+        DECLARE_STRUCTURED_TRACE( AddReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_SEQUENCE_NUMBER, bool);
+        DECLARE_STRUCTURED_TRACE( IgnoredReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_SEQUENCE_NUMBER, FABRIC_SEQUENCE_NUMBER);
+        DECLARE_STRUCTURED_TRACE( CompleteReport, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_SEQUENCE_NUMBER, Common::ErrorCodeValue::Trace);
         DECLARE_STRUCTURED_TRACE( PreInitialize, std::wstring, HealthReportingComponent::SequenceStream, uint64);
         DECLARE_STRUCTURED_TRACE( PostInitialize, std::wstring, int64, int64, HealthReportingComponent::SequenceStream);
         DECLARE_STRUCTURED_TRACE( IgnoredReportDueToInstance, std::wstring, HealthReportingComponent::SequenceStream, std::wstring, FABRIC_INSTANCE_ID, FABRIC_INSTANCE_ID, bool );

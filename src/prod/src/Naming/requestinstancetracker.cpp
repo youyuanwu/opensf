@@ -53,7 +53,7 @@ namespace Naming
     bool RequestInstanceTracker<TKey>::TryAcceptRequest(
         ActivityId const & activityId,
         TKey const & key, 
-        __int64 requestInstance,
+        int64 requestInstance,
         __out MessageUPtr & failureReply)
     {
         if (requestInstance < 0)

@@ -1,8 +1,8 @@
 module;
 
 #include "Common/TextTraceWriter.h"
-#include "ServiceModel/hosting2/HostingTypes.h"
 #include "Common/Environment.h"
+#include "ServiceModel/hosting2/HostingTypes.h"
 #include "ServiceModel/CodePackageIdentifier.h"
 #include "ServiceModel/VersionedApplicationIdentifier.h"
 #include "ServiceModel/VersionedServicePackageIdentifier.h"

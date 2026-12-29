@@ -20,7 +20,7 @@ namespace Api
 
         virtual Common::ErrorCode EndOpen(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            __out Common::ComPointer<::IFabricReplicator> & replicator) = 0;
+            Common::ComPointer<::IFabricReplicator> & replicator) = 0;
 
         virtual Common::AsyncOperationSPtr BeginChangeRole(
             ::FABRIC_REPLICA_ROLE newRole,
@@ -29,7 +29,7 @@ namespace Api
 
         virtual Common::ErrorCode EndChangeRole(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            __out std::wstring & serviceLocation) = 0;
+            std::wstring & serviceLocation) = 0;
 
         virtual Common::AsyncOperationSPtr BeginClose(
             Common::AsyncCallback const & callback, 
@@ -41,7 +41,7 @@ namespace Api
         virtual void Abort() = 0;
 
         virtual Common::ErrorCode GetQueryStatus(
-            __out IStatefulServiceReplicaStatusResultPtr &) = 0;
+            IStatefulServiceReplicaStatusResultPtr &) = 0;
 
         virtual Common::ErrorCode UpdateInitializationData(std::vector<byte> &&) = 0;
     };

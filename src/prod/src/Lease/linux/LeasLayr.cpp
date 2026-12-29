@@ -2201,7 +2201,7 @@ __in size_t InputBufferLength
                             // established yet. In this case, we return the previously failed expiration time. We only return the new expiration
                             // time, when there is a new and valid expiration time.
                             //
-                            if (RemoteLeaseAgentContextIter->LeaseRelationshipContext->SubjectExpireTime.QuadPart != MAXLONGLONG)
+                            if (RemoteLeaseAgentContextIter->LeaseRelationshipContext->SubjectExpireTime.QuadPart != INT64_MAX)
                             {
                                 LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(TTL, RemoteLeaseAgentContextIter->LeaseRelationshipContext->SubjectExpireTime, Now);
                                 LONG LocalSubjectTTL = (LONG)(TTL.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR);
@@ -2211,7 +2211,7 @@ __in size_t InputBufferLength
                                 }
                             }
 
-                            if (RemoteLeaseAgentContextIter->LeaseRelationshipContext->MonitorExpireTime.QuadPart != MAXLONGLONG)
+                            if (RemoteLeaseAgentContextIter->LeaseRelationshipContext->MonitorExpireTime.QuadPart != INT64_MAX)
                             {
                                 LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(TTL, RemoteLeaseAgentContextIter->LeaseRelationshipContext->MonitorExpireTime, Now);
                                 LONG LocalMonitorTTL = (LONG)(TTL.QuadPart / MILLISECOND_TO_NANOSECOND_FACTOR);
@@ -3127,7 +3127,7 @@ GetLeasingApplicationTTL(
         // Being called for failure report, use last grant time
         lastGrantTime = LeasingApplicationContext->LastGrantExpireTime;
 
-        if (MAXLONGLONG != lastGrantTime.QuadPart && IS_LARGE_INTEGER_GREATER_THAN_OR_EQUAL_LARGE_INTEGER(lastGrantTime, Now))
+        if (INT64_MAX != lastGrantTime.QuadPart && IS_LARGE_INTEGER_GREATER_THAN_OR_EQUAL_LARGE_INTEGER(lastGrantTime, Now))
         {
             // If already passed the last grant time, ttl of 0 is used since there's no need to delay
             LARGE_INTEGER_SUBTRACT_LARGE_INTEGER_AND_ASSIGN(lastGrantTime, lastGrantTime, Now);
@@ -3150,7 +3150,7 @@ GetLeasingApplicationTTL(
     //
     // Find minimum of subject suspend time amongst all remote lease agents.
     //
-    Min.QuadPart = MAXLONGLONG;
+    Min.QuadPart = INT64_MAX;
     for(PREMOTE_LEASE_AGENT_CONTEXT RemoteLeaseAgentContext: LeaseAgentContext->RemoteLeaseAgentContextHashTable){
 
         if (IsRemoteLeaseAgentFailed(RemoteLeaseAgentContext))
@@ -3170,18 +3170,18 @@ GetLeasingApplicationTTL(
         }
     }
     //
-    // (MAXLONGLONG == Min.QuadPart) means there no machine lease
+    // (INT64_MAX == Min.QuadPart) means there no machine lease
     // Global lease should be ignored in this case; 
     // otherwise, the user mode may cache a long expiration TTL
     //
-    if (MAXLONGLONG != Min.QuadPart && IS_LARGE_INTEGER_GREATER_THAN_OR_EQUAL_LARGE_INTEGER(
+    if (INT64_MAX != Min.QuadPart && IS_LARGE_INTEGER_GREATER_THAN_OR_EQUAL_LARGE_INTEGER(
         Min,
         LeasingApplicationContext->GlobalLeaseExpireTime))
     {
         Min = LeasingApplicationContext->GlobalLeaseExpireTime;
     }
 
-    if (MAXLONGLONG == Min.QuadPart) 
+    if (INT64_MAX == Min.QuadPart)
     {
         //
         // This lease agent only has monitor relationships.
@@ -3264,7 +3264,7 @@ GetLeasingApplicationTTL(
                 //LeasingApplicationContext->LastGrantExpireTime.QuadPart = Now.QuadPart + (LONGLONG)(ttl * MILLISECOND_TO_NANOSECOND_FACTOR);
                 grantExpireTime.QuadPart = Now.QuadPart + (LONGLONG)(ttl * MILLISECOND_TO_NANOSECOND_FACTOR);
 
-                if (MAXLONGLONG == LeasingApplicationContext->LastGrantExpireTime.QuadPart ||
+                if (INT64_MAX == LeasingApplicationContext->LastGrantExpireTime.QuadPart ||
                     IS_LARGE_INTEGER_GREATER_THAN_LARGE_INTEGER(grantExpireTime, LeasingApplicationContext->LastGrantExpireTime))
                 {
                     // Only update the LastGrantExpireTime if the current one is larger

@@ -24,7 +24,7 @@ namespace Naming
         static Common::ErrorCode End(
             Common::AsyncOperationSPtr const & asyncOperation, 
             __out PartitionedServiceDescriptorSPtr & psd,
-            __out __int64 & storeVersion);
+            __out int64 & storeVersion);
 
         static Common::AsyncOperationSPtr BeginGetCached(
             __in GatewayProperties & properties,
@@ -41,7 +41,7 @@ namespace Naming
         static Common::ErrorCode EndGetCached(
             Common::AsyncOperationSPtr const & asyncOperation,
             __out PartitionedServiceDescriptorSPtr & psd,
-            __out __int64 & storeVersion);
+            __out int64 & storeVersion);
 
     protected:
 
@@ -133,7 +133,7 @@ namespace Naming
         std::wstring cachedName_;
         bool isSystemService_;
         PartitionedServiceDescriptorSPtr psd_;
-        __int64 storeVersion_;
+        int64 storeVersion_;
         bool refreshCache_;
         bool expectsReplyMessage_;
     };

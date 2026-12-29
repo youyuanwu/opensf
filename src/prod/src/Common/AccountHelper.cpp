@@ -7,7 +7,6 @@
 #include <cstring>
 #include <string.h>
 #include <stddef.h>
-#include <winbase.h>
 #include "Common/AssertWF.h"
 #include "Common/ByteBuffer.h"
 #include "Common/CryptoUtility.h"

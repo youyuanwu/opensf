@@ -24,14 +24,14 @@ namespace Naming
 
         Common::ErrorCode InitializeClient(
             std::wstring const &ipAddressOrFQDN, 
-            ULONG port);
+            Common::Win32ULong port);
         
         void ForwardToNode(Common::AsyncOperationSPtr const& thisSPtr);
 
         void MakeRequest(
             Common::AsyncOperationSPtr const& thisSPtr,
             std::wstring const &ipAddressOrFQDN,
-            ULONG port);
+            Common::Win32ULong port);
 
         void OnRequestCompleted(
              Common::AsyncOperationSPtr const & asyncOperation,

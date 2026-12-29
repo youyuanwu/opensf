@@ -14,7 +14,7 @@ namespace Naming
     public:
         PartitionInfo();
 
-        PartitionInfo(__int64 lowKeyInclusive, __int64 highKeyInclusive);
+        PartitionInfo(int64 lowKeyInclusive, int64 highKeyInclusive);
 
         explicit PartitionInfo(std::wstring const & partitionName);
 
@@ -81,15 +81,15 @@ namespace Naming
         __declspec(property(get=get_PartitionScheme)) FABRIC_PARTITION_SCHEME PartitionScheme;
         inline FABRIC_PARTITION_SCHEME get_PartitionScheme() const { return scheme_; }
 
-        __declspec(property(get=get_LowKeyInclusive)) __int64 LowKey;
-        inline __int64 get_LowKeyInclusive() const 
+        __declspec(property(get=get_LowKeyInclusive)) int64 LowKey;
+        inline int64 get_LowKeyInclusive() const
         { 
             ASSERT_IFNOT(scheme_ == FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE, "Cannot access int range for key scheme_ {0}", static_cast<int>(scheme_));
             return lowKeyInclusive_;
         }
 
-        __declspec(property(get=get_HighKeyInclusive)) __int64 HighKey;
-        inline __int64 get_HighKeyInclusive() const 
+        __declspec(property(get=get_HighKeyInclusive)) int64 HighKey;
+        inline int64 get_HighKeyInclusive() const
         { 
             ASSERT_IFNOT(scheme_ == FABRIC_PARTITION_SCHEME::FABRIC_PARTITION_SCHEME_UNIFORM_INT64_RANGE, "Cannot access int range for key scheme_ {0}", static_cast<int>(scheme_));
             return highKeyInclusive_;
@@ -111,8 +111,8 @@ namespace Naming
 
     private:
         FABRIC_PARTITION_SCHEME scheme_;
-        __int64 lowKeyInclusive_;
-        __int64 highKeyInclusive_;
+        int64 lowKeyInclusive_;
+        int64 highKeyInclusive_;
         std::wstring partitionName_;
     };
 }

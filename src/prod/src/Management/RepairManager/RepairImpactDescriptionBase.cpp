@@ -45,13 +45,13 @@ bool RepairImpactDescriptionBase::operator != (RepairImpactDescriptionBase const
 
 ErrorCode RepairImpactDescriptionBase::FromPublicApi(FABRIC_REPAIR_IMPACT_DESCRIPTION const & publicDescription)
 {
-    UNREFERENCED_PARAMETER(publicDescription);
+    (void)publicDescription;
     return ErrorCodeValue::InvalidArgument;
 }
 
-void RepairImpactDescriptionBase::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
+void RepairImpactDescriptionBase::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_IMPACT_DESCRIPTION & result) const
 {
-    UNREFERENCED_PARAMETER(heap);
+    (void)heap;
     result.Kind = RepairImpactKind::ToPublicApi(kind_);
     result.Value = NULL;
 }
@@ -89,10 +89,10 @@ Serialization::IFabricSerializable * RepairImpactDescriptionBase::FabricSerializ
     return CreateNew(kind);
 }
 
-NTSTATUS RepairImpactDescriptionBase::GetTypeInformation(
-    __out Serialization::FabricTypeInformation & typeInformation) const
+Common::SfStatus RepairImpactDescriptionBase::GetTypeInformation(
+    Serialization::FabricTypeInformation & typeInformation) const
 {
-    typeInformation.buffer = reinterpret_cast<UCHAR const *>(&kind_);
+    typeInformation.buffer = reinterpret_cast<unsigned char const *>(&kind_);
     typeInformation.length = sizeof(kind_);
     return STATUS_SUCCESS;
 }

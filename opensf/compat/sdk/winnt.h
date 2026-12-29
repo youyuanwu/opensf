@@ -7,41 +7,15 @@
 
 #include <windows.h>
 
-#define DEFINE_ENUM_FLAG_OPERATORS(T) \
-    inline constexpr T operator|(T a, T b) { return T(int(a) | int(b)); } \
-    inline constexpr T operator&(T a, T b) { return T(int(a) & int(b)); } \
-    inline constexpr T operator^(T a, T b) { return T(int(a) ^ int(b)); } \
-    inline constexpr T operator~(T a) { return T(~int(a)); } \
-    inline T &operator|=(T &a, T b) { return a = a | b; } \
-    inline T &operator&=(T &a, T b) { return a = a & b; } \
-    inline T &operator^=(T &a, T b) { return a = a ^ b; }
-
-#define __TEXT(quote) L##quote
-#define TEXT(quote) __TEXT(quote)
 #define FILE_READ_DATA (0x0001)
-#define FILE_APPEND_DATA (0x0004)
 #define GENERIC_READ (0x80000000L)
 #define GENERIC_WRITE (0x40000000L)
-#define FILE_SHARE_READ 0x00000001
-#define FILE_SHARE_WRITE 0x00000002
-#define FILE_SHARE_DELETE 0x00000004
-#define FILE_ATTRIBUTE_READONLY 0x00000001
-#define FILE_ATTRIBUTE_HIDDEN 0x00000002
-#define FILE_ATTRIBUTE_SYSTEM 0x00000004
-#define FILE_ATTRIBUTE_DIRECTORY 0x00000010
-#define FILE_ATTRIBUTE_ARCHIVE 0x00000020
-#define FILE_ATTRIBUTE_DEVICE 0x00000040
-#define FILE_ATTRIBUTE_NORMAL 0x00000080
 #define STANDARD_RIGHTS_REQUIRED (0x000F0000L)
 #define SYNCHRONIZE (0x00100000L)
 #define READ_CONTROL (0x00020000L)
-#define MAXLONGLONG (0x7fffffffffffffff)
-#define UNICODE_NULL ((WCHAR)0)
-#define DELETE (0x00010000L)
 #define WRITE_DAC (0x00040000L)
 #define STANDARD_RIGHTS_READ (READ_CONTROL)
 #define STANDARD_RIGHTS_WRITE (READ_CONTROL)
-#define STANDARD_RIGHTS_ALL (0x001F0000L)
 #define GENERIC_EXECUTE (0x20000000L)
 #define GENERIC_ALL (0x10000000L)
 #define SID_SUBAUTH_ARRAY_DOMAIN 0
@@ -53,48 +27,18 @@
 #define SECURITY_LOCAL_SID_AUTHORITY {0, 0, 0, 0, 0, 2}
 #define SECURITY_LINUX_DOMAIN_RID (0x00000021L)
 #define SECURITY_LINUX_DOMAIN_GROUP_RID (0x00000022L)
-#define SE_DEBUG_NAME TEXT("SeDebugPrivilege")
+#define SE_DEBUG_NAME L"SeDebugPrivilege"
 #define TOKEN_DUPLICATE (0x0002)
 #define PROCESS_QUERY_LIMITED_INFORMATION (0x1000)
-#define FILE_LIST_DIRECTORY (0x0001)
 #define FILE_WRITE_DATA (0x0002)
 #define FILE_READ_EA (0x0008)
-#define FILE_WRITE_EA (0x0010)
 #define FILE_TRAVERSE (0x0020)
 #define FILE_READ_ATTRIBUTES (0x0080)
-#define FILE_WRITE_ATTRIBUTES (0x0100)
 #define FILE_ALL_ACCESS (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | 0x1FF)
 #define FILE_GENERIC_READ                                                                                    \
     (STANDARD_RIGHTS_READ | FILE_READ_DATA | FILE_READ_ATTRIBUTES | FILE_READ_EA | SYNCHRONIZE)
-#define FILE_GENERIC_WRITE                                                                                   \
-    (STANDARD_RIGHTS_WRITE | FILE_WRITE_DATA | FILE_WRITE_ATTRIBUTES | FILE_WRITE_EA | FILE_APPEND_DATA |    \
-     SYNCHRONIZE)
-#define FILE_ATTRIBUTE_TEMPORARY 0x00000100
-#define FILE_ATTRIBUTE_SPARSE_FILE 0x00000200
-#define FILE_ATTRIBUTE_REPARSE_POINT 0x00000400
-#define FILE_ATTRIBUTE_COMPRESSED 0x00000800
-#define FILE_ATTRIBUTE_OFFLINE 0x00001000
-#define FILE_ATTRIBUTE_NOT_CONTENT_INDEXED 0x00002000
-#define FILE_ATTRIBUTE_ENCRYPTED 0x00004000
 
-typedef void *PVOID;
-typedef void *POINTER_64;
-typedef void *PVOID64;
-typedef char CCHAR;
-typedef struct _LUID
-{
-    DWORD LowPart;
-    LONG HighPart;
-} LUID, *PLUID;
 typedef DWORD ACCESS_MASK;
-typedef ACCESS_MASK *PACCESS_MASK;
-typedef struct _LUID_AND_ATTRIBUTES
-{
-    LUID Luid;
-    DWORD Attributes;
-} LUID_AND_ATTRIBUTES, *PLUID_AND_ATTRIBUTES;
-typedef LUID_AND_ATTRIBUTES LUID_AND_ATTRIBUTES_ARRAY[1];
-typedef LUID_AND_ATTRIBUTES_ARRAY *PLUID_AND_ATTRIBUTES_ARRAY;
 typedef struct _SID_IDENTIFIER_AUTHORITY
 {
     BYTE Value[6];
@@ -244,50 +188,3 @@ typedef struct _SECURITY_DESCRIPTOR
     PACL Sacl;
     PACL Dacl;
 } SECURITY_DESCRIPTOR, *PISECURITY_DESCRIPTOR;
-typedef enum _SECURITY_IMPERSONATION_LEVEL
-{
-    SecurityAnonymous,
-    SecurityIdentification,
-    SecurityImpersonation,
-    SecurityDelegation
-} SECURITY_IMPERSONATION_LEVEL, *PSECURITY_IMPERSONATION_LEVEL;
-typedef enum _TOKEN_TYPE
-{
-    TokenPrimary = 1,
-    TokenImpersonation
-} TOKEN_TYPE;
-typedef TOKEN_TYPE *PTOKEN_TYPE;
-typedef enum _JOBOBJECTINFOCLASS
-{
-    JobObjectBasicAccountingInformation = 1,
-    JobObjectBasicLimitInformation,
-    JobObjectBasicProcessIdList,
-    JobObjectBasicUIRestrictions,
-    JobObjectSecurityLimitInformation,
-    JobObjectEndOfJobTimeInformation,
-    JobObjectAssociateCompletionPortInformation,
-    JobObjectBasicAndIoAccountingInformation,
-    JobObjectExtendedLimitInformation,
-    JobObjectJobSetInformation,
-    MaxJobObjectInfoClass
-} JOBOBJECTINFOCLASS;
-typedef union _FILE_SEGMENT_ELEMENT {
-    PVOID64 Buffer;
-    ULONGLONG Alignment;
-} FILE_SEGMENT_ELEMENT, *PFILE_SEGMENT_ELEMENT;
-typedef struct _TOKEN_PRIVILEGES
-{
-    DWORD PrivilegeCount;
-    LUID_AND_ATTRIBUTES Privileges[1];
-} TOKEN_PRIVILEGES, *PTOKEN_PRIVILEGES;
-typedef struct _TP_CALLBACK_INSTANCE TP_CALLBACK_INSTANCE, *PTP_CALLBACK_INSTANCE;
-typedef struct _TP_CALLBACK_ENVIRON_V3 *PTP_CALLBACK_ENVIRON;
-typedef struct _TP_WORK TP_WORK, *PTP_WORK;
-typedef VOID (*PTP_WORK_CALLBACK)(PTP_CALLBACK_INSTANCE Instance, PVOID Context, PTP_WORK Work);
-typedef struct _TP_TIMER TP_TIMER, *PTP_TIMER;
-typedef VOID (*PTP_TIMER_CALLBACK)(PTP_CALLBACK_INSTANCE Instance, PVOID Context, PTP_TIMER Timer);
-typedef DWORD TP_WAIT_RESULT;
-typedef struct _TP_WAIT TP_WAIT, *PTP_WAIT;
-typedef VOID (*PTP_WAIT_CALLBACK)(PTP_CALLBACK_INSTANCE Instance, PVOID Context, PTP_WAIT Wait,
-                                  TP_WAIT_RESULT WaitResult);
-typedef struct _TP_IO TP_IO, *PTP_IO;

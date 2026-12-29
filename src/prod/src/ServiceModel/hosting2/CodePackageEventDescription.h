@@ -9,7 +9,7 @@ namespace Hosting2
 {
     namespace CodePackageEventType
     {
-        enum Enum : ULONG
+        enum Enum : Common::Win32ULong
         {
             Invalid = 0,
             StartFailed = 1,

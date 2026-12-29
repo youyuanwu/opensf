@@ -11,9 +11,9 @@ namespace ServiceModel
     {
         public: // special-case TimeSpan::MaxValue handling for rollback
 
-            static Common::TimeSpan GetReplicaSetCheckTimeoutForInitialUpgrade(DWORD wrapperTimeout);
+            static Common::TimeSpan GetReplicaSetCheckTimeoutForInitialUpgrade(Common::Win32ULong wrapperTimeout);
             static Common::TimeSpan GetReplicaSetCheckTimeoutForModify(Common::TimeSpan const);
-            static DWORD ToPublicReplicaSetCheckTimeoutInSeconds(Common::TimeSpan const);
+            static Common::Win32ULong ToPublicReplicaSetCheckTimeoutInSeconds(Common::TimeSpan const);
 
         public: // building upgrade progress results
             

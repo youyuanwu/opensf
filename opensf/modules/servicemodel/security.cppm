@@ -134,7 +134,7 @@ export namespace Transport
 
 export namespace AccessControl
 {
-    using TokenHandle = ::HANDLE;
+    using ::AccessControl::TokenHandle;
     using SidPointer = ::PSID;
     using ::AccessControl::FabricAce;
     using ::AccessControl::FabricAcl;

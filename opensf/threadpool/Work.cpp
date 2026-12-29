@@ -66,7 +66,7 @@ void SubmitThreadpoolWork(PTP_WORK work)
     }
 }
 
-void WaitForThreadpoolWorkCallbacks(PTP_WORK work, BOOL cancelPending)
+void WaitForThreadpoolWorkCallbacks(PTP_WORK work, int cancelPending)
 {
     std::unique_lock lock(work->mutex);
     // Cancellation invalidates submissions that have not passed the generation

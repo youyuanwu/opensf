@@ -55,8 +55,8 @@ namespace Naming
             StoreServicePsdCacheEntry const & existing, 
             StoreServicePsdCacheEntry const & incoming)
         {
-            UNREFERENCED_PARAMETER(existing);
-            UNREFERENCED_PARAMETER(incoming);
+            (void)existing;
+            (void)incoming;
 
             return true;
         }
@@ -73,14 +73,14 @@ namespace Naming
 
         explicit GatewayPsdCacheEntry(
             std::wstring const & name,
-            __int64 version)
+            int64 version)
             : PsdCacheEntryBase(name)
             , serviceNotFoundVersion_(version)
         { 
         }
 
-        __declspec(property(get=get_Version)) __int64 ServiceNotFoundVersion;
-        __int64 get_Version() const { return serviceNotFoundVersion_; }
+        __declspec(property(get=get_Version)) int64 ServiceNotFoundVersion;
+        int64 get_Version() const { return serviceNotFoundVersion_; }
 
         static bool ShouldUpdateUnderLock(
             GatewayPsdCacheEntry const & existing, 
@@ -90,7 +90,7 @@ namespace Naming
             return incoming.HasPsd ? (incoming.Psd->Version >= existing.Psd->Version) : false;
         }
 
-        __int64 serviceNotFoundVersion_;
+        int64 serviceNotFoundVersion_;
     };
 
     typedef std::shared_ptr<StoreServicePsdCacheEntry> StoreServicePsdCacheEntrySPtr;

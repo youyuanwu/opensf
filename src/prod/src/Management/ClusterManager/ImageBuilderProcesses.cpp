@@ -1,6 +1,5 @@
 #include "ImageBuilderProcesses.h"
 #include "Common/ProcessUtility.h"
-#include <winbase.h>
 
 import std;
 import opensf.common.tracing;
@@ -55,7 +54,7 @@ ErrorCode ImageBuilderProcesses::Start(wstring const & commandLine, vector<wchar
     active_.reserve(active_.size() + 1);
     HandleUPtr thread;
     auto error = ProcessUtility::CreateProcess(commandLine, L"", environment,
-        CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT, process, thread, pid);
+        ProcessUtility::CreateNoWindow | ProcessUtility::CreateUnicodeEnvironment, process, thread, pid);
     if (error.IsSuccess()) active_.push_back(process->Value);
     return error;
 }

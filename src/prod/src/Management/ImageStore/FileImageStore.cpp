@@ -87,7 +87,7 @@ ErrorCode FileImageStore::OnDownloadFromStore(
         unique_ptr<ResourceHolder<wstring>> directoryHolder;        
         auto error = CreateAndAclTempDirectory(
             accessDescription_->Sid,
-            GENERIC_READ|GENERIC_WRITE,
+            Common::FileAccess::ReadWrite,
             directoryHolder);
         if(!error.IsSuccess()) { return error; }
 
@@ -148,7 +148,7 @@ ErrorCode FileImageStore::OnUploadToStore(
         unique_ptr<ResourceHolder<wstring>> directoryHolder;        
         auto error = CreateAndAclTempDirectory(            
             accessDescription_->Sid,
-            GENERIC_READ|GENERIC_WRITE,
+            Common::FileAccess::ReadWrite,
             directoryHolder);
         if(!error.IsSuccess()) { return error; }
 

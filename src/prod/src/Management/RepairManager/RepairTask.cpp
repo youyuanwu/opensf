@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include <windows.h>
 #include "ServiceModel/QueryResponseTypes.h"
 #include "Common/StringResource.h"
 #include "resources/Resources.h"
@@ -65,7 +64,7 @@ RepairTask::RepairTask()
     , executorData_()
     , impact_()
     , result_(RepairTaskResult::Invalid)
-    , resultCode_(S_OK)
+    , resultCode_(HResultValues::Success)
     , resultDetails_()
     , history_()
     , scope_()
@@ -111,7 +110,7 @@ RepairTask::RepairTask(wstring const & taskId)
     , executorData_()
     , impact_()
     , result_(RepairTaskResult::Invalid)
-    , resultCode_(S_OK)
+    , resultCode_(HResultValues::Success)
     , resultDetails_()
     , history_()
     , scope_()
@@ -124,7 +123,7 @@ RepairTask::RepairTask(wstring const & taskId)
 
 ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
 {
-    HRESULT hr = S_OK;
+    Common::SfResult hr = HResultValues::Success;
     ErrorCode error;
     
     if (publicTask.Scope == NULL) { return ErrorMissingRequiredField(FieldName_Scope); }
@@ -139,7 +138,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
         1,
         MaxTaskIdSize,
         taskId_);
-    if (FAILED(hr)) { return ErrorInvalidFieldValue(hr, FieldName_TaskId); }
+    if (hr < 0) { return ErrorInvalidFieldValue(hr, FieldName_TaskId); }
 
     version_ = publicTask.Version;
 
@@ -149,7 +148,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
         0,
         MaxDescriptionSize,
         description_);
-    if (FAILED(hr)) { return ErrorInvalidFieldValue(hr, FieldName_Description); }
+    if (hr < 0) { return ErrorInvalidFieldValue(hr, FieldName_Description); }
 
     error = RepairTaskState::FromPublicApi(publicTask.State, state_);
     if (!error.IsSuccess()) { return error; }
@@ -163,7 +162,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
         0,
         MaxActionSize,
         action_);
-    if (FAILED(hr)) { return ErrorInvalidFieldValue(hr, FieldName_Action); }
+    if (hr < 0) { return ErrorInvalidFieldValue(hr, FieldName_Action); }
 
     if (publicTask.Target != NULL)
     {
@@ -182,7 +181,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
             0,
             MaxExecutorSize,
             executor_);
-        if (FAILED(hr)) { return ErrorInvalidFieldValue(hr, FieldName_Executor); }
+        if (hr < 0) { return ErrorInvalidFieldValue(hr, FieldName_Executor); }
 
         hr = StringUtility::LpcwstrToWstring(
             publicTask.ExecutorState->ExecutorData,
@@ -190,7 +189,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
             0,
             MaxExecutorDataSize,
             executorData_);
-        if (FAILED(hr)) { return ErrorInvalidFieldValue(hr, FieldName_ExecutorData); }
+        if (hr < 0) { return ErrorInvalidFieldValue(hr, FieldName_ExecutorData); }
     }
 
     if (publicTask.Impact != NULL)
@@ -215,7 +214,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
             0,
             MaxResultDetailsSize,
             resultDetails_);
-        if (FAILED(hr)) { return ErrorInvalidFieldValue(hr, FieldName_ResultDetails); }
+        if (hr < 0) { return ErrorInvalidFieldValue(hr, FieldName_ResultDetails); }
     }
 
     if (publicTask.History != NULL)
@@ -253,7 +252,7 @@ ErrorCode RepairTask::FromPublicApi(FABRIC_REPAIR_TASK const & publicTask)
     return ErrorCode::Success();
 }
 
-void RepairTask::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_REPAIR_TASK & result) const
+void RepairTask::ToPublicApi(Common::ScopedHeap & heap, FABRIC_REPAIR_TASK & result) const
 {
     result.Scope = NULL;
     if (scope_)
@@ -307,8 +306,8 @@ void RepairTask::ToPublicApi(__in Common::ScopedHeap & heap, __out FABRIC_REPAIR
     auto ex1 = heap.AddItem<FABRIC_REPAIR_TASK_EX1>();
     ex1->PreparingHealthCheckState = RepairTaskHealthCheckState::ToPublicApi(preparingHealthCheckState_);
     ex1->RestoringHealthCheckState = RepairTaskHealthCheckState::ToPublicApi(restoringHealthCheckState_);
-    ex1->PerformPreparingHealthCheck = performPreparingHealthCheck_ ? TRUE : FALSE;
-    ex1->PerformRestoringHealthCheck = performRestoringHealthCheck_ ? TRUE : FALSE;
+    ex1->PerformPreparingHealthCheck = performPreparingHealthCheck_;
+    ex1->PerformRestoringHealthCheck = performRestoringHealthCheck_;
     result.Reserved = ex1.GetRawPointer();
 }
 
@@ -515,7 +514,7 @@ ErrorCode RepairTask::ValidateCreate() const
         return ErrorInvalidFieldValue(FieldName_ResultStatus);
     }
 
-    if (resultCode_ != S_OK)
+    if (resultCode_ != HResultValues::Success)
     {
         return ErrorInvalidFieldValue(FieldName_ResultCode);
     }
@@ -736,7 +735,7 @@ ErrorCode RepairTask::ValidateUpdateResultFields(RepairTask const & other, bool 
             return ErrorInvalidFieldValue(FieldName_ResultStatus);
         }
 
-        if (other.resultCode_ != S_OK)
+        if (other.resultCode_ != HResultValues::Success)
         {
             return ErrorInvalidFieldValue(FieldName_ResultCode);
         }
@@ -1016,7 +1015,7 @@ void RepairTask::PrepareForPreparingHealthCheckStart()
     ++version_;
 }
 
-void RepairTask::PrepareForPreparingHealthCheckEnd(__in RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
+void RepairTask::PrepareForPreparingHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
 {
     ASSERT_IFNOT(
         repairTaskHealthCheckState == RepairTaskHealthCheckState::Skipped ||
@@ -1046,7 +1045,7 @@ void RepairTask::PrepareForRestoringHealthCheckStart()
     ++version_;
 }
 
-void RepairTask::PrepareForRestoringHealthCheckEnd(__in RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
+void RepairTask::PrepareForRestoringHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState)
 {
     ASSERT_IFNOT(
         repairTaskHealthCheckState == RepairTaskHealthCheckState::Skipped || 
@@ -1066,8 +1065,8 @@ void RepairTask::PrepareForRestoringHealthCheckEnd(__in RepairTaskHealthCheckSta
 }
 
 ErrorCode RepairTask::ValidateUpdateHealthPolicy(    
-    __in std::shared_ptr<bool> const & performPreparingHealthCheckSPtr, 
-    __in std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const
+    std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+    std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const
 {
     if (performPreparingHealthCheckSPtr)
     {
@@ -1100,8 +1099,8 @@ ErrorCode RepairTask::ValidateUpdateHealthPolicy(
 }
 
 ErrorCode RepairTask::TryPrepareForUpdateHealthPolicy(    
-    __in std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-    __in std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
+    std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+    std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
 {
     auto error = ValidateUpdateHealthPolicy(performPreparingHealthCheckSPtr, performRestoringHealthCheckSPtr);
     if (error.IsSuccess())
@@ -1112,8 +1111,8 @@ ErrorCode RepairTask::TryPrepareForUpdateHealthPolicy(
 }
 
 void RepairTask::PrepareForUpdateHealthPolicy(    
-    __in std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-    __in std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
+    std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+    std::shared_ptr<bool> const & performRestoringHealthCheckSPtr)
 {
     WriteTaskInfo(L"PrepareForUpdateHealthPolicy start");
 
@@ -1170,7 +1169,7 @@ ErrorCode RepairTask::ErrorInvalidFieldValue(wchar_t const * fieldName) const
         wformatString("{0} {1}", GET_RC(Invalid_Field_Value), fieldName));
 }
 
-ErrorCode RepairTask::ErrorInvalidFieldValue(HRESULT hr, wchar_t const * fieldName) const
+ErrorCode RepairTask::ErrorInvalidFieldValue(Common::SfResult hr, wchar_t const * fieldName) const
 {
     return ErrorCode(
         ErrorCode::FromHResult(hr).ReadValue(),

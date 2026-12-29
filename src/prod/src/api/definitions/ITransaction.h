@@ -19,7 +19,7 @@ namespace Api
 
         virtual Common::ErrorCode EndCommit(
             Common::AsyncOperationSPtr const & asyncOperation, 
-            __out ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber) = 0;
+            ::FABRIC_SEQUENCE_NUMBER & commitSequenceNumber) = 0;
 
         virtual void Rollback() = 0;
     };

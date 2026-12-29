@@ -47,21 +47,21 @@ ErrorCode UpdateRepairTaskHealthPolicyMessageBody::FromPublicApi(FABRIC_REPAIR_T
     auto error = RepairScopeIdentifierBase::CreateSPtrFromPublicApi(*publicDescription.Scope, scope_);
     if (!error.IsSuccess()) { return error; }
 
-    HRESULT hr = StringUtility::LpcwstrToWstring(
+    auto hr = StringUtility::LpcwstrToWstring(
         publicDescription.RepairTaskId,
         false,
         taskId_);
-    if (FAILED(hr)) { return ErrorCode::FromHResult(hr); }
+    if (hr < 0) { return ErrorCode::FromHResult(hr); }
 
     version_ = static_cast<uint64>(publicDescription.Version);
 
     if (publicDescription.Flags & FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_FLAGS::FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_HONOR_PERFORM_PREPARING_HEALTH_CHECK)
     {
-        performPreparingHealthCheckSPtr_ = make_shared<bool>(publicDescription.PerformPreparingHealthCheck == TRUE);
+        performPreparingHealthCheckSPtr_ = make_shared<bool>(publicDescription.PerformPreparingHealthCheck == 1);
     }
     if (publicDescription.Flags & FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_FLAGS::FABRIC_REPAIR_TASK_HEALTH_POLICY_UPDATE_SETTINGS_HONOR_PERFORM_RESTORING_HEALTH_CHECK)
     {
-        performRestoringHealthCheckSPtr_ = make_shared<bool>(publicDescription.PerformRestoringHealthCheck == TRUE);
+        performRestoringHealthCheckSPtr_ = make_shared<bool>(publicDescription.PerformRestoringHealthCheck == 1);
     }
 
     return ErrorCode::Success();

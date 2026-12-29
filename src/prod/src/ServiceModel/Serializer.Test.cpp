@@ -2418,7 +2418,7 @@ namespace ServiceModelTests
         input.EventType = FABRIC_CONTAINER_EVENT_TYPE_HEALTH;
         input.ContainerId = L"container-id";
         input.ContainerName = L"web";
-        input.IsHealthy = TRUE;
+        input.IsHealthy = true;
         Hosting2::ContainerEventDescription event;
         expect(event.FromPublicApi(input).IsSuccess()) << fatal;
         vector<::byte> buffer;

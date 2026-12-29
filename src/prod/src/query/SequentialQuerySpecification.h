@@ -53,10 +53,9 @@ namespace Query
             __out Transport::MessageUPtr & replyMessage) = 0;
 
         virtual bool ShouldContinueSequentialQuery(
-            Query::QuerySpecificationSPtr const & lastExecutedQuerySpecification,
+            Query::QuerySpecificationSPtr const &,
             Common::ErrorCode const & error)
         {
-            UNREFERENCED_PARAMETER(lastExecutedQuerySpecification);
             return error.IsSuccess();
         }
     };

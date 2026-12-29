@@ -66,7 +66,7 @@ ErrorCode KeyValueStoreItemEnumerator::InitializeCurrent(
     FILETIME lastModifiedUtc,
     FILETIME lastModifiedOnPrimaryUtc)
 {
-    vector<BYTE> value;
+    ByteBuffer value;
     auto error = enumeration->CurrentValue(value);
     if (!error.IsSuccess()) { return error; }
 

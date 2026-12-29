@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <winnt.h>
+#include "Common/EnumFlags.h"
 #include "Common/EnumTrace.h"
 #include "Common/Serializable.h"
 #include "Common/macro.h"
@@ -25,7 +25,7 @@ namespace Management
                 ForcedApproval = 0x4,
             };
 
-            DEFINE_ENUM_FLAG_OPERATORS(Enum);
+            DECLARE_ENUM_FLAGS(Enum);
             DECLARE_ENUM_STRUCTURED_TRACE(RepairTaskFlags);
 
             void WriteToTextWriter(Common::TextWriter &, Enum const &);

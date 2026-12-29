@@ -12,7 +12,6 @@
 #include <stddef.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <winbase.h>
 #include "Common/AssertWF.h"
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
@@ -106,6 +105,19 @@ ErrorCode AccessToken::CreateServiceAccountToken(wstring const & serviceAccountN
 
     accessToken = make_shared<AccessToken>();
     return ErrorCode::Success();
+}
+
+ErrorCode AccessToken::CreateDomainUserToken(
+    wstring const & userName,
+    wstring const & domain,
+    SecureString const & password,
+    bool,
+    bool loadProfile,
+    PSID const & sid,
+    AccessTokenSPtr & accessToken)
+{
+    // The Linux token stores credentials without a Windows logon type or provider.
+    return CreateUserToken(userName, domain, password.GetPlaintext(), 0, 0, loadProfile, sid, accessToken);
 }
 
 ErrorCode AccessToken::CreateUserToken(

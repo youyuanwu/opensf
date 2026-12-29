@@ -99,7 +99,7 @@ public:
             return;
         }
 
-        LONG operationSize = static_cast<LONG>(parallelQuerySpecification_->ParallelQuerySpecifications.size());
+        int32 operationSize = static_cast<int32>(parallelQuerySpecification_->ParallelQuerySpecifications.size());
         if (operationSize == 0L)
         {
             WriteWarning(
@@ -351,7 +351,7 @@ public:
             activityHeader_.ActivityId,
             owner_.addressSegment_,
             sequentialQuerySpecification_->QueryName,
-            static_cast<LONGLONG>(innerQueriesProgressCount_),
+            static_cast<int64>(innerQueriesProgressCount_),
             currentQuerySpecSptr->QueryName);
 
         wstring queryAddress;
@@ -440,7 +440,7 @@ private:
     QueryNames::Enum queryName_;
     QueryArgumentMap queryArgs_;
     Query::SequentialQuerySpecificationSPtr sequentialQuerySpecification_;
-    LONG innerQueriesProgressCount_;
+    int32 innerQueriesProgressCount_;
     Transport::MessageHeaders & headers_;
     Transport::FabricActivityHeader activityHeader_;
     std::unordered_map<QueryNames::Enum, QueryResult> queryResults_;

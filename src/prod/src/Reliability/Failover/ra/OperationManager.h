@@ -76,8 +76,8 @@ namespace Reliability
 
             // Query
             void GetDetailsForQuery(
-                __out std::vector<Common::ApiMonitoring::ApiName::Enum> & operations,
-                __out Common::DateTime & startTime) const;
+                std::vector<Common::ApiMonitoring::ApiName::Enum> & operations,
+                Common::DateTime & startTime) const;
 
             void WriteTo(
                 Common::TextWriter & writer, 

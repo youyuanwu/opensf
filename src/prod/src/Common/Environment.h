@@ -7,7 +7,7 @@
 
 #include <string>
 #include <vector>
-#include <winbase.h>
+#include <windows.h>
 #include "Common/AssertWF.h"
 #include "Common/DateTime.h"
 #include "Common/EnvironmentMap.h"

@@ -43,7 +43,7 @@ namespace Reliability
             private:
                 FailoverUnitCache const& cache_;
                 std::vector<FailoverUnitId> shuffleTable_;
-                std::atomic<LONG> index_;
+                std::atomic<int32> index_;
                 Common::TimeSpan timeout_;
                 bool executeStateMachine_;
             };

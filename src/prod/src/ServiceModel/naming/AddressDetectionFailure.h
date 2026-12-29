@@ -18,7 +18,7 @@ namespace Naming
             Common::NamingUri const & name,
             PartitionKey const & partitionKey,
             Common::ErrorCodeValue::Enum const error,
-            __int64 storeVersion);
+            int64 storeVersion);
 
         AddressDetectionFailure(AddressDetectionFailure && other);
         AddressDetectionFailure & operator = (AddressDetectionFailure && other);
@@ -32,8 +32,8 @@ namespace Naming
         __declspec(property(get=get_PartitionData)) PartitionKey PartitionData;
         inline PartitionKey get_PartitionData() const { return partitionData_; }
 
-        __declspec(property(get=get_StoreVersion)) __int64 StoreVersion;
-        inline __int64 get_StoreVersion() const { return storeVersion_; }
+        __declspec(property(get=get_StoreVersion)) int64 StoreVersion;
+        inline int64 get_StoreVersion() const { return storeVersion_; }
 
         __declspec(property(get=get_Error)) Common::ErrorCodeValue::Enum Error;
         inline Common::ErrorCodeValue::Enum  get_Error() const { return error_; }
@@ -41,11 +41,11 @@ namespace Naming
         bool IsObsolete(AddressDetectionFailure const & update) const;
         static bool IsObsolete(
             Common::ErrorCodeValue::Enum const oldError, 
-            __int64 oldStoreVersion,
+            int64 oldStoreVersion,
             Common::ErrorCodeValue::Enum const newError, 
-            __int64 newStoreVersion);
+            int64 newStoreVersion);
 
-        HRESULT GetHResult() const { return Common::ErrorCode(error_).ToHResult(); }
+        Common::SfResult GetHResult() const { return Common::ErrorCode(error_).ToHResult(); }
         
         void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
         void WriteToEtw(uint16 contextSequenceId) const;
@@ -63,7 +63,7 @@ namespace Naming
         Common::NamingUri name_;
         PartitionKey partitionData_;
         Common::ErrorCodeValue::Enum error_;
-        __int64 storeVersion_;
+        int64 storeVersion_;
     };
  
     typedef std::shared_ptr<AddressDetectionFailure> AddressDetectionFailureSPtr;

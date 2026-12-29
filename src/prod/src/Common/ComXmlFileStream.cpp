@@ -51,10 +51,10 @@ Common::ErrorCode ComXmlFileStream::Open(
 {
     HANDLE hFile = ::CreateFileW(
         fileName.c_str(), 
-        fWrite ? GENERIC_WRITE : GENERIC_READ, 
-        FILE_SHARE_READ,
+        fWrite ? Common::FileAccess::Write : Common::FileAccess::Read,
+        Common::FileShare::Read,
         NULL, 
-        fWrite ? FileMode::Create : FileMode::Open, FILE_ATTRIBUTE_NORMAL,
+        fWrite ? FileMode::Create : FileMode::Open, Common::FileAttributes::Normal,
         NULL);
 
     if (hFile == INVALID_HANDLE_VALUE)

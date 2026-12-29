@@ -61,7 +61,7 @@ namespace AccessControl
 
         bool AccessCheckX509(std::wstring const & commonName, uint32 desiredAccess) const;
         bool AccessCheckClaim(Transport::SecuritySettings::RoleClaims const & claims, uint32 desiredAccess) const;
-        bool AccessCheckWindows(HANDLE token, uint32 desiredAccess) const;
+        bool AccessCheckWindows(TokenHandle token, uint32 desiredAccess) const;
 
         std::vector<FabricAce> const & AceList() const;
 

@@ -31,7 +31,7 @@ namespace Testability
         NodeHealthReportManager(
             Common::ComponentRoot const & root,
             Client::HealthReportingComponentSPtr const & healthClient,
-            __in std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
+            std::shared_ptr<Common::FabricNodeConfig> nodeConfig);
         ~NodeHealthReportManager() = default;
         void InitializeHealthReportingComponent(
             Client::HealthReportingComponentSPtr const & healthClient);

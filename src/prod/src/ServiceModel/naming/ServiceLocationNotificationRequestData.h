@@ -37,8 +37,8 @@ namespace Naming
         __declspec(property(get=get_PreviousError)) Common::ErrorCodeValue::Enum PreviousError;   
         inline Common::ErrorCodeValue::Enum get_PreviousError() const { return previousError_; }
 
-        __declspec(property(get=get_PreviousErrorVersion)) __int64 PreviousErrorVersion;   
-        inline __int64 get_PreviousErrorVersion() const { return previousErrorVersion_; }
+        __declspec(property(get=get_PreviousErrorVersion)) int64 PreviousErrorVersion;
+        inline int64 get_PreviousErrorVersion() const { return previousErrorVersion_; }
 
         __declspec(property(get=get_IsWholeService)) bool IsWholeService;
         inline bool get_IsWholeService() const { return partitionKey_.IsWholeService; }
@@ -64,7 +64,7 @@ namespace Naming
         Common::NamingUri name_;
         PartitionVersionMap previousResolves_;
         Common::ErrorCodeValue::Enum previousError_;
-        __int64 previousErrorVersion_;
+        int64 previousErrorVersion_;
         PartitionKey partitionKey_;
     };
 }

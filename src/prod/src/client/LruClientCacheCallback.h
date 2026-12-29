@@ -33,8 +33,8 @@ namespace Client
             return *this;
         }
 
-        LONG IncrementRefCount() { return refcount_++; }
-        LONG DecrementRefCount() { return refcount_--; }
+        Common::Win32Long IncrementRefCount() { return refcount_++; }
+        Common::Win32Long DecrementRefCount() { return refcount_--; }
 
     private:
         RspUpdateCallback callback_;

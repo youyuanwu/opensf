@@ -33,9 +33,9 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApi(
             FABRIC_URI appName, 
             FABRIC_URI serviceName,
-            LPCWSTR serviceTypeName,
-            ULONG initializationDataSize, 
-            BYTE *initializationData);
+            wchar_t const * serviceTypeName,
+            Common::Win32ULong initializationDataSize,
+            unsigned char *initializationData);
 
         __declspec(property(get = get_ApplicationName)) Common::NamingUri const & ApplicationName;
         Common::NamingUri const & get_ApplicationName() const { return applicationName_; }
@@ -72,11 +72,11 @@ namespace ServiceModel
         Common::ErrorCode FromPublicApiInternal(
             FABRIC_URI appName,
             FABRIC_URI serviceName,
-			LPCWSTR serviceDnsName,
-            LPCWSTR serviceTypeName,
+			wchar_t const * serviceDnsName,
+            wchar_t const * serviceTypeName,
             FABRIC_SERVICE_PACKAGE_ACTIVATION_MODE servicePackageActivationMode,
-            ULONG initializationDataSize,
-            BYTE *initializationData);
+            Common::Win32ULong initializationDataSize,
+            unsigned char *initializationData);
 
         Common::NamingUri applicationName_;
         Common::NamingUri serviceName_;

@@ -440,9 +440,8 @@ void HealthReportingComponent::SequenceStream::GetContent(
     }
 }
 
-void HealthReportingComponent::SequenceStream::WriteTo(TextWriter& writer, FormatOptions const &options) const
+void HealthReportingComponent::SequenceStream::WriteTo(TextWriter& writer, FormatOptions const &) const
 {
-    UNREFERENCED_PARAMETER(options);
     writer.WriteLine("[{0}:{1}|{2}] acked: [0,{3}) ranges: {4}, reportsSize: {5}",
         sequenceStreamIdString_,
         instance_,

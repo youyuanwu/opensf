@@ -11,21 +11,21 @@ namespace Naming
 
         ServiceGroupServiceDescription();
 
-        HRESULT FromServiceGroupDescription(__in FABRIC_SERVICE_GROUP_DESCRIPTION const & description);
+        Common::SfResult FromServiceGroupDescription(__in FABRIC_SERVICE_GROUP_DESCRIPTION const & description);
 
         FABRIC_SERVICE_DESCRIPTION * GetRawPointer();
 
     private:
 
-        HRESULT ProcessServiceDescription(__in FABRIC_SERVICE_GROUP_DESCRIPTION const & description);
-        HRESULT ProcessMembers(__in FABRIC_SERVICE_GROUP_DESCRIPTION const & description);
-        HRESULT ProcessMemberDescription(__in FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & description, __in size_t memberIndex);
-        HRESULT UpdateInitializationData();
+        Common::SfResult ProcessServiceDescription(__in FABRIC_SERVICE_GROUP_DESCRIPTION const & description);
+        Common::SfResult ProcessMembers(__in FABRIC_SERVICE_GROUP_DESCRIPTION const & description);
+        Common::SfResult ProcessMemberDescription(__in FABRIC_SERVICE_GROUP_MEMBER_DESCRIPTION const & description, __in size_t memberIndex);
+        Common::SfResult UpdateInitializationData();
         void UpdateLoadMetrics();
 
         std::map<std::wstring, FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION> loadMetrics_;
         
-        HRESULT AddLoadMetric(__in FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric);
+        Common::SfResult AddLoadMetric(__in FABRIC_SERVICE_LOAD_METRIC_DESCRIPTION const & loadMetric);
 
         std::set<Common::NamingUri> serviceInstanceNames_;
         Common::NamingUri nameServiceGroupUri_;

@@ -63,7 +63,7 @@ namespace Management
             bool get_PerformRestoringHealthCheck() const { return performRestoringHealthCheck_; }
 
             Common::ErrorCode FromPublicApi(FABRIC_REPAIR_TASK const &);
-            void ToPublicApi(__in Common::ScopedHeap &, __out FABRIC_REPAIR_TASK &) const;
+            void ToPublicApi(Common::ScopedHeap &, FABRIC_REPAIR_TASK &) const;
 
             void WriteTo(Common::TextWriter&, Common::FormatOptions const &) const;
             static std::string AddField(Common::TraceEvent & traceEvent, std::string const & name);
@@ -77,16 +77,16 @@ namespace Management
             Common::ErrorCode TryPrepareForForceApprove();
             Common::ErrorCode TryPrepareForUpdate(RepairTask const &);
             Common::ErrorCode TryPrepareForUpdateHealthPolicy(                
-                __in std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-                __in std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
+                std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+                std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
 
             void PrepareForSystemApproval();
             void PrepareForSystemCancel();
             void PrepareForSystemCompletion();
             void PrepareForPreparingHealthCheckStart();
-            void PrepareForPreparingHealthCheckEnd(__in RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
+            void PrepareForPreparingHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
             void PrepareForRestoringHealthCheckStart();
-            void PrepareForRestoringHealthCheckEnd(__in RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
+            void PrepareForRestoringHealthCheckEnd(RepairTaskHealthCheckState::Enum const & repairTaskHealthCheckState);
 
             bool CheckExpectedVersion(int64 expectedVersion) const;
 
@@ -98,7 +98,7 @@ namespace Management
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Version, version_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Description, description_)
                 SERIALIZABLE_PROPERTY_ENUM(ServiceModel::Constants::State, state_)
-                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Flags, (LONG&)flags_)
+                SERIALIZABLE_PROPERTY(ServiceModel::Constants::Flags, (Common::Win32Long&)flags_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Action, action_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Target, target_)
                 SERIALIZABLE_PROPERTY(ServiceModel::Constants::Executor, executor_)
@@ -127,10 +127,10 @@ namespace Management
             Common::ErrorCode ValidateForceApprove() const;
             void PrepareForForceApprove();
 
-            Common::ErrorCode ValidateUpdateHealthPolicy(__in std::shared_ptr<bool> const & performPreparingHealthCheckSPtr, __in std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const;
+            Common::ErrorCode ValidateUpdateHealthPolicy(std::shared_ptr<bool> const & performPreparingHealthCheckSPtr, std::shared_ptr<bool> const & performRestoringHealthCheckSPtr) const;
             void PrepareForUpdateHealthPolicy(                
-                __in std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
-                __in std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
+                std::shared_ptr<bool> const & performPreparingHealthCheckSPtr,
+                std::shared_ptr<bool> const & performRestoringHealthCheckSPtr);
             void SkipPreparingHealthCheck();
 
             Common::ErrorCode ValidateUpdate(RepairTask const &) const;
@@ -150,7 +150,7 @@ namespace Management
             Common::ErrorCode ErrorMissingRequiredField(wchar_t const * const fieldName) const;
             Common::ErrorCode ErrorInvalidFieldModification(wchar_t const * const fieldName) const;
             Common::ErrorCode ErrorInvalidFieldValue(wchar_t const * const fieldName) const;
-            Common::ErrorCode ErrorInvalidFieldValue(HRESULT hr, wchar_t const * fieldName) const;
+            Common::ErrorCode ErrorInvalidFieldValue(Common::SfResult hr, wchar_t const * fieldName) const;
             Common::ErrorCode ErrorInvalidOperation() const;
 
             void WriteTaskInfo(std::wstring const & prefix) const;
@@ -173,7 +173,7 @@ namespace Management
             RepairImpactDescriptionBaseSPtr impact_;
 
             RepairTaskResult::Enum result_;
-            HRESULT resultCode_;
+            Common::SfResult resultCode_;
             std::wstring resultDetails_;
 
             RepairTaskHistory history_;

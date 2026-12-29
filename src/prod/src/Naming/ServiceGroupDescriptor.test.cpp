@@ -49,7 +49,7 @@ namespace Naming
             TestInitData() {}
             TestInitData(std::wstring const & data) : data_(data) { }
 
-            static void Verify(TestInitData & expected, const byte* actual, ULONG actualSize)
+            static void Verify(TestInitData & expected, const byte* actual, Common::Win32ULong actualSize)
             {
                 TestInitData other;
 

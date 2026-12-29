@@ -19,8 +19,8 @@ void NodeBlockListConstraint::GetTargetNodes(
     NodeSet & candidateNodes,
     NodeToConstraintDiagnosticsDataMapSPtr const nodeToConstraintDiagnosticsDataMapSPtr /* = nullptr */) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
-    UNREFERENCED_PARAMETER(nodeToConstraintDiagnosticsDataMapSPtr);
+    (void)tempSolution;
+    (void)nodeToConstraintDiagnosticsDataMapSPtr;
 
     ExcludeServiceBlockList(candidateNodes, replica);
 }
@@ -38,7 +38,7 @@ void NodeBlockListConstraint::ExcludeServiceBlockList(NodeSet & candidateNodes, 
 
 bool NodeBlockListConstraint::CheckReplica(TempSolution const& tempSolution, PlacementReplica const* replica, NodeEntry const* target) const
 {
-    UNREFERENCED_PARAMETER(tempSolution);
+    (void)tempSolution;
 
     ASSERT_IF(replica == nullptr || target == nullptr, "Replica or target node are empty {0} {1}", replica, target);
 

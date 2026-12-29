@@ -44,7 +44,7 @@ namespace ServiceModel
         ContainerIsolationMode::Enum Isolation;
         std::wstring Hostname;
         bool RunInteractive;
-        LONG ContainersRetentionCount;
+        Common::Win32Long ContainersRetentionCount;
         std::wstring AutoRemove;
 
     private:

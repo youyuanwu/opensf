@@ -23,8 +23,8 @@ namespace Reliability
         private:
             void GetApiCallDescriptionProperties(
                 Common::ApiMonitoring::ApiName::Enum operation,
-                __out bool & isSlowHealthReportRequired,
-                __out bool & traceServiceType) const override;
+                bool & isSlowHealthReportRequired,
+                bool & traceServiceType) const override;
 
             static FABRIC_QUERY_REPLICATOR_OPERATION_NAME GetNameForQuery(std::vector<Common::ApiMonitoring::ApiName::Enum> const & operations);
 

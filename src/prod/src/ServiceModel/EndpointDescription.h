@@ -43,7 +43,7 @@ namespace ServiceModel
         ProtocolType::Enum Protocol;
         EndpointType::Enum Type;
         std::wstring CertificateRef;
-        ULONG Port;
+        Common::Win32ULong Port;
         bool ExplicitPortSpecified;
         std::wstring UriScheme;
         std::wstring PathSuffix;

@@ -890,8 +890,6 @@ void ServiceNotificationManager::RemoveClientRegistrationCallerHoldsLock(ClientI
 
 void ServiceNotificationManager::OnConnectionFault(ErrorCode const & error)
 {
-    UNREFERENCED_PARAMETER(error);
-
     WriteInfo(
         TraceComponent,
         TraceId,

@@ -6,7 +6,7 @@
 #pragma once
 
 #include <string>
-#include <windows.h>
+#include "Common/Win32Types.h"
 #include "Common/ErrorCode.h"
 #include "Common/macro.h"
 #include "Common/RwLock.h"
@@ -27,29 +27,29 @@ namespace Common
         FabricComponentState();
         ~FabricComponentState();
 
-        __declspec(property(get=get_Value)) LONG Value;
+        __declspec(property(get=get_Value)) Win32Long Value;
 
-        inline LONG get_Value() const
+        inline Win32Long get_Value() const
         {
             AcquireReadLock grab(stateLock_);
             return state_;   
         }
 
-        inline LONG get_Value_CallerHoldsLock() const
+        inline Win32Long get_Value_CallerHoldsLock() const
         {
             return state_;   
         }
 
-        void WriteTo(__in Common::TextWriter & w, Common::FormatOptions const &) const;
-        static std::wstring ToString(LONG state);
+        void WriteTo(Common::TextWriter & w, Common::FormatOptions const &) const;
+        static std::wstring ToString(Win32Long state);
     
-        static const LONG Created  = 1;
-        static const LONG Opening  = 2;
-        static const LONG Opened   = 4;
-        static const LONG Closing  = 8;
-        static const LONG Closed   = 16;
-        static const LONG Failed   = 32;
-        static const LONG Aborted  = 64;
+        static const Win32Long Created  = 1;
+        static const Win32Long Opening  = 2;
+        static const Win32Long Opened   = 4;
+        static const Win32Long Closing  = 8;
+        static const Win32Long Closed   = 16;
+        static const Win32Long Failed   = 32;
+        static const Win32Long Aborted  = 64;
 
     private:
         Common::ErrorCode TransitionToOpening();
@@ -61,13 +61,13 @@ namespace Common
         void SetStateToAborted();
 
         mutable Common::RwLock stateLock_;
-        LONG state_;
+        Win32Long state_;
         bool abortCalled_;
         bool closeCalled_;
 
-        static const LONG DestructEntryMask = Created | Closed | Aborted;
-        static const LONG FailedEntryMask = Opening | Closing;
-        static const LONG AbortedEntryMask = Opened | Failed;
+        static const Win32Long DestructEntryMask = Created | Closed | Aborted;
+        static const Win32Long FailedEntryMask = Opening | Closing;
+        static const Win32Long AbortedEntryMask = Opened | Failed;
 
         friend AsyncFabricComponent;
         friend FabricComponent;

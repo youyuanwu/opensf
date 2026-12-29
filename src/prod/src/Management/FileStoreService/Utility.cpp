@@ -801,12 +801,11 @@ ErrorCode Utility::GetNTLMLocalUserAccessToken(
 
     if(error.IsSuccess())
     {
-        error = AccessToken::CreateUserToken(
+        error = AccessToken::CreateDomainUserToken(
             ntlmAccountName,
             L".",
-            ntlmAccountPassword.GetPlaintext(),
-            LOGON32_LOGON_NETWORK_CLEARTEXT,
-            LOGON32_PROVIDER_DEFAULT,
+            ntlmAccountPassword,
+            false,
             false,
             NULL,
             accessToken);

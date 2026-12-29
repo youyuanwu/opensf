@@ -150,7 +150,7 @@ UMBRELLAS = (
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/evntprov.h", "/perflib.h", "/winperf.h", "/compat/sdk/security.h", "/windef.h",
     "/compat/sdk/bldver.h", "/compat/sdk/Shlwapi.h", "/compat/sdk/synchapi.h",
-    "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
+    "/compat/sdk/winbase.h", "/compat/sdk/wincon.h", "/compat/sdk/winsvc.h",
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
     "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h", "/winsock2.h", "/FileFlags.h",
     "/strsafe.h", "/intsafe.h", "/IntrusiveLinks.h", "/IoBuffers.Windows.h", "/compat/sdk/SdkMacros.h",
@@ -174,6 +174,13 @@ NATIVE_VALUES = (
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
 SDK_HEADER_FREE_OBJECTS = (
+    "/ApiMonitoring.ApiNameDescription.cpp.o", "/AsyncFabricComponent.cpp.o",
+    "/FabricComponent.cpp.o", "/FabricComponentState.cpp.o", "/threadpool/Work.cpp.o",
+    "/repair/records.cppm.o", "/RepairImpactDescriptionBase.cpp.o",
+    "/RepairResourceIdentifierBase.cpp.o", "/RepairTargetDescriptionBase.cpp.o",
+    "/NodeRepairImpactDescription.cpp.o", "/NodeRepairTargetDescription.cpp.o",
+    "/KeyValueStoreTransaction.cpp.o", "/KeyValueStoreEnumeratorBase.cpp.o",
+    "/KeyValueStoreItemEnumerator.cpp.o", "/KeyValueStoreItemMetadataEnumerator.cpp.o",
     "/Guid.cpp.o", "/WaitHandle.cpp.o", "/TraceConsoleSink.cpp.o", "/NamingServiceCuidCollection.cpp.o",
     "/ManagementConfig.cpp.o", "/Bique.Test.cpp.o", "/IntrusivePtr.Test.cpp.o",
     "/ServiceLookupTable.cpp.o", "/CachedServiceTableEntry.cpp.o", "/MatchedServiceTableEntry.cpp.o",
@@ -271,6 +278,10 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: file records outside Common file and directory APIs"
             if "/compat/sdk/SocketRecords.h" in record and "/Common/Endpoint.h" not in record:
                 yield f"{obj}: SDK socket address record outside Common endpoint interop"
+            if "/compat/sdk/winnt.h" in record and not any(
+                    path.endswith(("/Common/Sid.h", "/Common/SecurityUtility.h", "/Lease/linux/leaselayerio.h",
+                                   "/Common/ProcessWait.Test.cpp")) for path in dependencies):
+                yield f"{obj}: winnt.h outside security, lease and process access records"
             if "/compat/sdk/rpc.h" in record and not any(
                     path.endswith(("/compat/sdk/xmllite.h", "/Common/JsonInterface.h") + SDK_HEADERS)
                     or ("/sdk-imports/" in path and not path.endswith(("/FabricTypes.h", "/FabricTypes_.h")))
@@ -345,7 +356,9 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
-        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp"):
+        if source.name in ("ComPointer.Test.cpp", "Socket.cpp", "DesktopHandle.cpp") or source.as_posix().endswith((
+                "/servicemodel/naming.cppm", "/servicemodel/failover.cppm", "/servicemodel/queryresults.cppm",
+                "/servicemodel/management.cppm", "/servicemodel/events.cppm", "/RepairManager/RepairTask.cpp")):
             forbidden += ("/compat/sdk/windows.h",)
         if not source.as_posix().endswith(("/Common/JsonBackend.cpp", "/Common/JsonSerialization.Test.cpp")):
             forbidden += ("/Common/JsonReader.h", "/Common/JsonWriter.h")
@@ -375,8 +388,7 @@ def main():
             if source.name not in ("LinuxBlockFile.cpp", "kblockfile.cpp"):
                 forbidden += ("/kxm/common/KxmRequest.h",)
         if target == "objects_KmUnitUser":
-            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h",
-                          "/compat/sdk/winbase.h", "/compat/sdk/winnt.h")
+            forbidden += ("/compat/sdk/windows.h", "/compat/sdk/sal.h", "/compat/sdk/rpc.h", "/compat/sdk/winnt.h")
         if target == "objects_LogicalLog":
             forbidden += ("/ktllogger/SharedLogSettingsTypes.h", "/data/utilities/FileTypes.h")
         if target in LOGGING_CORE_TARGETS:
