@@ -17,6 +17,9 @@ using Common::EventArgs;
 
 Common::StringLiteral const TraceComponent("SLInternalSettings");
 
+void SLInternalSettings::GetTransactionalReplicatorSharedLogSettingsStructValues(SLConfigValues & config) const
+GET_SL_CONFIG_METHOD_BODY()
+
 template<class T>
 inline void SLInternalSettings::TraceConfigUpdate(
     __in std::wstring configName,

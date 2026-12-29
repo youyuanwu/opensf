@@ -43,6 +43,11 @@ StateProvider::~StateProvider()
         reinterpret_cast<uintptr_t>(this));
 }
 
+IStateProvider::SPtr IStateProvider::Create(LoggingReplicatorImpl & replicator, KAllocator & allocator)
+{
+    return StateProvider::Create(replicator, allocator);
+}
+
 IStateProvider::SPtr StateProvider::Create(
     __in LoggingReplicatorImpl & loggingReplicator,
     __in KAllocator & allocator)

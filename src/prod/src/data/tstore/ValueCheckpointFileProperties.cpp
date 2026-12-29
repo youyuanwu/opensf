@@ -24,11 +24,11 @@ ValueCheckpointFileProperties::~ValueCheckpointFileProperties()
 {
 }
 
-NTSTATUS ValueCheckpointFileProperties::Create(
-    __in KAllocator& allocator,
-    __out ValueCheckpointFileProperties::SPtr& result)
+ktl::StatusCode ValueCheckpointFileProperties::Create(
+    KAllocator& allocator,
+    ValueCheckpointFileProperties::SPtr& result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     SPtr output = _new(VALUECHECKPOINTFILEPROPERTIES_TAG, allocator) ValueCheckpointFileProperties();
 
     if (!output)
@@ -46,27 +46,27 @@ NTSTATUS ValueCheckpointFileProperties::Create(
     return STATUS_SUCCESS;
 }
 
-void ValueCheckpointFileProperties::Write(__in BinaryWriter& writer)
+void ValueCheckpointFileProperties::Write(BinaryWriter& writer)
 {
     //TODO: fix size.
     //KSharedPtr<BinaryWriter> writer = &bw;
     ByteAlignedReaderWriterHelper::AssertIfNotAligned(writer.Position);
 
     // 'ValuesHandle' - BlockHandle
-    writer.Write(static_cast<ULONG32>(PropertyId::ValuesHandleProp));
+    writer.Write(static_cast<std::uint32_t>(PropertyId::ValuesHandleProp));
     VarInt::Write(writer, BlockHandle::SerializedSize());
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
     valuesHandleSPtr_->Write(writer);
 
     // 'ValueCount' - long
-    writer.Write(static_cast<ULONG32>(PropertyId::ValueCountProp));
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG64)));
+    writer.Write(static_cast<std::uint32_t>(PropertyId::ValueCountProp));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint64_t)));
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
     writer.Write(valueCount_);
 
     // 'FileId' - int
-    writer.Write(static_cast<ULONG32>(PropertyId::FileIdProp));
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG32)));
+    writer.Write(static_cast<std::uint32_t>(PropertyId::FileIdProp));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint32_t)));
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
     writer.Write(fileId_);
     ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(writer);
@@ -75,9 +75,9 @@ void ValueCheckpointFileProperties::Write(__in BinaryWriter& writer)
 }
 
 void ValueCheckpointFileProperties::ReadProperty(
-    __in BinaryReader& reader,
-    __in ULONG32 property,
-    __in ULONG32 valueSize)
+    BinaryReader& reader,
+    std::uint32_t property,
+    std::uint32_t valueSize)
 {
     ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(reader);
     switch (static_cast<PropertyId>(property))

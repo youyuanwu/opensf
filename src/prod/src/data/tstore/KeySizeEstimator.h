@@ -19,19 +19,19 @@ namespace Data
         {
             K_FORCE_SHARED(KeySizeEstimator)
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result);
 
-            void AddKeySize(__in LONG64 totalSize, __in LONG64 count=1);
+            void AddKeySize(std::int64_t totalSize, std::int64_t count=1);
 
-            void SetInitialEstimate(__in LONG64 estimate);
-            LONG64 GetEstimatedKeySize();
+            void SetInitialEstimate(std::int64_t estimate);
+            std::int64_t GetEstimatedKeySize();
     
         private:
-            std::atomic<LONG64> initialEstimate_{-1};
-            std::atomic<LONG64> numKeys_{0};
-            std::atomic<LONG64> totalSize_{0};
+            std::atomic<std::int64_t> initialEstimate_{-1};
+            std::atomic<std::int64_t> numKeys_{0};
+            std::atomic<std::int64_t> totalSize_{0};
         };
     }
 }

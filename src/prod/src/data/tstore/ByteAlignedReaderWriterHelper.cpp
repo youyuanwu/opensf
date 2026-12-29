@@ -19,17 +19,17 @@ ByteAlignedReaderWriterHelper::~ByteAlignedReaderWriterHelper()
 {
 }
 
-bool ByteAlignedReaderWriterHelper::IsAligned(__in ULONG32 position)
+bool ByteAlignedReaderWriterHelper::IsAligned(std::uint32_t position)
 {
    return ByteAlignedReaderWriterHelper::GetNumberOfPaddingBytes(position) == 0;
 }
 
-void ByteAlignedReaderWriterHelper::AssertIfNotAligned(__in ULONG32 position)
+void ByteAlignedReaderWriterHelper::AssertIfNotAligned(std::uint32_t position)
 {
     KInvariant(ByteAlignedReaderWriterHelper::IsAligned(position));
 }
 
-void ByteAlignedReaderWriterHelper::ThrowIfNotAligned(__in ULONG32 position)
+void ByteAlignedReaderWriterHelper::ThrowIfNotAligned(std::uint32_t position)
 {
    if (IsAligned(ByteAlignedReaderWriterHelper::IsAligned(position)))
    {
@@ -37,77 +37,77 @@ void ByteAlignedReaderWriterHelper::ThrowIfNotAligned(__in ULONG32 position)
    }
 }
 
-void ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(__in BinaryWriter& writer)
+void ByteAlignedReaderWriterHelper::WritePaddingUntilAligned(BinaryWriter& writer)
 {
-   ULONG32 numberOfPaddingBytes = GetNumberOfPaddingBytes(writer.Position);
-   ULONG32 quotient = static_cast<ULONG32>(numberOfPaddingBytes / Constants::BadFoodLength);
-   for (ULONG32 i = 0; i < quotient; i++)
+   std::uint32_t numberOfPaddingBytes = GetNumberOfPaddingBytes(writer.Position);
+   std::uint32_t quotient = static_cast<std::uint32_t>(numberOfPaddingBytes / Constants::BadFoodLength);
+   for (std::uint32_t i = 0; i < quotient; i++)
    {
       WriteBadFood(writer, Constants::BadFoodLength);
    }
 
-   ULONG32 remainder = numberOfPaddingBytes % Constants::BadFoodLength;
+   std::uint32_t remainder = numberOfPaddingBytes % Constants::BadFoodLength;
    WriteBadFood(writer, remainder);
 }
 
-void ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(__in BinaryReader& reader)
+void ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(BinaryReader& reader)
 {
-   ULONG32 numberOfPaddingBytes = GetNumberOfPaddingBytes(reader.Position);
+   std::uint32_t numberOfPaddingBytes = GetNumberOfPaddingBytes(reader.Position);
 
-   ULONG32 quotient = static_cast<ULONG32>(numberOfPaddingBytes / Constants::BadFoodLength);
-   for (ULONG32 i = 0; i < quotient; i++)
+   std::uint32_t quotient = static_cast<std::uint32_t>(numberOfPaddingBytes / Constants::BadFoodLength);
+   for (std::uint32_t i = 0; i < quotient; i++)
    {
       ByteAlignedReaderWriterHelper::ReadBadFood(reader, Constants::BadFoodLength);
    }
 
    // Read remainder
-   ULONG32 remainder = numberOfPaddingBytes % Constants::BadFoodLength;
+   std::uint32_t remainder = numberOfPaddingBytes % Constants::BadFoodLength;
    KInvariant(remainder < Constants::BadFoodLength);
    ByteAlignedReaderWriterHelper::ReadBadFood(reader, remainder);
 }
 
-void ByteAlignedReaderWriterHelper::AppendBadFood(__in BinaryWriter& writer, __in ULONG32 size)
+void ByteAlignedReaderWriterHelper::AppendBadFood(BinaryWriter& writer, std::uint32_t size)
 {
-   ULONG32 quotient = size / Constants::BadFoodLength;
-   for (ULONG32 i = 0; i < quotient; i++)
+   std::uint32_t quotient = size / Constants::BadFoodLength;
+   for (std::uint32_t i = 0; i < quotient; i++)
    {
       WriteBadFood(writer, Constants::BadFoodLength);
    }
 
-   ULONG32 remainder = size%Constants::BadFoodLength;
+   std::uint32_t remainder = size%Constants::BadFoodLength;
    WriteBadFood(writer, remainder);
 }
 
-ULONG32 ByteAlignedReaderWriterHelper::GetNumberOfPaddingBytes(__in ULONG32 position)
+std::uint32_t ByteAlignedReaderWriterHelper::GetNumberOfPaddingBytes(std::uint32_t position)
 {
-   ULONG32 remainder = position%Constants::Alignment;
+   std::uint32_t remainder = position%Constants::Alignment;
    if (remainder == 0)
    {
       return 0;
    }
 
-   ULONG32 result = Constants::Alignment - remainder;
+   std::uint32_t result = Constants::Alignment - remainder;
    KInvariant(result < Constants::Alignment);
    return result;
 }
 
-void ByteAlignedReaderWriterHelper::WriteBadFood(__in BinaryWriter& writer, __in ULONG32 size)
+void ByteAlignedReaderWriterHelper::WriteBadFood(BinaryWriter& writer, std::uint32_t size)
 {
    KInvariant(size <= Constants::BadFoodLength);
-   for (ULONG32 i = 0; i < size; i++)
+   for (std::uint32_t i = 0; i < size; i++)
    {
       writer.Write(Constants::BadFood[i]);
    }
 }
 
-void ByteAlignedReaderWriterHelper::ReadBadFood(__in BinaryReader& reader, __in ULONG32 size)
+void ByteAlignedReaderWriterHelper::ReadBadFood(BinaryReader& reader, std::uint32_t size)
 {
    KInvariant(size <= Constants::BadFoodLength);
-   for (ULONG32 i = 0; i < size; i++)
+   for (std::uint32_t i = 0; i < size; i++)
    {
-      byte byte;
-      reader.Read(byte);
-      KInvariant(byte == Constants::BadFood[i]);
+      unsigned char padding;
+      reader.Read(padding);
+      KInvariant(padding == Constants::BadFood[i]);
    }
 }
 

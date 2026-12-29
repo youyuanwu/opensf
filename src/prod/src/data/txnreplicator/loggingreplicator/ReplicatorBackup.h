@@ -15,14 +15,14 @@ namespace Data
             static ReplicatorBackup Invalid();
 
         public: // Properties
-            __declspec(property(get = get_LogCount)) ULONG32 LogCount;
-            ULONG32 get_LogCount() const;
+            __declspec(property(get = get_LogCount)) std::uint32_t LogCount;
+            std::uint32_t get_LogCount() const;
 
-            __declspec(property(get = get_AccumulatedLogSizeInKB)) LONG64 AccumulatedLogSizeInKB;
-            LONG64 get_AccumulatedLogSizeInKB() const;
+            __declspec(property(get = get_AccumulatedLogSizeInKB)) std::int64_t AccumulatedLogSizeInKB;
+            std::int64_t get_AccumulatedLogSizeInKB() const;
 
-            __declspec(property(get = get_AccumulatedLogSizeInMB)) LONG64 AccumulatedLogSizeInMB;
-            LONG64 get_AccumulatedLogSizeInMB() const;
+            __declspec(property(get = get_AccumulatedLogSizeInMB)) std::int64_t AccumulatedLogSizeInMB;
+            std::int64_t get_AccumulatedLogSizeInMB() const;
 
             __declspec(property(get = get_EpochOfFirstBackedUpLogRecord)) FABRIC_EPOCH EpochOfFirstBackedUpLogRecord;
             FABRIC_EPOCH get_EpochOfFirstBackedUpLogRecord() const;
@@ -41,26 +41,26 @@ namespace Data
             ReplicatorBackup();
 
             ReplicatorBackup(
-                __in ULONG32 logCount,
-                __in LONG64 logSize,
-                __in LONG64 accumulatedLogSize,
-                __in FABRIC_EPOCH epochOfFirstLogicalLogRecord,
-                __in FABRIC_SEQUENCE_NUMBER lsnOfFirstLogicalLogRecord,
-                __in FABRIC_EPOCH epochOfHighestBackedUpLogRecord,
-                __in FABRIC_SEQUENCE_NUMBER lsnOfHighestBackedUpLogRecord);
+                std::uint32_t logCount,
+                std::int64_t logSize,
+                std::int64_t accumulatedLogSize,
+                FABRIC_EPOCH epochOfFirstLogicalLogRecord,
+                FABRIC_SEQUENCE_NUMBER lsnOfFirstLogicalLogRecord,
+                FABRIC_EPOCH epochOfHighestBackedUpLogRecord,
+                FABRIC_SEQUENCE_NUMBER lsnOfHighestBackedUpLogRecord);
 
             ReplicatorBackup & operator=(
-                __in ReplicatorBackup const & other);
+                ReplicatorBackup const & other);
 
         private:
-            static LONG64 InvalidLogSize;
-            static LONG64 InvalidDataLossNumber;
-            static LONG64 InvalidConfigurationNumber;
+            static std::int64_t InvalidLogSize;
+            static std::int64_t InvalidDataLossNumber;
+            static std::int64_t InvalidConfigurationNumber;
 
         private:
-            ULONG32 logCount_;
-            LONG64 logSize_;
-            LONG64 accumulatedLogSize_;
+            std::uint32_t logCount_;
+            std::int64_t logSize_;
+            std::int64_t accumulatedLogSize_;
 
             FABRIC_EPOCH epochOfFirstLogicalLogRecord_;
             FABRIC_SEQUENCE_NUMBER lsnOfFirstLogicalLogRecord_;

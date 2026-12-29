@@ -8,14 +8,14 @@ namespace Data
 {
    namespace TStore
    {
-      interface ISweepProvider
+      struct ISweepProvider
       {
          K_SHARED_INTERFACE(ISweepProvider)
 
       public:
-         virtual LONG64 GetMemorySize() = 0;
+         virtual std::int64_t GetMemorySize() = 0;
 
-         virtual LONG64 GetEstimatedKeySize() = 0;
+         virtual std::int64_t GetEstimatedKeySize() = 0;
       };
    }
 }

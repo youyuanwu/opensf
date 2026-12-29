@@ -3,54 +3,20 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RuntimeTypes.h"
+#include "AllocationTags.h"
+#include "data/txnreplicator/statemanager/MetadataTypes.h"
+#include "data/common/DataCommon.h"
+#include "StateProviderInfo.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace Data::Interop;
 
-NTSTATUS StateProviderInfo::FromPublicApi(
-    __in KAllocator& allocator,
-    __in KStringView const & lang,
-    __in StateProvider_Info& stateProvider_Info,
-    __out StateProviderInfo::SPtr& stateProviderInfo)
-{
-    NTSTATUS status = STATUS_SUCCESS;
-    if (stateProvider_Info.Size != StateProvider_Info_V1_Size)
-        return STATUS_INVALID_PARAMETER;
-
-    StateProviderInfo* created = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) StateProviderInfo();
-    if (!created)
-        return E_OUTOFMEMORY;
-
-    stateProviderInfo = created;
-
-    created->version_ = L'\1';
-
-    created->kind_ = static_cast<StateProviderKind>(stateProvider_Info.Kind);
-
-    if (!lang.IsEmpty())
-    {
-        status = KString::Create(created->lang_, allocator, lang);
-        if (!ktl::status::succeeded(status))
-            return status;
-    }
-
-    if (stateProvider_Info.LangMetadata != nullptr)
-    {
-        status = KString::Create(created->langMetadata_, allocator, stateProvider_Info.LangMetadata);
-        if (!ktl::status::succeeded(status))
-            return status;
-    }
-
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS StateProviderInfo::FromStateProvider(
-    __in TxnReplicator::IStateProvider2* stateProvider,
-    __in KStringView const & lang,
-    __out StateProviderInfo& stateProviderInfo)
+ktl::StatusCode StateProviderInfo::FromStateProvider(
+    TxnReplicator::IStateProvider2* stateProvider,
+    KStringView const & lang,
+    StateProviderInfo& stateProviderInfo)
 {
     IStateProviderInfo* stateProviderInfoPtr = dynamic_cast<IStateProviderInfo*>(stateProvider);
     if (stateProviderInfoPtr == nullptr)
@@ -65,22 +31,8 @@ NTSTATUS StateProviderInfo::FromStateProvider(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS StateProviderInfo::ToPublicApi(
-    __inout StateProvider_Info& stateProvider_Info)
-{
-    stateProvider_Info.Size = StateProvider_Info_V1_Size;
-    stateProvider_Info.Kind = static_cast<StateProvider_Kind>(kind_);
-
-    if (langMetadata_ != nullptr)
-        stateProvider_Info.LangMetadata = static_cast<LPCWSTR>(*langMetadata_);
-    else
-        stateProvider_Info.LangMetadata = nullptr;
-
-    return STATUS_SUCCESS;
-}
-
-NTSTATUS StateProviderInfo::Encode(
-    __out KString::SPtr& encodedString)
+ktl::StatusCode StateProviderInfo::Encode(
+    KString::SPtr& encodedString)
 {
     if (Kind == StateProviderKind::ReliableDictionary_Compat)
     { 
@@ -89,7 +41,7 @@ NTSTATUS StateProviderInfo::Encode(
     else
     {
         KString::SPtr result;
-        NTSTATUS status = KString::Create(result, GetThisAllocator());
+        ktl::StatusCode status = KString::Create(result, GetThisAllocator());
         if (!ktl::status::succeeded(status))
             return status;
 
@@ -99,7 +51,7 @@ NTSTATUS StateProviderInfo::Encode(
         if (!result->AppendChar(version_))
             return STATUS_INSUFFICIENT_RESOURCES;
 
-        if (!result->AppendChar((WCHAR)kind_))
+        if (!result->AppendChar((wchar_t)kind_))
             return STATUS_INSUFFICIENT_RESOURCES;
 
         if (lang_ != nullptr && !result->Concat(const_cast<KString &>(*lang_)))
@@ -117,24 +69,24 @@ NTSTATUS StateProviderInfo::Encode(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS StateProviderInfo::Decode(
-    __in KAllocator& allocator,
-    __in KString const & encodedString,
-    __out StateProviderInfo::SPtr& stateProviderInfo)
+ktl::StatusCode StateProviderInfo::Decode(
+    KAllocator& allocator,
+    KString const & encodedString,
+    StateProviderInfo::SPtr& stateProviderInfo)
 {
-    WCHAR* ptr;
-    ULONG pos;
-    ULONG termCharPos;
+    wchar_t* ptr;
+    std::uint32_t pos;
+    std::uint32_t termCharPos;
     if (encodedString.IsNull() || encodedString.IsEmpty())
         return STATUS_INVALID_PARAMETER;
 
     StateProviderInfo* created = _new(RELIABLECOLLECTIONRUNTIME_TAG, allocator) StateProviderInfo();
     if (!created)
-        return E_OUTOFMEMORY;
+        return Common::HResultValues::OutOfMemory;
 
     stateProviderInfo = created;
 
-    ptr = static_cast<WCHAR*>(encodedString);
+    ptr = static_cast<wchar_t*>(encodedString);
     pos = 0;
     if (*ptr == STATE_PROVIDER_ENCODED_INFO_MARKER)
     {
@@ -160,7 +112,7 @@ NTSTATUS StateProviderInfo::Decode(
 
         if (encodedString.Find('\n', termCharPos))
         {
-            NTSTATUS status = KString::Create(created->lang_, allocator, termCharPos - pos + 1); // +1 for null term
+            ktl::StatusCode status = KString::Create(created->lang_, allocator, termCharPos - pos + 1); // +1 for null term
             if (!ktl::status::succeeded(status))
                 return status;
 
@@ -189,16 +141,17 @@ NTSTATUS StateProviderInfo::Decode(
     {
         created->version_ = L'\1';
 
-        if (wcsncmp(ptr, L"Microsoft.ServiceFabric.Data.Collections.DistributedDictionary", 62) == 0)
+        std::wstring_view typeName(ptr, encodedString.Length());
+        if (typeName.starts_with(L"Microsoft.ServiceFabric.Data.Collections.DistributedDictionary"))
             created->kind_ = StateProviderKind::ReliableDictionary_Compat;
-        else if (wcsncmp(ptr, L"Microsoft.ServiceFabric.Data.Collections.ReliableConcurrentQueue.ReliableConcurrentQueue", 88) == 0)
+        else if (typeName.starts_with(L"Microsoft.ServiceFabric.Data.Collections.ReliableConcurrentQueue.ReliableConcurrentQueue"))
             created->kind_ = StateProviderKind::ConcurrentQueue;
-        else if (wcsncmp(ptr, L"Microsoft.ServiceFabric.Data.Collections.DistributedQueue", 57) == 0)
+        else if (typeName.starts_with(L"Microsoft.ServiceFabric.Data.Collections.DistributedQueue"))
             return STATUS_NOT_IMPLEMENTED;
         else
             return STATUS_INVALID_PARAMETER;
 
-        NTSTATUS status = KString::Create(created->lang_, allocator, L"CSHARP");
+        ktl::StatusCode status = KString::Create(created->lang_, allocator, L"CSHARP");
         if (!ktl::status::succeeded(status))
             return status;
 
@@ -210,7 +163,7 @@ NTSTATUS StateProviderInfo::Decode(
     return STATUS_SUCCESS;
 }
 
-WCHAR StateProviderInfo::get_Version() const { return version_; }
+wchar_t StateProviderInfo::get_Version() const { return version_; }
 
 Data::StateProviderKind StateProviderInfo::get_Kind() const { return kind_; }
 

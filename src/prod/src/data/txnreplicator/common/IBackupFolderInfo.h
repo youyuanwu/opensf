@@ -7,7 +7,7 @@
 
 namespace TxnReplicator
 {
-    interface IBackupFolderInfo
+    struct IBackupFolderInfo
     {
         K_SHARED_INTERFACE(IBackupFolderInfo);
 

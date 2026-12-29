@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "VersionTypes.h"
+#include "DiagnosticTypes.h"
+#include "Constants.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-CheckpointPerformanceCounterWriter::CheckpointPerformanceCounterWriter(__in StorePerformanceCountersSPtr & perfCounters)
+CheckpointPerformanceCounterWriter::CheckpointPerformanceCounterWriter(StorePerformanceCountersSPtr & perfCounters)
     : PerformanceCounterWriter(perfCounters != nullptr ? &(perfCounters->CheckpointFileWriteBytesPerSec) : nullptr)
 {
 
@@ -31,10 +32,10 @@ void CheckpointPerformanceCounterWriter::ResetMeasurement()
     diskWriteWatch_.Reset();
 }
 
-ULONG64 CheckpointPerformanceCounterWriter::UpdatePerformanceCounter(__in ULONG64 bytesWritten)
+std::uint64_t CheckpointPerformanceCounterWriter::UpdatePerformanceCounter(std::uint64_t bytesWritten)
 {
-    ULONG64 writeTicks = static_cast<ULONG64>(diskWriteWatch_.ElapsedTicks);
-    ULONG64 writeBytesPerSec = bytesWritten * Constants::TicksPerSecond / (writeTicks + 1);
+    std::uint64_t writeTicks = static_cast<std::uint64_t>(diskWriteWatch_.ElapsedTicks);
+    std::uint64_t writeBytesPerSec = bytesWritten * Constants::TicksPerSecond / (writeTicks + 1);
 
     if (this->IsEnabled())
     {

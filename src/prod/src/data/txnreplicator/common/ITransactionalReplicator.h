@@ -5,11 +5,11 @@
 
 #pragma once
 
-#include "../../../../test/TestHooks/TestHooks.h"
+namespace TestHooks { class TestHookContext; }
 
 namespace TxnReplicator
 {
-    interface ITransactionalReplicator : 
+    struct ITransactionalReplicator :
         public IStateProviderMap,
         public ITransactionManager,
         public IVersionManager
@@ -27,44 +27,44 @@ namespace TxnReplicator
         __declspec(property(get = get_HasPersistedState)) bool HasPeristedState;
         virtual bool get_HasPersistedState() const = 0;
 
-        virtual NTSTATUS GetLastStableSequenceNumber(__out LONG64 & lsn) noexcept = 0;
+        virtual ktl::StatusCode GetLastStableSequenceNumber(std::int64_t & lsn) noexcept = 0;
 
-        virtual NTSTATUS GetLastCommittedSequenceNumber(__out LONG64 & lsn) noexcept = 0;
+        virtual ktl::StatusCode GetLastCommittedSequenceNumber(std::int64_t & lsn) noexcept = 0;
 
-        virtual NTSTATUS GetCurrentEpoch(__out FABRIC_EPOCH & epoch) noexcept = 0;
+        virtual ktl::StatusCode GetCurrentEpoch(FABRIC_EPOCH & epoch) noexcept = 0;
 
-        virtual NTSTATUS RegisterTransactionChangeHandler(
-            __in ITransactionChangeHandler & transactionChangeHandler) noexcept = 0;
+        virtual ktl::StatusCode RegisterTransactionChangeHandler(
+            ITransactionChangeHandler & transactionChangeHandler) noexcept = 0;
 
-        virtual NTSTATUS UnRegisterTransactionChangeHandler() noexcept = 0;
+        virtual ktl::StatusCode UnRegisterTransactionChangeHandler() noexcept = 0;
 
-        virtual NTSTATUS RegisterStateManagerChangeHandler(
-            __in IStateManagerChangeHandler & stateManagerChangeHandler) noexcept = 0;
+        virtual ktl::StatusCode RegisterStateManagerChangeHandler(
+            IStateManagerChangeHandler & stateManagerChangeHandler) noexcept = 0;
 
-        virtual NTSTATUS UnRegisterStateManagerChangeHandler() noexcept = 0;
+        virtual ktl::StatusCode UnRegisterStateManagerChangeHandler() noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> BackupAsync(
-            __in IBackupCallbackHandler & backupCallbackHandler,
-            __out BackupInfo & result) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> BackupAsync(
+            IBackupCallbackHandler & backupCallbackHandler,
+            BackupInfo & result) noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> BackupAsync(
-            __in IBackupCallbackHandler & backupCallbackHandler,
-            __in FABRIC_BACKUP_OPTION backupOption,
-            __in Common::TimeSpan const & timeout,
-            __in ktl::CancellationToken const & cancellationToken,
-            __out BackupInfo & result) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> BackupAsync(
+            IBackupCallbackHandler & backupCallbackHandler,
+            FABRIC_BACKUP_OPTION backupOption,
+            Common::TimeSpan const & timeout,
+            ktl::CancellationToken const & cancellationToken,
+            BackupInfo & result) noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> RestoreAsync(
-            __in KString const & backupFolder) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> RestoreAsync(
+            KString const & backupFolder) noexcept = 0;
 
-        virtual ktl::Awaitable<NTSTATUS> RestoreAsync(
-            __in KString const & backupFolder,
-            __in FABRIC_RESTORE_POLICY restorePolicy,
-            __in Common::TimeSpan const & timeout,
-            __in ktl::CancellationToken const & cancellationToken) noexcept = 0;
+        virtual ktl::Awaitable<ktl::StatusCode> RestoreAsync(
+            KString const & backupFolder,
+            FABRIC_RESTORE_POLICY restorePolicy,
+            Common::TimeSpan const & timeout,
+            ktl::CancellationToken const & cancellationToken) noexcept = 0;
 
     public: // Test Support
-        virtual NTSTATUS Test_RequestCheckpointAfterNextTransaction() noexcept
+        virtual ktl::StatusCode Test_RequestCheckpointAfterNextTransaction() noexcept
         {
             CODING_ASSERT("Test_RequestCheckpointAfterNextTransaction not implemented");
         }
@@ -79,12 +79,12 @@ namespace TxnReplicator
             CODING_ASSERT("Test_GetTestHookContext not implemented");
         }
 
-        virtual NTSTATUS Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
-            __out LONG64 & lastPeriodicCheckpointTimeTicks,
-            __out LONG64 & lastPeriodicTruncationTimeTicks) noexcept
+        virtual ktl::StatusCode Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
+            std::int64_t & lastPeriodicCheckpointTimeTicks,
+            std::int64_t & lastPeriodicTruncationTimeTicks) noexcept
         {
-            UNREFERENCED_PARAMETER(lastPeriodicCheckpointTimeTicks);
-            UNREFERENCED_PARAMETER(lastPeriodicTruncationTimeTicks);
+            static_cast<void>(lastPeriodicCheckpointTimeTicks);
+            static_cast<void>(lastPeriodicTruncationTimeTicks);
             CODING_ASSERT("STATUS_NOT_IMPLEMENTED");
         }
     };

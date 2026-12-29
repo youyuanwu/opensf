@@ -18,21 +18,21 @@ MemoryBuffer::MemoryBuffer() :
     binaryWriterSPtr_(nullptr),
     position_(0)
 {
-    NTSTATUS status = SharedBinaryWriter::Create(GetThisAllocator(), binaryWriterSPtr_);
+    ktl::StatusCode status = SharedBinaryWriter::Create(GetThisAllocator(), binaryWriterSPtr_);
     Diagnostics::Validate(status);
 }
 
-MemoryBuffer::MemoryBuffer(__in ULONG capacity) : 
+MemoryBuffer::MemoryBuffer(std::uint32_t capacity) :
     isResizable_(false), 
     bufferSPtr_(nullptr), 
     binaryWriterSPtr_(nullptr), 
     position_(0)
 {
-    NTSTATUS status = KBuffer::Create(capacity, bufferSPtr_, GetThisAllocator());
+    ktl::StatusCode status = KBuffer::Create(capacity, bufferSPtr_, GetThisAllocator());
     Diagnostics::Validate(status);
 }
 
-MemoryBuffer::MemoryBuffer(__in KBuffer & buffer) : 
+MemoryBuffer::MemoryBuffer(KBuffer & buffer) :
     isResizable_(false), 
     bufferSPtr_(&buffer), 
     binaryWriterSPtr_(nullptr), 
@@ -44,9 +44,9 @@ MemoryBuffer::~MemoryBuffer()
 {
 }
 
-NTSTATUS MemoryBuffer::Create(__in KAllocator & allocator, __out SPtr & result)
+ktl::StatusCode MemoryBuffer::Create(KAllocator & allocator, SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(MEMORY_STREAM_TAG, allocator) MemoryBuffer();
 
@@ -65,9 +65,9 @@ NTSTATUS MemoryBuffer::Create(__in KAllocator & allocator, __out SPtr & result)
     return STATUS_SUCCESS;
 }
 
-NTSTATUS MemoryBuffer::Create(__in ULONG capacity, __in KAllocator & allocator, __out SPtr & result)
+ktl::StatusCode MemoryBuffer::Create(std::uint32_t capacity, KAllocator & allocator, SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(MEMORY_STREAM_TAG, allocator) MemoryBuffer(capacity);
 
@@ -86,9 +86,9 @@ NTSTATUS MemoryBuffer::Create(__in ULONG capacity, __in KAllocator & allocator, 
     return STATUS_SUCCESS;
 }
 
-NTSTATUS MemoryBuffer::Create(__in KBuffer & buffer, __in KAllocator & allocator, __out SPtr & result)
+ktl::StatusCode MemoryBuffer::Create(KBuffer & buffer, KAllocator & allocator, SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     SPtr output = _new(MEMORY_STREAM_TAG, allocator) MemoryBuffer(buffer);
 
@@ -107,11 +107,11 @@ NTSTATUS MemoryBuffer::Create(__in KBuffer & buffer, __in KAllocator & allocator
     return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryBuffer::ReadAsync(
-    __in KBuffer& buffer,
-    __out ULONG & bytesRead,
-    __in ULONG offsetIntoBuffer,
-    __in ULONG count) 
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::ReadAsync(
+    KBuffer& buffer,
+    std::uint32_t & bytesRead,
+    std::uint32_t offsetIntoBuffer,
+    std::uint32_t count)
 {
     if (isResizable_)
     {
@@ -133,12 +133,12 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::ReadAsync(
         count = targetBufferSPtr->QuerySize() - offsetIntoBuffer;
     }
 
-    ULONG bytesAbleToRead = sourceBufferSPtr->QuerySize() - position_;
+    std::uint32_t bytesAbleToRead = sourceBufferSPtr->QuerySize() - position_;
 
     bytesRead = count < bytesAbleToRead ? count : bytesAbleToRead;
 
-    byte* dstBuffer = (byte *)targetBufferSPtr->GetBuffer();
-    byte* srcBuffer = (byte *)sourceBufferSPtr->GetBuffer();
+    unsigned char* dstBuffer = (unsigned char *)targetBufferSPtr->GetBuffer();
+    unsigned char* srcBuffer = (unsigned char *)sourceBufferSPtr->GetBuffer();
     KMemCpySafe(&dstBuffer[offsetIntoBuffer], bytesRead, &srcBuffer[position_], bytesRead);
 
     position_ += bytesRead;
@@ -146,10 +146,10 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::ReadAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(
-    __in KBuffer const & buffer,
-    __in ULONG offsetIntoBuffer,
-    __in ULONG count)
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(
+    KBuffer const & buffer,
+    std::uint32_t offsetIntoBuffer,
+    std::uint32_t count)
 {
     KBuffer::CSPtr sourceBufferCSPtr = &buffer;
     if (count == 0)
@@ -165,7 +165,7 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(
     if (isResizable_)
     {
         KBuffer::SPtr chunkSPtr;
-        NTSTATUS status = KBuffer::CreateOrCopyFrom(chunkSPtr, *sourceBufferCSPtr, offsetIntoBuffer, count, GetThisAllocator());
+        ktl::StatusCode status = KBuffer::CreateOrCopyFrom(chunkSPtr, *sourceBufferCSPtr, offsetIntoBuffer, count, GetThisAllocator());
         if (!ktl::status::succeeded(status))
         {
             co_return status;
@@ -175,16 +175,16 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(
     }
     else
     {
-        ULONG capacity = bufferSPtr_->QuerySize();
-        ULONG endPosition = position_ + count;
+        std::uint32_t capacity = bufferSPtr_->QuerySize();
+        std::uint32_t endPosition = position_ + count;
         if (endPosition > capacity)
         {
             co_return STATUS_INSUFFICIENT_RESOURCES;
         }
 
         // Copy from buffer[offset:offset+count] to buffer_[position_:position_+count]
-        byte* dstBuffer = (byte *)bufferSPtr_->GetBuffer();
-        byte* srcBuffer = (byte *)sourceBufferCSPtr->GetBuffer();
+        unsigned char* dstBuffer = (unsigned char *)bufferSPtr_->GetBuffer();
+        unsigned char* srcBuffer = (unsigned char *)sourceBufferCSPtr->GetBuffer();
         KMemCpySafe(&dstBuffer[position_], count, &srcBuffer[offsetIntoBuffer], count);
 
         position_ += count;
@@ -193,61 +193,61 @@ ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(__in byte value)
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(unsigned char value)
 {
     KBuffer::SPtr sourceBufferSPtr;
-    NTSTATUS status = KBuffer::Create(sizeof(byte), sourceBufferSPtr, GetThisAllocator());
+    ktl::StatusCode status = KBuffer::Create(sizeof(unsigned char), sourceBufferSPtr, GetThisAllocator());
     if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
 
-    byte* buffer = static_cast<byte *>(sourceBufferSPtr->GetBuffer());
+    unsigned char* buffer = static_cast<unsigned char *>(sourceBufferSPtr->GetBuffer());
     *buffer = value;
-    status = co_await WriteAsync(*sourceBufferSPtr, 0, sizeof(byte));
+    status = co_await WriteAsync(*sourceBufferSPtr, 0, sizeof(unsigned char));
     co_return status;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryBuffer::WriteAsync(__in ULONG32 value)
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::WriteAsync(std::uint32_t value)
 {
     KBuffer::SPtr sourceBufferSPtr;
-    NTSTATUS status = KBuffer::Create(sizeof(ULONG32), sourceBufferSPtr, GetThisAllocator());
+    ktl::StatusCode status = KBuffer::Create(sizeof(std::uint32_t), sourceBufferSPtr, GetThisAllocator());
     if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
 
-    ULONG32* buffer = static_cast<ULONG32 *>(sourceBufferSPtr->GetBuffer());
+    std::uint32_t* buffer = static_cast<std::uint32_t *>(sourceBufferSPtr->GetBuffer());
     *buffer = value;
-    status = co_await WriteAsync(*sourceBufferSPtr, 0, sizeof(ULONG32));
+    status = co_await WriteAsync(*sourceBufferSPtr, 0, sizeof(std::uint32_t));
     co_return status;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryBuffer::FlushAsync()
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::FlushAsync()
 {
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> MemoryBuffer::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> MemoryBuffer::CloseAsync()
 {
     co_return STATUS_SUCCESS;
 }
 
-LONGLONG MemoryBuffer::GetPosition() const
+std::int64_t MemoryBuffer::GetPosition() const
 {
     return position_;
 }
 
-void MemoryBuffer::SetPosition(__in LONGLONG Position)
+void MemoryBuffer::SetPosition(std::int64_t Position)
 {
-    position_ = static_cast<ULONG>(Position);
+    position_ = static_cast<std::uint32_t>(Position);
     if (isResizable_)
     {
         binaryWriterSPtr_->Position = position_;
     }
 }
 
-LONGLONG MemoryBuffer::GetLength() const
+std::int64_t MemoryBuffer::GetLength() const
 {
     // Note: For a resizable stream, just returns the current position
     return isResizable_ ? binaryWriterSPtr_->Position : bufferSPtr_->QuerySize();

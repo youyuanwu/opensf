@@ -21,12 +21,12 @@ namespace Data
          K_FORCE_SHARED(DifferentialKeysEnumerator)
 
       public:
-         static NTSTATUS Create(
-            __in IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialKeysEnumerator(dictionary);
 
             if (!output)
@@ -69,11 +69,11 @@ namespace Data
          // Note: TKey should have default constructor.
          TKey currentKey_;
 
-         DifferentialKeysEnumerator(__in IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary);
+         DifferentialKeysEnumerator(IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary);
       };
 
       template <typename TKey, typename TValue>
-      DifferentialKeysEnumerator<TKey, TValue>::DifferentialKeysEnumerator(__in IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary)
+      DifferentialKeysEnumerator<TKey, TValue>::DifferentialKeysEnumerator(IDictionary<TKey, KSharedPtr<DifferentialStateVersions<TValue>>> & dictionary)
          : componentEnumeratorSPtr_(dictionary.GetEnumerator())
       {
       }

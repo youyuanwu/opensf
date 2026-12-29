@@ -11,11 +11,11 @@ import opensf.common.tracing;
 using namespace Data::Utilities;
 using namespace Data::TStore;
 
-NTSTATUS RedoUndoOperationData::Create(
-   __in KAllocator & allocator,
-   __in_opt OperationData::SPtr valueOperationData,
-   __in_opt OperationData::SPtr newValueOperationData,
-   __out RedoUndoOperationData::SPtr & result)
+ktl::StatusCode RedoUndoOperationData::Create(
+   KAllocator & allocator,
+   OperationData::SPtr valueOperationData,
+   OperationData::SPtr newValueOperationData,
+   RedoUndoOperationData::SPtr & result)
 {
    result = _new(RedoUndoOperationData_TAG, allocator) RedoUndoOperationData(
       valueOperationData,
@@ -38,10 +38,10 @@ NTSTATUS RedoUndoOperationData::Create(
 void RedoUndoOperationData::Serialize()
 {
    BinaryWriter writer(GetThisAllocator());
-   ULONG32 valueBytesCount = valueOperationDataSPtr_ != nullptr ? valueOperationDataSPtr_->BufferCount : 0;
+   std::uint32_t valueBytesCount = valueOperationDataSPtr_ != nullptr ? valueOperationDataSPtr_->BufferCount : 0;
    writer.Write(valueBytesCount);
 
-   ULONG32 newValueBytesCount = newValueOperationDataSPtr_ != nullptr ? newValueOperationDataSPtr_->BufferCount : 0;
+   std::uint32_t newValueBytesCount = newValueOperationDataSPtr_ != nullptr ? newValueOperationDataSPtr_->BufferCount : 0;
    writer.Write(newValueBytesCount);
 
    Append(*writer.GetBuffer(0));
@@ -60,8 +60,8 @@ void RedoUndoOperationData::Serialize()
 }
 
 RedoUndoOperationData::SPtr RedoUndoOperationData::Deserialize(
-   __in OperationData const & operationData,
-   __in KAllocator& allocator)
+   OperationData const & operationData,
+   KAllocator& allocator)
 {
    // todo: should this be an assert?
    if (operationData.BufferCount == 0)
@@ -75,14 +75,14 @@ RedoUndoOperationData::SPtr RedoUndoOperationData::Deserialize(
    Utilities::BinaryReader reader(*metadataSPtr, allocator);
 
    // Read number of value and new value segment.
-   ULONG32 valueSegmentCount = 0;
+   std::uint32_t valueSegmentCount = 0;
    reader.Read(valueSegmentCount);
 
-   ULONG32 newValueSegmentCount = 0;
+   std::uint32_t newValueSegmentCount = 0;
    reader.Read(newValueSegmentCount);
 
    // Check the actual number of segments matches the expected number (metadata, key, and count for the value segments)
-   ULONG32 expectedSegmentCount = 1 + valueSegmentCount + newValueSegmentCount;
+   std::uint32_t expectedSegmentCount = 1 + valueSegmentCount + newValueSegmentCount;
 
    // todo make it consistent, exception or assert.
    KInvariant(operationData.BufferCount == expectedSegmentCount);
@@ -106,15 +106,15 @@ RedoUndoOperationData::SPtr RedoUndoOperationData::Deserialize(
    }
 
    RedoUndoOperationData::SPtr redoUndoSPtr= nullptr;
-   NTSTATUS status = RedoUndoOperationData::Create(allocator, valueDataSPtr, newValueDataSPtr, redoUndoSPtr);
+   ktl::StatusCode status = RedoUndoOperationData::Create(allocator, valueDataSPtr, newValueDataSPtr, redoUndoSPtr);
    Diagnostics::Validate(status);
 
    return redoUndoSPtr;
 }        
 
 RedoUndoOperationData::RedoUndoOperationData(
-   __in_opt  OperationData::SPtr valueOperationData,
-   __in_opt  OperationData::SPtr newValueOperationData)
+   OperationData::SPtr valueOperationData,
+   OperationData::SPtr newValueOperationData)
    :valueOperationDataSPtr_(valueOperationData),
    newValueOperationDataSPtr_(newValueOperationData)
 {

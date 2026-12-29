@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "Common/WaitHandle.h"
+
 namespace Store
 {
     typedef Data::TStore::IDictionaryChangeHandler<KString::SPtr, KBuffer::SPtr> IKvsChangeHandler; 

@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "Common/TraceEventWriter.h"
+#include "data/utilities/UtilityBase.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
 #include "TracingHeaders.h"
 
 import std;

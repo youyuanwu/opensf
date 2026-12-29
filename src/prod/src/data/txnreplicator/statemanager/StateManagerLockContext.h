@@ -31,12 +31,12 @@ namespace Data
             // stateProviderId          Information on the lock that was taken for the operation.
             // metadataManager          Type of the operation for which the lock was taken.
             //
-            static NTSTATUS Create(
-                __in KUri const & key,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in MetadataManager & metadataManager,
-                __in KAllocator & allocator,
-                __out StateManagerLockContext::SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                KUri const & key,
+                std::int64_t stateProviderId,
+                MetadataManager & metadataManager,
+                KAllocator & allocator,
+                StateManagerLockContext::SPtr & result) noexcept;
 
             __declspec(property(get = get_Key)) KUri::CSPtr Key;
             KUri::CSPtr StateManagerLockContext::get_Key() const
@@ -44,19 +44,19 @@ namespace Data
                 return key_;
             }
 
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID StateManagerLockContext::get_StateProviderId()
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t StateManagerLockContext::get_StateProviderId()
             {
                 return stateProviderId_;
             }
 
-            __declspec(property(get = get_GrantorCount, put = put_GrantorCount)) LONG GrantorCount;
-            LONG StateManagerLockContext::get_GrantorCount()
+            __declspec(property(get = get_GrantorCount, put = put_GrantorCount)) std::int32_t GrantorCount;
+            std::int32_t StateManagerLockContext::get_GrantorCount()
             {
                 return grantorCount_;
             }
 
-            void StateManagerLockContext::put_GrantorCount(__in LONG value)
+            void StateManagerLockContext::put_GrantorCount(std::int32_t value)
             {
                 grantorCount_ = value;
             }
@@ -73,18 +73,18 @@ namespace Data
             // Use: Read lock for the initial part of GetOrAdd.
             // Note that TryGetStateProvider is lock free.
             //
-            ktl::Awaitable<NTSTATUS> AcquireReadLockAsync(
-                __in Common::TimeSpan const & timeout, 
-                __in ktl::CancellationToken const & cancellationToken) noexcept;
+            ktl::Awaitable<ktl::StatusCode> AcquireReadLockAsync(
+                Common::TimeSpan const & timeout,
+                ktl::CancellationToken const & cancellationToken) noexcept;
 
             //
             // Acquire write lock.
             //
             // Use: All write operations
             //
-            ktl::Awaitable<NTSTATUS> AcquireWriteLockAsync(
-                __in Common::TimeSpan const & timeout, 
-                __in ktl::CancellationToken const & cancellationToken) noexcept;
+            ktl::Awaitable<ktl::StatusCode> AcquireWriteLockAsync(
+                Common::TimeSpan const & timeout,
+                ktl::CancellationToken const & cancellationToken) noexcept;
 
             //
             // Release the lock outside of the Txn:LockContext.
@@ -98,7 +98,7 @@ namespace Data
             //      - Upgrading a lock (Read to Write)
             //      - Unlocking during transaction unlock.
             //
-            NTSTATUS ReleaseLock(__in LONG64 transactionId) noexcept;
+            ktl::StatusCode ReleaseLock(std::int64_t transactionId) noexcept;
 
             //
             // Simply forwards the Unlock call.
@@ -106,7 +106,7 @@ namespace Data
             // Called when transaction unlocks (commit or abort).
             // 11908685: Remove LockContext from between TransactionContext and SPMM. Let TransactionContext call unlock directly.
             // 
-            NTSTATUS Unlock(__in StateManagerTransactionContext & transactionContext) noexcept;
+            ktl::StatusCode Unlock(StateManagerTransactionContext & transactionContext) noexcept;
 
             //
             // Closes the lock. This is called when SM Metadata Manager needs to be destructed.
@@ -123,10 +123,10 @@ namespace Data
             // Key lock
             Utilities::ReaderWriterAsyncLock::SPtr keyLockSPtr_;
 
-            std::atomic<LONG> lockWaiterCount_{0};
+            std::atomic<std::int32_t> lockWaiterCount_{0};
 
             // Number of times the lock was granted.
-            LONG grantorCount_;
+            std::int32_t grantorCount_;
 
             // Resource name which is locked.
             const KUri::CSPtr key_;
@@ -135,7 +135,7 @@ namespace Data
             StateManagerLockMode::Enum lockMode_;
 
             // State provider id that is locked.
-            const FABRIC_STATE_PROVIDER_ID stateProviderId_;
+            const std::int64_t stateProviderId_;
             
             // Port Note: lockWaiterCount never used.
             KWeakRef<MetadataManager>::SPtr metadataManagerSPtr_;
@@ -152,9 +152,9 @@ namespace Data
             // metadataManager      Handle to the metadata manager.
             //
             NOFAIL StateManagerLockContext(
-                __in KUri const & key,
-                __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-                __in MetadataManager & metadataManager);
+                KUri const & key,
+                std::int64_t stateProviderId,
+                MetadataManager & metadataManager);
         };
     }
 }

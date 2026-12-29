@@ -17,65 +17,65 @@ namespace Data
 
       public:
 
-         static NTSTATUS
+         static ktl::StatusCode
             Create(
-               __in ULONG32 fileId,
-               __in KString& fileName,
-               __in ULONG64 totalNumberOfEntries,
-               __in ULONG64 numberOfValidEntries,
-               __in ULONG64 logicalTimeStamp,
-               __in ULONG64 numberOfDeletedEntries,
-               __in bool canBeDeleted,
-               __in KAllocator& allocator,
-               __in StoreTraceComponent & traceComponent,
-               __out FileMetadata::SPtr& result);
+               std::uint32_t fileId,
+               KString& fileName,
+               std::uint64_t totalNumberOfEntries,
+               std::uint64_t numberOfValidEntries,
+               std::uint64_t logicalTimeStamp,
+               std::uint64_t numberOfDeletedEntries,
+               bool canBeDeleted,
+               KAllocator& allocator,
+               StoreTraceComponent & traceComponent,
+               FileMetadata::SPtr& result);
 
-         __declspec(property(get = get_NumberOfValidEntries, put = set_NumberOfValidEntries)) LONG64 NumberOfValidEntries;
-         LONG64 get_NumberOfValidEntries() const
+         __declspec(property(get = get_NumberOfValidEntries, put = set_NumberOfValidEntries)) std::int64_t NumberOfValidEntries;
+         std::int64_t get_NumberOfValidEntries() const
          {
             return numberOfValidEntries_;
          }
 
-         void set_NumberOfValidEntries(LONG64 value)
+         void set_NumberOfValidEntries(std::int64_t value)
          {
             numberOfValidEntries_ = value;
          }
 
-         __declspec(property(get = get_TotalNumberOfEntries, put = set_TotalNumberOfEntries)) LONG64 TotalNumberOfEntries;
-         LONG64 get_TotalNumberOfEntries() const
+         __declspec(property(get = get_TotalNumberOfEntries, put = set_TotalNumberOfEntries)) std::int64_t TotalNumberOfEntries;
+         std::int64_t get_TotalNumberOfEntries() const
          {
             return totalNumberOfEntries_;
          }
 
-         void set_TotalNumberOfEntries(LONG64 value)
+         void set_TotalNumberOfEntries(std::int64_t value)
          {
             totalNumberOfEntries_ = value;
          }
 
-         __declspec(property(get = get_NumberOfDeletedEntries, put = set_NumberOfDeletedEntries)) LONG64 NumberOfDeletedEntries;
-         LONG64 get_NumberOfDeletedEntries() const
+         __declspec(property(get = get_NumberOfDeletedEntries, put = set_NumberOfDeletedEntries)) std::int64_t NumberOfDeletedEntries;
+         std::int64_t get_NumberOfDeletedEntries() const
          {
             return numberOfDeletedEntries_;
          }
 
-         void set_NumberOfDeletedEntries(LONG64 value)
+         void set_NumberOfDeletedEntries(std::int64_t value)
          {
             numberOfDeletedEntries_ = value;
          }
 
-         __declspec(property(get = get_FileId, put = set_FileId)) ULONG32 FileId;
-         ULONG32 get_FileId() const
+         __declspec(property(get = get_FileId, put = set_FileId)) std::uint32_t FileId;
+         std::uint32_t get_FileId() const
          {
             return fileId_;
          }
 
-         void set_FileId(ULONG32 value)
+         void set_FileId(std::uint32_t value)
          {
             fileId_ = value;
          }
 
-         __declspec(property(get = get_ReferenceCount)) LONG64 ReferenceCount;
-         LONG64 get_ReferenceCount() const
+         __declspec(property(get = get_ReferenceCount)) std::int64_t ReferenceCount;
+         std::int64_t get_ReferenceCount() const
          {
              return referenceCount_;
          }
@@ -91,13 +91,13 @@ namespace Data
             canBeDeleted_ = value;
          }
 
-         __declspec(property(get = get_LogicalTimeStamp, put = set_LogicalTimeStamp)) LONG64 LogicalTimeStamp;
-         LONG64 get_LogicalTimeStamp() const
+         __declspec(property(get = get_LogicalTimeStamp, put = set_LogicalTimeStamp)) std::int64_t LogicalTimeStamp;
+         std::int64_t get_LogicalTimeStamp() const
          {
             return logicalTimeStamp_;
          }
 
-         void set_LogicalTimeStamp(LONG64 value)
+         void set_LogicalTimeStamp(std::int64_t value)
          {
             logicalTimeStamp_ = value;
          }
@@ -119,51 +119,51 @@ namespace Data
              return checkpointFileSPtr_;
          }
 
-         void set_CheckpointFile(__in CheckpointFile& value)
+         void set_CheckpointFile(CheckpointFile& value)
          {
              checkpointFileSPtr_ = &value;
          }
 
          ktl::Awaitable<void> CloseAsync();
-         ktl::Awaitable<ULONG64> GetFileSizeAsync();
-         void Write(__in BinaryWriter& writer);
+         ktl::Awaitable<std::uint64_t> GetFileSizeAsync();
+         void Write(BinaryWriter& writer);
 
          static FileMetadata::SPtr Read(
-             __in BinaryReader& reader,
-             __in KAllocator& allocator,
-             __in StoreTraceComponent & traceComponent);
+             BinaryReader& reader,
+             KAllocator& allocator,
+             StoreTraceComponent & traceComponent);
 
          void DecrementValidEntries();
 
-         static ULONG HashFunction(__in const FileMetadata::SPtr & key);
+         static std::uint32_t HashFunction(const FileMetadata::SPtr & key);
 
          bool TryAddReference();
          void AddReference();
          ktl::Awaitable<void> ReleaseReferenceAsync();
 
       private:
-         ULONG32 fileId_;
+         std::uint32_t fileId_;
          KString::SPtr fileName_;
-         ULONG64 totalNumberOfEntries_;
-         std::atomic<LONG64> numberOfValidEntries_;
-         ULONG64 logicalTimeStamp_;
-         ULONG64 numberOfDeletedEntries_;
+         std::uint64_t totalNumberOfEntries_;
+         std::atomic<std::int64_t> numberOfValidEntries_;
+         std::uint64_t logicalTimeStamp_;
+         std::uint64_t numberOfDeletedEntries_;
          bool canBeDeleted_;
          bool isClosed_;
-         std::atomic<LONG64> referenceCount_;
+         std::atomic<std::int64_t> referenceCount_;
          Data::TStore::CheckpointFile::SPtr checkpointFileSPtr_;
 
          StoreTraceComponent::SPtr traceComponent_;
 
          FileMetadata(
-            __in ULONG32 fileId,
-            __in KString& fileName,
-            __in ULONG64 totalNumberOfEntries,
-            __in LONG64 numberOfValidEntries,
-            __in ULONG64 logicalTimeStamp,
-            __in ULONG64 numberOfDeletedEntries,
-            __in bool canBeDeleted,
-            __in StoreTraceComponent & traceComponent);
+            std::uint32_t fileId,
+            KString& fileName,
+            std::uint64_t totalNumberOfEntries,
+            std::int64_t numberOfValidEntries,
+            std::uint64_t logicalTimeStamp,
+            std::uint64_t numberOfDeletedEntries,
+            bool canBeDeleted,
+            StoreTraceComponent & traceComponent);
       };
    }
 }

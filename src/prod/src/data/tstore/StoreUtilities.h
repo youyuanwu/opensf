@@ -13,10 +13,10 @@ namespace Data
       {
       public:
          template <typename T>
-         static LONG32 GetIndex(const KSharedArray<KSharedPtr<T>>& array, T& item)
+         static std::int32_t GetIndex(const KSharedArray<KSharedPtr<T>>& array, T& item)
          {
             KSharedPtr<T> itemSPtr(&item);
-            for (ULONG32 index = 0; index < array.Count(); index++)
+            for (std::uint32_t index = 0; index < array.Count(); index++)
             {
                if (array[index].RawPtr() == itemSPtr.RawPtr())
                {
@@ -28,9 +28,9 @@ namespace Data
          }
 
          template <typename T>
-         static LONG32 GetIndex(KArray<T>& array, const T& item)
+         static std::int32_t GetIndex(KArray<T>& array, const T& item)
          {
-            for (ULONG32 index = 0; index < array.Count(); index++)
+            for (std::uint32_t index = 0; index < array.Count(); index++)
             {
                if (array[index] == item)
                {
@@ -45,7 +45,7 @@ namespace Data
          static bool ContainsKey(const KSharedArray<KSharedPtr<T>>& array, T& item)
          {
             KSharedPtr<T> itemSPtr(&item);
-            for (ULONG32 index = 0; index < array.Count(); index++)
+            for (std::uint32_t index = 0; index < array.Count(); index++)
             {
                if (array[index].RawPtr() == itemSPtr.RawPtr())
                {
@@ -58,19 +58,19 @@ namespace Data
         
          template <typename T>
          static ktl::Awaitable<void> WhenAll(
-             __in KSharedArray<ktl::Awaitable<T>> & awaitables,
-             __in KAllocator& allocator)
+             KSharedArray<ktl::Awaitable<T>> & awaitables,
+             KAllocator& allocator)
          {
              KSharedPtr<KSharedArray<ktl::Awaitable<T>>> tempAwaitables(&awaitables);
              ktl::AwaitableCompletionSource<bool>::SPtr signalCompletion = nullptr;
-             NTSTATUS status = ktl::AwaitableCompletionSource<bool>::Create(allocator, 0, signalCompletion);
+             ktl::StatusCode status = ktl::AwaitableCompletionSource<bool>::Create(allocator, 0, signalCompletion);
 
              if (ktl::status::succeeded(status) == false)
              {
                  throw ktl::Exception(status);
              }
 
-             LONG64 counter = 0;
+             std::int64_t counter = 0;
              for (int i = 0; i < static_cast<int>(tempAwaitables->Count()); i++)
              {
                  AwaitAndSignal(*signalCompletion, *tempAwaitables, i, counter);
@@ -84,10 +84,10 @@ namespace Data
       private:
          template <typename T>
          static ktl::Task AwaitAndSignal(
-             __in ktl::AwaitableCompletionSource<bool>& signalCompletion,
-             __in KSharedArray<ktl::Awaitable<T>>& awaitables,
-             __in int index,
-             __in LONG64 & counter)
+             ktl::AwaitableCompletionSource<bool>& signalCompletion,
+             KSharedArray<ktl::Awaitable<T>>& awaitables,
+             int index,
+             std::int64_t & counter)
          {
              ktl::AwaitableCompletionSource<bool>::SPtr tempCompletion(&signalCompletion);
              KSharedPtr<KSharedArray<ktl::Awaitable<T>>> tempAwaitables(&awaitables);

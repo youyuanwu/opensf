@@ -32,15 +32,15 @@ namespace Data
             static const std::wstring RelativePathForDataStore;
 
         public:
-            static NTSTATUS Create(
-                __in Data::StateManager::FactoryArguments const & factoryArguments,
-                __in KAllocator & allocator,
-                __out CompatRDStateProvider::SPtr& dummyStateProvider);
+            static ktl::StatusCode Create(
+                Data::StateManager::FactoryArguments const & factoryArguments,
+                KAllocator & allocator,
+                CompatRDStateProvider::SPtr& dummyStateProvider);
 
 
         public: 
-            __declspec(property(get = get_StateProviderId)) FABRIC_STATE_PROVIDER_ID StateProviderId;
-            FABRIC_STATE_PROVIDER_ID get_StateProviderId() const { return stateProviderId_; }
+            __declspec(property(get = get_StateProviderId)) std::int64_t StateProviderId;
+            std::int64_t get_StateProviderId() const { return stateProviderId_; }
 
             __declspec(property(get = get_PartitionId)) KGuid PartitionId;
             KGuid get_PartitionId() const { return partitionId_; };
@@ -57,90 +57,90 @@ namespace Data
         public: // IStateProvider APIs.
             KUriView const GetName() const override;
 
-            KArray<TxnReplicator::StateProviderInfo> GetChildren(__in KUriView const & rootName) override;
+            KArray<TxnReplicator::StateProviderInfo> GetChildren(KUriView const & rootName) override;
 
         public:
             KString* GetLangTypeInfo(KStringView const & lang) const override;
 
-            NTSTATUS SetLangTypeInfo(KStringView const & lang, KStringView const & typeInfo) override;
+            ktl::StatusCode SetLangTypeInfo(KStringView const & lang, KStringView const & typeInfo) override;
 
             StateProviderKind GetKind() const override;
 
         public: // State Provider Life cycle operations
-            VOID Initialize(
-                __in KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
-                __in KStringView const & workFolder,
-                __in_opt KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) override;
+            void Initialize(
+                KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
+                KStringView const & workFolder,
+                KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) override;
 
-            ktl::Awaitable<void> OpenAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<void> OpenAsync(ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> ChangeRoleAsync(
-                __in FABRIC_REPLICA_ROLE newRole,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                FABRIC_REPLICA_ROLE newRole,
+                ktl::CancellationToken const & cancellationToken) override;
 
-            ktl::Awaitable<void> CloseAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<void> CloseAsync(ktl::CancellationToken const & cancellationToken) override;
             void Abort() noexcept override;
 
         public: // IStateProvide2 persisted state related APIs.
-            void PrepareCheckpoint(__in FABRIC_SEQUENCE_NUMBER checkpointLSN) override;
+            void PrepareCheckpoint(FABRIC_SEQUENCE_NUMBER checkpointLSN) override;
 
             ktl::Awaitable<void> PerformCheckpointAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> CompleteCheckpointAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> RecoverCheckpointAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> BackupCheckpointAsync(
-                __in KString const & backupDirectory,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                KString const & backupDirectory,
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> RestoreCheckpointAsync(
-                __in KString const & backupDirectory,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                KString const & backupDirectory,
+                ktl::CancellationToken const & cancellationToken) override;
 
             ktl::Awaitable<void> RemoveStateAsync(
-                __in ktl::CancellationToken const & cancellationToken) override;
+                ktl::CancellationToken const & cancellationToken) override;
 
             TxnReplicator::OperationDataStream::SPtr GetCurrentState() override;
 
             ktl::Awaitable<void> BeginSettingCurrentStateAsync() override;
 
             ktl::Awaitable<void> SetCurrentStateAsync(
-                __in LONG64 stateRecordNumber,
-                __in Data::Utilities::OperationData const & operationData,
-                __in ktl::CancellationToken const& cancellationToken) override;
+                std::int64_t stateRecordNumber,
+                Data::Utilities::OperationData const & operationData,
+                ktl::CancellationToken const& cancellationToken) override;
 
             ktl::Awaitable<void> EndSettingCurrentStateAsync(
-                __in ktl::CancellationToken const& cancellationToken) override;
+                ktl::CancellationToken const& cancellationToken) override;
 
         public: // Remove State Provider operations. Table lock.
             ktl::Awaitable<void> PrepareForRemoveAsync(
-                __in TxnReplicator::TransactionBase const & transactionBase,
-                __in ktl::CancellationToken const & cancellationToken) override;
+                TxnReplicator::TransactionBase const & transactionBase,
+                ktl::CancellationToken const & cancellationToken) override;
 
         public: // State Provider Operations
             ktl::Awaitable<TxnReplicator::OperationContext::CSPtr> ApplyAsync(
-                __in LONG64 logicalSequenceNumber,
-                __in TxnReplicator::TransactionBase const & transactionBase,
-                __in TxnReplicator::ApplyContext::Enum applyContext,
-                __in_opt Data::Utilities::OperationData const * const metadataPtr,
-                __in_opt Data::Utilities::OperationData const * const dataPtr) override;
+                std::int64_t logicalSequenceNumber,
+                TxnReplicator::TransactionBase const & transactionBase,
+                TxnReplicator::ApplyContext::Enum applyContext,
+                Data::Utilities::OperationData const * const metadataPtr,
+                Data::Utilities::OperationData const * const dataPtr) override;
 
-            void Unlock(__in TxnReplicator::OperationContext const & operationContext) override;
+            void Unlock(TxnReplicator::OperationContext const & operationContext) override;
 
         private:
             void TraceAndThrowOnFailure(
-                __in NTSTATUS status,
-                __in std::wstring const & traceInfo) const;
+                ktl::StatusCode status,
+                std::wstring const & traceInfo) const;
 
             CompatRDStateProvider(
-                __in Data::StateManager::FactoryArguments const & factoryArguments);
+                Data::StateManager::FactoryArguments const & factoryArguments);
             
             KUri::CSPtr name_;
-            FABRIC_STATE_PROVIDER_ID stateProviderId_;
+            std::int64_t stateProviderId_;
             KGuid partitionId_;
             FABRIC_REPLICA_ID replicaId_;
             Data::TStore::IStore<KString::SPtr, KBuffer::SPtr>* dataStore_;

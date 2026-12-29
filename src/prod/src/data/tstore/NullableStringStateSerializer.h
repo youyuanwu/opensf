@@ -19,18 +19,18 @@ namespace Data
             K_FORCE_SHARED(NullableStringStateSerializer)
             K_SHARED_INTERFACE_IMP(IStateSerializer)
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out NullableStringStateSerializer::SPtr & result,
-                __in_opt Data::Utilities::Encoding encoding = Data::Utilities::UTF8);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                NullableStringStateSerializer::SPtr & result,
+                Data::Utilities::Encoding encoding = Data::Utilities::UTF8);
 
             void Write(
-                __in KString::SPtr value,
-                __in Data::Utilities::BinaryWriter& binaryWriter);
+                KString::SPtr value,
+                Data::Utilities::BinaryWriter& binaryWriter);
 
-            KString::SPtr Read(__in Data::Utilities::BinaryReader& binaryReader);
+            KString::SPtr Read(Data::Utilities::BinaryReader& binaryReader);
         private:
-            NullableStringStateSerializer(__in Data::Utilities::Encoding encoding);
+            NullableStringStateSerializer(Data::Utilities::Encoding encoding);
             
             Data::Utilities::Encoding encoding_;
         };

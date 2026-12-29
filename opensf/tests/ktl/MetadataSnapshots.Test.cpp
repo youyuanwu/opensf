@@ -1,5 +1,5 @@
-#include "data/txnreplicator/statemanager/ManagerTypes.h"
 #include "data/txnreplicator/testcommon/ProviderTestTypes.h"
+#include "data/txnreplicator/statemanager/ManagerTypes.h"
 
 import std;
 import boost.ut;

@@ -33,7 +33,7 @@ namespace LoggingReplicatorTests
 
 #include "IOperation.h"
 #include "IOperationStream.h"
-#include "IStateProvider.h"
+#include "StateProviderContexts.h"
 #include "IStateReplicator.h"
 
 #include "LoggingReplicatorFactory.h"

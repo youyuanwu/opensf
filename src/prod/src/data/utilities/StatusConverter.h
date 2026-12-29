@@ -17,8 +17,22 @@ namespace Data
         public:
             // Preserve SF status encodings in native lock and transaction code.
             static const ktl::StatusCode ObjectClosed;
+            static const ktl::StatusCode ObjectDisposed;
+            static const ktl::StatusCode InvalidOperation;
+            static const ktl::StatusCode ServiceMetadataMismatch;
+            static const ktl::StatusCode BackupInProgress;
+            static const ktl::StatusCode CommunicationError;
+            static const ktl::StatusCode MissingFullBackup;
+            static const ktl::StatusCode InvalidNameUri;
+            static const ktl::StatusCode NameAlreadyExists;
+            static const ktl::StatusCode NameDoesNotExist;
+            static const ktl::StatusCode NotReadable;
+            static const ktl::StatusCode NotReady;
+            static const ktl::StatusCode WriteConflict;
             static const ktl::StatusCode Timeout;
             static const ktl::StatusCode NoWriteQuorum;
+            static const ktl::StatusCode NotPrimary;
+            static const ktl::StatusCode ReplicationOperationTooLarge;
             static const ktl::StatusCode ReconfigurationPending;
             static const ktl::StatusCode ReplicationQueueFull;
             static const ktl::StatusCode ServiceTooBusy;

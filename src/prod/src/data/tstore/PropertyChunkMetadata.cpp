@@ -11,9 +11,9 @@ using namespace ktl;
 using namespace Data::TStore;
 using namespace Data::Utilities;
 
-const ULONG32 PropertyChunkMetadata::Size;
+const std::uint32_t PropertyChunkMetadata::Size;
 
-PropertyChunkMetadata::PropertyChunkMetadata(__in ULONG32 blockSize)
+PropertyChunkMetadata::PropertyChunkMetadata(std::uint32_t blockSize)
    :blockSize_(blockSize)
 {
 }
@@ -22,11 +22,11 @@ PropertyChunkMetadata::~PropertyChunkMetadata()
 {
 }
 
-PropertyChunkMetadata PropertyChunkMetadata::Read(__in BinaryReader& reader)
+PropertyChunkMetadata PropertyChunkMetadata::Read(BinaryReader& reader)
 {
    ByteAlignedReaderWriterHelper::ThrowIfNotAligned(reader.Position);
 
-   ULONG32 currentBlockSize = 0;
+   std::uint32_t currentBlockSize = 0;
    reader.Read(currentBlockSize);
    ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(reader);
 
@@ -35,7 +35,7 @@ PropertyChunkMetadata PropertyChunkMetadata::Read(__in BinaryReader& reader)
    return propertyChunkMetadata;
 }
 
-void PropertyChunkMetadata::Write(__in BinaryWriter& writer)
+void PropertyChunkMetadata::Write(BinaryWriter& writer)
 {
    ByteAlignedReaderWriterHelper::AssertIfNotAligned(writer.Position);
 

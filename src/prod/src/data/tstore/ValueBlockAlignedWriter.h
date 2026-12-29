@@ -17,16 +17,16 @@ namespace Data
          K_FORCE_SHARED(ValueBlockAlignedWriter)
 
       public:
-         static NTSTATUS Create(
-            __in ktl::io::KFileStream& fileStream,
-            __in ValueCheckpointFile& valueCheckpointFile,
-            __in SharedBinaryWriter& binaryWriter,
-            __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            __in StoreTraceComponent & traceComponent,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            ktl::io::KFileStream& fileStream,
+            ValueCheckpointFile& valueCheckpointFile,
+            SharedBinaryWriter& binaryWriter,
+            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            StoreTraceComponent & traceComponent,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(VERSIONEDITEM_TAG, allocator) ValueBlockAlignedWriter(fileStream, valueCheckpointFile, binaryWriter, valueSerializer, traceComponent);
 
             if (!output)
@@ -49,9 +49,9 @@ namespace Data
          // Parameter Value can be null, so it should not be passed by reference.
          //
          ktl::Awaitable<void> BlockAlignedWriteValueAsync(
-            __in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
-            __in KSharedPtr<KBuffer> value,
-            __in bool shouldSerialize)
+            KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
+            KSharedPtr<KBuffer> value,
+            bool shouldSerialize)
          {
             if (item.Value->GetRecordKind() == RecordKind::DeletedVersion)
             {
@@ -59,9 +59,9 @@ namespace Data
                co_return;
             }
 
-            LONG32 valueSize = item.Value->GetValueSize();
+            std::int32_t valueSize = item.Value->GetValueSize();
             ASSERT_IFNOT(valueSize >= 0, "valueSize is greater than zero {0}", valueSize);
-            ULONG32 uValueSize = static_cast<ULONG32>(valueSize);
+            std::uint32_t uValueSize = static_cast<std::uint32_t>(valueSize);
 
             // Case 1: The value size is smaller than 4k
             if (uValueSize <= blockAlignmentSize_)
@@ -74,7 +74,7 @@ namespace Data
                else
                {
                   // Value does not fit into the current block, move position to the 4k+1 
-                  ULONG32 skipSize = blockAlignmentSize_ - currentBlockPosition_;
+                  std::uint32_t skipSize = blockAlignmentSize_ - currentBlockPosition_;
                   ByteAlignedReaderWriterHelper::AppendBadFood(*valueBufferSPtr_, skipSize);
 
                   // Reset current position.
@@ -102,7 +102,7 @@ namespace Data
                   // Move the memory stream ahead to a 4k boundary.
                   // Value does not fit into the current block, move position to the 4k+1 
 
-                  ULONG32 skipSize = blockAlignmentSize_ - currentBlockPosition_;
+                  std::uint32_t skipSize = blockAlignmentSize_ - currentBlockPosition_;
                   ByteAlignedReaderWriterHelper::AppendBadFood(*valueBufferSPtr_, skipSize);
 
                   // Reset current position
@@ -123,7 +123,7 @@ namespace Data
          {
             if (currentBlockPosition_ > 0)
             {
-               ULONG32 skipSize = blockAlignmentSize_ - currentBlockPosition_;
+               std::uint32_t skipSize = blockAlignmentSize_ - currentBlockPosition_;
                ByteAlignedReaderWriterHelper::AppendBadFood(*valueBufferSPtr_, skipSize);
             }
 
@@ -133,9 +133,9 @@ namespace Data
 
       private:
 
-         void SetBlockSize(__in KeyValuePair<TKey, __in KSharedPtr<VersionedItem<TValue>>>& item, __in ULONG32 valueSize)
+         void SetBlockSize(KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>& item, std::uint32_t valueSize)
          {
-             UNREFERENCED_PARAMETER(item);
+             static_cast<void>(item);
             // set block size to be a multiple of 4k bigger than the given value size.
              if (valueSize % BlockAlignedWriter<TKey, TValue>::DefaultBlockAlignmentSize == 0)
             {
@@ -152,16 +152,16 @@ namespace Data
          // Parameter Value can be null, so it should not be passed by reference.
          //
          ktl::Awaitable<void> WriteItemAsync(
-            __in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
-            __in KSharedPtr<KBuffer>& value,
-            __in bool shouldSerialize)
+            KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> item,
+            KSharedPtr<KBuffer>& value,
+            bool shouldSerialize)
          {
             STORE_ASSERT(currentBlockPosition_ < blockAlignmentSize_, "currentBlockPosition_={1} <= blockAlignmentSize_={2}", currentBlockPosition_, blockAlignmentSize_);
 
             // Write the value
-            ULONG32 startPosition = static_cast<ULONG32>(valueBufferSPtr_->Position);
-            ULONG32 startBlockPosition = currentBlockPosition_;
-            ULONG32 originalValueSize = item.Value->GetValueSize();
+            std::uint32_t startPosition = static_cast<std::uint32_t>(valueBufferSPtr_->Position);
+            std::uint32_t startBlockPosition = currentBlockPosition_;
+            std::uint32_t originalValueSize = item.Value->GetValueSize();
             STORE_ASSERT(originalValueSize >= 0, "originalValueSize={1} <= 0", originalValueSize);
 
             if (shouldSerialize)
@@ -174,10 +174,10 @@ namespace Data
                valueCheckpointFileSPtr_->WriteItem(*valueFileStreamSPtr_, *valueBufferSPtr_, *item.Value, *value);
             }
 
-            ULONG32 endPosition = static_cast<ULONG32>(valueBufferSPtr_->Position);
+            std::uint32_t endPosition = static_cast<std::uint32_t>(valueBufferSPtr_->Position);
 
             STORE_ASSERT(endPosition >= startPosition, "endPosition {1} >= startPosition {2}", endPosition, startPosition);
-            ULONG32 valueSize = endPosition - startPosition;
+            std::uint32_t valueSize = endPosition - startPosition;
             currentBlockPosition_ += valueSize;
 
             // Validate value size
@@ -185,8 +185,8 @@ namespace Data
             {
                if (currentBlockPosition_ > blockAlignmentSize_)
                {
-                  ULONG32 shiftOffset = blockAlignmentSize_ - startBlockPosition;
-                  ULONG32 dstOffset = startPosition + shiftOffset;
+                  std::uint32_t shiftOffset = blockAlignmentSize_ - startBlockPosition;
+                  std::uint32_t dstOffset = startPosition + shiftOffset;
 
                   // Binary writer will expand the underlying stream on writes so there is no need to set length.
 
@@ -227,14 +227,14 @@ namespace Data
          }
 
          ValueBlockAlignedWriter<TKey, TValue>(
-            __in ktl::io::KFileStream& fileStream,
-            __in ValueCheckpointFile& valueCheckpointFile,
-            __in SharedBinaryWriter& binaryWriter,
-            __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-            __in StoreTraceComponent & traceComponent);
+            ktl::io::KFileStream& fileStream,
+            ValueCheckpointFile& valueCheckpointFile,
+            SharedBinaryWriter& binaryWriter,
+            Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+            StoreTraceComponent & traceComponent);
 
-         ULONG32 blockAlignmentSize_ = 0;
-         ULONG32 currentBlockPosition_ = 0;
+         std::uint32_t blockAlignmentSize_ = 0;
+         std::uint32_t currentBlockPosition_ = 0;
          ValueCheckpointFile::SPtr valueCheckpointFileSPtr_;
          SharedBinaryWriter::SPtr valueBufferSPtr_;
          ktl::io::KFileStream::SPtr valueFileStreamSPtr_;
@@ -244,11 +244,11 @@ namespace Data
 
       template <typename TKey, typename TValue>
       ValueBlockAlignedWriter<TKey, TValue>::ValueBlockAlignedWriter(
-          __in ktl::io::KFileStream& fileStream,
-          __in ValueCheckpointFile& valueCheckpointFile,
-          __in SharedBinaryWriter& binaryWriter,
-          __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-          __in StoreTraceComponent & traceComponent)
+          ktl::io::KFileStream& fileStream,
+          ValueCheckpointFile& valueCheckpointFile,
+          SharedBinaryWriter& binaryWriter,
+          Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+          StoreTraceComponent & traceComponent)
           : valueCheckpointFileSPtr_(&valueCheckpointFile),
           valueBufferSPtr_(&binaryWriter),
           valueFileStreamSPtr_(&fileStream),

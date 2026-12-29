@@ -17,6 +17,9 @@ using Common::EventArgs;
 
 Common::StringLiteral const TraceComponent("TRInternalSettings");
 
+void TRInternalSettings::GetTransactionalReplicatorSettingsStructValues(TRConfigValues & config) const
+GET_TR_CONFIG_METHOD_BODY()
+
 template<class T>
 inline void TRInternalSettings::TraceConfigUpdate(
     __in std::wstring configName,

@@ -3,9 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogManagerTypes.h"
-#include "Common/Path.h"
-#include "Common/File.h"
+#include "WriterTypes.h"
+#include "data/logicallog/FileLogicalLog.h"
+#include "data/utilities/StorageFile.h"
+#include "FaultyFileLog.h"
+#include "FileLogManager.h"
 
 import std;
 import opensf.common.tracing;
@@ -19,14 +21,14 @@ using namespace Data::Utilities;
 
 Common::StringLiteral const TraceComponent("FileLogManager");
 
-const PWCHAR FileLogManager::logFileNameSuffix_ = L".log";
+wchar_t const * const FileLogManager::logFileNameSuffix_ = L".log";
 
 KString::SPtr FileLogManager::GetFullPathToLog(
     KString const & folder,
     KString const & fileName,
     KAllocator & allocator)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KString::SPtr fullFileName;
 #if !defined(PLATFORM_UNIX)
     status = KString::Create(fullFileName, allocator, L"\\??\\");
@@ -38,24 +40,24 @@ KString::SPtr FileLogManager::GetFullPathToLog(
         "Failed to create prefix with {0:x}",
         status);
 
-    BOOLEAN result = fullFileName->Concat(folder);
+    bool result = fullFileName->Concat(folder);
     ASSERT_IFNOT(
-        result == TRUE, 
+        result == true,
         "Failed to concatenate folder name");
 
-    result = fullFileName->Concat(Common::Path::GetPathSeparatorWstr().c_str());
+    result = fullFileName->Concat(StorageFile::PathSeparator().c_str());
     ASSERT_IFNOT(
-        result == TRUE, 
+        result == true,
         "Failed to concatenate path separator");
 
     result = fullFileName->Concat(fileName);
     ASSERT_IFNOT(
-        result == TRUE, 
+        result == true,
         "Failed to concatenate filename");
 
     result = fullFileName->Concat(logFileNameSuffix_);
     ASSERT_IFNOT(
-        result == TRUE, 
+        result == true,
         "Failed to concatenate '.log'");
 
     fullFileName->SetNullTerminator();
@@ -64,10 +66,10 @@ KString::SPtr FileLogManager::GetFullPathToLog(
 }
 
 FileLogManager::FileLogManager(
-    __in PartitionedReplicaId const & traceId,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    PartitionedReplicaId const & traceId,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig)
     , perfCounters_(perfCounters)
     , transactionalReplicatorConfig_(transactionalReplicatorConfig)
@@ -80,32 +82,32 @@ FileLogManager::~FileLogManager()
 }
 
 FileLogManager::SPtr FileLogManager::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    KAllocator & allocator)
 {
     FileLogManager * pointer = _new(FILELOGMANAGER_TAG, allocator)FileLogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig);
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return FileLogManager::SPtr(pointer);
 }
 
-Awaitable<NTSTATUS> FileLogManager::CreateCopyLogAsync(
-    __in Epoch const startingEpoch,
-    __in LONG64 startingLsn,
-    __out IndexingLogRecord::SPtr & newHead)
+Awaitable<ktl::StatusCode> FileLogManager::CreateCopyLogAsync(
+    Epoch const startingEpoch,
+    std::int64_t startingLsn,
+    IndexingLogRecord::SPtr & newHead)
 {
     IFlushCallbackProcessor::SPtr flushCallbackProcessor = physicalLogWriter_->CallbackManager->FlushCallbackProcessor;
 
-    NTSTATUS status = co_await CloseCurrentLogAsync();
+    ktl::StatusCode status = co_await CloseCurrentLogAsync();
 
     CO_RETURN_ON_FAILURE(status);
     
     SetCurrentLogFileAliasToCopy();
 
     KString::SPtr fullPathToLog = GetFullPathToLog(*logFileDirectoryPath_, *currentLogFileAlias_, GetThisAllocator());
-    Common::ErrorCode ec = Common::File::Delete2(fullPathToLog->operator LPCWSTR());
+    Common::ErrorCode ec = StorageFile::Delete(fullPathToLog->operator wchar_t const *());
 
     if (!ec.IsSuccess())
     {
@@ -157,9 +159,9 @@ Awaitable<NTSTATUS> FileLogManager::CreateCopyLogAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> FileLogManager::DeleteLogAsync()
+Awaitable<ktl::StatusCode> FileLogManager::DeleteLogAsync()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     if (physicalLogWriter_ != nullptr)
     {
@@ -214,9 +216,9 @@ void FileLogManager::DeleteLogFileAsync(KString const & fileName)
         fileName, 
         GetThisAllocator());
         
-    if (Common::File::Exists(fullPath->operator LPCWSTR()))
+    if (StorageFile::Exists(fullPath->operator wchar_t const *()))
     {
-        Common::ErrorCode ec = Common::File::Delete2(fullPath->operator LPCWSTR());
+        Common::ErrorCode ec = StorageFile::Delete(fullPath->operator wchar_t const *());
 
         if (!ec.IsSuccess())
         {
@@ -229,20 +231,20 @@ void FileLogManager::DeleteLogFileAsync(KString const & fileName)
     }
 }
 
-Awaitable<NTSTATUS> FileLogManager::CreateLogFileAsync(
-    __in bool createNew,
-    __in CancellationToken const & cancellationToken,
-    __out ILogicalLog::SPtr & result)
+Awaitable<ktl::StatusCode> FileLogManager::CreateLogFileAsync(
+    bool createNew,
+    CancellationToken const & cancellationToken,
+    ILogicalLog::SPtr & result)
 {
-    UNREFERENCED_PARAMETER(createNew);
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(createNew);
+    static_cast<void>(cancellationToken);
 
     KString::SPtr fullLogFileName = GetFullPathToLog(
         *logFileDirectoryPath_,
         *currentLogFileAlias_,
         GetThisAllocator());
     
-    if (!Common::File::Exists(fullLogFileName->operator LPCWSTR()))
+    if (!StorageFile::Exists(fullLogFileName->operator wchar_t const *()))
     {
         // If the current log does not exist, use the backup file if it exists
         KString::SPtr backupFileAlias = LogManager::Concat(
@@ -255,15 +257,15 @@ Awaitable<NTSTATUS> FileLogManager::CreateLogFileAsync(
             *backupFileAlias,
             GetThisAllocator());
 
-        if (Common::File::Exists(backupFullLogFileName->operator LPCWSTR()))
+        if (StorageFile::Exists(backupFullLogFileName->operator wchar_t const *()))
         {
             // If the backup file exists, rename it to the current log file name.
-            Common::File::Move(backupFullLogFileName->operator LPCWSTR(), fullLogFileName->operator LPCWSTR());
+            StorageFile::Move(backupFullLogFileName->operator wchar_t const *(), fullLogFileName->operator wchar_t const *());
         }
     }
     
     FaultyFileLog::SPtr fileLog = nullptr;
-    NTSTATUS status = FaultyFileLog::Create(
+    ktl::StatusCode status = FaultyFileLog::Create(
         *PartitionedReplicaIdentifier,
         GetThisAllocator(), 
         fileLog);
@@ -279,7 +281,7 @@ Awaitable<NTSTATUS> FileLogManager::CreateLogFileAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> FileLogManager::RenameCopyLogAtomicallyAsync()
+Awaitable<ktl::StatusCode> FileLogManager::RenameCopyLogAtomicallyAsync()
 {
     ASSERT_IFNOT(
         IsCompletelyFlushed == true,
@@ -289,8 +291,8 @@ Awaitable<NTSTATUS> FileLogManager::RenameCopyLogAtomicallyAsync()
     LogRecord::SPtr tailRecord = physicalLogWriter_->CurrentLogTailRecord;
     PhysicalLogWriterCallbackManager::SPtr callBackManager = physicalLogWriter_->CallbackManager;
     physicalLogWriter_->ResetCallbackManager = true;
-    NTSTATUS closedError = physicalLogWriter_->ClosedError;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode closedError = physicalLogWriter_->ClosedError;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     status = co_await CloseCurrentLogAsync();
 
@@ -326,10 +328,10 @@ Awaitable<NTSTATUS> FileLogManager::RenameCopyLogAtomicallyAsync()
         *backupFileAlias,
         GetThisAllocator());
     
-    Common::ErrorCode ec = Common::File::Replace(
-        fullCurrentLogFileName->operator LPCWSTR(),
-        fullBaseLogFileName->operator LPCWSTR(),
-        fullBackupLogFileName->operator LPCWSTR(),
+    Common::ErrorCode ec = StorageFile::Replace(
+        fullCurrentLogFileName->operator wchar_t const *(),
+        fullBaseLogFileName->operator wchar_t const *(),
+        fullBackupLogFileName->operator wchar_t const *(),
         false);
 
     if (!ec.IsSuccess())

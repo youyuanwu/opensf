@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "CheckpointTypes.h"
+#include "data/utilities/StorageFile.h"
 
 import std;
 import opensf.common.tracing;
@@ -13,14 +14,14 @@ using namespace Data::TStore;
 using namespace Data::Utilities;
 
 FileMetadata::FileMetadata(
-   __in ULONG32 fileId,
-   __in KString& fileName,
-   __in ULONG64 totalNumberOfEntries,
-   __in LONG64 numberOfValidEntries,
-   __in ULONG64 logicalTimeStamp,
-   __in ULONG64 numberOfDeletedEntries,
-   __in bool canBeDeleted,
-    __in StoreTraceComponent & traceComponent)
+   std::uint32_t fileId,
+   KString& fileName,
+   std::uint64_t totalNumberOfEntries,
+   std::int64_t numberOfValidEntries,
+   std::uint64_t logicalTimeStamp,
+   std::uint64_t numberOfDeletedEntries,
+   bool canBeDeleted,
+    StoreTraceComponent & traceComponent)
    : fileId_(fileId),
    fileName_(&fileName),
    totalNumberOfEntries_(totalNumberOfEntries),
@@ -39,17 +40,17 @@ FileMetadata:: ~FileMetadata()
    // todo: Might need to delete checkpoint files, based on flasg.
 }
 
-NTSTATUS FileMetadata::Create(
-   __in ULONG32 fileId,
-   __in KString& fileName,
-   __in ULONG64 totalNumberOfEntries,
-   __in ULONG64 numberOfValidEntries,
-   __in ULONG64 logicalTimeStamp,
-   __in ULONG64 numberOfDeletedEntries,
-   __in bool canBeDeleted,
-   __in KAllocator& allocator,
-   __in StoreTraceComponent & traceComponent,
-   __out FileMetadata::SPtr& result)
+ktl::StatusCode FileMetadata::Create(
+   std::uint32_t fileId,
+   KString& fileName,
+   std::uint64_t totalNumberOfEntries,
+   std::uint64_t numberOfValidEntries,
+   std::uint64_t logicalTimeStamp,
+   std::uint64_t numberOfDeletedEntries,
+   bool canBeDeleted,
+   KAllocator& allocator,
+   StoreTraceComponent & traceComponent,
+   FileMetadata::SPtr& result)
 {
    result = _new(FILEMETADATA_Tag, allocator) FileMetadata(
       fileId,
@@ -75,14 +76,14 @@ NTSTATUS FileMetadata::Create(
    return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<ULONG64> FileMetadata::GetFileSizeAsync()
+ktl::Awaitable<std::uint64_t> FileMetadata::GetFileSizeAsync()
 {
     //todo: replace checkpointfile internal getfilesize method with common file utility method.
     STORE_ASSERT(checkpointFileSPtr_ != nullptr, "FileMetadata::checkpointFileSPtr_ is null");
     return checkpointFileSPtr_->GetTotalFileSizeAsync(GetThisAllocator());
 }
 
-void FileMetadata::Write(__in BinaryWriter& writer)
+void FileMetadata::Write(BinaryWriter& writer)
 {
     // Asert is aligned
     writer.Write(totalNumberOfEntries_);
@@ -103,23 +104,23 @@ void FileMetadata::Write(__in BinaryWriter& writer)
 //
 // Padding is needd for fileId, fileName and canBeDleted flags.
 FileMetadata::SPtr FileMetadata::Read(
-    __in BinaryReader& reader,
-    __in KAllocator& allocator,
-    __in StoreTraceComponent & traceComponent)
+    BinaryReader& reader,
+    KAllocator& allocator,
+    StoreTraceComponent & traceComponent)
 {
-    ULONG64 totalNumberOfEntries = 0;
+    std::uint64_t totalNumberOfEntries = 0;
     reader.Read(totalNumberOfEntries);
 
-    ULONG64 numberOfValidEntries = 0;
+    std::uint64_t numberOfValidEntries = 0;
     reader.Read(numberOfValidEntries);
 
-    ULONG64 numberOfDeletedEntries = 0;
+    std::uint64_t numberOfDeletedEntries = 0;
     reader.Read(numberOfDeletedEntries);
 
-    ULONG64 logicalTimeStamp = 0;
+    std::uint64_t logicalTimeStamp = 0;
     reader.Read(logicalTimeStamp);
 
-    ULONG32 fileId = 0;
+    std::uint32_t fileId = 0;
     reader.Read(fileId);
     ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(reader);
 
@@ -129,7 +130,7 @@ FileMetadata::SPtr FileMetadata::Read(
     ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(reader);
 
     FileMetadata::SPtr fileMetdataSPtr = nullptr;
-    NTSTATUS status = FileMetadata::Create(
+    ktl::StatusCode status = FileMetadata::Create(
         fileId, 
         *fileName, 
         totalNumberOfEntries, 
@@ -150,7 +151,7 @@ void FileMetadata::DecrementValidEntries()
 }
 
 
-ULONG FileMetadata::HashFunction(const FileMetadata::SPtr & key)
+std::uint32_t FileMetadata::HashFunction(const FileMetadata::SPtr & key)
 {
     return key->FileId;
 }
@@ -167,14 +168,14 @@ bool FileMetadata::TryAddReference()
 
 void FileMetadata::AddReference()
 {
-    LONG64 refCount = ++referenceCount_;
+    std::int64_t refCount = ++referenceCount_;
 
     STORE_ASSERT(refCount >= 2, "Unbalanced AddRef-ReleaseRef detected! RefCount: {1}", refCount);
 }
 
 ktl::Awaitable<void> FileMetadata::ReleaseReferenceAsync()
 {
-    LONG64 refCount = --referenceCount_;
+    std::int64_t refCount = --referenceCount_;
     STORE_ASSERT(refCount >= 0, "Unbalanced AddRef-ReleaseRef detected! {1}", refCount);
 
     if (refCount == 0)
@@ -210,13 +211,13 @@ ktl::Awaitable<void> FileMetadata::CloseAsync()
                     ToStringLiteral(keyFileName),
                     ToStringLiteral(valueFileName));
 
-                auto errorCode = Common::File::Delete2(keyFileName.operator LPCWSTR());
+                auto errorCode = StorageFile::Delete(keyFileName.operator wchar_t const *());
                 if (errorCode.IsSuccess() == false)
                 {
                     throw ktl::Exception(errorCode.ToHResult());
                 }
 
-                errorCode = Common::File::Delete2(valueFileName.operator LPCWSTR());
+                errorCode = StorageFile::Delete(valueFileName.operator wchar_t const *());
                 if (errorCode.IsSuccess() == false)
                 {
                     throw ktl::Exception(errorCode.ToHResult());
@@ -231,7 +232,7 @@ ktl::Awaitable<void> FileMetadata::CloseAsync()
         StoreEventSource::Events->FileMetadataCloseException(
             traceComponent_->PartitionId,
             traceComponent_->TraceTag,
-            static_cast<LONG64>(exception.GetStatus()));
+            static_cast<std::int64_t>(exception.GetStatus()));
         throw;
     }
 }

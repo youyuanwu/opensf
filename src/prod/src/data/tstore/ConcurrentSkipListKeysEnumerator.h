@@ -16,10 +16,10 @@ namespace Data
         {
             K_FORCE_SHARED(ConcurrentSkipListKeysEnumerator)
         public:
-            static NTSTATUS Create(
-                __in ConcurrentSkipList<TKey, TValue> & skipList,
-                __in KAllocator & allocator,
-                __out KSharedPtr<IEnumerator<TKey>> & result)
+            static ktl::StatusCode Create(
+                ConcurrentSkipList<TKey, TValue> & skipList,
+                KAllocator & allocator,
+                KSharedPtr<IEnumerator<TKey>> & result)
             {
                 result = _new(CONCURRENTSKIPLIST_KEYSENUMERATOR_TAG, allocator) ConcurrentSkipListKeysEnumerator(skipList);
                 if (!result)
@@ -41,11 +41,11 @@ namespace Data
             }
 
         private:
-            ConcurrentSkipListKeysEnumerator(__in ConcurrentSkipList<TKey, TValue> & skipList) :
+            ConcurrentSkipListKeysEnumerator(ConcurrentSkipList<TKey, TValue> & skipList) :
                 skipListEnumeratorSPtr_(nullptr)
             {
                 KSharedPtr<ConcurrentSkipList<TKey, TValue>> skipListSPtr = &skipList;
-                NTSTATUS status = ConcurrentSkipList<TKey, TValue>::Enumerator::Create(skipListSPtr, skipListEnumeratorSPtr_);
+                ktl::StatusCode status = ConcurrentSkipList<TKey, TValue>::Enumerator::Create(skipListSPtr, skipListEnumeratorSPtr_);
                 Diagnostics::Validate(status);
             }
             

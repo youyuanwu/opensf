@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RuntimeTypes.h"
+#include "ProviderTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,9 +14,9 @@ using namespace Utilities;
 using namespace TStore;
 using namespace Data::Interop;
 
-NTSTATUS StateProviderFactory::Create(
-     __in KAllocator& allocator,
-     __out StateProviderFactory::SPtr& factory)
+ktl::StatusCode StateProviderFactory::Create(
+     KAllocator& allocator,
+     StateProviderFactory::SPtr& factory)
 {
     StoreStateProviderFactory::SPtr storeFactory = StoreStateProviderFactory::CreateStringUTF16BufferFactory(allocator);
     if (!storeFactory)
@@ -34,11 +34,11 @@ NTSTATUS StateProviderFactory::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS StateProviderFactory::Create(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept 
+ktl::StatusCode StateProviderFactory::Create(
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     StateProviderInfo::SPtr stateProviderInfo;
 
     status = StateProviderInfo::Decode(
@@ -63,7 +63,7 @@ NTSTATUS StateProviderFactory::Create(
     else if (stateProviderInfo->Kind == StateProviderKind::ReliableDictionary_Compat)
     {
         KStringView uriLastSegment;
-        ULONG uriSegmentCount = const_cast<KUri*>(factoryArguments.Name.RawPtr())->GetSegmentCount();
+        std::uint32_t uriSegmentCount = const_cast<KUri*>(factoryArguments.Name.RawPtr())->GetSegmentCount();
         const_cast<KUri*>(factoryArguments.Name.RawPtr())->GetSegment(uriSegmentCount - 1, uriLastSegment);
         if (uriLastSegment.Compare(L"dataStore") == 0)
         {
@@ -107,8 +107,8 @@ NTSTATUS StateProviderFactory::Create(
 }
 
 StateProviderFactory::StateProviderFactory(
-    __in Data::StateManager::IStateProvider2Factory* storeFactory,
-    __in Data::StateManager::IStateProvider2Factory* rcqFactory)
+    Data::StateManager::IStateProvider2Factory* storeFactory,
+    Data::StateManager::IStateProvider2Factory* rcqFactory)
     : KObject()
     , KShared()
     , storeFactory_(storeFactory)

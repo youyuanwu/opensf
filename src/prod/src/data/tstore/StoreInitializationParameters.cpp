@@ -13,8 +13,8 @@ using namespace Data::Utilities;
 
 
 StoreInitializationParameters::StoreInitializationParameters(
-    __in StoreBehavior storeBehavior,
-    __in bool allowReadableSecondary)
+    StoreBehavior storeBehavior,
+    bool allowReadableSecondary)
     : storeBehavior_(storeBehavior),
     allowReadableSecondary_(allowReadableSecondary),
     version_(SerializationVersion)
@@ -26,11 +26,11 @@ StoreInitializationParameters::~StoreInitializationParameters()
 }
 
 //reserved for fileproperties.h
-NTSTATUS StoreInitializationParameters::Create(
-    __in KAllocator & allocator,
-    __out StoreInitializationParameters::SPtr & result)
+ktl::StatusCode StoreInitializationParameters::Create(
+    KAllocator & allocator,
+    StoreInitializationParameters::SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     SPtr output = _new(STOREINITPARAM_TAG, allocator) StoreInitializationParameters(StoreBehavior::SingleVersion, true);
 
     if (!output)
@@ -48,13 +48,13 @@ NTSTATUS StoreInitializationParameters::Create(
     return STATUS_SUCCESS;
 }
 
-NTSTATUS StoreInitializationParameters::Create(
-    __in KAllocator & allocator,
-    __in StoreBehavior storeBehavior,
-    __in bool allowReadableSecondary,
-    __out StoreInitializationParameters::SPtr & result)
+ktl::StatusCode StoreInitializationParameters::Create(
+    KAllocator & allocator,
+    StoreBehavior storeBehavior,
+    bool allowReadableSecondary,
+    StoreInitializationParameters::SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     SPtr output = _new(STOREINITPARAM_TAG, allocator) StoreInitializationParameters(storeBehavior, allowReadableSecondary);
 
     if (!output)
@@ -73,28 +73,28 @@ NTSTATUS StoreInitializationParameters::Create(
 }
 
 
-void StoreInitializationParameters::Write(__in BinaryWriter & writer)
+void StoreInitializationParameters::Write(BinaryWriter & writer)
 {
     // 'behavior' - byte
     writer.Write(storeBehaviorPropertyName_);
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(byte)));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(unsigned char)));
 
-    writer.Write((byte)storeBehavior_);
+    writer.Write((unsigned char)storeBehavior_);
 
     // 'readablesecondary' - bool
     writer.Write(allowReadableSecondaryPropertyName_);
-    VarInt::Write(writer, static_cast<ULONG32>(sizeof(bool)));
+    VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(bool)));
     writer.Write(allowReadableSecondary_);
 }
 
 void StoreInitializationParameters::ReadProperty(
-    __in BinaryReader & reader,
-    __in KStringView const & property,
-    __in ULONG32 valueSize)
+    BinaryReader & reader,
+    KStringView const & property,
+    std::uint32_t valueSize)
 {
     if (property == storeBehaviorPropertyName_)
     {
-        byte data = 0;
+        unsigned char data = 0;
         reader.Read(data);
         storeBehavior_ = (StoreBehavior)data;
     }
@@ -109,8 +109,8 @@ void StoreInitializationParameters::ReadProperty(
 }
 
 StoreInitializationParameters::SPtr StoreInitializationParameters::FromOperationData(
-    __in KAllocator& allocator,
-    __in OperationData const & initializationContext)
+    KAllocator& allocator,
+    OperationData const & initializationContext)
 {
     KBuffer::SPtr bufferSPtr = const_cast<KBuffer *>(initializationContext[0].RawPtr());
     BinaryReader reader(*bufferSPtr, allocator);
@@ -118,7 +118,7 @@ StoreInitializationParameters::SPtr StoreInitializationParameters::FromOperation
     // Read and check the version first.  This is for future proofing - if the format dramatically changes,
     // we can change the serialization version and modify the serialization/deserialization code.
     // For now, we verify the version matches exactly the expected version.
-    ULONG32 version = 0;
+    std::uint32_t version = 0;
     reader.Read(version);
 
     if (version != SerializationVersion)
@@ -129,7 +129,7 @@ StoreInitializationParameters::SPtr StoreInitializationParameters::FromOperation
 
     // Currently, the rest of the properties are serialized as [string, value] pairs (see ReadProperty and Write methods).
     BlockHandle::SPtr handleSPtr = nullptr;
-    NTSTATUS status = BlockHandle::Create(sizeof(int), bufferSPtr->QuerySize() - sizeof(int), allocator, handleSPtr);
+    ktl::StatusCode status = BlockHandle::Create(sizeof(int), bufferSPtr->QuerySize() - sizeof(int), allocator, handleSPtr);
     Diagnostics::Validate(status);
 
     StoreInitializationParameters::SPtr initializationParametersSPtr = FileProperties::Read<StoreInitializationParameters>(reader, *handleSPtr, allocator);
@@ -138,7 +138,7 @@ StoreInitializationParameters::SPtr StoreInitializationParameters::FromOperation
     return initializationParametersSPtr;
 }
 
-OperationData::SPtr StoreInitializationParameters::ToOperationData(__in KAllocator& allocator)
+OperationData::SPtr StoreInitializationParameters::ToOperationData(KAllocator& allocator)
 {
     OperationData::SPtr initParameters = OperationData::Create(allocator);
 

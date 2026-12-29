@@ -1,0 +1,17 @@
+#pragma once
+
+#include "BackupTypes.h"
+#include "../common/ProviderTypes.h"
+#include "../common/ILoggingReplicator.h"
+#include "../common/SLInternalSettings.h"
+#include "data/logicallog/LogManagerTypes.h"
+#include "ServiceModel/federation/NodeId.h"
+#include "../../../../test/TestHooks/TestHookContext.h"
+#include "IStateProvider.h"
+#include "LoggingReplicatorFactory.h"
+#include "VersionManager.h"
+#include "FileLogManager.h"
+#include "KLogManager.h"
+#include "MemoryLogManager.h"
+#include "SecondaryDrainManager.h"
+#include "LoggingReplicatorImpl.h"

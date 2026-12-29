@@ -24,21 +24,21 @@ namespace Data
         class RCREventSource
         {
         public:
-            DECLARE_RCR_STRUCTURED_TRACE(ExceptionError, Common::Guid, LONG64, std::wstring, LONG64);
-            DECLARE_RCR_STRUCTURED_TRACE(ConfigPackageLoadFailed, Common::Guid, LONG64, std::wstring, std::wstring, std::wstring, LONG64);
-            DECLARE_RCR_STRUCTURED_TRACE(CreateTransactionalReplicator, Common::Guid, LONG64, bool, std::wstring, std::wstring, std::wstring);
-            DECLARE_RCR_STRUCTURED_TRACE(Warning, Common::Guid, LONG64, std::wstring);
-            DECLARE_RCR_STRUCTURED_TRACE(Info, Common::Guid, LONG64, std::wstring);
+            DECLARE_RCR_STRUCTURED_TRACE(ExceptionError, Common::Guid, std::int64_t, std::wstring, std::int64_t);
+            DECLARE_RCR_STRUCTURED_TRACE(ConfigPackageLoadFailed, Common::Guid, std::int64_t, std::wstring, std::wstring, std::wstring, std::int64_t);
+            DECLARE_RCR_STRUCTURED_TRACE(CreateTransactionalReplicator, Common::Guid, std::int64_t, bool, std::wstring, std::wstring, std::wstring);
+            DECLARE_RCR_STRUCTURED_TRACE(Warning, Common::Guid, std::int64_t, std::wstring);
+            DECLARE_RCR_STRUCTURED_TRACE(Info, Common::Guid, std::int64_t, std::wstring);
 
             // CompatRDStateProvider
-            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderCtor, Common::Guid, LONG64, LONGLONG, Common::WStringLiteral);
-            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderInitialize, Common::Guid, LONG64, LONGLONG, Common::WStringLiteral);
-            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderError, Common::Guid, LONG64, LONGLONG, std::wstring, LONG64);
-            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderGetChildren, Common::Guid, LONG64, LONGLONG, Common::WStringLiteral, Common::WStringLiteral);
+            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderCtor, Common::Guid, std::int64_t, std::int64_t, Common::WStringLiteral);
+            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderInitialize, Common::Guid, std::int64_t, std::int64_t, Common::WStringLiteral);
+            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderError, Common::Guid, std::int64_t, std::int64_t, std::wstring, std::int64_t);
+            DECLARE_RCR_STRUCTURED_TRACE(CompatRDStateProviderGetChildren, Common::Guid, std::int64_t, std::int64_t, Common::WStringLiteral, Common::WStringLiteral);
 
             // ConfigurationPackageChangeHandler
-            DECLARE_RCR_STRUCTURED_TRACE(ConfigurationPackageChangeHandlerCtor, Common::Guid, LONG64, uintptr_t, std::wstring, std::wstring, std::wstring);
-            DECLARE_RCR_STRUCTURED_TRACE(ConfigurationPackageChangeHandlerEvent, Common::Guid, LONG64, std::wstring, std::wstring);
+            DECLARE_RCR_STRUCTURED_TRACE(ConfigurationPackageChangeHandlerCtor, Common::Guid, std::int64_t, uintptr_t, std::wstring, std::wstring, std::wstring);
+            DECLARE_RCR_STRUCTURED_TRACE(ConfigurationPackageChangeHandlerEvent, Common::Guid, std::int64_t, std::wstring, std::wstring);
 
 
             RCREventSource() :

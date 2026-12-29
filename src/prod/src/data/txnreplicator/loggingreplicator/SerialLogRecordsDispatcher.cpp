@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "DispatchTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -17,9 +17,9 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("SerialLogRecordsDispatcher");
 
 SerialLogRecordsDispatcher::SerialLogRecordsDispatcher(
-    __in PartitionedReplicaId const & traceId,
-    __in IOperationProcessor & processor,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    PartitionedReplicaId const & traceId,
+    IOperationProcessor & processor,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogRecordsDispatcher(
         traceId,
         processor,
@@ -42,10 +42,10 @@ SerialLogRecordsDispatcher::~SerialLogRecordsDispatcher()
 }
 
 LogRecordsDispatcher::SPtr SerialLogRecordsDispatcher::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in IOperationProcessor & processor,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    IOperationProcessor & processor,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    KAllocator & allocator)
 {
     SerialLogRecordsDispatcher * pointer = _new(LOGRECORDS_DISPATCHER_TAG, allocator)SerialLogRecordsDispatcher(
         traceId, 
@@ -58,7 +58,7 @@ LogRecordsDispatcher::SPtr SerialLogRecordsDispatcher::Create(
 
 Awaitable<bool> SerialLogRecordsDispatcher::ProcessLoggedRecords()
 {
-    ULONG processingIndex = 0;
+    std::uint32_t processingIndex = 0;
 
     while (processingRecords_->Count() > 0)
     {
@@ -116,7 +116,7 @@ Awaitable<bool> SerialLogRecordsDispatcher::ProcessLoggedRecords()
 
             if (processingIndex == loggedRecords->Count)
             {
-                BOOLEAN result = processingRecords_->Remove(0);
+                bool result = processingRecords_->Remove(0);
                 ASSERT_IFNOT(
                     result,
                     "{0}:ProcessLoggedRecords | Failed to remove record",

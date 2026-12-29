@@ -26,11 +26,11 @@ namespace Data
             K_FORCE_SHARED(BackupMetadataFile)
 
         public: // Static functions.
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KWString const & filePath,
-                __in KAllocator & allocator,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceId,
+                KWString const & filePath,
+                KAllocator & allocator,
+                SPtr & result);
 
         public: // Properties.
             __declspec(property(get = get_FileName)) KWString const FileName;
@@ -65,44 +65,44 @@ namespace Data
 
         public:
             // Create a new BackupMetadataFile and write it to the given file.    
-            ktl::Awaitable<NTSTATUS> WriteAsync(
-                __in FABRIC_BACKUP_OPTION backupOption,
-                __in KGuid const & parentBackupId,
-                __in KGuid const & backupId,
-                __in KGuid const & partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in TxnReplicator::Epoch const & startingEpoch,
-                __in FABRIC_SEQUENCE_NUMBER startingLSN,
-                __in TxnReplicator::Epoch const & backupEpoch,
-                __in FABRIC_SEQUENCE_NUMBER backupLSN,
-                __in ktl::CancellationToken const & cancellationToken) noexcept;
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(
+                FABRIC_BACKUP_OPTION backupOption,
+                KGuid const & parentBackupId,
+                KGuid const & backupId,
+                KGuid const & partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                TxnReplicator::Epoch const & startingEpoch,
+                FABRIC_SEQUENCE_NUMBER startingLSN,
+                TxnReplicator::Epoch const & backupEpoch,
+                FABRIC_SEQUENCE_NUMBER backupLSN,
+                ktl::CancellationToken const & cancellationToken) noexcept;
 
             // Open a existing BackupMetadataFile
-            ktl::Awaitable<NTSTATUS> ReadAsync(
-                __in KGuid const & readId,
-                __in ktl::CancellationToken const & cancellationToken) noexcept;
+            ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                KGuid const & readId,
+                ktl::CancellationToken const & cancellationToken) noexcept;
 
         public:
-            bool Equals(__in BackupMetadataFile const & other) const noexcept;
+            bool Equals(BackupMetadataFile const & other) const noexcept;
 
         private:
-            ktl::Awaitable<NTSTATUS> ReadFooterAsync(
-                __in ktl::io::KFileStream & fileStream,
-                __in ktl::CancellationToken const & cancellationToken) noexcept;
+            ktl::Awaitable<ktl::StatusCode> ReadFooterAsync(
+                ktl::io::KFileStream & fileStream,
+                ktl::CancellationToken const & cancellationToken) noexcept;
 
-            ktl::Awaitable<NTSTATUS> ReadPropertiesAsync(
-                __in ktl::io::KFileStream & fileStream,
-                __in ktl::CancellationToken const & cancellationToken) noexcept;
+            ktl::Awaitable<ktl::StatusCode> ReadPropertiesAsync(
+                ktl::io::KFileStream & fileStream,
+                ktl::CancellationToken const & cancellationToken) noexcept;
 
         private: // Constructor
             BackupMetadataFile::BackupMetadataFile(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in KWString const & filePath,
-                __in BackupMetadataFileProperties & properties) noexcept;
+                Utilities::PartitionedReplicaId const & traceId,
+                KWString const & filePath,
+                BackupMetadataFileProperties & properties) noexcept;
 
         private:
-            static const ULONG32 Version = 1;
-            static const LONGLONG CheckSumSectionSize = sizeof(ULONG64);
+            static const std::uint32_t Version = 1;
+            static const std::int64_t CheckSumSectionSize = sizeof(std::uint64_t);
 
         private: // Initializer list initialized.
             KWString filePath_;

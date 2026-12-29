@@ -17,18 +17,18 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 CopyStream::CopyStream(
-    __in PartitionedReplicaId const & traceId,
-    __in ReplicatedLogManager & replicatedLogManager,
-    __in IStateProviderManager & stateManager,
-    __in ICheckpointManager & checkpointManager,
-    __in WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-    __in LONG64 replicaId,
-    __in LONG64 uptoLsn,
-    __in OperationDataStream & copyContext,
-    __in CopyStageBuffers & copyStageBuffers,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in bool hasPersistedState,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    ReplicatedLogManager & replicatedLogManager,
+    IStateProviderManager & stateManager,
+    ICheckpointManager & checkpointManager,
+    WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+    std::int64_t replicaId,
+    std::int64_t uptoLsn,
+    OperationDataStream & copyContext,
+    CopyStageBuffers & copyStageBuffers,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    bool hasPersistedState,
+    KAllocator & allocator)
     : OperationDataStream()
     , PartitionedReplicaTraceComponent(traceId)
     , replicatedLogManager_(&replicatedLogManager)
@@ -83,18 +83,18 @@ CopyStream::~CopyStream()
 }
 
 CopyStream::SPtr CopyStream::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in ReplicatedLogManager & replicatedLogManager,
-    __in IStateProviderManager & stateManager,
-    __in ICheckpointManager & checkpointManager,
-    __in WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
-    __in LONG64 replicaId,
-    __in LONG64 uptoLsn,
-    __in OperationDataStream & copyContext,
-    __in CopyStageBuffers & copyStageBuffers,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in bool hasPersistedState,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    ReplicatedLogManager & replicatedLogManager,
+    IStateProviderManager & stateManager,
+    ICheckpointManager & checkpointManager,
+    WaitForLogFlushUpToLsnCallback const & waitForLogFlushUptoLsn,
+    std::int64_t replicaId,
+    std::int64_t uptoLsn,
+    OperationDataStream & copyContext,
+    CopyStageBuffers & copyStageBuffers,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    bool hasPersistedState,
+    KAllocator & allocator)
 {
     CopyStream * pointer = _new(COPYSTREAM_TAG, allocator) CopyStream(
         traceId, 
@@ -135,11 +135,11 @@ void CopyStream::Dispose()
     isDisposed_ = true;
 }
 
-Awaitable<NTSTATUS> CopyStream::GetNextAsync(
-    __in CancellationToken const & cancellationToken,
+Awaitable<ktl::StatusCode> CopyStream::GetNextAsync(
+    CancellationToken const & cancellationToken,
     OperationData::CSPtr & result) noexcept
 {
-    NTSTATUS status = co_await GetNextAsyncSafe(cancellationToken, result);
+    ktl::StatusCode status = co_await GetNextAsyncSafe(cancellationToken, result);
 #ifdef DBG
     previousGetNextCallReturnedTime_ = Common::Stopwatch::Now();
 #endif
@@ -155,12 +155,12 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> CopyStream::GetNextAsyncSafe(
-    __in CancellationToken const & cancellationToken,
+Awaitable<ktl::StatusCode> CopyStream::GetNextAsyncSafe(
+    CancellationToken const & cancellationToken,
     OperationData::CSPtr & result)
 {
     Common::TimeSpan apiCallLatency;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     OperationData::CSPtr data;
 
 #ifdef DBG
@@ -193,8 +193,8 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsyncSafe(
             br.Read(targetReplicaId_);
             targetProgressVector_ = ProgressVector::Create(GetThisAllocator());
             targetProgressVector_->Read(br, false);
-            LONG64 targetLogHeadDataLossNumber;
-            LONG64 targetLogHeadConfigurationNumber;
+            std::int64_t targetLogHeadDataLossNumber;
+            std::int64_t targetLogHeadConfigurationNumber;
             br.Read(targetLogHeadDataLossNumber);
             br.Read(targetLogHeadConfigurationNumber);
             targetLogHeadEpoch_ = Epoch(targetLogHeadDataLossNumber, targetLogHeadConfigurationNumber);
@@ -378,7 +378,7 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsyncSafe(
     LogRecord::SPtr record;
     if (copyStage_ == CopyStage::Enum::CopyScanToStartingLsn)
     {
-        LONG64 startingLsn = (sourceStartingLsn_ < targetStartingLsn_)
+        std::int64_t startingLsn = (sourceStartingLsn_ < targetStartingLsn_)
             ? sourceStartingLsn_
             : targetStartingLsn_;
 
@@ -411,8 +411,8 @@ Awaitable<NTSTATUS> CopyStream::GetNextAsyncSafe(
         logPreparationWatch.Start();
 
         OperationData::SPtr copyData = nullptr;
-        LONG64 logSize = 0;
-        LONG64 firstLsn = 0, lastLsn;
+        std::int64_t logSize = 0;
+        std::int64_t firstLsn = 0, lastLsn;
 
         do
         {
@@ -506,7 +506,7 @@ Finish:
     co_return status;
 }
 
-OperationData::CSPtr CopyStream::GetCopyMetadata(__in CopyStage::Enum copyStageToWrite)
+OperationData::CSPtr CopyStream::GetCopyMetadata(CopyStage::Enum copyStageToWrite)
 {
     BinaryWriter bw(GetThisAllocator());
 
@@ -531,7 +531,7 @@ OperationData::CSPtr CopyStream::GetCopyMetadata(__in CopyStage::Enum copyStageT
 
 OperationData::CSPtr CopyStream::GetCopyStateMetadata()
 {
-    ULONG32 expectedSize = beginCheckpointRecord_->CurrentProgressVector->get_ByteCount();
+    std::uint32_t expectedSize = beginCheckpointRecord_->CurrentProgressVector->get_ByteCount();
     expectedSize += copyStateMetadataByteSizeNotIncludingProgressVector_;
 
     BinaryWriter bw(GetThisAllocator());

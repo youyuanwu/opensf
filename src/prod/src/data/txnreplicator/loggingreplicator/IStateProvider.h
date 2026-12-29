@@ -5,67 +5,38 @@
 
 #pragma once
 
+namespace TestHooks { class TestHookContext; }
+
 namespace Data
 {
     namespace LoggingReplicator
     {
+        class LoggingReplicatorImpl;
+
         // Interface for the V1 replicator to talk to the logging Replicator
-        interface IStateProvider
+        struct IStateProvider
             : public Utilities::IDisposable
         {
             K_SHARED_INTERFACE(IStateProvider)
 
         public:
 
-            //
-            // OnDataLoss async operation
-            //
-            class AsyncOnDataLossContext 
-                : public Ktl::Com::FabricAsyncContextBase
-            {
-                K_FORCE_SHARED_WITH_INHERITANCE(AsyncOnDataLossContext)
+            static SPtr Create(LoggingReplicatorImpl & replicator, KAllocator & allocator);
 
-            public:
+            class AsyncOnDataLossContext;
+            class AsyncUpdateEpochContext;
 
-                virtual HRESULT
-                    StartOnDataLoss(
-                    __in_opt KAsyncContextBase * const parentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback callback) = 0;
+            virtual Common::SfResult CreateAsyncOnDataLossContext(KSharedPtr<AsyncOnDataLossContext> & asyncContext) = 0;
+            virtual Common::SfResult CreateAsyncUpdateEpochContext(KSharedPtr<AsyncUpdateEpochContext> & asyncContext) = 0;
 
-                virtual HRESULT
-                    GetResult(
-                    __out BOOLEAN & isStateChanged) = 0;
-            };
+            virtual Common::SfResult GetCopyContext(TxnReplicator::IOperationDataStream::SPtr & copyContextStream) = 0;
 
-            virtual HRESULT CreateAsyncOnDataLossContext(__out AsyncOnDataLossContext::SPtr & asyncContext) = 0;
+            virtual Common::SfResult GetCopyState(
+                FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
+                TxnReplicator::OperationDataStream & copyContextStream,
+                TxnReplicator::IOperationDataStream::SPtr & copyStateStream) = 0;
 
-            //
-            // UpdateEpoch async operation
-            //
-            class AsyncUpdateEpochContext 
-                : public Ktl::Com::FabricAsyncContextBase
-            {
-                K_FORCE_SHARED_WITH_INHERITANCE(AsyncUpdateEpochContext)
-
-            public:
-
-                virtual HRESULT StartUpdateEpoch(
-                    __in FABRIC_EPOCH const & epoch,
-                    __in FABRIC_SEQUENCE_NUMBER previousEpochLastSequenceNumber,
-                    __in_opt KAsyncContextBase * const parentAsyncContext,
-                    __in_opt KAsyncContextBase::CompletionCallback callback) = 0;
-            };
-
-            virtual HRESULT CreateAsyncUpdateEpochContext(__out AsyncUpdateEpochContext::SPtr & asyncContext) = 0;
-
-            virtual HRESULT GetCopyContext(__out TxnReplicator::IOperationDataStream::SPtr & copyContextStream) = 0;
-
-            virtual HRESULT GetCopyState(
-                __in FABRIC_SEQUENCE_NUMBER uptoSequenceNumber,
-                __in TxnReplicator::OperationDataStream & copyContextStream,
-                __out TxnReplicator::IOperationDataStream::SPtr & copyStateStream) = 0;
-
-            virtual HRESULT GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER * lsn) = 0;
+            virtual Common::SfResult GetLastCommittedSequenceNumber(FABRIC_SEQUENCE_NUMBER * lsn) = 0;
 
             virtual void Test_SetTestHookContext(TestHooks::TestHookContext const &)
             {

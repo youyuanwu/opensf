@@ -13,18 +13,18 @@ import opensf.common.tracing;
 using namespace Data::TStore;
 using namespace Data::Utilities;
 
-const ULONG32 KeyChunkMetadata::Size;
+const std::uint32_t KeyChunkMetadata::Size;
 
-KeyChunkMetadata::KeyChunkMetadata(__in ULONG32 blockSize)
+KeyChunkMetadata::KeyChunkMetadata(std::uint32_t blockSize)
     :blockSize_(blockSize)
 {
 }
 
-KeyChunkMetadata KeyChunkMetadata::Read(__in BinaryReader& reader)
+KeyChunkMetadata KeyChunkMetadata::Read(BinaryReader& reader)
 {
     ByteAlignedReaderWriterHelper::AssertIfNotAligned(reader.Position);
 
-    ULONG32 currentBlockSize = 0;
+    std::uint32_t currentBlockSize = 0;
     reader.Read(currentBlockSize);
 
     ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(reader);
@@ -35,7 +35,7 @@ KeyChunkMetadata KeyChunkMetadata::Read(__in BinaryReader& reader)
 
 }
 
-void KeyChunkMetadata::Write(__in BinaryWriter& writer)
+void KeyChunkMetadata::Write(BinaryWriter& writer)
 {
     ByteAlignedReaderWriterHelper::AssertIfNotAligned(writer.Position);
     writer.Write(blockSize_);

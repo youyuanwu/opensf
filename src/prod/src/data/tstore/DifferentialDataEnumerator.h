@@ -25,15 +25,15 @@ namespace Data
       public:
          using Queue = KPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>>;
 
-         static NTSTATUS Create(
+         static ktl::StatusCode Create(
             Queue&& priorityQueue,
-            __in IComparer<TKey>& comparer,
-            __in ConsolidationManager<TKey, TValue>& consolidationManager,
-            __in MetadataTable& metadataTable,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+            IComparer<TKey>& comparer,
+            ConsolidationManager<TKey, TValue>& consolidationManager,
+            MetadataTable& metadataTable,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialDataEnumerator(std::move(priorityQueue), comparer, consolidationManager, metadataTable);
 
             if (!output)
@@ -135,7 +135,7 @@ namespace Data
 
             if (currentDifferentialDataSPtr_ == nullptr)
             {
-               NTSTATUS status = DifferentialData<TKey, TValue>::Create(*differentialState, kvp, this->GetThisAllocator(), currentDifferentialDataSPtr_);
+               ktl::StatusCode status = DifferentialData<TKey, TValue>::Create(*differentialState, kvp, this->GetThisAllocator(), currentDifferentialDataSPtr_);
                Diagnostics::Validate(status);
             }
             else
@@ -156,9 +156,9 @@ namespace Data
 
          DifferentialDataEnumerator(
             Queue&& priorityQueue,
-            __in IComparer<TKey>& comparer,
-            __in ConsolidationManager<TKey, TValue>& consolidationManager,
-            __in MetadataTable& metadataTable);
+            IComparer<TKey>& comparer,
+            ConsolidationManager<TKey, TValue>& consolidationManager,
+            MetadataTable& metadataTable);
 
          Queue priorityQueue_;
          KSharedPtr<DifferentialData<TKey, TValue>> currentDifferentialDataSPtr_ = nullptr;
@@ -170,9 +170,9 @@ namespace Data
       template <typename TKey, typename TValue>
       DifferentialDataEnumerator<TKey, TValue>::DifferentialDataEnumerator(
          Queue&& priorityQueue,
-         __in IComparer<TKey>& comparer,
-         __in ConsolidationManager<TKey, TValue>& consolidationManager,
-         __in MetadataTable& metadataTable)
+         IComparer<TKey>& comparer,
+         ConsolidationManager<TKey, TValue>& consolidationManager,
+         MetadataTable& metadataTable)
          : priorityQueue_(std::move(priorityQueue)),
          keyComparerSPtr_(&comparer),
          consolidationManagerSPtr_(&consolidationManager),

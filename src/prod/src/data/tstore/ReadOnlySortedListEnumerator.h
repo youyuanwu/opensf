@@ -14,9 +14,9 @@ namespace Data
         {
             K_FORCE_SHARED(Enumerator)
         public:
-            static NTSTATUS Create(
-                __in ReadOnlySortedList<TKey, TValue> & readOnlySortedList,
-                __out KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
+            static ktl::StatusCode Create(
+                ReadOnlySortedList<TKey, TValue> & readOnlySortedList,
+                KSharedPtr<IEnumerator<KeyValuePair<TKey, TValue>>> & result)
             {
                 result = _new(READONLYSORTEDLIST_TAG, readOnlySortedList.GetThisAllocator()) Enumerator(readOnlySortedList);
                 if (!result)
@@ -29,7 +29,7 @@ namespace Data
             virtual KeyValuePair<TKey,TValue> Current() override
             {
                 ASSERT_IFNOT(index_ >= 0, "Got negative index: {0}", index_);
-                ASSERT_IFNOT(static_cast<ULONG>(index_) < listSPtr_->Count, "Got out of bounds index: {0}", index_);
+                ASSERT_IFNOT(static_cast<std::uint32_t>(index_) < listSPtr_->Count, "Got out of bounds index: {0}", index_);
                 return (*listSPtr_->arraySPtr_)[index_];
             }
 
@@ -37,16 +37,16 @@ namespace Data
             {
                 index_++;
                 ASSERT_IFNOT(index_ >= 0, "Got negative index: {0}", index_);
-                return static_cast<ULONG>(index_) < listSPtr_->Count;
+                return static_cast<std::uint32_t>(index_) < listSPtr_->Count;
             }
         private:
-            Enumerator(__in ReadOnlySortedList<TKey, TValue> & readOnlySortedList) :
+            Enumerator(ReadOnlySortedList<TKey, TValue> & readOnlySortedList) :
                 listSPtr_(&readOnlySortedList),
                 index_(-1)
             {
             }
 
-            LONG32 index_;
+            std::int32_t index_;
             KSharedPtr<ReadOnlySortedList<TKey, TValue>> listSPtr_;
         };
 

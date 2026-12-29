@@ -5,11 +5,10 @@
 
 #include "BackupTypes.h"
 #include "data/utilities/Sort.h"
-#include "Common/Directory.h"
-#include "Common/Path.h"
-#include "Common/File.h"
+#include "data/utilities/StorageFile.h"
 
 import std;
+import opensf.data.paths;
 import opensf.common.tracing;
 
 using std::wstring;
@@ -23,11 +22,11 @@ using namespace ktl;
 Common::StringLiteral const TraceComponent("BackupFolderInfo");
 
 BackupFolderInfo::SPtr BackupFolderInfo::Create(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in KGuid const & id,
-    __in KString const & backupFolder,
-    __in KAllocator & allocator,
-    __in bool test_doNotVerifyLogFile)
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    KGuid const & id,
+    KString const & backupFolder,
+    KAllocator & allocator,
+    bool test_doNotVerifyLogFile)
 {
     BackupFolderInfo * pointer = _new(BACKUP_FOLDER_INFO_TAG, allocator) BackupFolderInfo(
         traceId,
@@ -42,10 +41,10 @@ BackupFolderInfo::SPtr BackupFolderInfo::Create(
 
 TxnReplicator::Epoch BackupFolderInfo::get_HighestBackedupEpoch() const
 {
-    ULONG count = metadataArray_.Count();
+    std::uint32_t count = metadataArray_.Count();
     ASSERT_IFNOT(count >= 1, "{0}: Number of backup folders must be greater than or equal to 1", TraceId);
 
-    ULONG lastIndex = count - 1;
+    std::uint32_t lastIndex = count - 1;
     BackupMetadataFile::CSPtr lastMetadata = metadataArray_[lastIndex];
 
     return lastMetadata->BackupEpoch;
@@ -53,10 +52,10 @@ TxnReplicator::Epoch BackupFolderInfo::get_HighestBackedupEpoch() const
 
 FABRIC_SEQUENCE_NUMBER BackupFolderInfo::get_HighestBackedupLSN() const
 {
-    ULONG count = metadataArray_.Count();
+    std::uint32_t count = metadataArray_.Count();
     ASSERT_IFNOT(count >= 1, "{0}: Number of backup folders must be greater than or equal to 1", TraceId);
 
-    ULONG lastIndex = count - 1;
+    std::uint32_t lastIndex = count - 1;
     BackupMetadataFile::CSPtr lastMetadata = metadataArray_[lastIndex];
 
     return lastMetadata->BackupLSN;
@@ -87,7 +86,7 @@ KString::SPtr BackupFolderInfo::get_FullBackupFolderPath() const
 // 2. Trim the chain so that it only contains the longest chain.
 // 3. Verify whether or not the input folder is restore-able.
 ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
-    __in ktl::CancellationToken const & cancellationToken)
+    ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -95,7 +94,7 @@ ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
 
     {
         wstring fullMetadataFileName(BackupManager::FullMetadataFileName);
-        StringCollection allFiles = Directory::GetFiles(backupFolderPath, fullMetadataFileName, true, false);
+        auto allFiles = Directory::GetFiles(backupFolderPath, fullMetadataFileName, true, false);
         if (allFiles.size() == 0)
         {
             EventSource::Events->BackupFolderWarning(
@@ -103,9 +102,9 @@ ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
                 ReplicaId,
                 L"Full backup cound not be found.",
                 backupFolderPath,
-                SF_STATUS_MISSING_FULL_BACKUP);
+                Data::Utilities::StatusConverter::MissingFullBackup);
 
-            throw Exception(SF_STATUS_MISSING_FULL_BACKUP);
+            throw Exception(Data::Utilities::StatusConverter::MissingFullBackup);
         }
 
         if (allFiles.size() > 1)
@@ -115,9 +114,9 @@ ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
                 ReplicaId,
                 L"Too many full backups found.",
                 backupFolderPath,
-                SF_STATUS_INVALID_OPERATION);
+                Data::Utilities::StatusConverter::InvalidOperation);
 
-            throw Exception(SF_STATUS_INVALID_OPERATION);
+            throw Exception(Data::Utilities::StatusConverter::InvalidOperation);
         }
 
         wstring fullBackupDirectoryName = Path::GetDirectoryName(allFiles[0]);
@@ -130,7 +129,7 @@ ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
 
     {
         wstring incrementalMetadataFileName(BackupManager::IncrementalMetadataFileName);
-        StringCollection incrementalMetadataFiles = Directory::GetFiles(backupFolderPath, incrementalMetadataFileName, true, false);
+        auto incrementalMetadataFiles = Directory::GetFiles(backupFolderPath, incrementalMetadataFileName, true, false);
 
         for (wstring incrementalPath : incrementalMetadataFiles)
         {
@@ -158,19 +157,19 @@ ktl::Awaitable<void> BackupFolderInfo::AnalyzeAsync(
 // to user re-try the BackupAsync call. In this case, two same backups may be uploaded to the same folder, so we allow
 // two same keys(BackupVersion) added to the array.
 ktl::Awaitable<void> BackupFolderInfo::AddFolderAsync(
-    __in FABRIC_BACKUP_OPTION backupOption,
-    __in wstring const & backupDirectoryPath,
-    __in wstring const & backupMetadataFilePath,
-    __in ktl::CancellationToken const & cancellationToken)
+    FABRIC_BACKUP_OPTION backupOption,
+    wstring const & backupDirectoryPath,
+    wstring const & backupMetadataFilePath,
+    ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     if (backupOption == FABRIC_BACKUP_OPTION_FULL)
     {
         ASSERT_IFNOT(stateManagerBackupFolderPath_ == nullptr, "{0}: There can only be one full backup.", TraceId);
-        ASSERT_IFNOT(File::Exists(backupMetadataFilePath), "{0}: Metadata must exist.", TraceId);
+        ASSERT_IFNOT(StorageFile::Exists(backupMetadataFilePath), "{0}: Metadata must exist.", TraceId);
 
         wstring smBackupFolderName(BackupManager::StateManagerBackupFolderName);
         wstring stateManagerBackupFolderPath = Path::Combine(
@@ -225,12 +224,12 @@ ktl::Awaitable<void> BackupFolderInfo::AddFolderAsync(
     BackupVersion version(backupMetadataFile->BackupEpoch.GetFabricEpoch(), backupMetadataFile->BackupLSN);
 
     // Note: Binary search for empty array (full backup case) returns immediately.
-    LONG32 index = Sort<BackupVersion>::BinarySearch(version, true, BackupVersion::Compare, backupVersionArray_);
+    std::int32_t index = Sort<BackupVersion>::BinarySearch(version, true, BackupVersion::Compare, backupVersionArray_);
 
     // If item is found, the right position will be returned, otherwise, a negative number that 
     // is the bitwise complement of the index of the next element which is larger than the item or, if there is no
     // larger element, the bitwise complement of list count.
-    LONG32 insertPos = index < 0 ? ~index : index;
+    std::int32_t insertPos = index < 0 ? ~index : index;
 
     // Port Note: Instead of using two SortedList, I use one array for the key and two arrays for the two types of values.
     // This reduces the number of arrays. In future, this could be turned into a data structure.
@@ -288,7 +287,7 @@ void BackupFolderInfo::Trim()
         backupVersionArray_.Count(),
         metadataArray_.Count(),
         logFilePathArray_.Count(),
-        backupFolderCSPtr_->operator LPCWSTR());
+        backupFolderCSPtr_->operator wchar_t const *());
 
     LoggingReplicator::BackupMetadataFile::CSPtr headMetadataFile = metadataArray_[0];
     if (headMetadataFile->BackupOption != FABRIC_BACKUP_OPTION_FULL)
@@ -297,7 +296,7 @@ void BackupFolderInfo::Trim()
             ToStringLiteral(
                 wformatString(
                     L"Folder: {0} Beginning of the backup chain must be full backup. BackupId: {1} ParentId: {2} DL: {3} CN: {4} LSN: {5}",
-                    backupFolderCSPtr_->operator LPCWSTR(),
+                    backupFolderCSPtr_->operator wchar_t const *(),
                     Common::Guid(headMetadataFile->BackupId),
                     Common::Guid(headMetadataFile->ParentBackupId),
                     headMetadataFile->BackupEpoch.DataLossVersion, 
@@ -316,7 +315,7 @@ void BackupFolderInfo::Trim()
 
     // The last backup in the sorted list must be the one with the newest state since it is sorted using the BackupVersion.
     LoggingReplicator::BackupMetadataFile::CSPtr currentMetadataFile = metadataArray_[metadataArray_.Count() - 1];
-    LONG32 nextIndex = metadataArray_.Count() - 2;
+    std::int32_t nextIndex = metadataArray_.Count() - 2;
 
     // Go back through the chain and remove an divergent branches.
     // Note that head (0) is handled specially because instead of removing we throw an exception:
@@ -330,7 +329,7 @@ void BackupFolderInfo::Trim()
             TraceId,
             nextIndex,
             static_cast<int>(nextMetadataFile->BackupOption),
-            backupFolderCSPtr_->operator LPCWSTR());
+            backupFolderCSPtr_->operator wchar_t const *());
 
         // Enforcing invariant 2: If data loss number has changed, this is cannot be trimmed or restored.
         if (currentMetadataFile->BackupEpoch.DataLossVersion != nextMetadataFile->BackupEpoch.DataLossVersion)
@@ -339,7 +338,7 @@ void BackupFolderInfo::Trim()
                 ToStringLiteral(
                     wformatString(
                         L"Folder: {0} A backup chain cannot contain backups from different data loss numbers. BackupId: {1} ParentId: {2} DL: {3} CN: {4} LSN: {5}",
-                        backupFolderCSPtr_->operator LPCWSTR(),
+                        backupFolderCSPtr_->operator wchar_t const *(),
                         Common::Guid(headMetadataFile->BackupId),
                         Common::Guid(headMetadataFile->ParentBackupId),
                         headMetadataFile->BackupEpoch.DataLossVersion,
@@ -358,7 +357,7 @@ void BackupFolderInfo::Trim()
                 ToStringLiteral(
                     wformatString(
                         L"Folder: {0} Backups corrupted. Backup lsn order does not match. CurrentMetadataFile BackupLSN: {1} NextMetadataFile BackupLSN: {2}",
-                        backupFolderCSPtr_->operator LPCWSTR(),
+                        backupFolderCSPtr_->operator wchar_t const *(),
                         headMetadataFile->BackupLSN,
                         nextMetadataFile->BackupLSN)),
                 STATUS_INVALID_PARAMETER);
@@ -381,7 +380,7 @@ void BackupFolderInfo::Trim()
                 ToStringLiteral(
                     wformatString(
                         L"Folder: {0} Incremental backup chain broken. Parent id {1} must match backup id {2}.",
-                        backupFolderCSPtr_->operator LPCWSTR(),
+                        backupFolderCSPtr_->operator wchar_t const *(),
                         Common::Guid(headMetadataFile->BackupId),
                             Common::Guid(currentMetadataFile->ParentBackupId))),
                 STATUS_INVALID_PARAMETER);
@@ -399,7 +398,7 @@ void BackupFolderInfo::Trim()
                     nextIndex,
                     Common::Guid(nextMetadataFile->BackupId),
                         Common::Guid(nextMetadataFile->ParentBackupId))),
-            backupFolderCSPtr_->operator LPCWSTR(),
+            backupFolderCSPtr_->operator wchar_t const *(),
             STATUS_SUCCESS);
 
         metadataArray_.Remove(nextIndex);
@@ -409,7 +408,7 @@ void BackupFolderInfo::Trim()
 }
 
 ktl::Awaitable<void> BackupFolderInfo::VerifyAsync(
-    __in ktl::CancellationToken const & cancellationToken)
+    ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -425,7 +424,7 @@ ktl::Awaitable<void> BackupFolderInfo::VerifyAsync(
             TracePartitionId,
             ReplicaId,
             L"Skipping log file validation because test setting is turned on",
-            backupFolderCSPtr_->operator LPCWSTR(),
+            backupFolderCSPtr_->operator wchar_t const *(),
             STATUS_SUCCESS);
     }
     else
@@ -503,7 +502,7 @@ void BackupFolderInfo::VerifyMetadataList()
 }
 
 ktl::Awaitable<void> BackupFolderInfo::VerifyLogFilesAsync(
-    __in ktl::CancellationToken const & cancellationToken)
+    ktl::CancellationToken const & cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -526,20 +525,20 @@ ktl::Awaitable<void> BackupFolderInfo::VerifyLogFilesAsync(
 }
 
 void BackupFolderInfo::TraceException(
-    __in Common::WStringLiteral const & message,
-    __in Exception & exception) const
+    Common::WStringLiteral const & message,
+    Exception & exception) const
 {
     EventSource::Events->BackupFolderWarning(
         TracePartitionId,
         ReplicaId,
         message,
-        backupFolderCSPtr_->operator LPCWSTR(),
+        backupFolderCSPtr_->operator wchar_t const *(),
         exception.GetStatus());
 }
 
 void BackupFolderInfo::ThrowIfNecessary(
-    __in NTSTATUS status,
-    __in std::wstring const & message) const
+    ktl::StatusCode status,
+    std::wstring const & message) const
 {
     if (ktl::status::succeeded(status))
     {
@@ -554,10 +553,10 @@ void BackupFolderInfo::ThrowIfNecessary(
 }
 
 BackupFolderInfo::BackupFolderInfo(
-    __in Data::Utilities::PartitionedReplicaId const & traceId,
-    __in KGuid const & id,
-    __in KString const & backupFolder,
-    __in bool test_doNotVerifyLogFile)
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    KGuid const & id,
+    KString const & backupFolder,
+    bool test_doNotVerifyLogFile)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)

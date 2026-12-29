@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogManagerTypes.h"
+#include "WriterTypes.h"
+#include "MemoryLog.h"
+#include "MemoryLogManager.h"
 
 import std;
 import opensf.common.tracing;
@@ -16,10 +18,10 @@ using namespace Data::LogRecordLib;
 Common::StringLiteral const TraceComponent("MemoryLogManager");
 
 MemoryLogManager::MemoryLogManager(
-    __in Data::Utilities::PartitionedReplicaId const & traceId, 
-    __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters, 
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient, 
-    __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : LogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig)
     , perfCounters_(perfCounters)
     , healthClient_(healthClient)
@@ -32,25 +34,25 @@ MemoryLogManager::~MemoryLogManager()
 }
 
 MemoryLogManager::SPtr MemoryLogManager::Create(
-    __in Data::Utilities::PartitionedReplicaId const & traceId, 
-    __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters, 
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient, 
-    __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in KAllocator & allocator)
+    Data::Utilities::PartitionedReplicaId const & traceId,
+    TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    KAllocator & allocator)
 {
     MemoryLogManager * pointer = _new(MEMORYLOGMANAGER_TAG, allocator) MemoryLogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig);
     THROW_ON_ALLOCATION_FAILURE(pointer);
     return MemoryLogManager::SPtr(pointer);
 }
 
-Awaitable<NTSTATUS> MemoryLogManager::CreateCopyLogAsync(
-    __in TxnReplicator::Epoch const startingEpoch, 
-    __in LONG64 startingLsn, 
-    __in IndexingLogRecord::SPtr & newHead)
+Awaitable<ktl::StatusCode> MemoryLogManager::CreateCopyLogAsync(
+    TxnReplicator::Epoch const startingEpoch,
+    std::int64_t startingLsn,
+    IndexingLogRecord::SPtr & newHead)
 {
     IFlushCallbackProcessor::SPtr flushCallbackProcessor = physicalLogWriter_->CallbackManager->FlushCallbackProcessor;
 
-    NTSTATUS status = co_await CloseCurrentLogAsync();
+    ktl::StatusCode status = co_await CloseCurrentLogAsync();
     CO_RETURN_ON_FAILURE(status);
 
     SetCurrentLogFileAliasToCopy();
@@ -93,7 +95,7 @@ Awaitable<NTSTATUS> MemoryLogManager::CreateCopyLogAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> MemoryLogManager::DeleteLogAsync()
+Awaitable<ktl::StatusCode> MemoryLogManager::DeleteLogAsync()
 {
     if (physicalLogWriter_ != nullptr)
     {
@@ -105,28 +107,28 @@ Awaitable<NTSTATUS> MemoryLogManager::DeleteLogAsync()
     {
         auto log = logicalLog_;
         logicalLog_ = nullptr;
-        NTSTATUS status = co_await log->CloseAsync();
+        ktl::StatusCode status = co_await log->CloseAsync();
         CO_RETURN_ON_FAILURE(status);
     }
 
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLogManager::RenameCopyLogAtomicallyAsync()
+Awaitable<ktl::StatusCode> MemoryLogManager::RenameCopyLogAtomicallyAsync()
 {
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> MemoryLogManager::CreateLogFileAsync(
-    __in bool createNew, 
-    __in ktl::CancellationToken const & cancellationToken, 
-    __out Data::Log::ILogicalLog::SPtr & result)
+Awaitable<ktl::StatusCode> MemoryLogManager::CreateLogFileAsync(
+    bool createNew,
+    ktl::CancellationToken const & cancellationToken,
+    Data::Log::ILogicalLog::SPtr & result)
 {
-    UNREFERENCED_PARAMETER(createNew);
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(createNew);
+    static_cast<void>(cancellationToken);
 
     MemoryLog::SPtr memoryLogSPtr;
-    NTSTATUS status = MemoryLog::Create(*PartitionedReplicaIdentifier, GetThisAllocator(), memoryLogSPtr);
+    ktl::StatusCode status = MemoryLog::Create(*PartitionedReplicaIdentifier, GetThisAllocator(), memoryLogSPtr);
 
     result = ktl::status::succeeded(status) ? static_cast<ILogicalLog *>(memoryLogSPtr.RawPtr()) : nullptr;
 

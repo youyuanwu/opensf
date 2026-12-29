@@ -9,7 +9,7 @@ namespace Data
 {
     namespace StateManager
     {
-        interface IStateManager
+        struct IStateManager
             : public TxnReplicator::IStateProviderMap
             , public ITransactionStateManager
             , public TxnReplicator::IStateProviderManager
@@ -19,25 +19,25 @@ namespace Data
 
         public: // Life cycle
             virtual void Initialize(
-                __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                __in TxnReplicator::ILoggingReplicator & loggingReplicator) = 0;
+                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                TxnReplicator::ILoggingReplicator & loggingReplicator) = 0;
 
-            virtual ktl::Awaitable<NTSTATUS> OpenAsync(
-                __in bool completeCheckpoint,
-                __in bool cleanupRestore,
-                __in ktl::CancellationToken & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
+                bool completeCheckpoint,
+                bool cleanupRestore,
+                ktl::CancellationToken & cancellationToken) = 0;
 
             virtual ktl::Awaitable<void> ChangeRoleAsync(
-                __in FABRIC_REPLICA_ROLE newRole,
-                __in ktl::CancellationToken & cancellationToken) = 0;
+                FABRIC_REPLICA_ROLE newRole,
+                ktl::CancellationToken & cancellationToken) = 0;
 
-            virtual ktl::Awaitable<NTSTATUS> CloseAsync(__in ktl::CancellationToken & cancellationToken) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> CloseAsync(ktl::CancellationToken & cancellationToken) = 0;
 
         public: // Notification APIs
-            virtual NTSTATUS RegisterStateManagerChangeHandler(
-                __in TxnReplicator::IStateManagerChangeHandler & stateManagerChangeHandler) noexcept  = 0;
+            virtual ktl::StatusCode RegisterStateManagerChangeHandler(
+                TxnReplicator::IStateManagerChangeHandler & stateManagerChangeHandler) noexcept  = 0;
 
-            virtual NTSTATUS UnRegisterStateManagerChangeHandler() noexcept = 0;
+            virtual ktl::StatusCode UnRegisterStateManagerChangeHandler() noexcept = 0;
         };
     }
 }

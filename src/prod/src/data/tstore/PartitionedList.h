@@ -19,12 +19,12 @@ namespace Data
             K_FORCE_SHARED_WITH_INHERITANCE(PartitionedList)
 
         public:
-            static NTSTATUS Create(
-                __in int maxSize,
-                __in KAllocator& allocator,
-                __out SPtr& result)
+            static ktl::StatusCode Create(
+                int maxSize,
+                KAllocator& allocator,
+                SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(PARTITIONEDLIST_TAG, allocator) PartitionedList(maxSize);
 
                 if (!output)
@@ -43,13 +43,13 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            static NTSTATUS Create(
-                __in int initialSize,
-                __in int maxSize,
-                __in KAllocator& allocator,
-                __out SPtr& result)
+            static ktl::StatusCode Create(
+                int initialSize,
+                int maxSize,
+                KAllocator& allocator,
+                SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(PARTITIONEDLIST_TAG, allocator) PartitionedList(initialSize, maxSize);
 
                 if (!output)
@@ -73,7 +73,7 @@ namespace Data
                 return count_.load();
             }
 
-            virtual void Add(__in TKey key, __in TValue value)
+            virtual void Add(TKey key, TValue value)
             {
                 GrowIfNecessary();
 
@@ -86,7 +86,7 @@ namespace Data
                 int currentPartitionCount = currentPartitionSPtr_->Count();
                 if (currentPartitionCount == 0)
                 {
-                    throw ktl::Exception(SF_STATUS_INVALID_OPERATION); //Empty Partition List;
+                    throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation); //Empty Partition List;
                 }
 
                 return currentPartitionSPtr_->GetKey(currentPartitionCount - 1);
@@ -95,7 +95,7 @@ namespace Data
             KSharedPtr<PartitionedListEnumerator<TKey, TValue>> GetKeys()
             {
                 KSharedPtr<PartitionedListEnumerator<TKey, TValue>> partitionedListEnumerator;
-                NTSTATUS status = PartitionedListEnumerator<TKey, TValue>::Create(*partitionListSPtr_, this->GetThisAllocator(), partitionedListEnumerator);
+                ktl::StatusCode status = PartitionedListEnumerator<TKey, TValue>::Create(*partitionListSPtr_, this->GetThisAllocator(), partitionedListEnumerator);
                 Diagnostics::Validate(status);
                 return partitionedListEnumerator;
             }
@@ -110,7 +110,7 @@ namespace Data
         protected: 
             KSharedPtr<KSharedArray<KSharedPtr<Partition<TKey, TValue>>>> partitionListSPtr_;
             int maxSubListSize_;
-            PartitionedList(__in int maxSubListSize);
+            PartitionedList(int maxSubListSize);
 
         private:
             void GrowIfNecessary()
@@ -121,22 +121,22 @@ namespace Data
                 }
             }
             
-            void AddNewPartition(__in_opt bool isFirstPartition = false)
+            void AddNewPartition(bool isFirstPartition = false)
             {
-                if (partitionListSPtr_->Count() == static_cast<ULONG>(MaxNumberOfSubLists_))
+                if (partitionListSPtr_->Count() == static_cast<std::uint32_t>(MaxNumberOfSubLists_))
                 {
-                    throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                    throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                 }
 
                 KSharedPtr<Partition<TKey, TValue>> newPartitionSPtr = nullptr;
                 if (isFirstPartition)
                 {
-                    NTSTATUS status = Partition<TKey, TValue>::Create(maxSubListSize_, this->GetThisAllocator(), newPartitionSPtr);
+                    ktl::StatusCode status = Partition<TKey, TValue>::Create(maxSubListSize_, this->GetThisAllocator(), newPartitionSPtr);
                     Diagnostics::Validate(status);
                 }
                 else
                 {
-                    NTSTATUS status = Partition<TKey, TValue>::Create(maxSubListSize_, maxSubListSize_, this->GetThisAllocator(), newPartitionSPtr);
+                    ktl::StatusCode status = Partition<TKey, TValue>::Create(maxSubListSize_, maxSubListSize_, this->GetThisAllocator(), newPartitionSPtr);
                     Diagnostics::Validate(status);
                 }
 
@@ -144,17 +144,17 @@ namespace Data
                 currentPartitionSPtr_ = newPartitionSPtr;
             }
 
-            std::atomic<LONG> count_;
+            std::atomic<std::int32_t> count_;
             const int MaxNumberOfSubLists_ = INT32_MAX;
             KSharedPtr<Partition<TKey, TValue>> currentPartitionSPtr_;
         };
 
         template <typename TKey, typename TValue>
-        PartitionedList<TKey, TValue>::PartitionedList(__in int maxSubListSize) :
+        PartitionedList<TKey, TValue>::PartitionedList(int maxSubListSize) :
            count_(0),
            maxSubListSize_(maxSubListSize)
         {
-           NTSTATUS status;
+           ktl::StatusCode status;
            partitionListSPtr_ = _new(PARTITIONEDLIST_TAG, this->GetThisAllocator())KSharedArray<KSharedPtr<Partition<TKey, TValue>>>();
 
            if (!partitionListSPtr_)

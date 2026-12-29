@@ -21,188 +21,188 @@ namespace Data
         class EventSource
         {
         public:
-            DECLARE_LR_STRUCTURED_TRACE(Exception, Common::Guid, LONG64, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, int);
-            DECLARE_LR_STRUCTURED_TRACE(ExceptionInfo, Common::Guid, LONG64, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, int);
-            DECLARE_LR_STRUCTURED_TRACE(ExceptionError, Common::Guid, LONG64, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, int);
-            DECLARE_LR_STRUCTURED_TRACE(Ctor, Common::Guid, LONG64, std::wstring, uintptr_t);
-            DECLARE_LR_STRUCTURED_TRACE(Dtor, Common::Guid, LONG64, std::wstring, uintptr_t);
+            DECLARE_LR_STRUCTURED_TRACE(Exception, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, int);
+            DECLARE_LR_STRUCTURED_TRACE(ExceptionInfo, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, int);
+            DECLARE_LR_STRUCTURED_TRACE(ExceptionError, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, int);
+            DECLARE_LR_STRUCTURED_TRACE(Ctor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
+            DECLARE_LR_STRUCTURED_TRACE(Dtor, Common::Guid, std::int64_t, std::wstring, uintptr_t);
 
             // CheckpointManager
-            DECLARE_LR_STRUCTURED_TRACE(CheckpointManagerAcquireLock, Common::Guid, LONG64, Common::WStringLiteral, Common::TimeSpan);
-            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplica, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(Checkpoint, Common::Guid, LONG64, Common::WStringLiteral, LogRecordLib::CheckpointState::Trace, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(AbortOldTransactions, Common::Guid, LONG64, ULONG32, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(AbortOldTransactionsDone, Common::Guid, LONG64, ULONG32, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(PrimaryFullCopy, Common::Guid, LONG64, LogRecordLib::FullCopyReason::Trace, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(PrimaryCopy, Common::Guid, LONG64, LONG64, ULONGLONG, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateHead, Common::Guid, LONG64, Common::WStringLiteral, LogRecordLib::TruncationState::Trace, LONG64, LONG64, ULONGLONG, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(ProcessBarrierRecord, Common::Guid, LONG64, DrainingStream::Trace, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(PeriodicCheckpointAndTruncation, Common::Guid, LONG64, PeriodicCheckpointTruncationState::Trace, Common::DateTime, Common::DateTime);
+            DECLARE_LR_STRUCTURED_TRACE(CheckpointManagerAcquireLock, Common::Guid, std::int64_t, Common::WStringLiteral, Common::TimeSpan);
+            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplica, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(Checkpoint, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::CheckpointState::Trace, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(AbortOldTransactions, Common::Guid, std::int64_t, std::uint32_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(AbortOldTransactionsDone, Common::Guid, std::int64_t, std::uint32_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(PrimaryFullCopy, Common::Guid, std::int64_t, LogRecordLib::FullCopyReason::Trace, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(PrimaryCopy, Common::Guid, std::int64_t, std::int64_t, std::uint64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateHead, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::TruncationState::Trace, std::int64_t, std::int64_t, std::uint64_t, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(ProcessBarrierRecord, Common::Guid, std::int64_t, DrainingStream::Trace, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(PeriodicCheckpointAndTruncation, Common::Guid, std::int64_t, PeriodicCheckpointTruncationState::Trace, Common::DateTime, Common::DateTime);
 
             // CopyStream
-            DECLARE_LR_STRUCTURED_TRACE(CopyStream, Common::Guid, LONG64, std::wstring, std::wstring);
-            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextState, Common::Guid, LONG64, LONG64, ULONG32);
-            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextLogs, Common::Guid, LONG64, LONG64, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextFalseProgress, Common::Guid, LONG64, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextLogRecord, Common::Guid, LONG64, LONG64, LONG64, LONG64, Common::TimeSpan, Common::TimeSpan);
-            DECLARE_LR_STRUCTURED_TRACE(CopyStreamFinished, Common::Guid, LONG64, LONG64, ULONG32);
-            DECLARE_LR_STRUCTURED_TRACE(CopyStreamMetadata, Common::Guid, LONG64, LONG64, LogRecordLib::CopyStage::Trace, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(CopyStreamStateMetadata, Common::Guid, LONG64, LONG64, LogRecordLib::CopyStage::Trace, LONG64, LONG64, ULONG32, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStream, Common::Guid, std::int64_t, std::wstring, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextState, Common::Guid, std::int64_t, std::int64_t, std::uint32_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextLogs, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextFalseProgress, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStreamGetNextLogRecord, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, Common::TimeSpan, Common::TimeSpan);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStreamFinished, Common::Guid, std::int64_t, std::int64_t, std::uint32_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStreamMetadata, Common::Guid, std::int64_t, std::int64_t, LogRecordLib::CopyStage::Trace, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopyStreamStateMetadata, Common::Guid, std::int64_t, std::int64_t, LogRecordLib::CopyStage::Trace, std::int64_t, std::int64_t, std::uint32_t, std::int64_t);
 
             // KLogManager
-            DECLARE_LR_STRUCTURED_TRACE(KLMCreateCopyLog, Common::Guid, LONG64, Common::WStringLiteral, Common::WStringLiteral, Common::Guid, int);
-            DECLARE_LR_STRUCTURED_TRACE(KLMDeleteLogFileStart, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(KLMDeleteLogFileFailed, Common::Guid, LONG64, std::wstring, Common::WStringLiteral, int);
-            DECLARE_LR_STRUCTURED_TRACE(KLMError, Common::Guid, LONG64, std::wstring, Common::Guid, Common::WStringLiteral, int);
-            DECLARE_LR_STRUCTURED_TRACE(KLMOpenLogicalLog, Common::Guid, LONG64, Common::WStringLiteral, Common::Guid, int);
-            DECLARE_LR_STRUCTURED_TRACE(KLMRenameCopyLogError, Common::Guid, LONG64, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, int);
-            DECLARE_LR_STRUCTURED_TRACE(KLMRenameCopyLog, Common::Guid, LONG64, ULONGLONG, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(KLMLogFileNotFound, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(KLMCreateLog, Common::Guid, LONG64, Common::WStringLiteral, Common::Guid, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(KLMMappedDedicatedLogPathForContainer, Common::Guid, LONG64, Common::WStringLiteral, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(KLMCreateCopyLog, Common::Guid, std::int64_t, Common::WStringLiteral, Common::WStringLiteral, Common::Guid, int);
+            DECLARE_LR_STRUCTURED_TRACE(KLMDeleteLogFileStart, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(KLMDeleteLogFileFailed, Common::Guid, std::int64_t, std::wstring, Common::WStringLiteral, int);
+            DECLARE_LR_STRUCTURED_TRACE(KLMError, Common::Guid, std::int64_t, std::wstring, Common::Guid, Common::WStringLiteral, int);
+            DECLARE_LR_STRUCTURED_TRACE(KLMOpenLogicalLog, Common::Guid, std::int64_t, Common::WStringLiteral, Common::Guid, int);
+            DECLARE_LR_STRUCTURED_TRACE(KLMRenameCopyLogError, Common::Guid, std::int64_t, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, int);
+            DECLARE_LR_STRUCTURED_TRACE(KLMRenameCopyLog, Common::Guid, std::int64_t, std::uint64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(KLMLogFileNotFound, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(KLMCreateLog, Common::Guid, std::int64_t, Common::WStringLiteral, Common::Guid, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(KLMMappedDedicatedLogPathForContainer, Common::Guid, std::int64_t, Common::WStringLiteral, Common::WStringLiteral);
 
             // LoggingReplicatorImpl
-            DECLARE_LR_STRUCTURED_TRACE(Open, Common::Guid, LONG64, bool);
-            DECLARE_LR_STRUCTURED_TRACE(Recover, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(Close, Common::Guid, LONG64, bool);
-            DECLARE_LR_STRUCTURED_TRACE(BecomeSecondary, Common::Guid, LONG64, bool);
-            DECLARE_LR_STRUCTURED_TRACE(BecomeNone, Common::Guid, LONG64, bool);
-            DECLARE_LR_STRUCTURED_TRACE(BecomePrimary, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(BecomePrimaryAbortTransaction, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(BecomePrimaryAbortTransactionStop, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DeleteLog, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(FlushedRecordsCallback, Common::Guid, LONG64, LONG64, std::vector<FlushedRecordInfo>);
-            DECLARE_LR_STRUCTURED_TRACE(CreateAllManagers, Common::Guid, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(Open, Common::Guid, std::int64_t, bool);
+            DECLARE_LR_STRUCTURED_TRACE(Recover, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(Close, Common::Guid, std::int64_t, bool);
+            DECLARE_LR_STRUCTURED_TRACE(BecomeSecondary, Common::Guid, std::int64_t, bool);
+            DECLARE_LR_STRUCTURED_TRACE(BecomeNone, Common::Guid, std::int64_t, bool);
+            DECLARE_LR_STRUCTURED_TRACE(BecomePrimary, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(BecomePrimaryAbortTransaction, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(BecomePrimaryAbortTransactionStop, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DeleteLog, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(FlushedRecordsCallback, Common::Guid, std::int64_t, std::int64_t, std::vector<FlushedRecordInfo>);
+            DECLARE_LR_STRUCTURED_TRACE(CreateAllManagers, Common::Guid, std::int64_t);
 
-            DECLARE_LR_STRUCTURED_TRACE(UpdateEpoch, Common::Guid, LONG64, LONG64, LONG64, LONG64, int, DrainingStream::Trace);
-            DECLARE_LR_STRUCTURED_TRACE(GetCopyContext, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(GetCopyState, Common::Guid, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(QuiesceActivity, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG, bool);
-            DECLARE_LR_STRUCTURED_TRACE(TransitionOutOfPrimaryUnlock, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(OnDataLossAsync, Common::Guid, LONG64, std::wstring, int);
-            DECLARE_LR_STRUCTURED_TRACE(ProgressVectorValidationTelemetry, Common::Guid, LONG64, std::wstring, std::wstring, ULONG32, std::wstring, std::wstring, ULONG32, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(UpdateEpoch, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, int, DrainingStream::Trace);
+            DECLARE_LR_STRUCTURED_TRACE(GetCopyContext, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(GetCopyState, Common::Guid, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(QuiesceActivity, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t, bool);
+            DECLARE_LR_STRUCTURED_TRACE(TransitionOutOfPrimaryUnlock, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(OnDataLossAsync, Common::Guid, std::int64_t, std::wstring, int);
+            DECLARE_LR_STRUCTURED_TRACE(ProgressVectorValidationTelemetry, Common::Guid, std::int64_t, std::wstring, std::wstring, std::uint32_t, std::wstring, std::wstring, std::uint32_t, std::wstring);
 
             // LogManager
-            DECLARE_LR_STRUCTURED_TRACE(ProcessLogHeadTruncationWaiting, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(ProcessLogHeadTruncationDone, Common::Guid, LONG64, LONG64, LONG64, ULONG64, ULONG32, ULONG32);
-            DECLARE_LR_STRUCTURED_TRACE(AddLogReader, Common::Guid, LONG64, ULONGLONG, ULONGLONG, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(RemoveLogReader, Common::Guid, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RemoveLogReaderInitiateTruncation, Common::Guid, LONG64, ULONGLONG);
+            DECLARE_LR_STRUCTURED_TRACE(ProcessLogHeadTruncationWaiting, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(ProcessLogHeadTruncationDone, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::uint32_t, std::uint32_t);
+            DECLARE_LR_STRUCTURED_TRACE(AddLogReader, Common::Guid, std::int64_t, std::uint64_t, std::uint64_t, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(RemoveLogReader, Common::Guid, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RemoveLogReaderInitiateTruncation, Common::Guid, std::int64_t, std::uint64_t);
 
             // LogRecordsDispatcher
-            DECLARE_LR_STRUCTURED_TRACE(DispatcherConcurrentRecords, Common::Guid, LONG64, ULONG32, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DispatcherBarrier, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DispatcherPauseAtBarrier, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DispatcherContinue, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DispatcherDrainStart, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DispatcherDrainFinish, Common::Guid, LONG64, LONG64, LONG64, int);
+            DECLARE_LR_STRUCTURED_TRACE(DispatcherConcurrentRecords, Common::Guid, std::int64_t, std::uint32_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DispatcherBarrier, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DispatcherPauseAtBarrier, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DispatcherContinue, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DispatcherDrainStart, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DispatcherDrainFinish, Common::Guid, std::int64_t, std::int64_t, std::int64_t, int);
 
             // LogTruncationManager
-            DECLARE_LR_STRUCTURED_TRACE(DrainBlocked, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DrainContinue, Common::Guid, LONG64, ULONGLONG, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(DrainBlocked, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DrainContinue, Common::Guid, std::int64_t, std::uint64_t, std::int64_t);
 
             // OperationProcessor
-            DECLARE_LR_STRUCTURED_TRACE(OPRecordProcessedImmediately, Common::Guid, LONG64, DrainingStream::Trace, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(OPRecordProcessedImmediatelyInfo, Common::Guid, LONG64, DrainingStream::Trace, LONG64, LogRecordLib::InformationEvent::Trace);
-            DECLARE_LR_STRUCTURED_TRACE(OPApplyCallbackTransactionRecord, Common::Guid, LONG64, DrainingStream::Trace, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG, LONG64, bool);
-            DECLARE_LR_STRUCTURED_TRACE(OPWaitForRecordsProcessing, Common::Guid, LONG64, Common::StringLiteral, int);
-            DECLARE_LR_STRUCTURED_TRACE(OPWaitForRecordsProcessingDone, Common::Guid, LONG64, Common::StringLiteral, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
+            DECLARE_LR_STRUCTURED_TRACE(OPRecordProcessedImmediately, Common::Guid, std::int64_t, DrainingStream::Trace, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(OPRecordProcessedImmediatelyInfo, Common::Guid, std::int64_t, DrainingStream::Trace, std::int64_t, LogRecordLib::InformationEvent::Trace);
+            DECLARE_LR_STRUCTURED_TRACE(OPApplyCallbackTransactionRecord, Common::Guid, std::int64_t, DrainingStream::Trace, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t, std::int64_t, bool);
+            DECLARE_LR_STRUCTURED_TRACE(OPWaitForRecordsProcessing, Common::Guid, std::int64_t, Common::StringLiteral, int);
+            DECLARE_LR_STRUCTURED_TRACE(OPWaitForRecordsProcessingDone, Common::Guid, std::int64_t, Common::StringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
 
             // TruncateTailManager
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailSingleOperationTransactionRecord, Common::Guid, LONG64, Common::StringLiteral, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailTransactionRecord, Common::Guid, LONG64, Common::StringLiteral, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailAtomicOperation, Common::Guid, LONG64, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailOperationRecord, Common::Guid, LONG64, Common::StringLiteral, LONG64, LONG64, ULONGLONG, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailBarrier, Common::Guid, LONG64, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailBackup, Common::Guid, LONG64, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailUpdateEpoch, Common::Guid, LONG64, LONG64, LONG64, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTailDone, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailSingleOperationTransactionRecord, Common::Guid, std::int64_t, Common::StringLiteral, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailTransactionRecord, Common::Guid, std::int64_t, Common::StringLiteral, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailAtomicOperation, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailOperationRecord, Common::Guid, std::int64_t, Common::StringLiteral, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailBarrier, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailBackup, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailUpdateEpoch, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTailDone, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
 
             // PhysicalLogWriter
-            DECLARE_LR_STRUCTURED_TRACE(FlushAsync, Common::Guid, LONG64, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(FlushStart, Common::Guid, LONG64, ULONG32, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(FlushEnd, Common::Guid, LONG64, ULONG32, ULONG32, LONG64, LONG64, double, double, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(FlushEndWarning, Common::Guid, LONG64, ULONG32, ULONG32, LONG64, LONG64, double, double, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(PendingFlushWarning, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(FlushInvoke, Common::Guid, LONG64, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(FlushAsync, Common::Guid, std::int64_t, Common::WStringLiteral, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(FlushStart, Common::Guid, std::int64_t, std::uint32_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(FlushEnd, Common::Guid, std::int64_t, std::uint32_t, std::uint32_t, std::int64_t, std::int64_t, double, double, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(FlushEndWarning, Common::Guid, std::int64_t, std::uint32_t, std::uint32_t, std::int64_t, std::int64_t, double, double, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(PendingFlushWarning, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(FlushInvoke, Common::Guid, std::int64_t, Common::WStringLiteral);
 
             // FileLogManager
-            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerDeleteLogFailed, Common::Guid, LONG64, Common::ErrorCode, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerDeleteFile, Common::Guid, LONG64, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerDeleteFileFailed, Common::Guid, LONG64, Common::WStringLiteral, Common::ErrorCode);
-            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerRenameCopyLogAtomically, Common::Guid, LONG64, ULONGLONG, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerRenameCopyLogAtomicallyException, Common::Guid, LONG64, int, Common::StringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerDeleteLogFailed, Common::Guid, std::int64_t, Common::ErrorCode, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerDeleteFile, Common::Guid, std::int64_t, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerDeleteFileFailed, Common::Guid, std::int64_t, Common::WStringLiteral, Common::ErrorCode);
+            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerRenameCopyLogAtomically, Common::Guid, std::int64_t, std::uint64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(FileLogManagerRenameCopyLogAtomicallyException, Common::Guid, std::int64_t, int, Common::StringLiteral);
 
             // RecoveryManager
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncLogUsage, Common::Guid, LONG64, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncLastPhysicalRecord, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncSkippingRecovery, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredLinkedPhysicalRecord, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredTruncateHeadRecord, Common::Guid, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredLastCCRecord, Common::Guid, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredCCRecordInfo, Common::Guid, LONG64, LONG64, LONG64, ULONGLONG, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncCCRecordNotFound, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredLastECRecord, Common::Guid, LONG64, LONG64, LONG64, ULONGLONG, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMPerformRecoveryAsync, Common::Guid, LONG64, LONG64, LONG64, ULONGLONG, ULONGLONG, LONG64, LONG64, bool, std::wstring);
-            DECLARE_LR_STRUCTURED_TRACE(RMPerformRecoveryAsyncTailRecordType, Common::Guid, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(RMRecoveryFailed, Common::Guid, LONG64, int, int, LogRecordLib::LogRecordType::Trace, LONG64, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncLogUsage, Common::Guid, std::int64_t, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncLastPhysicalRecord, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncSkippingRecovery, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredLinkedPhysicalRecord, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredTruncateHeadRecord, Common::Guid, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredLastCCRecord, Common::Guid, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredCCRecordInfo, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncCCRecordNotFound, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMOpenAsyncRecoveredLastECRecord, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMPerformRecoveryAsync, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::uint64_t, std::int64_t, std::int64_t, bool, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(RMPerformRecoveryAsyncTailRecordType, Common::Guid, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(RMRecoveryFailed, Common::Guid, std::int64_t, int, int, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t);
 
             // TransactionManager
-            DECLARE_LR_STRUCTURED_TRACE(AcceptSingleOperationTransaction, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(AcceptBeginTransaction, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(AcceptAtomicOperation, Common::Guid, LONG64, LONG64, LONG64, bool);
-            DECLARE_LR_STRUCTURED_TRACE(AcceptOperation, Common::Guid, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(AcceptEndTransaction, Common::Guid, LONG64, LONG64, LONG64, bool);
+            DECLARE_LR_STRUCTURED_TRACE(AcceptSingleOperationTransaction, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(AcceptBeginTransaction, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(AcceptAtomicOperation, Common::Guid, std::int64_t, std::int64_t, std::int64_t, bool);
+            DECLARE_LR_STRUCTURED_TRACE(AcceptOperation, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(AcceptEndTransaction, Common::Guid, std::int64_t, std::int64_t, std::int64_t, bool);
 
             // ReplicatedLogManager
-            DECLARE_LR_STRUCTURED_TRACE(UpdateEpochRecord, Common::Guid, LONG64, LONG64, LONG64, LONG64, ULONG32);
-            DECLARE_LR_STRUCTURED_TRACE(AcceptBarrier, Common::Guid, LONG64, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(UpdateEpochRecord, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::uint32_t);
+            DECLARE_LR_STRUCTURED_TRACE(AcceptBarrier, Common::Guid, std::int64_t, std::int64_t);
 
             // SecondaryDrainManager 
-            DECLARE_LR_STRUCTURED_TRACE(EnableSecondaryCommitApplyAcknowledgement, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(CopiedUpdateEpoch, Common::Guid, LONG64, LONG64, LONG64, LONG64, int);
-            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplicaStatus, Common::Guid, LONG64, Common::WStringLiteral, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplicaAborted, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplicaStarted, Common::Guid, LONG64, LONG64, LONG64, LONG64, LONG64, LONG64, LONG64, std::wstring);
-            DECLARE_LR_STRUCTURED_TRACE(UpdateEpochRecordDueToFullCopy, Common::Guid, LONG64, LONG64, LONG64, LONG64, int);
-            DECLARE_LR_STRUCTURED_TRACE(CopyAckedProgress, Common::Guid, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DrainCopyReceive, Common::Guid, LONG64, LONG64, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DrainCopyStreamCompleted, Common::Guid, LONG64, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(DrainReplicationReceive, Common::Guid, LONG64, LONG64, LogRecordLib::LogRecordType::Trace, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(AwaitFlushingReplicatedRecordTask, Common::Guid, LONG64, LONG64, LONG64, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DrainStart, Common::Guid, LONG64, std::wstring);
-            DECLARE_LR_STRUCTURED_TRACE(DrainStateNoise, Common::Guid, LONG64, std::wstring, LONG64);
-            DECLARE_LR_STRUCTURED_TRACE(DrainCompleted, Common::Guid, LONG64, std::wstring, std::wstring, LONG64, std::wstring, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONGLONG);
-            DECLARE_LR_STRUCTURED_TRACE(ThrottlingWrites, Common::Guid, LONG64, std::wstring);
-            DECLARE_LR_STRUCTURED_TRACE(TruncateTail, Common::Guid, LONG64, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(EnableSecondaryCommitApplyAcknowledgement, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopiedUpdateEpoch, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, int);
+            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplicaStatus, Common::Guid, std::int64_t, Common::WStringLiteral, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplicaAborted, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(CopyOrBuildReplicaStarted, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(UpdateEpochRecordDueToFullCopy, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, int);
+            DECLARE_LR_STRUCTURED_TRACE(CopyAckedProgress, Common::Guid, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DrainCopyReceive, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DrainCopyStreamCompleted, Common::Guid, std::int64_t, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DrainReplicationReceive, Common::Guid, std::int64_t, std::int64_t, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(AwaitFlushingReplicatedRecordTask, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DrainStart, Common::Guid, std::int64_t, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(DrainStateNoise, Common::Guid, std::int64_t, std::wstring, std::int64_t);
+            DECLARE_LR_STRUCTURED_TRACE(DrainCompleted, Common::Guid, std::int64_t, std::wstring, std::wstring, std::int64_t, std::wstring, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_LR_STRUCTURED_TRACE(ThrottlingWrites, Common::Guid, std::int64_t, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(TruncateTail, Common::Guid, std::int64_t, std::int64_t);
 
             // BackupManager : Backup
-            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncStart, Common::Guid, LONG64, Common::Guid, Common::Guid, int, bool, LONG64, LONG64, LONG64, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsync, Common::Guid, LONG64, Common::Guid, Common::Guid, LONG64, LONG64, LONG64, int64, int64, int64, int64, int64, int64, int64);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncFinish, Common::Guid, LONG64, Common::Guid, Common::Guid, LONG64, LONG64, LONG64, int64, int64, int64, int64, int64, int64, int64);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncFinishError, Common::Guid, LONG64, Common::Guid, std::wstring, int, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncStart, Common::Guid, std::int64_t, Common::Guid, Common::Guid, int, bool, std::int64_t, std::int64_t, std::int64_t, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsync, Common::Guid, std::int64_t, Common::Guid, Common::Guid, std::int64_t, std::int64_t, std::int64_t, int64, int64, int64, int64, int64, int64, int64);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncFinish, Common::Guid, std::int64_t, Common::Guid, Common::Guid, std::int64_t, std::int64_t, std::int64_t, int64, int64, int64, int64, int64, int64, int64);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_BackupAsyncFinishError, Common::Guid, std::int64_t, Common::Guid, std::wstring, int, std::wstring);
 
             // Backup Manager : Restore
-            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncStart, Common::Guid, LONG64, Common::Guid, LONG64, LONG64, LONG64, ULONGLONG, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsync, Common::Guid, LONG64, Common::Guid, int64, int64, int64, int64);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncFinish, Common::Guid, LONG64, Common::Guid, int64, int64, int64, int64);
-            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncFinishError, Common::Guid, LONG64, Common::Guid, int, std::wstring);
-            DECLARE_LR_STRUCTURED_TRACE(RestoreTokenCreated, Common::Guid, LONG64, Common::Guid, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(RestoreTokenDeleted, Common::Guid, LONG64, Common::Guid, Common::WStringLiteral);
-            DECLARE_LR_STRUCTURED_TRACE(RestoreRecord, Common::Guid, LONG64, LONG64, FABRIC_SEQUENCE_NUMBER, LONG64, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncStart, Common::Guid, std::int64_t, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsync, Common::Guid, std::int64_t, Common::Guid, int64, int64, int64, int64);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncFinish, Common::Guid, std::int64_t, Common::Guid, int64, int64, int64, int64);
+            DECLARE_LR_STRUCTURED_TRACE(IBM_RestoreAsyncFinishError, Common::Guid, std::int64_t, Common::Guid, int, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(RestoreTokenCreated, Common::Guid, std::int64_t, Common::Guid, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(RestoreTokenDeleted, Common::Guid, std::int64_t, Common::Guid, Common::WStringLiteral);
+            DECLARE_LR_STRUCTURED_TRACE(RestoreRecord, Common::Guid, std::int64_t, std::int64_t, FABRIC_SEQUENCE_NUMBER, std::int64_t, std::int64_t);
 
             // BackupManager : Other
-            DECLARE_LR_STRUCTURED_TRACE(BackupRestoreWarning, Common::Guid, LONG64, bool, Common::Guid, std::wstring);
-            DECLARE_LR_STRUCTURED_TRACE(UndoBackupLogRecord, Common::Guid, LONG64, LONG64, LONG64, ULONG64, LONG64, LONG64, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(BackupRestoreWarning, Common::Guid, std::int64_t, bool, Common::Guid, std::wstring);
+            DECLARE_LR_STRUCTURED_TRACE(UndoBackupLogRecord, Common::Guid, std::int64_t, std::int64_t, std::int64_t, std::uint64_t, std::int64_t, std::int64_t, std::int64_t);
 
             // BackupFolderInfo
-            DECLARE_LR_STRUCTURED_TRACE(BackupFolderWarning, Common::Guid, LONG64, Common::WStringLiteral, std::wstring, int);
+            DECLARE_LR_STRUCTURED_TRACE(BackupFolderWarning, Common::Guid, std::int64_t, Common::WStringLiteral, std::wstring, int);
 
             // PhysicalLogWriterCallbackManager
-            DECLARE_LR_STRUCTURED_TRACE(NullCallbackProcessor, Common::Guid, LONG64, LONG64, LONG64);
+            DECLARE_LR_STRUCTURED_TRACE(NullCallbackProcessor, Common::Guid, std::int64_t, std::int64_t, std::int64_t);
 
             // FlushedRecordInfo. Note: Accepts contextSequenceId
-            DECLARE_LR_STRUCTURED_TRACE(FlushedRecordInfo, uint16, LogRecordLib::LogRecordType::Trace, LONG64, LONG64, ULONG64);
+            DECLARE_LR_STRUCTURED_TRACE(FlushedRecordInfo, uint16, LogRecordLib::LogRecordType::Trace, std::int64_t, std::int64_t, std::uint64_t);
 
             EventSource() :
                 // Structured trace reserved areas.

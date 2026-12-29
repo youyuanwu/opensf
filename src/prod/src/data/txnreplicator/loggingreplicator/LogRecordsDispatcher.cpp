@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "DispatchTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -17,9 +17,9 @@ using namespace Data::Utilities;
 Common::StringLiteral const TraceComponent("LogRecordsDispatcher");
 
 LogRecordsDispatcher::LogRecordsDispatcher(
-    __in PartitionedReplicaId const & traceId,
-    __in IOperationProcessor & processor,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    PartitionedReplicaId const & traceId,
+    IOperationProcessor & processor,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
@@ -39,9 +39,9 @@ LogRecordsDispatcher::~LogRecordsDispatcher()
 {
 }
 
-void LogRecordsDispatcher::DispatchLoggedRecords(__in LoggedRecords const & loggedRecords)
+void LogRecordsDispatcher::DispatchLoggedRecords(LoggedRecords const & loggedRecords)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     K_LOCK_BLOCK(dispatchLock_)
     {
@@ -114,8 +114,8 @@ bool LogRecordsDispatcher::IsProcessingCompleted()
 }
 
 void LogRecordsDispatcher::PrepareToProcessRecord(
-    __in LogRecord & record,
-    __in RecordProcessingMode::Enum processingMode)
+    LogRecord & record,
+    RecordProcessingMode::Enum processingMode)
 {
     ASSERT_IFNOT(
         processingMode < RecordProcessingMode::Enum::ProcessImmediately,
@@ -185,10 +185,10 @@ Task LogRecordsDispatcher::StartProcessingLoggedRecords()
     co_return;
 }
 
-Awaitable<NTSTATUS> LogRecordsDispatcher::DrainAndPauseDispatchAsync()
+Awaitable<ktl::StatusCode> LogRecordsDispatcher::DrainAndPauseDispatchAsync()
 {
     LogRecord::SPtr snapLastDispatchingBarrier = nullptr;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     K_LOCK_BLOCK(dispatchPauseAtBarrierLock_)
     {

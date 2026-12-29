@@ -3,11 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "LogManagerTypes.h"
+#include "WriterTypes.h"
+#include "data/logicallog/LogManagerTypes.h"
+#include "../common/IRuntimeFolders.h"
+#include "../common/SLInternalSettings.h"
+#include "KLogManager.h"
 #include "data/utilities/KPath.h"
-#include "Common/Environment.h"
 
 import std;
+import opensf.data.paths;
 import opensf.common.tracing;
 
 using namespace ktl;
@@ -18,13 +22,13 @@ using namespace Data::Utilities;
 using namespace Data;
 
 KLogManager::KLogManager(
-    __in PartitionedReplicaId const & traceId,
-    __in IRuntimeFolders const & runtimeFolders,
-    __in Log::LogManager & dataLogManager,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
+    PartitionedReplicaId const & traceId,
+    IRuntimeFolders const & runtimeFolders,
+    Log::LogManager & dataLogManager,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
     : LogManager(traceId, perfCounters, healthClient, transactionalReplicatorConfig)
     , runtimeFolders_(&runtimeFolders)
     , dataLogManager_(&dataLogManager)
@@ -43,14 +47,14 @@ KLogManager::~KLogManager()
 }
 
 KLogManager::SPtr KLogManager::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in IRuntimeFolders const & runtimeFolders,
-    __in Log::LogManager & appHostLogManager,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    IRuntimeFolders const & runtimeFolders,
+    Log::LogManager & appHostLogManager,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    KAllocator & allocator)
 {
     KLogManager * pointer = _new(KTLLOGMANAGER_TAG, allocator) KLogManager(
         traceId,
@@ -65,12 +69,12 @@ KLogManager::SPtr KLogManager::Create(
     return KLogManager::SPtr(pointer);
 }
 
-Awaitable<NTSTATUS> KLogManager::CreateCopyLogAsync(
-    __in Epoch const startingEpoch,
-    __in LONG64 startingLsn,
-    __out IndexingLogRecord::SPtr & newHead)
+Awaitable<ktl::StatusCode> KLogManager::CreateCopyLogAsync(
+    Epoch const startingEpoch,
+    std::int64_t startingLsn,
+    IndexingLogRecord::SPtr & newHead)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     IFlushCallbackProcessor::SPtr flushCallbackProcessor = physicalLogWriter_->CallbackManager->FlushCallbackProcessor;
     co_await CloseCurrentLogAsync();
 
@@ -145,9 +149,9 @@ Awaitable<NTSTATUS> KLogManager::CreateCopyLogAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> KLogManager::DeleteLogAsync()
+Awaitable<ktl::StatusCode> KLogManager::DeleteLogAsync()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     if (physicalLogWriter_ != nullptr)
     {
@@ -196,10 +200,10 @@ Awaitable<NTSTATUS> KLogManager::DeleteLogAsync()
 }
 
 Awaitable<void> KLogManager::DeleteLogFileAsync(
-    __in KString const & alias,
-    __in CancellationToken & cancellationToken)
+    KString const & alias,
+    CancellationToken & cancellationToken)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KGuid logId;
 
     EventSource::Events->KLMDeleteLogFileStart(
@@ -236,9 +240,9 @@ Awaitable<void> KLogManager::DeleteLogFileAsync(
     co_return;
 }
 
-Awaitable<NTSTATUS> KLogManager::InitializeAsync(KString const & dedicatedLogPath)
+Awaitable<ktl::StatusCode> KLogManager::InitializeAsync(KString const & dedicatedLogPath)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
    
     if (dataLogManagerHandle_ == nullptr)
     {
@@ -270,7 +274,7 @@ Awaitable<NTSTATUS> KLogManager::InitializeAsync(KString const & dedicatedLogPat
         //
         
         std::wstring fabricHostApplicationDirectory;
-        bool res = Common::Environment::GetEnvironmentVariableW(Constants::FabricHostApplicationDirectory, fabricHostApplicationDirectory, Common::NOTHROW());
+        bool res = TryGetStoragePath(Constants::FabricHostApplicationDirectory, fabricHostApplicationDirectory);
         if (res)
         {
             EventSource::Events->KLMMappedDedicatedLogPathForContainer(
@@ -281,7 +285,7 @@ Awaitable<NTSTATUS> KLogManager::InitializeAsync(KString const & dedicatedLogPat
 
             // Not copying directly to dedicatedLogPathSPtr since it is const
             KString::SPtr copyToKString;
-            status = KString::Create(copyToKString, GetThisAllocator(), fabricHostApplicationDirectory.c_str(), TRUE);
+            status = KString::Create(copyToKString, GetThisAllocator(), fabricHostApplicationDirectory.c_str(), true);
             if (!ktl::status::succeeded(status))
             {
                 EventSource::Events->KLMError(
@@ -325,22 +329,22 @@ void KLogManager::Dispose()
 
 void KLogManager::InitializeLogSuffix()
 {
-    NTSTATUS status;
-    BOOLEAN result;
+    ktl::StatusCode status;
+    bool result;
 
     // Initialize physical log file suffix
     status = KString::Create(
         logicalLogFileSuffix_,
         GetThisAllocator(),
-        (ULONG)Constants::SFLogSuffix.size());
+        (std::uint32_t)Constants::SFLogSuffix.size());
 
     THROW_ON_FAILURE(status);
 
     result = logicalLogFileSuffix_->CopyFromAnsi(
         Constants::SFLogSuffix.begin(),
-        (ULONG)Constants::SFLogSuffix.size());
+        (std::uint32_t)Constants::SFLogSuffix.size());
 
-    if (result == FALSE)
+    if (result == false)
     {
         throw Exception(STATUS_INSUFFICIENT_RESOURCES);
     }
@@ -361,13 +365,13 @@ void KLogManager::DisposeHandles() noexcept
     }
 }
 
-NTSTATUS KLogManager::StringToGuid(
-    __in std::wstring const & guidString,
-    __out KGuid& guid
+ktl::StatusCode KLogManager::StringToGuid(
+    std::wstring const & guidString,
+    KGuid& guid
 )
 {
     bool success = false;
-    if (guidString.size() < MAX_PATH)
+    if (guidString.size() < MaxStoragePath)
     {
         std::wstring containerId = guidString;
 
@@ -397,9 +401,9 @@ NTSTATUS KLogManager::StringToGuid(
     return success ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
 }
 
-Awaitable<NTSTATUS> KLogManager::OpenPhysicalLogHandleAsync()
+Awaitable<ktl::StatusCode> KLogManager::OpenPhysicalLogHandleAsync()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     KGuid containerId;
     KString::SPtr containerPath;
 
@@ -416,7 +420,7 @@ Awaitable<NTSTATUS> KLogManager::OpenPhysicalLogHandleAsync()
 
         CO_RETURN_ON_FAILURE(status);
 
-        status = KString::Create(containerPath, GetThisAllocator(), ktlLoggerSharedLogConfig_->ContainerPath.c_str(), TRUE);
+        status = KString::Create(containerPath, GetThisAllocator(), ktlLoggerSharedLogConfig_->ContainerPath.c_str(), true);
 
         CO_RETURN_ON_FAILURE(status);
 
@@ -515,12 +519,12 @@ Awaitable<NTSTATUS> KLogManager::OpenPhysicalLogHandleAsync()
     co_return STATUS_SUCCESS; 
 }
 
-Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
-    __in bool createNew,
-    __in CancellationToken const & cancellationToken,
-    __out Log::ILogicalLog::SPtr & result)
+Awaitable<ktl::StatusCode> KLogManager::CreateLogFileAsync(
+    bool createNew,
+    CancellationToken const & cancellationToken,
+    Log::ILogicalLog::SPtr & result)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     ASSERT_IFNOT(
         logicalLog_ == nullptr || logicalLog_->IsFunctional == false,
@@ -609,16 +613,16 @@ Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
         newLogicalLog.CreateNew();
         
         // Convert new logical log id to PWCHAR
-        BOOLEAN boolResult;
+        bool boolResult;
         const KWString newLogicalLogStr(GetThisAllocator(), newLogicalLog);
-        PWCHAR newLogicalLogStrPtr = (PWCHAR)newLogicalLogStr;
+        wchar_t * newLogicalLogStrPtr = (wchar_t *)newLogicalLogStr;
 
         // Create new full log file name
         KString::SPtr fullLogFileName = KPath::CreatePath(*logFileDirectoryPath_, GetThisAllocator());
         KPath::CombineInPlace(*fullLogFileName, newLogicalLogStrPtr);
 
         boolResult = fullLogFileName->Concat(*logicalLogFileSuffix_);
-        if (boolResult == FALSE)
+        if (boolResult == false)
         {
             co_return STATUS_INSUFFICIENT_RESOURCES;
         }
@@ -630,7 +634,7 @@ Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
             ToCommonGuid(newLogicalLog),
             ToStringLiteral(*currentLogFileAlias_));
 
-        LONG64 maximumStreamSizeInBytes = transactionalReplicatorConfig_->MaxStreamSizeInMB * 1024 * 1024;
+        std::int64_t maximumStreamSizeInBytes = transactionalReplicatorConfig_->MaxStreamSizeInMB * 1024 * 1024;
 
         // Attempt to open
         status = co_await physicalLogHandle_->CreateAndOpenLogicalLogAsync(
@@ -639,7 +643,7 @@ Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
             *fullLogFileName,
             nullptr,
             maximumStreamSizeInBytes,
-            (ULONG)transactionalReplicatorConfig_->MaxRecordSizeInKB * 1024,
+            (std::uint32_t)transactionalReplicatorConfig_->MaxRecordSizeInKB * 1024,
             transactionalReplicatorConfig_->OptimizeLogForLowerDiskUsage ? 
                 Log::LogCreationFlags::UseSparseFile : 
                 Log::LogCreationFlags::UseNonSparseFile,
@@ -677,9 +681,9 @@ Awaitable<NTSTATUS> KLogManager::CreateLogFileAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> KLogManager::RenameCopyLogAtomicallyAsync()
+Awaitable<ktl::StatusCode> KLogManager::RenameCopyLogAtomicallyAsync()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     ASSERT_IFNOT(
         IsCompletelyFlushed == true,
@@ -690,7 +694,7 @@ Awaitable<NTSTATUS> KLogManager::RenameCopyLogAtomicallyAsync()
     LogRecord::SPtr tailRecord = PhysicalLogWriter->CurrentLogTailRecord;
     PhysicalLogWriterCallbackManager::SPtr callbackManager = PhysicalLogWriter->CallbackManager;
     PhysicalLogWriter->ResetCallbackManager = true;
-    NTSTATUS closedError = PhysicalLogWriter->ClosedError;
+    ktl::StatusCode closedError = PhysicalLogWriter->ClosedError;
 
     // Now, close the copy log
     status = co_await CloseCurrentLogAsync();

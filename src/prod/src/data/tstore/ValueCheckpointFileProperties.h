@@ -19,37 +19,37 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KAllocator& allocator,
-                    __out ValueCheckpointFileProperties::SPtr& result);
+                    KAllocator& allocator,
+                    ValueCheckpointFileProperties::SPtr& result);
 
             __declspec(property(get = get_ValuesHandle, put = set_ValuesHandle)) BlockHandle::SPtr ValuesHandle;
             BlockHandle::SPtr get_ValuesHandle() const
             {
                 return valuesHandleSPtr_;
             }
-            void set_ValuesHandle(__in BlockHandle& value)
+            void set_ValuesHandle(BlockHandle& value)
             {
                 valuesHandleSPtr_ = &value;
             }
 
-            __declspec(property(get = get_ValueCount, put = set_ValueCount)) ULONG64 ValueCount;
-            ULONG64 get_ValueCount() const
+            __declspec(property(get = get_ValueCount, put = set_ValueCount)) std::uint64_t ValueCount;
+            std::uint64_t get_ValueCount() const
             {
                 return valueCount_;
             }
-            void set_ValueCount(__in ULONG64 value)
+            void set_ValueCount(std::uint64_t value)
             {
                 valueCount_ = value;
             }
 
-            __declspec(property(get = get_FileId, put = set_FileId)) ULONG32 FileId;
-            ULONG32 get_FileId() const
+            __declspec(property(get = get_FileId, put = set_FileId)) std::uint32_t FileId;
+            std::uint32_t get_FileId() const
             {
                 return fileId_;
             }
-            void set_FileId(__in ULONG32 value)
+            void set_FileId(std::uint32_t value)
             {
                 fileId_ = value;
             }
@@ -78,19 +78,19 @@ namespace Data
             // RESERVED: Fixed padding that is usable to add fields in future.
             // PADDING:  Due to dynamic size, cannot be used for adding fields.
             //
-            void Write(__in BinaryWriter& writer) override;
+            void Write(BinaryWriter& writer) override;
             
             //
             // the given property value.
             //
             void ReadProperty(
-                __in BinaryReader& reader,
-                __in ULONG32 property,
-                __in ULONG32 valueSize) override;
+                BinaryReader& reader,
+                std::uint32_t property,
+                std::uint32_t valueSize) override;
 
         private:
 
-            enum PropertyId : LONG32
+            enum PropertyId : std::int32_t
             {
                 ValuesHandleProp = 1,
                 ValueCountProp = 2,
@@ -98,8 +98,8 @@ namespace Data
             };
 
             BlockHandle::SPtr valuesHandleSPtr_;
-            ULONG64 valueCount_;
-            ULONG32 fileId_;
+            std::uint64_t valueCount_;
+            std::uint32_t fileId_;
 
         };
     }

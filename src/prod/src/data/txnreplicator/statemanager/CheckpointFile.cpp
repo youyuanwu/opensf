@@ -5,8 +5,7 @@
 
 #include "CheckpointTypes.h"
 #include "Common/ErrorCode.h"
-#include "Common/File.h"
-#include "Common/TraceEventWriter.h"
+#include "data/utilities/StorageFile.h"
 #include "data/utilities/SharedException.h"
 #include "TracingHeaders.h"
 #include "Helper.h"
@@ -74,9 +73,9 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
 
     // 1. Delete backup if exists.
     Common::ErrorCode errorCode;
-    if (Common::File::Exists(static_cast<wchar_t const *>(backupCheckpointFileName)))
+    if (StorageFile::Exists(static_cast<wchar_t const *>(backupCheckpointFileName)))
     {
-        errorCode = Common::File::Delete2(static_cast<wchar_t const *>(backupCheckpointFileName));
+        errorCode = StorageFile::Delete(static_cast<wchar_t const *>(backupCheckpointFileName));
         Helper::ThrowIfNecessary(
             errorCode, 
             Common::Guid(partitionedReplicaId.PartitionId),
@@ -86,7 +85,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
     }
 
     // 2. Check if current exists. If not, move next to current (after verifying next), return
-    if (Common::File::Exists(static_cast<wchar_t const *>(checkpointFileName)) == false)
+    if (StorageFile::Exists(static_cast<wchar_t const *>(checkpointFileName)) == false)
     {
         // Previous replace could have failed in the middle before the next checkpoint file got renamed to current.
         // Validate the next file is complete (this will throw InvalidDataException if it's not valid).      
@@ -112,7 +111,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
         // MCoskun: Note that File::Move is MOVEFILE_WRITE_THROUGH by default.
         // Not using this flag can cause undetected dataloss.
         // Note: Set Common::File::Move throwIfFail to false to invoke returning error code, otherwise it will throw system_error.
-        errorCode = Common::File::Move(static_cast<wchar_t const *>(nextCheckpointFileName), static_cast<wchar_t const *>(checkpointFileName), false);
+        errorCode = StorageFile::Move(static_cast<wchar_t const *>(nextCheckpointFileName), static_cast<wchar_t const *>(checkpointFileName), false);
         Helper::ThrowIfNecessary(
             errorCode, 
             Common::Guid(partitionedReplicaId.PartitionId),
@@ -131,7 +130,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
     // This is because ReplaceFile is not guaranteed to be persisted even after it returns.
 
     // 3. Move current to backup
-    errorCode = Common::File::Move(static_cast<wchar_t const *>(checkpointFileName), static_cast<wchar_t const *>(backupCheckpointFileName), false);
+    errorCode = StorageFile::Move(static_cast<wchar_t const *>(checkpointFileName), static_cast<wchar_t const *>(backupCheckpointFileName), false);
     Helper::ThrowIfNecessary(
         errorCode, 
         Common::Guid(partitionedReplicaId.PartitionId),
@@ -140,7 +139,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
         Helper::CheckpointFile);
 
     // 4. Move next to current
-    errorCode = Common::File::Move(static_cast<wchar_t const *>(nextCheckpointFileName), static_cast<wchar_t const *>(checkpointFileName), false);
+    errorCode = StorageFile::Move(static_cast<wchar_t const *>(nextCheckpointFileName), static_cast<wchar_t const *>(checkpointFileName), false);
     Helper::ThrowIfNecessary(
         errorCode,
         Common::Guid(partitionedReplicaId.PartitionId),
@@ -150,7 +149,7 @@ Awaitable<void> CheckpointFile::SafeFileReplaceAsync(
 
     // 5. Delete backup, now that we've safely replaced the file.
     // It is safe to ignore this failure since the next safe file replace async will redo it.
-    errorCode = Common::File::Delete2(static_cast<wchar_t const *>(backupCheckpointFileName));
+    errorCode = StorageFile::Delete(static_cast<wchar_t const *>(backupCheckpointFileName));
     Helper::ThrowIfNecessary(
         errorCode, 
         Common::Guid(partitionedReplicaId.PartitionId),
@@ -916,7 +915,7 @@ ktl::Awaitable<BlockHandle::SPtr> CheckpointFile::WritePropertiesAsync(
     CancellationToken const & cancellationToken,
     io::KFileStream & fileStream)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(cancellationToken);
 
     KCoShared$ApiEntry();
 
@@ -941,7 +940,7 @@ ktl::Awaitable<void> CheckpointFile::WriteFooterAsync(
     ktl::io::KFileStream & fileStream,
     Data::Utilities::BlockHandle & propertiesBlockHandle)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(cancellationToken);
 
     KCoShared$ApiEntry();
 
@@ -973,7 +972,7 @@ ktl::Awaitable<void> CheckpointFile::ReadPropertiesAsync(
     io::KFileStream & fileStream,
     CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(cancellationToken);
 
     KCoShared$ApiEntry();
 

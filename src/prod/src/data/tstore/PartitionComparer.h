@@ -21,12 +21,12 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(
-                    __in IComparer<TKey>& comparer,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+            static ktl::StatusCode Create(
+                    IComparer<TKey>& comparer,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(PARTITIONCOMPARER_TAG, allocator) PartitionComparer(comparer);
 
                 if (!output)
@@ -45,7 +45,7 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            int Compare(__in const IPartition<TKey, TValue>& x, __in const IPartition<TKey, TValue>& y) const
+            int Compare(const IPartition<TKey, TValue>& x, const IPartition<TKey, TValue>& y) const
             {
                 const TKey& xKey = x.GetFirstKey();
                 const TKey& yKey = y.GetFirstKey();
@@ -54,11 +54,11 @@ namespace Data
 
         private:
             KSharedPtr<IComparer<TKey>> comparerSPtr_;
-            PartitionComparer(__in IComparer<TKey>& comparer);
+            PartitionComparer(IComparer<TKey>& comparer);
         };
 
         template <typename TKey, typename TValue>
-        PartitionComparer<TKey, TValue>::PartitionComparer(__in IComparer<TKey>& comparer)
+        PartitionComparer<TKey, TValue>::PartitionComparer(IComparer<TKey>& comparer)
             : comparerSPtr_(&comparer)
         {
         }

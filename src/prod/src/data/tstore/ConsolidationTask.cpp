@@ -3,7 +3,9 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "RecoveryTypes.h"
+#include "CheckpointTypes.h"
+#include "PostMergeMetadataTableInformation.h"
+#include "ConsolidationTask.h"
 
 import std;
 import opensf.common.tracing;
@@ -11,13 +13,13 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::TStore;
 
-NTSTATUS ConsolidationTask::Create(
-    __in KAllocator & allocator,
-    __out SPtr & result)
+ktl::StatusCode ConsolidationTask::Create(
+    KAllocator & allocator,
+    SPtr & result)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
-    SPtr output = _new(COPY_MANAGER_TAG, allocator) ConsolidationTask();
+    SPtr output = _new(CONSOLIDATION_TASK_TAG, allocator) ConsolidationTask();
 
     if (!output)
     {

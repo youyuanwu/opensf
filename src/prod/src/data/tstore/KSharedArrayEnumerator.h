@@ -16,10 +16,10 @@ namespace Data
         {
             K_FORCE_SHARED(KSharedArrayEnumerator)
         public:
-            static NTSTATUS Create(
-                __in KSharedArray<T> & items,
-                __in KAllocator & allocator,
-                __out KSharedPtr<IEnumerator<T>> & result)
+            static ktl::StatusCode Create(
+                KSharedArray<T> & items,
+                KAllocator & allocator,
+                KSharedPtr<IEnumerator<T>> & result)
             {
                 result = _new(KSHAREDARRAY_ENUMERATOR_TAG, allocator) KSharedArrayEnumerator(items);
                 if (!result)
@@ -32,7 +32,7 @@ namespace Data
             T Current() override
             {
                 ASSERT_IFNOT(index_ >= 0, "Got negative index: {0}", index_);
-                ASSERT_IFNOT(static_cast<ULONG>(index_) < arraySPtr_->Count(), "Got out of bound index: {0}", index_);
+                ASSERT_IFNOT(static_cast<std::uint32_t>(index_) < arraySPtr_->Count(), "Got out of bound index: {0}", index_);
                 return (*arraySPtr_)[index_];
             }
 
@@ -40,16 +40,16 @@ namespace Data
             {
                 index_++;
                 ASSERT_IFNOT(index_ >= 0, "Got negative index: {0}", index_);
-                return static_cast<ULONG>(index_) < arraySPtr_->Count();
+                return static_cast<std::uint32_t>(index_) < arraySPtr_->Count();
             }
         private:
-            KSharedArrayEnumerator(__in KSharedArray<T> & items) :
+            KSharedArrayEnumerator(KSharedArray<T> & items) :
                 arraySPtr_(&items),
                 index_(-1)
             {
             }
 
-            LONG32 index_;
+            std::int32_t index_;
             KSharedPtr<KSharedArray<T>> arraySPtr_;
         };
 

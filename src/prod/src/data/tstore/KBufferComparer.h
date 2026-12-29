@@ -20,15 +20,15 @@ namespace Data
                 K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result);
 
-            static bool Equals(__in KBuffer::SPtr & one, __in KBuffer::SPtr & two);
-            static ULONG Hash(__in KBuffer::SPtr const & key);
-            static int CompareBuffers(__in const KBuffer::SPtr& x, __in const KBuffer::SPtr& y);
+            static bool Equals(KBuffer::SPtr & one, KBuffer::SPtr & two);
+            static std::uint32_t Hash(KBuffer::SPtr const & key);
+            static int CompareBuffers(const KBuffer::SPtr& x, const KBuffer::SPtr& y);
 
-            int Compare(__in const KBuffer::SPtr& x, __in const KBuffer::SPtr& y) const override;
+            int Compare(const KBuffer::SPtr& x, const KBuffer::SPtr& y) const override;
         };
     }
 }

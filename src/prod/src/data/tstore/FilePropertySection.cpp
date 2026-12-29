@@ -22,17 +22,17 @@ FilePropertySection::~FilePropertySection()
 {
 }
 
-void FilePropertySection::Write(__in BinaryWriter&)
+void FilePropertySection::Write(BinaryWriter&)
 {
     // Base class has no properties to write.
 }
 
 void FilePropertySection::ReadProperty(
-    __in BinaryReader& reader,
-    __in ULONG32 property,
-    __in ULONG32 valueSize)
+    BinaryReader& reader,
+    std::uint32_t property,
+    std::uint32_t valueSize)
 {
-    UNREFERENCED_PARAMETER(property);
+    static_cast<void>(property);
 
     // Unknown property - skip over the value.
     reader.Position += valueSize;

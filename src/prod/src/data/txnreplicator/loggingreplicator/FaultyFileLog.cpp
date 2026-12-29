@@ -21,17 +21,13 @@ using namespace ktl;
 using namespace Data::LoggingReplicator;
 using namespace Data::Utilities;
 
-FaultyFileLog::FaultyFileLog(PartitionedReplicaId const & traceId)
+FaultyFileLog::FaultyFileLog([[maybe_unused]] PartitionedReplicaId const & traceId)
 #ifdef PLATFORM_UNIX
     : Data::Log::FileLogicalLog()
 #else
     : FileLog(traceId)
 #endif
 {
-#ifdef PLATFORM_UNIX
-    (void)traceId;
-#endif
-
     throwExceptionInAppendAsync_ = false;
     throwExceptionInFlushWithMarkerAsync_ = false;
     appendAsyncDelayInMs_ = 0;

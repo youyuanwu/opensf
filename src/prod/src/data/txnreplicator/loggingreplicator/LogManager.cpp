@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "BackupTypes.h"
+#include "WriterTypes.h"
+#include "BackupRecordTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -22,10 +23,10 @@ KStringView const LogManager::BackupSuffix = L"_Backup";
 KStringView const LogManager::LogFileNameSuffix = L"Log_";
 
 LogManager::LogManager(
-    __in PartitionedReplicaId const & traceId,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    PartitionedReplicaId const & traceId,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)
@@ -70,15 +71,15 @@ LogManager::~LogManager()
 }
 
 KString::CSPtr LogManager::GenerateLogFileAlias(
-    __in KGuid const & partitionIdGuid,
-    __in LONG64 const & replicaIdLong,
-    __in KAllocator & allocator)
+    KGuid const & partitionIdGuid,
+    std::int64_t const & replicaIdLong,
+    KAllocator & allocator)
 {
     // Construct the file name format:
     // "Log_PartitionId_ReplicaId"
 
     KString::SPtr logFile;
-    NTSTATUS status = KString::Create(
+    ktl::StatusCode status = KString::Create(
         logFile,
         allocator,
         LogFileNameSuffix);
@@ -103,9 +104,9 @@ KString::CSPtr LogManager::GenerateLogFileAlias(
         KStringView::Max64BitNumString);
     THROW_ON_FAILURE(status);
 
-    BOOLEAN result = replicaId->FromLONGLONG(replicaIdLong);
+    bool result = replicaId->FromLONGLONG(replicaIdLong);
     ASSERT_IFNOT(
-        result == TRUE,
+        result == true,
         "Failed to convert replicaId:{0} to KString",
         replicaIdLong);
 
@@ -137,26 +138,26 @@ KString::CSPtr LogManager::GenerateLogFileAlias(
 }
 
 KString::SPtr Data::LoggingReplicator::LogManager::Concat(
-    __in KString const & str1,
-    __in KStringView const & str2,
-    __in KAllocator & allocator)
+    KString const & str1,
+    KStringView const & str2,
+    KAllocator & allocator)
 {
     KString::SPtr concatenatedString;
-    NTSTATUS status = KString::Create(
+    ktl::StatusCode status = KString::Create(
         concatenatedString,
         allocator,
         str1);
 
     THROW_ON_FAILURE(status);
 
-    BOOLEAN result = concatenatedString->Concat(str2);
-    if (result == FALSE)
+    bool result = concatenatedString->Concat(str2);
+    if (result == false)
     {
         throw Exception(STATUS_INSUFFICIENT_RESOURCES);
     }
 
     result = concatenatedString->SetNullTerminator();
-    if (result == FALSE)
+    if (result == false)
     {
         throw Exception(STATUS_INSUFFICIENT_RESOURCES);
     }
@@ -164,11 +165,11 @@ KString::SPtr Data::LoggingReplicator::LogManager::Concat(
     return concatenatedString;
 }
 
-void LogManager::ProcessFlushedRecordsCallback(__in LoggedRecords const & loggedRecords) noexcept
+void LogManager::ProcessFlushedRecordsCallback(LoggedRecords const & loggedRecords) noexcept
 {
-    NTSTATUS errorCode = loggedRecords.LogError;
+    ktl::StatusCode errorCode = loggedRecords.LogError;
 
-    for (ULONG i = 0; i < loggedRecords.Count; i++)
+    for (std::uint32_t i = 0; i < loggedRecords.Count; i++)
     { 
         loggedRecords[i]->CompletedFlush(errorCode);
     }
@@ -212,14 +213,14 @@ void LogManager::SetCurrentLogFileAliasToCopy()
 {
     KString::SPtr copyLogFileAlias;
 
-    NTSTATUS status = KString::Create(
+    ktl::StatusCode status = KString::Create(
         copyLogFileAlias,
         GetThisAllocator(), 
         *baseLogFileAlias_);
 
     THROW_ON_FAILURE(status);
     
-    BOOLEAN result = copyLogFileAlias->Concat(CopySuffix);
+    bool result = copyLogFileAlias->Concat(CopySuffix);
     if (!result)
     {
         throw Exception(STATUS_INSUFFICIENT_RESOURCES);
@@ -234,7 +235,7 @@ void LogManager::SetCurrentLogFileAliasToCopy()
     currentLogFileAlias_ = copyLogFileAlias.RawPtr();
 }
 
-Awaitable<NTSTATUS> LogManager::InitializeAsync(__in KString const & dedicatedLogPath)
+Awaitable<ktl::StatusCode> LogManager::InitializeAsync(KString const & dedicatedLogPath)
 {
     logFileDirectoryPath_ = &dedicatedLogPath;
 
@@ -248,13 +249,13 @@ Awaitable<NTSTATUS> LogManager::InitializeAsync(__in KString const & dedicatedLo
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LogManager::OpenAsync(__out RecoveryPhysicalLogReader::SPtr & result)
+Awaitable<ktl::StatusCode> LogManager::OpenAsync(RecoveryPhysicalLogReader::SPtr & result)
 {
-    NTSTATUS status = co_await CreateLogFileAsync(true, CancellationToken::None, logicalLog_);
+    ktl::StatusCode status = co_await CreateLogFileAsync(true, CancellationToken::None, logicalLog_);
 
     CO_RETURN_ON_FAILURE(status);
 
-    LONG64 logicalLogLength = logicalLog_->GetLength();
+    std::int64_t logicalLogLength = logicalLog_->GetLength();
 
     if (logicalLogLength <= sizeof(int))
     {
@@ -346,16 +347,16 @@ Awaitable<NTSTATUS> LogManager::OpenAsync(__out RecoveryPhysicalLogReader::SPtr 
     co_return status;
 }
 
-Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
-    __in KArray<KString::CSPtr> const & restoreFileArray,
-    __in LONG64 blockSizeInKB,
-    __in Data::LogRecordLib::InvalidLogRecords & invalidLogRecords,
-    __in ktl::CancellationToken const & cancellationToken,
-    __out KSharedPtr<RecoveryPhysicalLogReader> & result) noexcept
+Awaitable<ktl::StatusCode> LogManager::OpenWithRestoreFilesAsync(
+    KArray<KString::CSPtr> const & restoreFileArray,
+    std::int64_t blockSizeInKB,
+    Data::LogRecordLib::InvalidLogRecords & invalidLogRecords,
+    ktl::CancellationToken const & cancellationToken,
+    KSharedPtr<RecoveryPhysicalLogReader> & result) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    const LONG64 blockSizeInBytes = blockSizeInKB * Constants::BytesInKBytes;
+    const std::int64_t blockSizeInBytes = blockSizeInKB * Constants::BytesInKBytes;
 
     status = co_await CreateLogFileAsync(true, cancellationToken, logicalLog_);
 
@@ -385,7 +386,7 @@ Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
         *PartitionedReplicaIdentifier,
         *logicalLog_,
         *emptyCallbackManager_,
-        static_cast<LONG>(DefaultWriteCacheSizeMB * Constants::BytesInKBytes * Constants::BytesInKBytes),
+        static_cast<std::int32_t>(DefaultWriteCacheSizeMB * Constants::BytesInKBytes * Constants::BytesInKBytes),
         true,
         *invalidLogRecords_->Inv_LogRecord,
         perfCounters_,
@@ -396,8 +397,8 @@ Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
     KFinally([&] {logWriter->Dispose(); });
 
     LogRecordsMap::SPtr logRecordsMapSPtr = nullptr;
-    LONG64 bufferedRecordsSizeBytes = 0;
-    LONG64 backupRecordIndex = 0;
+    std::int64_t bufferedRecordsSizeBytes = 0;
+    std::int64_t backupRecordIndex = 0;
 
     for (KString::CSPtr logFilePath : restoreFileArray)
     {
@@ -460,7 +461,7 @@ Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
                 EventSource::Events->RestoreRecord(
                     TracePartitionId,
                     ReplicaId,
-                    static_cast<LONG64>(firstRecordFromBackupLog->RecordType),
+                    static_cast<std::int64_t>(firstRecordFromBackupLog->RecordType),
                     firstRecordFromBackupLog->Lsn,
                     firstRecordFromBackupLog->Psn,
                     INT64_MAX);
@@ -494,7 +495,7 @@ Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
                 EventSource::Events->RestoreRecord(
                     TracePartitionId,
                     ReplicaId,
-                    static_cast<LONG64>(logRecordSPtr->RecordType),
+                    static_cast<std::int64_t>(logRecordSPtr->RecordType),
                     logRecordSPtr->Lsn,
                     logRecordSPtr->Psn,
                     logRecordSPtr->PreviousPhysicalRecord->Psn);
@@ -538,8 +539,8 @@ Awaitable<NTSTATUS> LogManager::OpenWithRestoreFilesAsync(
 }
 
 void LogManager::PrepareToLog(
-    __in LogRecord & tailRecord,
-    __in PhysicalLogWriterCallbackManager & callbackManager)
+    LogRecord & tailRecord,
+    PhysicalLogWriterCallbackManager & callbackManager)
 {
     ASSERT_IFNOT(
         physicalLogWriter_ == nullptr || physicalLogWriter_->IsDisposed,
@@ -572,7 +573,7 @@ void LogManager::PrepareToClose()
     physicalLogWriter_->PrepareToClose();
 }
 
-LONG64 LogManager::InsertBufferedRecord(__in LogRecord & record)
+std::int64_t LogManager::InsertBufferedRecord(LogRecord & record)
 {
     return physicalLogWriter_->InsertBufferedRecord(record);
 }
@@ -592,16 +593,16 @@ AwaitableCompletionSource<void>::SPtr LogManager::GetFlushCompletionTask()
     return physicalLogWriter_->GetFlushCompletionTask();
 }
 
-Awaitable<NTSTATUS> LogManager::PerformLogTailTruncationAsync(LogRecord & newTailRecord)
+Awaitable<ktl::StatusCode> LogManager::PerformLogTailTruncationAsync(LogRecord & newTailRecord)
 {
-    NTSTATUS status = co_await physicalLogWriter_->TruncateLogTail(newTailRecord);
+    ktl::StatusCode status = co_await physicalLogWriter_->TruncateLogTail(newTailRecord);
 
     co_return status;
 }
 
-Awaitable<NTSTATUS> LogManager::CloseLogAsync()
+Awaitable<ktl::StatusCode> LogManager::CloseLogAsync()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     Data::Log::ILogicalLog::SPtr logicalLog = std::move(logicalLog_);
 
     if (logicalLog != nullptr)
@@ -612,7 +613,7 @@ Awaitable<NTSTATUS> LogManager::CloseLogAsync()
     co_return status;
 }
 
-Awaitable<NTSTATUS> LogManager::CloseCurrentLogAsync()
+Awaitable<ktl::StatusCode> LogManager::CloseCurrentLogAsync()
 {
     ASSERT_IFNOT(
         logReaderRanges_.Count() == 0, 
@@ -622,12 +623,12 @@ Awaitable<NTSTATUS> LogManager::CloseCurrentLogAsync()
 
     physicalLogWriter_->Dispose();
 
-    NTSTATUS status = co_await CloseLogAsync();
+    ktl::StatusCode status = co_await CloseLogAsync();
 
     co_return status;
 }
 
-AwaitableCompletionSource<void>::SPtr LogManager::ProcessLogHeadTruncationAsync(__in TruncateHeadLogRecord & truncateHeadRecord)
+AwaitableCompletionSource<void>::SPtr LogManager::ProcessLogHeadTruncationAsync(TruncateHeadLogRecord & truncateHeadRecord)
 {
     AwaitableCompletionSource<void>::SPtr tcs = CompletionTask::CreateAwaitableCompletionSource<void>(LOGMANAGER_TAG, GetThisAllocator());
 
@@ -663,16 +664,16 @@ AwaitableCompletionSource<void>::SPtr LogManager::ProcessLogHeadTruncationAsync(
     return tcs;
 }
 
-Task LogManager::PerformLogHeadTruncationAsync(__in PendingLogHeadTruncationContext & truncationContext)
+Task LogManager::PerformLogHeadTruncationAsync(PendingLogHeadTruncationContext & truncationContext)
 {
     KCoShared$ApiEntry()
 
     PhysicalLogWriter::SPtr physicalLogWriter = physicalLogWriter_;
     PendingLogHeadTruncationContext::SPtr localContext = &truncationContext;
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
-    ULONG32 freeBackwardlinkCallCount = 0;
-    ULONG32 freeBackwardlinkSuceededCallCount = 0;
+    std::uint32_t freeBackwardlinkCallCount = 0;
+    std::uint32_t freeBackwardlinkSuceededCallCount = 0;
 
     localContext->NewHead->OnTruncateHead(
         *invalidLogRecords_,
@@ -701,11 +702,11 @@ Task LogManager::PerformLogHeadTruncationAsync(__in PendingLogHeadTruncationCont
 }
 
 bool LogManager::AddLogReader(
-    __in LONG64 startingLsn,
-    __in ULONG64 startingRecordPosition,
-    __in ULONG64 endingRecordPosition,
-    __in KStringView const & readerName,
-    __in LogReaderType::Enum readerType)
+    std::int64_t startingLsn,
+    std::uint64_t startingRecordPosition,
+    std::uint64_t endingRecordPosition,
+    KStringView const & readerName,
+    LogReaderType::Enum readerType)
 {
     ASSERT_IFNOT(
         startingRecordPosition == 0 || logHeadRecordPosition_ <= startingRecordPosition,
@@ -728,7 +729,7 @@ bool LogManager::AddLogReader(
             return false;
         }
 
-        ULONG i = 0;
+        std::uint32_t i = 0;
 
         for (i = 0; i < logReaderRanges_.Count(); i++)
         {
@@ -761,7 +762,7 @@ bool LogManager::AddLogReader(
             readerName,
             readerType);
 
-        NTSTATUS status = logReaderRanges_.InsertAt(i, newRange);
+        ktl::StatusCode status = logReaderRanges_.InsertAt(i, newRange);
         THROW_ON_FAILURE(status);
 
         if (i == 0)
@@ -780,7 +781,7 @@ bool LogManager::AddLogReader(
     return true;
 }
 
-void LogManager::RemoveLogReader(__in ULONG64 startingRecordPosition)
+void LogManager::RemoveLogReader(std::uint64_t startingRecordPosition)
 {
     EventSource::Events->RemoveLogReader(
         TracePartitionId,
@@ -789,7 +790,7 @@ void LogManager::RemoveLogReader(__in ULONG64 startingRecordPosition)
 
     K_LOCK_BLOCK(readersLock_)
     {
-        for (ULONG i = 0; i < logReaderRanges_.Count(); i++)
+        for (std::uint32_t i = 0; i < logReaderRanges_.Count(); i++)
         {
             LogReaderRange & readerRange = logReaderRanges_[i];
 
@@ -800,7 +801,7 @@ void LogManager::RemoveLogReader(__in ULONG64 startingRecordPosition)
                     return;
                 }
 
-                BOOLEAN result = logReaderRanges_.Remove(i);
+                bool result = logReaderRanges_.Remove(i);
                 ASSERT_IFNOT(
                     result,
                     "{0}: RemoveLogReader : Failed to remove {1} from logReaderRange_",
@@ -843,18 +844,18 @@ void LogManager::RemoveLogReader(__in ULONG64 startingRecordPosition)
         TraceId);
 }
 
-void LogManager::SetLogHeadRecordPosition(ULONG64 newHeadPosition)
+void LogManager::SetLogHeadRecordPosition(std::uint64_t newHeadPosition)
 {
     logHeadRecordPosition_ = newHeadPosition;
 }
 
-LONG64 LogManager::GetEarliestFullCopyStartingLsn()
+std::int64_t LogManager::GetEarliestFullCopyStartingLsn()
 {
-    LONG64 earliestFullCopyStartingLsn = INT64_MAX;
+    std::int64_t earliestFullCopyStartingLsn = INT64_MAX;
 
     K_LOCK_BLOCK(readersLock_)
     {
-        for (ULONG i = 0; i < logReaderRanges_.Count(); i++)
+        for (std::uint32_t i = 0; i < logReaderRanges_.Count(); i++)
         {
             LogReaderRange & readerRange = logReaderRanges_[i];
 
@@ -885,11 +886,11 @@ LogReaderRange LogManager::GetEarliestLogReaderRange()
 }
 
 IPhysicalLogReader::SPtr LogManager::GetPhysicalLogReader(
-    __in ULONG64 startingRecordPosition,
-    __in ULONG64 endingRecordPosition,
-    __in LONG64 startingLsn,
-    __in KStringView const & readerName,
-    __in LogReaderType::Enum readerType)
+    std::uint64_t startingRecordPosition,
+    std::uint64_t endingRecordPosition,
+    std::int64_t startingLsn,
+    KStringView const & readerName,
+    LogReaderType::Enum readerType)
 {
     IPhysicalLogReader::SPtr logReader = nullptr;
 
@@ -917,7 +918,7 @@ Data::Log::ILogicalLogReadStream::SPtr LogManager::CreateReaderStream()
 {
     Data::Log::ILogicalLogReadStream::SPtr readerStream = nullptr;
 
-    NTSTATUS status = logicalLog_->CreateReadStream(readerStream, 0);
+    ktl::StatusCode status = logicalLog_->CreateReadStream(readerStream, 0);
 
     THROW_ON_FAILURE(status);
 
@@ -925,26 +926,26 @@ Data::Log::ILogicalLogReadStream::SPtr LogManager::CreateReaderStream()
 }
 
 void LogManager::SetSequentialAccessReadSize(
-    __in Data::Log::ILogicalLogReadStream & readStream,
-    __in LONG64 sequentialReadSize)
+    Data::Log::ILogicalLogReadStream & readStream,
+    std::int64_t sequentialReadSize)
 {
-    LONG readAhead = 0;
+    std::int32_t readAhead = 0;
 
-    if (sequentialReadSize > MAXLONG)
+    if (sequentialReadSize > INT32_MAX)
     {
-        readAhead = MAXLONG;
+        readAhead = INT32_MAX;
     }
     else
     {
-        readAhead = (LONG)sequentialReadSize;
+        readAhead = (std::int32_t)sequentialReadSize;
     }
 
     logicalLog_->SetSequentialAccessReadSize(readStream, readAhead);
 }
 
 LogManager::PendingLogHeadTruncationContext::PendingLogHeadTruncationContext(
-    __in AwaitableCompletionSource<void> & tcs,
-    __in TruncateHeadLogRecord & truncateHeadRecord)
+    AwaitableCompletionSource<void> & tcs,
+    TruncateHeadLogRecord & truncateHeadRecord)
     : tcs_(&tcs)
     , truncateHeadRecord_(&truncateHeadRecord)
 {
@@ -955,9 +956,9 @@ LogManager::PendingLogHeadTruncationContext::~PendingLogHeadTruncationContext()
 }
 
 LogManager::PendingLogHeadTruncationContext::SPtr LogManager::PendingLogHeadTruncationContext::Create(
-    __in KAllocator & allocator,
-    __in AwaitableCompletionSource<void> & tcs,
-    __in TruncateHeadLogRecord & truncateHeadRecord)
+    KAllocator & allocator,
+    AwaitableCompletionSource<void> & tcs,
+    TruncateHeadLogRecord & truncateHeadRecord)
 {
     LogManager::PendingLogHeadTruncationContext * pointer = _new(LOGMANAGER_TAG, allocator)
         LogManager::PendingLogHeadTruncationContext(

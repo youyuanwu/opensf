@@ -17,9 +17,9 @@ namespace Data
             K_FORCE_SHARED(ConcurrentSkipListFilterableEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in ConcurrentSkipList<TKey, TValue> & skipList,
-                __out KSharedPtr<IFilterableEnumerator<TKey>> & result)
+            static ktl::StatusCode Create(
+                ConcurrentSkipList<TKey, TValue> & skipList,
+                KSharedPtr<IFilterableEnumerator<TKey>> & result)
             {
                 result = _new(CONCURRENTSKIPLIST_FILTERABLEENUMERATOR_TAG, skipList.GetThisAllocator()) ConcurrentSkipListFilterableEnumerator(skipList);
                 if (!result)
@@ -31,7 +31,7 @@ namespace Data
             }
 
         private:
-            ConcurrentSkipListFilterableEnumerator(__in ConcurrentSkipList<TKey, TValue> & skipList) : 
+            ConcurrentSkipListFilterableEnumerator(ConcurrentSkipList<TKey, TValue> & skipList) :
                 skipList_(&skipList),
                 current_(skipList.Head()),
                 isFirstMove_(false) // defaulting to false. should be true only when MoveTo is used
@@ -51,7 +51,7 @@ namespace Data
                 }
             }
 
-            bool MoveTo(__in TKey const & key)
+            bool MoveTo(TKey const & key)
             {
                 bool hasNext = true;
 

@@ -5,7 +5,9 @@
 
 #include "AllocationTags.h"
 #include "data/utilities/UtilityBase.h"
-#include "SettingsTypes.h"
+#include "data/utilities/StorageDiagnostics.h"
+#include "Common/SequenceNumber.h"
+#include "Common/Stopwatch.h"
 #include "TRInternalSettings.h"
 #include "IOMonitor.h"
 #include "Reliability/Replication/IReplicatorHealthClient.h"
@@ -22,11 +24,11 @@ using namespace Common;
 Common::StringLiteral const TraceComponent("IOMonitor");
 
 IOMonitor::IOMonitor(
-    __in PartitionedReplicaId const & traceId,
-    __in std::wstring const & operationName,
-    __in Common::SystemHealthReportCode::Enum healthReportCode,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
+    PartitionedReplicaId const & traceId,
+    std::wstring const & operationName,
+    Common::SystemHealthReportCode::Enum healthReportCode,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)
@@ -40,7 +42,7 @@ IOMonitor::IOMonitor(
 {
     if (IsValidConfiguration())
     {
-        NTSTATUS status = InitializeIfNecessary();
+        ktl::StatusCode status = InitializeIfNecessary();
 
         if (!ktl::status::succeeded(status))
         {
@@ -66,12 +68,12 @@ IOMonitor::~IOMonitor()
 }
 
 IOMonitor::SPtr IOMonitor::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in std::wstring const & operationName,
-    __in Common::SystemHealthReportCode::Enum healthReportCode,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    std::wstring const & operationName,
+    Common::SystemHealthReportCode::Enum healthReportCode,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    KAllocator & allocator)
 {
     IOMonitor * pointer = _new(LOGIOTRACKER_TAG, allocator)IOMonitor(
         traceId,
@@ -90,7 +92,7 @@ IOMonitor::SPtr IOMonitor::Create(
     return IOMonitor::SPtr(pointer);
 }
 
-TimeSpan IOMonitor::ComputeRefreshTime(__in Common::TimeSpan const & timeThreshold)
+TimeSpan IOMonitor::ComputeRefreshTime(Common::TimeSpan const & timeThreshold)
 {
     return TimeSpan::FromMilliseconds(static_cast<double>(timeThreshold.TotalPositiveMilliseconds()) / 2);
 }
@@ -112,7 +114,7 @@ void IOMonitor::OnSlowOperation()
         return;
     }
 
-    NTSTATUS status = InitializeIfNecessary();
+    ktl::StatusCode status = InitializeIfNecessary();
     if (!ktl::status::succeeded(status))
     {
         // No-op initialization failure
@@ -124,7 +126,7 @@ void IOMonitor::OnSlowOperation()
 
     // Increment the current index
     // This returns the lowest value in the array of timestamps
-    ULONG lowIndex = currentSlowOpIndex_;
+    std::uint32_t lowIndex = currentSlowOpIndex_;
 
     if (++lowIndex >= slowOperationTimestamps_.Count())
     {
@@ -188,7 +190,7 @@ bool IOMonitor::IsValidConfiguration()
     return true;
 }
 
-NTSTATUS IOMonitor::InitializeIfNecessary()
+ktl::StatusCode IOMonitor::InitializeIfNecessary()
 {
     refreshHealthReportTimeThreshold_ = ComputeRefreshTime(transactionalReplicatorConfig_->SlowLogIOTimeThreshold);
 
@@ -198,11 +200,11 @@ NTSTATUS IOMonitor::InitializeIfNecessary()
         // Clear the existing array
         slowOperationTimestamps_ = KArray<StopwatchTime>(
             GetThisAllocator(),
-            (ULONG)(transactionalReplicatorConfig_->SlowLogIOCountThreshold),
-            (ULONG)(transactionalReplicatorConfig_->SlowLogIOCountThreshold),
+            (std::uint32_t)(transactionalReplicatorConfig_->SlowLogIOCountThreshold),
+            (std::uint32_t)(transactionalReplicatorConfig_->SlowLogIOCountThreshold),
             0);
 
-        NTSTATUS status = slowOperationTimestamps_.Status();
+        ktl::StatusCode status = slowOperationTimestamps_.Status();
 
         if (ktl::status::succeeded(status) == false)
         {

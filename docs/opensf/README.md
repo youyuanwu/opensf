@@ -3045,18 +3045,28 @@ context interfaces. `KComAdapter.h` no longer pulls in `Common.h`, but
 also declares the buffer and operation data adapters. Do not include
 `data/tstore/stdafx.h` or `TransactionalReplicator.Public.h` in Store importers.
 
-The native storage stack builds 276 production sources and 37 test and
-fixture sources without PCHs. The [data modules](../../opensf/modules/data)
+The native storage stack and its tests build without PCHs. The
+[data modules](../../opensf/modules/data)
 cover status conversion (`opensf.data.status`), logical log modes and flags
 (`opensf.data.log`), epochs and backup versions (`opensf.data.versions`),
-and TStore indices and constants (`opensf.data.tstore`).
+TStore indices and constants (`opensf.data.tstore`), and the Common
+diagnostics, API monitoring and path operations used by storage.
+
+`opensf_storage_objects` excludes SDK include directories and permits only
+public SDK type modules. `opensf_storage_policy_objects` additionally permits
+`opensf.fabrictypes.internal` for interfaces using `FABRIC_BACKUP_OPTION` and
+`FABRIC_RESTORE_POLICY`. Neither permits COM modules or SDK headers.
+`check_modules.py` checks compiler commands, module maps and Ninja dependencies
+and lists the sources allowed in the SDK adapter targets. Keep new native
+sources in a protected target rather than extending that list.
 
 Use `data/utilities/BinaryTypes.h`, `CollectionTypes.h`, `FileTypes.h` or
 `LockTypes.h` for the corresponding KTL utilities. Use `BinaryTypes.h` and
 `OperationData.h` for native operation buffers. `OperationTypes.h` also
 brings in the COM adapters and partition interfaces. For transactions, start
-with `data/txnreplicator/common/TransactionCore.h`. `TransactionTypes.h` adds
-state providers, streams and the Fabric-facing interfaces; `ReplicationTypes.h`
+with `data/txnreplicator/common/TransactionCore.h`. `ProviderTypes.h` adds
+state providers, streams and backup policies. `TransactionTypes.h` adds
+COM buffers and test hooks; `ReplicationTypes.h`
 adds settings, monitoring and the logging interfaces. Keep allocation tags
 local to their component: logical logging and the logging replicator use
 different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
@@ -3064,8 +3074,10 @@ different values for `LOGMANAGER_TAG`. Module imports do not provide macros.
 `data.utilities` combines three object targets. `objects_data_utilities_native`
 uses no SDK headers or modules. `objects_data_utilities_formatting` allows
 public type modules for Common diagnostics but no SDK headers. Only
-`objects_data_utilities` builds the COM operation buffers, partition adapter
-and HRESULT conversion implementation with SDK headers. Keep the lock
+`objects_data_utilities` builds the COM operation buffers, partition adapter,
+Common file adapter and HRESULT conversion implementation with SDK headers.
+`StorageFile::Delete` returns an error; `DeleteOrThrow` retains the throwing
+behavior of `Common::File::Delete`. Keep the lock
 exceptions `StatusConverter::ObjectClosed` and `StatusConverter::Timeout`
 in the SF status domain; KTL timeout and closed statuses are not equivalent.
 
@@ -3074,9 +3086,11 @@ recovery flags and state provider metadata without SDK headers or modules.
 `objects_txnreplicator_common_transactions` uses only public SDK type modules
 for transactions, atomic operations, state transitions and version records.
 Use `StatusConverter` for SF transaction failures, not KTL equivalents.
-`objects_txnreplicator_common` owns the COM callback bridge, internal backup
-option, settings, monitoring and diagnostics. None of these three groups
-includes `TransactionTypes.h`, `ReplicationTypes.h` or `KComAdapter.h`.
+`objects_txnreplicator_common` owns the COM callback bridge, configuration
+conversion and counter registration. Monitoring uses public type modules;
+`BackupInfo` uses the internal backup option. The settings getters read the
+live configuration, while the conversion to configuration structs stays
+in the settings implementation.
 
 `BinaryReader` and `BinaryWriter` use `opensf.common.strings` for UTF-8
 conversion. The length prefix counts bytes for UTF-8 and 16-bit code units
@@ -3093,15 +3107,18 @@ operation buffers, copy streams, checkpoint records and the async reader.
 State provider IDs are signed 64-bit values. Native copy headers combine the
 32-bit count and ID in one buffer; managed copy sends a 32-bit version and
 the ID in separate buffers. `MetadataSnapshots` checks both formats.
-Keep file replacement, directory operations and structured event writers
-in the adapters. Only manager implementations need `ManagerTypes.h` and
-the replication interfaces.
+`DispatchTypes.h` contains the state provider dispatcher, metadata manager
+and lock contexts. Only manager implementations need `ManagerTypes.h` and
+the replication interfaces. No state manager object includes SDK headers.
 
-TStore separates collections, versioned items, checkpoints, copying and
-recovery. `StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
-Reliable Collections uses `RuntimeApiTypes.h` for the C ABI and `RuntimeTypes.h`
-for the callback and provider implementations, without the integration test
-replica. The module guard checks these targets and both test executables.
+TStore collections, versioned items, checkpoints and copying build in
+`objects_TStoreCore`. The store and queue providers instantiate the recovery
+templates separately. Only counter registration needs SDK headers in TStore.
+`StoreTestTypes.h` adds mocks and test fixtures to `StoreTypes.h`.
+Reliable Collections keeps the C ABI in `RuntimeApiTypes.h` and the callbacks
+in `RuntimeTypes.h`. Its native providers and UTF-16 metadata codec do not
+include either. `ProviderMetadata` in `tstore.test` checks compact metadata,
+managed type names and conversion to and from the C ABI.
 
 `OperationData` owns a vector of shared buffer references. Creating it from
 a span or slice copies the references, not the payload. The replication
@@ -3136,6 +3153,9 @@ query through the direct and marshaled paths. Use `bool` for internal
 flags, but keep the build, flush-mode and memory-pressure flags in query
 records as `std::uint8_t`. The logical log and the overlay share the
 product build in `KLogicalLogInformation::CurrentBuildInformation`.
+`objects_KtlLoggerInit` runs the logger initialization state machine without
+SDK headers or modules. The node adapter checks the work directory capacity
+against `MAX_PATH` and translates path errors to HRESULTs for tracing.
 
 `LogicalLog` builds without SDK headers. `objects_LogicalLogNative` contains
 the file-backed log, stream and read helpers, fake handles and log enums.
@@ -3163,8 +3183,12 @@ maps, `MemoryLog.h` for the in-memory log and `VersionManager.h` for version
 tracking. These build with public SDK type modules only. `LogObjectTrace.h`
 keeps map lifetime events in the structured tracing adapter. Notification
 keys, recovered checkpoint state and the file-log test wrapper build without
-SDK headers or modules. Only log managers and higher layers should include
-`LogManagerTypes.h`, which brings in replicator settings and COM interfaces.
+SDK headers or modules. `WriterTypes.h`, `DispatchTypes.h`, `RecoveryTypes.h`
+and `BackupRecordTypes.h` use only public SDK type modules. `IBackupLog`
+exposes the three backup-record operations needed during recovery without
+the backup policy interface. `BackupTypes.h` and `ReplicatorCore.h` add
+the internal policy types. Leave `LogManagerTypes.h`, `StateProviderContexts.h`
+and `TransactionalReplicatorContexts.h` at the COM boundary.
 
 ```sh
 cmake --build --preset linux-release --target KNodeTableUserTests.exe txnreplicator.test tstore.test

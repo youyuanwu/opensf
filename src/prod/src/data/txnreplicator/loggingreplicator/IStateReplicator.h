@@ -10,7 +10,7 @@ namespace Data
     namespace LoggingReplicator
     {
         // Interface to talk to the V1 Replicator
-        interface IStateReplicator
+        struct IStateReplicator
         {
             K_SHARED_INTERFACE(IStateReplicator)
 
@@ -19,12 +19,12 @@ namespace Data
             // Replicates a log record operation data represented by the replicationData parameter.
             // Return value of null indicates not enough resources to allocate
             virtual  TxnReplicator::CompletionTask::SPtr ReplicateAsync(
-                __in Utilities::OperationData const & replicationData,
-                __out LONG64 & logicalSequenceNumber) = 0;
+                Utilities::OperationData const & replicationData,
+                std::int64_t & logicalSequenceNumber) = 0;
 
-            virtual NTSTATUS GetCopyStream(__out IOperationStream::SPtr & result) = 0;
+            virtual ktl::StatusCode GetCopyStream(IOperationStream::SPtr & result) = 0;
             
-            virtual NTSTATUS GetReplicationStream(__out IOperationStream::SPtr & result) = 0;
+            virtual ktl::StatusCode GetReplicationStream(IOperationStream::SPtr & result) = 0;
 
             virtual int64 GetMaxReplicationMessageSize() = 0;
         };

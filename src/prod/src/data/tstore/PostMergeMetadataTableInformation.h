@@ -20,17 +20,17 @@ namespace Data
             K_FORCE_SHARED(PostMergeMetadataTableInformation)
 
         public:
-            static NTSTATUS Create(
-                std::vector<ULONG32> deletedFileIds,
-                __in FileMetadata::SPtr newMergedFileSPtr, // Can be null
-                __in KAllocator & allocator,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                std::vector<std::uint32_t> deletedFileIds,
+                FileMetadata::SPtr newMergedFileSPtr, // Can be null
+                KAllocator & allocator,
+                SPtr & result);
 
-            std::vector<ULONG32> const DeletedFileIds;
+            std::vector<std::uint32_t> const DeletedFileIds;
             FileMetadata::SPtr const NewMergedFileSPtr;
 
         private:
-            PostMergeMetadataTableInformation(std::vector<ULONG32> deletedFileIds, FileMetadata::SPtr newMergedFileSPtr);
+            PostMergeMetadataTableInformation(std::vector<std::uint32_t> deletedFileIds, FileMetadata::SPtr newMergedFileSPtr);
         };
     }
 }

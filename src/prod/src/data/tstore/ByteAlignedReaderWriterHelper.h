@@ -15,17 +15,17 @@ namespace Data
          ByteAlignedReaderWriterHelper();
          ~ByteAlignedReaderWriterHelper();
 
-         static bool IsAligned(__in ULONG32 position);
-         static void AssertIfNotAligned(__in ULONG32 position);
-         static void ThrowIfNotAligned(__in ULONG32 position);
-         static void WritePaddingUntilAligned(__in BinaryWriter& writer);
-         static void ReadPaddingUntilAligned(__in BinaryReader& reader);
-         static void AppendBadFood(__in BinaryWriter& writer, __in ULONG32 size);
+         static bool IsAligned(std::uint32_t position);
+         static void AssertIfNotAligned(std::uint32_t position);
+         static void ThrowIfNotAligned(std::uint32_t position);
+         static void WritePaddingUntilAligned(BinaryWriter& writer);
+         static void ReadPaddingUntilAligned(BinaryReader& reader);
+         static void AppendBadFood(BinaryWriter& writer, std::uint32_t size);
 
       private:
-         static void WriteBadFood(__in BinaryWriter& writer, __in ULONG32 size);
-         static void ReadBadFood(__in BinaryReader& reader, __in ULONG32 size);
-         static ULONG32 GetNumberOfPaddingBytes(__in ULONG32 position);
+         static void WriteBadFood(BinaryWriter& writer, std::uint32_t size);
+         static void ReadBadFood(BinaryReader& reader, std::uint32_t size);
+         static std::uint32_t GetNumberOfPaddingBytes(std::uint32_t position);
       };
    }
 }

@@ -14,22 +14,22 @@ namespace Data
         public:
 
             static TxnReplicator::ILoggingReplicator::SPtr Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::IRuntimeFolders const & runtimeFolders,
-                __in KString const & logDirectory,
-                __in IStateReplicator & stateReplicator,
-                __in TxnReplicator::IStateProviderManager & stateManager,
-                __in Data::Utilities::IStatefulPartition & partition,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-                __in Data::Log::LogManager & logManager,
-                __in TxnReplicator::IDataLossHandler & dataLossHandler,
-                __in TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in TxnReplicator::ITransactionalReplicator & transactionalReplicator,
-                __in bool hasPersistedState,
-                __in KAllocator& allocator,
-                __out IStateProvider::SPtr & stateProvider);
+                Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::IRuntimeFolders const & runtimeFolders,
+                KString const & logDirectory,
+                IStateReplicator & stateReplicator,
+                TxnReplicator::IStateProviderManager & stateManager,
+                Data::Utilities::IStatefulPartition & partition,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                TxnReplicator::SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+                Data::Log::LogManager & logManager,
+                TxnReplicator::IDataLossHandler & dataLossHandler,
+                TxnReplicator::TRPerformanceCountersSPtr const & perfCounters,
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                TxnReplicator::ITransactionalReplicator & transactionalReplicator,
+                bool hasPersistedState,
+                KAllocator& allocator,
+                IStateProvider::SPtr & stateProvider);
         };
     }
 }

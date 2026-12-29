@@ -3,7 +3,11 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "BackupTypes.h"
+#include "BackupRecordTypes.h"
+#include "Common/Stopwatch.h"
+#include "data/utilities/SharedException.h"
+#include "TracingHeaders.h"
+#include "TraceMacros.h"
 
 import std;
 import opensf.common.tracing;
@@ -16,9 +20,9 @@ using namespace ktl;
 Common::StringLiteral const TraceComponent("BackupLogFile");
 
 BackupLogFile::SPtr BackupLogFile::Create(
-    __in PartitionedReplicaId const& traceId,
-    __in KWString const & filePath,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const& traceId,
+    KWString const & filePath,
+    KAllocator & allocator)
 {
     BackupLogFile * pointer = _new(BACKUP_LOG_FILE_TAG, allocator) BackupLogFile(
         traceId,
@@ -29,11 +33,11 @@ BackupLogFile::SPtr BackupLogFile::Create(
 
 KWString const BackupLogFile::get_FileName() const { return filePath_; }
 
-LONG64 BackupLogFile::get_Size() const { return size_; }
+std::int64_t BackupLogFile::get_Size() const { return size_; }
 
-ULONG32 BackupLogFile::get_SizeInKB() const { return static_cast<ULONG32>(ceil(size_ / NumberOfBytesInKB)); }
+std::uint32_t BackupLogFile::get_SizeInKB() const { return static_cast<std::uint32_t>(ceil(size_ / NumberOfBytesInKB)); }
 
-ULONG32 BackupLogFile::get_Count() const { return propertiesSPtr_->Count; }
+std::uint32_t BackupLogFile::get_Count() const { return propertiesSPtr_->Count; }
 
 TxnReplicator::Epoch BackupLogFile::get_IndexingRecordEpoch() const { return propertiesSPtr_->IndexingRecordEpoch; }
 
@@ -50,12 +54,12 @@ FABRIC_SEQUENCE_NUMBER BackupLogFile::get_LastBackedUpLSN() const { return prope
 // 3. Write properties.
 // 4. Write footer.
 ktl::Awaitable<void> BackupLogFile::WriteAsync(
-    __in IAsyncEnumerator<LogRecord::SPtr>& logRecords,
-    __in BackupLogRecord const & backupLogRecord,
-    __in CancellationToken const& cancellationToken)
+    IAsyncEnumerator<LogRecord::SPtr>& logRecords,
+    BackupLogRecord const & backupLogRecord,
+    CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     Common::Stopwatch stopwatch;
     stopwatch.Start();
@@ -64,7 +68,7 @@ ktl::Awaitable<void> BackupLogFile::WriteAsync(
     KBlockFile::SPtr fileSPtr = nullptr;
     status = co_await KBlockFile::CreateSparseFileAsync(
         filePath_,
-        FALSE,                      // Is Write Through
+        false,                      // Is Write Through
         KBlockFile::eCreateAlways,  // Create Disposition
         static_cast<KBlockFile::CreateOptions>(KBlockFile::eSequentialAccess + KBlockFile::eInheritFileSecurity),
         fileSPtr,
@@ -171,15 +175,15 @@ ktl::Awaitable<void> BackupLogFile::WriteAsync(
 // 3. Use the handle in footer to read properties.
 // 4. Close the file stream and the file.
 ktl::Awaitable<void> BackupLogFile::ReadAsync(
-    __in CancellationToken const& cancellationToken)
+    CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     KBlockFile::SPtr fileSPtr = nullptr;
     status = co_await KBlockFile::CreateSparseFileAsync(
         filePath_,
-        FALSE,                      // Is Write Through.
+        false,                      // Is Write Through.
         KBlockFile::eOpenExisting,  // Create Disposition
         KBlockFile::eRandomAccess,
         fileSPtr,
@@ -273,9 +277,9 @@ ktl::Awaitable<void> BackupLogFile::VerifyAsync()
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
-    __in IAsyncEnumerator<LogRecord::SPtr> & logRecords,
-    __in CancellationToken const& cancellationToken,
-    __inout ktl::io::KStream & outputStream)
+    IAsyncEnumerator<LogRecord::SPtr> & logRecords,
+    CancellationToken const& cancellationToken,
+    ktl::io::KStream & outputStream)
 {
     KShared$ApiEntry();
 
@@ -291,7 +295,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
     KArray<OperationData::CSPtr> bufferedOperationData(GetThisAllocator());
 
     // Reserve an 'LONG32' at the start to store the size of the block
-    ULONG32 bufferedSize = BlockSizeSectionSize;
+    std::uint32_t bufferedSize = BlockSizeSectionSize;
 
     while (co_await logRecords.MoveNextAsync(cancellationToken) == true)
     {
@@ -328,7 +332,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
             false);
 
         // Assert: We rely on LoggingReplicator enforcing a single log record size to be limited to 4 GB.
-        LONG64 operationDataSize = OperationData::GetOperationSize(*operationDataSPtr);
+        std::int64_t operationDataSize = OperationData::GetOperationSize(*operationDataSPtr);
         ASSERT_IFNOT(operationDataSize <= UINT32_MAX, "{0}: WriteLogRecordsAsync: Log Record size {1} is greater than max log record size {2}.", TraceId, operationDataSize, UINT32_MAX);
 
         // MCoskun: Block size is ULONG32, so it can at max hold 4 GB.
@@ -336,7 +340,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
         // Problem is that if the buffered block contains >0 bytes before we try to add a large log record,
         // then the size of the block may surpass 4 GB.
         // To avoid this, we need flush the existing buffer first.
-        LONG64 nextSize = operationDataSize + bufferedSize;
+        std::int64_t nextSize = operationDataSize + bufferedSize;
         if (nextSize > UINT32_MAX)
         {
             ASSERT_IFNOT(bufferedSize > 0, "{0}: WriteLogRecordsAsync: Buffered size {1} must already be greater than 0.", TraceId, bufferedSize);
@@ -346,10 +350,10 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
             bufferedSize = BlockSizeSectionSize;
         }
 
-        NTSTATUS status = bufferedOperationData.Append(operationDataSPtr);
+        ktl::StatusCode status = bufferedOperationData.Append(operationDataSPtr);
         THROW_ON_FAILURE(status);
 
-        bufferedSize += static_cast<ULONG32>(operationDataSize);
+        bufferedSize += static_cast<std::uint32_t>(operationDataSize);
 
         propertiesSPtr_->Count++;
 
@@ -391,9 +395,9 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
-    __in IncrementalBackupLogRecordsAsyncEnumerator & logRecords,
-    __in CancellationToken const& cancellationToken,
-    __inout ktl::io::KStream & outputStream)
+    IncrementalBackupLogRecordsAsyncEnumerator & logRecords,
+    CancellationToken const& cancellationToken,
+    ktl::io::KStream & outputStream)
 {
     KShared$ApiEntry();
 
@@ -401,7 +405,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
     KArray<OperationData::CSPtr> bufferedOperationData(GetThisAllocator());
 
     // Reserve an 'LONG32' at the start to store the size of the block
-    ULONG32 bufferedSize = BlockSizeSectionSize;
+    std::uint32_t bufferedSize = BlockSizeSectionSize;
 
     while (co_await logRecords.MoveNextAsync(cancellationToken) == true)
     {
@@ -415,7 +419,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
             false);
 
         // Assert: We rely on LoggingReplicator enforcing a single log record size to be limited to 4 GB.
-        LONG64 operationDataSize = OperationData::GetOperationSize(*operationDataSPtr);
+        std::int64_t operationDataSize = OperationData::GetOperationSize(*operationDataSPtr);
         ASSERT_IFNOT(operationDataSize <= UINT32_MAX, "{0}: WriteLogRecordsAsync: Log Record size {1} is greater than max log record size {2}.", TraceId, operationDataSize, UINT32_MAX);
 
         // MCoskun: Block size is ULONG32, so it can at max hold 4 GB.
@@ -423,7 +427,7 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
         // Problem is that if the buffered block contains >0 bytes before we try to add a large log record,
         // then the size of the block may surpass 4 GB.
         // To avoid this, we need flush the existing buffer first.
-        LONG64 nextSize = operationDataSize + bufferedSize;
+        std::int64_t nextSize = operationDataSize + bufferedSize;
         if (nextSize > UINT32_MAX)
         {
             ASSERT_IFNOT(bufferedSize > 0, "{0}: WriteLogRecordsAsync: Buffered size {1} must already be greater than 0.", TraceId, bufferedSize);
@@ -433,10 +437,10 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
             bufferedSize = BlockSizeSectionSize;
         }
 
-        NTSTATUS status = bufferedOperationData.Append(operationDataSPtr);
+        ktl::StatusCode status = bufferedOperationData.Append(operationDataSPtr);
         THROW_ON_FAILURE(status);
 
-        bufferedSize += static_cast<ULONG32>(operationDataSize);
+        bufferedSize += static_cast<std::uint32_t>(operationDataSize);
 
         propertiesSPtr_->Count++;
 
@@ -462,26 +466,26 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordsAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteLogRecordBlockAsync(
-    __in CancellationToken const& cancellationToken,
-    __in ULONG32 blockSize,
-    __inout BinaryWriter & binaryWriter,
-    __inout KArray<OperationData::CSPtr> & operationDataArray,
-    __inout ktl::io::KStream & outputStream)
+    CancellationToken const& cancellationToken,
+    std::uint32_t blockSize,
+    BinaryWriter & binaryWriter,
+    KArray<OperationData::CSPtr> & operationDataArray,
+    ktl::io::KStream & outputStream)
 {
     KCoShared$ApiEntry();
 
     // Serialize block size.
     binaryWriter.Position = 0;
     binaryWriter.Write(blockSize);
-    KBuffer::SPtr blockSizeBuffer = binaryWriter.GetBuffer(0, sizeof(ULONG32));
+    KBuffer::SPtr blockSizeBuffer = binaryWriter.GetBuffer(0, sizeof(std::uint32_t));
     auto operationData = OperationData::Create(GetThisAllocator());
     operationData->Append(*blockSizeBuffer);
-    NTSTATUS status = operationDataArray.InsertAt(0, operationData.RawPtr());
+    ktl::StatusCode status = operationDataArray.InsertAt(0, operationData.RawPtr());
     THROW_ON_FAILURE(status);
 
     for (OperationData::CSPtr opData : operationDataArray)
     {
-        for (ULONG32 bufferIndex = 0; bufferIndex < opData->BufferCount; bufferIndex++)
+        for (std::uint32_t bufferIndex = 0; bufferIndex < opData->BufferCount; bufferIndex++)
         {
             KBuffer::CSPtr buffer((*opData)[bufferIndex]);
             co_await outputStream.WriteAsync(*buffer);
@@ -489,29 +493,29 @@ ktl::Awaitable<void> BackupLogFile::WriteLogRecordBlockAsync(
     }
 
     // Checksum this block of data (with the block size included).
-    ULONG64 blockChecksum = CRC64::ToCRC64(operationDataArray, 0, operationDataArray.Count());
+    std::uint64_t blockChecksum = CRC64::ToCRC64(operationDataArray, 0, operationDataArray.Count());
 
     // Add the checksum at the end of the memory stream.
     binaryWriter.Position = 0;
     binaryWriter.Write(blockChecksum);
 
     // Write the records block to the output stream.
-    KBuffer::SPtr checkSumBuffer = binaryWriter.GetBuffer(0, sizeof(ULONG64));
+    KBuffer::SPtr checkSumBuffer = binaryWriter.GetBuffer(0, sizeof(std::uint64_t));
     co_await outputStream.WriteAsync(*checkSumBuffer);
 
     co_return;
 }
 
 ktl::Awaitable<void> BackupLogFile::WriteFooterAsync(
-    __in ktl::io::KFileStream& fileStream, 
-    __in BlockHandle& propertiesBlockHandle, 
-    __in CancellationToken const& cancellationToken)
+    ktl::io::KFileStream& fileStream,
+    BlockHandle& propertiesBlockHandle,
+    CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(cancellationToken);
 
     KCoShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
     ktl::io::KFileStream::SPtr fileStreamSPtr(&fileStream);
 
     FileFooter::SPtr fileFooterSPtr;
@@ -538,23 +542,23 @@ ktl::Awaitable<void> BackupLogFile::WriteFooterAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::ReadFooterAsync(
-    __in ktl::io::KFileStream & fileStream,
-    __in CancellationToken const & cancellationToken)
+    ktl::io::KFileStream & fileStream,
+    CancellationToken const & cancellationToken)
 {
     KCoShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     ktl::io::KFileStream::SPtr fileStreamSPtr(&fileStream);
 
     BlockHandle::SPtr footerHandle = nullptr;
-    LONG64 tmpSize = fileStreamSPtr->GetLength();
+    std::int64_t tmpSize = fileStreamSPtr->GetLength();
 
     ASSERT_IFNOT(tmpSize >= 0, "{0}: The size read from fileStream must not be negative.", TraceId);
 
-    ULONG64 fileSize = static_cast<ULONG64>(tmpSize);
-    ULONG32 footerSize = FileFooter::SerializedSize();
-    if (fileSize < (footerSize + static_cast<ULONG64>(CheckSumSectionSize)))
+    std::uint64_t fileSize = static_cast<std::uint64_t>(tmpSize);
+    std::uint32_t footerSize = FileFooter::SerializedSize();
+    if (fileSize < (footerSize + static_cast<std::uint64_t>(CheckSumSectionSize)))
     {
         // File is too small to contain even a footer.
         throw ktl::Exception(STATUS_INTERNAL_DB_CORRUPTION);
@@ -564,7 +568,7 @@ ktl::Awaitable<void> BackupLogFile::ReadFooterAsync(
 
     // Create a block handle for the footer.
     // Note that size required is footer size + the checksum (sizeof(ULONG64))
-    ULONG64 footerStartingOffset = fileSize - footerSize - CheckSumSectionSize;
+    std::uint64_t footerStartingOffset = fileSize - footerSize - CheckSumSectionSize;
     status = BlockHandle::Create(
         footerStartingOffset,
         footerSize,
@@ -591,13 +595,13 @@ ktl::Awaitable<void> BackupLogFile::ReadFooterAsync(
 }
 
 ktl::Awaitable<BlockHandle::SPtr> BackupLogFile::WritePropertiesAsync(
-    __in ktl::io::KFileStream & fileStream,
-    __in CancellationToken const & cancellationToken)
+    ktl::io::KFileStream & fileStream,
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(cancellationToken);
 
     KShared$ApiEntry();
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     BlockHandle::SPtr recordsHandleSPtr = nullptr;
     status = BlockHandle::Create(
@@ -626,10 +630,10 @@ ktl::Awaitable<BlockHandle::SPtr> BackupLogFile::WritePropertiesAsync(
 }
 
 ktl::Awaitable<void> BackupLogFile::ReadPropertiesAsync(
-    __in ktl::io::KFileStream & fileStream,
-    __in CancellationToken const & cancellationToken)
+    ktl::io::KFileStream & fileStream,
+    CancellationToken const & cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(cancellationToken);
 
     KCoShared$ApiEntry();
 
@@ -651,14 +655,14 @@ ktl::Awaitable<void> BackupLogFile::ReadPropertiesAsync(
 }
 
 BackupLogFile::BackupLogFile(
-    __in PartitionedReplicaId const& traceId,
-    __in KWString const & filePath) noexcept
+    PartitionedReplicaId const& traceId,
+    KWString const & filePath) noexcept
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)
     , filePath_(filePath)
 {
-    NTSTATUS status =  BackupLogFileProperties::Create(GetThisAllocator(), propertiesSPtr_);
+    ktl::StatusCode status =  BackupLogFileProperties::Create(GetThisAllocator(), propertiesSPtr_);
     SetConstructorStatus(status);
 }
 

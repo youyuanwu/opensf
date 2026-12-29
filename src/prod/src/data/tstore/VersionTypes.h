@@ -2,11 +2,7 @@
 
 #include "CollectionTypes.h"
 
-#include "StoreEventSource.h"
-#include "StorePerformanceCounters.h"
-#include "PerformanceCounterWriter.h"
-#include "CheckpointPerformanceCounterWriter.h"
-#include "CopyPerformanceCounterWriter.h"
+#include "data/utilities/OperationData.h"
 #include "Constants.h"
 #include "StoreTransactionSettings.h"
 #include "StoreApi.h"
@@ -28,8 +24,3 @@
 #include "RedoUndoOperationData.h"
 #include "MetadataOperationData.h"
 #include "WriteSetStoreComponent.h"
-#include "IStoreTransaction.h"
-#include "StoreTransaction.h"
-#include "IDictionaryChangeHandler.h"
-#include "IStore.h"
-#include "StoreFactory.h"

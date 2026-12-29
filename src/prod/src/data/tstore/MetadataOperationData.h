@@ -21,13 +21,13 @@ namespace Data
            //
            // Operation data can be null - revisit convention.
            //
-           static NTSTATUS Create(
-              __in ULONG32 version,
-              __in StoreModificationType::Enum modificationType,
-              __in LONG64 transactionId,
-              __in_opt OperationData::SPtr operationData,
-              __in KAllocator& allocator,
-              __out MetadataOperationData::CSPtr & result);
+           static ktl::StatusCode Create(
+              std::uint32_t version,
+              StoreModificationType::Enum modificationType,
+              std::int64_t transactionId,
+              OperationData::SPtr operationData,
+              KAllocator& allocator,
+              MetadataOperationData::CSPtr & result);
 
             __declspec(property(get = get_ModificationType)) StoreModificationType::Enum ModificationType;
             StoreModificationType::Enum get_ModificationType() const
@@ -41,16 +41,16 @@ namespace Data
                return keyBytesSPtr_;
             }
 
-            __declspec(property(get = get_TransactionId)) LONG64 TransactionId;
-            LONG64 get_TransactionId() const
+            __declspec(property(get = get_TransactionId)) std::int64_t TransactionId;
+            std::int64_t get_TransactionId() const
             {
                return transactionId_;
             }
 
             static MetadataOperationData::CSPtr Deserialize(
-               __in ULONG32 version,
-               __in KAllocator & allocator,
-               __in_opt OperationData::CSPtr operationData);
+               std::uint32_t version,
+               KAllocator & allocator,
+               OperationData::CSPtr operationData);
 
             virtual MetadataOperationType::Enum Type()
             {
@@ -61,18 +61,18 @@ namespace Data
             // Operation data can be null - revisit convention.
             //
             MetadataOperationData(
-               __in ULONG32 version,
-               __in StoreModificationType::Enum modificationType,
-               __in LONG64 transactionId,
-               __in_opt OperationData::SPtr operationData);
+               std::uint32_t version,
+               StoreModificationType::Enum modificationType,
+               std::int64_t transactionId,
+               OperationData::SPtr operationData);
 
         private:
 
            void Serialize();
 
-           ULONG32 version_;
+           std::uint32_t version_;
            StoreModificationType::Enum modificationType_;
-           LONG64 transactionId_;
+           std::int64_t transactionId_;
            OperationData::SPtr keyBytesSPtr_;
 
         };
@@ -86,16 +86,16 @@ namespace Data
            //
            // Operation data can be null - revisit convention.
            //
-           static NTSTATUS Create(
-              __in TKey key,
-              __in ULONG32 version,
-              __in StoreModificationType::Enum modificationType,
-              __in LONG64 transactionId,
-              __in_opt OperationData::SPtr operationData,
-              __in KAllocator& allocator,
-              __out CSPtr & result)
+           static ktl::StatusCode Create(
+              TKey key,
+              std::uint32_t version,
+              StoreModificationType::Enum modificationType,
+              std::int64_t transactionId,
+              OperationData::SPtr operationData,
+              KAllocator& allocator,
+              CSPtr & result)
            {
-                 NTSTATUS status;
+                 ktl::StatusCode status;
                  CSPtr output = _new(MetadataOperationData_TAG, allocator) MetadataOperationDataK(key, version, modificationType, transactionId, operationData);
 
                  if (!output)
@@ -126,11 +126,11 @@ namespace Data
            }
 
            MetadataOperationDataK(
-              __in TKey key,
-              __in ULONG32 version,
-              __in StoreModificationType::Enum modificationType,
-              __in LONG64 transactionId,
-              __in_opt OperationData::SPtr operationData);
+              TKey key,
+              std::uint32_t version,
+              StoreModificationType::Enum modificationType,
+              std::int64_t transactionId,
+              OperationData::SPtr operationData);
 
         private:
            TKey key_;
@@ -138,11 +138,11 @@ namespace Data
 
         template <typename TKey>
         MetadataOperationDataK<TKey>::MetadataOperationDataK(
-           __in TKey key,
-           __in ULONG32 version,
-           __in StoreModificationType::Enum modificationType,
-           __in LONG64 transactionId,
-           __in_opt OperationData::SPtr operationData)
+           TKey key,
+           std::uint32_t version,
+           StoreModificationType::Enum modificationType,
+           std::int64_t transactionId,
+           OperationData::SPtr operationData)
            :key_(key),
            MetadataOperationData(version, modificationType, transactionId, operationData)
         {
@@ -165,17 +165,17 @@ namespace Data
            //
            // Operation data can be null - revisit convention.
            //
-           static NTSTATUS Create(
-              __in TKey key,
-              __in TValue value,
-              __in ULONG32 version,
-              __in StoreModificationType::Enum modificationType,
-              __in LONG64 transactionId,
-              __in_opt OperationData::SPtr operationData,
-              __in KAllocator& allocator,
-              __out CSPtr & result)
+           static ktl::StatusCode Create(
+              TKey key,
+              TValue value,
+              std::uint32_t version,
+              StoreModificationType::Enum modificationType,
+              std::int64_t transactionId,
+              OperationData::SPtr operationData,
+              KAllocator& allocator,
+              CSPtr & result)
            {
-              NTSTATUS status;
+              ktl::StatusCode status;
               CSPtr output = _new(MetadataOperationData_TAG, allocator) MetadataOperationDataKV(key, value, version, modificationType, transactionId, operationData);
 
               if (!output)
@@ -207,24 +207,24 @@ namespace Data
 
         private :
            MetadataOperationDataKV(
-              __in TKey key,
-              __in TValue value,
-              __in ULONG32 version,
-              __in StoreModificationType::Enum modificationType,
-              __in LONG64 transactionId,
-              __in_opt OperationData::SPtr operationData);
+              TKey key,
+              TValue value,
+              std::uint32_t version,
+              StoreModificationType::Enum modificationType,
+              std::int64_t transactionId,
+              OperationData::SPtr operationData);
 
            TValue value_;
         };
 
         template <typename TKey, typename TValue>
         MetadataOperationDataKV<TKey, TValue>::MetadataOperationDataKV(
-           __in TKey key,
-           __in TValue value,
-           __in ULONG32 version,
-           __in StoreModificationType::Enum modificationType,
-           __in LONG64 transactionId,
-           __in_opt OperationData::SPtr operationData)
+           TKey key,
+           TValue value,
+           std::uint32_t version,
+           StoreModificationType::Enum modificationType,
+           std::int64_t transactionId,
+           OperationData::SPtr operationData)
            :value_(value),
            MetadataOperationDataK<TKey>(key, version, modificationType, transactionId, operationData)
         {

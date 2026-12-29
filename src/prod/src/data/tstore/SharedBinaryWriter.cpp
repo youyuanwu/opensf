@@ -22,9 +22,9 @@ SharedBinaryWriter::~SharedBinaryWriter()
 {
 }
 
-NTSTATUS SharedBinaryWriter::Create(
-   __in KAllocator& allocator,
-   __out SharedBinaryWriter::SPtr& result)
+ktl::StatusCode SharedBinaryWriter::Create(
+   KAllocator& allocator,
+   SharedBinaryWriter::SPtr& result)
 {
    result = _new(SHAREDBINARYWRITER_TAG, allocator) SharedBinaryWriter();
 

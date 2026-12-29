@@ -11,7 +11,7 @@ import opensf.common.tracing;
 using namespace ktl;
 using namespace Data::TStore;
 
-StreamPool::StreamPool(__in StreamPool::StreamFactoryType streamFactory, __in ULONG32 maxStreams)
+StreamPool::StreamPool(StreamPool::StreamFactoryType streamFactory, std::uint32_t maxStreams)
    :streamFactory_(streamFactory),
    maxStreams_(maxStreams)
 {
@@ -21,11 +21,11 @@ StreamPool::~StreamPool()
 {
 }
 
-NTSTATUS StreamPool::Create(
-   __in StreamFactoryType streamFactory,
-   __in KAllocator& allocator,
-   __out StreamPool::SPtr& result,
-   __in ULONG32 maxStreams)
+ktl::StatusCode StreamPool::Create(
+   StreamFactoryType streamFactory,
+   KAllocator& allocator,
+   StreamPool::SPtr& result,
+   std::uint32_t maxStreams)
 {
    result = _new(STREAMPOOL_TAG, allocator) StreamPool(streamFactory, maxStreams);
 
@@ -59,7 +59,7 @@ ktl::Awaitable<ktl::io::KFileStream::SPtr> StreamPool::AcquireStreamAsync()
    co_return stream;
 }
 
-ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(__in io::KFileStream& stream)
+ktl::Awaitable<void> StreamPool::ReleaseStreamAsync(io::KFileStream& stream)
 {
    io::KFileStream::SPtr streamSPtr = &stream;
    bool shouldClose = false;
@@ -112,12 +112,12 @@ ktl::Awaitable<void> StreamPool::CloseAsync()
 //
 // Exposed for testing only.
 //
-ULONG32 StreamPool::Count()
+std::uint32_t StreamPool::Count()
 {
-   ULONG32 count = 0;
+   std::uint32_t count = 0;
    K_LOCK_BLOCK(lock_)
    {
-      count = static_cast<ULONG32>(streams_.size());
+      count = static_cast<std::uint32_t>(streams_.size());
    }
 
    return count;

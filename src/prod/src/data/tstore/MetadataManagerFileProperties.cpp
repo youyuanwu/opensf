@@ -25,9 +25,9 @@ MetadataManagerFileProperties::~MetadataManagerFileProperties()
 
 bool MetadataManagerFileProperties::Test_IgnoreCheckpointLSN = false;
 
-NTSTATUS MetadataManagerFileProperties::Create(
-   __in KAllocator& allocator,
-   __out MetadataManagerFileProperties::SPtr& result)
+ktl::StatusCode MetadataManagerFileProperties::Create(
+   KAllocator& allocator,
+   MetadataManagerFileProperties::SPtr& result)
 {
    result = _new(METADATAMANAGERFP_TAG, allocator) MetadataManagerFileProperties();
 
@@ -45,17 +45,17 @@ NTSTATUS MetadataManagerFileProperties::Create(
    return STATUS_SUCCESS;
 }
 
-void MetadataManagerFileProperties::Write(__in BinaryWriter& writer)
+void MetadataManagerFileProperties::Write(BinaryWriter& writer)
 {
    KInvariant(metadataHandleSPtr_ != nullptr);
-   writer.Write(static_cast<ULONG32>(PropertyId::MetadataHandle));
-   VarInt::Write(writer, static_cast<ULONG32>(BlockHandle::SerializedSize()));
+   writer.Write(static_cast<std::uint32_t>(PropertyId::MetadataHandle));
+   VarInt::Write(writer, static_cast<std::uint32_t>(BlockHandle::SerializedSize()));
    metadataHandleSPtr_->Write(writer);
 
    // FileCount
-   writer.Write(static_cast<ULONG32>(PropertyId::DataFileCount));
-   VarInt::Write(writer, static_cast<ULONG32>(sizeof(ULONG32)));
-   writer.Write(static_cast<ULONG32>(fileCount_));
+   writer.Write(static_cast<std::uint32_t>(PropertyId::DataFileCount));
+   VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::uint32_t)));
+   writer.Write(static_cast<std::uint32_t>(fileCount_));
 
    if (Test_IgnoreCheckpointLSN)
    {
@@ -63,15 +63,15 @@ void MetadataManagerFileProperties::Write(__in BinaryWriter& writer)
    }
 
    // 'CheckpointLSN' - LONG64
-   writer.Write(static_cast<ULONG32>(PropertyId::CheckpointLSN));
-   VarInt::Write(writer, static_cast<ULONG32>(sizeof(LONG64)));
+   writer.Write(static_cast<std::uint32_t>(PropertyId::CheckpointLSN));
+   VarInt::Write(writer, static_cast<std::uint32_t>(sizeof(std::int64_t)));
    writer.Write(checkpointLSN_);
 }
 
 void MetadataManagerFileProperties::ReadProperty(
-   __in BinaryReader& reader,
-   __in ULONG32 property,
-   __in ULONG32 valueSize)
+   BinaryReader& reader,
+   std::uint32_t property,
+   std::uint32_t valueSize)
 {
    switch (static_cast<PropertyId::Enum>(property))
    {
@@ -84,7 +84,7 @@ void MetadataManagerFileProperties::ReadProperty(
 
    case PropertyId::DataFileCount:
    {
-      ULONG32 fileCount = 0;
+      std::uint32_t fileCount = 0;
       reader.Read(fileCount);
       FileCount = fileCount;
       break;
@@ -92,7 +92,7 @@ void MetadataManagerFileProperties::ReadProperty(
 
    case PropertyId::CheckpointLSN:
    {
-      LONG64 checkpointLSN = 0;
+      std::int64_t checkpointLSN = 0;
       reader.Read(checkpointLSN);
       CheckpointLSN = checkpointLSN;
       break;

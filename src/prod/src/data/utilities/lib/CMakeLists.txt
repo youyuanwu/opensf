@@ -35,6 +35,7 @@ set(INTEROP_SOURCES
   ../ComProxyOperationData.cpp
   ../Partition.cpp
   ../StatusConverter.cpp
+  ../StorageFile.cpp
 )
 
 include_directories("..")

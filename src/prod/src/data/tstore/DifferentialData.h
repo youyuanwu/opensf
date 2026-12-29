@@ -15,13 +15,13 @@ namespace Data
          K_FORCE_SHARED(DifferentialData)
 
       public:
-         static NTSTATUS Create(
-            __in DifferentialStoreComponent<TKey, TValue> &component,
-            __in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>& keyValuePair,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            DifferentialStoreComponent<TKey, TValue> &component,
+            KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>& keyValuePair,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialData(component, keyValuePair);
 
             if (!output)
@@ -46,7 +46,7 @@ namespace Data
             return differentialStoreComponentSPtr_;
          }
 
-         void set_DifferentialStoreComponentSPtr(__in DifferentialStoreComponent<TKey, TValue>& diffState)
+         void set_DifferentialStoreComponentSPtr(DifferentialStoreComponent<TKey, TValue>& diffState)
          {
             differentialStoreComponentSPtr_ = &diffState;
          }
@@ -57,13 +57,13 @@ namespace Data
             return keyAndVersionedItemPair_;
          }
 
-         void set_KeyAndVersionedItemPair(__in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>& value)
+         void set_KeyAndVersionedItemPair(KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>& value)
          {
             keyAndVersionedItemPair_ = value;
          }
 
       private:
-         DifferentialData(__in DifferentialStoreComponent<TKey, TValue> &component, __in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> keyValuePair);
+         DifferentialData(DifferentialStoreComponent<TKey, TValue> &component, KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> keyValuePair);
 
          KSharedPtr<DifferentialStoreComponent<TKey, TValue>> differentialStoreComponentSPtr_;
          KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> keyAndVersionedItemPair_;
@@ -71,8 +71,8 @@ namespace Data
 
       template <typename TKey, typename TValue>
       DifferentialData<TKey, TValue>::DifferentialData(
-         __in DifferentialStoreComponent<TKey, TValue> &component,
-         __in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> keyValuePair)
+         DifferentialStoreComponent<TKey, TValue> &component,
+         KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> keyValuePair)
          : differentialStoreComponentSPtr_(&component)
          {
             keyAndVersionedItemPair_ = keyValuePair;

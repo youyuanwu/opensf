@@ -24,15 +24,15 @@ namespace Data
         {
             K_FORCE_SHARED(SnapshotComponent)
         public:
-            static NTSTATUS Create(
-                __in SnapshotContainer<TKey, TValue> & containerSPtr,
-                __in bool isValueAReferenceType,
-                __in IComparer<TKey> & keyComparer,
-                __in StoreTraceComponent & traceComponent,
-                __in KAllocator & allocator,
-                __out SPtr& result)
+            static ktl::StatusCode Create(
+                SnapshotContainer<TKey, TValue> & containerSPtr,
+                bool isValueAReferenceType,
+                IComparer<TKey> & keyComparer,
+                StoreTraceComponent & traceComponent,
+                KAllocator & allocator,
+                SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
 
                 SPtr output = _new(SNAPSHOT_COMPONENT_TAG, allocator) SnapshotComponent(containerSPtr, isValueAReferenceType, keyComparer, traceComponent);
 
@@ -51,24 +51,24 @@ namespace Data
                 return status;
             }
 
-            __declspec(property(get = get_Size)) LONG64 Size;
-            LONG64 get_Size() const
+            __declspec(property(get = get_Size)) std::int64_t Size;
+            std::int64_t get_Size() const
             {
                 return size_.load();
             }
 
-            __declspec(property(get = get_Count)) ULONG32 Count;
-            ULONG32 get_Count() const
+            __declspec(property(get = get_Count)) std::uint32_t Count;
+            std::uint32_t get_Count() const
             {
-                return static_cast<ULONG32>(componentSPtr_->Count);
+                return static_cast<std::uint32_t>(componentSPtr_->Count);
             }
 
-            void Add(__in TKey & key, __in VersionedItem<TValue> & value)
+            void Add(TKey & key, VersionedItem<TValue> & value)
             {
                 KSharedPtr<VersionedItem<TValue>> valueSPtr(&value);
 
                 // TODO: Determine whether this is actually needed
-                auto updateFunc = [&](__in TKey, __in KSharedPtr<VersionedItem<TValue>> currentValue)
+                auto updateFunc = [&](TKey, KSharedPtr<VersionedItem<TValue>> currentValue)
                 {
                     bool shouldUpdate = currentValue->GetVersionSequenceNumber() <= valueSPtr->GetVersionSequenceNumber();
                     if (shouldUpdate)
@@ -93,7 +93,7 @@ namespace Data
                 }
             }
 
-            KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key, __in LONG64 visibilityLSN) const
+            KSharedPtr<VersionedItem<TValue>> Read(TKey& key, std::int64_t visibilityLSN) const
             {
                 KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = nullptr;
                 bool result = componentSPtr_->TryGetValue(key, versionedItemSPtr);
@@ -108,7 +108,7 @@ namespace Data
                 return nullptr;
             }
 
-            ktl::Awaitable<KSharedPtr<StoreComponentReadResult<TValue>>> ReadAsync(__in TKey & key, __in LONG64 visibilityLSN, __in ReadMode readMode)
+            ktl::Awaitable<KSharedPtr<StoreComponentReadResult<TValue>>> ReadAsync(TKey & key, std::int64_t visibilityLSN, ReadMode readMode)
             {
                 KSharedPtr<VersionedItem<TValue>> versionedItemSPtr = nullptr;
                 bool result = componentSPtr_->TryGetValue(key, versionedItemSPtr);
@@ -135,9 +135,9 @@ namespace Data
                     if (shouldLoadFromDisk)
                     {
                         // Get file metadata table.
-                        ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr fileMetadataTableSPtr = nullptr;
+                        ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr fileMetadataTableSPtr = nullptr;
 
-                        ConcurrentDictionary<LONG64, ConcurrentDictionary<ULONG32, FileMetadata::SPtr>::SPtr>::SPtr fileMetadataTableLsnMapSPtr;
+                        ConcurrentDictionary<std::int64_t, ConcurrentDictionary<std::uint32_t, FileMetadata::SPtr>::SPtr>::SPtr fileMetadataTableLsnMapSPtr;
                         fileMetadataTableLsnMapSPtr = containerSPtr_->FileMetadataTableLsnMap;
                         
                         fileMetadataTableLsnMapSPtr->TryGetValue(visibilityLSN, fileMetadataTableSPtr);
@@ -186,10 +186,10 @@ namespace Data
 
         private:
            SnapshotComponent(
-              __in SnapshotContainer<TKey, TValue> & containerSPtr,
-              __in bool isValueAReferenceType,
-              __in IComparer<TKey> & keyComparer,
-              __in StoreTraceComponent & traceComponent)
+              SnapshotContainer<TKey, TValue> & containerSPtr,
+              bool isValueAReferenceType,
+              IComparer<TKey> & keyComparer,
+              StoreTraceComponent & traceComponent)
               : isValueAReferenceType_(isValueAReferenceType),
               containerSPtr_(&containerSPtr),
               componentSPtr_(nullptr),
@@ -197,14 +197,14 @@ namespace Data
               traceComponent_(&traceComponent)
            {
               KSharedPtr<IComparer<TKey>> keyComparerSPtr = &keyComparer;
-              NTSTATUS status = ConcurrentSkipList<TKey, KSharedPtr<VersionedItem<TValue>>>::Create(keyComparerSPtr, this->GetThisAllocator(), componentSPtr_);
+              ktl::StatusCode status = ConcurrentSkipList<TKey, KSharedPtr<VersionedItem<TValue>>>::Create(keyComparerSPtr, this->GetThisAllocator(), componentSPtr_);
               Diagnostics::Validate(status);
            }
             
             KSharedPtr<SnapshotContainer<TKey, TValue>> containerSPtr_;
             KSharedPtr<ConcurrentSkipList<TKey, KSharedPtr<VersionedItem<TValue>>>> componentSPtr_;
             bool isValueAReferenceType_;
-            std::atomic<LONG64> size_;
+            std::atomic<std::int64_t> size_;
 
             StoreTraceComponent::SPtr traceComponent_;
         };

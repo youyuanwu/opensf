@@ -24,19 +24,19 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IStoreTransaction)
 
         public:
-            typedef KDelegate<ULONG(const TKey & Key)> HashFunctionType;
-            static NTSTATUS
+            typedef KDelegate<std::uint32_t(const TKey & Key)> HashFunctionType;
+            static ktl::StatusCode
                 Create(
-                    __in LONG64 id,
-                    __in TxnReplicator::TransactionBase& replicatorTransaction,
-                    __in LONG64 owner,
-                    __in ConcurrentDictionary2<LONG64, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
-                    __in IComparer<TKey> & keyComparer,
-                    __in StoreTraceComponent & traceComponent,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    std::int64_t id,
+                    TxnReplicator::TransactionBase& replicatorTransaction,
+                    std::int64_t owner,
+                    ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
+                    IComparer<TKey> & keyComparer,
+                    StoreTraceComponent & traceComponent,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(STORETRANSACTION_TAG, allocator) StoreTransaction(id, replicatorTransaction, owner, container, keyComparer, traceComponent);
 
                 if (!output)
@@ -55,16 +55,16 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in LONG64 id,
-                    __in LONG64 owner,
-                    __in IComparer<TKey> & keyComparer,
-                    __in StoreTraceComponent & traceComponent,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    std::int64_t id,
+                    std::int64_t owner,
+                    IComparer<TKey> & keyComparer,
+                    StoreTraceComponent & traceComponent,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(STORETRANSACTION_TAG, allocator) StoreTransaction(id, owner, keyComparer, traceComponent);
 
                 if (!output)
@@ -89,8 +89,8 @@ namespace Data
                 return replicatorTransactionSPtr_;
             }
 
-            __declspec(property(get = get_Id)) LONG64 Id;
-            LONG64 get_Id() const
+            __declspec(property(get = get_Id)) std::int64_t Id;
+            std::int64_t get_Id() const
             {
                 return id_;
             }
@@ -124,7 +124,7 @@ namespace Data
                 return readIsolationLevel_;
             }
 
-            void set_ReadIsolationLevel(__in StoreTransactionReadIsolationLevel::Enum value) override
+            void set_ReadIsolationLevel(StoreTransactionReadIsolationLevel::Enum value) override
             {
                 readIsolationLevel_ = value;
             }
@@ -135,7 +135,7 @@ namespace Data
                 return lockingHints_;
             }
 
-            void set_LockingHints(__in LockingHints::Enum value) override
+            void set_LockingHints(LockingHints::Enum value) override
             {
                 lockingHints_ = value;
             }
@@ -143,11 +143,11 @@ namespace Data
             //
             // Results of this functions should be used only as an intremediary as a part of a store transaction component only.
             //
-            KSharedPtr<WriteSetStoreComponent<TKey, TValue>> GetComponent(__in HashFunctionType func)
+            KSharedPtr<WriteSetStoreComponent<TKey, TValue>> GetComponent(HashFunctionType func)
             {
                 if (writeSetStoreComponentSPtr_ == nullptr)
                 {
-                    NTSTATUS status = WriteSetStoreComponent<TKey, TValue>::Create(func, *keyComparerSPtr_, this->GetThisAllocator(), writeSetStoreComponentSPtr_);
+                    ktl::StatusCode status = WriteSetStoreComponent<TKey, TValue>::Create(func, *keyComparerSPtr_, this->GetThisAllocator(), writeSetStoreComponentSPtr_);
 
                     if (!ktl::status::succeeded(status))
                     {
@@ -160,11 +160,11 @@ namespace Data
                 return writeSetStoreComponentSPtr_;
             }
 
-            ktl::Awaitable<ULONG32> AcquirePrimeLockAsync(
-                __in LockManager & lockManager,
-                __in LockMode::Enum lockMode,
-                __in Common::TimeSpan lockTimeout,
-                __in bool reacquirePrimeLock)
+            ktl::Awaitable<std::uint32_t> AcquirePrimeLockAsync(
+                LockManager & lockManager,
+                LockMode::Enum lockMode,
+                Common::TimeSpan lockTimeout,
+                bool reacquirePrimeLock)
             {
                 ASSERT_IFNOT(lockMode == LockMode::Enum::Shared || lockMode == LockMode::Enum::Exclusive, "Invalid lock mode={0}", static_cast<int>(lockMode));
                 ASSERT_IFNOT(lockTimeout >= Common::TimeSpan::Zero, "Invalid timeout {0}", lockTimeout.TotalMilliseconds());
@@ -182,24 +182,24 @@ namespace Data
                     {
                         if (isClosed_ == true)
                         {
-                            throw ktl::Exception(SF_STATUS_TRANSACTION_ABORTED);
+                            throw ktl::Exception(Data::Utilities::StatusConverter::TransactionAborted);
                         }
                     }
                     // Initialization was already performed.
-                    co_return static_cast<ULONG32>(lockTimeout.TotalMilliseconds());
+                    co_return static_cast<std::uint32_t>(lockTimeout.TotalMilliseconds());
                 }
 
-                LONG64 timeoutLeftOver = lockTimeout.TotalMilliseconds();
+                std::int64_t timeoutLeftOver = lockTimeout.TotalMilliseconds();
                 KDateTime start = KDateTime::Now();
 
                 co_await lockManagerSPtr->AcquirePrimeLockAsync(lockMode, lockTimeout);
 
-                NTSTATUS status = STATUS_SUCCESS;
+                ktl::StatusCode status = STATUS_SUCCESS;
                 K_LOCK_BLOCK(lock_)
                 {
                     if (isClosed_ == true)
                     {
-                        status = SF_STATUS_TRANSACTION_ABORTED;
+                        status = Data::Utilities::StatusConverter::TransactionAborted;
                     }
                     else
                     {
@@ -240,14 +240,14 @@ namespace Data
                 }
 
                 // todo: calculate 
-                co_return static_cast<ULONG32>(timeoutLeftOver);
+                co_return static_cast<std::uint32_t>(timeoutLeftOver);
             }
 
             ktl::Awaitable<void> AcquireKeyLockAsync(
-                __in LockManager& lockManager,
-                __in ULONG64 lockResourceNameHash,
-                __in LockMode::Enum lockMode,
-                __in Common::TimeSpan timeout)
+                LockManager& lockManager,
+                std::uint64_t lockResourceNameHash,
+                LockMode::Enum lockMode,
+                Common::TimeSpan timeout)
             {
                ASSERT_IFNOT(timeout >= Common::TimeSpan::Zero, "Invalid timeout {0}", timeout.TotalMilliseconds());
                ASSERT_IFNOT(lockMode == LockMode::Enum::Shared || lockMode == LockMode::Enum::Exclusive || lockMode == LockMode::Enum::Update, "Invalid lock mode={0}", static_cast<int>(lockMode));
@@ -272,13 +272,13 @@ namespace Data
                if (acquiredLock->GetStatus() == LockStatus::Enum::Invalid)
                {
                   acquiredLock->Close();
-                  throw ktl::Exception(SF_STATUS_TRANSACTION_ABORTED);
+                  throw ktl::Exception(Data::Utilities::StatusConverter::TransactionAborted);
                }
 
                if (acquiredLock->GetStatus() == LockStatus::Enum::Timeout)
                {
                   acquiredLock->Close();
-                  throw ktl::Exception(SF_STATUS_TIMEOUT);
+                  throw ktl::Exception(Data::Utilities::StatusConverter::Timeout);
                }
 
                KInvariant(LockStatus::Enum::Granted == acquiredLock->GetStatus());
@@ -287,7 +287,7 @@ namespace Data
                KInvariant(acquiredLock->GetCount() > 0);
                KInvariant(acquiredLock->GetLockManager() != nullptr);
 
-               NTSTATUS status = STATUS_SUCCESS;
+               ktl::StatusCode status = STATUS_SUCCESS;
 
                // todo: Not needed since we do not have concurrent operation support.
                K_LOCK_BLOCK(lock_)
@@ -295,7 +295,7 @@ namespace Data
                   // Store transaction acquire can race with close.
                   if (isClosed_)
                   {
-                     status = SF_STATUS_TRANSACTION_ABORTED;
+                     status = Data::Utilities::StatusConverter::TransactionAborted;
                   }
                   else if (acquiredLock->GetCount() == 1)
                   {
@@ -391,7 +391,7 @@ namespace Data
                 }
             }
 
-            void TraceException(__in KStringView const & methodName, __in ktl::Exception const & exception)
+            void TraceException(KStringView const & methodName, ktl::Exception const & exception)
             {
                 KDynStringA stackString(this->GetThisAllocator());
                 Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -405,18 +405,18 @@ namespace Data
 
         protected:
             StoreTransaction(
-                __in LONG64 id,
-                __in TxnReplicator::TransactionBase & transaction,
-                __in LONG64 owner,
-                __in ConcurrentDictionary2<LONG64, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
-                __in IComparer<TKey> & keyComparer,
-                __in StoreTraceComponent & traceComponent);
+                std::int64_t id,
+                TxnReplicator::TransactionBase & transaction,
+                std::int64_t owner,
+                ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
+                IComparer<TKey> & keyComparer,
+                StoreTraceComponent & traceComponent);
 
             StoreTransaction(
-                __in LONG64 id,
-                __in LONG64 owner,
-                __in IComparer<TKey> & keyComparer,
-                __in StoreTraceComponent & traceComponent);
+                std::int64_t id,
+                std::int64_t owner,
+                IComparer<TKey> & keyComparer,
+                StoreTraceComponent & traceComponent);
 
         private:
             KSharedPtr<WriteSetStoreComponent<TKey, TValue>> writeSetStoreComponentSPtr_;
@@ -425,8 +425,8 @@ namespace Data
             bool isCompleted_;
             bool isClosed_;
             bool isReadOnly_;
-            LONG64 id_;
-            LONG64 owner_;
+            std::int64_t id_;
+            std::int64_t owner_;
             std::mutex lock_;
             struct PrimeLockRequest
             {
@@ -436,10 +436,10 @@ namespace Data
             std::vector<LockControlBlock::SPtr> keyLockRequests_;
             std::vector<PrimeLockRequest> primeLockRequests_;
             bool status_;
-            std::atomic<LONG64> clearLocks_;
+            std::atomic<std::int64_t> clearLocks_;
             StoreTransactionReadIsolationLevel::Enum readIsolationLevel_;
             LockingHints::Enum lockingHints_;
-            KSharedPtr<ConcurrentDictionary2<LONG64, KSharedPtr<StoreTransaction<TKey, TValue>>>> containerSPtr_;
+            KSharedPtr<ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<TKey, TValue>>>> containerSPtr_;
             TxnReplicator::TransactionBase::SPtr replicatorTransactionSPtr_;
             KSharedPtr<IComparer<TKey>> keyComparerSPtr_;
 
@@ -448,12 +448,12 @@ namespace Data
 
         template <typename TKey, typename TValue>
         StoreTransaction<TKey, TValue>::StoreTransaction(
-            __in LONG64 id,
-            __in TxnReplicator::TransactionBase& transaction,
-            __in LONG64 owner,
-            __in ConcurrentDictionary2<LONG64, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
-            __in IComparer<TKey> & keyComparer,
-            __in StoreTraceComponent & traceComponent)
+            std::int64_t id,
+            TxnReplicator::TransactionBase& transaction,
+            std::int64_t owner,
+            ConcurrentDictionary2<std::int64_t, KSharedPtr<StoreTransaction<TKey, TValue>>>& container,
+            IComparer<TKey> & keyComparer,
+            StoreTraceComponent & traceComponent)
             : primaryOperationCount_(0),
             isPrimeLockAcquired_(false),
             isCompleted_(false),
@@ -474,10 +474,10 @@ namespace Data
 
         template <typename TKey, typename TValue>
         StoreTransaction<TKey, TValue>::StoreTransaction(
-            __in LONG64 id,
-            __in LONG64 owner,
-            __in IComparer<TKey> & keyComparer,
-            __in StoreTraceComponent & traceComponent)
+            std::int64_t id,
+            std::int64_t owner,
+            IComparer<TKey> & keyComparer,
+            StoreTraceComponent & traceComponent)
             : primaryOperationCount_(0),
             isPrimeLockAcquired_(false),
             isCompleted_(false),

@@ -16,37 +16,37 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KAllocator& allocator,
-                    __out KeyCheckpointFileProperties::SPtr& result);
+                    KAllocator& allocator,
+                    KeyCheckpointFileProperties::SPtr& result);
 
             __declspec(property(get = get_KeysHandle, put = set_KeysHandle)) BlockHandle::SPtr KeysHandle;
             BlockHandle::SPtr get_KeysHandle() const
             {
                 return keysHandleSPtr_;
             }
-            void set_KeysHandle(__in BlockHandle& value)
+            void set_KeysHandle(BlockHandle& value)
             {
                 keysHandleSPtr_ = &value;
             }
 
-            __declspec(property(get = get_KeyCount, put = set_KeyCount)) ULONG64 KeyCount;
-            ULONG64 get_KeyCount() const
+            __declspec(property(get = get_KeyCount, put = set_KeyCount)) std::uint64_t KeyCount;
+            std::uint64_t get_KeyCount() const
             {
                 return keyCount_;
             }            
-            void set_KeyCount(__in ULONG64 value)
+            void set_KeyCount(std::uint64_t value)
             {
                 keyCount_ = value;
             }
 
-            __declspec(property(get = get_FileId, put = set_FileId)) ULONG32 FileId;
-            ULONG32 get_FileId() const
+            __declspec(property(get = get_FileId, put = set_FileId)) std::uint32_t FileId;
+            std::uint32_t get_FileId() const
             {
                 return fileId_;
             }
-            void set_FileId(__in ULONG32 value)
+            void set_FileId(std::uint32_t value)
             {
                 fileId_ = value;
             }
@@ -73,27 +73,27 @@ namespace Data
             // FileId          bytes       4
             // RESERVED                    4
             // 
-            void Write(__in BinaryWriter& writer) override;
+            void Write(BinaryWriter& writer) override;
 
             //
             // Read the given property value.
             //
             void ReadProperty(
-                __in BinaryReader& reader, 
-                __in ULONG32 property, 
-                __in ULONG32 valueSize) override;
+                BinaryReader& reader,
+                std::uint32_t property,
+                std::uint32_t valueSize) override;
 
         private:
 
-            enum PropertyId : LONG32
+            enum PropertyId : std::int32_t
             {
                 KeysHandleProp = 1,
                 KeyCountProp = 2,
                 FileIdProp = 3,
             };
 
-            ULONG64 keyCount_;
-            ULONG32 fileId_;
+            std::uint64_t keyCount_;
+            std::uint32_t fileId_;
             BlockHandle::SPtr keysHandleSPtr_;
 
         };

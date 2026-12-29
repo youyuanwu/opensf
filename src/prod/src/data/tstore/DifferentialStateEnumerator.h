@@ -19,13 +19,13 @@ namespace Data
          K_FORCE_SHARED(DifferentialStateEnumerator)
 
       public:
-         static NTSTATUS Create(
-            __in DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
-            __in IComparer<TKey>& keyComparer,
-            __in KAllocator & allocator,
-            __out SPtr & result)
+         static ktl::StatusCode Create(
+            DifferentialStoreComponent<TKey, TValue> & differentialStoreComponent,
+            IComparer<TKey>& keyComparer,
+            KAllocator & allocator,
+            SPtr & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(DIFFERENTIALSTATEENUM_TAG, allocator) DifferentialStateEnumerator(differentialStoreComponent, keyComparer);
 
             if (!output)
@@ -50,7 +50,7 @@ namespace Data
             return componentSPtr_;
          }
 
-         int Compare(__in const DifferentialStateEnumerator<TKey, TValue>& other) const
+         int Compare(const DifferentialStateEnumerator<TKey, TValue>& other) const
          {
             auto currentItem = (const_cast<DifferentialStateEnumerator<TKey, TValue> *>(this))->Current();
             auto otherItem = const_cast<DifferentialStateEnumerator<TKey, TValue>&>(other).Current();
@@ -63,8 +63,8 @@ namespace Data
             }
 
             // Compare LSNs
-            LONG64 currentLSN = currentItem.Value->GetVersionSequenceNumber();
-            LONG64 otherLSN = otherItem.Value->GetVersionSequenceNumber();
+            std::int64_t currentLSN = currentItem.Value->GetVersionSequenceNumber();
+            std::int64_t otherLSN = otherItem.Value->GetVersionSequenceNumber();
 
             if (currentLSN > otherLSN)
             {
@@ -98,7 +98,7 @@ namespace Data
 
       private:
 
-         DifferentialStateEnumerator(__in DifferentialStoreComponent<TKey, TValue>& component, __in IComparer<TKey>& keyComparer);
+         DifferentialStateEnumerator(DifferentialStoreComponent<TKey, TValue>& component, IComparer<TKey>& keyComparer);
 
          KSharedPtr<DifferentialStoreComponent<TKey, TValue>> componentSPtr_;
 
@@ -112,8 +112,8 @@ namespace Data
 
       template <typename TKey, typename TValue>
       DifferentialStateEnumerator<TKey, TValue>::DifferentialStateEnumerator(
-         __in DifferentialStoreComponent<TKey, TValue>& component,
-         __in IComparer<TKey>& keyComparer)
+         DifferentialStoreComponent<TKey, TValue>& component,
+         IComparer<TKey>& keyComparer)
          : componentSPtr_(&component),
          currentVersionedItemSPtr_(nullptr),
          keyComparerSPtr_(&keyComparer)

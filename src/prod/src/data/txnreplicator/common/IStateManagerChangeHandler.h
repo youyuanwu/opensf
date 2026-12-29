@@ -7,25 +7,25 @@
 
 namespace TxnReplicator
 {
-    interface IStateManagerChangeHandler
+    struct IStateManagerChangeHandler
     {
         K_SHARED_INTERFACE(IStateManagerChangeHandler)
 
     public:
         virtual void OnRebuilt(
-            __in ITransactionalReplicator & source,
-            __in Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<IStateProvider2>>> & stateProviders) = 0;
+            ITransactionalReplicator & source,
+            Data::IEnumerator<Data::KeyValuePair<KUri::CSPtr, KSharedPtr<IStateProvider2>>> & stateProviders) = 0;
 
         virtual void OnAdded(
-            __in ITransactionalReplicator & source,
-            __in ITransaction const & transaction,
-            __in KUri const & stateProviderName,
-            __in IStateProvider2 & stateProvider) = 0;
+            ITransactionalReplicator & source,
+            ITransaction const & transaction,
+            KUri const & stateProviderName,
+            IStateProvider2 & stateProvider) = 0;
 
         virtual void OnRemoved(
-            __in ITransactionalReplicator & source,
-            __in ITransaction const & transaction,
-            __in KUri const & stateProviderName,
-            __in IStateProvider2 & stateProvider) = 0;
+            ITransactionalReplicator & source,
+            ITransaction const & transaction,
+            KUri const & stateProviderName,
+            IStateProvider2 & stateProvider) = 0;
     };
 }

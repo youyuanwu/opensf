@@ -14,7 +14,7 @@ namespace Data
         class VolatileCopyStage
         {
         public:
-            enum Enum : byte
+            enum Enum : unsigned char
             {
                 // Indicates the copy protocol version will be sent
                 Version = 0,
@@ -41,19 +41,19 @@ namespace Data
 
         public:
             // TODO: make configurable
-            static const ULONG32 CopyChunkSize = 512  * 1024; // Exposed for testing, normally 500 KB
-            static const ULONG32 MetadataSizeBytes = 18;
+            static const std::uint32_t CopyChunkSize = 512  * 1024; // Exposed for testing, normally 500 KB
+            static const std::uint32_t MetadataSizeBytes = 18;
 
-            static NTSTATUS Create(
-                __in Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
-                __in IComparer<TKey> & keyComparer,
-                __in Data::StateManager::IStateSerializer<TKey> & keySerializer,
-                __in Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                __in StoreTraceComponent & traceComponent,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
+                IComparer<TKey> & keyComparer,
+                Data::StateManager::IStateSerializer<TKey> & keySerializer,
+                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                StoreTraceComponent & traceComponent,
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(VOLATILE_STORE_COPY_STREAM_TAG, allocator) VolatileStoreCopyStream(
                     consolidationManager,
                     keyComparer,
@@ -76,12 +76,12 @@ namespace Data
                 return status;
             }
             
-            ktl::Awaitable<NTSTATUS> GetNextAsync(
-                __in ktl::CancellationToken const &,
-                __out OperationData::CSPtr & result) noexcept override
+            ktl::Awaitable<ktl::StatusCode> GetNextAsync(
+                ktl::CancellationToken const &,
+                OperationData::CSPtr & result) noexcept override
             {
                 result = nullptr;
-                NTSTATUS status = STATUS_SUCCESS;
+                ktl::StatusCode status = STATUS_SUCCESS;
 
                 try
                 {
@@ -128,8 +128,8 @@ namespace Data
 
                 BinaryWriter writer(this->GetThisAllocator());
                 
-                ULONG32 CopyProtocolVersion = 2; // TODO: make constant
-                byte CopyOperationVersion = VolatileStoreCopyOperation::Version;
+                std::uint32_t CopyProtocolVersion = 2; // TODO: make constant
+                unsigned char CopyOperationVersion = VolatileStoreCopyOperation::Version;
 
                 writer.Write(CopyProtocolVersion);
                 writer.Write(CopyOperationVersion);
@@ -164,13 +164,13 @@ namespace Data
 
                 BinaryWriter writer(this->GetThisAllocator());
                 
-                byte CopyOperationMetadata = VolatileStoreCopyOperation::Metadata;
+                unsigned char CopyOperationMetadata = VolatileStoreCopyOperation::Metadata;
 
                 writer.Write(MetadataSizeBytes);
                 writer.Write(CopyOperationMetadata);
 
                 // Workaround for Linux compiler
-                ULONG32 metadataSize = MetadataSizeBytes;
+                std::uint32_t metadataSize = MetadataSizeBytes;
 
                 StoreEventSource::Events->VolatileStoreCopyStreamStageMetadata(
                     traceComponent_->PartitionId, traceComponent_->TraceTag,
@@ -186,13 +186,13 @@ namespace Data
 
             OperationData::CSPtr OnCopyStageData()
             {
-                LONG64 chunkCount = 0;
+                std::int64_t chunkCount = 0;
 
                 BinaryWriter keyMemoryBuffer(this->GetThisAllocator());
                 BinaryWriter valueMemoryBuffer(this->GetThisAllocator());
 
                 bool hasNext = true;
-                ULONG totalSize = keyMemoryBuffer.Position + valueMemoryBuffer.Position;
+                std::uint32_t totalSize = keyMemoryBuffer.Position + valueMemoryBuffer.Position;
 
                 while (hasNext && totalSize < CopyChunkSize)
                 {
@@ -232,7 +232,7 @@ namespace Data
                     copyStage_ = VolatileCopyStage::Complete;
                 }
 
-                keyMemoryBuffer.Write(static_cast<byte>(VolatileStoreCopyOperation::Data));
+                keyMemoryBuffer.Write(static_cast<unsigned char>(VolatileStoreCopyOperation::Data));
 
                 OperationData::SPtr resultSPtr = OperationData::Create(this->GetThisAllocator());
                 resultSPtr->Append(*keyMemoryBuffer.GetBuffer(0));
@@ -255,10 +255,10 @@ namespace Data
                 copyStage_ = VolatileCopyStage::None;
 
                 KBuffer::SPtr operationDataBufferSPtr;
-                auto status = KBuffer::Create(sizeof(byte), operationDataBufferSPtr, GetThisAllocator());
+                auto status = KBuffer::Create(sizeof(unsigned char), operationDataBufferSPtr, GetThisAllocator());
                 Diagnostics::Validate(status);
 
-                byte* data = static_cast<byte *>(operationDataBufferSPtr->GetBuffer());
+                unsigned char* data = static_cast<unsigned char *>(operationDataBufferSPtr->GetBuffer());
                 *data = VolatileStoreCopyOperation::Complete;
 
                 OperationData::SPtr resultSPtr = OperationData::Create(GetThisAllocator());
@@ -287,32 +287,32 @@ namespace Data
             // Note: Largest Key size supported is ULONG32_MAX in bytes.
             //
             void WriteKey(
-                __in BinaryWriter& memoryBuffer,
-                __in KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & item)
+                BinaryWriter& memoryBuffer,
+                KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>> & item)
             {
-                ULONG metadataStartPosition = memoryBuffer.Position;
+                std::uint32_t metadataStartPosition = memoryBuffer.Position;
                 STORE_ASSERT(item.Value->GetRecordKind() != RecordKind::DeletedVersion, "Got a DeletedVersionedItem");
-                ULONG recordPosition = memoryBuffer.Position;
-                memoryBuffer.Position += sizeof(ULONG32); // Leave space for size to be filled later
-                memoryBuffer.Write(static_cast<byte>(item.Value->GetRecordKind())); // RecordKind
+                std::uint32_t recordPosition = memoryBuffer.Position;
+                memoryBuffer.Position += sizeof(std::uint32_t); // Leave space for size to be filled later
+                memoryBuffer.Write(static_cast<unsigned char>(item.Value->GetRecordKind())); // RecordKind
                 memoryBuffer.Write(item.Value->GetVersionSequenceNumber());
                 memoryBuffer.Write(item.Value->GetValueSize());
 
-                byte optionalFields = 0;
+                unsigned char optionalFields = 0;
                 memoryBuffer.Write(optionalFields);
 
                 STORE_ASSERT(memoryBuffer.Position - metadataStartPosition == MetadataSizeBytes, "Metadata size different than expected. Expected={1} Actual={2}", MetadataSizeBytes, memoryBuffer.Position);
 
-                ULONG keyStartPosition = memoryBuffer.Position;
+                std::uint32_t keyStartPosition = memoryBuffer.Position;
                 keySerializerSPtr_->Write(item.Key, memoryBuffer);
-                ULONG keyEndPosition = memoryBuffer.Position;
+                std::uint32_t keyEndPosition = memoryBuffer.Position;
                 STORE_ASSERT(keyEndPosition >= keyStartPosition,
                     "keyEndPosition={1} >= keyStartPosition={2}",
                     keyEndPosition, keyStartPosition);
 
                 // Go back and write key size
                 memoryBuffer.Position = recordPosition;
-                memoryBuffer.Write(static_cast<ULONG32>(keyEndPosition - keyStartPosition));
+                memoryBuffer.Write(static_cast<std::uint32_t>(keyEndPosition - keyStartPosition));
 
                 // Go back to where we left off
                 memoryBuffer.Position = keyEndPosition;
@@ -321,21 +321,21 @@ namespace Data
                 if (optionalFields & VolatileStoreCopyOptionalFlags::HasTTL)
                 {
                     // TODO: Actual TTL; left here as an example
-                    LONG64 ttl = 17;
+                    std::int64_t ttl = 17;
                     memoryBuffer.Write(ttl);
                 }
             }
 
             void WriteValue(
-                __in BinaryWriter& memoryBuffer,
-                __in VersionedItem<TValue> & item)
+                BinaryWriter& memoryBuffer,
+                VersionedItem<TValue> & item)
             {
                 if (item.GetRecordKind() != RecordKind::DeletedVersion)
                 {
                     // Serialize the value
-                    ULONG valueStartPosition = memoryBuffer.Position;
+                    std::uint32_t valueStartPosition = memoryBuffer.Position;
                     valueSerializerSPtr_->Write(item.GetValue(), memoryBuffer);
-                    ULONG valueEndPosition = memoryBuffer.Position;
+                    std::uint32_t valueEndPosition = memoryBuffer.Position;
 
                     STORE_ASSERT(
                         valueEndPosition >= valueStartPosition, 
@@ -343,17 +343,17 @@ namespace Data
                         valueEndPosition, valueStartPosition);
                     
                     // Write the checksum of the value's bytes
-                    ULONG32 valueSize = static_cast<ULONG32>(valueEndPosition - valueStartPosition);
+                    std::uint32_t valueSize = static_cast<std::uint32_t>(valueEndPosition - valueStartPosition);
                     item.SetValueSize(valueSize);
                 }
             }
 
             VolatileStoreCopyStream(
-                __in Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
-                __in IComparer<TKey> & keyComparer,
-                __in Data::StateManager::IStateSerializer<TKey> & keySerializer,
-                __in Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                __in StoreTraceComponent & traceComponent);
+                Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
+                IComparer<TKey> & keyComparer,
+                Data::StateManager::IStateSerializer<TKey> & keySerializer,
+                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                StoreTraceComponent & traceComponent);
 
             KSharedPtr<Data::StateManager::IStateSerializer<TKey>> keySerializerSPtr_ = nullptr;
             KSharedPtr<Data::StateManager::IStateSerializer<TValue>> valueSerializerSPtr_ = nullptr;
@@ -364,7 +364,7 @@ namespace Data
 
             VolatileCopyStage::Enum copyStage_;
 
-            LONG64 count_ = 0;
+            std::int64_t count_ = 0;
 
             StoreTraceComponent::SPtr traceComponent_;
         };
@@ -372,11 +372,11 @@ namespace Data
 
         template<typename TKey, typename TValue>
         VolatileStoreCopyStream<TKey, TValue>::VolatileStoreCopyStream(
-            __in Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
-            __in IComparer<TKey> & keyComparer,
-            __in Data::StateManager::IStateSerializer<TKey> & keySerializer,
-            __in Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-            __in StoreTraceComponent & traceComponent)
+            Data::TStore::ConsolidationManager<TKey, TValue> & consolidationManager,
+            IComparer<TKey> & keyComparer,
+            Data::StateManager::IStateSerializer<TKey> & keySerializer,
+            Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+            StoreTraceComponent & traceComponent)
             : traceComponent_(&traceComponent)
             , keyComparerSPtr_(&keyComparer)
             , keySerializerSPtr_(&keySerializer)

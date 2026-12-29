@@ -12,15 +12,15 @@ namespace Data
         class Factory
         {
         public:
-            static NTSTATUS Create(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in TxnReplicator::IRuntimeFolders & runtimeFolders, 
-                __in Data::Utilities::IStatefulPartition & partition,
-                __in IStateProvider2Factory & stateProviderFactory,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-                __in bool hasPersistedState,
-                __in KAllocator & allocator,
-                __out IStateManager::SPtr & stateManager);
+            static ktl::StatusCode Create(
+                Utilities::PartitionedReplicaId const & traceId,
+                TxnReplicator::IRuntimeFolders & runtimeFolders,
+                Data::Utilities::IStatefulPartition & partition,
+                IStateProvider2Factory & stateProviderFactory,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+                bool hasPersistedState,
+                KAllocator & allocator,
+                IStateManager::SPtr & stateManager);
         };
     }
 }

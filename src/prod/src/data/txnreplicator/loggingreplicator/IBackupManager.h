@@ -9,26 +9,10 @@ namespace Data
 {
     namespace LoggingReplicator
     {
-        interface IBackupManager
+        struct IBackupManager : IBackupLog
         {
-            K_SHARED_INTERFACE(IBackupManager)
-
-        public:
-            /// <summary>
-            /// Sets the last completed log record.
-            /// </summary>
-            virtual void SetLastCompletedBackupLogRecord(
-                __in LogRecordLib::BackupLogRecord const & backupLogRecord) = 0;
-
-            /// <summary>
-            /// Gets the last completed log record.
-            /// </summary>
-            virtual LogRecordLib::BackupLogRecord::CSPtr GetLastCompletedBackupLogRecord() const = 0;
-
-            /// <summary>
-            /// Notification that the last completed backup log record has been false progressed.
-            /// </summary>
-            virtual void UndoLastCompletedBackupLogRecord() = 0;
+            using SPtr = KSharedPtr<IBackupManager>;
+            using CSPtr = KSharedPtr<IBackupManager const>;
 
             /// <summary>
             /// Return boolean indicating whether LoggingReplicator should delete its persisted state.
@@ -44,22 +28,22 @@ namespace Data
             virtual bool IsLogUnavailableDueToRestore() const noexcept = 0;
 
             virtual ktl::Awaitable<TxnReplicator::BackupInfo> BackupAsync(
-                __in TxnReplicator::IBackupCallbackHandler & backupCallbackHandler) = 0;
+                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler) = 0;
 
             virtual ktl::Awaitable<TxnReplicator::BackupInfo> BackupAsync(
-                __in TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
-                __in FABRIC_BACKUP_OPTION backupOption,
-                __in Common::TimeSpan const & timeout,
-                __in ktl::CancellationToken const & cancellationToken) = 0;
+                TxnReplicator::IBackupCallbackHandler & backupCallbackHandler,
+                FABRIC_BACKUP_OPTION backupOption,
+                Common::TimeSpan const & timeout,
+                ktl::CancellationToken const & cancellationToken) = 0;
 
             virtual ktl::Awaitable<void> RestoreAsync(
-                __in KString const & backupFolder) = 0;
+                KString const & backupFolder) = 0;
 
             virtual ktl::Awaitable<void> RestoreAsync(
-                __in KString const & backupFolder,
-                __in FABRIC_RESTORE_POLICY restorePolicy,
-                __in Common::TimeSpan const & timeout,
-                __in ktl::CancellationToken const & cancellationToken) = 0;
+                KString const & backupFolder,
+                FABRIC_RESTORE_POLICY restorePolicy,
+                Common::TimeSpan const & timeout,
+                ktl::CancellationToken const & cancellationToken) = 0;
 
             virtual void EnableBackup() noexcept  = 0;
             virtual ktl::Awaitable<void> DisableBackupAndDrainAsync() = 0;
@@ -67,7 +51,7 @@ namespace Data
             virtual void EnableRestore() noexcept = 0;
             virtual void DisableRestore() noexcept = 0;
 
-            virtual NTSTATUS DeletePersistedState() noexcept = 0;
+            virtual ktl::StatusCode DeletePersistedState() noexcept = 0;
         };
     }
 }

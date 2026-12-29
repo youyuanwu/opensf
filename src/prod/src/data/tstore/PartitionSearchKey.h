@@ -23,32 +23,32 @@ namespace Data
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            void Add(__in const TKey&, __in const TValue&)
+            void Add(const TKey&, const TValue&)
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            const TKey& GetKey(__in int) const
+            const TKey& GetKey(int) const
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            const TValue& GetValue(__in int) const
+            const TValue& GetValue(int) const
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            void UpdateValue(__in int, __in const TValue&)
+            void UpdateValue(int, const TValue&)
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            int BinarySearch(__in const TKey&, __in const IComparer<TKey>&)
+            int BinarySearch(const TKey&, const IComparer<TKey>&)
             {
                 throw ktl::Exception(K_STATUS_OBJECT_NOT_ATTACHED); //TODO: Pick the right status for NotImplementedException
             }
 
-            PartitionSearchKey<TKey, TValue>(__in TKey key);
+            PartitionSearchKey<TKey, TValue>(TKey key);
             ~PartitionSearchKey<TKey, TValue>();
 
         private:
@@ -56,7 +56,7 @@ namespace Data
         };
 
         template<typename TKey, typename TValue>
-        PartitionSearchKey<TKey, TValue>::PartitionSearchKey(__in TKey key):
+        PartitionSearchKey<TKey, TValue>::PartitionSearchKey(TKey key):
             creationValue_(key)
         {
         }

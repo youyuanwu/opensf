@@ -12,6 +12,8 @@ namespace Data
         class Constants
         {
         public:
+            static constexpr std::int64_t StateManagerId = INT64_MIN;
+            static const KUriView StateManagerName;
             static std::int64_t const EmptyStateProviderId = 0L;
             static std::int64_t const InvalidStateProviderId = 0L;
 

@@ -17,26 +17,26 @@ namespace Data
             K_FORCE_SHARED(StoreCopyStream)
 
         public:
-            static ULONG32 CopyChunkSize; // Exposed for testing, normally 500KB
+            static std::uint32_t CopyChunkSize; // Exposed for testing, normally 500KB
 
-            static NTSTATUS Create(
-                __in IStoreCopyProvider & copyProvider,
-                __in StoreTraceComponent & traceComponent,
-                __in KAllocator & allocator,
-                __in StorePerformanceCountersSPtr & perfCounters,
-                __out SPtr & result);
+            static ktl::StatusCode Create(
+                IStoreCopyProvider & copyProvider,
+                StoreTraceComponent & traceComponent,
+                KAllocator & allocator,
+                StorePerformanceCountersSPtr & perfCounters,
+                SPtr & result);
 
 
-            ktl::Awaitable<NTSTATUS> GetNextAsync(
-                __in ktl::CancellationToken const & cancellationToken,
-                __out OperationData::CSPtr & result) noexcept override;
+            ktl::Awaitable<ktl::StatusCode> GetNextAsync(
+                ktl::CancellationToken const & cancellationToken,
+                OperationData::CSPtr & result) noexcept override;
             ktl::Awaitable<void> CloseAsync();
             void Dispose() override;
         private:
             class CopyStage
             {
             public:
-                enum Enum : byte
+                enum Enum : unsigned char
                 {
                     // Indicates the copy protocol version will be sent
                     Version = 0,
@@ -66,29 +66,29 @@ namespace Data
             ktl::Awaitable<OperationData::CSPtr> OnCopyStageValueFileAsync();
             ktl::Awaitable<OperationData::CSPtr> OnCopyStageCompleteAsync();
             
-            KString::SPtr CombineWithWorkingDirectoryPath(__in KStringView & filename);
-            KString::SPtr GetKeyCheckpointFilePath(__in KStringView & filename);
-            KString::SPtr GetValueCheckpointFilePath(__in KStringView & filename);
+            KString::SPtr CombineWithWorkingDirectoryPath(KStringView & filename);
+            KString::SPtr GetKeyCheckpointFilePath(KStringView & filename);
+            KString::SPtr GetValueCheckpointFilePath(KStringView & filename);
 
-            ktl::Awaitable<KBlockFile::SPtr> OpenFileAsync(__in KStringView & filename);
+            ktl::Awaitable<KBlockFile::SPtr> OpenFileAsync(KStringView & filename);
             ktl::Awaitable<OperationData::CSPtr> CreateCheckpointFileChunkOperationData(
-                __in KStringView & filename, 
-                __in byte startMarker, 
-                __in byte writeMarker, 
-                __in byte endMarker,
-                __out bool & completed);
+                KStringView & filename,
+                unsigned char startMarker,
+                unsigned char writeMarker,
+                unsigned char endMarker,
+                bool & completed);
 
-            void TraceException(__in KStringView const & methodName, __in ktl::Exception const & exception);
+            void TraceException(KStringView const & methodName, ktl::Exception const & exception);
 
             StoreCopyStream(
-                __in IStoreCopyProvider & copyProvider,
-                __in StoreTraceComponent & traceComponent,
-                __in StorePerformanceCountersSPtr & perfCounters);
+                IStoreCopyProvider & copyProvider,
+                StoreTraceComponent & traceComponent,
+                StorePerformanceCountersSPtr & perfCounters);
 
             IStoreCopyProvider::SPtr copyProviderSPtr_;
             CopyStage::Enum copyStage_;
             MetadataTable::SPtr snapshotOfMetadataTableSPtr_;
-            IEnumerator<KeyValuePair<ULONG32, FileMetadata::SPtr>>::SPtr snapshotOfMetadataTableEnumeratorSPtr_;
+            IEnumerator<KeyValuePair<std::uint32_t, FileMetadata::SPtr>>::SPtr snapshotOfMetadataTableEnumeratorSPtr_;
             ktl::io::KFileStream::SPtr currentFileStreamSPtr_;
             KBlockFile::SPtr currentFileSPtr_;
             KBuffer::SPtr copyDataBufferSPtr_;

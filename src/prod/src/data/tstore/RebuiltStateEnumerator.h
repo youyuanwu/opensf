@@ -15,22 +15,22 @@ namespace Data
         class RebuiltStateAsyncEnumerator
             : public KObject<RebuiltStateAsyncEnumerator<TKey, TValue>>
             , public KShared<RebuiltStateAsyncEnumerator<TKey, TValue>>
-            , public IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>>
+            , public IAsyncEnumerator<KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>>
         {
             K_FORCE_SHARED(RebuiltStateAsyncEnumerator)
             K_SHARED_INTERFACE_IMP(IDisposable)
             K_SHARED_INTERFACE_IMP(IAsyncEnumerator)
         public:
-            static NTSTATUS Create(
-                __in bool isValueAReferenceType,
-                __in IEnumerator<TKey> & keyEnumerator,
-                __in DifferentialStoreComponent<TKey, TValue> & differentialState,
-                __in ConsolidationManager<TKey, TValue> & consolidatedState,
-                __in MetadataTable & currentMetadataTable,
-                __in Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                __in StoreTraceComponent & traceComponent,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                bool isValueAReferenceType,
+                IEnumerator<TKey> & keyEnumerator,
+                DifferentialStoreComponent<TKey, TValue> & differentialState,
+                ConsolidationManager<TKey, TValue> & consolidatedState,
+                MetadataTable & currentMetadataTable,
+                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                StoreTraceComponent & traceComponent,
+                KAllocator & allocator,
+                SPtr & result)
             {
                  
                 result = _new(REBUILTSTATEENUMERATOR_TAG, allocator) RebuiltStateAsyncEnumerator(
@@ -50,21 +50,21 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> GetCurrent() override
+            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> GetCurrent() override
             {
                 if (isInvalidated_)
                 {
-                    throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                    throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                 }
 
                 return currentItem_;
             }
 
-            ktl::Awaitable<bool> MoveNextAsync(__in ktl::CancellationToken const & cancellationToken) override
+            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override
             {
                 if (isInvalidated_)
                 {
-                    throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                    throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                 }
 
                 while (keyEnumeratorSPtr_->MoveNext())
@@ -84,8 +84,8 @@ namespace Data
 
                     // Current metadata table is sufficient since this is only called during restore, recovery, and copy
                     auto pagedValue = co_await versionedItemSPtr->GetValueAsync(*currentMetadataTableSPtr_, *valueSerializerSPtr_, ReadMode::ReadValue, *traceComponent_, ktl::CancellationToken::None);
-                    auto versionValuePair = KeyValuePair<LONG64, TValue>(versionedItemSPtr->GetVersionSequenceNumber(), pagedValue);
-                    currentItem_ = KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>(currentKey, versionValuePair);
+                    auto versionValuePair = KeyValuePair<std::int64_t, TValue>(versionedItemSPtr->GetVersionSequenceNumber(), pagedValue);
+                    currentItem_ = KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>(currentKey, versionValuePair);
                     co_return true;
 
                 }
@@ -112,13 +112,13 @@ namespace Data
 
         private:
             RebuiltStateAsyncEnumerator(
-                __in bool isValueAReferenceType,
-                __in IEnumerator<TKey> & keyEnumerator,
-                __in DifferentialStoreComponent<TKey, TValue> & differentialState,
-                __in ConsolidationManager<TKey, TValue> & consolidatedState,
-                __in MetadataTable & currentMetadataTable,
-                __in Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-                __in StoreTraceComponent & traceComponent);
+                bool isValueAReferenceType,
+                IEnumerator<TKey> & keyEnumerator,
+                DifferentialStoreComponent<TKey, TValue> & differentialState,
+                ConsolidationManager<TKey, TValue> & consolidatedState,
+                MetadataTable & currentMetadataTable,
+                Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+                StoreTraceComponent & traceComponent);
 
             bool isValueAReferenceType_;
             KSharedPtr<IEnumerator<TKey>> keyEnumeratorSPtr_;
@@ -127,7 +127,7 @@ namespace Data
             KSharedPtr<MetadataTable> currentMetadataTableSPtr_;
             KSharedPtr<Data::StateManager::IStateSerializer<TValue>> valueSerializerSPtr_;
 
-            KeyValuePair<TKey, KeyValuePair<LONG64, TValue>> currentItem_;
+            KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>> currentItem_;
             bool isInvalidated_;
 
             StoreTraceComponent::SPtr traceComponent_;
@@ -135,13 +135,13 @@ namespace Data
 
         template<typename TKey, typename TValue>
         RebuiltStateAsyncEnumerator<TKey, TValue>::RebuiltStateAsyncEnumerator(
-            __in bool isValueAReferenceType,
-            __in IEnumerator<TKey> & keyEnumerator,
-            __in DifferentialStoreComponent<TKey, TValue> & differentialState,
-            __in ConsolidationManager<TKey, TValue> & consolidatedState,
-            __in MetadataTable & currentMetadataTable,
-            __in Data::StateManager::IStateSerializer<TValue> & valueSerializer,
-            __in StoreTraceComponent & traceComponent) :
+            bool isValueAReferenceType,
+            IEnumerator<TKey> & keyEnumerator,
+            DifferentialStoreComponent<TKey, TValue> & differentialState,
+            ConsolidationManager<TKey, TValue> & consolidatedState,
+            MetadataTable & currentMetadataTable,
+            Data::StateManager::IStateSerializer<TValue> & valueSerializer,
+            StoreTraceComponent & traceComponent) :
             isValueAReferenceType_(isValueAReferenceType),
             keyEnumeratorSPtr_(&keyEnumerator),
             differentialStateSPtr_(&differentialState),
@@ -151,7 +151,7 @@ namespace Data
             isInvalidated_(false),
             traceComponent_(&traceComponent)
         {
-            currentItem_ = KeyValuePair<TKey, KeyValuePair<LONG64, TValue>>();
+            currentItem_ = KeyValuePair<TKey, KeyValuePair<std::int64_t, TValue>>();
         }
 
         template<typename TKey, typename TValue>

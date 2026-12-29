@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 #include "CheckpointTypes.h"
+#include "data/utilities/StorageFile.h"
 
 import std;
 import opensf.common.tracing;
@@ -15,13 +16,13 @@ using namespace Data::TStore;
 using namespace Data::Utilities;
 
 void MetadataManager::AddFile(
-   __in Data::IDictionary<ULONG32, FileMetadata::SPtr>& table,
-   __in ULONG32 fileId,
-   __in FileMetadata& metadata)
+   Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
+   std::uint32_t fileId,
+   FileMetadata& metadata)
 {
    if (table.ContainsKey(fileId))
    {
-      throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+      throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
    }
 
    FileMetadata::SPtr fileMetdataSPtr = &metadata;
@@ -29,8 +30,8 @@ void MetadataManager::AddFile(
 }
 
  void MetadataManager::RemoveFile(
-   __in Data::IDictionary<ULONG32, FileMetadata::SPtr>& table,
-   __in ULONG32 fileId)
+   Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& table,
+   std::uint32_t fileId)
 {
    KInvariant(table.ContainsKey(fileId));
 
@@ -39,21 +40,21 @@ void MetadataManager::AddFile(
 }
 
 ktl::Awaitable<void> MetadataManager::OpenAsync(
-   __in MetadataTable& metdataTable,
-   __in ktl::io::KStream& stream,
-   __in ULONG64 length,
-   __in KAllocator& allocator,
-   __in StoreTraceComponent & traceComponent)
+   MetadataTable& metdataTable,
+   ktl::io::KStream& stream,
+   std::uint64_t length,
+   KAllocator& allocator,
+   StoreTraceComponent & traceComponent)
 {
    KInvariant(metdataTable.Table->Count == 0);
    return PopulateMetadataAsync(metdataTable, stream, length, allocator, traceComponent);
 }
 
 ktl::Awaitable<void> MetadataManager::OpenAsync(
-    __in MetadataTable& metadataTable,
-    __in KString const & filename,
-    __in KAllocator& allocator,
-    __in StoreTraceComponent & traceComponent)
+    MetadataTable& metadataTable,
+    KString const & filename,
+    KAllocator& allocator,
+    StoreTraceComponent & traceComponent)
 {
     ASSERT_IFNOT(metadataTable.Table->Count == 0, "Count should be zero");
     // TODO: KWString should be replaced by KString once ktl apis are fixed 
@@ -63,7 +64,7 @@ ktl::Awaitable<void> MetadataManager::OpenAsync(
 
     auto status = co_await KBlockFile::CreateSparseFileAsync(
         filePath,
-        TRUE,
+        true,
         KBlockFile::CreateDisposition::eOpenExisting,
         KBlockFile::CreateOptions::eInheritFileSecurity,
         blockFileSPtr,
@@ -107,19 +108,19 @@ ktl::Awaitable<void> MetadataManager::OpenAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
-   __in MetadataTable& metadataTable,
-   __in ktl::io::KStream& stream,
-   __in ULONG64 length,
-   __in KAllocator& allocator,
-   __in StoreTraceComponent & traceComponent)
+   MetadataTable& metadataTable,
+   ktl::io::KStream& stream,
+   std::uint64_t length,
+   KAllocator& allocator,
+   StoreTraceComponent & traceComponent)
 {
    ktl::io::KStream::SPtr streamSPtr(&stream);
 
    BlockHandle::SPtr footerHandleSPtr;
 
    // From the bottom, checksum, footer and the block offset starts.
-   ULONG64 offset = length - FileFooter::SerializedSize() - sizeof(ULONG64);
-   NTSTATUS status = BlockHandle::Create(offset, FileFooter::SerializedSize(), allocator, footerHandleSPtr);
+   std::uint64_t offset = length - FileFooter::SerializedSize() - sizeof(std::uint64_t);
+   ktl::StatusCode status = BlockHandle::Create(offset, FileFooter::SerializedSize(), allocator, footerHandleSPtr);
    Diagnostics::Validate(status);
 
    FileBlock<FileFooter::SPtr>::DeserializerFunc footerDeserializerFunc(&FileFooter::Read);
@@ -127,7 +128,7 @@ ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
 
    if (footerSPtr->Version != MetadataManager::FileVersion)
    {
-      throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+      throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
    }
 
    // Read and validate property section
@@ -143,8 +144,8 @@ ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::ValidateAsync(
-    __in KString const& filename,
-    __in KAllocator& allocator)
+    KString const& filename,
+    KAllocator& allocator)
 {
     KWString filePath(allocator, filename);
     KBlockFile::SPtr blockFileSPtr = nullptr;
@@ -152,7 +153,7 @@ ktl::Awaitable<void> MetadataManager::ValidateAsync(
 
     auto status = co_await KBlockFile::CreateSparseFileAsync(
         filePath,
-        TRUE,
+        true,
         KBlockFile::CreateDisposition::eOpenExisting,
         KBlockFile::CreateOptions::eInheritFileSecurity,
         blockFileSPtr,
@@ -177,7 +178,7 @@ ktl::Awaitable<void> MetadataManager::ValidateAsync(
         BlockHandle::SPtr footerHandleSPtr;
 
         // From the bottom, checksum, footer and the block offset starts.
-        ULONG64 offset = fileStreamSPtr->GetLength() - FileFooter::SerializedSize() - sizeof(ULONG64);
+        std::uint64_t offset = fileStreamSPtr->GetLength() - FileFooter::SerializedSize() - sizeof(std::uint64_t);
         status = BlockHandle::Create(offset, FileFooter::SerializedSize(), allocator, footerHandleSPtr);
         Diagnostics::Validate(status);
 
@@ -187,7 +188,7 @@ ktl::Awaitable<void> MetadataManager::ValidateAsync(
         if (footerSPtr->Version != MetadataManager::FileVersion)
         {
             //todo:add correct status
-            throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+            throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
         }
 
         // Read and validate property section
@@ -216,10 +217,10 @@ ktl::Awaitable<void> MetadataManager::ValidateAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
-    __in MetadataTable& metadataTable,
-    __in KString const & filename,
-    __in KAllocator& allocator,
-    __in StoreTraceComponent & traceComponent)
+    MetadataTable& metadataTable,
+    KString const & filename,
+    KAllocator& allocator,
+    StoreTraceComponent & traceComponent)
 {
     // TODO: KWString should be replaced by KString once ktl apis are fixed 
     KWString filePath(allocator, filename);
@@ -228,7 +229,7 @@ ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
 
     auto status = co_await KBlockFile::CreateSparseFileAsync(
         filePath,
-        TRUE,
+        true,
         KBlockFile::CreateDisposition::eOpenExisting,
         KBlockFile::CreateOptions::eInheritFileSecurity,
         blockFileSPtr,
@@ -270,20 +271,20 @@ ktl::Awaitable<void> MetadataManager::PopulateMetadataAsync(
     }
 }
 
-ktl::Awaitable<ULONG32> MetadataManager::ReadDiskMetadataAsync(
-   __in Data::IDictionary<ULONG32, FileMetadata::SPtr>& metadataTable,
-   __in ktl::io::KStream& fileStream,
-   __in MetadataManagerFileProperties& properties,
-   __in KAllocator& allocator,
-   __in StoreTraceComponent & traceComponent)
+ktl::Awaitable<std::uint32_t> MetadataManager::ReadDiskMetadataAsync(
+   Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
+   ktl::io::KStream& fileStream,
+   MetadataManagerFileProperties& properties,
+   KAllocator& allocator,
+   StoreTraceComponent & traceComponent)
 {
    ktl::io::KStream::SPtr  streamSPtr(&fileStream);
    auto startOffset = properties.MetadataHandleSPtr->Offset;
    auto endOffset = properties.MetadataHandleSPtr->EndOffset();
-   ULONG32 metadataCount = 0;
-   ULONG32 fileId = 0;
+   std::uint32_t metadataCount = 0;
+   std::uint32_t fileId = 0;
 
-   if (startOffset + sizeof(LONG32) >= endOffset)
+   if (startOffset + sizeof(std::int32_t) >= endOffset)
    {
       co_return fileId;
    }
@@ -292,10 +293,10 @@ ktl::Awaitable<ULONG32> MetadataManager::ReadDiskMetadataAsync(
 
    // Create a buffer
    KBuffer::SPtr metadataStream = nullptr;
-   NTSTATUS status = KBuffer::Create((64 * 1024), metadataStream, allocator, METADATAMANAGER_TAG);
+   ktl::StatusCode status = KBuffer::Create((64 * 1024), metadataStream, allocator, METADATAMANAGER_TAG);
    Diagnostics::Validate(status);
 
-   ULONG bytesRead = 0;
+   std::uint32_t bytesRead = 0;
    status = co_await streamSPtr->ReadAsync(*metadataStream, bytesRead, 0, PropertyChunkMetadata::Size);
    Diagnostics::Validate(status);
    KInvariant(bytesRead == PropertyChunkMetadata::Size);
@@ -303,13 +304,13 @@ ktl::Awaitable<ULONG32> MetadataManager::ReadDiskMetadataAsync(
    BinaryReader reader(*metadataStream, allocator);
    auto propertyChunkMetadata = PropertyChunkMetadata::Read(reader);
    auto chunkSize = propertyChunkMetadata.BlockSize;
-   streamSPtr->SetPosition(static_cast<LONGLONG>(streamSPtr->GetPosition() - PropertyChunkMetadata::Size));
+   streamSPtr->SetPosition(static_cast<std::int64_t>(streamSPtr->GetPosition() - PropertyChunkMetadata::Size));
 
-   while (streamSPtr->GetPosition() + chunkSize + sizeof(ULONG64) <= endOffset)
+   while (streamSPtr->GetPosition() + chunkSize + sizeof(std::uint64_t) <= endOffset)
    {
       // Read the entire chunk (plus the checksum and next chunk size) into memory.
 
-      ULONG32 size = chunkSize + sizeof(ULONG64) + sizeof(ULONG32);
+      std::uint32_t size = chunkSize + sizeof(std::uint64_t) + sizeof(std::uint32_t);
 
       bytesRead = 0;
       status = co_await streamSPtr->ReadAsync(*metadataStream, bytesRead, 0, size);
@@ -320,7 +321,7 @@ ktl::Awaitable<ULONG32> MetadataManager::ReadDiskMetadataAsync(
 
       // Read the checksum.
       metadataReader.Position = chunkSize;
-      ULONG64 checksum = 0L;
+      std::uint64_t checksum = 0L;
       metadataReader.Read(checksum);
 
       // Re-compute the checksum.
@@ -329,11 +330,11 @@ ktl::Awaitable<ULONG32> MetadataManager::ReadDiskMetadataAsync(
       if (checksum != expectedChecksum)
       {
          // todo: InvalidDataException
-         throw ktl::Exception(SF_STATUS_SERVICE_METADATA_MISMATCH);
+         throw ktl::Exception(Data::Utilities::StatusConverter::ServiceMetadataMismatch);
       }
 
       // Deserialize the value into memory
-      metadataReader.Position = sizeof(LONG32);
+      metadataReader.Position = sizeof(std::int32_t);
       ByteAlignedReaderWriterHelper::ReadPaddingUntilAligned(metadataReader);
       while (metadataReader.Position < chunkSize)
       {
@@ -341,40 +342,40 @@ ktl::Awaitable<ULONG32> MetadataManager::ReadDiskMetadataAsync(
          if (metadataTable.ContainsKey(fileMetadata->FileId))
          {
             // todo: InvalidDataException
-            throw ktl::Exception(SF_STATUS_SERVICE_METADATA_MISMATCH);
+            throw ktl::Exception(Data::Utilities::StatusConverter::ServiceMetadataMismatch);
          }
 
-         ULONG32 lFileId = fileMetadata->FileId;
+         std::uint32_t lFileId = fileMetadata->FileId;
          KInvariant(ktl::status::succeeded(status));
          metadataTable.Add(lFileId, fileMetadata);
          metadataCount++;
       }
 
       // Read the next chunk size
-      metadataReader.Position = chunkSize + sizeof(ULONG64);
+      metadataReader.Position = chunkSize + sizeof(std::uint64_t);
       metadataReader.Read(chunkSize);
-      streamSPtr->SetPosition(streamSPtr->GetPosition() - sizeof(ULONG32));
+      streamSPtr->SetPosition(streamSPtr->GetPosition() - sizeof(std::uint32_t));
    }
    // Consistency checks
-   if (streamSPtr->GetPosition() != static_cast<LONGLONG>(endOffset))
+   if (streamSPtr->GetPosition() != static_cast<std::int64_t>(endOffset))
    {
       // todo: InvalidDataException
-      throw ktl::Exception(SF_STATUS_SERVICE_METADATA_MISMATCH);
+      throw ktl::Exception(Data::Utilities::StatusConverter::ServiceMetadataMismatch);
    }
 
    if (metadataCount != properties.FileCount)
    {
       // todo: InvalidDataException
-      throw ktl::Exception(SF_STATUS_SERVICE_METADATA_MISMATCH);
+      throw ktl::Exception(Data::Utilities::StatusConverter::ServiceMetadataMismatch);
    }
 
    co_return fileId;
 }
 
 ktl::Awaitable<void> MetadataManager::WriteAsync(
-   __in MetadataTable& metadataTable,
-   __in ktl::io::KStream& stream,
-   __in KAllocator& allocator)
+   MetadataTable& metadataTable,
+   ktl::io::KStream& stream,
+   KAllocator& allocator)
 {
    ktl::io::KStream::SPtr streamSPtr(&stream);
    auto propertiesSPtr = co_await WriteDiskMetadataAsync(*metadataTable.Table, *streamSPtr, allocator);
@@ -383,7 +384,7 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
    // Write the properties
    FileBlock<MetadataManagerFileProperties::SPtr>::SerializerFunc propertiesSerializerFunction(propertiesSPtr.RawPtr(), &MetadataManagerFileProperties::Write);
    BlockHandle::SPtr propertiesHandleSPtr = nullptr;
-   NTSTATUS status = co_await FileBlock<MetadataManagerFileProperties::SPtr>::WriteBlockAsync(*streamSPtr, propertiesSerializerFunction, allocator, ktl::CancellationToken::None, propertiesHandleSPtr);
+   ktl::StatusCode status = co_await FileBlock<MetadataManagerFileProperties::SPtr>::WriteBlockAsync(*streamSPtr, propertiesSerializerFunction, allocator, ktl::CancellationToken::None, propertiesHandleSPtr);
    Diagnostics::Validate(status);
 
    // Write the footer
@@ -402,9 +403,9 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 }
 
 ktl::Awaitable<void> MetadataManager::WriteAsync(
-    __in MetadataTable& metadataTable,
-    __in KString const & filename,
-    __in KAllocator& allocator)
+    MetadataTable& metadataTable,
+    KString const & filename,
+    KAllocator& allocator)
 {
     // TODO: KWString should be replaced by KString once ktl apis are fixed 
     KWString filePath(allocator, filename);
@@ -413,7 +414,7 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 
     auto status = co_await KBlockFile::CreateSparseFileAsync(
         filePath,
-        TRUE,
+        true,
         KBlockFile::CreateDisposition::eCreateAlways,
         KBlockFile::eInheritFileSecurity,
         blockFileSPtr,
@@ -458,13 +459,13 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 
 
  ktl::Awaitable<MetadataManagerFileProperties::SPtr> MetadataManager::WriteDiskMetadataAsync(
-    __in Data::IDictionary<ULONG32, FileMetadata::SPtr>& metadataTable,
-    __in ktl::io::KStream& outputStream,
-    __in KAllocator& allocator)
+    Data::IDictionary<std::uint32_t, FileMetadata::SPtr>& metadataTable,
+    ktl::io::KStream& outputStream,
+    KAllocator& allocator)
 {
    ktl::io::KStream::SPtr outputStreamSPtr(&outputStream);
    MetadataManagerFileProperties::SPtr propertiesSPtr= nullptr;
-   NTSTATUS status = MetadataManagerFileProperties::Create(allocator, propertiesSPtr);
+   ktl::StatusCode status = MetadataManagerFileProperties::Create(allocator, propertiesSPtr);
    Diagnostics::Validate(status);
    bool startOfChunk = true;
 
@@ -473,11 +474,11 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
    status = SharedBinaryWriter::Create(allocator, metadataWriterSPtr);
    Diagnostics::Validate(status);
 
-   KSharedPtr<IEnumerator<KeyValuePair<ULONG32, FileMetadata::SPtr>>> enumerator = metadataTable.GetEnumerator();
+   KSharedPtr<IEnumerator<KeyValuePair<std::uint32_t, FileMetadata::SPtr>>> enumerator = metadataTable.GetEnumerator();
    
    while(enumerator->MoveNext())
    {
-      KeyValuePair<ULONG32, FileMetadata::SPtr> entry = enumerator->Current();
+      KeyValuePair<std::uint32_t, FileMetadata::SPtr> entry = enumerator->Current();
       FileMetadata::SPtr metadataSPtr = entry.Value;
 
       if (startOfChunk)
@@ -515,12 +516,12 @@ ktl::Awaitable<void> MetadataManager::WriteAsync(
 }
 
 Awaitable<void> MetadataManager::SafeFileReplaceAsync(
-    __in KString const & checkpointFileName,
-    __in KString const & temporaryCheckpointFileName,
-    __in KString const & backupCheckpointFileName,
-    __in bool isValueAReferenceType,
-    __in StoreTraceComponent & traceComponent,
-    __in KAllocator & allocator)
+    KString const & checkpointFileName,
+    KString const & temporaryCheckpointFileName,
+    KString const & backupCheckpointFileName,
+    bool isValueAReferenceType,
+    StoreTraceComponent & traceComponent,
+    KAllocator & allocator)
 {
     StoreEventSource::Events->MetadataManagerSafeFileReplace(traceComponent.PartitionId, traceComponent.TraceTag, L"starting");
 
@@ -539,9 +540,9 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
         throw Exception(STATUS_INVALID_PARAMETER_3);
     }
 
-    bool currentExists = Common::File::Exists(checkpointFileName.operator LPCWSTR());
-    bool tempExists = Common::File::Exists(temporaryCheckpointFileName.operator LPCWSTR());
-    bool backupExists = Common::File::Exists(backupCheckpointFileName.operator LPCWSTR());
+    bool currentExists = StorageFile::Exists(checkpointFileName.operator wchar_t const *());
+    bool tempExists = StorageFile::Exists(temporaryCheckpointFileName.operator wchar_t const *());
+    bool backupExists = StorageFile::Exists(backupCheckpointFileName.operator wchar_t const *());
 
     ASSERT_IFNOT(tempExists, "{0}: Expected temp checkpoint file {1} to exist", traceComponent.AssertTag, tempExists);
 
@@ -571,7 +572,7 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
     Common::ErrorCode errorCode;
     if (backupExists)
     {
-       errorCode = Common::File::Delete2(backupCheckpointFileName.operator LPCWSTR());
+       errorCode = StorageFile::Delete(backupCheckpointFileName.operator wchar_t const *());
        if (errorCode.IsSuccess() == false)
        {
           throw Exception(errorCode.ToHResult());
@@ -582,7 +583,7 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
     if (!currentExists)
     {
         StoreEventSource::Events->MetadataManagerSafeFileReplaceMoving(traceComponent.PartitionId, traceComponent.TraceTag, ToStringLiteral(temporaryCheckpointFileName), ToStringLiteral(checkpointFileName));
-        errorCode = Common::File::Move(temporaryCheckpointFileName.operator LPCWSTR(), checkpointFileName.operator LPCWSTR(), false);
+        errorCode = StorageFile::Move(temporaryCheckpointFileName.operator wchar_t const *(), checkpointFileName.operator wchar_t const *(), false);
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(errorCode.ToHResult());
@@ -593,13 +594,13 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
         // Current exists, so we must have gotten here only after writing a valid next checkpoint file.
         StoreEventSource::Events->MetadataManagerSafeFileReplaceReplacing(traceComponent.PartitionId, traceComponent.TraceTag, ToStringLiteral(temporaryCheckpointFileName), ToStringLiteral(checkpointFileName));
 
-        errorCode = Common::File::Move(checkpointFileName.operator LPCWSTR(), backupCheckpointFileName.operator LPCWSTR(), false);
+        errorCode = StorageFile::Move(checkpointFileName.operator wchar_t const *(), backupCheckpointFileName.operator wchar_t const *(), false);
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(errorCode.ToHResult());
         }
 
-        errorCode = Common::File::Move(temporaryCheckpointFileName.operator LPCWSTR(), checkpointFileName.operator LPCWSTR(), false);
+        errorCode = StorageFile::Move(temporaryCheckpointFileName.operator wchar_t const *(), checkpointFileName.operator wchar_t const *(), false);
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(errorCode.ToHResult());
@@ -607,7 +608,7 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
 
         // Since the move completed successfully, we need to delete the bkpFilePath. This is best-effort cleanup.
         StoreEventSource::Events->MetadataManagerSafeFileReplaceDeleting(traceComponent.PartitionId, traceComponent.TraceTag, ToStringLiteral(backupCheckpointFileName));
-        errorCode = Common::File::Delete2(backupCheckpointFileName.operator LPCWSTR());
+        errorCode = StorageFile::Delete(backupCheckpointFileName.operator wchar_t const *());
         if (errorCode.IsSuccess() == false)
         {
             throw Exception(errorCode.ToHResult());
@@ -620,8 +621,8 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
 }
 
  ktl::Awaitable<void>MetadataManager::FlushMemoryBufferAsync(
-    __in ktl::io::KStream& stream,
-    __in SharedBinaryWriter& binaryWriter)
+    ktl::io::KStream& stream,
+    SharedBinaryWriter& binaryWriter)
  {
     SharedBinaryWriter::SPtr writerSPtr(&binaryWriter);
     ktl::io::KStream::SPtr outputStreamSPtr(&stream);
@@ -634,11 +635,11 @@ Awaitable<void> MetadataManager::SafeFileReplaceAsync(
     writerSPtr->Position = chunkSize;
 
     // Checksum the chunk
-    ULONG64 checksum = CRC64::ToCRC64(*writerSPtr->GetBuffer(0), 0, writerSPtr->Position);
+    std::uint64_t checksum = CRC64::ToCRC64(*writerSPtr->GetBuffer(0), 0, writerSPtr->Position);
     writerSPtr->Write(checksum);
 
     // Write to disk
-    NTSTATUS status = co_await outputStreamSPtr->WriteAsync(*writerSPtr->GetBuffer(0), 0, writerSPtr->Position);
+    ktl::StatusCode status = co_await outputStreamSPtr->WriteAsync(*writerSPtr->GetBuffer(0), 0, writerSPtr->Position);
     KInvariant(ktl::status::succeeded(status));
 
     // Do not reset the buffer since the buffer is not re-used here.

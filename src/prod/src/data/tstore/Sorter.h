@@ -26,15 +26,15 @@ namespace Data
             // For general usage, the function returns the index of the given value in the array. But if the array does not have the input value, it returns
             // the complement of the position which is the index of the first element that is larger than the value(in ascending case). So if the function 
             // returns a negative value, use a complement to get the position to insert to keep order.
-            static LONG32 BinarySearch(
-                __in T const & value,
-                __in bool isAscending,
-                __in IComparer<T>& comparer,
-                __inout KSharedPtr<KSharedArray<T>> & array)
+            static std::int32_t BinarySearch(
+                T const & value,
+                bool isAscending,
+                IComparer<T>& comparer,
+                KSharedPtr<KSharedArray<T>> & array)
             {
                 // if the ordering of the array is different, just change the sign of the comparer
                 // Get the initial range of the array
-                LONG32 left = 0, right = array->Count() - 1, sign = isAscending ? -1 : 1;
+                std::int32_t left = 0, right = array->Count() - 1, sign = isAscending ? -1 : 1;
 
                 // Every time pick the middle point to compare with the input value. If the array is in 
                 // descending order, and the input value is larger than the value in middle point, then we choose left part,
@@ -43,7 +43,7 @@ namespace Data
                 while (left <= right)
                 {
                     // instead of using (left + right) /2 to avoid right is very large and the add operation overflow
-                    LONG32 mid = left + (right - left) / 2;
+                    std::int32_t mid = left + (right - left) / 2;
 
                     // If the value is found in the array, return the position
                     if(comparer.Compare(value, (*array)[mid]) == 0)
@@ -68,14 +68,14 @@ namespace Data
             }
 
          static void QuickSort(
-            __in LONG32 left,
-            __in LONG32 right,
-            __in bool isAscending,
-            __in IComparer<T>& comparer,
-            __inout KSharedPtr<KSharedArray<T>> & array)
+            std::int32_t left,
+            std::int32_t right,
+            bool isAscending,
+            IComparer<T>& comparer,
+            KSharedPtr<KSharedArray<T>> & array)
          {
             // if the ordering of the array is different, just change the sign of the comparer
-            LONG32 sign = isAscending ? -1 : 1;
+            std::int32_t sign = isAscending ? -1 : 1;
 
             // If the array less then 2 items, it means array is empty or 1 item, don't need to sort
             if (array->Count() < 2 && left < right)
@@ -85,10 +85,10 @@ namespace Data
 
             // Check the array count first to avoid count = 0 and the minus 1 operation overflow
             // left or right cursor can not be out of metadataArray's range
-            KInvariant(left >= 0 && static_cast<ULONG>(left) <= array->Count() - 1);
-            KInvariant(right >= 0 && static_cast<ULONG>(right) <= array->Count() - 1);
+            KInvariant(left >= 0 && static_cast<std::uint32_t>(left) <= array->Count() - 1);
+            KInvariant(right >= 0 && static_cast<std::uint32_t>(right) <= array->Count() - 1);
 
-            LONG32 i = left, j = right;
+            std::int32_t i = left, j = right;
             auto pivot = (*array)[i + (j - i) / 2];
 
             while (i <= j)
@@ -123,9 +123,9 @@ namespace Data
          }
 
          static void QuickSort(
-            __in bool isAscending,
-            __in IComparer<T>& comparer,
-            __inout KSharedPtr<KSharedArray<T>> & array)
+            bool isAscending,
+            IComparer<T>& comparer,
+            KSharedPtr<KSharedArray<T>> & array)
          {
             // Check the array count here to avoid count = 0 and the minus 1 operation overflow
             if (array->Count() < 2)
@@ -133,7 +133,7 @@ namespace Data
                return;
             }
 
-            QuickSort(0, static_cast<LONG32>(array->Count() - 1), isAscending, comparer, array);
+            QuickSort(0, static_cast<std::int32_t>(array->Count() - 1), isAscending, comparer, array);
          }
       };
    }

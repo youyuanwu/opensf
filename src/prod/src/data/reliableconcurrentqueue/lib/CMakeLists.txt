@@ -6,9 +6,10 @@ set( LINUX_SOURCES
 
 include_directories("..")
 
-add_library(objects_ReliableConcurrentQueue OBJECT ${LINUX_SOURCES})
-
-if(NOT BUILD_SF_NATIVE)
+if(BUILD_SF_NATIVE)
+    opensf_storage_policy_objects(objects_ReliableConcurrentQueue ${LINUX_SOURCES})
+else()
+    add_library(objects_ReliableConcurrentQueue OBJECT ${LINUX_SOURCES})
     target_sources(objects_ReliableConcurrentQueue PRIVATE ../stdafx.cpp)
     add_precompiled_header(objects_ReliableConcurrentQueue ../stdafx.h FORCEINCLUDE)
 endif()

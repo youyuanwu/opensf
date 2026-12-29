@@ -9,7 +9,7 @@ namespace Data
 {
     namespace LoggingReplicator
     {
-        interface IReplicatedLogManager
+        struct IReplicatedLogManager
         {
             K_SHARED_INTERFACE(IReplicatedLogManager);
 
@@ -30,17 +30,17 @@ namespace Data
             virtual LogRecordLib::ProgressVector::SPtr get_ProgressVectorValue() const = 0;
 
             virtual TxnReplicator::Epoch GetEpoch(
-                __in FABRIC_SEQUENCE_NUMBER LSN) const = 0;
+                FABRIC_SEQUENCE_NUMBER LSN) const = 0;
 
             virtual LogRecordLib::IndexingLogRecord::CSPtr GetIndexingLogRecordForBackup() const = 0;
 
-            virtual NTSTATUS ReplicateAndLog(
-                __in LogRecordLib::LogicalLogRecord & record,
-                __out LONG64 & bufferedBytes,
-                __in_opt TransactionManager * const transactionManager = nullptr) = 0;
+            virtual ktl::StatusCode ReplicateAndLog(
+                LogRecordLib::LogicalLogRecord & record,
+                std::int64_t & bufferedBytes,
+                TransactionManager * const transactionManager = nullptr) = 0;
 
             virtual void Information(
-                __in LogRecordLib::InformationEvent::Enum type) = 0;
+                LogRecordLib::InformationEvent::Enum type) = 0;
         };
     }
 }

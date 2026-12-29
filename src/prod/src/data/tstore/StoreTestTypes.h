@@ -1,5 +1,7 @@
 #pragma once
 
+#include "data/txnreplicator/FactoryTypes.h"
+#include "Common/File.h"
 #include "StoreTypes.h"
 #include "Common/CommonConfig.h"
 #include "data/testcommon/TestPartitionTypes.h"

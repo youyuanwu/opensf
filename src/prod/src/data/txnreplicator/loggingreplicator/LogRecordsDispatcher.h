@@ -27,12 +27,12 @@ namespace Data
             //
             // Invoked by the log writer after the log records have been written to disk
             //
-            void DispatchLoggedRecords(__in LoggedRecords const & loggedRecords);
+            void DispatchLoggedRecords(LoggedRecords const & loggedRecords);
 
             // 
             // Invoked by loggingreplicatorimpl during change role to active secondary
             //
-            ktl::Awaitable<NTSTATUS> DrainAndPauseDispatchAsync();
+            ktl::Awaitable<ktl::StatusCode> DrainAndPauseDispatchAsync();
 
             // 
             // Invoked by loggingreplicatorimpl after change role to active secondary on state manager
@@ -42,13 +42,13 @@ namespace Data
         protected:
 
             LogRecordsDispatcher(
-                __in Utilities::PartitionedReplicaId const & traceId,
-                __in IOperationProcessor & processor,
-                __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
+                Utilities::PartitionedReplicaId const & traceId,
+                IOperationProcessor & processor,
+                TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig);
 
             void PrepareToProcessRecord(
-                __in LogRecordLib::LogRecord & record,
-                __in RecordProcessingMode::Enum processingMode);
+                LogRecordLib::LogRecord & record,
+                RecordProcessingMode::Enum processingMode);
 
             ktl::Awaitable<void> PauseDispatchingIfNeededAsync(LogRecordLib::LogRecord & record);
 
@@ -58,7 +58,7 @@ namespace Data
 
 
             // Pointer to a configuration object shared throughout this replicator instance
-            std::atomic<LONG64> numberOfSpawnedTransactions_;
+            std::atomic<std::int64_t> numberOfSpawnedTransactions_;
             TxnReplicator::TRInternalSettingsSPtr const transactionalReplicatorConfig_;
             KSharedArray<LoggedRecords::CSPtr>::SPtr processingRecords_;
             IOperationProcessor::SPtr recordsProcessor_;

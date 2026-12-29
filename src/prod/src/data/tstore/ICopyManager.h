@@ -8,14 +8,14 @@ namespace Data
 {
     namespace TStore
     {
-        interface ICopyManager
+        struct ICopyManager
         {
             K_SHARED_INTERFACE(ICopyManager)
         public:
             __declspec(property(get = get_IsCopyCompleted)) bool IsCopyCompleted;
             virtual bool get_IsCopyCompleted() = 0;
 
-            virtual ktl::Awaitable<void> AddCopyDataAsync(__in OperationData const & data) = 0;
+            virtual ktl::Awaitable<void> AddCopyDataAsync(OperationData const & data) = 0;
             virtual ktl::Awaitable<void> CloseAsync() = 0;
         };
     }

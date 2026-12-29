@@ -25,13 +25,13 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IReadableStoreComponent)
 
         public:
-            static NTSTATUS Create(
-                __in IConsolidationProvider<TKey, TValue> & consolidationProvider,
-                __in StoreTraceComponent & traceComponent,
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                IConsolidationProvider<TKey, TValue> & consolidationProvider,
+                StoreTraceComponent & traceComponent,
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(CONSOLIDATIONMANAGER_TAG, allocator) ConsolidationManager(
                     consolidationProvider,
                     traceComponent);
@@ -52,13 +52,13 @@ namespace Data
                 return STATUS_SUCCESS;
             }
 
-            __declspec(property(get = get_NumberOfDeltasToBeConsolidated, put = set_NumberOfDeltasToBeConsolidated)) ULONG32 NumberOfDeltasToBeConsolidated;
-            ULONG32 get_NumberOfDeltasToBeConsolidated() const
+            __declspec(property(get = get_NumberOfDeltasToBeConsolidated, put = set_NumberOfDeltasToBeConsolidated)) std::uint32_t NumberOfDeltasToBeConsolidated;
+            std::uint32_t get_NumberOfDeltasToBeConsolidated() const
             {
                return numberOfDeltasToBeConsolidated_;
             }
 
-            void set_NumberOfDeltasToBeConsolidated(__in ULONG32 value)
+            void set_NumberOfDeltasToBeConsolidated(std::uint32_t value)
             {
                numberOfDeltasToBeConsolidated_ = value;
             }
@@ -70,16 +70,16 @@ namespace Data
                 return aggregatedStoreComponentSPtr_.Get();
             }
             
-            static int CompareEnumerators(__in KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & one, __in KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & two)
+            static int CompareEnumerators(KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & one, KSharedPtr<DifferentialStateEnumerator<TKey, TValue>> const & two)
             {
                return one->Compare(*two);
             }
 
             ktl::Task ConsolidateAsync(
-               __in MetadataTable& metadataTable,
-               __in ktl::AwaitableCompletionSource<PostMergeMetadataTableInformation::SPtr>& completionSource,
-               __in StorePerformanceCountersSPtr & perfCounters,
-               __in ktl::CancellationToken const cancellationToken)
+               MetadataTable& metadataTable,
+               ktl::AwaitableCompletionSource<PostMergeMetadataTableInformation::SPtr>& completionSource,
+               StorePerformanceCountersSPtr & perfCounters,
+               ktl::CancellationToken const cancellationToken)
             {
                KShared$ApiEntry();
 
@@ -161,7 +161,7 @@ namespace Data
 
                   KPriorityQueue<KSharedPtr<DifferentialStateEnumerator<TKey, TValue>>> differentials(CompareEnumerators);
 
-                  for (ULONG32 i = snapshotOfHighestIndexOnConsolidation_; i >= 1; i--)
+                  for (std::uint32_t i = snapshotOfHighestIndexOnConsolidation_; i >= 1; i--)
                   {
                      KSharedPtr<DifferentialStoreComponent<TKey, TValue>> differentialState = nullptr;
                      bool result = cachedAggregatedComponentSPtr->DeltaDifferentialStateList->TryGetValue(i, differentialState);
@@ -293,8 +293,8 @@ namespace Data
                         auto previousVersionSPtr = differentialStateVersionsSPtr->PreviousVersionSPtr;
                         if (previousVersionSPtr != nullptr)
                         {
-                           LONG64 previousVersionSequenceNumber = previousVersionSPtr->GetVersionSequenceNumber();
-                           LONG64 currentVersionSequenceNumber = differentialStateVersionsSPtr->CurrentVersionSPtr->GetVersionSequenceNumber();
+                           std::int64_t previousVersionSequenceNumber = previousVersionSPtr->GetVersionSequenceNumber();
+                           std::int64_t currentVersionSequenceNumber = differentialStateVersionsSPtr->CurrentVersionSPtr->GetVersionSequenceNumber();
                            STORE_ASSERT(previousVersionSequenceNumber < currentVersionSequenceNumber, "Previous version lsn={1} should be less than current version lsn={2}", previousVersionSequenceNumber, currentVersionSequenceNumber);
 
                            ProcessToBeRemovedVersions(differntialStateKey, *currentVersionSPtr, *previousVersionSPtr, *metadataTableSPtr);
@@ -365,7 +365,7 @@ namespace Data
                   // Call merge before switching states
 
                   // If any files fall below the threshold, merge them together
-                  std::vector<ULONG32> mergeFileIds;
+                  std::vector<std::uint32_t> mergeFileIds;
                   if (
                       consolidationProviderSPtr_->HasPersistedState &&
                       co_await consolidationProviderSPtr_->MergeHelperSPtr->ShouldMerge(*metadataTableSPtr, mergeFileIds))
@@ -407,7 +407,7 @@ namespace Data
                   K_LOCK_BLOCK(indexLock_)
                   {
                      // Fetch new delta states, if any from aggregatedstate, before restting it
-                     for (ULONG32 i = snapshotOfHighestIndexOnConsolidation_ + 1; i <= cachedAggregatedComponentSPtr_->Index; i++)
+                     for (std::uint32_t i = snapshotOfHighestIndexOnConsolidation_ + 1; i <= cachedAggregatedComponentSPtr_->Index; i++)
                      {
                         KSharedPtr<DifferentialStoreComponent<TKey, TValue>> diffComponent = nullptr;
                         cachedAggregatedComponentSPtr_->DeltaDifferentialStateList->TryGetValue(i, diffComponent);
@@ -425,7 +425,7 @@ namespace Data
                }
             }
 
-            void AppendDeltaDifferentialState(__in DifferentialStoreComponent<TKey, TValue>& deltaState)
+            void AppendDeltaDifferentialState(DifferentialStoreComponent<TKey, TValue>& deltaState)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");;
@@ -446,7 +446,7 @@ namespace Data
                }
             }
 
-            void Add(__in TKey key, __in VersionedItem<TValue>& value)
+            void Add(TKey key, VersionedItem<TValue>& value)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");;
@@ -454,7 +454,7 @@ namespace Data
                cachedAggregratedStoreComponentSPtr->GetConsolidatedState()->Add(key, value);
             }
 
-            virtual bool ContainsKey(__in TKey& key) const override
+            virtual bool ContainsKey(TKey& key) const override
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -462,7 +462,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->ContainsKey(key);
             }
 
-            virtual KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key) const override
+            virtual KSharedPtr<VersionedItem<TValue>> Read(TKey& key) const override
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -470,7 +470,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->Read(key);
             }
 
-            KSharedPtr<VersionedItem<TValue>> Read(__in TKey& key, __in LONG64 visbilityLsn) const
+            KSharedPtr<VersionedItem<TValue>> Read(TKey& key, std::int64_t visbilityLsn) const
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -478,7 +478,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->Read(key, visbilityLsn);
             }
 
-            KSharedPtr<IEnumerator<TKey>> GetSortedKeyEnumerable(__in bool useFirstKey, __in TKey & firstKey, __in bool useLastKey, __in TKey & lastKey)
+            KSharedPtr<IEnumerator<TKey>> GetSortedKeyEnumerable(bool useFirstKey, TKey & firstKey, bool useLastKey, TKey & lastKey)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -494,7 +494,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->GetKeysAndValuesEnumerator();
             }
 
-            LONG64 Count()
+            std::int64_t Count()
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -502,7 +502,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->Count();
             }
 
-            LONG64 GetMemorySize(__in LONG64 estimatedKeySize)
+            std::int64_t GetMemorySize(std::int64_t estimatedKeySize)
             {
                auto cachedAggregratedStoreComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregratedStoreComponentSPtr != nullptr, "cachedAggregratedStoreComponentSPtr != nullptr");
@@ -510,7 +510,7 @@ namespace Data
                return cachedAggregratedStoreComponentSPtr->GetMemorySize(estimatedKeySize);
             }
 
-            void AddToMemorySize(__in LONG64 size)
+            void AddToMemorySize(std::int64_t size)
             {
                if (newAggregatedStoreComponentSPtr_ != nullptr)
                {
@@ -524,19 +524,19 @@ namespace Data
             }
 
             void ProcessToBeRemovedVersions(
-               __in TKey & key,
-               __in VersionedItem<TValue> & nextVersion,
-               __in VersionedItem<TValue> & versionToBeDeleted,
-               __in MetadataTable & metadataTable)
+               TKey & key,
+               VersionedItem<TValue> & nextVersion,
+               VersionedItem<TValue> & versionToBeDeleted,
+               MetadataTable & metadataTable)
             {
                // Assert that the versionsequence is in the correct order.
-               LONG64 sequenceNumberToBeDeleted = versionToBeDeleted.GetVersionSequenceNumber();
-               LONG64 nextSequenceNumber = nextVersion.GetVersionSequenceNumber();
+               std::int64_t sequenceNumberToBeDeleted = versionToBeDeleted.GetVersionSequenceNumber();
+               std::int64_t nextSequenceNumber = nextVersion.GetVersionSequenceNumber();
 
                STORE_ASSERT(sequenceNumberToBeDeleted < nextSequenceNumber, "sequenceNumber < nextSequenceNumber");
 
                TxnReplicator::TryRemoveVersionResult::SPtr removeVersionResult;
-               NTSTATUS status = consolidationProviderSPtr_->TransactionalReplicatorSPtr->TryRemoveVersion(consolidationProviderSPtr_->StateProviderId, sequenceNumberToBeDeleted, nextSequenceNumber, removeVersionResult);
+               ktl::StatusCode status = consolidationProviderSPtr_->TransactionalReplicatorSPtr->TryRemoveVersion(consolidationProviderSPtr_->StateProviderId, sequenceNumberToBeDeleted, nextSequenceNumber, removeVersionResult);
 
                Diagnostics::Validate(status);
 
@@ -596,10 +596,10 @@ namespace Data
                }
             }
 
-            ULONG32 SweepConsolidatedState(__in ktl::CancellationToken const & cancellationToken)
+            std::uint32_t SweepConsolidatedState(ktl::CancellationToken const & cancellationToken)
             {
                cancellationToken.ThrowIfCancellationRequested();
-               ULONG32 sweepCount = 0;
+               std::uint32_t sweepCount = 0;
                auto cachedAggregatedComponentSPtr = aggregatedStoreComponentSPtr_.Get();
                STORE_ASSERT(cachedAggregatedComponentSPtr != nullptr, "cachedNewAggregatedComponentSPtr == nullptr");
 
@@ -638,7 +638,7 @@ namespace Data
 
                // Iterate through delta differential states here
                KSharedPtr<SweepEnumerator<TKey, TValue>> valuesForSweepEnumeratorSPtr = nullptr;
-               NTSTATUS status = SweepEnumerator<TKey, TValue>::Create(
+               ktl::StatusCode status = SweepEnumerator<TKey, TValue>::Create(
                    *cachedAggregatedComponentSPtr->DeltaDifferentialStateList, 
                    cachedAggregatedComponentSPtr->Index, 
                    this->GetThisAllocator(), 
@@ -678,11 +678,11 @@ namespace Data
 
         private:
             ktl::Awaitable<PostMergeMetadataTableInformation::SPtr> MergeAsync(
-                __in MetadataTable & mergeTable,
-                std::vector<ULONG32> fileIds,
-                __in ConsolidatedStoreComponent<TKey, TValue> & newConsolidatedState,
-                __in StorePerformanceCountersSPtr & perfCounters,
-                __in ktl::CancellationToken const cancellationToken)
+                MetadataTable & mergeTable,
+                std::vector<std::uint32_t> fileIds,
+                ConsolidatedStoreComponent<TKey, TValue> & newConsolidatedState,
+                StorePerformanceCountersSPtr & perfCounters,
+                ktl::CancellationToken const cancellationToken)
             {
                 StoreEventSource::Events->ConsolidationManagerMergeAsync(traceComponent_->PartitionId, traceComponent_->TraceTag, L"started");
                 
@@ -745,7 +745,7 @@ namespace Data
                     isOpened = true;
 
                     SharedBinaryWriter::SPtr keyMemoryBufferSPtr = nullptr;
-                    NTSTATUS status = SharedBinaryWriter::Create(this->GetThisAllocator(), keyMemoryBufferSPtr);
+                    ktl::StatusCode status = SharedBinaryWriter::Create(this->GetThisAllocator(), keyMemoryBufferSPtr);
                     Diagnostics::Validate(status);
 
                     SharedBinaryWriter::SPtr valueMemoryBufferSPtr = nullptr;
@@ -780,7 +780,7 @@ namespace Data
 
                         auto keyToWrite = enumeratorSPtr->GetCurrent()->Key;
                         auto valueToWriteSPtr = enumeratorSPtr->GetCurrent()->Value;
-                        LONG64 timestampForValueToWrite = enumeratorSPtr->GetCurrent()->LogicalTimeStamp;
+                        std::int64_t timestampForValueToWrite = enumeratorSPtr->GetCurrent()->LogicalTimeStamp;
 
                         // Ignore all duplicate keys with smaller LSNs
                         while (true)
@@ -965,8 +965,8 @@ namespace Data
 
                        mergedFileMetadataSPtr->CheckpointFileSPtr = *checkpointFileSPtr;
 
-                       ULONG64 writeBytes = co_await checkpointFileSPtr->GetTotalFileSizeAsync(this->GetThisAllocator());
-                       ULONG64 writeBytesPerSecond = checkpointPerfCounterWriter.UpdatePerformanceCounter(writeBytes);
+                       std::uint64_t writeBytes = co_await checkpointFileSPtr->GetTotalFileSizeAsync(this->GetThisAllocator());
+                       std::uint64_t writeBytesPerSecond = checkpointPerfCounterWriter.UpdatePerformanceCounter(writeBytes);
 
                        StoreEventSource::Events->CheckpointFileWriteBytesPerSec(
                            traceComponent_->PartitionId, traceComponent_->TraceTag,
@@ -1009,8 +1009,8 @@ namespace Data
 
                    if (fileIsEmpty)
                    {
-                       Common::File::Delete(keyFileSPtr->FileName->operator LPCWSTR(), true);
-                       Common::File::Delete(valueFileSPtr->FileName->operator LPCWSTR(), true);
+                       Data::Utilities::StorageFile::DeleteOrThrow(keyFileSPtr->FileName->operator wchar_t const *());
+                       Data::Utilities::StorageFile::DeleteOrThrow(valueFileSPtr->FileName->operator wchar_t const *());
                    }
                 }
 
@@ -1028,7 +1028,7 @@ namespace Data
                 co_return mergeMetadataTableInformationSPtr;
             }
 
-           void MovePreviousVersionItemsToSnapshotContainerIfNeeded(__in ULONG32 highestIndex, __in MetadataTable& metadataTable)
+           void MovePreviousVersionItemsToSnapshotContainerIfNeeded(std::uint32_t highestIndex, MetadataTable& metadataTable)
            {
               KSharedPtr<DifferentialStoreComponent<TKey, TValue>> deltaDifferentialState = nullptr;
 
@@ -1056,15 +1056,15 @@ namespace Data
               }
            }
 
-           ktl::Task RemoveFromContainer(__in TxnReplicator::EnumerationCompletionResult & completionResult)
+           ktl::Task RemoveFromContainer(TxnReplicator::EnumerationCompletionResult & completionResult)
            {
               KShared$ApiEntry();
               TxnReplicator::EnumerationCompletionResult::SPtr completionSPtr = &completionResult;
 
               try
               {
-                  ktl::Awaitable<LONG64> notification = completionSPtr->Notification;
-                  LONG64 visibilitySequenceNumber = co_await notification;
+                  ktl::Awaitable<std::int64_t> notification = completionSPtr->Notification;
+                  std::int64_t visibilitySequenceNumber = co_await notification;
                   co_await consolidationProviderSPtr_->SnapshotContainerSPtr->RemoveAsync(visibilitySequenceNumber);
 
                   co_return;
@@ -1101,18 +1101,18 @@ namespace Data
                KGuid guid;
                guid.CreateNew();
                KString::SPtr stringSPtr = nullptr;
-               NTSTATUS status = KString::Create(stringSPtr, this->GetThisAllocator(), KStringView::MaxGuidString);
+               ktl::StatusCode status = KString::Create(stringSPtr, this->GetThisAllocator(), KStringView::MaxGuidString);
                Diagnostics::Validate(status);
-               BOOLEAN result = stringSPtr->FromGUID(guid);
-               STORE_ASSERT(result == TRUE, "failed to load GUID into string");
+               bool result = stringSPtr->FromGUID(guid);
+               STORE_ASSERT(result == true, "failed to load GUID into string");
                stringSPtr->SetNullTerminator();
                return stringSPtr;
            }
 
-           ktl::Awaitable<ULONG32> CreateNewCheckpointFilesAsync(
-               __out KString::SPtr & fileNameSPtr,
-               __out KeyCheckpointFile::SPtr & keyFileSPtr, 
-               __out ValueCheckpointFile::SPtr & valueFileSPtr)
+           ktl::Awaitable<std::uint32_t> CreateNewCheckpointFilesAsync(
+               KString::SPtr & fileNameSPtr,
+               KeyCheckpointFile::SPtr & keyFileSPtr,
+               ValueCheckpointFile::SPtr & valueFileSPtr)
            {
                auto fileId = consolidationProviderSPtr_->IncrementFileId();
 
@@ -1126,7 +1126,7 @@ namespace Data
                co_return fileId;
            }
 
-           KString::SPtr CombinePaths(__in KStringView const & directory, __in KStringView const & filename, __in KStringView const & extension)
+           KString::SPtr CombinePaths(KStringView const & directory, KStringView const & filename, KStringView const & extension)
            {
                KString::SPtr filePathSPtr;
                auto status = KString::Create(filePathSPtr, this->GetThisAllocator(), L"");
@@ -1143,7 +1143,7 @@ namespace Data
                return filePathSPtr;
            }
 
-           void AssertException(__in KStringView const & methodName, __in ktl::Exception const & exception)
+           void AssertException(KStringView const & methodName, ktl::Exception const & exception)
            {
                KDynStringA stackString(this->GetThisAllocator());
                Diagnostics::GetExceptionStackTrace(exception, stackString);
@@ -1156,23 +1156,23 @@ namespace Data
            }
 
            ConsolidationManager(
-               __in IConsolidationProvider<TKey, TValue> & consolidationProvider, 
-               __in StoreTraceComponent & traceComponent);
+               IConsolidationProvider<TKey, TValue> & consolidationProvider,
+               StoreTraceComponent & traceComponent);
 
             KSharedPtr<IConsolidationProvider<TKey, TValue>> consolidationProviderSPtr_;
             ThreadSafeSPtrCache<AggregatedStoreComponent<TKey, TValue>> aggregatedStoreComponentSPtr_;
             KSharedPtr<AggregatedStoreComponent<TKey, TValue>> newAggregatedStoreComponentSPtr_;
             std::mutex indexLock_;
-            ULONG32 numberOfDeltasToBeConsolidated_;
-            ULONG32 snapshotOfHighestIndexOnConsolidation_;
+            std::uint32_t numberOfDeltasToBeConsolidated_;
+            std::uint32_t snapshotOfHighestIndexOnConsolidation_;
 
             StoreTraceComponent::SPtr traceComponent_;
         };
 
         template <typename TKey, typename TValue>
         ConsolidationManager<TKey, TValue>::ConsolidationManager(
-            __in IConsolidationProvider<TKey, TValue> & consolidationProvider, 
-            __in StoreTraceComponent & traceComponent) :
+            IConsolidationProvider<TKey, TValue> & consolidationProvider,
+            StoreTraceComponent & traceComponent) :
            traceComponent_(&traceComponent),
            consolidationProviderSPtr_(&consolidationProvider),
            aggregatedStoreComponentSPtr_(nullptr),
@@ -1180,7 +1180,7 @@ namespace Data
            numberOfDeltasToBeConsolidated_(Constants::DefaultNumberOfDeltasTobeConsolidated)
         {
            KSharedPtr<AggregatedStoreComponent<TKey, TValue>> aggregatedStoreComponentSPtr = nullptr;
-           NTSTATUS status = AggregatedStoreComponent<TKey, TValue>::Create(*consolidationProviderSPtr_->KeyComparerSPtr, traceComponent, this->GetThisAllocator(), aggregatedStoreComponentSPtr);
+           ktl::StatusCode status = AggregatedStoreComponent<TKey, TValue>::Create(*consolidationProviderSPtr_->KeyComparerSPtr, traceComponent, this->GetThisAllocator(), aggregatedStoreComponentSPtr);
            if (!ktl::status::succeeded(status))
            {
               this->SetConstructorStatus(status);

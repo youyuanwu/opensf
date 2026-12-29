@@ -3,7 +3,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "VersionTypes.h"
+#include "DiagnosticTypes.h"
+#include "Constants.h"
 
 import std;
 import opensf.common.tracing;

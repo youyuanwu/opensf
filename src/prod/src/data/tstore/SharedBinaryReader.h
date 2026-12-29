@@ -16,14 +16,14 @@ namespace Data
             K_FORCE_SHARED(SharedBinaryReader)
 
         public:
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KAllocator& Allocator,
-                    __in KBuffer& buffer,
-                    __out SharedBinaryReader::SPtr& Result);
+                    KAllocator& Allocator,
+                    KBuffer& buffer,
+                    SharedBinaryReader::SPtr& Result);
 
         private:
-            SharedBinaryReader(__in KBuffer& buffer);
+            SharedBinaryReader(KBuffer& buffer);
         };
     }
 }

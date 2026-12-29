@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "BackupTypes.h"
+#include "BackupRecordTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -13,10 +13,10 @@ using namespace Data::LogRecordLib;
 using namespace ktl;
 
 IncrementalBackupLogRecordsAsyncEnumerator::SPtr IncrementalBackupLogRecordsAsyncEnumerator::Create(
-    __in Data::Utilities::IAsyncEnumerator<LogRecord::SPtr>& source, 
-    __in BackupLogRecord const & backupLogRecord,
-    __in IReplicatedLogManager const & loggingReplicator,
-    __in KAllocator & allocator)
+    Data::Utilities::IAsyncEnumerator<LogRecord::SPtr>& source,
+    BackupLogRecord const & backupLogRecord,
+    IReplicatedLogManager const & loggingReplicator,
+    KAllocator & allocator)
 {
     IncrementalBackupLogRecordsAsyncEnumerator * pointer = _new(INCREMENTAL_BACKUP_LOG_RECORDS_ASYNC_ENUMERATOR, allocator) IncrementalBackupLogRecordsAsyncEnumerator(
         source,
@@ -58,7 +58,7 @@ LogRecord::SPtr IncrementalBackupLogRecordsAsyncEnumerator::GetCurrent()
 }
 
 ktl::Awaitable<bool> IncrementalBackupLogRecordsAsyncEnumerator::MoveNextAsync(
-    __in CancellationToken const& cancellationToken)
+    CancellationToken const& cancellationToken)
 {
     KShared$ApiEntry();
 
@@ -133,7 +133,7 @@ void IncrementalBackupLogRecordsAsyncEnumerator::Dispose()
     isDisposed_ = true;
 }
 
-ULONG32 IncrementalBackupLogRecordsAsyncEnumerator::Count()
+std::uint32_t IncrementalBackupLogRecordsAsyncEnumerator::Count()
 {
     return count_;
 }
@@ -158,9 +158,9 @@ ktl::Awaitable<void> IncrementalBackupLogRecordsAsyncEnumerator::VerifyDrainedAs
 }
 
 IncrementalBackupLogRecordsAsyncEnumerator::IncrementalBackupLogRecordsAsyncEnumerator(
-    __in Data::Utilities::IAsyncEnumerator<LogRecord::SPtr> & source,
-    __in BackupLogRecord const & backupLogRecord,
-    __in IReplicatedLogManager const & loggingReplicator) noexcept
+    Data::Utilities::IAsyncEnumerator<LogRecord::SPtr> & source,
+    BackupLogRecord const & backupLogRecord,
+    IReplicatedLogManager const & loggingReplicator) noexcept
     : sourceSPtr_(&source)
     , backupLogRecordCSPtr_(&backupLogRecord)
     , loggingReplicatorCSPtr_(&loggingReplicator)

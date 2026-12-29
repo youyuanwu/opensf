@@ -19,14 +19,14 @@ namespace Data
             K_FORCE_SHARED(StoreComponentReadResult)
                 
         public:
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
-                    __in TValue & value,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
+                    TValue & value,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(STORE_COMPONENT_READ_RESULT_TAG, allocator) StoreComponentReadResult(versionedItemSPtr, value);
 
                 if (!output)
@@ -63,8 +63,8 @@ namespace Data
 
         private:
             StoreComponentReadResult(
-                __in KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
-                __in TValue & value)
+                KSharedPtr<Data::TStore::VersionedItem<TValue>> versionedItemSPtr,
+                TValue & value)
                 : versionedItemSPtr_(versionedItemSPtr),
                 value_(value)
             {

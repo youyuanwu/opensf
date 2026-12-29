@@ -9,7 +9,7 @@ namespace Data
 {
     namespace StateManager
     {
-        interface IStateProvider2Factory
+        struct IStateProvider2Factory
         {
             K_SHARED_INTERFACE(IStateProvider2Factory)
 
@@ -17,9 +17,9 @@ namespace Data
             /// <summary>
             /// Creates the state provider.
             /// </summary>
-            virtual NTSTATUS Create(
-                __in FactoryArguments const & factoryArguments,
-                __out TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept = 0;
+            virtual ktl::StatusCode Create(
+                FactoryArguments const & factoryArguments,
+                TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept = 0;
         };
     }
 }

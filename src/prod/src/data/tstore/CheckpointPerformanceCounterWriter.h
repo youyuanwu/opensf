@@ -13,7 +13,7 @@ namespace Data
         {
             DENY_COPY(CheckpointPerformanceCounterWriter)
         public:
-            CheckpointPerformanceCounterWriter(__in StorePerformanceCountersSPtr & perfCounters);
+            CheckpointPerformanceCounterWriter(StorePerformanceCountersSPtr & perfCounters);
 
             void StartMeasurement();
 
@@ -21,7 +21,7 @@ namespace Data
 
             void ResetMeasurement();
 
-            ULONG64 UpdatePerformanceCounter(__in ULONG64 bytesWritten);
+            std::uint64_t UpdatePerformanceCounter(std::uint64_t bytesWritten);
 
         private:
             Common::Stopwatch diskWriteWatch_;

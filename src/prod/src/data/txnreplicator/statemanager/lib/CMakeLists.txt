@@ -26,28 +26,29 @@ set(METADATA_SOURCES
   ../StateProviderInfoInternal.cpp
 )
 
-set(MANAGER_SOURCES
+set(DISPATCH_SOURCES
   ../ApiDispatcher.cpp
   ../CheckpointFile.cpp
   ../CheckpointManager.cpp
   ../Helper.cpp
   ../MetadataManager.cpp
-  ../StateManager.cpp
   ../StateManagerEventSource.cpp
-  ../StateManagerFactory.cpp
   ../StateManagerLockContext.cpp
   ../StateManagerTransactionContext.cpp
 )
 
+set(MANAGER_SOURCES
+  ../StateManager.cpp
+  ../StateManagerFactory.cpp
+)
+
 include_directories("..")
 
-add_library(objects_statemanager OBJECT ${MANAGER_SOURCES})
-
 if(BUILD_SF_NATIVE)
-    set_target_properties(objects_statemanager PROPERTIES
-        CXX_COMPILER_LAUNCHER "" CXX_SCAN_FOR_MODULES ON)
+    opensf_storage_policy_objects(objects_statemanager ${MANAGER_SOURCES})
     add_library(objects_statemanager_native OBJECT ${NATIVE_SOURCES})
     add_library(objects_statemanager_metadata OBJECT ${METADATA_SOURCES})
+    opensf_storage_objects(objects_statemanager_dispatch ${DISPATCH_SOURCES})
     set_target_properties(objects_statemanager_native PROPERTIES
         OPENSF_SDK_FREE TRUE CXX_SCAN_FOR_MODULES ON)
     set_target_properties(objects_statemanager_metadata PROPERTIES
@@ -60,13 +61,14 @@ if(BUILD_SF_NATIVE)
         "${PROJECT_SOURCE_DIR}/ktl/src/linuxinc")
     target_link_libraries(objects_statemanager_metadata PRIVATE SfFormatting)
 else()
-    target_sources(objects_statemanager PRIVATE ${NATIVE_SOURCES} ${METADATA_SOURCES})
+    add_library(objects_statemanager OBJECT ${MANAGER_SOURCES} ${NATIVE_SOURCES} ${METADATA_SOURCES} ${DISPATCH_SOURCES})
 endif()
 
 add_library(${lib_statemanager} STATIC $<TARGET_OBJECTS:objects_statemanager>)
 if(BUILD_SF_NATIVE)
     target_sources(${lib_statemanager} PRIVATE
         $<TARGET_OBJECTS:objects_statemanager_native>
+        $<TARGET_OBJECTS:objects_statemanager_dispatch>
         $<TARGET_OBJECTS:objects_statemanager_metadata>)
 endif()
 target_link_libraries(${lib_statemanager}

@@ -22,33 +22,33 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in StoreTraceComponent & traceComponent,
-                    __in KString& filename,
-                    __in KBlockFile& file,
-                    __in KAllocator& allocator,
-                    __out ValueCheckpointFile::SPtr& result);
+                    StoreTraceComponent & traceComponent,
+                    KString& filename,
+                    KBlockFile& file,
+                    KAllocator& allocator,
+                    ValueCheckpointFile::SPtr& result);
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in StoreTraceComponent & traceComponent,
-                    __in KString& filename,
-                    __in ULONG32 fileId,
-                    __in KBlockFile& file,
-                    __in KAllocator& allocator,
-                    __out ValueCheckpointFile::SPtr& result);
+                    StoreTraceComponent & traceComponent,
+                    KString& filename,
+                    std::uint32_t fileId,
+                    KBlockFile& file,
+                    KAllocator& allocator,
+                    ValueCheckpointFile::SPtr& result);
 
             static ktl::Awaitable<ValueCheckpointFile::SPtr> CreateAsync(
-                __in StoreTraceComponent & traceComponent,
-                __in KString& filename,
-                __in KAllocator& allocator);
+                StoreTraceComponent & traceComponent,
+                KString& filename,
+                KAllocator& allocator);
 
             static ktl::Awaitable<ValueCheckpointFile::SPtr> CreateAsync(
-                __in StoreTraceComponent & traceComponent,
-                __in KString& filename,
-                __in ULONG32 fileId,
-                __in KAllocator& allocator);
+                StoreTraceComponent & traceComponent,
+                KString& filename,
+                std::uint32_t fileId,
+                KAllocator& allocator);
 
             //
             // The currently supported value checkpoint file version.
@@ -78,14 +78,14 @@ namespace Data
             {
                 return propertiesSPtr_;
             }
-            void set_Properties(__in ValueCheckpointFileProperties& properties)
+            void set_Properties(ValueCheckpointFileProperties& properties)
             {
                 propertiesSPtr_ = &properties;
             }
 
 
-            __declspec(property(get = get_ValueCount)) ULONG64 ValueCount;
-            ULONG64 get_ValueCount() const
+            __declspec(property(get = get_ValueCount)) std::uint64_t ValueCount;
+            std::uint64_t get_ValueCount() const
             {
                 return propertiesSPtr_->ValueCount;
             }
@@ -93,8 +93,8 @@ namespace Data
             //
             // Gets the file Id of the checkpoint file.
             //
-            __declspec(property(get = get_FileId)) ULONG32 FileId;
-            ULONG32 get_FileId() const
+            __declspec(property(get = get_FileId)) std::uint32_t FileId;
+            std::uint32_t get_FileId() const
             {
                 return propertiesSPtr_->FileId;
             }
@@ -116,9 +116,9 @@ namespace Data
             // The file stream will be disposed when the checkpoint file is disposed.
             //
             static ktl::Awaitable<KSharedPtr<ValueCheckpointFile>> OpenAsync(
-                __in KAllocator& allocator,
-                __in KString& filename,
-                __in StoreTraceComponent & traceComponent);
+                KAllocator& allocator,
+                KString& filename,
+                StoreTraceComponent & traceComponent);
             
 
             //
@@ -126,8 +126,8 @@ namespace Data
             //
             template<typename TValue>
             ktl::Awaitable<TValue> ReadValueAsync(
-                __in VersionedItem<TValue>& versionItem, 
-                __in Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                VersionedItem<TValue>& versionItem,
+                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 KSharedPtr<VersionedItem<TValue>>item (&versionItem);
                 // Validate the item has a value that can be read from disk.
@@ -135,7 +135,7 @@ namespace Data
                 STORE_ASSERT(item->GetRecordKind() != RecordKind::DeletedVersion, "VersionedItem should not be DeletedVersion");
 
                 // Validate that the item's disk properties are valid.
-                if (static_cast<ULONG64>(item->GetOffset()) < propertiesSPtr_->ValuesHandle->Offset)
+                if (static_cast<std::uint64_t>(item->GetOffset()) < propertiesSPtr_->ValuesHandle->Offset)
                 {
                     throw ktl::Exception(K_STATUS_OUT_OF_BOUNDS);
                 }
@@ -144,7 +144,7 @@ namespace Data
                     throw ktl::Exception(K_STATUS_OUT_OF_BOUNDS);
                 }
 
-                if (static_cast<ULONG64>(item->GetOffset() + item->GetValueSize()) > propertiesSPtr_->ValuesHandle->EndOffset())
+                if (static_cast<std::uint64_t>(item->GetOffset() + item->GetValueSize()) > propertiesSPtr_->ValuesHandle->EndOffset())
                 {
                     throw ktl::Exception(K_STATUS_OUT_OF_BOUNDS);
                 }
@@ -158,11 +158,11 @@ namespace Data
 
                     //read from disk.
                     KBuffer::SPtr bufferSPtr = nullptr;
-                    ULONG bytesRead = 0;
-                    ULONG size = static_cast<ULONG>(item->GetValueSize());
-                    LONG64 offset = item->GetOffset();
+                    std::uint32_t bytesRead = 0;
+                    std::uint32_t size = static_cast<std::uint32_t>(item->GetValueSize());
+                    std::int64_t offset = item->GetOffset();
 
-                    NTSTATUS status = KBuffer::Create(
+                    ktl::StatusCode status = KBuffer::Create(
                         size,
                         bufferSPtr,
                         GetThisAllocator());
@@ -179,13 +179,13 @@ namespace Data
                     BinaryReader reader(*bufferSPtr, GetThisAllocator());
 
                     // Read the checksum from memory.
-                    ULONG64 checksum = item->GetValueChecksum();
+                    std::uint64_t checksum = item->GetValueChecksum();
 
                     //Re-compute the checksum.
-                    ULONG64 expectedChecksum = CRC64::ToCRC64(*bufferSPtr, 0, static_cast<ULONG32>(size));
+                    std::uint64_t expectedChecksum = CRC64::ToCRC64(*bufferSPtr, 0, static_cast<std::uint32_t>(size));
                     if (checksum != expectedChecksum)
                     {
-                        throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                        throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
                     }
 
                     // Deserialize the value into memory.
@@ -220,7 +220,7 @@ namespace Data
             //
             template<typename TValue>
             ktl::Awaitable<KBuffer::SPtr> ReadValueAsync(
-                __in VersionedItem<TValue>& versionItem)
+                VersionedItem<TValue>& versionItem)
             {
                 KSharedPtr<VersionedItem<TValue>>item(&versionItem);
 
@@ -233,11 +233,11 @@ namespace Data
 
                     //read from disk.
                     KBuffer::SPtr bufferSPtr = nullptr;
-                    ULONG bytesRead = 0;
-                    ULONG size = static_cast<ULONG>(item->GetValueSize());
-                    LONG64 offset = item->GetOffset();
+                    std::uint32_t bytesRead = 0;
+                    std::uint32_t size = static_cast<std::uint32_t>(item->GetValueSize());
+                    std::int64_t offset = item->GetOffset();
 
-                    NTSTATUS status = KBuffer::Create(
+                    ktl::StatusCode status = KBuffer::Create(
                         size,
                         bufferSPtr,
                         GetThisAllocator());
@@ -252,10 +252,10 @@ namespace Data
                     STORE_ASSERT(bytesRead == size, "Read incorrect number of bytes. bytesRead={1} size={2}", bytesRead, size);
 
                     // Read the checksum from memory.
-                    ULONG64 checksum = item->GetValueChecksum();
+                    std::uint64_t checksum = item->GetValueChecksum();
 
                     //Re-compute the checksum.
-                    ULONG64 expectedChecksum = CRC64::ToCRC64(*bufferSPtr, 0, static_cast<ULONG32>(size));
+                    std::uint64_t expectedChecksum = CRC64::ToCRC64(*bufferSPtr, 0, static_cast<std::uint32_t>(size));
                     if (checksum != expectedChecksum)
                     {
                         throw ktl::Exception(STATUS_INTERNAL_DB_CORRUPTION);
@@ -290,10 +290,10 @@ namespace Data
             //
             template<typename TValue>
             void WriteItem(
-                __in ktl::io::KFileStream& fileStream,
-                __in BinaryWriter& memoryBuffer,
-                __in VersionedItem<TValue>& item,
-                __in Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                ktl::io::KFileStream& fileStream,
+                BinaryWriter& memoryBuffer,
+                VersionedItem<TValue>& item,
+                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 // Write the value into the memory buffer.
                 WriteValue(memoryBuffer, fileStream.GetPosition(), item, valueSerializer);
@@ -304,10 +304,10 @@ namespace Data
             //
             template<typename TValue>
             void WriteItem(
-                __in ktl::io::KFileStream& fileStream,
-                __in BinaryWriter& memoryBuffer,
-                __in VersionedItem<TValue>& item,
-                __in KBuffer& value)
+                ktl::io::KFileStream& fileStream,
+                BinaryWriter& memoryBuffer,
+                VersionedItem<TValue>& item,
+                KBuffer& value)
             {
                 // Write the value into the memory buffer.
                 WriteValue(memoryBuffer, fileStream.GetPosition(), item, value);
@@ -319,45 +319,45 @@ namespace Data
             // metadata (e.g. properties and footer), and flush to disk.
             //
             ktl::Awaitable<void> FlushAsync(
-                __in ktl::io::KFileStream& stream,
-                __in SharedBinaryWriter& memoryBuffer);                          
+                ktl::io::KFileStream& stream,
+                SharedBinaryWriter& memoryBuffer);
 
             ktl::Awaitable<void> FlushMemoryBufferAsync(
-                __in ktl::io::KFileStream& fileStream,
-                __in SharedBinaryWriter& memoryBuffer);
+                ktl::io::KFileStream& fileStream,
+                SharedBinaryWriter& memoryBuffer);
 
             ktl::Awaitable<void> CloseAsync();
 
         private:
             static ktl::Awaitable<KBlockFile::SPtr> CreateBlockFileAsync(
-                __in KString& filename,
-                __in KAllocator& allocator,
-                __in KBlockFile::CreateDisposition createType);
+                KString& filename,
+                KAllocator& allocator,
+                KBlockFile::CreateDisposition createType);
             ktl::Awaitable<ktl::io::KFileStream::SPtr> CreateFileStreamAsync();
 
             template<typename TValue>
             void WriteValue(
-                __in BinaryWriter& memoryBuffer,
-                __in LONGLONG basePosition,
-                __in VersionedItem<TValue>& item,
-                __in Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                BinaryWriter& memoryBuffer,
+                std::int64_t basePosition,
+                VersionedItem<TValue>& item,
+                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 // Deleted items don't have values.  Only serialize valid items.
                 if (item.GetRecordKind() != RecordKind::DeletedVersion)
                 {
                     // WriteItemAsync valueSerializer followed by checksum.
                     // Serialize the value.
-                    ULONG valueStartPosition = memoryBuffer.Position;
+                    std::uint32_t valueStartPosition = memoryBuffer.Position;
                     valueSerializer.Write(item.GetValue(), memoryBuffer);
-                    ULONG valueEndPosition = memoryBuffer.Position;
+                    std::uint32_t valueEndPosition = memoryBuffer.Position;
                     STORE_ASSERT(valueEndPosition >= valueStartPosition, "valueEndPosition={1} >= valueStartPosition={2}", valueEndPosition, valueStartPosition);
 
                     // Write the checksum of just that value's bytes.
-                    ULONG32 valueSize = static_cast<ULONG32>(valueEndPosition - valueStartPosition);
-                    ULONG64 checksum = CRC64::ToCRC64(*memoryBuffer.GetBuffer(0), static_cast<ULONG32>(valueStartPosition), valueSize);
+                    std::uint32_t valueSize = static_cast<std::uint32_t>(valueEndPosition - valueStartPosition);
+                    std::uint64_t checksum = CRC64::ToCRC64(*memoryBuffer.GetBuffer(0), static_cast<std::uint32_t>(valueStartPosition), valueSize);
 
                     // Update the in-memory offset and size for this item.
-                    item.SetOffset(static_cast<LONG64>(basePosition + valueStartPosition), *traceComponent_);
+                    item.SetOffset(static_cast<std::int64_t>(basePosition + valueStartPosition), *traceComponent_);
                     item.SetValueSize(static_cast<int>(valueSize));
                     item.SetValueChecksum(checksum);
 
@@ -371,28 +371,28 @@ namespace Data
 
             template<typename TValue>
             void WriteValue(
-                __in BinaryWriter& memoryBuffer,
-                __in LONGLONG basePosition,
-                __in VersionedItem<TValue>& item,
-                __in KBuffer& value)
+                BinaryWriter& memoryBuffer,
+                std::int64_t basePosition,
+                VersionedItem<TValue>& item,
+                KBuffer& value)
             {
                 // Deleted items don't have values.  Only serialize valid items.
                 if (item.GetRecordKind() != RecordKind::DeletedVersion)
                 {
                     // WriteItemAsync valueSerializer followed by checksum.
                     // Serialize the value.
-                    ULONG valueStartPosition = memoryBuffer.Position;
+                    std::uint32_t valueStartPosition = memoryBuffer.Position;
                     memoryBuffer.Write(value);
 
-                    ULONG valueEndPosition = memoryBuffer.Position;
+                    std::uint32_t valueEndPosition = memoryBuffer.Position;
                     STORE_ASSERT(valueEndPosition >= valueStartPosition, "valueEndPosition={1} >= valueStartPosition={2}", valueEndPosition, valueStartPosition);
 
                     // Write the checksum of just that value's bytes.
-                    ULONG32 valueSize = static_cast<ULONG32>(valueEndPosition - valueStartPosition);
-                    ULONG64 checksum = CRC64::ToCRC64(*memoryBuffer.GetBuffer(0), static_cast<ULONG32>(valueStartPosition), valueSize);
+                    std::uint32_t valueSize = static_cast<std::uint32_t>(valueEndPosition - valueStartPosition);
+                    std::uint64_t checksum = CRC64::ToCRC64(*memoryBuffer.GetBuffer(0), static_cast<std::uint32_t>(valueStartPosition), valueSize);
 
                     // Update the in-memory offset and size for this item.
-                    item.SetOffset(static_cast<LONG64>(basePosition + valueStartPosition), *traceComponent_);
+                    item.SetOffset(static_cast<std::int64_t>(basePosition + valueStartPosition), *traceComponent_);
                     item.SetValueSize(static_cast<int>(valueSize));
                     item.SetValueChecksum(checksum);
 
@@ -426,18 +426,18 @@ namespace Data
             // Create a new key checkpoint file with the given filename.
             //
             ValueCheckpointFile(
-                __in KString& filename,
-                __in ULONG32 fileId,
-                __in KBlockFile & file,
-                __in StoreTraceComponent & traceComponent);
+                KString& filename,
+                std::uint32_t fileId,
+                KBlockFile & file,
+                StoreTraceComponent & traceComponent);
 
             //
             // Reserved for openasync.
             // 
             ValueCheckpointFile(
-                __in KString& filename,
-                __in KBlockFile & file,
-                __in StoreTraceComponent & traceComponent);
+                KString& filename,
+                KBlockFile & file,
+                StoreTraceComponent & traceComponent);
         };
     }
 }

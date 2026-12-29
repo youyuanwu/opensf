@@ -7,13 +7,13 @@
 
 namespace TxnReplicator
 {
-    interface IBackupCallbackHandler
+    struct IBackupCallbackHandler
     {
         K_SHARED_INTERFACE(IBackupCallbackHandler)
 
     public:
         virtual ktl::Awaitable<bool> UploadBackupAsync(
-            __in BackupInfo backupInfo,
-            __in ktl::CancellationToken const & cancellationToken) = 0;
+            BackupInfo backupInfo,
+            ktl::CancellationToken const & cancellationToken) = 0;
     };
 }

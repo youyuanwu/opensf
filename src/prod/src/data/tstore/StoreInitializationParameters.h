@@ -18,16 +18,16 @@ namespace Data
             K_FORCE_SHARED(StoreInitializationParameters)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __in StoreBehavior storeBehavior,
-                __in bool allowReadableSecondary,
-                __out StoreInitializationParameters::SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                StoreBehavior storeBehavior,
+                bool allowReadableSecondary,
+                StoreInitializationParameters::SPtr & result);
 
             //reserved for fileproperties.h
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out StoreInitializationParameters::SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                StoreInitializationParameters::SPtr & result);
 
             __declspec(property(get = get_StoreBehavior)) StoreBehavior StoreBehaviorProperty;
             StoreBehavior get_StoreBehavior() const
@@ -41,44 +41,44 @@ namespace Data
                 return allowReadableSecondary_;
             }
 
-            __declspec(property(get = get_Version, put= put_Version)) ULONG32 Version;
-            ULONG32 get_Version() const
+            __declspec(property(get = get_Version, put= put_Version)) std::uint32_t Version;
+            std::uint32_t get_Version() const
             {
                 return version_;
             }
             
-            void Write(__in Data::Utilities::BinaryWriter& writer) override;
+            void Write(Data::Utilities::BinaryWriter& writer) override;
 
             //
             // Read the given property value.
             //
             void ReadProperty(
-                __in Data::Utilities::BinaryReader& reader,
-                __in KStringView const& property,
-                __in ULONG32 valueSize) override;
+                Data::Utilities::BinaryReader& reader,
+                KStringView const& property,
+                std::uint32_t valueSize) override;
 
-            Data::Utilities::OperationData::SPtr ToOperationData(__in KAllocator& allocator);
+            Data::Utilities::OperationData::SPtr ToOperationData(KAllocator& allocator);
 
             static StoreInitializationParameters::SPtr FromOperationData(
-                __in KAllocator & allocator,
-                __in Data::Utilities::OperationData const & initializationContext);
+                KAllocator & allocator,
+                Data::Utilities::OperationData const & initializationContext);
 
         private:
 
-            void put_Version(__in ULONG32 version)
+            void put_Version(std::uint32_t version)
             {
                 version_ = version;
             }
 
             StoreInitializationParameters(
-                __in StoreBehavior storeBehavior,
-                __in bool allowReadableSecondary);
+                StoreBehavior storeBehavior,
+                bool allowReadableSecondary);
 
-            static const ULONG32 SerializationVersion = 1;
+            static const std::uint32_t SerializationVersion = 1;
 
             KStringView storeBehaviorPropertyName_ = L"behavior";
             KStringView allowReadableSecondaryPropertyName_ = L"readablesecondary";
-            ULONG32 version_;
+            std::uint32_t version_;
             StoreBehavior storeBehavior_;
             bool allowReadableSecondary_;
         };

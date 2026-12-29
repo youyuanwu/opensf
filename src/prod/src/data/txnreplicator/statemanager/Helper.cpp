@@ -6,13 +6,14 @@
 #include "data/utilities/UtilityBase.h"
 #include "data/utilities/PartitionedReplicaId.h"
 #include "data/utilities/StatusConverter.h"
-#include "Common/Directory.h"
 #include "Common/ErrorCode.h"
-#include "Common/TraceEventWriter.h"
+#include "Common/EnumTrace.h"
+#include "Common/EnumTraceMacros.h"
 #include "TracingHeaders.h"
 #include "Helper.h"
 
 import std;
+import opensf.data.paths;
 import opensf.common.tracing;
 
 using std::wstring;

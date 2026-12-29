@@ -13,22 +13,22 @@ namespace Data
       class PropertyChunkMetadata
       {
       public:
-         PropertyChunkMetadata(__in ULONG32 blockSize);
+         PropertyChunkMetadata(std::uint32_t blockSize);
          ~PropertyChunkMetadata();
 
-         static const ULONG32 Size = sizeof(ULONG32) + 4;
+         static const std::uint32_t Size = sizeof(std::uint32_t) + 4;
 
-         __declspec(property(get = get_BlockSize)) ULONG32 BlockSize;
-         ULONG32 get_BlockSize() const
+         __declspec(property(get = get_BlockSize)) std::uint32_t BlockSize;
+         std::uint32_t get_BlockSize() const
          {
             return blockSize_;
          }
 
-         static PropertyChunkMetadata Read(__in BinaryReader& reader);
-         void Write(__in BinaryWriter& writer);
+         static PropertyChunkMetadata Read(BinaryReader& reader);
+         void Write(BinaryWriter& writer);
 
       private:
-         ULONG32 blockSize_;
+         std::uint32_t blockSize_;
       };
    }
 }

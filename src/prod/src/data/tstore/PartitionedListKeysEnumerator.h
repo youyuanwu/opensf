@@ -15,12 +15,12 @@ namespace Data
             K_FORCE_SHARED(PartitionedListKeysEnumerator)
 
         public:
-            static NTSTATUS Create(
-                __in PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator,
-                __in KAllocator & allocator,
-                __out KSharedPtr<IEnumerator<TKey>> & result)
+            static ktl::StatusCode Create(
+                PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator,
+                KAllocator & allocator,
+                KSharedPtr<IEnumerator<TKey>> & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 KSharedPtr<IEnumerator<TKey>> output = _new(PENUM_TAG, allocator) PartitionedListKeysEnumerator(keyValueEnumerator);
 
                 if (!output)
@@ -51,12 +51,12 @@ namespace Data
             }
 
         private:
-            PartitionedListKeysEnumerator(__in PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator);
+            PartitionedListKeysEnumerator(PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator);
             KSharedPtr<PartitionedListEnumerator<TKey, TValue>> keyValueEnumeratorSPtr_;
         };
         
         template<typename TKey, typename TValue>
-        PartitionedListKeysEnumerator<TKey, TValue>::PartitionedListKeysEnumerator(__in PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator)
+        PartitionedListKeysEnumerator<TKey, TValue>::PartitionedListKeysEnumerator(PartitionedListEnumerator<TKey, TValue> & keyValueEnumerator)
             : keyValueEnumeratorSPtr_(&keyValueEnumerator)
         {
         }

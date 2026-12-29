@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "data/utilities/StorageDiagnostics.h"
+
 // Enums
 #include "ApplyType.h"
 #include "NotifyStateManagerChangedAction.h"

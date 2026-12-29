@@ -21,14 +21,14 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in KStringView const& filename,
-                    __in KeyCheckpointFile& keyCheckpointFile,
-                    __in ValueCheckpointFile& valueCheckpointFile,
-                    __in StoreTraceComponent & traceComponent,
-                    __in KAllocator& allocator,
-                    __out SPtr& result);
+                    KStringView const& filename,
+                    KeyCheckpointFile& keyCheckpointFile,
+                    ValueCheckpointFile& valueCheckpointFile,
+                    StoreTraceComponent & traceComponent,
+                    KAllocator& allocator,
+                    SPtr& result);
 
             __declspec(property(get = get_KeyCheckpointFileName)) KString::SPtr KeyCheckpointFileNameSPtr;
             KString::SPtr get_KeyCheckpointFileName() const
@@ -42,20 +42,20 @@ namespace Data
                 return valueFileNameSPtr_;
             }
 
-            __declspec(property(get = get_KeyCount)) ULONG64 KeyCount;
-            ULONG64 get_KeyCount() const
+            __declspec(property(get = get_KeyCount)) std::uint64_t KeyCount;
+            std::uint64_t get_KeyCount() const
             {
                 return keyCheckpointFileSPtr_->KeyCount;
             }
 
-            __declspec(property(get = get_ValueCount)) ULONG64 ValueCount;
-            ULONG64 get_ValueCount() const
+            __declspec(property(get = get_ValueCount)) std::uint64_t ValueCount;
+            std::uint64_t get_ValueCount() const
             {
                 return valueCheckpointFileSPtr_->ValueCount;
             }
 
-            __declspec(property(get = get_DeletedKeyCount)) ULONG64 DeletedKeyCount;
-            ULONG64 get_DeletedKeyCount() const
+            __declspec(property(get = get_DeletedKeyCount)) std::uint64_t DeletedKeyCount;
+            std::uint64_t get_DeletedKeyCount() const
             {
                 return KeyCount - ValueCount;
             }
@@ -72,33 +72,33 @@ namespace Data
                 return valueCheckpointFileSPtr_->PropertiesSPtr->ValuesHandle;
             }
 
-            ktl::Awaitable<ULONG64> GetTotalFileSizeAsync(__in KAllocator& allocator);
+            ktl::Awaitable<std::uint64_t> GetTotalFileSizeAsync(KAllocator& allocator);
 
             //
             // Opens a TStore checkpoint from the given file name.
             // file to open that contains an existing checkpoint.</param>
             //
             static ktl::Awaitable<KSharedPtr<CheckpointFile>> OpenAsync(
-                __in KStringView& filename,
-                __in StoreTraceComponent & traceComponent,
-                __in KAllocator& allocator,
-                __in bool isValueReferenceType);
+                KStringView& filename,
+                StoreTraceComponent & traceComponent,
+                KAllocator& allocator,
+                bool isValueReferenceType);
 
             //
             // From the given file, serializing the given key-values into the file.
             //
             template<typename TKey, typename TValue>
             static ktl::Awaitable<KSharedPtr<CheckpointFile>> CreateAsync(
-               __in ULONG32 fileId,
-               __in KStringView const& filename,
-               __in IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>& sortedItemData,
-               __in Data::StateManager::IStateSerializer<TKey>& keySerializer,
-               __in Data::StateManager::IStateSerializer<TValue>& valueSerializer,
-               __in ULONG64 logicalTimeStamp,
-               __in KAllocator& allocator,
-               __in StoreTraceComponent & traceComponent,
-               __in StorePerformanceCountersSPtr & perfCounters,
-               __in bool isValueAReferenceType)
+               std::uint32_t fileId,
+               KStringView const& filename,
+               IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>& sortedItemData,
+               Data::StateManager::IStateSerializer<TKey>& keySerializer,
+               Data::StateManager::IStateSerializer<TValue>& valueSerializer,
+               std::uint64_t logicalTimeStamp,
+               KAllocator& allocator,
+               StoreTraceComponent & traceComponent,
+               StorePerformanceCountersSPtr & perfCounters,
+               bool isValueAReferenceType)
             {
                 SharedException::CSPtr exceptionSPtr = nullptr;
                 KSharedPtr<IEnumerator<KeyValuePair<TKey, KSharedPtr<VersionedItem<TValue>>>>> sortedItemDataSPtr(&sortedItemData);
@@ -106,7 +106,7 @@ namespace Data
                 KSharedPtr<Data::StateManager::IStateSerializer<TValue>> valueSerializerSPtr(&valueSerializer);
 
                 KSharedPtr<KString> keyFileNameSPtr = nullptr;
-                NTSTATUS status = KString::Create(keyFileNameSPtr, allocator, filename);
+                ktl::StatusCode status = KString::Create(keyFileNameSPtr, allocator, filename);
                 Diagnostics::Validate(status);
                 keyFileNameSPtr->Concat(KeyCheckpointFile::GetFileExtension());
 
@@ -165,8 +165,8 @@ namespace Data
                     co_await blockWriterSPtr->FlushAsync();
 
                     perfCounterWriter.StopMeasurement();
-                    ULONG64 writeBytes = co_await checkpointFileSPtr->GetTotalFileSizeAsync(allocator);
-                    ULONG64 writeBytesPerSecond = perfCounterWriter.UpdatePerformanceCounter(writeBytes);
+                    std::uint64_t writeBytes = co_await checkpointFileSPtr->GetTotalFileSizeAsync(allocator);
+                    std::uint64_t writeBytesPerSecond = perfCounterWriter.UpdatePerformanceCounter(writeBytes);
                     
                     StoreEventSource::Events->CheckpointFileWriteBytesPerSec(
                         traceComponent.PartitionId, traceComponent.TraceTag,
@@ -202,8 +202,8 @@ namespace Data
             //
             template<typename TValue>
             ktl::Awaitable<TValue> ReadValueAsync(
-                __in VersionedItem<TValue>& item,
-                __in Data::StateManager::IStateSerializer<TValue>& valueSerializer)
+                VersionedItem<TValue>& item,
+                Data::StateManager::IStateSerializer<TValue>& valueSerializer)
             {
                 return valueCheckpointFileSPtr_->ReadValueAsync(item, valueSerializer);
             }
@@ -212,17 +212,17 @@ namespace Data
             // Read the given value from disk.
             //
             template<typename TValue>
-            ktl::Awaitable<KBuffer::SPtr> ReadValueAsync(__in VersionedItem<TValue>& item)
+            ktl::Awaitable<KBuffer::SPtr> ReadValueAsync(VersionedItem<TValue>& item)
             {
                 return valueCheckpointFileSPtr_->ReadValueAsync(item);
             }
 
             template<typename TKey, typename TValue>
             KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> GetAsyncEnumerator(
-                __in Data::StateManager::IStateSerializer<TKey>& keySerializer)
+                Data::StateManager::IStateSerializer<TKey>& keySerializer)
             {
                  KSharedPtr<KeyCheckpointFileAsyncEnumerator<TKey, TValue>> enumeratorSPtr = nullptr;
-                 NTSTATUS status = KeyCheckpointFileAsyncEnumerator<TKey, TValue>::Create(
+                 ktl::StatusCode status = KeyCheckpointFileAsyncEnumerator<TKey, TValue>::Create(
                      *keyCheckpointFileSPtr_,
                      keySerializer,
                      keyCheckpointFileSPtr_->PropertiesSPtr->KeysHandle->Offset,
@@ -242,22 +242,22 @@ namespace Data
 
         private:
 
-            ktl::Awaitable<ULONG64> GetFileSizeAsync(
-                __in KString& filename,
-                __in KAllocator& allocator);
+            ktl::Awaitable<std::uint64_t> GetFileSizeAsync(
+                KString& filename,
+                KAllocator& allocator);
 
             CheckpointFile(
-                __in KStringView const& filename,
-                __in KeyCheckpointFile& keyCheckpointFile,
-                __in ValueCheckpointFile& valueCheckpointFile,
-                __in StoreTraceComponent & traceComponent);
+                KStringView const& filename,
+                KeyCheckpointFile& keyCheckpointFile,
+                ValueCheckpointFile& valueCheckpointFile,
+                StoreTraceComponent & traceComponent);
 
             KString::SPtr fileNameBaseSPtr_;
             KString::SPtr keyFileNameSPtr_;
             KString::SPtr valueFileNameSPtr_;
             KSharedPtr<KeyCheckpointFile> keyCheckpointFileSPtr_;
             KSharedPtr<ValueCheckpointFile> valueCheckpointFileSPtr_;
-            ULONG64 cachedFileSize_;
+            std::uint64_t cachedFileSize_;
             bool isFileSizeCached_;
             
             StoreTraceComponent::SPtr traceComponent_;

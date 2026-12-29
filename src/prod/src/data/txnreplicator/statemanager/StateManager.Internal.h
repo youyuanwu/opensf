@@ -14,7 +14,7 @@
 // Structs
 #include "StateManagerFactory.h"
 
-inline bool NEXT_EXIST(__in NTSTATUS status) noexcept
+inline bool NEXT_EXIST(ktl::StatusCode status) noexcept
 {
     ASSERT_IFNOT(
         ktl::status::succeeded(status) || status == STATUS_NO_MORE_ENTRIES,

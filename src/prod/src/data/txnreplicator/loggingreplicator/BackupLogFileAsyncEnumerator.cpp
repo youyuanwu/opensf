@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "BackupTypes.h"
+#include "BackupRecordTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,10 +14,10 @@ using namespace Data::Utilities;
 using namespace ktl;
 
 BackupLogFileAsyncEnumerator::SPtr BackupLogFileAsyncEnumerator::Create(
-    __in KWString const & fileName,
-    __in ULONG32 logRecordCount,
-    __in BlockHandle & blockHandle,
-    __in KAllocator & allocator)
+    KWString const & fileName,
+    std::uint32_t logRecordCount,
+    BlockHandle & blockHandle,
+    KAllocator & allocator)
 {
     BackupLogFileAsyncEnumerator * pointer = _new(BACKUP_LOG_FILE_ASYNC_ENUMERATOR_TAG, allocator) BackupLogFileAsyncEnumerator(
         fileName,
@@ -33,7 +33,7 @@ BackupLogFileAsyncEnumerator::SPtr BackupLogFileAsyncEnumerator::Create(
 LogRecord::SPtr BackupLogFileAsyncEnumerator::GetCurrent()
 {
     // currentIndex_ initialize with -1, but when GetCurrent got called, it must not be negative.
-    ASSERT_IFNOT(currentIndex_ >= 0, "Index must not be negative number. Index: {0}, FileName: {1}.", currentIndex_, static_cast<LPCWSTR>(fileName_));
+    ASSERT_IFNOT(currentIndex_ >= 0, "Index must not be negative number. Index: {0}, FileName: {1}.", currentIndex_, static_cast<wchar_t const *>(fileName_));
 
     return (*currentLogRecordsSPtr_)[currentIndex_];
 }
@@ -44,9 +44,9 @@ LogRecord::SPtr BackupLogFileAsyncEnumerator::GetCurrent()
 // 2. Read from the cache if avaiable.
 // 3. Read the next block and populate the cache if available.
 ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::MoveNextAsync(
-    __in CancellationToken const& cancellationToken)
+    CancellationToken const& cancellationToken)
 {
-    UNREFERENCED_PARAMETER(cancellationToken);
+    static_cast<void>(cancellationToken);
 
     // Step 1: If not already done, open the file and the stream.
     // MCoskun: Uses default IOPriorityHint since this operation is called during Restore.
@@ -54,10 +54,10 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::MoveNextAsync(
     {
         KWString & tmpFileName = const_cast<KWString &>(fileName_);
 
-        NTSTATUS status;
+        ktl::StatusCode status;
         status = co_await KBlockFile::CreateSparseFileAsync(
             tmpFileName,
-            FALSE, // IsWriteThrough.
+            false, // IsWriteThrough.
             KBlockFile::eOpenExisting,
             KBlockFile::eSequentialAccess,
             fileSPtr_,
@@ -83,7 +83,7 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::MoveNextAsync(
 
     // Step 2: If there are items in the cache that have not been returned yet,
     // move the cursor and return true.
-    LONG32 count = static_cast<LONG32>(currentLogRecordsSPtr_->Count());
+    std::int32_t count = static_cast<std::int32_t>(currentLogRecordsSPtr_->Count());
     if (currentIndex_ < count - 1)
     {
         currentIndex_++;
@@ -120,12 +120,12 @@ ktl::Awaitable<void> BackupLogFileAsyncEnumerator::CloseAsync()
     // In the case of creating FileStream failed, fileStreamSPtr_ is nullptr, close call on it will AV.
     if (fileStreamSPtr_ != nullptr)
     {
-        NTSTATUS status = co_await fileStreamSPtr_->CloseAsync();
+        ktl::StatusCode status = co_await fileStreamSPtr_->CloseAsync();
         ASSERT_IFNOT(
             ktl::status::succeeded(status),
             "BackupLogFileAsyncEnumerator: CloseAsync: Close file stream failed. Status: {0} FileName: {1}",
             status,
-            static_cast<LPCWSTR>(fileName_));
+            static_cast<wchar_t const *>(fileName_));
     }
 
     // Note: Handle the case if KBlockFile throw exception, fileSPtr_ will be nullptr.
@@ -151,13 +151,13 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::ReadBlockAsync()
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    ULONG bytesRead = 0;
-    LONG64 startingStreamPosition = fileStreamSPtr_->GetPosition();
+    std::uint32_t bytesRead = 0;
+    std::int64_t startingStreamPosition = fileStreamSPtr_->GetPosition();
 
     // Step 1: If we are at the end of the stream return false.
-    if (static_cast<ULONG64>(startingStreamPosition) == blockHandeCSPtr_->EndOffset())
+    if (static_cast<std::uint64_t>(startingStreamPosition) == blockHandeCSPtr_->EndOffset())
     {
         co_return false;
     }
@@ -175,13 +175,13 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::ReadBlockAsync()
     }
 
     BinaryReader recordSizeReader(*buffer, GetThisAllocator());
-    ULONG32 blockSize;
+    std::uint32_t blockSize;
     recordSizeReader.Read(blockSize);
 
     // We need to do extra validation on the blockSize, because we haven't validated the bits
     // against the checksum and we need the blockSize to locate the checksum.
-    ULONG32 blockSizeWithChecksum = blockSize + CheckSumSectionSize;
-    if (static_cast<ULONG64>(startingStreamPosition) + blockSizeWithChecksum > blockHandeCSPtr_->EndOffset())
+    std::uint32_t blockSizeWithChecksum = blockSize + CheckSumSectionSize;
+    if (static_cast<std::uint64_t>(startingStreamPosition) + blockSizeWithChecksum > blockHandeCSPtr_->EndOffset())
     {
         throw ktl::Exception(STATUS_INTERNAL_DB_CORRUPTION);
     }
@@ -202,12 +202,12 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::ReadBlockAsync()
 
     // Step 4: Verify checksum of the block.
     // Compute the checksum.
-    ULONG64 computedChecksum = CRC64::ToCRC64(*buffer, 0, blockSize);
+    std::uint64_t computedChecksum = CRC64::ToCRC64(*buffer, 0, blockSize);
 
     // Read the checksum (checksum is after the block bytes).
     BinaryReader checksumReader(*buffer, GetThisAllocator());
     checksumReader.Position = blockSize;
-    ULONG64 checksum;
+    std::uint64_t checksum;
     checksumReader.Read(checksum);
 
     if (checksum != computedChecksum)
@@ -246,9 +246,9 @@ ktl::Awaitable<bool> BackupLogFileAsyncEnumerator::ReadBlockAsync()
 }
 
 BackupLogFileAsyncEnumerator::BackupLogFileAsyncEnumerator(
-    __in KWString const & fileName,
-    __in ULONG32 logRecordCount,
-    __in BlockHandle & blockHandle) noexcept
+    KWString const & fileName,
+    std::uint32_t logRecordCount,
+    BlockHandle & blockHandle) noexcept
     : KObject<BackupLogFileAsyncEnumerator>()
     , KShared<BackupLogFileAsyncEnumerator>()
     , fileName_(fileName)

@@ -10,9 +10,9 @@ import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-NTSTATUS KBufferComparer::Create(
-    __in KAllocator & allocator,
-    __out SPtr & result)
+ktl::StatusCode KBufferComparer::Create(
+    KAllocator & allocator,
+    SPtr & result)
 {
     result = _new(INT_COMPARER_TAG, allocator) KBufferComparer();
 
@@ -33,12 +33,12 @@ KBufferComparer::~KBufferComparer()
 }
 
 
-int KBufferComparer::Compare(__in const KBuffer::SPtr& x, __in const KBuffer::SPtr& y) const
+int KBufferComparer::Compare(const KBuffer::SPtr& x, const KBuffer::SPtr& y) const
 {
     return KBufferComparer::CompareBuffers(x, y);
 }
 
-int KBufferComparer::CompareBuffers(__in const KBuffer::SPtr& x, __in const KBuffer::SPtr& y)
+int KBufferComparer::CompareBuffers(const KBuffer::SPtr& x, const KBuffer::SPtr& y)
 {
     if (x == nullptr && y == nullptr)
     {
@@ -53,13 +53,13 @@ int KBufferComparer::CompareBuffers(__in const KBuffer::SPtr& x, __in const KBuf
         return -1;
     }
 
-    auto xBuffer = static_cast<byte *>(x->GetBuffer());
-    auto yBuffer = static_cast<byte *>(y->GetBuffer());
+    auto xBuffer = static_cast<unsigned char *>(x->GetBuffer());
+    auto yBuffer = static_cast<unsigned char *>(y->GetBuffer());
 
-    ULONG xSize = x->QuerySize();
-    ULONG ySize = y->QuerySize();
+    std::uint32_t xSize = x->QuerySize();
+    std::uint32_t ySize = y->QuerySize();
 
-    ULONG cmpSize = __min(xSize, ySize);
+    std::uint32_t cmpSize = __min(xSize, ySize);
     auto comparison = memcmp(xBuffer, yBuffer, cmpSize);
     
     if (comparison != 0)
@@ -81,12 +81,12 @@ int KBufferComparer::CompareBuffers(__in const KBuffer::SPtr& x, __in const KBuf
 
 }
 
-bool KBufferComparer::Equals(__in KBuffer::SPtr & x, __in KBuffer::SPtr & y)
+bool KBufferComparer::Equals(KBuffer::SPtr & x, KBuffer::SPtr & y)
 {
     return CompareBuffers(x, y) == 0;
 }
 
-ULONG KBufferComparer::Hash(__in KBuffer::SPtr const & key)
+std::uint32_t KBufferComparer::Hash(KBuffer::SPtr const & key)
 {
     return KChecksum::Crc32(key->GetBuffer(), key->QuerySize(), 0);
 }

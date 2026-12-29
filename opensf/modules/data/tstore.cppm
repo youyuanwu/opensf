@@ -1,6 +1,5 @@
 module;
 
-#include <windows.h>
 #include "data/tstore/Constants.h"
 #include "data/tstore/Index.h"
 #include "data/tstore/RecordKind.h"

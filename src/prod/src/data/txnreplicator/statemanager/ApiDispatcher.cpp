@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
+#include "DispatchTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -27,9 +27,9 @@ Common::WStringLiteral const ApiDispatcher::PrepareForRemoveAsync_FunctionName(L
 Common::WStringLiteral const ApiDispatcher::RemoveStateAsync_FunctionName(L"RemoveStateAsync");
 
 ApiDispatcher::SPtr ApiDispatcher::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in IStateProvider2Factory & stateProviderFactory,
-    __in KAllocator& allocator)
+    PartitionedReplicaId const & traceId,
+    IStateProvider2Factory & stateProviderFactory,
+    KAllocator& allocator)
 {
     ApiDispatcher* pointer = _new(API_DISPATCHER_TAG, allocator) ApiDispatcher(
         traceId,
@@ -39,14 +39,14 @@ ApiDispatcher::SPtr ApiDispatcher::Create(
     return ApiDispatcher::SPtr(pointer);
 }
 
-NTSTATUS ApiDispatcher::CreateStateProvider(
-    __in KUri const & name,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in KString const & typeString,
-    __in_opt OperationData const * const initializationParameters,
-    __out TxnReplicator::IStateProvider2::SPtr & outStateProvider) noexcept
+ktl::StatusCode ApiDispatcher::CreateStateProvider(
+    KUri const & name,
+    std::int64_t stateProviderId,
+    KString const & typeString,
+    OperationData const * const initializationParameters,
+    TxnReplicator::IStateProvider2::SPtr & outStateProvider) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     IStateProvider2::SPtr stateProviderSPtr = nullptr;
     FactoryArguments factoryArguments(name, stateProviderId, typeString, PartitionId, ReplicaId, initializationParameters);
@@ -71,15 +71,15 @@ NTSTATUS ApiDispatcher::CreateStateProvider(
     return status;
 }
 
-NTSTATUS ApiDispatcher::Initialize(
-    __in Metadata const & metadata,
-    __in KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
-    __in KStringView const & workFolder,
-    __in_opt KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) noexcept
+ktl::StatusCode ApiDispatcher::Initialize(
+    Metadata const & metadata,
+    KWeakRef<TxnReplicator::ITransactionalReplicator> & transactionalReplicatorWRef,
+    KStringView const & workFolder,
+    KSharedArray<TxnReplicator::IStateProvider2::SPtr> const * const children) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try
     {
@@ -90,7 +90,7 @@ NTSTATUS ApiDispatcher::Initialize(
     }
     catch (Exception const & exception)
     {
-        ULONG32 numberOfChildren = children == nullptr ? 0 : children->Count();
+        std::uint32_t numberOfChildren = children == nullptr ? 0 : children->Count();
 
         StateManagerEventSource::Events->ISP2_Initialize_ApiError(
             TracePartitionId,
@@ -106,13 +106,13 @@ NTSTATUS ApiDispatcher::Initialize(
     return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
-    __in Metadata const & metadata,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::OpenAsync(
+    Metadata const & metadata,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try
     {
@@ -133,14 +133,14 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::ChangeRoleAsync(
-    __in Metadata const & metadata,
-    __in FABRIC_REPLICA_ROLE role,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::ChangeRoleAsync(
+    Metadata const & metadata,
+    FABRIC_REPLICA_ROLE role,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try
     {
@@ -162,14 +162,14 @@ Awaitable<NTSTATUS> ApiDispatcher::ChangeRoleAsync(
 }
 
 // Closes a given state
-Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
-    __in Metadata const & metadata,
-    __in FailureAction failureAction,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::CloseAsync(
+    Metadata const & metadata,
+    FailureAction failureAction,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     try
     {
         co_await metadata.StateProvider->CloseAsync(cancellationToken);
@@ -209,7 +209,7 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
 }
 
 void ApiDispatcher::Abort(
-    __in Metadata const & metadata) noexcept
+    Metadata const & metadata) noexcept
 {
     try
     {
@@ -228,9 +228,9 @@ void ApiDispatcher::Abort(
     return;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::RecoverCheckpointAsync(
-    __in Metadata const & metadata,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::RecoverCheckpointAsync(
+    Metadata const & metadata,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -252,8 +252,8 @@ Awaitable<NTSTATUS> ApiDispatcher::RecoverCheckpointAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> ApiDispatcher::BeginSettingCurrentStateAsync(
-    __in Metadata const & metadata) noexcept
+ktl::Awaitable<ktl::StatusCode> ApiDispatcher::BeginSettingCurrentStateAsync(
+    Metadata const & metadata) noexcept
 {
     try
     {
@@ -273,11 +273,11 @@ ktl::Awaitable<NTSTATUS> ApiDispatcher::BeginSettingCurrentStateAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::SetCurrentStateAsync(
-    __in Metadata const & metadata,
-    __in LONG64 stateRecordNumber,
-    __in OperationData const & data,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::SetCurrentStateAsync(
+    Metadata const & metadata,
+    std::int64_t stateRecordNumber,
+    OperationData const & data,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -300,9 +300,9 @@ Awaitable<NTSTATUS> ApiDispatcher::SetCurrentStateAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::EndSettingCurrentStateAsync(
-    __in Metadata const & metadata,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::EndSettingCurrentStateAsync(
+    Metadata const & metadata,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -324,15 +324,15 @@ Awaitable<NTSTATUS> ApiDispatcher::EndSettingCurrentStateAsync(
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::OpenAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -344,7 +344,7 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
 
     // Even if one of the sync paths of OpenAsync failed, we need to ensure that all existing Awaitables are co_awaited.
     // We expect the KThreadPool and scheduler to ensure the optimal number of Awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     if (ktl::status::succeeded(status) == false)
     {
         ASSERT_IFNOT(
@@ -356,9 +356,9 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
 
         // Clean opened state providers.
         // #11908301: As an additional feature we can close the opened state providers.
-        for (ULONG index = 0; index < awaitableArray.size(); index++)
+        for (std::uint32_t index = 0; index < awaitableArray.size(); index++)
         {
-            NTSTATUS awaitableStatus = co_await awaitableArray[index];
+            ktl::StatusCode awaitableStatus = co_await awaitableArray[index];
             if (ktl::status::succeeded(awaitableStatus))
             {
                 Abort(*metadataArray[index]);
@@ -369,16 +369,16 @@ Awaitable<NTSTATUS> ApiDispatcher::OpenAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::ChangeRoleAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::ChangeRoleAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in FABRIC_REPLICA_ROLE role,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    FABRIC_REPLICA_ROLE role,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -390,18 +390,18 @@ Awaitable<NTSTATUS> ApiDispatcher::ChangeRoleAsync(
 
     // Even if one of the sync paths of OpenAsync failed, we need to ensure that all existing Awaitables are co_awaited.
     // We expect the KThreadPool and scheduler to ensure the optimal number of Awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     co_return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::CloseAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in FailureAction failureAction,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    FailureAction failureAction,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     // Note: Since we only support one action, we could have chosen not to pass in a failure action.
     // I have it there to make it explicit and easily readable.
@@ -411,7 +411,7 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
         TraceId,
         static_cast<int>(failureAction));
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -422,7 +422,7 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
 
     // Even if one of the sync paths of CloseAsync failed, we need to ensure that all existing awaitables are co_awaited.
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     ASSERT_IFNOT(
         ktl::status::succeeded(status),
         "{0} ApiDispatcher::CloseAsync failed even though FailureAction is AbortStateProvider. Status: {1}",
@@ -434,12 +434,12 @@ Awaitable<NTSTATUS> ApiDispatcher::CloseAsync(
 
 void ApiDispatcher::Abort(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in ULONG startingIndex,
-    __in ULONG count) noexcept
+    std::uint32_t startingIndex,
+    std::uint32_t count) noexcept
 {
     KShared$ApiEntry();
 
-    for (ULONG index = startingIndex; index < startingIndex + count; index++)
+    for (std::uint32_t index = startingIndex; index < startingIndex + count; index++)
     {
         Metadata::CSPtr current = metadataArray[index];
 
@@ -468,15 +468,15 @@ void ApiDispatcher::Abort(
     return;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::EndSettingCurrentStateAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::EndSettingCurrentStateAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -491,13 +491,13 @@ Awaitable<NTSTATUS> ApiDispatcher::EndSettingCurrentStateAsync(
     co_return status;
 }
 
-NTSTATUS ApiDispatcher::PrepareCheckpoint(
+ktl::StatusCode ApiDispatcher::PrepareCheckpoint(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
+    FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     for (Metadata::CSPtr current : metadataArray)
     {
@@ -512,15 +512,15 @@ NTSTATUS ApiDispatcher::PrepareCheckpoint(
     return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::PerformCheckpointAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::PerformCheckpointAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -530,19 +530,19 @@ Awaitable<NTSTATUS> ApiDispatcher::PerformCheckpointAsync(
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     co_return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::CompleteCheckpointAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::CompleteCheckpointAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -552,19 +552,19 @@ Awaitable<NTSTATUS> ApiDispatcher::CompleteCheckpointAsync(
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     co_return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::RecoverCheckpointAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::RecoverCheckpointAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -574,18 +574,18 @@ Awaitable<NTSTATUS> ApiDispatcher::RecoverCheckpointAsync(
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     co_return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::RestoreCheckpointAsync(
     std::span<Metadata::CSPtr const> metadataArray,
     std::span<KString::CSPtr const> backupDirectoryArray,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     ASSERT_IFNOT(
         metadataArray.size() == backupDirectoryArray.size(),
@@ -594,29 +594,29 @@ Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
         metadataArray.size(),
         backupDirectoryArray.size());
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
-    for (ULONG i = 0; i < metadataArray.size(); i++)
+    for (std::uint32_t i = 0; i < metadataArray.size(); i++)
     {
         awaitableArray.push_back(RestoreCheckpointAsync(*metadataArray[i], *backupDirectoryArray[i], cancellationToken));
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of Awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     co_return status;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::RemoveStateAsync(
+Awaitable<ktl::StatusCode> ApiDispatcher::RemoveStateAsync(
     std::span<Metadata::CSPtr const> metadataArray,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
-    std::vector<Awaitable<NTSTATUS>> awaitableArray;
+    std::vector<Awaitable<ktl::StatusCode>> awaitableArray;
     try { awaitableArray.reserve(metadataArray.size()); }
     catch (std::bad_alloc const&) { co_return STATUS_INSUFFICIENT_RESOURCES; }
 
@@ -626,17 +626,17 @@ Awaitable<NTSTATUS> ApiDispatcher::RemoveStateAsync(
     }
 
     // We expect the KThreadPool and scheduler to ensure the optimal number of awaitables execute asynchronously.
-    status = co_await Utilities::TaskUtilities<NTSTATUS>::WhenAll_NoException(awaitableArray);
+    status = co_await Utilities::TaskUtilities<ktl::StatusCode>::WhenAll_NoException(awaitableArray);
     co_return status;
 }
 
-ktl::Awaitable<NTSTATUS> ApiDispatcher::PrepareForRemoveAsync(
-    __in Metadata const & metadata,
-    __in TxnReplicator::Transaction const & transaction,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> ApiDispatcher::PrepareForRemoveAsync(
+    Metadata const & metadata,
+    TxnReplicator::Transaction const & transaction,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try
     {
@@ -664,12 +664,12 @@ ktl::Awaitable<NTSTATUS> ApiDispatcher::PrepareForRemoveAsync(
     co_return status;
 }
 
-ktl::Awaitable<NTSTATUS> ApiDispatcher::RemoveStateAsync(
-    __in Metadata const & metadata,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> ApiDispatcher::RemoveStateAsync(
+    Metadata const & metadata,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try
     {
@@ -698,9 +698,9 @@ ktl::Awaitable<NTSTATUS> ApiDispatcher::RemoveStateAsync(
     co_return status;
 }
 
-NTSTATUS ApiDispatcher::PrepareCheckpoint(
-    __in Metadata const & metadata,
-    __in FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
+ktl::StatusCode ApiDispatcher::PrepareCheckpoint(
+    Metadata const & metadata,
+    FABRIC_SEQUENCE_NUMBER checkpointLSN) noexcept
 {
     try
     {
@@ -720,9 +720,9 @@ NTSTATUS ApiDispatcher::PrepareCheckpoint(
     return STATUS_SUCCESS;;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::PerformCheckpointAsync(
-    __in Metadata const & metadata,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::PerformCheckpointAsync(
+    Metadata const & metadata,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -744,9 +744,9 @@ Awaitable<NTSTATUS> ApiDispatcher::PerformCheckpointAsync(
     co_return STATUS_SUCCESS;;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::CompleteCheckpointAsync(
-    __in Metadata const & metadata,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::CompleteCheckpointAsync(
+    Metadata const & metadata,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -768,10 +768,10 @@ Awaitable<NTSTATUS> ApiDispatcher::CompleteCheckpointAsync(
     co_return STATUS_SUCCESS;;
 }
 
-Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
-    __in Metadata const & metadata,
-    __in KString const & backupDirectory,
-    __in ktl::CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> ApiDispatcher::RestoreCheckpointAsync(
+    Metadata const & metadata,
+    KString const & backupDirectory,
+    ktl::CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -794,8 +794,8 @@ Awaitable<NTSTATUS> ApiDispatcher::RestoreCheckpointAsync(
 }
 
 NOFAIL ApiDispatcher::ApiDispatcher(
-    __in PartitionedReplicaId const & traceId,
-    __in IStateProvider2Factory & stateProviderFactory) noexcept
+    PartitionedReplicaId const & traceId,
+    IStateProvider2Factory & stateProviderFactory) noexcept
     : KObject()
     , KShared()
     , PartitionedReplicaTraceComponent(traceId)

@@ -23,46 +23,46 @@ namespace Data
             K_SHARED_INTERFACE_IMP(KStream)
 
         public:
-            static NTSTATUS Create(__in KAllocator & allocator, __out SPtr & result);
-            static NTSTATUS Create(__in ULONG capacity, __in KAllocator & allocator, __out SPtr & result);
-            static NTSTATUS Create(__in KBuffer & buffer, __in KAllocator & allocator, __out SPtr & result);
+            static ktl::StatusCode Create(KAllocator & allocator, SPtr & result);
+            static ktl::StatusCode Create(std::uint32_t capacity, KAllocator & allocator, SPtr & result);
+            static ktl::StatusCode Create(KBuffer & buffer, KAllocator & allocator, SPtr & result);
 
         public:
-            __declspec(property(get = GetPosition, put = SetPosition)) LONGLONG Position;
-            LONGLONG GetPosition() const override;
-            void SetPosition(__in LONGLONG Position) override;
+            __declspec(property(get = GetPosition, put = SetPosition)) std::int64_t Position;
+            std::int64_t GetPosition() const override;
+            void SetPosition(std::int64_t Position) override;
 
-            __declspec(property(get = GetLength)) LONGLONG Length;
-            LONGLONG GetLength() const override;
+            __declspec(property(get = GetLength)) std::int64_t Length;
+            std::int64_t GetLength() const override;
         
-            ktl::Awaitable<NTSTATUS> ReadAsync(
-                __in KBuffer& buffer,
-                __out ULONG & bytesRead,
-                __in ULONG offsetIntoBuffer = 0,
-                __in ULONG count = 0) override;
+            ktl::Awaitable<ktl::StatusCode> ReadAsync(
+                KBuffer& buffer,
+                std::uint32_t & bytesRead,
+                std::uint32_t offsetIntoBuffer = 0,
+                std::uint32_t count = 0) override;
 
-            ktl::Awaitable<NTSTATUS> WriteAsync(
-                __in KBuffer const & buffer,
-                __in ULONG offsetIntoBuffer = 0,
-                __in ULONG count = 0) override;
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(
+                KBuffer const & buffer,
+                std::uint32_t offsetIntoBuffer = 0,
+                std::uint32_t count = 0) override;
 
-            ktl::Awaitable<NTSTATUS> WriteAsync(__in byte value);
-            ktl::Awaitable<NTSTATUS> WriteAsync(__in ULONG32 value);
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(unsigned char value);
+            ktl::Awaitable<ktl::StatusCode> WriteAsync(std::uint32_t value);
 
-            ktl::Awaitable<NTSTATUS> FlushAsync() override;
+            ktl::Awaitable<ktl::StatusCode> FlushAsync() override;
 
-            ktl::Awaitable<NTSTATUS> CloseAsync() override;
+            ktl::Awaitable<ktl::StatusCode> CloseAsync() override;
 
             KBuffer::SPtr GetBuffer();
 
         private:
-            MemoryBuffer(__in ULONG capacity);
-            MemoryBuffer(__in KBuffer & buffer);
+            MemoryBuffer(std::uint32_t capacity);
+            MemoryBuffer(KBuffer & buffer);
 
             bool isResizable_;
             KBuffer::SPtr bufferSPtr_;
             SharedBinaryWriter::SPtr binaryWriterSPtr_;
-            ULONG position_;
+            std::uint32_t position_;
         };
     }
 }

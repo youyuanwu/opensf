@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ReplicatorTypes.h"
+#include "ReplicatorCore.h"
 
 import std;
 import opensf.common.tracing;
@@ -15,26 +15,26 @@ using namespace TxnReplicator;
 using namespace Data::Utilities;
 
 LoggingReplicatorImpl::LoggingReplicatorImpl(
-    __in PartitionedReplicaId const & traceId,
-    __in IRuntimeFolders const & runtimeFolders,
-    __in IStatefulPartition & partition,
-    __in IStateReplicator & stateReplicator,
-    __in InvalidLogRecords & invalidLogRecords,
-    __in IStateProviderManager & stateManager,
-    __in KString const & logDirectory,
-    __in LogManager & logManager,
-    __in RoleContextDrainState & roleContextDrainState,
-    __in RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
-    __in ReplicatedLogManager & replicatedLogManager,
-    __in IInternalVersionManager & versionManager,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    __in IDataLossHandler & dataLossHandler,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in ITransactionalReplicator & transactionalReplicator,
-    __in bool hasPersistedState,
-    __out IStateProvider::SPtr & stateProvider)
+    PartitionedReplicaId const & traceId,
+    IRuntimeFolders const & runtimeFolders,
+    IStatefulPartition & partition,
+    IStateReplicator & stateReplicator,
+    InvalidLogRecords & invalidLogRecords,
+    IStateProviderManager & stateManager,
+    KString const & logDirectory,
+    LogManager & logManager,
+    RoleContextDrainState & roleContextDrainState,
+    RecoveredOrCopiedCheckpointState & recoveredOrCopiedCheckpointState,
+    ReplicatedLogManager & replicatedLogManager,
+    IInternalVersionManager & versionManager,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    IDataLossHandler & dataLossHandler,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    ITransactionalReplicator & transactionalReplicator,
+    bool hasPersistedState,
+    IStateProvider::SPtr & stateProvider)
     : ILoggingReplicator()
     , KObject()
     , KShared()
@@ -114,7 +114,7 @@ LoggingReplicatorImpl::LoggingReplicatorImpl(
         *invalidLogRecords_,
         GetThisAllocator());
 
-    stateProvider_ = StateProvider::Create(
+    stateProvider_ = IStateProvider::Create(
         *this,
         allocator);
 
@@ -133,24 +133,24 @@ LoggingReplicatorImpl::~LoggingReplicatorImpl()
 }
 
 LoggingReplicatorImpl::SPtr LoggingReplicatorImpl::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in IRuntimeFolders const & runtimeFolders,
-    __in IStatefulPartition & partition,
-    __in IStateReplicator & stateReplicator,
-    __in IStateProviderManager & stateManager,
-    __in KString const & logDirectory,
-    __in TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
-    __in Data::Log::LogManager & dataLogManager,
-    __in IDataLossHandler & dataLossHandler,
-    __in TRPerformanceCountersSPtr const & perfCounters,
-    __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-    __in ITransactionalReplicator & transactionalReplicator,
-    __in bool hasPersistedState,
-    __in KAllocator & allocator,
-    __out IStateProvider::SPtr & stateProvider)
+    PartitionedReplicaId const & traceId,
+    IRuntimeFolders const & runtimeFolders,
+    IStatefulPartition & partition,
+    IStateReplicator & stateReplicator,
+    IStateProviderManager & stateManager,
+    KString const & logDirectory,
+    TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    SLInternalSettingsSPtr const & ktlLoggerSharedLogConfig,
+    Data::Log::LogManager & dataLogManager,
+    IDataLossHandler & dataLossHandler,
+    TRPerformanceCountersSPtr const & perfCounters,
+    Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+    ITransactionalReplicator & transactionalReplicator,
+    bool hasPersistedState,
+    KAllocator & allocator,
+    IStateProvider::SPtr & stateProvider)
 {
-    UNREFERENCED_PARAMETER(dataLogManager);
+    static_cast<void>(dataLogManager);
     InvalidLogRecords::SPtr invalidLogRecords = InvalidLogRecords::Create(allocator);
 
     RecoveredOrCopiedCheckpointState::SPtr recoveredOrCopiedCheckpointState = RecoveredOrCopiedCheckpointState::Create(allocator);
@@ -241,15 +241,15 @@ bool LoggingReplicatorImpl::get_HasPersistedState() const
 }
 
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::OpenAsync(__out RecoveryInformation & recoveryInformation) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::OpenAsync(RecoveryInformation & recoveryInformation) noexcept
 {
-    NTSTATUS status = co_await OpenAsync(nullptr, recoveryInformation);
+    ktl::StatusCode status = co_await OpenAsync(nullptr, recoveryInformation);
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::OpenAsync(
-    __in_opt IBackupFolderInfo const * const backupFolderInfoPtr,
-    __out RecoveryInformation & recoveryInformation) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::OpenAsync(
+    IBackupFolderInfo const * const backupFolderInfoPtr,
+    RecoveryInformation & recoveryInformation) noexcept
 {
     bool shouldLocalStateBeRemoved = backupManager_->ShouldCleanState();
 
@@ -263,7 +263,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::OpenAsync(
 
     CreateAllManagers();
 
-    NTSTATUS status = co_await logManager_->InitializeAsync(*logDirectory_);
+    ktl::StatusCode status = co_await logManager_->InitializeAsync(*logDirectory_);
     CO_RETURN_ON_FAILURE(status);
 
     // Delete the log and re-initialize the logging replicator if the restore token exists.
@@ -311,7 +311,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::OpenAsync(
     co_return status;
 }
             
-Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformRecoveryAsync(__in RecoveryInformation const & recoveryInfo) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::PerformRecoveryAsync(RecoveryInformation const & recoveryInfo) noexcept
 {
     EventSource::Events->Recover(
         TracePartitionId,
@@ -341,7 +341,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformRecoveryAsync(__in RecoveryInf
     // Resume log recovery measurement
     logRecoveryWatch_.Start();
 
-    NTSTATUS status = co_await recoveryManager_->PerformRecoveryAsync(
+    ktl::StatusCode status = co_await recoveryManager_->PerformRecoveryAsync(
         *recoveredOrCopiedCheckpointState_,
         *operationProcessor_,
         *checkpointManager_,
@@ -372,23 +372,23 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformRecoveryAsync(__in RecoveryInf
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::PrepareForRestoreAsync() noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::PrepareForRestoreAsync() noexcept
 {
-    NTSTATUS status = co_await logManager_->DeleteLogAsync();
+    ktl::StatusCode status = co_await logManager_->DeleteLogAsync();
 
     // To ensure Replicator LSN is reset to 0
     Reuse();
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::CloseAsync() noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::CloseAsync() noexcept
 {
     EventSource::Events->Close(
         TracePartitionId,
         ReplicaId,
         recoveryManager_->IsRemovingStateAfterOpen);
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     // Prevent further timer events from firing
     checkpointManager_->CancelPeriodicCheckpointTimer();
@@ -435,19 +435,19 @@ bool LoggingReplicatorImpl::IsReadable() noexcept
     return (operationProcessor_->LastAppliedBarrierRecord->Lsn >= secondaryDrainManager_->ReadConsistentAfterLsn);
 }
 
-NTSTATUS LoggingReplicatorImpl::GetLastStableSequenceNumber(__out LONG64 & lsn) noexcept
+ktl::StatusCode LoggingReplicatorImpl::GetLastStableSequenceNumber(std::int64_t & lsn) noexcept
 {
     lsn = checkpointManager_->LastStableLsn;
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LoggingReplicatorImpl::GetLastCommittedSequenceNumber(__out LONG64 & lsn) noexcept
+ktl::StatusCode LoggingReplicatorImpl::GetLastCommittedSequenceNumber(std::int64_t & lsn) noexcept
 {
     lsn = replicatedLogManager_->CurrentLogTailLsn;
     return STATUS_SUCCESS;
 }
 
- NTSTATUS LoggingReplicatorImpl::GetCurrentEpoch(__out FABRIC_EPOCH & result) noexcept
+ ktl::StatusCode LoggingReplicatorImpl::GetCurrentEpoch(FABRIC_EPOCH & result) noexcept
 {
     Epoch e = replicatedLogManager_->CurrentLogTailEpoch;
 
@@ -458,9 +458,9 @@ NTSTATUS LoggingReplicatorImpl::GetLastCommittedSequenceNumber(__out LONG64 & ls
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::BackupAsync(
-    __in IBackupCallbackHandler & backupCallbackHandler,
-    __out BackupInfo & result) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::BackupAsync(
+    IBackupCallbackHandler & backupCallbackHandler,
+    BackupInfo & result) noexcept
 {
     KShared$ApiEntry();
 
@@ -471,7 +471,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BackupAsync(
         co_return STATUS_NOT_SUPPORTED;
     }
 
-    NTSTATUS status = ErrorIfNoWriteStatus();
+    ktl::StatusCode status = ErrorIfNoWriteStatus();
 
     CO_RETURN_ON_FAILURE(status);
 
@@ -488,12 +488,12 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BackupAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::BackupAsync(
-    __in IBackupCallbackHandler & backupCallbackHandler,
-    __in FABRIC_BACKUP_OPTION backupOption,
-    __in Common::TimeSpan const & timeout,
-    __in CancellationToken const & cancellationToken,
-    __out BackupInfo & result) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::BackupAsync(
+    IBackupCallbackHandler & backupCallbackHandler,
+    FABRIC_BACKUP_OPTION backupOption,
+    Common::TimeSpan const & timeout,
+    CancellationToken const & cancellationToken,
+    BackupInfo & result) noexcept
 {
     KShared$ApiEntry();
 
@@ -504,7 +504,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BackupAsync(
         co_return STATUS_NOT_SUPPORTED;
     }
 
-    NTSTATUS status = ErrorIfNoWriteStatus();
+    ktl::StatusCode status = ErrorIfNoWriteStatus();
 
     CO_RETURN_ON_FAILURE(status);
 
@@ -524,8 +524,8 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BackupAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::RestoreAsync(
-    __in KString const & backupFolder) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::RestoreAsync(
+    KString const & backupFolder) noexcept
 {
     KShared$ApiEntry();
 
@@ -535,7 +535,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::RestoreAsync(
         co_return STATUS_NOT_SUPPORTED;
     }
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     
     try
     {
@@ -549,11 +549,11 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::RestoreAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::RestoreAsync(
-    __in KString const & backupFolder,
-    __in FABRIC_RESTORE_POLICY restorePolicy,
-    __in Common::TimeSpan const & timeout,
-    __in CancellationToken const & cancellationToken) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::RestoreAsync(
+    KString const & backupFolder,
+    FABRIC_RESTORE_POLICY restorePolicy,
+    Common::TimeSpan const & timeout,
+    CancellationToken const & cancellationToken) noexcept
 {
     KShared$ApiEntry();
 
@@ -563,7 +563,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::RestoreAsync(
         co_return STATUS_NOT_SUPPORTED;
     }
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try
     {
@@ -577,7 +577,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::RestoreAsync(
     co_return status;
 }
 
-NTSTATUS LoggingReplicatorImpl::GetVersion(__out LONG64 & version) const noexcept
+ktl::StatusCode LoggingReplicatorImpl::GetVersion(std::int64_t & version) const noexcept
 {
     version = operationProcessor_->LastAppliedBarrierRecord->Lsn;
 
@@ -590,20 +590,20 @@ NTSTATUS LoggingReplicatorImpl::GetVersion(__out LONG64 & version) const noexcep
     return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::TryRemoveCheckpointAsync(
-    __in LONG64 checkpointLsnToBeRemoved, 
-    __in LONG64 nextCheckpointLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::TryRemoveCheckpointAsync(
+    std::int64_t checkpointLsnToBeRemoved,
+    std::int64_t nextCheckpointLsn) noexcept
 {
-    NTSTATUS status = co_await versionManager_->TryRemoveCheckpointAsync(checkpointLsnToBeRemoved, nextCheckpointLsn);
+    ktl::StatusCode status = co_await versionManager_->TryRemoveCheckpointAsync(checkpointLsnToBeRemoved, nextCheckpointLsn);
 
     co_return status;
 }
 
-NTSTATUS LoggingReplicatorImpl::TryRemoveVersion(
-    __in LONG64 stateProviderId,
-    __in LONG64 commitLsn,
-    __in LONG64 nextCommitLsn,
-    __out TryRemoveVersionResult::SPtr & result) noexcept
+ktl::StatusCode LoggingReplicatorImpl::TryRemoveVersion(
+    std::int64_t stateProviderId,
+    std::int64_t commitLsn,
+    std::int64_t nextCommitLsn,
+    TryRemoveVersionResult::SPtr & result) noexcept
 {
     return versionManager_->TryRemoveVersion(stateProviderId, commitLsn, nextCommitLsn, result);
 }
@@ -611,7 +611,7 @@ NTSTATUS LoggingReplicatorImpl::TryRemoveVersion(
 //
 // This method ensures that the first ever replicated record on a new primary is a barrier
 //
-NTSTATUS LoggingReplicatorImpl::ReplicateBarrierIfPrimaryStatusIsBelowEstablished() noexcept
+ktl::StatusCode LoggingReplicatorImpl::ReplicateBarrierIfPrimaryStatusIsBelowEstablished() noexcept
 {
     BarrierLogRecord::SPtr record = nullptr;
 
@@ -623,7 +623,7 @@ NTSTATUS LoggingReplicatorImpl::ReplicateBarrierIfPrimaryStatusIsBelowEstablishe
         {
             if (primaryStatus_ <= PrimaryElectionStatus::Elected)
             {
-                NTSTATUS status = checkpointManager_->ReplicateBarrier(record);
+                ktl::StatusCode status = checkpointManager_->ReplicateBarrier(record);
 
                 RETURN_ON_FAILURE(status);
 
@@ -645,7 +645,7 @@ NTSTATUS LoggingReplicatorImpl::ReplicateBarrierIfPrimaryStatusIsBelowEstablishe
 //
 // This method ensures that the first ever replicated record on a new primary is a barrier
 //
-Awaitable<NTSTATUS> LoggingReplicatorImpl::ReplicateBarrierIfPrimaryStatusIsBelowEstablishedAsync() noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::ReplicateBarrierIfPrimaryStatusIsBelowEstablishedAsync() noexcept
 {
     BarrierLogRecord::SPtr record = nullptr;
 
@@ -657,7 +657,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::ReplicateBarrierIfPrimaryStatusIsBelo
         {
             if (primaryStatus_ <= PrimaryElectionStatus::Elected)
             {
-                NTSTATUS status = checkpointManager_->ReplicateBarrier(record);
+                ktl::StatusCode status = checkpointManager_->ReplicateBarrier(record);
 
                 CO_RETURN_ON_FAILURE(status);
 
@@ -686,17 +686,17 @@ Awaitable<void> LoggingReplicatorImpl::AwaitProcessingBarrierRecord(BarrierLogRe
     co_return;
 }
 
-NTSTATUS LoggingReplicatorImpl::BeginTransaction(
-    __in Transaction & transaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext) noexcept
+ktl::StatusCode LoggingReplicatorImpl::BeginTransaction(
+    Transaction & transaction,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext) noexcept
 {
-    UNREFERENCED_PARAMETER(stateProviderId);
+    static_cast<void>(stateProviderId);
 
-    NTSTATUS status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
+    ktl::StatusCode status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
 
     RETURN_ON_FAILURE(status);
 
@@ -708,20 +708,20 @@ NTSTATUS LoggingReplicatorImpl::BeginTransaction(
         operationContext);
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::BeginTransactionAsync(
-    __in Transaction & transaction,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext,
-    __out LONG64 & commitLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::BeginTransactionAsync(
+    Transaction & transaction,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext,
+    std::int64_t & commitLsn) noexcept
 {
     commitLsn = Constants::InvalidLsn;
 
-    UNREFERENCED_PARAMETER(stateProviderId);
+    static_cast<void>(stateProviderId);
 
-    NTSTATUS status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
+    ktl::StatusCode status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
 
     CO_RETURN_ON_FAILURE(status);
 
@@ -741,17 +741,17 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BeginTransactionAsync(
     co_return status;
 }
 
-NTSTATUS LoggingReplicatorImpl::AddOperation(
-    __in Transaction & transaction, 
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext) noexcept
+ktl::StatusCode LoggingReplicatorImpl::AddOperation(
+    Transaction & transaction,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext) noexcept
 {
-    UNREFERENCED_PARAMETER(stateProviderId);
+    static_cast<void>(stateProviderId);
 
-    NTSTATUS status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
+    ktl::StatusCode status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
 
     RETURN_ON_FAILURE(status);
 
@@ -763,20 +763,20 @@ NTSTATUS LoggingReplicatorImpl::AddOperation(
         operationContext);
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::AddOperationAsync(
-    __in AtomicOperation & atomicOperation,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const undo,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext,
-    __out LONG64 & commitLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::AddOperationAsync(
+    AtomicOperation & atomicOperation,
+    OperationData const * const metaData,
+    OperationData const * const undo,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext,
+    std::int64_t & commitLsn) noexcept
 {
-    UNREFERENCED_PARAMETER(stateProviderId);
+    static_cast<void>(stateProviderId);
 
     commitLsn = Constants::InvalidLsn;
 
-    NTSTATUS status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
+    ktl::StatusCode status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
 
     CO_RETURN_ON_FAILURE(status);
 
@@ -791,19 +791,19 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::AddOperationAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::AddOperationAsync(
-    __in AtomicRedoOperation & atomicRedoOperation,
-    __in_opt OperationData const * const metaData,
-    __in_opt OperationData const * const redo,
-    __in LONG64 stateProviderId,
-    __in_opt OperationContext const * const operationContext,
-    __out LONG64 & commitLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::AddOperationAsync(
+    AtomicRedoOperation & atomicRedoOperation,
+    OperationData const * const metaData,
+    OperationData const * const redo,
+    std::int64_t stateProviderId,
+    OperationContext const * const operationContext,
+    std::int64_t & commitLsn) noexcept
 {
-    UNREFERENCED_PARAMETER(stateProviderId);
+    static_cast<void>(stateProviderId);
 
     commitLsn = Constants::InvalidLsn;
 
-    NTSTATUS status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
+    ktl::StatusCode status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
 
     CO_RETURN_ON_FAILURE(status);
 
@@ -817,13 +817,13 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::AddOperationAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::CommitTransactionAsync(
-    __in Transaction & transaction,
-    __out LONG64 & commitLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::CommitTransactionAsync(
+    Transaction & transaction,
+    std::int64_t & commitLsn) noexcept
 {
     commitLsn = Constants::InvalidLsn;
 
-    NTSTATUS status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
+    ktl::StatusCode status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
 
     CO_RETURN_ON_FAILURE(status);
 
@@ -839,11 +839,11 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::CommitTransactionAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::AbortTransactionAsync(
-    __in Transaction & transaction,
-    __out LONG64 & commitLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::AbortTransactionAsync(
+    Transaction & transaction,
+    std::int64_t & commitLsn) noexcept
 { 
-    NTSTATUS status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
+    ktl::StatusCode status = ReplicateBarrierIfPrimaryStatusIsBelowEstablished();
 
     CO_RETURN_ON_FAILURE(status);
 
@@ -854,31 +854,31 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::AbortTransactionAsync(
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::RegisterAsync(__out LONG64 & vsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::RegisterAsync(std::int64_t & vsn) noexcept
 {
     perfCounters_->InflightVisibilitySequenceNumberCount.Increment();
 
     // Assumption: calling layer must ensure that the LRImpl is kept alive.
-    NTSTATUS status = co_await versionManager_->RegisterAsync(vsn);
+    ktl::StatusCode status = co_await versionManager_->RegisterAsync(vsn);
 
     co_return status;
 }
 
-NTSTATUS LoggingReplicatorImpl::UnRegister(LONG64 visibilityVersionNumber) noexcept
+ktl::StatusCode LoggingReplicatorImpl::UnRegister(std::int64_t visibilityVersionNumber) noexcept
 {
     perfCounters_->InflightVisibilitySequenceNumberCount.Decrement();
 
     return versionManager_->UnRegister(visibilityVersionNumber);
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeActiveSecondaryAsync(StateManagerBecomeSecondaryDelegate stateManagerBecomeSecondaryDelegate) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::BecomeActiveSecondaryAsync(StateManagerBecomeSecondaryDelegate stateManagerBecomeSecondaryDelegate) noexcept
 {
     EventSource::Events->BecomeSecondary(
         TracePartitionId,
         ReplicaId,
         true);
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     ASSERT_IFNOT(
         !recoveryManager_->IsRemovingStateAfterOpen,
@@ -920,7 +920,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeActiveSecondaryAsync(StateManag
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeIdleSecondaryAsync() noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::BecomeIdleSecondaryAsync() noexcept
 {
     EventSource::Events->BecomeSecondary(
         TracePartitionId,
@@ -948,9 +948,9 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeIdleSecondaryAsync() noexcept
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeNoneAsync() noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::BecomeNoneAsync() noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     EventSource::Events->BecomeNone(
         TracePartitionId,
@@ -989,7 +989,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomeNoneAsync() noexcept
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomePrimaryAsync(bool isForRestore) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::BecomePrimaryAsync(bool isForRestore) noexcept
 {
     EventSource::Events->BecomePrimary(
         TracePartitionId,
@@ -1016,7 +1016,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomePrimaryAsync(bool isForRestore)
 
     transactionManager_->TransactionMapObject->GetPendingTransactions(*abortingTransactions);
 
-    for (ULONG i = 0; i < abortingTransactions->Count(); i++)
+    for (std::uint32_t i = 0; i < abortingTransactions->Count(); i++)
     {
         EventSource::Events->BecomePrimaryAbortTransaction(
             TracePartitionId,
@@ -1060,7 +1060,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomePrimaryAsync(bool isForRestore)
     primaryTransactionsAbortingTask_.Put(CompletionTask::CreateAwaitableCompletionSource<void>(LOGGINGREPLICATOR_TAG, GetThisAllocator()).RawPtr());
 
     CancellationTokenSource::SPtr cts;
-    NTSTATUS status = CancellationTokenSource::Create(
+    ktl::StatusCode status = CancellationTokenSource::Create(
         GetThisAllocator(), 
         LOGGINGREPLICATOR_TAG, 
         cts);
@@ -1080,7 +1080,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::BecomePrimaryAsync(bool isForRestore)
     co_return STATUS_SUCCESS;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::CancelTheAbortingOfTransactionsIfNecessaryAsync() noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::CancelTheAbortingOfTransactionsIfNecessaryAsync() noexcept
 {
     AwaitableCompletionSource<void>::SPtr completionSourceSPtr = primaryTransactionsAbortingTask_.Get();
     CancellationTokenSource::SPtr cancellationTokenSPtr = primaryTransactionsAbortingCts_.Get();
@@ -1111,13 +1111,13 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::CancelTheAbortingOfTransactionsIfNece
 }
 
 Task LoggingReplicatorImpl::AbortPendingTransactionsOrAddBarrierOnBecomingPrimary(
-    __in KSharedArray<BeginTransactionOperationLogRecord::SPtr>::SPtr abortingTransactions,
-    __in ThreadSafeSPtrCache<AwaitableCompletionSource<void>> & completingSource,
-    __in ThreadSafeSPtrCache<CancellationTokenSource> & cts) noexcept
+    KSharedArray<BeginTransactionOperationLogRecord::SPtr>::SPtr abortingTransactions,
+    ThreadSafeSPtrCache<AwaitableCompletionSource<void>> & completingSource,
+    ThreadSafeSPtrCache<CancellationTokenSource> & cts) noexcept
 {
     KCoShared$ApiEntry();
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
     KSharedArray<BeginTransactionOperationLogRecord::SPtr>::SPtr abortingTransactionsSPtr = abortingTransactions;
     AwaitableCompletionSource<void>::SPtr completionSourceSPtr = completingSource.Get();
     CancellationTokenSource::SPtr cancellationTokenSPtr = cts.Get();
@@ -1133,15 +1133,15 @@ Task LoggingReplicatorImpl::AbortPendingTransactionsOrAddBarrierOnBecomingPrimar
         "{0}: Aborting transactions must not be null",
         TraceId);
 
-    ULONG abortDelay = 100;
-    ULONG maxAbortDelay = 5000;
+    std::uint32_t abortDelay = 100;
+    std::uint32_t maxAbortDelay = 5000;
 
     if (abortingTransactionsSPtr->Count() > 0)
     {
         status = co_await KTimer::StartTimerAsync(GetThisAllocator(), LOGGINGREPLICATOR_TAG, abortDelay, nullptr);
         THROW_ON_FAILURE(status);
 
-        ULONG index = 0;
+        std::uint32_t index = 0;
 
         while (index < abortingTransactionsSPtr->Count())
         {
@@ -1197,7 +1197,7 @@ Task LoggingReplicatorImpl::AbortPendingTransactionsOrAddBarrierOnBecomingPrimar
             else
             {
                 // If this replica is no longer primary or is closing or we are cancelled, stop retrying
-                for (ULONG i = index; i < abortingTransactionsSPtr->Count(); i++)
+                for (std::uint32_t i = index; i < abortingTransactionsSPtr->Count(); i++)
                 {
 
                     EventSource::Events->BecomePrimaryAbortTransactionStop(
@@ -1252,13 +1252,13 @@ Task LoggingReplicatorImpl::AbortPendingTransactionsOrAddBarrierOnBecomingPrimar
     co_return;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::DeleteLogAsync() noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::DeleteLogAsync() noexcept
 {
     EventSource::Events->DeleteLog(
         TracePartitionId,
         ReplicaId);
     
-    NTSTATUS status = co_await logManager_->DeleteLogAsync();
+    ktl::StatusCode status = co_await logManager_->DeleteLogAsync();
 
     co_return status;
 }
@@ -1279,13 +1279,13 @@ void LoggingReplicatorImpl::Dispose()
     }
 }
 
-void LoggingReplicatorImpl::ProcessFlushedRecordsCallback(__in LoggedRecords const & loggedRecords) noexcept
+void LoggingReplicatorImpl::ProcessFlushedRecordsCallback(LoggedRecords const & loggedRecords) noexcept
 {
-    NTSTATUS status = loggedRecords.LogError;
+    ktl::StatusCode status = loggedRecords.LogError;
     std::vector<FlushedRecordInfo> flushInfoVector;
     flushInfoVector.reserve(transactionalReplicatorConfig_->FlushedRecordsTraceVectorSize);
 
-    for (ULONG i = 0; i < loggedRecords.Count; i++)
+    for (std::uint32_t i = 0; i < loggedRecords.Count; i++)
     {
         flushInfoVector.push_back(
             FlushedRecordInfo(
@@ -1340,9 +1340,9 @@ void LoggingReplicatorImpl::ProcessFlushedRecordsCallback(__in LoggedRecords con
     logRecordsDispatcher_->DispatchLoggedRecords(loggedRecords);
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformUpdateEpochAsync(
-    __in Epoch const & epoch,
-    __in LONG64 previousEpochLastLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::PerformUpdateEpochAsync(
+    Epoch const & epoch,
+    std::int64_t previousEpochLastLsn) noexcept
 {
     Epoch localEpoch = epoch;
 
@@ -1401,7 +1401,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformUpdateEpochAsync(
             replicatedLogManager_->CurrentLogTailLsn,
             roleContextDrainState_->ReplicaRole);
 
-        co_return SF_STATUS_INVALID_OPERATION;
+        co_return Data::Utilities::StatusConverter::InvalidOperation;
     }
 
     record->Lsn = previousEpochLastLsn;
@@ -1422,19 +1422,19 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::PerformUpdateEpochAsync(
     co_return STATUS_SUCCESS;
 }
 
-NTSTATUS LoggingReplicatorImpl::ErrorIfNoWriteStatus() const noexcept
+ktl::StatusCode LoggingReplicatorImpl::ErrorIfNoWriteStatus() const noexcept
 {
     if (roleContextDrainState_->IsClosing == true ||
         roleContextDrainState_->ReplicaRole != FABRIC_REPLICA_ROLE_PRIMARY ||
         primaryStatus_ < PrimaryElectionStatus::Retained)
     {
-        return SF_STATUS_NOT_PRIMARY;
+        return Data::Utilities::StatusConverter::NotPrimary;
     }
 
     return STATUS_SUCCESS;
 }
 
-Awaitable<FABRIC_REPLICA_ROLE> LoggingReplicatorImpl::PrepareForReplicaRoleTransitionAsync(__in FABRIC_REPLICA_ROLE newRole) noexcept
+Awaitable<FABRIC_REPLICA_ROLE> LoggingReplicatorImpl::PrepareForReplicaRoleTransitionAsync(FABRIC_REPLICA_ROLE newRole) noexcept
 {
     FABRIC_REPLICA_ROLE currentRole = roleContextDrainState_->ReplicaRole;
 
@@ -1565,7 +1565,7 @@ Awaitable<void> LoggingReplicatorImpl::QuiesceReplicaActivityAsync() noexcept
 // 1. Enable restores
 // 2. Call user's datalossHandler
 // 3. Disable restores.
-Awaitable<NTSTATUS> LoggingReplicatorImpl::OnDataLossAsync(__out bool & result) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::OnDataLossAsync(bool & result) noexcept
 {
     result = false;
 
@@ -1574,7 +1574,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::OnDataLossAsync(__out bool & result) 
     backupManager_->EnableRestore();
     KFinally([&] {backupManager_->DisableRestore(); });
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = STATUS_SUCCESS;
 
     try
     {
@@ -1594,16 +1594,16 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::OnDataLossAsync(__out bool & result) 
     co_return status;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::UpdateEpochAsync(
-    __in Epoch const & epoch,
-    __in LONG64 lastLsnInPreviousEpoch) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::UpdateEpochAsync(
+    Epoch const & epoch,
+    std::int64_t lastLsnInPreviousEpoch) noexcept
 {
-    NTSTATUS status = co_await PerformUpdateEpochAsync(epoch, lastLsnInPreviousEpoch);
+    ktl::StatusCode status = co_await PerformUpdateEpochAsync(epoch, lastLsnInPreviousEpoch);
 
     co_return status;
 }
 
- NTSTATUS LoggingReplicatorImpl::GetCopyContext(__out IOperationDataStream::SPtr & result) noexcept
+ ktl::StatusCode LoggingReplicatorImpl::GetCopyContext(IOperationDataStream::SPtr & result) noexcept
 {
     EventSource::Events->GetCopyContext(
         TracePartitionId,
@@ -1623,10 +1623,10 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::UpdateEpochAsync(
     return STATUS_SUCCESS;
 }
 
- NTSTATUS LoggingReplicatorImpl::GetCopyState(
-    __in LONG64 uptoLsn,
-    __in OperationDataStream & copyContext,
-    __out IOperationDataStream::SPtr & result) noexcept
+ ktl::StatusCode LoggingReplicatorImpl::GetCopyState(
+    std::int64_t uptoLsn,
+    OperationDataStream & copyContext,
+    IOperationDataStream::SPtr & result) noexcept
 {
     EventSource::Events->GetCopyState(
         TracePartitionId,
@@ -1662,7 +1662,7 @@ void LoggingReplicatorImpl::Test_SetTestHookContext(TestHooks::TestHookContext c
     }
 }
 
-NTSTATUS LoggingReplicatorImpl::GetSafeLsnToRemoveStateProvider(__out LONG64 & lsn) noexcept
+ktl::StatusCode LoggingReplicatorImpl::GetSafeLsnToRemoveStateProvider(std::int64_t & lsn) noexcept
 {
     lsn = Constants::ZeroLsn;
 
@@ -1672,7 +1672,7 @@ NTSTATUS LoggingReplicatorImpl::GetSafeLsnToRemoveStateProvider(__out LONG64 & l
         0 :
         earliestRecord->Lsn;
 
-    LONG64 earliestFullCopyLogStartingLsn = logManager_->GetEarliestFullCopyStartingLsn();
+    std::int64_t earliestFullCopyLogStartingLsn = logManager_->GetEarliestFullCopyStartingLsn();
 
     // If there was a full copy, return the LSN of the copy if it is smaller than the earliest record lsn
     if (earliestFullCopyLogStartingLsn < lsn)
@@ -1683,22 +1683,22 @@ NTSTATUS LoggingReplicatorImpl::GetSafeLsnToRemoveStateProvider(__out LONG64 & l
     return STATUS_SUCCESS;
 }
 
-void LoggingReplicatorImpl::ProcessedLogicalRecord(__in LogicalLogRecord & logicalRecord) noexcept
+void LoggingReplicatorImpl::ProcessedLogicalRecord(LogicalLogRecord & logicalRecord) noexcept
 {
     operationProcessor_->ProcessedLogicalRecord(logicalRecord);
 }
 
-void LoggingReplicatorImpl::ProcessedPhysicalRecord(__in PhysicalLogRecord & physicalRecord) noexcept
+void LoggingReplicatorImpl::ProcessedPhysicalRecord(PhysicalLogRecord & physicalRecord) noexcept
 {
     operationProcessor_->ProcessedPhysicalRecord(physicalRecord);
 }
 
-void LoggingReplicatorImpl::PrepareToTransitionOutOfPrimary(__in bool isSwapping) noexcept
+void LoggingReplicatorImpl::PrepareToTransitionOutOfPrimary(bool isSwapping) noexcept
 {
     KArray<TransactionLogRecord::SPtr> pendingRecords(GetThisAllocator());
     transactionManager_->TransactionMapObject->GetPendingRecords(pendingRecords);
 
-    for (ULONG i = 0; i < pendingRecords.Count(); i++)
+    for (std::uint32_t i = 0; i < pendingRecords.Count(); i++)
     {
         TransactionLogRecord::SPtr record = pendingRecords[i];
 
@@ -1733,11 +1733,11 @@ void LoggingReplicatorImpl::PrepareToTransitionOutOfPrimary(__in bool isSwapping
         PrimaryElectionStatus::None;
 }
 
-Awaitable<NTSTATUS> LoggingReplicatorImpl::WaitForLogFlushUptoLsn(__in LONG64 uptoLsn) noexcept
+Awaitable<ktl::StatusCode> LoggingReplicatorImpl::WaitForLogFlushUptoLsn(std::int64_t uptoLsn) noexcept
 {
     bool isWaiting = (uptoLsn > logManager_->CurrentLogTailRecord->Lsn);
-    AwaitableCompletionSource<NTSTATUS>::SPtr tcs = nullptr;
-    NTSTATUS result = STATUS_SUCCESS;
+    AwaitableCompletionSource<ktl::StatusCode>::SPtr tcs = nullptr;
+    ktl::StatusCode result = STATUS_SUCCESS;
 
     if (isWaiting)
     {
@@ -1747,7 +1747,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::WaitForLogFlushUptoLsn(__in LONG64 up
 
             if (isWaiting)
             {
-                ULONG i;
+                std::uint32_t i;
                 for (i = 0; i < waitingStreams_.Count(); i++)
                 {
                     if (uptoLsn < waitingStreams_[i].Lsn)
@@ -1756,7 +1756,7 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::WaitForLogFlushUptoLsn(__in LONG64 up
                     }
                 }
 
-                tcs = CompletionTask::CreateAwaitableCompletionSource<NTSTATUS>(LOGGINGREPLICATOR_TAG, GetThisAllocator());
+                tcs = CompletionTask::CreateAwaitableCompletionSource<ktl::StatusCode>(LOGGINGREPLICATOR_TAG, GetThisAllocator());
                 WaitingFlushStreamsContext context;
                 context.Tcs = tcs;
                 context.Lsn = uptoLsn;
@@ -1776,15 +1776,15 @@ Awaitable<NTSTATUS> LoggingReplicatorImpl::WaitForLogFlushUptoLsn(__in LONG64 up
 }
 
 void LoggingReplicatorImpl::WakeupWaitingStreams(
-    __in LogRecord & mostRecentFlushedRecord,
-    __in NTSTATUS flushError) noexcept
+    LogRecord & mostRecentFlushedRecord,
+    ktl::StatusCode flushError) noexcept
 {
-    LONG64 mostRecentFlushedLsn = mostRecentFlushedRecord.Lsn;
+    std::int64_t mostRecentFlushedLsn = mostRecentFlushedRecord.Lsn;
     KSharedArray<WaitingFlushStreamsContext>::SPtr streams = nullptr;
 
     K_LOCK_BLOCK(flushWaitLock_)
     {
-        ULONG i = 0;
+        std::uint32_t i = 0;
         for (i = 0; i < waitingStreams_.Count(); i++)
         {
             WaitingFlushStreamsContext stream = waitingStreams_[i];
@@ -1800,7 +1800,7 @@ void LoggingReplicatorImpl::WakeupWaitingStreams(
                         TraceId);
                 }
 
-                NTSTATUS status = streams->Append(stream);
+                ktl::StatusCode status = streams->Append(stream);
                 ASSERT_IFNOT(
                     ktl::status::succeeded(status),
                     "{0}: failed to append to stream array",
@@ -1814,14 +1814,14 @@ void LoggingReplicatorImpl::WakeupWaitingStreams(
             
         if (i > 0)
         {
-            BOOLEAN removedResult = waitingStreams_.RemoveRange(0, i);
-            ASSERT_IFNOT(removedResult == TRUE, "Could not remove from lsn ordering queue");
+            bool removedResult = waitingStreams_.RemoveRange(0, i);
+            ASSERT_IFNOT(removedResult == true, "Could not remove from lsn ordering queue");
         }
     }
 
     if (streams != nullptr)
     {
-        for (ULONG i = 0; i < streams->Count(); i++)
+        for (std::uint32_t i = 0; i < streams->Count(); i++)
         {
             WaitingFlushStreamsContext stream = (*streams)[i];
             stream.Tcs->SetResult(flushError);
@@ -1972,7 +1972,7 @@ void LoggingReplicatorImpl::CreateOperationProcessor()
         eventHandler = changeHandlerCache_;
         if (eventHandler != nullptr)
         {
-            NTSTATUS status = operationProcessor_->RegisterTransactionChangeHandler(*eventHandler);
+            ktl::StatusCode status = operationProcessor_->RegisterTransactionChangeHandler(*eventHandler);
             ASSERT_IFNOT(
                 ktl::status::succeeded(status),
                 "{0}: RegisterTransactionChangeHandler from cache failed with status {1}",
@@ -1992,10 +1992,10 @@ void LoggingReplicatorImpl::CreateOperationProcessor()
 //      OperationProcessor != nullptr && Cache == nullptr: register the handler to operation processor
 // Invariant:
 //      OperationProcessor != nullptr && Cache != nullptr: Creation of operation processor will set cache to nullptr
-NTSTATUS LoggingReplicatorImpl::RegisterTransactionChangeHandler(
-    __in ITransactionChangeHandler & transactionChangeHandler) noexcept
+ktl::StatusCode LoggingReplicatorImpl::RegisterTransactionChangeHandler(
+    ITransactionChangeHandler & transactionChangeHandler) noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     K_LOCK_BLOCK(changeHandlerLock_)
     {
@@ -2025,9 +2025,9 @@ NTSTATUS LoggingReplicatorImpl::RegisterTransactionChangeHandler(
 //      OperationProcessor != nullptr && Cache == nullptr: un-register the handler from operation processor
 // Invariant:
 //      OperationProcessor != nullptr && Cache != nullptr: only put handler to cache if OperationProcessor is nullptr
-NTSTATUS LoggingReplicatorImpl::UnRegisterTransactionChangeHandler() noexcept
+ktl::StatusCode LoggingReplicatorImpl::UnRegisterTransactionChangeHandler() noexcept
 {
-    NTSTATUS status = STATUS_UNSUCCESSFUL;
+    ktl::StatusCode status = STATUS_UNSUCCESSFUL;
 
     K_LOCK_BLOCK(changeHandlerLock_)
     {
@@ -2050,20 +2050,20 @@ NTSTATUS LoggingReplicatorImpl::UnRegisterTransactionChangeHandler() noexcept
     return status;
 }
 
-NTSTATUS LoggingReplicatorImpl::Test_RequestCheckpointAfterNextTransaction() noexcept
+ktl::StatusCode LoggingReplicatorImpl::Test_RequestCheckpointAfterNextTransaction() noexcept
 {
     logTruncationManager_->ForceCheckpoint();
 
     return STATUS_SUCCESS;
 }
 
-NTSTATUS LoggingReplicatorImpl::Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
-    __out LONG64 & lastPeriodicCheckpointTimeTicks,
-    __out LONG64 & lastPeriodicTruncationTimeTicks) noexcept
+ktl::StatusCode LoggingReplicatorImpl::Test_GetPeriodicCheckpointAndTruncationTimestampTicks(
+    std::int64_t & lastPeriodicCheckpointTimeTicks,
+    std::int64_t & lastPeriodicTruncationTimeTicks) noexcept
 {
     if (checkpointManager_ == nullptr)
     {
-        return SF_STATUS_OBJECT_CLOSED;
+        return Data::Utilities::StatusConverter::ObjectClosed;
     }
 
     if (replicatedLogManager_->LastCompletedBeginCheckpointRecord->PeriodicCheckpointTimeTicks < checkpointManager_->LastPeriodicCheckpointTime.Ticks)

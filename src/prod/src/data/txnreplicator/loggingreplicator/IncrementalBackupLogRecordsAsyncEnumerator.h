@@ -24,10 +24,10 @@ namespace Data
 
         public: // Static creator
             static SPtr Create(
-                __in Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
-                __in LogRecordLib::BackupLogRecord const & backupLogRecord,
-                __in IReplicatedLogManager const & loggingReplicator,
-                __in KAllocator & allocator);
+                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
+                LogRecordLib::BackupLogRecord const & backupLogRecord,
+                IReplicatedLogManager const & loggingReplicator,
+                KAllocator & allocator);
 
         public: // Properties
             __declspec(property(get = get_StartingEpoch)) TxnReplicator::Epoch StartingEpoch;
@@ -45,22 +45,22 @@ namespace Data
         public: // IAsyncEnumerator
             LogRecordLib::LogRecord::SPtr GetCurrent() override;
 
-            ktl::Awaitable<bool> MoveNextAsync(__in ktl::CancellationToken const & cancellationToken) override;
+            ktl::Awaitable<bool> MoveNextAsync(ktl::CancellationToken const & cancellationToken) override;
 
             void Reset() override;
 
             void Dispose() override;
 
         public:
-            ULONG32 Count();
+            std::uint32_t Count();
 
             ktl::Awaitable<void> VerifyDrainedAsync();
 
         private:
             NOFAIL IncrementalBackupLogRecordsAsyncEnumerator(
-                __in Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
-                __in LogRecordLib::BackupLogRecord const & backupLogRecord,
-                __in IReplicatedLogManager const & loggingReplicator) noexcept;
+                Utilities::IAsyncEnumerator<LogRecordLib::LogRecord::SPtr> & source,
+                LogRecordLib::BackupLogRecord const & backupLogRecord,
+                IReplicatedLogManager const & loggingReplicator) noexcept;
 
         private: // Initializer list initalized consts.
             const LogRecordLib::BackupLogRecord::CSPtr backupLogRecordCSPtr_;
@@ -77,7 +77,7 @@ namespace Data
             TxnReplicator::Epoch lastEpoch_;
             FABRIC_SEQUENCE_NUMBER lastLSN_;
 
-            ULONG count_ = 0;
+            std::uint32_t count_ = 0;
         };
     }
 }

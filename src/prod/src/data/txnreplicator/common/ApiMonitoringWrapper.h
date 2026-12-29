@@ -26,15 +26,15 @@ namespace TxnReplicator
         }
 
         static ApiMonitoringWrapper::SPtr Create(
-            __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-            __in Common::TimeSpan const & scanInterval,
-            __in Data::Utilities::PartitionedReplicaId const & traceId,
-            __in KAllocator & allocator);
+            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+            Common::TimeSpan const & scanInterval,
+            Data::Utilities::PartitionedReplicaId const & traceId,
+            KAllocator & allocator);
 
         static Common::ApiMonitoring::ApiCallDescriptionSPtr GetApiCallDescriptionFromName(
-            __in Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
-            __in Common::ApiMonitoring::ApiNameDescription const & nameDesc,
-            __in Common::TimeSpan const & slowApiTime);
+            Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
+            Common::ApiMonitoring::ApiNameDescription const & nameDesc,
+            Common::TimeSpan const & slowApiTime);
     private:
 
         class ApiMonitoringComponent final
@@ -43,34 +43,34 @@ namespace TxnReplicator
         public:
 
             static ApiMonitoringComponentSPtr Create(
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in Common::TimeSpan const & scanInterval,
-                __in::FABRIC_REPLICA_ID const & endpointUniqueId_,
-                __in Common::Guid const & partitionId_);
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                Common::TimeSpan const & scanInterval,
+                ::FABRIC_REPLICA_ID const & endpointUniqueId_,
+                Common::Guid const & partitionId_);
 
             static Common::ApiMonitoring::ApiCallDescriptionSPtr GetApiCallDescriptionFromName(
-                __in Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
-                __in Common::ApiMonitoring::ApiNameDescription const & nameDesc,
-                __in Common::TimeSpan const & slowApiTime);
+                Data::Utilities::PartitionedReplicaId & partitionedReplicaId,
+                Common::ApiMonitoring::ApiNameDescription const & nameDesc,
+                Common::TimeSpan const & slowApiTime);
 
             void StartMonitoring(
-                __in Common::ApiMonitoring::ApiCallDescriptionSPtr const & desc);
+                Common::ApiMonitoring::ApiCallDescriptionSPtr const & desc);
 
             void StopMonitoring(
-                __in Common::ApiMonitoring::ApiCallDescriptionSPtr const & desc,
-                __out Common::ErrorCode const & errorCode);
+                Common::ApiMonitoring::ApiCallDescriptionSPtr const & desc,
+                Common::ErrorCode const & errorCode);
 
             void Open(
-                __in Common::TimeSpan const & timeSpan);
+                Common::TimeSpan const & timeSpan);
 
             ~ApiMonitoringComponent();
             void Close();
         private:
 
             ApiMonitoringComponent(
-                __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-                __in::FABRIC_REPLICA_ID const & endpointUniqueId_,
-                __in Common::Guid const & partitionId_);
+                Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+                ::FABRIC_REPLICA_ID const & endpointUniqueId_,
+                Common::Guid const & partitionId_);
 
             void SlowHealthCallback(Common::ApiMonitoring::MonitoringHealthEventList const & slowList);
             void ClearSlowHealth(Common::ApiMonitoring::MonitoringHealthEventList const & slowList);
@@ -90,9 +90,9 @@ namespace TxnReplicator
         };
 
         ApiMonitoringWrapper(
-            __in Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
-            __in Common::TimeSpan const & scanInterval,
-            __in Data::Utilities::PartitionedReplicaId const & traceId);
+            Reliability::ReplicationComponent::IReplicatorHealthClientSPtr const & healthClient,
+            Common::TimeSpan const & scanInterval,
+            Data::Utilities::PartitionedReplicaId const & traceId);
 
         ApiMonitoringComponentSPtr component_;
     };

@@ -8,18 +8,17 @@
 import std;
 import opensf.common.tracing;
 
-using namespace TxnReplicator;
 using namespace Data::TStore;
 
-NTSTATUS MetadataOperationData::Create(
-   __in ULONG32 version,
-   __in StoreModificationType::Enum modificationType,
-   __in LONG64 transactionId,
-   __in_opt OperationData::SPtr operationData,
-   __in KAllocator& allocator,
-   __out MetadataOperationData::CSPtr & result)
+ktl::StatusCode MetadataOperationData::Create(
+   std::uint32_t version,
+   StoreModificationType::Enum modificationType,
+   std::int64_t transactionId,
+   OperationData::SPtr operationData,
+   KAllocator& allocator,
+   MetadataOperationData::CSPtr & result)
 {
-   NTSTATUS status;
+   ktl::StatusCode status;
    CSPtr output = _new(MetadataOperationData_TAG, allocator) MetadataOperationData(version, modificationType, transactionId, operationData);
 
    if (!output)
@@ -43,7 +42,7 @@ void MetadataOperationData::Serialize()
    BinaryWriter writer(GetThisAllocator());
    writer.Write(version_);
    writer.Write(transactionId_);
-   writer.Write(static_cast<byte>(modificationType_));
+   writer.Write(static_cast<unsigned char>(modificationType_));
    
    // Write out whether we have valid key bytes.
    bool hasKeyBytes = false;
@@ -64,9 +63,9 @@ void MetadataOperationData::Serialize()
 }
 
 MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
-   __in ULONG32 version,
-   __in KAllocator & allocator,
-   __in_opt OperationData::CSPtr operationData)
+   std::uint32_t version,
+   KAllocator & allocator,
+   OperationData::CSPtr operationData)
 {
    KInvariant(operationData != nullptr);
    KInvariant(operationData->BufferCount > 0);
@@ -77,22 +76,22 @@ MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
    Utilities::BinaryReader reader(*metadataSPtr, allocator);
 
    // Read version, version starts from 1.
-   ULONG32 versionRead = 0;
+   std::uint32_t versionRead = 0;
    reader.Read(versionRead);
 
    // Check version.
    if (versionRead != version)
    {
       // todo throw unsupported exception
-      throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+      throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
    }
 
    // Read transaction id.
-   LONG64 transactionId = -1;
+   std::int64_t transactionId = -1;
    reader.Read(transactionId);
 
    // Read modification.
-   byte modification = 0;
+   unsigned char modification = 0;
    reader.Read(modification);
    StoreModificationType::Enum modificationType(static_cast<StoreModificationType::Enum>(modification));
 
@@ -100,7 +99,7 @@ MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
    bool hasKeySegment = true;
    reader.Read(hasKeySegment);
 
-   ULONG32 expectedKeySegmentCount = 1;
+   std::uint32_t expectedKeySegmentCount = 1;
 
    if (hasKeySegment)
    {
@@ -110,7 +109,7 @@ MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
    if (operationData->BufferCount != expectedKeySegmentCount)
    {
       // todo invalid data exception
-      throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+      throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
    }
 
    KBuffer::CSPtr readKeyBytesSPtr;
@@ -126,7 +125,7 @@ MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
    }
 
    MetadataOperationData::CSPtr metadataOperationData = nullptr;
-   NTSTATUS status = MetadataOperationData::Create(version, modificationType, transactionId, keyData, allocator, metadataOperationData);
+   ktl::StatusCode status = MetadataOperationData::Create(version, modificationType, transactionId, keyData, allocator, metadataOperationData);
    Diagnostics::Validate(status);
 
    return metadataOperationData;
@@ -136,10 +135,10 @@ MetadataOperationData::CSPtr MetadataOperationData::Deserialize(
 // Operation data can be null - revisit convention.
 //
 MetadataOperationData::MetadataOperationData(
-   __in ULONG32 version,
-   __in StoreModificationType::Enum modificationType,
-   __in LONG64 transactionId,
-   __in_opt OperationData::SPtr operationData):
+   std::uint32_t version,
+   StoreModificationType::Enum modificationType,
+   std::int64_t transactionId,
+   OperationData::SPtr operationData):
    version_(version),
    modificationType_(modificationType),
    transactionId_(transactionId),

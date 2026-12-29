@@ -17,17 +17,17 @@ using namespace Common;
 
 StringLiteral const TraceComponent("LogTruncationManager");
 
-ULONG const LogTruncationManager::ThrottleAfterPendingCheckpointCount = 4;
-ULONG const LogTruncationManager::AbortOldTxFactor = 2;
-ULONG const LogTruncationManager::MBtoBytesMultiplier = 1024 * 1024;
-ULONG const LogTruncationManager::MinTruncationFactor = 2;
-ULONG const LogTruncationManager::NumberOfIndexRecordsPerCheckpoint = 50;
+std::uint32_t const LogTruncationManager::ThrottleAfterPendingCheckpointCount = 4;
+std::uint32_t const LogTruncationManager::AbortOldTxFactor = 2;
+std::uint32_t const LogTruncationManager::MBtoBytesMultiplier = 1024 * 1024;
+std::uint32_t const LogTruncationManager::MinTruncationFactor = 2;
+std::uint32_t const LogTruncationManager::NumberOfIndexRecordsPerCheckpoint = 50;
 TimeSpan const LogTruncationManager::ConfigUpdateIntervalInSeconds = TimeSpan::FromSeconds(30);
 
 LogTruncationManager::LogTruncationManager(
-    __in PartitionedReplicaId const & traceId,
-    __in ReplicatedLogManager const & replicatedLogManager,
-    __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
+    PartitionedReplicaId const & traceId,
+    ReplicatedLogManager const & replicatedLogManager,
+    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig)
     : KShared()
     , KObject()
     , PartitionedReplicaTraceComponent(traceId)
@@ -92,10 +92,10 @@ LogTruncationManager::~LogTruncationManager()
 }
 
 LogTruncationManager::SPtr LogTruncationManager::Create(
-    __in PartitionedReplicaId const & traceId,
-    __in ReplicatedLogManager const & replicatedLogManager,
-    __in TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
-    __in KAllocator & allocator)
+    PartitionedReplicaId const & traceId,
+    ReplicatedLogManager const & replicatedLogManager,
+    TxnReplicator::TRInternalSettingsSPtr const & transactionalReplicatorConfig,
+    KAllocator & allocator)
 {
     LogTruncationManager * pointer = _new(LOGTRUNCATIONMANAGER_TAG, allocator)LogTruncationManager(
         traceId, 
@@ -106,7 +106,7 @@ LogTruncationManager::SPtr LogTruncationManager::Create(
     return LogTruncationManager::SPtr(pointer);
 }
 
-Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(__in LONG64 lastStableLsn)
+Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(std::int64_t lastStableLsn)
 {
     RefreshConfigurationValues();
 
@@ -117,7 +117,7 @@ Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(__in LONG64 las
         co_return;
     }
 
-    ULONG64 byteUsedFromCurrentLogHead = GetBytesUsed(*replicatedLogManager_->CurrentLogHeadRecord);
+    std::uint64_t byteUsedFromCurrentLogHead = GetBytesUsed(*replicatedLogManager_->CurrentLogHeadRecord);
     LogRecord::SPtr pendingOperationRecord = replicatedLogManager_->LastInProgressCheckpointRecord.RawPtr();
 
     if(pendingOperationRecord == nullptr)
@@ -143,7 +143,7 @@ Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(__in LONG64 las
 
     if(byteUsedFromCurrentLogHead > throttleAtLogUsageBytes_)
     {
-        LONG64 logUsage = replicatedLogManager_->InnerLogManager->Length;
+        std::int64_t logUsage = replicatedLogManager_->InnerLogManager->Length;
         
         EventSource::Events->DrainBlocked(
             TracePartitionId,
@@ -167,10 +167,10 @@ Awaitable<void> LogTruncationManager::BlockSecondaryPumpIfNeeded(__in LONG64 las
     co_return;
 }
 
-KArray<BeginTransactionOperationLogRecord::SPtr> LogTruncationManager::GetOldTransactions(__in TransactionMap & transactionMap)
+KArray<BeginTransactionOperationLogRecord::SPtr> LogTruncationManager::GetOldTransactions(TransactionMap & transactionMap)
 {
     RefreshConfigurationValues();
-    ULONG64 tail = GetCurrentTailPosition();
+    std::uint64_t tail = GetCurrentTailPosition();
 
     // Allocate an instance of KArray to be returned
     KArray<BeginTransactionOperationLogRecord::SPtr> oldTransactions(GetThisAllocator());
@@ -183,7 +183,7 @@ KArray<BeginTransactionOperationLogRecord::SPtr> LogTruncationManager::GetOldTra
         return oldTransactions;
     }
 
-    ULONG64 oldTxOffset = GetCurrentTailPosition() - txnAbortThresholdInBytes_ - 1;
+    std::uint64_t oldTxOffset = GetCurrentTailPosition() - txnAbortThresholdInBytes_ - 1;
 
     // Get all 'bad' transactions preventing us from checkpointing enough state
     transactionMap.GetPendingTransactionsOlderThanPosition(oldTxOffset, oldTransactions);
@@ -191,7 +191,7 @@ KArray<BeginTransactionOperationLogRecord::SPtr> LogTruncationManager::GetOldTra
     return oldTransactions;
 }
 
-bool LogTruncationManager::IsGoodLogHeadCandidate(__in IndexingLogRecord & proposedLogHead)
+bool LogTruncationManager::IsGoodLogHeadCandidate(IndexingLogRecord & proposedLogHead)
 {
     RefreshConfigurationValues();
 
@@ -219,7 +219,7 @@ bool LogTruncationManager::IsGoodLogHeadCandidate(__in IndexingLogRecord & propo
     // Would it truncate too much?
     // We do not want to truncate if it would cause the log to shrink below minTruncationAmountInBytes.
     // This is because small logs can cause unnecessary full copies and full backups.
-    ULONG64 resultingSize = GetCurrentTailPosition() - proposedLogHead.RecordPosition;
+    std::uint64_t resultingSize = GetCurrentTailPosition() - proposedLogHead.RecordPosition;
     if (resultingSize < minLogSizeInBytes_)
     {
         return false;
@@ -242,14 +242,14 @@ bool LogTruncationManager::ShouldBlockOperationsOnPrimary()
 }
 
 bool LogTruncationManager::ShouldCheckpointOnPrimary(
-    __in TransactionMap & transactionMap,
-    __out KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
+    TransactionMap & transactionMap,
+    KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
 {
     return ShouldCheckpoint(transactionMap, abortTxList);
 }
 
 bool LogTruncationManager::ShouldCheckpointOnSecondary(
-    __in TransactionMap & transactionMap)
+    TransactionMap & transactionMap)
 {
     // The first checkpoint is always initiated by copy
     if (replicatedLogManager_->LastCompletedBeginCheckpointRecord == nullptr)
@@ -311,7 +311,7 @@ bool LogTruncationManager::ShouldTruncateHead()
     }
 
     // If the truncation threshold has not been reached, return false
-    ULONG64 bytesUsedFromCurrentLogHead = GetBytesUsed(*replicatedLogManager_->CurrentLogHeadRecord);
+    std::uint64_t bytesUsedFromCurrentLogHead = GetBytesUsed(*replicatedLogManager_->CurrentLogHeadRecord);
     if(bytesUsedFromCurrentLogHead < truncationThresholdInBytes_)
     {
         return false;
@@ -320,17 +320,17 @@ bool LogTruncationManager::ShouldTruncateHead()
     return true;
 }
 
-ULONG64 LogTruncationManager::GetBytesUsed(__in LogRecord const & startingRecord)
+std::uint64_t LogTruncationManager::GetBytesUsed(LogRecord const & startingRecord)
 {
     ASSERT_IFNOT(&startingRecord != nullptr, "{0} GetBytesUsedFromRecord: Record Cannot be null", TraceId);
     ASSERT_IF(
         startingRecord.RecordPosition == Constants::InvalidRecordPosition,
         "{0} GetBytesUsedFromRecord: Record Cannot have invalid position", TraceId);
 
-    LONG64 bufferedBytes = replicatedLogManager_->InnerLogManager->BufferedBytes;
-    LONG64 pendingFlushBytes = replicatedLogManager_->InnerLogManager->PendingFlushBytes;
-    ULONG64 tail = replicatedLogManager_->InnerLogManager->CurrentLogTailPosition;
-    ULONG tailRecordSize = replicatedLogManager_->InnerLogManager->CurrentLogTailRecord->ApproximateSizeOnDisk;
+    std::int64_t bufferedBytes = replicatedLogManager_->InnerLogManager->BufferedBytes;
+    std::int64_t pendingFlushBytes = replicatedLogManager_->InnerLogManager->PendingFlushBytes;
+    std::uint64_t tail = replicatedLogManager_->InnerLogManager->CurrentLogTailPosition;
+    std::uint32_t tailRecordSize = replicatedLogManager_->InnerLogManager->CurrentLogTailRecord->ApproximateSizeOnDisk;
 
     ASSERT_IFNOT(
         bufferedBytes >= 0 && pendingFlushBytes >= 0,
@@ -339,25 +339,25 @@ ULONG64 LogTruncationManager::GetBytesUsed(__in LogRecord const & startingRecord
         bufferedBytes,
         pendingFlushBytes);
 
-    ULONG64 bytesUsed = 0;
+    std::uint64_t bytesUsed = 0;
 
     // Every log record is assigned its record position before flushing and before updating the tail and other statistics
     // As a result, this value is an approximate and can sometimes end up being negative.
 
     // To prevent from overflow errors, we only return a positive value of the bytes used or else just return 0 to indicate that the
     // tail is not very far away from the 'startingRecord'
-    if (tail + (ULONG64)tailRecordSize + (ULONG64)bufferedBytes + (ULONG64)pendingFlushBytes > startingRecord.RecordSize)
+    if (tail + (std::uint64_t)tailRecordSize + (std::uint64_t)bufferedBytes + (std::uint64_t)pendingFlushBytes > startingRecord.RecordSize)
     {
-        bytesUsed = tail + (ULONG64)tailRecordSize + (ULONG64)bufferedBytes + (ULONG64)pendingFlushBytes - startingRecord.RecordPosition;
+        bytesUsed = tail + (std::uint64_t)tailRecordSize + (std::uint64_t)bufferedBytes + (std::uint64_t)pendingFlushBytes - startingRecord.RecordPosition;
     }
 
     return bytesUsed;
 }
 
-ULONG64 LogTruncationManager::GetCurrentTailPosition()
+std::uint64_t LogTruncationManager::GetCurrentTailPosition()
 {
-    LONG64 bufferedBytes = replicatedLogManager_->InnerLogManager->BufferedBytes;
-    LONG64 pendingFlushBytes = replicatedLogManager_->InnerLogManager->PendingFlushBytes;
+    std::int64_t bufferedBytes = replicatedLogManager_->InnerLogManager->BufferedBytes;
+    std::int64_t pendingFlushBytes = replicatedLogManager_->InnerLogManager->PendingFlushBytes;
     LogRecord::SPtr logTail = replicatedLogManager_->InnerLogManager->CurrentLogTailRecord;
 
     ASSERT_IFNOT(
@@ -367,28 +367,28 @@ ULONG64 LogTruncationManager::GetCurrentTailPosition()
         bufferedBytes,
         pendingFlushBytes);
 
-    return logTail->RecordPosition + logTail->RecordSize + (ULONG64)bufferedBytes + (ULONG64)pendingFlushBytes;
+    return logTail->RecordPosition + logTail->RecordSize + (std::uint64_t)bufferedBytes + (std::uint64_t)pendingFlushBytes;
 }
 
-ULONG64 LogTruncationManager::GetMinTruncationAmountInBytes(__in ULONG64 checkpointThresholdInBytes)
+std::uint64_t LogTruncationManager::GetMinTruncationAmountInBytes(std::uint64_t checkpointThresholdInBytes)
 {
     return checkpointThresholdInBytes / MinTruncationFactor;
 }
 
-ULONG64 LogTruncationManager::GetThrottleThresholdInBytes(
-    __in int64 throttleThresholdFactor,
-    __in ULONG64 checkpointThresholdInBytes,
-    __in ULONG64 minLogSizeInBytes)
+std::uint64_t LogTruncationManager::GetThrottleThresholdInBytes(
+    int64 throttleThresholdFactor,
+    std::uint64_t checkpointThresholdInBytes,
+    std::uint64_t minLogSizeInBytes)
 {
-    ULONG64 throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInBytes * throttleThresholdFactor;
-    ULONG64 throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInBytes * throttleThresholdFactor;
+    std::uint64_t throttleThresholdInMBFromCheckpointInMB = checkpointThresholdInBytes * throttleThresholdFactor;
+    std::uint64_t throttleThresholdInMBFromMinLogSizeInMB = minLogSizeInBytes * throttleThresholdFactor;
 
     return std::max(throttleThresholdInMBFromCheckpointInMB, throttleThresholdInMBFromMinLogSizeInMB);
 }
 
 bool LogTruncationManager::ShouldCheckpoint(
-    __in TransactionMap & transactionMap,
-    __out KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
+    TransactionMap & transactionMap,
+    KArray<BeginTransactionOperationLogRecord::SPtr> & abortTxList)
 {
     RefreshConfigurationValues();
 
@@ -403,7 +403,7 @@ bool LogTruncationManager::ShouldCheckpoint(
         return true;
     }
 
-    ULONG64 bytesUsedFromLastCheckpoint = GetBytesUsed(*replicatedLogManager_->LastCompletedBeginCheckpointRecord);
+    std::uint64_t bytesUsedFromLastCheckpoint = GetBytesUsed(*replicatedLogManager_->LastCompletedBeginCheckpointRecord);
 
     // If there is enough data to checkpoint, we should try to look for 'bad' transactions that are preventing
     // enough data from being checkpointed
@@ -429,7 +429,7 @@ bool LogTruncationManager::ShouldCheckpoint(
         return true;
     }
 
-    ULONG64 oldTxOffset = GetCurrentTailPosition() - txnAbortThresholdInBytes_ - 1;
+    std::uint64_t oldTxOffset = GetCurrentTailPosition() - txnAbortThresholdInBytes_ - 1;
 
     // The transaction is new enough. We can checkpoint
     if(earliestPendingTx->RecordPosition > oldTxOffset)
@@ -493,9 +493,9 @@ bool LogTruncationManager::ShouldInitiatePeriodicTruncation()
 }
 
 void LogTruncationManager::OnCheckpointCompleted(
-    __in NTSTATUS status,
-    __in Data::LogRecordLib::CheckpointState::Enum checkpointState,
-    __in bool isRecoveredCheckpoint)
+    ktl::StatusCode status,
+    Data::LogRecordLib::CheckpointState::Enum checkpointState,
+    bool isRecoveredCheckpoint)
 {
     if (!isRecoveredCheckpoint && periodicCheckpointTruncationState_ != PeriodicCheckpointTruncationState::CheckpointStarted)
     {
@@ -575,8 +575,8 @@ void LogTruncationManager::InitiatePeriodicCheckpoint()
 */
 
 void LogTruncationManager::Recover(
-    __in LONG64 recoveredCheckpointTime,
-    __in LONG64 recoveredTruncationTime)
+    std::int64_t recoveredCheckpointTime,
+    std::int64_t recoveredTruncationTime)
 {
     bool truncationIncomplete = recoveredTruncationTime < recoveredCheckpointTime;
     if (truncationIncomplete)

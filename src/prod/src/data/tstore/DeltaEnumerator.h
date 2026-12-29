@@ -21,13 +21,13 @@ namespace Data
          K_FORCE_SHARED(DeltaEnumerator)
 
       public:
-         static NTSTATUS Create(
-            __in ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList,
-            __in ULONG32 highestIndex,
-            __in KAllocator & allocator,
-            __out KSharedPtr<DeltaEnumerator> & result)
+         static ktl::StatusCode Create(
+            ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList,
+            std::uint32_t highestIndex,
+            KAllocator & allocator,
+            KSharedPtr<DeltaEnumerator> & result)
          {
-            NTSTATUS status;
+            ktl::StatusCode status;
             SPtr output = _new(DELATAENUM_TAG, allocator) DeltaEnumerator(deltaList, highestIndex);
 
             if (!output)
@@ -66,16 +66,16 @@ namespace Data
          }
 
       private:
-         NOFAIL DeltaEnumerator(__in ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, __in ULONG32 highestIndex);
+         NOFAIL DeltaEnumerator(ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, std::uint32_t highestIndex);
 
-         KSharedPtr<ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> componentSPtr_;
+         KSharedPtr<ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>> componentSPtr_;
          KSharedPtr<DifferentialStoreComponent<TKey, TValue>> currentComponent_;
-         ULONG32 index_;
+         std::uint32_t index_;
 
       };
 
       template <typename TKey, typename TValue>
-      DeltaEnumerator<TKey, TValue>::DeltaEnumerator(__in ConcurrentDictionary<LONG64, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, __in ULONG32 highestIndex)
+      DeltaEnumerator<TKey, TValue>::DeltaEnumerator(ConcurrentDictionary<std::int64_t, KSharedPtr<DifferentialStoreComponent<TKey, TValue>>>& deltaList, std::uint32_t highestIndex)
          : componentSPtr_(&deltaList),
          index_(highestIndex)
       {

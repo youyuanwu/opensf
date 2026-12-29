@@ -20,11 +20,11 @@ namespace Data
             K_SHARED_INTERFACE_IMP(IComparer)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out FileMetaDataComparer::SPtr & result);
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                FileMetaDataComparer::SPtr & result);
 
-            int Compare(__in const FileMetadata::SPtr & keyOne, __in const FileMetadata::SPtr & keyTwo) const override;
+            int Compare(const FileMetadata::SPtr & keyOne, const FileMetadata::SPtr & keyTwo) const override;
         };
     }
 }

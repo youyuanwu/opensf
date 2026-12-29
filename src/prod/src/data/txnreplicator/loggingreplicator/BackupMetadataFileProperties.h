@@ -25,82 +25,82 @@ namespace Data
             K_FORCE_SHARED(BackupMetadataFileProperties)
 
         public: // Static functions.
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result) noexcept;
 
-            static NTSTATUS Create(
-                __in FABRIC_BACKUP_OPTION backupOption,
-                __in KGuid const & parentBackupId,
-                __in KGuid const & backupId,
-                __in KGuid const & partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in TxnReplicator::Epoch const & startingEpoch,
-                __in FABRIC_SEQUENCE_NUMBER startingLSN,
-                __in TxnReplicator::Epoch const & backupEpoch,
-                __in FABRIC_SEQUENCE_NUMBER backupLSN,
-                __in KAllocator & allocator,
-                __out SPtr & result) noexcept;
+            static ktl::StatusCode Create(
+                FABRIC_BACKUP_OPTION backupOption,
+                KGuid const & parentBackupId,
+                KGuid const & backupId,
+                KGuid const & partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                TxnReplicator::Epoch const & startingEpoch,
+                FABRIC_SEQUENCE_NUMBER startingLSN,
+                TxnReplicator::Epoch const & backupEpoch,
+                FABRIC_SEQUENCE_NUMBER backupLSN,
+                KAllocator & allocator,
+                SPtr & result) noexcept;
 
         public: // Properties.
             __declspec(property(get = get_BackupEpoch, put = put_BackupEpoch)) TxnReplicator::Epoch BackupEpoch;
             TxnReplicator::Epoch get_BackupEpoch() const;
-            void put_BackupEpoch(__in TxnReplicator::Epoch const & epoch);
+            void put_BackupEpoch(TxnReplicator::Epoch const & epoch);
 
             // KGuid is 16 bytes, using copy by reference
             __declspec(property(get = get_BackupId, put = put_BackupId)) KGuid BackupId;
             KGuid get_BackupId() const;
-            void put_BackupId(__in KGuid const & backupId);
+            void put_BackupId(KGuid const & backupId);
 
             __declspec(property(get = get_BackupLSN, put = put_BackupLSN)) FABRIC_SEQUENCE_NUMBER BackupLSN;
             FABRIC_SEQUENCE_NUMBER get_BackupLSN() const;
-            void put_BackupLSN(__in FABRIC_SEQUENCE_NUMBER backupLSN);
+            void put_BackupLSN(FABRIC_SEQUENCE_NUMBER backupLSN);
 
             __declspec(property(get = get_BackupOption, put = put_BackupOption)) FABRIC_BACKUP_OPTION BackupOption;
             FABRIC_BACKUP_OPTION get_BackupOption() const;
-            void put_BackupOption(__in FABRIC_BACKUP_OPTION backupOption);
+            void put_BackupOption(FABRIC_BACKUP_OPTION backupOption);
 
             __declspec(property(get = get_ParentBackupId, put = put_ParentBackupId)) KGuid ParentBackupId;
             KGuid get_ParentBackupId() const;
-            void put_ParentBackupId(__in KGuid const & parentBackupId);
+            void put_ParentBackupId(KGuid const & parentBackupId);
 
             __declspec(property(get = get_PartitionId, put = put_PartitionId)) KGuid PartitionId;
             KGuid get_PartitionId() const;
-            void put_PartitionId(__in KGuid const & partitionId);
+            void put_PartitionId(KGuid const & partitionId);
 
             __declspec(property(get = get_ReplicaId, put = put_ReplicaId)) FABRIC_REPLICA_ID ReplicaId;
             FABRIC_REPLICA_ID get_ReplicaId() const;
-            void put_ReplicaId(__in FABRIC_REPLICA_ID replicaId);
+            void put_ReplicaId(FABRIC_REPLICA_ID replicaId);
 
             __declspec(property(get = get_StartingEpoch, put = put_StartingEpoch)) TxnReplicator::Epoch StartingEpoch;
             TxnReplicator::Epoch get_StartingEpoch() const;
-            void put_StartingEpoch(__in TxnReplicator::Epoch const & epoch);
+            void put_StartingEpoch(TxnReplicator::Epoch const & epoch);
 
             __declspec(property(get = get_StartingLSN, put = put_StartingLSN)) FABRIC_SEQUENCE_NUMBER StartingLSN;
             FABRIC_SEQUENCE_NUMBER get_StartingLSN() const;
-            void put_StartingLSN(__in FABRIC_SEQUENCE_NUMBER startingLSN);
+            void put_StartingLSN(FABRIC_SEQUENCE_NUMBER startingLSN);
 
         public: // Override FileProperties virtual functions.
             // Writes all the properties into the target writer.
-            void Write(__in Utilities::BinaryWriter & writer) override;
+            void Write(Utilities::BinaryWriter & writer) override;
 
             // Reads property if known. Unknown properties are skipped.
             void ReadProperty(
-                __in Utilities::BinaryReader & reader,
-                __in KStringView const & propertyName,
-                __in ULONG32 valueSize) override;
+                Utilities::BinaryReader & reader,
+                KStringView const & propertyName,
+                std::uint32_t valueSize) override;
 
         private: // Constructor
             BackupMetadataFileProperties(
-                __in FABRIC_BACKUP_OPTION backupOption,
-                __in KGuid const & parentBackupId,
-                __in KGuid const & backupId,
-                __in KGuid const & partitionId,
-                __in FABRIC_REPLICA_ID replicaId,
-                __in TxnReplicator::Epoch const & startingEpoch,
-                __in FABRIC_SEQUENCE_NUMBER startingLSN,
-                __in TxnReplicator::Epoch const & backupEpoch,
-                __in FABRIC_SEQUENCE_NUMBER backupLSN) noexcept;
+                FABRIC_BACKUP_OPTION backupOption,
+                KGuid const & parentBackupId,
+                KGuid const & backupId,
+                KGuid const & partitionId,
+                FABRIC_REPLICA_ID replicaId,
+                TxnReplicator::Epoch const & startingEpoch,
+                FABRIC_SEQUENCE_NUMBER startingLSN,
+                TxnReplicator::Epoch const & backupEpoch,
+                FABRIC_SEQUENCE_NUMBER backupLSN) noexcept;
 
         private: // Keys for the properties
             const KStringView BackupEpochPropertyName = L"epoch";

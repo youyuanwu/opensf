@@ -3,7 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "ManagerTypes.h"
+#include "DispatchTypes.h"
 
 import std;
 import opensf.common.tracing;
@@ -14,12 +14,12 @@ using namespace Data::Utilities;
 using namespace TxnReplicator;
 using namespace Data::StateManager;
 
-NTSTATUS StateManagerLockContext::Create(
-    __in KUri const & key, 
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in MetadataManager& metadataManager,
-    __in KAllocator& allocator, 
-    __out SPtr & result) noexcept
+ktl::StatusCode StateManagerLockContext::Create(
+    KUri const & key,
+    std::int64_t stateProviderId,
+    MetadataManager& metadataManager,
+    KAllocator& allocator,
+    SPtr & result) noexcept
 {
     result = _new(SM_TRANSACTIONCONTEXT_TAG, allocator) StateManagerLockContext(key, stateProviderId, metadataManager);
     if (result == nullptr)
@@ -35,9 +35,9 @@ NTSTATUS StateManagerLockContext::Create(
     return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireReadLockAsync(
-    __in TimeSpan const& timeout, 
-    __in CancellationToken const& cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> StateManagerLockContext::AcquireReadLockAsync(
+    TimeSpan const& timeout,
+    CancellationToken const& cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -52,12 +52,12 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireReadLockAsync(
     }
     catch (Exception & e)
     {
-        if ((e.GetStatus() == SF_STATUS_OBJECT_CLOSED) && isDisposed_)
+        if ((e.GetStatus() == Data::Utilities::StatusConverter::ObjectClosed) && isDisposed_)
         {
             // This is used to distinguish between lock disappearing underneath the transaction.
             // Example case, Transaction that created the lock being aborted, causes lock to close underneath a parallel read transaction 
             // waiting for the lock.
-            co_return SF_STATUS_OBJECT_DISPOSED;
+            co_return Data::Utilities::StatusConverter::ObjectDisposed;
         }
 
         co_return e.GetStatus();
@@ -65,7 +65,7 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireReadLockAsync(
 
     if (lockAcquired == false)
     {
-        co_return SF_STATUS_TIMEOUT;
+        co_return Data::Utilities::StatusConverter::Timeout;
     }
 
     lockMode_ = StateManagerLockMode::Enum::Read;
@@ -73,9 +73,9 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireReadLockAsync(
     co_return STATUS_SUCCESS;
 }
 
-ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireWriteLockAsync(
-    __in TimeSpan const& timeout, 
-    __in CancellationToken const& cancellationToken) noexcept
+ktl::Awaitable<ktl::StatusCode> StateManagerLockContext::AcquireWriteLockAsync(
+    TimeSpan const& timeout,
+    CancellationToken const& cancellationToken) noexcept
 {
     KCoShared$ApiEntry();
 
@@ -90,12 +90,12 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireWriteLockAsync(
     }
     catch (Exception & e)
     {
-        if ((e.GetStatus() == SF_STATUS_OBJECT_CLOSED) && isDisposed_)
+        if ((e.GetStatus() == Data::Utilities::StatusConverter::ObjectClosed) && isDisposed_)
         {
             // This is used to distinguish between lock disappearing underneath the transaction.
             // Example case, Transaction that created the lock being aborted, causes lock to close underneath a parallel write transaction 
             // waiting for the lock.
-            co_return SF_STATUS_OBJECT_DISPOSED;
+            co_return Data::Utilities::StatusConverter::ObjectDisposed;
         }
 
         co_return e.GetStatus();
@@ -103,7 +103,7 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireWriteLockAsync(
 
     if (lockAcquired == false)
     {
-        co_return SF_STATUS_TIMEOUT;
+        co_return Data::Utilities::StatusConverter::Timeout;
     }
 
     this->lockMode_ = StateManagerLockMode::Enum::Write;
@@ -111,7 +111,7 @@ ktl::Awaitable<NTSTATUS> StateManagerLockContext::AcquireWriteLockAsync(
     co_return STATUS_SUCCESS;
 }
 
-NTSTATUS StateManagerLockContext::ReleaseLock(__in LONG64 transactionId) noexcept
+ktl::StatusCode StateManagerLockContext::ReleaseLock(std::int64_t transactionId) noexcept
 {
     MetadataManager::SPtr metadataManagerSPtr(metadataManagerSPtr_->TryGetTarget());
 
@@ -167,7 +167,7 @@ NTSTATUS StateManagerLockContext::ReleaseLock(__in LONG64 transactionId) noexcep
     return STATUS_SUCCESS;
 }
 
-NTSTATUS StateManagerLockContext::Unlock(__in StateManagerTransactionContext & transactionContext) noexcept
+ktl::StatusCode StateManagerLockContext::Unlock(StateManagerTransactionContext & transactionContext) noexcept
 {
     MetadataManager::SPtr metadataManagerSPtr = nullptr;
 
@@ -192,9 +192,9 @@ void StateManagerLockContext::Dispose()
 }
 
 NOFAIL StateManagerLockContext::StateManagerLockContext(
-    __in KUri const & key,
-    __in FABRIC_STATE_PROVIDER_ID stateProviderId,
-    __in MetadataManager & metadataManager)
+    KUri const & key,
+    std::int64_t stateProviderId,
+    MetadataManager & metadataManager)
     : key_(&key)
     , stateProviderId_(stateProviderId)
     , metadataManagerSPtr_(metadataManager.GetWeakRef())
@@ -202,7 +202,7 @@ NOFAIL StateManagerLockContext::StateManagerLockContext(
     , lockMode_(StateManagerLockMode::Enum::Read)
     , isDisposed_(false)
 {
-    NTSTATUS status = ReaderWriterAsyncLock::Create(GetThisAllocator(), GetThisAllocationTag(), keyLockSPtr_);
+    ktl::StatusCode status = ReaderWriterAsyncLock::Create(GetThisAllocator(), GetThisAllocationTag(), keyLockSPtr_);
     SetConstructorStatus(status);
 }
 

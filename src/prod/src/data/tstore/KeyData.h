@@ -21,16 +21,16 @@ namespace Data
 
         public:
 
-            static NTSTATUS
+            static ktl::StatusCode
                 Create(
-                    __in TKey& key, 
-                    __in VersionedItem<TValue>& versionedItem, 
-                    __in ULONG64 logicalTimeStamp,
-                    __in LONG64 keySize,
-                    __in KAllocator& allocator,
-                    __out SPtr& result)
+                    TKey& key,
+                    VersionedItem<TValue>& versionedItem,
+                    std::uint64_t logicalTimeStamp,
+                    std::int64_t keySize,
+                    KAllocator& allocator,
+                    SPtr& result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(KEYDATA_TAG, allocator) KeyData(key, versionedItem, logicalTimeStamp, keySize);
 
                 if (!output)
@@ -62,14 +62,14 @@ namespace Data
             }
 
 
-            __declspec(property(get = get_LogicalTimeStamp)) ULONG64 LogicalTimeStamp;
-            ULONG64 get_LogicalTimeStamp() const
+            __declspec(property(get = get_LogicalTimeStamp)) std::uint64_t LogicalTimeStamp;
+            std::uint64_t get_LogicalTimeStamp() const
             {
                 return logicalTimeStamp_;
             }
 
-            __declspec(property(get = get_KeySize)) LONG64 KeySize;
-            LONG64 get_KeySize() const
+            __declspec(property(get = get_KeySize)) std::int64_t KeySize;
+            std::int64_t get_KeySize() const
             {
                 return keySize_;
             }
@@ -77,14 +77,14 @@ namespace Data
         private:
             TKey key_;
             KSharedPtr<VersionedItem<TValue>> versionedItem_;
-            ULONG64 logicalTimeStamp_;
-            LONG64 keySize_;
+            std::uint64_t logicalTimeStamp_;
+            std::int64_t keySize_;
 
             KeyData(
-                __in TKey& key,
-                __in VersionedItem<TValue>& versionedItem,
-                __in ULONG64 logicalTimeStamp,
-                __in LONG64 keySize)
+                TKey& key,
+                VersionedItem<TValue>& versionedItem,
+                std::uint64_t logicalTimeStamp,
+                std::int64_t keySize)
                 : key_(key),
                 versionedItem_(&versionedItem),
                 logicalTimeStamp_(logicalTimeStamp),

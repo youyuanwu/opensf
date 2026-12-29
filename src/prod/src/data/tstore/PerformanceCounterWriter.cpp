@@ -3,14 +3,15 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
-#include "VersionTypes.h"
+#include "DiagnosticTypes.h"
+#include "Constants.h"
 
 import std;
 import opensf.common.tracing;
 
 using namespace Data::TStore;
 
-PerformanceCounterWriter::PerformanceCounterWriter(__in Common::PerformanceCounterData * counterData)
+PerformanceCounterWriter::PerformanceCounterWriter(Common::PerformanceCounterData * counterData)
     : counterData_(counterData)
 {
 

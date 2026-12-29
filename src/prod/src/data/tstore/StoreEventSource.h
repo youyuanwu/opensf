@@ -24,7 +24,7 @@ namespace Data
         public:
             // File Metadata
             DECLARE_STORE_STRUCTURED_TRACE(FileMetadataDeleteKeyValue, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(FileMetadataCloseException, Common::Guid, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(FileMetadataCloseException, Common::Guid, Common::WStringLiteral, std::int64_t);
 
             // Metadata Manager
             DECLARE_STORE_STRUCTURED_TRACE(MetadataManagerSafeFileReplace, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
@@ -34,43 +34,43 @@ namespace Data
             DECLARE_STORE_STRUCTURED_TRACE(MetadataManagerSafeFileReplaceDeleting, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
 
             // Checkpoint Files
-            DECLARE_STORE_STRUCTURED_TRACE(CheckpointFileWriteBytesPerSec, Common::Guid, Common::WStringLiteral, ULONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(CheckpointFileWriteBytesPerSec, Common::Guid, Common::WStringLiteral, std::uint64_t);
             DECLARE_STORE_STRUCTURED_TRACE(KeyCheckpointFileOpenAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(ValueCheckpointFileOpenAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral);
 
             // Consolidation Manager
-            DECLARE_STORE_STRUCTURED_TRACE(ConsolidationManagerSlowConsolidation, Common::Guid, Common::WStringLiteral, LONG64, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(ConsolidationManagerSlowConsolidation, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(ConsolidationManagerMergeAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(ConsolidationManagerMergeFile, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
             
             // Recovery Store Component
-            DECLARE_STORE_STRUCTURED_TRACE(RecoveryStoreComponentMergeKeyCheckpointFilesAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(RecoveryStoreComponentMergeKeyCheckpointFilesAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t);
 
             // Copy Manager
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerAddCopyDataAsync, Common::Guid, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessVersionCopyOperationData, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessVersionCopyOperationProtocol, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessVersionCopyOperationMsg, Common::Guid, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessMetadataTableCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessStartKeyFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessWriteKeyFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessEndKeyFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessStartValueFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessWriteValueFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessEndValueFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessCompleteCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerException, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::StringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerAddCopyDataAsync, Common::Guid, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessVersionCopyOperationData, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessVersionCopyOperationProtocol, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessVersionCopyOperationMsg, Common::Guid, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessMetadataTableCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessStartKeyFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessWriteKeyFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessEndKeyFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessStartValueFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessWriteValueFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessEndValueFileCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerProcessCompleteCopyOperation, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(CopyManagerException, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::StringLiteral, std::int64_t);
 
             // Store Copy Stream
             DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStarting, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageVersion, Common::Guid, Common::WStringLiteral, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageMetadataTable, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageVersion, Common::Guid, Common::WStringLiteral, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageMetadataTable, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCheckpointChunkOpen, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCheckpointChunkStart, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG32, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCheckpointChunkWrite, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCheckpointChunkEnd, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCompleted, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, ULONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamException, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::StringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCheckpointChunkStart, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCheckpointChunkWrite, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCheckpointChunkEnd, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamCopyStageCompleted, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::uint64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCopyStreamException, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::StringLiteral, std::int64_t);
 
             // Store
             DECLARE_STORE_STRUCTURED_TRACE(StoreOnServiceOpenAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
@@ -81,38 +81,38 @@ namespace Data
             DECLARE_STORE_STRUCTURED_TRACE(StoreChangeRoleAsyncApi, Common::Guid, Common::WStringLiteral, int);
             DECLARE_STORE_STRUCTURED_TRACE(StoreOnCleanupAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(StoreOnCleanupAsyncApiPrimeLockNotAcquired, Common::Guid, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreTryGetValueAsyncNotFound, Common::Guid, Common::WStringLiteral, LONG64, ULONG64, ULONG32, LONG64, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreAddAsync, Common::Guid, Common::WStringLiteral, LONG64, ULONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreAddAsyncError, Common::Guid, Common::WStringLiteral, ULONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalUpdateAsync, Common::Guid, Common::WStringLiteral, LONG64, LONG64, ULONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalUpdateAsyncKeyDoesNotExist, Common::Guid, Common::WStringLiteral, ULONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalUpdateAsyncVersionMismatch, Common::Guid, Common::WStringLiteral, ULONG64, LONG64, LONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreConditonalRemoveAsync, Common::Guid, Common::WStringLiteral, LONG64, LONG64, ULONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalRemoveAsyncKeyDoesNotExist, Common::Guid, Common::WStringLiteral, ULONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalRemoveAsyncVersionMismatch, Common::Guid, Common::WStringLiteral, ULONG64, LONG64, LONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreApplyOnPrimaryAsync, Common::Guid, Common::WStringLiteral, LONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreApplyOnSecondaryAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64, LONG64, ULONG64, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreApplyOnRecoveryAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64, LONG64, ULONG64, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreUndoFalseProgressOnSecondaryAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreUndoFalseProgressOnSecondaryAsyncError, Common::Guid, Common::WStringLiteral, LONG64, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyAdd, Common::Guid, Common::WStringLiteral, LONG64, LONG64, ULONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyAddError, Common::Guid, Common::WStringLiteral, LONG64, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyUpdate, Common::Guid, Common::WStringLiteral, LONG64, LONG64, ULONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyUpdateError, Common::Guid, Common::WStringLiteral, LONG64, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyRemove, Common::Guid, Common::WStringLiteral, LONG64, LONG64, ULONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyRemoveError, Common::Guid, Common::WStringLiteral, LONG64, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreAcquireKeyModificationLockAsync, Common::Guid, Common::WStringLiteral, ULONG32, ULONG64, LONG64, int);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreAcquireKeyReadLockAsync, Common::Guid, Common::WStringLiteral, ULONG32, ULONG64, LONG64, int, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreUnlock, Common::Guid, Common::WStringLiteral, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StorePrepareCheckpointStartApi, Common::Guid, Common::WStringLiteral, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StorePrepareCheckpointCompletedApi, Common::Guid, Common::WStringLiteral, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StorePerformCheckpointAsyncStartApi, Common::Guid, Common::WStringLiteral, LONG64, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreTryGetValueAsyncNotFound, Common::Guid, Common::WStringLiteral, std::int64_t, std::uint64_t, std::uint32_t, std::int64_t, Common::WStringLiteral);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreAddAsync, Common::Guid, Common::WStringLiteral, std::int64_t, std::uint64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreAddAsyncError, Common::Guid, Common::WStringLiteral, std::uint64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalUpdateAsync, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalUpdateAsyncKeyDoesNotExist, Common::Guid, Common::WStringLiteral, std::uint64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalUpdateAsyncVersionMismatch, Common::Guid, Common::WStringLiteral, std::uint64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreConditonalRemoveAsync, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalRemoveAsyncKeyDoesNotExist, Common::Guid, Common::WStringLiteral, std::uint64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreConditionalRemoveAsyncVersionMismatch, Common::Guid, Common::WStringLiteral, std::uint64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreApplyOnPrimaryAsync, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreApplyOnSecondaryAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint64_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreApplyOnRecoveryAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint64_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreUndoFalseProgressOnSecondaryAsync, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreUndoFalseProgressOnSecondaryAsyncError, Common::Guid, Common::WStringLiteral, std::int64_t, Common::WStringLiteral);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyAdd, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyAddError, Common::Guid, Common::WStringLiteral, std::int64_t, Common::WStringLiteral);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyUpdate, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyUpdateError, Common::Guid, Common::WStringLiteral, std::int64_t, Common::WStringLiteral);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyRemove, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreOnApplyRemoveError, Common::Guid, Common::WStringLiteral, std::int64_t, Common::WStringLiteral);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreAcquireKeyModificationLockAsync, Common::Guid, Common::WStringLiteral, std::uint32_t, std::uint64_t, std::int64_t, int);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreAcquireKeyReadLockAsync, Common::Guid, Common::WStringLiteral, std::uint32_t, std::uint64_t, std::int64_t, int, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreUnlock, Common::Guid, Common::WStringLiteral, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StorePrepareCheckpointStartApi, Common::Guid, Common::WStringLiteral, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StorePrepareCheckpointCompletedApi, Common::Guid, Common::WStringLiteral, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StorePerformCheckpointAsyncStartApi, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreCheckpointAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StorePerformCheckpointAsyncCompletedApi, Common::Guid, Common::WStringLiteral, ULONG32, LONG64, LONG64, ULONG64, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StorePerformCheckpointAsyncCompletedApi, Common::Guid, Common::WStringLiteral, std::uint32_t, std::int64_t, std::int64_t, std::uint64_t, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreCompleteCheckpointAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCompleteCheckpointAsyncCompletedApi, Common::Guid, Common::WStringLiteral, LONG64, LONG64, LONG64, LONG64, LONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreRecoverCheckpointAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64, LONG64, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(StorePreloadValues, Common::Guid, Common::WStringLiteral, ULONG32, bool, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCompleteCheckpointAsyncCompletedApi, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreRecoverCheckpointAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t, std::int64_t, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StorePreloadValues, Common::Guid, Common::WStringLiteral, std::uint32_t, bool, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreRecoverCheckpointAsyncFirstCheckpoint, Common::Guid, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(StoreMetadataTableTrimFilesStart, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(StoreMetadataTableTrimFilesToDelete, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
@@ -123,37 +123,37 @@ namespace Data
             DECLARE_STORE_STRUCTURED_TRACE(StoreEndSettingCurrentStateAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(StoreEndSettingCurrentStateAsyncAbortedApi, Common::Guid, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(StoreRemoveStateAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreRecoverCopyStateAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreRecoverCopyStateAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreBackupCheckpointAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreBackupCheckpointAsyncError, Common::Guid, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreBackupCheckpointAsyncError, Common::Guid, Common::WStringLiteral, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreBackupCheckpointAsyncFile, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(StoreRestoreCheckpointAsyncApi, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreRestoreCheckpointAsyncError, Common::Guid, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreRestoreCheckpointAsyncError, Common::Guid, Common::WStringLiteral, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreRestoreCheckpointAsyncFile, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreCreateKeyEnumeratorAsync, Common::Guid, Common::WStringLiteral, LONG64, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreCreateKeyEnumeratorAsync, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreRebuildNotificationStarting, Common::Guid, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreRebuildNotificationCompleted, Common::Guid, Common::WStringLiteral, INT64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreRebuildNotificationCompleted, Common::Guid, Common::WStringLiteral, std::int64_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreSweep, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreException, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, LONG64, ULONG64, LONG64, Common::StringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreThrowIfNotWritable, Common::Guid, Common::WStringLiteral, LONG64, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreThrowIfNotReadable, Common::Guid, Common::WStringLiteral, LONG64, ULONG32, ULONG32);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreException, Common::Guid, Common::WStringLiteral, Common::WStringLiteral, std::int64_t, std::uint64_t, std::int64_t, Common::StringLiteral);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreThrowIfNotWritable, Common::Guid, Common::WStringLiteral, std::int64_t, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreThrowIfNotReadable, Common::Guid, Common::WStringLiteral, std::int64_t, std::uint32_t, std::uint32_t);
             DECLARE_STORE_STRUCTURED_TRACE(StoreConstructor, Common::Guid, Common::WStringLiteral, Common::WStringLiteral);
             DECLARE_STORE_STRUCTURED_TRACE(StoreDestructor, Common::Guid, Common::WStringLiteral);
-            DECLARE_STORE_STRUCTURED_TRACE(StoreSize, Common::Guid, Common::WStringLiteral, LONG64, ULONG64, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(StoreSize, Common::Guid, Common::WStringLiteral, std::int64_t, std::uint64_t, std::int64_t);
 
             // Volatile Store Copy Stream
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageVersion, Common::Guid, Common::WStringLiteral, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageMetadata, Common::Guid, Common::WStringLiteral, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageData, Common::Guid, Common::WStringLiteral, LONG64, LONG64, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageComplete, Common::Guid, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageVersion, Common::Guid, Common::WStringLiteral, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageMetadata, Common::Guid, Common::WStringLiteral, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageData, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileStoreCopyStreamStageComplete, Common::Guid, Common::WStringLiteral, std::int64_t);
 
             // Volatile Copy Manager
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerAddCopyDataAsync, Common::Guid, Common::WStringLiteral, LONG64);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessVersionCopyOperationData, Common::Guid, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessVersionCopyOperationMsg, Common::Guid, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessMetadataCopyOperation, Common::Guid, Common::WStringLiteral, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessDataCopyOperation, Common::Guid, Common::WStringLiteral, LONG64, LONG64, ULONG32, ULONG32);
-            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessCompleteCopyOperation, Common::Guid, Common::WStringLiteral, LONG64);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerAddCopyDataAsync, Common::Guid, Common::WStringLiteral, std::int64_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessVersionCopyOperationData, Common::Guid, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessVersionCopyOperationMsg, Common::Guid, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessMetadataCopyOperation, Common::Guid, Common::WStringLiteral, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessDataCopyOperation, Common::Guid, Common::WStringLiteral, std::int64_t, std::int64_t, std::uint32_t, std::uint32_t);
+            DECLARE_STORE_STRUCTURED_TRACE(VolatileCopyManagerProcessCompleteCopyOperation, Common::Guid, Common::WStringLiteral, std::int64_t);
 
             StoreEventSource() :
                 // Note: TraceId starts from 4, this is because 0-3 has already been defined as trace type: Info, Warning, Error, Noise.

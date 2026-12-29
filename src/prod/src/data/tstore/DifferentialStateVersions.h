@@ -17,11 +17,11 @@ namespace Data
             K_FORCE_SHARED(DifferentialStateVersions)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result)
             {
-                NTSTATUS status;
+                ktl::StatusCode status;
                 SPtr output = _new(DIFFERENTIALSTATEVERSIONS_TAG, allocator) DifferentialStateVersions();
 
                 if (!output)
@@ -52,12 +52,12 @@ namespace Data
                 return previousVersionSPtr_.Get();
             }
 
-            void SetCurrentVersion(__in VersionedItem<TValue>& value)
+            void SetCurrentVersion(VersionedItem<TValue>& value)
             {
                 currentVersionSPtr_.Put(std::move(&value));
             }
 
-            void SetPreviousVersion(__in KSharedPtr<VersionedItem<TValue>> value)
+            void SetPreviousVersion(KSharedPtr<VersionedItem<TValue>> value)
             {
                 previousVersionSPtr_.Put(std::move(value));
             }

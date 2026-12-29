@@ -1,6 +1,10 @@
 #pragma once
 
-#include "data/txnreplicator/FactoryTypes.h"
+#include "data/utilities/BinaryTypes.h"
+#include "data/utilities/CollectionTypes.h"
+#include "data/utilities/PartitionedReplicaId.h"
+#include "data/utilities/StatusConverter.h"
+#include "data/txnreplicator/statemanager/IStateSerializer.h"
 #include "data/utilities/LockTypes.h"
 #include "data/common/DataCommon.h"
 #include <kPriorityQueue.h>

@@ -15,9 +15,9 @@ namespace Data
             K_FORCE_SHARED(DeletedVersionedItem)
 
         public:
-            static NTSTATUS Create(
-                __in KAllocator & allocator,
-                __out SPtr & result)
+            static ktl::StatusCode Create(
+                KAllocator & allocator,
+                SPtr & result)
             {
                 result = _new(VERSIONEDITEM_TAG, allocator) DeletedVersionedItem();
 
@@ -39,14 +39,14 @@ namespace Data
                 this->versionSequenceNumber_ = 0;
             }
 
-            void InitializeOnApply(__in LONG64 versionSequenceNumber)
+            void InitializeOnApply(std::int64_t versionSequenceNumber)
             {
                 this->versionSequenceNumber_ = versionSequenceNumber;
             }
 
             void InitializeOnRecovery(
-                __in LONG64 versionSequenceNumber,
-                __in ULONG fileId)
+                std::int64_t versionSequenceNumber,
+                std::uint32_t fileId)
             {
                 versionSequenceNumber_ = versionSequenceNumber;
                 fileId_ = fileId;
@@ -59,27 +59,27 @@ namespace Data
 
             virtual TValue GetValue() const
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetValue(__in const TValue&)
+            virtual void SetValue(const TValue&)
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             virtual void UnSetValue()
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual LONG64 GetOffset() const
+            virtual std::int64_t GetOffset() const
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetOffset(__in LONG64, __in StoreTraceComponent&)
+            virtual void SetOffset(std::int64_t, StoreTraceComponent&)
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             virtual int GetValueSize() const
@@ -87,39 +87,39 @@ namespace Data
                 return 0;
             }
 
-            virtual void SetValueSize(__in int)
+            virtual void SetValueSize(int)
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual ULONG64 GetValueChecksum() const 
+            virtual std::uint64_t GetValueChecksum() const
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetValueChecksum(__in ULONG64)
+            virtual void SetValueChecksum(std::uint64_t)
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             virtual bool GetInUse() const
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetInUse(__in bool) override
+            virtual void SetInUse(bool) override
             {
-                throw ktl::Exception(SF_STATUS_INVALID_OPERATION); 
+                throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             virtual bool GetLockBit()
             {
-               throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+               throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
-            virtual void SetLockBit(__in bool) override
+            virtual void SetLockBit(bool) override
             {
-               throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+               throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             virtual bool IsInMemory() const override
@@ -129,23 +129,23 @@ namespace Data
             }
 
             virtual ktl::Awaitable<TValue> GetValueAsync(
-               __in MetadataTable&,
-               __in Data::StateManager::IStateSerializer<TValue>&,
-               __in ReadMode,
-               __in StoreTraceComponent &,
-               __in ktl::CancellationToken const &) override
+               MetadataTable&,
+               Data::StateManager::IStateSerializer<TValue>&,
+               ReadMode,
+               StoreTraceComponent &,
+               ktl::CancellationToken const &) override
             {
-               throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+               throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
 
             virtual ktl::Awaitable<TValue> GetValueAsync(
-               __in FileMetadata&,
-               __in Data::StateManager::IStateSerializer<TValue>&,
-               __in ReadMode,
-               __in StoreTraceComponent &,
-               __in ktl::CancellationToken const &) override
+               FileMetadata&,
+               Data::StateManager::IStateSerializer<TValue>&,
+               ReadMode,
+               StoreTraceComponent &,
+               ktl::CancellationToken const &) override
             {
-               throw ktl::Exception(SF_STATUS_INVALID_OPERATION);
+               throw ktl::Exception(Data::Utilities::StatusConverter::InvalidOperation);
             }
         };
 

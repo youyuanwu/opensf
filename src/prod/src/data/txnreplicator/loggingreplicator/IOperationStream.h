@@ -12,13 +12,13 @@ namespace Data
         // Represents a stream of replication or copy operations that are sent from the Primary to the Secondary replica.
         // The streams returned from IStateReplicator.GetCopyStream and IStateReplicator.GetReplicationStream 
         // are objects that implement IOperationStream
-        interface IOperationStream
+        struct IOperationStream
         {
             K_SHARED_INTERFACE(IOperationStream)
 
         public:
             // Gets the next object that implements IOperation from the underlying IOperationStream
-            virtual ktl::Awaitable<NTSTATUS> GetOperationAsync(__out IOperation::SPtr & result) = 0;
+            virtual ktl::Awaitable<ktl::StatusCode> GetOperationAsync(IOperation::SPtr & result) = 0;
         };
     }
 }

@@ -15,12 +15,12 @@ using namespace TStoreTests;
 using namespace Common;
 
 
-inline ULONG IntHashFuncImp(const int& val)
+inline std::uint32_t IntHashFuncImp(const int& val)
 {
     return ~val;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongStringUTF8Factory(__in KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongStringUTF8Factory(KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::LongStringUTF8);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -28,7 +28,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongStringUTF8F
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateIntIntFactory(__in KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateIntIntFactory(KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::IntInt);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -36,7 +36,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateIntIntFactory(_
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF8BufferFactory(__in KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF8BufferFactory(KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::StringUTF8Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -44,7 +44,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF8Buffe
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateNullableStringUTF8BufferFactory(__in KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateNullableStringUTF8BufferFactory(KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::NullableStringUTF8Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -52,7 +52,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateNullableStringU
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF16BufferFactory(__in KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF16BufferFactory(KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::StringUTF16Buffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -60,7 +60,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateStringUTF16Buff
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongBufferFactory(__in KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongBufferFactory(KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::LongBuffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -68,7 +68,7 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateLongBufferFacto
     return result;
 }
 
-StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateBufferBufferFactory(__in KAllocator& allocator)
+StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateBufferBufferFactory(KAllocator& allocator)
 {
     SPtr result = _new(STORE_STATE_PROVIDER_FACTORY_TAG, allocator) StoreStateProviderFactory(FactoryDataType::BufferBuffer);
     THROW_ON_ALLOCATION_FAILURE(result);
@@ -77,9 +77,9 @@ StoreStateProviderFactory::SPtr StoreStateProviderFactory::CreateBufferBufferFac
 }
 
 
-NTSTATUS StoreStateProviderFactory::Create(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
+ktl::StatusCode StoreStateProviderFactory::Create(
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider) noexcept
 {
     try
     {
@@ -126,12 +126,12 @@ NTSTATUS StoreStateProviderFactory::Create(
 }
 
 void StoreStateProviderFactory::CreateIntKeyIntValueStore(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427:TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<IntComparer> comparerSPtr = nullptr;
@@ -164,29 +164,29 @@ void StoreStateProviderFactory::CreateIntKeyIntValueStore(
 }
 
 void StoreStateProviderFactory::CreateLongKeyStringUTF8ValueStore(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<LongComparer> comparerSPtr = nullptr;
     status = LongComparer::Create(GetThisAllocator(), comparerSPtr);
     Diagnostics::Validate(status);
 
-    TestStateSerializer<LONG64>::SPtr keyStateSerializer = nullptr;
+    TestStateSerializer<std::int64_t>::SPtr keyStateSerializer = nullptr;
     StringStateSerializer::SPtr valueStateSerializer = nullptr;
 
-    status = TestStateSerializer<LONG64>::Create(GetThisAllocator(), keyStateSerializer);
+    status = TestStateSerializer<std::int64_t>::Create(GetThisAllocator(), keyStateSerializer);
     Diagnostics::Validate(status);
     status = StringStateSerializer::Create(GetThisAllocator(), valueStateSerializer, Data::Utilities::UTF8);
     Diagnostics::Validate(status);
 
-    Data::TStore::Store<LONG64, KString::SPtr>::SPtr storeSPtr = nullptr;
+    Data::TStore::Store<std::int64_t, KString::SPtr>::SPtr storeSPtr = nullptr;
 
-    status = Data::TStore::Store<LONG64, KString::SPtr>::Create(
+    status = Data::TStore::Store<std::int64_t, KString::SPtr>::Create(
         *PartitionedReplicaId::Create(factoryArguments.PartitionId, factoryArguments.ReplicaId, GetThisAllocator()),
         *comparerSPtr,
         K_DefaultHashFunction,
@@ -205,12 +205,12 @@ void StoreStateProviderFactory::CreateLongKeyStringUTF8ValueStore(
 }
 
 void StoreStateProviderFactory::CreateStringUTF8KeyBufferValueStore(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<KStringComparer> comparerSPtr = nullptr;
@@ -246,12 +246,12 @@ void StoreStateProviderFactory::CreateStringUTF8KeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateNullableStringUTF8KeyBufferValueStore(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<KStringComparer> comparerSPtr = nullptr;
@@ -287,12 +287,12 @@ void StoreStateProviderFactory::CreateNullableStringUTF8KeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateStringUTF16KeyBufferValueStore(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<KStringComparer> comparerSPtr = nullptr;
@@ -328,29 +328,29 @@ void StoreStateProviderFactory::CreateStringUTF16KeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateLongKeyBufferValueStore(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<LongComparer> comparerSPtr = nullptr;
     status = LongComparer::Create(GetThisAllocator(), comparerSPtr);
     Diagnostics::Validate(status);
 
-    TestStateSerializer<LONG64>::SPtr keyStateSerializer = nullptr;
+    TestStateSerializer<std::int64_t>::SPtr keyStateSerializer = nullptr;
     KBufferSerializer::SPtr valueStateSerializer = nullptr;
 
-    status = TestStateSerializer<LONG64>::Create(GetThisAllocator(), keyStateSerializer);
+    status = TestStateSerializer<std::int64_t>::Create(GetThisAllocator(), keyStateSerializer);
     Diagnostics::Validate(status);
     status = KBufferSerializer::Create(GetThisAllocator(), valueStateSerializer);
     Diagnostics::Validate(status);
 
-    Data::TStore::Store<LONG64, KBuffer::SPtr>::SPtr storeSPtr = nullptr;
+    Data::TStore::Store<std::int64_t, KBuffer::SPtr>::SPtr storeSPtr = nullptr;
 
-    status = Data::TStore::Store<LONG64, KBuffer::SPtr>::Create(
+    status = Data::TStore::Store<std::int64_t, KBuffer::SPtr>::Create(
         *PartitionedReplicaId::Create(factoryArguments.PartitionId, factoryArguments.ReplicaId, GetThisAllocator()),
         *comparerSPtr,
         K_DefaultHashFunction,
@@ -369,12 +369,12 @@ void StoreStateProviderFactory::CreateLongKeyBufferValueStore(
 }
 
 void StoreStateProviderFactory::CreateBufferKeyBufferValueStore(
-    __in Data::StateManager::FactoryArguments const & factoryArguments,
-    __out TxnReplicator::IStateProvider2::SPtr & stateProvider)
+    Data::StateManager::FactoryArguments const & factoryArguments,
+    TxnReplicator::IStateProvider2::SPtr & stateProvider)
 {
     // #9805427: TStore needs to take in const KuriView.
     KUri::SPtr stateProviderName;
-    NTSTATUS status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
+    ktl::StatusCode status = KUri::Create(const_cast<KUri &>(*factoryArguments.Name), GetThisAllocator(), stateProviderName);
     Diagnostics::Validate(status);
 
     KSharedPtr<KBufferComparer> comparerSPtr = nullptr;
@@ -411,7 +411,7 @@ void StoreStateProviderFactory::CreateBufferKeyBufferValueStore(
 
 
 
-StoreStateProviderFactory::StoreStateProviderFactory(__in FactoryDataType type)
+StoreStateProviderFactory::StoreStateProviderFactory(FactoryDataType type)
     : KObject()
     , KShared()
     , type_(type)
