@@ -97,9 +97,9 @@ void ReplicaDetailQueryHandler::ProcessQuery(
 
 ErrorCode ReplicaDetailQueryHandler::ValidateAndGetParameters(
     QueryArgumentMap const & queryArgs,
-    __out wstring & serviceManifestName,
-    __out FailoverUnitId & failoverUnitId,
-    __out int64 & replicaId)
+    wstring & serviceManifestName,
+    FailoverUnitId & failoverUnitId,
+    int64 & replicaId)
 {
     queryArgs.TryGetValue(QueryResourceProperties::ServiceType::ServiceManifestName, serviceManifestName);
 

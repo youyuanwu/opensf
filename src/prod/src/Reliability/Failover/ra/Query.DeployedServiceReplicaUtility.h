@@ -21,17 +21,17 @@ namespace Reliability
                     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
                     std::wstring const & applicationName,
                     std::wstring const & serviceManifestName,
-                    __out ServiceModel::DeployedServiceReplicaQueryResult & replicaQueryResult);
+                    ServiceModel::DeployedServiceReplicaQueryResult & replicaQueryResult);
 
                 Common::ErrorCode GetReplicaQueryResult(
                     Infrastructure::EntityEntryBaseSPtr const & entityEntry,
                     std::wstring const & serviceManifestName,
                     int64 const & replicaId,
-                    __out std::wstring & runtimeId,
-                    __out FailoverUnitDescription & failoverUnitDescription,
-                    __out ReplicaDescription & replicaDescription,
-                    __out std::wstring & hostId,
-                    __out ServiceModel::DeployedServiceReplicaQueryResult & replicaQueryResult);
+                    std::wstring & runtimeId,
+                    FailoverUnitDescription & failoverUnitDescription,
+                    ReplicaDescription & replicaDescription,
+                    std::wstring & hostId,
+                    ServiceModel::DeployedServiceReplicaQueryResult & replicaQueryResult);
 
                 Common::AsyncOperationSPtr BeginGetReplicaDetailQuery(
                     ReconfigurationAgent & ra,
@@ -46,14 +46,14 @@ namespace Reliability
 
                 Common::ErrorCode EndGetReplicaDetailQuery(
                     Common::AsyncOperationSPtr const & asyncOperation,
-                    __out ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult);
+                    ServiceModel::DeployedServiceReplicaDetailQueryResult & replicaDetailQueryResult);
 
             private:
                 Common::ErrorCode GetDeployedServiceReplicaQueryResult(
                     Infrastructure::ReadOnlyLockedFailoverUnitPtr & entityEntry,
                     std::wstring const & applicationName,
                     std::wstring const & serviceManifestName,
-                    __out ServiceModel::DeployedServiceReplicaQueryResult & replicaQueryResult);
+                    ServiceModel::DeployedServiceReplicaQueryResult & replicaQueryResult);
             };
         }
     }

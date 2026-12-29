@@ -5,8 +5,9 @@
 
 #pragma once
 
-#include "Common/ProcessUtility.h"
-#include "Common/ProcessWait.h"
+#include <cstdarg>
+#include <functional>
+#include "Common/IntegerTypes.h"
 #include "Common/Random.h"
 #include "Common/WaitHandle.h"
 
@@ -18,47 +19,6 @@ namespace Reliability
         namespace ReliabilityUnitTest
         {
             class UnitTestContext;
-
-            class ProcessRunner
-            {
-            public:
-                void Execute(std::wstring const & command, std::wstring const & args, std::wstring const & workingDirectory, bool ignoreExitCode)
-                {
-                    TestLog::WriteInfo(Common::wformatString("Starting {0} {1}", command, args));
-                    const Common::TimeSpan CommandTimeout = Common::TimeSpan::FromSeconds(5000);
-                    Common::HandleUPtr processHandle;
-                    Common::HandleUPtr threadHandle;
-
-                    // Use an empty environment block because valid env block doesn't work
-                    std::vector<wchar_t> envBlock;
-
-                    auto commandLine = Common::ProcessUtility::GetCommandLine(command, args);
-                    pid_t pid;
-                    auto error = Common::ProcessUtility::CreateProcess(commandLine, workingDirectory, envBlock, 0, processHandle, threadHandle, pid);
-                    ASSERT_IF(!error.IsSuccess(), "Failed to create process {0} {1}", command, error);
-
-                    DWORD exitCode = 0;
-                    Common::AutoResetEvent waitCompleted(false);
-
-                    Common::ProcessWait pwait(
-                        std::move(*processHandle),
-                        pid,
-                        [&] (pid_t, Common::ErrorCode const& waitResult, DWORD eCode)
-                        {
-                            error = waitResult;
-                            exitCode = eCode;
-                            waitCompleted.Set();
-                        },
-                        CommandTimeout);
-                    
-                    TestLog::WriteInfo(L"waiting for process exit");
-                    waitCompleted.WaitOne();
-
-                    ASSERT_IF(!error.IsSuccess(), "Process did not terminate {0} {1}", command, error);
-                    TestLog::WriteInfo(Common::wformatString("Exit code {0} {1}", exitCode, error));
-                    ASSERT_IF(exitCode != 0 && !ignoreExitCode, "ExitCode is not success {0} {1}", command, exitCode);
-                }
-            };
 
             // Used to validate that a sequence of steps happens in a unit test
             template<typename T>
@@ -136,13 +96,13 @@ namespace Reliability
                 std::vector<T> steps_;
             };
 
-            const DWORD DefaultAsyncTestWaitTimeoutInMs = 10000;
-            const DWORD DefaultAsyncTestPollTimeoutInMs = 10;
+            const uint32 DefaultAsyncTestWaitTimeoutInMs = 10000;
+            const uint32 DefaultAsyncTestPollTimeoutInMs = 10;
 
             void BusyWaitUntil(
                 std::function<bool()> processor,
-                DWORD pollTimeoutInMs = DefaultAsyncTestPollTimeoutInMs,
-                DWORD waitTimeoutInMs = DefaultAsyncTestWaitTimeoutInMs
+                uint32 pollTimeoutInMs = DefaultAsyncTestPollTimeoutInMs,
+                uint32 waitTimeoutInMs = DefaultAsyncTestWaitTimeoutInMs
                 );
 
             const double DefaultConfidenceIntervalLowerBoundMultiplier = 0.5;

@@ -66,7 +66,7 @@ namespace
         GenerationHeader const & generationHeader,
         Federation::NodeInstance const & from,
         typename MessageContext<TBody, TEntity>::MessageProcessorFunctionPtr messageProcessor,
-        __out EntityJobItemBaseSPtr & jobItem)
+        EntityJobItemBaseSPtr & jobItem)
     {
         TBody body;
         if (!TryGetMessageBody(ra.NodeInstanceIdStr, message, body))
@@ -120,7 +120,7 @@ MessageHandler::MessageHandler(ReconfigurationAgent & ra) : ra_(ra)
 template<typename TContext>
 void MessageHandler::Reject(TContext & context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
     static_assert(false, "use specialization");
 }
 
@@ -133,7 +133,7 @@ void MessageHandler::Reject<Federation::OneWayReceiverContext>(Federation::OneWa
 template<>
 void MessageHandler::Reject<Transport::IpcReceiverContext>(Transport::IpcReceiverContext & context)
 {
-    UNREFERENCED_PARAMETER(context);
+    (void)context;
 }
 
 template<>
@@ -833,7 +833,7 @@ EntityJobItemBaseSPtr MessageHandler::CreateJobItemForFTMessage(
 bool MessageHandler::ReadAndCheckGenerationHeader(
     Message & message,
     Federation::NodeInstance const & from,
-    __out GenerationHeader & generationHeader)
+    GenerationHeader & generationHeader)
 {
     generationHeader = GenerationHeader::ReadFromMessage(message);
 

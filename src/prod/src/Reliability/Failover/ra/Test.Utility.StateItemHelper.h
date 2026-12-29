@@ -233,15 +233,15 @@ namespace Reliability
 
                     void ValidateDownloadCount(size_t expected);
                     void ValidateDownloadSpecification(size_t downloadIndex, size_t packageCountExpected);
-                    void ValidateDownloadPackageSpecification(size_t downloadIndex, size_t packageIndex, ULONG rolloutMajorVersion, ULONG rolloutMinorVersion, std::wstring const & packageName);
+                    void ValidateDownloadPackageSpecification(size_t downloadIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, std::wstring const & packageName);
 
                     void ValidateUpgradeCount(size_t expected);
                     void ValidateUpgradeSpecification(size_t upgradeIndex, size_t packageCountExpected);
-                    void ValidateUpgradePackageSpecification(size_t upgradeIndex, size_t packageIndex, ULONG rolloutMajorVersion, ULONG rolloutMinorVersion, std::wstring const & packageName);
+                    void ValidateUpgradePackageSpecification(size_t upgradeIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, std::wstring const & packageName);
 
                     void ValidateAnalyzeCount(size_t expected);
                     void ValidateAnalyzeSpecification(size_t analyzeIndex, size_t packageCountExpected);
-                    void ValidateAnalyzePackageSpecification(size_t analyzeIndex, size_t packageIndex, ULONG rolloutMajorVersion, ULONG rolloutMinorVersion, std::wstring const & packageName);
+                    void ValidateAnalyzePackageSpecification(size_t analyzeIndex, size_t packageIndex, uint32 rolloutMajorVersion, uint32 rolloutMinorVersion, std::wstring const & packageName);
 
                     void SetAllAsyncApisToCompleteSynchronouslyWithSuccess();
 
@@ -259,8 +259,8 @@ namespace Reliability
                         std::vector<ServiceModel::ApplicationUpgradeSpecification> const & actual,
                         size_t index,
                         size_t packageIndex,
-                        ULONG rolloutMajorVersion,
-                        ULONG rolloutMinorVersion,
+                        uint32 rolloutMajorVersion,
+                        uint32 rolloutMinorVersion,
                         std::wstring const & packageName,
                         std::wstring const & tag);
 

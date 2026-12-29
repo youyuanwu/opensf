@@ -107,8 +107,8 @@ namespace Reliability
 
                 Common::ErrorCode EndScheduleWorkItem(
                     Common::AsyncOperationSPtr const & op,
-                    __out EntityJobItemList & result,
-                    __out Diagnostics::ScheduleEntityPerformanceData & perfData)
+                    EntityJobItemList & result,
+                    Diagnostics::ScheduleEntityPerformanceData & perfData)
                 {
                     auto casted = Common::AsyncOperation::End<ScheduleAsyncOperation>(op);
 
@@ -170,7 +170,7 @@ namespace Reliability
                     __declspec(property(get = get_SchedulePerfData)) Diagnostics::ScheduleEntityPerformanceData SchedulePerfData;
                     Diagnostics::ScheduleEntityPerformanceData get_SchedulePerfData() const { return perfData_; }
 
-                    void GetResult(__out EntityJobItemList & result)
+                    void GetResult(EntityJobItemList & result)
                     {
                         result = std::move(result_);
                     }

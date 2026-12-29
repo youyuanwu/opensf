@@ -60,8 +60,8 @@ namespace Reliability
                     Transport::MessageUPtr && messagePtr,
                     Transport::IpcReceiverContextUPtr && context) override
                 {
-                    UNREFERENCED_PARAMETER(messagePtr);
-                    UNREFERENCED_PARAMETER(context);
+                    (void)messagePtr;
+                    (void)context;
                 }
 
             private:
@@ -91,8 +91,8 @@ namespace Reliability
                     Transport::MessageUPtr && messagePtr,
                     Transport::IpcReceiverContextUPtr && context) override
                 {
-                    UNREFERENCED_PARAMETER(messagePtr);
-                    UNREFERENCED_PARAMETER(context);
+                    (void)messagePtr;
+                    (void)context;
                 }
             };
         }

@@ -122,7 +122,7 @@ namespace Reliability
                     DataType const & ft,
                     Infrastructure::EntityExecutionContext& ) 
                 {
-                    UNREFERENCED_PARAMETER(ft);
+                    (void)ft;
                 }
 
                 static void Trace(

@@ -14,7 +14,9 @@ using boost::ut::fatal;
 
 // Uses ETW and logman - only works on windows for now
 #if !defined(PLATFORM_UNIX)
-
+#include "Common/Environment.h"
+#include "Common/ProcessUtility.h"
+#include "Common/ProcessWait.h"
 
 using namespace Reliability;
 using namespace Reliability::ReconfigurationAgentComponent;
@@ -27,6 +29,47 @@ using namespace StateManagement;
 
 namespace
 {
+    class ProcessRunner
+    {
+    public:
+        void Execute(std::wstring const & command, std::wstring const & args, std::wstring const & workingDirectory, bool ignoreExitCode)
+        {
+            TestLog::WriteInfo(Common::wformatString("Starting {0} {1}", command, args));
+            const Common::TimeSpan CommandTimeout = Common::TimeSpan::FromSeconds(5000);
+            Common::HandleUPtr processHandle;
+            Common::HandleUPtr threadHandle;
+
+            // Use an empty environment block because valid env block doesn't work
+            std::vector<wchar_t> envBlock;
+
+            auto commandLine = Common::ProcessUtility::GetCommandLine(command, args);
+            pid_t pid;
+            auto error = Common::ProcessUtility::CreateProcess(commandLine, workingDirectory, envBlock, 0, processHandle, threadHandle, pid);
+            ASSERT_IF(!error.IsSuccess(), "Failed to create process {0} {1}", command, error);
+
+            DWORD exitCode = 0;
+            Common::AutoResetEvent waitCompleted(false);
+
+            Common::ProcessWait pwait(
+                std::move(*processHandle),
+                pid,
+                [&] (pid_t, Common::ErrorCode const& waitResult, DWORD eCode)
+                {
+                    error = waitResult;
+                    exitCode = eCode;
+                    waitCompleted.Set();
+                },
+                CommandTimeout);
+
+            TestLog::WriteInfo(L"waiting for process exit");
+            waitCompleted.WaitOne();
+
+            ASSERT_IF(!error.IsSuccess(), "Process did not terminate {0} {1}", command, error);
+            TestLog::WriteInfo(Common::wformatString("Exit code {0} {1}", exitCode, error));
+            ASSERT_IF(exitCode != 0 && !ignoreExitCode, "ExitCode is not success {0} {1}", command, exitCode);
+        }
+    };
+
     wstring const LogManPath = L"logman.exe"; //L"C:\\Windows\\System32\\logman.exe";
     wstring const LodCtrPath = L"lodctr.exe";// L"C:\\windows\\system32\\lodctr.exe";
     wstring const UnLodCtrPath = L"lodctr.exe";// UnLodCtrPath;

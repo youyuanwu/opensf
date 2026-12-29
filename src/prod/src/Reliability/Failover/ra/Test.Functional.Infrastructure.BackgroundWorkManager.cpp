@@ -51,7 +51,7 @@ public:
 
     void ProcessLastContext(ReconfigurationAgent & ra, int millisecondsToTakeToProcess = 0)
     {
-        UNREFERENCED_PARAMETER(ra);
+        (void)ra;
         TestLog::WriteInfo(wformatString("ProcessLastContext {0}", millisecondsToTakeToProcess).c_str());
         expect(!ThreadpoolCallbacks.IsEmpty) << "Expected a context to complete" << fatal;
         millisecondsToTakeToProcess_ = millisecondsToTakeToProcess;

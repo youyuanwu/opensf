@@ -96,7 +96,7 @@ namespace Reliability
 
                 Common::ErrorCode EndExecuteJobItem(
                     Common::AsyncOperationSPtr const & op,
-                    __out std::vector<MultipleEntityWorkSPtr> & completedWork) override
+                    std::vector<MultipleEntityWorkSPtr> & completedWork) override
                 {
                     auto casted = Common::AsyncOperation::End<ScheduleAndExecuteEntityJobItemAsyncOperation<T>>(op);
                     casted->GetCompletedWork(completedWork);

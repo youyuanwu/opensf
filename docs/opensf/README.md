@@ -1604,8 +1604,10 @@ On Linux, Common process handles carry positive PIDs, not file descriptors.
 block to `posix_spawn` without a shell. An empty block means an empty child
 environment. `ProcessWait` handles child exits. Use
 `ProcessTerminationService::ExitWithCode` for a requested process exit so
-concurrent callers do not run exit handlers twice. `ProcessUtility::GetThreadId`
-supplies native thread IDs for traces, lock diagnostics and thread-error messages.
+concurrent callers do not run exit handlers twice. For identity alone, use
+`ProcessInfo::CurrentProcessId()` and `ProcessInfo::CurrentThreadId()` from
+[ProcessInfo.h](../../src/prod/src/Common/ProcessInfo.h). They return SF's
+32-bit IDs without including process launch or wait declarations.
 FabricGateway follows the node's `ShutdownSignal` pattern: signal handlers
 only post a semaphore and the main thread closes the gateway. FabricCSS,
 FabricRM and FileStoreService share a platform-selected `SfServiceHost`
@@ -3027,6 +3029,8 @@ verification and entity templates before import. For tests needing concrete type
 templates, use the corresponding `Test.Utility.ContextTypes.h` (agent
 stubs), `Test.Utility.ReaderTypes.h` (state parsing) or
 `Test.Utility.ScenarioTypes.h` (both, plus the scenario driver).
+Keep `ProcessRunner` with the Windows-only performance tests. Entity lock
+diagnostics and the test state reader need only `Common::ProcessInfo`.
 
 Native `objects_LoadBalancingCommon` scans all seven sources without a PCH.
 Use `opensf.loadbalancing.config` for PLB settings and constants, and

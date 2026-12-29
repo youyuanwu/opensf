@@ -6,7 +6,6 @@
 #pragma once 
 
 #include <memory>
-#include <sal.h>
 #include <string>
 #include "Common/EnvironmentMap.h"
 #include "Common/FabricSerialization.h"
@@ -59,7 +58,7 @@ namespace ServiceModel
 
         void FillEventData(Common::TraceEventContext & context) const;
 
-        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, __out CodePackageIdentifier & codePackageIdentifier);
+        static Common::ErrorCode FromEnvironmentMap(Common::EnvironmentMap const & envMap, CodePackageIdentifier & codePackageIdentifier);
         void ToEnvironmentMap(Common::EnvironmentMap & envMap) const;
 
         FABRIC_FIELDS_02(servicePackageId_, codePackageName_);

@@ -70,7 +70,7 @@ namespace Reliability
                         return parameters_;
                     }
 
-                    void GetReturnValue(__out TReturnValue & valueOut)
+                    void GetReturnValue(TReturnValue & valueOut)
                     {
                         valueOut = std::move(returnValue_);
                     }

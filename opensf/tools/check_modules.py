@@ -173,12 +173,16 @@ NATIVE_VALUES = (
     "/Common/Stopwatch.cpp", "/Common/StopwatchTime.cpp", "/Common/TimeSpan.cpp",
     "/common/NativeValues.Test.cpp", "/ktl/KStatusInterop.cpp",
 )
+RA_DIRECTORY_FIXTURES = (
+    "/Test.Functional.Storage.KeyValueStore.cpp.o", "/Test.Utility.UnitTestContext.cpp.o",
+)
 DATAGRAM_INTERFACE_OBJECTS = (
     "/IDatagramTransport.cpp.o", "/UnreliableTransport.cpp.o",
     "/ClientServerTcpTransport.cpp.o", "/ClientServerPassThroughTransport.cpp.o",
     "/ReplicationDemuxer.cpp.o", "/failover/messages.cppm.o",
 )
 SDK_HEADER_FREE_OBJECTS = DATAGRAM_INTERFACE_OBJECTS + (
+    "/ProcessInfo.cpp.o", "/RwLock.cpp.o", "/ThreadErrorMessages.cpp.o", "/CodePackageIdentifier.cpp.o",
     "/JobQueueConfigSettingsHolder.cpp.o", "/JobQueue.Test.cpp.o", "/AsyncWorkJobQueue.Test.cpp.o",
     "/FabricClientImpl.ClientAsyncOperationBase.cpp.o", "/ServiceAddressTracker.cpp.o",
     "/LruClientCacheManager.cpp.o", "/IpcHealthReportingClient.cpp.o",
@@ -317,7 +321,8 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                 yield f"{obj}: wtypes.h outside generated SDK types and desktop handles"
             uses_pal = False
             sdk_header_free = (obj in native_values or target in SDK_HEADER_FREE_TARGETS
-                               or obj.endswith(SDK_HEADER_FREE_OBJECTS))
+                               or obj.endswith(SDK_HEADER_FREE_OBJECTS)
+                               or (target == "RA.Test" and not obj.endswith(RA_DIRECTORY_FIXTURES)))
             transport_provider = obj.endswith(("/common/components.cppm.o", "/servicemodel/security.cppm.o"))
             for path in dependencies:
                 if target == "SfComponentModules" and "/Hosting2/" in path:
@@ -380,6 +385,8 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if target in ("objects_FailoverRA", "RA.Test"):
+            forbidden += ("/Common/ProcessUtility.h", "/Common/ProcessWait.h")
         if obj.endswith(DATAGRAM_INTERFACE_OBJECTS):
             forbidden += ("/Transport/TransportSecurity.h", "/ServiceModel/transport/SecuritySettings.h")
         if source.name in ("ClientConnectionManager.cpp", "EntreeServiceProxy.cpp", "FileTransferGateway.cpp"):

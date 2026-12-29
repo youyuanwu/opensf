@@ -199,7 +199,7 @@ protected:
         strWrapper_->RetryableErrorStateObj.Test_SetThresholds(state, warningThreshold, dropThreshold, INT_MAX, INT_MAX);
     }
 
-    Common::ErrorCode TryGetAndAddServiceTypeRegistration(Hosting2::ServiceTypeRegistrationSPtr const & incomingRegistration, __out std::pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr> & healthReportInformation)
+    Common::ErrorCode TryGetAndAddServiceTypeRegistration(Hosting2::ServiceTypeRegistrationSPtr const & incomingRegistration, std::pair<Health::ReplicaHealthEvent::Enum, Health::IHealthDescriptorUPtr> & healthReportInformation)
     {
         ErrorCode rv =  strWrapper_->TryGetAndAddServiceTypeRegistration(incomingRegistration, utContext_->RA.HostingAdapterObj, *queue_, FailoverConfig::GetConfig(), healthReportInformation);
         Drain();

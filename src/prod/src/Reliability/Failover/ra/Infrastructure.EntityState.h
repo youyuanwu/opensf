@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "Common/ProcessUtility.h"
+#include "Common/ProcessInfo.h"
 
 namespace Reliability
 {
@@ -89,7 +89,7 @@ namespace Reliability
                         Guaranteed by the scheduler that you cannot acquire the lock twice
                     */
                     bool wasLocked = isLocked_.exchange(true);
-                    DWORD currentThreadId = Common::ProcessUtility::GetThreadId();
+                    auto const currentThreadId = Common::ProcessInfo::CurrentThreadId();
                     ASSERT_IF(wasLocked, "Entry is already locked. Lock was acquired by thread {0}. Current {1}", lockingThreadId_, currentThreadId);
                     lockingThreadId_ = currentThreadId;
 
@@ -126,7 +126,7 @@ namespace Reliability
 
                 mutable Common::RwLock lock_;
                 EntityStateSnapshotType data_;
-                DWORD lockingThreadId_;
+                uint32 lockingThreadId_;
                 Common::atomic_bool isLocked_;
             };
         }

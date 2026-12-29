@@ -6,7 +6,7 @@
 #include <windows.h>
 #include "Common/ErrorCode.h"
 #include "Common/NtStatusInterop.h"
-#include "Common/ProcessUtility.h"
+#include "Common/ProcessInfo.h"
 #include <FabricCommon.h>
 #include <FabricCommon_.h>
 #include <stddef.h>
@@ -207,7 +207,7 @@ wstring ErrorCode::GetThreadErrorMessage(bool clear)
     {
         if (clear)
         {
-            hr = ::FabricClearLastErrorMessage(ProcessUtility::GetThreadId());
+            hr = ::FabricClearLastErrorMessage(ProcessInfo::CurrentThreadId());
             if (FAILED(hr))
             {
                 Trace.WriteWarning(TraceComponent, "FabricClearLastErrorMessage, failed: hr = {0}", hr);

@@ -109,7 +109,7 @@ namespace Reliability
 
                 Common::ErrorCode EndCommit(
                     Common::AsyncOperationSPtr const & operation, 
-                    __out Diagnostics::CommitEntityPerformanceData & commitPerfData)
+                    Diagnostics::CommitEntityPerformanceData & commitPerfData)
                 {
                     return EndUpdateLockedEntity(operation, commitPerfData);
                 }
@@ -190,7 +190,7 @@ namespace Reliability
 
                 Common::ErrorCode EndUpdateLockedEntity(
                     Common::AsyncOperationSPtr const & operation,
-                    __out Diagnostics::CommitEntityPerformanceData & commitPerfData)
+                    Diagnostics::CommitEntityPerformanceData & commitPerfData)
                 {
                     auto casted = Common::AsyncOperation::End<CommitAsyncOperation>(operation);
 
@@ -367,7 +367,7 @@ namespace Reliability
                         }
                     }
 
-                    Common::ErrorCode Serialize(__out std::vector<::byte> & bytes)
+                    Common::ErrorCode Serialize(std::vector<::byte> & bytes)
                     {
                         T const * item = commitDescription_.Data.get();
                         switch (commitDescription_.Type.StoreOperationType)

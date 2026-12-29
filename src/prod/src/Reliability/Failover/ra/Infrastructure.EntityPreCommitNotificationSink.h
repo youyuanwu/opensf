@@ -27,8 +27,8 @@ namespace Reliability
 
                 virtual void OnPreCommit(EntityEntryBaseSPtr entry, CommitDescription<T> const & description)
                 {
-                    UNREFERENCED_PARAMETER(entry);
-                    UNREFERENCED_PARAMETER(description);
+                    (void)entry;
+                    (void)description;
                 }
             };
         }

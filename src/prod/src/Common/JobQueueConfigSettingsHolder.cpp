@@ -5,8 +5,8 @@
 
 #include "Common/JobQueueConfigSettingsHolder.h"
 #include "Common/JobQueueThreads.h"
+#include "Common/ProcessInfo.h"
 
-import opensf.os.process;
 import opensf.os.system;
 
 using namespace Common;
@@ -18,7 +18,7 @@ int JobQueueThreads::DefaultCount() noexcept
 
 int JobQueueThreads::CurrentId() noexcept
 {
-    return static_cast<int>(opensf::os::thread_id());
+    return static_cast<int>(ProcessInfo::CurrentThreadId());
 }
 
 JobQueueConfigSettingsHolder::JobQueueConfigSettingsHolder()

@@ -361,7 +361,7 @@ namespace Reliability
                     }
 
                     // Peek characters to identifiy which of the input array delimiters are the next
-                    bool PeekNextDelimiter(std::initializer_list<wchar_t> const & delimiters, __out wchar_t & delimiter)
+                    bool PeekNextDelimiter(std::initializer_list<wchar_t> const & delimiters, wchar_t & delimiter)
                     {
                         delimiter = L'\0';
 

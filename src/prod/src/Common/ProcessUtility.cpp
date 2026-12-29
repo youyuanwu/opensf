@@ -10,13 +10,13 @@
 #include "Common/ErrorCode.h"
 #include "Common/ErrorCodeValue.h"
 #include "Common/Handle.h"
+#include "Common/ProcessInfo.h"
 #include "Common/StringLiteral.h"
 #include "Common/Utility.h"
 
 import std;
 import opensf.common.strings;
 import opensf.common.tracing;
-import opensf.os.process;
 
 using namespace std;
 using namespace Common;
@@ -59,12 +59,12 @@ ErrorCode ProcessUtility::OpenProcess(
 
 pid_t ProcessUtility::GetProcessId()
 {
-    return static_cast<pid_t>(opensf::os::process_id());
+    return static_cast<pid_t>(ProcessInfo::CurrentProcessId());
 }
 
 DWORD ProcessUtility::GetThreadId()
 {
-    return static_cast<DWORD>(opensf::os::thread_id());
+    return ProcessInfo::CurrentThreadId();
 }
 
 ErrorCode ProcessUtility::CreateProcess(
