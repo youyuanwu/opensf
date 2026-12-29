@@ -45,23 +45,23 @@ class KInstrumentedComponent : public KShared<KInstrumentedComponent>, public KO
     using Clock = std::chrono::steady_clock;
     
     public:
-        static NTSTATUS Create(KInstrumentedComponent::SPtr& IC,
+        static ktl::StatusCode Create(KInstrumentedComponent::SPtr& IC,
                                KAllocator& Allocator,
                                std::uint32_t AllocationTag
             );
         
         static const std::uint32_t DefaultReportFrequency = 60 * 1000;   // every minute
         
-        NTSTATUS SetComponentName(
+        ktl::StatusCode SetComponentName(
             std::wstring_view Component
             );
         
-        NTSTATUS SetComponentName(
+        ktl::StatusCode SetComponentName(
             std::wstring_view ComponentPrefix,
             GUID Guid
             );
 
-        NTSTATUS SetComponentName(
+        ktl::StatusCode SetComponentName(
             std::wstring_view ComponentPrefix,
             GUID Guid1,
             GUID Guid2

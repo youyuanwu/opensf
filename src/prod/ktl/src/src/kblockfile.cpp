@@ -82,7 +82,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                     );
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     std::wstring_view FileName,
                     std::uint8_t IsWriteThrough,
@@ -134,7 +134,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                     );
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     KBlockFileStandard& File,
                     std::uint64_t FileSize
@@ -173,7 +173,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                 );
 
-            NTSTATUS
+            ktl::StatusCode
                 Initialize(
                 KBlockFileStandard& File
                 );
@@ -210,7 +210,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                 );
 
-            NTSTATUS
+            ktl::StatusCode
                 Initialize(
                 KBlockFileStandard& File
                 );
@@ -290,7 +290,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                     );
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     );
 
@@ -306,7 +306,7 @@ class KBlockFileStandard : public KBlockFile {
                 OnReuse(
                     );
 
-                NTSTATUS
+                ktl::StatusCode
                 CheckAlignment(
                     );
 
@@ -327,7 +327,7 @@ class KBlockFileStandard : public KBlockFile {
                 std::uint32_t _Length;
                 KIoBuffer::SPtr _IoBuffer;
                 std::atomic<std::int32_t> _RefCount;
-                std::atomic<NTSTATUS> _Status;
+                std::atomic<ktl::StatusCode> _Status;
 
                 KInstrumentedOperation _InstrumentedOperation;
         };
@@ -357,7 +357,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                     );
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     KBlockFileStandard& File
                     );
@@ -407,7 +407,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                     );
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     KBlockFileStandard& File
                     );
@@ -459,7 +459,7 @@ class KBlockFileStandard : public KBlockFile {
                 Cleanup(
                     );
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     KBlockFileStandard& File
                     );
@@ -505,12 +505,12 @@ class KBlockFileStandard : public KBlockFile {
         IsSparseFile(
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         SetSparseFile(
             std::uint8_t IsSparseFile
             ) override;
         
-        static NTSTATUS AllocateCreateContext(
+        static ktl::StatusCode AllocateCreateContext(
             CreateContext*& createContext,
             std::wstring_view FileName,
             std::uint8_t IsWriteThrough,
@@ -527,13 +527,13 @@ class KBlockFileStandard : public KBlockFile {
         GetSystemIoPriorityHint(
             ) override;
         
-        NTSTATUS
+        ktl::StatusCode
         AllocateSetSystemIoPriorityHint(
             SetSystemIoPriorityHintContext::SPtr& Async,
             std::uint32_t AllocationTag
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         SetSystemIoPriorityHint(
             SystemIoPriorityHint IoPriorityHint,
             KAsyncContextBase::CompletionCallback Completion,
@@ -541,13 +541,13 @@ class KBlockFileStandard : public KBlockFile {
             SetSystemIoPriorityHintContext* Async = NULL
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateEndOfFileContext(
             EndOfFileContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_FILE
             ) override ;
 
-        NTSTATUS
+        ktl::StatusCode
         SetEndOfFile(
             std::int64_t EndOfFile,
             KAsyncContextBase::CompletionCallback Completion,
@@ -556,7 +556,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override ;
 
 #if defined(K_UseResumable)
-        Awaitable<NTSTATUS>
+        Awaitable<ktl::StatusCode>
         SetEndOfFileAsync(
             std::int64_t EndOfFile,
             KAsyncContextBase* const ParentAsync = NULL,
@@ -564,7 +564,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 #endif
 
-        NTSTATUS
+        ktl::StatusCode
         GetEndOfFile(
             std::int64_t& EndOfFile,
             KAsyncContextBase::CompletionCallback Completion,
@@ -573,7 +573,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override ;
 
 #if defined(K_UseResumable)
-        Awaitable<NTSTATUS>
+        Awaitable<ktl::StatusCode>
         GetEndOfFileAsync(
             std::int64_t& EndOfFile,
             KAsyncContextBase* const ParentAsync = NULL,
@@ -581,7 +581,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 #endif
 
-        NTSTATUS
+        ktl::StatusCode
         SetFileSize(
             std::uint64_t FileSize,
             KAsyncContextBase::CompletionCallback Completion,
@@ -589,20 +589,20 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 
 #if defined(K_UseResumable)
-        Awaitable<NTSTATUS>
+        Awaitable<ktl::StatusCode>
         SetFileSizeAsync(
             std::uint64_t FileSize,
             KAsyncContextBase* const ParentAsync
             ) override;
 #endif
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateTransfer(
             TransferContext::SPtr& Async,
             std::uint32_t AllocationTag
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         Transfer(
             IoPriority Priority,
             TransferType Type,
@@ -615,7 +615,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 
 #if defined(K_UseResumable)
-        Awaitable<NTSTATUS>
+        Awaitable<ktl::StatusCode>
         TransferAsync(
             IoPriority Priority,
             KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -627,7 +627,7 @@ class KBlockFileStandard : public KBlockFile {
         ) override;
 #endif
 
-        NTSTATUS
+        ktl::StatusCode
         Transfer(
             IoPriority Priority,
             KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -641,7 +641,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 
 #if defined(K_UseResumable)
-        Awaitable<NTSTATUS>
+        Awaitable<ktl::StatusCode>
         TransferAsync(
             IoPriority Priority,
             KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -654,7 +654,7 @@ class KBlockFileStandard : public KBlockFile {
         ) override;
 #endif
         
-        NTSTATUS
+        ktl::StatusCode
         Transfer(
             IoPriority Priority,
             TransferType Type,
@@ -665,7 +665,7 @@ class KBlockFileStandard : public KBlockFile {
             TransferContext* Async
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         Transfer(
             IoPriority Priority,
             KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -677,7 +677,7 @@ class KBlockFileStandard : public KBlockFile {
             TransferContext* Async
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         Copy(
             IoPriority Priority,
             std::uint64_t SourceOffset,
@@ -689,7 +689,7 @@ class KBlockFileStandard : public KBlockFile {
             TransferContext* Async
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Copy(
             IoPriority Priority,
             KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -702,7 +702,7 @@ class KBlockFileStandard : public KBlockFile {
             TransferContext* Async
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Copy(
             IoPriority Priority,
             std::uint64_t SourceOffset,
@@ -713,7 +713,7 @@ class KBlockFileStandard : public KBlockFile {
             TransferContext* Async
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         Copy(
             IoPriority Priority,
             KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -725,13 +725,13 @@ class KBlockFileStandard : public KBlockFile {
             TransferContext* Async
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateFlush(
             FlushContext::SPtr& Async,
             std::uint32_t AllocationTag
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         Flush(
             KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* const ParentAsync,
@@ -739,20 +739,20 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 
 #if defined(K_UseResumable)
-        ktl::Awaitable<NTSTATUS>
+        ktl::Awaitable<ktl::StatusCode>
         FlushAsync(
             KAsyncContextBase* const ParentAsync,
             FlushContext* Async
             ) override;
 #endif
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateTrim(
             TrimContext::SPtr& Async,
             std::uint32_t AllocationTag
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         Trim(
             std::uint64_t TrimFrom,
             std::uint64_t TrimToPlusOne,
@@ -762,7 +762,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 
 #if defined(K_UseResumable)
-        Awaitable<NTSTATUS>
+        Awaitable<ktl::StatusCode>
         TrimAsync(
             std::uint64_t TrimFrom,
             std::uint64_t TrimToPlusOne,
@@ -771,13 +771,13 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 #endif
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateQueryAllocations(
             QueryAllocationsContext::SPtr& Async,
             std::uint32_t AllocationTag
             ) override;
 
-        NTSTATUS
+        ktl::StatusCode
         QueryAllocations(
             std::uint64_t QueryFrom,
             std::uint64_t Length,
@@ -788,7 +788,7 @@ class KBlockFileStandard : public KBlockFile {
             ) override;
 
 #if defined(K_UseResumable)
-        Awaitable<NTSTATUS>
+        Awaitable<ktl::StatusCode>
         QueryAllocationsAsync(
             std::uint64_t QueryFrom,
             std::uint64_t Length,
@@ -893,7 +893,7 @@ class KBlockFileStandard : public KBlockFile {
         Cleanup(
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
             CreateDisposition Disposition,
             CreateOptions Options,
@@ -974,7 +974,7 @@ KBlockFile::KBlockFile(
 {
 }
 
-NTSTATUS KBlockFileStandard::AllocateCreateContext(
+ktl::StatusCode KBlockFileStandard::AllocateCreateContext(
     KBlockFileStandard::CreateContext*& createContext,
     std::wstring_view FileName,
     std::uint8_t IsWriteThrough,
@@ -988,7 +988,7 @@ NTSTATUS KBlockFileStandard::AllocateCreateContext(
     )
 {
     KBlockFileStandard::CreateContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     context = _new(KTL_TAG_FILE, Allocator) CreateContext(
         FileName,
@@ -1002,22 +1002,22 @@ NTSTATUS KBlockFileStandard::AllocateCreateContext(
 
     if (!context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         _delete(context);
         return status;
     }
 
     createContext = context;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS KBlockFile::Create(
+ktl::StatusCode KBlockFile::Create(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1026,7 +1026,7 @@ NTSTATUS KBlockFile::Create(
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
-ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
+ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1035,7 +1035,7 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
         File, ParentAsync, Allocator, AllocationTag);
 }
 
-NTSTATUS KBlockFile::Create(
+ktl::StatusCode KBlockFile::Create(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
@@ -1045,7 +1045,7 @@ NTSTATUS KBlockFile::Create(
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
-ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
+ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File,
@@ -1055,7 +1055,7 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
         File, ParentAsync, Allocator, AllocationTag);
 }
 
-NTSTATUS KBlockFile::Create(
+ktl::StatusCode KBlockFile::Create(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
@@ -1064,12 +1064,12 @@ NTSTATUS KBlockFile::Create(
     KBlockFileStandard::CreateContext* context;
     auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, false,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!NT_SUCCESS(status)) { return status; }
+    if (!ktl::status::succeeded(status)) { return status; }
     context->Start(ParentAsync, Completion);
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
+ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateAsync(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File,
@@ -1078,13 +1078,13 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateAsync(
     KBlockFileStandard::CreateContext* context;
     auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, false,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!NT_SUCCESS(status)) { co_return status; }
+    if (!ktl::status::succeeded(status)) { co_return status; }
     KBlockFileStandard::CreateContext::SPtr owner = context;
     ktl::kasync::InplaceStartAwaiter awaiter(*owner, ParentAsync, nullptr);
     co_return co_await awaiter;
 }
 
-NTSTATUS KBlockFile::CreateSparseFile(
+ktl::StatusCode KBlockFile::CreateSparseFile(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1093,7 +1093,7 @@ NTSTATUS KBlockFile::CreateSparseFile(
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
-ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
+ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     KBlockFile::SPtr& File,
     KAsyncContextBase* ParentAsync, KAllocator& Allocator, std::uint32_t AllocationTag)
@@ -1102,7 +1102,7 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
         File, ParentAsync, Allocator, AllocationTag);
 }
 
-NTSTATUS KBlockFile::CreateSparseFile(
+ktl::StatusCode KBlockFile::CreateSparseFile(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
@@ -1112,7 +1112,7 @@ NTSTATUS KBlockFile::CreateSparseFile(
         File, Completion, ParentAsync, Allocator, AllocationTag);
 }
 
-ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
+ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options,
     KBlockFile::SPtr& File,
@@ -1122,7 +1122,7 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
         File, ParentAsync, Allocator, AllocationTag);
 }
 
-NTSTATUS KBlockFile::CreateSparseFile(
+ktl::StatusCode KBlockFile::CreateSparseFile(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File, KAsyncContextBase::CompletionCallback Completion,
@@ -1131,12 +1131,12 @@ NTSTATUS KBlockFile::CreateSparseFile(
     KBlockFileStandard::CreateContext* context;
     auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, true,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!NT_SUCCESS(status)) { return status; }
+    if (!ktl::status::succeeded(status)) { return status; }
     context->Start(ParentAsync, Completion);
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
+ktl::Awaitable<ktl::StatusCode> KBlockFile::CreateSparseFileAsync(
     std::wstring_view FileName, std::uint8_t IsWriteThrough, CreateDisposition Disposition,
     CreateOptions Options, std::uint32_t QueueDepth,
     KBlockFile::SPtr& File,
@@ -1145,7 +1145,7 @@ ktl::Awaitable<NTSTATUS> KBlockFile::CreateSparseFileAsync(
     KBlockFileStandard::CreateContext* context;
     auto status = KBlockFileStandard::AllocateCreateContext(context, FileName, IsWriteThrough, true,
         Disposition, Options, QueueDepth, File, Allocator, AllocationTag);
-    if (!NT_SUCCESS(status)) { co_return status; }
+    if (!ktl::status::succeeded(status)) { co_return status; }
     KBlockFileStandard::CreateContext::SPtr owner = context;
     ktl::kasync::InplaceStartAwaiter awaiter(*owner, ParentAsync, nullptr);
     co_return co_await awaiter;
@@ -1316,7 +1316,7 @@ Return Value:
     return _IsSparseFile;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::SetSparseFile(
     std::uint8_t IsSparseFile
     )
@@ -1340,21 +1340,21 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (! IsSparseFile)
     {
-        KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, NULL, (std::uint64_t)this, 0);
-        return(STATUS_INVALID_PARAMETER);
+        KTraceFailedAsyncRequest(ktl::status::invalid_parameter, NULL, (std::uint64_t)this, 0);
+        return(ktl::status::invalid_parameter);
     }
     
     if (_IsSparseFile)
     {
-        return(STATUS_SUCCESS);
+        return(ktl::status::success);
     }
     
     status = _Backend.UseFileSystem();
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         _IsSparseFile = IsSparseFile;
     }
@@ -1388,7 +1388,7 @@ Return Value:
 
 
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::SetFileSize(
     std::uint64_t FileSize,
     KAsyncContextBase::CompletionCallback Completion,
@@ -1417,54 +1417,54 @@ Return Value:
 
 {
     KBlockFileStandard::SetFileSizeContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        return STATUS_ACCESS_DENIED;
+        return ktl::status::access_denied;
     }
         
     context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::SetFileSizeContext(*this, FileSize);
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<NTSTATUS>
+Awaitable<ktl::StatusCode>
 KBlockFileStandard::SetFileSizeAsync(
     std::uint64_t FileSize,
     KAsyncContextBase* const ParentAsync)
 {
     KBlockFileStandard::SetFileSizeContext::SPtr context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        co_return STATUS_ACCESS_DENIED;
+        co_return ktl::status::access_denied;
     }   
     
     context = _new(KTL_TAG_FILE, GetThisAllocator()) KBlockFileStandard::SetFileSizeContext(*this, FileSize);
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -1478,7 +1478,7 @@ KBlockFileStandard::SetFileSizeAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -1487,7 +1487,7 @@ KBlockFileStandard::SetFileSizeAsync(
 }
 #endif
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::AllocateSetSystemIoPriorityHint(
     SetSystemIoPriorityHintContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -1513,27 +1513,27 @@ Return Value:
 
 {
     SetSystemIoPriorityHintStandard* setSystemIoPriorityHint;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     setSystemIoPriorityHint = _new(AllocationTag, GetThisAllocator()) SetSystemIoPriorityHintStandard(*this);
 
     if (! setSystemIoPriorityHint) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = setSystemIoPriorityHint->Status();
 
-    if (! NT_SUCCESS(status)) {
+    if (! ktl::status::succeeded(status)) {
         _delete(setSystemIoPriorityHint);
         return status;
     }
 
     Async = setSystemIoPriorityHint;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::SetSystemIoPriorityHint(
     SystemIoPriorityHint IoPriorityHint,
     KAsyncContextBase::CompletionCallback Completion,
@@ -1563,7 +1563,7 @@ NTSTATUS
 
 {
     KBlockFileStandard::SetSystemIoPriorityHintStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = (SetSystemIoPriorityHintStandard*) Async;
@@ -1575,12 +1575,12 @@ NTSTATUS
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
@@ -1588,12 +1588,12 @@ NTSTATUS
     context->_IoPriorityHint = IoPriorityHint;
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::AllocateEndOfFileContext(
     EndOfFileContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -1620,27 +1620,27 @@ Return Value:
 
 {
     EndOfFileStandard* endOfFile;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     endOfFile = _new(AllocationTag, GetThisAllocator()) EndOfFileStandard(*this);
 
     if (! endOfFile) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = endOfFile->Status();
 
-    if (! NT_SUCCESS(status)) {
+    if (! ktl::status::succeeded(status)) {
         _delete(endOfFile);
         return status;
     }
 
     Async = endOfFile;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::SetEndOfFile(
     std::int64_t EndOfFile,
     KAsyncContextBase::CompletionCallback Completion,
@@ -1669,11 +1669,11 @@ NTSTATUS
 
 {
     KBlockFileStandard::EndOfFileStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        return STATUS_ACCESS_DENIED;
+        return ktl::status::access_denied;
     }
         
     if (Async) {
@@ -1686,12 +1686,12 @@ NTSTATUS
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
@@ -1701,11 +1701,11 @@ NTSTATUS
     context->_Operation = KBlockFileStandard::EndOfFileStandard::SetEndOfFileOperation;
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<NTSTATUS>
+Awaitable<ktl::StatusCode>
 KBlockFileStandard::SetEndOfFileAsync(
     std::int64_t EndOfFile,
     KAsyncContextBase* const ParentAsync,
@@ -1713,11 +1713,11 @@ KBlockFileStandard::SetEndOfFileAsync(
 )
 {
     KBlockFileStandard::EndOfFileStandard::SPtr context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        co_return STATUS_ACCESS_DENIED;
+        co_return ktl::status::access_denied;
     }
         
     if (Async) {
@@ -1731,12 +1731,12 @@ KBlockFileStandard::SetEndOfFileAsync(
     }
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -1754,7 +1754,7 @@ KBlockFileStandard::SetEndOfFileAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return{ status };
     }
@@ -1764,7 +1764,7 @@ KBlockFileStandard::SetEndOfFileAsync(
 }
 #endif
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::GetEndOfFile(
     std::int64_t& EndOfFile,
     KAsyncContextBase::CompletionCallback Completion,
@@ -1793,7 +1793,7 @@ NTSTATUS
 
 {
     KBlockFileStandard::EndOfFileStandard::SPtr context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = (EndOfFileStandard*) Async;
@@ -1805,12 +1805,12 @@ NTSTATUS
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -1819,11 +1819,11 @@ NTSTATUS
     context->_Operation = KBlockFileStandard::EndOfFileStandard::GetEndOfFileOperation;
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<NTSTATUS>
+Awaitable<ktl::StatusCode>
 KBlockFileStandard::GetEndOfFileAsync(
     std::int64_t& EndOfFile,
     KAsyncContextBase* const ParentAsync,
@@ -1849,7 +1849,7 @@ NTSTATUS
 
 {
     KBlockFileStandard::EndOfFileStandard::SPtr context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = (EndOfFileStandard*)Async;
@@ -1862,12 +1862,12 @@ NTSTATUS
     }
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -1885,7 +1885,7 @@ NTSTATUS
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -1895,7 +1895,7 @@ NTSTATUS
 }
 #endif
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::AllocateTransfer(
     TransferContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -1921,27 +1921,27 @@ Return Value:
 
 {
     TransferStandard* transfer;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     transfer = _new(AllocationTag, GetThisAllocator()) TransferStandard;
 
     if (!transfer) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = transfer->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(transfer);
         return status;
     }
 
     Async = transfer;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Transfer(
     IoPriority Priority,
     TransferType Type,
@@ -1986,7 +1986,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = Transfer(Priority,
                       KBlockFile::SystemIoPriorityHint::eNotDefined,
@@ -2000,7 +2000,7 @@ Return Value:
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Transfer(
     IoPriority Priority,
     KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -2047,12 +2047,12 @@ Return Value:
 
 {
     TransferStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if ((_IsReadOnlyFile) &&
         (Type == KBlockFile::TransferType::eWrite))
     {
-        return(STATUS_ACCESS_DENIED);
+        return(ktl::status::access_denied);
     }
             
     if (Async) {
@@ -2066,17 +2066,17 @@ Return Value:
 
     if (!context) {
         KInvariant(false);
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
         
-        KInvariant(status != STATUS_INSUFFICIENT_RESOURCES);
+        KInvariant(status != ktl::status::insufficient_resources);
         
         return status;
     }
@@ -2087,11 +2087,11 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<NTSTATUS>
+Awaitable<ktl::StatusCode>
 KBlockFileStandard::TransferAsync(
     IoPriority Priority,
     KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -2103,7 +2103,7 @@ KBlockFileStandard::TransferAsync(
     TransferContext* Async = NULL
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     TransferStandard::SPtr context;
 
     if (Async) {
@@ -2117,12 +2117,12 @@ KBlockFileStandard::TransferAsync(
     }
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -2140,7 +2140,7 @@ KBlockFileStandard::TransferAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return{ status };
     }
@@ -2151,7 +2151,7 @@ KBlockFileStandard::TransferAsync(
 #endif
 
 #if defined(K_UseResumable)
-Awaitable<NTSTATUS>
+Awaitable<ktl::StatusCode>
 KBlockFileStandard::TransferAsync(
     IoPriority Priority,
     KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -2162,13 +2162,13 @@ KBlockFileStandard::TransferAsync(
     TransferContext* Async = NULL
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     TransferStandard::SPtr context;
 
     if ((_IsReadOnlyFile) &&
         (Type == KBlockFile::TransferType::eWrite))
     {
-        co_return STATUS_ACCESS_DENIED;
+        co_return ktl::status::access_denied;
     }
             
     if (Async) {
@@ -2182,12 +2182,12 @@ KBlockFileStandard::TransferAsync(
     }
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -2205,7 +2205,7 @@ KBlockFileStandard::TransferAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return{ status };
     }
@@ -2215,7 +2215,7 @@ KBlockFileStandard::TransferAsync(
 }
 #endif
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Transfer(
     IoPriority Priority,
     TransferType Type,
@@ -2257,7 +2257,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = Transfer(Priority,
                       KBlockFile::SystemIoPriorityHint::eNotDefined,
@@ -2270,7 +2270,7 @@ Return Value:
 
     return(status);
 }
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Transfer(
     IoPriority Priority,
     KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -2316,12 +2316,12 @@ Return Value:
 
 {
     TransferStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if ((_IsReadOnlyFile) &&
         (Type == KBlockFile::TransferType::eWrite))
     {
-        return(STATUS_ACCESS_DENIED);
+        return(ktl::status::access_denied);
     }
                 
     if (Async) {
@@ -2334,12 +2334,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -2352,10 +2352,10 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Copy(
     IoPriority Priority,
     std::uint64_t SourceOffset,
@@ -2400,7 +2400,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = Copy(Priority,
                   KBlockFile::SystemIoPriorityHint::eNotDefined,
@@ -2414,7 +2414,7 @@ Return Value:
 
     return(status);
 }
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Copy(
     IoPriority Priority,
     KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -2463,11 +2463,11 @@ Return Value:
 
 {
     TransferStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        return(STATUS_ACCESS_DENIED);
+        return(ktl::status::access_denied);
     }
                 
     if (Async) {
@@ -2480,12 +2480,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -2498,10 +2498,10 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Copy(
     IoPriority Priority,
     std::uint64_t SourceOffset,
@@ -2543,7 +2543,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = Copy(Priority,
                   KBlockFile::SystemIoPriorityHint::eNotDefined,
@@ -2557,7 +2557,7 @@ Return Value:
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Copy(
     IoPriority Priority,
     KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -2603,11 +2603,11 @@ Return Value:
 
 {
     TransferStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        return(STATUS_ACCESS_DENIED);
+        return(ktl::status::access_denied);
     }
                 
     if (Async) {
@@ -2620,12 +2620,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -2638,10 +2638,10 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::AllocateFlush(
     FlushContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -2667,28 +2667,28 @@ Return Value:
 
 {
     FlushStandard* flush;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     flush = _new(AllocationTag, GetThisAllocator()) FlushStandard(*this);
 
     if (!flush) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = flush->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(flush);
         return status;
     }
 
     Async = flush;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Flush(
     KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* const ParentAsync,
@@ -2719,11 +2719,11 @@ Return Value:
 
 {
     FlushStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        return(STATUS_ACCESS_DENIED);
+        return(ktl::status::access_denied);
     }
                 
     if (Async) {
@@ -2736,12 +2736,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -2752,22 +2752,22 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-ktl::Awaitable<NTSTATUS>
+ktl::Awaitable<ktl::StatusCode>
 KBlockFileStandard::FlushAsync(
     KAsyncContextBase* const ParentAsync,
     FlushContext* Async
     )
 {
     FlushStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_IsReadOnlyFile)
     {
-        co_return STATUS_ACCESS_DENIED;
+        co_return ktl::status::access_denied;
     }
                 
     if (Async) {
@@ -2781,12 +2781,12 @@ KBlockFileStandard::FlushAsync(
     }
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -2804,7 +2804,7 @@ KBlockFileStandard::FlushAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -2815,7 +2815,7 @@ KBlockFileStandard::FlushAsync(
 #endif
 
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::AllocateTrim(
     TrimContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -2842,31 +2842,31 @@ Return Value:
 {
     if (! _IsSparseFile)
     {
-        return STATUS_NOT_SUPPORTED;
+        return ktl::status::not_supported;
     }
 
     TrimStandard* trim;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     trim = _new(AllocationTag, GetThisAllocator()) TrimStandard(*this);
 
     if (!trim) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = trim->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(trim);
         return status;
     }
 
     Async = trim;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Trim(
     std::uint64_t TrimFrom,
     std::uint64_t TrimToPlusOne,
@@ -2900,16 +2900,16 @@ Return Value:
 {
     if (! _IsSparseFile)
     {
-        return STATUS_NOT_SUPPORTED;
+        return ktl::status::not_supported;
     }
 
     if (_IsReadOnlyFile)
     {
-        return(STATUS_ACCESS_DENIED);
+        return(ktl::status::access_denied);
     }
                 
     TrimStandard::SPtr context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = (TrimStandard*) Async;
@@ -2921,12 +2921,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -2934,11 +2934,11 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<NTSTATUS>
+Awaitable<ktl::StatusCode>
 KBlockFileStandard::TrimAsync(
     std::uint64_t TrimFrom,
     std::uint64_t TrimToPlusOne,
@@ -2948,16 +2948,16 @@ KBlockFileStandard::TrimAsync(
 {
     if (!_IsSparseFile)
     {
-        co_return STATUS_NOT_SUPPORTED;
+        co_return ktl::status::not_supported;
     }
 
     if (_IsReadOnlyFile)
     {
-        co_return STATUS_ACCESS_DENIED;
+        co_return ktl::status::access_denied;
     }
                 
     TrimStandard::SPtr context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = (TrimStandard*)Async;
@@ -2970,12 +2970,12 @@ KBlockFileStandard::TrimAsync(
     }
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -2991,7 +2991,7 @@ KBlockFileStandard::TrimAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -3002,7 +3002,7 @@ KBlockFileStandard::TrimAsync(
 
 #endif
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::AllocateQueryAllocations(
     QueryAllocationsContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -3029,31 +3029,31 @@ Return Value:
 {
     if (! _IsSparseFile)
     {
-        return STATUS_NOT_SUPPORTED;
+        return ktl::status::not_supported;
     }
 
     QueryAllocationsStandard* queryAllocations;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     queryAllocations = _new(AllocationTag, GetThisAllocator()) QueryAllocationsStandard(*this);
 
     if (!queryAllocations) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = queryAllocations->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(queryAllocations);
         return status;
     }
 
     Async = queryAllocations;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::QueryAllocations(
     std::uint64_t QueryFrom,
     std::uint64_t Length,
@@ -3088,11 +3088,11 @@ Return Value:
 {
     if (! _IsSparseFile)
     {
-        return STATUS_NOT_SUPPORTED;
+        return ktl::status::not_supported;
     }
 
     QueryAllocationsStandard* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = (QueryAllocationsStandard*) Async;
@@ -3104,12 +3104,12 @@ Return Value:
     }
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         if (context != Async) {
             _delete(context);
         }
@@ -3120,11 +3120,11 @@ Return Value:
 
     context->Start(ParentAsync, Completion);
 
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 #if defined(K_UseResumable)
-Awaitable<NTSTATUS>
+Awaitable<ktl::StatusCode>
 KBlockFileStandard::QueryAllocationsAsync(
     std::uint64_t QueryFrom,
     std::uint64_t Length,
@@ -3135,11 +3135,11 @@ KBlockFileStandard::QueryAllocationsAsync(
 {
     if (!_IsSparseFile)
     {
-        co_return STATUS_NOT_SUPPORTED;
+        co_return ktl::status::not_supported;
     }
 
     QueryAllocationsStandard::SPtr context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (Async) {
         context = (QueryAllocationsStandard*)Async;
@@ -3152,12 +3152,12 @@ KBlockFileStandard::QueryAllocationsAsync(
     }
 
     if (!context) {
-        co_return STATUS_INSUFFICIENT_RESOURCES;
+        co_return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         co_return status;
     }
 
@@ -3173,7 +3173,7 @@ KBlockFileStandard::QueryAllocationsAsync(
         ParentAsync,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         co_return status;
     }
@@ -3233,7 +3233,7 @@ Return Value:
         // Complete the transfer packet as canceled.
         //
 
-        transfer->Complete(STATUS_CANCELLED);
+        transfer->Complete(ktl::status::cancelled);
     }
 }
 
@@ -3276,7 +3276,7 @@ KBlockFileStandard::Cleanup()
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::Initialize(
     CreateDisposition Disposition,
     CreateOptions Options,
@@ -3302,17 +3302,17 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if ((_QueueDepth == 0) || (_QueueDepth > KBlockFile::DefaultQueueDepth))
     {
-        status = STATUS_INVALID_PARAMETER;
+        status = ktl::status::invalid_parameter;
         KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
         return status;
     }
 
     status = KInstrumentedComponent::Create(_InstrumentedComponent, GetThisAllocator(), GetThisAllocationTag());
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)this, 0);
         return status;
     }
@@ -3327,23 +3327,23 @@ Return Value:
     _IsReadOnlyFile = (Options & eReadOnly) != 0;
     _PageSize = ::getpagesize();
     status = _Backend.Open(_FileName, Disposition, Options, CreateSparseFile, IsWriteThrough, _FileSize);
-    if (!NT_SUCCESS(status)) { return status; }
+    if (!ktl::status::succeeded(status)) { return status; }
 
     status = GetThisKtlSystem().DefaultThreadPool().RegisterIoCompletionCallback(
         _Backend.CompletionHandle(), IoCompletionRoutineUserMode, this, &_RegistrationContext);
-    if (!NT_SUCCESS(status)) { return status; }
+    if (!ktl::status::succeeded(status)) { return status; }
 
     for (std::uint32_t i = 0; i < _QueueDepth; ++i)
     {
         auto packet = _new(AllocationTag, GetThisAllocator()) IoPacket{};
-        if (!packet) { return STATUS_INSUFFICIENT_RESOURCES; }
+        if (!packet) { return ktl::status::insufficient_resources; }
         packet->File = this;
         _IoPacketList.AppendTail(packet);
     }
 
     _InstrumentedComponent->SetComponentName(_FileName);
     _InstrumentedComponent->SetReportFrequency(DefaultReportFrequency);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -3893,7 +3893,7 @@ KBlockFileStandard::SendIoPacket(IoPacket* Packet)
 {
     std::atomic_ref(g_BlockFileNumBytesSent).fetch_add(Packet->Length);
     auto& completion = Packet->Request;
-    NTSTATUS status = STATUS_INVALID_PARAMETER;
+    ktl::StatusCode status = ktl::status::invalid_parameter;
     if (Packet->Buffer && !(reinterpret_cast<uintptr_t>(Packet->Buffer) % _PageSize) &&
         !(Packet->Length % _PageSize))
     {
@@ -3905,7 +3905,7 @@ KBlockFileStandard::SendIoPacket(IoPacket* Packet)
         status = _Backend.Submit(Packet->Type, Packet->Offset,
             {Packet->AlignedBuffers, Packet->NumAlignedBuffers}, completion);
     }
-    if (status != STATUS_PENDING)
+    if (status != ktl::status::pending)
     {
         completion.SetStatus(status);
         IoCompletionRoutineUserMode(this, &completion, 0, 0);
@@ -3943,7 +3943,7 @@ Return Value:
     static_assert(std::is_standard_layout_v<IoPacket> && offsetof(IoPacket, Request) == 0);
     auto ioPacket = reinterpret_cast<IoPacket*>(Request);
     KBlockFileStandard* file = ioPacket->File;
-    NTSTATUS status = Request->Status();
+    ktl::StatusCode status = Request->Status();
 
     KNodeList<TransferStandard> transferList(FIELD_OFFSET(TransferStandard, ListEntryCompletion));
     TransferStandard* transfer;
@@ -3954,7 +3954,7 @@ Return Value:
     // Update the common status on failure.
     //
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, NULL, (std::uint64_t)file, 0);
         KTraceFailedAsyncRequest(status, NULL, ioPacket->Offset, ioPacket->Length);
 
@@ -3968,7 +3968,7 @@ Return Value:
     // If this is a copy, make sure that we did the write after the read.
     //
 
-    if (NT_SUCCESS(status) && ioPacket->IsCopy && ioPacket->Type == eRead) {
+    if (ktl::status::succeeded(status) && ioPacket->IsCopy && ioPacket->Type == eRead) {
         ioPacket->Type = eWrite;
         ioPacket->Offset = ioPacket->TargetOffset;
 
@@ -4034,7 +4034,7 @@ Return Value:
 
         while (dumpQueue.Count()) {
             transfer1 = dumpQueue.RemoveHead();
-            transfer1->Complete(STATUS_NO_SUCH_DEVICE);
+            transfer1->Complete(ktl::status::no_such_device);
         }
 
     } else {
@@ -4049,7 +4049,7 @@ Return Value:
 
         transfer = transferList.RemoveHead();
         auto transferStatus = transfer->_Status.load();
-        if (!NT_SUCCESS(transferStatus)) {
+        if (!ktl::status::succeeded(transferStatus)) {
             KTraceFailedAsyncRequest(transferStatus, transfer, transfer->_Offset, transfer->_Length);
             KTraceFailedAsyncRequest(transferStatus, transfer, transfer->_TargetOffset, transfer->_Length);
         }
@@ -4116,7 +4116,7 @@ KBlockFileStandard::CreateContext::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::CreateContext::Initialize(
     std::wstring_view FileName,
     std::uint8_t IsWriteThrough,
@@ -4129,7 +4129,7 @@ KBlockFileStandard::CreateContext::Initialize(
     )
 {
     try { _FileName.assign(FileName); }
-    catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
     _IsWriteThrough = IsWriteThrough;
     _CreateSparseFile = CreateSparseFile;
     _Disposition = Disposition;
@@ -4138,7 +4138,7 @@ KBlockFileStandard::CreateContext::Initialize(
     _QueueDepth = QueueDepth;
     _File = &File;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -4158,8 +4158,8 @@ KBlockFileStandard::CreateContext::Execute(
 {
     auto file = _new(_AllocationTag, GetThisAllocator()) KBlockFileStandard(
         std::move(_FileName), _Disposition, _Options, _IsWriteThrough, _CreateSparseFile, _QueueDepth, _AllocationTag);
-    auto const status = file ? file->Status() : STATUS_INSUFFICIENT_RESOURCES;
-    if (NT_SUCCESS(status)) { *_File = file; }
+    auto const status = file ? file->Status() : ktl::status::insufficient_resources;
+    if (ktl::status::succeeded(status)) { *_File = file; }
     else if (file) { _delete(file); }
     Complete(status);
 }
@@ -4192,7 +4192,7 @@ KBlockFileStandard::SetFileSizeContext::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::SetFileSizeContext::Initialize(
     KBlockFileStandard& File,
     std::uint64_t FileSize
@@ -4200,7 +4200,7 @@ KBlockFileStandard::SetFileSizeContext::Initialize(
 {
     _File = &File;
     _FileSize = FileSize;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -4218,7 +4218,7 @@ void
 KBlockFileStandard::SetFileSizeContext::Execute()
 {
     auto status = _File->_Backend.Resize(_File->_FileSize, _FileSize, _File->_IsSparseFile, GetThisAllocator());
-    if (NT_SUCCESS(status)) { _File->_FileSize = _FileSize; }
+    if (ktl::status::succeeded(status)) { _File->_FileSize = _FileSize; }
     Complete(status);
 }
 
@@ -4250,13 +4250,13 @@ KBlockFileStandard::SetSystemIoPriorityHintStandard::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::SetSystemIoPriorityHintStandard::Initialize(
     KBlockFileStandard& File
 )
 {
     _File = &File;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -4272,7 +4272,7 @@ KBlockFileStandard::SetSystemIoPriorityHintStandard::OnStart(
 void
 KBlockFileStandard::SetSystemIoPriorityHintStandard::Execute()
 {
-    Complete(STATUS_NOT_SUPPORTED);
+    Complete(ktl::status::not_supported);
 }
 
 
@@ -4304,13 +4304,13 @@ KBlockFileStandard::EndOfFileStandard::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::EndOfFileStandard::Initialize(
     KBlockFileStandard& File
 )
 {
     _File = &File;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -4377,7 +4377,7 @@ KBlockFileStandard::TransferStandard::InitializeForTransfer(
     _Length = Length;
     _IoBuffer = NULL;
     _RefCount = 0;
-    _Status = STATUS_SUCCESS;
+    _Status = ktl::status::success;
 
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
@@ -4411,7 +4411,7 @@ KBlockFileStandard::TransferStandard::InitializeForTransfer(
     _Length = IoBuffer.QuerySize();
     _IoBuffer = &IoBuffer;
     _RefCount = 0;
-    _Status = STATUS_SUCCESS;
+    _Status = ktl::status::success;
     
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
@@ -4446,7 +4446,7 @@ KBlockFileStandard::TransferStandard::InitializeForCopy(
     _Length = Length;
     _IoBuffer = NULL;
     _RefCount = 0;
-    _Status = STATUS_SUCCESS;
+    _Status = ktl::status::success;
     
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
@@ -4480,7 +4480,7 @@ KBlockFileStandard::TransferStandard::InitializeForCopy(
     _Length = IoBuffer.QuerySize();
     _IoBuffer = &IoBuffer;
     _RefCount = 0;
-    _Status = STATUS_SUCCESS;
+    _Status = ktl::status::success;
     
     _InstrumentedOperation.SetInstrumentedComponent(*(_File->_InstrumentedComponent));
 }
@@ -4498,7 +4498,7 @@ KBlockFileStandard::TransferStandard::Zero(
     _Buffer = NULL;
     _Length = 0;
     _RefCount = 0;
-    _Status = STATUS_SUCCESS;
+    _Status = ktl::status::success;
 }
 
 void
@@ -4507,11 +4507,11 @@ KBlockFileStandard::TransferStandard::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::TransferStandard::Initialize(
     )
 {
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -4535,12 +4535,12 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _InstrumentedOperation.BeginOperation();    
     
     if (DisableDiskIo) {
-        Complete(STATUS_NO_SUCH_DEVICE);
+        Complete(ktl::status::no_such_device);
         return;
     }
 
@@ -4550,7 +4550,7 @@ Return Value:
 
     status = CheckAlignment();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         KTraceFailedAsyncRequest(status, this, (std::uint64_t)_File, 0);
         Complete(status);
         return;
@@ -4634,7 +4634,7 @@ Return Value:
 
     KTraceCancelCalled(this, true, true, 0);
 
-    Complete(STATUS_CANCELLED);
+    Complete(ktl::status::cancelled);
 }
 
 void
@@ -4666,7 +4666,7 @@ Return Value:
     _IoBuffer = NULL;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::TransferStandard::CheckAlignment(
     )
 
@@ -4732,7 +4732,7 @@ Return Value:
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 KBlockFileStandard::FlushStandard::~FlushStandard(
@@ -4769,12 +4769,12 @@ KBlockFileStandard::FlushStandard::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::FlushStandard::Initialize(
     KBlockFileStandard& File
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     static_cast<void>(File);
 
@@ -4863,12 +4863,12 @@ KBlockFileStandard::TrimStandard::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::TrimStandard::Initialize(
     KBlockFileStandard&
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     return status;
 }
@@ -4956,12 +4956,12 @@ KBlockFileStandard::QueryAllocationsStandard::Cleanup(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockFileStandard::QueryAllocationsStandard::Initialize(
     KBlockFileStandard&
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     return status;
 }

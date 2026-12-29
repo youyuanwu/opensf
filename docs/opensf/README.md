@@ -1227,8 +1227,8 @@ and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
 on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
-directly for NT records, status codes and GUID comparisons. `ntdef.h`
-depends only on `FabricAbi.h`. Keep `windows.h`, `sal.h`, `rpc.h`, `winbase.h`,
+for NT records and GUID comparisons. `ntdef.h` depends only on `FabricAbi.h`.
+Keep `windows.h`, `sal.h`, `rpc.h`, `winbase.h`,
 `windef.h` and `winnt.h` out of `ktlcore`, `ktlfull` and the native KTL logger.
 Use C++ references and pointers instead of SAL annotations. Document
 non-obvious buffer sizes in bytes or elements. Use `bool` for new predicates,
@@ -1241,6 +1241,18 @@ Use standard fixed-width limits instead of adding Windows limit macros.
 Use `void*` for opaque context pointers, typed pointers for buffers and
 `std::uintptr_t` for pointer-sized completion keys. Preserve the layout of
 the shared KXM records and the ioctl numbers when updating user-side APIs.
+
+Use [KtlStatus.h](../../src/prod/ktl/src/linuxinc/KtlStatus.h) for KTL
+completion results. `ktl::StatusCode` is a signed 32-bit value with the
+same ABI as `Common::SfStatus`. `ktl::status::succeeded` includes pending
+and informational results. `ktl::status::is_error` checks the two severity
+bits: a warning such as `ktl::status::buffer_overflow` satisfies neither
+predicate. Do not substitute a Boolean `std::error_code` check for either.
+
+The [status table](../../src/prod/ktl/src/linuxinc/KtlStatus.def) supplies
+native names and the unqualified C++ constants used by existing SF callers
+through `kstatus.h`. Only [the interop test](../../opensf/tests/ktl/KStatusInterop.cpp)
+includes the SDK `ntstatus.h` to compare every value and classification.
 The native build rejects `winsock2.h`, `strsafe.h` and `intsafe.h`. Check
 arithmetic at the destination width and use `std::in_range` before narrowing
 SDK lengths. For fixed UTF-16 fields, `Common::CopyToFixedBuffer`
@@ -1268,7 +1280,7 @@ reference count in one lock-free 16-byte `std::atomic`. On x86-64 only
 KXM uses `std::expected` and `std::error_code` for driver and completion
 results. A failed syscall returns `opensf::os::errno_code()`; a failed driver
 command uses the SF `windows_error` category. A failed I/O still delivers
-an event with its request and `NTSTATUS`. Only the legacy KXM handle and
+an event with its request and `ktl::StatusCode`. Only the legacy KXM handle and
 Boolean APIs publish translated errors via `opensf::os::set_last_error()`.
 Read those with `opensf::os::last_error()`, not as POSIX errors.
 
@@ -1392,8 +1404,8 @@ retain their throwing string conversions.
 
 [Native file operations](../../src/prod/ktl/src/src/KtlNativeFile.cpp) use
 `std::error_code` for filesystem failures and `std::expected` for fallible
-values. Translate to `NTSTATUS` at the KTL interface, not in the native
-helpers. Nonzero KTL statuses such as `STATUS_PENDING` are not necessarily
+values. Translate to `ktl::StatusCode` at the KTL interface, not in the native
+helpers. Nonzero KTL statuses such as `ktl::status::pending` are not necessarily
 failures. `KTextFile` reads a binary
 file through a scoped `std::FILE`, decodes UTF-8 once or reads BOM-tagged
 UTF-16 directly into `std::wstring`, and scans lines with `std::wstring_view`.
@@ -1429,7 +1441,7 @@ applies to concurrent blocking calls, not queued requests.
 The [native transfer loop](../../src/prod/ktl/src/src/kxm/user/KxmIo.cpp)
 operates on an owned array of `iovec` descriptors without KTL or SDK headers.
 It retries interruptions at the same offset and advances partial transfers
-by bytes, not whole buffers. The KXM adapter maps errors to `NTSTATUS` and
+by bytes, not whole buffers. The KXM adapter maps errors to `ktl::StatusCode` and
 posts the result to the original completion port. Completions still
 run on KTL's dedicated workers. `QueryFileHandle` returns a
 borrowed KXM token, not a POSIX descriptor. [KxmFile](../../src/prod/ktl/src/src/kxm/user/KxmFile.cpp)

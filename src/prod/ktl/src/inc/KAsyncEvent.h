@@ -87,10 +87,10 @@ public:
 
 #if defined(K_UseResumable)
 
-        ktl::Awaitable<NTSTATUS> StartWaitUntilSetAsync(KAsyncContextBase* const ParentAsyncContext) noexcept
+        ktl::Awaitable<ktl::StatusCode> StartWaitUntilSetAsync(KAsyncContextBase* const ParentAsyncContext) noexcept
         {
             // DEBUG: Trap promise corruption
-            auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<NTSTATUS>::promise_type>();
+            auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
             auto myState = myPromise.GetState();
             KInvariant(myState.IsUnusedBitsValid());
             KInvariant(!myState.IsReady());
@@ -100,7 +100,7 @@ public:
 
             ktl::kasync::StartAwaiter::SPtr awaiter;
 
-            NTSTATUS status = ktl::kasync::StartAwaiter::Create(
+            ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
                 GetThisAllocator(),
                 GetThisAllocationTag(),
                 *this,
@@ -108,7 +108,7 @@ public:
                 ParentAsyncContext,
                 nullptr);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return status;
             }
@@ -152,7 +152,7 @@ public:
         KAsyncEvent* const  _OwningAsyncEvent;
     };
 
-    NTSTATUS
+    ktl::StatusCode
     CreateWaitContext(
         std::uint32_t AllocationTag,
         KAllocator& Allocator,

@@ -80,7 +80,7 @@ public:
     //          means that the instance is guarenteed to be in a Completed state. This guarentee allows
     //          for reliable Status() polling scenarios.
     //
-    NTSTATUS
+    ktl::StatusCode
     Status();
 
     // Send a OnCancel() "signal" to the derivation implementation
@@ -131,7 +131,7 @@ public:
     IsInApartment();
 
     // Generate a callback in the current KAsyncContextBase apartment.
-    NTSTATUS
+    ktl::StatusCode
     CallbackAsyncContext(std::uint32_t AllocationTag, CompletionCallback Completion);
 
 
@@ -236,7 +236,7 @@ protected:
     // Can be called from any thread
     //
     std::uint8_t
-    Complete(NTSTATUS Status);
+    Complete(ktl::StatusCode Status);
 
     // Additional Parameters:
     //      Callback - called iif a TRUE would be returned
@@ -245,7 +245,7 @@ protected:
     //      NOTE: When Callback is invoked, an internal spinlock is being held within the Complete() logic - use at your own risk
     //
     std::uint8_t
-    Complete(CompletingCallback Callback, void* CallbackContext, NTSTATUS Status);
+    Complete(CompletingCallback Callback, void* CallbackContext, ktl::StatusCode Status);
 
     // Attempt to acquire ownership of an KAsyncLock instance
     //
@@ -515,7 +515,7 @@ private:
     // TRUE returned if completion actually scheduled
     std::uint8_t
     ScheduleComplete(
-        NTSTATUS CompletionStatus,
+        ktl::StatusCode CompletionStatus,
         CompletingCallback Callback,
         void* CallbackContext);
 
@@ -878,7 +878,7 @@ class KAsyncContextInterceptor : public KAsyncContextBase
 
 public:
     //* KAsyncContextInterceptor factory
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         std::uint32_t AllocationTag,
         KAllocator& Allocator,
@@ -988,7 +988,7 @@ private:
 // as the macro parameter.
 //
 
-#define K_ASYNC_SUCCESS(Status) (NT_SUCCESS(Status) ? KFatal(Status == STATUS_PENDING), true : false)
+#define K_ASYNC_SUCCESS(Status) (ktl::status::succeeded(Status) ? KFatal(Status == ktl::status::pending), true : false)
 
 // KTL++    Support for C++ co-routine support (co_await and co_yield)
 //
@@ -2249,7 +2249,7 @@ namespace ktl
                 _async = nullptr;
                 _parentAsync = nullptr;
                 _globalContext = nullptr;
-                _status = STATUS_SUCCESS;
+                _status = ktl::status::success;
                 _doStart = true;
             }
 
@@ -2269,14 +2269,14 @@ namespace ktl
                 _async = &Async;
                 _parentAsync = Parent;
                 _globalContext = GlobalContext;
-                _status = STATUS_SUCCESS;
+                _status = ktl::status::success;
                 _doStart = true;
                 _state.Reuse();
             }
 
             bool await_ready() { return false; }
 
-            NTSTATUS await_resume()
+            ktl::StatusCode await_resume()
             {
                 return _status;
             }
@@ -2368,7 +2368,7 @@ namespace ktl
             KAsyncGlobalContext*    _globalContext;
             coroutine_handle<>      _awaiterHandle = nullptr;
             AwaitableState          _state;
-            NTSTATUS                _status;
+            ktl::StatusCode                _status;
             std::uint8_t                 _doStart;
         };
 
@@ -2379,7 +2379,7 @@ namespace ktl
         public:
             // Add static factory
             static __declspec(noinline)
-            NTSTATUS Create(KAllocator& Allocator,
+            ktl::StatusCode Create(KAllocator& Allocator,
                     std::uint32_t Tag,
                     KAsyncContextBase& Async,
                     StartAwaiter::SPtr& Result,
@@ -2389,15 +2389,15 @@ namespace ktl
                 Result = _new(Tag, Allocator) StartAwaiter(Async, Parent, GlobalContext);
                 if (!Result)
                 {
-                    return STATUS_INSUFFICIENT_RESOURCES;
+                    return ktl::status::insufficient_resources;
                 }
 
-                if (!NT_SUCCESS(Result->Status()))
+                if (!ktl::status::succeeded(Result->Status()))
                 {
                     return (std::move(Result))->Status();
                 }
 
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
 
             bool await_suspend(coroutine_handle<> CrHandle)
@@ -2432,7 +2432,7 @@ namespace ktl
 
 // coroutine versions
 #if defined(K_UseResumable)
-#define KCoAsync$ApiEntry() __KAsync$ApiEntry(co_return {(NTSTATUS)K_STATUS_API_CLOSED});
+#define KCoAsync$ApiEntry() __KAsync$ApiEntry(co_return {(ktl::StatusCode)K_STATUS_API_CLOSED});
 #define KCoAsync$TaskEntry() __KAsync$VoidEntry(); 
 #define KCoShared$ApiEntry() __KShared$ApiEntry();
 #endif

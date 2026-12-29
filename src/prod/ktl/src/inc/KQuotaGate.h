@@ -59,7 +59,7 @@ public:
     //      STATUS_SUCCESS                  - Context points to an allocated KQuotaGate instance
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         std::uint32_t AllocationTag,
         KAllocator& Allocator,
@@ -77,7 +77,7 @@ public:
     // Returns: STATUS_PENDING - Service successful started. Once this status is returned, that
     //                           instance will accept other operations until Deactive() is called.
     //
-    NTSTATUS
+    ktl::StatusCode
     Activate(
         std::uint64_t InitialFreeQuanta,
         KAsyncContextBase* const ParentAsyncContext,
@@ -135,7 +135,7 @@ public:
         //	Usage: 
         //			NTSTATUS status = co_await myAcquireCtx->StartAcquireAsync(qToAcquire, nullptr)
         //
-        ktl::Awaitable<NTSTATUS> StartAcquireAsync(
+        ktl::Awaitable<ktl::StatusCode> StartAcquireAsync(
             std::uint64_t DesiredQuanta,
             KAsyncContextBase* const Parent) noexcept
         {
@@ -168,7 +168,7 @@ public:
     };
 
     //* Factory method for creating instances of AcquireContext
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAcquireContext(AcquireContext::SPtr& Context);
 
     #if defined(K_UseResumable)
@@ -180,13 +180,13 @@ public:
     //	Usage: 
     //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
     //
-    ktl::Awaitable<NTSTATUS> StartAcquireAsync(
+    ktl::Awaitable<ktl::StatusCode> StartAcquireAsync(
         std::uint64_t DesiredQuanta,
         KAsyncContextBase* const Parent) noexcept
     {
         AcquireContext::SPtr    ctx;
-        NTSTATUS    status = CreateAcquireContext(ctx);
-        if (!NT_SUCCESS(status))
+        ktl::StatusCode    status = CreateAcquireContext(ctx);
+        if (!ktl::status::succeeded(status))
         {
             co_return status;
         }
@@ -245,9 +245,9 @@ public:
     //      STATUS_SUCCESS                  - Context points to an allocated KQuotaGate instance
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
-    static NTSTATUS Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedPtr<KCoQuotaGate>& Context);
+    static ktl::StatusCode Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedPtr<KCoQuotaGate>& Context);
 
-    ktl::Awaitable<NTSTATUS> ActivateAsync(std::uint64_t InitialFreeQuanta)
+    ktl::Awaitable<ktl::StatusCode> ActivateAsync(std::uint64_t InitialFreeQuanta)
     {
         // Prime our internal start awaiter
         _awaiter.Reuse(*this, nullptr, nullptr);

@@ -16,9 +16,9 @@ namespace
     constexpr auto maxOffset = std::numeric_limits<off_t>::max();
 
     template<class Visitor>
-    NTSTATUS ForEachExtent(int fd, std::uint64_t start, std::uint64_t length, Visitor visit)
+    ktl::StatusCode ForEachExtent(int fd, std::uint64_t start, std::uint64_t length, Visitor visit)
     {
-        if (start > maxOffset || length > maxOffset - start) { return STATUS_INVALID_PARAMETER; }
+        if (start > maxOffset || length > maxOffset - start) { return ktl::status::invalid_parameter; }
         const auto end = start + length;
         constexpr size_t batch = 32;
         alignas(fiemap) std::byte storage[sizeof(fiemap) + batch * sizeof(fiemap_extent)];
@@ -36,30 +36,30 @@ namespace
             {
                 const auto& extent = map->fm_extents[i];
                 auto status = visit(extent);
-                if (!NT_SUCCESS(status)) { return status; }
+                if (!ktl::status::succeeded(status)) { return status; }
             }
             const auto& last = map->fm_extents[map->fm_mapped_extents - 1];
             if (last.fe_flags & FIEMAP_EXTENT_LAST) { break; }
             auto next = last.fe_logical + last.fe_length;
-            if (next <= start) { return STATUS_UNEXPECTED_IO_ERROR; }
+            if (next <= start) { return ktl::status::unexpected_io_error; }
             start = next;
         }
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 }
 
 namespace ktl
 {
-    NTSTATUS LinuxBlockFile::Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
+    ktl::StatusCode LinuxBlockFile::Open(std::wstring_view name, KBlockFile::CreateDisposition disposition,
                                   KBlockFile::CreateOptions options, bool sparse, bool writeThrough, std::uint64_t& size)
     {
         std::filesystem::path path;
         auto status = file::path_status(name, path);
-        if (!NT_SUCCESS(status)) { return status; }
+        if (!ktl::status::succeeded(status)) { return status; }
         const bool readOnly = options & KBlockFile::eReadOnly;
         if (readOnly && (disposition == KBlockFile::eCreateAlways || disposition == KBlockFile::eTruncateExisting))
         {
-            return STATUS_ACCESS_DENIED;
+            return ktl::status::access_denied;
         }
         int flags = O_DIRECT | O_CLOEXEC | (readOnly ? O_RDONLY : O_RDWR);
         if (writeThrough) { flags |= O_SYNC; }
@@ -70,7 +70,7 @@ namespace ktl
         case KBlockFile::eOpenAlways: flags |= O_CREAT; break;
         case KBlockFile::eOpenExisting: break;
         case KBlockFile::eTruncateExisting: flags |= O_TRUNC; break;
-        default: return STATUS_INVALID_PARAMETER;
+        default: return ktl::status::invalid_parameter;
         }
         fd_ = open(path.c_str(), flags, S_IRWXU);
         if (fd_ < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
@@ -82,11 +82,11 @@ namespace ktl
         {
             close(fd_);
             fd_ = -1;
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
         std::int64_t eof;
         status = GetEndOfFile(eof);
-        if (!NT_SUCCESS(status)) { return status; }
+        if (!ktl::status::succeeded(status)) { return status; }
         const std::uint64_t page = ::getpagesize();
         size = (static_cast<std::uint64_t>(eof) + page - 1) & ~(page - 1);
         return RefreshMapping(size);
@@ -101,24 +101,24 @@ namespace ktl
         }
     }
 
-    NTSTATUS LinuxBlockFile::GetEndOfFile(std::int64_t& size)
+    ktl::StatusCode LinuxBlockFile::GetEndOfFile(std::int64_t& size)
     {
         struct stat info;
         if (fstat(fd_, &info) < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
         size = info.st_size;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS LinuxBlockFile::SetEndOfFile(std::int64_t size)
+    ktl::StatusCode LinuxBlockFile::SetEndOfFile(std::int64_t size)
     {
         if (ftruncate(fd_, size) < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
         return RefreshMapping(size);
     }
 
-    NTSTATUS LinuxBlockFile::Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator)
+    ktl::StatusCode LinuxBlockFile::Resize(std::uint64_t oldSize, std::uint64_t newSize, bool sparse, KAllocator& allocator)
     {
         constexpr std::uint64_t block = KBlockFile::BlockSize;
-        if (newSize > maxOffset - (block - 1)) { return STATUS_FILE_TOO_LARGE; }
+        if (newSize > maxOffset - (block - 1)) { return ktl::status::file_too_large; }
         const auto end = (newSize + block - 1) & ~(block - 1);
         if (!sparse && newSize > oldSize)
         {
@@ -128,7 +128,7 @@ namespace ktl
             KIoBuffer::SPtr buffer;
             void* data;
             auto status = KIoBuffer::CreateSimple(chunk, buffer, data, allocator);
-            if (!NT_SUCCESS(status)) { return status; }
+            if (!ktl::status::succeeded(status)) { return status; }
             std::memset(data, 0, chunk);
             for (auto offset = (oldSize + block - 1) & ~(block - 1); offset < end;)
             {
@@ -136,7 +136,7 @@ namespace ktl
                 auto written = pwrite(fd_, data, count, offset);
                 if (written < 0 && errno == EINTR) { continue; }
                 if (written < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
-                if (!written || written % block) { return STATUS_UNEXPECTED_IO_ERROR; }
+                if (!written || written % block) { return ktl::status::unexpected_io_error; }
                 offset += written;
             }
             if (fsync(fd_) < 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
@@ -144,44 +144,44 @@ namespace ktl
         return SetEndOfFile(end);
     }
 
-    NTSTATUS LinuxBlockFile::Trim(std::uint64_t start, std::uint64_t end)
+    ktl::StatusCode LinuxBlockFile::Trim(std::uint64_t start, std::uint64_t end)
     {
-        if (start >= end || end > maxOffset) { return STATUS_INVALID_PARAMETER; }
+        if (start >= end || end > maxOffset) { return ktl::status::invalid_parameter; }
         if (fallocate(fd_, FALLOC_FL_KEEP_SIZE | FALLOC_FL_PUNCH_HOLE, start, end - start) < 0)
         {
             return LinuxError::LinuxErrorToNTStatus(errno);
         }
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS LinuxBlockFile::QueryAllocations(std::uint64_t start, std::uint64_t length,
+    ktl::StatusCode LinuxBlockFile::QueryAllocations(std::uint64_t start, std::uint64_t length,
                                               std::vector<KBlockFile::AllocatedRange>& results)
     {
         auto initial = results.size();
-        return ForEachExtent(fd_, start, length, [&](const fiemap_extent& extent) -> NTSTATUS {
+        return ForEachExtent(fd_, start, length, [&](const fiemap_extent& extent) -> ktl::StatusCode {
             if (results.size() > initial)
             {
                 auto& previous = results.back();
                 if (previous.Offset + previous.Length == extent.fe_logical)
                 {
                     previous.Length += extent.fe_length;
-                    return STATUS_SUCCESS;
+                    return ktl::status::success;
                 }
             }
             try { results.push_back({extent.fe_logical, extent.fe_length}); }
-            catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-            return STATUS_SUCCESS;
+            catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
+            return ktl::status::success;
         });
     }
 
-    NTSTATUS LinuxBlockFile::RefreshMapping(std::uint64_t size)
+    ktl::StatusCode LinuxBlockFile::RefreshMapping(std::uint64_t size)
     {
-        if (file_.UsesFileSystem()) { return STATUS_SUCCESS; }
+        if (file_.UsesFileSystem()) { return ktl::status::success; }
         std::vector<fiemap_extent> extents;
-        auto status = ForEachExtent(fd_, 0, size, [&](const fiemap_extent& extent) -> NTSTATUS {
+        auto status = ForEachExtent(fd_, 0, size, [&](const fiemap_extent& extent) -> ktl::StatusCode {
             if (extent.fe_flags & (FIEMAP_EXTENT_NOT_ALIGNED | FIEMAP_EXTENT_DELALLOC | FIEMAP_EXTENT_UNKNOWN))
             {
-                return STATUS_UNSUCCESSFUL;
+                return ktl::status::unsuccessful;
             }
             if (!extents.empty())
             {
@@ -190,20 +190,20 @@ namespace ktl
                     previous.fe_physical + previous.fe_length == extent.fe_physical)
                 {
                     previous.fe_length += extent.fe_length;
-                    return STATUS_SUCCESS;
+                    return ktl::status::success;
                 }
             }
             try { extents.push_back(extent); }
-            catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-            return STATUS_SUCCESS;
+            catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
+            return ktl::status::success;
         });
-        if (!NT_SUCCESS(status)) { return status; }
+        if (!ktl::status::succeeded(status)) { return status; }
         std::unique_lock lock(mappingLock_);
         mapping_.swap(extents);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS LinuxBlockFile::SubmitDirect(KBlockFile::TransferType type, std::uint64_t offset,
+    ktl::StatusCode LinuxBlockFile::SubmitDirect(KBlockFile::TransferType type, std::uint64_t offset,
                                          std::span<KxmFile::Fragment> buffers, IoRequest& completion)
     {
         const auto start = offset;
@@ -218,11 +218,11 @@ namespace ktl
             while (remaining)
             {
                 while (extent != mapping_.end() && offset >= extent->fe_logical + extent->fe_length) { ++extent; }
-                if (extent == mapping_.end() || offset < extent->fe_logical) { return STATUS_INVALID_PARAMETER; }
-                if (used == fragments.size()) { return STATUS_NO_MORE_ENTRIES; }
+                if (extent == mapping_.end() || offset < extent->fe_logical) { return ktl::status::invalid_parameter; }
+                if (used == fragments.size()) { return ktl::status::no_more_entries; }
                 auto delta = offset - extent->fe_logical;
                 auto length = std::min(remaining, extent->fe_length - delta);
-                if (length % page) { return STATUS_INVALID_PARAMETER; }
+                if (length % page) { return ktl::status::invalid_parameter; }
                 fragments[used++] = {buffer.UserAddress, extent->fe_physical + delta, length / page};
                 offset += length;
                 buffer.UserAddress += length;
@@ -233,11 +233,11 @@ namespace ktl
         return file_.Submit(type == KBlockFile::eWrite, start, std::span(fragments).first(used), completion);
     }
 
-    NTSTATUS LinuxBlockFile::Submit(KBlockFile::TransferType type, std::uint64_t offset,
+    ktl::StatusCode LinuxBlockFile::Submit(KBlockFile::TransferType type, std::uint64_t offset,
                                    std::span<KxmFile::Fragment> buffers, IoRequest& completion)
     {
-        if (!CompletionHandle()) { return STATUS_INVALID_HANDLE; }
-        if (buffers.empty() || buffers.size() > KxmFile::MaxFragments) { return STATUS_INVALID_PARAMETER; }
+        if (!CompletionHandle()) { return ktl::status::invalid_handle; }
+        if (buffers.empty() || buffers.size() > KxmFile::MaxFragments) { return ktl::status::invalid_parameter; }
         if (file_.UsesFileSystem()) { return file_.Submit(type == KBlockFile::eWrite, offset, buffers, completion); }
         return SubmitDirect(type, offset, buffers, completion);
     }

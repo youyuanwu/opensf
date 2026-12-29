@@ -58,7 +58,7 @@ class KLookaside : public KObject<KLookaside<T>>,
                 STATUS_INSUFFICIENT_RESOURCES
                 STATUS_SUCCESS
         */
-        static NTSTATUS
+        static ktl::StatusCode
         Create(
             AllocateRoutine Allocate,
             FreeRoutine Free,
@@ -148,7 +148,7 @@ KLookaside<T>::KLookaside(
     _MaximumDepth = MaximumDepth;
     _BalanceInterval = std::chrono::milliseconds(BalanceIntervalInMs);
     try { _LookasideList.reserve(MaximumDepth); }
-    catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
+    catch (std::bad_alloc const&) { this->SetConstructorStatus(ktl::status::insufficient_resources); }
 }
 
 template <class T> inline
@@ -185,7 +185,7 @@ KLookaside<T>::Count()
 }
 
 template <class T> inline
-NTSTATUS KLookaside<T>::Create(
+ktl::StatusCode KLookaside<T>::Create(
     AllocateRoutine Allocate,
     FreeRoutine Free,
     KSharedPtr<KLookaside<T>>& LookasideAllocator,
@@ -196,23 +196,23 @@ NTSTATUS KLookaside<T>::Create(
     std::uint32_t BalanceIntervalInMs
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     LookasideAllocator = _new(AllocationTag, Allocator) KLookaside(Allocate, Free, MinimumDepth, MaximumDepth, BalanceIntervalInMs);
 
     if (!LookasideAllocator) 
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = LookasideAllocator->Status();
-    if (!NT_SUCCESS(status)) 
+    if (!ktl::status::succeeded(status))
     {
         LookasideAllocator = nullptr;
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 template <class T> inline

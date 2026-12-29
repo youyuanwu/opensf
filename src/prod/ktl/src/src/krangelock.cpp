@@ -38,7 +38,7 @@ KRangeLock::KRangeLock(
     SetConstructorStatus(Initialize(AllocationTag));
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::Create(
     KRangeLock::SPtr& RangeLock,
     KAllocator& Allocator,
@@ -69,27 +69,27 @@ Return Value:
 
 {
     KRangeLock* rangeLock;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     rangeLock = _new(AllocationTag, Allocator) KRangeLock(AllocationTag);
 
     if (!rangeLock) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = rangeLock->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(rangeLock);
         return status;
     }
 
     RangeLock = rangeLock;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::AllocateAcquire(
     AcquireContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -117,7 +117,7 @@ Return Value:
     return AllocateAcquireStatic(Async, GetThisAllocator(), AllocationTag);
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::AllocateAcquireStatic(
     AcquireContext::SPtr& Async,
     KAllocator& Allocator,
@@ -148,24 +148,24 @@ Return Value:
 
 {
     AcquireContext* context;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     context = _new(AllocationTag, Allocator) AcquireContext;
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = context->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(context);
         return status;
     }
 
     Async = context;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -273,12 +273,12 @@ Return Value:
     return r;
 }
 
-NTSTATUS
+ktl::StatusCode
 KRangeLock::Initialize(
     std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = AllocateAcquire(_SearchKey, AllocationTag);
 
@@ -399,7 +399,7 @@ Return Value:
         context->AcquireRange();
     }
 
-    Complete(STATUS_CANCELLED);
+    Complete(ktl::status::cancelled);
 }
 
 void
@@ -528,7 +528,7 @@ Return Value:
 
         _RangeLock->_SpinLock.unlock();
 
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
 
         return;
     }

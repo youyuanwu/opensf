@@ -57,11 +57,11 @@ KAsyncContextBase::~KAsyncContextBase()
 
 
 //* Public API
-NTSTATUS
+ktl::StatusCode
 KAsyncContextBase::Status()
 {
     // Only expose real status when the instance is actually in a reuseable state - not active
-    NTSTATUS result;
+    ktl::StatusCode result;
 
     {
         std::lock_guard guard(_ThisLock);
@@ -71,7 +71,7 @@ KAsyncContextBase::Status()
         }
         else
         {
-            result = STATUS_PENDING;
+            result = ktl::status::pending;
         }
     }
 
@@ -176,7 +176,7 @@ KAsyncContextBase::Start(
 }
 
 std::uint8_t
-KAsyncContextBase::Complete(NTSTATUS Status)
+KAsyncContextBase::Complete(ktl::StatusCode Status)
 {
     return ScheduleComplete(Status, nullptr, nullptr);
 }
@@ -185,7 +185,7 @@ std::uint8_t
 KAsyncContextBase::Complete(
     CompletingCallback Callback,
     void* CallbackContext,
-    NTSTATUS Status)
+    ktl::StatusCode Status)
 {
     return ScheduleComplete(Status, Callback, CallbackContext);
 }
@@ -325,7 +325,7 @@ void
 KAsyncContextBase::OnStart()
 {
     // Default to completeting as success
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
 void
@@ -380,7 +380,7 @@ KAsyncContextBase::ScheduleStart(
         KInvariant(!_ExecutionState._StartPending);
 
         _ExecutionState._StartPending = true;
-        SetStatus(STATUS_PENDING);
+        SetStatus(ktl::status::pending);
         _ParentAsyncContextPtr = ParentAsyncContext;
         _CallbackPtr = CallbackPtr;
         if (!_GlobalContext)
@@ -423,7 +423,7 @@ KAsyncContextBase::ScheduleCancel()
 
 std::uint8_t
 KAsyncContextBase::ScheduleComplete(
-    NTSTATUS CompletionStatus,
+    ktl::StatusCode CompletionStatus,
     CompletingCallback Callback,
     void* CallbackContext)
 {
@@ -734,7 +734,7 @@ KAsyncContextBase::OperatingStateDispatcher(std::uint8_t Continued)
     {
         KAsyncLock*             lockPtr = nullptr;
         LockAcquiredCallback    acquiredLockCallback = nullptr;
-        NTSTATUS                waitCompletionStatus = STATUS_SUCCESS;
+        ktl::StatusCode                waitCompletionStatus = ktl::status::success;
         KAsyncContextBase*      completedSubOpContextPtr = nullptr;
         std::uint8_t                 lockAcquireComplete = false;
 
@@ -765,13 +765,13 @@ KAsyncContextBase::OperatingStateDispatcher(std::uint8_t Continued)
                 case WaitAlertEvent:
                     KInvariant(IsAcquiringLock());
                     lockAcquireComplete = true;
-                    waitCompletionStatus = STATUS_ALERTED;
+                    waitCompletionStatus = ktl::status::alerted;
                     break;
 
                 case WaitCompleteEvent:
                     KInvariant(IsAcquiringLock());
                     lockAcquireComplete = true;
-                    waitCompletionStatus = STATUS_SUCCESS;
+                    waitCompletionStatus = ktl::status::success;
                     break;
 
                 case SubOpCompleteEvent:
@@ -781,7 +781,7 @@ KAsyncContextBase::OperatingStateDispatcher(std::uint8_t Continued)
                     if (lockAcquireComplete)
                     {
                         // Ignore sub-op completion - it will be picked up again - let the acquire process first
-                        waitCompletionStatus = STATUS_ALERTED;
+                        waitCompletionStatus = ktl::status::alerted;
                         currentEvent = WaitCompleteEvent;
                     }
                     else
@@ -846,7 +846,7 @@ KAsyncContextBase::OperatingStateDispatcher(std::uint8_t Continued)
                         ApartmentState  as(*this);
 #pragma prefast(push)
 #pragma prefast(disable:6011, "lockPtr must be non-null given AcquireLock()")
-                        acquiredLockCallback(waitCompletionStatus == STATUS_SUCCESS, *lockPtr);
+                        acquiredLockCallback(waitCompletionStatus == ktl::status::success, *lockPtr);
 #pragma prefast(pop)
                         if (as.ApartmentWasReleased())
                         {
@@ -931,7 +931,7 @@ KAsyncContextBase::CompletingStateDispatcher(std::uint8_t Continued)
     do
     {
         std::uint8_t                 doStateChange = false;
-        NTSTATUS                waitCompletionStatus = STATUS_SUCCESS;
+        ktl::StatusCode                waitCompletionStatus = ktl::status::success;
         std::uint8_t                 lockAcquireComplete = false;
         KAsyncLock*             lockPtr = nullptr;
         KAsyncContextBase*      completedSubOpContextPtr = nullptr;
@@ -956,7 +956,7 @@ KAsyncContextBase::CompletingStateDispatcher(std::uint8_t Continued)
                 case WaitCompleteEvent:
                     KInvariant(IsAcquiringLock());
                     lockAcquireComplete = true;
-                    waitCompletionStatus = STATUS_SUCCESS;
+                    waitCompletionStatus = ktl::status::success;
                     break;
 
                 case SubOpCompleteEvent:
@@ -966,7 +966,7 @@ KAsyncContextBase::CompletingStateDispatcher(std::uint8_t Continued)
                     if (lockAcquireComplete)
                     {
                         // Ignore sub-op completion - it will be picked up again - let the acquire process first
-                        waitCompletionStatus = STATUS_ALERTED;
+                        waitCompletionStatus = ktl::status::alerted;
                         currentEvent = WaitCompleteEvent;
                     }
                     else
@@ -1010,7 +1010,7 @@ KAsyncContextBase::CompletingStateDispatcher(std::uint8_t Continued)
                         ApartmentState  as(*this);
 #pragma prefast(push)
 #pragma prefast(disable:6011, "lockPtr must be non-null given AcquireLock()")
-                        acquiredLockCallback(waitCompletionStatus == STATUS_SUCCESS, *lockPtr);
+                        acquiredLockCallback(waitCompletionStatus == ktl::status::success, *lockPtr);
 #pragma prefast(pop)
                         if (as.ApartmentWasReleased())
                         {
@@ -1278,7 +1278,7 @@ KAsyncContextBase::UnsafeGetNextEvent()
     return NoEvent;
 }
 
-NTSTATUS
+ktl::StatusCode
 KAsyncContextBase::CallbackAsyncContext(
     std::uint32_t AllocationTag,
     CompletionCallback Completion)
@@ -1302,11 +1302,11 @@ KAsyncContextBase::CallbackAsyncContext(
 
     if (!context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = context->Status();
+    if (!ktl::status::succeeded(status))
     {
         context.Reset();     // Cause destruction of object just created.
         return status;
@@ -1316,7 +1316,7 @@ KAsyncContextBase::CallbackAsyncContext(
     // This context will complete immediately
     //
     context->Start(this, Completion);
-    return(STATUS_PENDING);
+    return(ktl::status::pending);
 }
 
 //* Common support methods
@@ -1485,7 +1485,7 @@ private:
     LockAcquiredCallback    _Callback;
 };
 
-NTSTATUS
+ktl::StatusCode
 KSharedAsyncLock::Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedAsyncLock::SPtr& Result)
 //
 // Public API - KAsyncLock.h - KSharedAsyncLock Factory
@@ -1494,11 +1494,11 @@ KSharedAsyncLock::Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSh
     Result = _new(AllocationTag, Allocator) KSharedAsyncLock();
     if (!Result)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();     // Cause destruction of object just created.
     }
@@ -1514,7 +1514,7 @@ KSharedAsyncLock::~KSharedAsyncLock()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KSharedAsyncLock::CreateHandle(
     std::uint32_t AllocationTag,
     Handle::SPtr& Result)
@@ -1525,11 +1525,11 @@ KSharedAsyncLock::CreateHandle(
     Result = _new(AllocationTag, GetThisAllocator()) KAsyncLockHandleImp(KSharedAsyncLock::SPtr(this));
     if (!Result)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();     // Cause destruction of object just created.
     }
@@ -1602,12 +1602,12 @@ KAsyncLockHandleImp::LocalLockAcquiredCallback(std::uint8_t IsAcquired, KAsyncLo
     _LockIsHeld = IsAcquired;
     if (IsAcquired)
     {
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
     }
     else
     {
         // Would be caused because Cancel() was called when we are waiting for the lock
-        Complete(STATUS_CANCELLED);
+        Complete(ktl::status::cancelled);
     }
 }
 
@@ -1676,7 +1676,7 @@ KAsyncGlobalContext::~KAsyncGlobalContext()
 
 
 //*** KAsyncContextInterceptor implementation
-NTSTATUS
+ktl::StatusCode
 KAsyncContextInterceptor::Create(
     std::uint32_t AllocationTag,
     KAllocator& Allocator,
@@ -1685,10 +1685,10 @@ KAsyncContextInterceptor::Create(
     Context = _new(AllocationTag, Allocator) KAsyncContextInterceptor();
     if (Context == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 KAsyncContextInterceptor::KAsyncContextInterceptor()
@@ -1787,7 +1787,7 @@ KAsyncContextInterceptor::EnableIntercept(KAsyncContextBase& OnAsync)
 void
 KAsyncContextInterceptor::DisableIntercept()
 {
-    KInvariant(_InterceptedAsync->Status() != STATUS_PENDING);
+    KInvariant(_InterceptedAsync->Status() != ktl::status::pending);
 
     // Put back the intercepted async's vtable ptr and remove this interceptor from the global list
     K_LOCK_BLOCK(gs_GlobalLock)

@@ -42,7 +42,7 @@ public:
         return *this;
     }
 
-    NTSTATUS Initialize(std::uint32_t size, HashFunctionType hash,
+    ktl::StatusCode Initialize(std::uint32_t size, HashFunctionType hash,
                         EqualityComparisonFunctionType equal = +[](Key const& a, Key const& b) -> std::uint8_t { return a == b; })
     {
         try
@@ -51,28 +51,28 @@ public:
             items.reserve(size);
             _items = std::move(items);
             Reset();
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    NTSTATUS Get(Key const& key, Value& value) const
+    ktl::StatusCode Get(Key const& key, Value& value) const
     {
         auto found = _items.find(key);
-        if (found == _items.end()) { return STATUS_NOT_FOUND; }
+        if (found == _items.end()) { return ktl::status::not_found; }
         value = found->second;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS GetPtr(Key const& key, Value*& value) const
+    ktl::StatusCode GetPtr(Key const& key, Value*& value) const
     {
         auto found = _items.find(key);
-        if (found == _items.end()) { return STATUS_NOT_FOUND; }
+        if (found == _items.end()) { return ktl::status::not_found; }
         value = std::addressof(found->second);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS Put(Key const& key, Value const& value, bool replace = true, Value* previous = nullptr)
+    ktl::StatusCode Put(Key const& key, Value const& value, bool replace = true, Value* previous = nullptr)
     {
         try
         {
@@ -80,24 +80,24 @@ public:
             if (inserted)
             {
                 Reset();
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
             if (previous) { *previous = it->second; }
-            if (!replace) { return STATUS_OBJECT_NAME_COLLISION; }
+            if (!replace) { return ktl::status::object_name_collision; }
             it->second = value;
-            return STATUS_OBJECT_NAME_EXISTS;
+            return ktl::status::object_name_exists;
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    NTSTATUS Remove(Key const& key, Value* value = nullptr)
+    ktl::StatusCode Remove(Key const& key, Value* value = nullptr)
     {
         auto found = _items.find(key);
-        if (found == _items.end()) { return STATUS_NOT_FOUND; }
+        if (found == _items.end()) { return ktl::status::not_found; }
         if (value) { *value = found->second; }
         if (_next && *_next == found) { ++*_next; }
         _items.erase(found);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     bool ContainsKey(Key const& key) const { return _items.contains(key); }
@@ -106,36 +106,36 @@ public:
     std::uint32_t Saturation() const { return Saturation(Size()); }
     std::uint32_t Saturation(std::uint32_t size) const { return size ? static_cast<std::uint32_t>(_items.size() * 100 / size) : 0; }
 
-    NTSTATUS Resize(std::uint32_t size)
+    ktl::StatusCode Resize(std::uint32_t size)
     {
         try
         {
             _items.rehash(size);
             Reset();
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
     void Clear() { Reset(); _items.clear(); }
     void Reset() { _next.reset(); }
 
-    NTSTATUS NextPtr(Key const*& key, Value*& value)
+    ktl::StatusCode NextPtr(Key const*& key, Value*& value)
     {
         if (!_next) { _next = _items.begin(); }
-        if (*_next == _items.end()) { return STATUS_NO_MORE_ENTRIES; }
+        if (*_next == _items.end()) { return ktl::status::no_more_entries; }
         auto current = (*_next)++;
         key = std::addressof(current->first);
         value = std::addressof(current->second);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS Next(Key& key, Value& value)
+    ktl::StatusCode Next(Key& key, Value& value)
     {
         Key const* k;
         Value* v;
         auto status = NextPtr(k, v);
-        if (NT_SUCCESS(status)) { key = *k; value = *v; }
+        if (ktl::status::succeeded(status)) { key = *k; value = *v; }
         return status;
     }
 
@@ -189,7 +189,7 @@ public:
     // Used to initialize a hash table that used the default simple NOFAIL constructor.
     // This can be called some time after construction.
     //
-    NTSTATUS
+    ktl::StatusCode
     Initialize(
         std::uint32_t Size,
         HashFunctionType Func,
@@ -199,13 +199,13 @@ public:
         )
     {
         ClearAndZero();
-        if (!Size) { return STATUS_INVALID_PARAMETER; }
+        if (!Size) { return ktl::status::invalid_parameter; }
         _Size = Size;
         _HashFunction = Func;
         _KeyOffset = KeyOffset;
         _LinkOffset = LinkOffset;
         _Table.reset(new (std::nothrow) KListEntry[Size]);
-        return _Table ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
+        return _Table ? ktl::status::success : ktl::status::insufficient_resources;
     }
 
     // Destructor
@@ -265,7 +265,7 @@ public:
     //    STATUS_SUCCESS        The item was located and returned.
     //    STATUS_NOT_FOUND      The item was not present.
     //
-    NTSTATUS
+    ktl::StatusCode
     Get(  KeyType& Key,
          ItemType*& Item
         ) const
@@ -301,7 +301,7 @@ public:
                         _Search3++;
                     }
 #endif
-                    return STATUS_SUCCESS;
+                    return ktl::status::success;
 
                 }   // If key match
             }       //
@@ -310,7 +310,7 @@ public:
             SearchCount++;
 #endif
         }
-        return STATUS_NOT_FOUND;
+        return ktl::status::not_found;
     }
 
     // Put
@@ -331,7 +331,7 @@ public:
     //          existing item with the same key and ForceUpdate was false.
     //      STATUS_OBJECT_NAME_EXISTS - Item replaced a previous item.
     //
-    NTSTATUS
+    ktl::StatusCode
     Put( ItemType*  Item,
          std::uint8_t    ForceUpdate = true,
         ItemType** PreviousValue = nullptr
@@ -365,11 +365,11 @@ public:
                     OldLink->Flink = nullptr; // Make sure the old links are nullified
                     OldLink->Blink = nullptr; // "
 
-                    return STATUS_OBJECT_NAME_EXISTS;
+                    return ktl::status::object_name_exists;
                 }
                 else
                 {
-                    return STATUS_OBJECT_NAME_COLLISION;
+                    return ktl::status::object_name_collision;
                 }
             }
         }
@@ -390,7 +390,7 @@ public:
 
         _Count++;
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     // Remove
@@ -400,7 +400,7 @@ public:
     //      STATUS_SUCCESS
     //      STATUS_NOT_FOUND
     //
-    NTSTATUS
+    ktl::StatusCode
     Remove(ItemType* Item)
     {
         KeyType* PutKey = GetKeyPtr(Item);
@@ -418,11 +418,11 @@ public:
                 OldLink->Blink = nullptr; // "
                 Link->Flink = OldSuccessor;
                 _Count--;
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
         }
 
-        return STATUS_NOT_FOUND;
+        return ktl::status::not_found;
     }
 
 
@@ -470,9 +470,9 @@ public:
     {
         ItemType* Item = nullptr;
 
-        NTSTATUS Status = Get(Key, Item);
+        ktl::StatusCode Status = Get(Key, Item);
 
-        return NT_SUCCESS(Status);
+        return ktl::status::succeeded(Status);
     }
 
     // Count
@@ -559,15 +559,15 @@ public:
     //                      but still a prime number.
     //
     //
-    NTSTATUS
+    ktl::StatusCode
     Resize(std::uint32_t NewSize)
     {
         // Create the new hash bucket table
-        if (!NewSize) { return STATUS_INVALID_PARAMETER; }
+        if (!NewSize) { return ktl::status::invalid_parameter; }
         std::unique_ptr<KListEntry[]> tmpTable(new (std::nothrow) KListEntry[NewSize]);
         if (tmpTable == nullptr)
         {
-            return STATUS_INSUFFICIENT_RESOURCES;
+            return ktl::status::insufficient_resources;
         }
 
         // Redistribute all elements to the new hash bucket table
@@ -594,7 +594,7 @@ public:
         Reset();
         _Table = std::move(tmpTable);
         _Size = NewSize;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     // Reset
@@ -613,7 +613,7 @@ public:
     //
     // Retrieves the next key/data pair in the table during an enumeration started by Reset().
     //
-    NTSTATUS
+    ktl::StatusCode
     Next(ItemType*& Item)
     {
         if (!_NodeCursor)
@@ -628,14 +628,14 @@ public:
             }
             if (!_NodeCursor)
             {
-                return STATUS_NO_MORE_ENTRIES;
+                return ktl::status::no_more_entries;
             }
         }
 
         Item = GetItemPtr((KListEntry*) _NodeCursor);
         _NodeCursor = (KListEntry*) _NodeCursor->Flink;
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
 private:

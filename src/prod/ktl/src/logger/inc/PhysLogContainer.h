@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 
 public:
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryLogType(std::wstring& LogType) = 0;
 
     virtual void
@@ -82,7 +82,7 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Context) = 0;
 
     class AsyncDeleteLogStreamContext abstract : public KAsyncContextBase
@@ -124,7 +124,7 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Context) = 0;
 
     class AsyncOpenLogStreamContext abstract : public KAsyncContextBase
@@ -157,7 +157,7 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context) = 0;
 
     //** Test support API
@@ -180,6 +180,6 @@ public:
     virtual std::uint32_t
     GetStreams(std::uint32_t MaxResults, RvdLogStreamId* Streams) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     SetShutdownEvent(KAsyncEvent* const EventToSignal) = 0;
     

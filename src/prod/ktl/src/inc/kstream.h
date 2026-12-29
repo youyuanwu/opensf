@@ -11,7 +11,7 @@ namespace ktl
 
 		public:
 
-            virtual Awaitable<NTSTATUS> CloseAsync() = 0;
+            virtual Awaitable<ktl::StatusCode> CloseAsync() = 0;
 
             //
             //  Read "Count" bytes from the stream into "Buffer" starting at buffer offset "OffsetIntoBuffer"
@@ -22,7 +22,7 @@ namespace ktl
             //      OffsetIntoBuffer - The offset into Buffer to read into.
             //      Count - The number of bytes to read.  If 0, a length of Buffer.QuerySize() - Count will be used.
             //      
-			virtual Awaitable<NTSTATUS> ReadAsync(
+			virtual Awaitable<ktl::StatusCode> ReadAsync(
 				KBuffer& Buffer,
                 std::uint32_t& BytesRead,
 				std::uint32_t OffsetIntoBuffer = 0,
@@ -37,7 +37,7 @@ namespace ktl
             //      OffsetIntoBuffer - The offset into Buffer to write from.
             //      Count - The number of bytes to write.  If 0, a length of Buffer.QuerySize() - Count will be used.
             //  
-			virtual Awaitable<NTSTATUS> WriteAsync(
+			virtual Awaitable<ktl::StatusCode> WriteAsync(
 				KBuffer const & Buffer,
                 std::uint32_t OffsetIntoBuffer = 0,
                 std::uint32_t Count = 0
@@ -46,7 +46,7 @@ namespace ktl
             //
             //  If necessary, flush any buffered writes to disk.
             //
-            virtual Awaitable<NTSTATUS> FlushAsync() = 0;
+            virtual Awaitable<ktl::StatusCode> FlushAsync() = 0;
 
             //
             // The current position of the stream.

@@ -10,9 +10,20 @@
 #pragma GCC poison PVOID PUCHAR PULONG PCHAR PSTR LPCSTR PWSTR PWCHAR LPCWSTR PCWSTR LPWSTR
 #pragma GCC poison ULONG_PTR PULONG_PTR INT_PTR LPDWORD LPOVERLAPPED
 #pragma GCC poison HANDLE OVERLAPPED
+#pragma GCC poison NTSTATUS
+#pragma push_macro("NT_SUCCESS")
+#pragma push_macro("NT_ERROR")
+#undef NT_SUCCESS
+#undef NT_ERROR
 #include <ktl.h>
 #include <ktrace.h>
 #include <kPriorityQueue.h>
+#pragma pop_macro("NT_ERROR")
+#pragma pop_macro("NT_SUCCESS")
+
+#if defined(STATUS_SUCCESS) || defined(STATUS_PENDING) || defined(K_STATUS_NOT_STARTED)
+#error Native KTL must not export status macros
+#endif
 
 static void CheckClocks()
 {

@@ -1993,7 +1993,7 @@ public:
     //
     // NOT YET IMPLEMENTED
     //
-    NTSTATUS
+    ktl::StatusCode
     ToBase64(
         void* Buffer,
         std::uint32_t ByteCount
@@ -2005,7 +2005,7 @@ public:
     //
     // NOT YET IMPLEMENTED
 
-    NTSTATUS
+    ktl::StatusCode
     FromBase64(
         /* BufferSize bytes */  void*  Buffer,
          std::uint32_t  BufferSize,
@@ -2500,7 +2500,7 @@ public:
     //
     //  Create a KString with a given buffer size
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         K$KString::SPtr& String,
         KAllocator& Alloc,
@@ -2510,7 +2510,7 @@ public:
     //
     //  Create a KString with contents equal to the supplied KStringView
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         K$KString::SPtr& String,
         KAllocator& Alloc,
@@ -2521,7 +2521,7 @@ public:
     //
     //  Create a KString with contents equal to the supplied constant string
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         K$KString::SPtr& String,
         KAllocator& Alloc,
@@ -2571,7 +2571,7 @@ public:
     //
     //  Create A KString with contents equal to the supplied UNICODE_STRING
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         KString::SPtr& String,
         KAllocator& Alloc,
@@ -2645,7 +2645,7 @@ public:
     //          by [ByteOffset, Buffer->QuerySize()).  If too small for the given string length,
     //          this function will fail.
     //
-    NTSTATUS
+    ktl::StatusCode
     MapBackingBuffer(
         KBuffer& Buffer,
         std::uint32_t StringLengthInChars,
@@ -2692,7 +2692,7 @@ class K$KSharedBufferString : public K$KBufferString, public KShared<K$KSharedBu
 
 public:
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         K$KSharedBufferString::SPtr& SharedString,
         KAllocator& Alloc,
@@ -2703,7 +2703,7 @@ public:
     //  Uses the KBufferString copy constructor to allocate a KBuffer internally and
     //  copy the given KStringView
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         K$KSharedBufferString::SPtr& SharedString,
         K$KStringView const & ToCopy,

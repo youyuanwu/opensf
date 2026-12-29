@@ -61,7 +61,7 @@ private:
     OnStartContinue();
 
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
 private:
     RvdLogManagerImp::SPtr                  _LogManager;
@@ -69,24 +69,24 @@ private:
 
     // Per operation state:
     std::wstring                            _FilePath;
-    NTSTATUS                                _PathStatus = STATUS_SUCCESS;
+    ktl::StatusCode                                _PathStatus = ktl::status::success;
     KGuid                                   _DiskId;
     RvdLogId                                _LogId;
     RvdLog::SPtr*                           _ResultLogPtr;
     RvdLogManagerImp::RvdOnDiskLog::SPtr    _OnDiskLog;
 };        
 
-NTSTATUS 
+ktl::StatusCode
 RvdLogManagerImp::CreateAsyncOpenLogContext(AsyncOpenLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogImp(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -147,11 +147,11 @@ void
 RvdLogManagerImp::AsyncOpenLogImp::OnReuse()
 {
     _FilePath.clear();
-    _PathStatus = STATUS_SUCCESS;
+    _PathStatus = ktl::status::success;
 }
 
 void
-RvdLogManagerImp::AsyncOpenLogImp::DoComplete(NTSTATUS Status)
+RvdLogManagerImp::AsyncOpenLogImp::DoComplete(ktl::StatusCode Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
                                         // See OnStart()
@@ -165,10 +165,10 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStart()
 //
 // Continuation from StartOpenLog
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = _PathStatus;
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         Complete(status);
@@ -190,11 +190,11 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStart()
 void
 RvdLogManagerImp::AsyncOpenLogImp::OnStartOpenByPath()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     AsyncParseLogFilename::SPtr parseAsync;
 
     status = AsyncParseLogFilename::Create(GetThisAllocationTag(), GetThisAllocator(), parseAsync);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(0, status, 0, 0, 0);
         Complete(status);
@@ -218,10 +218,10 @@ RvdLogManagerImp::AsyncOpenLogImp::ParseFileCompletion(
     // Continued from OnStartOpenByPath
     static_cast<void>(Parent);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -237,7 +237,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStartContinue()
 {
     // Continued from ParseFileCompletion or OnStart
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     RvdOnDiskLog::SPtr logObject;
 
     // Acquire an activity slot (if possible) - keeps _LogManager from 
@@ -255,7 +255,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStartContinue()
 
 
     status = _LogManager->FindOrCreateLog(false, _DiskId, _LogId, _FilePath, logObject);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         DoComplete(status);
@@ -265,7 +265,7 @@ RvdLogManagerImp::AsyncOpenLogImp::OnStartContinue()
     // Open the log asynchronously.
     RvdLogManagerImp::RvdOnDiskLog::AsyncMountLog::SPtr openContext;
     status = logObject->CreateAsyncMountLog(openContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         DoComplete(status);
@@ -288,13 +288,13 @@ RvdLogManagerImp::AsyncOpenLogImp::MountCompletionCallback(
 {
     static_cast<void>(Parent);
     
-    if (!NT_SUCCESS(CompletingSubOp.Status()))
+    if (!ktl::status::succeeded(CompletingSubOp.Status()))
     {
         DoComplete(CompletingSubOp.Status());
         return;
     }
 
     (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 

@@ -87,7 +87,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
         };
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             std::uint64_t TotalCacheSize,
             std::uint64_t TargetBurstCacheSize,
@@ -115,7 +115,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
             std::uint64_t& BurstCacheUsage
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Add(
             const GUID& FileId,
             std::uint64_t FileOffset,
@@ -144,7 +144,7 @@ class KReadCache : public KObject<KReadCache>, public KShared<KReadCache> {
             std::uint64_t Length
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateRegisterForEviction(
             RegisterForEvictionContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_READ_CACHE

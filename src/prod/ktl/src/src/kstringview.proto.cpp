@@ -464,27 +464,27 @@ K$KStringView::Replace(
 K$KString::K$KString() : K$KDynString(GetThisAllocator()) {}
 K$KString::~K$KString() = default;
 
-NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, std::uint32_t capacity)
+ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, std::uint32_t capacity)
 {
     result = Create(allocator, capacity);
-    return result ? STATUS_SUCCESS : STATUS_INSUFFICIENT_RESOURCES;
+    return result ? ktl::status::success : ktl::status::insufficient_resources;
 }
 
-NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
+ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator,
                           const K$KStringView& source, std::uint8_t terminate)
 {
     auto copy = Create(allocator);
     if (!copy || (!source.IsNull() && !copy->CopyFrom(source, terminate)))
     {
         result = nullptr;
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    if (source.IsNull() && terminate) { result = nullptr; return STATUS_UNSUCCESSFUL; }
+    if (source.IsNull() && terminate) { result = nullptr; return ktl::status::unsuccessful; }
     result = std::move(copy);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, const K$CHAR* text, std::uint8_t terminate)
+ktl::StatusCode K$KString::Create(K$KString::SPtr& result, KAllocator& allocator, const K$CHAR* text, std::uint8_t terminate)
 {
     return Create(result, allocator, K$KStringView(text), terminate);
 }
@@ -521,7 +521,7 @@ K$KString::SPtr K$KString::Create(const K$KStringView& source, KAllocator& alloc
 }
 
 #if !defined(K$AnsiStringTarget)
-NTSTATUS KString::Create(KString::SPtr& result, KAllocator& allocator, const UNICODE_STRING& source, std::uint8_t terminate)
+ktl::StatusCode KString::Create(KString::SPtr& result, KAllocator& allocator, const UNICODE_STRING& source, std::uint8_t terminate)
 {
     return Create(result, allocator, KStringView(source), terminate);
 }
@@ -533,7 +533,7 @@ KString::SPtr KString::Create(UNICODE_STRING& source, KAllocator& allocator, std
 }
 #endif
 
-NTSTATUS
+ktl::StatusCode
 K$KBufferString::MapBackingBuffer(
     KBuffer& Buffer,
     std::uint32_t StringLengthInChars,
@@ -544,14 +544,14 @@ K$KBufferString::MapBackingBuffer(
     std::uint32_t kBufferSize = Buffer.QuerySize();
     if (kBufferSize < ByteOffset)  //  Offset starts beyond end of buffer
     {
-        return STATUS_INVALID_PARAMETER_3;
+        return ktl::status::invalid_parameter_3;
     }
 
     std::uint32_t remainingBufferLengthInChars = (kBufferSize - ByteOffset) / K$CHARSIZE;
     std::uint32_t bufferLengthInChars = __min(remainingBufferLengthInChars, MaxStringLengthInChars);
     if (bufferLengthInChars < StringLengthInChars)  //  String size is larger than allowed buffer region
     {
-        return STATUS_INVALID_PARAMETER_2;
+        return ktl::status::invalid_parameter_2;
     }
 
     void* stringPtr = static_cast<char*>(Buffer.GetBuffer()) + ByteOffset;
@@ -561,7 +561,7 @@ K$KBufferString::MapBackingBuffer(
     _BufLenInChars = bufferLengthInChars;
     _LenInChars = StringLengthInChars;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -593,7 +593,7 @@ K$KBufferString::K$KBufferString(
     K$KStringView const & ToCopy
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     KBuffer::SPtr buffer;
 
     status = KBuffer::Create(
@@ -602,7 +602,7 @@ K$KBufferString::K$KBufferString(
         Allocator
         );
 
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceOutOfMemory(0, status, nullptr, 0, 0);
         SetConstructorStatus(status);
@@ -623,7 +623,7 @@ K$KSharedBufferString::~K$KSharedBufferString()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 K$KSharedBufferString::Create(
     K$KSharedBufferString::SPtr& SharedString,
     KAllocator& Alloc,
@@ -637,13 +637,13 @@ K$KSharedBufferString::Create(
     sharedString = _new(AllocationTag, Alloc) K$KSharedBufferString();
     if (! sharedString)
     {
-        NTSTATUS status = STATUS_INSUFFICIENT_RESOURCES;
+        ktl::StatusCode status = ktl::status::insufficient_resources;
         KTraceOutOfMemory(0, status, NULL, 0, 0);
         return status;
     }
 
     SharedString = std::move(sharedString);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 FAILABLE
@@ -656,7 +656,7 @@ K$KSharedBufferString::K$KSharedBufferString(
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 K$KSharedBufferString::Create(
     K$KSharedBufferString::SPtr& SharedString,
     K$KStringView const & ToCopy,
@@ -671,17 +671,17 @@ K$KSharedBufferString::Create(
     sharedString = _new(AllocationTag, Alloc) K$KSharedBufferString(Alloc, ToCopy);
     if (! sharedString)
     {
-        NTSTATUS status = STATUS_INSUFFICIENT_RESOURCES;
+        ktl::StatusCode status = ktl::status::insufficient_resources;
         KTraceOutOfMemory(0, status, NULL, 0, 0);
         return status;
     }
-    if (! NT_SUCCESS(sharedString->Status()))
+    if (! ktl::status::succeeded(sharedString->Status()))
     {
         return sharedString->Status();
     }
 
     SharedString = std::move(sharedString);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 

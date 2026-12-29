@@ -32,7 +32,7 @@ namespace ktl
                 FAILABLE
                 BufferState(std::uint32_t BufferSize, KAllocator& Allocator);
                 
-                static NTSTATUS Create(
+                static ktl::StatusCode Create(
                     BufferState::UPtr& bufferState,
                     std::uint32_t BufferSize,
                     KAllocator& Allocator,
@@ -68,7 +68,7 @@ namespace ktl
             //
             //  Open the file stream.
             //
-            Awaitable<NTSTATUS> OpenAsync(
+            Awaitable<ktl::StatusCode> OpenAsync(
                 KBlockFile& File,
                 std::uint32_t BufferSize = DefaultBufferSize,
                 std::uint32_t FileLengthPadSize = DefaultFileLengthPadSize,
@@ -78,7 +78,7 @@ namespace ktl
             //
             //  Close and flush the file stream.
             //
-            Awaitable<NTSTATUS> CloseAsync() override;
+            Awaitable<ktl::StatusCode> CloseAsync() override;
 
             //
             //  Read "Count" bytes from the stream into "Buffer" starting at buffer offset "OffsetIntoBuffer"
@@ -99,7 +99,7 @@ namespace ktl
             //      OffsetIntoBuffer - The offset into Buffer to read into.
             //      Count - The number of bytes to read.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
             //      
-            Awaitable<NTSTATUS> ReadAsync(
+            Awaitable<ktl::StatusCode> ReadAsync(
                 KBuffer& Buffer,
                 std::uint32_t& BytesRead,
                 std::uint32_t OffsetIntoBuffer = 0,
@@ -119,7 +119,7 @@ namespace ktl
             //  Parameters:
             //      Buffer - The buffer to read into.
             //
-            Awaitable<NTSTATUS> ReadAsync(KIoBuffer& Buffer);
+            Awaitable<ktl::StatusCode> ReadAsync(KIoBuffer& Buffer);
             
             //
             //  Write "Count" bytes to the stream from "Buffer" starting at buffer offset "OffsetIntoBuffer"
@@ -140,7 +140,7 @@ namespace ktl
             //      OffsetIntoBuffer - The offset into Buffer to write from.
             //      Count - The number of bytes to write.  If 0, a length of Buffer.QuerySize() - OffsetIntoBuffer will be used.
             // 
-            Awaitable<NTSTATUS> WriteAsync(
+            Awaitable<ktl::StatusCode> WriteAsync(
                 KBuffer const & Buffer,
                 std::uint32_t OffsetIntoBuffer = 0,
                 std::uint32_t Count = 0) override;
@@ -160,7 +160,7 @@ namespace ktl
             //
             //  Parameters:
             //      Buffer - The buffer to write from.
-            Awaitable<NTSTATUS> WriteAsync(KIoBuffer & Buffer);
+            Awaitable<ktl::StatusCode> WriteAsync(KIoBuffer & Buffer);
 
             //
             //  If necessary, flush any buffered writes to disk, and update the disk metadata to reflect the cached EOF.
@@ -172,7 +172,7 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            Awaitable<NTSTATUS> FlushAsync() override;
+            Awaitable<ktl::StatusCode> FlushAsync() override;
 
             //
             //  Inform the stream that the underlying file has been truncated to "EndOfFile."  
@@ -182,7 +182,7 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            NTSTATUS InvalidateForTruncate(std::int64_t EndOfFile);
+            ktl::StatusCode InvalidateForTruncate(std::int64_t EndOfFile);
 
             //
             //  Invalidate the buffer for reads if a write at "FilePosition" with length "Count" would intersect.
@@ -192,7 +192,7 @@ namespace ktl
             //  NOTE: As KFileStream is not threadsafe, only one operation (Read, Write, Flush, SetPosition, Invalidate) may be active at
             //  a time.  Calling any of these APIs concurrently will yield undefined behavior.
             //
-            NTSTATUS InvalidateForWrite(std::int64_t FilePosition, std::int64_t Count);
+            ktl::StatusCode InvalidateForWrite(std::int64_t FilePosition, std::int64_t Count);
 
             //
             //  Get the current file offset that the stream will read from and/or write to.
@@ -234,22 +234,22 @@ namespace ktl
             // 'Explicit' (user-initiated) flush, will set EOF.  Public APIs which use an explicit flush may call this method.  Does not
             // acquire an activity, so it is suitable for usage during CloseAsync.
             //
-            Awaitable<NTSTATUS> InternalFlushAsync();
+            Awaitable<ktl::StatusCode> InternalFlushAsync();
 
             //
             // 'Implicit' (non-user-initiated) flush, will not modify EOF.  Does not acquire an activity.
             //
-            Awaitable<NTSTATUS> FlushBufferAsync();
+            Awaitable<ktl::StatusCode> FlushBufferAsync();
 
             //
             // Move the buffer window to start with the block containing fileOffset
             //
-            Awaitable<NTSTATUS> MoveBufferAsync(std::int64_t fileOffset);
+            Awaitable<ktl::StatusCode> MoveBufferAsync(std::int64_t fileOffset);
 
             //
             // Extend filesize + EOF (with padding) if potentialEOF > _CachedFileMetadataEOF or potentialEOF > filesize
             //
-            Awaitable<NTSTATUS> ExtendFileSizeAndEOF(std::int64_t potentialEOF);
+            Awaitable<ktl::StatusCode> ExtendFileSizeAndEOF(std::int64_t potentialEOF);
 
             std::uint8_t _IsFaulted; // If the filestream is in a faulted state (e.g. a flush failed), this will be set to TRUE and will guard against future API calls.
             std::int64_t _CachedEOF; // The known end of file, including unflushed writes.  May be increased by calls to WriteAsync and/or InvalidateForWrite.

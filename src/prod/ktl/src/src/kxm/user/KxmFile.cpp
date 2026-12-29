@@ -27,11 +27,11 @@ namespace ktl
         return true;
     }
 
-    NTSTATUS KxmFile::UseFileSystem(int fd)
+    ktl::StatusCode KxmFile::UseFileSystem(int fd)
     {
         auto old = Token();
-        if (!old) { return STATUS_INVALID_HANDLE; }
-        if (filesystem_) { return STATUS_SUCCESS; }
+        if (!old) { return ktl::status::invalid_handle; }
+        if (filesystem_) { return ktl::status::success; }
 
         HANDLE port;
         std::uintptr_t key;
@@ -40,30 +40,30 @@ namespace ktl
         std::uint32_t mode = KXMFLAG_USE_FILESYSTEM_ONLY;
         auto replacement = KXMCreateFile(device_.Get(), fd, nullptr, nullptr, false,
                                          writeThrough_ ? BLOCK_FLUSH : BLOCK_NOFLUSH, 0, mode);
-        if (replacement == INVALID_HANDLE_VALUE) { return STATUS_UNSUCCESSFUL; }
+        if (replacement == INVALID_HANDLE_VALUE) { return ktl::status::unsuccessful; }
         auto registered = KXMCreateIoCompletionPort(device_.Get(), replacement, port, key, threads);
         if (!registered || registered == INVALID_HANDLE_VALUE)
         {
             KXMCloseFile(device_.Get(), replacement);
-            return STATUS_UNSUCCESSFUL;
+            return ktl::status::unsuccessful;
         }
         file_ = replacement;
         filesystem_ = true;
         KXMCloseFile(device_.Get(), old);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    NTSTATUS KxmFile::Flush()
+    ktl::StatusCode KxmFile::Flush()
     {
         auto file = Token();
-        return file ? KXMFlushBuffersFile(device_.Get(), file) : STATUS_INVALID_HANDLE;
+        return file ? KXMFlushBuffersFile(device_.Get(), file) : ktl::status::invalid_handle;
     }
 
-    NTSTATUS KxmFile::Submit(bool write, std::uint64_t offset, std::span<Fragment> fragments, OVERLAPPED& request)
+    ktl::StatusCode KxmFile::Submit(bool write, std::uint64_t offset, std::span<Fragment> fragments, OVERLAPPED& request)
     {
         auto file = Token();
-        if (!file) { return STATUS_INVALID_HANDLE; }
-        if (fragments.empty() || fragments.size() > MaxFragments) { return STATUS_INVALID_PARAMETER; }
+        if (!file) { return ktl::status::invalid_handle; }
+        if (fragments.empty() || fragments.size() > MaxFragments) { return ktl::status::invalid_parameter; }
         request.Offset = static_cast<std::uint32_t>(offset);
         request.OffsetHigh = static_cast<std::uint32_t>(offset >> 32);
         auto submit = write ? KXMWriteFileGatherAsync : KXMReadFileScatterAsync;

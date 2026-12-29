@@ -154,7 +154,7 @@ KAWIpcLIFOList::KAWIpcLIFOList(
 }
 
    
-NTSTATUS KAWIpcLIFOList::CreateAndInitialize(
+ktl::StatusCode KAWIpcLIFOList::CreateAndInitialize(
     KAWIpcSharedMemory& SharedMemory,
     KAllocator& Allocator,
     std::uint32_t AllocatorTag,
@@ -166,20 +166,20 @@ NTSTATUS KAWIpcLIFOList::CreateAndInitialize(
     context = _new(AllocatorTag, Allocator) KAWIpcLIFOList(SharedMemory, true);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcLIFOList::Create(
+ktl::StatusCode KAWIpcLIFOList::Create(
     KAWIpcSharedMemory& SharedMemory,
     KAllocator& Allocator,
     std::uint32_t AllocatorTag,
@@ -191,17 +191,17 @@ NTSTATUS KAWIpcLIFOList::Create(
     context = _new(AllocatorTag, Allocator) KAWIpcLIFOList(SharedMemory, false);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 KAWIpcMessage* KAWIpcLIFOList::Remove(
@@ -248,7 +248,7 @@ retry:
             // If a lock cannot be acquired within a minute then
             // something is wrong and so we need to just failfast
             //
-            KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (std::uint64_t)this, (std::uint64_t)listHead);
+            KTraceFailedAsyncRequest(ktl::status::unsuccessful, nullptr, (std::uint64_t)this, (std::uint64_t)listHead);
             KInvariant(false);
         }
         
@@ -323,7 +323,7 @@ retry:
             // If a lock cannot be acquired within a minute then
             // something is wrong and so we need to just failfast
             //
-            KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (std::uint64_t)this, (std::uint64_t)listHead);
+            KTraceFailedAsyncRequest(ktl::status::unsuccessful, nullptr, (std::uint64_t)this, (std::uint64_t)listHead);
             KInvariant(false);
         }
         
@@ -342,7 +342,7 @@ KAWIpcMessageAllocator::~KAWIpcMessageAllocator()
 {
 }
 
-NTSTATUS KAWIpcMessageAllocator::Create(
+ktl::StatusCode KAWIpcMessageAllocator::Create(
     KAllocator& Allocator,
     std::uint32_t AllocatorTag,
     KAWIpcMessageAllocator::SPtr& Context
@@ -353,25 +353,25 @@ NTSTATUS KAWIpcMessageAllocator::Create(
     context = _new(AllocatorTag, Allocator) KAWIpcMessageAllocator();
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::OpenAsync(
+ktl::Awaitable<ktl::StatusCode> KAWIpcMessageAllocator::OpenAsync(
     KAWIpcLIFOList& Lifo,
     KAsyncContextBase* const ParentAsync,
     KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     OpenAwaiter::SPtr awaiter;
     status = OpenAwaiter::Create(
@@ -382,7 +382,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -401,7 +401,7 @@ void KAWIpcMessageAllocator::OnServiceOpen()
 
 Task KAWIpcMessageAllocator::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -422,9 +422,9 @@ Task KAWIpcMessageAllocator::OpenTask()
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcMessageAllocator::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -435,7 +435,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -466,17 +466,17 @@ Task KAWIpcMessageAllocator::CloseTask()
     KAWIpcMessageAllocator::SPtr thisPtr = this;
     
     KDbgCheckpointWDataInformational(0,
-                        "KAWIpcMessageAllocator::CloseTask", STATUS_SUCCESS,
+                        "KAWIpcMessageAllocator::CloseTask", ktl::status::success,
                         (std::uint64_t)this,
                         (std::uint64_t)_Lifo.RawPtr(),
                         (std::uint64_t)0,
                         (std::uint64_t)0);
     
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::AllocateAsync(
+ktl::Awaitable<ktl::StatusCode> KAWIpcMessageAllocator::AllocateAsync(
     std::uint32_t Size,
     KAWIpcMessage*& Message
     )
@@ -487,8 +487,8 @@ ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::AllocateAsync(
     static const std::uint32_t startThrottleDelayInMs = 1;
     static const std::uint32_t maxThrottleDelayInMs = 256;
     std::uint32_t throttleDelayInMs = startThrottleDelayInMs;
-    NTSTATUS status = STATUS_SUCCESS;
-    NTSTATUS statusDontCare;
+    ktl::StatusCode status = ktl::status::success;
+    ktl::StatusCode statusDontCare;
         
     Message = nullptr;
     do
@@ -505,7 +505,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcMessageAllocator::AllocateAsync(
             //
             if (_IsCancelled)
             {
-                status = STATUS_CANCELLED;
+                status = ktl::status::cancelled;
                 break;
             }
 

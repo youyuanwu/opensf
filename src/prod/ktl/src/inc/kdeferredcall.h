@@ -35,15 +35,15 @@ public:
     KDeferredJump(Object& object, R (Object::*method)(Args...), KAllocator& allocator)
         : _callback(&object, method), _allocator(allocator) {}
 
-    NTSTATUS operator()(Args const&... args)
+    ktl::StatusCode operator()(Args const&... args)
     {
         try
         {
             auto call = std::make_unique<Call>(_callback, args...);
             _allocator.GetKtlSystem().DefaultThreadPool().QueueWorkItem(*call.release());
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
 private:

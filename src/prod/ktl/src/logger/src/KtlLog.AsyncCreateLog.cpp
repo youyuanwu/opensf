@@ -20,17 +20,17 @@
 
 
 //** CreateLog Implementation
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLog(AsyncCreateLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLog(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -67,7 +67,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::StartCreateLog(
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoComplete(NTSTATUS Status)
+RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoComplete(ktl::StatusCode Status)
 {
     if (!_Owner->_IsOpen)
     {
@@ -87,7 +87,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnStart()
 {
     // Validate creation parameters
     //
-    if (!NT_SUCCESS(_ConfigParams.Status()))
+    if (!ktl::status::succeeded(_ConfigParams.Status()))
     {
         KTraceFailedAsyncRequest(_ConfigParams.Status(), this, 0, 0);
         Complete(_ConfigParams.Status());
@@ -96,15 +96,15 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnStart()
 
     if ((_LogSize < 0) || ((std::uint64_t)_LogSize < _ConfigParams.GetMinFileSize()))
     {
-        KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, this, _LogSize, _ConfigParams.GetMinFileSize());
-        Complete(STATUS_INVALID_PARAMETER);
+        KTraceFailedAsyncRequest(ktl::status::invalid_parameter, this, _LogSize, _ConfigParams.GetMinFileSize());
+        Complete(ktl::status::invalid_parameter);
         return;
     }
 
     if ((_LogSize % RvdDiskLogConstants::BlockSize) != 0)
     {
-        KTraceFailedAsyncRequest(STATUS_INVALID_PARAMETER, this, _LogSize, RvdDiskLogConstants::BlockSize);
-        Complete(STATUS_INVALID_PARAMETER);
+        KTraceFailedAsyncRequest(ktl::status::invalid_parameter, this, _LogSize, RvdDiskLogConstants::BlockSize);
+        Complete(ktl::status::invalid_parameter);
         return;
     }
 
@@ -142,7 +142,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
     // NOTE: Beyond this point all completion MUST be done thru DoComplete() - must release _Owner->_CreateOpenDeleteGate
     if (_Owner->_IsOpen)
     {
-        DoComplete(STATUS_OBJECT_NAME_COLLISION);
+        DoComplete(ktl::status::object_name_collision);
         return;
     }
 
@@ -159,7 +159,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::GateAcquireComplete(
         auto separator = path.rfind(L'/');
         if (separator == path.npos)
         {
-            DoComplete(STATUS_INVALID_PARAMETER);
+            DoComplete(ktl::status::invalid_parameter);
             return;
         }
         if (separator == 0)
@@ -193,11 +193,11 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogDirCreateComplete(
 {
     static_cast<void>(Parent);
 
-    NTSTATUS            status = CompletingSubOp.Status();
+    ktl::StatusCode            status = CompletingSubOp.Status();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
-        if (status != STATUS_OBJECT_NAME_COLLISION)
+        if (status != ktl::status::object_name_collision)
         {
              DoComplete(status);
              return;
@@ -213,7 +213,7 @@ void
 RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KAssert(!_Owner->_IsOpen);
     // BUG, richhas, xxxxx, consider making sure that there is zero chance that an old (deleted)
@@ -223,7 +223,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::OnLogDirCreateComplete(
 
     // Start the creation process
     status = _Owner->CompleteActivation(_ConfigParams);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -269,8 +269,8 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
    static_cast<void>(Parent);
 
     KAssert(!_Owner->_IsOpen);
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         // CreateDiskBlockDevice() failed
         DoComplete(status);
@@ -291,7 +291,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileCreateComplete(
         GetThisAllocator(),
         KTL_TAG_LOGGER);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoCompleteWithDelete(status);
         return;
@@ -375,7 +375,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::HeaderWriteComplete(
 {
    static_cast<void>(Parent);
 
-    if (!NT_SUCCESS(CompletingSubOp.Status()))
+    if (!ktl::status::succeeded(CompletingSubOp.Status()))
     {
         DoCompleteWithDelete(CompletingSubOp.Status());
         return;
@@ -397,7 +397,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::HeaderWriteComplete(
     masterBlk->ThisBlockChecksum = chksum;
 
     // Fire off write of the master block copy at the end of the file
-    NTSTATUS status = _Owner->_BlockDevice->Write(
+    ktl::StatusCode status = _Owner->_BlockDevice->Write(
         masterBlk->MasterBlockLocation, 
         *_MasterBlkIoBuffer, 
         KAsyncContextBase::CompletionCallback(this, &AsyncCreateLog::TrailerWriteComplete),
@@ -420,7 +420,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
 {
    static_cast<void>(Parent);
 
-    if (!NT_SUCCESS(CompletingSubOp.Status()))
+    if (!ktl::status::succeeded(CompletingSubOp.Status()))
     {
         DoCompleteWithDelete(CompletingSubOp.Status());
         return;
@@ -434,14 +434,14 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
     // Create the dedicated checkpoint stream
     RvdLogStreamImp::SPtr       resultStream;
     LogStreamDescriptor*        resultStreamDesc;
-    NTSTATUS                    status = _Owner->FindOrCreateStream(
+    ktl::StatusCode                    status = _Owner->FindOrCreateStream(
         true,
         RvdDiskLogConstants::CheckpointStreamId(),
         RvdDiskLogConstants::CheckpointStreamType(), 
         resultStream, 
         resultStreamDesc);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoCompleteWithDelete(status);
         return;
@@ -461,7 +461,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
         *(_Owner.RawPtr()),
         _Owner->_PhysicalCheckPointWriteOp);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoCompleteWithDelete(CompletingSubOp.Status());
         return;
@@ -471,11 +471,11 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::TrailerWriteComplete(
     // NOTE: By setting _IsOpen = TRUE we unlock this instance for all other
     //       operations.
     _Owner->_IsOpen = true;
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(NTSTATUS Status)
+RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(ktl::StatusCode Status)
 //
 //  Complete the current op with Status AFTER the underlying file and optional hardlink is proven to have
 //  been deleted
@@ -486,7 +486,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::DoCompleteWithDelete(NTSTATUS St
     // Cause closure of the underlying file object
     _Owner->_BlockDevice.Reset();
 
-    NTSTATUS        status = STATUS_SUCCESS;
+    ktl::StatusCode        status = ktl::status::success;
 
     // Start the delete process
     status = KVolumeNamespace::DeleteFileOrDirectory(
@@ -513,7 +513,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::LogFileDeleteComplete(
 {
    static_cast<void>(Parent);
 
-    if (!NT_SUCCESS(CompletingSubOp.Status()))
+    if (!ktl::status::succeeded(CompletingSubOp.Status()))
     {
         KTraceFailedAsyncRequest(CompletingSubOp.Status(), &CompletingSubOp, 0, 0);
         DoComplete(_DoCompleteWithDeleteStatus);

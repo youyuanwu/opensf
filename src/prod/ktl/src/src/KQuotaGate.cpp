@@ -30,7 +30,7 @@ KQuotaGate::~KQuotaGate()
     KAssert(_Waiters.IsEmpty());
 }
 
-NTSTATUS
+ktl::StatusCode
 KQuotaGate::Create(
     std::uint32_t AllocationTag,
     KAllocator& Allocator,
@@ -39,11 +39,11 @@ KQuotaGate::Create(
     Context = _new(AllocationTag, Allocator) KQuotaGate();
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -77,7 +77,7 @@ KQuotaGate::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 
     if (_ActivityCount == 0)
     {
-        std::uint8_t completing = Complete(STATUS_SUCCESS);
+        std::uint8_t completing = Complete(ktl::status::success);
         KFatal(completing);
 
         _ThisVersion++;             // Invalidate the current version of this instance as viewed by 
@@ -85,7 +85,7 @@ KQuotaGate::UnsafeReleaseActivity(std::uint32_t ByCountOf)
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KQuotaGate::Activate(
     std::uint64_t InitialFreeQuanta,
     KAsyncContextBase* const ParentAsyncContext,
@@ -101,7 +101,7 @@ KQuotaGate::Activate(
     }
 
     Start(ParentAsyncContext, CallbackPtr);
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 void
@@ -166,7 +166,7 @@ void
 KQuotaGate::StartWait(AcquireContext& Waiter)
 {
     std::uint8_t         waitSatisfied = false;
-    NTSTATUS        statusToCompleteWith = STATUS_SUCCESS;
+    ktl::StatusCode        statusToCompleteWith = ktl::status::success;
     std::uint64_t       quantaAllocated = 0;
 
     K_LOCK_BLOCK(_ThisLock)
@@ -195,7 +195,7 @@ KQuotaGate::StartWait(AcquireContext& Waiter)
     if (waitSatisfied)
     {
         std::uint8_t didComplete = Waiter.Complete(statusToCompleteWith);
-        if (!didComplete && (statusToCompleteWith == STATUS_SUCCESS))
+        if (!didComplete && (statusToCompleteWith == ktl::status::success))
         {
             // For some reason another Complete() call raced ahead of this call...
             // put back the allocated quanta
@@ -218,7 +218,7 @@ KQuotaGate::CancelWait(AcquireContext& Waiter)
 
     if (cancelSatisfied)
     {
-        std::uint8_t didComplete = Waiter.Complete(STATUS_CANCELLED);
+        std::uint8_t didComplete = Waiter.Complete(ktl::status::cancelled);
         KFatal(didComplete);
 
         _ThisLock.lock();
@@ -251,7 +251,7 @@ KQuotaGate::ReleaseQuanta(std::uint64_t QuantaToRelease)
             KFatal(t != nullptr);
 
             releasedActivity++;
-            topWaiter->Complete(STATUS_SUCCESS);
+            topWaiter->Complete(ktl::status::success);
         }
         
         if (releasedActivity > 0)
@@ -261,10 +261,10 @@ KQuotaGate::ReleaseQuanta(std::uint64_t QuantaToRelease)
     }
 }
 
-NTSTATUS 
+ktl::StatusCode
 KQuotaGate::CreateAcquireContext(AcquireContext::SPtr& Context)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     K_LOCK_BLOCK(_ThisLock)
     {
@@ -278,11 +278,11 @@ KQuotaGate::CreateAcquireContext(AcquireContext::SPtr& Context)
     Context = _new(GetThisAllocationTag(), GetThisAllocator()) AcquireContext(*this, _ThisVersion);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = Context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -324,7 +324,7 @@ KQuotaGate::AcquireContext::OnCancel()
 
 #if defined(K_UseResumable)
 
-NTSTATUS
+ktl::StatusCode
 KCoQuotaGate::Create(
     std::uint32_t AllocationTag,
     KAllocator& Allocator,
@@ -333,11 +333,11 @@ KCoQuotaGate::Create(
     Context = _new(AllocationTag, Allocator) KCoQuotaGate();
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }

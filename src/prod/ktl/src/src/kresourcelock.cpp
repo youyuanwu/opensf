@@ -44,53 +44,53 @@ KResourceLock::KResourceLock(
     _ExclusiveWaiter = NULL;
 }
 
-NTSTATUS
+ktl::StatusCode
 KResourceLock::Create(
     KResourceLock::SPtr& ResourceLock,
     KAllocator& Allocator,
     std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     ResourceLock = _new(AllocationTag, Allocator) KResourceLock;
 
     if (!ResourceLock) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = ResourceLock->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         ResourceLock = NULL;
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KResourceLock::AllocateAcquire(
     AcquireContext::SPtr& Async,
     std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Async = _new(AllocationTag, GetThisAllocator()) AcquireContext;
 
     if (!Async) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = Async->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         Async = NULL;
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -199,7 +199,7 @@ KResourceLock::ReleaseShared(
     K_LOCK_BLOCK(_SpinLock)
     {
         if (_ExclusiveWaiter) {
-            _ExclusiveWaiter->DoComplete(STATUS_SUCCESS);
+            _ExclusiveWaiter->DoComplete(ktl::status::success);
             _ExclusiveWaiter = NULL;
         }
     }
@@ -244,7 +244,7 @@ KResourceLock::ReleaseExclusive(
             // If the next waiter is exclusive, then keep the lock in the exclusive wait state and complete the next waiter.
             //
 
-            context->DoComplete(STATUS_SUCCESS);
+            context->DoComplete(ktl::status::success);
 
             return;
         }
@@ -259,7 +259,7 @@ KResourceLock::ReleaseExclusive(
 
             ++_SharedRefCount;
 
-            context->DoComplete(STATUS_SUCCESS);
+            context->DoComplete(ktl::status::success);
 
             context = _Waiters.RemoveHead();
 
@@ -389,7 +389,7 @@ KResourceLock::AcquireContext::OnStart(
 
         ++_ResourceLock->_SharedRefCount;
 
-        DoComplete(STATUS_SUCCESS);
+        DoComplete(ktl::status::success);
     }
 }
 
@@ -401,7 +401,7 @@ KResourceLock::AcquireContext::OnCancel(
 
     K_LOCK_BLOCK(_ResourceLock->_SpinLock)
     {
-        b = DoComplete(STATUS_CANCELLED);
+        b = DoComplete(ktl::status::cancelled);
 
         if (!b) {
 
@@ -453,7 +453,7 @@ KResourceLock::AcquireContext::OnReuse(
 
 std::uint8_t
 KResourceLock::AcquireContext::DoComplete(
-    NTSTATUS Status
+    ktl::StatusCode Status
     )
 {
     return Complete(Status);

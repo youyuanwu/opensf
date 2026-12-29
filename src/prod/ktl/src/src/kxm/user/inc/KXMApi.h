@@ -16,8 +16,7 @@ Abstract:
 #include <cstdint>
 #include <sys/ioctl.h>
 #include <sys/types.h>
-#include <ntdef.h>
-#include <ntstatus.h>
+#include <KtlStatus.h>
 #include <HandleValues.h>
 #include <KUShared.h>
 
@@ -43,7 +42,7 @@ HANDLE KXMOpenDev(void);
 //Return:
 //  On Success, 0
 //  On Failure, returns -1.
-NTSTATUS KXMCloseDev(HANDLE DeviceFD);
+ktl::StatusCode KXMCloseDev(HANDLE DeviceFD);
 
 
 
@@ -107,7 +106,7 @@ int KXMPostQueuedCompletionStatus(HANDLE DevFD, HANDLE CompHandle,
 //Return:
 // On Success, returns STATUS_SUCCESS.
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle);
+ktl::StatusCode KXMCloseIoCompletionPort(HANDLE DevFD, HANDLE CompHandle);
 
 
 //All threads calling GetQueuedCompletionStatus must call this API to enable
@@ -212,7 +211,7 @@ void KXMGetCompletionPortInfo(
 //Parameters:
 //  DevFD:              Device File descriptor returned in KXMOpenDev()
 //  FileHandle:         Block/Event file handle returned in CreateKXMFile()
-NTSTATUS KXMFlushBuffersFile(
+ktl::StatusCode KXMFlushBuffersFile(
     HANDLE DevFD, 							 
 	HANDLE FileHandle
 );
@@ -246,7 +245,7 @@ NTSTATUS KXMFlushBuffersFile(
 //Return:
 // On Success, returns STATUS_SUCCESS
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
+ktl::StatusCode KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
 //For BlockFile, 
@@ -281,7 +280,7 @@ NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
 //Return:
 // On Success, returns STATUS_SUCCESS
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
+ktl::StatusCode KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
 //Closes file opend using CreateBlockFile. This function blocks until all
@@ -293,7 +292,7 @@ NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
 //Return:
 // On Success, returns STATUS_SUCCESS 
 // On Failure, returns NTSTATUS failure code based on the type of error.
-NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle);
+ktl::StatusCode KXMCloseFile(HANDLE DevFD, HANDLE FileHandle);
 
 //For BlockFile, 
 //This API takes multiple fragements of user space address and reads data from
@@ -303,7 +302,7 @@ NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle);
 //  2. Invalid DevFD is passed. 
 //  3. UserAddress of any fragment is invalid or not page size aligned.
 //  4. Kernel couldn't allocate memory to submit the request.
-NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
                         KXMFileOffset Frags[], int NumEntries,
                         OVERLAPPED* Overlapped);
 
@@ -315,7 +314,7 @@ NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
 //  2. Invalid DevFD is passed. 
 //  3. UserAddress of any fragment is invalid or not page size aligned.
 //  4. Kernel couldn't allocate memory to submit the request.
-NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle,
                         KXMFileOffset Frags[], int NumEntries,
                         OVERLAPPED* Overlapped);
 

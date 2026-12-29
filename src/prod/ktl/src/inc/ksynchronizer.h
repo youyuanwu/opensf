@@ -129,7 +129,7 @@ public:
     // until the async operation completes.
     //
     
-    NTSTATUS
+    ktl::StatusCode
     WaitForCompletion(
         std::uint32_t TimeoutInMilliseconds = KEvent::Infinite,
         PBOOLEAN IsCompleted = nullptr
@@ -162,7 +162,7 @@ protected:
         );
     
     KEvent _Event;
-    NTSTATUS _CompletionStatus;
+    ktl::StatusCode _CompletionStatus;
     KAsyncContextBase::CompletionCallback _Callback;
 };
 

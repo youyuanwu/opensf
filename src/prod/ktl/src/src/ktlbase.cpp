@@ -25,7 +25,7 @@
 class KtlSystemImp : public KtlSystemBase
 {
 public:
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         KtlSystemImp*& ResultSystem
         );
@@ -49,22 +49,22 @@ public:
 KtlSystemImp* GrandFatheredKtlSystemSingleton = nullptr;
 
 
-NTSTATUS
+ktl::StatusCode
 KtlSystemImp::Create(
     KtlSystemImp*& ResultSystem
     )
 {
     ResultSystem = new (std::nothrow) KtlSystemImp();
 
-    NTSTATUS status;
+    ktl::StatusCode status;
     if (ResultSystem == nullptr)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
     }
     else
     {
         status = ResultSystem->Status();
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             delete ResultSystem;
             ResultSystem = nullptr;
@@ -75,7 +75,7 @@ KtlSystemImp::Create(
             ResultSystem->SetStrictAllocationChecks(false);
             ResultSystem->Activate(KtlSystem::InfiniteTime);
             status = ResultSystem->Status();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 ResultSystem->Delete();
                 ResultSystem = nullptr;
@@ -96,15 +96,15 @@ KtlSystemImp::Delete(
     delete this;
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlSystem::Initialize(
     std::uint8_t EnableVNetworking,
     KtlSystem* *const OptResultSystem
     )
 {
     KFatal(GrandFatheredKtlSystemSingleton == nullptr);
-    NTSTATUS status = KtlSystemImp::Create(GrandFatheredKtlSystemSingleton);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = KtlSystemImp::Create(GrandFatheredKtlSystemSingleton);
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -118,7 +118,7 @@ KtlSystem::Initialize(
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KtlSystem::Initialize(
     KtlSystem* *const OptResultSystem
     )

@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <ntdef.h>
-#include <ntstatus.h>
+#include "KtlStatus.h"
 #include <GuidComparison.h>
 #include <limits.h>
 #include <stdio.h>

@@ -77,8 +77,8 @@ RvdLogStreamRecovery::GetRecoveredStreamInformation(
 void
 RvdLogStreamRecovery::OnStart()
 {
-    NTSTATUS status = Init();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Init();
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -94,7 +94,7 @@ RvdLogStreamRecovery::OnStart()
         KTL_TAG_LOGGER,
         GetThisAllocator());
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LogRecordReaderCreationFailed(status, __LINE__);
         DoComplete(status);
@@ -108,7 +108,7 @@ RvdLogStreamRecovery::OnStart()
     {
         // NOTE: dtor will delete _AsnIndex and _LsnIndex if not null
         MemoryAllocationFailed(__LINE__);
-        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
+        DoComplete(ktl::status::insufficient_resources);
         return;
     }
 
@@ -118,7 +118,7 @@ RvdLogStreamRecovery::OnStart()
 
     if (_StreamInfo.LogStreamId == RvdDiskLogConstants::CheckpointStreamId())
     {
-        DoComplete(STATUS_SUCCESS);
+        DoComplete(ktl::status::success);
         return;
     }
 
@@ -164,10 +164,10 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
     CompletedContext.Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         RecordReaderFailed(status, _NextStreamLsn, __LINE__);
         DoComplete(status);
@@ -204,7 +204,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                 recordHeader->ThisHeaderSize,
                 recordHeader->IoBufferSize);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 AddLowerLsnRecordIndexEntryFailed(status, *recordHeader, __LINE__);
                 DoComplete(status);
@@ -219,7 +219,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                 userRecordHeader->ThisHeaderSize + userRecordHeader->IoBufferSize,
                 userRecordHeader->Lsn);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 AddAsnRecordIndexEntryFailed(status, userRecordHeader->Asn, userRecordHeader->AsnVersion, __LINE__);
                 DoComplete(status);
@@ -260,7 +260,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                 std::uint32_t           seg0Size = cpRecordHeader->ThisHeaderSize;
 
                 status = _LsnIndex->AddLowerLsnRecord(seg0Lsn, seg0Size, 0);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     AddLowerLsnRecordIndexEntryFailed(status, *recordHeader, __LINE__);
                     DoComplete(status);
@@ -305,7 +305,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                         asnMapping->IoBufferSizeHint,
                         asnMapping->RecordLsn);
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         AddAsnRecordIndexEntryFailed(status, asnMapping->RecordAsn, asnMapping->RecordAsnVersion, __LINE__);
                         DoComplete(status);
@@ -333,7 +333,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
                         lsnMapping->HeaderAndMetaDataSize,
                         lsnMapping->IoBufferSize);
 
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         AddLowerLsnRecordIndexEntryFailed(status, *cpRecordHeader, __LINE__);
                         DoComplete(status);
@@ -405,7 +405,7 @@ RvdLogStreamRecovery::ReadStreamRecordComplete(KAsyncContextBase* const Parent, 
 void
 RvdLogStreamRecovery::StreamRecoveryDone()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     // Validate the stream's LSN index against its ASN index. There should be an LSN entry for every ASN that's
     // marked as persisted.
@@ -425,7 +425,7 @@ RvdLogStreamRecovery::StreamRecoveryDone()
         {
             RvdLogLsn lsn;
             status = _LsnIndex->QueryRecord(ix, lsn, nullptr, nullptr);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 LsnIndexQueryRecordFailed(status);
                 DoComplete(status);
@@ -433,14 +433,14 @@ RvdLogStreamRecovery::StreamRecoveryDone()
             }
             if (!lsns.insert(lsn.Get()).second)
             {
-                DoComplete(STATUS_OBJECT_NAME_COLLISION);
+                DoComplete(ktl::status::object_name_collision);
                 return;
             }
         }
     }
     catch (std::bad_alloc const&)
     {
-        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
+        DoComplete(ktl::status::insufficient_resources);
         return;
     }
 
@@ -483,11 +483,11 @@ RvdLogStreamRecovery::StreamRecoveryDone()
         _TruncationPoint, 
         truncationLsn);
 
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 
 //* Support methods
-NTSTATUS
+ktl::StatusCode
 RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
     RvdLogAsn Asn,
     std::uint64_t AsnVersion,
@@ -503,7 +503,7 @@ RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
 
     if (asnEntry == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     RvdAsnIndexEntry::SPtr          resultIndexEntry;
@@ -511,22 +511,22 @@ RvdLogStreamRecovery::AddOrUpdateRvdAsnIndexEntry(
     std::uint8_t                         previousIndexEntryWasStored;
     std::uint64_t                       duplicateRecordAsnVersion;
     
-    NTSTATUS status = _AsnIndex->AddOrUpdate(
+    ktl::StatusCode status = _AsnIndex->AddOrUpdate(
         asnEntry,
         resultIndexEntry,
         previousIndexEntryValue,
         previousIndexEntryWasStored,
         duplicateRecordAsnVersion);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
-        if (status == STATUS_OBJECT_NAME_COLLISION)             
+        if (status == ktl::status::object_name_collision)
         {
             if (AsnVersion != duplicateRecordAsnVersion)
             {
                 // It's ok and very expected that there is an existing (newer version)
                 // already in the index but not an identical version 
-                status = STATUS_SUCCESS;
+                status = ktl::status::success;
             }
             else 
             {

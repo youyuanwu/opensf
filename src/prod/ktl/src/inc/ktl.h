@@ -122,7 +122,7 @@ template <class T>
 class KObject
 {
 public:
-    NTSTATUS Status() const
+    ktl::StatusCode Status() const
     {
         return _Status;
     }
@@ -146,16 +146,16 @@ public:
 protected:
     friend class KObjectMixInBase;
 
-    NOFAIL KObject() : _TypeTag(KDefaultTypeTag), _Status(STATUS_SUCCESS) {}
+    NOFAIL KObject() : _TypeTag(KDefaultTypeTag), _Status(ktl::status::success) {}
 
-    void SetStatus(NTSTATUS Status)
+    void SetStatus(ktl::StatusCode Status)
     {
         _Status = Status;
     }
 
-    void SetConstructorStatus(NTSTATUS Status)
+    void SetConstructorStatus(ktl::StatusCode Status)
     {
-        if (!NT_SUCCESS(Status) && NT_SUCCESS(_Status))
+        if (!ktl::status::succeeded(Status) && ktl::status::succeeded(_Status))
         {
             _Status = Status;
         }
@@ -180,7 +180,7 @@ private:
 
     KObjectTypeTag _TypeTag;
 
-    NTSTATUS    _Status;
+    ktl::StatusCode    _Status;
 };
 
 //* A special concrete friend class of all KObject<> generated types; allowing access to those
@@ -192,7 +192,7 @@ protected:
     KObjectMixInBase() {}       // Only allow use by derivations
 
     template <class KObjectDerived> __inline static
-    void FwdSetConstructorStatus(KObjectDerived* thisPtr, NTSTATUS Status)
+    void FwdSetConstructorStatus(KObjectDerived* thisPtr, ktl::StatusCode Status)
     {
         thisPtr->KObject::SetConstructorStatus(Status);
     }
@@ -297,10 +297,10 @@ class KtlSystem : public KtlSystemCore
 	friend KtlSystemBase;
 
 public:
-    static NTSTATUS
+    static ktl::StatusCode
     Initialize(KtlSystem* *const OptResultSystem = nullptr);
 
-    static NTSTATUS
+    static ktl::StatusCode
     Initialize(std::uint8_t EnableVNetworking,
                KtlSystem* *const OptResultSystem = nullptr);
 
@@ -356,7 +356,7 @@ public:
     virtual KThreadPool&
     DefaultSystemThreadPool() = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     RegisterGlobalObject(
         /* null-terminated */ const wchar_t* ObjectName,
         KSharedBase& Object) = 0;

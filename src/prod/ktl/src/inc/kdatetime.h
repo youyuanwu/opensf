@@ -21,13 +21,13 @@ public:
     std::int64_t Seconds() const { return std::chrono::duration_cast<std::chrono::seconds>(_duration).count(); }
     std::int64_t Milliseconds() const { return std::chrono::duration_cast<std::chrono::milliseconds>(_duration).count(); }
 
-    NTSTATUS ToString(KAllocator& allocator, KString::SPtr& result) const
+    ktl::StatusCode ToString(KAllocator& allocator, KString::SPtr& result) const
     {
         auto text = KString::Create(allocator, KStringView::MaxIso8601Duration);
-        if (!text) { return STATUS_INSUFFICIENT_RESOURCES; }
-        if (!text->ToDurationFromTime(_duration.count())) { return STATUS_INTERNAL_ERROR; }
+        if (!text) { return ktl::status::insufficient_resources; }
+        if (!text->ToDurationFromTime(_duration.count())) { return ktl::status::internal_error; }
         result = std::move(text);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     bool FromString(KStringView const& text)
@@ -64,14 +64,14 @@ public:
     void NormalizeToSeconds() { _value = std::chrono::floor<std::chrono::seconds>(_value); }
     void NormalizeToMilliseconds() { _value = std::chrono::floor<std::chrono::milliseconds>(_value); }
 
-    NTSTATUS ToString(KAllocator& allocator, KString::SPtr& result) const
+    ktl::StatusCode ToString(KAllocator& allocator, KString::SPtr& result) const
     {
         auto text = KString::Create(allocator, KStringView::MaxIso8601DateTime);
-        if (!text) { return STATUS_INSUFFICIENT_RESOURCES; }
-        if (!text->FromSystemTimeToIso8601(*this)) { return STATUS_INTERNAL_ERROR; }
+        if (!text) { return ktl::status::insufficient_resources; }
+        if (!text->FromSystemTimeToIso8601(*this)) { return ktl::status::internal_error; }
         text->SetNullTerminator();
         result = std::move(text);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
 private:

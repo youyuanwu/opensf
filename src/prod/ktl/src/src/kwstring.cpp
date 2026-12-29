@@ -43,7 +43,7 @@ KWString::KWString(
     )
     : KWString()
 {
-    if (NT_SUCCESS(Source.Status())) {
+    if (ktl::status::succeeded(Source.Status())) {
         SetConstructorStatus(Assign(Source.AsView()));
     } else {
         SetConstructorStatus(Source.Status());
@@ -54,7 +54,7 @@ KWString::KWString(KWString&& source) noexcept
     : _String(source._String), _storage(std::move(source._storage))
 {
     SetStatus(source.Status());
-    source.SetStatus(STATUS_SUCCESS);
+    source.SetStatus(ktl::status::success);
     source.Zero();
 }
 
@@ -100,7 +100,7 @@ KWString::operator=(
     const KWString& Source
     )
 {
-    if (NT_SUCCESS(Source.Status())) {
+    if (ktl::status::succeeded(Source.Status())) {
         SetConstructorStatus(Assign(Source.AsView()));
     } else {
         SetConstructorStatus(Source.Status());
@@ -117,7 +117,7 @@ KWString::operator=(KWString&& source) noexcept
         _storage = std::move(source._storage);
         _String = source._String;
         SetStatus(source.Status());
-        source.SetStatus(STATUS_SUCCESS);
+        source.SetStatus(ktl::status::success);
         source.Zero();
     }
     return *this;
@@ -167,8 +167,8 @@ KWString::operator+=(
     const KWString& Addend
     )
 {
-    if (NT_SUCCESS(Status())) {
-        if (NT_SUCCESS(Addend.Status())) {
+    if (ktl::status::succeeded(Status())) {
+        if (ktl::status::succeeded(Addend.Status())) {
             *this += Addend._String;
         } else {
             SetConstructorStatus(Addend.Status());
@@ -202,7 +202,7 @@ KWString::operator +=(
     return *this;
 }
 
-NTSTATUS
+ktl::StatusCode
 KWString::Reserve(
     std::uint16_t MaxBytes
     )
@@ -210,13 +210,13 @@ KWString::Reserve(
     Storage buffer(new (std::nothrow) wchar_t[(MaxBytes + sizeof(wchar_t) - 1) / sizeof(wchar_t)]{}, Free);
     if (!buffer)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
     _storage = std::move(buffer);
     _String.Buffer = _storage.get();
     _String.Length = 0;
     _String.MaximumLength = MaxBytes;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
@@ -242,7 +242,7 @@ Return Value:
 --*/
 
 {
-    if (NT_SUCCESS(Status()) && Addend.Length) {
+    if (ktl::status::succeeded(Status()) && Addend.Length) {
         SetConstructorStatus(Assign(AsView(), View(Addend)));
     }
     return *this;
@@ -253,7 +253,7 @@ KWString::operator+=(
     /* null-terminated */ const wchar_t* Addend
     )
 {
-    if (NT_SUCCESS(Status()) && Addend && *Addend) {
+    if (ktl::status::succeeded(Status()) && Addend && *Addend) {
         SetConstructorStatus(Assign(AsView(), Addend));
     }
     return *this;
@@ -265,7 +265,7 @@ KWString::operator+=(
     )
 {
     auto text = guid_text(Guid);
-    if (NT_SUCCESS(Status())) { SetConstructorStatus(Assign(AsView(), std::wstring_view(text))); }
+    if (ktl::status::succeeded(Status())) { SetConstructorStatus(Assign(AsView(), std::wstring_view(text))); }
     return *this;
 }
 
@@ -324,7 +324,7 @@ KWString::CompareTo(
     return CompareViews(AsView(), Comparand ? Comparand : L"", CaseInsensitive);
 }
 
-NTSTATUS
+ktl::StatusCode
 KWString::ExtractGuidSuffix(
     GUID& Guid
     )
@@ -347,12 +347,12 @@ Return Value:
 
 {
     auto text = AsView();
-    if (text.size() < KStringView::GuidLengthInChars) { return STATUS_INVALID_PARAMETER; }
+    if (text.size() < KStringView::GuidLengthInChars) { return ktl::status::invalid_parameter; }
     auto suffix = text.substr(text.size() - KStringView::GuidLengthInChars);
     Guid = {};
     return suffix.front() == L'{' && suffix.back() == L'}' &&
         opensf::guid_text::parse(suffix.substr(1, suffix.size() - 2), Guid)
-        ? STATUS_SUCCESS : STATUS_INVALID_PARAMETER;
+        ? ktl::status::success : ktl::status::invalid_parameter;
 }
 
 void
@@ -372,16 +372,16 @@ KWString::Cleanup(
     Zero();
 }
 
-NTSTATUS KWString::Assign(std::wstring_view first, std::wstring_view second)
+ktl::StatusCode KWString::Assign(std::wstring_view first, std::wstring_view second)
 {
     constexpr size_t maxChars = UINT16_MAX / sizeof(wchar_t) - 1;
     if (first.size() > maxChars || second.size() > maxChars - first.size())
     {
-        return STATUS_INTEGER_OVERFLOW;
+        return ktl::status::integer_overflow;
     }
     auto length = first.size() + second.size();
     Storage buffer(new (std::nothrow) wchar_t[length + 1], Free);
-    if (!buffer) { return STATUS_INSUFFICIENT_RESOURCES; }
+    if (!buffer) { return ktl::status::insufficient_resources; }
 
     // Either view can refer to the buffer we are replacing.
     auto end = std::copy(first.begin(), first.end(), buffer.get());
@@ -391,10 +391,10 @@ NTSTATUS KWString::Assign(std::wstring_view first, std::wstring_view second)
     _String.Length = static_cast<std::uint16_t>(length * sizeof(wchar_t));
     _String.MaximumLength = _String.Length + sizeof(wchar_t);
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KWString::InitializeFromGuid(
     const GUID& Guid
     )
@@ -420,7 +420,7 @@ Return Value:
     return Assign(std::wstring_view(text));
 }
 
-NTSTATUS
+ktl::StatusCode
 KWString::InitializeFromULONGLONG(
     std::uint64_t Value,
     std::uint32_t Base
@@ -449,7 +449,7 @@ Return Value:
     if (Base == 0) { Base = 10; }
     if (Base != 2 && Base != 8 && Base != 10 && Base != 16)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
     std::array<wchar_t, 64> digits;
     auto length = ktl::detail::format_integer(std::span<wchar_t>(digits), Value, Base);

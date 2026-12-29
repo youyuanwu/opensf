@@ -36,7 +36,7 @@ private:
     OnStart();
 
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
     void
     GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& Lock);
@@ -45,7 +45,7 @@ private:
     FinishStreamCreate();
 
     void
-    RevertStreamCreate(NTSTATUS Status);
+    RevertStreamCreate(ktl::StatusCode Status);
 
     void
     CheckpointWriteCompletion(
@@ -58,7 +58,7 @@ private:
 private:
     RvdLogManagerImp::RvdOnDiskLog::SPtr    _Log;
     RvdLogStreamImp::AsyncWriteStream::SPtr _CheckpointWriteOp;
-    NTSTATUS                                _CheckpointWriteOpStatus;
+    ktl::StatusCode                                _CheckpointWriteOpStatus;
 
     // Per operation state:
     RvdLogStreamId                          _LogStreamId;
@@ -68,17 +68,17 @@ private:
     LogStreamDescriptor*                    _StreamInfoPtr;
 };
 
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogStreamContextImp(this);
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -120,7 +120,7 @@ AsyncCreateLogStreamContextImp::StartCreateLogStream(
 }
 
 void
-AsyncCreateLogStreamContextImp::DoComplete(NTSTATUS Status)
+AsyncCreateLogStreamContextImp::DoComplete(ktl::StatusCode Status)
 {
     ReleaseLock(_StreamInfoPtr->OpenCloseDeleteLock);
 
@@ -140,12 +140,12 @@ AsyncCreateLogStreamContextImp::OnStart()
         (_LogStreamType == RvdDiskLogConstants::CheckpointStreamType()))
     {
         // Disallow use of reserved streams
-        Complete(STATUS_OBJECT_NAME_COLLISION);
+        Complete(ktl::status::object_name_collision);
         return;
     }
 
-    NTSTATUS status = _Log->FindOrCreateStream(true, _LogStreamId, _LogStreamType, _LogStream, _StreamInfoPtr);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = _Log->FindOrCreateStream(true, _LogStreamId, _LogStreamType, _LogStream, _StreamInfoPtr);
+    if (!ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -178,14 +178,14 @@ AsyncCreateLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAs
     if (_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Opened)
     {
         // Lost the race - already exists
-        DoComplete(STATUS_OBJECT_NAME_COLLISION);
+        DoComplete(ktl::status::object_name_collision);
         return;
     }
 
     if (_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Deleting)
     {
         // Lost the race - deleted from under us
-        DoComplete(STATUS_DELETE_PENDING);
+        DoComplete(ktl::status::delete_pending);
         return;
     }
 
@@ -198,12 +198,12 @@ AsyncCreateLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAs
         _CheckpointWriteOp = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdLogStreamImp::AsyncWriteStream(_LogStream.RawPtr());
         if (!_CheckpointWriteOp)
         {
-            RevertStreamCreate(STATUS_INSUFFICIENT_RESOURCES);
+            RevertStreamCreate(ktl::status::insufficient_resources);
             return;
         }
 
-        NTSTATUS status = _CheckpointWriteOp->Status();
-        if (!NT_SUCCESS(status))
+        ktl::StatusCode status = _CheckpointWriteOp->Status();
+        if (!ktl::status::succeeded(status))
         {
             RevertStreamCreate(status);
             return;
@@ -230,8 +230,8 @@ AsyncCreateLogStreamContextImp::CheckpointWriteCompletion(
 {
    static_cast<void>(Parent);
 
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         // BUG, richhas, xxxxx, ADD TRACE: write of cp record during failed!!!
 
@@ -249,11 +249,11 @@ AsyncCreateLogStreamContextImp::FinishStreamCreate()
 //  Continued from CheckpointWriteCompletion() or GateAcquireComplete()
 {
     (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 
 void
-AsyncCreateLogStreamContextImp::RevertStreamCreate(NTSTATUS Status)
+AsyncCreateLogStreamContextImp::RevertStreamCreate(ktl::StatusCode Status)
 {
     _CheckpointWriteOpStatus = Status;
     _StreamInfoPtr->State = LogStreamDescriptor::OpenState::Deleting;

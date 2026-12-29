@@ -38,7 +38,7 @@ private:
     OnStart();
 
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
     void
     GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& Lock);
@@ -74,7 +74,7 @@ public:
 
 private:
     //*** Derivation interface overrides
-    NTSTATUS
+    ktl::StatusCode
     ValidateUserRecord(
         RvdLogAsn UserRecordAsn,
         std::uint64_t UserRecordAsnVersion,
@@ -98,19 +98,19 @@ private:
             return _LastVerificationCallback((std::uint8_t*)UserMetadata, UserMetadataSize, UserIoBuffer);
         }
 
-        KDbgErrorWStatus(GetActivityId(), "Registered RvdLogManager::VerificationCallback Missing", STATUS_NOT_FOUND);
-        return STATUS_NOT_FOUND;
+        KDbgErrorWStatus(GetActivityId(), "Registered RvdLogManager::VerificationCallback Missing", ktl::status::not_found);
+        return ktl::status::not_found;
     }
 
     //** Recovery/Validate failure notification interface
     void
     MemoryAllocationFailed(std::uint32_t LineNumber)
     {
-        KTraceOutOfMemory(GetActivityId(), STATUS_INSUFFICIENT_RESOURCES, this, LineNumber, 0);
+        KTraceOutOfMemory(GetActivityId(), ktl::status::insufficient_resources, this, LineNumber, 0);
     }
 
     void
-    AllocateTransferContextFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
+    AllocateTransferContextFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
     {
         static_cast<void>(BlockDevice);
 
@@ -121,7 +121,7 @@ private:
 
     void
     PhysicalStartReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
@@ -136,7 +136,7 @@ private:
 
     void
     PhysicalReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
@@ -150,7 +150,7 @@ private:
     }
 
     void
-    LogRecordReaderCreationFailed(NTSTATUS Status, std::uint32_t LineNumber)
+    LogRecordReaderCreationFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -158,7 +158,7 @@ private:
     }
 
     void
-    RecordReaderFailed(NTSTATUS Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
+    RecordReaderFailed(ktl::StatusCode Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -166,7 +166,7 @@ private:
     }
 
     void
-    RecordReaderFailed(NTSTATUS Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
+    RecordReaderFailed(ktl::StatusCode Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -212,7 +212,7 @@ private:
     }
 
     void
-    AddLowerLsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
+    AddLowerLsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), RecordHeader.LogStreamId.Get());
 
@@ -227,7 +227,7 @@ private:
     }
 
     void
-    AddAsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber)
+    AddAsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -242,7 +242,7 @@ private:
     }
 
     void
-    LsnIndexQueryRecordFailed(NTSTATUS Status)
+    LsnIndexQueryRecordFailed(ktl::StatusCode Status)
     {
         RvdLogUtility::AsciiTwinGuid	logAndStreamId(_LogId.Get(), GetStreamId().Get());
 
@@ -312,17 +312,17 @@ AsyncOpenLogStreamContextImp::Recovery::~Recovery()
 
 
 //** AsyncOpenLogStreamContext Implementation
-NTSTATUS 
+ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Result)
 {
     Result = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncOpenLogStreamContextImp(this);
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -361,7 +361,7 @@ AsyncOpenLogStreamContextImp::StartOpenLogStream(
 }
 
 void
-AsyncOpenLogStreamContextImp::DoComplete(NTSTATUS Status)
+AsyncOpenLogStreamContextImp::DoComplete(ktl::StatusCode Status)
 {
     ReleaseLock(_StreamInfoPtr->OpenCloseDeleteLock);
     _StreamInfoPtr = nullptr;
@@ -378,12 +378,12 @@ AsyncOpenLogStreamContextImp::OnStart()
     if (_LogStreamId == RvdDiskLogConstants::CheckpointStreamId()) 
     {
         // Disallow use of reserved streams
-        Complete(STATUS_NOT_FOUND);
+        Complete(ktl::status::not_found);
         return;
     }
 
-    NTSTATUS status = _Log->FindOrCreateStream(false, _LogStreamId, RvdLogStreamType(), _LogStream, _StreamInfoPtr);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = _Log->FindOrCreateStream(false, _LogStreamId, RvdLogStreamType(), _LogStream, _StreamInfoPtr);
+    if (!ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -420,14 +420,14 @@ AsyncOpenLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAsyn
     {
         // Lost the race to open - we are done (successfully) as we are just a secondary opener
         (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
-        DoComplete(STATUS_SUCCESS);
+        DoComplete(ktl::status::success);
         return;
     }
 
     if (_StreamInfoPtr->State == LogStreamDescriptor::OpenState::Deleting)
     {
         // Lost the race - deleted from under us
-        DoComplete(STATUS_DELETE_PENDING);
+        DoComplete(ktl::status::delete_pending);
         return;
     }
 
@@ -437,12 +437,12 @@ AsyncOpenLogStreamContextImp::GateAcquireComplete(std::uint8_t IsAcquired, KAsyn
     _RecoveryState = _new(KTL_TAG_LOGGER, GetThisAllocator()) Recovery(_Log.RawPtr());
     if (_RecoveryState == nullptr)
     {
-        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
+        DoComplete(ktl::status::insufficient_resources);
         return;
     }
 
-    NTSTATUS status = _RecoveryState->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = _RecoveryState->Status();
+    if (!ktl::status::succeeded(status))
     {
         _RecoveryState.Reset();
         DoComplete(status);
@@ -473,8 +473,8 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         // RecoveryComplete() failed
         DoComplete(status);
@@ -511,7 +511,7 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
     }
 
     status = _StreamInfoPtr->LsnIndex.Load(*lsnIndex, nullptr, &_StreamInfoPtr->HighestLsn);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -520,7 +520,7 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
             (_StreamInfoPtr->HighestLsn == recoveredInfo.HighestLsn));
 
     status = _StreamInfoPtr->AsnIndex.Load(*asnIndex);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -534,5 +534,5 @@ AsyncOpenLogStreamContextImp::RecoveryComplete(
 
     _StreamInfoPtr->State = LogStreamDescriptor::OpenState::Opened;
     (*_ResultLogStream) = std::move(reinterpret_cast<RvdLogStream::SPtr&>(_LogStream));
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }

@@ -865,7 +865,7 @@ private:
 //  Default (no dependencies and default constructor) Create() declaration for a KShared derivation
 //
 #define KDeclareDefaultCreate(className, outputArgName, defaultTag) \
-    static NTSTATUS \
+    static ktl::StatusCode \
     Create( \
         className::SPtr& outputArgName, \
         KAllocator& Allocator, \
@@ -876,14 +876,14 @@ private:
 //  Default (no dependencies and default constructor) Create() definition for a KShared derivation
 //
 #define KDefineDefaultCreate(className, outputArgName) \
-    NTSTATUS \
+    ktl::StatusCode \
     className::Create( \
         className::SPtr& outputArgName, \
         KAllocator& Allocator, \
         std::uint32_t AllocationTag \
         ) \
     { \
-        NTSTATUS status; \
+        ktl::StatusCode status; \
         className::SPtr output; \
         \
         outputArgName = nullptr; \
@@ -892,25 +892,25 @@ private:
         \
         if (! output) \
         { \
-            status = STATUS_INSUFFICIENT_RESOURCES; \
+            status = ktl::status::insufficient_resources; \
             KTraceOutOfMemory(0, status, nullptr, 0, 0); \
             return status; \
         } \
         \
-        if (! NT_SUCCESS(output->Status())) \
+        if (! ktl::status::succeeded(output->Status())) \
         { \
             return output->Status(); \
         } \
         \
         outputArgName = std::move(output); \
-        return STATUS_SUCCESS; \
+        return ktl::status::success; \
     }
 
 //
 //  Create() declaration with a single argument passed to the constructor for a KShared derivation
 //
 #define KDeclareSingleArgumentCreate(outputClassName, implementationClassName, outputArgName, defaultTag, argType, argName) \
-    static NTSTATUS \
+    static ktl::StatusCode \
     Create( \
         outputClassName##::SPtr& outputArgName, \
         argType argName, \
@@ -922,7 +922,7 @@ private:
 //  Create() definition with a single argument passed to the constructor for a KShared derivation
 //
 #define KDefineSingleArgumentCreate(outputClassName, implementationClassName, outputArgName, argType, argName) \
-    NTSTATUS \
+    ktl::StatusCode \
     implementationClassName##::Create( \
         outputClassName##::SPtr& outputArgName, \
         argType argName, \
@@ -930,7 +930,7 @@ private:
         std::uint32_t AllocationTag\
         ) \
     { \
-        NTSTATUS status; \
+        ktl::StatusCode status; \
         outputClassName##::SPtr output; \
         \
         outputArgName = nullptr; \
@@ -939,18 +939,18 @@ private:
         \
         if (! output) \
         { \
-            status = STATUS_INSUFFICIENT_RESOURCES; \
+            status = ktl::status::insufficient_resources; \
             KTraceOutOfMemory(0, status, nullptr, 0, 0); \
             return status; \
         } \
         \
-        if (! NT_SUCCESS(output->Status())) \
+        if (! ktl::status::succeeded(output->Status())) \
         { \
             return output->Status(); \
         } \
         \
         outputArgName = std::move(output); \
-        return STATUS_SUCCESS; \
+        return ktl::status::success; \
     }
 
 
@@ -1275,13 +1275,13 @@ private:
 //
 
 #define K_WEAKREF_INTERFACE(IType) \
-    public:  virtual NTSTATUS IType##_GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) = 0; \
-             inline NTSTATUS GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) {return IType##_GetWeakIfRef(Result); }
+    public:  virtual ktl::StatusCode IType##_GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) = 0; \
+             inline ktl::StatusCode GetWeakIfRef(KSharedPtr<KWeakRef<IType>>& Result) {return IType##_GetWeakIfRef(Result); }
 
 
 #define K_WEAKREF_INTERFACE_IMP(IfType,ImpType) \
     private: \
-        NTSTATUS IfType##_GetWeakIfRef(KSharedPtr<KWeakRef<IfType>>& Result) override \
+        ktl::StatusCode IfType##_GetWeakIfRef(KSharedPtr<KWeakRef<IfType>>& Result) override \
         { \
             KSharedPtr<KWeakRef<ImpType>>    realWeakRefSPtr = GetWeakRef(); \
             \
@@ -1289,10 +1289,10 @@ private:
             if (interfaceMap == nullptr) \
             { \
                 Result = nullptr; \
-                return STATUS_INSUFFICIENT_RESOURCES; \
+                return ktl::status::insufficient_resources; \
             } \
             Result = (KWeakRef<IfType>*)interfaceMap; \
-            return STATUS_SUCCESS; \
+            return ktl::status::success; \
         }
 
 //* Class used to generate strongly typed weak reference types to type KWeakRefType<T> derivations
@@ -1464,11 +1464,11 @@ KWeakRefType<T>::KWeakRefType()
     _WeakRef = _new(KTL_TAG_WEAKREF, KAllocatorSupport::GetAllocator((T*)this)) KWeakRef<T>(this);
     if (!_WeakRef)
     {
-        KObjectMixInBase::FwdSetConstructorStatus((T*)this, STATUS_INSUFFICIENT_RESOURCES);
+        KObjectMixInBase::FwdSetConstructorStatus((T*)this, ktl::status::insufficient_resources);
         return;
     }
 
-    KAssert(NT_SUCCESS(_WeakRef->Status()));        // KWeakRef ctor is NOFAIL
+    KAssert(ktl::status::succeeded(_WeakRef->Status()));        // KWeakRef ctor is NOFAIL
 }
 
 template <class T>

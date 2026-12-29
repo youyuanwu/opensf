@@ -86,7 +86,7 @@ public:
 
 private:
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
     void
     OnStart() override;
@@ -101,7 +101,7 @@ private:
 
 private:
     RvdLogManagerImp::SPtr                  _LogManager;
-    NTSTATUS                                _StartStatus;
+    ktl::StatusCode                                _StartStatus;
 
     // Per operation state
     std::uint32_t                                   _CreationFlags;
@@ -115,7 +115,7 @@ private:
     RvdLogManagerImp::RvdOnDiskLog::SPtr    _OnDiskLog;
 };
 
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context)
 //
 // Public Factory
@@ -123,11 +123,11 @@ RvdLogManagerImp::CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context)
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncCreateLogImp(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -179,7 +179,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
-    _StartStatus = STATUS_SUCCESS;
+    _StartStatus = ktl::status::success;
 
     if (MaxAllowedStreams == 0)
     {
@@ -222,7 +222,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
-    _StartStatus = STATUS_SUCCESS;
+    _StartStatus = ktl::status::success;
 
     if (MaxAllowedStreams == 0)
     {
@@ -266,7 +266,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
-    _StartStatus = STATUS_SUCCESS;
+    _StartStatus = ktl::status::success;
 
     if (MaxAllowedStreams == 0)
     {
@@ -312,7 +312,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
     KAsyncContextBase::CompletionCallback CallbackPtr)
 {
     _FilePath.clear();
-    _StartStatus = STATUS_SUCCESS;
+    _StartStatus = ktl::status::success;
 
     if (MaxAllowedStreams == 0)
     {
@@ -346,7 +346,7 @@ RvdLogManagerImp::AsyncCreateLogImp::StartCreateLog(
 
 
 void
-RvdLogManagerImp::AsyncCreateLogImp::DoComplete(NTSTATUS Status)
+RvdLogManagerImp::AsyncCreateLogImp::DoComplete(ktl::StatusCode Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
                                         // See OnStart()
@@ -357,13 +357,13 @@ RvdLogManagerImp::AsyncCreateLogImp::DoComplete(NTSTATUS Status)
 void
 RvdLogManagerImp::AsyncCreateLogImp::OnStart()
 {
-    if (!NT_SUCCESS(_StartStatus))
+    if (!ktl::status::succeeded(_StartStatus))
     {
         Complete(_StartStatus);
         return;
     }
 
-    if (!NT_SUCCESS(_Config.Status()))
+    if (!ktl::status::succeeded(_Config.Status()))
     {
         // Bad Config
         Complete(_Config.Status());
@@ -384,10 +384,10 @@ RvdLogManagerImp::AsyncCreateLogImp::OnStart()
     {
         _DiskId = RvdDiskLogConstants::HardCodedVolumeGuid();
         auto status = RvdDiskLogConstants::ValidatePath(_FilePath);
-        if (!NT_SUCCESS(status)) { DoComplete(status); return; }
+        if (!ktl::status::succeeded(status)) { DoComplete(status); return; }
         if (_FilePath.size() >= RvdDiskLogConstants::MaxCreationPathSize)
         {
-            DoComplete(STATUS_OBJECT_PATH_INVALID);
+            DoComplete(ktl::status::object_path_invalid);
             return;
         }
     }
@@ -398,8 +398,8 @@ void
 RvdLogManagerImp::AsyncCreateLogImp::OnStartContinue()
 {
     RvdOnDiskLog::SPtr logObject;
-    NTSTATUS status = _LogManager->FindOrCreateLog(true, _DiskId, _LogId, _FilePath, logObject);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = _LogManager->FindOrCreateLog(true, _DiskId, _LogId, _FilePath, logObject);
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -408,7 +408,7 @@ RvdLogManagerImp::AsyncCreateLogImp::OnStartContinue()
     // Create the log asynchronously.
     RvdLogManagerImp::RvdOnDiskLog::AsyncCreateLog::SPtr createContext;
     status = logObject->CreateAsyncCreateLog(createContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -430,8 +430,8 @@ RvdLogManagerImp::AsyncCreateLogImp::CreateCompletionCallback(
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletingSubOp.Status();     // capture completion status locally
-    if (NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();     // capture completion status locally
+    if (ktl::status::succeeded(status))
     {
         (*_ResultLogPtr) = std::move(reinterpret_cast<RvdLog::SPtr&>(_OnDiskLog));       // return resulting sptr to RvdLog
     }

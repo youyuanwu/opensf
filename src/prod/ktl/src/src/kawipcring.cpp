@@ -72,7 +72,7 @@ KAWIpcRing::KAWIpcRing(
     _NumberEntries = _Ring->NumberEntries;
 }
 
-NTSTATUS KAWIpcRing::CreateAndInitialize(
+ktl::StatusCode KAWIpcRing::CreateAndInitialize(
     std::int32_t OwnerId,
     KAWIpcSharedMemory& RingSharedMemory,
     KAWIpcSharedMemory& MessageSharedMemory,
@@ -86,20 +86,20 @@ NTSTATUS KAWIpcRing::CreateAndInitialize(
     context = _new(AllocatorTag, Allocator) KAWIpcRing(OwnerId, RingSharedMemory, MessageSharedMemory, true);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcRing::Create(
+ktl::StatusCode KAWIpcRing::Create(
     std::int32_t OwnerId,
     KAWIpcSharedMemory& RingSharedMemory,
     KAWIpcSharedMemory& MessageSharedMemory,
@@ -113,29 +113,29 @@ NTSTATUS KAWIpcRing::Create(
     context = _new(AllocatorTag, Allocator) KAWIpcRing(OwnerId, RingSharedMemory, MessageSharedMemory, false);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 // STATUS_ARRAY_BOUNDS_EXCEEDED
 // STATUS_IMPLEMENTATION_LIMIT
 // STATUS_RING_NEWLY_EMPTY
 
-NTSTATUS KAWIpcRing::Enqueue(
+ktl::StatusCode KAWIpcRing::Enqueue(
     KAWIpcMessage* Message,
     std::uint8_t& WasEmpty
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     std::uint32_t messageOffset;
     PANDC oldPC;
     std::uint32_t oldP;
@@ -145,13 +145,13 @@ NTSTATUS KAWIpcRing::Enqueue(
 
     if (IsLockedForClose())
     {
-        return(STATUS_FILE_FORCED_CLOSED);
+        return(ktl::status::file_forced_closed);
     }
         
     messageOffset = _MessageSharedMemory->PtrToOffset(Message);
     
     status = Lock();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         // NOTE: Should only ever return here in unit test
         return(status);
@@ -161,7 +161,7 @@ NTSTATUS KAWIpcRing::Enqueue(
     oldPC.PAndC = _Ring->PC.PAndC;
     if (oldPC.a.P == oldPC.a.C)
     {
-        return(STATUS_ARRAY_BOUNDS_EXCEEDED);   // Full
+        return(ktl::status::array_bounds_exceeded);   // Full
     }
 
     // TODO: Consider usefulness of these error codes
@@ -184,20 +184,20 @@ NTSTATUS KAWIpcRing::Enqueue(
     _Ring->PC.a.P = newP;
 
 	KDbgCheckpointWDataInformational(0,
-						"Enqueue", STATUS_SUCCESS,
+						"Enqueue", ktl::status::success,
 						(std::uint64_t)this,
 						(std::uint64_t)Message,
 						(std::uint64_t)oldP,
 						(std::uint64_t)_Ring->PC.PAndC);
 	
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcRing::Dequeue(
+ktl::StatusCode KAWIpcRing::Dequeue(
     KAWIpcMessage*& Message
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     std::uint32_t messageOffset;
     PANDC oldPC;
     std::uint32_t oldC;
@@ -206,7 +206,7 @@ NTSTATUS KAWIpcRing::Dequeue(
     Message = nullptr;
     {        
         status = Lock();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -217,7 +217,7 @@ NTSTATUS KAWIpcRing::Dequeue(
         if (IsEmpty(oldPC))
         {
             _Ring->WaitingForEvent = 1;
-            return(STATUS_NOT_FOUND);
+            return(ktl::status::not_found);
         }
 
         oldC = oldPC.a.C;
@@ -232,29 +232,29 @@ NTSTATUS KAWIpcRing::Dequeue(
     Message->OwnerId = 0;
 
 	KDbgCheckpointWDataInformational(0,
-						"Dequeue", STATUS_SUCCESS,
+						"Dequeue", ktl::status::success,
 						(std::uint64_t)this,
 						(std::uint64_t)Message,
 						(std::uint64_t)newC,
 						(std::uint64_t)_Ring->PC.PAndC);
 	
 	
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcRing::LockForClose(
+ktl::StatusCode KAWIpcRing::LockForClose(
     )
 {
     std::int32_t expected = 0;
     return std::atomic_ref(_Ring->LockedForClose).compare_exchange_strong(expected, _OwnerId)
-        ? STATUS_SUCCESS : STATUS_FILE_FORCED_CLOSED;
+        ? ktl::status::success : ktl::status::file_forced_closed;
 }
 
-NTSTATUS KAWIpcRing::LockInternal(
+ktl::StatusCode KAWIpcRing::LockInternal(
     std::int32_t OwnerId
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     auto const deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
     std::int32_t result;
 
@@ -269,7 +269,7 @@ NTSTATUS KAWIpcRing::LockInternal(
                 // If a lock cannot be acquired within a minute then
                 // something is wrong and so we need to just failfast
                 //
-                status = STATUS_INVALID_LOCK_SEQUENCE;
+                status = ktl::status::invalid_lock_sequence;
                 KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)_Ring);
                 KInvariant(false);
                 return(status);
@@ -283,7 +283,7 @@ NTSTATUS KAWIpcRing::LockInternal(
         }
     } while (result != 0);
     
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 
@@ -293,6 +293,6 @@ void KAWIpcRing::BreakOwner(
 {
     if (std::atomic_ref(_Ring->Lock).compare_exchange_strong(OwnerId, 0))
     {
-        KTraceFailedAsyncRequest(STATUS_UNSUCCESSFUL, nullptr, (std::uint64_t)this, (std::uint64_t)OwnerId);
+        KTraceFailedAsyncRequest(ktl::status::unsuccessful, nullptr, (std::uint64_t)this, (std::uint64_t)OwnerId);
     }
 }

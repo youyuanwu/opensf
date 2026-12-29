@@ -26,7 +26,7 @@ class KTextFile : public KObject<KTextFile>, public KShared<KTextFile>
 public:
 
     static
-    NTSTATUS
+    ktl::StatusCode
     OpenSynchronous(
         std::wstring_view FileName,
         std::uint32_t MaxLineLength,
@@ -36,7 +36,7 @@ public:
         );
 
     static
-    NTSTATUS
+    ktl::StatusCode
     OpenAsynchronous(
         std::wstring_view FileName,
         std::uint32_t MaxLineLength,
@@ -59,9 +59,9 @@ public:
         return(_LineNumber);
     }
 
-    NTSTATUS ReadLine(std::wstring& line);
-    NTSTATUS ReadBinary(std::vector<std::byte>& result);
-    NTSTATUS ReadRawBinary(std::vector<std::byte>& result) const;
+    ktl::StatusCode ReadLine(std::wstring& line);
+    ktl::StatusCode ReadBinary(std::vector<std::byte>& result);
+    ktl::StatusCode ReadRawBinary(std::vector<std::byte>& result) const;
 
     static const wchar_t UnicodeBom = 0xFEFF;
 

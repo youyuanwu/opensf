@@ -52,20 +52,20 @@ std::expected<HANDLE, std::error_code> KXMCreateFileK(HANDLE DevFD, const char *
                             unsigned long *NumCacheEntries, std::uint8_t IsEventFile, FileMode Mode,
                             pid_t RemotePID, std::uint32_t Flags);
 
-NTSTATUS KXMReadFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
+ktl::StatusCode KXMReadFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
+ktl::StatusCode KXMWriteFileAsyncK(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMReadFileScatterAsyncK(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMReadFileScatterAsyncK(HANDLE DevFD, HANDLE FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileGatherAsyncK(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMWriteFileGatherAsyncK(HANDLE DevFD, HANDLE FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
 
-NTSTATUS KXMCloseFileK(HANDLE DevFD, HANDLE FileHandle);
+ktl::StatusCode KXMCloseFileK(HANDLE DevFD, HANDLE FileHandle);
 
-NTSTATUS KXMFlushBuffersFileK(HANDLE DevFD, HANDLE FileHandle);
+ktl::StatusCode KXMFlushBuffersFileK(HANDLE DevFD, HANDLE FileHandle);

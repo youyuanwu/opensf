@@ -96,7 +96,7 @@ KBitmap::KBitmap(
     SetConstructorStatus(Reuse(BitmapBuffer, BitmapBufferSize, NumberOfBits));
 }
 
-NTSTATUS
+ktl::StatusCode
 KBitmap::Reuse(
     /* BitmapBufferSize bytes */ void* BitmapBuffer,
     std::uint32_t BitmapBufferSize,
@@ -136,21 +136,21 @@ Return Value:
         //
 
         KAssert(false);
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     neededBufferSize = QueryRequiredBufferSize(NumberOfBits);
 
     if (BitmapBufferSize < neededBufferSize) {
         KAssert(false);
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     _Buffer = reinterpret_cast<std::uint8_t*>(BitmapBuffer);
     _BufferSize = BitmapBufferSize;
     _Bits = NumberOfBits;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void*
@@ -801,7 +801,7 @@ KAllocationBitmap::KAllocationBitmap(
     SetConstructorStatus(Initialize(NumberOfBits, IoBufferElement, AllocationTag));
 }
 
-NTSTATUS
+ktl::StatusCode
 KAllocationBitmap::Create(
     std::uint32_t NumberOfBits,
     KAllocationBitmap::SPtr& AllocatorBitmap,
@@ -810,27 +810,27 @@ KAllocationBitmap::Create(
     )
 {
     KAllocationBitmap* bitmap;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     bitmap = _new(AllocationTag, Allocator) KAllocationBitmap(NumberOfBits, AllocationTag);
 
     if (!bitmap) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = bitmap->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(bitmap);
         return status;
     }
 
     AllocatorBitmap = bitmap;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KAllocationBitmap::CreateFromIoBufferElement(
     std::uint32_t NumberOfBits,
     KIoBufferElement& IoBufferElement,
@@ -840,24 +840,24 @@ KAllocationBitmap::CreateFromIoBufferElement(
     )
 {
     KAllocationBitmap* bitmap;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     bitmap = _new(AllocationTag, Allocator) KAllocationBitmap(NumberOfBits, IoBufferElement, AllocationTag);
 
     if (!bitmap) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = bitmap->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(bitmap);
         return status;
     }
 
     AllocatorBitmap = bitmap;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 std::uint32_t
@@ -1479,7 +1479,7 @@ KAllocationBitmap::Cleanup(
     _FreeListBitmapRuns.reset();
 }
 
-NTSTATUS
+ktl::StatusCode
 KAllocationBitmap::Initialize(
     std::uint32_t NumberOfBits,
     std::uint32_t AllocationTag
@@ -1505,7 +1505,7 @@ Return Value:
 
 {
     std::uint32_t bitmapSize;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // The bitmap size must be properly aligned.
@@ -1519,7 +1519,7 @@ Return Value:
 
     status = KBuffer::Create(bitmapSize, _Buffer, GetThisAllocator(), AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -1541,7 +1541,7 @@ Return Value:
 
     status = CreateFreeList();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -1557,10 +1557,10 @@ Return Value:
 
     _FreeBits = NumberOfBits;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KAllocationBitmap::Initialize(
     std::uint32_t NumberOfBits,
     KIoBufferElement& IoBufferElement,
@@ -1589,7 +1589,7 @@ Return Value:
 
 {
     std::uint32_t bitmapSize;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     static_cast<void>(AllocationTag);
 
@@ -1605,7 +1605,7 @@ Return Value:
 
     if (IoBufferElement.QuerySize() < bitmapSize) {
         KAssert(false);
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     //
@@ -1626,7 +1626,7 @@ Return Value:
 
     status = CreateFreeList();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -1642,10 +1642,10 @@ Return Value:
 
     _FreeBits = NumberOfBits - _Bitmap.QueryNumberOfSetBits();
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KAllocationBitmap::CreateFreeList(
     )
 
@@ -1711,7 +1711,7 @@ Return Value:
     _FreeListBitmapRuns.reset(new (std::nothrow) BitmapRun[_NumberOfFreeListBitmapRuns]);
 
     if (!_FreeListBitmapRuns) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     //
@@ -1722,7 +1722,7 @@ Return Value:
         _FreeList.AppendTail(&_FreeListBitmapRuns[i]);
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void

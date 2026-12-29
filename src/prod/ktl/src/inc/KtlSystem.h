@@ -81,7 +81,7 @@ public:
     KThreadPool&
     DefaultSystemThreadPool() override;
 
-    NTSTATUS
+    ktl::StatusCode
     RegisterGlobalObject(
         /* null-terminated */ const wchar_t* ObjectName,
         KSharedBase& Object) override;
@@ -136,7 +136,7 @@ protected:
     //
     //  Default behavior: Returns STATUS_SUCCESS
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartSystemInstance(std::uint32_t MaxActiveDurationInMsecs);
 
     //  Inform the derivation that it should trigger a complete shutdown of its resources.
@@ -167,7 +167,7 @@ protected:
     //  Default Behavior:
     //      Returns STATUS_SUCCESS.
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartSystemInstanceShutdown();
 
     //  Allow the derivation to handle a timeout situation during the deactivation process.

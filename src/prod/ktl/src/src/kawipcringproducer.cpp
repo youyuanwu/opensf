@@ -36,7 +36,7 @@ KAWIpcRingProducer::~KAWIpcRingProducer()
 {
 }
 
-NTSTATUS KAWIpcRingProducer::Create(
+ktl::StatusCode KAWIpcRingProducer::Create(
     KAllocator& Allocator,
     std::uint32_t AllocatorTag,
     KAWIpcRingProducer::SPtr& Context
@@ -47,27 +47,27 @@ NTSTATUS KAWIpcRingProducer::Create(
     context = _new(AllocatorTag, Allocator) KAWIpcRingProducer();
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
 
-ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::OpenAsync(
+ktl::Awaitable<ktl::StatusCode> KAWIpcRingProducer::OpenAsync(
     KAWIpcRing& Ring,
     EVENTHANDLEFD EventHandleFd,
     KAsyncContextBase* const ParentAsync,
     KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     OpenAwaiter::SPtr awaiter;
     status = OpenAwaiter::Create(
@@ -78,7 +78,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -98,7 +98,7 @@ void KAWIpcRingProducer::OnServiceOpen()
 
 Task KAWIpcRingProducer::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -113,7 +113,7 @@ Task KAWIpcRingProducer::OpenTask()
                                        _EventHandleFd,
                                        _EventKicker);
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         status = KTimer::Create(_ThrottleTimer, GetThisAllocator(), GetThisAllocationTag());
     }
@@ -130,9 +130,9 @@ Task KAWIpcRingProducer::OpenTask()
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcRingProducer::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -143,7 +143,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -171,17 +171,17 @@ Task KAWIpcRingProducer::CloseTask()
     KAWIpcRingProducer::SPtr thisPtr = this;
     
     KDbgCheckpointWDataInformational(0,
-                        "KAWIpcRingProducer::CloseTask", STATUS_SUCCESS,
+                        "KAWIpcRingProducer::CloseTask", ktl::status::success,
                         (std::uint64_t)this,
                         (std::uint64_t)_Ring.RawPtr(),
                         (std::uint64_t)_EventKicker.RawPtr(),
                         (std::uint64_t)_EventHandleFd.Get());
     
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::ProduceAsync(
+ktl::Awaitable<ktl::StatusCode> KAWIpcRingProducer::ProduceAsync(
     KAWIpcMessage* Message
 )
 {
@@ -192,14 +192,14 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::ProduceAsync(
     static const std::uint32_t startThrottleDelayInMs = 1;
     static const std::uint32_t maxThrottleDelayInMs = 256;
     std::uint32_t throttleDelayInMs = startThrottleDelayInMs;
-    NTSTATUS status = STATUS_SUCCESS;
-    NTSTATUS statusDontCare;
+    ktl::StatusCode status = ktl::status::success;
+    ktl::StatusCode statusDontCare;
     std::uint8_t wasEmpty;
 
     do
     {
         status = _Ring->Enqueue(Message, wasEmpty);
-        if (status == STATUS_ARRAY_BOUNDS_EXCEEDED) {
+        if (status == ktl::status::array_bounds_exceeded) {
             //
             // Ring is full so we need to first check if the producer is shutting down and
             // then wait for space to free up. We
@@ -209,7 +209,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::ProduceAsync(
             //
             if (_IsCancelled)
             {
-                status = STATUS_CANCELLED;
+                status = ktl::status::cancelled;
                 break;
             }
 
@@ -219,7 +219,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::ProduceAsync(
             {
                 throttleDelayInMs = maxThrottleDelayInMs;
             }
-        } else if (! NT_SUCCESS(status)) {
+        } else if (! ktl::status::succeeded(status)) {
             //
             // Most likely the ring is shutdown by the consumer and so
             // we fail back
@@ -227,21 +227,21 @@ ktl::Awaitable<NTSTATUS> KAWIpcRingProducer::ProduceAsync(
             KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)_EventHandleFd.Get());
             break;
         }
-    } while (! NT_SUCCESS(status));
+    } while (! ktl::status::succeeded(status));
 
     //
     // See if we need to awaken the consumer
     //
-    if ((NT_SUCCESS(status) && (wasEmpty)))
+    if ((ktl::status::succeeded(status) && (wasEmpty)))
     {
         KDbgCheckpointWDataInformational(0,
-                            "Kick", STATUS_SUCCESS,
+                            "Kick", ktl::status::success,
                             (std::uint64_t)this,
                             (std::uint64_t)_Ring.RawPtr(),
                             (std::uint64_t)_EventKicker.RawPtr(),
                             (std::uint64_t)_EventHandleFd.Get());
         status = _EventKicker->Kick();
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, nullptr, (std::uint64_t)this, (std::uint64_t)_EventHandleFd.Get());
             //

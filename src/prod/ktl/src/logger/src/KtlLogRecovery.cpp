@@ -25,42 +25,42 @@ RvdLogRecoveryBase::~RvdLogRecoveryBase()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogRecoveryBase::Init()
 {
-    NTSTATUS status = _BlockDevice->AllocateNonContiguousReadContext(_BlockDeviceNonContiguousReadOp, KTL_TAG_LOGGER);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = _BlockDevice->AllocateNonContiguousReadContext(_BlockDeviceNonContiguousReadOp, KTL_TAG_LOGGER);
+    if (!ktl::status::succeeded(status))
     {
         AllocateTransferContextFailed(status, _BlockDevice, __LINE__);
         return status;
     }
 
     status = _BlockDevice->AllocateReadContext(_BlockDeviceReadOp0, KTL_TAG_LOGGER);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         AllocateTransferContextFailed(status, _BlockDevice, __LINE__);
         return status;
     }
 
     status = _BlockDevice->AllocateReadContext(_BlockDeviceReadOp1, KTL_TAG_LOGGER);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         AllocateTransferContextFailed(status, _BlockDevice, __LINE__);
         return status;
     }
 
     status = KIoBufferView::Create(_IoBufferView, GetThisAllocator(), KTL_TAG_LOGGER);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         MemoryAllocationFailed(__LINE__);
         return status;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
-RvdLogRecoveryBase::DoComplete(NTSTATUS Status)
+RvdLogRecoveryBase::DoComplete(ktl::StatusCode Status)
 {
     Complete(Status);
 }
@@ -91,14 +91,14 @@ RvdLogRecovery::StartRecovery(
     Start(ParentAsyncContext, CallbackPtr);
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogRecovery::SnapLogState(LogState::SPtr& Result)
 {
     LogState::SPtr result = nullptr;
     Result.Reset();
 
-    NTSTATUS    status = LogState::Create(KTL_TAG_LOGGER, GetThisAllocator(), result);
-    if (NT_SUCCESS(status))
+    ktl::StatusCode    status = LogState::Create(KTL_TAG_LOGGER, GetThisAllocator(), result);
+    if (ktl::status::succeeded(status))
     {
         KMemCpySafe(
             &result->_LogSignature[0], 
@@ -128,9 +128,9 @@ RvdLogRecovery::SnapLogState(LogState::SPtr& Result)
             RvdLogManager::AsyncCreateLog::MaxLogTypeLength*sizeof(wchar_t));
 
         try { result->_StreamDescs = std::vector<LogState::StreamDescriptor>(_Config.GetMaxNumberOfStreams()); }
-        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             for (std::uint32_t ix = 0; ix < _NumberOfStreams; ix++)
             {
@@ -156,8 +156,8 @@ RvdLogRecovery::SnapLogState(LogState::SPtr& Result)
 void
 RvdLogRecovery::OnStart()
 {
-    NTSTATUS status = Init();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Init();
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -192,8 +192,8 @@ RvdLogRecovery::FirstMasterBlockReadComplete(KAsyncContextBase* const Parent, KA
 {
     static_cast<void>(Parent);
     
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status))
     {
         PhysicalReadFailed(status, _BlockDevice, 0, RvdDiskLogConstants::MasterBlockSize, __LINE__);
         DoComplete(status);
@@ -202,7 +202,7 @@ RvdLogRecovery::FirstMasterBlockReadComplete(KAsyncContextBase* const Parent, KA
 
     RvdLogMasterBlock* masterBlk = (RvdLogMasterBlock*)_IoBuffer0->First()->GetBuffer();
     status = masterBlk->Validate(_LogId, _LogFileSize, 0);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         _FirstMasterBlockIsValid = false;
         FirstMasterBlockValidationFailed(status, _BlockDevice, *masterBlk);
@@ -259,8 +259,8 @@ RvdLogRecovery::SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, K
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status))
     {
         PhysicalReadFailed(
             status,
@@ -292,7 +292,7 @@ RvdLogRecovery::SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, K
     }
 
     // BUG, richhas, xxxxx, consider re-writing a bad Master Block iif one is good and the other is not.
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SecondMasterBlockValidationFailed(status, _BlockDevice, *masterBlk);
         if (!_FirstMasterBlockIsValid)
@@ -358,7 +358,7 @@ RvdLogRecovery::SecondMasterBlockReadComplete(KAsyncContextBase* const Parent, K
         // Configure KBlockFile to use sparse files
         //
         status = _BlockDevice->SetSparseFile(true);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, (std::uint64_t)_BlockDevice.RawPtr(), 0);
             DoComplete(status);
@@ -462,8 +462,8 @@ RvdLogRecovery::LastChunckReadComplete(KAsyncContextBase* const Parent, KAsyncCo
 
     std::uint64_t lastChunckNumber = _LogFileLsnSpace / _Config.GetMaxQueuedWriteDepth();
 
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status))
     {
         PhysicalReadFailed(
             status,
@@ -524,8 +524,8 @@ RvdLogRecovery::FirstChunckReadComplete(KAsyncContextBase* const Parent, KAsyncC
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status))
     {
         PhysicalReadFailed(
             status,
@@ -574,11 +574,11 @@ RvdLogRecovery::FirstChunckReadComplete(KAsyncContextBase* const Parent, KAsyncC
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogRecovery::StartNextChunckRead(
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     std::uint64_t readOffset;
 
     readOffset = (_AllocatedRanges[_AllocatedRangeIndex].Offset + (std::uint64_t)_ChunckIndexInRange * (std::uint64_t)_Config.GetMaxQueuedWriteDepth());
@@ -602,7 +602,7 @@ RvdLogRecovery::StartNextChunckRead(
                 //
                 // All allocation processed
                 //
-                return(STATUS_NO_MORE_ENTRIES);
+                return(ktl::status::no_more_entries);
             }
 
             topOffset = _AllocatedRanges[_AllocatedRangeIndex].Offset + _AllocatedRanges[_AllocatedRangeIndex].Length;
@@ -629,7 +629,7 @@ RvdLogRecovery::StartNextChunckRead(
             //
             // All allocation processed
             //
-            return(STATUS_NO_MORE_ENTRIES);
+            return(ktl::status::no_more_entries);
         }
 
         std::uint64_t bottomOffset;
@@ -675,7 +675,7 @@ RvdLogRecovery::StartNextChunckRead(
 
     if (!K_ASYNC_SUCCESS(status))
     {
-        KInvariant(status != STATUS_NO_MORE_ENTRIES);
+        KInvariant(status != ktl::status::no_more_entries);
 
         PhysicalStartReadFailed(
             status,
@@ -696,8 +696,8 @@ RvdLogRecovery::GetAllocatedRangesComplete(KAsyncContextBase* const Parent, KAsy
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status))
     {
         // TODO: Define a new failure report routine
         PhysicalReadFailed(
@@ -750,7 +750,7 @@ RvdLogRecovery::GetAllocatedRangesComplete(KAsyncContextBase* const Parent, KAsy
     _LowChunkIndex = (std::uint32_t)-1;
 
     status = StartNextChunckRead();
-    if (status == STATUS_NO_MORE_ENTRIES)
+    if (status == ktl::status::no_more_entries)
     {
         //
         // There are no more allocations - hand off to normal recovery
@@ -775,8 +775,8 @@ RvdLogRecovery::ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContex
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status))
     {
         PhysicalReadFailed(
             status,
@@ -824,7 +824,7 @@ RvdLogRecovery::ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContex
             //
             _HighChunkIndex = _CurrentChunckIndex;
 
-            KDbgCheckpointWData(0, "Recovery HighAndLow", STATUS_SUCCESS, (std::uint64_t)this, _LowChunkIndex, _HighChunkIndex, 0);
+            KDbgCheckpointWData(0, "Recovery HighAndLow", ktl::status::success, (std::uint64_t)this, _LowChunkIndex, _HighChunkIndex, 0);
             DetermineChuncksComplete(_LowChunkIndex, _HighChunkIndex+1);
             return;
         }
@@ -834,7 +834,7 @@ RvdLogRecovery::ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContex
     // Move forward to the next chunk
     //
     status = StartNextChunckRead();
-    if (status == STATUS_NO_MORE_ENTRIES)
+    if (status == ktl::status::no_more_entries)
     {
         //
         // There are no more allocations - hand off to normal recovery
@@ -861,7 +861,7 @@ RvdLogRecovery::DetermineChuncksComplete(
     std::uint64_t LogFileNumberOfChuncks
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _LogFileNumberOfChuncks = LogFileNumberOfChuncks;
     _MaxCheckPointLogRecordSize = RvdLogPhysicalCheckpointRecord::ComputeMaxSizeOnDisk(_Config);
@@ -871,7 +871,7 @@ RvdLogRecovery::DetermineChuncksComplete(
     catch (const std::bad_alloc&)
     {
         MemoryAllocationFailed(__LINE__);
-        DoComplete(STATUS_INSUFFICIENT_RESOURCES);
+        DoComplete(ktl::status::insufficient_resources);
         return;
     }
 
@@ -892,14 +892,14 @@ RvdLogRecovery::DetermineChuncksComplete(
         KTL_TAG_LOGGER,
         GetThisAllocator());
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         LogRecordReaderCreationFailed(status, __LINE__);
         DoComplete(status);
         return;
     }
 
-    _ValidationProcessStatus = STATUS_SUCCESS;
+    _ValidationProcessStatus = ktl::status::success;
     _LowSearchChunkNumber = LowSearchChunckNumber;
     _SearchSpaceStep = 1;
     _MaxNumberOfSearchChunks = _LogFileNumberOfChuncks;
@@ -932,10 +932,10 @@ RvdLogRecovery::ReadLowChunck()
         bufferLength = _MinNonContiguousReadBufferLength;
     }
 
-    KDbgCheckpointWData(0, "ReadNonContiguous", STATUS_SUCCESS, 
+    KDbgCheckpointWData(0, "ReadNonContiguous", ktl::status::success,
         fileOffset, _Config.GetMaxQueuedWriteDepth(), bufferLength, 0); 
     
-    NTSTATUS status = _BlockDevice->ReadNonContiguous(
+    ktl::StatusCode status = _BlockDevice->ReadNonContiguous(
         fileOffset,
         _Config.GetMaxQueuedWriteDepth(),
         bufferLength,
@@ -968,11 +968,11 @@ RvdLogRecovery::ReadLowChunckComplete(KAsyncContextBase* const Parent, KAsyncCon
 {
     static_cast<void>(Parent);
     
-    KDbgCheckpointWData(0, "ReadNonContiguous Complete", STATUS_SUCCESS, 
+    KDbgCheckpointWData(0, "ReadNonContiguous Complete", ktl::status::success,
         ToFileOffsetFromChunk(_LowSearchChunkNumber), _Config.GetMaxQueuedWriteDepth(), 0, 0);
     
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status))
     {
         PhysicalReadFailed(
             status,
@@ -996,9 +996,9 @@ RvdLogRecovery::SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncC
 {
     static_cast<void>(Parent);
     
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
 
-    NTSTATUS expected = STATUS_SUCCESS;
+    ktl::StatusCode expected = ktl::status::success;
     _ValidationProcessStatus.compare_exchange_strong(expected, status);
     KAssert(_ReadOpCount > 0);
     if (--_ReadOpCount != 0)
@@ -1006,7 +1006,7 @@ RvdLogRecovery::SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncC
         return;
     }
 
-    if (!NT_SUCCESS(_ValidationProcessStatus))
+    if (!ktl::status::succeeded(_ValidationProcessStatus))
     {
         SplitReadFailed(_ValidationProcessStatus);
         DoComplete(_ValidationProcessStatus);
@@ -1055,7 +1055,7 @@ RvdLogRecovery::SplitRecordReadComplete(KAsyncContextBase* const Parent, KAsyncC
 
 // TODO: Get rid of the extra KDbgCheckpointWData
 
-NTSTATUS RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
+ktl::StatusCode RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
     KIoBuffer& ChunkIoBuffer,
     KIoBufferElement& ChunkIoBufferElementHint,
     std::uint32_t ChunkIoBufferPositionHint,
@@ -1070,7 +1070,7 @@ NTSTATUS RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
     // will copy the record header plus the following metadata if not
     // contiguous or if contiguous, return a pointer into the KIoBuffer
     //
-    NTSTATUS status;
+    ktl::StatusCode status;
     std::uint8_t b;
     std::uint32_t sizeNeeded;
     std::uint32_t sizeLeftInIoBuffer;
@@ -1097,7 +1097,7 @@ NTSTATUS RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
     if (RecordHeaderCopy == nullptr)
     {           
         status = KBuffer::Create(sizeNeeded, ChunkRecordHeaderAndMetadataBuffer, GetThisAllocator());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -1106,7 +1106,7 @@ NTSTATUS RvdLogRecovery::GetCurrentChunkRecordAndMetadata(
         KInvariant(b);
     }
     
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 RvdLogRecordHeader* RvdLogRecovery::GetCurrentChunkRecordHeader(
@@ -1151,7 +1151,7 @@ RvdLogRecovery::SearchLowChunckRead(std::uint8_t IsContinuedSplitRead)
     std::uint8_t                 foundValidRecord = false;
     std::uint8_t                 foundHole = false;
     std::uint32_t                   chunkSizeRead = _IoBuffer0->QuerySize();
-    NTSTATUS                status;
+    ktl::StatusCode                status;
     std::uint64_t               currentChunkFileOffset = 0;
 
     std::uint32_t                   splitReadOffset = 0;
@@ -1212,7 +1212,7 @@ RvdLogRecovery::SearchLowChunckRead(std::uint8_t IsContinuedSplitRead)
                                                       currentChunkOffset - splitReadOffset,
                                                       currentChunkRecord,
                                                       currentRecordHeaderBuffer, currentRecordHeaderBufferSize);
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 //
                 // Probably an out of memory error
@@ -1249,7 +1249,7 @@ RvdLogRecovery::SearchLowChunckRead(std::uint8_t IsContinuedSplitRead)
                     GetThisAllocator(),
                     KTL_TAG_LOGGER);
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     KIoBufferElementCreationFailed(status, __LINE__);
                     DoComplete(status);
@@ -1549,10 +1549,10 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, 
 {
     static_cast<void>(Parent);
     
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
 
     // NOTE: Multiple completions could be in flight for this logical read due to file wrap - see StartMultipartRead()
-    NTSTATUS expected = STATUS_SUCCESS;
+    ktl::StatusCode expected = ktl::status::success;
     _ValidationProcessStatus.compare_exchange_strong(expected, status);
     KAssert(_ReadOpCount > 0);
     if (--_ReadOpCount != 0)
@@ -1562,7 +1562,7 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, 
     }
 
     // Logical read is complete
-    if (!NT_SUCCESS(_ValidationProcessStatus))
+    if (!ktl::status::succeeded(_ValidationProcessStatus))
     {
         MultipartReadFailed(_ValidationProcessStatus, __LINE__);
         DoComplete(_ValidationProcessStatus);
@@ -1586,14 +1586,14 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, 
 
         // Hint to prefast
 
-        NTSTATUS status1 = KIoBufferElement::CreateNew(
+        ktl::StatusCode status1 = KIoBufferElement::CreateNew(
             _MultipartReadSize,
             b,
             (void*&)bPtr,
             GetThisAllocator(),
             KTL_TAG_LOGGER);
 
-        if (!NT_SUCCESS(status1))
+        if (!ktl::status::succeeded(status1))
         {
             KIoBufferElementCreationFailed(status1, __LINE__);
             DoComplete(status1);
@@ -1646,9 +1646,9 @@ RvdLogRecovery::SearchFinalHighLsnReadComplete(KAsyncContextBase* const Parent, 
             // May have the valid start of a record
 
             // Finish validation of the header and metadata
-            NTSTATUS status1 = currentRecord->ChecksumIsValid(_IoBuffer0->QuerySize() - static_cast<std::uint32_t>(currentOffset));
+            ktl::StatusCode status1 = currentRecord->ChecksumIsValid(_IoBuffer0->QuerySize() - static_cast<std::uint32_t>(currentOffset));
                     
-            if (NT_SUCCESS(status1))
+            if (ktl::status::succeeded(status1))
             {
                 // We have physically a correct record (header). Must be higher in LSN space than observed to
                 // be interesting as we are searching for the head of the log
@@ -1804,10 +1804,10 @@ RvdLogRecovery::LowestHeadRecordReadComplete(KAsyncContextBase* const Parent, KA
 {
     static_cast<void>(Parent);
     
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
     CompletedContext.Reuse();
 
-    if (status == STATUS_CRC_ERROR)
+    if (status == ktl::status::crc_error)
     {
         if ((_LowestHeadLsn == _HighestCompletedLsn)
             || (_HighestCompletedLsn.IsNull() && _LowestHeadLsn == RvdLogLsn::Min()))
@@ -1825,7 +1825,7 @@ RvdLogRecovery::LowestHeadRecordReadComplete(KAsyncContextBase* const Parent, KA
         }
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         RecordReaderFailed(status, _LowestHeadLsn, __LINE__);
         DoComplete(status);
@@ -1932,7 +1932,7 @@ RvdLogRecovery::LowestHeadRecordReadComplete(KAsyncContextBase* const Parent, KA
             recordHeader->LogStreamType,
             tPtr);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             ValidateUserRecordFailed(*recordHeader, __LINE__);
 
@@ -1998,10 +1998,10 @@ RvdLogRecovery::ReadLastCheckpointComplete(KAsyncContextBase* const Parent, KAsy
 {
     static_cast<void>(Parent);
     
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
     CompletedContext.Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         RecordReaderFailed(status, _HighestCheckpointLsn, __LINE__);
         DoComplete(status);
@@ -2172,10 +2172,10 @@ RvdLogRecovery::ReadNextCompletedLsnCallback(KAsyncContextBase* const Parent, KA
 {
     static_cast<void>(Parent);
     
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
     CompletedContext.Reuse();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         RecordReaderFailed(status, _NextLsnToWrite, __LINE__);
         DoComplete(status);
@@ -2269,7 +2269,7 @@ RvdLogRecovery::AllStreamLimitsRecovered()
     //    LSN space in the interval [_LowestLsn, _NextLsnToWrite -1] will reveal additional
     //    faults.
     ReportPhysicalLogRecovered(_LogFileFreeSpace, _LowestLsn, _NextLsnToWrite, _HighestCompletedLsn, _HighestCheckpointLsn);
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 
 
@@ -2311,8 +2311,8 @@ RvdLogRecovery::StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead
     _IoBuffer0.Reset();
     _IoBuffer1.Reset();
 
-    _ValidationProcessStatus = STATUS_SUCCESS;
-    NTSTATUS status = _BlockDevice->Read(
+    _ValidationProcessStatus = ktl::status::success;
+    ktl::StatusCode status = _BlockDevice->Read(
         firstOffset,
         firstSegSize,
         true,                   // contiguous buffer
@@ -2348,7 +2348,7 @@ RvdLogRecovery::StartMultipartRead(RvdLogLsn LsnToRead, std::uint32_t SizeToRead
 
         if (!K_ASYNC_SUCCESS(status))
         {
-            NTSTATUS expected = STATUS_SUCCESS;
+            ktl::StatusCode expected = ktl::status::success;
             _ValidationProcessStatus.compare_exchange_strong(expected, status);
             if (--_ReadOpCount == 0)
             {
@@ -2394,14 +2394,14 @@ RvdLogRecovery::CompleteWithEmptyLogIndication()
     _HighestCheckpointLsn = RvdLogLsn::Null();
     _NumberOfStreams = 1;
 
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 
 
 //*** Support class implementations for Log recovery and verification
 
 //** Log File Recovery/Verification Record Reader implementation
-NTSTATUS
+ktl::StatusCode
 RvdLogRecoveryBase::RecordReader::Create(
     KBlockDevice::SPtr FromBlockDevice,
     RvdLogConfig& Config,
@@ -2415,11 +2415,11 @@ RvdLogRecoveryBase::RecordReader::Create(
     Result = _new(AllocationTag, Allocator) RecordReader(FromBlockDevice, Config, LogSpace, LogId, LogSignature);
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -2438,13 +2438,13 @@ RvdLogRecoveryBase::RecordReader::RecordReader(
         _LogSignature(LogSignature),
         _Config(Config)
 {
-    NTSTATUS status = _BlockDevice->AllocateReadContext(_ReadOp0);
-    if (NT_SUCCESS(status))
+    ktl::StatusCode status = _BlockDevice->AllocateReadContext(_ReadOp0);
+    if (ktl::status::succeeded(status))
     {
         status = _BlockDevice->AllocateReadContext(_ReadOp1);
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
     }
@@ -2485,7 +2485,7 @@ RvdLogRecoveryBase::RecordReader::StartPhysicalRead(
 }
 
 void
-RvdLogRecoveryBase::RecordReader::DoComplete(NTSTATUS Status)
+RvdLogRecoveryBase::RecordReader::DoComplete(ktl::StatusCode Status)
 {
     _IoBuffer0.Reset();
     _IoBuffer1.Reset();
@@ -2499,7 +2499,7 @@ RvdLogRecoveryBase::RecordReader::OnStart()
     // Read first block of record's header
     std::uint64_t           offset = _IsDoingLsnRead ? RvdLogRecordHeader::ToFileAddress(_Lsn, _LogSpace)
                                                     : _FileOffet;
-    NTSTATUS status = _BlockDevice->Read(
+    ktl::StatusCode status = _BlockDevice->Read(
         offset,
         RvdDiskLogConstants::BlockSize,
         true,                   // contiguous buffer
@@ -2508,7 +2508,7 @@ RvdLogRecoveryBase::RecordReader::OnStart()
         this,
         _ReadOp0);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -2518,9 +2518,9 @@ RvdLogRecoveryBase::RecordReader::OnStart()
 void
 RvdLogRecoveryBase::RecordReader::HeaderReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
 {
-    NTSTATUS status = CompletedContext.Status();
+    ktl::StatusCode status = CompletedContext.Status();
     CompletedContext.Reuse();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -2590,7 +2590,7 @@ RvdLogRecoveryBase::RecordReader::HeaderReadComplete(KAsyncContextBase* const Pa
     }
     KAssert((secondSegSize + firstSegSize) == remainingSizeToRead);
 
-    _StatusOfOtherOp = STATUS_SUCCESS;
+    _StatusOfOtherOp = ktl::status::success;
     status = _BlockDevice->Read(
         firstSegOffset,
         firstSegSize,
@@ -2645,8 +2645,8 @@ RvdLogRecoveryBase::RecordReader::RecordReadComplete(KAsyncContextBase* const Pa
     KInvariant(this == Parent);
     KInvariant(IsInApartment());
 
-    NTSTATUS status = CompletedContext.Status();
-    if (!NT_SUCCESS(status) && (_StatusOfOtherOp == STATUS_SUCCESS))
+    ktl::StatusCode status = CompletedContext.Status();
+    if (!ktl::status::succeeded(status) && (_StatusOfOtherOp == ktl::status::success))
     {
         _StatusOfOtherOp = status;
         return;
@@ -2659,7 +2659,7 @@ RvdLogRecoveryBase::RecordReader::RecordReadComplete(KAsyncContextBase* const Pa
         return;     // All reads are not done
     }
 
-    if (!NT_SUCCESS(_StatusOfOtherOp))
+    if (!ktl::status::succeeded(_StatusOfOtherOp))
     {
         DoComplete(_StatusOfOtherOp);
         return;
@@ -2671,7 +2671,7 @@ RvdLogRecoveryBase::RecordReader::RecordReadComplete(KAsyncContextBase* const Pa
 void
 RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     // At this point we have finished all reads and have up to three buffers to merge together
     if (_IoBuffer1 != nullptr)
@@ -2686,7 +2686,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
             GetThisAllocator(),
             KTL_TAG_LOGGER);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             DoComplete(status);
             return;
@@ -2718,7 +2718,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         RvdLogRecordHeader* recordHeader = (RvdLogRecordHeader*)bPtr;
 
         status = recordHeader->ChecksumIsValid(_TotalSizeToRead);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, _TotalSizeToRead);          
             DoComplete(status);
@@ -2737,7 +2737,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
         RvdLogRecordHeader* recordHeader = (RvdLogRecordHeader*)_IoBuffer0->First()->GetBuffer();
         
         status = recordHeader->ChecksumIsValid(_IoBuffer0->First()->QuerySize());
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, _IoBuffer0->First()->QuerySize());          
             DoComplete(status);
@@ -2747,7 +2747,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
 
     (*_ResultingIoBuffer) = std::move(_IoBuffer0);
 
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }
 
 //** Surface scan logic
@@ -3071,7 +3071,7 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
                 _HighestCompletedLsn.Get(),
                 _HighestCheckpointLsn.Get());
 
-            DoComplete(STATUS_SUCCESS);
+            DoComplete(ktl::status::success);
             return;
         }
 
@@ -3088,12 +3088,12 @@ RvdLogRecoveryBase::RecordReader::FinishRecordRead()
     LogValidator::SurfaceScanReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext)
     // Continued from ContinueSurfaceScan()
     {
-        NTSTATUS status = CompletedContext.Status();
+        ktl::StatusCode status = CompletedContext.Status();
         CompletedContext.Reuse();
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
-            if ((status == STATUS_CRC_ERROR) || (status == K_STATUS_LOG_STRUCTURE_FAULT))
+            if ((status == ktl::status::crc_error) || (status == K_STATUS_LOG_STRUCTURE_FAULT))
             {
                 // Expected errors from an invalid record
                 if (_SurfaceScanState != ScanningInvalidRegion)

@@ -44,7 +44,7 @@ KAsyncEvent::SetEvent()
                 while (_Waiters.Count() > 0)
                 {
                     WaitContext* nextWaiter = _Waiters.RemoveHead();
-                    nextWaiter->Complete(STATUS_SUCCESS);
+                    nextWaiter->Complete(ktl::status::success);
                 }
             }
             else    // Auto Reset mode
@@ -58,7 +58,7 @@ KAsyncEvent::SetEvent()
     if (waiter != nullptr)
     {
         // Let first waiter go
-        waiter->Complete(STATUS_SUCCESS);
+        waiter->Complete(ktl::status::success);
     }
 }
 
@@ -119,7 +119,7 @@ KAsyncEvent::Wait(WaitContext* const NewWaiter)
 
     if (completeNewWaiter)
     {
-        NewWaiter->Complete(STATUS_SUCCESS);
+        NewWaiter->Complete(ktl::status::success);
     }
 }
 
@@ -136,7 +136,7 @@ KAsyncEvent::CancelWait(WaitContext* const Waiter)
     if (waiterRemoved != nullptr)
     {
         KAssert(Waiter == waiterRemoved);
-        std::uint8_t completeAccepted =  Waiter->Complete(STATUS_CANCELLED);
+        std::uint8_t completeAccepted =  Waiter->Complete(ktl::status::cancelled);
         KFatal(completeAccepted);
     }
 }
@@ -150,7 +150,7 @@ KAsyncEvent::ChangeMode(std::uint8_t IsManualReset)
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KAsyncEvent::CreateWaitContext(
     std::uint32_t AllocationTag,
     KAllocator& Allocator,
@@ -159,11 +159,11 @@ KAsyncEvent::CreateWaitContext(
     Context = _new(AllocationTag, Allocator) WaitContext(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }

@@ -33,7 +33,7 @@ KSynchronizer::KSynchronizer(
         IsManualReset,      // IsManualReset
         false               // InitialState
         ),
-    _CompletionStatus(STATUS_SUCCESS)
+    _CompletionStatus(ktl::status::success)
 {
     _Callback.Bind(this, &KSynchronizer::AsyncCompletion);
     SetConstructorStatus(_Event.Status());
@@ -54,7 +54,7 @@ KSynchronizer::operator KAsyncContextBase::CompletionCallback()
     return _Callback;
 }    
 
-NTSTATUS
+ktl::StatusCode
 KSynchronizer::WaitForCompletion(
     std::uint32_t TimeoutInMilliseconds,
     PBOOLEAN IsCompleted
@@ -68,7 +68,7 @@ KSynchronizer::WaitForCompletion(
             *IsCompleted = false;
         }
         
-        return STATUS_IO_TIMEOUT;
+        return ktl::status::io_timeout;
     }
     else
     {        
@@ -84,7 +84,7 @@ KSynchronizer::WaitForCompletion(
 void KSynchronizer::Reset()
 {
     _Event.ResetEvent();
-    _CompletionStatus = STATUS_SUCCESS;
+    _CompletionStatus = ktl::status::success;
 }
 
 void

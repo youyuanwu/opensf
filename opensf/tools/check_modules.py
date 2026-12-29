@@ -237,6 +237,8 @@ def main():
             scanned += 1
             errors.extend(check_map(build, obj, sdk_imports, target))
         source = Path(entry["directory"]) / entry["file"]
+        if source.name != "KStatusInterop.cpp":
+            forbidden += ("/compat/sdk/ntstatus.h",)
         if "/kxm/user/" not in source.as_posix() and target != "KCompletionQueueTest":
             forbidden += ("/kxm/user/inc/KXMApi.h", "/kxm/common/KUShared.h")
             if target in KTL_TARGETS:

@@ -88,7 +88,7 @@ inline void InvokeKtlTraceCallback(
 
 class __KDbgFuncTracker
 {
-    NTSTATUS    _ExitCode;
+    ktl::StatusCode    _ExitCode;
     const char *_FuncName;
     const char *_Message;
 public:
@@ -100,7 +100,7 @@ public:
          _Message = "";
      }
 
-     void SetStatus(NTSTATUS Code, const char* Message)
+     void SetStatus(ktl::StatusCode Code, const char* Message)
      {
           _ExitCode = Code;
           _Message = Message;
@@ -132,7 +132,7 @@ namespace ktl::detail
     }
 
     template<size_t N>
-    NTSTATUS vformat_trace(char (&buffer)[N], char const* format, va_list args)
+    ktl::StatusCode vformat_trace(char (&buffer)[N], char const* format, va_list args)
     {
         auto length = std::vsnprintf(buffer, N, format, args);
         if (length < 0) { buffer[0] = '\0'; }
@@ -140,13 +140,13 @@ namespace ktl::detail
     }
 }
 
-inline NTSTATUS __KDbgPrintf(const char *Fmt, ...)
+inline ktl::StatusCode __KDbgPrintf(const char *Fmt, ...)
 {
     char Dest[512];
     va_list args;
     va_start(args, Fmt);
 
-    NTSTATUS Res = ktl::detail::vformat_trace(Dest, Fmt, args);
+    ktl::StatusCode Res = ktl::detail::vformat_trace(Dest, Fmt, args);
     va_end(args);
     TRACE_EID_DBG_PRINTF(Dest);
 
@@ -163,11 +163,11 @@ inline NTSTATUS __KDbgPrintf(const char *Fmt, ...)
     return Res;
 }
 
-inline NTSTATUS __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
+inline ktl::StatusCode __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
 {
     char Dest[512];
 
-    NTSTATUS Res = ktl::detail::vformat_trace(Dest, Fmt, Args);
+    ktl::StatusCode Res = ktl::detail::vformat_trace(Dest, Fmt, Args);
     TRACE_EID_DBG_PRINTF(Dest);
     
     if (IsKtlTraceCallbackEnabled())
@@ -183,13 +183,13 @@ inline NTSTATUS __KDbgPrintfVarArgs(const char *Fmt, va_list Args)
     return Res;
 }
 
-inline NTSTATUS __KDbgPrintfInformational(const char *Fmt, ...)
+inline ktl::StatusCode __KDbgPrintfInformational(const char *Fmt, ...)
 {
     char Dest[512];
     va_list args;
     va_start(args, Fmt);
 
-    NTSTATUS Res = ktl::detail::vformat_trace(Dest, Fmt, args);
+    ktl::StatusCode Res = ktl::detail::vformat_trace(Dest, Fmt, args);
     va_end(args);
     TRACE_EID_DBG_PRINTF_INFORMATIONAL(Dest);
     
@@ -281,7 +281,7 @@ inline void __KDbgCheckpointInformational(KActivityId Id, const char* Message, c
 inline void __KDbgCheckpointWData(
                     std::uint32_t Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
@@ -320,7 +320,7 @@ inline void __KDbgCheckpointWData(
 inline void __KDbgCheckpointWData(
                     KActivityId Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
@@ -359,7 +359,7 @@ inline void __KDbgCheckpointWData(
 inline void __KDbgCheckpointWDataInformational(
                     KActivityId Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
@@ -398,7 +398,7 @@ inline void __KDbgCheckpointWDataInformational(
 inline void __KDbgCheckpointWStatus(
                     std::uint32_t Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     const char* Func,
                     int Line,
                     const char* File)
@@ -429,7 +429,7 @@ inline void __KDbgCheckpointWStatus(
 inline void __KDbgCheckpointWStatus(
                     KActivityId Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     const char* Func,
                     int Line,
                     const char* File)
@@ -460,7 +460,7 @@ inline void __KDbgCheckpointWStatus(
 inline void __KDbgCheckpointWStatusInformational(
                     KActivityId Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     const char* Func,
                     int Line,
                     const char* File)
@@ -492,7 +492,7 @@ inline void __KDbgCheckpointWStatusInformational(
 inline void __KDbgErrorWData(
                     KActivityId Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     std::uint64_t D1,
                     std::uint64_t D2,
                     std::uint64_t D3,
@@ -531,7 +531,7 @@ inline void __KDbgErrorWData(
 inline void __KDbgErrorWStatus(
                     KActivityId Id,
                     const char* Message,
-                    NTSTATUS Status,
+                    ktl::StatusCode Status,
                     const char* Func,
                     int Line,
                     const char* File)
@@ -607,7 +607,7 @@ __declspec(selectany) volatile std::uint8_t KDbgMirrorToDebugger = false;
 inline void
 __KTraceOutOfMemory(
     KActivityId ActivityId,
-    NTSTATUS Status,
+    ktl::StatusCode Status,
     void* ContextPointer,
     std::uint64_t D1,
     std::uint64_t D2,
@@ -670,7 +670,7 @@ __KTraceOutOfMemory(
 
 inline void
 __KTraceFailedAsyncRequest(
-    NTSTATUS Status,
+    ktl::StatusCode Status,
     KAsyncContextBase *AsyncContext,
     std::uint64_t D1,
     std::uint64_t D2,

@@ -13,7 +13,7 @@ public:
     virtual void
     QueryLogStreamId(RvdLogStreamId& LogStreamId) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecordRange(
         RvdLogAsn* const LowestAsn,
         RvdLogAsn* const HighestAsn,
@@ -156,7 +156,7 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncWriteContext(AsyncWriteContext::SPtr& Context) = 0;
 
     class AsyncReadContext abstract : public KAsyncContextBase
@@ -219,7 +219,7 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncReadContext(AsyncReadContext::SPtr& Context) = 0;
 
     //
@@ -242,7 +242,7 @@ public:
         eDispositionNone = 2,       // The log record does not exist.
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecord(
         RvdLogAsn RecordAsn,
         std::uint64_t* const Version,
@@ -251,7 +251,7 @@ public:
         std::uint64_t* const DebugInfo1 = nullptr) = 0;
 
     
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecord(
         RvdLogAsn& RecordAsn,
         RvdLogStream::AsyncReadContext::ReadType Type,
@@ -273,7 +273,7 @@ public:
     //
     struct RecordMetadata;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     QueryRecords(
         RvdLogAsn LowestAsn,
         RvdLogAsn HighestAsn,
@@ -287,7 +287,7 @@ public:
     //
     //  Version is the version number for the record to delete
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     DeleteRecord(
         RvdLogAsn RecordAsn,
         std::uint64_t Version) = 0;
@@ -345,9 +345,9 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateUpdateReservationContext(AsyncReservationContext::SPtr& Context) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     SetTruncationCompletionEvent(KAsyncEvent* const EventToSignal) = 0;
     

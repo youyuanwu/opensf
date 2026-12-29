@@ -65,7 +65,7 @@ bool KThreadPool::TrySubmit(void (*callback)(void*), void* context)
     }
 }
  
-NTSTATUS
+ktl::StatusCode
 KThreadPool::RegisterIoCompletionCallback(
     void* Handle,
     IoCompletionCallback CompletionCallback,
@@ -78,7 +78,7 @@ KThreadPool::RegisterIoCompletionCallback(
     static_cast<void>(Context);
     static_cast<void>(RegistrationContext);
 
-    return STATUS_NOT_SUPPORTED;
+    return ktl::status::not_supported;
 }
 
 void
@@ -236,16 +236,16 @@ namespace
     public:
         std::uint32_t Capacity = CPU_SETSIZE;
 
-        NTSTATUS Load()
+        ktl::StatusCode Load()
         {
             // The kernel requires space for its entire CPU mask, even for a small cpuset.
             for (;;)
             {
                 mask.reset(CPU_ALLOC(Capacity));
-                if (!mask) { return STATUS_INSUFFICIENT_RESOURCES; }
+                if (!mask) { return ktl::status::insufficient_resources; }
                 maskSize = CPU_ALLOC_SIZE(Capacity);
-                if (sched_getaffinity(0, maskSize, mask.get()) == 0) { return STATUS_SUCCESS; }
-                if (errno != EINVAL || Capacity > INT_MAX / 2) { return STATUS_UNSUCCESSFUL; }
+                if (sched_getaffinity(0, maskSize, mask.get()) == 0) { return ktl::status::success; }
+                if (errno != EINVAL || Capacity > INT_MAX / 2) { return ktl::status::unsuccessful; }
                 Capacity *= 2;
             }
         }
@@ -276,7 +276,7 @@ public:
     void
     Wait() override;
 
-        NTSTATUS
+        ktl::StatusCode
         RegisterIoCompletionCallback(
             void* Handle,
             IoCompletionCallback CompletionCallback,
@@ -312,7 +312,7 @@ private:
     void
     Cleanup();
 
-    NTSTATUS
+    ktl::StatusCode
     Initialize(std::uint32_t MaximumNumberOfThreads);
 
     static constexpr std::uint32_t WorkerLimit = 32;
@@ -358,7 +358,7 @@ private:
     KNodeList<HandleRegistrationContext> _HandleRegistrationList;
 };
 
-NTSTATUS
+ktl::StatusCode
 KThreadPool::Create(
     KThreadPool::SPtr& ThreadPool,
     KAllocator& Allocator,
@@ -389,17 +389,17 @@ Return Value:
 
 {
     KThreadPoolStandard* threadPool;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     threadPool = _new(AllocationTag, Allocator) KThreadPoolStandard(MaximumNumberOfThreads);
     if (!threadPool)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = threadPool->Status();
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         _delete(threadPool);
         return status;
@@ -407,7 +407,7 @@ Return Value:
 
     ThreadPool = threadPool;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
  
 KThreadPoolStandard::KThreadPoolStandard(std::uint32_t MaximumNumberOfThreads)
@@ -459,7 +459,7 @@ Return Value:
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KThreadPoolStandard::Initialize(std::uint32_t MaximumNumberOfThreads)
 
 /*++
@@ -481,7 +481,7 @@ Return Value:
 {
     WorkerAffinity affinity;
     auto status = affinity.Load();
-    if (!NT_SUCCESS(status)) { return status; }
+    if (!ktl::status::succeeded(status)) { return status; }
 
     std::array<std::uint32_t, WorkerLimit> processors;
     for (std::uint32_t i = 0; i < affinity.Capacity && _NumberOfThreads < WorkerLimit; ++i)
@@ -495,8 +495,8 @@ Return Value:
         }
     }
 
-    if (!_NumberOfThreads) { return STATUS_UNSUCCESSFUL; }
-    if (!_Completions.Open(_NumberOfThreads)) { return STATUS_INSUFFICIENT_RESOURCES; }
+    if (!_NumberOfThreads) { return ktl::status::unsuccessful; }
+    if (!_Completions.Open(_NumberOfThreads)) { return ktl::status::insufficient_resources; }
 
     std::binary_semaphore threadReadySignal{0};
     for (std::uint32_t i = 0; i < _NumberOfThreads; ++i)
@@ -507,14 +507,14 @@ Return Value:
             std::jthread thread(Worker, std::ref(startupInfo));
             // The worker must finish using the shared mask before it can be reused.
             threadReadySignal.acquire();
-            if (!startupInfo.Ready) { return STATUS_UNSUCCESSFUL; }
+            if (!startupInfo.Ready) { return ktl::status::unsuccessful; }
             _Threads[i] = std::move(thread);
         }
-        catch (std::system_error const&) { return STATUS_INSUFFICIENT_RESOURCES; }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::system_error const&) { return ktl::status::insufficient_resources; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -567,7 +567,7 @@ Return Value:
     });
 }
  
-NTSTATUS
+ktl::StatusCode
 KThreadPoolStandard::RegisterIoCompletionCallback(
     void* Handle,
     IoCompletionCallback CompletionCallback,
@@ -600,7 +600,7 @@ Return Value:
     HandleRegistrationContext* registrationContext = _new(KTL_TAG_THREAD_POOL, GetThisAllocator()) HandleRegistrationContext;
     if (!registrationContext)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     registrationContext->Callback = CompletionCallback;
@@ -609,7 +609,7 @@ Return Value:
     if (!_Completions.Bind(Handle, registrationContext))
     {
         _delete(registrationContext);
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     {
@@ -618,7 +618,7 @@ Return Value:
     }
 
     *RegistrationContext = registrationContext;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -768,7 +768,7 @@ class KSystemThreadPoolStandard : public KThreadPool
         void
         Cleanup();
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(std::uint32_t AllocationTag, std::uint32_t MaxActive);
 
         struct PerThreadState
@@ -829,7 +829,7 @@ KSystemThreadPoolStandard::PerThreadState::Detach()
     }
 }
  
-NTSTATUS
+ktl::StatusCode
 KThreadPool::CreateSystem(
     KThreadPool::SPtr& ThreadPool,
     KAllocator& Allocator,
@@ -860,18 +860,18 @@ Return Value:
     KSystemThreadPoolStandard* threadPool = _new(AllocationTag, Allocator) KSystemThreadPoolStandard(AllocationTag, MaxActive);
     if (!threadPool)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = threadPool->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = threadPool->Status();
+    if (!ktl::status::succeeded(status))
     {
         _delete(threadPool);
         return status;
     }
 
     ThreadPool = threadPool;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
  
 KSystemThreadPoolStandard::KSystemThreadPoolStandard(
@@ -897,7 +897,7 @@ KSystemThreadPoolStandard::Zero()
  
 #pragma warning(push)
 #pragma warning( disable : 4996 )
-NTSTATUS
+ktl::StatusCode
 KSystemThreadPoolStandard::Initialize(std::uint32_t AllocationTag, std::uint32_t MaxActive)
 
 /*++
@@ -923,7 +923,7 @@ Return Value:
 {
     const std::uint32_t MaxActiveLimit = 256;
 
-    if (!NT_SUCCESS(_Drained.Status()))
+    if (!ktl::status::succeeded(_Drained.Status()))
     {
         return _Drained.Status();
     }
@@ -944,7 +944,7 @@ Return Value:
         PreAllocatedWorkItem*  preAllocatedWorkItem = _new(AllocationTag, GetThisAllocator()) PreAllocatedWorkItem();
         if (!preAllocatedWorkItem)
         {
-            return STATUS_INSUFFICIENT_RESOURCES;
+            return ktl::status::insufficient_resources;
         }
 
         preAllocatedWorkItem->WorkItem = nullptr;
@@ -955,7 +955,7 @@ Return Value:
         _PreAllocatedWorkItems.AppendTail(preAllocatedWorkItem);
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 #pragma warning(pop)
 

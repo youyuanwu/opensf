@@ -23,7 +23,7 @@ RvdLogManager::~RvdLogManager()
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogManager::Create(
     std::uint32_t AllocationTag,
     KAllocator& Allocator,
@@ -32,11 +32,11 @@ RvdLogManager::Create(
     Result = _new(AllocationTag, Allocator) RvdLogManagerImp(32);
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Result->Status();
+    if (!ktl::status::succeeded(status))
     {
         Result.Reset();
     }
@@ -50,7 +50,7 @@ RvdLogManagerImp::RvdLogManagerImp(std::uint32_t MaxNumberOfLogsHint)
         _IsActive(false)
 {
     try { _OnDiskLogObjectArray.reserve(MaxNumberOfLogsHint); }
-    catch (const std::bad_alloc&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); return; }
+    catch (const std::bad_alloc&) { SetConstructorStatus(ktl::status::insufficient_resources); return; }
 }
 
 RvdLogManagerImp::~RvdLogManagerImp()
@@ -58,7 +58,7 @@ RvdLogManagerImp::~RvdLogManagerImp()
     KInvariant(_ActivityCount == 0);
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::Activate(
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr)
@@ -87,7 +87,7 @@ RvdLogManagerImp::Activate(
     KInvariant(_ActivityCount.compare_exchange_strong(expected, 1));
 
     Start(ParentAsyncContext, CallbackPtr);
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 void
@@ -119,7 +119,7 @@ RvdLogManagerImp::DiskLogDestructed()
     ReleaseActivity();
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::FindOrCreateLog(
     std::uint8_t const MustCreate,
     KGuid& DiskId,
@@ -142,12 +142,12 @@ RvdLogManagerImp::FindOrCreateLog(
     RvdLogId            logId;
     RvdOnDiskLog::SPtr  logObject;
     std::wstring        fullyQualifiedLogName;
-    NTSTATUS            status;
+    ktl::StatusCode            status;
 
     status = OptionalLoggerPath.empty()
         ? RvdDiskLogConstants::BuildFullyQualifiedLogName(DiskId, LogId, fullyQualifiedLogName)
         : ktl::log::copy_path(OptionalLoggerPath, fullyQualifiedLogName);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -200,7 +200,7 @@ RvdLogManagerImp::FindOrCreateLog(
             logObject = _new(KTL_TAG_LOGGER, GetThisAllocator()) RvdOnDiskLog(this, DiskId, LogId, std::move(fullyQualifiedLogName));
             if (!logObject)
             {
-                return STATUS_INSUFFICIENT_RESOURCES;
+                return ktl::status::insufficient_resources;
             }
 
             // Account for the created RvdOnDiskLog instance. Beyond this point DiskLogDestructed()
@@ -208,8 +208,8 @@ RvdLogManagerImp::FindOrCreateLog(
             // closes this call to TryAcquireActivity().
             KInvariant(TryAcquireActivity());
 
-            NTSTATUS status1 = logObject->Status();
-            if (!NT_SUCCESS(status1))
+            ktl::StatusCode status1 = logObject->Status();
+            if (!ktl::status::succeeded(status1))
             {
                 logObject.Reset();          // dtor called
                 return status1;
@@ -227,21 +227,21 @@ RvdLogManagerImp::FindOrCreateLog(
             else
             {
                 try { _OnDiskLogObjectArray.push_back({LogId, std::move(newDiskLogWRef)}); }
-                catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
+                catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
             }
         }
         else if (MustCreate)
         {
-            return STATUS_OBJECT_NAME_COLLISION;
+            return ktl::status::object_name_collision;
         }
     }
 
     ResultRvdLog = std::move(logObject);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //** RegisterVerificationCallback
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::RegisterVerificationCallback(
     const RvdLogStreamType& LogStreamType,
     VerificationCallback Callback)
@@ -249,9 +249,9 @@ RvdLogManagerImp::RegisterVerificationCallback(
     try
     {
         auto inserted = _callbacks.insert_or_assign(LogStreamType.Get(), std::move(Callback)).second;
-        return inserted ? STATUS_SUCCESS : STATUS_OBJECT_NAME_EXISTS;
+        return inserted ? ktl::status::success : ktl::status::object_name_exists;
     }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
 }
 
 //** UnRegisterVerificationCallback

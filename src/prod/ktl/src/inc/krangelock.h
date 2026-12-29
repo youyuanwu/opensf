@@ -98,21 +98,21 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
         };
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             KRangeLock::SPtr& RangeLock,
             KAllocator& Allocator,
             std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateAcquire(
             AcquireContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_RANGE_LOCK
             );
 
         static
-        NTSTATUS
+        ktl::StatusCode
         AllocateAcquireStatic(
             AcquireContext::SPtr& Async,
             KAllocator& Allocator,
@@ -142,7 +142,7 @@ class KRangeLock : public KObject<KRangeLock>, public KShared<KRangeLock> {
 
         typedef KNodeTable<AcquireContext> LocksTable;
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
             std::uint32_t AllocationTag
             );

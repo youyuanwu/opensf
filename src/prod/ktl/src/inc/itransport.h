@@ -44,9 +44,9 @@ public:
     virtual size_t
     Size() = 0;
 
-    virtual NTSTATUS ToStringW(/* len elements */ wchar_t* buf, std::uint32_t & len) const = 0;
+    virtual ktl::StatusCode ToStringW(/* len elements */ wchar_t* buf, std::uint32_t & len) const = 0;
 
-    virtual NTSTATUS ToStringA(/* len elements */ char* buf, std::uint32_t & len) const = 0;
+    virtual ktl::StatusCode ToStringA(/* len elements */ char* buf, std::uint32_t & len) const = 0;
 
     virtual ~INetAddress(){}
 };
@@ -116,7 +116,7 @@ public:
 
     enum { ePriorityNormal = 2, ePriorityHigh = 1, ePriorityLow = 3 };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartWrite(
               std::uint32_t BufferCount,
               KMemRef* Buffers,
@@ -165,7 +165,7 @@ public:
 
     virtual ~ISocketReadOp(){}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartRead(
               std::uint32_t BufferCount,
               KMemRef* Buffers,
@@ -217,12 +217,12 @@ public:
     virtual void
     Close() = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateReadOp(
         ISocketReadOp::SPtr& NewOp
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateWriteOp(
         ISocketWriteOp::SPtr& NewOp
         ) = 0;
@@ -230,12 +230,12 @@ public:
     virtual std::uint32_t
     GetMaxMessageSize() = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetLocalAddress(
         INetAddress::SPtr& Addr
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetRemoteAddress(
         INetAddress::SPtr& Addr
         ) = 0;
@@ -275,7 +275,7 @@ public:
 
     virtual ~ISocketConnectOp(){}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartConnect(
              INetAddress::SPtr& ConnectFrom,
              INetAddress::SPtr& ConnectTo,
@@ -311,7 +311,7 @@ public:
     typedef KSharedPtr<ISocketAcceptOp> SPtr;
     virtual ~ISocketAcceptOp() {}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartAccept(
          KAsyncContextBase::CompletionCallback Callback = 0,
          KAsyncContextBase* const ParentContext = nullptr
@@ -345,7 +345,7 @@ public:
     typedef KSharedPtr<ISocketListenOp> SPtr;
     virtual ~ISocketListenOp() {}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartListen(
          KAsyncContextBase::CompletionCallback Callback = 0,
          KAsyncContextBase* const ParentContext = nullptr
@@ -377,12 +377,12 @@ public:
     typedef KSharedPtr<ISocketListener> SPtr;
     virtual ~ISocketListener(){}
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAcceptOp(
         ISocketAcceptOp::SPtr& Accept
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateListenOp(
         ISocketListenOp::SPtr& Accept
         ) = 0;
@@ -415,7 +415,7 @@ public:
     typedef KSharedPtr<IBindAddressOp> SPtr;
     virtual ~IBindAddressOp(){ }
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartBind(
         wchar_t*  StringAddress,
         std::uint16_t Port,
@@ -423,7 +423,7 @@ public:
            KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartBind(
         wchar_t*  StringAddress,
         sa_family_t addressFamily,
@@ -432,7 +432,7 @@ public:
            KAsyncContextBase* const ParentContext = nullptr
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     StartBind(
         wchar_t*  StringAddress,
         sa_family_t addressFamily,
@@ -465,32 +465,32 @@ public:
 
     virtual ~ITransport(){}
 
-    virtual NTSTATUS CreateNetAddress(
+    virtual ktl::StatusCode CreateNetAddress(
         sockaddr_storage const * address,
         INetAddress::SPtr & netAddress) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateBindAddressOp(
         IBindAddressOp::SPtr& Bind
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateConnectOp(
         ISocketConnectOp::SPtr& Connect
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateListener(
          INetAddress::SPtr& Address,
         ISocketListener::SPtr& Listener
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     SpawnDefaultClientAddress(
         INetAddress::SPtr& Address
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     SpawnDefaultListenerAddresses(
         KArray<INetAddress::SPtr>& Addresses
         ) = 0;

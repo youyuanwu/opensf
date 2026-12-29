@@ -62,7 +62,7 @@ private:
     OnStart();
 
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
     void
     HeaderReadCompletion(
@@ -96,7 +96,7 @@ private:
     std::uint8_t                             _DoingSplitRead;
     std::uint32_t                               _NumberOfReads;
     std::uint32_t                               _NumberOfReadFailures;
-    NTSTATUS                            _FirstReadFailure;
+    ktl::StatusCode                            _FirstReadFailure;
 };
 
 
@@ -107,13 +107,13 @@ RvdLogStreamImp::AsyncReadStream::AsyncReadStream(RvdLogStreamImp* const Owner)
 {
     _HeaderReadCompletion = KAsyncContextBase::CompletionCallback(this, &AsyncReadStream::HeaderReadCompletion);
 
-    NTSTATUS status = _Log->_BlockDevice->AllocateReadContext(_ReadOp0, KTL_TAG_LOGGER);
-    if (NT_SUCCESS(status))
+    ktl::StatusCode status = _Log->_BlockDevice->AllocateReadContext(_ReadOp0, KTL_TAG_LOGGER);
+    if (ktl::status::succeeded(status))
     {
         status = _Log->_BlockDevice->AllocateReadContext(_ReadOp1, KTL_TAG_LOGGER);
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         SetConstructorStatus(status);
     }
@@ -123,17 +123,17 @@ RvdLogStreamImp::AsyncReadStream::~AsyncReadStream()
 {
 }
 
-NTSTATUS 
+ktl::StatusCode
 RvdLogStreamImp::CreateAsyncReadContext(RvdLogStream::AsyncReadContext::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncReadStream(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -197,7 +197,7 @@ RvdLogStreamImp::AsyncReadStream::StartRead(
 }
 
 void
-RvdLogStreamImp::AsyncReadStream::DoComplete(NTSTATUS Status)
+RvdLogStreamImp::AsyncReadStream::DoComplete(ktl::StatusCode Status)
 {
     _WorkingIoBuffer0.Reset();
     _WorkingIoBuffer1.Reset();
@@ -287,7 +287,7 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
 
         default:
         {
-            DoComplete(STATUS_INVALID_PARAMETER);
+            DoComplete(ktl::status::invalid_parameter);
             return;         
         }
     }
@@ -295,9 +295,9 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
     if ((rd != RvdLogStream::RecordDisposition::eDispositionPersisted) ||
         (_RecordAsn <= _StreamDesc.TruncationPoint))
     {
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordAsn.Get(), _StreamDesc.TruncationPoint.Get());
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordAsn.Get(), rd);
-        DoComplete(STATUS_NOT_FOUND);
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordAsn.Get(), _StreamDesc.TruncationPoint.Get());
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordAsn.Get(), rd);
+        DoComplete(ktl::status::not_found);
         return;
     }
 
@@ -306,10 +306,10 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
         || (_RecordLsn > _StreamDesc.Info.HighestLsn))
     {
         // record is out of current phy range of the log stream
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordLsn.Get(), _Log->_HighestCompletedLsn.Get());
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordLsn.Get(), _StreamDesc.Info.LowestLsn.Get());
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordLsn.Get(), _StreamDesc.Info.HighestLsn.Get());
-        DoComplete(STATUS_NOT_FOUND);
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordLsn.Get(), _Log->_HighestCompletedLsn.Get());
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordLsn.Get(), _StreamDesc.Info.LowestLsn.Get());
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordLsn.Get(), _StreamDesc.Info.HighestLsn.Get());
+        DoComplete(ktl::status::not_found);
         return;
     }
 
@@ -333,9 +333,9 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
         secondSegmentOffset = _Log->ToFileAddress(_RecordLsn + firstSegmentLength);
     }
     _NumberOfReadFailures = 0;
-    _FirstReadFailure = STATUS_SUCCESS;
+    _FirstReadFailure = ktl::status::success;
 
-    NTSTATUS status = _Log->_BlockDevice->Read(
+    ktl::StatusCode status = _Log->_BlockDevice->Read(
         firstSegmentOffset,
         firstSegmentLength,
         true,       // ContiguousIoBuffer
@@ -344,9 +344,9 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
         this, 
         _ReadOp0);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordAsn.Get(), firstSegmentOffset);
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordAsn.Get(), firstSegmentOffset);
         DoComplete(status);
         return;
     }
@@ -362,9 +362,9 @@ RvdLogStreamImp::AsyncReadStream::OnStart()
             this, 
             _ReadOp1);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
-            KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordAsn.Get(), secondSegmentOffset);
+            KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordAsn.Get(), secondSegmentOffset);
             DoComplete(status);
             return;
         }
@@ -506,11 +506,11 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
     KAssert(_NumberOfReads > 0);
     _NumberOfReads--;
 
-    NTSTATUS status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (!ktl::status::succeeded(status))
     {
         _NumberOfReadFailures++;
-        if (_FirstReadFailure == STATUS_SUCCESS)
+        if (_FirstReadFailure == ktl::status::success)
         {
             _FirstReadFailure = status;
         }
@@ -556,9 +556,9 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
                                   + _UserRecordHeader->IoBufferSize;
     if (totalRecordSizeOnDisk > _Log->_Config.GetMaxRecordSize())
     {
-        KTraceFailedAsyncRequest(STATUS_DATA_ERROR, this, _RecordAsn.Get(), totalRecordSizeOnDisk);      
-        KTraceFailedAsyncRequest(STATUS_DATA_ERROR, this, _RecordAsn.Get(), _Log->_Config.GetMaxRecordSize());      
-        DoComplete(STATUS_DATA_ERROR);
+        KTraceFailedAsyncRequest(ktl::status::data_error, this, _RecordAsn.Get(), totalRecordSizeOnDisk);
+        KTraceFailedAsyncRequest(ktl::status::data_error, this, _RecordAsn.Get(), _Log->_Config.GetMaxRecordSize());
+        DoComplete(ktl::status::data_error);
         return;
     }
 
@@ -611,21 +611,21 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
 
     if (partialMetadataAndHeaderChecksum != savedHeaderChecksum)
     {
-        DoComplete(STATUS_CRC_ERROR);
+        DoComplete(ktl::status::crc_error);
         return;
     }
 
     if (totalRecordSizeOnDisk > bufferCursor.QuerySize())
     {
-        DoComplete(STATUS_BUFFER_TOO_SMALL);
+        DoComplete(ktl::status::buffer_too_small);
         return;
     };
 
     //** Record (physical) requested has been read... 
     if (_RecordAsn <= _StreamDesc.TruncationPoint)
     {
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordAsn.Get(), _StreamDesc.TruncationPoint.Get());     
-        DoComplete(STATUS_NOT_FOUND);
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordAsn.Get(), _StreamDesc.TruncationPoint.Get());
+        DoComplete(ktl::status::not_found);
         return;
     }
 
@@ -634,9 +634,9 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         || (_RecordLsn > _StreamDesc.Info.HighestLsn))
     {
         // record is out of current phy range of the log stream
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _RecordAsn.Get(), _RecordLsn.Get());        
-        KTraceFailedAsyncRequest(STATUS_NOT_FOUND, this, _StreamDesc.Info.LowestLsn.Get(), _StreamDesc.Info.HighestLsn.Get());        
-        DoComplete(STATUS_NOT_FOUND);
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _RecordAsn.Get(), _RecordLsn.Get());
+        KTraceFailedAsyncRequest(ktl::status::not_found, this, _StreamDesc.Info.LowestLsn.Get(), _StreamDesc.Info.HighestLsn.Get());
+        DoComplete(ktl::status::not_found);
         return;
     }
 
@@ -649,7 +649,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         GetThisAllocator(),
         KTL_TAG_LOGGER);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _RecordAsn.Get(), sizeOfUserMetaData);        
         DoComplete(status);
@@ -680,7 +680,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
 
     // return iobuffer payload to user
     status = KIoBuffer::CreateEmpty(*_ResultIoBuffer, GetThisAllocator(), KTL_TAG_LOGGER);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, _RecordAsn.Get(), 0);     
         (*_ResultMetaDataBuffer).Reset();
@@ -705,7 +705,7 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
             GetThisAllocator(),
             KTL_TAG_LOGGER);
 
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             (*_ResultMetaDataBuffer).Reset();
             (*_ResultIoBuffer).Reset();
@@ -727,5 +727,5 @@ RvdLogStreamImp::AsyncReadStream::HeaderReadCompletion(
         (*_OptResultVersion) = _UserRecordHeader->AsnVersion;
     }
 
-    DoComplete(STATUS_SUCCESS);
+    DoComplete(ktl::status::success);
 }

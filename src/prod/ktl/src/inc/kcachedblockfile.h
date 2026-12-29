@@ -51,7 +51,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
             private:
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     KCachedBlockFile& CachedFile,
                     std::uint32_t AllocationTag
@@ -110,7 +110,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
             private:
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     KCachedBlockFile& CachedFile,
                     std::uint32_t AllocationTag
@@ -160,7 +160,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
                 std::uint32_t _Length;
                 KIoBuffer::SPtr* _IoBuffer;
                 std::uint32_t _RefCount;
-                NTSTATUS _Status;
+                ktl::StatusCode _Status;
                 std::vector<KBlockFile::TransferContext::SPtr> _TransferContextArray;
 
         };
@@ -179,7 +179,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
             private:
 
-                NTSTATUS
+                ktl::StatusCode
                 Initialize(
                     KCachedBlockFile& CachedFile,
                     std::uint32_t AllocationTag
@@ -271,7 +271,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
         };
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             const GUID& FileId,
             KBlockFile& File,
@@ -299,13 +299,13 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             GUID& FileId
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateSetFileSize(
             SetFileSizeContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
-        NTSTATUS
+        ktl::StatusCode
         SetFileSize(
             std::uint64_t FileSize,
             KAsyncContextBase::CompletionCallback Completion,
@@ -313,13 +313,13 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             SetFileSizeContext* Async = NULL
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateRead(
             ReadContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Read(
             KBlockFile::IoPriority Priority,
             std::uint64_t Offset,
@@ -330,13 +330,13 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             ReadContext* Async = NULL
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateTransfer(
             TransferContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
-        NTSTATUS
+        ktl::StatusCode
         ReadSingle(
             KBlockFile::IoPriority Priority,
             std::uint64_t Offset,
@@ -346,7 +346,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             TransferContext* Async = NULL
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Write(
             KBlockFile::IoPriority Priority,
             std::uint64_t Offset,
@@ -356,7 +356,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             TransferContext* Async = NULL
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Write(
             KBlockFile::IoPriority Priority,
             std::uint64_t Offset,
@@ -366,7 +366,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             TransferContext* Async = NULL
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Copy(
             KBlockFile::IoPriority Priority,
             std::uint64_t SourceOffset,
@@ -377,13 +377,13 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             TransferContext* Async = NULL
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateFlush(
             KBlockFile::FlushContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Flush(
             KAsyncContextBase::CompletionCallback Completion,
             KAsyncContextBase* const ParentAsync = NULL,
@@ -409,7 +409,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
             std::uint64_t Length
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateRegisterForEviction(
             KReadCache::RegisterForEvictionContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_CACHED_BLOCK_FILE
@@ -430,7 +430,7 @@ class KCachedBlockFile : public KObject<KCachedBlockFile>, public KShared<KCache
 
     private:
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
             const GUID& FileId,
             KBlockFile& File,

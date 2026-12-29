@@ -40,13 +40,13 @@ RvdLogStreamImp::RvdLogStreamImp(
       _TruncationCompletionEvent(nullptr)
 {
       _TruncationCompletion = KAsyncContextBase::CompletionCallback(this, &RvdLogStreamImp::OnTruncationComplete);
-      NTSTATUS      status = AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
+      ktl::StatusCode      status = AsyncWriteStream::CreateUpdateReservationAsyncWriteContext(
           GetThisAllocator(), 
           Log, 
           StreamDesc, 
           _AutoCloseReserveOp);
 
-      if (!NT_SUCCESS(status))
+      if (!ktl::status::succeeded(status))
       {
           SetConstructorStatus(status);
           return;
@@ -96,7 +96,7 @@ RvdLogStreamImp::QueryLogStreamId(RvdLogStreamId& LogStreamId)
     LogStreamId = _LogStreamDescriptor.Info.LogStreamId;
 }
     
-NTSTATUS 
+ktl::StatusCode
 RvdLogStreamImp::QueryRecordRange(
     RvdLogAsn* const LowestAsn,
     RvdLogAsn* const HighestAsn,
@@ -120,10 +120,10 @@ RvdLogStreamImp::QueryRecordRange(
         *LogTruncationAsn = _LogStreamDescriptor.TruncationPoint;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogStreamImp::QueryRecord(
     RvdLogAsn& RecordAsn,
     RvdLogStream::AsyncReadContext::ReadType Type,
@@ -165,7 +165,7 @@ RvdLogStreamImp::QueryRecord(
 
         default:
         {
-            return(STATUS_INVALID_PARAMETER);
+            return(ktl::status::invalid_parameter);
         }
     }
 
@@ -186,10 +186,10 @@ RvdLogStreamImp::QueryRecord(
         *DebugInfo1 = lsn.Get();
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogStreamImp::QueryRecord(
     RvdLogAsn RecordAsn,
     std::uint64_t* const Version,
@@ -205,7 +205,7 @@ RvdLogStreamImp::QueryRecord(
                          DebugInfo1));
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogStreamImp::QueryRecords(
     RvdLogAsn LowestAsn,
     RvdLogAsn HighestAsn,
@@ -215,17 +215,17 @@ RvdLogStreamImp::QueryRecords(
     return _LogStreamDescriptor.AsnIndex.GetEntries(LowestAsn, HighestAsn, ResultsArray);
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogStreamImp::DeleteRecord(
     RvdLogAsn RecordAsn,
     std::uint64_t Version)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     RvdLogLsn minStreamLsnTruncationPoint = RvdLogLsn::Null();
 
     status = _LogStreamDescriptor.AsnIndex.TryRemoveForDelete(RecordAsn, Version, minStreamLsnTruncationPoint);
     
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //
         // If the ASN was successfully removed and the LSN truncation point advances then there is LSN
@@ -245,20 +245,20 @@ RvdLogStreamImp::DeleteRecord(
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 RvdLogStreamImp::SetTruncationCompletionEvent(KAsyncEvent* const EventToSignal)
 {
     K_LOCK_BLOCK(_ThisLock)
     {
         if ((_TruncationCompletionEvent != nullptr) && (EventToSignal != nullptr))
         {
-            return STATUS_OBJECT_NAME_COLLISION;
+            return ktl::status::object_name_collision;
         }
 
         _TruncationCompletionEvent = EventToSignal;
     }
 
-    return STATUS_SUCCESS;  
+    return ktl::status::success;
 }
 
 
@@ -272,7 +272,7 @@ RvdLogStreamImp::InitiateTruncationWrite(
         AddRef();               // #1 used to protect the truncation completion callback
         
 #ifdef EXTRA_TRACING
-        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** start truncation op", STATUS_SUCCESS,
+        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** start truncation op", ktl::status::success,
                             (std::uint64_t)this,
                             (std::uint64_t)_LogStreamDescriptor.LsnTruncationPointForStream.Get(),
                             (std::uint64_t)0,
@@ -290,7 +290,7 @@ RvdLogStreamImp::InitiateTruncationWrite(
         // Continues @ OnTruncationComplete
     } else {
 #ifdef EXTRA_TRACING
-        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** truncation already in progress", STATUS_SUCCESS,
+        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** truncation already in progress", ktl::status::success,
                             (std::uint64_t)this,
                             (std::uint64_t)_LogStreamDescriptor.LsnTruncationPointForStream.Get(),
                             (std::uint64_t)0,
@@ -317,7 +317,7 @@ RvdLogStreamImp::TruncateBelowVersion(
         Truncate(NewTruncationPoint, NewTruncationPoint);
     } else {
 #ifdef EXTRA_TRACING
-        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** skip truncation due to higher version", STATUS_SUCCESS,
+        KDbgCheckpointWDataInformational(GetRvdLogStreamActivityId(), "TRUNC** skip truncation due to higher version", ktl::status::success,
                             (std::uint64_t)this,
                             (std::uint64_t)NewTruncationPoint.Get(),
                             (std::uint64_t)Version,
@@ -376,7 +376,7 @@ RvdLogStreamImp::OnTruncationComplete(
         }
     }
     
-    if (!NT_SUCCESS(CompletingSubOp.Status()))
+    if (!ktl::status::succeeded(CompletingSubOp.Status()))
     {
          KTraceFailedAsyncRequest(CompletingSubOp.Status(), &CompletingSubOp, 0, 0);
     }

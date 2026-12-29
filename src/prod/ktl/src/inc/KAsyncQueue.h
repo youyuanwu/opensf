@@ -60,7 +60,7 @@ public:
     //      STATUS_SUCCESS                  - Context points to an allocated KAsyncQueue<IType> instance
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         std::uint32_t AllocationTag,
         KAllocator& Allocator,
@@ -88,7 +88,7 @@ public:
     // Returns: STATUS_PENDING - Service successful started. Once this status is returned, that
     //                           instance will accept other operations until Deactive() is called.
     //
-    NTSTATUS
+    ktl::StatusCode
     Activate(
         KAsyncContextBase* const ParentAsyncContext,
         KAsyncContextBase::CompletionCallback Callback);
@@ -121,7 +121,7 @@ public:
     //      STATUS_SUCCESS              - Item is queued
     //      K_STATUS_SHUTDOWN_PENDING   - Queue is in the process of shutting down
     //
-    NTSTATUS
+    ktl::StatusCode
     Enqueue(IType& ItemToQueue, std::uint32_t Priority = (NPriorities - 1));
 
     //* Attempt to cancel a previously enqueued IType instance
@@ -151,7 +151,7 @@ public:
     //      STATUS_SUCCESS                  - All items dropped
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
-    NTSTATUS
+    ktl::StatusCode
     CancelAllEnqueued(DroppedItemCallback Callback);
 
     //* Pauses dequeue operations.
@@ -200,12 +200,12 @@ public:
         //	Usage: 
         //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
         //
-        ktl::Awaitable<NTSTATUS> StartDequeueAsync(
+        ktl::Awaitable<ktl::StatusCode> StartDequeueAsync(
             KAsyncContextBase* const Parent) noexcept
         {
             ktl::kasync::StartAwaiter::SPtr awaiter;
 
-            NTSTATUS status = ktl::kasync::StartAwaiter::Create(
+            ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
                 GetThisAllocator(),
                 GetThisAllocationTag(),
                 *this,
@@ -213,7 +213,7 @@ public:
                 Parent,
                 nullptr);
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 co_return status;
             }
@@ -245,7 +245,7 @@ public:
         CompleteDequeue(IType& ItemDequeued);
 
         virtual void
-        CompleteDequeue(NTSTATUS Status);
+        CompleteDequeue(ktl::StatusCode Status);
 
     protected:
         KSharedPtr<KAsyncQueue<IType, NPriorities>> _Owner;
@@ -267,7 +267,7 @@ public:
     //        instance AND the specific Activation-version of that KAsyncQueue and may only be used with
     //        that binding.
     //
-    NTSTATUS
+    ktl::StatusCode
     CreateDequeueOperation(KSharedPtr<DequeueOperation>& Context);
 
     //* Test support methods
@@ -286,17 +286,17 @@ public:
     //	Usage: 
     //			NTSTATUS status = co_await myGate->StartAcquireAsync(nullptr)
     //
-    ktl::Awaitable<NTSTATUS> StartDequeueAsync(
+    ktl::Awaitable<ktl::StatusCode> StartDequeueAsync(
         IType& Result,
         KAsyncContextBase* const Parent) noexcept
     {
         typename DequeueOperation::SPtr  dqEntry;
 
-        NTSTATUS status = CreateDequeueOperation(dqEntry);
-        if (NT_SUCCESS(status))
+        ktl::StatusCode status = CreateDequeueOperation(dqEntry);
+        if (ktl::status::succeeded(status))
         {
             status = co_await dqEntry->StartDequeueAsync(Parent);
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 Result = dqEntry->GetDequeuedItem();
             }
@@ -453,7 +453,7 @@ KAsyncQueue<IType, NPriorities>::~KAsyncQueue()
 }
 
 template<class IType, std::uint32_t NPriorities>
-NTSTATUS
+ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::Create(
     std::uint32_t AllocationTag,
     KAllocator& Allocator,
@@ -463,11 +463,11 @@ KAsyncQueue<IType, NPriorities>::Create(
     Context = _new(AllocationTag, Allocator) KAsyncQueue<IType, NPriorities>(AllocationTag, ITypeLinkOffset);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -509,7 +509,7 @@ KAsyncQueue<IType, NPriorities>::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 
     if (_ActivityCount == 0)
     {
-        std::uint8_t completing = Complete(STATUS_SUCCESS);
+        std::uint8_t completing = Complete(ktl::status::success);
         KFatal(completing);
 
         _ThisVersion++;             // Invalidate the current version of this instance as viewed by
@@ -518,7 +518,7 @@ KAsyncQueue<IType, NPriorities>::UnsafeReleaseActivity(std::uint32_t ByCountOf)
 }
 
 template<class IType, std::uint32_t NPriorities>
-NTSTATUS
+ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::Activate(
     KAsyncContextBase* const ParentAsyncContext,
     KAsyncContextBase::CompletionCallback CallbackPtr)
@@ -532,7 +532,7 @@ KAsyncQueue<IType, NPriorities>::Activate(
     }
 
     Start(ParentAsyncContext, CallbackPtr);
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 template<class IType, std::uint32_t NPriorities>
@@ -680,7 +680,7 @@ KAsyncQueue<IType, NPriorities>::UnsafeEnqueue(IType& ItemToQueue, std::uint32_t
 }
 
 template<class IType, std::uint32_t NPriorities>
-NTSTATUS
+ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::Enqueue(IType& ItemToQueue, std::uint32_t Priority)
 {
     KFatal(Priority < NPriorities);
@@ -708,7 +708,7 @@ KAsyncQueue<IType, NPriorities>::Enqueue(IType& ItemToQueue, std::uint32_t Prior
         nextWaiter->CompleteDequeue(ItemToQueue);
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 template<class IType, std::uint32_t NPriorities>
@@ -751,7 +751,7 @@ KAsyncQueue<IType, NPriorities>::CancelEnqueue(IType& ItemToCancel)
 }
 
 template<class IType, std::uint32_t NPriorities>
-NTSTATUS
+ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::CancelAllEnqueued(DroppedItemCallback Callback)
 {
     if (TryAcquireActivities())
@@ -791,7 +791,7 @@ KAsyncQueue<IType, NPriorities>::CancelAllEnqueued(DroppedItemCallback Callback)
             }
         }
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     return K_STATUS_NOT_STARTED;
@@ -889,7 +889,7 @@ KAsyncQueue<IType, NPriorities>::CancelPostedWait(DequeueOperation& Waiter)
 
     if (doComplete)
     {
-        Waiter.CompleteDequeue(STATUS_CANCELLED);
+        Waiter.CompleteDequeue(ktl::status::cancelled);
     }
 }
 
@@ -983,19 +983,19 @@ KAsyncQueue<IType, NPriorities>::GetNumberOfWaiters()
 
 //** DequeueOperation imp
 template<class IType, std::uint32_t NPriorities>
-NTSTATUS
+ktl::StatusCode
 KAsyncQueue<IType, NPriorities>::CreateDequeueOperation(KSharedPtr<DequeueOperation>& Context)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     Context = _new(_AllocationTag, GetThisAllocator()) DequeueOperation(*this, _ThisVersion);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = Context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -1038,7 +1038,7 @@ KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(IType& ItemDe
 {
     _Result = &ItemDequeued;
 
-    std::uint8_t didComplete = Complete(STATUS_SUCCESS);
+    std::uint8_t didComplete = Complete(ktl::status::success);
     KAssert(didComplete);
 #if !DBG
     static_cast<void>(didComplete);
@@ -1047,7 +1047,7 @@ KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(IType& ItemDe
 
 template<class IType, std::uint32_t NPriorities>
 void
-KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(NTSTATUS Status)
+KAsyncQueue<IType, NPriorities>::DequeueOperation::CompleteDequeue(ktl::StatusCode Status)
 {
     std::uint8_t didComplete = Complete(Status);
     KAssert(didComplete);
@@ -1133,7 +1133,7 @@ public:
     //      STATUS_SUCCESS                  - Context points to an allocated KAsyncOrderedGate<IType> instance
     //      STATUS_INSUFFICIENT_RESOURCES   - Out of memory
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         std::uint32_t AllocationTag,
         KAllocator& Allocator,
@@ -1160,7 +1160,7 @@ public:
     // Returns: STATUS_PENDING - Service successful started. Once this status is returned, that
     //                           instance will accept other operations until Deactive() is called.
     //
-    NTSTATUS
+    ktl::StatusCode
     ActivateGate(
         OType InitialOrderedValue,
         KAsyncContextBase* const ParentAsyncContext,
@@ -1193,7 +1193,7 @@ public:
     //      STATUS_OBJECT_NAME_INVALID      - The OType order value of ItemToQueue is lower than the next
     //                                        expected order slot for the Gate.
     //
-    NTSTATUS
+    ktl::StatusCode
     EnqueueOrdered(IType& ItemToQueue);
 
     //* Override the current next-value of the gate.
@@ -1226,7 +1226,7 @@ public:
     //        instance AND the specific Activation-version of that KAsyncOrderedGate and may only be used with
     //        that binding.
     //
-    NTSTATUS
+    ktl::StatusCode
     CreateOrderedDequeueOperation(KSharedPtr<OrderedDequeueOperation>& Context);
 
 private:
@@ -1259,7 +1259,7 @@ KAsyncOrderedGate<IType, OType>::~KAsyncOrderedGate()
 }
 
 template<class IType, typename OType>
-NTSTATUS
+ktl::StatusCode
 KAsyncOrderedGate<IType, OType>::Create(
     std::uint32_t AllocationTag,
     KAllocator& Allocator,
@@ -1269,11 +1269,11 @@ KAsyncOrderedGate<IType, OType>::Create(
     Context = _new(AllocationTag, Allocator) KAsyncOrderedGate<IType, OType>(AllocationTag, ITypeLinkOffset);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -1290,7 +1290,7 @@ KAsyncOrderedGate<IType, OType>::UnsafeSetNextOrderedItemValue(IType& FromItem)
 }
 
 template<class IType, typename OType>
-NTSTATUS
+ktl::StatusCode
 KAsyncOrderedGate<IType, OType>::ActivateGate(
     OType InitialOrderedValue,
     KAsyncContextBase* const ParentAsyncContext,
@@ -1311,7 +1311,7 @@ KAsyncOrderedGate<IType, OType>::DeactivateGate(DroppedGateItemCallback Callback
 }
 
 template<class IType, typename OType>
-NTSTATUS
+ktl::StatusCode
 KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
 {
     OrderedDequeueOperation*    nextWaiter = nullptr;
@@ -1327,7 +1327,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
         if (insertKey < _NextOrderedItemValue)
         {
             // Have progressed further in the order then ItemToQueue's order slot
-            return STATUS_OBJECT_NAME_INVALID;
+            return ktl::status::object_name_invalid;
         }
 
         if (insertKey == _NextOrderedItemValue)
@@ -1357,7 +1357,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
                 if (insertKey == listItemKeyRef)
                 {
                     // No dups allowed
-                    return STATUS_OBJECT_NAME_COLLISION;
+                    return ktl::status::object_name_collision;
                 }
                 KAssert(insertKey > listItemKeyRef);
 
@@ -1414,7 +1414,7 @@ KAsyncOrderedGate<IType, OType>::EnqueueOrdered(IType& ItemToQueue)
         } while (nextWaiter != nullptr);
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 template<class IType, typename OType>
@@ -1469,19 +1469,19 @@ KAsyncOrderedGate<IType, OType>::UnsafeGetNextEnqueuedItem(std::uint32_t *const 
 
 //** OrderedDequeueOperation imp
 template<class IType, typename OType>
-NTSTATUS
+ktl::StatusCode
 KAsyncOrderedGate<IType, OType>::CreateOrderedDequeueOperation(KSharedPtr<OrderedDequeueOperation>& Context)
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     Context = _new(this->_AllocationTag, this->GetThisAllocator()) OrderedDequeueOperation(*this, this->_ThisVersion);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = Context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }

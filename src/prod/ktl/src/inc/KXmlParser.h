@@ -55,7 +55,7 @@ public:
 	    virtual ~IHook() {}
 
         // Called when a new element is discovered - establishes a "current" element - loigcally a "push" operation
-        virtual NTSTATUS OpenElement(
+        virtual ktl::StatusCode OpenElement(
             /* ElementNsLength elements */ wchar_t* ElementNs,
             std::uint32_t  ElementNsLength,
             /* ElementNameLength elements */ wchar_t* ElementName,
@@ -63,7 +63,7 @@ public:
             /* null-terminated */ const wchar_t* StartElementSection) = 0;
 
         // Called for every attribute on a discovered element
-        virtual NTSTATUS AddAttribute(
+        virtual ktl::StatusCode AddAttribute(
             std::uint8_t HeaderAttributes,    // Set to true if these are the <?xml header attributes
             /* AttributeNsLength elements */ wchar_t* AttributeNs,
             std::uint32_t  AttributeNsLength,
@@ -74,9 +74,9 @@ public:
             ) = 0;
 
         // Called when is it known that all attributes for the current element have been discovered
-        virtual NTSTATUS CloseAllAttributes() = 0;
+        virtual ktl::StatusCode CloseAllAttributes() = 0;
 
-        virtual NTSTATUS AddContent(
+        virtual ktl::StatusCode AddContent(
             std::uint32_t  ContentIndex,
             std::uint32_t  ContentType,
             /* ContentLength elements */ wchar_t* ContentText,
@@ -84,10 +84,10 @@ public:
             ) = 0;
 
         // Called when the current element's end is has been discovered
-        virtual NTSTATUS CloseElement(std::uint32_t ElementSectionLength) = 0;
+        virtual ktl::StatusCode CloseElement(std::uint32_t ElementSectionLength) = 0;
 
         // Called when the Parse() has completed
-        virtual NTSTATUS Done(std::uint8_t Error) = 0;
+        virtual ktl::StatusCode Done(std::uint8_t Error) = 0;
 
         // Called for the current element to discovery the whitespace preservation rule for that element
         virtual std::uint8_t ElementWhitespacePreserved() = 0;
@@ -97,12 +97,12 @@ public:
     static const std::uint32_t      MaxNestedElements = 64;     // NOTE: Does not us recursion - KM friendly
 
     // Factory
-    static NTSTATUS
+    static ktl::StatusCode
     Create(KXmlParser::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag);
 
     // Parse Src (for the length of SizeOfSrc) for an XML document; passing the discovered XML components to
     // the provides IHook instance.
-    NTSTATUS 
+    ktl::StatusCode
     Parse(/* SizeOfSrc elements */ wchar_t* Src, std::uint32_t SizeOfSrc, IHook& HookToUse);
 
     // Allow reuse of the instance.
@@ -117,14 +117,14 @@ public:
     GetFailedCharaterPosition();
 
 private:
-    NTSTATUS RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32_t& IdentLen, /* optional, NsPrefixLen elements */ wchar_t*& NsPrefix, std::uint32_t& NsPrefixLen);
-    NTSTATUS RecognizeElement();
-    NTSTATUS RecognizeXmlHeader();
-    NTSTATUS RecognizeAttributes(std::uint8_t HeaderAttributes);
-    NTSTATUS RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t& Len);
-    NTSTATUS RecognizeContent();
-    NTSTATUS RecognizeCDATA(std::uint8_t& Result);
-    NTSTATUS StripComments();
+    ktl::StatusCode RecognizeIdent2(/* IdentLen elements */ wchar_t*& Ident, std::uint32_t& IdentLen, /* optional, NsPrefixLen elements */ wchar_t*& NsPrefix, std::uint32_t& NsPrefixLen);
+    ktl::StatusCode RecognizeElement();
+    ktl::StatusCode RecognizeXmlHeader();
+    ktl::StatusCode RecognizeAttributes(std::uint8_t HeaderAttributes);
+    ktl::StatusCode RecognizeQString(/* Len elements */ wchar_t*& Target, std::uint32_t& Len);
+    ktl::StatusCode RecognizeContent();
+    ktl::StatusCode RecognizeCDATA(std::uint8_t& Result);
+    ktl::StatusCode StripComments();
 
     inline std::uint8_t IsSpace(wchar_t Char)
     {
@@ -141,7 +141,7 @@ private:
         return std::wstring_view(String1, Size).compare(std::wstring_view(String2, Size));
     }
 
-    inline NTSTATUS 
+    inline ktl::StatusCode
     Peek(wchar_t& Result, std::int32_t Offset = 0)
     {
         if (_CurrentPos + Offset >= _LastValid)
@@ -150,19 +150,19 @@ private:
         }
         
         Result = _CurrentPos[Offset];
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     inline std::uint8_t
-    PeekMultiple(NTSTATUS& Status, /* LengthToPeek elements */ wchar_t const * const TestChars, std::uint32_t LengthToPeek)
+    PeekMultiple(ktl::StatusCode& Status, /* LengthToPeek elements */ wchar_t const * const TestChars, std::uint32_t LengthToPeek)
     {
-        Status = STATUS_SUCCESS;
+        Status = ktl::status::success;
 
         for (std::uint32_t ix = 0; ix < LengthToPeek; ix++)
         {
             wchar_t       c;
             Status = Peek(c, ix);
-            if (!NT_SUCCESS(Status) || (TestChars[ix] != c))
+            if (!ktl::status::succeeded(Status) || (TestChars[ix] != c))
             {
                 return false;
             }
@@ -171,7 +171,7 @@ private:
         return true;
     }
 
-    inline NTSTATUS 
+    inline ktl::StatusCode
     Next()
     {
         if ((_CurrentPos) >= _LastValid)
@@ -188,18 +188,18 @@ private:
         _CharPos++;
         _CurrentPos++;
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    inline NTSTATUS
+    inline ktl::StatusCode
     SkipNext(std::uint32_t CharsToSkip)
     {
-        NTSTATUS    status = STATUS_SUCCESS;
+        ktl::StatusCode    status = ktl::status::success;
 
         while (CharsToSkip > 0)
         {
             status = Next();
-            if (!NT_SUCCESS (status))
+            if (!ktl::status::succeeded (status))
             {
                 return status;
             }
@@ -207,44 +207,44 @@ private:
             CharsToSkip--;
         }
 
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
-    inline NTSTATUS 
+    inline ktl::StatusCode
     StripWs() 
     {
         #pragma warning(disable:4127)   // C4127: conditional expression is constant
         while(true)
         {
             wchar_t       c;
-            NTSTATUS    status = Peek(c);
-            if (!NT_SUCCESS(status))
+            ktl::StatusCode    status = Peek(c);
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
 
             if (!IsSpace(c))
             {
-                return STATUS_SUCCESS;
+                return ktl::status::success;
             }
 
             status = Next();
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
         };
     }
 
-    inline NTSTATUS 
+    inline ktl::StatusCode
     StripComment(std::uint8_t& Result)
     {
-        NTSTATUS    status = STATUS_SUCCESS;
+        ktl::StatusCode    status = ktl::status::success;
         wchar_t       c;
 
         Result = false;
 
-        if (!NT_SUCCESS((status = Peek(c))) || (c != L'<')) // Quick short-circuit test
+        if (!ktl::status::succeeded((status = Peek(c))) || (c != L'<')) // Quick short-circuit test
         {
             return status;
         }
@@ -257,18 +257,18 @@ private:
         {
             // Have comment start
             status = SkipNext(4);           // Skip start-of-comment
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 // skip comment content - stopping at the end-of-comment
                 while (!PeekMultiple(status, &endComment[0], 3))
                 {
                     status = Next();
-                    if (!NT_SUCCESS(status))
+                    if (!ktl::status::succeeded(status))
                     {
                         return status;
                     }
                 }
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return status;
                 }
@@ -276,7 +276,7 @@ private:
                 status = SkipNext(3);       // Skip end-of-comment
             }
 
-            Result = (NT_SUCCESS(status));
+            Result = (ktl::status::succeeded(status));
         }
 
         return status;

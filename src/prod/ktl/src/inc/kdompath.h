@@ -69,7 +69,7 @@ public:
     };
 
 
-    NTSTATUS Parse(std::vector<PToken>& output) const;
+    ktl::StatusCode Parse(std::vector<PToken>& output) const;
 
     const wchar_t* _RawPath;
     std::int32_t    _Indices[MaxIndices];

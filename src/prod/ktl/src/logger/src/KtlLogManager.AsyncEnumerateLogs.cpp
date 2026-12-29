@@ -27,7 +27,7 @@ public:
 
 private:
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
     void
     OnStart();
@@ -45,7 +45,7 @@ private:
     KVolumeNamespace::NameArray _NameArray;
 };
 
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context)
 //
 // Public Factory
@@ -53,11 +53,11 @@ RvdLogManagerImp::CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Cont
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncEnumerateLogsImp(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -95,7 +95,7 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::StartEnumerateLogs(
 }
 
 void
-RvdLogManagerImp::AsyncEnumerateLogsImp::DoComplete(NTSTATUS Status)
+RvdLogManagerImp::AsyncEnumerateLogsImp::DoComplete(ktl::StatusCode Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
                                         // See OnStart()
@@ -141,8 +141,8 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::EnumCompletionCallback(
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletingSubOp.Status();
-    if (NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingSubOp.Status();
+    if (ktl::status::succeeded(status))
     {
         for (const auto& name : _NameArray)
         {
@@ -153,7 +153,7 @@ RvdLogManagerImp::AsyncEnumerateLogsImp::EnumCompletionCallback(
             }
 
             status = _LogIdArray->Append(RvdLogId(logGuid));
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 _LogIdArray->Clear();
                 break;

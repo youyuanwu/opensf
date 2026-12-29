@@ -3,9 +3,9 @@
 #include <ktrace.h>
 #include <palerr.h>
 
-NTSTATUS LinuxError::LinuxErrorToNTStatus(int LinuxError)
+ktl::StatusCode LinuxError::LinuxErrorToNTStatus(int LinuxError)
 {
-    NTSTATUS status = STATUS_INTERNAL_ERROR;
+    ktl::StatusCode status = ktl::status::internal_error;
 
     switch(LinuxError)
     {
@@ -14,121 +14,121 @@ NTSTATUS LinuxError::LinuxErrorToNTStatus(int LinuxError)
         case EPERM:
         case EACCES:
         {
-            status = STATUS_ACCESS_DENIED;
+            status = ktl::status::access_denied;
             break;
         }
 
         case EDQUOT:
         {
-            status = STATUS_QUOTA_EXCEEDED;
+            status = ktl::status::quota_exceeded;
             break;
         }
 
         case EEXIST:
         {
-            status = STATUS_OBJECT_NAME_COLLISION;
+            status = ktl::status::object_name_collision;
             break;
         }
 
         case EFAULT:
         {
-            status = STATUS_OBJECT_PATH_INVALID;
+            status = ktl::status::object_path_invalid;
             break;
         }
 
         case EISDIR:
         {
-            status = STATUS_FILE_IS_A_DIRECTORY;
+            status = ktl::status::file_is_a_directory;
             break;
         }
 
         case ELOOP:
         {
-            status = STATUS_REPARSE_POINT_NOT_RESOLVED;
+            status = ktl::status::reparse_point_not_resolved;
             break;
         }
 
         case ENFILE:
         case EMFILE:
         {
-            status = STATUS_INSUFFICIENT_RESOURCES;
+            status = ktl::status::insufficient_resources;
             break;
         }
 
         case ENAMETOOLONG:
         {
-            status = STATUS_OBJECT_PATH_SYNTAX_BAD;
+            status = ktl::status::object_path_syntax_bad;
             break;
         }
 
         case ENXIO:
         case ENOENT:
         {
-            status = STATUS_OBJECT_NAME_NOT_FOUND;
+            status = ktl::status::object_name_not_found;
             break;
         }
 
         case ENOSPC:
         {
-            status = STATUS_DISK_FULL;
+            status = ktl::status::disk_full;
             break;
         }
 
         case ENOMEM:
         {
-            status = STATUS_INSUFFICIENT_RESOURCES;
+            status = ktl::status::insufficient_resources;
             break;
         }
 
         case ENOTEMPTY:
-            return STATUS_DIRECTORY_NOT_EMPTY;
+            return ktl::status::directory_not_empty;
 
         case ENOTDIR:
         {
-            status = STATUS_NOT_A_DIRECTORY;
+            status = ktl::status::not_a_directory;
             break;
         }
 
         case ECONNREFUSED:
         {
-            status = STATUS_PIPE_DISCONNECTED;
+            status = ktl::status::pipe_disconnected;
             break;
         }
 
         case EPIPE:
         case ECONNRESET:
         {
-            status = STATUS_PIPE_BROKEN;
+            status = ktl::status::pipe_broken;
             break;
         }
 
         case EBADF:
         {
-            status = STATUS_INVALID_HANDLE;
+            status = ktl::status::invalid_handle;
             break;
         }
 
         case EINVAL:
         {
-            status = STATUS_INVALID_PARAMETER;
+            status = ktl::status::invalid_parameter;
             break;
         }
 
         case EIO:
         {
-            status = STATUS_UNEXPECTED_IO_ERROR;
+            status = ktl::status::unexpected_io_error;
             break;
         }
 
         case ESPIPE:
         {
-            status = STATUS_NONEXISTENT_SECTOR;
+            status = ktl::status::nonexistent_sector;
             break;
         }
 
         case  EILSEQ:
         {
-            status = STATUS_REQUEST_OUT_OF_SEQUENCE;
+            status = ktl::status::request_out_of_sequence;
             break;
         }
 
@@ -141,68 +141,68 @@ NTSTATUS LinuxError::LinuxErrorToNTStatus(int LinuxError)
     return status;
 }
 
-int LinuxError::NTStatusToLinuxError(NTSTATUS Status)
+int LinuxError::NTStatusToLinuxError(ktl::StatusCode Status)
 {
     int linuxerr = EIO;
 
     switch(Status)
     {
-        case STATUS_FILE_CLOSED:
+        case ktl::status::file_closed:
         {
             linuxerr = ESTALE;
             break;
         }
 
-        case STATUS_TIMEOUT:
+        case ktl::status::timeout:
         {
             linuxerr = ETIMEDOUT;
             break;
         }
 
-        case STATUS_INVALID_PARAMETER:
+        case ktl::status::invalid_parameter:
         {
             linuxerr = EINVAL;
             break;
         }
 
-        case STATUS_INVALID_HANDLE:
+        case ktl::status::invalid_handle:
         {
             linuxerr = EBADF;
             break;
         }
 
-        case STATUS_NO_MEMORY:
-        case STATUS_INSUFFICIENT_RESOURCES:
+        case ktl::status::no_memory:
+        case ktl::status::insufficient_resources:
         {
             linuxerr = ENOMEM;
             break;
         }
 
-        case STATUS_RESOURCE_IN_USE:
+        case ktl::status::resource_in_use:
         {
             linuxerr = EAGAIN;
             break;
         }
 
-        case STATUS_OPEN_FAILED:
+        case ktl::status::open_failed:
         {
             linuxerr = ENOENT;
             break;
         }
 
-        case STATUS_INVALID_DEVICE_REQUEST:
+        case ktl::status::invalid_device_request:
         {
             linuxerr = EIO;
             break;
         }
 
-        case STATUS_ENCOUNTERED_WRITE_IN_PROGRESS:
+        case ktl::status::encountered_write_in_progress:
         {
             linuxerr = EBUSY;
             break;
         }
 
-        case STATUS_NOT_FOUND:
+        case ktl::status::not_found:
         {
             linuxerr = ENXIO;
             break;
@@ -339,103 +339,103 @@ std::uint32_t LinuxError::LinuxErrorToWinError(int error)
     return winerror;
 }
 
-std::uint32_t WinError::NTStatusToWinError(NTSTATUS Status)
+std::uint32_t WinError::NTStatusToWinError(ktl::StatusCode Status)
 {
     std::uint32_t winerror = ERROR_GEN_FAILURE;
 
     switch (Status)
     {
-        case STATUS_SUCCESS:
+        case ktl::status::success:
         {
             winerror = NO_ERROR;
             break;
         }
 
-        case STATUS_TIMEOUT:
+        case ktl::status::timeout:
         {
             winerror = ERROR_TIMEOUT;
             break;
         }
 
-        case STATUS_UNSUCCESSFUL:
+        case ktl::status::unsuccessful:
         {
             winerror = ERROR_GEN_FAILURE;
             break;
         }
 
-        case STATUS_NO_MEMORY:
+        case ktl::status::no_memory:
         {
             winerror = ERROR_NOT_ENOUGH_MEMORY;
             break;
         }
 
-        case STATUS_INSUFFICIENT_RESOURCES:
+        case ktl::status::insufficient_resources:
         {
             winerror = ERROR_NO_SYSTEM_RESOURCES;
             break;
         }
 
-        case STATUS_INVALID_DEVICE_REQUEST:
+        case ktl::status::invalid_device_request:
         {
             winerror = ERROR_INVALID_FUNCTION;
             break;
         }
 
-        case STATUS_INVALID_PARAMETER:
+        case ktl::status::invalid_parameter:
         {
             winerror = ERROR_INVALID_PARAMETER;
             break;
         }
 
-        case STATUS_CANCELLED:
+        case ktl::status::cancelled:
         {
             winerror = ERROR_OPERATION_ABORTED;
             break;
         }
 
-        case STATUS_RESOURCE_IN_USE:
+        case ktl::status::resource_in_use:
         {
             winerror = ERROR_INTERNAL_ERROR;
             break;
         }
 
-        case STATUS_INVALID_HANDLE:
+        case ktl::status::invalid_handle:
         {
             winerror = ERROR_INVALID_HANDLE;
             break;
         }
 
-        case STATUS_FILE_CLOSED:
+        case ktl::status::file_closed:
         {
             winerror = ERROR_ABANDONED_WAIT_0;
             break;
         }
 
-        case STATUS_OPEN_FAILED:
+        case ktl::status::open_failed:
         {
             winerror = ERROR_NET_OPEN_FAILED;
             break;
         }
 
-        case STATUS_ENCOUNTERED_WRITE_IN_PROGRESS:
+        case ktl::status::encountered_write_in_progress:
         {
             winerror = ERROR_BUSY;
             break;
         }
 
-        case STATUS_ACCESS_DENIED:
+        case ktl::status::access_denied:
         {
             winerror = ERROR_ACCESS_DENIED ;
             break;
         }
 
-        case STATUS_OBJECT_NAME_NOT_FOUND:
+        case ktl::status::object_name_not_found:
         {
             winerror = ERROR_FILE_NOT_FOUND;
             break;
         }
 
-        case STATUS_NOT_FOUND:
+        case ktl::status::not_found:
         {
             winerror = ERROR_NOT_FOUND;
             break;

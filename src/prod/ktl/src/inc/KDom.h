@@ -97,11 +97,11 @@ public:
     //
     //  Returns: STATUS_OBJECT_NAME_NOT_FOUND is named attribute (AttributeName) does not exist
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetAttribute(const QName& AttributeName, KVariant& Value) = 0;
 
     // Return all of a DOM node's attribute names
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetAllAttributeNames(KArray<QName>& Names) = 0;
 
     //BUG: richhas, xxxxxx, TODO: Add support for: Get all attr names AND values
@@ -121,7 +121,7 @@ public:
     //  Returns:    STATUS_OBJECT_NAME_NOT_FOUND if the requested child (ChildNodeName, Index) does not exist.
     //
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetChild(const QName& ChildNodeName, KIDomNode::SPtr& Child, std::int32_t Index = 0) = 0;
 
 
@@ -129,15 +129,15 @@ public:
     //  returned if Index is 0, the last if Index is -1, or the commonly named child's value at the supplied
 	//  index is returned (if present).
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetChildValue(const QName& ChildNodeName, KVariant& Value, std::int32_t Index = 0) = 0;
 
     //* Return all children graph nodes of a current node.
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetAllChildren(KArray<KIDomNode::SPtr>& Children) = 0;
 
     //* Return all commonly named children graph nodes of a current node.
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetChildren(const QName& ChildNodeName, KArray<KIDomNode::SPtr>& Children) = 0;
 
     //***BUG: richhas, xxxxxx, TODO: Add: get all names AND values
@@ -156,36 +156,36 @@ public:
     //
     //  Returns:    STATUS_NOT_IMPLEMETED
     //
-    NTSTATUS
+    ktl::StatusCode
     virtual Select(
         KArray<KIDomNode::SPtr>& Results,
         WherePredicate Where,
         void* Context = nullptr) = 0;
 
     //* Validate the the Dom has the expected xnlns attribute.
-    NTSTATUS
+    ktl::StatusCode
     ValidateNamespaceAttribute(/* null-terminated */ const wchar_t* Namespace);
 
     // Path-based functions
     //
 
     //* Return child node value (node or attribute) via path
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetValue(const KDomPath& Path, KVariant& Value) = 0;
 
     //* Return child node via path
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetNode(const KDomPath& Path, KIDomNode::SPtr& Value) = 0;
 
     //* Return child node via path
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetNodes(const KDomPath& Path, KArray<KIDomNode::SPtr>& ResultSet) = 0;
 
     //* Return the count of nodes at the specified path
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetCount(const KDomPath& Path, std::uint32_t& Count) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     GetPath(KString::SPtr& PathToThis) = 0;
 };
 
@@ -199,29 +199,29 @@ public:
     typedef KSharedPtr<KIMutableDomNode> SPtr;
 
     //* Change/Set the FQN of a DOM graph node.
-    NTSTATUS
+    ktl::StatusCode
     virtual SetName(const QName& NodeName) = 0;
 
     //* Change/Set the value of a DOM graph node.
-    NTSTATUS
+    ktl::StatusCode
     virtual SetValue(const KVariant& Value) = 0;
 
     //* Modify element as a well-known KTL type
-    NTSTATUS
+    ktl::StatusCode
     virtual SetValueKtlType(std::uint8_t IsKtlType) = 0;
 
     //* Add an unique Attribute on a DOM graph node.
     //
     //  Only KVariant of Type_UNICODE_STRING is supported.
     //
-    NTSTATUS
+    ktl::StatusCode
     virtual SetAttribute(const QName& AttributeName, const KVariant& Value) = 0;
 
     //* Remove an Attribute on a DOM graph node.
     //
     //  Returns: STATUS_OBJECT_NAME_NOT_FOUND is the named attribute is missing
     //
-    NTSTATUS
+    ktl::StatusCode
     virtual DeleteAttribute(const QName& AttributeName) = 0;
 
     //* Create a new child DOM graph node on a current graph node.
@@ -230,7 +230,7 @@ public:
     //  graph nodes. If an Index value of -1 (default) is provided, the new child is appended to the such a named
     //  set.
     //
-    NTSTATUS
+    ktl::StatusCode
     virtual AddChild(const QName& ChildNodeName, KIMutableDomNode::SPtr& UpdatableChildAdded, std::int32_t Index = -1) = 0;
 
     //* Remove an existing child DOM graph node from a current graph node.
@@ -241,15 +241,15 @@ public:
     //
     //  Returns: STATUS_OBJECT_NAME_NOT_FOUND is the indexed child identified is missing from the named set
     //
-    NTSTATUS
+    ktl::StatusCode
     virtual DeleteChild(const QName& ChildNodeName, std::int32_t Index = 0) = 0;
 
     //* Remove all commonly named child DOM graph nodes from a current graph node.
-    NTSTATUS
+    ktl::StatusCode
     virtual DeleteChildren(QName& ChildNodeName) = 0;
 
     //* Add a new child DOM graph node on a current graph node.
-    NTSTATUS
+    ktl::StatusCode
     virtual AppendChild(
         const QName& ChildNodeName,
         KIMutableDomNode::SPtr& UpdatableChildCreated) = 0;
@@ -260,7 +260,7 @@ public:
     //
     //  Returns: STATUS_OBJECT_NAME_NOT_FOUND is the indexed child identified is missing from the named set
     //
-    NTSTATUS
+    ktl::StatusCode
     virtual SetChildValue(const QName& ChildNodeName, KVariant& Value, std::int32_t Index = 0) = 0;
 
 
@@ -275,7 +275,7 @@ public:
     //                                          identified by DomToAdd's name.
     //           STATUS_INVALID_PARAMETER_1   - DomToAdd is not reference to "complete" DOM
     //
-    NTSTATUS
+    ktl::StatusCode
     virtual AddChildDom(KIMutableDomNode& DomToAdd, std::int32_t Index = -1) = 0;
 };
 
@@ -333,11 +333,11 @@ class KDom
 {
 public:
     //* Construct an empty DOM that is modifiable
-    NTSTATUS
+    ktl::StatusCode
     static CreateEmpty(KIMutableDomNode::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
 
     //* Construct an modifiable DOM from the contents of a provided input buffer.
-    NTSTATUS
+    ktl::StatusCode
     static CreateFromBuffer(
         KBuffer::SPtr Source,
         KAllocator& Allocator,
@@ -345,7 +345,7 @@ public:
         KIMutableDomNode::SPtr& Result);
 
     //* Construct an read-only DOM from the contents of a provided source buffer.
-    NTSTATUS
+    ktl::StatusCode
     static CreateReadOnlyFromBuffer(
         KBuffer::SPtr Source,
         KAllocator& Allocator,
@@ -358,12 +358,12 @@ public:
     //            the resulting DOM; making the cloned DOMs light weight in terms
     //            of memory usage.
     //
-    NTSTATUS
+    ktl::StatusCode
     static CloneAs(const KIDomNode::SPtr& Source, KIMutableDomNode::SPtr& Result);
 
     // Convenience overload
     //
-    NTSTATUS
+    ktl::StatusCode
     static CloneAs(KIMutableDomNode::SPtr& Source, KIMutableDomNode::SPtr& Result);
 
 
@@ -373,21 +373,21 @@ public:
     //            the resulting DOM; making the cloned DOMs light weight in terms
     //            of memory usage.
     //
-    NTSTATUS
+    ktl::StatusCode
     static CloneAs(KIDomNode::SPtr& Source, KIDomNode::SPtr& Result);
 
     //* Serialize the contents of a provided DOM into a provided output Stream.
-    NTSTATUS
+    ktl::StatusCode
     static ToStream(const KIDomNode::SPtr& Source, KIOutputStream& Result);
 
     //* Serialize the contents of a provided DOM into a provided output Stream.
-    NTSTATUS
+    ktl::StatusCode
     static ToStream(KIMutableDomNode::SPtr& Source, KIOutputStream& Result);
 
     //* XML Stream support
     class UnicodeOutputStream;
 
-    NTSTATUS
+    ktl::StatusCode
     static CreateOutputStream(
         KSharedPtr<UnicodeOutputStream>& Result,
         KAllocator& Allocator,
@@ -401,7 +401,7 @@ public:
     //
     // Serializes the Dom to a KString (UNICODE) with no BOM marker.
     //
-    static NTSTATUS
+    static ktl::StatusCode
     ToString(
          KIDomNode::SPtr Source,
          KAllocator& Allocator,
@@ -410,7 +410,7 @@ public:
     // ToString (overload)
     //
     //
-    static NTSTATUS
+    static ktl::StatusCode
     ToString(
          KIMutableDomNode::SPtr Source,
          KAllocator& Allocator,
@@ -421,7 +421,7 @@ public:
     // Converts an XML string to a DOM object.
     // The string should not have a BOM.
     //
-    static NTSTATUS
+    static ktl::StatusCode
     FromString(
          KStringView& Src,
          KAllocator& Allocator,
@@ -430,7 +430,7 @@ public:
     // FromString
     // overload
     //
-    static NTSTATUS
+    static ktl::StatusCode
     FromString(
          KStringView& Src,
          KAllocator& Allocator,
@@ -519,7 +519,7 @@ public:
     //
     //  NOTE: See KAsyncQueue::Activate() and Deactivate() to control the life cycle of a KDomPipe
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(KDomPipe::SPtr& Result, KAllocator& Allocator, std::uint32_t AllocationTag);
 
     //* Start the write of a KIDomNode into a KDomPipe
@@ -536,7 +536,7 @@ public:
     //      STATUS_SUCCESS:                 - Dom was/is being consumed
     //      K_STATUS_SHUTDOWN_PENDING       - Write did not occur - the pipe has been deactivated
     //
-    NTSTATUS
+    ktl::StatusCode
     StartWrite(
         KIDomNode& Dom,
         KAsyncContextBase* const ParentAsyncContext,
@@ -591,7 +591,7 @@ public:
     //        instance AND the specific Activation-version of that KDomPipe and may only be used with
     //        that binding.
     //
-    NTSTATUS
+    ktl::StatusCode
     CreateDequeueOperation(KDomPipe::DequeueOperation::SPtr& Result);
 };
 

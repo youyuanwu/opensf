@@ -50,7 +50,7 @@ public:
 
     --*/
     static
-    NTSTATUS
+    ktl::StatusCode
     Create(
         std::uint32_t Size,
         KBuffer::SPtr& Buffer,
@@ -80,7 +80,7 @@ public:
 
     --*/
     static
-    NTSTATUS
+    ktl::StatusCode
     Create(
         KUniquePtr<std::uint8_t>& AllocationToUse,
         KBuffer::SPtr& Buffer,
@@ -115,7 +115,7 @@ public:
 
     --*/
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateOrCopyFrom(
         KBuffer::SPtr& TargetBuffer,
         KBuffer const & SourceBuffer,
@@ -149,7 +149,7 @@ public:
 
     --*/
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateOrCopy(
         KBuffer::SPtr& TargetBuffer,
         KBuffer const * SourceBuffer,
@@ -183,7 +183,7 @@ public:
 
     --*/
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateOrCopy(
         KBuffer::SPtr& TargetBuffer,
         /* SourceBufferSize bytes */ const void* SourceBuffer,
@@ -192,7 +192,7 @@ public:
         std::uint32_t AllocationTag = KTL_TAG_BUFFER
         );
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     SetSize(
         std::uint32_t NewSize,
         std::uint8_t PreserveOldContents = false,
@@ -225,7 +225,7 @@ public:
         std::uint32_t Length
         ) = 0;
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CloneFrom(
         KBuffer const & SourceBuffer,
         std::uint32_t AllocationTag = KTL_TAG_BUFFER

@@ -109,21 +109,21 @@ private:
 
 
 // User
-NTSTATUS KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
+ktl::StatusCode KXMReadFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
+ktl::StatusCode KXMWriteFileAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped);
 
-NTSTATUS KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
+ktl::StatusCode KXMReadFileScatterAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
 
-NTSTATUS KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle, 
+ktl::StatusCode KXMWriteFileGatherAsyncU(HANDLE DevFD, KXMFileHandle& FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped);
 
-NTSTATUS KXMCloseFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
+ktl::StatusCode KXMCloseFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
 
-NTSTATUS KXMFlushBuffersFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
+ktl::StatusCode KXMFlushBuffersFileU(HANDLE DevFD, KXMFileHandle& FileHandle);
 

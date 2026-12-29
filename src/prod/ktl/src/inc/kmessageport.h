@@ -46,7 +46,7 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         };
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             MessageEncodingType EncodingType,
             KMessage::SPtr& Message,
@@ -74,7 +74,7 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
             ) = 0;
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         AddPageAlignedBuffer(
             void* Buffer,
             std::uint32_t Size
@@ -117,7 +117,7 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
             ) = 0;
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         RemoveBuffer(
             std::uint32_t Index
             ) = 0;
@@ -127,12 +127,12 @@ class KMessage : public KObject<KMessage>, public KShared<KMessage> {
         //
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         InitializeProperties(
             ) = 0;
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         PrepareBuffers(
             ) = 0;
 
@@ -150,7 +150,7 @@ class KMessageEndpointAddress : public KObject<KMessageEndpointAddress>, public 
         };
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             /* null-terminated */ const wchar_t* Uri,
             KMessageEndpointAddress::SPtr& MessageEndpointAddress,
@@ -165,14 +165,14 @@ class KMessageEndpointAddress : public KObject<KMessageEndpointAddress>, public 
             ) = 0;
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         Serialize(
             KBuffer::SPtr& Buffer,
             std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
             ) = 0;
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         Deserialize(
             /* Size bytes */ void* Buffer,
             std::uint32_t Size
@@ -196,7 +196,7 @@ class KMessageSocket : public KObject<KMessageSocket>, public KShared<KMessageSo
         };
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         AllocateSend(
             SendContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
@@ -259,7 +259,7 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
 
         typedef
         KDelegate<
-        NTSTATUS (
+        ktl::StatusCode (
             KMessageSocket& MessageSocket,
             KMessage& Message,
             void*& ContextFromAllocate
@@ -277,7 +277,7 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         typedef
         KDelegate<
         void (
-            NTSTATUS Status,
+            ktl::StatusCode Status,
             KMessageSocket& MessageSocket,
             KMessage& Message,
             void* ContextFromAllocate
@@ -290,7 +290,7 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         //
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             /* null-terminated */ const wchar_t* LocalUri,
             std::uint8_t EnableInboundConnections,
@@ -300,7 +300,7 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
             );
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         AllocateSetMessageReceiveCallbacks(
             SetMessageReceiveCallbackContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT
@@ -312,7 +312,7 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         //
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         SetMessageReceiveCallbacks(
             SetMessageReceiveCallbackContext& Async,
             MessageReceiveAllocationCallback ReceiveAllocationCallback,
@@ -327,14 +327,14 @@ class KMessagePort : public KObject<KMessagePort>, public KShared<KMessagePort> 
         //
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         CreateMessageSocket(
             KMessageEndpointAddress& MessageEndpointAddress,
             KMessageSocket::SPtr& MessageSocket
             ) = 0;
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         AllocateClose(
             CloseContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_MESSAGE_PORT

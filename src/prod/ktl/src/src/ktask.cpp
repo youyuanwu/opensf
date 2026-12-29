@@ -21,7 +21,7 @@
 //
 //  KLocalTaskManager::Create
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::Create(
     KAllocator& Alloc,
     KITaskManager::SPtr& TaskMgr
@@ -30,55 +30,55 @@ KLocalTaskManager::Create(
     TaskMgr = _new(KTL_TAG_TASK, Alloc) KLocalTaskManager();
     if (!TaskMgr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 //  KLocalTaskManager::RegisterTaskFactory
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::RegisterTaskFactory(
       KUri& TaskTypeId,
       std::uint32_t Flags,
       KITaskFactory::SPtr& TaskFactory
     )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
     KITaskFactory::SPtr Existing;
 
     static_cast<void>(Flags);
 
     if (!TaskTypeId.IsValid() || !TaskFactory)
     {
-        return STATUS_INVALID_PARAMETER;
+        return ktl::status::invalid_parameter;
     }
 
     std::uint8_t BRes = Find(TaskTypeId, Existing);
     if (BRes)
     {
-        return STATUS_OBJECT_NAME_EXISTS;
+        return ktl::status::object_name_exists;
     }
 
     TaskReg NewReg;
     NewReg._Factory = TaskFactory;
     Res = TaskTypeId.Clone(NewReg._TaskUri);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
 
     try { _TaskRegs.push_back(std::move(NewReg)); }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 //  KLocalTaskManager::NewTask
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::NewTask(
      KUri& TaskTypeId,
     KITask::SPtr& NewInstance
@@ -88,17 +88,17 @@ KLocalTaskManager::NewTask(
     std::uint8_t BRes = Find(TaskTypeId, Factory);
     if (!BRes)
     {
-        return STATUS_OBJECT_NAME_NOT_FOUND;
+        return ktl::status::object_name_not_found;
     }
 
-    NTSTATUS Res = Factory->NewTask(TaskTypeId, this, NewInstance);
+    ktl::StatusCode Res = Factory->NewTask(TaskTypeId, this, NewInstance);
     return Res;
 }
 
 //
 //  KLocalTaskManager::GetTaskDb
 //
-NTSTATUS
+ktl::StatusCode
 KLocalTaskManager::GetTaskDb(
     KIDb::SPtr& Database
     )
@@ -108,7 +108,7 @@ KLocalTaskManager::GetTaskDb(
     if (_Database)
     {
         Database = _Database;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     // If here, there is no database yet.  Create one.
@@ -116,12 +116,12 @@ KLocalTaskManager::GetTaskDb(
     KInMemoryDb* NewDb = _new(KTL_TAG_TASK, GetThisAllocator()) KInMemoryDb();
     if (!NewDb)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     _Database = NewDb;
     Database = _Database;
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
@@ -156,19 +156,19 @@ KLocalTaskManager::Find(
 //
 //  KInMemoryDb::CreateTable
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::CreateTable(
      KUri& TableId,
      std::uint32_t Flags,
     KITable::SPtr& Table
     )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
     KITable::SPtr Existing;
 
-    if (GetTable(TableId, Existing) == STATUS_SUCCESS)
+    if (GetTable(TableId, Existing) == ktl::status::success)
     {
-        return STATUS_OBJECT_NAME_EXISTS;
+        return ktl::status::object_name_exists;
     }
 
     // If here, we can create the new table.
@@ -176,11 +176,11 @@ KInMemoryDb::CreateTable(
     KInMemoryDb::Table::SPtr NewTable = _new(KTL_TAG_TASK, GetThisAllocator()) KInMemoryDb::Table();
     if (!NewTable)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     Res = TableId.Clone(NewTable->_TableId);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -190,16 +190,16 @@ KInMemoryDb::CreateTable(
     K_LOCK_BLOCK(_TableLock)
     {
         try { _Tables.push_back(NewTable); }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
     Table = NewTable.RawPtr();
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 //
 //  KInMemoryDb::DeleteTable
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::DeleteTable(
     KUri& TableId
     )
@@ -211,17 +211,17 @@ KInMemoryDb::DeleteTable(
         if ((*it)->_TableId->Compare(TableId))
         {
             _Tables.erase(it);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 //
 // KInMemoryDb::GetTable
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::GetTable(
     KUri& TableId,
     KITable::SPtr& Table
@@ -234,11 +234,11 @@ KInMemoryDb::GetTable(
         if (Current->_TableId->Compare(TableId))
         {
             Table = Current.RawPtr();
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 
@@ -246,14 +246,14 @@ KInMemoryDb::GetTable(
 //
 // KInMemoryDb::Table::Get
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Get(
       const KStringView& Key,
      KIMutableDomNode::SPtr& Row,
      RowMetadata* Metadata
      )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
     std::lock_guard guard(_RowLock);
 
     for (auto const& Current : _Rows)
@@ -261,7 +261,7 @@ KInMemoryDb::Table::Get(
         if (Key.Compare(Current->_Key) == 0)
         {
             Res = KDom::CloneAs((KIDomNode::SPtr&)Current->_RowData, Row);
-            if (!NT_SUCCESS(Res))
+            if (!ktl::status::succeeded(Res))
             {
                 return Res;
             }
@@ -269,17 +269,17 @@ KInMemoryDb::Table::Get(
             {
                 *Metadata = Current->_Metadata;
             }
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 //
 //  KInMemoryDb::Table::Delete
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Delete(
       KStringView& Key
      )
@@ -291,18 +291,18 @@ KInMemoryDb::Table::Delete(
         if (Key.Compare((*it)->_Key) == 0)
         {
             _Rows.erase(it);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 
 //
 //  KInMemoryDb::Table::Update
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Update(
        const KStringView& Key,
        KIMutableDomNode::SPtr& Row,
@@ -310,7 +310,7 @@ KInMemoryDb::Table::Update(
       RowMetadata* Metadata
     )
 {
-    NTSTATUS Res;
+    ktl::StatusCode Res;
 
     std::lock_guard guard(_RowLock);
 
@@ -323,11 +323,11 @@ KInMemoryDb::Table::Update(
                  (Current->_Metadata._Version +1 != ProposedRowVersion)
                )
             {
-                return STATUS_REVISION_MISMATCH;
+                return ktl::status::revision_mismatch;
             }
             KIMutableDomNode::SPtr Copy;
             Res = KDom::CloneAs((KIDomNode::SPtr&)Row, Copy);
-            if (!NT_SUCCESS(Res))
+            if (!ktl::status::succeeded(Res))
             {
                 return Res;
             }
@@ -339,18 +339,18 @@ KInMemoryDb::Table::Update(
             {
                 *Metadata = Current->_Metadata;
             }
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
     }
 
-    return STATUS_OBJECT_NAME_NOT_FOUND;
+    return ktl::status::object_name_not_found;
 }
 
 
 //
 //  KInMemoryDb::Table::Insert
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Insert(
       const KStringView& Key,
      KIMutableDomNode::SPtr& Row,
@@ -359,19 +359,19 @@ KInMemoryDb::Table::Insert(
 {
     static_cast<void>(Metadata);
 
-    NTSTATUS Res;
+    ktl::StatusCode Res;
     std::lock_guard guard(_RowLock);
 
     if (!_Rows.empty() && (_TableFlags & eSingleton))
     {
-        return STATUS_UNSUCCESSFUL;
+        return ktl::status::unsuccessful;
     }
 
     for (auto const& Current : _Rows)
     {
         if (Key.Compare(Current->_Key) == 0)
         {
-            return STATUS_OBJECT_NAME_EXISTS;
+            return ktl::status::object_name_exists;
         }
     }
 
@@ -380,20 +380,20 @@ KInMemoryDb::Table::Insert(
     Row::SPtr NewRow = _new(KTL_TAG_TASK, GetThisAllocator()) KInMemoryDb::Row(GetThisAllocator());
     if (!NewRow)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     std::uint8_t bRes = NewRow->_Key.Resize(Key.Length() + 1);
     if (!bRes)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     NewRow->_Key.CopyFrom(Key);
 
     KIMutableDomNode::SPtr Copy;
     Res = KDom::CloneAs((KIDomNode::SPtr&)Row, Copy);
-    if (!NT_SUCCESS(Res))
+    if (!ktl::status::succeeded(Res))
     {
         return Res;
     }
@@ -402,17 +402,17 @@ KInMemoryDb::Table::Insert(
     NewRow->_Metadata._Timestamp = KDateTime::Now();
 
     try { _Rows.push_back(std::move(NewRow)); }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
-    return STATUS_SUCCESS;
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
+    return ktl::status::success;
 }
 
 //
 //  KInMemoryDb::Table::Truncate
 //
-NTSTATUS
+ktl::StatusCode
 KInMemoryDb::Table::Truncate()
 {
     std::lock_guard guard(_RowLock);
     _Rows.clear();
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }

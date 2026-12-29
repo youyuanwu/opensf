@@ -48,7 +48,7 @@ class KBitmap : public KObject<KBitmap> {
             std::uint32_t NumberOfBits
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Reuse(
             /* BitmapBufferSize bytes */ void* BitmapBuffer,
             std::uint32_t BitmapBufferSize,
@@ -152,7 +152,7 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
     public:
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             std::uint32_t NumberOfBits,
             KAllocationBitmap::SPtr& AllocatorBitmap,
@@ -161,7 +161,7 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
             );
 
         static
-        NTSTATUS
+        ktl::StatusCode
         CreateFromIoBufferElement(
             std::uint32_t NumberOfBits,
             KIoBufferElement& IoBufferElement,
@@ -255,20 +255,20 @@ class KAllocationBitmap : public KObject<KAllocationBitmap>, public KShared<KAll
         Cleanup(
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
             std::uint32_t NumberOfBits,
             std::uint32_t AllocationTag
             );
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
             std::uint32_t NumberOfBits,
             KIoBufferElement& IoBufferElement,
             std::uint32_t AllocationTag
             );
 
-        NTSTATUS
+        ktl::StatusCode
         CreateFreeList(
             );
 

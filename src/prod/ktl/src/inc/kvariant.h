@@ -9,7 +9,7 @@ class KIMutableDomNode;
 
 class KVariant
 {
-    struct Error { NTSTATUS status; };
+    struct Error { ktl::StatusCode status; };
     using Dom = KSharedPtr<KIMutableDomNode>;
     using Value = std::variant<std::monostate, Error, std::uint8_t, std::int32_t, std::uint32_t, std::int64_t, std::uint64_t,
                                GUID, KMemRef, KDateTime, KDuration, KBuffer::SPtr, KString::SPtr, KUri::SPtr, Dom>;
@@ -59,10 +59,10 @@ public:
     bool IsEmpty() const { return std::holds_alternative<std::monostate>(_value); }
     bool IsSPtr() const { return (Type() & Type_SPtr) != 0; }
     bool IsNull() const;
-    NTSTATUS Status() const
+    ktl::StatusCode Status() const
     {
         if (auto error = std::get_if<Error>(&_value)) { return error->status; }
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     static KVariant Create(const wchar_t* text, KAllocator& allocator)
@@ -80,7 +80,7 @@ public:
     static KVariant Create(KStringView text, KVariantType type, KAllocator& allocator);
 
     std::uint8_t ToString(KAllocator& allocator, KString::SPtr& result) const;
-    NTSTATUS ToStream(KIOutputStream& stream);
+    ktl::StatusCode ToStream(KIOutputStream& stream);
     std::uint8_t CloneTo(KVariant& dest, KAllocator& allocator) const;
     std::uint8_t CloneFrom(KVariant const& src, KAllocator& allocator) { return src.CloneTo(*this, allocator); }
 
@@ -119,7 +119,7 @@ private:
         return std::get<T>(_value);
     }
 
-    static KVariant Failure(NTSTATUS status)
+    static KVariant Failure(ktl::StatusCode status)
     {
         KVariant result;
         result._value = Error{status};

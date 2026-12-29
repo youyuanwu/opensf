@@ -33,7 +33,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
     public:
 
         static
-        NTSTATUS
+        ktl::StatusCode
         CreateNew(
             std::uint32_t Size,
             KIoBufferElement::SPtr& IoBufferElement,
@@ -43,7 +43,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
             );
 
         static
-        NTSTATUS
+        ktl::StatusCode
         CreateReference(
             KIoBufferElement& SourceIoBufferElement,
             std::uint32_t Offset,
@@ -75,7 +75,7 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
             ExecuteReadWrite = 0x40
         };
 
-        NTSTATUS
+        ktl::StatusCode
         SetPageAccess(
             std::uint32_t ProtectFlag
         );
@@ -118,14 +118,14 @@ class KIoBufferElement : public KShared<KIoBufferElement>, public KObject<KIoBuf
     private:
 
         static
-        NTSTATUS
+        ktl::StatusCode
         CreateEmptyReference(
             KIoBufferElement::SPtr& IoBufferElement,
             KAllocator& Allocator,
             std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
-        NTSTATUS
+        ktl::StatusCode
         InitializeNew(
             std::uint32_t Size,
             std::uint32_t AllocationTag
@@ -177,7 +177,7 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
     public:
 
         static
-        NTSTATUS
+        ktl::StatusCode
         CreateEmpty(
             KIoBuffer::SPtr& IoBuffer,
             KAllocator& Allocator,
@@ -185,7 +185,7 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
             );
 
         static
-        NTSTATUS
+        ktl::StatusCode
         CreateSimple(
             std::uint32_t Size,
             KIoBuffer::SPtr& IoBuffer,
@@ -195,7 +195,7 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
             );
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         CreateAlias(
             KIoBuffer::SPtr& IoBuffer
             );
@@ -238,7 +238,7 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
         Clear(
             ) = 0;
 
-        NTSTATUS
+        ktl::StatusCode
         AddIoBufferElementReference(
             KIoBufferElement& SourceIoBufferElement,
             std::uint32_t SourceStartingOffset,
@@ -246,7 +246,7 @@ class KIoBuffer : public KShared<KIoBuffer>, public KObject<KIoBuffer> {
             std::uint32_t AllocationTag = KTL_TAG_IO_BUFFER
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AddIoBufferReference(
             KIoBuffer& SourceIoBuffer,
             std::uint32_t SourceStartingOffset,
@@ -279,7 +279,7 @@ class KIoBufferView : public KIoBuffer {
     public:
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             KIoBufferView::SPtr& IoBufferView,
             KAllocator& Allocator,
@@ -326,7 +326,7 @@ class KIoBufferView : public KIoBuffer {
 
     private:
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
             std::uint32_t AllocationTag
             );
@@ -417,7 +417,7 @@ public:
     //      !NT_SUCCESS         - Aborts the current Iterate() and the status is returned to the 
     //                            Iterate() caller.
     //
-    typedef KDelegate<NTSTATUS(
+    typedef KDelegate<ktl::StatusCode(
         void* IoBufferFragment,
         std::uint32_t& FragmentSize
     )> InterationCallback;
@@ -435,7 +435,7 @@ public:
     //      STATUS_ACCESS_VIOLATION - Range error OR no KIoBuffer assocated with the KIoBufferStream.
     //      <any failure from Callback invocations>
     //
-    NTSTATUS
+    ktl::StatusCode
     Iterate(InterationCallback Callback, std::uint32_t InterationSize);
 
     //** Advance the KIoBufferStream cursor by a specifc (LengthToSkip) amount
@@ -540,10 +540,10 @@ public:
     CopyTo(KIoBuffer& IoBuffer, std::uint32_t DestOffset, std::uint32_t Size, /* Size bytes */ void const *const SrcPtr);
 
 private:
-    NTSTATUS
+    ktl::StatusCode
     MoveToBufferIterator(void* IoBufferFragment, std::uint32_t& FragmentSize);
 
-    NTSTATUS
+    ktl::StatusCode
     MoveFromBufferIterator(void* IoBufferFragment, std::uint32_t& FragmentSize);
 
     void

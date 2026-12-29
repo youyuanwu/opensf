@@ -23,18 +23,18 @@
 // KAsyncContextBase retains the timer until Complete(). Expiry and cancellation
 // compete for the same callback, so only the winner can complete this operation.
 //
-NTSTATUS
+ktl::StatusCode
 KTimer::Create(KTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag)
 {
     KTimer* result = _new(Tag, Allocator) KTimer();
     Result = result;
     if (result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = result->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = result->Status();
+    if (!ktl::status::succeeded(status))
     {
         result = nullptr;
         Result.Reset();     // Should do a release and cause destruction of failed instance
@@ -51,7 +51,7 @@ KTimer::KTimer()
     }
     catch (std::exception const &)
     {
-        SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES);
+        SetConstructorStatus(ktl::status::insufficient_resources);
     }
 }
 
@@ -108,7 +108,7 @@ void
 KTimer::OnCancel()
 {
     // Cancel the timer
-    CancelTimerAndComplete(STATUS_CANCELLED);
+    CancelTimerAndComplete(ktl::status::cancelled);
 }
 
 void
@@ -124,7 +124,7 @@ KTimer::OnCompleted()
 }
 
 void
-KTimer::CancelTimerAndComplete(NTSTATUS Status)
+KTimer::CancelTimerAndComplete(ktl::StatusCode Status)
 {
     if (CancelTimer())
     {
@@ -161,10 +161,10 @@ KTimer::ScheduleTimer()
 void
 KTimer::UnsafeOnTimerFiring()
 {
-    Complete(STATUS_SUCCESS);
+    Complete(ktl::status::success);
 }
 
-NTSTATUS
+ktl::StatusCode
 KAdaptiveTimerRoot::Create(
     KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
     KAdaptiveTimerRoot::Parameters const& InitialParameters,
@@ -197,11 +197,11 @@ KAdaptiveTimerRoot::Create(
     TimerRoot = _new(Tag, Allocator) KAdaptiveTimerRoot( InitialParameters, Allocator, Tag );
     if (TimerRoot == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = TimerRoot->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = TimerRoot->Status();
+    if (!ktl::status::succeeded(status))
     {
         TimerRoot.Reset();     // Should do a release and cause destruction of failed instance
     }
@@ -243,7 +243,7 @@ KAdaptiveTimerRoot::KAdaptiveTimerRoot(
     static_cast<void>(Allocator);
 }
 
-NTSTATUS
+ktl::StatusCode
 KAdaptiveTimerRoot::AllocateTimerInstance(
     KSharedPtr<KAdaptiveTimerRoot::TimerInstance>& Timer
     )
@@ -265,11 +265,11 @@ KAdaptiveTimerRoot::AllocateTimerInstance(
     Timer = _new(_Tag, GetThisAllocator()) TimerInstance( this );
     if (Timer == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Timer->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Timer->Status();
+    if (!ktl::status::succeeded(status))
     {
         Timer.Reset();     // Should do a release and cause destruction of failed instance
     }

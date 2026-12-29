@@ -79,7 +79,7 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
     std::uint32_t Size
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KGuid guid;
 
     _OwnSection = false;
@@ -127,7 +127,7 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
     std::uint32_t ClientBaseOffset
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     _OwnSection = false;
     
@@ -153,7 +153,7 @@ KAWIpcSharedMemory::KAWIpcSharedMemory(
     
 }
 
-NTSTATUS KAWIpcSharedMemory::Create(
+ktl::StatusCode KAWIpcSharedMemory::Create(
     KAllocator& Allocator,
     std::uint32_t AllocationTag,
     std::uint32_t Size,
@@ -165,20 +165,20 @@ NTSTATUS KAWIpcSharedMemory::Create(
     context = _new(AllocationTag, Allocator) KAWIpcSharedMemory(Size);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcSharedMemory::Create(
+ktl::StatusCode KAWIpcSharedMemory::Create(
     KAllocator& Allocator,
     std::uint32_t AllocationTag,
     SHAREDMEMORYID SharedMemoryId,
@@ -188,47 +188,47 @@ NTSTATUS KAWIpcSharedMemory::Create(
     KAWIpcSharedMemory::SPtr& Context
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcSharedMemory::SPtr context;
     
     context = _new(AllocationTag, Allocator) KAWIpcSharedMemory(SharedMemoryId, StartingOffset, Size, ClientBaseOffset);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
     status = context->Status();
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return(status);
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcSharedMemory::CleanupFromPreviousCrashes(
+ktl::Awaitable<ktl::StatusCode> KAWIpcSharedMemory::CleanupFromPreviousCrashes(
     KAllocator& Allocator,
     std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status;
-    ktl::AwaitableCompletionSource<NTSTATUS>::SPtr acs;
-    using MyWorkItemType = KThreadPool::ParameterizedWorkItem<ktl::AwaitableCompletionSource<NTSTATUS>&>;
+    ktl::StatusCode status;
+    ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr acs;
+    using MyWorkItemType = KThreadPool::ParameterizedWorkItem<ktl::AwaitableCompletionSource<ktl::StatusCode>&>;
 
-    status = ktl::AwaitableCompletionSource<NTSTATUS>::Create(Allocator, AllocationTag, acs);
-    if (! NT_SUCCESS(status))
+    status = ktl::AwaitableCompletionSource<ktl::StatusCode>::Create(Allocator, AllocationTag, acs);
+    if (! ktl::status::succeeded(status))
     {
         co_return(status);
     }
 
-    MyWorkItemType::WorkItemProcessor worker = [](ktl::AwaitableCompletionSource<NTSTATUS>& Acs)
+    MyWorkItemType::WorkItemProcessor worker = [](ktl::AwaitableCompletionSource<ktl::StatusCode>& Acs)
     {
         
         // CONSIDER: Encode PID in the filename so that only old files are
         //           deleted.
-        NTSTATUS status = STATUS_SUCCESS;
+        ktl::StatusCode status = ktl::status::success;
         DIR *d;
         struct dirent *dir;
 

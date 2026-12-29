@@ -141,27 +141,27 @@ bool Exception::ToString(KDynStringA& Result, /* null-terminated */ const char* 
 CancellationToken CancellationToken::None = {};
 
 //* CancellationTokenSource implementation
-NTSTATUS CancellationTokenSource::Create(KAllocator& Allocator, std::uint32_t Tag, CancellationTokenSource::SPtr& Result) noexcept
+ktl::StatusCode CancellationTokenSource::Create(KAllocator& Allocator, std::uint32_t Tag, CancellationTokenSource::SPtr& Result) noexcept
 {
     Result = _new(Tag, Allocator) CancellationTokenSource();
     if (Result == nullptr)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    if (!NT_SUCCESS(Result->Status()))
+    if (!ktl::status::succeeded(Result->Status()))
     {
         // null Result while fetching failure status with no extra AddRefs or Releases; should opt very well
         return (CancellationTokenSource::SPtr(std::move(Result)))->Status();
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 CancellationTokenSource::CancellationTokenSource() {}
 CancellationTokenSource::~CancellationTokenSource() {}
 
-void CancellationTokenSource::Cancel(NTSTATUS Reason) noexcept
+void CancellationTokenSource::Cancel(ktl::StatusCode Reason) noexcept
 {
     if (!_cancelWasSet)
     {
@@ -189,7 +189,7 @@ void CancellationTokenSource::ThrowIfCancellationRequested() const
     }
 }
 
-NTSTATUS AwaitableCompletionSource<void>::Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<void>>& Result) noexcept
+ktl::StatusCode AwaitableCompletionSource<void>::Create(KAllocator& Allocator, std::uint32_t Tag, KSharedPtr<AwaitableCompletionSource<void>>& Result) noexcept
 {
     return AwaitableCompletionSourceBase::Create<void>(Allocator, Tag, Result);
 }

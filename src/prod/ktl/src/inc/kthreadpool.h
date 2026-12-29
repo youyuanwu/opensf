@@ -99,7 +99,7 @@ public:
 public:
     // ThreadPool factory: KTL dedicated - Create a fixed thread per processor - thread pool
     static
-    NTSTATUS
+    ktl::StatusCode
     Create(
         KThreadPool::SPtr& ThreadPool,
         KAllocator& Allocator,
@@ -109,7 +109,7 @@ public:
 
     // ThreadPool factory: Wrapper for System ThreadPool - does support partial per-thread queuing in UM
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateSystem(
         KThreadPool::SPtr& ThreadPool,
         KAllocator& Allocator,
@@ -148,7 +148,7 @@ public:
             );
 
         virtual
-        NTSTATUS
+        ktl::StatusCode
         RegisterIoCompletionCallback(
             void* Handle,
             IoCompletionCallback CompletionCallback,

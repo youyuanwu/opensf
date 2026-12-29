@@ -31,14 +31,14 @@ Revision History:
 #include <unistd.h>
 #include <sys/eventfd.h>
 
-NTSTATUS KAWIpcEventWaiter::CreateEventWaiter(
+ktl::StatusCode KAWIpcEventWaiter::CreateEventWaiter(
     wchar_t* Name,
     EVENTHANDLEFD& EventHandleFd
     )
 {
     static_cast<void>(Name);
 
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     
     EventHandleFd = eventfd(0, EFD_CLOEXEC);
     if (EventHandleFd == -1)
@@ -49,13 +49,13 @@ NTSTATUS KAWIpcEventWaiter::CreateEventWaiter(
     return(status);
 }
 
-NTSTATUS KAWIpcEventWaiter::CleanupEventWaiter(
+ktl::StatusCode KAWIpcEventWaiter::CleanupEventWaiter(
     EVENTHANDLEFD EventHandleFd
     )
 {
     close(EventHandleFd.Get());
 
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 
@@ -68,7 +68,7 @@ KAWIpcEventWaiter::~KAWIpcEventWaiter()
 {
 }
 
-NTSTATUS KAWIpcEventWaiter::Create(
+ktl::StatusCode KAWIpcEventWaiter::Create(
     KAllocator& Allocator,
     std::uint32_t AllocationTag,
     KAWIpcEventWaiter::SPtr& Context
@@ -79,26 +79,26 @@ NTSTATUS KAWIpcEventWaiter::Create(
     context = _new(AllocationTag, Allocator) KAWIpcEventWaiter();
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcEventWaiter::WaitAsync(
+ktl::Awaitable<ktl::StatusCode> KAWIpcEventWaiter::WaitAsync(
     EVENTHANDLEFD EventHandleFd,
     KAsyncContextBase* const ParentAsyncContext
 
     )
 {   
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     Reuse();
     
@@ -116,7 +116,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcEventWaiter::WaitAsync(
         ParentAsyncContext,
         nullptr);               // GlobalContext
     
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         co_return status ;
     }
@@ -133,7 +133,7 @@ void KAWIpcEventWaiter::Execute(
     //       ready.
     //
     
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -173,7 +173,7 @@ void KAWIpcEventWaiter::Execute(
     {
         if (_Cancel)
         {
-            Complete(STATUS_CANCELLED);
+            Complete(ktl::status::cancelled);
             return;
         }
 
@@ -207,7 +207,7 @@ void KAWIpcEventWaiter::Execute(
             return;
         }
         
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
         return;
 
     }
@@ -256,7 +256,7 @@ KAWIpcEventKicker::~KAWIpcEventKicker()
 {
 }
 
-NTSTATUS KAWIpcEventKicker::Create(
+ktl::StatusCode KAWIpcEventKicker::Create(
     KAllocator& Allocator,
     std::uint32_t AllocationTag,
     EVENTHANDLEFD EventHandleFd,
@@ -268,22 +268,22 @@ NTSTATUS KAWIpcEventKicker::Create(
     context = _new(AllocationTag, Allocator) KAWIpcEventKicker(EventHandleFd);
     if (! context)
     {
-        KTraceOutOfMemory(0, STATUS_INSUFFICIENT_RESOURCES, nullptr, 0, 0);
-        return(STATUS_INSUFFICIENT_RESOURCES);
+        KTraceOutOfMemory(0, ktl::status::insufficient_resources, nullptr, 0, 0);
+        return(ktl::status::insufficient_resources);
     }
 
-    if (! NT_SUCCESS(context->Status()))
+    if (! ktl::status::succeeded(context->Status()))
     {
         return(context->Status());
     }
 
     Context = std::move(context);
-    return(STATUS_SUCCESS); 
+    return(ktl::status::success);
 }
 
-NTSTATUS KAWIpcEventKicker::Kick()
+ktl::StatusCode KAWIpcEventKicker::Kick()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     
     int err;
 

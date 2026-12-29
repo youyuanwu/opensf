@@ -55,7 +55,7 @@ class KHttpNetworkEndpoint : public KNetworkEndpoint
 
 public:
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
          KUriView&   HttpUri,
          KAllocator& Allocator,
@@ -103,7 +103,7 @@ public:
     //  Parameters:
     //      ProposedUri         The full URI including the scheme & port number
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
          KUriView&   ProposedUri,
          KAllocator& Allocator,

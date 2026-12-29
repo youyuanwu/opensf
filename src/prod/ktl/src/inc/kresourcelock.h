@@ -59,7 +59,7 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
 
                 std::uint8_t
                 DoComplete(
-                    NTSTATUS Status
+                    ktl::StatusCode Status
                     );
 
                 friend class KResourceLock;
@@ -72,14 +72,14 @@ class KResourceLock : public KObject<KResourceLock>, public KShared<KResourceLoc
         };
 
         static
-        NTSTATUS
+        ktl::StatusCode
         Create(
             KResourceLock::SPtr& ResourceLock,
             KAllocator& Allocator,
             std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK
             );
 
-        NTSTATUS
+        ktl::StatusCode
         AllocateAcquire(
             AcquireContext::SPtr& Async,
             std::uint32_t AllocationTag = KTL_TAG_RESOURCE_LOCK

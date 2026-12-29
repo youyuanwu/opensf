@@ -23,7 +23,7 @@ public:
         }
         catch (std::bad_alloc const&)
         {
-            this->SetStatus(STATUS_INSUFFICIENT_RESOURCES);
+            this->SetStatus(ktl::status::insufficient_resources);
             return false;
         }
     }

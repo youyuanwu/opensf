@@ -7,7 +7,7 @@ public:
     //
     // Factory for creation of RvdLogManager Service instances.
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(std::uint32_t AllocationTag, KAllocator& Allocator, RvdLogManager::SPtr& Result);
 
     //
@@ -20,7 +20,7 @@ public:
     // Returns: STATUS_PENDING - Service successful started. Once this status is returned, that
     //                           instance will accept other operations until Deactive() is called.
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     Activate(
         KAsyncContextBase* const ParentAsyncContext,
         KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
@@ -65,7 +65,7 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context)= 0;
 
     class AsyncCreateLog abstract : public KAsyncContextBase
@@ -183,7 +183,7 @@ public:
 
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context) = 0;
 
     class AsyncOpenLog abstract : public KAsyncContextBase
@@ -248,7 +248,7 @@ public:
 
     };
 		
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncOpenLogContext(AsyncOpenLog::SPtr& Context) = 0;
 
     class AsyncQueryLogId abstract : public KAsyncContextBase
@@ -282,7 +282,7 @@ public:
 		
     };
 		
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncQueryLogIdContext(AsyncQueryLogId::SPtr& Context) = 0;
 	
     class AsyncDeleteLog abstract : public KAsyncContextBase
@@ -336,7 +336,7 @@ public:
             KAsyncContextBase::CompletionCallback CallbackPtr) = 0;
     };
 
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context) = 0;
 
     //
@@ -356,7 +356,7 @@ public:
     //                                        operation (e.g. the recovery process) to fail with
     //                                        this returned status.
     //
-typedef KDelegate<NTSTATUS(
+typedef KDelegate<ktl::StatusCode(
     std::uint8_t const *const MetaDataBuffer,
     std::uint32_t MetaDataBufferSize,
     const KIoBuffer::SPtr& IoBuffer
@@ -370,7 +370,7 @@ typedef KDelegate<NTSTATUS(
     //      LogStreamType   - Supplies the type of the log stream.
     //      Callback        - Supplies the callback delegate.
     //
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     RegisterVerificationCallback(
         const RvdLogStreamType& LogStreamType,
         VerificationCallback Callback) = 0;

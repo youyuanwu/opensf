@@ -13,16 +13,18 @@
 
 #pragma once
 
+#include "KtlStatus.h"
+
 class LinuxError {
 
   public:
-    static NTSTATUS LinuxErrorToNTStatus(int LinuxError);
-    static int NTStatusToLinuxError(NTSTATUS Status);
+    static ktl::StatusCode LinuxErrorToNTStatus(int LinuxError);
+    static int NTStatusToLinuxError(ktl::StatusCode Status);
     static std::uint32_t LinuxErrorToWinError(int error);
 };
 
 class WinError {
 
   public:
-    static std::uint32_t NTStatusToWinError(NTSTATUS Status);
+    static std::uint32_t NTStatusToWinError(ktl::StatusCode Status);
 };

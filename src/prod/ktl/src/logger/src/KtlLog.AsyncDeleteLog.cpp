@@ -16,17 +16,17 @@
 
 
 //** Delete Implementation
-NTSTATUS
+ktl::StatusCode
 RvdLogManagerImp::RvdOnDiskLog::CreateAsyncDeleteLog(AsyncDeleteLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLog(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -56,7 +56,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::OnStart()
 //
 // Continued from StartMount()
 {
-	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Start", STATUS_SUCCESS,
+	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Start", ktl::status::success,
 		(std::uint64_t)0,
 		(std::uint64_t)this,
 		(std::uint64_t)0,
@@ -68,9 +68,9 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::OnStart()
 }
 
 void
-RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::DoComplete(NTSTATUS Status)
+RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::DoComplete(ktl::StatusCode Status)
 {
-	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Complete", STATUS_SUCCESS,
+	KDbgCheckpointWDataInformational((KActivityId)_Owner->_LogId.Get().Data1, "AsyncDeleteLog Complete", ktl::status::success,
 		(std::uint64_t)0,
 		(std::uint64_t)this,
 		(std::uint64_t)0,
@@ -89,7 +89,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::GateAcquireComplete(
 {
     static_cast<void>(LockAttempted);
     
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (!IsAcquired)
     {
@@ -104,7 +104,7 @@ RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::GateAcquireComplete(
     if (_Owner->_IsOpen)
     {
         // Underlying RvdLogOnDisk has been opened already - indicate file busy
-        DoComplete(STATUS_SHARING_VIOLATION);
+        DoComplete(ktl::status::sharing_violation);
         return;
     }
  

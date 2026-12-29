@@ -61,7 +61,7 @@ KReadCache::KReadCache(
     Initialize(TotalCacheSize, TargetBurstCacheSize, CorrelatedReferenceTimeoutInSeconds, AllocationTag);
 }
 
-NTSTATUS
+ktl::StatusCode
 KReadCache::Create(
     std::uint64_t TotalCacheSize,
     std::uint64_t TargetBurstCacheSize,
@@ -102,25 +102,25 @@ Return Value:
 
 {
     KReadCache* readCache;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     readCache = _new(AllocationTag, Allocator) KReadCache(TotalCacheSize, TargetBurstCacheSize,
             CorrelatedReferenceTimeoutInSeconds, AllocationTag);
 
     if (!readCache) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = readCache->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(readCache);
         return status;
     }
 
     ReadCache = readCache;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -229,7 +229,7 @@ Return Value:
     _SpinLock.unlock();
 }
 
-NTSTATUS
+ktl::StatusCode
 KReadCache::Add(
     const GUID& FileId,
     std::uint64_t FileOffset,
@@ -270,7 +270,7 @@ Return Value:
     newCacheItem = _new(_AllocationTag, GetThisAllocator()) CacheItem(*this, FileId, FileOffset, IoBufferElement);
 
     if (!newCacheItem) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     _SpinLock.lock();
@@ -297,7 +297,7 @@ Return Value:
 
     DeleteCacheItems(deleteList);
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 std::uint8_t
@@ -464,7 +464,7 @@ Return Value:
     DeleteCacheItems(deleteList);
 }
 
-NTSTATUS
+ktl::StatusCode
 KReadCache::AllocateRegisterForEviction(
     RegisterForEvictionContext::SPtr& Async,
     std::uint32_t AllocationTag
@@ -496,12 +496,12 @@ Return Value:
     context = _new(AllocationTag, GetThisAllocator()) RegisterForEvictionContext;
 
     if (!context) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     Async = context;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -857,7 +857,7 @@ KReadCache::RegisterForEvictionContext::OnStart(
 
         _ReadCache->_SpinLock.unlock();
 
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
 
         return;
     }
@@ -898,7 +898,7 @@ KReadCache::RegisterForEvictionContext::OnCancel(
 
     _ReadCache->_SpinLock.unlock();
 
-    b = Complete(STATUS_CANCELLED);
+    b = Complete(ktl::status::cancelled);
 
     KTraceCancelCalled(this, true, b, 0);
 }
@@ -922,7 +922,7 @@ KReadCache::CacheItem::~CacheItem(
     while (_EvictionNotificationList.Count()) {
         context = _EvictionNotificationList.RemoveHead();
         KFatal(!context->_Item);
-        context->Complete(STATUS_SUCCESS);
+        context->Complete(ktl::status::success);
         context->Release();
     }
 }

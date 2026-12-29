@@ -49,17 +49,17 @@ HANDLE KXMOpenDev(void)
     return (HANDLE)(long)devFD; 
 }
 
-NTSTATUS KXMCloseDev(HANDLE DevFD)
+ktl::StatusCode KXMCloseDev(HANDLE DevFD)
 {
     int ret;
     
     if(DevFD == KXM_USER_EMULATION_FD)
-        return STATUS_SUCCESS;
+        return ktl::status::success;
 
     ret = close((int)(long)DevFD);
     if(ret != 0)
         return LinuxError::LinuxErrorToNTStatus(errno);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 namespace
@@ -103,7 +103,7 @@ ktl::KxmDevice::~KxmDevice()
         if (--deviceUsers != 0) { return; }
         sharedDevice = INVALID_HANDLE_VALUE;
     }
-    KInvariant(KXMCloseDev(handle_) == STATUS_SUCCESS);
+    KInvariant(KXMCloseDev(handle_) == ktl::status::success);
 }
 
 
@@ -166,7 +166,7 @@ std::expected<ktl::IoCompletion, std::error_code> ktl::kxm::Take(HANDLE device, 
     auto event = GetQueuedCompletionStatusK(device, port, timeout);
     if (!event) { return std::unexpected(event.error()); }
     IoCompletion io{event->CompletionKey, event->Overlapped, event->DataXfred};
-    if (event->Status != STATUS_SUCCESS) { io.Error = ERROR_IO_DEVICE; }
+    if (event->Status != ktl::status::success) { io.Error = ERROR_IO_DEVICE; }
     return io;
 }
 
@@ -340,10 +340,10 @@ HANDLE KXMCreateFile(
     return handle.Detach();
 }
 
-NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
+ktl::StatusCode KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
@@ -356,10 +356,10 @@ NTSTATUS KXMReadFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
     return(status);
 }
 
-NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
+ktl::StatusCode KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
                         int NumPages, OVERLAPPED* Overlapped)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
@@ -372,11 +372,11 @@ NTSTATUS KXMWriteFileAsync(HANDLE DevFD, HANDLE FileHandle, void *UserAddress,
     return(status);
 }
 
-NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
@@ -389,11 +389,11 @@ NTSTATUS KXMReadFileScatterAsync(HANDLE DevFD, HANDLE FileHandle,
     return(status);
 }
 
-NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle, 
+ktl::StatusCode KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle,
                         KXMFileOffset Frag[], int NumEntries, 
                         OVERLAPPED* Overlapped)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
@@ -406,12 +406,12 @@ NTSTATUS KXMWriteFileGatherAsync(HANDLE DevFD, HANDLE FileHandle,
     return(status);
 }
 
-NTSTATUS KXMFlushBuffersFile(
+ktl::StatusCode KXMFlushBuffersFile(
     HANDLE DevFD,                            
     HANDLE FileHandle
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
@@ -424,9 +424,9 @@ NTSTATUS KXMFlushBuffersFile(
     return(status);
 }
 
-NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle)
+ktl::StatusCode KXMCloseFile(HANDLE DevFD, HANDLE FileHandle)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     auto handle = ResolveFile(FileHandle);
     
     if ((handle->UseFileSystemOnly()) || (DevFD == KXM_USER_EMULATION_FD))
@@ -436,6 +436,6 @@ NTSTATUS KXMCloseFile(HANDLE DevFD, HANDLE FileHandle)
         status = KXMCloseFileK(DevFD, handle->GetKxmHandle());
     }
 
-    return handle->Close() ? status : STATUS_INVALID_HANDLE;
+    return handle->Close() ? status : ktl::status::invalid_handle;
 }
 

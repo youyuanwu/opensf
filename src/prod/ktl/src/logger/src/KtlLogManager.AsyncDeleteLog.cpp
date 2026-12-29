@@ -53,31 +53,31 @@ private:
     OnStartContinue();
 
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
 private:
     RvdLogManagerImp::SPtr                  _LogManager;
 
     // Per operation state:
     std::wstring                            _FilePath;
-    NTSTATUS                                _PathStatus = STATUS_SUCCESS;
+    ktl::StatusCode                                _PathStatus = ktl::status::success;
     std::uint8_t                                 _DoingDeleteByName;
     KGuid                                   _DiskId;
     RvdLogId                                _LogId;
     RvdLogManagerImp::RvdOnDiskLog::SPtr    _OnDiskLog;
 };
 
-NTSTATUS 
+ktl::StatusCode
 RvdLogManagerImp::CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context)
 {
     Context = _new(KTL_TAG_LOGGER, GetThisAllocator()) AsyncDeleteLogImp(this);
     if (!Context)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = Context->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = Context->Status();
+    if (!ktl::status::succeeded(status))
     {
         Context.Reset();
     }
@@ -134,7 +134,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::StartDeleteLog(
 
 
 void
-RvdLogManagerImp::AsyncDeleteLogImp::DoComplete(NTSTATUS Status)
+RvdLogManagerImp::AsyncDeleteLogImp::DoComplete(ktl::StatusCode Status)
 {
     _LogManager->ReleaseActivity();     // Tell hosting log manager we are done with it
                                         // See OnStart()
@@ -147,7 +147,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStart()
 //
 // Continuation from StartOpenLog
 {
-    NTSTATUS           status = STATUS_SUCCESS;
+    ktl::StatusCode           status = ktl::status::success;
 
     // Acquire an activity slot (if possible) - keeps _LogManager from 
     // completing if successful - otherwise there's a shutdown condition occuring
@@ -165,7 +165,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStart()
     if (_DoingDeleteByName)
     {
         status = _PathStatus;
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             KTraceFailedAsyncRequest(status, this, 0, 0);
             DoComplete(status);
@@ -175,7 +175,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStart()
         AsyncParseLogFilename::SPtr parseAsync;
 
         status = AsyncParseLogFilename::Create(GetThisAllocationTag(), GetThisAllocator(), parseAsync);
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             KTraceOutOfMemory(0, status, 0, 0, 0);
             DoComplete(status);
@@ -204,10 +204,10 @@ RvdLogManagerImp::AsyncDeleteLogImp::ParseFileCompletion(
     // Continued from OnStart
     static_cast<void>(Parent);
 
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = CompletingSubOp.Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         DoComplete(status);
@@ -223,11 +223,11 @@ void
 RvdLogManagerImp::AsyncDeleteLogImp::OnStartContinue()
 {
     // continued from OnStart(), ParseFileCompletion
-    NTSTATUS status;
+    ktl::StatusCode status;
     RvdOnDiskLog::SPtr logObject;
 
     status = _LogManager->FindOrCreateLog(false, _DiskId, _LogId, _FilePath, logObject);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;
@@ -236,7 +236,7 @@ RvdLogManagerImp::AsyncDeleteLogImp::OnStartContinue()
     // Delete the log asynchronously.
     RvdLogManagerImp::RvdOnDiskLog::AsyncDeleteLog::SPtr deleteContext;
     status = logObject->CreateAsyncDeleteLog(deleteContext);
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         DoComplete(status);
         return;

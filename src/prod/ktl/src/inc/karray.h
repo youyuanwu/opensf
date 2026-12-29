@@ -54,13 +54,13 @@ public:
             _slots = Slots(capacity);
             _count = count;
         }
-        catch (std::bad_alloc const&) { this->SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
+        catch (std::bad_alloc const&) { this->SetConstructorStatus(ktl::status::insufficient_resources); }
     }
 
     KArray(KArray const& other)
         : KArray(other.Max(), other.Count(), other._growth)
     {
-        if (NT_SUCCESS(this->Status())) { std::copy_n(other.Data(), _count, Data()); }
+        if (ktl::status::succeeded(this->Status())) { std::copy_n(other.Data(), _count, Data()); }
     }
 
     KArray(KArray&& other) noexcept
@@ -122,27 +122,27 @@ public:
             | std::views::transform([this, first, step](int64_t i) -> T& { return (*this)[first + i * step]; });
     }
 
-    NTSTATUS Reserve(std::uint32_t capacity)
+    ktl::StatusCode Reserve(std::uint32_t capacity)
     {
-        if (capacity <= Max()) { return STATUS_SUCCESS; }
+        if (capacity <= Max()) { return ktl::status::success; }
         try
         {
             Slots next(capacity);
             std::move(begin(), end(), next.data());
             _slots = std::move(next);
-            return STATUS_SUCCESS;
+            return ktl::status::success;
         }
-        catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+        catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     }
 
-    NTSTATUS Append(T const& value) { return Add(value); }
-    NTSTATUS Append(T&& value) { return Add(std::move(value)); }
+    ktl::StatusCode Append(T const& value) { return Add(value); }
+    ktl::StatusCode Append(T&& value) { return Add(std::move(value)); }
 
-    NTSTATUS InsertAt(std::uint32_t index, T const& value)
+    ktl::StatusCode InsertAt(std::uint32_t index, T const& value)
     {
         if (index > _count) { return K_STATUS_OUT_OF_BOUNDS; }
         auto status = Append(value);
-        if (NT_SUCCESS(status)) { std::rotate(begin() + index, end() - 1, end()); }
+        if (ktl::status::succeeded(status)) { std::rotate(begin() + index, end() - 1, end()); }
         return status;
     }
 
@@ -173,14 +173,14 @@ public:
 
 private:
     template<class U>
-    NTSTATUS Add(U&& value)
+    ktl::StatusCode Add(U&& value)
     {
         if (_count == Max())
         {
             auto increment = std::max<uint64_t>(1, static_cast<uint64_t>(_count) * _growth / 100);
             if (!_growth || increment > UINT32_MAX - _count)
             {
-                this->SetStatus(STATUS_INSUFFICIENT_RESOURCES);
+                this->SetStatus(ktl::status::insufficient_resources);
                 return this->Status();
             }
 
@@ -194,13 +194,13 @@ private:
             }
             catch (std::bad_alloc const&)
             {
-                this->SetStatus(STATUS_INSUFFICIENT_RESOURCES);
+                this->SetStatus(ktl::status::insufficient_resources);
                 return this->Status();
             }
         }
         else { Data()[_count] = std::forward<U>(value); }
         ++_count;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     mutable Slots _slots;

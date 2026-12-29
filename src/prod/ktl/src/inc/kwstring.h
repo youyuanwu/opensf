@@ -209,7 +209,7 @@ class KWString : public KObject<KWString> {
             return Compare(Other) == 0 ? false : true;
         }
 
-        NTSTATUS
+        ktl::StatusCode
         ExtractGuidSuffix(
             GUID& Guid
             );
@@ -251,7 +251,7 @@ class KWString : public KObject<KWString> {
         //
         // Used for building strings without reallocation.
         //
-        NTSTATUS
+        ktl::StatusCode
         Reserve(
             std::uint16_t BufferSizeInBytes
             );
@@ -271,7 +271,7 @@ class KWString : public KObject<KWString> {
             return {value.Buffer, value.Length / sizeof(wchar_t)};
         }
 
-        NTSTATUS Assign(std::wstring_view first, std::wstring_view second = {});
+        ktl::StatusCode Assign(std::wstring_view first, std::wstring_view second = {});
 
         void
         Zero(
@@ -281,12 +281,12 @@ class KWString : public KObject<KWString> {
         Cleanup(
             );
 
-        NTSTATUS
+        ktl::StatusCode
         InitializeFromGuid(
             const GUID& Guid
             );
 
-        NTSTATUS
+        ktl::StatusCode
         InitializeFromULONGLONG(
             std::uint64_t Value,
             std::uint32_t Base

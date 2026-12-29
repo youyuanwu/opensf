@@ -377,11 +377,11 @@ public:
     KDynUri(KStringView source, KAllocator&);
 
     void Clear();
-    NTSTATUS Set(KStringView source);
+    ktl::StatusCode Set(KStringView source);
     void Parse(KStringView source) { Set(source); }
     std::uint8_t IsPrefixFor(KDynUri& candidate);
-    NTSTATUS GetSuffix(KDynUri& candidate, KDynUri& suffix);
-    NTSTATUS Clone(KDynUri& copy) { return copy.Set(_Raw); }
+    ktl::StatusCode GetSuffix(KDynUri& candidate, KDynUri& suffix);
+    ktl::StatusCode Clone(KDynUri& copy) { return copy.Set(_Raw); }
     std::uint32_t GetSegmentCount() const { return static_cast<std::uint32_t>(_Segments.size()); }
     std::uint8_t GetSegment(std::uint32_t index, KStringView& segment) const;
     std::uint32_t GetQueryStringParamCount() const { return static_cast<std::uint32_t>(_QueryStrParams.size()); }
@@ -401,28 +401,28 @@ class KUri : public KShared<KUri>, public KObject<KUri>, public KDynUri
 public:
     typedef KSharedPtr<KUri> SPtr;
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
          const KStringView& RawString,
          KAllocator& Alloc,
         KUri::SPtr& Uri
         );
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
          const KStringView& RawString,
          KAllocator& Alloc,
         KUri::CSPtr& Uri
         );
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
          KUriView& ExistingUri,
          KAllocator& Alloc,
         KUri::SPtr& Uri
         );
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
          KUriView& ExistingUri,
          KAllocator& Alloc,
@@ -434,7 +434,7 @@ public:
     //  Creates a new URI based on a composite of a prefix URI and a relative
     //  URI that should be logically concatenated to it.
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         KUriView& PrefixUri,
         KUriView& RelativeUri,
@@ -442,7 +442,7 @@ public:
         KUri::SPtr& NewCompositeUri
         );
 
-    NTSTATUS
+    ktl::StatusCode
     Clone(
          KAllocator& Alloc,
         KUri::SPtr& Uri
@@ -452,7 +452,7 @@ public:
     }
 
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
          KAllocator& Alloc,
         KUri::SPtr& Uri
@@ -462,7 +462,7 @@ public:
     //
     // Convenience function for simple clone of entire URI.
     //
-    NTSTATUS
+    ktl::StatusCode
     Clone(
         KUri::SPtr& NewCopy
         );

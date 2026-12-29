@@ -38,7 +38,7 @@ public:
     static const std::uint32_t _BlockSize = 0x1000;     // 4 KB
 
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateDiskBlockDevice(
         const KGuid& DeviceId,
         std::uint64_t DeviceSize,
@@ -59,7 +59,7 @@ public:
 
 
     static
-    NTSTATUS
+    ktl::StatusCode
     CreateRamBlockDevice(
         const KGuid& DeviceId,
         std::uint64_t DeviceSize,
@@ -119,56 +119,56 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateReadContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateNonContiguousReadContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateWriteContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateFlushContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateTrimContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateQueryAllocationsContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     AllocateSetSystemIoPriorityHintContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) = 0;	
 	
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Read(
         std::uint64_t Offset,
         std::uint32_t Length,
@@ -180,7 +180,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     ReadNonContiguous(
         std::uint64_t Offset,
         std::uint32_t ReadLength,
@@ -193,7 +193,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Write(
         std::uint64_t Offset,
         KIoBuffer& IoBuffer,
@@ -203,7 +203,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Write(
         KBlockFile::IoPriority IoPriority,
         std::uint64_t Offset,
@@ -214,7 +214,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Write(
         KBlockFile::IoPriority IoPriority,
 		KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -226,7 +226,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Flush(
         KAsyncContextBase::CompletionCallback Completion,
         KAsyncContextBase* const ParentAsync = nullptr,
@@ -234,7 +234,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     Trim(
         std::uint64_t TrimFrom,
         std::uint64_t TrimToPlusOne,
@@ -244,7 +244,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     SetSystemIoPriorityHint(
         KBlockFile::SystemIoPriorityHint Hint,
         KAsyncContextBase::CompletionCallback Completion,
@@ -253,7 +253,7 @@ public:
         ) = 0;
 
     virtual
-    NTSTATUS
+    ktl::StatusCode
     QueryAllocations(
         std::uint64_t QueryFrom,
         std::uint64_t Length,
@@ -264,7 +264,7 @@ public:
         ) = 0;
 
 	virtual
-	NTSTATUS
+	ktl::StatusCode
 	SetSparseFile(
 		std::uint8_t IsSparseFile
 		) = 0;

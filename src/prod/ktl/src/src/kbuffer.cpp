@@ -41,7 +41,7 @@ class KBufferStandard : public KBuffer
     KBufferStandard(KUniquePtr<std::uint8_t>& AllocationToUse);
 
 private:
-    NTSTATUS
+    ktl::StatusCode
     SetSize(
         std::uint32_t NewSize,
         std::uint8_t PreserveOldContents = false,
@@ -74,7 +74,7 @@ private:
         std::uint32_t Length
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     CloneFrom(
         KBuffer const & SourceBuffer,
         std::uint32_t AllocationTag = KTL_TAG_BUFFER
@@ -98,7 +98,7 @@ private:
         ) override;
 
 private:
-    NTSTATUS
+    ktl::StatusCode
     Initialize(
         std::uint32_t Size,
         std::uint8_t PreserveOldContents,
@@ -144,7 +144,7 @@ KBufferStandard::KBufferStandard(KUniquePtr<std::uint8_t>& AllocationToUse)
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KBuffer::Create(
     KUniquePtr<std::uint8_t>& AllocationToUse,
     KBuffer::SPtr& Buffer,
@@ -179,15 +179,15 @@ Return Value:
     Buffer = _new(AllocationTag, Allocator) KBufferStandard(AllocationToUse);
     if (!Buffer) 
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
 
-NTSTATUS
+ktl::StatusCode
 KBuffer::Create(
     std::uint32_t Size,
     KBuffer::SPtr& Buffer,
@@ -219,27 +219,27 @@ Return Value:
 
 {
     KBuffer* buffer;
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     buffer = _new(AllocationTag, Allocator) KBufferStandard(Size, AllocationTag);
 
     if (!buffer) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
     status = buffer->Status();
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         _delete(buffer);
         return status;
     }
 
     Buffer = buffer;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBuffer::CreateOrCopyFrom(
     KBuffer::SPtr& TargetBuffer,
     KBuffer const & SourceBuffer,
@@ -278,7 +278,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     if (!TargetBuffer) {
         status = KBuffer::Create(Length, TargetBuffer, Allocator, AllocationTag);
@@ -286,7 +286,7 @@ Return Value:
         status = TargetBuffer->SetSize(Length, false, AllocationTag);
     }
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -296,7 +296,7 @@ Return Value:
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBuffer::CreateOrCopy(
     KBuffer::SPtr& TargetBuffer,
     KBuffer const * SourceBuffer,
@@ -304,7 +304,7 @@ KBuffer::CreateOrCopy(
     std::uint32_t AllocationTag
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     if (SourceBuffer) {
         status = CreateOrCopy(TargetBuffer, SourceBuffer->GetBuffer(), SourceBuffer->QuerySize(), Allocator, AllocationTag);
@@ -315,7 +315,7 @@ KBuffer::CreateOrCopy(
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBuffer::CreateOrCopy(
     KBuffer::SPtr& TargetBuffer,
     /* SourceBufferSize bytes */ const void* SourceBuffer,
@@ -352,7 +352,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (TargetBuffer) {
         status = TargetBuffer->SetSize(SourceBufferSize, false, AllocationTag);
@@ -360,11 +360,11 @@ Return Value:
         if (SourceBufferSize) {
             status = KBuffer::Create(SourceBufferSize, TargetBuffer, Allocator, AllocationTag);
         } else {
-            status = STATUS_SUCCESS;
+            status = ktl::status::success;
         }
     }
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
@@ -372,10 +372,10 @@ Return Value:
         KMemCpySafe(TargetBuffer->GetBuffer(), SourceBufferSize, SourceBuffer, SourceBufferSize);
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
-NTSTATUS
+ktl::StatusCode
 KBufferStandard::SetSize(
     std::uint32_t NewSize,
     std::uint8_t PreserveOldContents,
@@ -442,21 +442,21 @@ KBufferStandard::CopyFrom(
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KBufferStandard::CloneFrom(
     KBuffer const & SourceBuffer,
     std::uint32_t AllocationTag
     )
 {
     std::uint32_t length = SourceBuffer.QuerySize();
-    NTSTATUS status = SetSize(length, false, AllocationTag);
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = SetSize(length, false, AllocationTag);
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
     CopyFrom(0, SourceBuffer, 0, length);
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 
@@ -476,7 +476,7 @@ KBufferStandard::Move(
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KBufferStandard::Initialize(
     std::uint32_t Size,
     std::uint8_t PreserveOldContents,
@@ -506,18 +506,18 @@ Return Value:
 {
     if (Size <= _MaxSize) {
         _Size = Size;
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     }
 
     KUniquePtr<std::uint8_t> newContent(_new(AllocationTag, GetThisAllocator()) std::uint8_t[Size]);
-    if (!newContent) { return STATUS_INSUFFICIENT_RESOURCES; }
+    if (!newContent) { return ktl::status::insufficient_resources; }
     auto retained = PreserveOldContents ? _Size : 0;
     if (retained) { std::copy_n(_Content.get(), retained, newContent.get()); }
     std::fill_n(newContent.get() + retained, Size - retained, std::uint8_t{});
     _Size = _MaxSize = Size;
     _Content = std::move(newContent);
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 std::uint8_t

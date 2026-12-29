@@ -28,13 +28,13 @@ Revision History:
 #include <kawipc.h>
 
 
-ktl::Awaitable<NTSTATUS> KAWIpcServerPipe::OpenAsync(
+ktl::Awaitable<ktl::StatusCode> KAWIpcServerPipe::OpenAsync(
     KAWIpcServer& Server,
     SOCKETHANDLEFD SocketHandleFd,
     KAsyncContextBase* const ParentAsync,
     KAsyncGlobalContext* const GlobalContextOverride)
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KAWIpcServer::SPtr server = &Server;
     
     OpenAwaiter::SPtr awaiter;
@@ -46,7 +46,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerPipe::OpenAsync(
         ParentAsync,
         GlobalContextOverride);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "OpenAwaiter::Create", status);
         co_return status;
@@ -66,7 +66,7 @@ void KAWIpcServerPipe::OnServiceOpen()
 
 Task KAWIpcServerPipe::OpenTask()
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
 
     //
     // For safety, keep a ref on this for the lifetime of the whole
@@ -85,9 +85,9 @@ Task KAWIpcServerPipe::OpenTask()
     co_return;
 }
 
-ktl::Awaitable<NTSTATUS> KAWIpcServerPipe::CloseAsync()
+ktl::Awaitable<ktl::StatusCode> KAWIpcServerPipe::CloseAsync()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     
     CloseAwaiter::SPtr awaiter;
     status = CloseAwaiter::Create(
@@ -98,7 +98,7 @@ ktl::Awaitable<NTSTATUS> KAWIpcServerPipe::CloseAsync()
         nullptr,
         nullptr);
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KDbgErrorWStatus(PtrToActivityId(this), "CloseAwaiter::Create", status);
         co_return status;
@@ -126,7 +126,7 @@ Task KAWIpcServerPipe::CloseTask()
     KAWIpcServerPipe::SPtr thisPtr = this;
     
     KDbgCheckpointWDataInformational(0,
-                        "KAWIpcServerPipe::CloseTask", STATUS_SUCCESS,
+                        "KAWIpcServerPipe::CloseTask", ktl::status::success,
                         (std::uint64_t)this,
                         (std::uint64_t)_SocketHandleFd.Get(),
                         0,
@@ -140,7 +140,7 @@ Task KAWIpcServerPipe::CloseTask()
 
     _Server = nullptr;
     
-    CompleteClose(STATUS_SUCCESS);
+    CompleteClose(ktl::status::success);
     co_return;
 }
 

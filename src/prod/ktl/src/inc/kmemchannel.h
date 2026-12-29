@@ -22,7 +22,7 @@ public:
 
     // The allocator is for decoded KTL objects, not channel storage.
     KAllocator& Allocator() { return _allocator; }
-    void Log(NTSTATUS) const {}
+    void Log(ktl::StatusCode) const {}
     void SetReadFullRequired(std::uint8_t required) { _requireFull = required; }
     void Reset();
     void Reset(std::uint32_t firstBlockSize, std::uint32_t minGrowBy, std::uint32_t maxGrowBy);
@@ -30,16 +30,16 @@ public:
     std::uint32_t GetCursor() const { return _cursor; }
     std::uint32_t Remaining() const { return _size - _cursor; }
     std::uint8_t Eof() const { return _cursor == _size; }
-    NTSTATUS SetCursor(std::uint32_t distance, std::uint32_t origin);
-    NTSTATUS ResetCursor() { return SetCursor(0, eFromBegin); }
-    NTSTATUS Write(std::uint32_t count, void const* source);
-    NTSTATUS Read(std::uint32_t count, void* destination, std::uint32_t* actuallyRead = nullptr);
+    ktl::StatusCode SetCursor(std::uint32_t distance, std::uint32_t origin);
+    ktl::StatusCode ResetCursor() { return SetCursor(0, eFromBegin); }
+    ktl::StatusCode Write(std::uint32_t count, void const* source);
+    ktl::StatusCode Read(std::uint32_t count, void* destination, std::uint32_t* actuallyRead = nullptr);
 
     std::uint32_t GetBlockCount() const { return static_cast<std::uint32_t>(_blocks.size()); }
-    NTSTATUS GetBlock(std::uint32_t index, KMemRef& block) const;
+    ktl::StatusCode GetBlock(std::uint32_t index, KMemRef& block) const;
     // Append a filled segment without copying. Its owner must keep it alive until reset.
-    NTSTATUS CaptureBorrowed(std::span<std::uint8_t> bytes);
-    NTSTATUS TakeBlocks(KMemChannel& source);
+    ktl::StatusCode CaptureBorrowed(std::span<std::uint8_t> bytes);
+    ktl::StatusCode TakeBlocks(KMemChannel& source);
 
 private:
     struct Block
@@ -49,8 +49,8 @@ private:
         std::uint32_t offset;
     };
 
-    NTSTATUS Fail(NTSTATUS status) { SetStatus(status); return status; }
-    NTSTATUS Grow(std::uint32_t hint);
+    ktl::StatusCode Fail(ktl::StatusCode status) { SetStatus(status); return status; }
+    ktl::StatusCode Grow(std::uint32_t hint);
     KAllocator& _allocator;
     std::uint32_t _firstBlockSize;
     std::uint32_t _minGrowBy;

@@ -55,7 +55,7 @@ public:
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         );
 
-    NTSTATUS
+    ktl::StatusCode
     Mount(
         std::uint8_t CreateNew,
         KReadCache* ReadCache,
@@ -73,49 +73,49 @@ public:
         void*& Handle
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateReadContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateNonContiguousReadContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateWriteContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateFlushContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateTrimContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateSetSystemIoPriorityHintContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateQueryAllocationsContext(
         KAsyncContextBase::SPtr& Async,
         std::uint32_t AllocationTag = KTL_TAG_BLOCK_DEVICE
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     Read(
         std::uint64_t Offset,
         std::uint32_t Length,
@@ -126,7 +126,7 @@ public:
         KAsyncContextBase::SPtr Async = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     ReadNonContiguous(
         std::uint64_t Offset,
         std::uint32_t ReadLength,
@@ -138,7 +138,7 @@ public:
         KArray<KAsyncContextBase::SPtr>* const BlockDeviceReadOps = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     Write(
         std::uint64_t Offset,
         KIoBuffer& IoBuffer,
@@ -147,7 +147,7 @@ public:
         KAsyncContextBase::SPtr Async = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     Write(
         KBlockFile::IoPriority IoPriority,
         std::uint64_t Offset,
@@ -157,7 +157,7 @@ public:
         KAsyncContextBase::SPtr Async = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     Write(
         KBlockFile::IoPriority IoPriority,
         KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -168,14 +168,14 @@ public:
         KAsyncContextBase::SPtr Async = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     Flush(
         KAsyncContextBase::CompletionCallback Completion,
         KAsyncContextBase* const ParentAsync = nullptr,
         KAsyncContextBase::SPtr Async = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     Trim(
         std::uint64_t TrimFrom,
         std::uint64_t TrimToPlusOne,
@@ -184,7 +184,7 @@ public:
         KAsyncContextBase::SPtr Async = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     QueryAllocations(
         std::uint64_t QueryFrom,
         std::uint64_t Length,
@@ -194,7 +194,7 @@ public:
         KAsyncContextBase::SPtr Async = nullptr
         ) override;
 
-    NTSTATUS
+    ktl::StatusCode
     SetSystemIoPriorityHint(
         KBlockFile::SystemIoPriorityHint Hint,
         KAsyncContextBase::CompletionCallback Completion,
@@ -202,7 +202,7 @@ public:
         KAsyncContextBase::SPtr Async = nullptr
         ) override ;
 
-    NTSTATUS
+    ktl::StatusCode
     SetSparseFile(
         std::uint8_t IsSparseFile
         ) override ;
@@ -216,17 +216,17 @@ private:
     class KReadAheadContextOp;
     class KWriteAheadContextOp;
 
-    NTSTATUS CreateKReadAheadContextImp(
+    ktl::StatusCode CreateKReadAheadContextImp(
         std::uint32_t ReadAheadSize,
         KSharedPtr<KDiskBlockDevice::KReadAheadContextImp>& Context
         );
 
-    NTSTATUS
+    ktl::StatusCode
     CreateKWriteAheadContextOp(
         KSharedPtr<KDiskBlockDevice::KWriteAheadContextOp>& Context
     );
 
-    NTSTATUS
+    ktl::StatusCode
     CreateKReadAheadContextOp(
         KSharedPtr<KDiskBlockDevice::KReadAheadContextOp>& Context
     );
@@ -283,7 +283,7 @@ private:
             std::uint64_t TopReadAheadOffset
        );
 
-        NTSTATUS TryGetFromReadAheadBuffer(
+        ktl::StatusCode TryGetFromReadAheadBuffer(
             std::uint64_t Offset,
             std::uint32_t Length,
             KIoBuffer::SPtr& IoBuffer
@@ -493,7 +493,7 @@ private:
         );
 
     void
-    CauseFileDeletion(NTSTATUS StatusToCompleteWith);
+    CauseFileDeletion(ktl::StatusCode StatusToCompleteWith);
 
     void
     DeleteFileCompletion(
@@ -504,7 +504,7 @@ private:
     KDiskBlockDevice::SPtr _BlockDevice;
     KBlockFile::SPtr _File;
     std::uint8_t _CreateNew;
-    NTSTATUS _CreationFailureStatus;
+    ktl::StatusCode _CreationFailureStatus;
 
     KReadCache::SPtr _ReadCache;
 
@@ -527,7 +527,7 @@ class KDiskBlockDevice::CachedReadContext : public KAsyncContextBase {
 
     private:
 
-        NTSTATUS
+        ktl::StatusCode
         Initialize(
             KDiskBlockDevice& BlockDevice
             );
@@ -555,7 +555,7 @@ class KDiskBlockDevice::CachedReadContext : public KAsyncContextBase {
 
         void
         ContinueRoutine(
-            NTSTATUS LastStatus
+            ktl::StatusCode LastStatus
             );
 
         void
@@ -591,7 +591,7 @@ class KDiskBlockDevice::NonContiguousReadContext : public KAsyncContextBase {
         Initialize(
             );
 
-        NTSTATUS
+        ktl::StatusCode
         InitializeForRead(
             KDiskBlockDevice& BlockDevice,
             std::uint64_t Offset,
@@ -619,7 +619,7 @@ class KDiskBlockDevice::NonContiguousReadContext : public KAsyncContextBase {
 
         void
         ContinueRoutine(
-            NTSTATUS LastStatus
+            ktl::StatusCode LastStatus
             );
 
         enum { UninitializedForRead  = -1, Initial = 0, Reading = 1, AggregateReads = 2 } _State;
@@ -642,7 +642,7 @@ class KDiskBlockDevice::NonContiguousReadContext : public KAsyncContextBase {
         KIoBuffer::SPtr _AggregateIoBuffer;
         std::vector<KIoBuffer::SPtr> _IoBuffers;
         std::uint32_t _OutstandingReads;
-        NTSTATUS _FinalStatus;
+        ktl::StatusCode _FinalStatus;
 };
 
 
@@ -691,7 +691,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KAssert(DeviceSize % KBlockDevice::_BlockSize == 0);
 
@@ -700,7 +700,7 @@ Return Value:
     if (ReadAheadSize > 0)
     {
         status = CreateKReadAheadContextImp(ReadAheadSize, readAheadContext);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             SetConstructorStatus(status);
             return;
@@ -722,7 +722,7 @@ Return Value:
     _File = nullptr;
 
     try { _FileName.assign(FullyQualifiedDiskFileName); }
-    catch (const std::bad_alloc&) { SetConstructorStatus(STATUS_INSUFFICIENT_RESOURCES); }
+    catch (const std::bad_alloc&) { SetConstructorStatus(ktl::status::insufficient_resources); }
 
     _CachedFile = nullptr;
 }
@@ -748,7 +748,7 @@ Return Value:
 {
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::Mount(
     std::uint8_t CreateNew,
     KReadCache* ReadCache,
@@ -783,17 +783,17 @@ Return Value:
     MountContext::SPtr async = _new(_AllocationTag, GetThisAllocator()) KDiskBlockDevice::MountContext(*this);
     if (!async)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = async->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = async->Status();
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
 
     async->StartMount(CreateNew, ReadCache, Completion, ParentAsync);
-    return STATUS_PENDING;
+    return ktl::status::pending;
 }
 
 //
@@ -939,7 +939,7 @@ Return Value:
     }
 
     KAsyncContextBase::CompletionCallback callback(this, &KDiskBlockDevice::MountContext::CreateFileCompletion);
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     if (_BlockDevice->_UseSparseFile)
     {
@@ -1006,8 +1006,8 @@ Return Value:
     static_cast<void>(Parent);
 #endif
 
-    NTSTATUS status = CompletingOperation.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingOperation.Status();
+    if (!ktl::status::succeeded(status))
     {
         Complete(status);
         return;
@@ -1033,7 +1033,7 @@ Return Value:
 
         _BlockDevice->_Attributes.DeviceSize = _File->QueryFileSize();
 
-        Complete(STATUS_SUCCESS);
+        Complete(ktl::status::success);
         return;
     }
 
@@ -1084,8 +1084,8 @@ Return Value:
     static_cast<void>(Parent);
 #endif
 
-    NTSTATUS status = CompletingOperation.Status();
-    if (NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingOperation.Status();
+    if (ktl::status::succeeded(status))
     {
         if (_ReadCache)
         {
@@ -1100,7 +1100,7 @@ Return Value:
         }
     }
 
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         // SetSize (or cached file creation) failed!
         KAssert(_CreateNew);
@@ -1112,10 +1112,10 @@ Return Value:
 }
 
 void
-KDiskBlockDevice::MountContext::CauseFileDeletion(NTSTATUS StatusToCompleteWith)
+KDiskBlockDevice::MountContext::CauseFileDeletion(ktl::StatusCode StatusToCompleteWith)
 //  Continued from SetFileSizeCompletion() OR CreateFileCompletion()
 {
-    KAssert(!NT_SUCCESS(StatusToCompleteWith));
+    KAssert(!ktl::status::succeeded(StatusToCompleteWith));
     KAssert(_CreateNew);
     _CreationFailureStatus = StatusToCompleteWith;
 
@@ -1123,7 +1123,7 @@ KDiskBlockDevice::MountContext::CauseFileDeletion(NTSTATUS StatusToCompleteWith)
     _File.Reset();
 
     KAsyncContextBase::CompletionCallback callback(this, &KDiskBlockDevice::MountContext::DeleteFileCompletion);
-    NTSTATUS status = KVolumeNamespace::DeleteFileOrDirectory(_BlockDevice->_FileName, GetThisAllocator(), callback, this);
+    ktl::StatusCode status = KVolumeNamespace::DeleteFileOrDirectory(_BlockDevice->_FileName, GetThisAllocator(), callback, this);
     if (!K_ASYNC_SUCCESS(status))
     {
         // BUG, pengli, xxxxx, Add trace output of StatusToCompleteWith
@@ -1143,8 +1143,8 @@ KDiskBlockDevice::MountContext::DeleteFileCompletion(
 {
     static_cast<void>(Parent);
 
-    NTSTATUS status = CompletingOperation.Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = CompletingOperation.Status();
+    if (!ktl::status::succeeded(status))
     {
         // BUG, pengli, xxxxx, Add trace output of _CreationFailureStatus
         Complete(status);
@@ -1167,23 +1167,23 @@ KDiskBlockDevice::CachedReadContext::CachedReadContext(
     SetConstructorStatus(Initialize(BlockDevice));
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::CachedReadContext::Initialize(
     KDiskBlockDevice& BlockDevice
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = BlockDevice._CachedFile->AllocateRead(_ReadContext, BlockDevice._AllocationTag);
 
-    if (!NT_SUCCESS(status)) {
+    if (!ktl::status::succeeded(status)) {
         return status;
     }
 
     _IoBuffer = NULL;
     _Phase = 0;
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -1207,7 +1207,7 @@ void
 KDiskBlockDevice::CachedReadContext::OnStart(
     )
 {
-    ContinueRoutine(STATUS_SUCCESS);
+    ContinueRoutine(ktl::status::success);
 }
 
 void
@@ -1227,11 +1227,11 @@ KDiskBlockDevice::CachedReadContext::OnReuse(
 
 void
 KDiskBlockDevice::CachedReadContext::ContinueRoutine(
-    NTSTATUS LastStatus
+    ktl::StatusCode LastStatus
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &CachedReadContext::AsyncCompletion);
-    NTSTATUS status = LastStatus;
+    ktl::StatusCode status = LastStatus;
     KIoBuffer::SPtr ioBuffer;
     void* buffer;
     std::uint32_t offset;
@@ -1240,7 +1240,7 @@ KDiskBlockDevice::CachedReadContext::ContinueRoutine(
 
     switch (_Phase) {
         case 1:
-            KFatal(NT_SUCCESS(status));
+            KFatal(ktl::status::succeeded(status));
 
             _Phase = 2;
 
@@ -1251,12 +1251,12 @@ KDiskBlockDevice::CachedReadContext::ContinueRoutine(
             status = _BlockDevice->_CachedFile->Read(KBlockFile::eForeground, _Offset, _Length, *_IoBuffer, completion, this,
                     _ReadContext.RawPtr());
 
-            KFatal(status == STATUS_PENDING);
+            KFatal(status == ktl::status::pending);
 
             break;
 
         case 2:
-            if (!NT_SUCCESS(status)) {
+            if (!ktl::status::succeeded(status)) {
                 KTraceFailedAsyncRequest(status, this, 0, 0);
                 Complete(status);
                 break;
@@ -1269,13 +1269,13 @@ KDiskBlockDevice::CachedReadContext::ContinueRoutine(
             //
 
             if (!_ContiguousIoBuffer || (*_IoBuffer)->QueryNumberOfIoBufferElements() == 1) {
-                Complete(STATUS_SUCCESS);
+                Complete(ktl::status::success);
                 break;
             }
 
             status = KIoBuffer::CreateSimple(_Length, ioBuffer, buffer, GetThisAllocator(), _BlockDevice->_AllocationTag);
 
-            if (!NT_SUCCESS(status)) {
+            if (!ktl::status::succeeded(status)) {
                 KTraceFailedAsyncRequest(status, this, 0, 0);
                 Complete(status);
                 break;
@@ -1297,7 +1297,7 @@ KDiskBlockDevice::CachedReadContext::ContinueRoutine(
 
             *_IoBuffer = ioBuffer;
 
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
 
             break;
 
@@ -1340,7 +1340,7 @@ KDiskBlockDevice::NonContiguousReadContext::Initialize(
     _State = UninitializedForRead;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
     KDiskBlockDevice& BlockDevice,
     std::uint64_t Offset,
@@ -1350,7 +1350,7 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
     KIoBuffer::SPtr& IoBuffer
     )
 {
-    NTSTATUS status = STATUS_SUCCESS;
+    ktl::StatusCode status = ktl::status::success;
     std::uint32_t readCount;
 
     _BlockDevice = &BlockDevice;
@@ -1361,7 +1361,7 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
     _State = Initial;
 
     KFinally([&] {
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             _AggregateIoBuffer = nullptr;
             _BlockDevice = nullptr;
@@ -1371,7 +1371,7 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
     });
 
     status = KIoBuffer::CreateEmpty(_AggregateIoBuffer, GetThisAllocator());
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, this, 0, 0);
         return status;
@@ -1385,7 +1385,7 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
 
     if (BlockDeviceReadOps && BlockDeviceReadOps->Count() != readCount)
     {
-        status = STATUS_INVALID_PARAMETER;
+        status = ktl::status::invalid_parameter;
         return status;
     }
     try
@@ -1395,7 +1395,7 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
     }
     catch (const std::bad_alloc&)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         return status;
     }
     for (std::uint32_t i = 0; i < readCount; ++i)
@@ -1404,11 +1404,11 @@ KDiskBlockDevice::NonContiguousReadContext::InitializeForRead(
         else
         {
             status = _BlockDevice->AllocateReadContext(_BlockDeviceReadOps[i], GetThisAllocationTag());
-            if (!NT_SUCCESS(status)) { return status; }
+            if (!ktl::status::succeeded(status)) { return status; }
         }
     }
 
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
 
 void
@@ -1417,7 +1417,7 @@ KDiskBlockDevice::NonContiguousReadContext::OnStart(
 {
     KInvariant(_State == Initial);
 
-    ContinueRoutine(STATUS_SUCCESS);
+    ContinueRoutine(ktl::status::success);
 }
 
 void
@@ -1458,11 +1458,11 @@ KDiskBlockDevice::NonContiguousReadContext::OnCompleted(
 
 void
 KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
-    NTSTATUS LastStatus
+    ktl::StatusCode LastStatus
     )
 {
     KAsyncContextBase::CompletionCallback completion(this, &NonContiguousReadContext::AsyncCompletion);
-    NTSTATUS status = LastStatus;
+    ktl::StatusCode status = LastStatus;
 
     switch(_State)
     {
@@ -1473,7 +1473,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
             std::uint32_t readSize;
             std::uint32_t lastReadSize;
 
-            _FinalStatus = STATUS_SUCCESS;
+            _FinalStatus = ktl::status::success;
 
             readCount = _BlockDeviceReadOps.size();
             readSize = _BufferLength;
@@ -1490,7 +1490,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
             for (i = 0; i < readCount-1; i++)
             {
                 status = _BlockDevice->Read(offset, readSize, true, _IoBuffers[i], completion, this, _BlockDeviceReadOps[i]);
-                if (! NT_SUCCESS(status))
+                if (! ktl::status::succeeded(status))
                 {
                     _FinalStatus = status;
                     KTraceFailedAsyncRequest(_FinalStatus, this, _OutstandingReads, 0);
@@ -1510,7 +1510,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
             }
 
             status = _BlockDevice->Read(offset, lastReadSize, true, _IoBuffers[i], completion, this, _BlockDeviceReadOps[i]);
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 _FinalStatus = status;
                 KTraceFailedAsyncRequest(_FinalStatus, this, _OutstandingReads, 0);
@@ -1531,7 +1531,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
 
         case Reading:
         {
-            if (! NT_SUCCESS(status))
+            if (! ktl::status::succeeded(status))
             {
                 _FinalStatus = status;
                 KTraceFailedAsyncRequest(_FinalStatus, this, _OutstandingReads, 0);
@@ -1549,7 +1549,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
 
         case AggregateReads:
         {
-            if (! NT_SUCCESS(_FinalStatus))
+            if (! ktl::status::succeeded(_FinalStatus))
             {
                 KTraceFailedAsyncRequest(_FinalStatus, this, _OutstandingReads, 0);
                 Complete(_FinalStatus);
@@ -1563,7 +1563,7 @@ KDiskBlockDevice::NonContiguousReadContext::ContinueRoutine(
 
             *_IoBuffer = std::move(_AggregateIoBuffer);
 
-            Complete(STATUS_SUCCESS);
+            Complete(ktl::status::success);
 
             break;
         }
@@ -1638,7 +1638,7 @@ Return Value:
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::AllocateFlushContext(
     KAsyncContextBase::SPtr& Async,
     std::uint32_t AllocationTag
@@ -1663,7 +1663,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::FlushContext::SPtr flushContext = nullptr;
 
     if (_File)
@@ -1679,7 +1679,7 @@ Return Value:
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::AllocateTrimContext(
     KAsyncContextBase::SPtr& Async,
     std::uint32_t AllocationTag
@@ -1704,7 +1704,7 @@ NTSTATUS
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::TrimContext::SPtr trimContext = nullptr;
 
     if (_File)
@@ -1713,7 +1713,7 @@ NTSTATUS
     }
     else
     {
-        status = STATUS_NOT_SUPPORTED;
+        status = ktl::status::not_supported;
     }
 
     Async = up_cast<KAsyncContextBase>(trimContext);
@@ -1721,7 +1721,7 @@ NTSTATUS
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::AllocateSetSystemIoPriorityHintContext(
     KAsyncContextBase::SPtr& Async,
     std::uint32_t AllocationTag
@@ -1746,7 +1746,7 @@ NTSTATUS
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::SetSystemIoPriorityHintContext::SPtr setSystemIoPriorityHintContext = nullptr;
 
     if (_File)
@@ -1755,7 +1755,7 @@ NTSTATUS
     }
     else
     {
-        status = STATUS_NOT_SUPPORTED;
+        status = ktl::status::not_supported;
     }
 
     Async = up_cast<KAsyncContextBase>(setSystemIoPriorityHintContext);
@@ -1763,7 +1763,7 @@ NTSTATUS
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::AllocateQueryAllocationsContext(
     KAsyncContextBase::SPtr& Async,
     std::uint32_t AllocationTag
@@ -1788,7 +1788,7 @@ NTSTATUS
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::QueryAllocationsContext::SPtr queryAlocationsContext = nullptr;
 
     if (_File)
@@ -1797,7 +1797,7 @@ NTSTATUS
     }
     else
     {
-        status = STATUS_NOT_SUPPORTED;
+        status = ktl::status::not_supported;
     }
 
     Async = up_cast<KAsyncContextBase>(queryAlocationsContext);
@@ -1805,7 +1805,7 @@ NTSTATUS
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::Flush(
     KAsyncContextBase::CompletionCallback Completion,
     KAsyncContextBase* const ParentAsync,
@@ -1834,7 +1834,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::FlushContext* flushContext = (KBlockFile::FlushContext*)Async.RawPtr();
 
     if (_File)
@@ -1849,7 +1849,7 @@ Return Value:
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::Trim(
     std::uint64_t TrimFrom,
     std::uint64_t TrimToPlusOne,
@@ -1884,7 +1884,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::TrimContext* trimContext = (KBlockFile::TrimContext*)Async.RawPtr();
 
     if (_File)
@@ -1893,13 +1893,13 @@ Return Value:
     }
     else
     {
-        return(STATUS_NOT_SUPPORTED);
+        return(ktl::status::not_supported);
     }
 
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::SetSystemIoPriorityHint(
     KBlockFile::SystemIoPriorityHint Hint,
     KAsyncContextBase::CompletionCallback Completion,
@@ -1931,7 +1931,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::SetSystemIoPriorityHintContext* setSystemIoPriorityHintContext = (KBlockFile::SetSystemIoPriorityHintContext*)Async.RawPtr();
 
     if (_File)
@@ -1940,14 +1940,14 @@ Return Value:
     }
     else
     {
-        return(STATUS_NOT_SUPPORTED);
+        return(ktl::status::not_supported);
     }
 
     return status;
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::QueryAllocations(
     std::uint64_t QueryFrom,
     std::uint64_t Length,
@@ -1985,7 +1985,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KBlockFile::QueryAllocationsContext* queryAllocationsContext = (KBlockFile::QueryAllocationsContext*)(Async.RawPtr());
 
     if (_File)
@@ -1994,13 +1994,13 @@ Return Value:
     }
     else
     {
-        return(STATUS_NOT_SUPPORTED);
+        return(ktl::status::not_supported);
     }
 
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::SetSparseFile(
     std::uint8_t IsSparseFile
     )
@@ -2014,7 +2014,7 @@ KDiskBlockDevice::Close()
     _File->Close();
 }
 
-NTSTATUS
+ktl::StatusCode
 KBlockDevice::CreateDiskBlockDevice(
     const KGuid& DeviceId,
     std::uint64_t DeviceSize,
@@ -2102,11 +2102,11 @@ Return Value:
         );
     if (!deviceObject)
     {
-        return STATUS_INSUFFICIENT_RESOURCES;
+        return ktl::status::insufficient_resources;
     }
 
-    NTSTATUS status = deviceObject->Status();
-    if (!NT_SUCCESS(status))
+    ktl::StatusCode status = deviceObject->Status();
+    if (!ktl::status::succeeded(status))
     {
         return status;
     }
@@ -2118,12 +2118,12 @@ Return Value:
     return status;
 }
 
-NTSTATUS KDiskBlockDevice::CreateKReadAheadContextImp(
+ktl::StatusCode KDiskBlockDevice::CreateKReadAheadContextImp(
     std::uint32_t ReadAheadSize,
     KSharedPtr<KDiskBlockDevice::KReadAheadContextImp>& Context
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Context = nullptr;
 
@@ -2132,19 +2132,19 @@ NTSTATUS KDiskBlockDevice::CreateKReadAheadContextImp(
 
     if (!newReadAheadContext)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         return(status);
     }
 
     status = newReadAheadContext->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
 
     Context = std::move(newReadAheadContext);
 
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
 //
@@ -2211,14 +2211,14 @@ KDiskBlockDevice::KReadAheadContextImp::UpdateReadAheadBuffer(
     }
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::KReadAheadContextImp::TryGetFromReadAheadBuffer(
     std::uint64_t Offset,
     std::uint32_t Length,
     KIoBuffer::SPtr& IoBuffer
 )
 {
-    NTSTATUS status = STATUS_NOT_FOUND;
+    ktl::StatusCode status = ktl::status::not_found;
     std::uint64_t topReadOffset = Offset + Length;
     KIoBuffer::SPtr ioBuffer;
 
@@ -2229,11 +2229,11 @@ KDiskBlockDevice::KReadAheadContextImp::TryGetFromReadAheadBuffer(
             (topReadOffset <= _TopReadAheadOffset))
         {
             status = KIoBuffer::CreateEmpty(ioBuffer, GetThisAllocator(), GetThisAllocationTag());
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 std::uint32_t startingOffset = (std::uint32_t)(Offset - _BaseOffset);
                 status = ioBuffer->AddIoBufferReference(*_ReadAheadBuffer, startingOffset, Length, GetThisAllocationTag());
-                if (NT_SUCCESS(status))
+                if (ktl::status::succeeded(status))
                 {
                     IoBuffer = ioBuffer;
                 }
@@ -2245,7 +2245,7 @@ KDiskBlockDevice::KReadAheadContextImp::TryGetFromReadAheadBuffer(
                 KTraceFailedAsyncRequest(status, (KAsyncContextBase*)this, Offset, Length);
             }
 
-            KInvariant(status != STATUS_NOT_FOUND);
+            KInvariant(status != ktl::status::not_found);
         }
     }
 
@@ -2282,7 +2282,7 @@ KDiskBlockDevice::KReadAheadContextImp::InvalidateReadAheadIfNeeded(
 //
 // KReadAheadContextOp
 //
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::AllocateReadContext(
     KAsyncContextBase::SPtr& Async,
     std::uint32_t AllocationTag
@@ -2307,7 +2307,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Async = nullptr;
 
@@ -2316,14 +2316,14 @@ Return Value:
         KDiskBlockDevice::KReadAheadContextOp::SPtr readAheadContextOp;
 
         status = CreateKReadAheadContextOp(readAheadContextOp);
-        if (!NT_SUCCESS(status))
+        if (!ktl::status::succeeded(status))
         {
             return(status);
         }
 
         status = _File->AllocateTransfer(readAheadContextOp->_TransferContext, AllocationTag);
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             Async = up_cast<KAsyncContextBase>(readAheadContextOp);
         }
@@ -2337,10 +2337,10 @@ Return Value:
         if (readContext) {
             status = readContext->Status();
         } else {
-            status = STATUS_INSUFFICIENT_RESOURCES;
+            status = ktl::status::insufficient_resources;
         }
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             Async = up_cast<KAsyncContextBase>(readContext);
         }
@@ -2350,7 +2350,7 @@ Return Value:
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::AllocateNonContiguousReadContext(
     KAsyncContextBase::SPtr& Async,
     std::uint32_t AllocationTag
@@ -2376,7 +2376,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Async = nullptr;
 
@@ -2387,10 +2387,10 @@ Return Value:
     if (readContext) {
         status = readContext->Status();
     } else {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
     }
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         Async = up_cast<KAsyncContextBase>(readContext);
     }
@@ -2398,12 +2398,12 @@ Return Value:
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::CreateKReadAheadContextOp(
     KSharedPtr<KDiskBlockDevice::KReadAheadContextOp>& Context
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Context = nullptr;
 
@@ -2412,22 +2412,22 @@ KDiskBlockDevice::CreateKReadAheadContextOp(
 
     if (!context)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         return(status);
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
 
     Context = std::move(context);
 
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::Read(
     std::uint64_t Offset,
     std::uint32_t Length,
@@ -2479,7 +2479,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     void* buffer;
 
     KAssert(Offset % KBlockDevice::_BlockSize == 0);
@@ -2487,7 +2487,7 @@ Return Value:
 
     if (Offset + Length > _Attributes.DeviceSize)
     {
-        status = STATUS_INVALID_PARAMETER;
+        status = ktl::status::invalid_parameter;
         return status;
     }
 
@@ -2528,7 +2528,7 @@ Return Value:
             if (!readAheadContextOp)
             {
                 status = CreateKReadAheadContextOp(readAheadContextOp);
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     return(status);
                 }
@@ -2543,12 +2543,12 @@ Return Value:
                 Completion,                 // Completion
                 ParentAsync                // ParentAsync
                 );
-            status = STATUS_PENDING;
+            status = ktl::status::pending;
         }
         else
         {
             status = KIoBuffer::CreateSimple(Length, IoBuffer, buffer, GetThisAllocator());
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, nullptr, 0, Length);
                 IoBuffer = nullptr;
@@ -2589,10 +2589,10 @@ Return Value:
             }
             else
             {
-                status = STATUS_INSUFFICIENT_RESOURCES;
+                status = ktl::status::insufficient_resources;
             }
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return status;
             }
@@ -2601,14 +2601,14 @@ Return Value:
         readContext->InitializeForRead(*this, Offset, Length, ContiguousIoBuffer, IoBuffer);
         readContext->Start(ParentAsync, Completion);
 
-        status = STATUS_PENDING;
+        status = ktl::status::pending;
     }
 
     return status;
 }
 
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::ReadNonContiguous(
     std::uint64_t Offset,
     std::uint32_t ReadLength,
@@ -2658,7 +2658,7 @@ Return Value:
 
 --*/
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     KAssert(Offset % KBlockDevice::_BlockSize == 0);
     KAssert(ReadLength % KBlockDevice::_BlockSize == 0);
@@ -2666,7 +2666,7 @@ Return Value:
 
     if (Offset + ReadLength > _Attributes.DeviceSize)
     {
-        status = STATUS_INVALID_PARAMETER;
+        status = ktl::status::invalid_parameter;
         return status;
     }
 
@@ -2686,10 +2686,10 @@ Return Value:
         if (readContext) {
             status = readContext->Status();
         } else {
-            status = STATUS_INSUFFICIENT_RESOURCES;
+            status = ktl::status::insufficient_resources;
         }
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return status;
         }
@@ -2699,14 +2699,14 @@ Return Value:
     // Initialize and start NonContiguousReadContext
     readContext->Reuse();
     status = readContext->InitializeForRead(*this, Offset, ReadLength, BufferLength, BlockDeviceReadOps, IoBuffer);
-    if (! NT_SUCCESS(status))
+    if (! ktl::status::succeeded(status))
     {
         return status;
     }
 
     readContext->Start(ParentAsync, Completion);
 
-    status = STATUS_PENDING;
+    status = ktl::status::pending;
 
     return status;
 }
@@ -2747,10 +2747,10 @@ void KDiskBlockDevice::KReadAheadContextOp::ReadCompleted(
 {
     static_cast<void>(ParentAsync);
 
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
     KDiskBlockDevice::KReadAheadContextImp::SPtr readAheadContextImp = _BlockDevice->_ReadAheadContext;
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //
         // Update this read ahead buffer into the ReadAheadContext if
@@ -2764,13 +2764,13 @@ void KDiskBlockDevice::KReadAheadContextOp::ReadCompleted(
         //
         KIoBuffer::SPtr ioBuffer;
         status = KIoBuffer::CreateEmpty(ioBuffer, GetThisAllocator(), GetThisAllocationTag());
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             status = ioBuffer->AddIoBufferReference(*_ReadAheadBufferInProgress, 0, _Length, GetThisAllocationTag());
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 *_IoBuffer = ioBuffer;
-                status = STATUS_SUCCESS;
+                status = ktl::status::success;
             }
             else
             {
@@ -2797,7 +2797,7 @@ void KDiskBlockDevice::KReadAheadContextOp::ReadCompleted(
 
             _ReadAheadBufferInProgress = nullptr;
             status = KIoBuffer::CreateSimple(_Length, _ReadAheadBufferInProgress, buffer, GetThisAllocator());
-            if (NT_SUCCESS(status))
+            if (ktl::status::succeeded(status))
             {
                 KAsyncContextBase::CompletionCallback completion(this, &KDiskBlockDevice::KReadAheadContextOp::ReadCompleted);
 
@@ -2812,7 +2812,7 @@ void KDiskBlockDevice::KReadAheadContextOp::ReadCompleted(
                     _TransferContext.RawPtr()             // Async
                     );
 
-                if (!NT_SUCCESS(status))
+                if (!ktl::status::succeeded(status))
                 {
                     KTraceFailedAsyncRequest(status, this, _Offset, _Length);
                     Complete(status);
@@ -2840,7 +2840,7 @@ void KDiskBlockDevice::KReadAheadContextOp::ReadCompleted(
 void
 KDiskBlockDevice::KReadAheadContextOp::OnStart()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
     KDiskBlockDevice::KReadAheadContextImp::SPtr readAheadContextImp = _BlockDevice->_ReadAheadContext;
 
 
@@ -2852,7 +2852,7 @@ KDiskBlockDevice::KReadAheadContextOp::OnStart()
 
     status = readAheadContextImp->TryGetFromReadAheadBuffer(_Offset, _Length, *_IoBuffer);
 
-    if (status == STATUS_NOT_FOUND)
+    if (status == ktl::status::not_found)
     {
         //
         // This was not in the read ahead buffer so read the buffer needed
@@ -2860,7 +2860,7 @@ KDiskBlockDevice::KReadAheadContextOp::OnStart()
         void* buffer;
 
         status = KIoBuffer::CreateSimple(readAheadContextImp->_ReadAheadSize, _ReadAheadBufferInProgress, buffer, GetThisAllocator());
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             //
             // Set the readahead to the buffer we are reading now. Note
@@ -2895,7 +2895,7 @@ KDiskBlockDevice::KReadAheadContextOp::OnStart()
                 _TransferContext.RawPtr()             // Async
                 );
 
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 KTraceFailedAsyncRequest(status, this, _Offset, readAheadContextImp->_ReadAheadSize);
                 Complete(status);
@@ -2932,7 +2932,7 @@ KDiskBlockDevice::KReadAheadContextOp::StartRead(
 //
 // WriteAheadContextOp
 //
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::AllocateWriteContext(
     KAsyncContextBase::SPtr& Async,
     std::uint32_t AllocationTag
@@ -2957,7 +2957,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Async = nullptr;
 
@@ -2967,7 +2967,7 @@ Return Value:
 
         status = _File->AllocateTransfer(transferContext, AllocationTag);
 
-        if (! NT_SUCCESS(status))
+        if (! ktl::status::succeeded(status))
         {
             return(status);
         }
@@ -2977,7 +2977,7 @@ Return Value:
             KDiskBlockDevice::KWriteAheadContextOp::SPtr writeAheadContextOp;
 
             status = CreateKWriteAheadContextOp(writeAheadContextOp);
-            if (!NT_SUCCESS(status))
+            if (!ktl::status::succeeded(status))
             {
                 return(status);
             }
@@ -2995,7 +2995,7 @@ Return Value:
 
         status = _CachedFile->AllocateTransfer(transferContext, AllocationTag);
 
-        if (NT_SUCCESS(status))
+        if (ktl::status::succeeded(status))
         {
             Async = up_cast<KAsyncContextBase>(transferContext);
         }
@@ -3004,12 +3004,12 @@ Return Value:
     return status;
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::CreateKWriteAheadContextOp(
     KSharedPtr<KDiskBlockDevice::KWriteAheadContextOp>& Context
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     Context = nullptr;
 
@@ -3018,22 +3018,22 @@ KDiskBlockDevice::CreateKWriteAheadContextOp(
 
     if (!context)
     {
-        status = STATUS_INSUFFICIENT_RESOURCES;
+        status = ktl::status::insufficient_resources;
         return(status);
     }
 
     status = context->Status();
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         return(status);
     }
 
     Context = std::move(context);
 
-    return(STATUS_SUCCESS);
+    return(ktl::status::success);
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::Write(
 std::uint64_t Offset,
 KIoBuffer& IoBuffer,
@@ -3042,7 +3042,7 @@ KAsyncContextBase* const ParentAsync,
 KAsyncContextBase::SPtr Async
 )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = Write(
         KBlockFile::eForeground,    // Priority
@@ -3057,7 +3057,7 @@ KAsyncContextBase::SPtr Async
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::Write(
     KBlockFile::IoPriority IoPriority,
     std::uint64_t Offset,
@@ -3067,7 +3067,7 @@ KDiskBlockDevice::Write(
     KAsyncContextBase::SPtr Async
     )
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     status = Write(
         IoPriority,
@@ -3082,7 +3082,7 @@ KDiskBlockDevice::Write(
     return(status);
 }
 
-NTSTATUS
+ktl::StatusCode
 KDiskBlockDevice::Write(
     KBlockFile::IoPriority IoPriority,
     KBlockFile::SystemIoPriorityHint IoPriorityHint,
@@ -3125,7 +3125,7 @@ Return Value:
 --*/
 
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     #if DBG
 
@@ -3152,7 +3152,7 @@ Return Value:
             if (! writeAheadContextOp)
             {
                 status = CreateKWriteAheadContextOp(writeAheadContextOp);
-                if (! NT_SUCCESS(status))
+                if (! ktl::status::succeeded(status))
                 {
                     return(status);
                 }
@@ -3171,7 +3171,7 @@ Return Value:
                 Completion,                 // Completion
                 ParentAsync                // ParentAsync
                 );
-            status = STATUS_PENDING;
+            status = ktl::status::pending;
         }
         else
         {
@@ -3243,9 +3243,9 @@ void KDiskBlockDevice::KWriteAheadContextOp::WriteCompleted(
 {
     static_cast<void>(ParentAsync);
 
-    NTSTATUS status = Async.Status();
+    ktl::StatusCode status = Async.Status();
 
-    if (NT_SUCCESS(status))
+    if (ktl::status::succeeded(status))
     {
         //
         // See if we need to invalidate the current readahead context
@@ -3266,7 +3266,7 @@ void KDiskBlockDevice::KWriteAheadContextOp::WriteCompleted(
 void
 KDiskBlockDevice::KWriteAheadContextOp::OnStart()
 {
-    NTSTATUS status;
+    ktl::StatusCode status;
 
     //
     // Let the write happen as any invalidation should occur on the
@@ -3309,7 +3309,7 @@ KDiskBlockDevice::KWriteAheadContextOp::StartWrite(
 //
 // RamBlockDevice
 //
-NTSTATUS
+ktl::StatusCode
 KBlockDevice::CreateRamBlockDevice(
     const KGuid& DeviceId,
     std::uint64_t DeviceSize,
@@ -3357,5 +3357,5 @@ Return Value:
     static_cast<void>(Allocator);
     static_cast<void>(AllocationTag);
 
-    return STATUS_NOT_IMPLEMENTED;
+    return ktl::status::not_implemented;
 }

@@ -26,14 +26,14 @@ protected:
     // Initialize common state
     //
     // Returns: STATUS_SUCCESS if ok; else error state is traced thru failure notification interface
-    NTSTATUS
+    ktl::StatusCode
     Init();
 
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
     // Derivation interface
-    virtual NTSTATUS
+    virtual ktl::StatusCode
     ValidateUserRecord(
         RvdLogAsn UserRecordAsn,
         std::uint64_t UserRecordAsnVersion,
@@ -53,7 +53,7 @@ protected:
     }
 
     virtual void
-    AllocateTransferContextFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
+    AllocateTransferContextFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, std::uint32_t LineNumber)
     {
         static_cast<void>(Status);
         static_cast<void>(BlockDevice);
@@ -62,7 +62,7 @@ protected:
 
     virtual void
     PhysicalStartReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
@@ -77,7 +77,7 @@ protected:
 
     virtual void
     PhysicalReadFailed(
-        NTSTATUS Status, 
+        ktl::StatusCode Status,
         KBlockDevice::SPtr& BlockDevice, 
         std::uint64_t FileOffset,
         std::uint32_t ReadSize,
@@ -91,14 +91,14 @@ protected:
     }
 
     virtual void
-    LogRecordReaderCreationFailed(NTSTATUS Status, std::uint32_t Line)
+    LogRecordReaderCreationFailed(ktl::StatusCode Status, std::uint32_t Line)
     {
         static_cast<void>(Status);
         static_cast<void>(Line);
     }
 
     virtual void
-    RecordReaderFailed(NTSTATUS Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
+    RecordReaderFailed(ktl::StatusCode Status, RvdLogLsn ReadAt, std::uint32_t LineNumber)
     {
         static_cast<void>(Status);
         static_cast<void>(ReadAt);
@@ -106,7 +106,7 @@ protected:
     }
 
     virtual void
-    RecordReaderFailed(NTSTATUS Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
+    RecordReaderFailed(ktl::StatusCode Status, std::uint64_t ReadAtOffset, std::uint32_t LineNumber)
     {
         static_cast<void>(Status);
         static_cast<void>(ReadAtOffset);
@@ -165,7 +165,7 @@ public:
         KAsyncContextBase* const ParentAsyncContext,
         KAsyncContextBase::CompletionCallback CallbackPtr);
 
-    NTSTATUS
+    ktl::StatusCode
     //* Return the recovered LogState from the latest StartRecovery() operation.
     //
     //  Returns:    !NT_SUCCESS     - LogState creation failure - see LogState::Create()
@@ -192,7 +192,7 @@ protected:
     }
 
     virtual void
-    FirstMasterBlockValidationFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
+    FirstMasterBlockValidationFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
     {
         static_cast<void>(Status);
         static_cast<void>(BlockDevice);
@@ -200,7 +200,7 @@ protected:
     }
 
     virtual void
-    SecondMasterBlockValidationFailed(NTSTATUS Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
+    SecondMasterBlockValidationFailed(ktl::StatusCode Status, KBlockDevice::SPtr& BlockDevice, RvdLogMasterBlock& MasterBlk)
     {
         static_cast<void>(Status);
         static_cast<void>(BlockDevice);
@@ -208,20 +208,20 @@ protected:
     }
 
     virtual void
-    SplitReadFailed(NTSTATUS Status)
+    SplitReadFailed(ktl::StatusCode Status)
     {
         static_cast<void>(Status);
     }
 
     virtual void
-    KIoBufferElementCreationFailed(NTSTATUS Status, std::uint32_t LineNumber)
+    KIoBufferElementCreationFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
         static_cast<void>(Status);
         static_cast<void>(LineNumber);
     }
 
     virtual void
-    MultipartReadFailed(NTSTATUS Status, std::uint32_t LineNumber)
+    MultipartReadFailed(ktl::StatusCode Status, std::uint32_t LineNumber)
     {
         static_cast<void>(Status);
         static_cast<void>(LineNumber);
@@ -555,7 +555,7 @@ private:
     void
     ChunckReadComplete(KAsyncContextBase* const Parent, KAsyncContextBase& CompletedContext);
 
-    NTSTATUS
+    ktl::StatusCode
     StartNextChunckRead();
 
     void
@@ -575,7 +575,7 @@ private:
     void
     SearchLowChunckRead(std::uint8_t IsContinuedSplitRead);
 
-    NTSTATUS GetCurrentChunkRecordAndMetadata(
+    ktl::StatusCode GetCurrentChunkRecordAndMetadata(
         KIoBuffer& ChunkIoBuffer,
         KIoBufferElement& ChunkIoBufferElementHint,
         std::uint32_t ChunkIoBufferPositionHint,
@@ -647,7 +647,7 @@ private:
     std::uint8_t                             _FirstMasterBlockIsValid;
     std::uint32_t                               _LogSignature[RvdDiskLogConstants::SignatureULongs];
     KSharedPtr<RecordReader>            _RecordReader;
-    std::atomic<NTSTATUS>                   _ValidationProcessStatus;
+    std::atomic<ktl::StatusCode>                   _ValidationProcessStatus;
     KIoBuffer::SPtr                     _IoBuffer0;
     KIoBuffer::SPtr                     _IoBuffer1;
     KIoBufferElement::SPtr              _SplitReadBuffer;
@@ -774,7 +774,7 @@ protected:
     }
 
     virtual void
-    AddLowerLsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
+    AddLowerLsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogUserStreamRecordHeader& RecordHeader, std::uint32_t LineNumber)
     {
         static_cast<void>(LineNumber);
         static_cast<void>(RecordHeader);
@@ -782,7 +782,7 @@ protected:
     }
 
     virtual void
-    AddAsnRecordIndexEntryFailed(NTSTATUS Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber)
+    AddAsnRecordIndexEntryFailed(ktl::StatusCode Status, RvdLogAsn RecordAsn, std::uint64_t RecordVersion, std::uint32_t LineNumber)
     {
         static_cast<void>(LineNumber);
         static_cast<void>(RecordVersion);
@@ -791,7 +791,7 @@ protected:
     }
 
     virtual void
-    LsnIndexQueryRecordFailed(NTSTATUS Status)
+    LsnIndexQueryRecordFailed(ktl::StatusCode Status)
     {
         static_cast<void>(Status);
     }
@@ -844,7 +844,7 @@ private:
     void
     StreamRecoveryDone();
 
-    NTSTATUS
+    ktl::StatusCode
     AddOrUpdateRvdAsnIndexEntry(
         RvdLogAsn Asn,
         std::uint64_t AsnVersion,
@@ -888,7 +888,7 @@ class RvdLogRecoveryBase::RecordReader : public KAsyncContextBase
     K_FORCE_SHARED(RecordReader);
 
 public:
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         KBlockDevice::SPtr FromBlockDevice,
         RvdLogConfig& Config,
@@ -922,7 +922,7 @@ private:
         std::uint32_t(&            LogSignature)[RvdDiskLogConstants::SignatureULongs]);
 
     void
-    DoComplete(NTSTATUS Status);
+    DoComplete(ktl::StatusCode Status);
 
     void
     OnStart();
@@ -951,7 +951,7 @@ private:
     KIoBuffer::SPtr*        _ResultingIoBuffer;
 
     std::uint32_t                   _NumberOfReadsLeft;
-    NTSTATUS                _StatusOfOtherOp;
+    ktl::StatusCode                _StatusOfOtherOp;
     KIoBuffer::SPtr         _IoBuffer0;
     KIoBuffer::SPtr         _IoBuffer1;
     KIoBuffer::SPtr         _IoBuffer2;

@@ -201,11 +201,11 @@ private:
 public:
     //** Common utility functions
 
-    static NTSTATUS BuildFullyQualifiedLogName(const KGuid&, const RvdLogId& id, std::wstring& path)
+    static ktl::StatusCode BuildFullyQualifiedLogName(const KGuid&, const RvdLogId& id, std::wstring& path)
     {
         try { path = ktl::log::default_path(id.Get()); }
-        catch (const std::bad_alloc&) { return STATUS_INSUFFICIENT_RESOURCES; }
-        return STATUS_SUCCESS;
+        catch (const std::bad_alloc&) { return ktl::status::insufficient_resources; }
+        return ktl::status::success;
     }
 
     static std::uint32_t __inline
@@ -221,7 +221,7 @@ public:
     }
 
     static bool IsValidLogFileName(std::wstring_view name, KGuid& id);
-    static NTSTATUS ValidatePath(std::wstring_view path);
+    static ktl::StatusCode ValidatePath(std::wstring_view path);
 };
 
 //* Configuration class describing an RVD Log's geometric "constants"
@@ -599,7 +599,7 @@ struct RvdLogRecordHeader
         return true;
     }
 
-    NTSTATUS
+    ktl::StatusCode
     ChecksumIsValid(std::uint32_t BufferSize)
     {
         std::uint32_t       sizeToCheckSum = sizeof(RvdLogRecordHeader) + this->MetaDataSize;
@@ -618,7 +618,7 @@ struct RvdLogRecordHeader
 
         std::uint8_t b;
         b = (KChecksum::Crc64(this, sizeof(this->LsnChksumBlock), partialChksum) == savedChksum);
-        return (b ? STATUS_SUCCESS : STATUS_CRC_ERROR);
+        return (b ? ktl::status::success : ktl::status::crc_error);
     }
 };
 
@@ -1103,14 +1103,14 @@ RvdLogConfig::Init(RvdLogConfig& This, std::uint32_t Streams, std::uint32_t MaxR
 
     if (!This.IsValidConfig())
     {
-        This.SetConstructorStatus(STATUS_INVALID_PARAMETER);
+        This.SetConstructorStatus(ktl::status::invalid_parameter);
     }
 }
 
 _inline
 RvdLogConfig::RvdLogConfig()
 {
-    KAssert(NT_SUCCESS(Status()));
+    KAssert(ktl::status::succeeded(Status()));
 }
 
 _inline
@@ -1199,7 +1199,7 @@ struct RvdLogMasterBlock
     std::uint32_t                CreationFlags;
 
     //** Utility functions
-    NTSTATUS
+    ktl::StatusCode
     Validate(
         RvdLogId& LogId1,
         std::uint64_t LogFileSize1,
@@ -1230,7 +1230,7 @@ struct RvdLogMasterBlock
         std::uint8_t checksumWorked = (KChecksum::Crc64(this, RvdDiskLogConstants::MasterBlockSize, 0) == savedChksum);
         this->ThisBlockChecksum = savedChksum;
 
-        return (checksumWorked) ? STATUS_SUCCESS : K_STATUS_LOG_STRUCTURE_FAULT;
+        return (checksumWorked) ? ktl::status::success : K_STATUS_LOG_STRUCTURE_FAULT;
     }
 };
 
@@ -1265,7 +1265,7 @@ public:
     //      STATUS_SUCCESS
     //      STATUS_INSUFFICIENT_RESOURCES
     //
-    NTSTATUS
+    ktl::StatusCode
     AddHigherLsnRecord(RvdLogLsn Lsn, std::uint32_t HeaderSize, std::uint32_t IoBufferSize);
 
     // Returns: Highest Lsn Removed
@@ -1282,7 +1282,7 @@ public:
     //      STATUS_SUCCESS
     //      STATUS_INSUFFICIENT_RESOURCES
     //
-    NTSTATUS
+    ktl::StatusCode
     AddLowerLsnRecord(RvdLogLsn Lsn, std::uint32_t HeaderSize, std::uint32_t IoBufferSize);
 
     //* This routine truncates all LSNs up to NewLowestLsn. Any LSN lower than NewLowestLsn is
@@ -1313,7 +1313,7 @@ public:
     //      STATUS_SUCCESS
     //      STATUS_INVALID_PARAMETER
     //
-    NTSTATUS
+    ktl::StatusCode
     QueryRecord(
         std::uint32_t              LogRecordIndex,
         RvdLogLsn&        Lsn,
@@ -1339,7 +1339,7 @@ public:
     //      STATUS_SUCCESS
     //      STATUS_INVALID_PARAMETER    - NumberOfEntries = # entries in table
     //
-    NTSTATUS
+    ktl::StatusCode
     GetAllRecordLsns(
         std::uint32_t* const                            NumberOfEntries,
         /* *NumberOfEntries elements */ RvdLogLsnEntry*  ResultingLsnEntries);
@@ -1365,7 +1365,7 @@ public:
     //      STATUS_SUCCESS
     //      STATUS_INSUFFICIENT_RESOURCES
     //
-    NTSTATUS
+    ktl::StatusCode
     GetAllRecordLsnsIntoIoBuffer(
         std::uint32_t              SegmentSize,
         std::uint32_t              PreambleSize,
@@ -1382,7 +1382,7 @@ public:
     //      STATUS_SUCCESS
     //      STATUS_INSUFFICIENT_RESOURCES
     //
-    NTSTATUS
+    ktl::StatusCode
     GuarenteeAddTwoHigherRecords();
 
     //* Load the contents of an empty RvdLogLsnEntryTracker from another provided instance.
@@ -1393,7 +1393,7 @@ public:
     //
     //  NOTE: the contents of Src are cleared.
     //
-    NTSTATUS
+    ktl::StatusCode
     Load(
         RvdLogLsnEntryTracker& Src,
         RvdLogLsn *const LowestLsn = nullptr,
@@ -1440,7 +1440,7 @@ private:
         _TotalSize += ComputeTotalRecordSizeOnDisk(HeaderAndMetaDataSize, IoBufferSize);
     }
 
-    NTSTATUS
+    ktl::StatusCode
     UnsafeAllocateRvdLogLsnEntryBlock(RvdLogLsnEntryBlock*& Result);
 
 
@@ -1575,7 +1575,7 @@ public:
     //      STATUS_SUCCESS               - Entry was added or updated - see ResultIndexEntry
     //      STATUS_OBJECT_NAME_COLLISION - Duplicate or attempt to update with an old version
     //
-    NTSTATUS
+    ktl::StatusCode
     AddOrUpdate(
         RvdAsnIndexEntry::SPtr& IndexEntry,
         RvdAsnIndexEntry::SPtr& ResultIndexEntry,
@@ -1615,7 +1615,7 @@ public:
     //*
     // Remove IndexEntry from _Table iif ForVersion matches IndexEntry current version
     //
-    NTSTATUS
+    ktl::StatusCode
         TryRemoveForDelete(
         RvdLogAsn Asn,
         std::uint64_t ForVersion,
@@ -1668,7 +1668,7 @@ public:
     //  Return Value:
     //      STATUS_SUCCESS  - Worked; else not
     //
-    NTSTATUS
+    ktl::StatusCode
     GetAllEntriesIntoIoBuffer(
         KAllocator&        Allocator,
         std::uint32_t              SegmentSize,
@@ -1691,7 +1691,7 @@ public:
     //  Return Value:
     //      STATUS_SUCCESS  - Worked; else not
     //
-    NTSTATUS
+    ktl::StatusCode
     GetEntries(
         RvdLogAsn LowestAsn,
         RvdLogAsn HighestAsn,
@@ -1788,7 +1788,7 @@ public:
         return _Table.Count();
     }
 
-    NTSTATUS
+    ktl::StatusCode
     Load( RvdAsnIndex& Src);
 
     std::uint8_t
@@ -1806,7 +1806,7 @@ private:
     void
     UnsafeUpdateLowestLsnOfHigherASNs(RvdAsnIndexEntry& IndexEntry);
 
-    NTSTATUS
+    ktl::StatusCode
     UnsafeAddOrUpdate(
         RvdAsnIndexEntry::SPtr& IndexEntry,
         RvdAsnIndexEntry::SPtr& ResultIndexEntry,
@@ -1875,7 +1875,7 @@ class RvdLogManagerImp : public RvdLogManager
     K_FORCE_SHARED(RvdLogManagerImp);
 
 public:
-    NTSTATUS
+    ktl::StatusCode
     Activate(
         KAsyncContextBase* const ParentAsyncContext,
         KAsyncContextBase::CompletionCallback CallbackPtr);
@@ -1883,22 +1883,22 @@ public:
     void
     Deactivate();
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncEnumerateLogsContext(AsyncEnumerateLogs::SPtr& Context);
     
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncCreateLogContext(AsyncCreateLog::SPtr& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncOpenLogContext(AsyncOpenLog::SPtr& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncQueryLogIdContext(AsyncQueryLogId::SPtr& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncDeleteLogContext(AsyncDeleteLog::SPtr& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     RegisterVerificationCallback(
         const RvdLogStreamType& LogStreamType,
         VerificationCallback Callback);
@@ -1922,7 +1922,7 @@ private:
     class DiskRecoveryOp;
 
     // Friendly relations
-    friend NTSTATUS RvdLogManager::Create(
+    friend ktl::StatusCode RvdLogManager::Create(
         std::uint32_t AllocationTag,
         KAllocator& Allocator,
         RvdLogManager::SPtr& Result);
@@ -1941,7 +1941,7 @@ private:
     void __inline
     ReleaseActivity();
 
-    NTSTATUS
+    ktl::StatusCode
     FindOrCreateLog(
         std::uint8_t const MustCreate,
         KGuid& DiskId,
@@ -1949,7 +1949,7 @@ private:
         std::wstring_view OptionalLoggerPath,
         KSharedPtr<RvdOnDiskLog>& ResultRvdLog);
 
-    NTSTATUS                // Returns STATUS_PENDING iif async recovery is taking place
+    ktl::StatusCode                // Returns STATUS_PENDING iif async recovery is taking place
     TryDiskRecovery(
         KGuid DiskId,
         KAsyncContextBase* const ParentAsyncContext,
@@ -2029,7 +2029,7 @@ RvdLogManagerImp::ReleaseActivity()
     {
         // API is locked and there is no other activity in this instance - complete the
         // operation cycle started with Activate()
-        KInvariant(Complete(STATUS_SUCCESS));
+        KInvariant(Complete(ktl::status::success));
     }
 }
 
@@ -2042,7 +2042,7 @@ class LogState : public KObject<LogState>, public KShared<LogState>
     K_FORCE_SHARED(LogState);
 
 public:
-    static NTSTATUS
+    static ktl::StatusCode
     Create(std::uint32_t AllocationTag, KAllocator& Allocator, LogState::SPtr& Result);
 
     class StreamDescriptor
@@ -2106,7 +2106,7 @@ public:
     void
     QueryLogStreamId(RvdLogStreamId& LogStreamId) override;
 
-    NTSTATUS
+    ktl::StatusCode
     QueryRecordRange(
         RvdLogAsn* const LowestAsn,
         RvdLogAsn* const HighestAsn,
@@ -2118,16 +2118,16 @@ public:
         return _ReservationHeld;
     }
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncWriteContext(RvdLogStream::AsyncWriteContext::SPtr& Context) override;
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncReadContext(RvdLogStream::AsyncReadContext::SPtr& Context) override;
 
-    NTSTATUS
+    ktl::StatusCode
     CreateUpdateReservationContext(RvdLogStream::AsyncReservationContext::SPtr& Context) override;
 
-    NTSTATUS
+    ktl::StatusCode
     QueryRecord(
         RvdLogAsn RecordAsn,
         std::uint64_t* const Version,
@@ -2135,7 +2135,7 @@ public:
         std::uint32_t* const IoBufferSize,
         std::uint64_t* const DebugInfo1) override;
 
-    NTSTATUS
+    ktl::StatusCode
     QueryRecord(
         RvdLogAsn& RecordAsn,
         RvdLogStream::AsyncReadContext::ReadType Type,
@@ -2144,13 +2144,13 @@ public:
         std::uint32_t* const IoBufferSize,
         std::uint64_t* const DebugInfo1) override;
 
-    NTSTATUS
+    ktl::StatusCode
     QueryRecords(
         RvdLogAsn LowestAsn,
         RvdLogAsn HighestAsn,
         KArray<RecordMetadata>& ResultsArray) override;
 
-    NTSTATUS
+    ktl::StatusCode
     DeleteRecord(
         RvdLogAsn RecordAsn,
         std::uint64_t Version) override;
@@ -2161,7 +2161,7 @@ public:
     void
     TruncateBelowVersion(RvdLogAsn TruncationPoint, std::uint64_t Version) override;
 
-    NTSTATUS
+    ktl::StatusCode
     SetTruncationCompletionEvent(KAsyncEvent* const EventToSignal) override;
         
     //** Test support API
@@ -2282,7 +2282,7 @@ public:
 public:
     LogStreamDescriptor(KAllocator& Allocator, RvdLogStreamInformation& StreamInfo);
 
-    NTSTATUS
+    ktl::StatusCode
     BuildStreamCheckPointRecordTables(
         KAllocator& Allocator,
         KIoBuffer& RecordBuffer,
@@ -2316,7 +2316,7 @@ public:
 
     const wchar_t* LogContainerText = L"LogContainer";
 
-    NTSTATUS
+    ktl::StatusCode
     QueryLogType(std::wstring& LogType);
 
     void
@@ -2370,19 +2370,19 @@ public:
     void
     SetCacheSize(std::int64_t CacheSizeLimit);
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncCreateLogStreamContext(AsyncCreateLogStreamContext::SPtr& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncDeleteLogStreamContext(AsyncDeleteLogStreamContext::SPtr& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncOpenLogStreamContext(AsyncOpenLogStreamContext::SPtr& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     UnsafeSnapLogState(LogState::SPtr& Result, std::uint32_t const AllocationTag, KAllocator& Allocator);
 
-    NTSTATUS
+    ktl::StatusCode
     PopulateLogState(LogState::SPtr& State);
 
     //** Test support API
@@ -2474,7 +2474,7 @@ public:
         OnStart();
 
         void
-        DoComplete(NTSTATUS Status);
+        DoComplete(ktl::StatusCode Status);
 
         void
         GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& LockAttempted);
@@ -2508,7 +2508,7 @@ public:
         KSharedPtr<Recovery>        _RecoveryState;
     };
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncMountLog(AsyncMountLog::SPtr& Context);
 
     class AsyncCreateLog : public KAsyncContextBase
@@ -2552,10 +2552,10 @@ public:
         GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& LockAttempted);
 
         void
-        DoComplete(NTSTATUS Status);
+        DoComplete(ktl::StatusCode Status);
 
         void
-        DoCompleteWithDelete(NTSTATUS Status);
+        DoCompleteWithDelete(ktl::StatusCode Status);
 
         void
         LogDirCreateComplete(
@@ -2592,11 +2592,11 @@ public:
         RvdLogConfig        _ConfigParams;
         bool                _HasCustomPath;
         KIoBuffer::SPtr     _MasterBlkIoBuffer;
-        NTSTATUS            _DoCompleteWithDeleteStatus;
+        ktl::StatusCode            _DoCompleteWithDeleteStatus;
         std::uint32_t               _CreationFlags;
     };
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncCreateLog(AsyncCreateLog::SPtr& Context);
 
     class AsyncDeleteLog : public KAsyncContextBase
@@ -2629,7 +2629,7 @@ public:
         OnStart();
 
         void
-        DoComplete(NTSTATUS Status);
+        DoComplete(ktl::StatusCode Status);
 
         void
         GateAcquireComplete(std::uint8_t IsAcquired, KAsyncLock& LockAttempted);
@@ -2643,7 +2643,7 @@ public:
         RvdOnDiskLog::SPtr          _Owner;
     };
 
-    NTSTATUS
+    ktl::StatusCode
     CreateAsyncDeleteLog(AsyncDeleteLog::SPtr& Context);
 
     HRESULT
@@ -2663,10 +2663,10 @@ private:
     friend class AsyncOpenLogStreamContextImp;
     friend class AsyncDeleteLogStreamContextImp;
 
-    NTSTATUS
+    ktl::StatusCode
     CompleteActivation(RvdLogConfig& Config);
 
-    NTSTATUS
+    ktl::StatusCode
     FindOrCreateStream(
         std::uint8_t const MustCreate,
         const RvdLogStreamId& LogStreamId,
@@ -2680,7 +2680,7 @@ private:
     void
     UnsafeDeallocateStreamInfo(RvdLogStreamInformation& EntryToFree);
 
-    NTSTATUS
+    ktl::StatusCode
     UnsafeAllocateLogStreamDescriptor(
         const RvdLogStreamId& LogStreamId,
         const RvdLogStreamType& LogStreamType,
@@ -2689,7 +2689,7 @@ private:
     std::uint32_t
     SnapSafeCopyOfStreamsTable(RvdLogStreamInformation* DestLocation);
 
-    NTSTATUS
+    ktl::StatusCode
     StartDeleteStream(
         RvdLogStreamId& LogStreamId,
         KSharedPtr<RvdLogStreamImp>& ResultStreamSPtr,
@@ -2712,7 +2712,7 @@ private:
         std::uint64_t& ToRange2
         );
 
-    NTSTATUS
+    ktl::StatusCode
     EnqueueStreamWriteOp(RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue);
 
     void
@@ -2726,7 +2726,7 @@ private:
     void
     ResumeIncomingStreamWriteDequeuing();
 
-    NTSTATUS
+    ktl::StatusCode
     EnqueueCompletedStreamWriteOp(RvdLogStreamImp::AsyncWriteStream& WriteOpToEnqueue);
 
     std::uint8_t
@@ -2946,7 +2946,7 @@ private:
     friend class RvdLogStreamImp;
     friend class AsyncCreateLogStreamContextImp;
     friend class AsyncDeleteLogStreamContextImp;
-    friend NTSTATUS RvdLogStreamImp::CreateAsyncWriteContext(RvdLogStream::AsyncWriteContext::SPtr&);
+    friend ktl::StatusCode RvdLogStreamImp::CreateAsyncWriteContext(RvdLogStream::AsyncWriteContext::SPtr&);
 
     //*** Extended API to support special write forms
     enum Type
@@ -2960,12 +2960,12 @@ private:
     };
 
     //** UpdateReservationOp specific API
-    static NTSTATUS CreateUpdateReservationAsyncWriteContext(
+    static ktl::StatusCode CreateUpdateReservationAsyncWriteContext(
         KAllocator& Allocator,
         RvdLogStreamImp& Owner,
         KSharedPtr<AsyncWriteStream>& Context);
 
-    static NTSTATUS CreateUpdateReservationAsyncWriteContext(
+    static ktl::StatusCode CreateUpdateReservationAsyncWriteContext(
         KAllocator& Allocator,
         RvdLogManagerImp::RvdOnDiskLog& Log,
         LogStreamDescriptor& LogStreamDescriptor,
@@ -2974,7 +2974,7 @@ private:
     void
     OnStartUpdateReservation();
 
-    NTSTATUS
+    ktl::StatusCode
     OnContinueUpdateReservation();
 
     //** UserWriteOp specific API
@@ -2985,14 +2985,14 @@ private:
     UserWriteOpCtorInit(RvdLogManagerImp::RvdOnDiskLog& Log);
 
     //** TruncateWriteOp specific API
-    static NTSTATUS CreateTruncationAsyncWriteContext(
+    static ktl::StatusCode CreateTruncationAsyncWriteContext(
         KAllocator& Allocator,
         RvdLogManagerImp::RvdOnDiskLog& Log,
         LogStreamDescriptor& ForStreamDesc,
         KSharedPtr<AsyncWriteStream>& Context);
 
     //** PhysicalCheckPointWriteOp specific API
-    static NTSTATUS CreateCheckpointStreamAsyncWriteContext(
+    static ktl::StatusCode CreateCheckpointStreamAsyncWriteContext(
         KAllocator& Allocator,
         RvdLogManagerImp::RvdOnDiskLog& Log,
         KSharedPtr<AsyncWriteStream>& Context);
@@ -3018,13 +3018,13 @@ private:
         KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** LogicalCheckPointWriteOp specific API
-    static NTSTATUS CreateCheckpointRecordAsyncWriteContext(
+    static ktl::StatusCode CreateCheckpointRecordAsyncWriteContext(
         KAllocator& Allocator,
         RvdLogManagerImp::RvdOnDiskLog& Log,
         LogStreamDescriptor& ForStreamDesc,
         KSharedPtr<AsyncWriteStream>& Context);
 
-    NTSTATUS
+    ktl::StatusCode
     PrepareForCheckPointRecordWrite(
         RvdLogManagerImp::RvdOnDiskLog& Log,
         RvdLogLsn WriteAt,
@@ -3043,7 +3043,7 @@ private:
         KAsyncContextBase::CompletionCallback CallbackPtr);
 
     //** LogicalCheckPointSegmentWriteOp specific API
-    static NTSTATUS CreateCheckpointAsyncSegmentWriteContext(
+    static ktl::StatusCode CreateCheckpointAsyncSegmentWriteContext(
         KAllocator& Allocator,
         RvdLogManagerImp::RvdOnDiskLog& Log,
         LogStreamDescriptor& ForStreamDesc,
@@ -3068,7 +3068,7 @@ private:
         LogStreamDescriptor& StreamDesc,
         AsyncWriteStream::Type InstanceType);
 
-    NTSTATUS
+    ktl::StatusCode
     CommonCtorInit(RvdLogManagerImp::RvdOnDiskLog& Log);
 
     void
@@ -3078,7 +3078,7 @@ private:
     OnCompleted() override;
 
     void
-    DoCommonComplete(NTSTATUS Status);
+    DoCommonComplete(ktl::StatusCode Status);
 
     void
     RelieveAsyncActivity();
@@ -3086,10 +3086,10 @@ private:
     void
     QuantaAcquiredCompletion(KAsyncContextBase* const Parent, KAsyncContextBase& CompletingSubOp);
 
-    NTSTATUS
+    ktl::StatusCode
     ContinueRecordWrite();
 
-    NTSTATUS
+    ktl::StatusCode
     ComputePhysicalWritePlan(
         KIoBuffer& CompleteRecordBuffer,
         std::uint64_t& FirstSegmentFileOffset,
@@ -3098,7 +3098,7 @@ private:
     void
     LogFileWriteCompletion(KAsyncContextBase* const Parent, KAsyncContextBase& CompletingSubOp);
 
-    NTSTATUS
+    ktl::StatusCode
     ContinueRecordWriteCompletion();
 
     void
@@ -3113,15 +3113,15 @@ private:
     OnCompletedUserRecordWrite();
 
     void
-    DoUserRecordWriteComplete(NTSTATUS Status);
+    DoUserRecordWriteComplete(ktl::StatusCode Status);
 
     void
     OnUserRecordWriteQuantaAcquired();
 
-    NTSTATUS
+    ktl::StatusCode
     OnContinueUserRecordWrite();
 
-    NTSTATUS
+    ktl::StatusCode
     OnUserRecordWriteCompletion();
 
     static void
@@ -3145,9 +3145,9 @@ private:
     OnTruncationQuantaAcquired();
 
     void
-    DoTruncationComplete(NTSTATUS Status);
+    DoTruncationComplete(ktl::StatusCode Status);
 
-    NTSTATUS
+    ktl::StatusCode
     OnContinueTruncation();
 
     void
@@ -3171,7 +3171,7 @@ private:
     OnCheckPointRecordWriteStart();
 
     void
-    DoCheckPointRecordWriteComplete(NTSTATUS Status);
+    DoCheckPointRecordWriteComplete(ktl::StatusCode Status);
 
     void
     OnCheckpointSegmentWriteCompletion(
@@ -3186,9 +3186,9 @@ private:
     OnCheckPointRecordSegmentWriteStart();
 
     void
-    DoCheckPointRecordSegmentWriteComplete(NTSTATUS Status);
+    DoCheckPointRecordSegmentWriteComplete(ktl::StatusCode Status);
 
-    NTSTATUS
+    ktl::StatusCode
     OnCheckPointRecordSegmentWriteCompletion();
 
     //*     PhysicalCheckPointWriteOp specific
@@ -3196,14 +3196,14 @@ private:
     OnStartPhysicalCheckPointWrite();
 
     void
-    DoPhysicalCheckPointWriteComplete(NTSTATUS Status);
+    DoPhysicalCheckPointWriteComplete(ktl::StatusCode Status);
 
-    NTSTATUS
+    ktl::StatusCode
     OnPhysicalCheckPointWriteCompletion();
 
 
     //** Common checkpoint-related imp methods
-    NTSTATUS
+    ktl::StatusCode
     CommonCheckpointCtorInit();
 
     void
@@ -3361,7 +3361,7 @@ class AsyncParseLogFilename : public KAsyncContextBase
     K_FORCE_SHARED(AsyncParseLogFilename);
 
 public:
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         std::uint32_t AllocationTag,
         KAllocator& Allocator,

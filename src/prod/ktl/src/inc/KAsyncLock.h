@@ -70,7 +70,7 @@ public:
     //
     // Create an instance of a KSharedAsyncLock
     //
-    static NTSTATUS
+    static ktl::StatusCode
     Create(std::uint32_t AllocationTag, KAllocator& Allocator, KSharedAsyncLock::SPtr& Result);
 
     // KAsyncContext class that acts as a handle for the producing KSharedAsyncLock
@@ -103,11 +103,11 @@ public:
         //	Usage: 
         //			NTSTATUS status = co_await myHandle->StartAcquireLockAsync(nullptr);		// wait - no parent
         //
-        ktl::Awaitable<NTSTATUS> StartAcquireLockAsync(KAsyncContextBase* const Parent) noexcept
+        ktl::Awaitable<ktl::StatusCode> StartAcquireLockAsync(KAsyncContextBase* const Parent) noexcept
         {
             ktl::kasync::StartAwaiter::SPtr awaiter;
 
-            NTSTATUS status = ktl::kasync::StartAwaiter::Create(
+            ktl::StatusCode status = ktl::kasync::StartAwaiter::Create(
                 GetThisAllocator(),
                 GetThisAllocationTag(),
                 *this,
@@ -132,7 +132,7 @@ public:
 
     // Create an instance of an KAsyncLock::Handle
     //
-    NTSTATUS
+    ktl::StatusCode
     CreateHandle(std::uint32_t AllocationTag, Handle::SPtr& Result);
 
     #if defined(K_UseResumable)
@@ -146,13 +146,13 @@ public:
     //
     //
 
-    ktl::Awaitable<NTSTATUS> StartAcquireLockAsync(
+    ktl::Awaitable<ktl::StatusCode> StartAcquireLockAsync(
         std::uint32_t Tag,
         Handle::SPtr& Result,
         KAsyncContextBase* const Parent) noexcept
     {
-        NTSTATUS status = CreateHandle(Tag, Result);
-        if (!NT_SUCCESS(status))
+        ktl::StatusCode status = CreateHandle(Tag, Result);
+        if (!ktl::status::succeeded(status))
         {
             co_return status;
         }

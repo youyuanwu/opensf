@@ -137,9 +137,9 @@ template<class T> class SystemThreadWorker
 {
     public:
         
-    NTSTATUS StartThread()
+    ktl::StatusCode StartThread()
     {
-        NTSTATUS status = STATUS_SUCCESS;
+        ktl::StatusCode status = ktl::status::success;
         int error;
         pthread_t thread;
         pthread_attr_t attr;
@@ -193,10 +193,10 @@ template<class T> class SystemThreadWorker
 
     protected:
         
-    NTSTATUS OnStartHook(
+    ktl::StatusCode OnStartHook(
         )
     {
-        NTSTATUS status;
+        ktl::StatusCode status;
                 
         status = StartThread();
         return(status);
@@ -259,7 +259,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         //
         //     Size - must be on a page aligned boundary
         //
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocationTag,
             std::uint32_t Size,
@@ -282,7 +282,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         //                        the section in the server's memory map
         //                        space.
         //
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocationTag,
             SHAREDMEMORYID SharedMemoryId,
@@ -297,7 +297,7 @@ class KAWIpcSharedMemory : public KObject<KAWIpcSharedMemory>, public KShared<KA
         // cleaned up previously due to a crash. This would typically
         // be done when the server restarts.
         //
-        static ktl::Awaitable<NTSTATUS> CleanupFromPreviousCrashes(
+        static ktl::Awaitable<ktl::StatusCode> CleanupFromPreviousCrashes(
             KAllocator& Allocator,
             std::uint32_t AllocationTag
             );
@@ -380,7 +380,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
     friend SystemThreadWorker<KAWIpcEventWaiter>;
 
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             KAWIpcEventWaiter::SPtr& Context
@@ -394,7 +394,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         //
         //     Name must be a unique name for the event
         //
-        static NTSTATUS CreateEventWaiter(
+        static ktl::StatusCode CreateEventWaiter(
             wchar_t* Name,
             EVENTHANDLEFD& EventHandleFd
             );
@@ -403,7 +403,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         // Platform independent method that closes an event used by
         // KAWIpcEventWaiter.
         //
-        static NTSTATUS CleanupEventWaiter(
+        static ktl::StatusCode CleanupEventWaiter(
             EVENTHANDLEFD EventHandleFd
             );
 
@@ -428,7 +428,7 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         //
         //     EventHandleFd is the event identifier returned by CreateEventWaiter
         //
-        ktl::Awaitable<NTSTATUS> WaitAsync(
+        ktl::Awaitable<ktl::StatusCode> WaitAsync(
             EVENTHANDLEFD EventHandleFd,
             KAsyncContextBase* const ParentAsyncContext
             );
@@ -444,8 +444,8 @@ class KAWIpcEventWaiter : public KAsyncContextBase, public SystemThreadWorker<KA
         OnStart(
             )
         {
-            NTSTATUS status = SystemThreadWorker<KAWIpcEventWaiter>::OnStartHook();
-            if (! NT_SUCCESS(status))
+            ktl::StatusCode status = SystemThreadWorker<KAWIpcEventWaiter>::OnStartHook();
+            if (! ktl::status::succeeded(status))
             {
                 Complete(status);
             }
@@ -492,7 +492,7 @@ class KAWIpcEventKicker : public KObject<KAWIpcEventKicker>, public KShared<KAWI
         //     EventHandleFd is the identifier for the event to set
         //     when Kick() method is called.
         //
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             EVENTHANDLEFD EventHandleFd,
@@ -503,7 +503,7 @@ class KAWIpcEventKicker : public KObject<KAWIpcEventKicker>, public KShared<KAWI
         // This will cause the event associated with this class to be
         // signalled and awake any listener waiting for it to be set.
         //
-        NTSTATUS Kick();
+        ktl::StatusCode Kick();
 
         __inline EVENTHANDLEFD GetEventHandleFd() { return(_EventHandleFd); };
 
@@ -571,7 +571,7 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         //     SocketAddress is a unique number that represents the
         //         well-known socket endpoint to which clients connect.
         //
-        ktl::Awaitable<NTSTATUS> OpenAsync(
+        ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAWIpcServer& Server,
             std::uint64_t SocketAddress,
             KAsyncContextBase* const ParentAsync = nullptr,
@@ -581,7 +581,7 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
         //
         // Shuts down the listener
         //
-        ktl::Awaitable<NTSTATUS> CloseAsync();
+        ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
     protected:          
         void OnServiceOpen() override ;
@@ -608,11 +608,11 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
             SOCKETHANDLEFD SocketHandleFd
             );
         
-        NTSTATUS CreateServerPipe(
+        ktl::StatusCode CreateServerPipe(
             KSharedPtr<KAWIpcServerPipe>& Context
         );
 
-        ktl::Awaitable<NTSTATUS> WaitForIncomingConnectionAsync(
+        ktl::Awaitable<ktl::StatusCode> WaitForIncomingConnectionAsync(
             SOCKETHANDLEFD ListeningSocketHandleFd,
             SOCKETHANDLEFD& SocketHandleFd,
             KAsyncContextBase* const ParentAsyncContext
@@ -632,8 +632,8 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
                 OnStart(
                     )
                 {
-                    NTSTATUS status = SystemThreadWorker<AsyncWaitForIncomingConnection>::OnStartHook();
-                    if (! NT_SUCCESS(status))
+                    ktl::StatusCode status = SystemThreadWorker<AsyncWaitForIncomingConnection>::OnStartHook();
+                    if (! ktl::status::succeeded(status))
                     {
                         Complete(status);
                     }
@@ -652,14 +652,14 @@ class KAWIpcServerPipeEndpoint : public KAsyncServiceBase
                 SOCKETHANDLEFD* _SocketHandleFd;
         };
         
-        NTSTATUS CreateAsyncWaitForIncomingConnection(
+        ktl::StatusCode CreateAsyncWaitForIncomingConnection(
             AsyncWaitForIncomingConnection::SPtr& Context
             );
                         
     private:
         KSharedPtr<KAWIpcServer> _Server;
         std::uint64_t _SocketAddress;
-        ktl::AwaitableCompletionSource<NTSTATUS>::SPtr _WorkerStartAcs;
+        ktl::AwaitableCompletionSource<ktl::StatusCode>::SPtr _WorkerStartAcs;
         KAsyncEvent _WorkerThreadExit;
         KAsyncEvent::WaitContext::SPtr _WorkerThreadExitWait;
         int _CancelThreadEventFd = -1;
@@ -699,7 +699,7 @@ class KAWIpcPipe : public KAsyncServiceBase
         // This causes all operations that are outstanding on the pipe
         // to be cancelled.
         //
-        NTSTATUS RundownAllOperations();
+        ktl::StatusCode RundownAllOperations();
 
         //
         // This is a platform independent function that closes a socket
@@ -722,7 +722,7 @@ class KAWIpcPipe : public KAsyncServiceBase
         //
         //     BytesSent returns the number of bytes sent to the peer.
         //
-        ktl::Awaitable<NTSTATUS> SendDataAsync(
+        ktl::Awaitable<ktl::StatusCode> SendDataAsync(
             std::uint8_t IsFdData,
             KBuffer& Data,
             std::uint32_t& BytesSent,
@@ -744,8 +744,8 @@ class KAWIpcPipe : public KAsyncServiceBase
                 void
                 OnStart()
                 {
-                    NTSTATUS status = SystemThreadWorker<AsyncSendData>::OnStartHook();
-                    if (! NT_SUCCESS(status))
+                    ktl::StatusCode status = SystemThreadWorker<AsyncSendData>::OnStartHook();
+                    if (! ktl::status::succeeded(status))
                     {
                         Complete(status);
                     }
@@ -768,7 +768,7 @@ class KAWIpcPipe : public KAsyncServiceBase
 				std::uint8_t _SendFd;
         };
         
-        NTSTATUS CreateAsyncSendData(
+        ktl::StatusCode CreateAsyncSendData(
             AsyncSendData::SPtr& Context
             );
 
@@ -788,7 +788,7 @@ class KAWIpcPipe : public KAsyncServiceBase
         //
         //     BytesReceived returns the number of bytes received from the peer.
         //
-        ktl::Awaitable<NTSTATUS> ReceiveDataAsync(
+        ktl::Awaitable<ktl::StatusCode> ReceiveDataAsync(
             std::uint8_t IsFdData,
             KBuffer& Data,
             std::uint32_t& BytesReceived,
@@ -818,8 +818,8 @@ class KAWIpcPipe : public KAsyncServiceBase
                 void
                 OnStart()
                 {
-                    NTSTATUS status = SystemThreadWorker<AsyncReceiveData>::OnStartHook();
-                    if (! NT_SUCCESS(status))
+                    ktl::StatusCode status = SystemThreadWorker<AsyncReceiveData>::OnStartHook();
+                    if (! ktl::status::succeeded(status))
                     {
                         Complete(status);
                     }
@@ -842,15 +842,15 @@ class KAWIpcPipe : public KAsyncServiceBase
 				std::uint8_t _ReceiveFd;
         };
         
-        NTSTATUS CreateAsyncReceiveData(
+        ktl::StatusCode CreateAsyncReceiveData(
             AsyncReceiveData::SPtr& Context);
 
     private:
-        NTSTATUS AddOperation(
+        ktl::StatusCode AddOperation(
             KAWIpcPipeAsyncOperation& Operation
             );
 
-        NTSTATUS RemoveOperation(
+        ktl::StatusCode RemoveOperation(
             KAWIpcPipeAsyncOperation& Operation
             );
 
@@ -886,14 +886,14 @@ class KAWIpcServerPipe : public KAWIpcPipe
     friend KAWIpcServerPipeEndpoint;
     
     public:
-        ktl::Awaitable<NTSTATUS> OpenAsync(
+        ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAWIpcServer& Server,
             SOCKETHANDLEFD SocketHandleFd,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        ktl::Awaitable<NTSTATUS> CloseAsync();
+        ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
         KSharedPtr<KAWIpcServer> GetServer() { return(_Server); };
         
@@ -939,15 +939,15 @@ class KAWIpcClientPipe : public KAWIpcPipe
     KAWIpcClientPipe(KAWIpcClient& Client);
     
     public:
-        ktl::Awaitable<NTSTATUS> OpenAsync(
+        ktl::Awaitable<ktl::StatusCode> OpenAsync(
             std::uint64_t SocketAddress,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        ktl::Awaitable<NTSTATUS> CloseAsync();
+        ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
-        ktl::Awaitable<NTSTATUS> ConnectToServerAsync(
+        ktl::Awaitable<ktl::StatusCode> ConnectToServerAsync(
             std::uint64_t SocketAddress,
             SOCKETHANDLEFD& SocketHandleFd,
             KAsyncContextBase* const ParentAsyncContext
@@ -972,8 +972,8 @@ class KAWIpcClientPipe : public KAWIpcPipe
                 OnStart(
                     )
                 {
-                    NTSTATUS status = SystemThreadWorker<AsyncConnectToServer>::OnStartHook();
-                    if (! NT_SUCCESS(status))
+                    ktl::StatusCode status = SystemThreadWorker<AsyncConnectToServer>::OnStartHook();
+                    if (! ktl::status::succeeded(status))
                     {
                         Complete(status);
                     }
@@ -994,7 +994,7 @@ class KAWIpcClientPipe : public KAWIpcPipe
                 std::uint8_t _Cancelled;
         };
         
-        NTSTATUS CreateAsyncConnectToServer(
+        ktl::StatusCode CreateAsyncConnectToServer(
             AsyncConnectToServer::SPtr& Context
             );
         
@@ -1046,13 +1046,13 @@ class KAWIpcServerClientConnection : public KAsyncServiceBase
     friend KAWIpcServer;
 
     public:
-        virtual ktl::Awaitable<NTSTATUS> OpenAsync(
+        virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAWIpcServerPipe& ServerPipe,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        virtual ktl::Awaitable<NTSTATUS> CloseAsync();
+        virtual ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
         void SetServerPipe(KAWIpcServerPipe& ServerPipe)
         {
@@ -1093,7 +1093,7 @@ class KAWIpcServer : public KAsyncServiceBase
     friend KAWIpcServerPipeEndpoint;
     
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             KAWIpcServer::SPtr& Context
@@ -1106,13 +1106,13 @@ class KAWIpcServer : public KAsyncServiceBase
         //
         //     SocketAddress is a unique number that represents the
         //         well-known socket endpoint to which clients connect.
-        virtual ktl::Awaitable<NTSTATUS> OpenAsync(
+        virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
             std::uint64_t SocketAddress,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        virtual ktl::Awaitable<NTSTATUS> CloseAsync();
+        virtual ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
         //
         // Shutdown a specific incoming client connection
@@ -1121,7 +1121,7 @@ class KAWIpcServer : public KAsyncServiceBase
         //
         //     Connection is the specific client connection
         //  
-        ktl::Awaitable<NTSTATUS> ShutdownServerClientConnection(
+        ktl::Awaitable<ktl::StatusCode> ShutdownServerClientConnection(
             KAWIpcServerClientConnection& Connection,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
@@ -1130,7 +1130,7 @@ class KAWIpcServer : public KAsyncServiceBase
         //
         // Create a new KAWIpcServerClientConnection
         //
-        NTSTATUS CreateServerClientConnection(
+        ktl::StatusCode CreateServerClientConnection(
             KSharedPtr<KAWIpcServerClientConnection>& Context
         );
         
@@ -1143,7 +1143,7 @@ class KAWIpcServer : public KAsyncServiceBase
         // to the server endpoint. Derived classes may perform
         // negotiation and initialization.
         //
-        virtual ktl::Awaitable<NTSTATUS> OnIncomingConnection(
+        virtual ktl::Awaitable<ktl::StatusCode> OnIncomingConnection(
             KAWIpcServerPipe& Pipe,
             KAWIpcServerClientConnection::SPtr& PerClientConnection
             );
@@ -1152,7 +1152,7 @@ class KAWIpcServer : public KAsyncServiceBase
         ktl::Task OpenTask();
         ktl::Task CloseTask();
                 
-        NTSTATUS CreateServerPipeEndpoint(
+        ktl::StatusCode CreateServerPipeEndpoint(
             KAWIpcServerPipeEndpoint::SPtr& Context
         );
 
@@ -1160,7 +1160,7 @@ class KAWIpcServer : public KAsyncServiceBase
             KAWIpcServerClientConnection& Connection
             );
         
-        NTSTATUS RemoveServerClientConnection(
+        ktl::StatusCode RemoveServerClientConnection(
             KAWIpcServerClientConnection& Connection
             );
 
@@ -1191,13 +1191,13 @@ class KAWIpcClientServerConnection : public KAsyncServiceBase
     friend KAWIpcClient;
 
     public:
-        virtual ktl::Awaitable<NTSTATUS> OpenAsync(
+        virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAWIpcClientPipe& ClientPipe,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        virtual ktl::Awaitable<NTSTATUS> CloseAsync();
+        virtual ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
         KAWIpcClientPipe::SPtr GetClientPipe(){ return(_ClientPipe.RawPtr()); };
         
@@ -1227,31 +1227,31 @@ class KAWIpcClient : public KAsyncServiceBase
     K_FORCE_SHARED_WITH_INHERITANCE(KAWIpcClient);
 
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             KAWIpcClient::SPtr& Context
             );
 
         
-        virtual ktl::Awaitable<NTSTATUS> OpenAsync(
+        virtual ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        virtual ktl::Awaitable<NTSTATUS> CloseAsync();
+        virtual ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
-        NTSTATUS CreateClientServerConnection(
+        ktl::StatusCode CreateClientServerConnection(
             KSharedPtr<KAWIpcClientServerConnection>& Context
         );
                 
-        ktl::Awaitable<NTSTATUS> ConnectPipe(
+        ktl::Awaitable<ktl::StatusCode> ConnectPipe(
             std::uint64_t SocketAddress,
             KAWIpcClientServerConnection& Connection,
             KAsyncContextBase* const ParentAsync = nullptr
             );                                           
                                              
-        ktl::Awaitable<NTSTATUS> DisconnectPipe(
+        ktl::Awaitable<ktl::StatusCode> DisconnectPipe(
             KAWIpcClientServerConnection& Connection,
             KAsyncContextBase* const ParentAsync = nullptr
             );                                           
@@ -1264,11 +1264,11 @@ class KAWIpcClient : public KAsyncServiceBase
         ktl::Task OpenTask();
         ktl::Task CloseTask();
 
-        NTSTATUS CreateClientPipe(
+        ktl::StatusCode CreateClientPipe(
             KAWIpcClientPipe::SPtr& Context
         );
 
-        ktl::Awaitable<NTSTATUS> DisconnectPipeInternal(
+        ktl::Awaitable<ktl::StatusCode> DisconnectPipeInternal(
             KAWIpcClientServerConnection& Connection,
             std::uint8_t RemoveFromList,
             KAsyncContextBase* const ParentAsync = nullptr
@@ -1278,7 +1278,7 @@ class KAWIpcClient : public KAsyncServiceBase
             KAWIpcClientServerConnection& Connection
             );
         
-        NTSTATUS RemoveClientServerConnection(
+        ktl::StatusCode RemoveClientServerConnection(
             KAWIpcClientServerConnection& Connection
             );
 
@@ -1321,29 +1321,29 @@ class KAWIpcPageAlignedHeap : public KAsyncServiceBase
         // Note that it is never guaranteed that the KIoBuffer will be
         // allocated as a single contiguous KIoBufferElement.
         //
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             KAWIpcSharedMemory& SharedMemory,
             KAWIpcPageAlignedHeap::SPtr& Context
         );
 
-        ktl::Awaitable<NTSTATUS> OpenAsync(
+        ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        ktl::Awaitable<NTSTATUS> CloseAsync();
+        ktl::Awaitable<ktl::StatusCode> CloseAsync();
 
         //
         // Size must be 4K aligned
         //
-        ktl::Awaitable<NTSTATUS> AllocateAsync(
+        ktl::Awaitable<ktl::StatusCode> AllocateAsync(
             std::uint32_t Size,
             KIoBuffer::SPtr& IoBuffer
         );
 
-        ktl::Awaitable<NTSTATUS> AllocateAsync(
+        ktl::Awaitable<ktl::StatusCode> AllocateAsync(
             std::uint32_t Size,
             KIoBufferElement::SPtr& IoBuffer
         );
@@ -1351,13 +1351,13 @@ class KAWIpcPageAlignedHeap : public KAsyncServiceBase
         //
         // Size must be on a 4K boundary
         //
-        NTSTATUS Allocate(
+        ktl::StatusCode Allocate(
             std::uint32_t Size,
             KIoBuffer::SPtr& IoBuffer,
             std::uint32_t& RemainingQuanta
         );
 
-        NTSTATUS Allocate(
+        ktl::StatusCode Allocate(
             std::uint32_t Size,
             KIoBufferElement::SPtr& IoBufferElement,
             std::uint32_t& RemainingQuanta
@@ -1423,7 +1423,7 @@ class KAWIpcKIoBufferElement : public KIoBufferElement
     friend KAWIpcPageAlignedHeap;
 
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAWIpcPageAlignedHeap& Heap,
             void* Buffer,
             std::uint32_t Size,
@@ -1508,7 +1508,7 @@ class KAWIpcLIFOList : public KObject<KAWIpcLIFOList>, public KShared<KAWIpcLIFO
         // This will create a new list on top of the shared memory
         // section and break up the shared memory into smaller requests
         //
-        static NTSTATUS CreateAndInitialize(
+        static ktl::StatusCode CreateAndInitialize(
             KAWIpcSharedMemory& SharedMemory,
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
@@ -1519,7 +1519,7 @@ class KAWIpcLIFOList : public KObject<KAWIpcLIFOList>, public KShared<KAWIpcLIFO
         // This will create an object that will access an already
         // created list on the shared memory
         //
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAWIpcSharedMemory& SharedMemory,
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
@@ -1587,21 +1587,21 @@ class KAWIpcMessageAllocator : public KAsyncServiceBase
     K_FORCE_SHARED(KAWIpcMessageAllocator);
 
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             KAWIpcMessageAllocator::SPtr& Context
         );
 
-        ktl::Awaitable<NTSTATUS> OpenAsync(
+        ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAWIpcLIFOList& Lifo,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        ktl::Awaitable<NTSTATUS> CloseAsync();
+        ktl::Awaitable<ktl::StatusCode> CloseAsync();
         
-        ktl::Awaitable<NTSTATUS> AllocateAsync(
+        ktl::Awaitable<ktl::StatusCode> AllocateAsync(
             std::uint32_t Size,
             KAWIpcMessage*& Message
             );
@@ -1639,7 +1639,7 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
         );
     
     public:
-        static NTSTATUS CreateAndInitialize(
+        static ktl::StatusCode CreateAndInitialize(
             std::int32_t OwnerId,
             KAWIpcSharedMemory& RingSharedMemory,
             KAWIpcSharedMemory& MessageSharedMemory,
@@ -1648,7 +1648,7 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
             KAWIpcRing::SPtr& Context
             );
 
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             std::int32_t OwnerId,
             KAWIpcSharedMemory& RingSharedMemory,
             KAWIpcSharedMemory& MessageSharedMemory,
@@ -1657,12 +1657,12 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
             KAWIpcRing::SPtr& Context
             );
 
-        NTSTATUS Enqueue(
+        ktl::StatusCode Enqueue(
             KAWIpcMessage* Message,
             std::uint8_t& WasEmpty
             );
 
-        NTSTATUS Dequeue(
+        ktl::StatusCode Dequeue(
             KAWIpcMessage*& Message
             );
 
@@ -1672,16 +1672,16 @@ class KAWIpcRing : public KObject<KAWIpcRing>, public KShared<KAWIpcRing>
             std::int32_t OwnerId
         );
 
-        NTSTATUS ClearByOwnerId(
+        ktl::StatusCode ClearByOwnerId(
             std::int32_t OwnerId
         );      
         
-        NTSTATUS LockInternal(
+        ktl::StatusCode LockInternal(
             std::int32_t OwnerId
             );
 
-        inline NTSTATUS Lock() { NTSTATUS status = LockInternal(_OwnerId); return(status); };
-        NTSTATUS LockForClose();
+        inline ktl::StatusCode Lock() { ktl::StatusCode status = LockInternal(_OwnerId); return(status); };
+        ktl::StatusCode LockForClose();
         inline std::uint8_t IsLockedForClose() { return std::atomic_ref(_Ring->LockedForClose).load() != 0; }
 
         inline void Unlock(
@@ -1774,26 +1774,26 @@ class KAWIpcRingConsumer : public KAsyncServiceBase
     K_FORCE_SHARED(KAWIpcRingConsumer);
     
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             KAWIpcRingConsumer::SPtr& Context
         );
 
-        ktl::Awaitable<NTSTATUS> OpenAsync(
+        ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAWIpcRing& Ring,
             EVENTHANDLEFD EventHandleFd,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        ktl::Awaitable<NTSTATUS> CloseAsync();
+        ktl::Awaitable<ktl::StatusCode> CloseAsync();
         
-        ktl::Awaitable<NTSTATUS> ConsumeAsync(
+        ktl::Awaitable<ktl::StatusCode> ConsumeAsync(
             KAWIpcMessage*& Message
             );
 
-        NTSTATUS LockForClose() { return(_Ring->LockForClose()); };
+        ktl::StatusCode LockForClose() { return(_Ring->LockForClose()); };
         std::uint8_t IsLockedForClose() { return(_Ring->IsLockedForClose()); };
         std::uint8_t IsEmpty() { return(_Ring->IsEmpty()); };
         
@@ -1821,22 +1821,22 @@ class KAWIpcRingProducer : public KAsyncServiceBase
     K_FORCE_SHARED_WITH_INHERITANCE(KAWIpcRingProducer);
     
     public:
-        static NTSTATUS Create(
+        static ktl::StatusCode Create(
             KAllocator& Allocator,
             std::uint32_t AllocatorTag,
             KAWIpcRingProducer::SPtr& Context
         );
         
-        ktl::Awaitable<NTSTATUS> OpenAsync(
+        ktl::Awaitable<ktl::StatusCode> OpenAsync(
             KAWIpcRing& Ring,
             EVENTHANDLEFD EventHandleFd,
             KAsyncContextBase* const ParentAsync = nullptr,
             KAsyncGlobalContext* const GlobalContextOverride = nullptr
         );
 
-        ktl::Awaitable<NTSTATUS> CloseAsync();
+        ktl::Awaitable<ktl::StatusCode> CloseAsync();
         
-        ktl::Awaitable<NTSTATUS> ProduceAsync(
+        ktl::Awaitable<ktl::StatusCode> ProduceAsync(
             KAWIpcMessage* Message
         );
 

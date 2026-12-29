@@ -29,7 +29,7 @@ class KTimer : public KAsyncContextBase, public KTagBase<KTimer, KTimerTypeName>
 
 public:
     // Factory's for KTimer instances
-    static NTSTATUS
+    static ktl::StatusCode
     Create(KTimer::SPtr& Result, KAllocator& Allocator, std::uint32_t Tag);
 
     // Start a timer operation
@@ -68,13 +68,13 @@ public:
 	//
 	//
 
-    ktl::Awaitable<NTSTATUS> StartTimerAsync(
+    ktl::Awaitable<ktl::StatusCode> StartTimerAsync(
         std::uint32_t MSecsToWait,
         KAsyncContextBase* const Parent,
         KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
     {
         // DEBUG: Trap promise corruption
-        auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<NTSTATUS>::promise_type>();
+        auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
         auto myState = myPromise.GetState();
         KInvariant(myState.IsUnusedBitsValid());
         KInvariant(!myState.IsReady());
@@ -86,7 +86,7 @@ public:
 
         ktl::kasync::InplaceStartAwaiter awaiter(*((KAsyncContextBase*)this), Parent, GlobalContext);
 
-        NTSTATUS status = co_await awaiter;
+        ktl::StatusCode status = co_await awaiter;
 
         // DEBUG: Trap promise corruption
         myState = myPromise.GetState();
@@ -97,7 +97,7 @@ public:
         co_return status;
     }
 
-    static ktl::Awaitable<NTSTATUS> StartTimerAsync(
+    static ktl::Awaitable<ktl::StatusCode> StartTimerAsync(
         KAllocator& Allocator,
         std::uint32_t Tag,
         std::uint32_t MSecsToWait,
@@ -105,7 +105,7 @@ public:
         KAsyncGlobalContext* const GlobalContext = nullptr) noexcept
     {
         // DEBUG: Trap promise corruption
-        auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<NTSTATUS>::promise_type>();
+        auto& myPromise = *co_await ktl::CorHelper::GetCurrentPromise<ktl::Awaitable<ktl::StatusCode>::promise_type>();
         auto myState = myPromise.GetState();
         KInvariant(myState.IsUnusedBitsValid());
         KInvariant(!myState.IsReady());
@@ -115,8 +115,8 @@ public:
         
         KTimer::SPtr	timer;
 
-        NTSTATUS status = KTimer::Create(timer, Allocator, Tag);
-        if (!NT_SUCCESS(status))
+        ktl::StatusCode status = KTimer::Create(timer, Allocator, Tag);
+        if (!ktl::status::succeeded(status))
         {
             co_return status;
         }
@@ -187,7 +187,7 @@ protected:
     // Cancels the underlying system timer and will attempt to complete the current
     // operation with the passed Status value.
     void
-    CancelTimerAndComplete(NTSTATUS Status);
+    CancelTimerAndComplete(ktl::StatusCode Status);
 
     // The caller must call Complete() only if it claimed the pending expiry.
     std::uint8_t
@@ -336,7 +336,7 @@ public:
     // Factory for KAdaptiveTimerRoot instances
     //
 
-    static NTSTATUS
+    static ktl::StatusCode
     Create(
         KSharedPtr<KAdaptiveTimerRoot>& TimerRoot,
         Parameters const& InitialParameters,
@@ -348,7 +348,7 @@ public:
     // Factory for TimerInstance associated with the root.
     //
 
-    NTSTATUS
+    ktl::StatusCode
     AllocateTimerInstance(
         KSharedPtr<TimerInstance>& Timer
         );

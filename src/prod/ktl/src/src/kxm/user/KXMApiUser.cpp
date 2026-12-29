@@ -33,7 +33,7 @@ class KXMFileOperation : public KShared<KXMFileOperation>
     K_FORCE_SHARED(KXMFileOperation);
 
 public:
-    static NTSTATUS Submit(HANDLE device, KXMFileHandle& file, Direction direction,
+    static ktl::StatusCode Submit(HANDLE device, KXMFileHandle& file, Direction direction,
                            const KXMFileOffset* fragments, int count, OVERLAPPED* request);
 
 private:
@@ -51,13 +51,13 @@ private:
 KXMFileOperation::KXMFileOperation() = default;
 KXMFileOperation::~KXMFileOperation() = default;
 
-NTSTATUS KXMFileOperation::Submit(HANDLE device, KXMFileHandle& file, Direction direction,
+ktl::StatusCode KXMFileOperation::Submit(HANDLE device, KXMFileHandle& file, Direction direction,
                                   const KXMFileOffset* fragments, int count, OVERLAPPED* request)
 {
-    if (!request || !fragments || count <= 0 || count > KXM_MAX_FILE_SG) { return STATUS_INVALID_PARAMETER; }
+    if (!request || !fragments || count <= 0 || count > KXM_MAX_FILE_SG) { return ktl::status::invalid_parameter; }
     SPtr operation = _new(KXM_FILEHANDLE_TAG,
                           KtlSystemCoreImp::TryGetDefaultKtlSystemCore()->PagedAllocator()) KXMFileOperation();
-    if (!operation) { return STATUS_INSUFFICIENT_RESOURCES; }
+    if (!operation) { return ktl::status::insufficient_resources; }
     operation->device_ = device;
     operation->file_ = &file;
     operation->direction_ = direction;
@@ -71,7 +71,7 @@ NTSTATUS KXMFileOperation::Submit(HANDLE device, KXMFileHandle& file, Direction 
         const auto& fragment = fragments[i];
         if (!fragment.NumPages || fragment.NumPages > (UINT32_MAX - total) / pageSize)
         {
-            return STATUS_INVALID_PARAMETER;
+            return ktl::status::invalid_parameter;
         }
         auto length = static_cast<std::uint32_t>(fragment.NumPages * pageSize);
         operation->buffers_[i] = {reinterpret_cast<void*>(fragment.UserAddress), length};
@@ -86,32 +86,32 @@ NTSTATUS KXMFileOperation::Submit(HANDLE device, KXMFileHandle& file, Direction 
         constexpr unsigned initialWorkers = 4;
         static auto pool = Common::make_global<opensf::worker_pool>(maxWorkers, initialWorkers);
         pool->post([operation = std::move(operation)] { operation->Execute(); });
-        return STATUS_PENDING;
+        return ktl::status::pending;
     }
-    catch (std::bad_alloc const&) { return STATUS_INSUFFICIENT_RESOURCES; }
+    catch (std::bad_alloc const&) { return ktl::status::insufficient_resources; }
     catch (std::system_error const& error) { return LinuxError::LinuxErrorToNTStatus(error.code().value()); }
 }
 
 void KXMFileOperation::Execute()
 {
     std::uint32_t bytes = 0;
-    auto transfer = [&](std::span<iovec> buffers, std::uint64_t offset) -> NTSTATUS
+    auto transfer = [&](std::span<iovec> buffers, std::uint64_t offset) -> ktl::StatusCode
     {
         auto result = ktl::kxm::Transfer(Descriptor(*file_), direction_, buffers, offset);
         if (!result || !*result)
         {
             // EOF before any data is a failed KXM request, not a stale errno.
             auto error = result ? 0 : result.error().value();
-            auto status = result ? STATUS_INTERNAL_ERROR : LinuxError::LinuxErrorToNTStatus(error);
+            auto status = result ? ktl::status::internal_error : LinuxError::LinuxErrorToNTStatus(error);
             KDbgCheckpointWDataInformational(0, direction_ == Direction::Read ? "KXM read" : "KXM write",
                 status, reinterpret_cast<std::uintptr_t>(file_.RawPtr()), offset, buffers.size(), error);
             return status;
         }
         bytes += static_cast<std::uint32_t>(*result);
-        return STATUS_SUCCESS;
+        return ktl::status::success;
     };
 
-    NTSTATUS status = STATUS_INVALID_HANDLE;
+    ktl::StatusCode status = ktl::status::invalid_handle;
     if (file_->IsOpen())
     {
         if (file_->UseFileSystemOnly())
@@ -124,11 +124,11 @@ void KXMFileOperation::Execute()
             for (int i = 0; i < count_; ++i)
             {
                 status = transfer({&buffers_[i], 1}, offsets_[i]);
-                if (!NT_SUCCESS(status)) { break; }
+                if (!ktl::status::succeeded(status)) { break; }
             }
         }
     }
-    if (!NT_SUCCESS(status))
+    if (!ktl::status::succeeded(status))
     {
         KTraceFailedAsyncRequest(status, nullptr, static_cast<unsigned>(direction_),
                                  reinterpret_cast<std::uintptr_t>(file_.RawPtr()));
@@ -145,51 +145,51 @@ void KXMFileOperation::Execute()
 
 namespace
 {
-    NTSTATUS SubmitBuffer(HANDLE device, KXMFileHandle& file, Direction direction,
+    ktl::StatusCode SubmitBuffer(HANDLE device, KXMFileHandle& file, Direction direction,
                           void* address, int pages, OVERLAPPED* request)
     {
-        if (!request || pages <= 0) { return STATUS_INVALID_PARAMETER; }
+        if (!request || pages <= 0) { return ktl::status::invalid_parameter; }
         KXMFileOffset fragment{reinterpret_cast<std::uintptr_t>(address), Offset(*request),
                                static_cast<std::uint64_t>(pages)};
         return KXMFileOperation::Submit(device, file, direction, &fragment, 1, request);
     }
 }
 
-NTSTATUS KXMReadFileAsyncU(HANDLE device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
+ktl::StatusCode KXMReadFileAsyncU(HANDLE device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
 {
     return SubmitBuffer(device, file, Direction::Read, address, pages, request);
 }
 
-NTSTATUS KXMWriteFileAsyncU(HANDLE device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
+ktl::StatusCode KXMWriteFileAsyncU(HANDLE device, KXMFileHandle& file, void* address, int pages, OVERLAPPED* request)
 {
     return SubmitBuffer(device, file, Direction::Write, address, pages, request);
 }
 
-NTSTATUS KXMReadFileScatterAsyncU(HANDLE device, KXMFileHandle& file, KXMFileOffset fragments[],
+ktl::StatusCode KXMReadFileScatterAsyncU(HANDLE device, KXMFileHandle& file, KXMFileOffset fragments[],
                                   int count, OVERLAPPED* request)
 {
     return KXMFileOperation::Submit(device, file, Direction::Read, fragments, count, request);
 }
 
-NTSTATUS KXMWriteFileGatherAsyncU(HANDLE device, KXMFileHandle& file, KXMFileOffset fragments[],
+ktl::StatusCode KXMWriteFileGatherAsyncU(HANDLE device, KXMFileHandle& file, KXMFileOffset fragments[],
                                   int count, OVERLAPPED* request)
 {
     return KXMFileOperation::Submit(device, file, Direction::Write, fragments, count, request);
 }
 
-NTSTATUS KXMFlushBuffersFileU(HANDLE, KXMFileHandle& file)
+ktl::StatusCode KXMFlushBuffersFileU(HANDLE, KXMFileHandle& file)
 {
-    if (!file.IsOpen()) { return STATUS_INVALID_HANDLE; }
-    if (fsync(Descriptor(file)) == 0) { return STATUS_SUCCESS; }
+    if (!file.IsOpen()) { return ktl::status::invalid_handle; }
+    if (fsync(Descriptor(file)) == 0) { return ktl::status::success; }
     auto error = opensf::os::errno_code();
     auto status = LinuxError::LinuxErrorToNTStatus(error.value());
     KTraceFailedAsyncRequest(status, nullptr, error.value(), reinterpret_cast<std::uintptr_t>(&file));
     return status;
 }
 
-NTSTATUS KXMCloseFileU(HANDLE, KXMFileHandle& file)
+ktl::StatusCode KXMCloseFileU(HANDLE, KXMFileHandle& file)
 {
-    if (!file.IsOpen()) { return STATUS_INVALID_HANDLE; }
+    if (!file.IsOpen()) { return ktl::status::invalid_handle; }
     if (!file.UseFileSystemOnly()) { close(Descriptor(file)); }
-    return STATUS_SUCCESS;
+    return ktl::status::success;
 }
