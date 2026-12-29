@@ -19,7 +19,9 @@ Environment:
 
 #pragma once
 
-#if !defined(OPENSF_KTL_ABI)
+#if defined(OPENSF_KTL_ABI)
+#include <KtlRecords.h>
+#else
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>

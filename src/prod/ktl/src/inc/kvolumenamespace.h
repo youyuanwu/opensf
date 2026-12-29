@@ -1,6 +1,9 @@
 // Copyright (c) 2010 Microsoft Corporation
 #pragma once
+#include <chrono>
+#include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class KVolumeNamespace
@@ -10,6 +13,18 @@ public:
     inline static constexpr WCHAR PathSeparatorChar = L'/';
     using NameArray = std::vector<std::wstring>;
     using Completion = KAsyncContextBase::CompletionCallback;
+
+    struct FileMetadata
+    {
+        // Keep the Unix epoch and libc++'s full filesystem timestamp range.
+        using Timestamp = std::chrono::sys_time<std::chrono::file_clock::duration>;
+        Timestamp lastAccess{};
+        Timestamp lastWrite{};
+        Timestamp lastChange{};
+        std::uint64_t allocatedBytes = 0;
+        std::uint64_t sizeBytes = 0;
+        bool isDirectory = false;
+    };
 
     static NTSTATUS CreateFullyQualifiedName(std::wstring_view directory, std::wstring_view name, std::wstring& result);
 
@@ -39,9 +54,9 @@ public:
         std::wstring_view path, NameArray& names, KAllocator& allocator, KAsyncContextBase* parent = nullptr);
 
     static NTSTATUS QueryFullFileAttributes(std::wstring_view path, KAllocator& allocator,
-        FILE_NETWORK_OPEN_INFORMATION& result, Completion completion, KAsyncContextBase* parent = nullptr);
+        FileMetadata& result, Completion completion, KAsyncContextBase* parent = nullptr);
     static ktl::Awaitable<NTSTATUS> QueryFullFileAttributesAsync(std::wstring_view path, KAllocator& allocator,
-        FILE_NETWORK_OPEN_INFORMATION& result, KAsyncContextBase* parent = nullptr);
+        FileMetadata& result, KAsyncContextBase* parent = nullptr);
 
     static NTSTATUS RenameFile(std::wstring_view from, std::wstring_view to, bool overwrite,
         KAllocator& allocator, Completion completion, KAsyncContextBase* parent = nullptr);

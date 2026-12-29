@@ -1119,9 +1119,9 @@ The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
 required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
 type identities and layouts. These headers do not provide an OS runtime.
-Keep KTL-specific file metadata and IOCTL definitions in
-[KtlRecords.h](../../src/prod/ktl/src/linuxinc/KtlRecords.h). The native KTL
-headers do not expose the DDK AVL wrapper or the Winsock implementation.
+Only the logger and test-driver interfaces include the IOCTL definitions in
+[KtlRecords.h](../../src/prod/ktl/src/linuxinc/KtlRecords.h). Keep them out
+of `ktl.h`, along with the DDK AVL wrapper and Winsock implementation.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
@@ -1328,8 +1328,12 @@ decoded code units, including a BOM; `ReadBinary` consumes only unread units.
 UTF-8 `std::filesystem::path` before queuing work. Both callback and coroutine
 entry points use the same Linux implementation. Directory enumeration returns
 `std::vector<std::wstring>` names of regular files or directories, without
-following symlinks. Removal is
-nonrecursive. `mkdir` retains the requested 0775 mode before umask, and
+following symlinks. `QueryFullFileAttributes` and its coroutine counterpart
+follow symlinks using `stat` and leave the result unchanged on failure.
+`KVolumeNamespace::FileMetadata` reports logical and allocated bytes, a
+directory flag, and Unix access, write and status-change times. The change
+time is not a creation time. Removal is nonrecursive.
+`mkdir` retains the requested 0775 mode before umask, and
 `renameat2` supports atomic no-overwrite renames.
 
 `KBlockFile` and the physical logger copy path views before queuing work.

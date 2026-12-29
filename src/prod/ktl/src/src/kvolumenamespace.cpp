@@ -8,6 +8,7 @@ namespace
 {
     using Names = KVolumeNamespace::NameArray;
     using Completion = KVolumeNamespace::Completion;
+    using FileMetadata = KVolumeNamespace::FileMetadata;
 
     NTSTATUS list(const fs::path& path, fs::file_type type, Names& names)
     {
@@ -28,18 +29,23 @@ namespace
         return error ? LinuxError::LinuxErrorToNTStatus(error.value()) : STATUS_SUCCESS;
     }
 
-    NTSTATUS attributes(const fs::path& path, FILE_NETWORK_OPEN_INFORMATION& result)
+    NTSTATUS attributes(const fs::path& path, FileMetadata& result)
     {
         struct stat info;
         if (stat(path.c_str(), &info) != 0) { return LinuxError::LinuxErrorToNTStatus(errno); }
-        auto nanoseconds = [](timespec time) { return time.tv_sec * 1'000'000'000LL + time.tv_nsec; };
-        result.CreationTime.QuadPart = 0;
-        result.LastAccessTime.QuadPart = nanoseconds(info.st_atim);
-        result.LastWriteTime.QuadPart = nanoseconds(info.st_mtim);
-        result.ChangeTime.QuadPart = nanoseconds(info.st_ctim);
-        result.AllocationSize.QuadPart = info.st_blocks * 512;
-        result.EndOfFile.QuadPart = info.st_size;
-        result.FileAttributes = S_ISDIR(info.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+        auto timestamp = [](timespec time)
+        {
+            using namespace std::chrono;
+            return FileMetadata::Timestamp{seconds{time.tv_sec}} + nanoseconds{time.tv_nsec};
+        };
+        result = {
+            .lastAccess = timestamp(info.st_atim),
+            .lastWrite = timestamp(info.st_mtim),
+            .lastChange = timestamp(info.st_ctim),
+            .allocatedBytes = static_cast<std::uint64_t>(info.st_blocks) * 512,
+            .sizeBytes = static_cast<std::uint64_t>(info.st_size),
+            .isDirectory = S_ISDIR(info.st_mode),
+        };
         return STATUS_SUCCESS;
     }
 
@@ -53,7 +59,7 @@ namespace
         fs::path destination_;
         Action action_;
         Names* names_ = nullptr;
-        FILE_NETWORK_OPEN_INFORMATION* attributes_ = nullptr;
+        FileMetadata* attributes_ = nullptr;
         bool overwrite_ = false;
 
         FileOperation(std::wstring_view path, Action action, Names* names = nullptr)
@@ -62,7 +68,7 @@ namespace
             SetConstructorStatus(ktl::file::native_path(path, path_));
         }
 
-        FileOperation(std::wstring_view path, FILE_NETWORK_OPEN_INFORMATION& result)
+        FileOperation(std::wstring_view path, FileMetadata& result)
             : FileOperation(path, Action::Attributes)
         {
             attributes_ = &result;
@@ -246,13 +252,13 @@ ktl::Awaitable<NTSTATUS> KVolumeNamespace::QueryFilesAsync(
 }
 
 NTSTATUS KVolumeNamespace::QueryFullFileAttributes(std::wstring_view path, KAllocator& allocator,
-    FILE_NETWORK_OPEN_INFORMATION& result, Completion completion, KAsyncContextBase* parent)
+    FileMetadata& result, Completion completion, KAsyncContextBase* parent)
 {
     return FileOperation::start(FileOperation::make(allocator, path, result), completion, parent);
 }
 
 ktl::Awaitable<NTSTATUS> KVolumeNamespace::QueryFullFileAttributesAsync(std::wstring_view path,
-    KAllocator& allocator, FILE_NETWORK_OPEN_INFORMATION& result, KAsyncContextBase* parent)
+    KAllocator& allocator, FileMetadata& result, KAsyncContextBase* parent)
 {
     return FileOperation::await(FileOperation::make(allocator, path, result), parent);
 }

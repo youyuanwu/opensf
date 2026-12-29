@@ -5,6 +5,10 @@
 
 #pragma once
 
+#if defined(OPENSF_KTL_ABI)
+#include <KtlRecords.h>
+#endif
+
 #define NTDEVICE_NAME_STRING      L"\\Device\\KtlLogger"
 #define SYMBOLIC_NAME_STRING     L"\\DosDevices\\KtlLogger"
 #define DEVICEFILE_NAME_STRING     L"\\\\.\\KtlLogger"

@@ -1,5 +1,8 @@
+#include <chrono>
+#include <fcntl.h>
 #include <filesystem>
 #include <fstream>
+#include <sys/stat.h>
 #include <ktl.h>
 
 namespace fs = std::filesystem;
@@ -51,9 +54,30 @@ static void CheckFiles(KAllocator& allocator)
     KInvariant(ktl::SyncAwait(Volume::QueryDirectoriesAsync(path, names, allocator)) == STATUS_SUCCESS);
     KInvariant(names.size() == 1 && names[0] == L"dir");
     auto source = Utf8To16(file.native()), destination = Utf8To16(other.native());
-    FILE_NETWORK_OPEN_INFORMATION info{};
+    // Filesystems with wide timestamps can store dates beyond 64-bit Unix nanoseconds.
+    timespec times[] = {{1'600'000'000, 123'456'789}, {10'000'000'000, 987'654'321}};
+    KInvariant(utimensat(AT_FDCWD, file.c_str(), times, 0) == 0);
+    struct stat native{};
+    KInvariant(stat(file.c_str(), &native) == 0);
+    Volume::FileMetadata info;
     KInvariant(ktl::SyncAwait(Volume::QueryFullFileAttributesAsync(source, allocator, info)) == STATUS_SUCCESS);
-    KInvariant(info.EndOfFile.QuadPart == 4 && info.FileAttributes == FILE_ATTRIBUTE_NORMAL);
+    KInvariant(info.sizeBytes == 4 && !info.isDirectory);
+    KInvariant(info.allocatedBytes == static_cast<std::uint64_t>(native.st_blocks) * 512);
+    auto matches = [](Volume::FileMetadata::Timestamp value, timespec expected)
+    {
+        auto seconds = std::chrono::floor<std::chrono::seconds>(value);
+        return seconds.time_since_epoch().count() == expected.tv_sec &&
+            (value - seconds).count() == expected.tv_nsec;
+    };
+    KInvariant(matches(info.lastAccess, native.st_atim));
+    KInvariant(matches(info.lastWrite, native.st_mtim));
+    KInvariant(matches(info.lastChange, native.st_ctim));
+    KInvariant(Volume::QueryFullFileAttributes(Utf8To16((root / "link").native()), allocator, info, sync)
+        == STATUS_PENDING);
+    KInvariant(sync.WaitForCompletion() == STATUS_SUCCESS && info.isDirectory);
+    KInvariant(ktl::SyncAwait(Volume::QueryFullFileAttributesAsync(Utf8To16((root / "dangling").native()),
+        allocator, info)) == STATUS_OBJECT_NAME_NOT_FOUND);
+    KInvariant(info.isDirectory);
     KInvariant(ktl::SyncAwait(Volume::QueryFilesAsync(source, names, allocator)) == STATUS_NOT_A_DIRECTORY);
     KInvariant(ktl::SyncAwait(Volume::DeleteFileOrDirectoryAsync(path, allocator)) == STATUS_DIRECTORY_NOT_EMPTY);
     std::ofstream(other) << "keep!";

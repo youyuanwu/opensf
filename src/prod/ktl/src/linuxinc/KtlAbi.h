@@ -2,7 +2,7 @@
 
 #define OPENSF_KTL_ABI
 
-#include "KtlRecords.h"
+#include <ntdef.h>
 #include <rpc.h>
 #include <ntstatus.h>
 #include <winbase.h>
