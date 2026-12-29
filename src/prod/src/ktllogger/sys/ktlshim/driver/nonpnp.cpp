@@ -1143,7 +1143,7 @@ Return Value:
     //
     if ((params.Type != WdfRequestTypeDeviceControl) ||
         ((params.Type == WdfRequestTypeDeviceControl) &&
-         (params.Parameters.DeviceIoControl.IoControlCode != KTLLOGGER_DEVICE_IOCTL_X)))
+         (params.Parameters.DeviceIoControl.IoControlCode != RequestMarshaller::KTLLOGGER_DEVICE_IOCTL)))
     {
         status = WdfDeviceEnqueueRequest(Device, Request);
         if( !NT_SUCCESS(status) )
@@ -1294,7 +1294,7 @@ Return Value:
     //
     switch (IoControlCode)
     {
-        case KTLLOGGER_DEVICE_IOCTL_X:
+        case RequestMarshaller::KTLLOGGER_DEVICE_IOCTL:
         {
             //
             // Grab the request and file contexts

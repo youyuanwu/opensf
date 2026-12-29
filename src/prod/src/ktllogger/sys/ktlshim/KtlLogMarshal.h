@@ -5,19 +5,9 @@
 
 #pragma once
 
-#if defined(OPENSF_KTL_ABI)
-#include <KtlRecords.h>
-#endif
-
 #define NTDEVICE_NAME_STRING      L"\\Device\\KtlLogger"
 #define SYMBOLIC_NAME_STRING     L"\\DosDevices\\KtlLogger"
 #define DEVICEFILE_NAME_STRING     L"\\\\.\\KtlLogger"
-
-#define KTLLOGGER_DEVICE_TYPE 32768
-#define KTLLOGGER_DEVICE_IOCTL_X (CTL_CODE(KTLLOGGER_DEVICE_TYPE,                          \
-                                                     1,                                    \
-                                                     METHOD_BUFFERED,                      \
-                                                     FILE_READ_ACCESS | FILE_WRITE_ACCESS))
 
 class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<RequestMarshaller>
 {
@@ -35,7 +25,8 @@ class RequestMarshaller : public KObject<RequestMarshaller>, public KShared<Requ
         } OBJECT_TYPE;
 
         static const PWCHAR KTLLOGGER_DEVICE_NAME;
-        static const ULONG KTLLOGGER_DEVICE_IOCTL;
+        // Buffered read/write request, device 0x8000, function 1.
+        static const ULONG KTLLOGGER_DEVICE_IOCTL = 0x8000c004u;
         
     protected:
         inline BOOLEAN IsValidObjectType(

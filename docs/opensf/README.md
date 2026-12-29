@@ -1119,9 +1119,11 @@ The Linux [SDK headers](../../opensf/compat/sdk) provide the declarations
 required by the generated MIDL headers, C interface IDs and existing SDK
 consumers. [FabricAbi.h](../../opensf/compat/sdk/FabricAbi.h) owns the shared
 type identities and layouts. These headers do not provide an OS runtime.
-Only the logger and test-driver interfaces include the IOCTL definitions in
-[KtlRecords.h](../../src/prod/ktl/src/linuxinc/KtlRecords.h). Keep them out
-of `ktl.h`, along with the DDK AVL wrapper and Winsock implementation.
+The [logger](../../src/prod/src/ktllogger/sys/ktlshim/KtlLogMarshal.h) and
+[test driver](../../src/prod/ktl/src/tools/inc/KmUnitDefs.h) define their
+fixed 32-bit IOCTL values in the interfaces shared with their callers.
+Keep driver definitions out of `ktl.h`, along with the DDK AVL wrapper and
+Winsock implementation.
 
 For internal C++ references, omit redundant `__in`, `__out` and `__inout`
 annotations rather than importing `<sal.h>` or defining replacement macros.
@@ -1192,7 +1194,7 @@ This separate check rejects the retired `ktlpal.cpp` and `KtlEnvironment.cpp`
 backends and checks native objects (including tests) for both references to
 and definitions of [retired symbols](../../opensf/tools/ktl_shims.txt).
 `--snapshot` should be empty. `check_modules.py` also rejects dependencies
-on the retired headers, including `ktlpal.h` and `KInterlocked.h`.
+on the retired headers, including `ktlpal.h`, `KInterlocked.h` and `KtlRecords.h`.
 `ktl.h` includes [KtlAbi.h](../../src/prod/ktl/src/linuxinc/KtlAbi.h)
 directly. Use standard fixed-width limits instead of adding Windows limit
 macros there. Keep the KXM driver interface

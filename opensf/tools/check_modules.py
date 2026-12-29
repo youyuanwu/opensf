@@ -97,7 +97,7 @@ UMBRELLAS = (
 )
 FORBIDDEN = PCH_FILES + UMBRELLAS + (
     "/ktlevents.um.h", "/ktlpal.h", "/paldef.h", "/palundef.h", "/palhandle.h", "/KInterlocked.h",
-    "/kavltree.h", "/ksocket.h", "/dbghelp.h",
+    "/KtlRecords.h", "/kavltree.h", "/ksocket.h", "/dbghelp.h",
 )
 SDK_HEADERS = ("/prebuilt/sdk/FabricTypes.h", "/prebuilt/internal/FabricTypes_.h")
 SDK_IMPORTS = {
@@ -163,9 +163,6 @@ def check_dependencies(build, objects, pal_counts, native_values, snapshot):
                     yield f"{obj}: shared component interface depends on Hosting2: {path.strip()}"
                 if transport_provider and "/Transport/" in path:
                     yield f"{obj}: shared interface depends on Transport: {path.strip()}"
-                if path.endswith("/linuxinc/KtlRecords.h") and not any(
-                        dep.endswith(("/KtlLogMarshal.h", "/KmUnitDefs.h")) for dep in dependencies):
-                    yield f"{obj}: KTL IOCTL definitions outside a driver interface: {path.strip()}"
                 if path.endswith(forbidden):
                     yield f"{obj}: unexpected dependency on {path.strip()}"
                 if obj in native_values and path.lstrip().startswith(abi_prefixes):
